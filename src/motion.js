@@ -5,6 +5,12 @@
   }
   class Motion {
     constructor(){this.entries=new Map();}
+    beginStep(id,target,clock,lag=0){
+      const state=this.entries.get(id);if(!state)return;
+      const at=clock-Math.max(0,Math.min(30,lag)),t=Math.max(0,Math.min(1,(at-state.at)/state.duration));
+      const x=state.x+(state.tx-state.x)*t,y=state.y+(state.ty-state.y)*t;
+      Object.assign(state,{x,y,tx:target.x,ty:target.y,z:target.z,at,duration:target.stepDuration||145});
+    }
     sample(id,target,clock){
       let state=this.entries.get(id);
       if(!state){state={x:target.x,y:target.y,tx:target.x,ty:target.y,z:target.z,at:clock,duration:145};this.entries.set(id,state);}

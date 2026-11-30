@@ -1,0 +1,31 @@
+/* Local opt-in combat assistance. Never throw balls or move the trainer. */
+(function(root){
+ const W=root.BBTKCore.World,tick=W.prototype.tick,catchTarget=W.prototype.catchTarget;
+ W.prototype.isShiny=function(actor){return !!actor&&(actor.shiny===true||actor.variant==='shiny'||/^shiny[ _-]/i.test(actor.name)||this.catalog[actor.name]?.shiny===true);};
+ W.prototype.detectShiny=function(){return this.wild.find(a=>a.alive&&this.isShiny(a)&&this.distance(this.player,a)<=14)||null;};
+ W.prototype.setAutoAttack=function(enabled){
+  this.autoAttack=!!enabled;
+  const shiny=this.autoAttack&&this.detectShiny();if(shiny){this.autoAttack=false;this.cancelTarget();this.message('Phát hiện Shiny! Đã dừng tự đánh để bạn xử lý.');return false;}
+  if(!enabled){this.cancelTarget();this.message('Đã tắt tự đánh.');}return this.autoAttack;
+ };
+ W.prototype.tick=function(ms){
+  // Check before pet/basic/pending casts: not even one further automatic hit on detection.
+  if(this.autoAttack){
+   if(this.detectShiny()){this.autoAttack=false;this.cancelTarget();this.message('Phát hiện Shiny! Đã dừng tự đánh để bạn xử lý.');}
+   else if(!this.summoned||this.team[this.active].hp<=0||this.safe(this.player)||this.gymBattle){this.autoAttack=false;this.cancelTarget();}
+   else{
+    if(!this.target?.alive||this.isShiny(this.target)){
+     const target=this.wild.filter(a=>a.alive&&!a.gym&&!this.isShiny(a)&&!this.safe(a)&&this.distance(this.player,a)<=8&&this.lineOfSight(this.player,a)).sort((a,b)=>this.distance(this.player,a)-this.distance(this.player,b))[0];
+     if(target)this.selectTarget(target.id);else this.cancelTarget();
+    }
+    if(this.target?.alive&&!this.pendingCast){const slot=this.activeMoves().findIndex((m,i)=>m.kind!=='transform'&&m.kind!=='support'&&m.lvl<=this.team[this.active].level&&this.cooldownLeft(i)<=0);if(slot>=0)this.cast(slot);}
+   }
+  }
+  tick.call(this,ms);this.captureEffects=(this.captureEffects||[]).filter(e=>e.until>this.clock);
+ };
+ W.prototype.catchTarget=function(random){
+  const target=this.target||this.nearestFainted(),balls=this.balls,from={...this.player};const result=catchTarget.call(this,random);
+  if(this.balls<balls&&target){this.captureEffects=this.captureEffects||[];this.captureEffects.push({x:target.x,y:target.y,z:target.z,from,success:result,born:this.clock,until:this.clock+4600});}
+  return result;
+ };
+})(typeof globalThis!=='undefined'?globalThis:this);

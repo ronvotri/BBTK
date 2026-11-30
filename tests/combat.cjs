@@ -3,22 +3,22 @@ function fixture(){
   const tiles={};for(let x=0;x<14;x++)for(let y=0;y<12;y++)tiles[key(x,y,7)]={walk:true,solid:false,safe:false};
   for(let y=2;y<=7;y++)tiles[key(5,y,7)]={walk:false,solid:true,safe:false};
   const species=[{key:'pikachu',id:25,name:'Pikachu',atk:10,def:30,moves:[{move:'Test Shock',lvl:1,cd:2,distance:1,type:'electric',target:true}]},{key:'bulbasaur',id:1,name:'Bulbasaur',atk:10,def:30,moves:[]}];
-  return new World({tiles,species,start:[2,5,7],spawns:[{x:8,y:5,z:7,name:'bulbasaur'}]});
+  const world=new World({tiles,species,start:[2,5,7],spawns:[{x:8,y:5,z:7,name:'bulbasaur'}]});world.wild[0].wanderAt=Infinity;return world;
 }
 let w=fixture();assert(!w.lineOfSight(w.pet,w.wild[0]));w.selectTarget(0);
 assert(!w.cast(0));assert(w.pendingCast);assert.equal(w.cooldowns[0],undefined);
 let previous={...w.pet},stepped=0;
 for(let i=0;i<100&&!w.cooldowns[0];i++){
-  w.tick(50);const distance=Math.abs(w.pet.x-previous.x)+Math.abs(w.pet.y-previous.y);
+  w.tick(50);const distance=Math.max(Math.abs(w.pet.x-previous.x),Math.abs(w.pet.y-previous.y));
   assert(distance<=1,'Pet teleported');assert(w.canWalk(w.pet.x,w.pet.y,w.pet.z));assert(!(w.pet.x===w.player.x&&w.pet.y===w.player.y));
   if(distance)stepped++;previous={...w.pet};
 }
-assert(w.cooldowns[0]>w.clock&&w.pendingCast===null);assert(stepped>7);assert(w.lineOfSight(w.pet,w.wild[0]));assert(w.popups.length&&w.effects.length);
+assert(w.cooldowns[0]>w.clock&&w.pendingCast===null);assert(stepped>=7);assert(w.lineOfSight(w.pet,w.wild[0]));assert(w.popups.length&&w.effects.length);
 const retaliationAt=w.wild[0].attackAt;w.damage(w.wild[0],1);assert.equal(w.wild[0].attackAt,retaliationAt,'Damage postponed enemy retaliation');
 const hp=w.team[0].hp;for(let i=0;i<60;i++)w.tick(50);assert(w.team[0].hp<hp,'Enemy never retaliated');
 console.log('PASS queued skill navigates around a wall, preserves cooldown until cast, respects pet range, emits effects and allows retaliation');
 w=fixture();w.player.x=9;const history=[];
-for(let i=0;i<100;i++){const before={...w.pet};w.tick(50);assert(Math.abs(w.pet.x-before.x)+Math.abs(w.pet.y-before.y)<=1);assert(w.canWalk(w.pet.x,w.pet.y,7));history.push([w.pet.x,w.pet.y]);}
+for(let i=0;i<100;i++){const before={...w.pet};w.tick(50);assert(Math.max(Math.abs(w.pet.x-before.x),Math.abs(w.pet.y-before.y))<=1);assert(w.canWalk(w.pet.x,w.pet.y,7));history.push([w.pet.x,w.pet.y]);}
 assert(w.distance(w.pet,w.player)<=1);assert(history.some(([x,y])=>y>=8||y<=1));
 console.log('PASS follower takes a walkable route around corners instead of teleporting or cutting walls');
 w=fixture();w.selectTarget(0);w.cast(0);w.toggleSummon();assert(!w.pendingCast&&!w.target&&!w.summoned);const before={...w.pet};w.tick(200);assert.deepEqual(w.pet,before);

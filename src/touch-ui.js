@@ -3,7 +3,7 @@ const TOUCH_DIRECTIONS=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]];
 const touchState={dx:0,dy:0,pointerId:null};
 function touchMovement(){return paused?{dx:0,dy:0}:touchState;}
 function resetTouch(){touchState.dx=touchState.dy=0;touchState.pointerId=null;$('moveKnob').style.transform='translate(0px,0px)';}
-function syncOverlayPause(){paused=$('dex').open||$('npcDialog').open||$('itemPicker').open||$('worldMap').open||mobileMenuOpen;keys.clear();resetTouch();}
+function syncOverlayPause(){paused=$('dex').open||$('npcDialog').open||$('itemPicker').open||$('worldMap').open||$('bagDialog').open||$('partyDialog').open||$('pokemonInfo').open||mobileMenuOpen;keys.clear();resetTouch();}
 function closeMobileMenu(){mobileMenuOpen=false;document.body.classList.remove('menu-open');$('menuButton').setAttribute('aria-expanded','false');syncOverlayPause();}
 function toggleMobileMenu(){mobileMenuOpen=!mobileMenuOpen;document.body.classList.toggle('menu-open',mobileMenuOpen);$('menuButton').setAttribute('aria-expanded',String(mobileMenuOpen));syncOverlayPause();}
 function updateJoystick(clientX,clientY){
@@ -20,18 +20,14 @@ $('movePad').addEventListener('pointermove',e=>{if(e.pointerId===touchState.poin
 for(const name of ['pointerup','pointercancel','lostpointercapture'])$('movePad').addEventListener(name,e=>{if(e.pointerId===touchState.pointerId)resetTouch();});
 window.addEventListener('blur',resetTouch);document.addEventListener('visibilitychange',()=>{if(document.hidden)resetTouch();});
 $('menuButton').onclick=toggleMobileMenu;$('drawerShade').onclick=closeMobileMenu;
-$('touchTarget').onclick=()=>{if(paused)return;world.selectNearest();renderUI();};
-$('touchSummon').onclick=()=>{if(paused)return;world.toggleSummon();motion.entries.delete('pet');renderUI();};
-$('touchCatch').onclick=()=>{if(paused)return;world.catchTarget();renderUI();};
 $('touchTalk').onclick=()=>{if(paused)return;const npc=world.nearestNpc();if(npc)openNpc(npc.id);};
 $('mobileSave').onclick=()=>{closeMobileMenu();save(true);renderUI();};
 $('mobileLoad').onclick=()=>{closeMobileMenu();$('loadButton').click();};
 $('mobileCancel').onclick=()=>{world.cancelTarget();world.path=[];pendingTalk=null;closeMobileMenu();renderUI();};
 let toastSignature='',toastUntil=0;
 function renderTouchControls(){
-  $('touchTalk').disabled=!world.nearestNpc();$('touchSummon').textContent=world.summoned?'Thu về':'Gọi ra';
-  $('touchCatch').disabled=!world.isCatchable(world.target)&&!(!world.target&&world.nearestFainted());
-  const mobile=innerWidth<=900;$('dexButton').textContent=mobile?'Pokédex':'Pokédex · P';
+  const npc=world.nearestNpc();$('touchTalk').hidden=!npc;$('touchTalk').textContent=npc?'💬 '+npc.name:'';
+  const mobile=innerWidth<=900;
   if(mobile){$('dockTitle').textContent=`${world.form().name.toUpperCase()} · CẤP ${world.team[world.active].level} · ${world.summoned?'CHẠM CHIÊU ĐỂ DÙNG':'GỌI POKÉMON ĐỂ CHIẾN ĐẤU'}`;}
   const latest=world.events.at(-1)||'';
   if(latest!==toastSignature){toastSignature=latest;toastUntil=performance.now()+3000;$('mobileToast').textContent=latest.startsWith('Tab chọn đích:')?'Giữ cần để di chuyển. Chọn đích rồi chạm chiêu để tấn công.':latest;}

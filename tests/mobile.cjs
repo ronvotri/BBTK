@@ -15,7 +15,7 @@ const OUT=path.resolve(__dirname,'../dist'),REPORTS=path.resolve(__dirname,'../t
    assert.equal(layout.width,width);assert(!layout.overflow,'Horizontal overflow '+name);
    if(mobile){
     assert.equal(Math.round(layout.stage.width),width);assert(layout.coarse);assert(await page.locator('#movePad').isVisible());
-    for(const id of ['movePad','touchTarget','touchSummon','touchCatch','touchTalk']){const r=await page.locator('#'+id).boundingBox();assert(r.x>=0&&r.y>=0&&r.x+r.width<=width+1&&r.y+r.height<=height+1,id+' outside viewport '+name);if(id!=='movePad')assert(r.height>=44);}
+    for(const id of ['movePad','autoAttackButton','touchTalk']){const r=await page.locator('#'+id).boundingBox();assert(r.x>=0&&r.y>=0&&r.x+r.width<=width+1&&r.y+r.height<=height+1,id+' outside viewport '+name);if(id!=='movePad')assert(r.height>=44);}
     const initialSteps=await page.evaluate(()=>world.steps);
     await page.locator('#touchTalk').tap();assert(await page.locator('#npcDialog').isVisible());const nr=await page.locator('#npcDialog').boundingBox();assert(nr.y>=0&&nr.y+nr.height<=height+1);await page.locator('#closeNpc').tap();await page.waitForTimeout(200);assert.equal(await page.evaluate(()=>world.steps),initialSteps,'Closing dialogue caused a ghost map tap');
     const cdp=await context.newCDPSession(page),pad=await page.locator('#movePad').boundingBox(),x=pad.x+pad.width/2+28,y=pad.y+pad.height/2;
@@ -38,7 +38,7 @@ const OUT=path.resolve(__dirname,'../dist'),REPORTS=path.resolve(__dirname,'../t
      const downloadPromise=page.waitForEvent('download');await page.locator('#mobileSave').tap();const download=await downloadPromise;assert(download.suggestedFilename().endsWith('.json'));
      const imported=await page.evaluate(()=>({...world.save(),coins:37}));await page.locator('#saveFile').setInputFiles({name:'save.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(imported))});await page.waitForFunction(()=>world.coins===37);
     }else await page.locator('#drawerShade').tap({position:{x:3,y:3}});
-    await page.locator('#menuButton').tap();await page.locator('#dexButton').tap();assert(await page.locator('#dex').isVisible());await page.locator('#dexSearch').fill('25');assert((await page.locator('#dexDetail').textContent()).includes('Pikachu'));
+    await page.locator('#dexButton').tap();assert(await page.locator('#dex').isVisible());await page.locator('#dexSearch').fill('25');assert((await page.locator('#dexDetail').textContent()).includes('Chưa mở'));await page.evaluate(()=>{world.damage({name:'pikachu',hp:1,maxHp:1,alive:true,x:world.player.x,y:world.player.y,z:world.player.z},999);dexList();});assert((await page.locator('#dexDetail').textContent()).includes('Pikachu'));
     const dr=await page.locator('#dex').boundingBox();assert(dr.x>=0&&dr.y>=0&&dr.x+dr.width<=width+1&&dr.y+dr.height<=height+1);
     await page.screenshot({path:path.join(REPORTS,name+'-pokedex.png')});await page.locator('#closeDex').tap();
     if(name==='phone-portrait'){

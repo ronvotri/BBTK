@@ -9,11 +9,11 @@ const {chromium}=require('playwright'),assert=require('assert'),path=require('pa
    const bird=world.wild.find(w=>w.name==='pidgey'&&w.z===7);await D.world.around(bird.x,bird.y,bird.z);
    const spot=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>({x:bird.x+dx,y:bird.y+dy,z:bird.z})).find(p=>world.canWalk(p.x,p.y,p.z)&&!world.occupiedNpc(p.x,p.y,p.z));check(spot,'Pidgey trainer position');
    Object.assign(world.player,spot);world.placePet();motion.clear();world.selectTarget(bird.id);const balls=world.balls;check(!world.catchTarget(()=>0)&&world.balls===balls,'Living Pokémon consumed a ball');world.damage(bird,999);world.tick(100);draw();renderUI();
-   check(world.isCatchable(bird)&&world.target===bird,'Faint target lost');check(document.getElementById('target').textContent.includes('Đã xỉu'),'No faint status');check(!document.getElementById('touchCatch').disabled,'Catch disabled for fainted Pokémon');check(document.getElementById('targetHUD').getBoundingClientRect().height<100,'Oversized target panel');
+   check(world.isCatchable(bird)&&world.target===bird,'Faint target lost');check(document.getElementById('target').textContent.includes('Đã xỉu'),'No faint status');check(!document.getElementById('touchCatch'),'Legacy catch button remains');check(document.getElementById('targetHUD').getBoundingClientRect().height<100,'Oversized target panel');
    return {trainerLook:D.trainerSheet.lookType,birdMaxHp:bird.maxHp,faintVisible:true};
   });
   fs.mkdirSync(path.resolve(__dirname,'../test-results'),{recursive:true});await page.screenshot({path:path.resolve(__dirname,'../test-results/v007-fainted.png')});
-  await page.evaluate(()=>{window.__oldRandom=Math.random;Math.random=()=>0;});await page.keyboard.press('c');assert(await page.evaluate(()=>world.captures===1&&!world.target));await page.evaluate(()=>{Math.random=window.__oldRandom;});
+  await page.evaluate(()=>{window.__oldRandom=Math.random;Math.random=()=>0;});await page.evaluate(()=>{world.assignQuickItem(0,2147);world.useQuickItem(0);save();renderUI();});assert(await page.evaluate(()=>world.captures===1&&!world.target));await page.evaluate(()=>{Math.random=window.__oldRandom;});
   const floor=await page.evaluate(async()=>{
    await D.world.around(D.start[0],D.start[1],6);let chosen=null;
    for(let radius=0;radius<30&&!chosen;radius++)for(let y=D.start[1]-radius;y<=D.start[1]+radius&&!chosen;y++)for(let x=D.start[0]-radius;x<=D.start[0]+radius;x++)if(D.tiles[BBTKCore.key(x,y,6)]?.walk&&!D.world.pack.transitions[BBTKCore.key(x,y,6)]&&!world.occupiedNpc(x,y,6)){chosen={x,y,z:6};break;}

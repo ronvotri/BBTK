@@ -48,3 +48,19 @@ Mobile tile 40/48 CSS pixel, screen() snap về pixel canvas, không bật smoot
 Settings thêm fullscreen (request trực tiếp theo cử chỉ), số v0.0.8, cập nhật SW có chấp nhận/lưu trước reload; manifest display fullscreen. Không cam kết fullscreen trên mọi iOS/browser. Không xóa save. tests/items.cjs và bag-map-browser.cjs kiểm tra count/save/cooldown/proximity, thao tác gán/dùng thật, full map đổi tầng/zoom/pause, fullscreen hoặc fallback, ellipse và pixel seams. Test emulation chưa thay thế thiết bị thật.
 
 Re-export icon: python tools/export-items.py <game-folder>. Node build không cần thư mục game gốc/Pillow.
+
+## v009 — bố cục / thao tác / đội và Pokédex
+
+Bỏ cụm touchActions bốn nút. src/hud.css tạo bố cục icon gọn, skill vuông không tên/khung ngoài; src/hud-ui.js quản lý ô bóng nhắm mục tiêu và cửa sổ bagDialog độc lập. Nút nói chuyện theo NPC gần, inspectPet theo góc nhìn dot > .8 trong hai ô, cùng hàng trên item/skill. Menu vẫn giữ team settings hỗ trợ cũ, nút party trái mở sáu slot riêng. party-ui.js có cửa sổ pokemonInfo, duyệt/select member độc lập với active; avatar mở active info. Chuyển Pokémon vẫn giữ cooldown/swap delay.
+
+collection.js bọc damage để ghi story.defeated khi sống→KO, gồm gym. dexUnlocked kế thừa story.counts[key] từ save cũ. seen hoặc sở hữu không mở UI; loài khóa chỉ hiện số/? và không lọt thông tin khi tìm theo tên/hệ. Save trước khi có count theo loài không thể suy ngược từ wins. Không sửa adapter storage của NPC Lua trong bước UI này.
+
+automation.js: autoAttack không lưu, không tự bắt/di chuyển trainer; chọn mục tiêu thường cùng tầng trong 8 ô có LOS, dùng active damage/control theo cấp/CD, basic vẫn qua engine. Trước tick kiểm tra shiny bằng flag/variant/tên trong 14 ô, hủy target/pending và tắt auto trước khi cast. Nguồn map hiện không có spawn shiny cố định; chưa port rare-shiny generation/art. Tests có fixture để xác nhận cơ chế dừng, không thêm Pokémon shiny giả vào production.
+
+Hiệu ứng bắt xuất chỉ đọc từ gốc bằng tools/export-catch-effects.py, Lua effect serverID+1 = DAT ID. assets/catch-effects.json có 4 sheet, 43/41 frame kết quả và 12-frame trainer. Animation gồm bay bóng 300ms, effect tới 4s, flourish600ms. Kết quả capture áp dụng/lưu tức thời theo luật cũ, hình vẽ là replay. Chỉ emit khi thực sự mất một bóng; living/missing/full-team không emit. UI dùng ô bóng→chạm xác; C chỉ arm ô đã gán, không còn bắt miễn chọn item.
+
+core DIRS tám hướng, pathfinder chặn góc walk/NPC/occupied; stepActor nhận chéo với duration chuẩn hóa. Motion.beginStep nhận độ trễ frame, frame loop giữ deadline thay vì cộng now mỗi bước. Không ghi runtime duration vào save player. Trainer art vẫn cardinal 4 hướng gốc. Chưa thay engine thành pixel collision/free movement.
+
+Map overview dùng bounds theo tầng và canvas đúng kích thước viewport. fit/center/pan/pinch dùng transform camera thay CSS scroll toạ độ toàn thế giới; cache hai tầng. MapFit toàn cảnh khác MapCenter focus vị trí ở zoom ít nhất1. Dữ liệu cục bộ, không network.
+
+Kiểm thử thêm assistance.cjs và hud-browser.cjs: 8 hướng, nhịp bước, dex thắng/lưu, auto pre-hit shiny stop, capture events, UI ball aiming trúng/hụt/chặn còn tỉnh, sáu slot swap, avatar/facing info, phân biệt xem/đổi, bag riêng và map vừa khung. Bộ mobile/NPC/offline tiếp tục chạy. Không coi là kiểm tra thiết bị thật hay hoàn thiện tất cả story/actions.

@@ -21,7 +21,7 @@ function openNpc(id){
       if(progress.ready){paragraph('Làm tốt lắm! Những ghi chép và người bạn mới của cháu là một khởi đầu đáng quý. Đây là phần thưởng cho chuyến khảo sát.');action('Nhận phần thưởng',()=>world.claimQuest(id));}
       else{
         paragraph(`Tiến độ: đánh bại ${progress.wins}/2 Pokémon sau khi nhận nhiệm vụ; đội có ${world.team.length}/2 Pokémon cần thiết.`);
-        paragraph('Ra vùng cỏ, chọn mục tiêu bằng Tab rồi dùng chiêu. Khi Pokémon đã xỉu và nằm trên đất, bấm C để ném Pokéball. Delia có thể hồi phục đội cho cháu, Mark bán thêm Pokéball.');
+        paragraph('Ra vùng cỏ, chọn mục tiêu bằng Tab rồi dùng chiêu. Khi Pokémon đã xỉu và nằm trên đất, gán Pokéball vào ô nhanh rồi dùng lên Pokémon. Delia có thể hồi phục đội cho cháu, Mark bán thêm Pokéball.');
         action('Đi tới vùng hoang dã',()=>{closeNpc();$('objective').click();},false,false);
       }
     }else{paragraph('Cảm ơn cháu đã hoàn thành chuyến khảo sát. Hãy tiếp tục khám phá và bổ sung những người bạn mới vào đội!');paragraph('Nhiệm vụ mở đầu đã hoàn thành. Phần cốt truyện tiếp theo sẽ được bổ sung trong bản sau.');}

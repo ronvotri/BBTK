@@ -69,13 +69,14 @@ function draw(){
   if(floors.length>1){ctx.fillStyle='rgba(125,132,143,.22)';ctx.fillRect(0,0,width/zoom,height/zoom);}
   drawFloor(p.z);
   for(const e of world.effects||[]){if(e.z!==p.z)continue;const [x,y]=screen(e.x,e.y),[sx,sy]=screen(e.from.x,e.from.y),progress=(world.clock-e.born)/(e.until-e.born);ctx.strokeStyle=COLOR[e.type]||'#cddbeb';ctx.globalAlpha=1-progress;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sx+16,sy+14);ctx.lineTo(x+16,y+14);ctx.stroke();ctx.beginPath();ctx.arc(x+16,y+16,5+progress*18,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;}
+  drawCaptureEffects();
   for(const popup of world.popups||[]){if(popup.z!==p.z)continue;const [x,y]=screen(popup.x,popup.y),t=(world.clock-popup.born)/(popup.until-popup.born);ctx.globalAlpha=1-t;ctx.font='bold 13px "Segoe UI"';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#06101c';ctx.strokeText(popup.text,x+16,y-15-t*23);ctx.fillStyle=popup.color;ctx.fillText(popup.text,x+16,y-15-t*23);ctx.globalAlpha=1;}
 }
 function makeSkills(){
   const species=world.form(),member=world.team[world.active];$('skills').innerHTML='';
   const moves=world.activeMoves();
   for(let i=0;i<Math.min(5,moves.length);i++){
-    const move=moves[i],b=document.createElement('button');b.className='skill';b.style.borderBottomColor=COLOR[move.type]||'#8799ac';b.disabled=member.level<move.lvl;b.title=`${move.move}\nCấp ${move.lvl} · Hồi ${move.cd||0}s · Tầm ${move.distance||1} ô`;
+    const move=moves[i],b=document.createElement('button');b.className='skill';b.style.borderBottomColor=COLOR[move.type]||'#8799ac';b.disabled=member.level<move.lvl;b.setAttribute('aria-label',move.move);b.title=`${move.move}\nCấp ${move.lvl} · Hồi ${move.cd||0}s · Tầm ${move.distance||1} ô`;
     b.innerHTML=`<span class="key">${i+1}</span>${move.icon?`<img src="${image(move.icon)}" alt="">`:'<span style="font-size:22px">↻</span>'}<small>${escape(move.move)}</small><span class="cd" id="cd${i}" hidden></span>`;
     b.onclick=()=>{world.cast(i);renderUI();};$('skills').append(b);
   }
@@ -90,7 +91,7 @@ function renderUI(){
   if(teamSig!==teamSignature){teamSignature=teamSig;$('team').innerHTML='';world.team.forEach((t,i)=>{const s=world.catalog[t.key],b=document.createElement('button');b.className='member'+(i===world.active?' active':'');b.innerHTML=`<img class="portrait" src="${portrait(s)}" alt=""><div style="flex:1">${escape(s.name)}<small style="display:block;color:#9db5c8">Cấp ${t.level} · HP ${Math.round(t.hp)}%</small><div class="hp"><i style="width:${t.hp}%"></i></div></div>`;b.onclick=()=>{world.choose(i);motion.entries.delete('pet');renderUI();};$('team').append(b);});}
   $('playerInfo').textContent=`HP ${Math.round(world.player.hp)}% · ${world.balls} Pokéball · ${world.coins} xu`;
   $('coords').textContent=`BBTK · ${world.player.x}, ${world.player.y} · Tầng ${world.player.z}${world.tile()?.safe?' · Khu an toàn':''}`;
-  const t=world.target;$('target').innerHTML=t&&(t.alive||world.isCatchable(t))?`<span style="color:#91afc9;font-size:11px">MỤC TIÊU</span><div style="margin-top:6px">${escape(world.catalog[t.name].name)} · ${world.isCatchable(t)?'Đã xỉu · C để bắt':world.hpPercent(t)+'% HP'}</div><div class="hp"><i style="width:${world.hpPercent(t)}%;background:#cf8878"></i></div>`:'<span style="color:#9ab0c6">Tab hoặc bấm vào Pokémon hoang dã để chọn mục tiêu.</span>';
+  const t=world.target;$('target').innerHTML=t&&(t.alive||world.isCatchable(t))?`<span style="color:#91afc9;font-size:11px">MỤC TIÊU</span><div style="margin-top:6px">${escape(world.catalog[t.name].name)} · ${world.isCatchable(t)?'Đã xỉu · dùng Pokéball':world.hpPercent(t)+'% HP'}</div><div class="hp"><i style="width:${world.hpPercent(t)}%;background:#cf8878"></i></div>`:'<span style="color:#9ab0c6">Tab hoặc bấm vào Pokémon hoang dã để chọn mục tiêu.</span>';
   $('log').innerHTML=world.events.slice(-4).map(s=>`<div>${escape(s)}</div>`).join('');
   const near=world.wild.filter(w=>w.alive&&w.z===world.player.z&&!D.tiles[BBTKCore.key(w.x,w.y,w.z)]?.safe).sort((a,b)=>world.distance(world.player,a)-world.distance(world.player,b))[0];
   $('objective').textContent=world.wins?`Đã thắng ${world.wins} trận · Đã xem ${world.seen.size} loài.`:near?`Pokémon hoang dã gần nhất: ${world.catalog[near.name].name}, cách ${world.distance(world.player,near)} ô (${near.x}, ${near.y}).`:'Khám phá bản đồ và mở Pokédex bằng P.';
@@ -106,16 +107,16 @@ function save(download=false){
 }
 function dexList(){
   const query=$('dexSearch').value.toLowerCase().trim(),type=$('dexType').value;
-  const found=D.species.filter(s=>(!type||s.type1===type||s.type2===type)&&(!query||s.key.includes(query)||String(s.id)===query.replace('#','')));
-  $('dexCount').textContent=`${found.length} / 151 loài`;$('dexList').innerHTML='';
-  for(const s of found){const b=document.createElement('button');b.innerHTML=`<img class="portrait" src="${portrait(s)}" alt=""><span>#${String(s.id).padStart(3,'0')}<br>${escape(s.name)}</span>`;b.onclick=()=>dexDetail(s.key);$('dexList').append(b);}
+  const found=D.species.filter(s=>(!type||(world.dexUnlocked(s.key)&&(s.type1===type||s.type2===type)))&&(!query||(world.dexUnlocked(s.key)&&s.key.includes(query))||String(s.id)===query.replace('#','')));
+  $('dexCount').textContent=`${D.species.filter(s=>world.dexUnlocked(s.key)).length} / 151 đã mở`;$('dexList').innerHTML='';
+  for(const s of found){const b=document.createElement('button');b.innerHTML=world.dexUnlocked(s.key)?`<img class="portrait" src="${portrait(s)}" alt=""><span>#${String(s.id).padStart(3,'0')}<br>${escape(s.name)}</span>`:`<span class="lockedPortrait">?</span><span>#${String(s.id).padStart(3,'0')}<br>Chưa mở</span>`;b.onclick=()=>dexDetail(s.key);$('dexList').append(b);}
   if(found.length)dexDetail(found.some(s=>s.key===selectedDex)?selectedDex:found[0].key);else $('dexDetail').textContent='Không có kết quả. Hãy thử tên hoặc hệ khác.';
 }
 function dexDetail(key){
-  selectedDex=key;const s=world.catalog[key],dex=s.dex;
+  selectedDex=key;const s=world.catalog[key],dex=s.dex;if(!world.dexUnlocked(key)){$('dexDetail').innerHTML='<h2>#'+String(s.id).padStart(3,'0')+' · Chưa mở</h2><p>Hạ Pokémon này để mở dữ liệu Pokédex.</p>';return;}
   $('dexDetail').innerHTML=`<img src="${portrait(s)}" alt=""><h2>#${String(s.id).padStart(3,'0')} ${escape(s.name)}</h2><span style="color:#8acbd9">${escape(TYPE[s.type1]||s.type1)}${s.type2!=='none'?' / '+escape(TYPE[s.type2]||s.type2):''}</span><h4>CHỈ SỐ CƠ BẢN</h4><table><tr><th>HP</th><th>ATK</th><th>DEF</th><th>SP.ATK</th><th>SP.DEF</th><th>SPEED</th></tr><tr>${[s.hp,s.atk,s.def,s.spatk,s.spdef,s.speed].map(n=>`<td>${n}</td>`).join('')}</tr></table><h4>ĐẶC ĐIỂM</h4><p>${escape(dex.info)}</p><h4>TIẾN HÓA</h4><p>${escape(dex.evolve).replace(/\n/g,'<br>')}</p><h4>CHIÊU THỨC</h4>${s.key==='ditto'?'<p>Transform: biến hình theo mục tiêu. Bản thử nhận bộ chiêu của loài đã biến thành.</p>':`<table><tr><th>Chiêu</th><th>Cấp</th><th>Hồi</th><th>Hệ</th></tr>${s.moves.map(m=>`<tr><td>${escape(m.move)}</td><td>${m.lvl}</td><td>${m.cd}s</td><td>${escape(TYPE[m.type]||m.type)}</td></tr>`).join('')}</table>`}<h4>KỸ NĂNG NGOÀI TRẬN</h4><p>${escape(dex.hm).replace(/\n/g,' · ')}</p>`;
 }
-function openDex(){closeMobileMenu();if($('npcDialog').open)closeNpc();keys.clear();paused=true;resetTouch();dexList();$('dex').showModal();}
+function openDex(){closeParty();closePokemonInfo();closeBag();closeMobileMenu();if($('npcDialog').open)closeNpc();keys.clear();paused=true;resetTouch();dexList();$('dex').showModal();}
 function closeDex(){$('dex').close();syncOverlayPause();}
 function frame(now){
   const dt=last?Math.min(100,now-last):16;last=now;
@@ -124,8 +125,8 @@ function frame(now){
     if(now>=walkAt){
       let dx=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0),dy=(keys.has('s')||keys.has('arrowdown')?1:0)-(keys.has('w')||keys.has('arrowup')?1:0);
       if(!dx&&!dy){const touch=touchMovement();dx=touch.dx;dy=touch.dy;}
-      if(dx||dy){world.path=[];pendingTalk=null;world.move(dx,dy);walkAt=now+(dx&&dy?205:145);}
-      else if(world.path.length){const [x,y]=world.path.shift();world.move(Math.sign(x-world.player.x),Math.sign(y-world.player.y));walkAt=now+145;}
+      if(dx||dy){world.path=[];pendingTalk=null;if(now-walkAt>210)walkAt=now;motion.sample('player',world.player,world.clock);if(world.move(dx,dy))motion.beginStep('player',world.player,world.clock,now-walkAt);walkAt+=145*Math.hypot(dx,dy);}
+      else if(world.path.length){const [x,y]=world.path.shift();if(now-walkAt>210)walkAt=now;motion.sample('player',world.player,world.clock);if(world.move(Math.sign(x-world.player.x),Math.sign(y-world.player.y)))motion.beginStep('player',world.player,world.clock,now-walkAt);walkAt+=world.player.stepDuration||145;}
     }
     finishTownNavigation();
     if(now>saveAt){saveAt=now+5000;save();}
@@ -133,23 +134,25 @@ function frame(now){
   draw();if(now>uiAt){uiAt=now+100;renderUI();}requestAnimationFrame(frame);
 }
 document.addEventListener('keydown',e=>{
-  if(paused){if(e.key==='Escape'){e.preventDefault();if($('npcDialog').open)closeNpc();else if($('dex').open)closeDex();else if($('itemPicker').open)closeItemPicker();else if($('worldMap').open)closeWorldMap();else closeMobileMenu();}return;}
+  if(paused){if(e.key==='Escape'){e.preventDefault();if($('npcDialog').open)closeNpc();else if($('dex').open)closeDex();else if($('partyDialog').open)closeParty();else if($('pokemonInfo').open)closePokemonInfo();else if($('bagDialog').open)closeBag();else if($('itemPicker').open)closeItemPicker();else if($('worldMap').open)closeWorldMap();else closeMobileMenu();}return;}
   const k=e.key.toLowerCase();
   if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){e.preventDefault();keys.add(k);return;}
   if(e.repeat)return;
-  if(k==='e'){e.preventDefault();const npc=world.nearestNpc();if(npc)openNpc(npc.id);else world.message('Đến gần NPC rồi bấm E để trò chuyện.');}else if(k==='p'){e.preventDefault();openDex();}else if(k==='escape'){e.preventDefault();world.cancelTarget();world.path=[];pendingTalk=null;world.message('Đã bỏ mục tiêu.');}else if(k===' '){e.preventDefault();world.toggleSummon();}else if(k==='tab'){e.preventDefault();world.selectNearest();}else if(k==='c'){world.catchTarget();}else if(/^f([1-9]|1[0-2])$/.test(k)){e.preventDefault();world.cast(Number(k.slice(1))-1);}else if(/^[0-9]$/.test(k)){e.preventDefault();world.cast(k==='0'?9:Number(k)-1);}
+  if(k==='e'){e.preventDefault();const npc=world.nearestNpc();if(npc)openNpc(npc.id);else world.message('Đến gần NPC rồi bấm E để trò chuyện.');}else if(k==='p'){e.preventDefault();openDex();}else if(k==='escape'){e.preventDefault();armedBallSlot=null;world.setAutoAttack(false);world.cancelTarget();world.path=[];pendingTalk=null;world.message('Đã bỏ mục tiêu.');}else if(k===' '){e.preventDefault();world.toggleSummon();}else if(k==='tab'){e.preventDefault();world.selectNearest();}else if(k==='c'){const slot=world.itemsState().quickSlots.findIndex(id=>D.itemCatalog[id]?.kind==='ball');if(slot>=0)armBall(slot);else world.message('Gán Pokéball vào ô vật phẩm trước khi bắt.');}else if(/^f([1-9]|1[0-2])$/.test(k)){e.preventDefault();world.cast(Number(k.slice(1))-1);}else if(/^[0-9]$/.test(k)){e.preventDefault();world.cast(k==='0'?9:Number(k)-1);}
   renderUI();
 });
 document.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 window.addEventListener('blur',()=>keys.clear());window.addEventListener('beforeunload',()=>save());window.addEventListener('resize',resize);
 canvas.addEventListener('click',e=>{
-  if(paused)return;const r=canvas.getBoundingClientRect(),x=Math.floor(((e.clientX-r.left)/zoom-centerX)/32)+world.player.x,y=Math.floor(((e.clientY-r.top)/zoom-centerY)/32)+world.player.y;
+  if(paused)return;const r=canvas.getBoundingClientRect(),x=Math.floor(((e.clientX-r.left)/zoom-centerX)/32+viewPlayer.x),y=Math.floor(((e.clientY-r.top)/zoom-centerY)/32+viewPlayer.y);
+  if(armedBallSlot!==null){const target=world.wild.find(w=>(w.alive||world.isCatchable(w))&&w.x===x&&w.y===y&&w.z===world.player.z);if(target){if(target.alive){world.message('Pokémon còn tỉnh. Hãy đánh xỉu trước khi ném bóng.');renderUI();return;}world.selectTarget(target.id);const before=world.balls;world.useQuickItem(armedBallSlot);if(world.balls<before)armedBallSlot=null;save();renderUI();}else world.message('Chạm Pokémon đã xỉu để ném bóng.');return;}
+  if(world.summoned&&x===world.pet.x&&y===world.pet.y){openPokemonInfo();return;}
   pendingTalk=null;const npc=world.npcs.find(n=>n.x===x&&n.y===y&&n.z===world.player.z);if(npc){navigateNpc(npc.id);return;}
   const target=world.wild.find(w=>(w.alive||world.isCatchable(w))&&w.x===x&&w.y===y&&w.z===world.player.z);
   if(target)world.selectTarget(target.id);else{world.path=world.findPath(x,y);if(!world.path.length)world.message('Không tìm được lối đi tới ô đó.');}renderUI();
 });
 $('dexButton').onclick=openDex;$('closeDex').onclick=closeDex;$('dex').addEventListener('cancel',e=>{e.preventDefault();closeDex();});
-$('dexSearch').oninput=dexList;$('dexType').onchange=dexList;$('catchButton').onclick=()=>{world.catchTarget();renderUI();};
+$('dexSearch').oninput=dexList;$('dexType').onchange=dexList;
 $('saveButton').onclick=()=>{save(true);renderUI();};$('loadButton').onclick=()=>$('saveFile').click();
 $('saveFile').onchange=async e=>{
   const file=e.target.files[0];if(!file)return;
@@ -169,6 +172,7 @@ $('objective').onclick=()=>{
   else world.message('Không tìm được đường tới Pokémon gần đây.');renderUI();
 };
 const sheetPromises=[];
+for(const [key,meta]of Object.entries(D.catchEffects||{}))sheetPromises.push(new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{spriteImages['capture:'+key]=im;resolve();};im.onerror=reject;im.src=meta.src;}));
 for(const [key,meta]of Object.entries(D.images))if(meta.src)sheetPromises.push(new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{spriteImages['art:'+key]=im;resolve();};im.onerror=reject;im.src=meta.src;}));
 for(const npc of D.npcs||[])sheetPromises.push(new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{spriteImages['npc:'+npc.id]=im;resolve();};im.onerror=reject;im.src=npc.src;}));
 if(D.trainerSheet)sheetPromises.push(new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{trainerImage=im;resolve();};im.onerror=reject;im.src=D.trainerSheet.src;}));
@@ -182,8 +186,8 @@ Promise.all([Promise.all(sheetPromises),Promise.all(D.atlases.map(src=>new Promi
     try{
       if(!canvas.width||!$('skills').children.length)throw Error('canvas/skills');
       document.dispatchEvent(new KeyboardEvent('keydown',{key:'p'}));if(!$('dex').open)throw Error('dex keyboard');
-      $('dexSearch').value='25';$('dexSearch').dispatchEvent(new Event('input'));if(!$('dexDetail').textContent.includes('Pikachu')||$('dexList').children.length!==1)throw Error('dex search');
-      $('dexSearch').value='ditto';$('dexSearch').dispatchEvent(new Event('input'));if(!$('dexDetail').textContent.includes('Transform'))throw Error('ditto dex');
+      $('dexSearch').value='25';$('dexSearch').dispatchEvent(new Event('input'));if(!$('dexDetail').textContent.includes('Chưa mở')||$('dexList').children.length!==1)throw Error('dex search');
+      $('dexSearch').value='132';$('dexSearch').dispatchEvent(new Event('input'));if(!$('dexDetail').textContent.includes('Chưa mở'))throw Error('ditto dex');
       closeDex();const before=world.summoned;document.dispatchEvent(new KeyboardEvent('keydown',{key:' '}));if(world.summoned===before)throw Error('summon keyboard');world.toggleSummon();
       const savedState=JSON.stringify(world.save());save();if(localStorage.getItem(STORAGE)!==savedState)throw Error('local save');
       document.body.dataset.qa='passed';
@@ -242,7 +246,7 @@ Promise.all([Promise.all(sheetPromises),Promise.all(D.atlases.map(src=>new Promi
         townRoute('delia');world.team[world.active].hp=Math.min(90,world.team[world.active].hp);openNpc('delia');clickAction('Hồi phục');if(world.team.some(t=>t.hp<100))throw Error('Full-team heal');press('Escape');
       }
       const capture=encounter();world.cancelTarget();world.selectTarget(capture.id);
-      const savedRandom=Math.random;try{Math.random=()=>0;$('catchButton').click();}finally{Math.random=savedRandom;}
+      const savedRandom=Math.random;try{Math.random=()=>0;world.catchTarget();}finally{Math.random=savedRandom;}
       if(world.team.length!==2||!world.questProgress().ready)throw Error('Capture/quest progress');
       townRoute('mark');const coinsBefore=world.coins,ballsBefore=world.balls;clickAction('Mua 1');if(world.coins!==coinsBefore-5||world.balls!==ballsBefore+1)throw Error('Shop price');press('Escape');
       townRoute('oak');const rewardCoins=world.coins;clickAction('Nhận phần thưởng');if(world.quest.state!=='claimed'||world.coins!==rewardCoins+100||world.claimQuest())throw Error('Reward once');

@@ -1,0 +1,40 @@
+let inspectedMember=0;
+function closeParty(){if($('partyDialog').open)$('partyDialog').close();syncOverlayPause();}
+function closePokemonInfo(){if($('pokemonInfo').open)$('pokemonInfo').close();syncOverlayPause();}
+function closeOwnedWindows(){closeBag();closeParty();closePokemonInfo();closeMobileMenu();if($('dex').open)closeDex();if($('npcDialog').open)closeNpc();if($('worldMap').open)closeWorldMap();if($('itemPicker').open)closeItemPicker();armedBallSlot=null;}
+function summonMember(index){
+ if(index!==world.active&&!world.choose(index)){renderUI();return false;}
+ if(!world.summoned)world.toggleSummon();motion.entries.delete('pet');save();closeParty();closePokemonInfo();renderUI();return true;
+}
+function openParty(){
+ closeOwnedWindows();$('partyList').replaceChildren();
+ for(let i=0;i<6;i++){
+  const row=document.createElement('div');row.className='partyRow';const member=world.team[i],button=document.createElement('button');button.className='partyMember';button.dataset.member=i;
+  if(member){const s=world.catalog[member.key];button.innerHTML=`<img src="${portrait(s)}" alt=""><span><b>${escape(s.name)}</b><small>Cấp ${member.level} · HP ${Math.ceil(member.hp)}%${i===world.active?' · Đang chọn':''}</small></span>`;button.onclick=()=>summonMember(i);row.append(button);const info=document.createElement('button');info.className='partyInfo';info.textContent='i';info.setAttribute('aria-label','Thông tin '+s.name);info.onclick=()=>openPokemonInfo(i);row.append(info);}
+  else{button.textContent='Ô '+(i+1)+' · Trống';button.disabled=true;row.append(button);}$('partyList').append(row);
+ }
+ $('partyDialog').showModal();syncOverlayPause();
+}
+function renderPokemonInfo(){
+ const member=world.team[inspectedMember],s=world.catalog[member.key],profile=BBTKCombat.profile(s);$('infoPortrait').src=portrait(s);$('infoName').textContent=s.name;
+ $('infoSummary').textContent=`Cấp ${member.level} · HP ${Math.ceil(member.hp)}% · EXP ${member.xp}/${member.level*20}`;
+ $('infoTypes').textContent=[s.type1,s.type2].filter(t=>t&&t!=='none').map(t=>TYPE[t]||t).join(' / ');
+ $('infoStats').innerHTML='<h3>Chỉ số cơ bản của loài</h3><div class="statGrid">'+[['HP',s.hp],['ATK',s.atk],['DEF',s.def],['SP.ATK',s.spatk],['SP.DEF',s.spdef],['SPEED',s.speed]].map(([k,v])=>`<span>${k}<b>${v}</b></span>`).join('')+'</div>';
+ $('infoMoves').innerHTML='<h3>Chiêu kích hoạt</h3>'+profile.active.map(m=>`<p>${escape(m.move)} <small>· Cấp ${m.lvl} · ${m.cd}s${member.level<m.lvl?' · Chưa mở':''}</small></p>`).join('')+'<h3>Bị động</h3>'+profile.passive.map(m=>`<p>${escape(m.move)} <small>· Cấp ${m.lvl}${member.level<m.lvl?' · Chưa mở':''}</small></p>`).join('');
+ $('infoMember').replaceChildren();world.team.forEach((m,i)=>{const o=document.createElement('option');o.value=i;o.textContent=(i+1)+'. '+world.catalog[m.key].name;$('infoMember').append(o);});$('infoMember').value=inspectedMember;
+ $('infoSummon').textContent=inspectedMember===world.active&&world.summoned?'Đang đồng hành':'Gọi Pokémon này';$('infoSummon').disabled=inspectedMember===world.active&&world.summoned;
+}
+function openPokemonInfo(index=world.active){if(!world.team[index])return;closeOwnedWindows();inspectedMember=index;renderPokemonInfo();$('pokemonInfo').showModal();syncOverlayPause();}
+function facingOwnPokemon(){
+ if(!world.summoned||world.distance(world.player,world.pet)>2||world.distance(world.player,world.pet)===0||!world.lineOfSight(world.player,world.pet))return false;
+ const vectors=[[0,1],[1,1],[1,0],[1,-1],[0,-1],[-1,-1],[-1,0],[-1,1]],v=vectors[world.player.facing8??[4,2,0,6][world.player.dir]],dx=world.pet.x-world.player.x,dy=world.pet.y-world.player.y;
+ return (v[0]*dx+v[1]*dy)/(Math.hypot(...v)*Math.hypot(dx,dy))>.8;
+}
+$('partyButton').onclick=openParty;$('partyButton').innerHTML='<img src="'+D.itemCatalog[2147].src+'" alt="">';$('closeParty').onclick=closeParty;$('closePokemonInfo').onclick=closePokemonInfo;
+$('infoMember').onchange=()=>{inspectedMember=Number($('infoMember').value);renderPokemonInfo();};$('infoPrevious').onclick=()=>{inspectedMember=(inspectedMember+world.team.length-1)%world.team.length;renderPokemonInfo();};$('infoNext').onclick=()=>{inspectedMember=(inspectedMember+1)%world.team.length;renderPokemonInfo();};$('infoSummon').onclick=()=>summonMember(inspectedMember);
+for(const [id,close]of [['partyDialog',closeParty],['pokemonInfo',closePokemonInfo]])$(id).addEventListener('cancel',e=>{e.preventDefault();close();});
+$('allyHUD').onclick=()=>openPokemonInfo();$('allyHUD').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openPokemonInfo();}};
+$('inspectPet').onclick=()=>openPokemonInfo();
+const collectionHUD=renderCompactHUD;renderCompactHUD=function(){collectionHUD();const facing=facingOwnPokemon();$('inspectPet').hidden=!facing||armedBallSlot!==null;if(facing)$('touchTalk').hidden=true;};
+const menuBeforeParty=openMenu;openMenu=function(panel='pokemon'){closeParty();closePokemonInfo();menuBeforeParty(panel);};
+const bagBeforeParty=openBag;openBag=function(){closeParty();closePokemonInfo();bagBeforeParty();};$('bagButton').onclick=openBag;

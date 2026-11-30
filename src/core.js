@@ -2,7 +2,7 @@
 (function(root){
   'use strict';
   const key=(x,y,z)=>`${x},${y},${z}`,clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
-  const DIRS=[[0,-1],[1,0],[0,1],[-1,0]];
+  const DIRS=[[0,-1],[1,0],[0,1],[-1,0],[1,-1],[1,1],[-1,1],[-1,-1]];
   function face(actor,dx,dy){
     if(!dx&&!dy)return;
     actor.facing8=dy<0?(dx<0?5:dx>0?3:4):dy>0?(dx<0?7:dx>0?1:0):(dx>0?2:6);
@@ -14,6 +14,7 @@
       const p=saved?.player,valid=p&&Number.isInteger(p.x)&&Number.isInteger(p.y)&&Number.isInteger(p.z)&&this.canWalk(p.x,p.y,p.z);
       this.player=valid?{x:p.x,y:p.y,z:p.z,dir:clamp(Number.isInteger(p.dir)?p.dir:2,0,3),hp:clamp(Number(p.hp)||100,1,100)}:{x:data.start[0],y:data.start[1],z:data.start[2],dir:2,hp:100};
       this.player.facing8=valid&&Number.isInteger(p.facing8)?clamp(p.facing8,0,7):[4,2,0,6][this.player.dir];
+      Object.defineProperty(this.player,'stepDuration',{value:145,writable:true,enumerable:false});
       if(this.occupiedNpc(this.player.x,this.player.y,this.player.z))for(const [dx,dy]of DIRS)if(this.canWalk(this.player.x+dx,this.player.y+dy,this.player.z)&&!this.occupiedNpc(this.player.x+dx,this.player.y+dy,this.player.z)){this.player.x+=dx;this.player.y+=dy;break;}
       const team=Array.isArray(saved?.team)?saved.team.filter(t=>this.catalog[t.key]).slice(0,6):[];
       this.team=team.length?team.map(t=>({key:t.key,level:clamp(Math.floor(Number(t.level)||10),1,100),xp:Math.max(0,Number(t.xp)||0),hp:clamp(Number(t.hp)||100,1,100),recharge:t.recharge&&typeof t.recharge==="object"?t.recharge:{}})):[{key:'pikachu',level:10,xp:0,hp:100}];
@@ -26,7 +27,7 @@
       this.random=Math.random;
       this.wild=data.spawns.filter(s=>this.catalog[s.name]).map((s,i)=>{const c=this.catalog[s.name],maxHp=clamp(Math.round((c.hp||45)*.72+(c.def||40)*.12+12),30,140);return {...s,homeX:s.x,homeY:s.y,id:i,maxHp,hp:maxHp,alive:true,fainted:false,respawn:0,attackAt:0,stepAt:0,wanderAt:1000+(i%7)*230,dir:2};});
       this.story=saved?.story&&typeof saved.story==='object'&&!Array.isArray(saved.story)?JSON.parse(JSON.stringify(saved.story)):null;
-      this.message('Đánh Pokémon hoang dã xỉu rồi bấm C để bắt · 1–5 dùng chiêu.');
+      this.message('Đánh xỉu rồi dùng ô Pokéball để bắt · 1–5 dùng chiêu.');
     }
     canWalk(x,y,z){return !!this.data.tiles[key(x,y,z)]?.walk;}
     occupiedNpc(x,y,z){return this.npcs?.some(n=>n.x===x&&n.y===y&&n.z===z)||false;}
@@ -47,7 +48,7 @@
       if((!dx&&!dy)||Math.abs(dx)>1||Math.abs(dy)>1)return false;
       const p=this.player,x=p.x+dx,y=p.y+dy;face(p,dx,dy);
       if(!this.canWalk(x,y,p.z)||this.occupiedNpc(x,y,p.z)||this.wild?.some(w=>w.alive&&w.x===x&&w.y===y&&w.z===p.z)||(dx&&dy&&(!this.canWalk(p.x+dx,p.y,p.z)||!this.canWalk(p.x,p.y+dy,p.z))))return false;
-      p.x=x;p.y=y;this.steps++;return true;
+      p.stepDuration=145*Math.hypot(dx,dy);p.x=x;p.y=y;this.steps++;return true;
     }
     lineOfSight(a,b){
       if(a.z!==b.z)return false;
@@ -70,7 +71,7 @@
       for(let head=0;head<queue.length&&head<limit;head++){
         const [cx,cy]=queue[head],current=key(cx,cy,z);
         if(goalTest?goalTest(cx,cy):cx===x&&cy===y){const result=[];let at=current;while(parents.get(at)){const [px,py]=at.split(',').map(Number);result.push([px,py]);at=parents.get(at);}return result.reverse();}
-        for(const [dx,dy]of DIRS){const nx=cx+dx,ny=cy+dy,k=key(nx,ny,z);if(!parents.has(k)&&!occupied.has(k)&&this.canWalk(nx,ny,z)&&(from.homeX===undefined||Math.max(Math.abs(nx-from.homeX),Math.abs(ny-from.homeY))<=10)){parents.set(k,current);queue.push([nx,ny]);}}
+        for(const [dx,dy]of DIRS){const nx=cx+dx,ny=cy+dy,k=key(nx,ny,z);if(dx&&dy&&(!this.canWalk(cx+dx,cy,z)||!this.canWalk(cx,cy+dy,z)||occupied.has(key(cx+dx,cy,z))||occupied.has(key(cx,cy+dy,z))))continue;if(!parents.has(k)&&!occupied.has(k)&&this.canWalk(nx,ny,z)&&(from.homeX===undefined||Math.max(Math.abs(nx-from.homeX),Math.abs(ny-from.homeY))<=10)){parents.set(k,current);queue.push([nx,ny]);}}
       }
       return [];
     }
@@ -83,7 +84,7 @@
     cancelTarget(){this.target=null;this.pendingCast=null;}
     selectNearest(){const target=this.nearest()||this.nearestFainted();if(target)this.selectTarget(target.id);else this.message('Chưa có Pokémon hoang dã ở gần.');return target;}
     cast(index){
-      if(this.isCatchable(this.target)){this.message('Pokémon đã xỉu. Bấm C hoặc nút Bắt để ném Pokéball.');return false;}
+      if(this.isCatchable(this.target)){this.message('Pokémon đã xỉu. Gán Pokéball vào ô vật phẩm rồi dùng lên Pokémon.');return false;}
       if(!this.summoned){this.message('Hãy gọi Pokémon bằng Space trước.');return false;}
       if(this.form().key!=='ditto'){
         const move=this.form().moves[index];if(!move)return false;
@@ -116,14 +117,17 @@
       this.effects.push({from:{...this.pet},x:target.x,y:target.y,z:target.z,type,born:this.clock,until:this.clock+450});
       if(target.hp===0){
         target.alive=false;target.fainted=!target.gym;target.faintUntil=target.gym?0:this.clock+45000;target.respawn=this.clock+60000;target.attackAt=0;this.pendingCast=null;this.wins++;this.coins=clamp(this.coins+5,0,999999);
-        const member=this.team[this.active];member.xp+=20;this.message(this.catalog[target.name].name+(target.gym?' đã bị đánh bại.':' đã xỉu · bấm C để bắt trong 45 giây.')+' +20 EXP.');
+        const member=this.team[this.active];member.xp+=20;this.message(this.catalog[target.name].name+(target.gym?' đã bị đánh bại.':' đã xỉu · dùng Pokéball trong 45 giây.')+' +20 EXP.');
         if(member.xp>=member.level*20){member.xp-=member.level*20;member.level++;this.message('Pokémon lên cấp '+member.level+'!');}
       }
     }
     stepActor(actor,path){
       if(!path.length)return false;const [x,y]=path[0];
-      if(!this.canWalk(x,y,actor.z)||this.occupiedNpc(x,y,actor.z)||Math.abs(x-actor.x)+Math.abs(y-actor.y)!==1)return false;
-      face(actor,x-actor.x,y-actor.y);actor.x=x;actor.y=y;return true;
+      const dx=x-actor.x,dy=y-actor.y;
+      if(!this.canWalk(x,y,actor.z)||this.occupiedNpc(x,y,actor.z)||Math.max(Math.abs(dx),Math.abs(dy))!==1||(dx&&dy&&(!this.canWalk(actor.x+dx,actor.y,actor.z)||!this.canWalk(actor.x,actor.y+dy,actor.z)||this.occupiedNpc(actor.x+dx,actor.y,actor.z)||this.occupiedNpc(actor.x,actor.y+dy,actor.z))))return false;
+      actor.stepDuration=(actor===this.pet?145:actor.stepDuration||145)*Math.hypot(dx,dy);
+      if(actor===this.pet)this.nextPetStep=this.clock+actor.stepDuration;else actor.stepAt=Math.max(actor.stepAt||0,this.clock+actor.stepDuration);
+      face(actor,dx,dy);actor.x=x;actor.y=y;return true;
     }
     tickPet(){
       if(!this.summoned)return;

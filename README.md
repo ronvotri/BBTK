@@ -1,6 +1,18 @@
-# BBTK — Web offline v0.0.8
+# BBTK — Web offline v0.0.9
 
 Bản chuyển đổi chơi đơn, vẫn đang hoàn thiện. Game chạy trong trình duyệt, không server game hoặc tài khoản. Cloudflare Pages là đích hosting; một bộ ZIP đầy đủ cũng mở được bằng file `index.html`.
+
+## v009 — HUD gọn, đội Pokémon và Pokédex khám phá
+
+- Túi là cửa sổ độc lập; thanh trên có icon túi/Pokédex/hành trình/cài đặt (cài đặt gộp trong Menu ở màn hẹp). Skill chỉ có icon vuông, bỏ khung lớn và tên chiêu thường trực.
+- Bỏ cụm bốn nút chọn đích/thu về/bắt/nói chuyện. Chạm ô Pokéball đã gán rồi chạm Pokémon đã xỉu để ném; bóng không tự chọn xác gần nhất trong luồng UI. C chỉ chọn ô bóng đã gán, không bắt trực tiếp.
+- Dùng lại hiệu ứng gốc server IDs 3/4 (43/41 frame) và 195/196; có ném bóng, bắt trúng/bắt hụt. Không mất bóng hoặc tấn công nhầm khi dùng lên Pokémon còn tỉnh. Kết quả lưu ngay, hoạt ảnh minh họa chạy khoảng 4 giây.
+- Nút nói chuyện chỉ xuất hiện gần NPC, ở hàng phía trên vật phẩm/skill. Nút Tự đánh dùng chiêu có hồi, không tự đi người chơi hoặc tự bắt. Phát hiện Pokémon có cờ/tên shiny trong 14 ô cùng tầng thì tắt và hủy lệnh đánh trước lượt tiếp. Chưa thêm hệ thống sinh shiny ngẫu nhiên hoặc sprite shiny mới.
+- Tìm đường, cần cảm ứng và bàn phím đều hỗ trợ 8 hướng, không cắt góc tường; thời gian đi chéo theo căn 2. Giữ nhịp bước và bù thời gian frame để giảm dừng hình ở ranh ô. Trainer gốc vẫn có 4 hướng hình vẽ.
+- Bản đồ lớn lấy bounds riêng từng tầng, tự vừa và căn giữa; kéo/pinch/zoom, Toàn cảnh và Về vị trí. Không còn khung canvas khổng lồ lệch trong vùng cuộn.
+- Nút Pokéball bên trái mở 6 ô Pokémon để đổi/gọi. Chạm avatar hoặc nút hiện khi đứng đối diện Pokémon của mình để xem thông tin, cấp/HP/EXP/chỉ số cơ bản/chiêu và duyệt các Pokémon khác. Xem thông tin không đổi Pokémon ra sân.
+- Pokédex khóa từng loài bằng dấu ? cho đến khi hạ loài đó. Nhìn thấy hoặc sở hữu không tự mở. Lưu cờ thắng theo loài, kế thừa số lần hạ đã ghi trong save cũ; không suy đoán loài đã hạ chỉ từ tổng wins.
+- Đã kiểm tra tự động logic, lưu game, thao tác cảm ứng và hình vẽ; chưa kiểm tra điện thoại thật hoặc hoàn tất toàn bộ gameplay cũ.
 
 ## v008 — Pokébag và màn hình mobile
 
