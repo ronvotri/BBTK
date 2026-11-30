@@ -14,7 +14,7 @@ function image(key){
   const c=document.createElement('canvas');c.width=m.w;c.height=m.h;c.getContext('2d').drawImage(atlases[m.atlas],m.x,m.y,m.w,m.h,0,0,m.w,m.h);
   return portraitCache[key]=c.toDataURL('image/png');
 }
-function art(key,x,y){const m=D.images[key];if(!m)return;if(m.src){const im=spriteImages['art:'+key];if(im)ctx.drawImage(im,x+32-m.w-m.dx,y+32-m.h-m.dy,m.w,m.h);}else ctx.drawImage(atlases[m.atlas],m.x,m.y,m.w,m.h,x+32-m.w-m.dx,y+32-m.h-m.dy,m.w,m.h);}
+function art(key,x,y){const m=D.images[key];if(!m)return;const im=m.src?spriteImages['art:'+key]:atlases[m.atlas];if(!im)return;ctx.save();ctx.setTransform(1,0,0,1,0,0);const dx=Math.round((x+32-m.w-m.dx)*zoom),dy=Math.round((y+32-m.h-m.dy)*zoom),w=Math.round(m.w*zoom),h=Math.round(m.h*zoom);if(m.src)ctx.drawImage(im,dx,dy,w,h);else ctx.drawImage(im,m.x,m.y,m.w,m.h,dx,dy,w,h);ctx.restore();}
 function screen(x,y,z=world.player.z){const offset=z-world.player.z;return [Math.round(((x+offset-viewPlayer.x)*32+centerX)*zoom)/zoom,Math.round(((y+offset-viewPlayer.y)*32+centerY)*zoom)/zoom];}
 function portrait(species){
   const key='pmd:'+species.id;if(portraitCache[key])return portraitCache[key];
@@ -57,7 +57,7 @@ function draw(){
   const drawFloor=(floor,muted=false)=>{
     const offset=floor-p.z,depth=[];
     for(let y=p.y-offset-ry;y<=p.y-offset+ry;y++)for(let x=p.x-offset-rx;x<=p.x-offset+rx;x++){
-      const tile=D.tiles[BBTKCore.key(x,y,floor)];if(!tile)continue;const [sx,sy]=screen(x,y,floor);
+      const tile=world.tileAt(x,y,floor);if(!tile)continue;const [sx,sy]=screen(x,y,floor);
       tile.art.forEach((key,index)=>{if(!D.images[key])return;if(D.images[key].ground)art(key,sx,sy);else depth.push({y:y*32+31,x,order:index,draw:()=>art(key,sx,sy)});});
     }
     const addCreature=(actor,species,label,hp,color,selected,id)=>{const pos=actor.fainted?actor:id==='player'?viewPlayer:motion.sample(id,actor,world.clock);depth.push({y:pos.y*32+31,x:pos.x,order:100,draw:()=>drawCreature(actor,species,label,hp,color,selected,id,muted)});};
@@ -107,7 +107,7 @@ function save(download=false){
 }
 function dexList(){
   const query=$('dexSearch').value.toLowerCase().trim(),type=$('dexType').value;
-  const found=D.species.filter(s=>(!type||(world.dexUnlocked(s.key)&&(s.type1===type||s.type2===type)))&&(!query||(world.dexUnlocked(s.key)&&s.key.includes(query))||String(s.id)===query.replace('#','')));
+  const found=D.species.filter(s=>($('dexFound').getAttribute('aria-pressed')!=='true'||world.dexUnlocked(s.key))&&(!type||(world.dexUnlocked(s.key)&&(s.type1===type||s.type2===type)))&&(!query||(world.dexUnlocked(s.key)&&s.key.includes(query))||String(s.id)===query.replace('#','')));
   $('dexCount').textContent=`${D.species.filter(s=>world.dexUnlocked(s.key)).length} / 151 đã mở`;$('dexList').innerHTML='';
   for(const s of found){const b=document.createElement('button');b.innerHTML=world.dexUnlocked(s.key)?`<img class="portrait" src="${portrait(s)}" alt=""><span>#${String(s.id).padStart(3,'0')}<br>${escape(s.name)}</span>`:`<span class="lockedPortrait">?</span><span>#${String(s.id).padStart(3,'0')}<br>Chưa mở</span>`;b.onclick=()=>dexDetail(s.key);$('dexList').append(b);}
   if(found.length)dexDetail(found.some(s=>s.key===selectedDex)?selectedDex:found[0].key);else $('dexDetail').textContent='Không có kết quả. Hãy thử tên hoặc hệ khác.';
@@ -138,13 +138,15 @@ document.addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();
   if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){e.preventDefault();keys.add(k);return;}
   if(e.repeat)return;
-  if(k==='e'){e.preventDefault();interactContext();}else if(k==='p'){e.preventDefault();openDex();}else if(k==='escape'){e.preventDefault();armedBallSlot=null;world.setAutoAttack(false);world.cancelTarget();world.path=[];pendingTalk=null;world.message('Đã bỏ mục tiêu.');}else if(k===' '){e.preventDefault();world.toggleSummon();}else if(k==='tab'){e.preventDefault();world.selectNearest();}else if(k==='c'){const slot=world.itemsState().quickSlots.findIndex(id=>D.itemCatalog[id]?.kind==='ball');if(slot>=0)armBall(slot);else world.message('Gán Pokéball vào ô vật phẩm trước khi bắt.');}else if(/^f([1-9]|1[0-2])$/.test(k)){e.preventDefault();world.cast(Number(k.slice(1))-1);}else if(/^[0-9]$/.test(k)){e.preventDefault();world.cast(k==='0'?9:Number(k)-1);}
+  if(k==='e'){e.preventDefault();interactContext();}else if(k==='p'){e.preventDefault();openDex();}else if(k==='escape'){e.preventDefault();armedBallSlot=null;world.setAutoAttack(false);world.cancelTarget();world.path=[];pendingTalk=null;world.message('Đã bỏ mục tiêu.');}else if(k===' '){e.preventDefault();world.toggleSummon();}else if(k==='tab'){e.preventDefault();world.selectNearest();}else if(k==='c'){const slot=world.itemsState().quickSlots.findIndex(id=>D.itemCatalog[id]?.kind==='ball');if(slot>=0)armBall(slot);else world.message('Gán Pokéball vào ô vật phẩm trước khi bắt.');}else if(/^f([1-9]|1[0-2])$/.test(k)){e.preventDefault();world.cast(Number(k.slice(1))-1);}else if(/^[1-6]$/.test(k)){e.preventDefault();world.cast(k==='0'?9:Number(k)-1);}
   renderUI();
 });
 document.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 window.addEventListener('blur',()=>keys.clear());window.addEventListener('beforeunload',()=>save());window.addEventListener('resize',resize);
 canvas.addEventListener('click',e=>{
   if(paused)return;const r=canvas.getBoundingClientRect(),x=Math.floor((((e.clientX-r.left)*canvas.width/r.width)/zoom-centerX)/32+viewPlayer.x),y=Math.floor((((e.clientY-r.top)*canvas.height/r.height)/zoom-centerY)/32+viewPlayer.y);
+  if(otherArmed){world.orderPet(x,y);otherArmed=false;save();renderUI();return;}
+  if(world.useStairAt(x,y)){return;}
   if(armedBallSlot!==null){const target=world.wild.find(w=>(w.alive||world.isCatchable(w))&&w.x===x&&w.y===y&&w.z===world.player.z);if(target){if(target.alive){world.message('Pokémon còn tỉnh. Hãy đánh xỉu trước khi ném bóng.');renderUI();return;}world.selectTarget(target.id);const ballId=world.itemsState().quickSlots[armedBallSlot],before=world.itemCount(ballId);world.useQuickItem(armedBallSlot);if(world.itemCount(ballId)<before)armedBallSlot=null;save();renderUI();}else world.message('Chạm Pokémon đã xỉu để ném bóng.');return;}
   if(world.summoned&&x===world.pet.x&&y===world.pet.y){openPokemonInfo();return;}
   pendingTalk=null;pendingPc=null;const pc=world.pcAt(x,y,world.player.z);if(pc){navigatePC(pc);return;}const npc=world.npcs.find(n=>n.x===x&&n.y===y&&n.z===world.player.z);if(npc){navigateNpc(npc.id);return;}

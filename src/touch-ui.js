@@ -3,7 +3,7 @@ const TOUCH_DIRECTIONS=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]];
 const touchState={dx:0,dy:0,pointerId:null};
 function touchMovement(){return paused?{dx:0,dy:0}:touchState;}
 function resetTouch(){touchState.dx=touchState.dy=0;touchState.pointerId=null;$('moveKnob').style.transform='translate(0px,0px)';}
-function syncOverlayPause(){paused=$('dex').open||$('npcDialog').open||$('itemPicker').open||$('worldMap').open||$('bagDialog').open||$('partyDialog').open||$('pokemonInfo').open||$('shopDialog').open||$('pcDialog').open||mobileMenuOpen;keys.clear();resetTouch();}
+function syncOverlayPause(){paused=!!$('donateDialog')?.open||$('dex').open||$('npcDialog').open||$('itemPicker').open||$('worldMap').open||$('bagDialog').open||$('partyDialog').open||$('pokemonInfo').open||$('shopDialog').open||$('pcDialog').open||mobileMenuOpen;keys.clear();resetTouch();}
 function closeMobileMenu(){mobileMenuOpen=false;document.body.classList.remove('menu-open');$('menuButton').setAttribute('aria-expanded','false');syncOverlayPause();}
 function toggleMobileMenu(){mobileMenuOpen=!mobileMenuOpen;document.body.classList.toggle('menu-open',mobileMenuOpen);$('menuButton').setAttribute('aria-expanded',String(mobileMenuOpen));syncOverlayPause();}
 function updateJoystick(clientX,clientY){

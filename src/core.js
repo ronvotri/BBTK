@@ -12,6 +12,7 @@
   class World {
     constructor(data,saved){
       this.data=data;this.catalog=Object.fromEntries(data.species.map(s=>[s.key,s]));this.clock=0;this.events=[];this.target=null;this.npcs=(data.npcs||[]).map(n=>({...n}));
+      this.story=saved?.story&&typeof saved.story==='object'&&!Array.isArray(saved.story)?JSON.parse(JSON.stringify(saved.story)):null;
       const p=saved?.player,valid=p&&Number.isInteger(p.x)&&Number.isInteger(p.y)&&Number.isInteger(p.z)&&this.canWalk(p.x,p.y,p.z);
       this.player=valid?{x:p.x,y:p.y,z:p.z,dir:clamp(Number.isInteger(p.dir)?p.dir:2,0,3),hp:clamp(Number(p.hp)||100,1,100)}:{x:data.start[0],y:data.start[1],z:data.start[2],dir:2,hp:100};
       this.player.facing8=valid&&Number.isInteger(p.facing8)?clamp(p.facing8,0,7):[4,2,0,6][this.player.dir];
@@ -27,13 +28,13 @@
       const q=saved?.quest;this.quest={state:['active','claimed'].includes(q?.state)?q.state:'new',baselineWins:int(q?.baselineWins,this.wins)};
       this.random=Math.random;
       this.wild=data.spawns.filter(s=>this.catalog[s.name]).map((s,i)=>{const c=this.catalog[s.name],maxHp=clamp(Math.round((c.hp||45)*.72+(c.def||40)*.12+12),30,140);return {...s,homeX:s.x,homeY:s.y,id:i,maxHp,hp:maxHp,alive:true,fainted:false,respawn:0,attackAt:0,stepAt:0,wanderAt:1000+(i%7)*230,dir:2};});
-      this.story=saved?.story&&typeof saved.story==='object'&&!Array.isArray(saved.story)?JSON.parse(JSON.stringify(saved.story)):null;
       this.message('Đánh xỉu rồi dùng ô Pokéball để bắt · 1–6 dùng chiêu.');
     }
-    canWalk(x,y,z){return !!this.data.tiles[key(x,y,z)]?.walk;}
+    tileAt(x,y,z){return this.data.tiles[key(x,y,z)];}
+    canWalk(x,y,z){return !!this.tileAt(x,y,z)?.walk;}
     occupiedNpc(x,y,z){return this.npcs?.some(n=>n.x===x&&n.y===y&&n.z===z)||false;}
-    safe(actor){return !!this.data.tiles[key(actor.x,actor.y,actor.z)]?.safe;}
-    tile(){return this.data.tiles[key(this.player.x,this.player.y,this.player.z)];}
+    safe(actor){return !!this.tileAt(actor.x,actor.y,actor.z)?.safe;}
+    tile(){return this.tileAt(this.player.x,this.player.y,this.player.z);}
     species(){return this.catalog[this.team[this.active].key];}
     form(){return this.catalog[this.transform]||this.species();}
     hpPercent(actor){return clamp(Math.ceil(actor.hp/(actor.maxHp||100)*100),0,100);}
@@ -58,8 +59,8 @@
         if(x===b.x&&y===b.y)return true;
         const twice=2*err,ox=x,oy=y;
         if(twice>=dy){err+=dy;x+=sx;}if(twice<=dx){err+=dx;y+=sy;}
-        if(x!==ox&&y!==oy&&(this.data.tiles[key(x,oy,a.z)]?.solid||this.data.tiles[key(ox,y,a.z)]?.solid))return false;
-        const tile=this.data.tiles[key(x,y,a.z)];if(!tile||tile.solid)return false;
+        if(x!==ox&&y!==oy&&(this.tileAt(x,oy,a.z)?.solid||this.tileAt(ox,y,a.z)?.solid))return false;
+        const tile=this.tileAt(x,y,a.z);if(!tile||tile.solid)return false;
       }
       return false;
     }

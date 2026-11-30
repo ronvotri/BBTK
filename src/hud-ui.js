@@ -19,7 +19,7 @@ $('autoAttackButton').onclick=()=>{armedBallSlot=null;if(!world.autoAttack&&(wor
 $('summonButton').onclick=()=>{if(world.autoAttack)world.setAutoAttack(false);world.toggleSummon();motion.entries.delete('pet');renderUI();};
 const contextualNpc=openNpc;openNpc=function(id){if(world.autoAttack)world.setAutoAttack(false);armedBallSlot=null;return contextualNpc(id);};
 const cleanHUD=renderCompactHUD;renderCompactHUD=function(){
- cleanHUD();$('autoAttackButton').setAttribute('aria-pressed',String(!!world.autoAttack));$('autoAttackButton').textContent=world.autoAttack?'⚔ Đang tự đánh':'⚔ Tự đánh';
+ cleanHUD();$('autoAttackButton').setAttribute('aria-pressed',String(!!world.autoAttack));$('autoAttackButton').title=world.autoAttack?'Tắt tự đánh':'Bật tự đánh';
  $('cancelBall').hidden=armedBallSlot===null;$('autoAttackButton').hidden=armedBallSlot!==null;canvas.classList.toggle('aiming',armedBallSlot!==null);if(armedBallSlot!==null)$('touchTalk').hidden=true;
  quickButtons.forEach((b,i)=>b.classList.toggle('armed',i===armedBallSlot));$('summonButton').textContent=world.summoned?'Thu Pokémon về':'Gọi Pokémon ra';
 };

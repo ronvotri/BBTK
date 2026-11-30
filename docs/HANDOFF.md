@@ -1,10 +1,10 @@
-# Bàn giao BBTK v011 — PC, shop, loot và UI sáng
+# Bàn giao BBTK v012 — Other, UI theo hệ và danh mục chuyển nguồn
 
 Working copy: `work/BBTK-web`. Không chỉnh D:/3rd bbtk lvl hoặc E:/PokeXGames.
 
 ## Đã làm
 
-HUD gọn cho PC/mobile, 5 active tối đa và passive có giới hạn; giữ cooldown theo Pokémon/dạng và save v1. Dữ liệu đầy đủ 1.153.893 ô, 16 tầng, 83 NPC gốc, 3.097 spawn, spatial paging 32×32. Thêm Eltie bị thiếu spawn bằng outfit gốc, vị trí mới gần Oak. Nạp NPC Lua cục bộ; kiểm tra Eltie/Shiko/Brock và rollback. Build gồm HTML + asset content-hash dưới 25 MiB/file. Offline website bằng service worker.
+HUD gọn cho PC/mobile, 6 active tối đa và passive có giới hạn; giữ cooldown theo Pokémon/dạng và save v1. Dữ liệu đầy đủ 1.153.893 ô, 16 tầng, 83 NPC gốc, 3.097 spawn, spatial paging 32×32. Thêm Eltie bị thiếu spawn bằng outfit gốc, vị trí mới gần Oak. Nạp NPC Lua cục bộ; kiểm tra Eltie/Shiko/Brock và rollback. Build gồm HTML + asset content-hash dưới 25 MiB/file. Offline website bằng service worker.
 
 ## Kiểm chứng
 
@@ -98,3 +98,16 @@ NPC: bỏ free-text form và nút Trò chuyện theo cốt truyện gốc. Oak d
 Viewport: services-ui.js cập nhật --ui-width/height/left/top theo visualViewport resize/scroll, coarse pointer + landscape/narrow/short classes. Stage/header/dialog/popup theo vùng nhìn thật; các slot co theo cùng size. Wide touch >900 cũng có position/inset/capture joystick/knob đúng, không dựa riêng CSS media mobile. Click map bù tỉ lệ backing canvas/CSS khi viewport lẻ. light.css nạp cuối chuyển bề mặt sang grayscale/dark text; map/creature art và semantic HP giữ màu. PC landscape grid2column để không cắt footer; popup/dialog vẫn scroll nội dung khi cần.
 
 Tests services.cjs và services-browser.cjs kiểm tra capture con7/Great stack lúc Pokéball0, reloadbox/cooldown/member invariant, last-member/proximity guards, transactions/price/icons/caps, receipts/burst queue, source PC floor6 thật, paging31, UI buy/sell và footer bounds; DPR3/zoom1.35/rotate/960/1180, wide joystick thực sự làm người chơi di chuyển. Toàn bộ bộ kiểm tra trước tiếp tục chạy. Chưa có thiết bị thật, full world story hoặc cân bằng hoàn chỉnh.
+
+
+## v012 — hoàn tất góp ý UI / Other / home PC
+
+Màu trắng chủ đạo + điểm nhấn theo hệ Pokémon; bag/dex/journal/settings có màu chức năng. Full map opacity **.70** theo đính chính cuối của chủ dự án, loot toast .76. Auto attack chỉ SVG, giữ aria/title và shiny guard. Six combat slots + Other riêng, sáu item slots. Other chọn Cut/Rock Smash theo dex.hm hoặc đưa pet đến đất trống/hold/lure. Đọc đúng object nguồn (2767→6216,1285→2257), native effects119/154, hồi15s có giữ an toàn khi actor đứng trên ô; story.fieldChanges lưu thời gian còn lại qua save. Không chuyển item có aid/uid. Fly/Surf/Ride/Dig/Headbutt chưa làm; xem SOURCE-PORT.md.
+
+Thêm use-ladder1386 tại1008,1012,7→1008,1013,6 theo ladder stair.lua; đường xuống đã có sẵn1008,1012,6→1008,1012,7. PC tại nhà1002,1015,6; giữ3PC lab Oak. Tests dùng tọa độ/map thật, đi lên/xuống và PC proximity.
+
+Tên PWA/HTML/Apple: **Bửu Bối Thần Kỳ**. Icon ImageGen mới có master,192/512PWA,180Apple,64favicon; tên file versioned v012 và manifest query cache. Settings có icon/tên, Discord chủ dự án và donate modal với bank detail đúng nội dung được chủ dự án cung cấp; chỉ nút copy chủ động, không gọi thanh toán. Không xóa localStorage/save.
+
+Bảng Pokémon mở rộng theo viewport, màn ngang chia2cột có scroll riêng cho moves/stats. Dex có nút Đã tìm thấy, dùng cùng điều kiện defeat-unlock, không tự mở con mới/chưa hạ. HUD trái dùng cùng inset8–16px thay env notch không giới hạn. Art map vẽ trên pixel canvas nguyên để tránh khe đen ở fractional zoom; test seam/camera giữ pass. Cần chủ dự án xác nhận lại trên điện thoại thật.
+
+Kiểm thử thêm tests/field.cjs, brand-browser.cjs; npm test và npm run test:browser bao gồm cả phần mới. Kiểm kê nguồn có hash: docs/generated/source-port.json; kế hoạch/gap table SOURCE-PORT.md. Đã import map/sprite không đồng nghĩa đã chuyển toàn bộ game/cốt truyện.

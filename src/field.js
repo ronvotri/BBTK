@@ -1,0 +1,40 @@
+/* Other is an environmental order, separate from the six combat slots. */
+(function(root){
+ const W=root.BBTKCore.World,K=root.BBTKCore.key;
+ const tile=W.prototype.tileAt;
+ W.prototype.fieldChanges=function(){this.story=this.story||{};return this.story.fieldChanges||(this.story.fieldChanges={});};
+ W.prototype.tileAt=function(x,y,z){const base=tile.call(this,x,y,z),id=K(x,y,z),change=this.story?.fieldChanges?.[id],target=this.data.fieldActions?.targets[id];return base&&change>0&&target?{...base,...target}:base;};
+ W.prototype.fieldTarget=function(x,y,z){const id=K(x,y,z);return !this.story?.fieldChanges?.[id]?this.data.fieldActions?.targets[id]:null;};
+ W.prototype.orderPet=function(x,y,z=this.player.z){
+  if(!this.summoned||this.team[this.active].hp<=0||this.gymBattle||!Number.isInteger(x)||!Number.isInteger(y)||this.distance(this.player,{x,y,z})>8){this.message('Gọi Pokémon và chọn điểm trong 8 ô trên cùng tầng.');return false;}
+  const object=this.fieldTarget(x,y,z),action=object&&this.data.fieldActions.actions[object.clientId];
+  if(action&&!String(this.form().dex?.hm||'').split(/\r?\n/).map(s=>s.trim()).includes(action.ability)){this.message(this.form().name+' không có '+action.ability+'.');return false;}
+  const goal=(a,b)=>action?this.distance({x:a,y:b,z},{x,y,z})===1&&(!(a!==x&&b!==y)||(this.canWalk(a,y,z)&&this.canWalk(x,b,z))):this.canWalk(a,b,z)&&a===x&&b===y;
+  if(!action&&(!this.canWalk(x,y,z)||this.occupiedNpc(x,y,z)||this.wild.some(w=>w.alive&&w.x===x&&w.y===y&&w.z===z))){this.message('Hãy chọn đất trống, cây có thể cắt hoặc đá có thể phá.');return false;}
+  const route=this.findPathFrom(this.pet,x,y,z,4000,goal);if(!goal(this.pet.x,this.pet.y)&&!route.length){this.message('Pokémon chưa tìm được lối đến đó.');return false;}
+  if(this.autoAttack)this.setAutoAttack(false);this.cancelTarget();this.petOrder={x,y,z,action,goal};this.message(action?this.form().name+' đang đến dùng '+action.ability+'.':'Đã ra lệnh Pokémon đến điểm được chọn.');return true;
+ };
+ const tickPet=W.prototype.tickPet;
+ W.prototype.tickPet=function(){
+  const o=this.petOrder;if(!o)return tickPet.call(this);
+  if(!this.summoned||this.team[this.active].hp<=0||this.distance(this.player,o)>12||this.pet.z!==o.z){this.petOrder=null;return tickPet.call(this);}
+  if(!o.goal(this.pet.x,this.pet.y)){if(this.clock>=this.nextPetStep){const path=this.findPathFrom(this.pet,o.x,o.y,o.z,4000,o.goal);if(!path.length||!this.stepActor(this.pet,path)){this.petOrder=null;this.message('Đường của Pokémon bị chặn.');}}return;}
+  if(o.action){
+   const id=K(o.x,o.y,o.z);this.fieldChanges()[id]=15000;this.actionUntil=this.clock+650;this.actionMove={target:true};
+   this.fieldEffects=this.fieldEffects||[];this.fieldEffects.push({x:o.x,y:o.y,z:o.z,ability:o.action.ability,born:this.clock,until:this.clock+800});
+   this.message(this.form().name+' dùng '+o.action.ability+'.');this.petOrder=null;
+  }else if(!this.safe(this.player)&&!this.safe(this.pet))for(const wild of this.wild)if(wild.alive&&!wild.gym&&!this.safe(wild)&&this.distance(this.pet,wild)<=2&&this.lineOfSight(this.pet,wild)&&!wild.attackAt)wild.attackAt=this.clock+900;
+ };
+ const tick=W.prototype.tick;
+ W.prototype.tick=function(ms){
+  const dt=Math.max(0,Math.min(250,ms));for(const [id,remaining]of Object.entries(this.story?.fieldChanges||{})){
+   const [x,y,z]=id.split(',').map(Number),occupied=[this.player,...(this.summoned?[this.pet]:[]),...this.wild.filter(w=>w.alive)].some(a=>a.x===x&&a.y===y&&a.z===z);
+   if(remaining<=dt&&!occupied)delete this.story.fieldChanges[id];else this.story.fieldChanges[id]=Math.max(occupied?500:0,remaining-dt);
+  }
+  tick.call(this,ms);if(this.fieldEffects)this.fieldEffects=this.fieldEffects.filter(e=>e.until>this.clock);
+ };
+ for(const name of ['cancelTarget','selectTarget','cast']){const original=W.prototype[name];W.prototype[name]=function(...args){this.petOrder=null;return original.apply(this,args);};}
+ W.prototype.useStairAt=function(x,y,z=this.player.z){const stair=this.data.fieldActions?.stairs[K(x,y,z)];if(!stair||this.distance(this.player,{x,y,z})>1||this.travelling)return false;this.path=[];return this.travelThrough(stair.destination);};
+ const move=W.prototype.move;
+ W.prototype.move=function(dx,dy){if(Math.max(Math.abs(dx),Math.abs(dy))!==1)return false;const p=this.player;if(!(dx&&dy)&&this.useStairAt(p.x+dx,p.y+dy,p.z))return true;return move.call(this,dx,dy);};
+})(typeof globalThis!=='undefined'?globalThis:this);

@@ -1,0 +1,20 @@
+let otherArmed=false;
+const svgIcon=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';
+$('otherButton').innerHTML=svgIcon('M9 12V4a1.5 1.5 0 0 1 3 0v7-3a1.5 1.5 0 0 1 3 0v3-1a1.5 1.5 0 0 1 3 0v2a1.5 1.5 0 0 1 3 0v4c0 4-3 6-6 6h-2c-2 0-3-1-4-3l-4-5a1.7 1.7 0 0 1 2-2l2 2');
+$('autoAttackButton').innerHTML=svgIcon('m5 3 11 11m-1 2 4 4m-5-1 5-5M19 3 8 14m1 2-4 4m5-1-5-5M4 3h3M17 3h3');
+$('autoAttackButton').setAttribute('aria-label','Bật hoặc tắt tự động đánh');
+$('otherButton').onclick=()=>{otherArmed=!otherArmed;armedBallSlot=null;if(otherArmed){world.setAutoAttack(false);world.message('Other: chọn cây, đá hoặc đất trống để ra lệnh Pokémon.');}renderUI();};
+const oldArmBall=armBall;armBall=function(slot){otherArmed=false;oldArmBall(slot);};
+const typePalette={grass:['#348b69','#e5f5eb'],fire:['#c15d46','#fff0e9'],water:['#417eb0','#e7f2fd'],electric:['#9b7619','#fff6d9'],bug:['#708b36','#f0f6df'],poison:['#9560a7','#f5eafa'],psychic:['#b9517c','#fcebf3'],ice:['#438d96','#e8f8f8'],fighting:['#b6694c','#fbede4'],rock:['#8f7750','#f4eddf'],ground:['#a77b43','#f9efd9'],ghost:['#79639e','#efebf9'],dragon:['#6860ac','#efecff'],dark:['#696578','#eeedf3'],steel:['#637f85','#eaf2f3'],flying:['#688bab','#edf4fb'],fairy:['#b36f9d','#fbeef7'],normal:['#8b8176','#f4f0eb']};
+function applyType(element,species){if(!element)return;const [accent,soft]=typePalette[species?.type1]||typePalette.normal;element.style.setProperty('--type-accent',accent);element.style.setProperty('--type-soft',soft);}
+const themedInfo=renderPokemonInfo;renderPokemonInfo=function(){themedInfo();applyType($('pokemonInfo'),world.catalog[world.team[inspectedMember].key]);};
+const themedDex=dexDetail;dexDetail=function(key){themedDex(key);applyType($('dexDetail'),world.dexUnlocked(key)?world.catalog[key]:null);};
+const themedDexList=dexList;dexList=function(){themedDexList();for(const b of $('dexList').children){const id=Number(b.textContent.match(/#(\d+)/)?.[1]);const s=D.species.find(s=>s.id===id);if(s&&world.dexUnlocked(s.key))applyType(b,s);}};
+$('dexFound').onclick=()=>{$('dexFound').setAttribute('aria-pressed',String($('dexFound').getAttribute('aria-pressed')!=='true'));dexList();};
+const brandHUD=renderCompactHUD;renderCompactHUD=function(){brandHUD();if(paused)otherArmed=false;applyType(document.documentElement,world.form());$('otherButton').setAttribute('aria-pressed',String(otherArmed));canvas.classList.toggle('ordering',otherArmed);};
+function closeDonate(){if($('donateDialog').open)$('donateDialog').close();syncOverlayPause();}
+$('donateButton').onclick=()=>{closeOwnedWindows();$('donateDialog').showModal();syncOverlayPause();};$('closeDonate').onclick=closeDonate;$('donateDialog').addEventListener('cancel',e=>{e.preventDefault();closeDonate();});
+$('copyDonation').onclick=async()=>{try{await navigator.clipboard.writeText('0161000887445');$('copyDonationStatus').textContent='Đã sao chép số tài khoản.';}catch{$('copyDonationStatus').textContent='Số tài khoản: 0161000887445';}};
+const brandCloseWindows=closeOwnedWindows;closeOwnedWindows=function(){closeDonate();otherArmed=false;brandCloseWindows();};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){otherArmed=false;closeDonate();}if(e.key==='7'&&!paused&&!e.repeat&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){otherArmed=!otherArmed;armedBallSlot=null;world.setAutoAttack(false);renderUI();}});
+const captureWithField=drawCaptureEffects;drawCaptureEffects=function(){captureWithField();for(const e of world.fieldEffects||[]){if(e.z!==world.player.z)continue;const meta=D.fieldActions.effects[e.ability],im=spriteImages['capture:field:'+e.ability];if(!meta||!im)continue;const [x,y]=screen(e.x,e.y,e.z),frame=Math.min(meta.frames-1,Math.floor((world.clock-e.born)/800*meta.frames));ctx.drawImage(im,frame*meta.w,0,meta.w,meta.h,x+32-meta.w,y+32-meta.h,meta.w,meta.h);}};
