@@ -13,7 +13,7 @@ const {chromium}=require('playwright'),assert=require('assert'),path=require('pa
   await page.locator('#menuButton').tap();await page.locator('[data-tab="bag"]').tap();await page.waitForFunction(()=>$('bagGrid').childElementCount>=2);
   assert(await page.locator('.bagItem[data-item="2274"] img').isVisible());await page.locator('.bagItem[data-item="2274"]').tap();assert((await page.locator('#bagDetail').textContent()).includes('Số lượng: 2'));
   fs.mkdirSync(path.resolve(__dirname,'../test-results'),{recursive:true});await page.screenshot({path:path.resolve(__dirname,'../test-results/v008-pokebag-mobile.png')});
-  await page.locator('[data-tab="settings"]').tap();await page.locator('#fullscreenButton').tap();assert(await page.evaluate(()=>!!document.fullscreenElement||$('fullscreenStatus').textContent.includes('chưa cho')));if(await page.evaluate(()=>!!document.fullscreenElement))await page.locator('#fullscreenButton').tap();
+  await page.locator('[data-tab="settings"]').tap();await page.locator('#fullscreenButton').tap();await page.waitForFunction(()=>!!document.fullscreenElement||document.getElementById('fullscreenStatus').textContent.includes('chưa cho'));assert(await page.evaluate(()=>!!document.fullscreenElement||$('fullscreenStatus').textContent.includes('chưa cho')));if(await page.evaluate(()=>!!document.fullscreenElement)){await page.locator('#fullscreenButton').tap();await page.waitForFunction(()=>!document.fullscreenElement);}
   await page.locator('#closeMenu').tap();await page.locator('#miniMapButton').tap();assert(await page.evaluate(()=>paused&&$('worldMap').open));
   await page.waitForFunction(()=>$('mapStatus').textContent.includes('Vị trí của bạn'),{},{timeout:60000});assert(await page.evaluate(()=>$('fullMap').width>500&&mapBitmaps.size===1));
   await page.locator('#mapZoomIn').tap();assert(await page.evaluate(()=>mapScale>.35));await page.screenshot({path:path.resolve(__dirname,'../test-results/v008-full-map.png')});
@@ -30,7 +30,3 @@ const {chromium}=require('playwright'),assert=require('assert'),path=require('pa
   console.log('PASS mobile Pokébag/picker/quick-use persistence, fullscreen or supported fallback, full-map floors/zoom/center/pause and seam-free fractional camera:',JSON.stringify(seam));
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});
-
-
-
-
