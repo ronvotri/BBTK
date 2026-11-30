@@ -14,7 +14,7 @@ function unpack(name){
  return {bytes,encoded};
 }
 const data=unpack('data'),world=unpack('world');
-const browserData=JSON.parse(data.bytes.toString('utf8').trim().replace(/^const GAME_DATA=/,'').replace(/;$/,''));browserData.tiles={};browserData.spawns=[];browserData.trainerSheet=JSON.parse(read('assets/player-sprites.json')).male;
+const browserData=JSON.parse(data.bytes.toString('utf8').trim().replace(/^const GAME_DATA=/,'').replace(/;$/,''));browserData.itemCatalog=JSON.parse(read('assets/items.json'));browserData.tiles={};browserData.spawns=[];browserData.trainerSheet=JSON.parse(read('assets/player-sprites.json')).male;
 const browserBytes=Buffer.from('const GAME_DATA='+JSON.stringify(browserData)+';');
 fs.writeFileSync(path.join(root,'assets/data.js'),data.bytes);
 const output=path.join(root,'dist');fs.mkdirSync(output,{recursive:true});
@@ -25,10 +25,10 @@ fs.writeFileSync(path.join(output,worldName),'const WORLD_PACK_GZIP='+JSON.strin
 const vendorName='fengari-web.0.1.4.js';fs.copyFileSync(path.join(root,'vendor/fengari/fengari-web.js'),path.join(output,vendorName));
 const restored='const RESTORED_NPCS='+read('assets/restored-npcs.json')+';\n';
 const rules='const STORY_RULES='+read('assets/story-rules.json')+';\n';
-const core=restored+rules+['core.js','combat.js','world.js','story.js','motion.js'].map(f=>read('src/'+f)).join('\n');
-const app=['app.js','journey-ui.js','touch-ui.js','compact-ui.js','story-ui.js'].map(f=>read('src/'+f)).join('\n');
+const core=restored+rules+['core.js','combat.js','world.js','story.js','items.js','motion.js'].map(f=>read('src/'+f)).join('\n');
+const app=['app.js','journey-ui.js','touch-ui.js','compact-ui.js','story-ui.js','bag-ui.js','map-ui.js','platform-ui.js'].map(f=>read('src/'+f)).join('\n');
 const inline=code=>'<script>\n'+code.replace(/<\/script/gi,'<\\/script')+'\n</script>';
-let page=read('src/page.html').replace('</style>',read('src/mobile.css')+'\n'+read('src/compact.css')+'</style>');
+let page=read('src/page.html').replace('</style>',read('src/mobile.css')+'\n'+read('src/compact.css')+'\n'+read('src/expansion.css')+'</style>');
 page=page.replace('<!--DATA-->','<script src="'+dataName+'"></script>').replace('<!--WORLD-->','<script src="'+worldName+'"></script>').replace('<!--CORE-->','<script src="'+vendorName+'"></script>'+inline(core));
 function bootstrap(source){return `(async()=>{try{let saved=null;try{saved=JSON.parse(localStorage.getItem('pokebbtk-standalone-v001')||'null')}catch{}await BBTKWorld.prepare(GAME_DATA,WORLD_PACK_GZIP,saved?.player);const app=document.createElement('script');app.textContent=${JSON.stringify(source)};document.body.append(app);}catch(error){document.getElementById('loading').textContent='Không nạp được game: '+error.message;console.error(error);}})();`;}
 const production=app.replace(/\/\* QA_START \*\/[\s\S]*?\/\* QA_END \*\//,'');
@@ -36,10 +36,12 @@ const html=page.replace('<!--APP-->',inline(bootstrap(production)));fs.writeFile
 if(process.argv.includes('--qa'))fs.writeFileSync(path.join(output,'qa.html'),page.replace('<!--APP-->',inline(bootstrap(app))));
 for(const name of ['CREDITS.md','NOTICE-PKMSVV.txt'])fs.copyFileSync(path.join(root,name),path.join(output,name));
 fs.copyFileSync(path.join(root,'vendor/fengari/LICENSE'),path.join(output,'FENGARI-LICENSE.txt'));
-const precache=['./','./index.html','./'+dataName,'./'+worldName,'./'+vendorName];
+fs.copyFileSync(path.join(root,'assets/app-icon.png'),path.join(output,'app-icon.png'));
+fs.writeFileSync(path.join(output,'app.webmanifest'),JSON.stringify({name:'BBTK — Hành trình Pokémon',short_name:'BBTK',start_url:'./',scope:'./',display:'fullscreen',background_color:'#14283b',theme_color:'#14283b',icons:[{src:'app-icon.png',sizes:'192x192',type:'image/png'}]}));
+const precache=['./','./index.html','./'+dataName,'./'+worldName,'./'+vendorName,'./app.webmanifest','./app-icon.png'];
 const version=hash(html).slice(0,16);
-fs.writeFileSync(path.join(output,'sw.js'),`const CACHE='bbtk-${version}',FILES=${JSON.stringify(precache)};self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES))));self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('bbtk-')&&key!==CACHE).map(key=>caches.delete(key))))));self.addEventListener('fetch',event=>{if(event.request.method!=='GET'||new URL(event.request.url).origin!==self.location.origin)return;event.respondWith(event.request.mode==='navigate'?fetch(event.request).catch(()=>caches.match('./index.html')):caches.match(event.request).then(cached=>cached||fetch(event.request)));});`);
-fs.writeFileSync(path.join(output,'_headers'),'/index.html\n  Cache-Control: no-cache\n/sw.js\n  Cache-Control: no-cache\n/data.*.js\n  Cache-Control: public, max-age=31536000, immutable\n/world.*.js\n  Cache-Control: public, max-age=31536000, immutable\n');
+fs.writeFileSync(path.join(output,'sw.js'),`const CACHE='bbtk-${version}',FILES=${JSON.stringify(precache)};self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES))));self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('bbtk-')&&key!==CACHE).map(key=>caches.delete(key))))));self.addEventListener('message',event=>{if(event.data?.type==='SKIP_WAITING')self.skipWaiting();});self.addEventListener('fetch',event=>{if(event.request.method!=='GET'||new URL(event.request.url).origin!==self.location.origin)return;event.respondWith(event.request.mode==='navigate'?fetch(event.request).catch(()=>caches.match('./index.html')):caches.match(event.request).then(cached=>cached||fetch(event.request)));});`);
+fs.writeFileSync(path.join(output,'_headers'),'/\n  Cache-Control: no-cache\n/index.html\n  Cache-Control: no-cache\n/sw.js\n  Cache-Control: no-cache\n/data.*.js\n  Cache-Control: public, max-age=31536000, immutable\n/world.*.js\n  Cache-Control: public, max-age=31536000, immutable\n');
 const files=fs.readdirSync(output).filter(name=>/\.(html|js)$/.test(name));
 for(const name of files)if(fs.statSync(path.join(output,name)).size>25*1024*1024)throw Error('Cloudflare 25 MiB limit: '+name);
 console.log('Built full-world offline web bundle. '+files.map(f=>f+': '+fs.statSync(path.join(output,f)).size+' bytes').join(', '));

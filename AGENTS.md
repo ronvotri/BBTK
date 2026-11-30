@@ -11,3 +11,6 @@
 - Preserve the owner's KO-first capture flow: wild Pokémon remain visibly fainted on the map and can only be caught after defeat. Never silently restore catching living Pokémon.
 - Default trainer walks without a mount; use the original default trainer art rather than outfit 128 (Arcanine rider).
 - Upper floors show loaded lower floors with a light gray tint; avoid restoring a solid black backdrop outside the current room.
+- Keep five translucent circular quick-item slots separate from five combat skills; use the same real bag counts and persist assignments in save v1.
+- Living and fainted Pokémon share the same ground shadow. Preserve integer output tile pixels and snapped camera projection on mobile.
+- Minimap opens the local full terrain map. Fullscreen is an explicit Settings action; never force it at startup or reload mid-combat for updates.

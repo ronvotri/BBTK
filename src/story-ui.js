@@ -31,8 +31,7 @@ async function showOriginalDialogue(npc){
 const compactHUD=renderCompactHUD;
 renderCompactHUD=function(){
  compactHUD();
- const items=Object.entries(world.storyState().inventory).filter(([,count])=>count>0);
- $('bagInfo').textContent=`${world.balls} Pokéball · ${world.coins} xu`+(items.length?'\n'+items.map(([id,count])=>(D.world.pack.itemNames[id]||'Vật phẩm '+id)+' × '+count).join('\n'):'');
+ $('bagInfo').textContent=`${world.balls} Pokéball · ${world.coins} xu`;
  if(mobileMenuOpen&&currentPanel==='journey'){
   const state=$('originalProgress')||document.createElement('p');state.id='originalProgress';state.className='storyProgress';state.textContent='Tiến trình gốc: '+(D.originalQuests||[]).flatMap(q=>q.missions.map(m=>m.name+' ['+world.storageValue(Number(m.storageid))+']')).join(' · ');$('worldJournal').append(state);
   const missing=$('originalMissing')||document.createElement('p');missing.id='originalMissing';missing.className='muted';missing.textContent='Bộ gốc chưa có NPC/script cho Elite Four và Athena. Các mục đó được giữ làm tham chiếu, chưa phải nhiệm vụ chơi được.';$('worldJournal').append(missing);

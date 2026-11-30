@@ -1,0 +1,26 @@
+/* Local Pokébag. Inventory uses the original server item IDs and save v1 storage. */
+(function(root){
+ const W=root.BBTKCore.World,previousSave=W.prototype.save;
+ W.prototype.itemsState=function(){
+  const s=this.storyState();if(!this._itemsLoaded){this._itemsLoaded=true;this.potionReadyAt=this.clock+Math.max(0,Math.min(8000,Number(s.potionCooldown)||0));}
+  if(!Array.isArray(s.quickSlots))s.quickSlots=Array(5).fill(null);
+  s.quickSlots=Array.from({length:5},(_,i)=>{const id=Number(s.quickSlots[i]);return ['ball','potion'].includes(this.data.itemCatalog?.[id]?.kind)?id:null;});return s;
+ };
+ W.prototype.initializeBag=function(){const s=this.itemsState();if(s.bagInitialized)return false;s.bagInitialized=true;this.addItem(2274,3);return true;};
+ W.prototype.bagEntries=function(){this.itemsState();const ids=new Set([2147,...Object.keys(this.storyState().inventory).map(Number)]);return [...ids].filter(id=>id===2147||this.itemCount(id)>0).map(id=>({...this.data.itemCatalog?.[id],id,name:this.data.itemCatalog?.[id]?.name||this.data.world?.pack.itemNames[id]||'Vật phẩm '+id,kind:this.data.itemCatalog?.[id]?.kind||'material',count:this.itemCount(id)})).sort((a,b)=>a.id===2147?-1:b.id===2147?1:a.kind.localeCompare(b.kind)||a.id-b.id);};
+ W.prototype.assignQuickItem=function(slot,id){if(!Number.isInteger(slot)||slot<0||slot>4)return false;const s=this.itemsState();if(id===null){s.quickSlots[slot]=null;return true;}id=Number(id);if(!['potion','ball'].includes(this.data.itemCatalog?.[id]?.kind)||this.itemCount(id)<1)return false;s.quickSlots[slot]=id;return true;};
+ W.prototype.useBagItem=function(id){
+  const item=this.data.itemCatalog?.[id];if(!item||this.itemCount(id)<1){this.message('Vật phẩm đã hết.');return false;}
+  if(item.kind==='ball')return this.catchTarget();
+  if(item.kind!=='potion'){this.message('Vật phẩm này dành cho nhiệm vụ hoặc chế tạo.');return false;}
+  this.itemsState();if(this.gymBattle){this.message('Không dùng potion trong trận gym.');return false;}
+  if(!this.summoned){this.message('Gọi Pokémon ra trước khi dùng potion.');return false;}
+  const member=this.team[this.active];if(member.hp>=100){this.message('Pokémon đã đầy HP.');return false;}
+  if(this.potionReadyAt>this.clock){this.message('Potion đang hồi '+Math.ceil((this.potionReadyAt-this.clock)/1000)+' giây.');return false;}
+  if(!this.removeItem(id,1))return false;const before=member.hp;member.hp=Math.min(100,member.hp+item.heal);this.potionReadyAt=this.clock+8000;
+  this.popups.push({x:this.pet.x,y:this.pet.y,z:this.pet.z,text:'+'+Math.round(member.hp-before),color:'#a5edb7',born:this.clock,until:this.clock+1000});this.message(item.name+' · hồi '+Math.round(member.hp-before)+'% HP cho '+this.form().name+'.');return true;
+ };
+ W.prototype.useQuickItem=function(slot){const id=this.itemsState().quickSlots[slot];return id?this.useBagItem(id):false;};
+ W.prototype.buySupply=function(id,count=1,npcId='mark'){const npc=this.npcs.find(n=>n.id===npcId),item=this.data.itemCatalog?.[id];if(!npc||!(npc.role==='shop'||npc.name==='Mark')||!this.canTalk(npcId)||!item?.price||!Number.isInteger(count)||count<1||count>99||this.coins<item.price*count)return false;this.coins-=item.price*count;this.addItem(id,count);this.message('Đã mua '+count+' '+item.name+'.');return true;};
+ W.prototype.save=function(){this.itemsState();const s=previousSave.call(this);s.story.potionCooldown=Math.max(0,this.potionReadyAt-this.clock);return s;};
+})(typeof globalThis!=='undefined'?globalThis:this);

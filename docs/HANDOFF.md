@@ -36,3 +36,15 @@ Avatar cũ lấy nhầm lookType 128 cưỡi Arcanine. `assets/player-sprites.js
 Renderer vẽ tầng 7 lên dần đến tầng đang đứng khi z<7, chiếu lệch 1 ô mỗi tầng và phủ lớp xám .22 cho nền dưới; tầng hiện tại không bị nhuộm. Loader preload và giữ các tầng nhìn thấy trong cache (giới hạn 96 vùng). Tests kiểm tra pixel nền thật khi ở tầng 6, pose/capture và chuyển động.
 
 `npm test` và `npm run test:browser` có thêm wildlife logic/visual regression. Xem test-results/v007-fainted.png và v007-upper-floor.png sau browser checks. Chưa kiểm tra điện thoại thật hoặc cân bằng mọi loài/boss.
+
+## v008 — Pokébag / mobile / bản đồ
+
+Thêm assets/items.json (83 icon từ OTB/DAT/SPR gốc, nhãn UTF-8 đã sửa), src/items.js và bag-ui.js. Năm ô nhanh là vật phẩm riêng, không đổi năm active. Save v1/story lưu quickSlots, bagInitialized và potionCooldown còn lại; bóng dùng chính world.balls. Tặng ba Potion một lần, hồi tức thời 20%/8 giây (giá Mark 5 xu), chặn trong gym. Potion lớn có metadata nhưng chưa thêm nguồn rơi/shop. Nhiệm vụ vẫn dùng inventory ID gốc.
+
+map-ui.js đọc palette/chunks cục bộ, mini 45×45 ô, full map một pixel/ô và cache tối đa hai tầng; đánh dấu người chơi/NPC. Chưa có tìm đường từ full map. Menu chứa Pokédex, minimap tròn thay vị trí nút cũ; chạm hamburger nhỏ để mở menu.
+
+Mobile tile 40/48 CSS pixel, screen() snap về pixel canvas, không bật smoothing; test địa hình phẳng với camera lẻ tại DPR 3 không còn khe. Living/fainted dùng cùng ellipse bóng. Tắt highlight vuông mặc định khi chạm nút.
+
+Settings thêm fullscreen (request trực tiếp theo cử chỉ), số v0.0.8, cập nhật SW có chấp nhận/lưu trước reload; manifest display fullscreen. Không cam kết fullscreen trên mọi iOS/browser. Không xóa save. tests/items.cjs và bag-map-browser.cjs kiểm tra count/save/cooldown/proximity, thao tác gán/dùng thật, full map đổi tầng/zoom/pause, fullscreen hoặc fallback, ellipse và pixel seams. Test emulation chưa thay thế thiết bị thật.
+
+Re-export icon: python tools/export-items.py <game-folder>. Node build không cần thư mục game gốc/Pillow.

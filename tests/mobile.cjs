@@ -38,7 +38,7 @@ const OUT=path.resolve(__dirname,'../dist'),REPORTS=path.resolve(__dirname,'../t
      const downloadPromise=page.waitForEvent('download');await page.locator('#mobileSave').tap();const download=await downloadPromise;assert(download.suggestedFilename().endsWith('.json'));
      const imported=await page.evaluate(()=>({...world.save(),coins:37}));await page.locator('#saveFile').setInputFiles({name:'save.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(imported))});await page.waitForFunction(()=>world.coins===37);
     }else await page.locator('#drawerShade').tap({position:{x:3,y:3}});
-    await page.locator('#dexButton').tap();assert(await page.locator('#dex').isVisible());await page.locator('#dexSearch').fill('25');assert((await page.locator('#dexDetail').textContent()).includes('Pikachu'));
+    await page.locator('#menuButton').tap();await page.locator('#dexButton').tap();assert(await page.locator('#dex').isVisible());await page.locator('#dexSearch').fill('25');assert((await page.locator('#dexDetail').textContent()).includes('Pikachu'));
     const dr=await page.locator('#dex').boundingBox();assert(dr.x>=0&&dr.y>=0&&dr.x+dr.width<=width+1&&dr.y+dr.height<=height+1);
     await page.screenshot({path:path.join(REPORTS,name+'-pokedex.png')});await page.locator('#closeDex').tap();
     if(name==='phone-portrait'){

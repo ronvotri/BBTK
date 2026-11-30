@@ -1,6 +1,16 @@
-# BBTK — Web offline v0.0.7
+# BBTK — Web offline v0.0.8
 
 Bản chuyển đổi chơi đơn, vẫn đang hoàn thiện. Game chạy trong trình duyệt, không server game hoặc tài khoản. Cloudflare Pages là đích hosting; một bộ ZIP đầy đủ cũng mở được bằng file `index.html`.
+
+## v008 — Pokébag và màn hình mobile
+
+- Pokébag hiển thị icon gốc, số lượng, lọc vật phẩm và thông tin sử dụng. 83 icon vật phẩm; giữ ID nguyên bản để dùng chung loot/nhiệm vụ. Chưa port mọi hiệu ứng vật phẩm cũ.
+- Năm ô vật phẩm tròn trong suốt phía trên năm skill. Chạm dấu + để gán potion/Pokéball, chạm để dùng, giữ để đổi hoặc bỏ gán. Lưu cùng save v1; dùng chung số lượng bóng thật và chỉ bắt Pokémon đã xỉu.
+- Tặng 3 Potion một lần cho save mới/cũ, Mark bán thêm 5 xu/chai. Potion hồi tức thời theo % và có hồi dùng 8 giây, không dùng trong gym; đây là thiết kế local thử nghiệm, chưa phải hiệu ứng hồi theo thời gian của server cũ.
+- Pokémon tỉnh và xỉu dùng cùng bóng đổ. Mobile dùng kích thước tile nguyên pixel và làm tròn camera để tránh khe tối giữa các ô khi di chuyển.
+- Minimap tròn góc phải; chạm để xem bản đồ địa hình lớn, đổi tầng, phóng/thu, kéo và về vị trí. Có dấu người chơi/NPC; chưa phải bản đồ chỉ đường/nhiệm vụ hoàn chỉnh.
+- Menu → Cài đặt → Bật toàn màn hình. Có manifest để mở từ màn hình chính; khả năng toàn màn hình phụ thuộc trình duyệt. Hiện số bản và kiểm tra cập nhật, lưu trước khi chấp nhận bản mới.
+- Kiểm tra logic và trình duyệt ẩn gồm mobile dọc/ngang, lưu túi/ô nhanh, full map, fullscreen, bóng đổ và khe tile tại DPR 3. Chưa kiểm tra điện thoại thật.
 
 ## v007 — sửa theo phản hồi chơi thử
 
