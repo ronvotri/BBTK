@@ -1,6 +1,7 @@
-/* Five active skills and bounded passive bonuses. No additional passive attacks. */
+/* Six active skills and bounded passive bonuses. No additional passive attacks. */
 (function(root){
  'use strict';
+ const ACTIVE=root.BBTKCore.ACTIVE_SLOTS,TOTAL=root.BBTKCore.MAX_MOVES;
  const W=root.BBTKCore.World, norm=s=>s.toLowerCase().replace(/[^a-z]/g,''),cap=(n,a,b)=>Math.max(a,Math.min(b,n));
  const support=/^(acidarmor|calmmind|emergencycall|focus|followme|greatlove|healarea|invisible|irondefenses|magiccoat|protection|raindance|roost|sleeptalk|substitute|sunnyday|watersport|agility|harden|withdraw|defensecurl|barrier|reflect|lightscreen|protect|recover|rest|softboiled|synthesis|growth|swordsdance|focusenergy|meditate|amnesia|doubleteam|minimize|mist|haze|splash|teleport)$/;
  const control=/^(thunderwave|poisonpowder|sleeppowder|stunspore|hypnosis|sing|supersonic|disable|glare|leer|growl|screech|smokescreen|stringshot|bind|charm|confuseray|leechseed|lovelykiss|meanlook|poisongas|roar|sandattack|taunt|toxic|toxicspikes|whirlwind|wrap)$/;
@@ -8,18 +9,20 @@
  const preferred={pikachu:['thundershock','quickattack','thunderwave','irontail','thunder'],raichu:['thundershock','quickattack','thunderwave','irontail','thunder']};
  const power={thundershock:5,quickattack:8,irontail:8,volttackle:12,thunder:14,thunderwave:3};
  function profile(species){
-  if(species.key==='ditto')return {active:[{move:'Transform',lvl:1,cd:12,type:'normal',distance:6,index:0,kind:'transform'}],passive:[]};
+  if(species.key==='ditto')return {active:[{move:'Transform',lvl:1,cd:12,type:'normal',distance:6,index:0,kind:'transform'}],passive:[],reserve:[]};
   const moves=species.moves.map((m,index)=>({...m,index,kind:support.test(norm(m.move))?'support':control.test(norm(m.move))?'control':'damage'}));
   let selected=[];
   if(preferred[species.key])selected=preferred[species.key].map(name=>moves.find(m=>norm(m.move)===name)).filter(Boolean);
   else{
    // Keep early skills usable; reserve one support/control and a late finisher.
    const early=[...moves].sort((a,b)=>a.lvl-b.lvl||a.index-b.index);
-   for(const candidate of [early[0],moves.find(m=>m.kind==='control'),moves.find(m=>m.kind==='support'),early.find(m=>m.kind==='damage'&&m!==early[0]),[...early].reverse().find(m=>m.kind==='damage'),...early])if(candidate&&!selected.includes(candidate)&&selected.length<5)selected.push(candidate);
+   for(const candidate of [early[0],moves.find(m=>m.kind==='control'),moves.find(m=>m.kind==='support'),early.find(m=>m.kind==='damage'&&m!==early[0]),[...early].reverse().find(m=>m.kind==='damage'),...early])if(candidate&&!selected.includes(candidate)&&selected.length<ACTIVE)selected.push(candidate);
   }
-  for(const candidate of [...moves].sort((a,b)=>a.lvl-b.lvl||a.index-b.index))if(selected.length<5&&!selected.includes(candidate))selected.push(candidate);
-  const active=selected.slice(0,5),indexes=new Set(active.map(m=>m.index));
-  return {active,passive:moves.filter(m=>!indexes.has(m.index)).map(m=>({...m,effect:m.kind==='support'?'ward':m.kind==='control'?'pressure':'charge'}))};
+  for(const candidate of [...moves].sort((a,b)=>a.lvl-b.lvl||a.index-b.index))if(selected.length<ACTIVE&&!selected.includes(candidate))selected.push(candidate);
+  const active=selected.slice(0,ACTIVE),indexes=new Set(active.map(m=>m.index));
+  const remaining=moves.filter(m=>!indexes.has(m.index)).sort((a,b)=>a.lvl-b.lvl||a.index-b.index),passive=[];
+  for(const candidate of [remaining.find(m=>m.kind==='support'),remaining.find(m=>m.kind==='control'),remaining.find(m=>m.kind==='damage'),...remaining])if(candidate&&!passive.includes(candidate)&&passive.length<TOTAL-ACTIVE)passive.push(candidate);
+  const used=new Set([...indexes,...passive.map(m=>m.index)]);return {active,passive:passive.map(m=>({...m,effect:m.kind==='support'?'ward':m.kind==='control'?'pressure':'charge'})),reserve:moves.filter(m=>!used.has(m.index))};
  }
  W.prototype.combatProfile=function(){return profile(this.form());};
  W.prototype.activeMoves=function(){return this.combatProfile().active;};
@@ -38,7 +41,7 @@
  W.prototype.cooldownLeft=function(slot){const m=this.activeMoves()[slot];return m?Math.max(0,(this.combatBank()[m.index]||0)-this.clock):0;};
  const originalCast=W.prototype.cast,originalDamage=W.prototype.damage,originalTick=W.prototype.tick,originalChoose=W.prototype.choose,originalToggle=W.prototype.toggleSummon,originalSave=W.prototype.save;
  W.prototype.cast=function(slot){
-  if(!Number.isInteger(slot)||slot<0||slot>=5)return false;
+  if(!Number.isInteger(slot)||slot<0||slot>=ACTIVE)return false;
   const move=this.activeMoves()[slot];if(!move)return false;
   this.cooldowns=this.combatBank();
   if((this.swapUntil||0)>this.clock){this.message('Đợi Pokémon ổn định sau khi đổi.');return false;}

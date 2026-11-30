@@ -1,4 +1,4 @@
-# Bàn giao BBTK v007 — 2026-11-30
+# Bàn giao BBTK v010 — UI và gameplay local
 
 Working copy: `work/BBTK-web`. Không chỉnh D:/3rd bbtk lvl hoặc E:/PokeXGames.
 
@@ -64,3 +64,18 @@ core DIRS tám hướng, pathfinder chặn góc walk/NPC/occupied; stepActor nh�
 Map overview dùng bounds theo tầng và canvas đúng kích thước viewport. fit/center/pan/pinch dùng transform camera thay CSS scroll toạ độ toàn thế giới; cache hai tầng. MapFit toàn cảnh khác MapCenter focus vị trí ở zoom ít nhất1. Dữ liệu cục bộ, không network.
 
 Kiểm thử thêm assistance.cjs và hud-browser.cjs: 8 hướng, nhịp bước, dex thắng/lưu, auto pre-hit shiny stop, capture events, UI ball aiming trúng/hụt/chặn còn tỉnh, sáu slot swap, avatar/facing info, phân biệt xem/đổi, bag riêng và map vừa khung. Bộ mobile/NPC/offline tiếp tục chạy. Không coi là kiểm tra thiết bị thật hay hoàn thiện tất cả story/actions.
+
+
+## v010 — chốt các góp ý mới nhất
+
+BBTKCore xuất STEP_MS=250, ACTIVE_SLOTS=6, QUICK_SLOTS=6, MAX_MOVES=10. Motion mặc định lấy STEP_MS; beginStep bù độ trễ frame vẫn giữ, bước chéo chuẩn hóa. App giữ deadline bước và trainer foot cadence125ms. Không khóa bước engine move() theo real-time vì fixture/path/logic có thể dùng API trực tiếp; UI frame là nơi giới hạn tốc độ. Test browser đo 3–5 bước trong ~1 giây trên nền phẳng.
+
+Combat chọn tối đa6 active và4 passive, giữ reserve theo original index. Giữ learnset gốc trong assets, reserve không có effect runtime. Cooldown bank dùng chỉ số gốc nên thêm ô6 không reset chiêu đang hồi. Ditto chỉ Transform cho đến biến dạng; dùng đúng profile6/4 của dạng mục tiêu. Pokédex/owned-info chỉ hiển thị bộ hoạt động (tối đa10), không liệt kê reserve như kỹ năng đang dùng. tests/six-skills.cjs thay tên cũ; docs/COMBAT-6-ACTIVE.md là luật hiện tại.
+
+itemsState mở rộng5→6, giữ5 assignment cũ, slot6 null; xác nhận cấp/gán/dùng slot cuối. Bag cửa sổ độc lập với4 category, lưới có ô trống trang trí (không giả lập giới hạn sức chứa), count riêng từng stack. Header chỉ ví tiền, bỏ tổng Pokéball vì về sau nhiều loại; chưa thêm catch-rate/nguồn cung cho các loại bóng chưa port. Description tự trở về đầu khi chọn lại. Bóng dùng slot→chạm xác, không tấn công nhầm khi chạm Pokémon tỉnh.
+
+Party quick tray dùng SVG Pokéball đồng bộ nét HUD, chỉ render Pokémon sở hữu, tối đa6 ảnh tròn có %HP/ring và active outline, không tên/cấp/info rows. Modal backdrop trong suốt, chạm ngoài hoặc Esc đóng. Avatar/facing-pet info vẫn riêng, duyệt không đổi active.
+
+Map full-viewport, canvas bo góc, composition alpha .84, camera zoom xa mặc định .45–.65 CSS pixel/ô và focus player. Ẩn HUD dưới map. Nền ocean theo màu phổ biến tầng7 để không có mép chữ nhật ở ranh dữ liệu; các tầng khác nền trung tính. Cache2 floor vẫn giữ bounds riêng. MapFit toàn cảnh; MapCenter giữ zoom và về vị trí; kéo/pinch/resize giữ focus. Đây là bản đồ địa hình, chưa thêm nhiệm vụ/map route.
+
+Kiểm chứng logic + browser gồm slot6/profile151 cap10, migrate save5→6, tốc độ bước, party chỉ %HP, bag categories/stack và không tổng bóng, bản đồ alpha/center, toàn bộ KO/animation/auto shiny/locked dex/NPC/offline cache từ v009. Chưa thử điện thoại thật; chưa hoàn tất toàn bộ story/cân bằng/sinh shiny.

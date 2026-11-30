@@ -11,12 +11,16 @@
 - Preserve the owner's KO-first capture flow: wild Pokémon remain visibly fainted on the map and can only be caught after defeat. Never silently restore catching living Pokémon.
 - Default trainer walks without a mount; use the original default trainer art rather than outfit 128 (Arcanine rider).
 - Upper floors show loaded lower floors with a light gray tint; avoid restoring a solid black backdrop outside the current room.
-- Keep five translucent circular quick-item slots separate from five combat skills; use the same real bag counts and persist assignments in save v1.
+- Keep six translucent circular quick-item slots separate from six combat skills; use the same real bag counts and persist assignments in save v1.
 - Living and fainted Pokémon share the same ground shadow. Preserve integer output tile pixels and snapped camera projection on mobile.
 - Minimap opens the local full terrain map. Fullscreen is an explicit Settings action; never force it at startup or reload mid-combat for updates.
 - Bag, party and owned-Pokémon information are independent windows. Keep compact icon shortcuts and icon-only square skills; do not restore the permanent four-action button block.
 - Capture UI requires an assigned ball slot and an explicit tap on a fainted Pokémon. Preserve original success/failure animations and reject living targets without consuming balls or starting combat.
 - Pokédex entries unlock only after defeating that species, persisted in save v1/story; selection/ownership alone must not unlock them.
-- Party button on the left opens six slots. Avatar/facing-pet action opens owned Pokémon information; browsing another member does not switch the active member.
+- Party button on the left opens only owned party portraits in circles (up to six), with HP percentage and no name/level rows. Avatar/facing-pet action opens owned Pokémon information; browsing another member does not switch the active member.
 - Auto combat is opt-in and never resumes from a save; check nearby shiny before any automatic cast/basic/pending hit and cancel on detection.
 - Preserve eight-direction movement/pathfinding, corner collision guards, diagonal speed normalization and continuous movement interpolation.
+
+- Current move budget: at most six active plus four passive, ten total. Extra original moves are reference data, never hidden passive bonuses. Keep the sixth quick slot and migrate old five-slot saves without losing assignments.
+- Walking pace is 250 ms per cardinal tile, diagonal multiplied by sqrt(2); do not restore the fast 145 ms pace.
+- Full map opens zoomed out at the player, with rounded transparent terrain, floating controls and gameplay HUD hidden while open. Bag uses independent category tabs, an item grid and selected details; no aggregate Pokéball count in its header.

@@ -2,7 +2,7 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert'),path=require('path');
 const dir=path.resolve(__dirname,'../assets');
 const sandbox={};vm.createContext(sandbox);vm.runInContext(fs.readFileSync(path.join(dir,'data.js'),'utf8')+';globalThis.data=GAME_DATA;',sandbox);
-const data=sandbox.data,{World,key}=require('../src/core.js');
+const data=sandbox.data,{World,key,STEP_MS}=require('../src/core.js');
 assert.equal(data.species.length,151);assert.equal(Object.keys(data.tiles).length,75503);
 assert(data.tiles[data.start.join(',')].walk);
 for(const tile of Object.values(data.tiles))for(const art of tile.art)assert(data.images[art]);
@@ -29,8 +29,8 @@ assert(fs.readFileSync(path.resolve(__dirname,'../dist',scripts.find(n=>n.starts
 console.log('PASS offline bundle: local embedded image data, Cloudflare file limits, no game network API or server executable');
 const {Motion,frameAt}=require('../src/motion.js');
 const motion=new Motion();motion.sample('p',{x:0,y:0,z:7},0);motion.sample('p',{x:1,y:0,z:7},100);
-const mid=motion.sample('p',{x:1,y:0,z:7},172.5);assert.equal(mid.x,.5);assert(mid.moving);
-assert.equal(motion.sample('p',{x:1,y:0,z:7},245).x,1);
+const mid=motion.sample('p',{x:1,y:0,z:7},100+STEP_MS/2);assert.equal(mid.x,.5);assert(mid.moving);
+assert.equal(motion.sample('p',{x:1,y:0,z:7},100+STEP_MS).x,1);
 assert.equal(motion.sample('p',{x:100,y:100,z:7},300).x,100);
 for(const species of data.species){
  const animations=data.pkmsvvSprites[species.id];assert(animations.Idle&&animations.Walk);

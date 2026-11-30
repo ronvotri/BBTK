@@ -3,12 +3,12 @@
  const W=root.BBTKCore.World,previousSave=W.prototype.save;
  W.prototype.itemsState=function(){
   const s=this.storyState();if(!this._itemsLoaded){this._itemsLoaded=true;this.potionReadyAt=this.clock+Math.max(0,Math.min(8000,Number(s.potionCooldown)||0));}
-  if(!Array.isArray(s.quickSlots))s.quickSlots=Array(5).fill(null);
-  s.quickSlots=Array.from({length:5},(_,i)=>{const id=Number(s.quickSlots[i]);return ['ball','potion'].includes(this.data.itemCatalog?.[id]?.kind)?id:null;});return s;
+  if(!Array.isArray(s.quickSlots))s.quickSlots=Array(root.BBTKCore.QUICK_SLOTS).fill(null);
+  s.quickSlots=Array.from({length:root.BBTKCore.QUICK_SLOTS},(_,i)=>{const id=Number(s.quickSlots[i]);return ['ball','potion'].includes(this.data.itemCatalog?.[id]?.kind)?id:null;});return s;
  };
  W.prototype.initializeBag=function(){const s=this.itemsState();if(s.bagInitialized)return false;s.bagInitialized=true;this.addItem(2274,3);return true;};
  W.prototype.bagEntries=function(){this.itemsState();const ids=new Set([2147,...Object.keys(this.storyState().inventory).map(Number)]);return [...ids].filter(id=>id===2147||this.itemCount(id)>0).map(id=>({...this.data.itemCatalog?.[id],id,name:this.data.itemCatalog?.[id]?.name||this.data.world?.pack.itemNames[id]||'Vật phẩm '+id,kind:this.data.itemCatalog?.[id]?.kind||'material',count:this.itemCount(id)})).sort((a,b)=>a.id===2147?-1:b.id===2147?1:a.kind.localeCompare(b.kind)||a.id-b.id);};
- W.prototype.assignQuickItem=function(slot,id){if(!Number.isInteger(slot)||slot<0||slot>4)return false;const s=this.itemsState();if(id===null){s.quickSlots[slot]=null;return true;}id=Number(id);if(!['potion','ball'].includes(this.data.itemCatalog?.[id]?.kind)||this.itemCount(id)<1)return false;s.quickSlots[slot]=id;return true;};
+ W.prototype.assignQuickItem=function(slot,id){if(!Number.isInteger(slot)||slot<0||slot>=root.BBTKCore.QUICK_SLOTS)return false;const s=this.itemsState();if(id===null){s.quickSlots[slot]=null;return true;}id=Number(id);if(!['potion','ball'].includes(this.data.itemCatalog?.[id]?.kind)||this.itemCount(id)<1)return false;s.quickSlots[slot]=id;return true;};
  W.prototype.useBagItem=function(id){
   const item=this.data.itemCatalog?.[id];if(!item||this.itemCount(id)<1){this.message('Vật phẩm đã hết.');return false;}
   if(item.kind==='ball')return this.catchTarget();

@@ -1,4 +1,4 @@
-const assert=require('assert'),{World,key}=require('../src/core.js'),{Motion}=require('../src/motion.js');
+const assert=require('assert'),{World,key,STEP_MS}=require('../src/core.js'),{Motion}=require('../src/motion.js');
 function fixture(){
   const tiles={};for(let x=0;x<14;x++)for(let y=0;y<12;y++)tiles[key(x,y,7)]={walk:true,solid:false,safe:false};
   for(let y=2;y<=7;y++)tiles[key(5,y,7)]={walk:false,solid:true,safe:false};
@@ -26,5 +26,5 @@ w=fixture();w.selectTarget(0);w.data.tiles[key(w.player.x,w.player.y,7)].safe=tr
 w=fixture();w.selectTarget(0);w.cast(0);w.player.x=100;w.tick(50);assert(!w.target&&!w.pendingCast);
 w=fixture();assert(!w.move(1,1)||w.canWalk(w.player.x,w.player.y,7));w.player.x=4;w.player.y=3;assert(!w.move(1,1));
 console.log('PASS recall, safe-zone cancellation, trainer leash, diagonal corner collision and pending-command cleanup');
-const m=new Motion();m.sample('p',{x:0,y:0,z:7},0);m.sample('p',{x:1,y:1,z:7},100);const sample=m.sample('p',{x:1,y:1,z:7},100+145*Math.SQRT2/2);assert(Math.abs(sample.x-.5)<.0001&&Math.abs(sample.y-.5)<.0001);
+const m=new Motion();m.sample('p',{x:0,y:0,z:7},0);m.sample('p',{x:1,y:1,z:7},100);const sample=m.sample('p',{x:1,y:1,z:7},100+STEP_MS*Math.SQRT2/2);assert(Math.abs(sample.x-.5)<.0001&&Math.abs(sample.y-.5)<.0001);
 console.log('PASS diagonal movement interpolates at the same world speed as cardinal steps');

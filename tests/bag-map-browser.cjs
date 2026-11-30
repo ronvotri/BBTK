@@ -5,7 +5,7 @@ const {chromium}=require('playwright'),assert=require('assert'),path=require('pa
   const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:3});
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(pathToFileURL(path.resolve(__dirname,'../dist/index.html')).href);await page.waitForFunction(()=>document.body.dataset.ready==='true');
-  assert.equal(await page.locator('#quickItems .quickItem').count(),5);
+  assert.equal(await page.locator('#quickItems .quickItem').count(),6);
   await page.locator('.quickItem').first().tap();assert(await page.evaluate(()=>paused&&$('itemPicker').open));
   await page.locator('.pickerItem').filter({hasText:'Potion'}).first().tap();assert(await page.evaluate(()=>!paused&&world.itemsState().quickSlots[0]===2274));
   await page.evaluate(()=>{world.safe=()=>false;world.team[0].hp=40;renderUI();});await page.locator('.quickItem').first().tap();assert(await page.evaluate(()=>world.team[0].hp===60&&world.itemCount(2274)===2));

@@ -1,6 +1,16 @@
-# BBTK — Web offline v0.0.9
+# BBTK — Web offline v0.0.10
 
 Bản chuyển đổi chơi đơn, vẫn đang hoàn thiện. Game chạy trong trình duyệt, không server game hoặc tài khoản. Cloudflare Pages là đích hosting; một bộ ZIP đầy đủ cũng mở được bằng file `index.html`.
+
+## v010 — sáu ô và hoàn thiện phản hồi UI
+
+- Tối đa **6 active + 4 passive, không quá 10 chiêu/Pokémon**. Chiêu dư của dữ liệu cũ giữ trong danh sách tham chiếu, không cộng hiệu ứng; xem bộ thật trong thông tin Pokémon hoặc Pokédex đã mở. Loài ít chiêu không bị bịa thêm. Pikachu thêm Thunder Bolt vào ô 6, mở cấp 18.
+- **6 ô vật phẩm nhanh**. Save 5 ô cũ giữ nguyên thứ tự, thêm ô trống ở cuối. Giữ cooldown và túi cũ.
+- Giảm tốc bước từ 145 xuống 250 ms, đi chéo theo căn 2, giữ nội suy liên tục và nhịp chân phù hợp. Cần ảo/bàn phím/tự tìm đường đều 8 hướng.
+- Túi có lưới ô riêng, tab Pokéball/Hồi phục/Nguyên liệu, ví tiền và thông tin món đang chọn. Bỏ số bóng tổng trên header; mỗi loại vật phẩm giữ số đếm riêng trong ô.
+- Nút đội là icon nét đồng bộ HUD; bảng gọi nhanh chỉ có chân dung tròn và % HP của tối đa sáu Pokémon đang sở hữu. Chạm ngoài để đóng. Avatar và nút đối diện Pokémon vẫn mở thông tin đầy đủ/duyệt thành viên khác.
+- Map là lớp địa hình bo góc, mờ nhẹ, không khung lớn; HUD chơi tạm ẩn. Mặc định zoom xa và đặt người chơi ở giữa; vẫn kéo/pinch/zoom, Toàn cảnh, Về vị trí và đổi tầng.
+- Giữ tất cả sửa ở v009: túi riêng, skill chỉ icon, nói chuyện theo ngữ cảnh, Pokéball chọn đích đã xỉu + hoạt ảnh gốc, auto dừng khi phát hiện shiny, Pokédex mở sau KO. Không thêm shiny ngẫu nhiên hoặc tuyên bố đã cân bằng toàn bộ game.
 
 ## v009 — HUD gọn, đội Pokémon và Pokédex khám phá
 

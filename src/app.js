@@ -41,7 +41,7 @@ function drawCreature(position,species,label,hp,color,selected=false,id='player'
     const scale=meta.ay>36?(36+.4*(meta.ay-36))/meta.ay:1;
     if(im){if(position.fainted){ctx.save();ctx.globalAlpha=.86;ctx.translate(x+16,y+22);ctx.rotate(Math.PI/2);ctx.drawImage(im,frame*meta.w,row*meta.h,meta.w,meta.h,-meta.w*scale/2,-meta.h*scale/2,meta.w*scale,meta.h*scale);ctx.restore();}else ctx.drawImage(im,frame*meta.w,row*meta.h,meta.w,meta.h,x+16-meta.ax*scale,y+30-meta.ay*scale,meta.w*scale,meta.h*scale);}
   }else if(key)art(key,x,y);else if(species?.portrait)art(species.portrait,x,y);else if(trainerImage){
-    const meta=D.trainerSheet,frame=smooth.moving&&meta.n>1?1+Math.floor(world.clock/90)%(meta.n-1):0;
+    const meta=D.trainerSheet,frame=smooth.moving&&meta.n>1?1+Math.floor(world.clock/125)%(meta.n-1):0;
     ctx.drawImage(trainerImage,frame*meta.w,(position.dir??2)*meta.h,meta.w,meta.h,x+32-meta.w,y+32-meta.h,meta.w,meta.h);
   }else art(D.trainer[position.dir??2],x,y);
   if(muted)return;
@@ -75,18 +75,18 @@ function draw(){
 function makeSkills(){
   const species=world.form(),member=world.team[world.active];$('skills').innerHTML='';
   const moves=world.activeMoves();
-  for(let i=0;i<Math.min(5,moves.length);i++){
+  for(let i=0;i<Math.min(BBTKCore.ACTIVE_SLOTS,moves.length);i++){
     const move=moves[i],b=document.createElement('button');b.className='skill';b.style.borderBottomColor=COLOR[move.type]||'#8799ac';b.disabled=member.level<move.lvl;b.setAttribute('aria-label',move.move);b.title=`${move.move}\nCấp ${move.lvl} · Hồi ${move.cd||0}s · Tầm ${move.distance||1} ô`;
     b.innerHTML=`<span class="key">${i+1}</span>${move.icon?`<img src="${image(move.icon)}" alt="">`:'<span style="font-size:22px">↻</span>'}<small>${escape(move.move)}</small><span class="cd" id="cd${i}" hidden></span>`;
     b.onclick=()=>{world.cast(i);renderUI();};$('skills').append(b);
   }
-  $('dockTitle').textContent=`${species.name.toUpperCase()} · CẤP ${member.level} · ${world.summoned?'1–5 / BẤM ĐỂ DÙNG CHIÊU':'SPACE ĐỂ GỌI POKÉMON'}`;
+  $('dockTitle').textContent=`${species.name.toUpperCase()} · CẤP ${member.level} · ${world.summoned?'1–6 / BẤM ĐỂ DÙNG CHIÊU':'SPACE ĐỂ GỌI POKÉMON'}`;
 }
 let skillSignature='',teamSignature='';
 function renderUI(){
   const member=world.team[world.active],species=world.form(),sig=species.key+':'+member.level+':'+world.summoned;
   if(sig!==skillSignature){skillSignature=sig;makeSkills();}
-  for(let i=0;i<5;i++){const cd=$('cd'+i);if(cd){const left=world.cooldownLeft(i);cd.hidden=left<=0;cd.style.display=left>0?'flex':'none';cd.textContent=Math.ceil(left/1000);cd.parentElement.classList.toggle('pending',world.pendingCast?.index===world.activeMoves()[i]?.index);}}
+  for(let i=0;i<BBTKCore.ACTIVE_SLOTS;i++){const cd=$('cd'+i);if(cd){const left=world.cooldownLeft(i);cd.hidden=left<=0;cd.style.display=left>0?'flex':'none';cd.textContent=Math.ceil(left/1000);cd.parentElement.classList.toggle('pending',world.pendingCast?.index===world.activeMoves()[i]?.index);}}
   const teamSig=JSON.stringify(world.team)+world.active;
   if(teamSig!==teamSignature){teamSignature=teamSig;$('team').innerHTML='';world.team.forEach((t,i)=>{const s=world.catalog[t.key],b=document.createElement('button');b.className='member'+(i===world.active?' active':'');b.innerHTML=`<img class="portrait" src="${portrait(s)}" alt=""><div style="flex:1">${escape(s.name)}<small style="display:block;color:#9db5c8">Cấp ${t.level} · HP ${Math.round(t.hp)}%</small><div class="hp"><i style="width:${t.hp}%"></i></div></div>`;b.onclick=()=>{world.choose(i);motion.entries.delete('pet');renderUI();};$('team').append(b);});}
   $('playerInfo').textContent=`HP ${Math.round(world.player.hp)}% · ${world.balls} Pokéball · ${world.coins} xu`;
@@ -114,7 +114,7 @@ function dexList(){
 }
 function dexDetail(key){
   selectedDex=key;const s=world.catalog[key],dex=s.dex;if(!world.dexUnlocked(key)){$('dexDetail').innerHTML='<h2>#'+String(s.id).padStart(3,'0')+' · Chưa mở</h2><p>Hạ Pokémon này để mở dữ liệu Pokédex.</p>';return;}
-  $('dexDetail').innerHTML=`<img src="${portrait(s)}" alt=""><h2>#${String(s.id).padStart(3,'0')} ${escape(s.name)}</h2><span style="color:#8acbd9">${escape(TYPE[s.type1]||s.type1)}${s.type2!=='none'?' / '+escape(TYPE[s.type2]||s.type2):''}</span><h4>CHỈ SỐ CƠ BẢN</h4><table><tr><th>HP</th><th>ATK</th><th>DEF</th><th>SP.ATK</th><th>SP.DEF</th><th>SPEED</th></tr><tr>${[s.hp,s.atk,s.def,s.spatk,s.spdef,s.speed].map(n=>`<td>${n}</td>`).join('')}</tr></table><h4>ĐẶC ĐIỂM</h4><p>${escape(dex.info)}</p><h4>TIẾN HÓA</h4><p>${escape(dex.evolve).replace(/\n/g,'<br>')}</p><h4>CHIÊU THỨC</h4>${s.key==='ditto'?'<p>Transform: biến hình theo mục tiêu. Bản thử nhận bộ chiêu của loài đã biến thành.</p>':`<table><tr><th>Chiêu</th><th>Cấp</th><th>Hồi</th><th>Hệ</th></tr>${s.moves.map(m=>`<tr><td>${escape(m.move)}</td><td>${m.lvl}</td><td>${m.cd}s</td><td>${escape(TYPE[m.type]||m.type)}</td></tr>`).join('')}</table>`}<h4>KỸ NĂNG NGOÀI TRẬN</h4><p>${escape(dex.hm).replace(/\n/g,' · ')}</p>`;
+  $('dexDetail').innerHTML=`<img src="${portrait(s)}" alt=""><h2>#${String(s.id).padStart(3,'0')} ${escape(s.name)}</h2><span style="color:#8acbd9">${escape(TYPE[s.type1]||s.type1)}${s.type2!=='none'?' / '+escape(TYPE[s.type2]||s.type2):''}</span><h4>CHỈ SỐ CƠ BẢN</h4><table><tr><th>HP</th><th>ATK</th><th>DEF</th><th>SP.ATK</th><th>SP.DEF</th><th>SPEED</th></tr><tr>${[s.hp,s.atk,s.def,s.spatk,s.spdef,s.speed].map(n=>`<td>${n}</td>`).join('')}</tr></table><h4>ĐẶC ĐIỂM</h4><p>${escape(dex.info)}</p><h4>TIẾN HÓA</h4><p>${escape(dex.evolve).replace(/\n/g,'<br>')}</p><h4>CHIÊU THỨC</h4>${s.key==='ditto'?'<p>Transform: biến hình theo mục tiêu. Bản thử nhận bộ chiêu của loài đã biến thành.</p>':`<table><tr><th>Chiêu</th><th>Cấp</th><th>Hồi</th><th>Hệ</th></tr>${[...BBTKCombat.profile(s).active,...BBTKCombat.profile(s).passive].map(m=>`<tr><td>${escape(m.move)}${m.effect?' · Bị động':''}</td><td>${m.lvl}</td><td>${m.effect?'—':m.cd+'s'}</td><td>${escape(TYPE[m.type]||m.type)}</td></tr>`).join('')}</table>`}<h4>KỸ NĂNG NGOÀI TRẬN</h4><p>${escape(dex.hm).replace(/\n/g,' · ')}</p>`;
 }
 function openDex(){closeParty();closePokemonInfo();closeBag();closeMobileMenu();if($('npcDialog').open)closeNpc();keys.clear();paused=true;resetTouch();dexList();$('dex').showModal();}
 function closeDex(){$('dex').close();syncOverlayPause();}
@@ -125,8 +125,8 @@ function frame(now){
     if(now>=walkAt){
       let dx=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0),dy=(keys.has('s')||keys.has('arrowdown')?1:0)-(keys.has('w')||keys.has('arrowup')?1:0);
       if(!dx&&!dy){const touch=touchMovement();dx=touch.dx;dy=touch.dy;}
-      if(dx||dy){world.path=[];pendingTalk=null;if(now-walkAt>210)walkAt=now;motion.sample('player',world.player,world.clock);if(world.move(dx,dy))motion.beginStep('player',world.player,world.clock,now-walkAt);walkAt+=145*Math.hypot(dx,dy);}
-      else if(world.path.length){const [x,y]=world.path.shift();if(now-walkAt>210)walkAt=now;motion.sample('player',world.player,world.clock);if(world.move(Math.sign(x-world.player.x),Math.sign(y-world.player.y)))motion.beginStep('player',world.player,world.clock,now-walkAt);walkAt+=world.player.stepDuration||145;}
+      if(dx||dy){world.path=[];pendingTalk=null;if(now-walkAt>BBTKCore.STEP_MS*1.5)walkAt=now;motion.sample('player',world.player,world.clock);if(world.move(dx,dy))motion.beginStep('player',world.player,world.clock,now-walkAt);walkAt+=BBTKCore.STEP_MS*Math.hypot(dx,dy);}
+      else if(world.path.length){const [x,y]=world.path.shift();if(now-walkAt>BBTKCore.STEP_MS*1.5)walkAt=now;motion.sample('player',world.player,world.clock);if(world.move(Math.sign(x-world.player.x),Math.sign(y-world.player.y)))motion.beginStep('player',world.player,world.clock,now-walkAt);walkAt+=world.player.stepDuration||BBTKCore.STEP_MS;}
     }
     finishTownNavigation();
     if(now>saveAt){saveAt=now+5000;save();}

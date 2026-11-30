@@ -7,12 +7,8 @@ function summonMember(index){
  if(!world.summoned)world.toggleSummon();motion.entries.delete('pet');save();closeParty();closePokemonInfo();renderUI();return true;
 }
 function openParty(){
- closeOwnedWindows();$('partyList').replaceChildren();
- for(let i=0;i<6;i++){
-  const row=document.createElement('div');row.className='partyRow';const member=world.team[i],button=document.createElement('button');button.className='partyMember';button.dataset.member=i;
-  if(member){const s=world.catalog[member.key];button.innerHTML=`<img src="${portrait(s)}" alt=""><span><b>${escape(s.name)}</b><small>Cấp ${member.level} · HP ${Math.ceil(member.hp)}%${i===world.active?' · Đang chọn':''}</small></span>`;button.onclick=()=>summonMember(i);row.append(button);const info=document.createElement('button');info.className='partyInfo';info.textContent='i';info.setAttribute('aria-label','Thông tin '+s.name);info.onclick=()=>openPokemonInfo(i);row.append(info);}
-  else{button.textContent='Ô '+(i+1)+' · Trống';button.disabled=true;row.append(button);}$('partyList').append(row);
- }
+ closeOwnedWindows();$('partyList').replaceChildren();const columns=world.team.length>1?2:1;$('partyList').style.gridTemplateColumns=`repeat(${columns},64px)`;$('partyDialog').style.width=(columns*64+(columns-1)*10+18)+'px';
+ world.team.forEach((member,i)=>{const s=world.catalog[member.key],button=document.createElement('button');button.className='partyMember';button.dataset.member=i;button.classList.toggle('activeMember',i===world.active&&world.summoned);button.title=s.name;button.setAttribute('aria-label',s.name+' · HP '+Math.ceil(member.hp)+'%');button.style.setProperty('--hp-angle',Math.max(0,member.hp)*3.6+'deg');button.innerHTML=`<img src="${portrait(s)}" alt=""><small class="partyHp">${Math.ceil(member.hp)}%</small>`;button.onclick=()=>summonMember(i);$('partyList').append(button);});
  $('partyDialog').showModal();syncOverlayPause();
 }
 function renderPokemonInfo(){
@@ -30,7 +26,7 @@ function facingOwnPokemon(){
  const vectors=[[0,1],[1,1],[1,0],[1,-1],[0,-1],[-1,-1],[-1,0],[-1,1]],v=vectors[world.player.facing8??[4,2,0,6][world.player.dir]],dx=world.pet.x-world.player.x,dy=world.pet.y-world.player.y;
  return (v[0]*dx+v[1]*dy)/(Math.hypot(...v)*Math.hypot(dx,dy))>.8;
 }
-$('partyButton').onclick=openParty;$('partyButton').innerHTML='<img src="'+D.itemCatalog[2147].src+'" alt="">';$('closeParty').onclick=closeParty;$('closePokemonInfo').onclick=closePokemonInfo;
+$('partyButton').onclick=openParty;$('partyButton').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h6m6 0h6"/><circle cx="12" cy="12" r="3"/></svg>';$('closeParty').onclick=closeParty;$('closePokemonInfo').onclick=closePokemonInfo;
 $('infoMember').onchange=()=>{inspectedMember=Number($('infoMember').value);renderPokemonInfo();};$('infoPrevious').onclick=()=>{inspectedMember=(inspectedMember+world.team.length-1)%world.team.length;renderPokemonInfo();};$('infoNext').onclick=()=>{inspectedMember=(inspectedMember+1)%world.team.length;renderPokemonInfo();};$('infoSummon').onclick=()=>summonMember(inspectedMember);
 for(const [id,close]of [['partyDialog',closeParty],['pokemonInfo',closePokemonInfo]])$(id).addEventListener('cancel',e=>{e.preventDefault();close();});
 $('allyHUD').onclick=()=>openPokemonInfo();$('allyHUD').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openPokemonInfo();}};
@@ -38,3 +34,5 @@ $('inspectPet').onclick=()=>openPokemonInfo();
 const collectionHUD=renderCompactHUD;renderCompactHUD=function(){collectionHUD();const facing=facingOwnPokemon();$('inspectPet').hidden=!facing||armedBallSlot!==null;if(facing)$('touchTalk').hidden=true;};
 const menuBeforeParty=openMenu;openMenu=function(panel='pokemon'){closeParty();closePokemonInfo();menuBeforeParty(panel);};
 const bagBeforeParty=openBag;openBag=function(){closeParty();closePokemonInfo();bagBeforeParty();};$('bagButton').onclick=openBag;
+
+$('partyDialog').addEventListener('click',e=>{if(e.target!==$('partyDialog'))return;const r=$('partyDialog').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeParty();});
