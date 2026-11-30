@@ -15,9 +15,9 @@ const OUT=path.resolve(__dirname,'../dist'),REPORTS=path.resolve(__dirname,'../t
    assert.equal(layout.width,width);assert(!layout.overflow,'Horizontal overflow '+name);
    if(mobile){
     assert.equal(Math.round(layout.stage.width),width);assert(layout.coarse);assert(await page.locator('#movePad').isVisible());
-    for(const id of ['movePad','autoAttackButton','touchTalk']){const r=await page.locator('#'+id).boundingBox();assert(r.x>=0&&r.y>=0&&r.x+r.width<=width+1&&r.y+r.height<=height+1,id+' outside viewport '+name);if(id!=='movePad')assert(r.height>=44);}
+    for(const id of ['movePad','autoAttackButton','touchQuest']){const r=await page.locator('#'+id).boundingBox();assert(r.x>=0&&r.y>=0&&r.x+r.width<=width+1&&r.y+r.height<=height+1,id+' outside viewport '+name);if(id!=='movePad')assert(r.height>=44);}
     const initialSteps=await page.evaluate(()=>world.steps);
-    await page.locator('#touchTalk').tap();assert(await page.locator('#npcDialog').isVisible());const nr=await page.locator('#npcDialog').boundingBox();assert(nr.y>=0&&nr.y+nr.height<=height+1);await page.locator('#closeNpc').tap();await page.waitForTimeout(200);assert.equal(await page.evaluate(()=>world.steps),initialSteps,'Closing dialogue caused a ghost map tap');
+    await page.locator('#touchQuest').tap();assert(await page.locator('#npcDialog').isVisible());const nr=await page.locator('#npcDialog').boundingBox();assert(nr.y>=0&&nr.y+nr.height<=height+1);await page.locator('#closeNpc').tap();await page.waitForTimeout(200);assert.equal(await page.evaluate(()=>world.steps),initialSteps,'Closing dialogue caused a ghost map tap');
     const cdp=await context.newCDPSession(page),pad=await page.locator('#movePad').boundingBox(),x=pad.x+pad.width/2+28,y=pad.y+pad.height/2;
     await page.evaluate(()=>{window.__pointerTrail=[];for(const type of ['pointerdown','pointerup','pointercancel'])document.addEventListener(type,e=>window.__pointerTrail.push({type,id:e.pointerId,kind:e.pointerType,target:e.target.id,button:e.target.closest('button')?.className}),true);});
     const steps=await page.evaluate(()=>world.steps);

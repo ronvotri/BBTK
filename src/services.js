@@ -1,0 +1,39 @@
+/* Local loot receipts, Mark's transactions and the upstairs Oak PC. */
+(function(root){
+ const W=root.BBTKCore.World,addItem=W.prototype.addItem;
+ W.prototype.addItem=function(id,count=1,reason){const before=this.itemCount(id),result=addItem.call(this,id,count),received=this.itemCount(id)-before;if(reason&&received>0){const s=this.storyState(),entry={id:Number(id),count:received,at:Date.now(),reason};s.lootLog=s.lootLog||[];s.lootLog.push(entry);if(s.lootLog.length>60)s.lootLog.shift();this.lootToasts=(this.lootToasts||[]).filter(e=>e.until>this.clock);const prior=this.lootToasts.length>=3?this.lootToasts[this.lootToasts.length-3]:null,startAt=Math.max(this.clock,prior?.until||0);this.lootToasts.push({...entry,startAt,until:startAt+4500});if(this.lootToasts.length>60)this.lootToasts.shift();}return result;};
+ W.prototype.canShop=function(id='mark'){const n=this.npcs.find(n=>n.id===id);return !!n&&(n.role==='shop'||n.name==='Mark')&&this.canTalk(id)&&!this.gymBattle;};
+ W.prototype.shopTrade=function(side,id,count,npcId='mark'){
+  const fail=text=>{this.message(text);return false;};id=Number(id);
+  if(!this.canShop(npcId))return fail('Hãy đến gần Mark để giao dịch.');
+  if(!Number.isSafeInteger(count)||count<1||count>999999)return fail('Số lượng không hợp lệ.');
+  const price=this.data.services?.shop?.[side]?.[id],item=this.data.itemCatalog?.[id];if(!item||!price||!['buy','sell'].includes(side))return fail('Mark không giao dịch vật phẩm này.');
+  const total=price*count;if(!Number.isSafeInteger(total))return fail('Số lượng không hợp lệ.');
+  if(side==='buy'){
+   if(count>99||this.coins<total)return fail('Không đủ xu hoặc vượt 99 món mỗi lần mua.');
+   if(this.itemCount(id)+count>(id===2147?9999:999999))return fail('Số lượng trong túi đã đạt giới hạn.');
+   this.coins-=total;this.addItem(id,count);
+  }else{
+   if(this.itemCount(id)<count)return fail('Không đủ vật phẩm để bán.');if(this.coins+total>999999)return fail('Ví xu đã đạt giới hạn.');
+   if(!this.removeItem(id,count))return false;this.coins+=total;
+  }
+  this.message((side==='buy'?'Đã mua ':'Đã bán ')+count+' '+item.name+' · '+total+' xu.');return true;
+ };
+ W.prototype.pcAt=function(x,y,z){return this.data.services?.pcs?.find(p=>p.x===x&&p.y===y&&p.z===z)||null;};
+ W.prototype.nearestPc=function(){return (this.data.services?.pcs||[]).filter(p=>this.distance(this.player,p)<=2&&this.lineOfSight(this.player,p)).sort((a,b)=>this.distance(this.player,a)-this.distance(this.player,b))[0]||null;};
+ W.prototype.canUsePc=function(){return !!this.nearestPc()&&!this.gymBattle&&!this.travelling;};
+ W.prototype.refreshPcParty=function(active){this.active=Math.max(0,Math.min(this.team.length-1,active));this._combatBanks=undefined;this.cooldowns=this.combatBank();this.autoAttack=false;this.transform=null;this.guardUntil=0;this.swapUntil=this.clock+1000;this.cancelTarget();this.path=[];this.placePet();};
+ W.prototype.pcTransfer=function(mode,partyIndex,boxIndex){
+  const fail=text=>{this.message(text);return false;};if(!this.canUsePc())return fail('Dùng máy tính ở tầng trên phòng lab Oak để mở PC.');
+  const box=this.storyState().box,validParty=Number.isInteger(partyIndex)&&partyIndex>=0&&partyIndex<this.team.length,validBox=Number.isInteger(boxIndex)&&boxIndex>=0&&boxIndex<box.length&&this.catalog[box[boxIndex]?.key];
+  if(mode==='deposit'&&(!validParty||this.team.length<=1))return fail('Cần giữ ít nhất một Pokémon trong đội.');
+  if(mode==='withdraw'&&(!validBox||this.team.length>=6))return fail('Đội đã đủ 6 Pokémon; hãy đổi hoặc gửi một con trước.');
+  if(mode==='swap'&&(!validParty||!validBox))return fail('Chọn Pokémon ở đội và PC để đổi.');
+  if(!['deposit','withdraw','swap'].includes(mode))return false;
+  const savedTeam=this.save().team;this.team=savedTeam;let active=this.active;
+  if(mode==='deposit'){box.push(this.team.splice(partyIndex,1)[0]);if(partyIndex<active)active--;else if(partyIndex===active)active=0;}
+  else if(mode==='withdraw')this.team.push(box.splice(boxIndex,1)[0]);
+  else [this.team[partyIndex],box[boxIndex]]=[box[boxIndex],this.team[partyIndex]];
+  this.refreshPcParty(active);this.message('Đã cập nhật đội Pokémon và kho PC.');return true;
+ };
+})(typeof globalThis!=='undefined'?globalThis:this);

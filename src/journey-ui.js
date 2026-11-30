@@ -64,6 +64,7 @@ function drawTownNpcs(depth,floor=world.player.z,muted=false){
     depth.push({y:npc.y*32+31,x:npc.x,order:100,draw:()=>{
       if(image)ctx.drawImage(image,x+32-npc.w,y+32-npc.h,npc.w,npc.h);
       if(muted)return;
+      if(typeof npcHasQuest==='function'&&npcHasQuest(npc)){ctx.font='bold 16px "Segoe UI"';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#34322a';ctx.strokeText('!',x+16,y-28);ctx.fillStyle='#f5d869';ctx.fillText('!',x+16,y-28);}
       ctx.font='9px "Segoe UI"';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#06101c';ctx.strokeText(npc.name,x+16,y-12);ctx.fillStyle='#a6dced';ctx.fillText(npc.name,x+16,y-12);
     }});
   }

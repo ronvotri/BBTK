@@ -1,6 +1,16 @@
-# BBTK — Web offline v0.0.10
+# BBTK — Web offline v0.0.11
 
 Bản chuyển đổi chơi đơn, vẫn đang hoàn thiện. Game chạy trong trình duyệt, không server game hoặc tài khoản. Cloudflare Pages là đích hosting; một bộ ZIP đầy đủ cũng mở được bằng file `index.html`.
+
+## v011 — đồ nhặt, PC Oak, cửa hàng Mark và UI sáng
+
+- Dòng nhặt đồ có icon, tên và số lượng thực nhận; xếp hàng ba dòng/lượt để không bỏ mất các món rơi cùng lúc. Giữ 60 biên nhận trong save, xem gần đây trong Hành trình. Không tạo lại thông báo cũ khi tải save.
+- Bắt khi đội đủ6 vẫn thành công, Pokémon chuyển về PC tầng6 phòng lab Oak. Chạm máy tính thật hoặc nút PC khi đứng gần; gửi/rút/đổi, phân trang kho. Không cho gửi con cuối, không mất Pokémon hoặc reset cooldown khi đổi kho. Save v1 cũ và box cũ giữ nguyên.
+- Mark mở cửa hàng riêng: 4 loại bóng và5 potion dùng được, bảng giá thu mua41 nguyên liệu theo mark.lua. Chọn số lượng/tối đa, tổng tiền, số đang có và xác nhận; chặn thiếu xu/đồ, số âm/lẻ, vượt giới hạn ví/stack hoặc đứng xa. Bag/revive/medicine của server cũ chưa đưa vào stock vì các cơ chế đó chưa được chuyển.
+- Great/Super/Ultra Ball dùng stack riêng và effect gốc riêng, không trừ nhầm Pokéball thường. Hệ số bắt dùng công thức local có trần95%, chưa phải toàn bộ công thức catch của server cũ.
+- Bỏ ô nhập hội thoại và đường chọn hội thoại cũ; Oak có thẻ nhiệm vụ, NPC có nhiệm vụ hiện nút riêng và dấu !. Các chuỗi Lua vẫn chạy cục bộ bằng lựa chọn có sẵn; shop/PC không mở cửa sổ nói chuyện cũ.
+- UI nền trắng/xám, chữ đậm tối; thanh HP giữ màu trạng thái. HUD bám visualViewport, hỗ trợ màn cảm ứng rộng hơn900px và zoom/xoay. PC hai cột trên màn ngang; không cắt footer.
+- Đã kiểm tra logic, PC, giao dịch, Lua quests, offline reload, DPR3, zoom1.35 và các cỡ390/844/960/1180px. Chưa kiểm tra điện thoại thật.
 
 ## v010 — sáu ô và hoàn thiện phản hồi UI
 

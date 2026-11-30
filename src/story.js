@@ -21,13 +21,13 @@
  W.prototype.removeItem=function(id,count=1){if(this.itemCount(id)<count||count<1)return false;if(Number(id)===2147)this.balls-=count;else this.storyState().inventory[id]-=count;return true;};
  W.prototype.givePokemon=function(name,level=5){
   const key=name.toLowerCase(),species=this.catalog[key];if(!species)throw Error('Dạng Pokémon chưa chuyển: '+name);
-  const t={key,level:clamp(Number(level)||5,1,100),xp:0,hp:100};if(this.team.length<6)this.team.push(t);else this.storyState().box.push(t);
-  this.seen.add(key);this.message('Đã nhận '+species.name+(this.team.length>=6?' · xem đội hình/kho Pokémon.':'.'));return true;
+  const boxed=this.team.length>=6,t={key,level:clamp(Number(level)||5,1,100),xp:0,hp:100};if(!boxed)this.team.push(t);else this.storyState().box.push(t);
+  this.seen.add(key);this.message('Đã nhận '+species.name+(boxed?' · Đã gửi về PC trên lầu nhà Oak.':'.'));return true;
  };
  const save=W.prototype.save,damage=W.prototype.damage,tick=W.prototype.tick,safe=W.prototype.safe,catchTarget=W.prototype.catchTarget;
  W.prototype.save=function(){const s=save.call(this);s.story=clone(this.storyState());return s;};
  W.prototype.safe=function(actor){return this.gymBattle&&actor.z===this.gymBattle.z&&this.distance(actor,this.gymBattle.origin)<=12?false:safe.call(this,actor);};
- W.prototype.catchTarget=function(random){if(this.target?.gym){this.message('Không thể bắt Pokémon của huấn luyện viên.');return false;}return catchTarget.call(this,random);};
+ W.prototype.catchTarget=function(random,ballId){if(this.target?.gym){this.message('Không thể bắt Pokémon của huấn luyện viên.');return false;}return catchTarget.call(this,random,ballId);};
  W.prototype.startGym=function(npc){
   if(this.gymBattle)throw Error('Trận đấu đang diễn ra.');
   const lineup=this.data.world?.pack.gymTeams[npc.name];if(!lineup)throw Error('Chưa có đội hình gốc cho '+npc.name+'.');
@@ -54,7 +54,7 @@
   const state=this.storyState();state.counts[target.name]=(state.counts[target.name]||0)+1;
   const drops=this.data.world?.pack.loot[target.name]||[];
   for(const drop of drops)if(Math.random()*100000<Number(drop.chance||0)){
-   const count=1+Math.floor(Math.random()*Math.max(1,Number(drop.countmax||target.level||5)));this.addItem(drop.id,count);
+   const count=1+Math.floor(Math.random()*Math.max(1,Number(drop.countmax||target.level||5)));this.addItem(drop.id,count,'Nhặt được');
   }
   const stage=Number(this.storageValue(50010)),goals=stage===3?{charizard:60,venusaur:45,blastoise:30}:stage===6?{gyarados:100,magmar:85,electabuzz:70,lapras:55,scyther:40,kangaskhan:40}:null;
   if(goals){const counts=state.huntCounts||(state.huntCounts={});counts[target.name]=(counts[target.name]||0)+1;if(Object.entries(goals).every(([k,v])=>(counts[k]||0)>=v)){state.storage[50010]=stage+1;this.message('Đã đủ mục tiêu săn bắt. Trở về gặp Shiko Erye.');}}

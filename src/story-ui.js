@@ -5,27 +5,27 @@ openNpc=function(id){
  if(npc.script==='heal.lua'&&npc.role==='original')npc.role='heal';
  const ok=basicOpenNpc(id);if(!ok)return false;
  if(npc.role==='original'){showOriginalDialogue(npc);return true;}
- if(npc.script){const button=document.createElement('button');button.textContent='Trò chuyện theo cốt truyện gốc';button.onclick=()=>showOriginalDialogue(npc);$('npcActions').append(button);}
+
  return true;
 };
 async function showOriginalDialogue(npc){
  $('npcRole').textContent='Hành trình BBTK · '+npc.name;
  $('npcText').replaceChildren();$('npcActions').replaceChildren();
  const history=document.createElement('div');history.id='originalConversation';$('npcText').append(history);
- const form=document.createElement('form');form.id='dialogueForm';form.innerHTML='<label for="dialogueInput">Nói với nhân vật</label><div class="dialogueInputRow"><input id="dialogueInput" maxlength="200" autocomplete="off" placeholder="help, offer, battle…"><button type="submit">Gửi</button></div>';
- const choices=document.createElement('div');choices.className='dialogueChoices';$('npcActions').append(choices,form);
+
+ const choices=document.createElement('div');choices.className='dialogueChoices';$('npcActions').append(choices);
  if(!npc.script){history.textContent='Pokémon đang ở bên người huấn luyện của mình.';$('npcActions').replaceChildren();return;}
  try{originalSession=new BBTKStory.Session(world,npc);}catch(error){history.textContent='Chưa mở được hội thoại gốc cho nhân vật này.';console.warn(npc.script,error.message);return;}
- const source=D.originalScripts[npc.script]||'',words=['help','offer','yes','no','bye',...Array.from(source.matchAll(/msgcontains\(msg,\s*['"]([^'"]+)['"]/g),m=>m[1])];
+ const source=D.originalScripts[npc.script]||'',words=['help','yes','no','bye',...Array.from(source.matchAll(/msgcontains\(msg,\s*['"]([^'"]+)['"]/g),m=>m[1])];
  const send=async text=>{
   for(const button of $('npcActions').querySelectorAll('button'))button.disabled=true;
   const result=await originalSession.say(text);if(!result.ok)console.warn('NPC '+npc.script+': '+result.error);
   const speech=document.createElement('p');speech.textContent=result.messages.join('\n\n')||'Nhân vật đang chờ câu trả lời khác.';history.replaceChildren(speech);
-  $('dialogueInput').value='';for(const button of $('npcActions').querySelectorAll('button'))button.disabled=false;save();renderUI();
+for(const button of $('npcActions').querySelectorAll('button'))button.disabled=false;save();renderUI();
   if(world.gymBattle){closeNpc();world.message('Trận đấu bắt đầu. Hãy chọn chiêu hoặc đổi Pokémon trong menu.');}
  };
  for(const word of [...new Set(words)].filter(w=>w!=='hi').slice(0,12)){const button=document.createElement('button');button.type='button';button.textContent={help:'Hỏi nhiệm vụ',offer:'Hỏi cửa hàng',yes:'Đồng ý',no:'Từ chối',bye:'Tạm biệt',battle:'Thách đấu'}[word]||word;button.onclick=()=>send(word);choices.append(button);}
- form.onsubmit=e=>{e.preventDefault();const text=$('dialogueInput').value.trim();if(text)send(text);};
+
  await send('hi');
 }
 const compactHUD=renderCompactHUD;

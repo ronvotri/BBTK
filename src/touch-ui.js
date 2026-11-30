@@ -3,12 +3,12 @@ const TOUCH_DIRECTIONS=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]];
 const touchState={dx:0,dy:0,pointerId:null};
 function touchMovement(){return paused?{dx:0,dy:0}:touchState;}
 function resetTouch(){touchState.dx=touchState.dy=0;touchState.pointerId=null;$('moveKnob').style.transform='translate(0px,0px)';}
-function syncOverlayPause(){paused=$('dex').open||$('npcDialog').open||$('itemPicker').open||$('worldMap').open||$('bagDialog').open||$('partyDialog').open||$('pokemonInfo').open||mobileMenuOpen;keys.clear();resetTouch();}
+function syncOverlayPause(){paused=$('dex').open||$('npcDialog').open||$('itemPicker').open||$('worldMap').open||$('bagDialog').open||$('partyDialog').open||$('pokemonInfo').open||$('shopDialog').open||$('pcDialog').open||mobileMenuOpen;keys.clear();resetTouch();}
 function closeMobileMenu(){mobileMenuOpen=false;document.body.classList.remove('menu-open');$('menuButton').setAttribute('aria-expanded','false');syncOverlayPause();}
 function toggleMobileMenu(){mobileMenuOpen=!mobileMenuOpen;document.body.classList.toggle('menu-open',mobileMenuOpen);$('menuButton').setAttribute('aria-expanded',String(mobileMenuOpen));syncOverlayPause();}
 function updateJoystick(clientX,clientY){
   const rect=$('movePad').getBoundingClientRect(),dx=clientX-(rect.left+rect.width/2),dy=clientY-(rect.top+rect.height/2),distance=Math.hypot(dx,dy),radius=rect.width*.28;
-  if(distance<12){touchState.dx=touchState.dy=0;}else{const direction=TOUCH_DIRECTIONS[(Math.round(Math.atan2(dy,dx)/(Math.PI/4))+8)%8];touchState.dx=direction[0];touchState.dy=direction[1];world.path=[];pendingTalk=null;}
+  if(distance<12){touchState.dx=touchState.dy=0;}else{const direction=TOUCH_DIRECTIONS[(Math.round(Math.atan2(dy,dx)/(Math.PI/4))+8)%8];touchState.dx=direction[0];touchState.dy=direction[1];world.path=[];pendingTalk=null;pendingPc=null;}
   const scale=distance?Math.min(radius,distance)/distance:0;$('moveKnob').style.transform=`translate(${dx*scale}px,${dy*scale}px)`;
 }
 $('movePad').addEventListener('pointerdown',e=>{
@@ -23,7 +23,7 @@ $('menuButton').onclick=toggleMobileMenu;$('drawerShade').onclick=closeMobileMen
 $('touchTalk').onclick=()=>{if(paused)return;const npc=world.nearestNpc();if(npc)openNpc(npc.id);};
 $('mobileSave').onclick=()=>{closeMobileMenu();save(true);renderUI();};
 $('mobileLoad').onclick=()=>{closeMobileMenu();$('loadButton').click();};
-$('mobileCancel').onclick=()=>{world.cancelTarget();world.path=[];pendingTalk=null;closeMobileMenu();renderUI();};
+$('mobileCancel').onclick=()=>{world.cancelTarget();world.path=[];pendingTalk=null;pendingPc=null;closeMobileMenu();renderUI();};
 let toastSignature='',toastUntil=0;
 function renderTouchControls(){
   const npc=world.nearestNpc();$('touchTalk').hidden=!npc;$('touchTalk').textContent=npc?'💬 '+npc.name:'';

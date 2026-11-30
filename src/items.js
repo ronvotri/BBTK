@@ -11,7 +11,7 @@
  W.prototype.assignQuickItem=function(slot,id){if(!Number.isInteger(slot)||slot<0||slot>=root.BBTKCore.QUICK_SLOTS)return false;const s=this.itemsState();if(id===null){s.quickSlots[slot]=null;return true;}id=Number(id);if(!['potion','ball'].includes(this.data.itemCatalog?.[id]?.kind)||this.itemCount(id)<1)return false;s.quickSlots[slot]=id;return true;};
  W.prototype.useBagItem=function(id){
   const item=this.data.itemCatalog?.[id];if(!item||this.itemCount(id)<1){this.message('Vật phẩm đã hết.');return false;}
-  if(item.kind==='ball')return this.catchTarget();
+  if(item.kind==='ball')return this.catchTarget(undefined,Number(id));
   if(item.kind!=='potion'){this.message('Vật phẩm này dành cho nhiệm vụ hoặc chế tạo.');return false;}
   this.itemsState();if(this.gymBattle){this.message('Không dùng potion trong trận gym.');return false;}
   if(!this.summoned){this.message('Gọi Pokémon ra trước khi dùng potion.');return false;}

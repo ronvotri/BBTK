@@ -1,4 +1,4 @@
-# Bàn giao BBTK v010 — UI và gameplay local
+# Bàn giao BBTK v011 — PC, shop, loot và UI sáng
 
 Working copy: `work/BBTK-web`. Không chỉnh D:/3rd bbtk lvl hoặc E:/PokeXGames.
 
@@ -79,3 +79,22 @@ Party quick tray dùng SVG Pokéball đồng bộ nét HUD, chỉ render Pokémo
 Map full-viewport, canvas bo góc, composition alpha .84, camera zoom xa mặc định .45–.65 CSS pixel/ô và focus player. Ẩn HUD dưới map. Nền ocean theo màu phổ biến tầng7 để không có mép chữ nhật ở ranh dữ liệu; các tầng khác nền trung tính. Cache2 floor vẫn giữ bounds riêng. MapFit toàn cảnh; MapCenter giữ zoom và về vị trí; kéo/pinch/resize giữ focus. Đây là bản đồ địa hình, chưa thêm nhiệm vụ/map route.
 
 Kiểm chứng logic + browser gồm slot6/profile151 cap10, migrate save5→6, tốc độ bước, party chỉ %HP, bag categories/stack và không tổng bóng, bản đồ alpha/center, toàn bộ KO/animation/auto shiny/locked dex/NPC/offline cache từ v009. Chưa thử điện thoại thật; chưa hoàn tất toàn bộ story/cân bằng/sinh shiny.
+
+
+## v011 — PC / shop / loot / viewport và theme
+
+services.js bọc addItem chỉ khi reason được chỉ định; Story.damage gọi reason Nhặt được cho drop thật, tính delta sau cap để không báo nhận giả. story.lootLog giữ60 entry; lootToasts là hàng đợi ephemeral ba dòng/4.5giây, các burst chờ thay vì bỏ mất món đầu. Không báo lại khi reload. Journal hiện20 gần nhất. Không tự báo giao dịch Lua chưa commit nên không lộ phần thưởng đã rollback.
+
+PC: assets/services.json có3 máy tại (1017,1021,6), (1019,1021,6), (1021,1021,6). Đã dò đúng art0:3540/client từ item2631–2638/12639–12640 và map gốc. computer.lua gốc là TopPokemon/Porygon, không phải kho; v011 bổ sung chức năng PC local theo yêu cầu chủ dự án, không tuyên bố port quest Porygon. Nhấn terminal trên map hoặc E/nút PC khi cách≤2 có LOS cùng tầng. Từ tầng7 cần tự lên cầu thang bình thường.
+
+Core.catchTarget(random,ballId=2147) bỏ chặn team6; thêm member vào story.box nếu đủ6, vẫn một lượt thử/KO và reward như cũ. W.givePokemon cũng gửi dư về box. Team constructor giữ HP0 và caughtBall qua reload. pcTransfer(deposit/withdraw/swap) buộc canUsePc và giữ≥1 party, serialize recharge theo original move index trước khi chuyển, rebuild bank sau đổi index; cooldown còn lại tạm giữ khi nằm trong box. Không tự heal/reset cooldown/release. PC paging30, sang trang chọn ô đầu trang để tránh rút nhầm con không nhìn thấy. Unknown records không được đổi. Không xóa/migrate mất box cũ.
+
+Mark:9 stock khả dụng gồm2147/2642/2645/2146 và2270–2274;41 giá thu mua từ table sell trong mark.lua. Giá Great22 theo table thực thi dù câu offer gốc nói20. Original bags/revive/medicine không bán vì chức năng chưa port, không bán đồ giả tác dụng. shopTrade kiểm tra numeric integer, stack/wallet/qty/proximity trước mọi mutation, max99/lần mua; bán theo lượng có và trần999999 xu. shopEntries hiện toàn bộ bảng thu mua, món đang có lên trước; item không có không thể bán.
+
+Bóng: inventory2147 vẫn world.balls để tương thích; các loại khác ở story.inventory. useBagItem truyền ballId qua story/automation wrappers; aim UI/animation kiểm tra đúng delta stack. Chance hiện base prototype *sqrt(ballRate), cap.95; chưa sao chép công thức level/rare/corpse của Lua cũ. Export-catch-effects.py xuất thêm15/16,9/10,12/13, native43/41 frame theo loại. Projectile dùng icon đúng loại; trainer flare195/196 chung. Asset item/catch data hash thay, thế giới không đổi.
+
+NPC: bỏ free-text form và nút Trò chuyện theo cốt truyện gốc. Oak dùng questOffer cho loop hiện có, không mất tiến độ. Các NPC gốc dùng Session + lựa chọn từ script, có contextual quest action/! khi có storage quest; Eltie/Shiko nhận biết ngưỡng hoàn thành5/8. Mark mở shop trực tiếp. Không tuyên bố mọi NPC/script đã port xong.
+
+Viewport: services-ui.js cập nhật --ui-width/height/left/top theo visualViewport resize/scroll, coarse pointer + landscape/narrow/short classes. Stage/header/dialog/popup theo vùng nhìn thật; các slot co theo cùng size. Wide touch >900 cũng có position/inset/capture joystick/knob đúng, không dựa riêng CSS media mobile. Click map bù tỉ lệ backing canvas/CSS khi viewport lẻ. light.css nạp cuối chuyển bề mặt sang grayscale/dark text; map/creature art và semantic HP giữ màu. PC landscape grid2column để không cắt footer; popup/dialog vẫn scroll nội dung khi cần.
+
+Tests services.cjs và services-browser.cjs kiểm tra capture con7/Great stack lúc Pokéball0, reloadbox/cooldown/member invariant, last-member/proximity guards, transactions/price/icons/caps, receipts/burst queue, source PC floor6 thật, paging31, UI buy/sell và footer bounds; DPR3/zoom1.35/rotate/960/1180, wide joystick thực sự làm người chơi di chuyển. Toàn bộ bộ kiểm tra trước tiếp tục chạy. Chưa có thiết bị thật, full world story hoặc cân bằng hoàn chỉnh.

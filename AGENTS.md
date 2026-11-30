@@ -24,3 +24,10 @@
 - Current move budget: at most six active plus four passive, ten total. Extra original moves are reference data, never hidden passive bonuses. Keep the sixth quick slot and migrate old five-slot saves without losing assignments.
 - Walking pace is 250 ms per cardinal tile, diagonal multiplied by sqrt(2); do not restore the fast 145 ms pace.
 - Full map opens zoomed out at the player, with rounded transparent terrain, floating controls and gameplay HUD hidden while open. Bag uses independent category tabs, an item grid and selected details; no aggregate Pokéball count in its header.
+
+- Current UI uses neutral white/gray surfaces and dark text; keep semantic HP/status colors. Never restore the dark blue theme without an owner request.
+- Layout must fit the visual viewport, including wide coarse-pointer devices (>900 CSS px), browser zoom, rotation and safe areas. Verify every skill/item and joystick bounds, not just document overflow.
+- Show every actual loot receipt with item/count; burst notifications queue and a bounded history persists. Do not replay old toasts on reload or report items that were not received.
+- Captures beyond six go to save-v1 story.box, never fail only because the party is full. PC terminals are the three real computers upstairs at Oak (floor6); proximity is mandatory for withdraw/deposit/swap. Preserve members and recharge; never deposit the last party member.
+- Mark uses a dedicated transactional shop, original numeric prices and supported usable stock. Keep real per-ball stacks and native animations. Reject unaffordable/invalid trades atomically.
+- No legacy free-text NPC chat or duplicate original-conversation entry button. Quest NPCs expose a contextual quest action and marker; keep the original local Lua progression behind the clean choices.

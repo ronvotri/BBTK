@@ -23,9 +23,9 @@
   }
   tick.call(this,ms);this.captureEffects=(this.captureEffects||[]).filter(e=>e.until>this.clock);
  };
- W.prototype.catchTarget=function(random){
-  const target=this.target||this.nearestFainted(),balls=this.balls,from={...this.player};const result=catchTarget.call(this,random);
-  if(this.balls<balls&&target){this.captureEffects=this.captureEffects||[];this.captureEffects.push({x:target.x,y:target.y,z:target.z,from,success:result,born:this.clock,until:this.clock+4600});}
+ W.prototype.catchTarget=function(random,ballId=2147){
+  const target=this.target||this.nearestFainted(),balls=this.itemCount(ballId),from={...this.player};const result=catchTarget.call(this,random,ballId);
+  if(this.itemCount(ballId)<balls&&target){this.captureEffects=this.captureEffects||[];this.captureEffects.push({x:target.x,y:target.y,z:target.z,from,success:result,ballId,born:this.clock,until:this.clock+4600});}
   return result;
  };
 })(typeof globalThis!=='undefined'?globalThis:this);

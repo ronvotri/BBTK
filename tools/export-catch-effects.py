@@ -5,7 +5,7 @@ decoder=Path(__file__).with_name('export-world.py')
 scope={'__file__':str(decoder),'__name__':'__catch_export__'}
 exec(compile(decoder.read_text(encoding='utf-8').split('\nconstants=')[0],str(decoder),'exec'),scope)
 Image=scope['Image'];result={}
-for name,server_id in [('success',3),('failure',4),('successTrainer',195),('failureTrainer',196)]:
+for name,server_id in [('success',3),('failure',4),('successTrainer',195),('failureTrainer',196),('greatSuccess',15),('greatFailure',16),('superSuccess',9),('superFailure',10),('ultraSuccess',12),('ultraFailure',13)]:
     t=scope['things'][2][server_id+1];w,h=t['w'],t['h']
     sheet=Image.new('RGBA',(w*32*t['frames'],h*32))
     for frame in range(t['frames']):

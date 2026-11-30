@@ -18,7 +18,7 @@
       Object.defineProperty(this.player,'stepDuration',{value:STEP_MS,writable:true,enumerable:false});
       if(this.occupiedNpc(this.player.x,this.player.y,this.player.z))for(const [dx,dy]of DIRS)if(this.canWalk(this.player.x+dx,this.player.y+dy,this.player.z)&&!this.occupiedNpc(this.player.x+dx,this.player.y+dy,this.player.z)){this.player.x+=dx;this.player.y+=dy;break;}
       const team=Array.isArray(saved?.team)?saved.team.filter(t=>this.catalog[t.key]).slice(0,6):[];
-      this.team=team.length?team.map(t=>({key:t.key,level:clamp(Math.floor(Number(t.level)||10),1,100),xp:Math.max(0,Number(t.xp)||0),hp:clamp(Number(t.hp)||100,1,100),recharge:t.recharge&&typeof t.recharge==="object"?t.recharge:{}})):[{key:'pikachu',level:10,xp:0,hp:100}];
+      this.team=team.length?team.map(t=>({key:t.key,level:clamp(Math.floor(Number(t.level)||10),1,100),xp:Math.max(0,Number(t.xp)||0),caughtBall:Number(t.caughtBall)||2147,hp:clamp(Number.isFinite(Number(t.hp))?Number(t.hp):100,0,100),recharge:t.recharge&&typeof t.recharge==="object"?t.recharge:{}})):[{key:'pikachu',level:10,xp:0,hp:100}];
       this.active=clamp(Math.floor(Number(saved?.active)||0),0,this.team.length-1);this.summoned=true;this.placePet();
       this.balls=clamp(Math.floor(Number(saved?.balls)||(saved?.balls===0?0:20)),0,9999);this.seen=new Set((Array.isArray(saved?.seen)?saved.seen:[]).filter(k=>this.catalog[k]));this.seen.add(this.team[0].key);
       this.cooldowns={};this.path=[];this.steps=0;this.wins=Math.max(0,Math.floor(Number(saved?.wins)||0));this.pendingCast=null;this.nextPetStep=0;this.nextBasic=0;this.popups=[];this.effects=[];
@@ -160,15 +160,15 @@
         }
       }
     }
-    catchTarget(random=Math.random){
+    catchTarget(random=Math.random,ballId=2147){
       const t=this.target||this.nearestFainted();
       if(t?.alive){this.message('Hãy đánh Pokémon hoang dã xỉu trước khi bắt.');return false;}
       if(!this.isCatchable(t)||this.distance(this.player,t)>5||!this.lineOfSight(this.player,t)){this.message('Chọn Pokémon đã xỉu trong 5 ô và không bị tường chắn để bắt.');return false;}
       if(this.safe(this.player)||this.safe(t)){this.message('Không bắt Pokémon trong khu an toàn.');return false;}
-      if(this.team.length>=6){this.message('Đội đã đủ 6 Pokémon.');return false;}if(!this.balls){this.message('Đã hết Pokéball trong bản thử.');return false;}
-      this.balls--;t.fainted=false;t.faintUntil=0;this.pendingCast=null;this.cancelTarget();
-      const species=this.catalog[t.name],chance=clamp(.65-((species.hp||45)+(species.def||40)-80)*.0025,.25,.75);
-      if(random()<chance){this.team.push({key:t.name,level:t.level||5,xp:0,hp:100});this.captures++;this.seen.add(t.name);this.message('Đã bắt được '+species.name+'!');return true;}
+      const ball=this.data.itemCatalog?.[ballId];if(ballId!==2147&&ball?.kind!=='ball')return false;const stock=this.itemCount?this.itemCount(ballId):(ballId===2147?this.balls:0);if(!stock){this.message('Đã hết loại bóng này.');return false;}
+      if(this.removeItem)this.removeItem(ballId,1);else this.balls--;t.fainted=false;t.faintUntil=0;this.pendingCast=null;this.cancelTarget();
+      const species=this.catalog[t.name],chance=clamp(clamp(.65-((species.hp||45)+(species.def||40)-80)*.0025,.25,.75)*Math.sqrt(ball?.ballRate||1),.25,.95);
+      if(random()<chance){const member={key:t.name,level:t.level||5,xp:0,hp:100,caughtBall:ballId},boxed=this.team.length>=6;if(boxed){this.story=this.story||{};(this.story.box||(this.story.box=[])).push(member);}else this.team.push(member);this.captures++;this.seen.add(t.name);this.message('Đã bắt được '+species.name+(boxed?' · Đã gửi về PC trên lầu nhà Oak.':'!'));return true;}
       this.message('Bắt thất bại. Pokémon đã biến mất; hãy tìm một Pokémon khác.');return false;
     }
     toggleSummon(){this.summoned=!this.summoned;this.transform=null;this.cancelTarget();this.placePet();this.message(this.summoned?'Đã gọi '+this.species().name+'.':'Đã thu Pokémon về Pokéball.');}
