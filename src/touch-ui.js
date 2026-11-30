@@ -30,7 +30,7 @@ $('mobileCancel').onclick=()=>{world.cancelTarget();world.path=[];pendingTalk=nu
 let toastSignature='',toastUntil=0;
 function renderTouchControls(){
   $('touchTalk').disabled=!world.nearestNpc();$('touchSummon').textContent=world.summoned?'Thu về':'Gọi ra';
-  $('touchCatch').disabled=!world.target?.alive;
+  $('touchCatch').disabled=!world.isCatchable(world.target)&&!(!world.target&&world.nearestFainted());
   const mobile=innerWidth<=900;$('dexButton').textContent=mobile?'Pokédex':'Pokédex · P';
   if(mobile){$('dockTitle').textContent=`${world.form().name.toUpperCase()} · CẤP ${world.team[world.active].level} · ${world.summoned?'CHẠM CHIÊU ĐỂ DÙNG':'GỌI POKÉMON ĐỂ CHIẾN ĐẤU'}`;}
   const latest=world.events.at(-1)||'';

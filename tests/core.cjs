@@ -17,7 +17,7 @@ console.log('PASS movement, collision, pathfinding, save/restore and invalid-sav
 const target=world.wild.find(w=>world.canWalk(w.x,w.y,w.z)&&!data.tiles[key(w.x,w.y,w.z)].safe);assert(target);
 world.player={x:target.x,y:target.y,z:target.z,dir:2,hp:100};world.pet={...world.player};world.team[0].level=50;world.selectTarget(target.id);
 const beforeHp=target.hp;assert(world.cast(0));assert(target.hp<beforeHp);assert(!world.cast(0));world.tick(100);assert(world.cooldowns[0]>world.clock);
-assert(world.catchTarget(()=>0));assert.equal(world.team.length,2);assert(!target.alive);
+if(target.alive){const balls=world.balls;assert(!world.catchTarget(()=>0));assert.equal(world.balls,balls);world.damage(target,1000);}assert(world.isCatchable(target));assert(world.catchTarget(()=>0));assert.equal(world.team.length,2);assert(!target.alive);
 world.team[0].key='ditto';world.cooldowns={};const next=world.wild.find(w=>w.alive&&w.z===target.z);assert(next);world.player.x=next.x;world.player.y=next.y;world.pet={...world.player};world.selectTarget(next.id);assert(world.cast(0));assert.equal(world.form().key,next.name);
 world.toggleSummon();assert(!world.summoned);assert(!world.cast(0));assert.equal(world.transform,null);
 console.log('PASS local combat, cooldown gate, capture, Ditto Transform and summon controls');
@@ -37,5 +37,5 @@ for(const species of data.species){
  for(const meta of Object.values(animations)){assert.equal(meta.d.length,meta.n);assert(meta.d.every(x=>x>0));assert(meta.ax>=0&&meta.ay>=0);for(const time of [0,100,500,10000])assert(frameAt(meta,time)<meta.n);}
 }
 console.log('PASS 151 PKMSVV species, animation timing/anchors, smooth half-step interpolation and teleport reset');
-assert(data.trainerSheet.n===7&&data.trainerSheet.src.startsWith('data:image/png;base64,'));
-console.log('PASS original seven-frame trainer sheet embedded');
+const browserData=JSON.parse(fs.readFileSync(path.resolve(__dirname,'../dist',scripts.find(n=>n.startsWith('data.'))),'utf8').replace(/^const GAME_DATA=/,'').replace(/;$/,''));assert(browserData.trainerSheet.lookType===159&&browserData.trainerSheet.n===3&&browserData.trainerSheet.w===32);
+console.log('PASS original unmounted default trainer 159 with three frames in four directions');

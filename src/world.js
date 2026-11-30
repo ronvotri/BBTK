@@ -2,6 +2,7 @@
 (function(root){
  'use strict';
  const key=(x,y,z)=>`${x},${y},${z}`,chunkKey=(x,y,z)=>key(Math.floor(x/32),Math.floor(y/32),z);
+ const visibleFloors=z=>z<7?Array.from({length:8-z},(_,i)=>7-i):[z];
  async function unzip(encoded){
   const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
   if(typeof DecompressionStream==='undefined')throw Error('Cần Chrome/Edge/Firefox/Safari mới để đọc map nén.');
@@ -35,9 +36,10 @@
    data.originalQuests=pack.quests;data.originalScripts=pack.scripts;
    data.world={pack,loaded,load,loading,async around(x,y,z){
     const cx=Math.floor(x/size),cy=Math.floor(y/size),jobs=[];
-    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)jobs.push(load(key(cx+dx,cy+dy,z)));
+    const floors=visibleFloors(z);
+    for(const floor of floors)for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)jobs.push(load(key(cx+dx,cy+dy,floor)));
     await Promise.all(jobs);
-    if(loaded.size>64)for(const ck of loaded.keys()){const [a,b,c]=ck.split(',').map(Number);if(c!==z||Math.abs(a-cx)>3||Math.abs(b-cy)>3)loaded.delete(ck);}
+    if(loaded.size>96)for(const ck of loaded.keys()){const [a,b,c]=ck.split(',').map(Number);if(!floors.includes(c)||Math.abs(a-cx)>1||Math.abs(b-cy)>1)loaded.delete(ck);if(loaded.size<=96)break;}
    },async travel(x,y,z){await this.around(x,y,z);return data.tiles[key(x,y,z)]?.walk;}};
   }
   const p=position&&Number.isInteger(position.x)&&Number.isInteger(position.y)&&Number.isInteger(position.z)?position:{x:data.start[0],y:data.start[1],z:data.start[2]};
@@ -67,5 +69,5 @@
   }
   return result;
  };
- root.BBTKWorld={prepare,unzip};if(typeof module!=='undefined')module.exports=root.BBTKWorld;
+ root.BBTKWorld={prepare,unzip,visibleFloors};if(typeof module!=='undefined')module.exports=root.BBTKWorld;
 })(typeof globalThis!=='undefined'?globalThis:this);

@@ -23,9 +23,10 @@
       const int=(value,fallback=0)=>Number.isFinite(Number(value))?clamp(Math.floor(Number(value)),0,999999):fallback;
       this.coins=int(saved?.coins,20);this.captures=int(saved?.captures,Math.max(0,this.team.length-1));
       const q=saved?.quest;this.quest={state:['active','claimed'].includes(q?.state)?q.state:'new',baselineWins:int(q?.baselineWins,this.wins)};
-      this.wild=data.spawns.filter(s=>this.catalog[s.name]).map((s,i)=>({...s,homeX:s.x,homeY:s.y,id:i,hp:100,alive:true,respawn:0,attackAt:0,stepAt:0,dir:2}));
+      this.random=Math.random;
+      this.wild=data.spawns.filter(s=>this.catalog[s.name]).map((s,i)=>{const c=this.catalog[s.name],maxHp=clamp(Math.round((c.hp||45)*.72+(c.def||40)*.12+12),30,140);return {...s,homeX:s.x,homeY:s.y,id:i,maxHp,hp:maxHp,alive:true,fainted:false,respawn:0,attackAt:0,stepAt:0,wanderAt:1000+(i%7)*230,dir:2};});
       this.story=saved?.story&&typeof saved.story==='object'&&!Array.isArray(saved.story)?JSON.parse(JSON.stringify(saved.story)):null;
-      this.message('Tab chọn đích: Pokémon tự tiếp cận · F1-F12 dùng chiêu · Esc bỏ mục tiêu.');
+      this.message('Đánh Pokémon hoang dã xỉu rồi bấm C để bắt · 1–5 dùng chiêu.');
     }
     canWalk(x,y,z){return !!this.data.tiles[key(x,y,z)]?.walk;}
     occupiedNpc(x,y,z){return this.npcs?.some(n=>n.x===x&&n.y===y&&n.z===z)||false;}
@@ -33,11 +34,14 @@
     tile(){return this.data.tiles[key(this.player.x,this.player.y,this.player.z)];}
     species(){return this.catalog[this.team[this.active].key];}
     form(){return this.catalog[this.transform]||this.species();}
+    hpPercent(actor){return clamp(Math.ceil(actor.hp/(actor.maxHp||100)*100),0,100);}
+    isCatchable(actor){return !!actor&&!actor.gym&&!actor.alive&&actor.fainted&&actor.faintUntil>this.clock;}
+    nearestFainted(){return this.wild.filter(w=>this.isCatchable(w)&&this.distance(this.player,w)<=5&&this.lineOfSight(this.player,w)).sort((a,b)=>this.distance(this.player,a)-this.distance(this.player,b))[0]||null;}
     message(text){this.events.push(text);if(this.events.length>6)this.events.shift();}
     distance(a,b){return a.z===b.z?Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y)):Infinity;}
     placePet(){
       this.pet={...this.player};
-      for(const [dx,dy]of [[-1,0],[1,0],[0,1],[0,-1]])if(this.canWalk(this.player.x+dx,this.player.y+dy,this.player.z)&&!this.occupiedNpc(this.player.x+dx,this.player.y+dy,this.player.z)){this.pet.x+=dx;this.pet.y+=dy;break;}
+      for(const [dx,dy]of [[-1,0],[1,0],[0,1],[0,-1]])if(this.canWalk(this.player.x+dx,this.player.y+dy,this.player.z)&&!this.occupiedNpc(this.player.x+dx,this.player.y+dy,this.player.z)&&!this.wild?.some(w=>(w.alive||this.isCatchable(w))&&w.x===this.player.x+dx&&w.y===this.player.y+dy&&w.z===this.player.z)){this.pet.x+=dx;this.pet.y+=dy;break;}
     }
     move(dx,dy){
       if((!dx&&!dy)||Math.abs(dx)>1||Math.abs(dy)>1)return false;
@@ -73,12 +77,13 @@
     findPath(x,y,z=this.player.z){return this.findPathFrom(this.player,x,y,z);}
     nearest(){return this.wild.filter(w=>w.alive&&!this.safe(w)&&this.distance(this.player,w)<=12).sort((a,b)=>this.distance(this.player,a)-this.distance(this.player,b))[0]||null;}
     selectTarget(id){
-      const target=this.wild.find(w=>w.id===id&&w.alive);
+      const target=this.wild.find(w=>w.id===id&&(w.alive||this.isCatchable(w)));
       if(target&&target.z===this.player.z){this.target=target;this.pendingCast=null;this.seen.add(target.name);return true;}return false;
     }
     cancelTarget(){this.target=null;this.pendingCast=null;}
-    selectNearest(){const target=this.nearest();if(target)this.selectTarget(target.id);else this.message('Chưa có Pokémon hoang dã ở gần.');return target;}
+    selectNearest(){const target=this.nearest()||this.nearestFainted();if(target)this.selectTarget(target.id);else this.message('Chưa có Pokémon hoang dã ở gần.');return target;}
     cast(index){
+      if(this.isCatchable(this.target)){this.message('Pokémon đã xỉu. Bấm C hoặc nút Bắt để ném Pokéball.');return false;}
       if(!this.summoned){this.message('Hãy gọi Pokémon bằng Space trước.');return false;}
       if(this.form().key!=='ditto'){
         const move=this.form().moves[index];if(!move)return false;
@@ -106,12 +111,12 @@
     }
     damage(target,amount,type='normal'){
       if(!target.alive)return;
-      target.hp=clamp(target.hp-amount,0,100);if(!target.attackAt)target.attackAt=this.clock+1800;target.hurtUntil=this.clock+450;
+      target.hp=clamp(target.hp-amount,0,target.maxHp||100);if(!target.attackAt)target.attackAt=this.clock+1800;target.hurtUntil=this.clock+450;
       this.popups.push({x:target.x,y:target.y,z:target.z,text:'-'+amount,born:this.clock,until:this.clock+900,color:'#ffd788'});
       this.effects.push({from:{...this.pet},x:target.x,y:target.y,z:target.z,type,born:this.clock,until:this.clock+450});
       if(target.hp===0){
-        target.alive=false;target.respawn=this.clock+45000;target.attackAt=0;this.pendingCast=null;this.wins++;this.coins=clamp(this.coins+5,0,999999);
-        const member=this.team[this.active];member.xp+=20;this.message('Đã đánh bại '+this.catalog[target.name].name+'! +20 EXP.');
+        target.alive=false;target.fainted=!target.gym;target.faintUntil=target.gym?0:this.clock+45000;target.respawn=this.clock+60000;target.attackAt=0;this.pendingCast=null;this.wins++;this.coins=clamp(this.coins+5,0,999999);
+        const member=this.team[this.active];member.xp+=20;this.message(this.catalog[target.name].name+(target.gym?' đã bị đánh bại.':' đã xỉu · bấm C để bắt trong 45 giây.')+' +20 EXP.');
         if(member.xp>=member.level*20){member.xp-=member.level*20;member.level++;this.message('Pokémon lên cấp '+member.level+'!');}
       }
     }
@@ -124,7 +129,7 @@
       if(!this.summoned)return;
       const target=this.target?.alive?this.target:null;
       const combat=target&&!this.safe(this.player)&&!this.safe(target)&&this.distance(this.player,target)<=12;
-      if(this.target&&(!this.target.alive||this.distance(this.player,this.target)>12||this.safe(this.player))){this.cancelTarget();}
+      if(this.target&&((!this.target.alive&&!this.isCatchable(this.target))||this.distance(this.player,this.target)>12||this.safe(this.player))){this.cancelTarget();}
       if(this.clock>=this.nextPetStep){
         this.nextPetStep=this.clock+145;
         if(combat){
@@ -151,11 +156,15 @@
       }
     }
     catchTarget(random=Math.random){
-      const t=this.target;if(!t?.alive||this.distance(this.player,t)>5||!this.lineOfSight(this.player,t)){this.message('Chọn Pokémon trong 5 ô và không bị tường chắn để bắt.');return false;}
+      const t=this.target||this.nearestFainted();
+      if(t?.alive){this.message('Hãy đánh Pokémon hoang dã xỉu trước khi bắt.');return false;}
+      if(!this.isCatchable(t)||this.distance(this.player,t)>5||!this.lineOfSight(this.player,t)){this.message('Chọn Pokémon đã xỉu trong 5 ô và không bị tường chắn để bắt.');return false;}
       if(this.safe(this.player)||this.safe(t)){this.message('Không bắt Pokémon trong khu an toàn.');return false;}
       if(this.team.length>=6){this.message('Đội đã đủ 6 Pokémon.');return false;}if(!this.balls){this.message('Đã hết Pokéball trong bản thử.');return false;}
-      this.balls--;if(random()<.25+(100-t.hp)*.006){this.team.push({key:t.name,level:5,xp:0,hp:100});this.captures++;t.alive=false;t.respawn=this.clock+45000;t.attackAt=0;this.pendingCast=null;this.seen.add(t.name);this.message('Đã bắt được '+this.catalog[t.name].name+'!');return true;}
-      this.message('Pokémon thoát khỏi Pokéball. Hãy làm yếu nó trước.');return false;
+      this.balls--;t.fainted=false;t.faintUntil=0;this.pendingCast=null;this.cancelTarget();
+      const species=this.catalog[t.name],chance=clamp(.65-((species.hp||45)+(species.def||40)-80)*.0025,.25,.75);
+      if(random()<chance){this.team.push({key:t.name,level:t.level||5,xp:0,hp:100});this.captures++;this.seen.add(t.name);this.message('Đã bắt được '+species.name+'!');return true;}
+      this.message('Bắt thất bại. Pokémon đã biến mất; hãy tìm một Pokémon khác.');return false;
     }
     toggleSummon(){this.summoned=!this.summoned;this.transform=null;this.cancelTarget();this.placePet();this.message(this.summoned?'Đã gọi '+this.species().name+'.':'Đã thu Pokémon về Pokéball.');}
     choose(index){if(!this.team[index])return;this.active=index;this.transform=null;this.cooldowns={};this.cancelTarget();this.placePet();this.summoned=true;}
@@ -164,7 +173,15 @@
       if(this.safe(this.player)){this.player.hp=Math.min(100,this.player.hp+dt*.006);this.team[this.active].hp=Math.min(100,this.team[this.active].hp+dt*.01);}
       this.tickPet();
       for(const w of this.wild){
-        if(!w.alive&&this.clock>=w.respawn){w.alive=true;w.hp=100;w.x=w.homeX;w.y=w.homeY;w.attackAt=0;}
+        if(w.fainted&&this.clock>=w.faintUntil){w.fainted=false;if(this.target===w)this.cancelTarget();}
+        if(!w.alive&&this.clock>=w.respawn){w.alive=true;w.fainted=false;w.hp=w.maxHp||100;w.x=w.homeX;w.y=w.homeY;w.attackAt=0;w.hurtUntil=0;w.wanderAt=this.clock+1000;}
+        if(w.alive&&!w.gym&&!w.attackAt&&(w.z===this.player.z||(this.player.z<7&&w.z>this.player.z&&w.z<=7))&&Math.max(Math.abs(w.x-this.player.x),Math.abs(w.y-this.player.y))<=18&&this.clock>=w.wanderAt){
+          w.wanderAt=this.clock+1200+Math.floor(this.random()*1400);const start=Math.floor(this.random()*4);
+          for(let i=0;i<4;i++){const [dx,dy]=DIRS[(start+i)%4],x=w.x+dx,y=w.y+dy;
+            if(Math.max(Math.abs(x-w.homeX),Math.abs(y-w.homeY))>3||!this.canWalk(x,y,w.z)||this.safe({x,y,z:w.z})||this.occupiedNpc(x,y,w.z)||this.data.world?.pack.transitions[key(x,y,w.z)]||this.wild.some(other=>other!==w&&other.alive&&other.x===x&&other.y===y&&other.z===w.z)||(this.player.x===x&&this.player.y===y&&this.player.z===w.z)||(this.summoned&&this.pet.x===x&&this.pet.y===y&&this.pet.z===w.z))continue;
+            w.stepDuration=420;this.stepActor(w,[[x,y]]);break;
+          }
+        }
         if(!w.alive||!w.attackAt||this.distance(this.player,w)>14)continue;
         const victim=this.summoned?this.pet:this.player;
         if(this.safe(this.player)||this.safe(victim)){w.attackAt=0;continue;}

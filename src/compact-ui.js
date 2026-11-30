@@ -12,7 +12,7 @@ $('questTracker').onclick=()=>openMenu('journey');
 function renderCompactHUD(){
  const member=world.team[world.active],species=world.form(),passive=world.passiveStats();
  $('allyPortrait').src=portrait(species);$('allyName').textContent=species.name;$('allyHP').style.width=member.hp+'%';$('allyStatus').textContent=`Cấp ${member.level} · HP ${Math.ceil(member.hp)}%`;
- $('targetHUD').hidden=!world.target?.alive;
+ $('targetHUD').hidden=!world.target||(!world.target.alive&&!world.isCatchable(world.target));
  $('bagInfo').textContent=`${world.balls} Pokéball · ${world.coins} xu`;
  const p=world.questProgress();$('questTracker').textContent=world.quest.state==='new'?'Hành trình · Gặp Giáo sư Oak':world.quest.state==='claimed'?'Hành trình · Khám phá thế giới':`Khảo sát · ${p.wins}/2 trận · ${Math.min(2,world.team.length)}/2 Pokémon`;
  $('activeSummary').innerHTML=world.activeMoves().map((m,i)=>`<div class="abilityRow ${m.lvl>member.level?'locked':''}"><b>${i+1}. ${escape(m.move)}</b><span>Cấp ${m.lvl} · ${m.cd||12}s</span></div>`).join('');

@@ -1,6 +1,6 @@
-# Bàn giao BBTK v006 — 2026-11-30
+# Bàn giao BBTK v007 — 2026-11-30
 
-Working copy: `work/BBTK-verified`. Không chỉnh D:/3rd bbtk lvl hoặc E:/PokeXGames.
+Working copy: `work/BBTK-web`. Không chỉnh D:/3rd bbtk lvl hoặc E:/PokeXGames.
 
 ## Đã làm
 
@@ -24,3 +24,15 @@ Lần chuẩn bị trước từng bị auto-review chặn vì workspace hết c
 Game dùng Cloudflare theo lựa chọn của chủ dự án. Không publish Sites. Không trích token OAuth trên máy hoặc đưa credentials vào source. Xem docs/CLOUDFLARE.md; nếu CI báo thiếu/quyền sai thì kiểm tra tên repository secrets và đúng tài khoản chứa bbtk-web. Trạng thái xuất bản thực tế nằm ở GitHub Actions/Cloudflare, không suy diễn từ tài liệu này.
 
 Loot gốc nằm trong creaturescripts/scripts/addoption.lua, không nằm trong monster XML. Đã import 139 bảng loot vào assets/story-rules.json bằng tools/export-story-rules.py. Runtime merge overlay này vào world pack. Test Shiko xác minh nhận/giao 20 lava+500 essence, hai đợt săn đúng số lượng, phần thưởng và chống nhận trùng.
+
+## v007 — phản hồi chơi thử của chủ dự án
+
+Giữ KO-first: `alive=false, fainted=true` tồn tại 45 giây trên đất, vẫn chọn được nhưng không còn đánh/phản công; một lượt thử bắt, thất bại hoặc hết hạn thì ẩn, respawn sau 60 giây. Reward/quest chỉ tính lúc đánh bại một lần. C không trừ bóng cho mục tiêu còn tỉnh, khác tầng, ngoài tầm/tường chắn hoặc hết hạn. Gym không được bắt.
+
+HP thường dùng maxHp theo HP/DEF loài, HUD hiển thị tỷ lệ đúng. Wander ngắn quanh spawn (3 ô), không xuyên tường/NPC/người chơi/Pokémon khác hay tự đi qua cầu thang. Bản render hiển thị cả Pokémon đã xỉu; Hurt frame tĩnh nằm nghiêng để thể hiện KO.
+
+Avatar cũ lấy nhầm lookType 128 cưỡi Arcanine. `assets/player-sprites.json` xuất lookTypes 159/160 từ game gốc (default trong outfits.xml), Node build dùng 159. Công cụ tái xuất: `python tools/export-player.py <game-folder>`; không cần game gốc để build thường.
+
+Renderer vẽ tầng 7 lên dần đến tầng đang đứng khi z<7, chiếu lệch 1 ô mỗi tầng và phủ lớp xám .22 cho nền dưới; tầng hiện tại không bị nhuộm. Loader preload và giữ các tầng nhìn thấy trong cache (giới hạn 96 vùng). Tests kiểm tra pixel nền thật khi ở tầng 6, pose/capture và chuyển động.
+
+`npm test` và `npm run test:browser` có thêm wildlife logic/visual regression. Xem test-results/v007-fainted.png và v007-upper-floor.png sau browser checks. Chưa kiểm tra điện thoại thật hoặc cân bằng mọi loài/boss.

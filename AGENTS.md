@@ -7,3 +7,7 @@
 - Run `npm test` for logic changes. Run mobile browser checks for touch/layout changes; distinguish emulation from physical-phone verification.
 - Preserve asset credits. Do not add credentials, original user databases, saves or private signing material.
 - Use headless browser testing; do not control the user's mouse/keyboard or foreground apps.
+
+- Preserve the owner's KO-first capture flow: wild Pokémon remain visibly fainted on the map and can only be caught after defeat. Never silently restore catching living Pokémon.
+- Default trainer walks without a mount; use the original default trainer art rather than outfit 128 (Arcanine rider).
+- Upper floors show loaded lower floors with a light gray tint; avoid restoring a solid black backdrop outside the current room.

@@ -1,6 +1,15 @@
-# BBTK — Web offline v0.0.6
+# BBTK — Web offline v0.0.7
 
 Bản chuyển đổi chơi đơn, vẫn đang hoàn thiện. Game chạy trong trình duyệt, không server game hoặc tài khoản. Cloudflare Pages là đích hosting; một bộ ZIP đầy đủ cũng mở được bằng file `index.html`.
+
+## v007 — sửa theo phản hồi chơi thử
+
+- Chỉ bắt Pokémon đã xỉu. Pokémon nằm lại trên đất 45 giây; bấm C hoặc nút Bắt. Mỗi Pokémon có một lần thử bắt, không tốn bóng khi mục tiêu còn tỉnh hoặc hết hạn. Sau 60 giây mới xuất hiện lại.
+- Quái thường có HP theo loài thay cho cùng 100 HP; Pidgey đầu game hạ nhanh hơn. Gym vẫn giữ sức chống chịu riêng.
+- Pokémon hoang dã tự đi quanh chỗ xuất hiện, tránh tường, NPC và người chơi. Có hoạt ảnh đi thật.
+- Nhân vật mặc định dùng outfit huấn luyện viên đi bộ 159, không cưỡi Arcanine. Dùng sheet gốc ba frame/bốn hướng; không sửa thư mục game gốc.
+- Đứng trên lầu thấy các tầng bên dưới đến mặt đất, có lớp xám nhẹ; cache giữ cả các tầng đang nhìn thấy.
+- Save v1 và cooldown cũ được giữ. Đã kiểm tra logic, cảm ứng và hình vẽ; ảnh QA nằm ngoài bản phát hành.
 
 ## Đã có trong v006
 

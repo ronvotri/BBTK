@@ -21,7 +21,7 @@ function openNpc(id){
       if(progress.ready){paragraph('Làm tốt lắm! Những ghi chép và người bạn mới của cháu là một khởi đầu đáng quý. Đây là phần thưởng cho chuyến khảo sát.');action('Nhận phần thưởng',()=>world.claimQuest(id));}
       else{
         paragraph(`Tiến độ: đánh bại ${progress.wins}/2 Pokémon sau khi nhận nhiệm vụ; đội có ${world.team.length}/2 Pokémon cần thiết.`);
-        paragraph('Ra vùng cỏ, chọn mục tiêu bằng Tab rồi dùng chiêu. Khi Pokémon đã yếu, bấm C để ném Pokéball. Delia có thể hồi phục đội cho cháu, Mark bán thêm Pokéball.');
+        paragraph('Ra vùng cỏ, chọn mục tiêu bằng Tab rồi dùng chiêu. Khi Pokémon đã xỉu và nằm trên đất, bấm C để ném Pokéball. Delia có thể hồi phục đội cho cháu, Mark bán thêm Pokéball.');
         action('Đi tới vùng hoang dã',()=>{closeNpc();$('objective').click();},false,false);
       }
     }else{paragraph('Cảm ơn cháu đã hoàn thành chuyến khảo sát. Hãy tiếp tục khám phá và bổ sung những người bạn mới vào đội!');paragraph('Nhiệm vụ mở đầu đã hoàn thành. Phần cốt truyện tiếp theo sẽ được bổ sung trong bản sau.');}
@@ -57,12 +57,13 @@ function renderJourney(){
   $('questNavigate').textContent=state==='new'?'Gặp Giáo sư Oak':progress.ready?'Trở về nhận thưởng':'Ra vùng hoang dã';
   const npc=world.nearestNpc();$('interactPrompt').hidden=!npc;$('interactPrompt').textContent=npc?(innerWidth<=900?'Nói chuyện với ':'E · Nói chuyện với ')+npc.name:'';
 }
-function drawTownNpcs(depth){
+function drawTownNpcs(depth,floor=world.player.z,muted=false){
   for(const npc of world.npcs){
-    if(npc.z!==world.player.z||world.distance(world.player,npc)>20)continue;
-    const [x,y]=screen(npc.x,npc.y),image=spriteImages['npc:'+npc.id];
+    if(npc.z!==floor||Math.max(Math.abs(npc.x-world.player.x),Math.abs(npc.y-world.player.y))>24)continue;
+    const [x,y]=screen(npc.x,npc.y,npc.z),image=spriteImages['npc:'+npc.id];
     depth.push({y:npc.y*32+31,x:npc.x,order:100,draw:()=>{
       if(image)ctx.drawImage(image,x+32-npc.w,y+32-npc.h,npc.w,npc.h);
+      if(muted)return;
       ctx.font='9px "Segoe UI"';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#06101c';ctx.strokeText(npc.name,x+16,y-12);ctx.fillStyle='#a6dced';ctx.fillText(npc.name,x+16,y-12);
     }});
   }
