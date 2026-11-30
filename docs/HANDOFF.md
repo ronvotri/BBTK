@@ -111,3 +111,7 @@ Tên PWA/HTML/Apple: **Bửu Bối Thần Kỳ**. Icon ImageGen mới có master
 Bảng Pokémon mở rộng theo viewport, màn ngang chia2cột có scroll riêng cho moves/stats. Dex có nút Đã tìm thấy, dùng cùng điều kiện defeat-unlock, không tự mở con mới/chưa hạ. HUD trái dùng cùng inset8–16px thay env notch không giới hạn. Art map vẽ trên pixel canvas nguyên để tránh khe đen ở fractional zoom; test seam/camera giữ pass. Cần chủ dự án xác nhận lại trên điện thoại thật.
 
 Kiểm thử thêm tests/field.cjs, brand-browser.cjs; npm test và npm run test:browser bao gồm cả phần mới. Kiểm kê nguồn có hash: docs/generated/source-port.json; kế hoạch/gap table SOURCE-PORT.md. Đã import map/sprite không đồng nghĩa đã chuyển toàn bộ game/cốt truyện.
+
+Đính chính vị trí cuối: Auto attack ở hàng item, ngay phía trên Other, cùng tâm cột thứ7; context NPC/quest tách hàng phía trên. Không chiếm ô item thứ6.
+
+Hamburger nằm dưới hẳn minimap với khe6px; target HUD xuống132px để không đè cụm map/menu. Browser test xác minh hai vùng không giao nhau ở320/390/844/1180px.
