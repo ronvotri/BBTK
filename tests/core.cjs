@@ -23,8 +23,10 @@ world.toggleSummon();assert(!world.summoned);assert(!world.cast(0));assert.equal
 console.log('PASS local combat, cooldown gate, capture, Ditto Transform and summon controls');
 const html=fs.readFileSync(path.resolve(__dirname,'../dist/index.html'),'utf8');
 assert(!/\b(fetch\s*\(|XMLHttpRequest|WebSocket|EventSource|Run\.exe|127\.0\.0\.1)\b/.test(html));assert(!/<(?:script|link)\b[^>]*(?:src|href)=["']https?:/i.test(html));
-assert(html.includes('data:image/png;base64,'));
-console.log('PASS standalone file: embedded images/scripts, no game network API or server executable');
+const scripts=[...html.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]);assert(scripts.length>=3);
+for(const name of scripts){assert(!name.includes('://'));const file=path.resolve(__dirname,'../dist',name);assert(fs.existsSync(file));assert(fs.statSync(file).size<25*1024*1024);}
+assert(fs.readFileSync(path.resolve(__dirname,'../dist',scripts.find(n=>n.startsWith('data.'))),'utf8').includes('data:image/png;base64,'));
+console.log('PASS offline bundle: local embedded image data, Cloudflare file limits, no game network API or server executable');
 const {Motion,frameAt}=require('../src/motion.js');
 const motion=new Motion();motion.sample('p',{x:0,y:0,z:7},0);motion.sample('p',{x:1,y:0,z:7},100);
 const mid=motion.sample('p',{x:1,y:0,z:7},172.5);assert.equal(mid.x,.5);assert(mid.moving);

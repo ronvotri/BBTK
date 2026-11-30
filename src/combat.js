@@ -1,0 +1,91 @@
+/* Five active skills and bounded passive bonuses. No additional passive attacks. */
+(function(root){
+ 'use strict';
+ const W=root.BBTKCore.World, norm=s=>s.toLowerCase().replace(/[^a-z]/g,''),cap=(n,a,b)=>Math.max(a,Math.min(b,n));
+ const support=/^(acidarmor|calmmind|emergencycall|focus|followme|greatlove|healarea|invisible|irondefenses|magiccoat|protection|raindance|roost|sleeptalk|substitute|sunnyday|watersport|agility|harden|withdraw|defensecurl|barrier|reflect|lightscreen|protect|recover|rest|softboiled|synthesis|growth|swordsdance|focusenergy|meditate|amnesia|doubleteam|minimize|mist|haze|splash|teleport)$/;
+ const control=/^(thunderwave|poisonpowder|sleeppowder|stunspore|hypnosis|sing|supersonic|disable|glare|leer|growl|screech|smokescreen|stringshot|bind|charm|confuseray|leechseed|lovelykiss|meanlook|poisongas|roar|sandattack|taunt|toxic|toxicspikes|whirlwind|wrap)$/;
+ const healing=/recover|rest|softboiled|synthesis|roost|healarea/;
+ const preferred={pikachu:['thundershock','quickattack','thunderwave','irontail','thunder'],raichu:['thundershock','quickattack','thunderwave','irontail','thunder']};
+ const power={thundershock:5,quickattack:8,irontail:8,volttackle:12,thunder:14,thunderwave:3};
+ function profile(species){
+  if(species.key==='ditto')return {active:[{move:'Transform',lvl:1,cd:12,type:'normal',distance:6,index:0,kind:'transform'}],passive:[]};
+  const moves=species.moves.map((m,index)=>({...m,index,kind:support.test(norm(m.move))?'support':control.test(norm(m.move))?'control':'damage'}));
+  let selected=[];
+  if(preferred[species.key])selected=preferred[species.key].map(name=>moves.find(m=>norm(m.move)===name)).filter(Boolean);
+  else{
+   // Keep early skills usable; reserve one support/control and a late finisher.
+   const early=[...moves].sort((a,b)=>a.lvl-b.lvl||a.index-b.index);
+   for(const candidate of [early[0],moves.find(m=>m.kind==='control'),moves.find(m=>m.kind==='support'),early.find(m=>m.kind==='damage'&&m!==early[0]),[...early].reverse().find(m=>m.kind==='damage'),...early])if(candidate&&!selected.includes(candidate)&&selected.length<5)selected.push(candidate);
+  }
+  for(const candidate of [...moves].sort((a,b)=>a.lvl-b.lvl||a.index-b.index))if(selected.length<5&&!selected.includes(candidate))selected.push(candidate);
+  const active=selected.slice(0,5),indexes=new Set(active.map(m=>m.index));
+  return {active,passive:moves.filter(m=>!indexes.has(m.index)).map(m=>({...m,effect:m.kind==='support'?'ward':m.kind==='control'?'pressure':'charge'}))};
+ }
+ W.prototype.combatProfile=function(){return profile(this.form());};
+ W.prototype.activeMoves=function(){return this.combatProfile().active;};
+ W.prototype.passiveStats=function(){
+  const unlocked=this.combatProfile().passive.filter(m=>m.lvl<=this.team[this.active].level);
+  const count=effect=>unlocked.filter(m=>m.effect===effect).length;
+  return {damage:Math.min(.12,count('charge')*.03),guard:Math.min(.15,count('ward')*.05),pressure:Math.min(.15,count('pressure')*.05),unlocked};
+ };
+ W.prototype.combatBank=function(){
+  if(!this._combatBanks)this._combatBanks=this.team.map(t=>{
+   const forms={};for(const [form,skills]of Object.entries(t.recharge||{})){forms[form]={};for(const [index,remaining]of Object.entries(skills))forms[form][index]=this.clock+cap(Number(remaining)||0,0,120000);}
+   return forms;
+  });
+  const bank=this._combatBanks[this.active]||(this._combatBanks[this.active]={});return bank[this.form().key]||(bank[this.form().key]={});
+ };
+ W.prototype.cooldownLeft=function(slot){const m=this.activeMoves()[slot];return m?Math.max(0,(this.combatBank()[m.index]||0)-this.clock):0;};
+ const originalCast=W.prototype.cast,originalDamage=W.prototype.damage,originalTick=W.prototype.tick,originalChoose=W.prototype.choose,originalToggle=W.prototype.toggleSummon,originalSave=W.prototype.save;
+ W.prototype.cast=function(slot){
+  if(!Number.isInteger(slot)||slot<0||slot>=5)return false;
+  const move=this.activeMoves()[slot];if(!move)return false;
+  this.cooldowns=this.combatBank();
+  if((this.swapUntil||0)>this.clock){this.message('Đợi Pokémon ổn định sau khi đổi.');return false;}
+  if(move.kind==='support'){
+   if(!this.summoned||this.team[this.active].level<move.lvl||this.cooldownLeft(slot)>0)return false;
+   this.cooldowns[move.index]=this.clock+(move.cd||20)*1000;
+   if(healing.test(norm(move.move)))this.team[this.active].hp=Math.min(100,this.team[this.active].hp+20);
+   else{this.guardUntil=this.clock+8000;this.guardMember=this.active;}
+   this.actionUntil=this.clock+650;this.actionMove=move;this.message(move.move+(healing.test(norm(move.move))?' · hồi 20% HP.':' · giảm 20% sát thương trong 8 giây.'));return true;
+  }
+  return originalCast.call(this,move.index);
+ };
+ W.prototype.performCast=function(index,target){
+  const move=this.activeMoves().find(m=>m.index===index),member=this.team[this.active];if(!move||!target?.alive)return false;
+  this.cooldowns=this.combatBank();
+  if(!this.summoned||member.level<move.lvl||(this.cooldowns[index]||0)>this.clock||this.safe(this.pet)||this.safe(this.player)||this.safe(target))return false;
+  const range=move.kind==='transform'?6:move.kind==='control'?Math.max(4,move.distance||1):move.target===false?4:move.distance||1;
+  if(this.distance(this.pet,target)>range||!this.lineOfSight(this.pet,target))return false;
+  this.pendingCast=null;this.cooldowns[index]=this.clock+(move.cd||12)*1000;this.actionUntil=this.clock+650;this.actionMove=move;
+  if(move.kind==='transform'){
+   this.transform=target.name;this.cooldowns=this.combatBank();this.message('Ditto biến hình thành '+this.form().name+'.');return true;
+  }
+  if(move.kind==='control')target.slowUntil=this.clock+3000;
+  const base=power[norm(move.move)]??(move.kind==='control'?3:8);
+  const damage=cap(Math.round((this.form().atk+member.level)*.18-this.catalog[target.name].def*.05+base),move.kind==='control'?3:6,42);
+  this.damage(target,damage,move.type);this.message(`${move.move} · ${damage} HP${move.kind==='control'?' · làm chậm 3 giây':''}.`);return true;
+ };
+ W.prototype.damage=function(target,amount,type){
+  const p=this.passiveStats();originalDamage.call(this,target,Math.round(amount*(1+p.damage)),type);
+  if(target.alive&&p.pressure&&(this.pressureAt||0)<=this.clock){target.slowUntil=this.clock+1200;this.pressureAt=this.clock+8000;}
+ };
+ W.prototype.choose=function(index){
+  if(index===this.active||!this.team[index]||(this.swapUntil||0)>this.clock)return false;
+  this.combatBank();originalChoose.call(this,index);this.cooldowns=this.combatBank();this.swapUntil=this.clock+1000;this.guardUntil=0;return true;
+ };
+ W.prototype.toggleSummon=function(){this.combatBank();originalToggle.call(this);this.cooldowns=this.combatBank();this.guardUntil=0;};
+ W.prototype.tick=function(ms){
+  this.cooldowns=this.combatBank();const member=this.team[this.active],before=member.hp;
+  for(const w of this.wild)if(w.slowUntil>this.clock&&w.stepAt<=this.clock)w.stepAt=this.clock+500;
+  originalTick.call(this,ms);
+  if(member.hp<before&&member.hp>0){const reduction=this.passiveStats().guard+(this.guardUntil>this.clock&&this.guardMember===this.active? .20:0);member.hp=Math.min(before,member.hp+(before-member.hp)*Math.min(.30,reduction));}
+ };
+ W.prototype.save=function(){
+  this.combatBank();const s=originalSave.call(this);
+  s.team=s.team.map((t,i)=>({...t,recharge:Object.fromEntries(Object.entries(this._combatBanks[i]||{}).map(([form,skills])=>[form,Object.fromEntries(Object.entries(skills).map(([k,until])=>[k,Math.max(0,until-this.clock)]).filter(([,left])=>left>0))]))}));return s;
+ };
+ W.prototype.healCooldowns=function(){this._combatBanks=this.team.map(()=>({}));this.cooldowns=this.combatBank();};
+ const originalHeal=W.prototype.healAt;W.prototype.healAt=function(id){const ok=originalHeal.call(this,id);if(ok)this.healCooldowns();return ok;};
+ root.BBTKCombat={profile,norm};if(typeof module!=='undefined')module.exports=root.BBTKCombat;
+})(typeof globalThis!=='undefined'?globalThis:this);

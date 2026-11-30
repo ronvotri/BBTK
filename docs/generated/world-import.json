@@ -1,0 +1,45 @@
+{
+  "tiles": 1153893,
+  "walkable": 669823,
+  "floors": {
+    "13": 79302,
+    "12": 57512,
+    "14": 8968,
+    "11": 27098,
+    "15": 10488,
+    "10": 33055,
+    "9": 39474,
+    "7": 628889,
+    "6": 76995,
+    "5": 48771,
+    "1": 4413,
+    "2": 7836,
+    "4": 28440,
+    "0": 3962,
+    "3": 11581,
+    "8": 87109
+  },
+  "chunks": 1990,
+  "palettes": 52338,
+  "art": 3529,
+  "atlases": 2,
+  "spawns": 3097,
+  "npc_placements": 83,
+  "npc_definitions": 45,
+  "npc_scripts": 30,
+  "quest_chains": 4,
+  "missions": 7,
+  "missing_files": [],
+  "unknown_attributes": {
+    "item:0": 4
+  },
+  "journal_without_npc": [
+    "Elite Four: Lance, Bruno, Agatha, Lorelei",
+    "Athena: Fighter's Tower"
+  ],
+  "source_sha256": {
+    "data\\world\\poke.otbm": "dbb51b8fd94ee19023af3ab997d7fe6e369eef158f226c3c476d5cd1c8ccd25c",
+    "data\\world\\spawn.xml": "b5160566d78c2289b582bb18f0ff27e8a1801a94713fffe49a60272670917d37",
+    "data\\XML\\quests.xml": "ed9f62f0ef2fc1851268cb2f33ab2e4010081925d38b9acd5d446d5632212936"
+  }
+}

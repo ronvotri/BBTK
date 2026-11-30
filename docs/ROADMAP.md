@@ -1,21 +1,15 @@
-# Lộ trình
+# Lộ trình sau v006
 
-## Giai đoạn nền hiện tại — prototype
+## Ưu tiên hiện tại: vòng chơi hoàn chỉnh
 
-Giữ một bản build chạy được trên GitHub để tiếp tục cộng tác. Cấu trúc source đã tách core/render/touch/UI/data; build một HTML offline, không dựng server game.
+1. Chốt hành trình từ điểm xuất phát đến gym đầu tiên: nhận Pokémon/nhiệm vụ, tìm đường, chiến đấu và bắt, lên cấp, hồi phục, dùng vật phẩm, thắng gym và nhận thưởng. Kiểm tra cả một chuyến chơi dài thay vì chỉ từng nút riêng.
+2. Hoàn thiện tiến hóa/boost, vật phẩm và các action/cửa/đổi tầng cần cho hành trình đó; tiếp theo là surf/fly và mở vùng mới. Giữ rollback cho giao dịch chưa hỗ trợ.
+3. Điều chỉnh từng bộ 5 skill/passive, sức mạnh quái, loot và nhịp lên cấp; đo mức khó và thời gian hoàn thành trước khi chốt số cân bằng.
+4. Kiểm tra save xuyên suốt, offline cache và cập nhật phiên bản. Chơi thử điện thoại thật, đo RAM/thời gian nạp trên máy thấp.
+5. Giải quyết các tuyến truyện thiếu nguồn (Elite Four/Athena) cùng chủ dự án; ghi rõ nội dung khôi phục hoặc viết mới, không gọi là script gốc đã có.
 
-## UI kế tiếp
+## Phát triển trên GitHub/Cloud
 
-- Cảnh chơi chiếm chính màn hình. Chỉ giữ HP, Pokémon đang dùng, mục tiêu/ngữ cảnh và 5 ô active.
-- Menu mở đội hình, Pokédex, nhật ký, tùy chọn và quản lý lưu; không để sidebar chứa mọi bảng thường trực.
-- Nhiệm vụ chỉ hiện một dòng theo dõi, bấm mới mở đầy đủ.
-- Thanh kỹ năng có tên/level/cooldown rõ; bị động nằm trong bảng Pokémon, không chiếm phím chiến đấu.
-- Kiểm tra cả dọc/ngang, hai ngón tay và máy thật sau khi có link web.
+Giữ source, asset và lệnh build/test đầy đủ trong repo để tiếp tục chỉnh bằng công cụ Cloud. Workflow kiểm tra trước khi xuất bản lên Cloudflare, dùng secrets của repository. Chỉ xác nhận website đã cập nhật khi deploy thành công; xem GitHub Actions cho trạng thái thực tế.
 
-## Combat kế tiếp
-
-Giải quyết ngữ nghĩa chiêu trước: hiện prototype cho mọi chiêu cùng một công thức sát thương, kể cả chiêu vốn là hỗ trợ. Không chỉ giấu nút dư rồi gọi chúng là passive. Cần slot vai trò, hiệu ứng hỗ trợ thật, giới hạn cộng dồn, cooldown nội bộ và dữ liệu để điều chỉnh.
-
-## Nội dung
-
-Chuyển từng nhóm NPC/quest, đổi tầng, tiến hóa và hệ vật phẩm. Mỗi đợt phải có một vòng chơi kiểm tra được, migration save và bàn giao rõ phần đã/chưa chuyển.
+Toàn bộ map data đã import, nhưng chưa chứng minh mọi nội dung/đường đi có thể hoàn tất. Mỗi đợt phải có một vòng chơi hoàn thành được và ghi rõ phần chưa chuyển.

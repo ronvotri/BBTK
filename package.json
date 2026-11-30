@@ -1,14 +1,16 @@
 {
   "name": "pokebbtk-offline",
-  "version": "0.0.5",
+  "version": "0.0.6",
   "private": true,
   "description": "Standalone offline Pokemon prototype with mobile touch controls",
   "scripts": {
     "build": "node tools/build.mjs",
-    "test": "npm run build && node tests/core.cjs && node tests/combat.cjs && node tests/town.cjs",
+    "test": "npm run build && node tests/core.cjs && node tests/combat.cjs && node tests/town.cjs && node tests/five-skills.cjs && node tests/world.cjs",
     "test:mobile": "npm run build && node tests/mobile.cjs",
     "audit:skills": "node tools/audit-skills.cjs",
-    "pack:assets": "node tools/pack-data.mjs"
+    "pack:assets": "node tools/pack-data.mjs",
+    "deploy": "npm test && wrangler pages deploy dist --project-name bbtk-web --branch main",
+    "test:browser": "node tests/mobile.cjs && node tests/story-browser.cjs && node tests/offline-browser.cjs"
   },
   "engines": {
     "node": ">=20"

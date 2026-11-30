@@ -16,7 +16,7 @@
       this.player.facing8=valid&&Number.isInteger(p.facing8)?clamp(p.facing8,0,7):[4,2,0,6][this.player.dir];
       if(this.occupiedNpc(this.player.x,this.player.y,this.player.z))for(const [dx,dy]of DIRS)if(this.canWalk(this.player.x+dx,this.player.y+dy,this.player.z)&&!this.occupiedNpc(this.player.x+dx,this.player.y+dy,this.player.z)){this.player.x+=dx;this.player.y+=dy;break;}
       const team=Array.isArray(saved?.team)?saved.team.filter(t=>this.catalog[t.key]).slice(0,6):[];
-      this.team=team.length?team.map(t=>({key:t.key,level:clamp(Math.floor(Number(t.level)||10),1,100),xp:Math.max(0,Number(t.xp)||0),hp:clamp(Number(t.hp)||100,1,100)})):[{key:'pikachu',level:10,xp:0,hp:100}];
+      this.team=team.length?team.map(t=>({key:t.key,level:clamp(Math.floor(Number(t.level)||10),1,100),xp:Math.max(0,Number(t.xp)||0),hp:clamp(Number(t.hp)||100,1,100),recharge:t.recharge&&typeof t.recharge==="object"?t.recharge:{}})):[{key:'pikachu',level:10,xp:0,hp:100}];
       this.active=clamp(Math.floor(Number(saved?.active)||0),0,this.team.length-1);this.summoned=true;this.placePet();
       this.balls=clamp(Math.floor(Number(saved?.balls)||(saved?.balls===0?0:20)),0,9999);this.seen=new Set((Array.isArray(saved?.seen)?saved.seen:[]).filter(k=>this.catalog[k]));this.seen.add(this.team[0].key);
       this.cooldowns={};this.path=[];this.steps=0;this.wins=Math.max(0,Math.floor(Number(saved?.wins)||0));this.pendingCast=null;this.nextPetStep=0;this.nextBasic=0;this.popups=[];this.effects=[];
@@ -24,6 +24,7 @@
       this.coins=int(saved?.coins,20);this.captures=int(saved?.captures,Math.max(0,this.team.length-1));
       const q=saved?.quest;this.quest={state:['active','claimed'].includes(q?.state)?q.state:'new',baselineWins:int(q?.baselineWins,this.wins)};
       this.wild=data.spawns.filter(s=>this.catalog[s.name]).map((s,i)=>({...s,homeX:s.x,homeY:s.y,id:i,hp:100,alive:true,respawn:0,attackAt:0,stepAt:0,dir:2}));
+      this.story=saved?.story&&typeof saved.story==='object'&&!Array.isArray(saved.story)?JSON.parse(JSON.stringify(saved.story)):null;
       this.message('Tab chọn đích: Pokémon tự tiếp cận · F1-F12 dùng chiêu · Esc bỏ mục tiêu.');
     }
     canWalk(x,y,z){return !!this.data.tiles[key(x,y,z)]?.walk;}
@@ -174,8 +175,8 @@
         }
         if(this.clock>=w.attackAt&&this.distance(w,victim)<=1&&this.lineOfSight(w,victim)){
           w.attackAt=this.clock+2200;face(w,victim.x-w.x,victim.y-w.y);w.actionUntil=this.clock+500;
-          const ally=this.team[this.active];if(this.summoned){ally.hp=Math.max(0,ally.hp-8);this.pet.hurtUntil=this.clock+450;}else this.player.hp=Math.max(0,this.player.hp-6);
-          this.popups.push({x:victim.x,y:victim.y,z:victim.z,text:this.summoned?'-8':'-6',born:this.clock,until:this.clock+900,color:'#ff8e8e'});
+          const ally=this.team[this.active],hit=w.level?clamp(Math.round(6+w.level*.2-ally.level*.1),4,18):8;if(this.summoned){ally.hp=Math.max(0,ally.hp-hit);this.pet.hurtUntil=this.clock+450;}else this.player.hp=Math.max(0,this.player.hp-6);
+          this.popups.push({x:victim.x,y:victim.y,z:victim.z,text:this.summoned?'-'+hit:'-6',born:this.clock,until:this.clock+900,color:'#ff8e8e'});
           if(ally.hp===0||this.player.hp===0){this.player.x=this.data.start[0];this.player.y=this.data.start[1];this.player.z=this.data.start[2];this.player.hp=100;ally.hp=100;this.placePet();this.path=[];this.cancelTarget();w.attackAt=0;this.message('Trở lại điểm xuất phát để hồi phục.');}
         }
       }
@@ -197,7 +198,7 @@
       const npc=this.npcs.find(n=>n.id===id);if(!npc||npc.role!=='heal'||!this.canTalk(id))return false;
       this.player.hp=100;for(const member of this.team)member.hp=100;this.cooldowns={};this.cancelTarget();this.path=[];
       for(const wild of this.wild)if(this.distance(this.player,wild)<=14)wild.attackAt=0;
-      this.message('Delia đã hồi phục toàn bộ đội Pokémon.');return true;
+      this.message(npc.name+' đã hồi phục toàn bộ đội Pokémon.');return true;
     }
     buyBalls(amount,id='mark'){
       const npc=this.npcs.find(n=>n.id===id);

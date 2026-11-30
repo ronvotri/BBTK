@@ -1,0 +1,121 @@
+/* Original NPC Lua runs locally through Fengari. Only the APIs below are exposed.
+   Failed/unsupported dialogue turns roll back their inventory and progress writes. */
+(function(root){
+ 'use strict';
+ const W=root.BBTKCore.World,clone=v=>JSON.parse(JSON.stringify(v)),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ W.prototype.storyState=function(){
+  if(!this.story)this.story={storage:{},inventory:{},counts:{},box:[],trainerXp:0,sex:0};
+  for(const [k,v]of Object.entries({storage:{},inventory:{},counts:{},box:[],trainerXp:0,sex:0}))if(this.story[k]===undefined)this.story[k]=v;
+  return this.story;
+ };
+ W.prototype.storageValue=function(id){
+  const storage=this.storyState().storage;if(Object.hasOwn(storage,id))return storage[id];
+  const species=this.data.species.find(s=>61000+s.id===Number(id));if(species&&this.seen.has(species.key))return 1;
+  return Number(id)===99999?2:Number(id)===60001?1:-1;
+ };
+ W.prototype.itemCount=function(id){return Number(id)===2147?this.balls:this.storyState().inventory[id]||0;};
+ W.prototype.addItem=function(id,count=1){
+  id=Number(id);count=Math.floor(Number(count));if(!Number.isInteger(id)||id<1||!Number.isFinite(count)||count<1||count>999999)throw Error('Số lượng vật phẩm không hợp lệ.');
+  if(id===2147)this.balls=Math.min(9999,this.balls+count);else this.storyState().inventory[id]=Math.min(999999,this.itemCount(id)+count);return id;
+ };
+ W.prototype.removeItem=function(id,count=1){if(this.itemCount(id)<count||count<1)return false;if(Number(id)===2147)this.balls-=count;else this.storyState().inventory[id]-=count;return true;};
+ W.prototype.givePokemon=function(name,level=5){
+  const key=name.toLowerCase(),species=this.catalog[key];if(!species)throw Error('Dạng Pokémon chưa chuyển: '+name);
+  const t={key,level:clamp(Number(level)||5,1,100),xp:0,hp:100};if(this.team.length<6)this.team.push(t);else this.storyState().box.push(t);
+  this.seen.add(key);this.message('Đã nhận '+species.name+(this.team.length>=6?' · xem đội hình/kho Pokémon.':'.'));return true;
+ };
+ const save=W.prototype.save,damage=W.prototype.damage,tick=W.prototype.tick,safe=W.prototype.safe,catchTarget=W.prototype.catchTarget;
+ W.prototype.save=function(){const s=save.call(this);s.story=clone(this.storyState());return s;};
+ W.prototype.safe=function(actor){return this.gymBattle&&actor.z===this.gymBattle.z&&this.distance(actor,this.gymBattle.origin)<=12?false:safe.call(this,actor);};
+ W.prototype.catchTarget=function(random){if(this.target?.gym){this.message('Không thể bắt Pokémon của huấn luyện viên.');return false;}return catchTarget.call(this,random);};
+ W.prototype.startGym=function(npc){
+  if(this.gymBattle)throw Error('Trận đấu đang diễn ra.');
+  const lineup=this.data.world?.pack.gymTeams[npc.name];if(!lineup)throw Error('Chưa có đội hình gốc cho '+npc.name+'.');
+  if(!this.summoned)throw Error('Hãy gọi Pokémon ra sân trước.');
+  this.gymBattle={npc:npc.id,name:npc.name,origin:{...this.player},z:this.player.z,team:clone(lineup),index:0};
+  this.nextGymOpponent();return true;
+ };
+ W.prototype.nextGymOpponent=function(){
+  const battle=this.gymBattle;if(!battle)return;
+  if(battle.index>=battle.team.length){
+   const badge={Brock:13504,Koga:13505,'Lt. Surge':13506,Erika:13507}[battle.name];if(badge)this.addItem(badge);
+   this.storyState().storage[40006]=-1;this.storyState().storage[60001]=Math.max(2,Number(this.storageValue(60001)));
+   this.message('Chiến thắng '+battle.name+'! Đã nhận huy hiệu.');this.gymBattle=null;this.cancelTarget();return;
+  }
+  const entry=battle.team[battle.index],p=this.player;let spot=null;
+  for(let radius=2;radius<=5&&!spot;radius++)for(let dy=-radius;dy<=radius&&!spot;dy++)for(let dx=-radius;dx<=radius;dx++)if(this.canWalk(p.x+dx,p.y+dy,p.z)&&!this.occupiedNpc(p.x+dx,p.y+dy,p.z)&&!this.wild.some(w=>w.alive&&w.x===p.x+dx&&w.y===p.y+dy&&w.z===p.z)){spot={x:p.x+dx,y:p.y+dy,z:p.z};break;}
+  if(!spot||!this.catalog[entry.name]){this.gymBattle=null;throw Error('Không có vị trí hợp lệ để bắt đầu trận đấu.');}
+  const enemy={...spot,id:100000+this.wild.length,name:entry.name,level:entry.level,hp:100,alive:true,homeX:spot.x,homeY:spot.y,respawn:Infinity,attackAt:this.clock+1800,stepAt:0,dir:2,gym:true};
+  this.wild.push(enemy);this.selectTarget(enemy.id);this.message(battle.name+' gọi '+this.catalog[enemy.name].name+' cấp '+entry.level+'.');
+ };
+ W.prototype.damage=function(target,amount,type){
+  const alive=target.alive;damage.call(this,target,amount,type);if(!alive||target.alive)return;
+  if(target.gym){target.respawn=Infinity;if(this.gymBattle){this.gymBattle.index++;this._nextGym=true;}return;}
+  const state=this.storyState();state.counts[target.name]=(state.counts[target.name]||0)+1;
+  const drops=this.data.world?.pack.loot[target.name]||[];
+  for(const drop of drops)if(Math.random()*100000<Number(drop.chance||0)){
+   const count=1+Math.floor(Math.random()*Math.max(1,Number(drop.countmax||target.level||5)));this.addItem(drop.id,count);
+  }
+  const stage=Number(this.storageValue(50010)),goals=stage===3?{charizard:60,venusaur:45,blastoise:30}:stage===6?{gyarados:100,magmar:85,electabuzz:70,lapras:55,scyther:40,kangaskhan:40}:null;
+  if(goals){const counts=state.huntCounts||(state.huntCounts={});counts[target.name]=(counts[target.name]||0)+1;if(Object.entries(goals).every(([k,v])=>(counts[k]||0)>=v)){state.storage[50010]=stage+1;this.message('Đã đủ mục tiêu săn bắt. Trở về gặp Shiko Erye.');}}
+ };
+ W.prototype.tick=function(ms){const before={...this.player};tick.call(this,ms);if(this._nextGym){this._nextGym=false;this.nextGymOpponent();}if(this.gymBattle&&(this.distance(this.player,this.gymBattle.origin)>12||this.player.z!==before.z)){for(const w of this.wild)if(w.gym){w.alive=false;w.respawn=Infinity;}this.gymBattle=null;this.storyState().storage[40006]=-1;this.message('Trận đấu đã kết thúc vì rời đấu trường.');}};
+ function fromLua(L,index,depth=0){
+  const lua=root.fengari.lua,t=lua.lua_type(L,index);if(t===lua.LUA_TNIL)return null;
+  if(t===lua.LUA_TBOOLEAN)return lua.lua_toboolean(L,index);if(t===lua.LUA_TNUMBER)return lua.lua_tonumber(L,index);
+  if(t===lua.LUA_TSTRING)return root.fengari.to_jsstring(lua.lua_tolstring(L,index));
+  if(t!==lua.LUA_TTABLE||depth>5)return null;
+  const at=lua.lua_absindex(L,index),obj={};lua.lua_pushnil(L);while(lua.lua_next(L,at)){obj[String(fromLua(L,-2,depth+1))]=fromLua(L,-1,depth+1);lua.lua_pop(L,1);}return obj;
+ }
+ function push(L,value){
+  const {lua,to_luastring:ls}=root.fengari;
+  if(value==null)lua.lua_pushnil(L);else if(typeof value==='boolean')lua.lua_pushboolean(L,value);else if(typeof value==='number')lua.lua_pushnumber(L,value);else if(typeof value==='string')lua.lua_pushstring(L,ls(value));
+  else{lua.lua_newtable(L);for(const [k,v]of Object.entries(value)){if(Array.isArray(value))lua.lua_pushinteger(L,Number(k)+1);else if(/^\d+$/.test(k))lua.lua_pushinteger(L,Number(k));else lua.lua_pushstring(L,ls(k));push(L,v);lua.lua_settable(L,-3);}}
+ }
+ class Session{
+  constructor(world,npc){
+   this.world=world;this.npc=npc;this.messages=[];this.items={};this.nextUid=1000;this.pendingTravel=null;
+   const F=root.fengari;if(!F)throw Error('Bộ chạy hội thoại chưa được nạp.');
+   const {lua,lauxlib,lualib,to_luastring:ls,to_jsstring:js}=F;this.L=lauxlib.luaL_newstate();lualib.luaL_openlibs(this.L);
+   const L=this.L;const register=(name,fn)=>{lua.lua_pushjsfunction(L,()=>{try{const args=[];for(let i=1;i<=lua.lua_gettop(L);i++)args.push(fromLua(L,i));const result=fn(...args);push(L,result);return 1;}catch(error){return lauxlib.luaL_error(L,ls(error.message));}});lua.lua_setglobal(L,ls(name));};
+   const member=()=>world.team[world.active],item=uid=>this.items[uid]||{},storage=()=>world.storyState().storage;
+   const money=n=>Math.round(Number(n)/100),say=text=>{if(text!=null)this.messages.push(String(text));return true;};
+   const functions={
+    selfSay:say,doPlayerSendTextMessage:(_,__,text)=>say(text),getPlayerStorageValue:(_,id)=>world.storageValue(id),setPlayerStorageValue:(_,id,v)=>{if(id===50010&&(v===3||v===6))world.storyState().huntCounts={};storage()[id]=v;return true;},
+    getDistanceToCreature:()=>world.distance(world.player,npc),getNpcId:()=>2,getNpcName:()=>npc.name,getCreatureName:id=>id===2?npc.name:id===3?world.form().name:'Bạn',getPlayerName:()=>'Bạn',getPlayerLevel:()=>member().level,getPlayerSkillLevel:()=>member().level,
+    getPlayerMoney:()=>world.coins*100,doPlayerRemoveMoney:(_,n)=>{const amount=money(n);if(world.coins<amount)return false;world.coins-=amount;return true;},doPlayerAddMoney:(_,n)=>{world.coins=clamp(world.coins+money(n),0,999999);return true;},
+    getPlayerItemCount:(_,id)=>world.itemCount(id),doPlayerAddItem:(_,id,count)=>world.addItem(id,count||1),doPlayerRemoveItem:(_,id,count)=>world.removeItem(id,count||1),
+    getCreatureSummons:()=>world.summoned?[3]:[],isCreature:id=>[1,2,3].includes(id),getThingPos:id=>({...id===2?npc:id===3?world.pet:world.player}),getTilePzInfo:p=>world.safe(p),
+    getCreatureMaxHealth:()=>100,getCreatureHealth:id=>id===3?member().hp:world.player.hp,doCreatureAddHealth:(id,hp)=>{if(id===3)member().hp=clamp(member().hp+hp,0,100);else world.player.hp=clamp(world.player.hp+hp,0,100);return true;},getCreatureMana:()=>0,
+    getPlayerSex:()=>world.storyState().sex,doPlayerSetSex:(_,sex)=>{world.storyState().sex=sex;return true;},getPlayerVocation:()=>Number(world.storageValue(60001)),doPlayerSetVocation:(_,rank)=>{storage()[60001]=rank;return true;},getPlayerVocationName:()=> 'Huấn luyện viên',
+    doMakePokeBall:(_,name,stats)=>world.givePokemon(name,stats?.level||5),doPlayerAddExperience:(_,xp)=>{world.storyState().trainerXp+=Number(xp)||0;member().xp+=Number(xp)||0;while(member().level<100&&member().xp>=member().level*20){member().xp-=member().level*20;member().level++;}return true;},
+    doCreateItemEx:id=>{const uid=this.nextUid++;this.items[uid]={itemid:id,uid,attributes:{}};return uid;},doItemSetAttribute:(uid,k,v)=>{const it=item(uid);if(!it.attributes)it.attributes={};it.attributes[k]=v;return true;},getItemAttribute:(uid,k)=>item(uid).attributes?.[k]??null,
+    doPlayerAddItemEx:(_,uid)=>{const it=item(uid),pk=it.attributes?.pkname;if(pk)world.givePokemon(pk,it.attributes.level||5);else world.addItem(it.itemid);return true;},doTransformItem:(uid,id)=>{item(uid).itemid=id;return true;},
+    getPlayerSlotItem:(_,slot)=>slot===8?{uid:900,itemid:2222}:slot===3?{uid:901,itemid:1988}:{uid:0,itemid:0},getItemsInContainerByName:()=>[],getItemName:uid=>uid===900?'poke ball':world.data.world.pack.itemNames[item(uid).itemid]||'emty ball',getItemNameById:id=>world.data.world.pack.itemNames[id]||String(id),
+    getPokeName:()=>world.form().key,getPokeMoves:()=>world.form().moves,getBoostLevel:()=>0,getBallInfo:()=>({level:member().level,name:world.form().name}),getBallStatu:()=>'Pokémon đồng hành',doAddGender:()=>true,doAddStart:()=>true,doBallSetLevel:(uid,level)=>{item(uid).attributes.level=level;return true;},
+    getTileItemById:(_,id)=>({uid:id,itemid:id}),doRemoveItem:uid=>world.removeItem(uid,1),doTeleportThing:(id,p)=>{if(id===1)this.pendingTravel={x:p.x,y:p.y,z:p.z};return true;},
+    doBattleGym:()=>world.startGym(npc),doBattleGYM:()=>world.startGym(npc),getPlayerCoin:()=>world.itemCount(2157),doPlayerRemoveCoin:(_,n)=>world.removeItem(2157,n),doPlayerAddCoin:(_,n)=>world.addItem(2157,n),
+    doNpcSetCreatureFocus:()=>true,selfTurn:()=>true,doSendMagicEffect:()=>true,doSetCreatureOutfit:()=>true,doPlayerSetTown:()=>true,doChangeItem:()=>true,addEvent:()=>true
+   };
+   functions.doPlayerSetStorageValue=functions.setPlayerStorageValue;functions.getPlayetName=functions.getPlayerName;
+   for(const [name,fn]of Object.entries(functions))register(name,fn);
+   const helpers=`MESSAGE_INFO_DESCR=22; MESSAGE_STATUS_CONSOLE_BLUE=27; exhaustion={set=function() end}; function msgcontains(msg,part) return string.find(string.lower(msg),string.lower(part),1,true)~=nil end; function isInArray(t,v) for _,x in pairs(t) do if x==v then return true end end return false end; function isNumber(v) return tonumber(v)~=nil end; function removevn(s) return s end; function string.proper(s) return s:gsub('^%l',string.upper) end; function isDropableItem() return true end; function isLockItem() return false end`;
+   if(lauxlib.luaL_dostring(L,ls(helpers))!==lua.LUA_OK)throw Error(js(lua.lua_tostring(L,-1)));
+   const source=world.data.originalScripts[npc.script];if(!source)throw Error('NPC này không có script hội thoại trong dữ liệu gốc.');
+   if(lauxlib.luaL_dostring(L,ls(source))!==lua.LUA_OK)throw Error(js(lua.lua_tostring(L,-1)));
+   lua.lua_sethook(L,()=>lauxlib.luaL_error(L,ls('Hội thoại vượt giới hạn xử lý.')),lua.LUA_MASKCOUNT,200000);
+  }
+  async say(text){
+   if(this.failed)return {ok:false,messages:['Hãy đóng và mở lại hội thoại để tiếp tục.'],error:'Session invalidated after unsupported operation'};
+   const world=this.world,fields=['story','team','coins','balls','player','active'],snapshot=Object.fromEntries(fields.map(k=>[k,clone(k==='story'?world.storyState():world[k])])),seen=new Set(world.seen),wildLength=world.wild.length,previousTarget=world.target,previousGym=world.gymBattle;
+   const {lua,to_luastring:ls,to_jsstring:js}=root.fengari,L=this.L;this.messages=[];this.pendingTravel=null;
+   try{
+    lua.lua_getglobal(L,ls('onCreatureSay'));lua.lua_pushinteger(L,1);lua.lua_pushinteger(L,1);lua.lua_pushstring(L,ls(text.slice(0,200)));
+    if(lua.lua_pcall(L,3,0,0)!==lua.LUA_OK){const error=js(lua.lua_tostring(L,-1));lua.lua_pop(L,1);throw Error(error);}
+    if(this.pendingTravel){const p=this.pendingTravel;if(!await world.data.world.travel(p.x,p.y,p.z))throw Error('Điểm đến không hợp lệ trong map gốc.');Object.assign(world.player,p);world.cancelTarget();world.path=[];world.placePet();}
+    return {ok:true,messages:this.messages};
+   }catch(error){for(const k of fields)world[k]=snapshot[k];world.seen=seen;world.wild.length=wildLength;world.target=previousTarget;world.gymBattle=previousGym;this.failed=true;this.pendingTravel=null;world.message('Hội thoại chưa hỗ trợ đầy đủ; tiến trình lượt này đã được giữ nguyên.');return {ok:false,messages:['Chưa chuyển đủ cơ chế cho lựa chọn này. Không trừ tiền hoặc vật phẩm. Hãy đóng và mở lại hội thoại.'],error:error.message};}
+  }
+ }
+ root.BBTKStory={Session};if(typeof module!=='undefined')module.exports=root.BBTKStory;
+})(typeof globalThis!=='undefined'?globalThis:this);

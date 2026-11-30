@@ -140,3 +140,7 @@ licencia en `assets/fonts/OFL.txt`). El juego usa una versión modificada,
 
 Pokémon es propiedad de Nintendo, Creatures Inc. y GAME FREAK.
 Este es un proyecto de fan sin ánimo de lucro.
+
+## Local Lua compatibility runtime
+
+Fengari Web 0.1.4, MIT license, https://github.com/fengari-lua/fengari-web. Browser bundle and license are vendored under vendor/fengari. Original BBTK NPC scripts run against the local compatibility layer; server-only APIs are not implied to be fully implemented.

@@ -1,0 +1,173 @@
+{
+  "scope": "Original script greeting only; does not prove every branch is implemented",
+  "results": [
+    {
+      "script": "champion booster.lua",
+      "npc": "Shirye",
+      "ok": true,
+      "error": null
+    },
+    {
+      "script": "color ball.lua",
+      "npc": "Snowy Rose",
+      "ok": true,
+      "error": null
+    },
+    {
+      "script": "bike.lua",
+      "npc": "Rye",
+      "ok": true,
+      "error": null
+    },
+    {
+      "script": "buy pkm.lua",
+      "npc": "Heather",
+      "ok": true,
+      "error": null
+    },
+    {
+      "script": "suny.lua",
+      "npc": "Suny",
+      "ok": true,
+      "error": null
+    },
+    {
+      "script": "ly ly.lua",
+      "npc": "Ly Ly",
+      "ok": true,
+      "error": null
+    },
+    {
+      "script": "mite.lua",
+      "npc": "Mite",
+      "ok": true,
+      "error": null
+    },
+    {
+      "script": "clothes.lua",
+      "npc": "Mina",
+      "ok": true,
+      "error": null
+    },
+    {
+      "script": "lock ball.lua",
+      "npc": "D­¬ng",
+      "ok": true,
+      "error": null
+    },
+    {
+      "script": "heal.lua",
+      "npc": "Nurse Joy",
+      "ok": false,
+      "error": "[string \"function doRemoveCD(item)\r...\"]:30: attempt to index a nil value (field '?')"
+    },
+    {
+      "script": "ronny.lua",
+      "npc": "Ronny",
+      "ok": true,
+      "error": null
+    },
+    {
+      "script": "hugh.lua",
+      "npc": "Hugh",
+      "ok": true,
+      "error": null
+    },
+    {
+      "script": "mark.lua",
+      "npc": "Mark",
+      "ok": true,
+      "error": null
+    },
+    {
+      "script": "casino.lua",
+      "npc": "Straight Flush",
+      "ok": true,
+      "error": null
+    },
+    {
+      "script": "flint.lua",
+      "npc": "Flint",
+      "ok": true,
+      "error": null
+    },
+    {
+      "script": "gym.lua",
+      "npc": "Brock",
+      "ok": true,
+      "error": null
+    },
+    {
+      "script": "roa.lua",
+      "npc": "Roa",
+      "ok": true,
+      "error": null
+    },
+    {
+      "script": "bill.lua",
+      "npc": "Bill",
+      "ok": true,
+      "error": null
+    },
+    {
+      "script": "shiko.lua",
+      "npc": "Shiko Erye",
+      "ok": true,
+      "error": null
+    },
+    {
+      "script": "saffari.lua",
+      "npc": "Craven",
+      "ok": true,
+      "error": null
+    },
+    {
+      "script": "direction.lua",
+      "npc": "Delia's Mr.Mime",
+      "ok": false,
+      "error": "attempt to call a nil value"
+    },
+    {
+      "script": "pokemon start.lua",
+      "npc": "Professor Oak",
+      "ok": true,
+      "error": null
+    },
+    {
+      "script": "helix.lua",
+      "npc": "Helix",
+      "ok": true,
+      "error": null
+    },
+    {
+      "script": "videl.lua",
+      "npc": "Videl",
+      "ok": true,
+      "error": null
+    },
+    {
+      "script": "time maker.lua",
+      "npc": "Dialga",
+      "ok": true,
+      "error": null
+    },
+    {
+      "script": "rikando.lua",
+      "npc": "Rikando",
+      "ok": true,
+      "error": null
+    },
+    {
+      "script": "clothes vip.lua",
+      "npc": "Miyano",
+      "ok": true,
+      "error": null
+    },
+    {
+      "script": "eltie.lua",
+      "npc": "Eltie",
+      "ok": true,
+      "error": null
+    }
+  ]
+}

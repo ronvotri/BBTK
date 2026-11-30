@@ -1,0 +1,71 @@
+/* Spatially paged original world. Embedded gzip data; no game/network server. */
+(function(root){
+ 'use strict';
+ const key=(x,y,z)=>`${x},${y},${z}`,chunkKey=(x,y,z)=>key(Math.floor(x/32),Math.floor(y/32),z);
+ async function unzip(encoded){
+  const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
+  if(typeof DecompressionStream==='undefined')throw Error('Cần Chrome/Edge/Firefox/Safari mới để đọc map nén.');
+  return JSON.parse(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+ }
+ async function prepare(data,encoded,position){
+  if(!data.world){
+   const pack=await unzip(encoded),original=data.tiles,loaded=new Map(),loading=new Map(),size=32;
+   if(typeof STORY_RULES!=='undefined')pack.loot={...pack.loot,...STORY_RULES.loot};
+   const load=async ck=>{
+    if(loaded.has(ck))return loaded.get(ck);
+    if(loading.has(ck))return loading.get(ck);
+    if(!pack.chunks[ck])return null;
+    const promise=unzip(pack.chunks[ck]).then(rows=>{const cells=new Map();for(let i=0;i<rows.length;i+=2)cells.set(rows[i],rows[i+1]);loaded.set(ck,cells);loading.delete(ck);return cells;});loading.set(ck,promise);return promise;
+   };
+   let tileCache=new Map();
+   data.tiles=new Proxy(original,{get(target,k){
+    if(typeof k!=='string'||!/^\d+,\d+,\d+$/.test(k))return target[k];
+    const [x,y,z]=k.split(',').map(Number),cells=loaded.get(chunkKey(x,y,z));
+    if(!cells)return target[k];
+    const index=cells.get((y%size)*size+x%size);if(index===undefined)return undefined;
+    if(tileCache.has(k))return tileCache.get(k);
+    const [art,flags]=pack.palette[index],tile={art,walk:!!(flags&1),safe:!!(flags&2),solid:!!(flags&4)};
+    tileCache.set(k,tile);if(tileCache.size>18000)tileCache.clear();return tile;
+   }});
+   const offset=data.atlases.length;data.atlases.push(...pack.atlases);
+   for(const [k,m]of Object.entries(pack.images))data.images[k]={...m,atlas:m.atlas+offset};
+   const roles={'Professor Oak':['oak','quest'],'Delia Ketchum':['delia','heal'],'Mark':['mark','shop']};
+   data.npcs=pack.npcs.map(n=>{const role=roles[n.name];return role&&Math.max(Math.abs(n.x-data.start[0]),Math.abs(n.y-data.start[1]))<30?{...n,id:role[0],role:role[1]}:{...n};});
+   const catalog=new Set(data.species.map(s=>s.key));data.spawns=pack.spawns.filter(s=>catalog.has(s.name));
+   data.originalQuests=pack.quests;data.originalScripts=pack.scripts;
+   data.world={pack,loaded,load,loading,async around(x,y,z){
+    const cx=Math.floor(x/size),cy=Math.floor(y/size),jobs=[];
+    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)jobs.push(load(key(cx+dx,cy+dy,z)));
+    await Promise.all(jobs);
+    if(loaded.size>64)for(const ck of loaded.keys()){const [a,b,c]=ck.split(',').map(Number);if(c!==z||Math.abs(a-cx)>3||Math.abs(b-cy)>3)loaded.delete(ck);}
+   },async travel(x,y,z){await this.around(x,y,z);return data.tiles[key(x,y,z)]?.walk;}};
+  }
+  const p=position&&Number.isInteger(position.x)&&Number.isInteger(position.y)&&Number.isInteger(position.z)?position:{x:data.start[0],y:data.start[1],z:data.start[2]};
+  await data.world.around(p.x,p.y,p.z);
+  if(typeof RESTORED_NPCS!=='undefined'&&!data._restoredNpcs){
+   await data.world.around(data.start[0],data.start[1],data.start[2]);
+   for(const npc of RESTORED_NPCS){let spot=null;for(let radius=0;radius<=4&&!spot;radius++)for(let dy=-radius;dy<=radius&&!spot;dy++)for(let dx=-radius;dx<=radius;dx++)if(data.tiles[key(npc.x+dx,npc.y+dy,npc.z)]?.walk&&!data.npcs.some(n=>n.x===npc.x+dx&&n.y===npc.y+dy&&n.z===npc.z)){spot={x:npc.x+dx,y:npc.y+dy};break;}if(spot)data.npcs.push({...npc,...spot});}
+   data._restoredNpcs=true;
+  }
+  return data.world;
+ }
+ const W=root.BBTKCore.World,move=W.prototype.move;
+ W.prototype.travelThrough=function(destination){
+  if(this.travelling)return false;
+  this.travelling=true;const p=this.player;
+  this.data.world.travel(...destination).then(ok=>{if(ok){[p.x,p.y,p.z]=destination;this.path=[];this.cancelTarget();this.placePet();this.message('Đã chuyển sang tầng '+p.z+'.');}else this.message('Điểm đến của cầu thang chưa có lối đi.');}).catch(()=>this.message('Không đọc được điểm đến.')).finally(()=>{this.travelling=false;});return true;
+ };
+ W.prototype.move=function(dx,dy){
+  if(this.travelling)return false;
+  const transition=this.data.world?.pack.transitions[key(this.player.x+dx,this.player.y+dy,this.player.z)];
+  if(transition&&!this.canWalk(this.player.x+dx,this.player.y+dy,this.player.z))return this.travelThrough(transition);
+  const result=move.call(this,dx,dy);
+  if(result&&this.data.world){
+   const p=this.player;this.data.world.around(p.x,p.y,p.z).catch(()=>this.message('Không đọc được vùng map. Hãy tải lại game.'));
+   const destination=this.data.world.pack.transitions[key(p.x,p.y,p.z)];
+   if(destination&&!this.travelling)this.travelThrough(destination);
+  }
+  return result;
+ };
+ root.BBTKWorld={prepare,unzip};if(typeof module!=='undefined')module.exports=root.BBTKWorld;
+})(typeof globalThis!=='undefined'?globalThis:this);

@@ -26,7 +26,7 @@ function openNpc(id){
       }
     }else{paragraph('Cảm ơn cháu đã hoàn thành chuyến khảo sát. Hãy tiếp tục khám phá và bổ sung những người bạn mới vào đội!');paragraph('Nhiệm vụ mở đầu đã hoàn thành. Phần cốt truyện tiếp theo sẽ được bổ sung trong bản sau.');}
   }else if(npc.role==='heal'){
-    paragraph('Chào con! Để mẹ chăm sóc các Pokémon nhé. Cả đội sẽ được hồi đầy HP và sẵn sàng dùng chiêu trở lại.');
+    paragraph(npc.id==='delia'?'Chào con! Để mẹ chăm sóc các Pokémon nhé.':'Chào bạn! Cả đội sẽ được hồi đầy HP và sẵn sàng dùng chiêu trở lại.');
     const needs=world.player.hp<100||world.team.some(t=>t.hp<100)||Object.values(world.cooldowns).some(t=>t>world.clock);
     action(needs?'Hồi phục toàn bộ đội — miễn phí':'Cả đội đã khỏe mạnh',()=>world.healAt(id),!needs);
   }else{

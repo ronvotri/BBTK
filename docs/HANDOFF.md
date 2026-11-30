@@ -1,28 +1,26 @@
-# BBTK — Bàn giao web prototype
+# Bàn giao BBTK v006 — 2026-11-30
 
-Ngày: 2026-11-30. Bản nền: v0.0.5. Game chưa hoàn chỉnh.
+Working copy: `work/BBTK-verified`. Không chỉnh D:/3rd bbtk lvl hoặc E:/PokeXGames.
 
-## Nguồn đang đưa lên
+## Đã làm
 
-Engine chơi đơn mới dùng map/sprite BBTK đã trích xuất và sprite Pokémon từ PKMSVV. Không phải client PokeXGames online, không chứa server/SQLite/account/saves riêng của người chơi. Mã runtime không yêu cầu Internet.
+HUD gọn cho PC/mobile, 5 active tối đa và passive có giới hạn; giữ cooldown theo Pokémon/dạng và save v1. Dữ liệu đầy đủ 1.153.893 ô, 16 tầng, 83 NPC gốc, 3.097 spawn, spatial paging 32×32. Thêm Eltie bị thiếu spawn bằng outfit gốc, vị trí mới gần Oak. Nạp NPC Lua cục bộ; kiểm tra Eltie/Shiko/Brock và rollback. Build gồm HTML + asset content-hash dưới 25 MiB/file. Offline website bằng service worker.
 
-## Đã có và đã kiểm tra
+## Kiểm chứng
 
-Map vùng xuất phát (201×201 tọa độ, dữ liệu tầng 5–9, hiện chơi tầng 7); di chuyển, tìm đường, đội Pokémon, chiến đấu/bắt thử, Pokédex 151 loài, ba NPC, hồi phục, mua Pokéball và một nhiệm vụ mở đầu mới.
-Kiểm tra logic, JSON save cũ, reward một lần và một vòng nhiệm vụ trên map thật đã qua. Cảm ứng được mô phỏng ở 390×844, 844×390, 768×1024 và PC 1280×900; chưa kiểm tra Android/iPhone thật.
-`npm test` build và kiểm tra không cần npm install. `npm run test:mobile` cần dependency Playwright và browser (xem README).
+`npm test`: logic, map gốc, combat/follow/path, town/save migration, 151 profile, cooldown swap/save, mọi ô/chunk/art và các điểm đổi tầng.
+`npm run test:browser`: mobile dọc/ngang/tablet/PC, hai ngón tay, menu, save import/export, Lua Eltie, Shiko và Brock; website reload không mạng vẫn giữ save. Chưa kiểm tra máy thật. Báo cáo chào NPC giữ rõ phạm vi; heal.lua gốc gặp tọa độ town không có trong bảng, nên gameplay hồi phục dùng adapter local; direction.lua chỉ có onThink và không phải NPC hội thoại.
 
-## Quyết định mới của chủ dự án
+## Chưa thể coi hoàn chỉnh
 
-Không dùng mẫu Aevoria nữa. Tham khảo cách tổ chức HUD của Ragnarok M Eternal Love: cảnh chơi là chính, thông tin phụ vào menu/ngữ cảnh, tránh hiển thị toàn bộ bảng. Không sao chép tài nguyên hoặc mã của Ragnarok M.
-Hướng combat đang đề xuất: 5 chiêu kích hoạt, các chiêu khác thiết kế lại thành bị động. Cần rà dữ liệu và kiểm tra ngân sách sát thương/buff trước khi áp dụng rộng.
+Thiếu NPC/script cho Elite Four và Athena ngay trong nguồn cũ. Còn các action map/cửa/boost, nhánh đổi dạng, vật phẩm, surf/fly và một số API NPC. Phần chưa hỗ trợ báo lỗi và rollback. Không đánh dấu toàn bộ cốt truyện đã hoàn thành. Sát thương/support/passive là thiết kế thử mới, chưa cân bằng đầy đủ.
 
-## Giới hạn quan trọng
+## Xuất bản và tiếp tục phát triển
 
-Công thức chiến đấu/bắt là prototype, chưa tương đương Lua server cũ. Chưa port đủ thế giới, đổi tầng, tiến hóa, túi đồ, NPC và cốt truyện. Nhiệm vụ mở đầu hiện tại là nhiệm vụ mới cho bản thử. Không gọi build thành game hoàn chỉnh hoặc coi mô phỏng trình duyệt là kiểm chứng điện thoại thật.
+Cloudflare Pages project `bbtk-web`, production branch `main`. Chủ dự án đã báo thêm CLOUDFLARE_ACCOUNT_ID/API_TOKEN vào GitHub repository secrets. Workflow kiểm tra logic, mobile/browser, NPC Lua và offline cache trước khi deploy. Chỉ coi đã xuất bản khi job deploy thành công và URL trả về truy cập được; build thành công hoặc đã thêm secrets chưa chứng minh deploy thành công.
 
-## Việc tiếp theo
+Lần chuẩn bị trước từng bị auto-review chặn vì workspace hết credits; kết nối GitHub đã ghi được trở lại trong lần tiếp tục này. Checkpoint upload ngoài repo: `outputs/BBTK-v006-Publication-Resume.json`, không chứa token. Sau khi các blob đủ, tạo tree/commit và update main bằng expected_sha, không force push. Giữ nội dung remote khác nếu main đã thay đổi.
 
-1. HUD web/mobile gọn và bảng mở theo ngữ cảnh.
-2. Kiểm toán chiêu, đề xuất 5 active/passive có lý do, kiểm thử chống cộng dồn quá mạnh.
-3. Chuyển thêm nội dung cũ theo từng lát chơi có thể hoàn tất và lưu lại.
+Game dùng Cloudflare theo lựa chọn của chủ dự án. Không publish Sites. Không trích token OAuth trên máy hoặc đưa credentials vào source. Xem docs/CLOUDFLARE.md; nếu CI báo thiếu/quyền sai thì kiểm tra tên repository secrets và đúng tài khoản chứa bbtk-web. Trạng thái xuất bản thực tế nằm ở GitHub Actions/Cloudflare, không suy diễn từ tài liệu này.
+
+Loot gốc nằm trong creaturescripts/scripts/addoption.lua, không nằm trong monster XML. Đã import 139 bảng loot vào assets/story-rules.json bằng tools/export-story-rules.py. Runtime merge overlay này vào world pack. Test Shiko xác minh nhận/giao 20 lava+500 essence, hai đợt săn đúng số lượng, phần thưởng và chống nhận trùng.

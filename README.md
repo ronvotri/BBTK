@@ -1,57 +1,46 @@
-# BBTK — Web game prototype
+# BBTK — Web offline v0.0.6
 
-**Trạng thái: bản nền chuyển đổi, chưa phải game hoàn chỉnh.**
+Bản chuyển đổi chơi đơn, vẫn đang hoàn thiện. Game chạy trong trình duyệt, không server game hoặc tài khoản. Cloudflare Pages là đích hosting; một bộ ZIP đầy đủ cũng mở được bằng file `index.html`.
 
-Bản thử chơi đơn, chạy trực tiếp trong trình duyệt trên PC và bố cục điện thoại dọc/ngang. Không tài khoản, server game hoặc kết nối mạng khi chơi.
+## Đã có trong v006
 
-## Build
+- Import toàn bộ 1.153.893 ô map gốc, 16 tầng, 1.990 vùng nén; chỉ giải mã vùng lân cận. Giữ 83 vị trí NPC gốc và 3.097 spawn.
+- Cầu thang đổi tầng dựa vào cấu hình item gốc; kiểm tra điểm đến đi được. Một số cơ chế map phụ thuộc action Lua vẫn cần port.
+- HUD toàn màn hình, menu Pokémon/Túi/Hành trình/Cài đặt mở theo ngữ cảnh trên cả PC và mobile; 5 nút skill tối đa.
+- 151 profile active/passive, skill hỗ trợ không gây sát thương; giới hạn cộng dồn và giữ cooldown khi đổi Pokémon, thu/gọi, Ditto biến hình và nạp save. Đây là bảng cân bằng thử mới, không phải công thức Lua server nguyên bản.
+- NPC Lua chạy cục bộ bằng Fengari. Đã kiểm tra tuyến Eltie đủ 5 giai đoạn, Shiko đủ 8 trạng thái với điều kiện vật phẩm/săn Pokémon và gym Brock với đúng 3 Pokémon, phí và huy hiệu gốc. Các giao dịch lỗi/không hỗ trợ sẽ hoàn tác tiền, vật phẩm và storage của lượt đó.
+- Eltie có XML/script nhưng không có spawn trong bộ cũ: thêm một vị trí mới gần phòng thí nghiệm Oak, dùng đúng outfit 171. Đây là vị trí phục hồi mới, không giả định là vị trí gốc.
+- Nút tải offline cài service worker, đã kiểm tra tải lại khi tắt mạng và giữ save.
 
-Yêu cầu Node.js 20 trở lên. Build và kiểm tra logic không cần cài thư viện:
+## Build và kiểm tra
+
+Node 20+; không cần thư viện để build hoặc chạy kiểm tra logic:
 
 ```sh
 npm test
 ```
 
-Mở `dist/index.html` để chơi. File đã nhúng toàn bộ dữ liệu, hình ảnh và mã chạy.
-`npm run build` chỉ build; không mở trình duyệt hoặc chạy server.
-
-## Kiểm tra cảm ứng
+Để kiểm tra trình duyệt ẩn:
 
 ```sh
-npm install
+npm ci
 npx playwright install chromium
-npm run test:mobile
+npm run test:browser
 ```
 
-Playwright chạy headless ở các kích thước 390×844, 844×390, 768×1024 và 1280×900. Kiểm tra di chuyển, hai ngón tay, menu, Pokédex, lưu/nạp và chạm dư khi đóng hội thoại. Có thể đặt `BBTK_BROWSER` tới đường dẫn Edge/Chrome sẵn có.
-Chưa thay thế việc kiểm tra Android/iPhone thật.
+Có thể đặt `BBTK_BROWSER` tới Edge/Chrome đã cài. Chưa kiểm tra điện thoại thật. Mở `dist/index.html`; giữ toàn bộ các file trong `dist/` khi chép hoặc giải nén. Mỗi asset dưới 25 MiB, không còn gói cả thế giới vào một HTML quá lớn.
 
-## Mã nguồn
+## Hosting và cập nhật
 
-- `src/core.js`: mô phỏng chơi đơn, chiến đấu, NPC, nhiệm vụ và save.
-- `src/app.js`: canvas, HUD và bàn phím.
-- `src/touch-ui.js`, `src/mobile.css`: cảm ứng và bố cục mobile.
-- `src/journey-ui.js`: hội thoại và nhật ký.
-- `src/motion.js`: nội suy và thời gian animation.
-- `assets/data-parts/` và manifest: dữ liệu map/sprite nén theo khối, có SHA-256. Build khôi phục `assets/data.js` tự động; không chứa tài khoản hay database người chơi.
-- `tools/build.mjs`: build một file HTML bằng Node, không cần Python hay đường dẫn máy tác giả.
-- `tests/`: kiểm tra logic và trình duyệt.
+Xem [Cloudflare](docs/CLOUDFLARE.md). Project `bbtk-web` dùng Direct Upload. Workflow đã chuẩn bị luồng test/build → deploy; tự deploy cần cấu hình một lần hai repository secrets Cloudflare. Chưa có secret không có nghĩa là website đã được cập nhật.
 
-Workflow GitHub build và test khi push/PR, xuất artifact `dist/`; chưa cấu hình tự xuất bản website.
+Save giữ schema v1, khóa `pokebbtk-standalone-v001`. Xuất JSON trước khi đổi trình duyệt/URL, xóa dữ liệu hoặc dùng máy khác.
 
-## Tiến trình và phạm vi
+## Phần chưa hoàn chỉnh
 
-Save JSON v1 từ các bản thử trước vẫn nạp được. Giữ khóa lưu `pokebbtk-standalone-v001`; nên xuất JSON khi đổi thiết bị hoặc URL.
-Đã có sprite Pokémon từ Chuyển Sinh, map BBTK ở vùng xuất phát, chiến đấu thử, bắt Pokémon, Pokédex, ba NPC và nhiệm vụ mở đầu mới. Chưa chuyển toàn bộ map, đổi tầng, tiến hóa và hệ nhiệm vụ/luật chiến đấu gốc.
-Xem `CREDITS.md` và `NOTICE-PKMSVV.txt` về nguồn tài nguyên. Bộ này không chứa client/server online, account hay bản lưu cá nhân.
+- Chưa thể gọi toàn bộ cốt truyện đã port xong. Bảng quest gốc nhắc Elite Four và Athena nhưng không có NPC/script tương ứng. Sổ nhiệm vụ XML Eltie cũng không khớp toàn bộ trạng thái script thật; runtime dùng script thật.
+- Nhiều nhánh mua bán, đổi dạng, boost, vật phẩm, máy móc, surf/fly, quest cửa và action trên map chưa có đủ API tương thích; nhánh lỗi dừng và hoàn tác thay vì trừ đồ rồi báo thành công.
+- Bài kiểm tra chào NPC chỉ chứng minh nhánh chào, không chứng minh mọi lựa chọn. Xem `docs/generated/npc-compatibility.json`.
+- Cần cân bằng chiến đấu và thử chuyến đi dài trên máy thật; kiểm tra đủ dữ liệu map không chứng minh mọi khu vực có thể hoàn thành nội dung.
 
-## Hướng phát triển đã thống nhất
-
-- Web game chơi đơn, ưu tiên mobile, không server game hay tài khoản.
-- HUD gọn theo cách tổ chức của Ragnarok M: thông tin mở theo ngữ cảnh; không show mọi bảng cùng lúc.
-- Đề xuất 5 ô chiêu kích hoạt; bảng chiêu còn lại cần thiết kế lại thành nhánh bị động và kiểm tra cân bằng. Chưa coi dữ liệu chiêu hiện tại đã cân bằng.
-- Xem [bàn giao](docs/HANDOFF.md) và [lộ trình](docs/ROADMAP.md).
-
-Thiết kế tiếp theo: [UI gọn](docs/UI-DIRECTION.md), [5 active/passive](docs/COMBAT-5-ACTIVE.md). Chạy `npm run audit:skills` để tái tạo báo cáo chiêu đầu vào.
-
-Khi sửa dữ liệu map/sprite: build để khôi phục `assets/data.js`, chỉnh dữ liệu rồi chạy `npm run pack:assets` và `npm test`. Commit các khối dữ liệu và manifest mới; `assets/data.js` là file sinh ra. Không cần công cụ Python hoặc thư mục game gốc để build.
+Nguồn và phạm vi: [CREDITS.md](CREDITS.md), [bàn giao](docs/HANDOFF.md), [lộ trình](docs/ROADMAP.md).
