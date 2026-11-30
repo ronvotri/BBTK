@@ -46,7 +46,7 @@ for raw,children in tree[1][0][1]:
             destinations=[(x,y+1,z-1),(x,y-1,z-1)] if sid in up else [(x,y,z+1)]
             dest=next((list(d) for d in destinations if walk(*d)),None)
             if dest:result['stairs'][k]={'destination':dest,'serverId':sid}
-    
+
 result['effects']={}
 for ability,server_id in [('Cut',119),('Rock Smash',154)]:
     thing=s['things'][2][server_id+1];w,h=thing['w'],thing['h'];sheet=s['Image'].new('RGBA',(w*32*thing['frames'],h*32))
