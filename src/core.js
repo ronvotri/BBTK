@@ -1,0 +1,211 @@
+/* Local single-player simulation. Saves contain no accounts or server state. */
+(function(root){
+  'use strict';
+  const key=(x,y,z)=>`${x},${y},${z}`,clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+  const DIRS=[[0,-1],[1,0],[0,1],[-1,0]];
+  function face(actor,dx,dy){
+    if(!dx&&!dy)return;
+    actor.facing8=dy<0?(dx<0?5:dx>0?3:4):dy>0?(dx<0?7:dx>0?1:0):(dx>0?2:6);
+    actor.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0);
+  }
+  class World {
+    constructor(data,saved){
+      this.data=data;this.catalog=Object.fromEntries(data.species.map(s=>[s.key,s]));this.clock=0;this.events=[];this.target=null;this.npcs=(data.npcs||[]).map(n=>({...n}));
+      const p=saved?.player,valid=p&&Number.isInteger(p.x)&&Number.isInteger(p.y)&&Number.isInteger(p.z)&&this.canWalk(p.x,p.y,p.z);
+      this.player=valid?{x:p.x,y:p.y,z:p.z,dir:clamp(Number.isInteger(p.dir)?p.dir:2,0,3),hp:clamp(Number(p.hp)||100,1,100)}:{x:data.start[0],y:data.start[1],z:data.start[2],dir:2,hp:100};
+      this.player.facing8=valid&&Number.isInteger(p.facing8)?clamp(p.facing8,0,7):[4,2,0,6][this.player.dir];
+      if(this.occupiedNpc(this.player.x,this.player.y,this.player.z))for(const [dx,dy]of DIRS)if(this.canWalk(this.player.x+dx,this.player.y+dy,this.player.z)&&!this.occupiedNpc(this.player.x+dx,this.player.y+dy,this.player.z)){this.player.x+=dx;this.player.y+=dy;break;}
+      const team=Array.isArray(saved?.team)?saved.team.filter(t=>this.catalog[t.key]).slice(0,6):[];
+      this.team=team.length?team.map(t=>({key:t.key,level:clamp(Math.floor(Number(t.level)||10),1,100),xp:Math.max(0,Number(t.xp)||0),hp:clamp(Number(t.hp)||100,1,100)})):[{key:'pikachu',level:10,xp:0,hp:100}];
+      this.active=clamp(Math.floor(Number(saved?.active)||0),0,this.team.length-1);this.summoned=true;this.placePet();
+      this.balls=clamp(Math.floor(Number(saved?.balls)||(saved?.balls===0?0:20)),0,9999);this.seen=new Set((Array.isArray(saved?.seen)?saved.seen:[]).filter(k=>this.catalog[k]));this.seen.add(this.team[0].key);
+      this.cooldowns={};this.path=[];this.steps=0;this.wins=Math.max(0,Math.floor(Number(saved?.wins)||0));this.pendingCast=null;this.nextPetStep=0;this.nextBasic=0;this.popups=[];this.effects=[];
+      const int=(value,fallback=0)=>Number.isFinite(Number(value))?clamp(Math.floor(Number(value)),0,999999):fallback;
+      this.coins=int(saved?.coins,20);this.captures=int(saved?.captures,Math.max(0,this.team.length-1));
+      const q=saved?.quest;this.quest={state:['active','claimed'].includes(q?.state)?q.state:'new',baselineWins:int(q?.baselineWins,this.wins)};
+      this.wild=data.spawns.filter(s=>this.catalog[s.name]).map((s,i)=>({...s,homeX:s.x,homeY:s.y,id:i,hp:100,alive:true,respawn:0,attackAt:0,stepAt:0,dir:2}));
+      this.message('Tab chọn đích: Pokémon tự tiếp cận · F1-F12 dùng chiêu · Esc bỏ mục tiêu.');
+    }
+    canWalk(x,y,z){return !!this.data.tiles[key(x,y,z)]?.walk;}
+    occupiedNpc(x,y,z){return this.npcs?.some(n=>n.x===x&&n.y===y&&n.z===z)||false;}
+    safe(actor){return !!this.data.tiles[key(actor.x,actor.y,actor.z)]?.safe;}
+    tile(){return this.data.tiles[key(this.player.x,this.player.y,this.player.z)];}
+    species(){return this.catalog[this.team[this.active].key];}
+    form(){return this.catalog[this.transform]||this.species();}
+    message(text){this.events.push(text);if(this.events.length>6)this.events.shift();}
+    distance(a,b){return a.z===b.z?Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y)):Infinity;}
+    placePet(){
+      this.pet={...this.player};
+      for(const [dx,dy]of [[-1,0],[1,0],[0,1],[0,-1]])if(this.canWalk(this.player.x+dx,this.player.y+dy,this.player.z)&&!this.occupiedNpc(this.player.x+dx,this.player.y+dy,this.player.z)){this.pet.x+=dx;this.pet.y+=dy;break;}
+    }
+    move(dx,dy){
+      if((!dx&&!dy)||Math.abs(dx)>1||Math.abs(dy)>1)return false;
+      const p=this.player,x=p.x+dx,y=p.y+dy;face(p,dx,dy);
+      if(!this.canWalk(x,y,p.z)||this.occupiedNpc(x,y,p.z)||this.wild?.some(w=>w.alive&&w.x===x&&w.y===y&&w.z===p.z)||(dx&&dy&&(!this.canWalk(p.x+dx,p.y,p.z)||!this.canWalk(p.x,p.y+dy,p.z))))return false;
+      p.x=x;p.y=y;this.steps++;return true;
+    }
+    lineOfSight(a,b){
+      if(a.z!==b.z)return false;
+      let x=a.x,y=a.y,dx=Math.abs(b.x-x),dy=-Math.abs(b.y-y),sx=x<b.x?1:-1,sy=y<b.y?1:-1,err=dx+dy;
+      for(let step=0;step<500;step++){
+        if(x===b.x&&y===b.y)return true;
+        const twice=2*err,ox=x,oy=y;
+        if(twice>=dy){err+=dy;x+=sx;}if(twice<=dx){err+=dx;y+=sy;}
+        if(x!==ox&&y!==oy&&(this.data.tiles[key(x,oy,a.z)]?.solid||this.data.tiles[key(ox,y,a.z)]?.solid))return false;
+        const tile=this.data.tiles[key(x,y,a.z)];if(!tile||tile.solid)return false;
+      }
+      return false;
+    }
+    findPathFrom(from,x,y,z=from.z,limit=50000,goalTest=null){
+      if(z!==from.z||(!goalTest&&!this.canWalk(x,y,z)))return [];
+      const occupied=new Set((this.wild||[]).filter(w=>w.alive&&w!==from&&w.z===z).map(w=>key(w.x,w.y,z)));
+      for(const npc of this.npcs||[])if(npc.z===z)occupied.add(key(npc.x,npc.y,z));
+      if(from!==this.player)occupied.add(key(this.player.x,this.player.y,z));
+      const start=key(from.x,from.y,z),queue=[[from.x,from.y]],parents=new Map([[start,null]]);
+      for(let head=0;head<queue.length&&head<limit;head++){
+        const [cx,cy]=queue[head],current=key(cx,cy,z);
+        if(goalTest?goalTest(cx,cy):cx===x&&cy===y){const result=[];let at=current;while(parents.get(at)){const [px,py]=at.split(',').map(Number);result.push([px,py]);at=parents.get(at);}return result.reverse();}
+        for(const [dx,dy]of DIRS){const nx=cx+dx,ny=cy+dy,k=key(nx,ny,z);if(!parents.has(k)&&!occupied.has(k)&&this.canWalk(nx,ny,z)&&(from.homeX===undefined||Math.max(Math.abs(nx-from.homeX),Math.abs(ny-from.homeY))<=10)){parents.set(k,current);queue.push([nx,ny]);}}
+      }
+      return [];
+    }
+    findPath(x,y,z=this.player.z){return this.findPathFrom(this.player,x,y,z);}
+    nearest(){return this.wild.filter(w=>w.alive&&!this.safe(w)&&this.distance(this.player,w)<=12).sort((a,b)=>this.distance(this.player,a)-this.distance(this.player,b))[0]||null;}
+    selectTarget(id){
+      const target=this.wild.find(w=>w.id===id&&w.alive);
+      if(target&&target.z===this.player.z){this.target=target;this.pendingCast=null;this.seen.add(target.name);return true;}return false;
+    }
+    cancelTarget(){this.target=null;this.pendingCast=null;}
+    selectNearest(){const target=this.nearest();if(target)this.selectTarget(target.id);else this.message('Chưa có Pokémon hoang dã ở gần.');return target;}
+    cast(index){
+      if(!this.summoned){this.message('Hãy gọi Pokémon bằng Space trước.');return false;}
+      if(this.form().key!=='ditto'){
+        const move=this.form().moves[index];if(!move)return false;
+        if(this.team[this.active].level<move.lvl){this.message(`${move.move}: cần cấp ${move.lvl}.`);return false;}
+        if((this.cooldowns[index]||0)>this.clock)return false;
+      }
+      const target=this.target?.alive?this.target:this.selectNearest();if(!target)return false;
+      if(this.safe(this.player)||this.safe(target)){this.message('Không chiến đấu trong khu an toàn.');return false;}
+      if(this.distance(this.player,target)>12){this.message('Mục tiêu quá xa người huấn luyện.');return false;}
+      const result=this.performCast(index,target);
+      if(!result){this.pendingCast={index,targetId:target.id};this.message('Pokémon đang tìm vị trí thi triển chiêu.');}
+      return result;
+    }
+    performCast(index,target){
+      if(this.safe(this.pet)||this.safe(this.player)||this.safe(target))return false;
+      const member=this.team[this.active],species=this.form(),move=species.moves[index];
+      const transform=species.key==='ditto',range=transform?6:(move?.distance||1);
+      if(!transform&&(!move||member.level<move.lvl||(this.cooldowns[index]||0)>this.clock))return false;
+      if(this.distance(this.pet,target)>range||!this.lineOfSight(this.pet,target))return false;
+      face(this.pet,target.x-this.pet.x,target.y-this.pet.y);this.pendingCast=null;
+      if(transform){this.transform=target.name;this.cooldowns={};this.message('Ditto biến hình thành '+this.catalog[target.name].name+'.');return true;}
+      this.cooldowns[index]=this.clock+(move.cd||7)*1000;this.actionUntil=this.clock+650;this.actionMove=move;
+      const opponent=this.catalog[target.name],damage=clamp(Math.round((species.atk+member.level)*.24-opponent.def*.06+8),8,40);
+      this.damage(target,damage,move.type);this.message(`${species.name} dùng ${move.move}: -${damage} HP.`);return true;
+    }
+    damage(target,amount,type='normal'){
+      if(!target.alive)return;
+      target.hp=clamp(target.hp-amount,0,100);if(!target.attackAt)target.attackAt=this.clock+1800;target.hurtUntil=this.clock+450;
+      this.popups.push({x:target.x,y:target.y,z:target.z,text:'-'+amount,born:this.clock,until:this.clock+900,color:'#ffd788'});
+      this.effects.push({from:{...this.pet},x:target.x,y:target.y,z:target.z,type,born:this.clock,until:this.clock+450});
+      if(target.hp===0){
+        target.alive=false;target.respawn=this.clock+45000;target.attackAt=0;this.pendingCast=null;this.wins++;this.coins=clamp(this.coins+5,0,999999);
+        const member=this.team[this.active];member.xp+=20;this.message('Đã đánh bại '+this.catalog[target.name].name+'! +20 EXP.');
+        if(member.xp>=member.level*20){member.xp-=member.level*20;member.level++;this.message('Pokémon lên cấp '+member.level+'!');}
+      }
+    }
+    stepActor(actor,path){
+      if(!path.length)return false;const [x,y]=path[0];
+      if(!this.canWalk(x,y,actor.z)||this.occupiedNpc(x,y,actor.z)||Math.abs(x-actor.x)+Math.abs(y-actor.y)!==1)return false;
+      face(actor,x-actor.x,y-actor.y);actor.x=x;actor.y=y;return true;
+    }
+    tickPet(){
+      if(!this.summoned)return;
+      const target=this.target?.alive?this.target:null;
+      const combat=target&&!this.safe(this.player)&&!this.safe(target)&&this.distance(this.player,target)<=12;
+      if(this.target&&(!this.target.alive||this.distance(this.player,this.target)>12||this.safe(this.player))){this.cancelTarget();}
+      if(this.clock>=this.nextPetStep){
+        this.nextPetStep=this.clock+145;
+        if(combat){
+          const pending=this.pendingCast,move=pending&&this.form().moves[pending.index],range=pending?(this.form().key==='ditto'?6:(move?.distance||1)):1;
+          const goal=(x,y)=>!(x===target.x&&y===target.y)&&!(x===this.player.x&&y===this.player.y)&&this.distance({x,y,z:this.pet.z},target)<=range&&this.lineOfSight({x,y,z:this.pet.z},target)&&!this.safe({x,y,z:this.pet.z});
+          if(!goal(this.pet.x,this.pet.y)){
+            const path=this.findPathFrom(this.pet,target.x,target.y,this.pet.z,1500,goal);
+            if(path[0]&&!(path[0][0]===this.player.x&&path[0][1]===this.player.y))this.stepActor(this.pet,path);
+          }
+          face(this.pet,target.x-this.pet.x,target.y-this.pet.y);
+        }else if(this.distance(this.pet,this.player)===0){
+          for(const [dx,dy]of DIRS){const path=[[this.pet.x+dx,this.pet.y+dy]];if(this.stepActor(this.pet,path))break;}
+        }else if(this.distance(this.pet,this.player)>1){
+          const path=this.findPathFrom(this.pet,this.player.x,this.player.y,this.pet.z,3000,(x,y)=>Math.max(Math.abs(x-this.player.x),Math.abs(y-this.player.y))<=1&&this.lineOfSight({x,y,z:this.pet.z},this.player));
+          this.stepActor(this.pet,path);
+        }
+      }
+      if(combat){
+        if(this.pendingCast&&this.pendingCast.targetId===target.id)this.performCast(this.pendingCast.index,target);
+        if(target.alive&&!this.safe(this.pet)&&this.distance(this.pet,target)<=1&&this.lineOfSight(this.pet,target)&&this.clock>=this.nextBasic&&this.form().key!=='ditto'){
+          this.nextBasic=this.clock+1400;this.actionUntil=this.clock+450;this.actionMove={target:true};
+          this.damage(target,clamp(Math.round((this.form().atk+this.team[this.active].level)*.08-this.catalog[target.name].def*.025),4,12));
+        }
+      }
+    }
+    catchTarget(random=Math.random){
+      const t=this.target;if(!t?.alive||this.distance(this.player,t)>5||!this.lineOfSight(this.player,t)){this.message('Chọn Pokémon trong 5 ô và không bị tường chắn để bắt.');return false;}
+      if(this.safe(this.player)||this.safe(t)){this.message('Không bắt Pokémon trong khu an toàn.');return false;}
+      if(this.team.length>=6){this.message('Đội đã đủ 6 Pokémon.');return false;}if(!this.balls){this.message('Đã hết Pokéball trong bản thử.');return false;}
+      this.balls--;if(random()<.25+(100-t.hp)*.006){this.team.push({key:t.name,level:5,xp:0,hp:100});this.captures++;t.alive=false;t.respawn=this.clock+45000;t.attackAt=0;this.pendingCast=null;this.seen.add(t.name);this.message('Đã bắt được '+this.catalog[t.name].name+'!');return true;}
+      this.message('Pokémon thoát khỏi Pokéball. Hãy làm yếu nó trước.');return false;
+    }
+    toggleSummon(){this.summoned=!this.summoned;this.transform=null;this.cancelTarget();this.placePet();this.message(this.summoned?'Đã gọi '+this.species().name+'.':'Đã thu Pokémon về Pokéball.');}
+    choose(index){if(!this.team[index])return;this.active=index;this.transform=null;this.cooldowns={};this.cancelTarget();this.placePet();this.summoned=true;}
+    tick(ms){
+      const dt=clamp(ms,0,250);this.clock+=dt;this.popups=this.popups.filter(p=>p.until>this.clock);this.effects=this.effects.filter(e=>e.until>this.clock);
+      if(this.safe(this.player)){this.player.hp=Math.min(100,this.player.hp+dt*.006);this.team[this.active].hp=Math.min(100,this.team[this.active].hp+dt*.01);}
+      this.tickPet();
+      for(const w of this.wild){
+        if(!w.alive&&this.clock>=w.respawn){w.alive=true;w.hp=100;w.x=w.homeX;w.y=w.homeY;w.attackAt=0;}
+        if(!w.alive||!w.attackAt||this.distance(this.player,w)>14)continue;
+        const victim=this.summoned?this.pet:this.player;
+        if(this.safe(this.player)||this.safe(victim)){w.attackAt=0;continue;}
+        if(this.clock>=w.stepAt&&this.distance(w,victim)>1&&this.distance(w,victim)<=8){
+          w.stepAt=this.clock+350;w.stepDuration=350;
+          const path=this.findPathFrom(w,victim.x,victim.y,w.z,500,(x,y)=>this.distance({x,y,z:w.z},victim)<=1&&!this.safe({x,y,z:w.z})&&Math.max(Math.abs(x-w.homeX),Math.abs(y-w.homeY))<=10);
+          this.stepActor(w,path);
+        }
+        if(this.clock>=w.attackAt&&this.distance(w,victim)<=1&&this.lineOfSight(w,victim)){
+          w.attackAt=this.clock+2200;face(w,victim.x-w.x,victim.y-w.y);w.actionUntil=this.clock+500;
+          const ally=this.team[this.active];if(this.summoned){ally.hp=Math.max(0,ally.hp-8);this.pet.hurtUntil=this.clock+450;}else this.player.hp=Math.max(0,this.player.hp-6);
+          this.popups.push({x:victim.x,y:victim.y,z:victim.z,text:this.summoned?'-8':'-6',born:this.clock,until:this.clock+900,color:'#ff8e8e'});
+          if(ally.hp===0||this.player.hp===0){this.player.x=this.data.start[0];this.player.y=this.data.start[1];this.player.z=this.data.start[2];this.player.hp=100;ally.hp=100;this.placePet();this.path=[];this.cancelTarget();w.attackAt=0;this.message('Trở lại điểm xuất phát để hồi phục.');}
+        }
+      }
+    }
+    nearestNpc(){return this.npcs.filter(n=>this.distance(this.player,n)<=2&&this.lineOfSight(this.player,n)).sort((a,b)=>this.distance(this.player,a)-this.distance(this.player,b))[0]||null;}
+    canTalk(id){const npc=this.npcs.find(n=>n.id===id);return !!npc&&this.distance(this.player,npc)<=2&&this.lineOfSight(this.player,npc);}
+    questProgress(){const wins=Math.min(2,Math.max(0,this.wins-this.quest.baselineWins)),team=this.team.length>=2;return {wins,team,ready:this.quest.state==='active'&&wins>=2&&team};}
+    acceptQuest(id='oak'){
+      if(id!=='oak'||!this.canTalk(id)||this.quest.state!=='new')return false;
+      this.quest={state:'active',baselineWins:this.wins};this.message('Đã nhận nhiệm vụ: Chuyến khảo sát đầu tiên.');return true;
+    }
+    claimQuest(id='oak'){
+      if(id!=='oak'||!this.canTalk(id)||!this.questProgress().ready)return false;
+      this.quest.state='claimed';this.coins=clamp(this.coins+100,0,999999);this.balls=Math.min(9999,this.balls+10);
+      const member=this.team[this.active];member.xp+=50;while(member.level<100&&member.xp>=member.level*20){member.xp-=member.level*20;member.level++;}
+      this.message('Hoàn thành khảo sát: +100 xu, +10 Pokéball, +50 EXP.');return true;
+    }
+    healAt(id='delia'){
+      const npc=this.npcs.find(n=>n.id===id);if(!npc||npc.role!=='heal'||!this.canTalk(id))return false;
+      this.player.hp=100;for(const member of this.team)member.hp=100;this.cooldowns={};this.cancelTarget();this.path=[];
+      for(const wild of this.wild)if(this.distance(this.player,wild)<=14)wild.attackAt=0;
+      this.message('Delia đã hồi phục toàn bộ đội Pokémon.');return true;
+    }
+    buyBalls(amount,id='mark'){
+      const npc=this.npcs.find(n=>n.id===id);
+      if(!npc||npc.role!=='shop'||!this.canTalk(id)||!Number.isInteger(amount)||amount<1||amount>99||this.balls+amount>9999)return false;
+      const price=amount*5;if(this.coins<price)return false;
+      this.coins-=price;this.balls+=amount;this.message('Đã mua '+amount+' Pokéball với '+price+' xu.');return true;
+    }
+    save(){return {version:1,player:{...this.player},team:this.team.map(t=>({...t})),active:this.active,balls:this.balls,seen:[...this.seen],wins:this.wins,coins:this.coins,captures:this.captures,quest:{...this.quest}};}
+  }
+  root.BBTKCore={World,key};if(typeof module!=='undefined')module.exports=root.BBTKCore;
+})(typeof globalThis!=='undefined'?globalThis:this);

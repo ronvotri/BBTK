@@ -1,0 +1,51 @@
+:root{--safe-bottom:env(safe-area-inset-bottom,0px)}
+#menuButton,#drawerShade,#touchControls,#mobileSaveTools,#mobileToast{display:none}
+button{touch-action:manipulation}canvas{touch-action:none}body{overscroll-behavior:none}
+@media(max-width:900px){
+  :root{--top-height:calc(52px + env(safe-area-inset-top,0px))}
+  .top{height:var(--top-height);padding:env(safe-area-inset-top,0px) 9px 0;gap:8px}
+  .brand{font-size:15px;letter-spacing:1px}.tag{display:none}#playerInfo{font-size:11px;line-height:1.4;max-width:160px}
+  .top button{min-height:40px;padding:7px 9px;font-size:12px}#saveButton,#loadButton,#helpButton{display:none}#menuButton{display:block}
+  #stage{height:calc(100vh - var(--top-height));height:calc(100dvh - var(--top-height));margin-right:0}
+  aside{display:none;z-index:40;top:var(--top-height);width:min(330px,calc(100vw - 24px));transform:translateX(100%);transition:transform .16s ease;padding:14px 14px calc(18px + var(--safe-bottom));overflow-y:auto;overscroll-behavior:contain}
+  body.menu-open aside{display:block;transform:translateX(0)}
+  #drawerShade{position:fixed;inset:var(--top-height) 0 0;z-index:35;background:#0009;border:0;border-radius:0;padding:0}
+  body.menu-open #drawerShade{display:block}
+  #mobileSaveTools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0}
+  #mobileSaveTools button{min-height:44px;font-size:12px;padding:8px}
+  #mobileSaveTools button:last-child{grid-column:1/-1}
+  #mobileToast:not([hidden]){display:block;position:absolute;top:40px;left:8px;right:8px;max-width:480px;z-index:12;padding:8px 10px;border-radius:6px;border:1px solid #436783;background:#101f30e8;color:#cee3f1;font-size:12px;pointer-events:none}
+  #notice{display:none}#coords{top:8px;left:8px;padding:5px 8px;font-size:10px;max-width:calc(100% - 16px)}
+  #dock{bottom:calc(133px + var(--safe-bottom));width:calc(100% - 16px);max-width:760px;padding:7px;border-radius:9px}
+  #dockTitle{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:6px}
+  #skills{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;gap:6px;padding-bottom:4px;scrollbar-width:thin;touch-action:pan-x;overscroll-behavior-x:contain}
+  .skill{width:54px;height:59px;min-width:54px}.skill img{width:30px;height:30px}.skill small{font-size:9px}.key{display:none}
+  #touchControls{display:block;position:absolute;inset:0;pointer-events:none;z-index:10}
+  #movePad{position:absolute;bottom:calc(12px + var(--safe-bottom));left:14px;width:112px;height:112px;border-radius:50%;border:2px solid #7698b49c;background:#132c47ad;box-shadow:inset 0 0 20px #07152280;touch-action:none;pointer-events:auto;user-select:none;-webkit-user-select:none}
+  #movePad:focus-visible{outline:2px solid #a7e5ef;outline-offset:3px}
+  #movePad:before{content:'↑';position:absolute;top:5px;left:46px;color:#9ac1d8}
+  #movePad:after{content:'←  ↓  →';position:absolute;bottom:7px;left:15px;white-space:pre;color:#9ac1d8;font-size:15px}
+  #moveKnob{position:absolute;width:42px;height:42px;top:33px;left:33px;border-radius:50%;background:#7ca9c9c9;border:2px solid #a6d8e8;box-shadow:0 3px 10px #0005;pointer-events:none}
+  #touchActions{position:absolute;bottom:calc(14px + var(--safe-bottom));right:12px;display:grid;grid-template-columns:repeat(2,70px);gap:7px;pointer-events:auto}
+  #touchActions button{height:48px;padding:6px 3px;font-size:12px;background:#1a344fdf;border:1px solid #789db9;box-shadow:0 2px 8px #0004;user-select:none;-webkit-user-select:none}
+  #touchActions button:active{background:#456982}#touchActions button:disabled{opacity:.4}
+  #interactPrompt{bottom:calc(230px + var(--safe-bottom));font-size:12px;max-width:calc(100% - 24px);white-space:normal;text-align:center;padding:6px 10px}
+  dialog{padding:14px;width:calc(100vw - 14px);max-width:calc(100vw - 14px);max-height:calc(100dvh - 20px - var(--safe-bottom));height:min(700px,calc(100dvh - 20px - var(--safe-bottom)))}
+  .modalhead{gap:6px;margin-bottom:12px}.modalhead h2{font-size:16px;letter-spacing:1px}.modalhead button{min-width:70px;min-height:44px}#dexCount{font-size:11px}
+  .filters{gap:7px;margin-bottom:10px}.filters input{font-size:16px;min-width:0;padding:8px;width:1px}.filters select{width:108px;min-width:0;font-size:13px;padding:7px}
+  #dexBody{display:flex;flex-direction:column;gap:12px;height:calc(100% - 114px)}
+  #dexList{display:flex;gap:6px;height:76px;min-height:76px;overflow:auto;overscroll-behavior:contain}
+  #dexList button{width:124px;min-width:124px;height:68px;margin:0;padding:5px;gap:5px;font-size:11px}#dexList .portrait{width:32px;height:32px}
+  #dexDetail{flex:1;min-height:0;font-size:13px;overflow:auto;overscroll-behavior:contain}#dexDetail img{width:66px;height:66px}#dexDetail h2{font-size:18px}#dexDetail table{font-size:11px}#dexDetail td,#dexDetail th{padding:5px 3px}
+  #npcDialog{height:fit-content;min-height:0;max-height:calc(100dvh - 20px);width:min(590px,calc(100vw - 16px));overflow:auto}#npcText{font-size:14px}#npcPortrait{width:65px;height:65px}#npcActions button{min-height:46px;flex:1;min-width:150px}
+}
+@media(max-width:900px) and (orientation:landscape){
+  :root{--top-height:44px}.top{padding-top:0}.top button{min-height:36px}#playerInfo{max-width:none}
+  #movePad{width:88px;height:88px;bottom:10px;left:max(12px,env(safe-area-inset-left,0px))}#moveKnob{top:22px;left:22px}#movePad:before{left:34px;top:1px}#movePad:after{left:9px;bottom:3px;font-size:13px}
+  #touchActions{right:max(10px,env(safe-area-inset-right,0px));bottom:10px;grid-template-columns:repeat(2,66px);gap:5px}#touchActions button{height:44px;font-size:11px}
+  #dock{bottom:8px;width:calc(100% - 290px);max-width:600px;padding:5px}#dockTitle{font-size:9px;margin-bottom:3px}.skill{width:48px;min-width:48px;height:50px}.skill img{width:26px;height:26px}
+  #interactPrompt{bottom:100px;font-size:11px;padding:4px 8px}
+  #dexBody{display:grid;grid-template-columns:165px 1fr;gap:12px;height:calc(100% - 105px)}#dexList{display:block;min-height:0;height:auto}#dexList button{width:100%;min-width:0;height:53px;margin-bottom:4px}
+  #npcDialog{max-height:calc(100dvh - 12px)}#npcText{font-size:13px;line-height:1.55}.modalhead{margin-bottom:8px}#npcRole{margin-bottom:9px}#npcActions{margin-top:12px}
+}
+@media(prefers-reduced-motion:reduce){aside{transition:none}}

@@ -1,0 +1,5504 @@
+{
+  "status": "design-audit-not-runtime-balance",
+  "liveGameChanged": false,
+  "species": 151,
+  "uniqueNormalizedMoves": 248,
+  "learnsetSizes": {
+    "0": 1,
+    "1": 6,
+    "3": 2,
+    "4": 3,
+    "5": 3,
+    "6": 13,
+    "7": 23,
+    "8": 23,
+    "9": 32,
+    "10": 27,
+    "11": 16,
+    "12": 2
+  },
+  "categoryCounts": {
+    "damage-candidate": 184,
+    "support": 25,
+    "control": 23,
+    "manual-review": 16
+  },
+  "knownLimitations": [
+    "The prototype currently applies one damage formula to support/control moves.",
+    "No original move power coefficient was extracted.",
+    "Changing Pokemon currently clears active cooldowns.",
+    "Enemy skill sets and level ranges are not ported.",
+    "Categories are a review aid, not an approved conversion table."
+  ],
+  "moves": [
+    {
+      "id": "absorb",
+      "names": [
+        "Absorb"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "zubat",
+        "golbat",
+        "oddish",
+        "gloom",
+        "vileplume",
+        "paras",
+        "parasect",
+        "venonat",
+        "venomoth",
+        "tangela"
+      ],
+      "originalCooldowns": [
+        15,
+        20
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "acid",
+      "names": [
+        "Acid"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "ekans",
+        "arbok",
+        "oddish",
+        "gloom",
+        "vileplume",
+        "bellsprout",
+        "weepinbell",
+        "victreebel",
+        "tentacool",
+        "tentacruel",
+        "grimer",
+        "muk"
+      ],
+      "originalCooldowns": [
+        15,
+        8,
+        12
+      ],
+      "originalRanges": [
+        6,
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "acid armor",
+      "names": [
+        "Acid Armor"
+      ],
+      "category": "support",
+      "species": [
+        "muk"
+      ],
+      "originalCooldowns": [
+        50
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "aeroblast",
+      "names": [
+        "Aeroblast"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "pidgeotto",
+        "pidgeot",
+        "fearow"
+      ],
+      "originalCooldowns": [
+        60,
+        80
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "agility",
+      "names": [
+        "Agility"
+      ],
+      "category": "support",
+      "species": [
+        "beedrill",
+        "pikachu",
+        "raichu",
+        "farfetch'd",
+        "doduo",
+        "dodrio",
+        "scyther"
+      ],
+      "originalCooldowns": [
+        40,
+        50,
+        30
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "air cutter",
+      "names": [
+        "Air Cutter"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "golbat",
+        "farfetch'd"
+      ],
+      "originalCooldowns": [
+        40,
+        30
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "air slash",
+      "names": [
+        "Air Slash"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "charizard",
+        "farfetch'd",
+        "scyther"
+      ],
+      "originalCooldowns": [
+        45,
+        40
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "ancient power",
+      "names": [
+        "Ancient Power"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "tangela",
+        "omanyte",
+        "omastar",
+        "kabuto",
+        "kabutops",
+        "aerodactyl"
+      ],
+      "originalCooldowns": [
+        60,
+        35,
+        40
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "aqua tail",
+      "names": [
+        "Aqua Tail"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "squirtle",
+        "wartortle",
+        "blastoise",
+        "psyduck",
+        "golduck",
+        "slowpoke",
+        "slowbro",
+        "seel",
+        "dewgong",
+        "goldeen",
+        "seaking",
+        "gyarados",
+        "dratini",
+        "dragonair"
+      ],
+      "originalCooldowns": [
+        25,
+        20,
+        15
+      ],
+      "originalRanges": [
+        2
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "aurora beam",
+      "names": [
+        "Aurora Beam"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "seel",
+        "dewgong",
+        "cloyster",
+        "jynx",
+        "lapras",
+        "vaporeon"
+      ],
+      "originalCooldowns": [
+        45,
+        60
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "bind",
+      "names": [
+        "Bind"
+      ],
+      "category": "control",
+      "species": [
+        "onix",
+        "tangela"
+      ],
+      "originalCooldowns": [
+        18,
+        15
+      ],
+      "originalRanges": [
+        2,
+        6
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "bite",
+      "names": [
+        "Bite"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "rattata",
+        "raticate",
+        "ekans",
+        "arbok",
+        "nidoranfe",
+        "nidorina",
+        "nidoqueen",
+        "zubat",
+        "golbat",
+        "meowth",
+        "persian",
+        "growlithe",
+        "arcanine",
+        "slowpoke",
+        "slowbro",
+        "kangaskhan",
+        "gyarados",
+        "eevee",
+        "vaporeon",
+        "jolteon",
+        "flareon",
+        "omanyte",
+        "omastar",
+        "kabuto",
+        "kabutops",
+        "aerodactyl",
+        "snorlax"
+      ],
+      "originalCooldowns": [
+        15,
+        12,
+        10,
+        18,
+        13
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "blaze kick",
+      "names": [
+        "Blaze Kick"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "flareon"
+      ],
+      "originalCooldowns": [
+        25
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "blizzard",
+      "names": [
+        "Blizzard"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "dewgong",
+        "cloyster",
+        "jynx",
+        "lapras"
+      ],
+      "originalCooldowns": [
+        70,
+        100
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "body slam",
+      "names": [
+        "Body Slam"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "venusaur",
+        "raichu",
+        "nidoqueen",
+        "clefairy",
+        "clefable",
+        "jigglypuff",
+        "wigglytuff",
+        "poliwhirl",
+        "poliwrath",
+        "lickitung",
+        "lapras",
+        "snorlax",
+        "dragonite"
+      ],
+      "originalCooldowns": [
+        50,
+        20,
+        30,
+        35,
+        40,
+        32
+      ],
+      "originalRanges": [
+        2,
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "bone club",
+      "names": [
+        "Bone Club"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "cubone",
+        "marowak"
+      ],
+      "originalCooldowns": [
+        10
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "bone rush",
+      "names": [
+        "Bone Rush"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "cubone",
+        "marowak"
+      ],
+      "originalCooldowns": [
+        20
+      ],
+      "originalRanges": [
+        2
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "bone slash",
+      "names": [
+        "Bone Slash"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "cubone",
+        "marowak"
+      ],
+      "originalCooldowns": [
+        45
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "bonemerang",
+      "names": [
+        "Bonemerang"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "cubone",
+        "marowak"
+      ],
+      "originalCooldowns": [
+        15
+      ],
+      "originalRanges": [
+        6
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "brine",
+      "names": [
+        "Brine"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "wartortle",
+        "blastoise",
+        "psyduck",
+        "golduck",
+        "slowpoke",
+        "slowbro",
+        "seel",
+        "dewgong",
+        "shellder",
+        "krabby",
+        "kingler",
+        "horsea",
+        "seadra",
+        "staryu",
+        "starmie",
+        "omanyte",
+        "omastar"
+      ],
+      "originalCooldowns": [
+        35,
+        30,
+        40,
+        25
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "bubblebeam",
+      "names": [
+        "Bubblebeam"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "poliwrath",
+        "tentacruel",
+        "cloyster",
+        "krabby",
+        "kingler",
+        "horsea",
+        "seadra",
+        "staryu",
+        "starmie",
+        "vaporeon",
+        "omanyte",
+        "omastar",
+        "kabuto",
+        "kabutops"
+      ],
+      "originalCooldowns": [
+        15,
+        30,
+        22,
+        18,
+        45,
+        12
+      ],
+      "originalRanges": [
+        6
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "bubbles",
+      "names": [
+        "Bubbles"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "squirtle",
+        "wartortle",
+        "blastoise",
+        "poliwag",
+        "poliwhirl",
+        "tentacool",
+        "shellder",
+        "krabby",
+        "kingler",
+        "horsea",
+        "seadra",
+        "staryu",
+        "starmie"
+      ],
+      "originalCooldowns": [
+        8,
+        10,
+        30,
+        22,
+        15
+      ],
+      "originalRanges": [
+        6
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "bug bite",
+      "names": [
+        "Bug Bite",
+        "Bug bite"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "caterpie",
+        "metapod",
+        "butterfree",
+        "weedle",
+        "kakuna",
+        "beedrill",
+        "paras",
+        "parasect",
+        "venonat",
+        "venomoth",
+        "pinsir"
+      ],
+      "originalCooldowns": [
+        10,
+        20,
+        18,
+        12
+      ],
+      "originalRanges": [
+        2,
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "bulldoze",
+      "names": [
+        "Bulldoze"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "sandslash",
+        "diglett",
+        "dugtrio",
+        "cubone",
+        "marowak",
+        "rhyhorn",
+        "rhydon",
+        "kangaskhan"
+      ],
+      "originalCooldowns": [
+        65,
+        45,
+        60,
+        50
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "bullet punch",
+      "names": [
+        "Bullet Punch"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "machoke",
+        "machamp"
+      ],
+      "originalCooldowns": [
+        35
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "bullet seed",
+      "names": [
+        "Bullet Seed"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "ivysaur",
+        "venusaur",
+        "exeggcute",
+        "exeggutor"
+      ],
+      "originalCooldowns": [
+        35,
+        40
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "calm mind",
+      "names": [
+        "Calm Mind"
+      ],
+      "category": "support",
+      "species": [
+        "abra",
+        "kadabra",
+        "alakazam"
+      ],
+      "originalCooldowns": [
+        50
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "charge beam",
+      "names": [
+        "Charge Beam"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "voltorb",
+        "electrode"
+      ],
+      "originalCooldowns": [
+        30
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "charm",
+      "names": [
+        "Charm"
+      ],
+      "category": "control",
+      "species": [
+        "jigglypuff",
+        "wigglytuff",
+        "eevee"
+      ],
+      "originalCooldowns": [
+        35,
+        60
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "clamp",
+      "names": [
+        "Clamp"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "shellder",
+        "cloyster"
+      ],
+      "originalCooldowns": [
+        10
+      ],
+      "originalRanges": [
+        2
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "confuse ray",
+      "names": [
+        "Confuse Ray"
+      ],
+      "category": "control",
+      "species": [
+        "vulpix",
+        "ninetales",
+        "gastly",
+        "haunter",
+        "gengar"
+      ],
+      "originalCooldowns": [
+        25
+      ],
+      "originalRanges": [
+        6
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "confusion",
+      "names": [
+        "Confusion"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "butterfree",
+        "venomoth",
+        "psyduck",
+        "golduck",
+        "kadabra",
+        "alakazam",
+        "slowpoke",
+        "slowbro",
+        "drowzee",
+        "hypno",
+        "exeggcute",
+        "exeggutor",
+        "mr.mime"
+      ],
+      "originalCooldowns": [
+        30,
+        35,
+        25
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "crabhammer",
+      "names": [
+        "Crabhammer"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "krabby",
+        "kingler"
+      ],
+      "originalCooldowns": [
+        20
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "cross chop",
+      "names": [
+        "Cross Chop"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "mankey",
+        "primeape",
+        "machop",
+        "machoke",
+        "machamp"
+      ],
+      "originalCooldowns": [
+        40,
+        25
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "cross poison",
+      "names": [
+        "Cross Poison"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "parasect"
+      ],
+      "originalCooldowns": [
+        60
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "crunch",
+      "names": [
+        "Crunch"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "raticate",
+        "arbok",
+        "kangaskhan",
+        "aerodactyl",
+        "snorlax"
+      ],
+      "originalCooldowns": [
+        45,
+        30,
+        35
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "crusher stomp",
+      "names": [
+        "Crusher Stomp"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "rapidash",
+        "snorlax"
+      ],
+      "originalCooldowns": [
+        70,
+        65
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "dark accurate",
+      "names": [
+        "Dark Accurate"
+      ],
+      "category": "manual-review",
+      "species": [
+        "gastly",
+        "haunter",
+        "gengar"
+      ],
+      "originalCooldowns": [
+        25
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "dark pulse",
+      "names": [
+        "Dark Pulse"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "ninetales",
+        "weezing"
+      ],
+      "originalCooldowns": [
+        35,
+        25
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "defense curl",
+      "names": [
+        "Defense Curl"
+      ],
+      "category": "support",
+      "species": [
+        "sandshrew",
+        "sandslash",
+        "geodude",
+        "graveler",
+        "golem",
+        "lickitung"
+      ],
+      "originalCooldowns": [
+        35,
+        45,
+        30
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "discharge",
+      "names": [
+        "Discharge"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "magneton",
+        "electabuzz",
+        "jolteon",
+        "porygon"
+      ],
+      "originalCooldowns": [
+        45,
+        40,
+        35,
+        50
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "dizzy punch",
+      "names": [
+        "Dizzy Punch"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "kangaskhan"
+      ],
+      "originalCooldowns": [
+        20
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "doubleslap",
+      "names": [
+        "Doubleslap"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "clefairy",
+        "clefable",
+        "jigglypuff",
+        "wigglytuff",
+        "poliwag",
+        "poliwhirl",
+        "poliwrath",
+        "chansey",
+        "mr.mime",
+        "jynx"
+      ],
+      "originalCooldowns": [
+        5,
+        8,
+        20
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "dragon breath",
+      "names": [
+        "Dragon Breath"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "gyarados",
+        "dratini",
+        "dragonair",
+        "dragonite"
+      ],
+      "originalCooldowns": [
+        30,
+        25
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "dragon claw",
+      "names": [
+        "Dragon Claw"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "charizard",
+        "dragonite"
+      ],
+      "originalCooldowns": [
+        15,
+        30
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "dream eater",
+      "names": [
+        "Dream Eater"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "drowzee",
+        "hypno"
+      ],
+      "originalCooldowns": [
+        45
+      ],
+      "originalRanges": [
+        6
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "drill peck",
+      "names": [
+        "Drill Peck"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "pidgey",
+        "pidgeotto",
+        "pidgeot",
+        "spearow",
+        "fearow",
+        "farfetch'd",
+        "doduo",
+        "dodrio"
+      ],
+      "originalCooldowns": [
+        18,
+        30,
+        15
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "drill run",
+      "names": [
+        "Drill Run"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "rhyhorn",
+        "rhydon"
+      ],
+      "originalCooldowns": [
+        35
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "dynamic punch",
+      "names": [
+        "Dynamic Punch"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "poliwrath",
+        "machop",
+        "machoke",
+        "machamp",
+        "pinsir"
+      ],
+      "originalCooldowns": [
+        35,
+        40
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "earth power",
+      "names": [
+        "Earth Power"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "sandshrew",
+        "sandslash",
+        "nidoqueen",
+        "diglett",
+        "dugtrio",
+        "geodude",
+        "graveler",
+        "golem",
+        "onix",
+        "marowak"
+      ],
+      "originalCooldowns": [
+        65,
+        50,
+        60
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "earthquake",
+      "names": [
+        "Earthquake"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "sandslash",
+        "dugtrio",
+        "onix",
+        "marowak"
+      ],
+      "originalCooldowns": [
+        80,
+        55
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "egg bomb",
+      "names": [
+        "Egg Bomb"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "exeggcute",
+        "exeggutor",
+        "chansey"
+      ],
+      "originalCooldowns": [
+        10
+      ],
+      "originalRanges": [
+        6
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "egg rain",
+      "names": [
+        "Egg Rain"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "chansey"
+      ],
+      "originalCooldowns": [
+        60
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "electric storm",
+      "names": [
+        "Electric Storm"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "raichu",
+        "electrode",
+        "electabuzz",
+        "jolteon"
+      ],
+      "originalCooldowns": [
+        70,
+        100,
+        90
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "electro ball",
+      "names": [
+        "Electro Ball"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "voltorb",
+        "electrode"
+      ],
+      "originalCooldowns": [
+        45
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "elemental hands",
+      "names": [
+        "Elemental Hands"
+      ],
+      "category": "manual-review",
+      "species": [
+        "hitmonchan"
+      ],
+      "originalCooldowns": [
+        2
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "elemental punch",
+      "names": [
+        "Elemental Punch"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "hitmonchan"
+      ],
+      "originalCooldowns": [
+        30
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "ember",
+      "names": [
+        "Ember"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "charmander",
+        "charmeleon",
+        "charizard",
+        "vulpix",
+        "ninetales",
+        "growlithe",
+        "arcanine",
+        "ponyta",
+        "rapidash",
+        "magmar"
+      ],
+      "originalCooldowns": [
+        10
+      ],
+      "originalRanges": [
+        6
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "emergency call",
+      "names": [
+        "Emergency Call"
+      ],
+      "category": "support",
+      "species": [
+        "chansey"
+      ],
+      "originalCooldowns": [
+        15
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "epicenter",
+      "names": [
+        "Epicenter"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "kangaskhan"
+      ],
+      "originalCooldowns": [
+        80
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "extreme speed",
+      "names": [
+        "Extreme Speed"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "arcanine"
+      ],
+      "originalCooldowns": [
+        30
+      ],
+      "originalRanges": [
+        8
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "fire blast",
+      "names": [
+        "Fire Blast"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "charmander",
+        "charmeleon",
+        "charizard",
+        "vulpix",
+        "ninetales",
+        "arcanine",
+        "ponyta",
+        "rapidash",
+        "magmar",
+        "flareon"
+      ],
+      "originalCooldowns": [
+        50,
+        60,
+        40
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "fire fang",
+      "names": [
+        "Fire Fang"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "charmander",
+        "charmeleon",
+        "charizard",
+        "growlithe",
+        "arcanine"
+      ],
+      "originalCooldowns": [
+        20,
+        25
+      ],
+      "originalRanges": [
+        2
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "fire punch",
+      "names": [
+        "Fire Punch"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "magmar",
+        "dragonite"
+      ],
+      "originalCooldowns": [
+        30,
+        35
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "fire tornado",
+      "names": [
+        "Fire Tornado"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "charizard"
+      ],
+      "originalCooldowns": [
+        80
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "fireball",
+      "names": [
+        "Fireball"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "charmander",
+        "charmeleon",
+        "charizard",
+        "ponyta",
+        "rapidash",
+        "magmar"
+      ],
+      "originalCooldowns": [
+        25,
+        20
+      ],
+      "originalRanges": [
+        6
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "flame burst",
+      "names": [
+        "Flame Burst"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "charmeleon",
+        "charizard",
+        "vulpix",
+        "ninetales",
+        "growlithe",
+        "flareon"
+      ],
+      "originalCooldowns": [
+        35,
+        40
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "flame wheel",
+      "names": [
+        "Flame Wheel"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "growlithe",
+        "arcanine",
+        "ponyta",
+        "rapidash"
+      ],
+      "originalCooldowns": [
+        20,
+        40
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "flamethrower",
+      "names": [
+        "Flamethrower"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "charmander",
+        "charmeleon",
+        "charizard",
+        "vulpix",
+        "ninetales",
+        "growlithe",
+        "arcanine",
+        "ponyta",
+        "rapidash",
+        "magmar",
+        "flareon"
+      ],
+      "originalCooldowns": [
+        20,
+        18,
+        15
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "focus",
+      "names": [
+        "Focus"
+      ],
+      "category": "support",
+      "species": [
+        "clefable",
+        "drowzee",
+        "hypno",
+        "porygon"
+      ],
+      "originalCooldowns": [
+        35,
+        60
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "focus blast",
+      "names": [
+        "Focus Blast"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "poliwrath",
+        "machop",
+        "machoke",
+        "machamp",
+        "kangaskhan",
+        "pinsir"
+      ],
+      "originalCooldowns": [
+        50,
+        60,
+        40
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "focus punch",
+      "names": [
+        "Focus Punch"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "poliwrath"
+      ],
+      "originalCooldowns": [
+        40
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "follow me",
+      "names": [
+        "Follow Me"
+      ],
+      "category": "support",
+      "species": [
+        "clefairy",
+        "clefable"
+      ],
+      "originalCooldowns": [
+        70
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "frost breath",
+      "names": [
+        "Frost Breath"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "dewgong",
+        "cloyster",
+        "jynx"
+      ],
+      "originalCooldowns": [
+        20,
+        30
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "furious legs",
+      "names": [
+        "Furious Legs"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "hitmonlee"
+      ],
+      "originalCooldowns": [
+        30
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "fury attack",
+      "names": [
+        "Fury Attack"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "beedrill",
+        "spearow",
+        "fearow",
+        "nidoranma",
+        "nidorino",
+        "nidoking",
+        "doduo",
+        "dodrio",
+        "rhydon",
+        "goldeen",
+        "seaking",
+        "pinsir"
+      ],
+      "originalCooldowns": [
+        15,
+        20,
+        22
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "fury cutter",
+      "names": [
+        "Fury Cutter"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "beedrill",
+        "sandslash",
+        "paras",
+        "parasect",
+        "kingler",
+        "scyther",
+        "pinsir"
+      ],
+      "originalCooldowns": [
+        35,
+        50,
+        40,
+        15,
+        18
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "fury swipes",
+      "names": [
+        "Fury Swipes"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "raticate",
+        "nidoranfe",
+        "nidorina",
+        "nidoqueen",
+        "meowth",
+        "persian",
+        "mankey",
+        "primeape"
+      ],
+      "originalCooldowns": [
+        45,
+        25,
+        20
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "giga drain",
+      "names": [
+        "Giga Drain"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "ivysaur",
+        "venusaur"
+      ],
+      "originalCooldowns": [
+        50,
+        45
+      ],
+      "originalRanges": [
+        6
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "great love",
+      "names": [
+        "Great Love"
+      ],
+      "category": "support",
+      "species": [
+        "clefable",
+        "eevee"
+      ],
+      "originalCooldowns": [
+        60
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "guillotine",
+      "names": [
+        "Guillotine"
+      ],
+      "category": "manual-review",
+      "species": [
+        "krabby",
+        "kingler",
+        "pinsir"
+      ],
+      "originalCooldowns": [
+        35
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "gunk shot",
+      "names": [
+        "Gunk Shot"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "ekans",
+        "arbok"
+      ],
+      "originalCooldowns": [
+        20
+      ],
+      "originalRanges": [
+        6
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "gust",
+      "names": [
+        "Gust"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "butterfree",
+        "pidgey",
+        "pidgeotto",
+        "pidgeot",
+        "spearow",
+        "fearow",
+        "zubat"
+      ],
+      "originalCooldowns": [
+        10,
+        12,
+        15
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "harden",
+      "names": [
+        "Harden"
+      ],
+      "category": "support",
+      "species": [
+        "squirtle",
+        "wartortle",
+        "blastoise",
+        "metapod",
+        "kakuna",
+        "grimer",
+        "muk",
+        "onix",
+        "krabby",
+        "kingler",
+        "pinsir",
+        "kabuto",
+        "kabutops"
+      ],
+      "originalCooldowns": [
+        30,
+        20,
+        10,
+        40,
+        60,
+        50
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "headbutt",
+      "names": [
+        "Headbutt"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "bulbasaur",
+        "ivysaur",
+        "venusaur",
+        "squirtle",
+        "wartortle",
+        "blastoise",
+        "slowpoke",
+        "slowbro",
+        "seel",
+        "dewgong",
+        "drowzee",
+        "hypno",
+        "cubone",
+        "marowak",
+        "lickitung",
+        "kangaskhan",
+        "tauros",
+        "eevee",
+        "snorlax"
+      ],
+      "originalCooldowns": [
+        15,
+        12,
+        20,
+        10
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "healarea",
+      "names": [
+        "Healarea"
+      ],
+      "category": "support",
+      "species": [
+        "chansey"
+      ],
+      "originalCooldowns": [
+        60
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "hi jump kick",
+      "names": [
+        "Hi Jump Kick"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "hitmonlee"
+      ],
+      "originalCooldowns": [
+        45
+      ],
+      "originalRanges": [
+        6
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "horn attack",
+      "names": [
+        "Horn Attack"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "nidoranfe",
+        "nidorina",
+        "nidoqueen",
+        "nidoranma",
+        "nidorino",
+        "nidoking",
+        "ponyta",
+        "rapidash",
+        "rhyhorn",
+        "rhydon",
+        "goldeen",
+        "seaking",
+        "tauros"
+      ],
+      "originalCooldowns": [
+        20,
+        25,
+        12,
+        15
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "horn drill",
+      "names": [
+        "Horn Drill"
+      ],
+      "category": "manual-review",
+      "species": [
+        "nidoranma",
+        "nidorino",
+        "nidoking",
+        "rapidash",
+        "rhyhorn",
+        "rhydon",
+        "seaking",
+        "lapras"
+      ],
+      "originalCooldowns": [
+        30,
+        35,
+        40,
+        25
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "hurricane",
+      "names": [
+        "Hurricane"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "pidgeot"
+      ],
+      "originalCooldowns": [
+        45
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "hydro cannon",
+      "names": [
+        "Hydro Cannon"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "squirtle",
+        "wartortle",
+        "blastoise",
+        "seadra",
+        "gyarados",
+        "vaporeon"
+      ],
+      "originalCooldowns": [
+        45,
+        40,
+        50,
+        60
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "hydropump",
+      "names": [
+        "Hydropump"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "blastoise",
+        "tentacruel",
+        "gyarados",
+        "lapras",
+        "vaporeon",
+        "omastar"
+      ],
+      "originalCooldowns": [
+        70,
+        80,
+        90
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "hyper beam",
+      "names": [
+        "Hyper Beam"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "tauros",
+        "gyarados",
+        "aerodactyl",
+        "snorlax",
+        "dratini",
+        "dragonair",
+        "dragonite"
+      ],
+      "originalCooldowns": [
+        60,
+        45,
+        40,
+        50
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "hyper fang",
+      "names": [
+        "Hyper Fang"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "rattata",
+        "raticate"
+      ],
+      "originalCooldowns": [
+        35
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "hyper voice",
+      "names": [
+        "Hyper Voice"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "jigglypuff",
+        "wigglytuff"
+      ],
+      "originalCooldowns": [
+        20
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "hypnosis",
+      "names": [
+        "Hypnosis"
+      ],
+      "category": "control",
+      "species": [
+        "poliwag",
+        "poliwhirl",
+        "poliwrath",
+        "kadabra",
+        "alakazam",
+        "haunter",
+        "gengar",
+        "drowzee",
+        "hypno",
+        "exeggcute",
+        "exeggutor"
+      ],
+      "originalCooldowns": [
+        35,
+        80,
+        70
+      ],
+      "originalRanges": [
+        6
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "ice beam",
+      "names": [
+        "Ice Beam"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "seel",
+        "dewgong",
+        "shellder",
+        "cloyster",
+        "jynx",
+        "lapras"
+      ],
+      "originalCooldowns": [
+        30,
+        20
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "ice punch",
+      "names": [
+        "Ice Punch"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "poliwrath",
+        "slowbro",
+        "jynx"
+      ],
+      "originalCooldowns": [
+        22,
+        35,
+        40
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "ice shards",
+      "names": [
+        "Ice Shards"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "seel",
+        "dewgong",
+        "lapras"
+      ],
+      "originalCooldowns": [
+        10
+      ],
+      "originalRanges": [
+        6
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "icicle spear",
+      "names": [
+        "Icicle Spear"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "shellder",
+        "cloyster"
+      ],
+      "originalCooldowns": [
+        15
+      ],
+      "originalRanges": [
+        6
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "icy wind",
+      "names": [
+        "Icy Wind"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "seel",
+        "dewgong",
+        "jynx"
+      ],
+      "originalCooldowns": [
+        25
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "inferno",
+      "names": [
+        "Inferno"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "ninetales"
+      ],
+      "originalCooldowns": [
+        80
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "invisible",
+      "names": [
+        "Invisible"
+      ],
+      "category": "support",
+      "species": [
+        "gastly",
+        "haunter",
+        "gengar"
+      ],
+      "originalCooldowns": [
+        15
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "iron defenses",
+      "names": [
+        "Iron Defenses"
+      ],
+      "category": "support",
+      "species": [
+        "shellder",
+        "cloyster"
+      ],
+      "originalCooldowns": [
+        45
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "iron head",
+      "names": [
+        "Iron Head"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "aerodactyl"
+      ],
+      "originalCooldowns": [
+        20
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "iron tail",
+      "names": [
+        "Iron Tail"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "arbok",
+        "pikachu",
+        "raichu",
+        "vulpix",
+        "ninetales",
+        "slowpoke",
+        "slowbro",
+        "onix",
+        "lickitung",
+        "rhyhorn",
+        "rhydon",
+        "eevee",
+        "dragonair",
+        "dragonite"
+      ],
+      "originalCooldowns": [
+        22,
+        20,
+        30,
+        15,
+        25
+      ],
+      "originalRanges": [
+        2,
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "jump kick",
+      "names": [
+        "Jump Kick"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "hitmonlee"
+      ],
+      "originalCooldowns": [
+        30
+      ],
+      "originalRanges": [
+        8
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "karate chop",
+      "names": [
+        "Karate Chop"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "mankey",
+        "primeape",
+        "machop",
+        "machoke",
+        "machamp"
+      ],
+      "originalCooldowns": [
+        20,
+        15
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "leaf blade",
+      "names": [
+        "Leaf Blade"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "victreebel",
+        "exeggutor"
+      ],
+      "originalCooldowns": [
+        8
+      ],
+      "originalRanges": [
+        6
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "leaf storm",
+      "names": [
+        "Leaf Storm"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "venusaur",
+        "victreebel",
+        "exeggutor"
+      ],
+      "originalCooldowns": [
+        80
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "leech seed",
+      "names": [
+        "Leech Seed"
+      ],
+      "category": "control",
+      "species": [
+        "bulbasaur",
+        "ivysaur",
+        "venusaur",
+        "oddish",
+        "gloom",
+        "vileplume",
+        "exeggcute",
+        "tangela"
+      ],
+      "originalCooldowns": [
+        45,
+        15,
+        10,
+        8
+      ],
+      "originalRanges": [
+        6
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "lick",
+      "names": [
+        "Lick"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "gastly",
+        "haunter",
+        "gengar",
+        "lickitung",
+        "snorlax"
+      ],
+      "originalCooldowns": [
+        30,
+        8,
+        20
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "lovely kiss",
+      "names": [
+        "Lovely Kiss"
+      ],
+      "category": "control",
+      "species": [
+        "jynx"
+      ],
+      "originalCooldowns": [
+        45
+      ],
+      "originalRanges": [
+        6
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "magic coat",
+      "names": [
+        "Magic Coat"
+      ],
+      "category": "support",
+      "species": [
+        "porygon"
+      ],
+      "originalCooldowns": [
+        60
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "magma storm",
+      "names": [
+        "Magma Storm"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "magmar",
+        "flareon"
+      ],
+      "originalCooldowns": [
+        60,
+        90
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "magnet bomb",
+      "names": [
+        "Magnet Bomb"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "magnemite",
+        "magneton"
+      ],
+      "originalCooldowns": [
+        45
+      ],
+      "originalRanges": [
+        6
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "mean look",
+      "names": [
+        "Mean Look"
+      ],
+      "category": "control",
+      "species": [
+        "arbok",
+        "nidoking",
+        "golbat",
+        "primeape",
+        "gastly",
+        "haunter",
+        "gengar",
+        "tauros"
+      ],
+      "originalCooldowns": [
+        35,
+        50,
+        40
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "mega horn",
+      "names": [
+        "Mega Horn"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "nidoking",
+        "seaking"
+      ],
+      "originalCooldowns": [
+        60,
+        45
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "mega kick",
+      "names": [
+        "Mega Kick"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "raichu",
+        "golduck",
+        "primeape",
+        "machoke",
+        "machamp",
+        "hitmonlee"
+      ],
+      "originalCooldowns": [
+        40,
+        35,
+        30,
+        25
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "mega punch",
+      "names": [
+        "Mega Punch"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "primeape",
+        "poliwhirl",
+        "machoke",
+        "machamp",
+        "geodude",
+        "graveler",
+        "golem",
+        "hitmonchan",
+        "lickitung",
+        "kangaskhan",
+        "snorlax"
+      ],
+      "originalCooldowns": [
+        35,
+        40,
+        30,
+        25
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "metal claw",
+      "names": [
+        "Metal Claw"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "kingler"
+      ],
+      "originalCooldowns": [
+        30
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "meteor mash",
+      "names": [
+        "Meteor Mash"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "clefable"
+      ],
+      "originalCooldowns": [
+        35
+      ],
+      "originalRanges": [
+        2
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "metronome",
+      "names": [
+        "Metronome"
+      ],
+      "category": "manual-review",
+      "species": [
+        "clefairy",
+        "clefable",
+        "jigglypuff",
+        "wigglytuff"
+      ],
+      "originalCooldowns": [
+        30,
+        50
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "mimic wall",
+      "names": [
+        "Mimic Wall"
+      ],
+      "category": "manual-review",
+      "species": [
+        "mr.mime"
+      ],
+      "originalCooldowns": [
+        3
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "miracle eye",
+      "names": [
+        "Miracle Eye"
+      ],
+      "category": "manual-review",
+      "species": [
+        "kadabra",
+        "alakazam",
+        "hypno",
+        "mr.mime"
+      ],
+      "originalCooldowns": [
+        30,
+        40
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "mortal gas",
+      "names": [
+        "Mortal Gas"
+      ],
+      "category": "manual-review",
+      "species": [
+        "weezing"
+      ],
+      "originalCooldowns": [
+        50
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "mud bomb",
+      "names": [
+        "Mud Bomb"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "dugtrio",
+        "grimer",
+        "muk"
+      ],
+      "originalCooldowns": [
+        30,
+        25
+      ],
+      "originalRanges": [
+        6
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "mud shot",
+      "names": [
+        "Mud Shot"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "sandshrew",
+        "sandslash",
+        "diglett",
+        "dugtrio",
+        "poliwag",
+        "poliwhirl",
+        "poliwrath",
+        "krabby",
+        "kingler",
+        "koffing",
+        "weezing",
+        "omanyte",
+        "omastar",
+        "kabuto",
+        "kabutops"
+      ],
+      "originalCooldowns": [
+        25,
+        30,
+        15,
+        20
+      ],
+      "originalRanges": [
+        6
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "mud slap",
+      "names": [
+        "Mud Slap"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "diglett",
+        "dugtrio",
+        "grimer",
+        "muk"
+      ],
+      "originalCooldowns": [
+        30,
+        15
+      ],
+      "originalRanges": [
+        2
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "muddy water",
+      "names": [
+        "Muddy Water"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "horsea",
+        "seadra",
+        "vaporeon",
+        "omastar"
+      ],
+      "originalCooldowns": [
+        45,
+        35
+      ],
+      "originalRanges": [
+        1,
+        6
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "multi-kick",
+      "names": [
+        "Multi-Kick"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "hitmonlee"
+      ],
+      "originalCooldowns": [
+        50
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "multi-punch",
+      "names": [
+        "Multi-Punch"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "hitmonchan"
+      ],
+      "originalCooldowns": [
+        50
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "multi-slap",
+      "names": [
+        "Multi-Slap"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "clefairy",
+        "clefable"
+      ],
+      "originalCooldowns": [
+        25
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "night shade",
+      "names": [
+        "Night Shade"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "gastly",
+        "haunter",
+        "gengar"
+      ],
+      "originalCooldowns": [
+        35
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "night slash",
+      "names": [
+        "Night Slash"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "persian",
+        "kabutops"
+      ],
+      "originalCooldowns": [
+        35
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "nightmare",
+      "names": [
+        "Nightmare"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "haunter",
+        "gengar"
+      ],
+      "originalCooldowns": [
+        60
+      ],
+      "originalRanges": [
+        6
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "overheat",
+      "names": [
+        "Overheat"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "ninetales",
+        "flareon"
+      ],
+      "originalCooldowns": [
+        35,
+        60
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "pay day",
+      "names": [
+        "Pay Day"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "meowth"
+      ],
+      "originalCooldowns": [
+        15
+      ],
+      "originalRanges": [
+        6
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "petal dance",
+      "names": [
+        "Petal Dance"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "vileplume"
+      ],
+      "originalCooldowns": [
+        35
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "pin missile",
+      "names": [
+        "Pin Missile"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "beedrill",
+        "arbok"
+      ],
+      "originalCooldowns": [
+        40,
+        35
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "pluck",
+      "names": [
+        "Pluck"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "spearow",
+        "fearow",
+        "doduo",
+        "dodrio"
+      ],
+      "originalCooldowns": [
+        25,
+        20
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "poison fang",
+      "names": [
+        "Poison Fang"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "ekans",
+        "arbok",
+        "nidoranfe",
+        "nidorina",
+        "nidoqueen",
+        "zubat",
+        "golbat",
+        "venonat",
+        "venomoth"
+      ],
+      "originalCooldowns": [
+        25,
+        20
+      ],
+      "originalRanges": [
+        2
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "poison gas",
+      "names": [
+        "Poison Gas"
+      ],
+      "category": "control",
+      "species": [
+        "gloom",
+        "vileplume",
+        "koffing",
+        "weezing"
+      ],
+      "originalCooldowns": [
+        45,
+        40,
+        30
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "poison powder",
+      "names": [
+        "Poison Powder"
+      ],
+      "category": "control",
+      "species": [
+        "bulbasaur",
+        "ivysaur",
+        "venusaur",
+        "butterfree",
+        "oddish",
+        "gloom",
+        "vileplume",
+        "paras",
+        "parasect",
+        "venonat",
+        "venomoth",
+        "bellsprout",
+        "weepinbell",
+        "victreebel",
+        "tangela"
+      ],
+      "originalCooldowns": [
+        35,
+        30,
+        20,
+        10
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "poison sting",
+      "names": [
+        "Poison Sting"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "weedle",
+        "kakuna",
+        "beedrill",
+        "ekans",
+        "arbok",
+        "nidoranfe",
+        "nidorina",
+        "nidoqueen",
+        "nidoranma",
+        "nidorino",
+        "nidoking",
+        "tentacool",
+        "tentacruel",
+        "goldeen",
+        "seaking"
+      ],
+      "originalCooldowns": [
+        12,
+        15,
+        25
+      ],
+      "originalRanges": [
+        6,
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "power gem",
+      "names": [
+        "Power Gem"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "persian"
+      ],
+      "originalCooldowns": [
+        40
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "protect",
+      "names": [
+        "Protect"
+      ],
+      "category": "support",
+      "species": [
+        "omanyte",
+        "omastar"
+      ],
+      "originalCooldowns": [
+        50,
+        45
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "protection",
+      "names": [
+        "Protection"
+      ],
+      "category": "support",
+      "species": [
+        "chansey"
+      ],
+      "originalCooldowns": [
+        35
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "psy pulse",
+      "names": [
+        "Psy Pulse"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "abra",
+        "kadabra",
+        "alakazam"
+      ],
+      "originalCooldowns": [
+        15
+      ],
+      "originalRanges": [
+        6
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "psybeam",
+      "names": [
+        "Psybeam"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "butterfree",
+        "golduck",
+        "kadabra",
+        "alakazam",
+        "drowzee",
+        "hypno",
+        "starmie",
+        "mr.mime",
+        "porygon"
+      ],
+      "originalCooldowns": [
+        20,
+        15,
+        30,
+        12
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "psychic",
+      "names": [
+        "Psychic"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "venonat",
+        "venomoth",
+        "abra",
+        "kadabra",
+        "alakazam",
+        "slowbro",
+        "hypno",
+        "exeggcute",
+        "exeggutor",
+        "starmie",
+        "mr.mime",
+        "mewtwo",
+        "mew"
+      ],
+      "originalCooldowns": [
+        40,
+        50,
+        1
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "psychic cut",
+      "names": [
+        "Psychic Cut"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "porygon"
+      ],
+      "originalCooldowns": [
+        10
+      ],
+      "originalRanges": [
+        6
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "psyshock",
+      "names": [
+        "Psyshock"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "exeggutor"
+      ],
+      "originalCooldowns": [
+        60
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "psyusion",
+      "names": [
+        "Psyusion"
+      ],
+      "category": "manual-review",
+      "species": [
+        "alakazam",
+        "mr.mime"
+      ],
+      "originalCooldowns": [
+        70,
+        80
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "psywave",
+      "names": [
+        "Psywave"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "kadabra",
+        "alakazam",
+        "hypno",
+        "mr.mime",
+        "jynx"
+      ],
+      "originalCooldowns": [
+        20,
+        10,
+        15
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "quick attack",
+      "names": [
+        "Quick Attack"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "pidgey",
+        "pidgeotto",
+        "pidgeot",
+        "rattata",
+        "raticate",
+        "spearow",
+        "fearow",
+        "pikachu",
+        "vulpix",
+        "ninetales",
+        "growlithe",
+        "arcanine",
+        "ponyta",
+        "rapidash",
+        "doduo",
+        "dodrio",
+        "scyther",
+        "electabuzz",
+        "tauros",
+        "eevee",
+        "vaporeon",
+        "jolteon",
+        "flareon"
+      ],
+      "originalCooldowns": [
+        12,
+        18,
+        15,
+        40,
+        10
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "rage",
+      "names": [
+        "Rage"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "charmander",
+        "charmeleon",
+        "charizard",
+        "beedrill",
+        "spearow",
+        "fearow",
+        "ekans",
+        "arbok",
+        "nidorino",
+        "nidoking",
+        "dugtrio",
+        "mankey",
+        "primeape",
+        "growlithe",
+        "doduo",
+        "dodrio",
+        "cubone",
+        "marowak",
+        "kangaskhan",
+        "pinsir",
+        "tauros"
+      ],
+      "originalCooldowns": [
+        40,
+        35,
+        60,
+        30,
+        45
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "rain dance",
+      "names": [
+        "Rain Dance"
+      ],
+      "category": "support",
+      "species": [
+        "lapras"
+      ],
+      "originalCooldowns": [
+        50
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "razor leaf",
+      "names": [
+        "Razor Leaf"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "bulbasaur",
+        "ivysaur",
+        "venusaur",
+        "bellsprout",
+        "weepinbell",
+        "victreebel"
+      ],
+      "originalCooldowns": [
+        10
+      ],
+      "originalRanges": [
+        6
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "recover",
+      "names": [
+        "Recover"
+      ],
+      "category": "support",
+      "species": [
+        "abra",
+        "kadabra",
+        "alakazam",
+        "staryu",
+        "starmie",
+        "porygon"
+      ],
+      "originalCooldowns": [
+        80,
+        50,
+        40
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "reflect",
+      "names": [
+        "Reflect"
+      ],
+      "category": "support",
+      "species": [
+        "kadabra",
+        "alakazam",
+        "electrode",
+        "mr.mime"
+      ],
+      "originalCooldowns": [
+        60,
+        30
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "rest",
+      "names": [
+        "Rest"
+      ],
+      "category": "support",
+      "species": [
+        "jigglypuff",
+        "wigglytuff",
+        "persian",
+        "dodrio",
+        "seel",
+        "dewgong",
+        "tauros",
+        "snorlax"
+      ],
+      "originalCooldowns": [
+        60
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "roar",
+      "names": [
+        "Roar"
+      ],
+      "category": "control",
+      "species": [
+        "growlithe",
+        "arcanine",
+        "gyarados",
+        "aerodactyl"
+      ],
+      "originalCooldowns": [
+        35,
+        30
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "rock blast",
+      "names": [
+        "Rock Blast"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "graveler",
+        "golem",
+        "omanyte",
+        "omastar"
+      ],
+      "originalCooldowns": [
+        60,
+        30
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "rock n'roll",
+      "names": [
+        "Rock n'Roll"
+      ],
+      "category": "manual-review",
+      "species": [
+        "wigglytuff"
+      ],
+      "originalCooldowns": [
+        25
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "rock slide",
+      "names": [
+        "Rock Slide"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "geodude",
+        "graveler",
+        "golem",
+        "onix",
+        "kabuto",
+        "kabutops",
+        "aerodactyl"
+      ],
+      "originalCooldowns": [
+        15,
+        20,
+        12
+      ],
+      "originalRanges": [
+        6
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "rock throw",
+      "names": [
+        "Rock Throw"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "geodude",
+        "graveler",
+        "golem",
+        "onix",
+        "rhyhorn",
+        "rhydon"
+      ],
+      "originalCooldowns": [
+        10,
+        15
+      ],
+      "originalRanges": [
+        6
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "rock tomb",
+      "names": [
+        "Rock Tomb"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "golem",
+        "onix",
+        "rhydon",
+        "kabutops",
+        "aerodactyl"
+      ],
+      "originalCooldowns": [
+        80,
+        60
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "rollout",
+      "names": [
+        "Rollout"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "sandshrew",
+        "sandslash",
+        "golem",
+        "voltorb",
+        "electrode",
+        "omastar"
+      ],
+      "originalCooldowns": [
+        35,
+        50,
+        40
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "roost",
+      "names": [
+        "Roost"
+      ],
+      "category": "support",
+      "species": [
+        "pidgeot"
+      ],
+      "originalCooldowns": [
+        80
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "round",
+      "names": [
+        "Round"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "wigglytuff"
+      ],
+      "originalCooldowns": [
+        50
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "sacred fire",
+      "names": [
+        "Sacred Fire"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "flareon"
+      ],
+      "originalCooldowns": [
+        45
+      ],
+      "originalRanges": [
+        6
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "sand attack",
+      "names": [
+        "Sand Attack"
+      ],
+      "category": "control",
+      "species": [
+        "pidgey",
+        "pidgeotto",
+        "pidgeot",
+        "sandshrew",
+        "sandslash",
+        "diglett",
+        "dugtrio",
+        "farfetch'd",
+        "doduo",
+        "dodrio",
+        "onix",
+        "eevee",
+        "articuno",
+        "zapdos",
+        "moltres"
+      ],
+      "originalCooldowns": [
+        20,
+        30,
+        25,
+        1
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "scratch",
+      "names": [
+        "Scratch"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "charmander",
+        "charmeleon",
+        "rattata",
+        "raticate",
+        "sandshrew",
+        "sandslash",
+        "nidoranfe",
+        "nidorina",
+        "nidoranma",
+        "nidorino",
+        "paras",
+        "parasect",
+        "meowth",
+        "persian",
+        "psyduck",
+        "golduck",
+        "mankey",
+        "primeape",
+        "magmar",
+        "kabuto",
+        "kabutops"
+      ],
+      "originalCooldowns": [
+        12,
+        15,
+        5,
+        8,
+        10
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "seed bomb",
+      "names": [
+        "Seed Bomb"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "exeggutor"
+      ],
+      "originalCooldowns": [
+        25
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "selfdestruction",
+      "names": [
+        "Selfdestruction"
+      ],
+      "category": "manual-review",
+      "species": [
+        "graveler",
+        "golem",
+        "voltorb",
+        "electrode",
+        "koffing",
+        "weezing"
+      ],
+      "originalCooldowns": [
+        100
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "shadow ball",
+      "names": [
+        "Shadow Ball"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "gastly",
+        "haunter",
+        "gengar"
+      ],
+      "originalCooldowns": [
+        10
+      ],
+      "originalRanges": [
+        6
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "shadow punch",
+      "names": [
+        "Shadow Punch"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "gengar"
+      ],
+      "originalCooldowns": [
+        40
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "shadow storm",
+      "names": [
+        "Shadow Storm"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "gengar"
+      ],
+      "originalCooldowns": [
+        80
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "shredder team",
+      "names": [
+        "Shredder Team"
+      ],
+      "category": "manual-review",
+      "species": [
+        "scyther"
+      ],
+      "originalCooldowns": [
+        30
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "signal beam",
+      "names": [
+        "Signal Beam"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "venomoth"
+      ],
+      "originalCooldowns": [
+        50
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "silver wind",
+      "names": [
+        "Silver Wind"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "butterfree"
+      ],
+      "originalCooldowns": [
+        40
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "sing",
+      "names": [
+        "Sing"
+      ],
+      "category": "control",
+      "species": [
+        "clefairy",
+        "clefable",
+        "jigglypuff",
+        "wigglytuff",
+        "chansey",
+        "kangaskhan"
+      ],
+      "originalCooldowns": [
+        50,
+        20,
+        40,
+        80
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "skull bash",
+      "names": [
+        "Skull Bash"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "blastoise"
+      ],
+      "originalCooldowns": [
+        30
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "sky storm",
+      "names": [
+        "Sky Storm"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "dragonite"
+      ],
+      "originalCooldowns": [
+        75
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "sky uppercut",
+      "names": [
+        "Sky Uppercut"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "hitmonchan"
+      ],
+      "originalCooldowns": [
+        45
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "slam",
+      "names": [
+        "Slam"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "pikachu",
+        "weepinbell",
+        "victreebel",
+        "dragonair"
+      ],
+      "originalCooldowns": [
+        20,
+        40,
+        32
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "slash",
+      "names": [
+        "Slash"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "paras",
+        "parasect",
+        "diglett",
+        "dugtrio",
+        "meowth",
+        "persian",
+        "farfetch'd",
+        "scyther"
+      ],
+      "originalCooldowns": [
+        15,
+        10,
+        20,
+        25
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "sleep powder",
+      "names": [
+        "Sleep Powder"
+      ],
+      "category": "control",
+      "species": [
+        "bulbasaur",
+        "ivysaur",
+        "venusaur",
+        "butterfree",
+        "oddish",
+        "gloom",
+        "vileplume",
+        "paras",
+        "parasect",
+        "venonat",
+        "venomoth",
+        "weepinbell",
+        "victreebel",
+        "tangela"
+      ],
+      "originalCooldowns": [
+        100,
+        60,
+        70
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "sleep talk",
+      "names": [
+        "Sleep Talk"
+      ],
+      "category": "support",
+      "species": [
+        "snorlax"
+      ],
+      "originalCooldowns": [
+        35
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "sludge",
+      "names": [
+        "Sludge"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "grimer",
+        "muk",
+        "koffing",
+        "weezing"
+      ],
+      "originalCooldowns": [
+        20,
+        15
+      ],
+      "originalRanges": [
+        6
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "sludge bomb",
+      "names": [
+        "Sludge Bomb"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "oddish",
+        "gloom",
+        "vileplume",
+        "parasect",
+        "weepinbell",
+        "victreebel",
+        "tentacruel",
+        "grimer",
+        "muk",
+        "koffing",
+        "weezing"
+      ],
+      "originalCooldowns": [
+        30,
+        35,
+        25,
+        45,
+        40,
+        20
+      ],
+      "originalRanges": [
+        6
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "sludge wave",
+      "names": [
+        "Sludge Wave"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "nidoking",
+        "tentacruel",
+        "muk"
+      ],
+      "originalCooldowns": [
+        70,
+        60,
+        50
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "smoke screen",
+      "names": [
+        "Smoke Screen"
+      ],
+      "category": "control",
+      "species": [
+        "koffing",
+        "weezing",
+        "horsea",
+        "seadra"
+      ],
+      "originalCooldowns": [
+        20,
+        18
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "softboiled",
+      "names": [
+        "Softboiled"
+      ],
+      "category": "support",
+      "species": [
+        "clefairy",
+        "clefable",
+        "chansey"
+      ],
+      "originalCooldowns": [
+        50,
+        40
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "solar beam",
+      "names": [
+        "Solar Beam"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "bulbasaur",
+        "ivysaur",
+        "venusaur",
+        "gloom",
+        "vileplume",
+        "exeggcute",
+        "exeggutor"
+      ],
+      "originalCooldowns": [
+        50,
+        60
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "sonicboom",
+      "names": [
+        "Sonicboom"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "magnemite",
+        "magneton"
+      ],
+      "originalCooldowns": [
+        20
+      ],
+      "originalRanges": [
+        6
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "spark",
+      "names": [
+        "Spark"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "magnemite",
+        "magneton",
+        "voltorb",
+        "electrode"
+      ],
+      "originalCooldowns": [
+        25,
+        15
+      ],
+      "originalRanges": [
+        6
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "spike cannon",
+      "names": [
+        "Spike Cannon"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "cloyster"
+      ],
+      "originalCooldowns": [
+        35
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "squishy licking",
+      "names": [
+        "Squishy Licking"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "lickitung"
+      ],
+      "originalCooldowns": [
+        32
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "stick throw",
+      "names": [
+        "Stick Throw"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "farfetch'd"
+      ],
+      "originalCooldowns": [
+        10
+      ],
+      "originalRanges": [
+        6
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "stickmerang",
+      "names": [
+        "Stickmerang"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "farfetch'd"
+      ],
+      "originalCooldowns": [
+        25
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "stomp",
+      "names": [
+        "Stomp"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "nidorina",
+        "nidoqueen",
+        "nidorino",
+        "nidoking",
+        "ponyta",
+        "lickitung",
+        "rhyhorn",
+        "rhydon"
+      ],
+      "originalCooldowns": [
+        45,
+        50,
+        40,
+        32,
+        35
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "stone edge",
+      "names": [
+        "Stone Edge"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "geodude",
+        "graveler",
+        "golem",
+        "rhydon",
+        "kabuto",
+        "kabutops",
+        "aerodactyl"
+      ],
+      "originalCooldowns": [
+        30,
+        25,
+        20,
+        15
+      ],
+      "originalRanges": [
+        6
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "strafe",
+      "names": [
+        "Strafe"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "pidgeot",
+        "nidorina",
+        "nidoqueen",
+        "machop",
+        "machoke",
+        "machamp"
+      ],
+      "originalCooldowns": [
+        40,
+        35,
+        30
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "string shot",
+      "names": [
+        "String Shot"
+      ],
+      "category": "control",
+      "species": [
+        "caterpie",
+        "metapod",
+        "butterfree",
+        "weedle",
+        "kakuna",
+        "beedrill"
+      ],
+      "originalCooldowns": [
+        20
+      ],
+      "originalRanges": [
+        6
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "stun spore",
+      "names": [
+        "Stun Spore"
+      ],
+      "category": "control",
+      "species": [
+        "butterfree",
+        "oddish",
+        "gloom",
+        "vileplume",
+        "paras",
+        "parasect",
+        "venonat",
+        "venomoth",
+        "bellsprout",
+        "weepinbell",
+        "victreebel",
+        "tangela"
+      ],
+      "originalCooldowns": [
+        30,
+        60,
+        40,
+        50
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "substitute",
+      "names": [
+        "Substitute"
+      ],
+      "category": "support",
+      "species": [
+        "mr.mime"
+      ],
+      "originalCooldowns": [
+        40
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "sunny day",
+      "names": [
+        "Sunny Day"
+      ],
+      "category": "support",
+      "species": [
+        "magmar"
+      ],
+      "originalCooldowns": [
+        40
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "super fang",
+      "names": [
+        "Super Fang"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "raticate",
+        "nidoranma",
+        "nidorino",
+        "nidoking",
+        "zubat",
+        "golbat"
+      ],
+      "originalCooldowns": [
+        40,
+        35
+      ],
+      "originalRanges": [
+        1,
+        2
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "super sonic",
+      "names": [
+        "Super Sonic"
+      ],
+      "category": "control",
+      "species": [
+        "butterfree",
+        "zubat",
+        "golbat",
+        "venonat",
+        "venomoth",
+        "tentacool",
+        "tentacruel",
+        "magnemite",
+        "magneton",
+        "shellder",
+        "cloyster",
+        "lickitung",
+        "goldeen",
+        "seaking",
+        "aerodactyl"
+      ],
+      "originalCooldowns": [
+        30,
+        35,
+        25
+      ],
+      "originalRanges": [
+        6
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "super vines",
+      "names": [
+        "Super Vines"
+      ],
+      "category": "manual-review",
+      "species": [
+        "tangela"
+      ],
+      "originalCooldowns": [
+        22
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "superpower",
+      "names": [
+        "Superpower"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "nidoqueen"
+      ],
+      "originalCooldowns": [
+        50
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "swift",
+      "names": [
+        "Swift"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "persian",
+        "staryu",
+        "starmie"
+      ],
+      "originalCooldowns": [
+        18,
+        20
+      ],
+      "originalRanges": [
+        6
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "tackle",
+      "names": [
+        "Tackle"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "bulbasaur",
+        "ivysaur",
+        "venusaur",
+        "caterpie",
+        "metapod",
+        "pidgey",
+        "pidgeotto",
+        "rattata",
+        "raticate",
+        "venonat",
+        "geodude",
+        "koffing",
+        "weezing",
+        "staryu",
+        "tauros",
+        "magikarp",
+        "eevee"
+      ],
+      "originalCooldowns": [
+        7,
+        5,
+        10,
+        8,
+        12
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "take down",
+      "names": [
+        "Take Down"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "tauros",
+        "eevee"
+      ],
+      "originalCooldowns": [
+        40,
+        35
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "taunt",
+      "names": [
+        "Taunt"
+      ],
+      "category": "control",
+      "species": [
+        "persian"
+      ],
+      "originalCooldowns": [
+        50
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "team slice",
+      "names": [
+        "Team Slice"
+      ],
+      "category": "manual-review",
+      "species": [
+        "scyther"
+      ],
+      "originalCooldowns": [
+        5
+      ],
+      "originalRanges": [
+        6
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "thrash",
+      "names": [
+        "Thrash"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "dodrio",
+        "tauros"
+      ],
+      "originalCooldowns": [
+        45,
+        50
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "thunder",
+      "names": [
+        "Thunder"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "pikachu",
+        "raichu",
+        "electabuzz",
+        "jolteon"
+      ],
+      "originalCooldowns": [
+        50,
+        40,
+        60
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "thunder bolt",
+      "names": [
+        "Thunder Bolt"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "pikachu",
+        "raichu",
+        "magnemite",
+        "magneton",
+        "electabuzz",
+        "jolteon"
+      ],
+      "originalCooldowns": [
+        20,
+        30
+      ],
+      "originalRanges": [
+        6
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "thunder fang",
+      "names": [
+        "Thunder Fang"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "arcanine",
+        "jolteon"
+      ],
+      "originalCooldowns": [
+        25,
+        45
+      ],
+      "originalRanges": [
+        2,
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "thunder punch",
+      "names": [
+        "Thunder Punch"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "raichu",
+        "electabuzz",
+        "dragonite"
+      ],
+      "originalCooldowns": [
+        35,
+        30
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "thunder shock",
+      "names": [
+        "Thunder Shock"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "pikachu",
+        "raichu",
+        "magnemite",
+        "magneton",
+        "voltorb",
+        "electrode",
+        "electabuzz"
+      ],
+      "originalCooldowns": [
+        10
+      ],
+      "originalRanges": [
+        6
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "thunder wave",
+      "names": [
+        "Thunder Wave"
+      ],
+      "category": "control",
+      "species": [
+        "pikachu",
+        "raichu",
+        "magnemite",
+        "magneton",
+        "voltorb",
+        "electrode",
+        "starmie",
+        "electabuzz",
+        "jolteon",
+        "dratini",
+        "dragonair",
+        "dragonite"
+      ],
+      "originalCooldowns": [
+        25,
+        15,
+        35,
+        20,
+        10
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "toxic",
+      "names": [
+        "Toxic"
+      ],
+      "category": "control",
+      "species": [
+        "zubat",
+        "golbat"
+      ],
+      "originalCooldowns": [
+        30
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "toxic spikes",
+      "names": [
+        "Toxic Spikes"
+      ],
+      "category": "control",
+      "species": [
+        "beedrill",
+        "nidoqueen",
+        "nidoking",
+        "tentacool",
+        "tentacruel"
+      ],
+      "originalCooldowns": [
+        40,
+        25
+      ],
+      "originalRanges": [
+        6
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "tri flames",
+      "names": [
+        "Tri Flames"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "arcanine"
+      ],
+      "originalCooldowns": [
+        45
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "tri-attack",
+      "names": [
+        "Tri-Attack"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "magneton",
+        "dodrio",
+        "porygon"
+      ],
+      "originalCooldowns": [
+        40,
+        30,
+        35
+      ],
+      "originalRanges": [
+        6
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "triple kick",
+      "names": [
+        "Triple Kick"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "mankey",
+        "primeape",
+        "rapidash",
+        "hitmonlee"
+      ],
+      "originalCooldowns": [
+        15,
+        20,
+        10
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "triple punch",
+      "names": [
+        "Triple Punch"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "machop",
+        "machoke",
+        "machamp",
+        "hitmonchan"
+      ],
+      "originalCooldowns": [
+        10
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "twister",
+      "names": [
+        "Twister"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "gyarados",
+        "dratini",
+        "dragonair",
+        "dragonite"
+      ],
+      "originalCooldowns": [
+        55,
+        35
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "ultimate champion",
+      "names": [
+        "Ultimate Champion"
+      ],
+      "category": "manual-review",
+      "species": [
+        "hitmonchan"
+      ],
+      "originalCooldowns": [
+        30
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "venoshock",
+      "names": [
+        "Venoshock"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "muk"
+      ],
+      "originalCooldowns": [
+        60
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "vine whip",
+      "names": [
+        "Vine Whip"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "bulbasaur",
+        "ivysaur",
+        "venusaur",
+        "bellsprout",
+        "weepinbell",
+        "victreebel",
+        "tangela"
+      ],
+      "originalCooldowns": [
+        15,
+        10
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "vital throw",
+      "names": [
+        "Vital Throw"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "machamp"
+      ],
+      "originalCooldowns": [
+        25
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "volt tackle",
+      "names": [
+        "Volt Tackle"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "pikachu",
+        "raichu"
+      ],
+      "originalCooldowns": [
+        40
+      ],
+      "originalRanges": [
+        2
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "wake-up slap",
+      "names": [
+        "Wake-Up Slap"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "poliwag",
+        "poliwhirl",
+        "poliwrath"
+      ],
+      "originalCooldowns": [
+        25
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "war dog",
+      "names": [
+        "War Dog"
+      ],
+      "category": "manual-review",
+      "species": [
+        "arcanine"
+      ],
+      "originalCooldowns": [
+        45
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "water gun",
+      "names": [
+        "Water Gun"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "squirtle",
+        "wartortle",
+        "blastoise",
+        "psyduck",
+        "golduck",
+        "poliwag",
+        "poliwhirl",
+        "poliwrath",
+        "slowpoke",
+        "slowbro",
+        "horsea",
+        "seadra",
+        "goldeen",
+        "seaking",
+        "staryu",
+        "starmie",
+        "lapras",
+        "vaporeon",
+        "omanyte"
+      ],
+      "originalCooldowns": [
+        15,
+        18,
+        20
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "water pulse",
+      "names": [
+        "Water Pulse"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "psyduck",
+        "golduck",
+        "tentacool",
+        "tentacruel",
+        "slowbro",
+        "seadra",
+        "seaking",
+        "vaporeon",
+        "omastar"
+      ],
+      "originalCooldowns": [
+        25,
+        20,
+        18
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "water sport",
+      "names": [
+        "Water Sport"
+      ],
+      "category": "support",
+      "species": [
+        "golduck",
+        "goldeen",
+        "seaking"
+      ],
+      "originalCooldowns": [
+        55,
+        60
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "waterball",
+      "names": [
+        "Waterball"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "squirtle",
+        "wartortle",
+        "blastoise",
+        "psyduck",
+        "golduck",
+        "slowpoke",
+        "slowbro",
+        "horsea",
+        "seadra",
+        "staryu",
+        "starmie",
+        "gyarados"
+      ],
+      "originalCooldowns": [
+        20,
+        18,
+        25
+      ],
+      "originalRanges": [
+        6
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "whirlwind",
+      "names": [
+        "Whirlwind"
+      ],
+      "category": "control",
+      "species": [
+        "butterfree",
+        "pidgeotto",
+        "pidgeot",
+        "fearow",
+        "golbat",
+        "venomoth"
+      ],
+      "originalCooldowns": [
+        20,
+        22,
+        30
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "wing attack",
+      "names": [
+        "Wing Attack"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "charizard",
+        "pidgeotto",
+        "pidgeot",
+        "fearow",
+        "scyther",
+        "aerodactyl",
+        "dragonite"
+      ],
+      "originalCooldowns": [
+        35,
+        32,
+        30
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "wrap",
+      "names": [
+        "Wrap"
+      ],
+      "category": "control",
+      "species": [
+        "ekans",
+        "arbok",
+        "bellsprout",
+        "weepinbell",
+        "victreebel",
+        "tentacool",
+        "tentacruel",
+        "lickitung",
+        "dratini",
+        "dragonair"
+      ],
+      "originalCooldowns": [
+        20,
+        25,
+        15
+      ],
+      "originalRanges": [
+        6,
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "x-scissor",
+      "names": [
+        "X-Scissor"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "beedrill",
+        "parasect",
+        "scyther",
+        "pinsir"
+      ],
+      "originalCooldowns": [
+        30,
+        35,
+        40
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    },
+    {
+      "id": "zap cannon",
+      "names": [
+        "Zap Cannon"
+      ],
+      "category": "damage-candidate",
+      "species": [
+        "magnemite",
+        "magneton",
+        "jolteon",
+        "porygon"
+      ],
+      "originalCooldowns": [
+        45,
+        60,
+        35
+      ],
+      "originalRanges": [
+        1
+      ],
+      "hasPowerCoefficient": false
+    }
+  ]
+}

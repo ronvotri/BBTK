@@ -33,7 +33,7 @@ Chưa thay thế việc kiểm tra Android/iPhone thật.
 - `src/touch-ui.js`, `src/mobile.css`: cảm ứng và bố cục mobile.
 - `src/journey-ui.js`: hội thoại và nhật ký.
 - `src/motion.js`: nội suy và thời gian animation.
-- `assets/data.js`: dữ liệu map/sprite đã trích xuất, không chứa tài khoản hay database người chơi.
+- `assets/data-parts/` và manifest: dữ liệu map/sprite nén theo khối, có SHA-256. Build khôi phục `assets/data.js` tự động; không chứa tài khoản hay database người chơi.
 - `tools/build.mjs`: build một file HTML bằng Node, không cần Python hay đường dẫn máy tác giả.
 - `tests/`: kiểm tra logic và trình duyệt.
 
@@ -51,3 +51,7 @@ Xem `CREDITS.md` và `NOTICE-PKMSVV.txt` về nguồn tài nguyên. Bộ này kh
 - HUD gọn theo cách tổ chức của Ragnarok M: thông tin mở theo ngữ cảnh; không show mọi bảng cùng lúc.
 - Đề xuất 5 ô chiêu kích hoạt; bảng chiêu còn lại cần thiết kế lại thành nhánh bị động và kiểm tra cân bằng. Chưa coi dữ liệu chiêu hiện tại đã cân bằng.
 - Xem [bàn giao](docs/HANDOFF.md) và [lộ trình](docs/ROADMAP.md).
+
+Thiết kế tiếp theo: [UI gọn](docs/UI-DIRECTION.md), [5 active/passive](docs/COMBAT-5-ACTIVE.md). Chạy `npm run audit:skills` để tái tạo báo cáo chiêu đầu vào.
+
+Khi sửa dữ liệu map/sprite: build để khôi phục `assets/data.js`, chỉnh dữ liệu rồi chạy `npm run pack:assets` và `npm test`. Commit các khối dữ liệu và manifest mới; `assets/data.js` là file sinh ra. Không cần công cụ Python hoặc thư mục game gốc để build.

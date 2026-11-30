@@ -1,0 +1,40 @@
+{
+  "status": "reference-only",
+  "source_file": "data/talkactions/scripts/moves.lua",
+  "source_sha256": "9c852ae26ddb958ba6b080e6d7375d17cd13b61f40533916059f32c84476941e",
+  "notes": "Base parameters belong to custom BBTK formulas; not direct HP damage or validated new balance.",
+  "examples": [
+    {
+      "name": "Thunder Shock",
+      "base": 5
+    },
+    {
+      "name": "Quick Attack",
+      "base": 8
+    },
+    {
+      "name": "Thunder Wave",
+      "base": 3,
+      "additional_effect": "area slow"
+    },
+    {
+      "name": "Iron Tail",
+      "base": 8
+    },
+    {
+      "name": "Volt Tackle",
+      "base": 12,
+      "additional_effect": "slow"
+    },
+    {
+      "name": "Thunder",
+      "base": 14,
+      "additional_effect": "area slow"
+    },
+    {
+      "name": "Agility",
+      "damage": false,
+      "additional_effect": "DEF increase, 10 seconds; effect id 25"
+    }
+  ]
+}

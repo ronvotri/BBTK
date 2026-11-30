@@ -1,0 +1,39 @@
+'use strict';
+const fs=require('fs'),vm=require('vm'),assert=require('assert'),path=require('path');
+const dir=path.resolve(__dirname,'../assets');
+const sandbox={};vm.createContext(sandbox);vm.runInContext(fs.readFileSync(path.join(dir,'data.js'),'utf8')+';globalThis.data=GAME_DATA;',sandbox);
+const data=sandbox.data,{World,key}=require('../src/core.js');
+assert.equal(data.species.length,151);assert.equal(Object.keys(data.tiles).length,75503);
+assert(data.tiles[data.start.join(',')].walk);
+for(const tile of Object.values(data.tiles))for(const art of tile.art)assert(data.images[art]);
+console.log('PASS original map cells, sprite references and 151-species catalog');
+let world=new World(data);assert.equal(world.team[0].key,'pikachu');
+const moves=[[1,0],[-1,0],[0,1],[0,-1]],before={...world.player};
+const direction=moves.find(([x,y])=>world.canWalk(before.x+x,before.y+y,before.z));assert(direction);assert(world.move(...direction));
+const route=world.findPath(before.x,before.y);assert(route.length);assert(!world.move(100000,0));
+const saved=JSON.parse(JSON.stringify(world.save())),restored=new World(data,saved);assert.deepEqual(restored.player,world.player);assert.equal(restored.balls,20);
+const fresh=new World(data,{player:{x:NaN,y:0,z:7},team:[{key:'not-a-species'}],balls:-1});assert.equal(fresh.team[0].key,'pikachu');assert.equal(fresh.player.x,data.start[0]);assert.equal(fresh.balls,0);
+console.log('PASS movement, collision, pathfinding, save/restore and invalid-save recovery');
+const target=world.wild.find(w=>world.canWalk(w.x,w.y,w.z)&&!data.tiles[key(w.x,w.y,w.z)].safe);assert(target);
+world.player={x:target.x,y:target.y,z:target.z,dir:2,hp:100};world.pet={...world.player};world.team[0].level=50;world.selectTarget(target.id);
+const beforeHp=target.hp;assert(world.cast(0));assert(target.hp<beforeHp);assert(!world.cast(0));world.tick(100);assert(world.cooldowns[0]>world.clock);
+assert(world.catchTarget(()=>0));assert.equal(world.team.length,2);assert(!target.alive);
+world.team[0].key='ditto';world.cooldowns={};const next=world.wild.find(w=>w.alive&&w.z===target.z);assert(next);world.player.x=next.x;world.player.y=next.y;world.pet={...world.player};world.selectTarget(next.id);assert(world.cast(0));assert.equal(world.form().key,next.name);
+world.toggleSummon();assert(!world.summoned);assert(!world.cast(0));assert.equal(world.transform,null);
+console.log('PASS local combat, cooldown gate, capture, Ditto Transform and summon controls');
+const html=fs.readFileSync(path.resolve(__dirname,'../dist/index.html'),'utf8');
+assert(!/\b(fetch\s*\(|XMLHttpRequest|WebSocket|EventSource|Run\.exe|127\.0\.0\.1)\b/.test(html));assert(!/<(?:script|link)\b[^>]*(?:src|href)=["']https?:/i.test(html));
+assert(html.includes('data:image/png;base64,'));
+console.log('PASS standalone file: embedded images/scripts, no game network API or server executable');
+const {Motion,frameAt}=require('../src/motion.js');
+const motion=new Motion();motion.sample('p',{x:0,y:0,z:7},0);motion.sample('p',{x:1,y:0,z:7},100);
+const mid=motion.sample('p',{x:1,y:0,z:7},172.5);assert.equal(mid.x,.5);assert(mid.moving);
+assert.equal(motion.sample('p',{x:1,y:0,z:7},245).x,1);
+assert.equal(motion.sample('p',{x:100,y:100,z:7},300).x,100);
+for(const species of data.species){
+ const animations=data.pkmsvvSprites[species.id];assert(animations.Idle&&animations.Walk);
+ for(const meta of Object.values(animations)){assert.equal(meta.d.length,meta.n);assert(meta.d.every(x=>x>0));assert(meta.ax>=0&&meta.ay>=0);for(const time of [0,100,500,10000])assert(frameAt(meta,time)<meta.n);}
+}
+console.log('PASS 151 PKMSVV species, animation timing/anchors, smooth half-step interpolation and teleport reset');
+assert(data.trainerSheet.n===7&&data.trainerSheet.src.startsWith('data:image/png;base64,'));
+console.log('PASS original seven-frame trainer sheet embedded');

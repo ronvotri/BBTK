@@ -1,0 +1,251 @@
+'use strict';
+const $=id=>document.getElementById(id),D=GAME_DATA,TYPE={normal:'Thường',fire:'Lửa',water:'Nước',grass:'Cỏ',electric:'Điện',ice:'Băng',fighting:'Giác đấu',poison:'Độc',ground:'Đất',flying:'Bay',psychic:'Siêu linh',bug:'Bọ',rock:'Đá',ghost:'Ma',dragon:'Rồng',steel:'Thép',dark:'Bóng tối'};
+const COLOR={fire:'#df7a55',water:'#68a4de',grass:'#77b85d',electric:'#e6c85b',psychic:'#ce83af',ice:'#87ced9',poison:'#a581ce',ground:'#baa06e',rock:'#a79c74',flying:'#90aee1',bug:'#9eaf58',ghost:'#9581b8',dragon:'#9f8ae3'};
+const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STORAGE='pokebbtk-standalone-v001';let saved=null;
+try{saved=JSON.parse(localStorage.getItem(STORAGE)||'null');}catch{}
+let world=new BBTKCore.World(D,saved),atlases=[],portraitCache={},keys=new Set(),paused=false,last=0,walkAt=0,uiAt=0,saveAt=0,selectedDex='pikachu';
+const spriteImages={},motion=new BBTKMotion.Motion();let viewPlayer={...world.player},trainerImage=null;
+const canvas=$('map'),ctx=canvas.getContext('2d');let width=0,height=0,zoom=2,centerX=0,centerY=0;
+function image(key){
+  if(!key)return '';
+  if(portraitCache[key])return portraitCache[key];
+  const m=D.images[key];if(!m)return '';
+  const c=document.createElement('canvas');c.width=m.w;c.height=m.h;c.getContext('2d').drawImage(atlases[m.atlas],m.x,m.y,m.w,m.h,0,0,m.w,m.h);
+  return portraitCache[key]=c.toDataURL('image/png');
+}
+function art(key,x,y){const m=D.images[key];if(!m)return;if(m.src){const im=spriteImages['art:'+key];if(im)ctx.drawImage(im,x+32-m.w-m.dx,y+32-m.h-m.dy,m.w,m.h);}else ctx.drawImage(atlases[m.atlas],m.x,m.y,m.w,m.h,x+32-m.w-m.dx,y+32-m.h-m.dy,m.w,m.h);}
+function screen(x,y){return [(x-viewPlayer.x)*32+centerX,(y-viewPlayer.y)*32+centerY];}
+function portrait(species){
+  const key='pmd:'+species.id;if(portraitCache[key])return portraitCache[key];
+  const meta=D.pkmsvvSprites?.[species.id]?.Idle,im=spriteImages[species.id+':Idle'];
+  if(!meta||!im)return image(species.portrait);
+  const c=document.createElement('canvas');c.width=64;c.height=64;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
+  const scale=Math.min(1.8,54/Math.max(meta.ay,24));g.drawImage(im,0,0,meta.w,meta.h,32-meta.ax*scale,57-meta.ay*scale,meta.w*scale,meta.h*scale);
+  return portraitCache[key]=c.toDataURL('image/png');
+}
+function drawCreature(position,species,label,hp,color,selected=false,id='player'){
+  const smooth=id==='player'?viewPlayer:motion.sample(id,position,world.clock);
+  const [x,y]=screen(smooth.x,smooth.y),key=species?.outfit?.[position.dir??2];
+  if(selected){ctx.strokeStyle='#efc976';ctx.lineWidth=2;ctx.strokeRect(x+1,y+1,30,30);}
+  const animations=species&&D.pkmsvvSprites?.[species.id];
+  if(animations){
+    let name=smooth.moving?'Walk':'Idle';
+    if(id==='pet'&&world.actionUntil>world.clock)name=world.actionMove?.target?'Attack':'Shoot';
+    if(id.startsWith('wild:')&&position.actionUntil>world.clock)name='Attack';
+    if(position.hurtUntil>world.clock)name='Hurt';
+    if(!animations[name])name='Idle';
+    const meta=animations[name],im=spriteImages[species.id+':'+name],frame=BBTKMotion.frameAt(meta,world.clock);
+    const direction=position.facing8??[4,2,0,6][position.dir??2],row=Math.min(direction,meta.r-1);
+    const scale=meta.ay>36?(36+.4*(meta.ay-36))/meta.ay:1;
+    if(im)ctx.drawImage(im,frame*meta.w,row*meta.h,meta.w,meta.h,x+16-meta.ax*scale,y+30-meta.ay*scale,meta.w*scale,meta.h*scale);
+  }else if(key)art(key,x,y);else if(species?.portrait)art(species.portrait,x,y);else if(trainerImage){
+    const meta=D.trainerSheet,frame=smooth.moving&&meta.n>1?1+Math.floor(world.clock/90)%(meta.n-1):0;
+    ctx.drawImage(trainerImage,frame*meta.w,(position.dir??2)*meta.h,meta.w,meta.h,x+32-meta.w,y+32-meta.h,meta.w,meta.h);
+  }else art(D.trainer[position.dir??2],x,y);
+  ctx.font='9px "Segoe UI"';ctx.textAlign='center';ctx.lineWidth=2;ctx.strokeStyle='#06101c';ctx.strokeText(label,x+16,y-10);ctx.fillStyle=color;ctx.fillText(label,x+16,y-10);
+  ctx.fillStyle='#172536';ctx.fillRect(x,y-7,32,3);ctx.fillStyle=color;ctx.fillRect(x,y-7,32*Math.max(0,hp)/100,3);
+}
+function resize(){const r=canvas.getBoundingClientRect();width=canvas.width=Math.floor(r.width);height=canvas.height=Math.floor(r.height);zoom=innerWidth<=900?(width<520?1.15:1.35):(width<700?1.65:2);centerX=width/zoom/2-16;centerY=height/zoom/2-35;ctx.imageSmoothingEnabled=false;}
+function draw(){
+  viewPlayer=motion.sample('player',world.player,world.clock);
+  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#08111c';ctx.fillRect(0,0,width,height);ctx.scale(zoom,zoom);ctx.imageSmoothingEnabled=false;
+  const p=world.player,rx=Math.ceil(width/zoom/64)+3,ry=Math.ceil(height/zoom/64)+4;
+  const creatures=world.wild.filter(w=>w.alive&&w.z===p.z&&Math.abs(w.x-p.x)<=rx+2&&Math.abs(w.y-p.y)<=ry+2);
+  const depth=[];
+  for(let y=p.y-ry;y<=p.y+ry;y++){
+    for(let x=p.x-rx;x<=p.x+rx;x++){
+      const tile=D.tiles[BBTKCore.key(x,y,p.z)];if(!tile)continue;const [sx,sy]=screen(x,y);
+      tile.art.forEach((key,index)=>{if(D.images[key].ground)art(key,sx,sy);else depth.push({y:y*32+31,x,order:index,draw:()=>art(key,sx,sy)});});
+    }
+  }
+  const addCreature=(actor,species,label,hp,color,selected,id)=>{const pos=id==='player'?viewPlayer:motion.sample(id,actor,world.clock);depth.push({y:pos.y*32+31,x:pos.x,order:100,draw:()=>drawCreature(actor,species,label,hp,color,selected,id)});};
+  for(const c of creatures)addCreature(c,world.catalog[c.name],world.catalog[c.name].name,c.hp,'#d58b80',world.target===c,'wild:'+c.id);
+  if(world.summoned)addCreature(world.pet,world.form(),world.form().name,world.team[world.active].hp,'#84c3a0',false,'pet');
+  addCreature(p,null,'Bạn',p.hp,'#b3d7f3',false,'player');
+  drawTownNpcs(depth);
+  depth.sort((a,b)=>a.y-b.y||a.x-b.x||a.order-b.order);for(const command of depth)command.draw();
+  for(const e of world.effects||[]){if(e.z!==p.z)continue;const [x,y]=screen(e.x,e.y),[sx,sy]=screen(e.from.x,e.from.y),progress=(world.clock-e.born)/(e.until-e.born);ctx.strokeStyle=COLOR[e.type]||'#cddbeb';ctx.globalAlpha=1-progress;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sx+16,sy+14);ctx.lineTo(x+16,y+14);ctx.stroke();ctx.beginPath();ctx.arc(x+16,y+16,5+progress*18,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;}
+  for(const popup of world.popups||[]){if(popup.z!==p.z)continue;const [x,y]=screen(popup.x,popup.y),t=(world.clock-popup.born)/(popup.until-popup.born);ctx.globalAlpha=1-t;ctx.font='bold 13px "Segoe UI"';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#06101c';ctx.strokeText(popup.text,x+16,y-15-t*23);ctx.fillStyle=popup.color;ctx.fillText(popup.text,x+16,y-15-t*23);ctx.globalAlpha=1;}
+}
+function makeSkills(){
+  const species=world.form(),member=world.team[world.active];$('skills').innerHTML='';
+  const moves=species.key==='ditto'?[{move:'Transform',type:'normal',lvl:1}]:species.moves;
+  for(let i=0;i<Math.min(12,moves.length);i++){
+    const move=moves[i],b=document.createElement('button');b.className='skill';b.style.borderBottomColor=COLOR[move.type]||'#8799ac';b.disabled=member.level<move.lvl;b.title=`${move.move}\nCấp ${move.lvl} · Hồi ${move.cd||0}s · Tầm ${move.distance||1} ô`;
+    b.innerHTML=`<span class="key">F${i+1}</span>${move.icon?`<img src="${image(move.icon)}" alt="">`:'<span style="font-size:22px">↻</span>'}<small>${escape(move.move)}</small><span class="cd" id="cd${i}" hidden></span>`;
+    b.onclick=()=>{world.cast(i);renderUI();};$('skills').append(b);
+  }
+  $('dockTitle').textContent=`${species.name.toUpperCase()} · CẤP ${member.level} · ${world.summoned?'F1–F12 / BẤM ĐỂ DÙNG CHIÊU':'SPACE ĐỂ GỌI POKÉMON'}`;
+}
+let skillSignature='',teamSignature='';
+function renderUI(){
+  const member=world.team[world.active],species=world.form(),sig=species.key+':'+member.level+':'+world.summoned;
+  if(sig!==skillSignature){skillSignature=sig;makeSkills();}
+  for(let i=0;i<12;i++){const cd=$('cd'+i);if(cd){const left=Math.max(0,(world.cooldowns[i]||0)-world.clock);cd.hidden=left<=0;cd.style.display=left>0?'flex':'none';cd.textContent=Math.ceil(left/1000);cd.parentElement.classList.toggle('pending',world.pendingCast?.index===i);}}
+  const teamSig=JSON.stringify(world.team)+world.active;
+  if(teamSig!==teamSignature){teamSignature=teamSig;$('team').innerHTML='';world.team.forEach((t,i)=>{const s=world.catalog[t.key],b=document.createElement('button');b.className='member'+(i===world.active?' active':'');b.innerHTML=`<img class="portrait" src="${portrait(s)}" alt=""><div style="flex:1">${escape(s.name)}<small style="display:block;color:#9db5c8">Cấp ${t.level} · HP ${Math.round(t.hp)}%</small><div class="hp"><i style="width:${t.hp}%"></i></div></div>`;b.onclick=()=>{world.choose(i);motion.entries.delete('pet');renderUI();};$('team').append(b);});}
+  $('playerInfo').textContent=`HP ${Math.round(world.player.hp)}% · ${world.balls} Pokéball · ${world.coins} xu`;
+  $('coords').textContent=`BBTK · ${world.player.x}, ${world.player.y} · Tầng ${world.player.z}${world.tile()?.safe?' · Khu an toàn':''}`;
+  const t=world.target;$('target').innerHTML=t?.alive?`<span style="color:#91afc9;font-size:11px">MỤC TIÊU</span><div style="margin-top:6px">${escape(world.catalog[t.name].name)} · ${t.hp}% HP</div><div class="hp"><i style="width:${t.hp}%;background:#cf8878"></i></div>`:'<span style="color:#9ab0c6">Tab hoặc bấm vào Pokémon hoang dã để chọn mục tiêu.</span>';
+  $('log').innerHTML=world.events.slice(-4).map(s=>`<div>${escape(s)}</div>`).join('');
+  const near=world.wild.filter(w=>w.alive&&w.z===world.player.z&&!D.tiles[BBTKCore.key(w.x,w.y,w.z)]?.safe).sort((a,b)=>world.distance(world.player,a)-world.distance(world.player,b))[0];
+  $('objective').textContent=world.wins?`Đã thắng ${world.wins} trận · Đã xem ${world.seen.size} loài.`:near?`Pokémon hoang dã gần nhất: ${world.catalog[near.name].name}, cách ${world.distance(world.player,near)} ô (${near.x}, ${near.y}).`:'Khám phá bản đồ và mở Pokédex bằng P.';
+  renderJourney();
+  renderTouchControls();
+}
+function save(download=false){
+  const value=JSON.stringify(world.save());let stored=false;
+  try{localStorage.setItem(STORAGE,value);stored=true;}catch{}
+  if(download){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([value],{type:'application/json'}));a.download='PokeBBTK-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);world.message('Đã xuất bản lưu PokeBBTK-save.json.');}
+  else if(!stored)world.message('Trình duyệt không cho lưu tự động. Dùng nút Lưu game để xuất file.');
+}
+function dexList(){
+  const query=$('dexSearch').value.toLowerCase().trim(),type=$('dexType').value;
+  const found=D.species.filter(s=>(!type||s.type1===type||s.type2===type)&&(!query||s.key.includes(query)||String(s.id)===query.replace('#','')));
+  $('dexCount').textContent=`${found.length} / 151 loài`;$('dexList').innerHTML='';
+  for(const s of found){const b=document.createElement('button');b.innerHTML=`<img class="portrait" src="${portrait(s)}" alt=""><span>#${String(s.id).padStart(3,'0')}<br>${escape(s.name)}</span>`;b.onclick=()=>dexDetail(s.key);$('dexList').append(b);}
+  if(found.length)dexDetail(found.some(s=>s.key===selectedDex)?selectedDex:found[0].key);else $('dexDetail').textContent='Không có kết quả. Hãy thử tên hoặc hệ khác.';
+}
+function dexDetail(key){
+  selectedDex=key;const s=world.catalog[key],dex=s.dex;
+  $('dexDetail').innerHTML=`<img src="${portrait(s)}" alt=""><h2>#${String(s.id).padStart(3,'0')} ${escape(s.name)}</h2><span style="color:#8acbd9">${escape(TYPE[s.type1]||s.type1)}${s.type2!=='none'?' / '+escape(TYPE[s.type2]||s.type2):''}</span><h4>CHỈ SỐ CƠ BẢN</h4><table><tr><th>HP</th><th>ATK</th><th>DEF</th><th>SP.ATK</th><th>SP.DEF</th><th>SPEED</th></tr><tr>${[s.hp,s.atk,s.def,s.spatk,s.spdef,s.speed].map(n=>`<td>${n}</td>`).join('')}</tr></table><h4>ĐẶC ĐIỂM</h4><p>${escape(dex.info)}</p><h4>TIẾN HÓA</h4><p>${escape(dex.evolve).replace(/\n/g,'<br>')}</p><h4>CHIÊU THỨC</h4>${s.key==='ditto'?'<p>Transform: biến hình theo mục tiêu. Bản thử nhận bộ chiêu của loài đã biến thành.</p>':`<table><tr><th>Chiêu</th><th>Cấp</th><th>Hồi</th><th>Hệ</th></tr>${s.moves.map(m=>`<tr><td>${escape(m.move)}</td><td>${m.lvl}</td><td>${m.cd}s</td><td>${escape(TYPE[m.type]||m.type)}</td></tr>`).join('')}</table>`}<h4>KỸ NĂNG NGOÀI TRẬN</h4><p>${escape(dex.hm).replace(/\n/g,' · ')}</p>`;
+}
+function openDex(){closeMobileMenu();if($('npcDialog').open)closeNpc();keys.clear();paused=true;resetTouch();dexList();$('dex').showModal();}
+function closeDex(){$('dex').close();syncOverlayPause();}
+function frame(now){
+  const dt=last?Math.min(100,now-last):16;last=now;
+  if(!paused){
+    world.tick(dt);
+    if(now>=walkAt){
+      let dx=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0),dy=(keys.has('s')||keys.has('arrowdown')?1:0)-(keys.has('w')||keys.has('arrowup')?1:0);
+      if(!dx&&!dy){const touch=touchMovement();dx=touch.dx;dy=touch.dy;}
+      if(dx||dy){world.path=[];pendingTalk=null;world.move(dx,dy);walkAt=now+(dx&&dy?205:145);}
+      else if(world.path.length){const [x,y]=world.path.shift();world.move(Math.sign(x-world.player.x),Math.sign(y-world.player.y));walkAt=now+145;}
+    }
+    finishTownNavigation();
+    if(now>saveAt){saveAt=now+5000;save();}
+  }
+  draw();if(now>uiAt){uiAt=now+100;renderUI();}requestAnimationFrame(frame);
+}
+document.addEventListener('keydown',e=>{
+  if(paused){if(e.key==='Escape'){e.preventDefault();if($('npcDialog').open)closeNpc();else if($('dex').open)closeDex();else closeMobileMenu();}return;}
+  const k=e.key.toLowerCase();
+  if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){e.preventDefault();keys.add(k);return;}
+  if(e.repeat)return;
+  if(k==='e'){e.preventDefault();const npc=world.nearestNpc();if(npc)openNpc(npc.id);else world.message('Đến gần NPC rồi bấm E để trò chuyện.');}else if(k==='p'){e.preventDefault();openDex();}else if(k==='escape'){e.preventDefault();world.cancelTarget();world.path=[];pendingTalk=null;world.message('Đã bỏ mục tiêu.');}else if(k===' '){e.preventDefault();world.toggleSummon();}else if(k==='tab'){e.preventDefault();world.selectNearest();}else if(k==='c'){world.catchTarget();}else if(/^f([1-9]|1[0-2])$/.test(k)){e.preventDefault();world.cast(Number(k.slice(1))-1);}else if(/^[0-9]$/.test(k)){e.preventDefault();world.cast(k==='0'?9:Number(k)-1);}
+  renderUI();
+});
+document.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
+window.addEventListener('blur',()=>keys.clear());window.addEventListener('beforeunload',()=>save());window.addEventListener('resize',resize);
+canvas.addEventListener('click',e=>{
+  if(paused)return;const r=canvas.getBoundingClientRect(),x=Math.floor(((e.clientX-r.left)/zoom-centerX)/32)+world.player.x,y=Math.floor(((e.clientY-r.top)/zoom-centerY)/32)+world.player.y;
+  pendingTalk=null;const npc=world.npcs.find(n=>n.x===x&&n.y===y&&n.z===world.player.z);if(npc){navigateNpc(npc.id);return;}
+  const target=world.wild.find(w=>w.alive&&w.x===x&&w.y===y&&w.z===world.player.z);
+  if(target)world.selectTarget(target.id);else{world.path=world.findPath(x,y);if(!world.path.length)world.message('Không tìm được lối đi tới ô đó.');}renderUI();
+});
+$('dexButton').onclick=openDex;$('closeDex').onclick=closeDex;$('dex').addEventListener('cancel',e=>{e.preventDefault();closeDex();});
+$('dexSearch').oninput=dexList;$('dexType').onchange=dexList;$('catchButton').onclick=()=>{world.catchTarget();renderUI();};
+$('saveButton').onclick=()=>{save(true);renderUI();};$('loadButton').onclick=()=>$('saveFile').click();
+$('saveFile').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  try{const value=JSON.parse(await file.text());if(value.version!==1||!Array.isArray(value.team))throw Error('invalid');closeNpc();pendingTalk=null;world=new BBTKCore.World(D,value);motion.clear();skillSignature='';teamSignature='';save();renderUI();world.message('Đã nạp bản lưu.');}catch{world.message('File lưu không hợp lệ.');}e.target.value='';
+};
+$('helpButton').onclick=()=>{world.message('Bấm E cạnh NPC. Oak giao nhiệm vụ, Delia hồi phục, Mark bán Pokéball. Bấm các nút trong nhật ký để dẫn đường.');renderUI();};
+$('objective').style.cursor='pointer';$('objective').title='Bấm để tìm đường tới vùng có Pokémon hoang dã.';
+$('objective').onclick=()=>{
+  pendingTalk=null;
+  const choices=world.wild.filter(w=>w.alive&&w.z===world.player.z&&!D.tiles[BBTKCore.key(w.x,w.y,w.z)]?.safe).sort((a,b)=>world.distance(world.player,a)-world.distance(world.player,b)).slice(0,12);
+  let best=null;
+  for(const target of choices){
+    const path=world.findPathFrom(world.player,target.x,target.y,world.player.z,16000,(x,y)=>Math.max(Math.abs(x-target.x),Math.abs(y-target.y))<=1);
+    if(path.length&&(!best||path.length<best.path.length))best={target,path};
+  }
+  if(best){world.path=best.path;world.selectTarget(best.target.id);world.message('Đang đi tới vùng có '+world.catalog[best.target.name].name+'. WASD để dừng tự đi.');}
+  else world.message('Không tìm được đường tới Pokémon gần đây.');renderUI();
+};
+const sheetPromises=[];
+for(const [key,meta]of Object.entries(D.images))if(meta.src)sheetPromises.push(new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{spriteImages['art:'+key]=im;resolve();};im.onerror=reject;im.src=meta.src;}));
+for(const npc of D.npcs||[])sheetPromises.push(new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{spriteImages['npc:'+npc.id]=im;resolve();};im.onerror=reject;im.src=npc.src;}));
+if(D.trainerSheet)sheetPromises.push(new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{trainerImage=im;resolve();};im.onerror=reject;im.src=D.trainerSheet.src;}));
+for(const [dex,animations] of Object.entries(D.pkmsvvSprites||{}))for(const [name,meta]of Object.entries(animations))sheetPromises.push(new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{spriteImages[dex+':'+name]=im;resolve();};im.onerror=reject;im.src=meta.src;}));
+Promise.all([Promise.all(sheetPromises),Promise.all(D.atlases.map(src=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=src;})))]).then(([,images])=>{
+  atlases=images;for(const [key,label]of Object.entries(TYPE)){const o=document.createElement('option');o.value=key;o.textContent=label;$('dexType').append(o);}
+  resize();renderUI();$('loading').remove();document.body.dataset.ready='true';
+  if(location.hash==='#dex')openDex();
+  /* QA_START */
+  if(location.hash==='#qa'){
+    try{
+      if(!canvas.width||!$('skills').children.length)throw Error('canvas/skills');
+      document.dispatchEvent(new KeyboardEvent('keydown',{key:'p'}));if(!$('dex').open)throw Error('dex keyboard');
+      $('dexSearch').value='25';$('dexSearch').dispatchEvent(new Event('input'));if(!$('dexDetail').textContent.includes('Pikachu')||$('dexList').children.length!==1)throw Error('dex search');
+      $('dexSearch').value='ditto';$('dexSearch').dispatchEvent(new Event('input'));if(!$('dexDetail').textContent.includes('Transform'))throw Error('ditto dex');
+      closeDex();const before=world.summoned;document.dispatchEvent(new KeyboardEvent('keydown',{key:' '}));if(world.summoned===before)throw Error('summon keyboard');world.toggleSummon();
+      const savedState=JSON.stringify(world.save());save();if(localStorage.getItem(STORAGE)!==savedState)throw Error('local save');
+      document.body.dataset.qa='passed';
+    }catch(error){document.body.dataset.qa='failed';document.body.dataset.qaError=error.message;}
+  }
+  if(location.hash==='#qa-combat'){
+    try{
+      // Private headless fixture: follow a real map route, then use the real
+      // DOM keyboard handler. No network or user browser profile is involved.
+      world=new BBTKCore.World(D);motion.clear();
+      const choices=world.wild.filter(w=>w.z===world.player.z&&world.canWalk(w.x,w.y,w.z)&&!world.safe(w)).sort((a,b)=>world.distance(world.player,a)-world.distance(world.player,b)).slice(0,15);
+      let encounter=null;
+      for(const target of choices){const path=world.findPathFrom(world.player,target.x,target.y,world.player.z,16000,(x,y)=>Math.max(Math.abs(x-target.x),Math.abs(y-target.y))<=2&&!world.safe({x,y,z:world.player.z})&&world.lineOfSight({x,y,z:world.player.z},target));if(path.length){encounter={target,path};break;}}
+      if(!encounter)throw Error('No reachable real-map encounter');
+      for(const [x,y]of encounter.path){if(!world.move(x-world.player.x,y-world.player.y))throw Error('Real map route blocked');world.tick(145);}
+      world.selectTarget(encounter.target.id);
+      document.dispatchEvent(new KeyboardEvent('keydown',{key:'F2'}));
+      for(let i=0;i<40&&!world.cooldowns[1];i++)world.tick(100);
+      if(!world.cooldowns[1]||encounter.target.hp>=100)throw Error('Real map skill failed');
+      const hp=world.team[world.active].hp;
+      for(let i=0;i<35;i++)world.tick(100);
+      if(world.team[world.active].hp>=hp)throw Error('Real map retaliation failed');
+      document.body.dataset.combatQa='passed';document.body.dataset.combatRoute=String(encounter.path.length);
+      motion.clear();skillSignature='';teamSignature='';renderUI();
+    }catch(error){document.body.dataset.combatQa='failed';document.body.dataset.qaError=error.message;}
+  }
+  if(location.hash==='#qa-town'){
+    try{
+      world=new BBTKCore.World(D);motion.clear();skillSignature='';teamSignature='';renderUI();
+      const press=key=>document.dispatchEvent(new KeyboardEvent('keydown',{key}));
+      const clickAction=label=>{const button=[...$('npcActions').children].find(b=>b.textContent.includes(label));if(!button||button.disabled)throw Error('Missing enabled action '+label);button.click();};
+      press('e');if(!$('npcDialog').open)throw Error('NPC keyboard interaction');clickAction('Nhận nhiệm vụ');if(world.quest.state!=='active')throw Error('Quest acceptance');press('Escape');
+      const townRoute=id=>{
+        navigateNpc(id);let steps=0;
+        while(world.path.length&&steps<1000){const [x,y]=world.path.shift();if(!world.move(x-world.player.x,y-world.player.y))throw Error('Town route blocked');world.tick(145);steps++;}
+        finishTownNavigation();if(activeNpc!==id||!$('npcDialog').open)throw Error('Town dialogue did not open '+id);
+      };
+      const excluded=new Set();
+      const encounter=()=>{
+        const candidates=world.wild.filter(w=>w.alive&&!excluded.has(w.id)&&w.z===world.player.z&&world.canWalk(w.x,w.y,w.z)&&!world.safe(w)).sort((a,b)=>world.distance(world.player,a)-world.distance(world.player,b)).slice(0,20);
+        for(const target of candidates){
+          const path=world.findPathFrom(world.player,target.x,target.y,target.z,16000,(x,y)=>world.distance({x,y,z:target.z},target)<=2&&!world.safe({x,y,z:target.z})&&world.lineOfSight({x,y,z:target.z},target));
+          if(!path.length)continue;
+          for(const [x,y]of path){if(!world.move(x-world.player.x,y-world.player.y))throw Error('Encounter route blocked');world.tick(145);}
+          world.selectTarget(target.id);excluded.add(target.id);return target;
+        }
+        throw Error('No reachable encounter');
+      };
+      for(let battle=0;battle<2;battle++){
+        const target=encounter(),wins=world.wins;
+        for(let i=0;i<500&&target.alive;i++){
+          if(!world.pendingCast){const index=world.form().moves.findIndex((m,i)=>m.lvl<=world.team[world.active].level&&(world.cooldowns[i]||0)<=world.clock);if(index>=0)world.cast(index);}
+          world.tick(100);
+        }
+        if(target.alive||world.wins!==wins+1)throw Error('Quest battle incomplete');
+        townRoute('delia');world.team[world.active].hp=Math.min(90,world.team[world.active].hp);openNpc('delia');clickAction('Hồi phục');if(world.team.some(t=>t.hp<100))throw Error('Full-team heal');press('Escape');
+      }
+      const capture=encounter();world.cancelTarget();world.selectTarget(capture.id);
+      const savedRandom=Math.random;try{Math.random=()=>0;$('catchButton').click();}finally{Math.random=savedRandom;}
+      if(world.team.length!==2||!world.questProgress().ready)throw Error('Capture/quest progress');
+      townRoute('mark');const coinsBefore=world.coins,ballsBefore=world.balls;clickAction('Mua 1');if(world.coins!==coinsBefore-5||world.balls!==ballsBefore+1)throw Error('Shop price');press('Escape');
+      townRoute('oak');const rewardCoins=world.coins;clickAction('Nhận phần thưởng');if(world.quest.state!=='claimed'||world.coins!==rewardCoins+100||world.claimQuest())throw Error('Reward once');
+      const state=world.save();closeNpc();world=new BBTKCore.World(D,state);if(world.quest.state!=='claimed'||world.coins!==state.coins)throw Error('Quest save reload');save();renderUI();openNpc('oak');
+      document.body.dataset.townQa='passed';document.body.dataset.questState=world.quest.state;document.body.dataset.questWins=String(world.wins);document.body.dataset.questTeam=String(world.team.length);
+    }catch(error){document.body.dataset.townQa='failed';document.body.dataset.qaError=error.message;}
+  }
+  /* QA_END */
+  requestAnimationFrame(frame);
+}).catch(()=>{$('loading').textContent='Không nạp được hình ảnh. Hãy mở lại file game.';document.body.dataset.error='assets';});
