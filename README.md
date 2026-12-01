@@ -268,3 +268,6 @@ Save giữ schema v1, khóa `pokebbtk-standalone-v001`. Xuất JSON trước khi
 - Cần cân bằng chiến đấu và thử chuyến đi dài trên máy thật; kiểm tra đủ dữ liệu map không chứng minh mọi khu vực có thể hoàn thành nội dung.
 
 Nguồn và phạm vi: [CREDITS.md](CREDITS.md), [bàn giao](docs/HANDOFF.md), [lộ trình](docs/ROADMAP.md).
+
+
+Native extraction checkpoint: [authentic DAT/SPR inventory and limits](docs/NATIVE-ASSETS-V1.md); separate asset packs are not yet loaded by production.

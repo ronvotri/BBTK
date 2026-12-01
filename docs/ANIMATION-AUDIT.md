@@ -120,3 +120,8 @@ Evidence: actual packed source from CI #31 offline build and CI #30 delayed sour
 | Hydro Cannon |3215–3250|6 fixed bands every200ms|174 cells/impact,41–44 flashes; 5-wide and two lateral flashes Blastoise/Shiny Blastoise, otherwise3-wide single flash|
 
 The repeated phases use one offline damage budget per target, split by relative phase weights; type-specific budgets in Synchronoise, passive rounding per impact. This is deliberately not original damage totals, source probability/status helper durations or arbitrary Lua execution. Source 17–19 recursive pulse distribution (17 with probability1/3,18 with4/9,19 with2/9) sampled at launch; exact RNG call ordering differs. Interrupted/evaded pulses do not award missing damage. At most8 unique foes per cast, existing safe/LOS/shiny/encounter guards. Native FX cap40 may omit earlier art in larger phases (48/44 cells); all eligible cells evaluated for damage. No projectile art added.
+
+
+## Native asset extraction v1 — 2026-12-01
+
+Separate asset branch exports all37 projectiles,75 literal/NPC/Rest outfits and223 native animated map items, with original layer/frame/pattern data, checksums and previews. See [NATIVE-ASSETS-V1.md](NATIVE-ASSETS-V1.md). Not loaded in runtime yet; projectile/helper pending mapping counts do not change. Dynamic look helpers and source durations remain unresolved. No source file was modified.
