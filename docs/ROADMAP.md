@@ -1,3 +1,9 @@
+# Cập nhật 0.1.0
+
+Các hạng mục port ở roadmap cũ bên dưới được cập nhật tại [SOURCE-PORT](SOURCE-PORT.md). Nội dung runtime và giới hạn xác minh hiện hành xem [HANDOFF](HANDOFF.md). Không dùng danh sách lịch sử này để kết luận tính năng hiện tại còn thiếu.
+
+## Roadmap lịch sử
+
 # Lộ trình sau v006
 
 ## Ưu tiên hiện tại: vòng chơi hoàn chỉnh

@@ -1,0 +1,1368 @@
+{
+  "scenario": "151 species at level 30 versus a level-30 wild Rattata, real 250ms ticks, no items, fixed RNG; Ditto must transform manually",
+  "passed": true,
+  "ordinaryVictories": 150,
+  "medianSeconds": 1.25,
+  "slowestSeconds": 10.75,
+  "rows": [
+    {
+      "own": "bulbasaur",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 96,
+      "enemyHp": 0
+    },
+    {
+      "own": "ivysaur",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 97,
+      "enemyHp": 0
+    },
+    {
+      "own": "venusaur",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 98,
+      "enemyHp": 0
+    },
+    {
+      "own": "charmander",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 95,
+      "enemyHp": 0
+    },
+    {
+      "own": "charmeleon",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 0.75,
+      "won": true,
+      "hp": 97,
+      "enemyHp": 0
+    },
+    {
+      "own": "charizard",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 0.75,
+      "won": true,
+      "hp": 97,
+      "enemyHp": 0
+    },
+    {
+      "own": "squirtle",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 96,
+      "enemyHp": 0
+    },
+    {
+      "own": "wartortle",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 0.75,
+      "won": true,
+      "hp": 97,
+      "enemyHp": 0
+    },
+    {
+      "own": "blastoise",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 0.75,
+      "won": true,
+      "hp": 98,
+      "enemyHp": 0
+    },
+    {
+      "own": "caterpie",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 4.75,
+      "won": true,
+      "hp": 81,
+      "enemyHp": 0
+    },
+    {
+      "own": "metapod",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 4.75,
+      "won": true,
+      "hp": 84,
+      "enemyHp": 0
+    },
+    {
+      "own": "butterfree",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 96,
+      "enemyHp": 0
+    },
+    {
+      "own": "weedle",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 4.75,
+      "won": true,
+      "hp": 79,
+      "enemyHp": 0
+    },
+    {
+      "own": "kakuna",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 96,
+      "enemyHp": 0
+    },
+    {
+      "own": "beedrill",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 96,
+      "enemyHp": 0
+    },
+    {
+      "own": "pidgey",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 95,
+      "enemyHp": 0
+    },
+    {
+      "own": "pidgeotto",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 97,
+      "enemyHp": 0
+    },
+    {
+      "own": "pidgeot",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 98,
+      "enemyHp": 0
+    },
+    {
+      "own": "rattata",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 94,
+      "enemyHp": 0
+    },
+    {
+      "own": "raticate",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 0.75,
+      "won": true,
+      "hp": 96,
+      "enemyHp": 0
+    },
+    {
+      "own": "spearow",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 95,
+      "enemyHp": 0
+    },
+    {
+      "own": "fearow",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 97,
+      "enemyHp": 0
+    },
+    {
+      "own": "ekans",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.75,
+      "won": true,
+      "hp": 95,
+      "enemyHp": 0
+    },
+    {
+      "own": "arbok",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 97,
+      "enemyHp": 0
+    },
+    {
+      "own": "pikachu",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 95,
+      "enemyHp": 0
+    },
+    {
+      "own": "raichu",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 97,
+      "enemyHp": 0
+    },
+    {
+      "own": "sandshrew",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 97,
+      "enemyHp": 0
+    },
+    {
+      "own": "sandslash",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 98,
+      "enemyHp": 0
+    },
+    {
+      "own": "nidoranfe",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 96,
+      "enemyHp": 0
+    },
+    {
+      "own": "nidorina",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 97,
+      "enemyHp": 0
+    },
+    {
+      "own": "nidoqueen",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 0.75,
+      "won": true,
+      "hp": 98,
+      "enemyHp": 0
+    },
+    {
+      "own": "nidoranma",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 95,
+      "enemyHp": 0
+    },
+    {
+      "own": "nidorino",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 97,
+      "enemyHp": 0
+    },
+    {
+      "own": "nidoking",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 0.75,
+      "won": true,
+      "hp": 97,
+      "enemyHp": 0
+    },
+    {
+      "own": "clefairy",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 97,
+      "enemyHp": 0
+    },
+    {
+      "own": "clefable",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 98,
+      "enemyHp": 0
+    },
+    {
+      "own": "vulpix",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.75,
+      "won": true,
+      "hp": 95,
+      "enemyHp": 0
+    },
+    {
+      "own": "ninetales",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 97,
+      "enemyHp": 0
+    },
+    {
+      "own": "jigglypuff",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 97,
+      "enemyHp": 0
+    },
+    {
+      "own": "wigglytuff",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 98,
+      "enemyHp": 0
+    },
+    {
+      "own": "zubat",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.75,
+      "won": true,
+      "hp": 95,
+      "enemyHp": 0
+    },
+    {
+      "own": "golbat",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 97,
+      "enemyHp": 0
+    },
+    {
+      "own": "oddish",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 96,
+      "enemyHp": 0
+    },
+    {
+      "own": "gloom",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 97,
+      "enemyHp": 0
+    },
+    {
+      "own": "vileplume",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 97,
+      "enemyHp": 0
+    },
+    {
+      "own": "paras",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 96,
+      "enemyHp": 0
+    },
+    {
+      "own": "parasect",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 0.75,
+      "won": true,
+      "hp": 97,
+      "enemyHp": 0
+    },
+    {
+      "own": "venonat",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 100,
+      "enemyHp": 0
+    },
+    {
+      "own": "venomoth",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 97,
+      "enemyHp": 0
+    },
+    {
+      "own": "diglett",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 94,
+      "enemyHp": 0
+    },
+    {
+      "own": "dugtrio",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 96,
+      "enemyHp": 0
+    },
+    {
+      "own": "meowth",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 95,
+      "enemyHp": 0
+    },
+    {
+      "own": "persian",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 97,
+      "enemyHp": 0
+    },
+    {
+      "own": "psyduck",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 96,
+      "enemyHp": 0
+    },
+    {
+      "own": "golduck",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 0.75,
+      "won": true,
+      "hp": 97,
+      "enemyHp": 0
+    },
+    {
+      "own": "mankey",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 0.75,
+      "won": true,
+      "hp": 95,
+      "enemyHp": 0
+    },
+    {
+      "own": "primeape",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 97,
+      "enemyHp": 0
+    },
+    {
+      "own": "growlithe",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 96,
+      "enemyHp": 0
+    },
+    {
+      "own": "arcanine",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 0.75,
+      "won": true,
+      "hp": 98,
+      "enemyHp": 0
+    },
+    {
+      "own": "poliwag",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.75,
+      "won": true,
+      "hp": 95,
+      "enemyHp": 0
+    },
+    {
+      "own": "poliwhirl",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.75,
+      "won": true,
+      "hp": 97,
+      "enemyHp": 0
+    },
+    {
+      "own": "poliwrath",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 98,
+      "enemyHp": 0
+    },
+    {
+      "own": "abra",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 0.75,
+      "won": true,
+      "hp": 93,
+      "enemyHp": 0
+    },
+    {
+      "own": "kadabra",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 0.75,
+      "won": true,
+      "hp": 95,
+      "enemyHp": 0
+    },
+    {
+      "own": "alakazam",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 0.75,
+      "won": true,
+      "hp": 96,
+      "enemyHp": 0
+    },
+    {
+      "own": "machop",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 0.25,
+      "won": true,
+      "hp": 97,
+      "enemyHp": 0
+    },
+    {
+      "own": "machoke",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 0.25,
+      "won": true,
+      "hp": 100,
+      "enemyHp": 0
+    },
+    {
+      "own": "machamp",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 0.25,
+      "won": true,
+      "hp": 100,
+      "enemyHp": 0
+    },
+    {
+      "own": "bellsprout",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 95,
+      "enemyHp": 0
+    },
+    {
+      "own": "weepinbell",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 96,
+      "enemyHp": 0
+    },
+    {
+      "own": "victreebel",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 97,
+      "enemyHp": 0
+    },
+    {
+      "own": "tentacool",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.75,
+      "won": true,
+      "hp": 95,
+      "enemyHp": 0
+    },
+    {
+      "own": "tentacruel",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 97,
+      "enemyHp": 0
+    },
+    {
+      "own": "geodude",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 98,
+      "enemyHp": 0
+    },
+    {
+      "own": "graveler",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 98,
+      "enemyHp": 0
+    },
+    {
+      "own": "golem",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 0.75,
+      "won": true,
+      "hp": 98,
+      "enemyHp": 0
+    },
+    {
+      "own": "ponyta",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 0.75,
+      "won": true,
+      "hp": 96,
+      "enemyHp": 0
+    },
+    {
+      "own": "rapidash",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 0.75,
+      "won": true,
+      "hp": 97,
+      "enemyHp": 0
+    },
+    {
+      "own": "slowpoke",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 97,
+      "enemyHp": 0
+    },
+    {
+      "own": "slowbro",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 0.75,
+      "won": true,
+      "hp": 98,
+      "enemyHp": 0
+    },
+    {
+      "own": "magnemite",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 98,
+      "enemyHp": 0
+    },
+    {
+      "own": "magneton",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 0.75,
+      "won": true,
+      "hp": 98,
+      "enemyHp": 0
+    },
+    {
+      "own": "farfetch'd",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 97,
+      "enemyHp": 0
+    },
+    {
+      "own": "doduo",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 96,
+      "enemyHp": 0
+    },
+    {
+      "own": "dodrio",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 0.75,
+      "won": true,
+      "hp": 98,
+      "enemyHp": 0
+    },
+    {
+      "own": "seel",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 97,
+      "enemyHp": 0
+    },
+    {
+      "own": "dewgong",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 0.75,
+      "won": true,
+      "hp": 98,
+      "enemyHp": 0
+    },
+    {
+      "own": "grimer",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 97,
+      "enemyHp": 0
+    },
+    {
+      "own": "muk",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 0.75,
+      "won": true,
+      "hp": 98,
+      "enemyHp": 0
+    },
+    {
+      "own": "shellder",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 96,
+      "enemyHp": 0
+    },
+    {
+      "own": "cloyster",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 0.75,
+      "won": true,
+      "hp": 98,
+      "enemyHp": 0
+    },
+    {
+      "own": "gastly",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 10.75,
+      "won": true,
+      "hp": 100,
+      "enemyHp": 0
+    },
+    {
+      "own": "haunter",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 6.25,
+      "won": true,
+      "hp": 100,
+      "enemyHp": 0
+    },
+    {
+      "own": "gengar",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 4.75,
+      "won": true,
+      "hp": 100,
+      "enemyHp": 0
+    },
+    {
+      "own": "onix",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.75,
+      "won": true,
+      "hp": 98,
+      "enemyHp": 0
+    },
+    {
+      "own": "drowzee",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 96,
+      "enemyHp": 0
+    },
+    {
+      "own": "hypno",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 97,
+      "enemyHp": 0
+    },
+    {
+      "own": "krabby",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 96,
+      "enemyHp": 0
+    },
+    {
+      "own": "kingler",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 0.75,
+      "won": true,
+      "hp": 98,
+      "enemyHp": 0
+    },
+    {
+      "own": "voltorb",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 96,
+      "enemyHp": 0
+    },
+    {
+      "own": "electrode",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 97,
+      "enemyHp": 0
+    },
+    {
+      "own": "exeggcute",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.75,
+      "won": true,
+      "hp": 100,
+      "enemyHp": 0
+    },
+    {
+      "own": "exeggutor",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 0.75,
+      "won": true,
+      "hp": 100,
+      "enemyHp": 0
+    },
+    {
+      "own": "cubone",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 97,
+      "enemyHp": 0
+    },
+    {
+      "own": "marowak",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 0.75,
+      "won": true,
+      "hp": 98,
+      "enemyHp": 0
+    },
+    {
+      "own": "hitmonlee",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 0.25,
+      "won": true,
+      "hp": 100,
+      "enemyHp": 0
+    },
+    {
+      "own": "hitmonchan",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 0.25,
+      "won": true,
+      "hp": 100,
+      "enemyHp": 0
+    },
+    {
+      "own": "lickitung",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 98,
+      "enemyHp": 0
+    },
+    {
+      "own": "koffing",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 97,
+      "enemyHp": 0
+    },
+    {
+      "own": "weezing",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 98,
+      "enemyHp": 0
+    },
+    {
+      "own": "rhyhorn",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 0.75,
+      "won": true,
+      "hp": 98,
+      "enemyHp": 0
+    },
+    {
+      "own": "rhydon",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 0.75,
+      "won": true,
+      "hp": 98,
+      "enemyHp": 0
+    },
+    {
+      "own": "chansey",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 4.75,
+      "won": true,
+      "hp": 95,
+      "enemyHp": 0
+    },
+    {
+      "own": "tangela",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.5,
+      "won": true,
+      "hp": 100,
+      "enemyHp": 0
+    },
+    {
+      "own": "kangaskhan",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 0.75,
+      "won": true,
+      "hp": 98,
+      "enemyHp": 0
+    },
+    {
+      "own": "horsea",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 96,
+      "enemyHp": 0
+    },
+    {
+      "own": "seadra",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 97,
+      "enemyHp": 0
+    },
+    {
+      "own": "goldeen",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.75,
+      "won": true,
+      "hp": 97,
+      "enemyHp": 0
+    },
+    {
+      "own": "seaking",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 98,
+      "enemyHp": 0
+    },
+    {
+      "own": "staryu",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 95,
+      "enemyHp": 0
+    },
+    {
+      "own": "starmie",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 0.75,
+      "won": true,
+      "hp": 97,
+      "enemyHp": 0
+    },
+    {
+      "own": "mr.mime",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 96,
+      "enemyHp": 0
+    },
+    {
+      "own": "scyther",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 0.75,
+      "won": true,
+      "hp": 97,
+      "enemyHp": 0
+    },
+    {
+      "own": "jynx",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 100,
+      "enemyHp": 0
+    },
+    {
+      "own": "electabuzz",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 97,
+      "enemyHp": 0
+    },
+    {
+      "own": "magmar",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 0.75,
+      "won": true,
+      "hp": 97,
+      "enemyHp": 0
+    },
+    {
+      "own": "pinsir",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 0.75,
+      "won": true,
+      "hp": 98,
+      "enemyHp": 0
+    },
+    {
+      "own": "tauros",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 0.75,
+      "won": true,
+      "hp": 98,
+      "enemyHp": 0
+    },
+    {
+      "own": "magikarp",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 9.25,
+      "won": true,
+      "hp": 58,
+      "enemyHp": 0
+    },
+    {
+      "own": "gyarados",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 98,
+      "enemyHp": 0
+    },
+    {
+      "own": "lapras",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 0.75,
+      "won": true,
+      "hp": 98,
+      "enemyHp": 0
+    },
+    {
+      "own": "ditto",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 30.75,
+      "won": false,
+      "hp": 0,
+      "enemyHp": 47
+    },
+    {
+      "own": "eevee",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 96,
+      "enemyHp": 0
+    },
+    {
+      "own": "vaporeon",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 98,
+      "enemyHp": 0
+    },
+    {
+      "own": "jolteon",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 97,
+      "enemyHp": 0
+    },
+    {
+      "own": "flareon",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 0.75,
+      "won": true,
+      "hp": 97,
+      "enemyHp": 0
+    },
+    {
+      "own": "porygon",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 0.75,
+      "won": true,
+      "hp": 97,
+      "enemyHp": 0
+    },
+    {
+      "own": "omanyte",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 98,
+      "enemyHp": 0
+    },
+    {
+      "own": "omastar",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 0.75,
+      "won": true,
+      "hp": 98,
+      "enemyHp": 0
+    },
+    {
+      "own": "kabuto",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 0.75,
+      "won": true,
+      "hp": 98,
+      "enemyHp": 0
+    },
+    {
+      "own": "kabutops",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 0.75,
+      "won": true,
+      "hp": 98,
+      "enemyHp": 0
+    },
+    {
+      "own": "aerodactyl",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 98,
+      "enemyHp": 0
+    },
+    {
+      "own": "snorlax",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 0.75,
+      "won": true,
+      "hp": 98,
+      "enemyHp": 0
+    },
+    {
+      "own": "articuno",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 6.25,
+      "won": true,
+      "hp": 92,
+      "enemyHp": 0
+    },
+    {
+      "own": "zapdos",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 6.25,
+      "won": true,
+      "hp": 92,
+      "enemyHp": 0
+    },
+    {
+      "own": "moltres",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 4.75,
+      "won": true,
+      "hp": 92,
+      "enemyHp": 0
+    },
+    {
+      "own": "dratini",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 100,
+      "enemyHp": 0
+    },
+    {
+      "own": "dragonair",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 100,
+      "enemyHp": 0
+    },
+    {
+      "own": "dragonite",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.25,
+      "won": true,
+      "hp": 100,
+      "enemyHp": 0
+    },
+    {
+      "own": "mewtwo",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 0.25,
+      "won": true,
+      "hp": 98,
+      "enemyHp": 0
+    },
+    {
+      "own": "mew",
+      "foe": "rattata",
+      "level": 30,
+      "seconds": 1.75,
+      "won": true,
+      "hp": 98,
+      "enemyHp": 0
+    }
+  ]
+}

@@ -16,7 +16,7 @@ function renderPokemonInfo(){
  $('infoSummary').textContent=`Cấp ${member.level} · HP ${Math.ceil(member.hp)}% · EXP ${member.xp}/${member.level*20}`;
  $('infoTypes').textContent=[s.type1,s.type2].filter(t=>t&&t!=='none').map(t=>TYPE[t]||t).join(' / ');
  $('infoStats').innerHTML='<h3>Chỉ số cơ bản của loài</h3><div class="statGrid">'+[['HP',s.hp],['ATK',s.atk],['DEF',s.def],['SP.ATK',s.spatk],['SP.DEF',s.spdef],['SPEED',s.speed]].map(([k,v])=>`<span>${k}<b>${v}</b></span>`).join('')+'</div>';
- $('infoMoves').innerHTML='<h3>Chiêu kích hoạt</h3>'+profile.active.map(m=>`<p>${escape(m.move)} <small>· Cấp ${m.lvl} · ${m.cd}s${member.level<m.lvl?' · Chưa mở':''}</small></p>`).join('')+'<h3>Bị động</h3>'+profile.passive.map(m=>`<p>${escape(m.move)} <small>· Cấp ${m.lvl}${member.level<m.lvl?' · Chưa mở':''}</small></p>`).join('');
+ $('infoMoves').innerHTML='<h3>Chiêu kích hoạt</h3>'+profile.active.map(m=>`<p>${escape(member.moveNames?.[m.index+1]||m.move)} <small>· Cấp ${m.lvl} · ${m.cd}s${member.level<m.lvl?' · Chưa mở':''}</small></p>`).join('')+'<h3>Bị động</h3>'+profile.passive.map(m=>`<p>${escape(member.moveNames?.[m.index+1]||m.move)} <small>· Cấp ${m.lvl}${member.level<m.lvl?' · Chưa mở':''}</small></p>`).join('');
  $('infoMember').replaceChildren();world.team.forEach((m,i)=>{const o=document.createElement('option');o.value=i;o.textContent=(i+1)+'. '+world.catalog[m.key].name;$('infoMember').append(o);});$('infoMember').value=inspectedMember;
  $('infoSummon').textContent=inspectedMember===world.active&&world.summoned?'Đang đồng hành':'Gọi Pokémon này';$('infoSummon').disabled=inspectedMember===world.active&&world.summoned;
 }

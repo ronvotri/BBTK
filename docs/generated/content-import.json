@@ -1,0 +1,14 @@
+{
+  "registeredMonsters": 378,
+  "unregisteredXml": 185,
+  "scripts": 157,
+  "actions": 36,
+  "movements": 234,
+  "mapObjects": 852,
+  "effects": 203,
+  "outfits": 451,
+  "moveRules": 264,
+  "bytes": 18512451,
+  "compressedBytes": 11668664,
+  "issues": []
+}

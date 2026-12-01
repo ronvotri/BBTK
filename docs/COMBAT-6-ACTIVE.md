@@ -1,11 +1,19 @@
-# v010 — tối đa 6 active + 4 passive, tổng 10
+# Cân bằng chơi đơn — 0.1.0
 
-Mỗi profile có tối đa6 chiêu kích hoạt và4 bị động, tối đa10. Không bịa thêm cho loài ít chiêu. Pikachu: Thunder Shock, Quick Attack, Thunder Wave, Iron Tail, Thunder, Thunder Bolt (cấp18). Chỉ đủ cấp mới dùng được. Các loài khác ưu tiên chiêu sớm, control/support và finisher.
+Mỗi Pokémon tối đa sáu active + bốn passive, tổng mười. Learnset dư chỉ để tham chiếu. Active giữ original move index để cooldown save cũ không mất. Ditto dùng Transform rồi nhận đúng profile dạng mới, không cộng hai bộ passive. Tyrogue phục dựng dùng tối đa sáu chiêu cơ bản võ sĩ.
 
-Bị động chọn tối đa4 từ phần còn lại, ưu tiên cân đối support/control/damage rồi cấp thấp; charge +3% sức mạnh, ward giảm5% damage, pressure làm chậm ngắn/hồi nội bộ8s. Trần cũ12%/15% vẫn giữ. Extra learnset ở reserve để đối chiếu, không cộng bất kỳ chỉ số hay skill ẩn nào.
+Cooldown sau chuyển: damage 5–26s, control 12–26s, support 15–28s; khóa chung giữa hai cast 450ms, đổi Pokémon khóa1s. Đủ cấp mới dùng được. Ngân sách passive: charge +3% mỗi chiêu, ward5%, pressure làm chậm có hồi nội bộ8s; trần12%/15%/15%. Không có passive tự tung thêm chiêu.
 
-Active support hồi20% HP hoặc giảm20% damage8s; control damage thấp và chậm. Đây là luật prototype cần cân bằng thêm theo loài/hệ. Chưa phải bản sao tất cả hiệu ứng Lua gốc.
+Sát thương dùng ATK/DEF hoặc SP.ATK/SP.DEF, hệ số theo hệ và STAB1.15; hiệu quả hệ kép cap3x, miễn nhiễm bằng0. HP/DEF/SP.DEF loài giảm sát thương nhận. Skill damage cap72, secondary AoE65%, tối đa8 mục tiêu. Đòn thường loại Normal tuân miễn nhiễm, đặc biệt không gây damage lên Ghost. Boost tối đa50, mỗi điểm tăng0.4% sát thương và0.2% chống chịu.
 
-Đổi Pokémon khóa1s, cooldown riêng theo thành viên/dạng biến hình và giữ qua save; thêm ô6 không xóa CD cũ vì bank theo original move index. Ditto có Transform rồi nhận profile của dạng, không cộng cả hai passive. NPC hồi phục chủ động reset CD.
+Sleep/freeze/paralysis khống chế3s và có cửa sổ miễn nhiễm5s; poison/burn tick theo giây6s. Seed gây damage và hồi cho Pokémon đang ra sân. Exposed giảm giáp; weaken/blind/confusion giảm damage25%; root giữ chân, silence chặn cast. Drain hồi35% damage; recoil15% giữ ít nhất1HP, self-destruction làm xỉu. Heal20%, buff8s; attack20%, guard20%, reflect20% với cap8damage, weather tăng20% đúng hệ. Guard/passive cộng trần30%. Splash không được tặng buff. Không mô phỏng tất cả cơ chế môi trường hay summon đặc biệt của Lua cũ.
 
-Test151 profile phân hoạch active/passive/reserve không trùng, tổng active+passive≤10, cast slot6, chặn slot7, buff trần/support/cooldown swap/save. Chưa có kết luận DPS/TTK cân bằng toàn game; tham chiếu gốc ở docs/generated/original-skill-sample.json.
+Quái hoang dùng level từ source spawn range, có phân nhóm hiền/thù địch; dùng chiêu đã mở với nhịp6–7s, basic giữ nhịp chậm. KO cho EXP theo level, Pokémon dự bị còn khỏe nhận20%, cap100. Người chơi hết HP trở lại nơi hồi phục, mất tối đa200xu; Pokémon xỉu cần đổi con/Revive/hồi phục. Gym cấm bắt, potion/medicine/revive và auto. Tránh nguồn farm reward trùng; Coliseum thưởng mỗi đợt một lần và lưu đối thủ còn sống.
+
+Giữ45s Pokémon xỉu để bắt, một lần ném, sau60s respawn. Bảy ball dùng hiệu ứng gốc; Master Ball bảo đảm thành công trên mục tiêu hợp lệ, loại khác có trần95%. Bắt sống, bắt gym, ngoài tầm/tường chắn không tốn bóng. Đội đầy gửi PC.
+
+## Báo cáo mô phỏng
+
+`node tests/balance.cjs` chạy151 loài cấp30 trước Rattata cấp30, tick250ms/cast/AI thật, RNG cố định, không dùng item. 150 loài thường thắng trong một phút; Ditto cần chủ động biến hình và không được tính vào150. Đây là kiểm tra quái thường, không đại diện mọi boss hoặc PvP. Báo cáo máy đọc được có median/thời gian chậm nhất từng loài tại `docs/generated/balance-trials.json`. Bộ kiểm tra còn kiểm chứng bulk, status, type immunity; browser suite xác nhận cast/KO/catch thật.
+
+Các hằng số nằm ở `src/balance.js`; thuật toán chọn chiêu ở `src/combat.js`, tier/spawn ở `src/content.js`, AI/đấu trường ở `src/encounters.js`. Khi đổi công thức phải chạy lại cả logic + browser, giữ save v1 và ngân sách6/4.

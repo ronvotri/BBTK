@@ -1,6 +1,31 @@
-# BBTK — Web offline v0.0.11
+# Bửu Bối Thần Kỳ — Web offline 0.1.0
 
-Bản chuyển đổi chơi đơn, vẫn đang hoàn thiện. Game chạy trong trình duyệt, không server game hoặc tài khoản. Cloudflare Pages là đích hosting; một bộ ZIP đầy đủ cũng mở được bằng file `index.html`.
+Chơi tại https://bbtk-web.pages.dev/. Bản chơi đơn xử lý hoàn toàn trong trình duyệt, không cần server game hoặc tài khoản. Sau lần tải đầu, website lưu bộ game để mở lại khi mất mạng; bản ZIP cũng mở bằng `index.html`. Save v1 và file JSON cũ tiếp tục dùng được.
+
+## Bản 0.1.0
+
+- Giữ toàn bộ 1.153.893 ô / 16 tầng, 3.097 spawn; nối thêm các chuỗi Lance, Bruno, Agatha, Lorelei–Jimmy và Athena. Phần NPC/đội hình thiếu trong nguồn được phục dựng, không tự hoàn thành nhiệm vụ.
+- Chuyển dữ liệu monster đã đăng ký, biến thể gốc, 203 effect, 451 outfit và 264 quy tắc move vào gói nội dung riêng. 151 loài nền dùng animation PMD; các dạng đặc biệt dùng sprite native tương ứng. Bộ XML không đăng ký giữ làm tư liệu, không quảng cáo thành loài chơi được.
+- Sáu skill active, tối đa bốn passive, sáu ô vật phẩm. Sát thương phân hệ/STAB/DEF/SP.DEF, khống chế có thời hạn, độc/bỏng, Seed hút máu, buff/phản đòn, cooldown riêng và khóa cast 450ms. Có bộ mô phỏng cân bằng lặp lại được.
+- Other: đến điểm/lure, Cut, Rock Smash, Dig, Headbutt; giữ nút để mở Surf/Fly/Ride, đổi độ cao, Dive sau nhiệm vụ, Flash, Blink, Control Mind, dây thừng và câu cá theo khả năng loài. Đi bộ vẫn 250ms/ô, tám hướng.
+- Tiến hóa bằng sách/đá/Trade Item, Revive, Medicine, Boost, Rare Candy; shop Mark 21 món và thu mua nguyên liệu; dịch vụ Lua đổi dạng, biệt danh, hệ, casino, Safari, xe đạp, nội thất và đấu trường 10 đợt. Tiền/đồ/tiến trình rollback khi giao dịch lỗi.
+- Giữ bắt sau khi đánh xỉu, hoạt ảnh trúng/hụt cho bảy loại ball, đội sáu con và PC. Không tự thêm shiny ngẫu nhiên vì nguồn cũ không có cơ chế sinh shiny hoạt động; auto vẫn dừng khi phát hiện shiny.
+- UI trắng/xám có màu theo hệ, cửa sổ riêng, map 70%, icon auto phía trên Other, hamburger ngoài minimap. Nạp sprite khi cần để giảm tải mobile.
+
+## Phát triển và kiểm tra
+
+```sh
+npm ci
+npm test
+npx playwright install chromium
+npm run test:browser
+```
+
+`npm test` build lại rồi kiểm tra logic, map, save, nội dung gốc và mô phỏng chiến đấu. Browser suite kiểm tra cảm ứng/dọc/ngang/zoom, offline reload, NPC Lua và các giao dịch sâu. Trên Windows có thể đặt `BBTK_BROWSER` tới Edge; `NODE_PATH` chỉ cần khi dùng bộ QA dependency bên ngoài.
+
+Các số liệu nhập nguồn, khác biệt có chủ đích và giới hạn xác minh ở [SOURCE-PORT](docs/SOURCE-PORT.md), [cân bằng](docs/COMBAT-6-ACTIVE.md) và [bàn giao](docs/HANDOFF.md). Kiểm thử tự động không thay thế việc chơi hết trên điện thoại thật. Các phần quản trị, đăng nhập, database và PvP của server cũ không thuộc runtime chơi đơn.
+
+## Lịch sử các bản trước
 
 ## v011 — đồ nhặt, PC Oak, cửa hàng Mark và UI sáng
 

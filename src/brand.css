@@ -11,3 +11,7 @@ body.landscape-layout #pokemonInfo{display:grid;grid-template-columns:minmax(220
 #itemRow{display:flex;gap:var(--slot-gap);align-items:center;width:max-content;max-width:100%;margin-bottom:6px}#itemRow #quickItems{margin:0}#contextActions:not(:has(button:not([hidden]))){display:none}
 
 #mapHub #menuButton{top:calc(100% + 6px);bottom:auto;right:0}#targetHUD{top:132px}
+
+#fieldDialog{width:min(500px,calc(var(--ui-width) - 24px));height:auto;background:#fffaf1;color:#343e38}#fieldCommands{display:grid;gap:8px}#fieldCommands button{text-align:left;min-height:44px}.itemTargetRow{display:grid;gap:8px;margin-top:14px}.itemTargetRow select{min-width:0;width:100%;font-size:12px}.evolutionHint{padding:9px;background:var(--type-soft);border-radius:8px;font-size:12px}
+
+.npcParameter{display:flex;flex:1 1 100%;gap:8px;min-width:0;margin-top:8px}.npcParameter select,.npcParameter input{flex:1;min-width:0;max-width:100%;padding:9px;background:#fff;color:#344339}.npcParameter button{flex:0 0 auto}.dialogueChoices{display:flex;flex-wrap:wrap;gap:7px}#restoredJourney{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#restoredJourney button{font-size:11px;text-align:left}

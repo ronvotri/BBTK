@@ -1,0 +1,70 @@
+/* Action IDs and unique IDs retain their original map identity and save-v1 gates. */
+(function(root){
+ const W=root.BBTKCore.World,K=root.BBTKCore.key;
+ W.prototype.mapActionAt=function(x,y,z=this.player.z){
+  const k=K(x,y,z),objects=this.data.content?.mapItems[k]||[];
+  for(const item of objects){const token=k+':'+item.sid+':'+(item.uid||item.aid||0);if(this.story?.mapRemoved?.[token])continue;const binding=this.data.content.actions.find(a=>item.uid&&a.uniqueid.includes(item.uid))||this.data.content.actions.find(a=>item.aid&&a.actionid.includes(item.aid))||this.data.content.actions.find(a=>a.itemid.includes(item.sid));if(binding)return {x,y,z,k,token,item,binding};}return null;
+ };
+ W.prototype.editMap=function(ref,to){const s=this.storyState();s.mapEdits=s.mapEdits||{};s.mapEdits[ref.k]={from:ref.item.sid,to};if(to===0){s.mapRemoved=s.mapRemoved||{};s.mapRemoved[ref.token]=true;}};
+ W.prototype.mapGateAllowed=function(item,actor=null){const aid=Number(item?.aid)||0,player=!actor||actor===this.player;if(!aid||[100,189,190].includes(aid))return true;if(aid>=191&&aid<=193)return aid===(player?191:192);if(aid>=194&&aid<=196)return aid!==(player?194:195);if(aid>=186&&aid<=188)return (this.storyState().sex||0)===aid-186;if(aid>=180&&aid<=185)return aid===180;if(aid>=150&&aid<180)return aid<=151;if(aid>100&&aid<150)return (this.storyState().vocation||1)===aid-100;if(aid>=1000&&aid<=50000)return (this.team?.[this.active]?.level||this._restoreLevel||10)>=aid-1000;return Number(this.storageValue(aid))>0;};
+ const canWalk=W.prototype.canWalk;W.prototype.canWalk=function(x,y,z,actor=null){if(this.data.content){const ref=this.mapActionAt(x,y,z);if(ref?.binding.value?.startsWith('door/')&&!this.mapGateAllowed(ref.item,actor))return false;const pressure=(this.data.content.mapItems[K(x,y,z)]||[]).find(i=>[416,426,446,3216,3202,11059].includes(i.sid)&&i.aid);if(pressure&&!this.mapGateAllowed(pressure,actor))return false;}return canWalk.call(this,x,y,z,actor);};
+ const tile=W.prototype.tileAt;
+ W.prototype.tileAt=function(x,y,z){
+  const base=tile.call(this,x,y,z),edit=this.story?.mapEdits?.[K(x,y,z)],c=this.data.content;if(!base||!edit||!c)return base;
+  const from=c.images[edit.from]?.clientId,opened=c.images[c.doors[edit.from]]?.clientId,art=base.art.filter(a=>![from,opened].includes(Number(a.split(':')[1])));if(edit.to)art.push('native:'+edit.to);
+  const traits=art.map(a=>a.startsWith('native:')?c.images[a.split(':')[1]]:c.itemTraits?.[a.split(':')[1]]).filter(Boolean);
+  return {...base,art,walk:traits.some(t=>t.ground)&&traits.every(t=>t.walk!==false),solid:traits.some(t=>t.solid)};
+ };
+ W.prototype.questChest=function(ref){
+  const uid=ref.item.uid,s=this.storyState(),level=this.team[this.active].level,fail=t=>{this.message(t);return false;};
+  const quests={55000:{level:36,items:[[2146,10],[2160,50]],xp:30000},55001:{level:41,items:[[2645,30],[2160,50]],xp:40000},55003:{level:31,items:[[2160,30]],xp:20000}};
+  const q=quests[uid];if(q){if(level<q.level)return fail('Cần cấp '+q.level+' để mở rương.');if(this.storageValue(uid)>0)return fail('Bạn đã nhận phần thưởng này.');s.storage[uid]=1;for(const [id,n]of q.items)this.addItem(id,n,'Nhận được');s.trainerXp+=q.xp;this.nativeEffect(21,this.player);this.message('Hoàn thành thử thách · +'+q.xp+' EXP huấn luyện viên.');return true;}
+  if(uid===55002){if(this.storageValue(uid)>0)return fail('Đã có trang phục trượt tuyết.');s.storage[uid]=1;this.nativeEffect(29,this.player);this.message('Đã mở trang phục trượt tuyết.');return true;}
+  if(uid===50004){if(level<61)return fail('Cần cấp 61 để lấy trái tim Charizard.');if(this.storageValue(uid)>=2)return fail('Rương đã trống.');s.storage[uid]=2;this.addItem(2353,1,'Nhận được');return true;}
+  if(uid===50013){if(this.storageValue(uid)!==1)return fail('Hãy nhận nhiệm vụ tìm tàu trước.');s.storage[uid]=2;this.message('Đã tìm thấy dấu vết tàu mất tích. Báo lại thuyền trưởng.');return true;}
+  if(uid===1000){s.chests=s.chests||{};if(s.chests[ref.token])return fail('Rương đã trống.');if(!this.catalog['elite hitmonlee'])return false;s.chests[ref.token]=true;this.givePokemon('elite hitmonlee',100);const list=[...this.team,...s.box];list.at(-1).boost=50;this.message('Đã nhận Elite Hitmonlee từ rương đặc biệt.');return true;}
+  return false;
+ };
+ W.prototype.useMapAction=async function(ref){
+  if(!ref||this.travelling||this.distance(this.player,ref)>1)return false;const live=this.mapActionAt(ref.x,ref.y,ref.z);if(!live||live.token!==ref.token)return false;
+  const {sid,aid}=ref.item,script=ref.binding.value,s=this.storyState(),fail=t=>{this.message(t);return false;};
+  if(ref.item.uid&&script.startsWith('quest/'))return this.questChest(ref);
+  if(script==='quest/dark abra.lua'){
+   if(Number(this.storageValue(50008))!==1)return fail('Chưa nhận nhiệm vụ Dark Abra.');this.editMap(ref,0);s.trainerXp+=10000;s.storage[50009]=Math.max(0,Number(this.storageValue(50009)))+1;if(s.storage[50009]>=100)s.storage[50008]=2;this.nativeEffect(114,ref);this.message('Dark Abra '+Math.min(100,s.storage[50009])+'/100');return true;
+  }
+  if(script==='boost machine.lua')return this.boostMember();
+  if(script==='ladder stair.lua'){
+   if([1368,1369].includes(sid)&&aid!==100)return false;const up=[1386,3678,5543,8599,10035].includes(sid),z=ref.z+(up?-1:1);for(const y of up?[ref.y+1,ref.y-1]:[ref.y])if(await this.relocate([ref.x,y,z]))return true;return fail('Cầu thang chưa có điểm đến hợp lệ.');
+  }
+  if(script==='door/crystal door.lua'){
+   let destination;if(sid===8213)destination=[1863,1049,7];else if(this.storageValue(50007)===1)destination=[1865,1011,8];else if(this.storageValue(50007)===3)destination=[1865,1048,8];else return fail('Hãy nhận nhiệm vụ Crystal Onix trước.');return this.relocate(destination);
+  }
+  if(script==='door/winter door.lua'){const dest=({'1477,1693,8':[1474,1699,7],'1474,1698,7':[1477,1694,8]})[ref.k];return dest?this.relocate(dest):false;}
+  if(script==='door/dark abra door.lua'){
+   if(ref.k!=='1956,1166,7')return false;const entering=this.player.y>=1167;if(entering&&this.storageValue(50008)<1)return fail('Chưa mở nhiệm vụ Dark Abra.');return this.relocate([1956,entering?1165:1167,7]);
+  }
+  if(script==='door/doors.lua'){
+   if(!this.mapGateAllowed(ref.item))return fail('Chưa đủ điều kiện để đi qua cửa này.');
+   const openSid=this.data.content.doors[sid]||sid+1,openCid=this.data.content.images[openSid]?.clientId,current=s.mapEdits?.[ref.k]?.to||(this.tileAt(ref.x,ref.y,ref.z)?.art.some(a=>Number(a.split(':')[1])===openCid)?openSid:sid),to=this.data.content.doors[current]||current-1;if(!this.data.content.images[to])return false;if(to<current&&(this.distance(this.player,ref)===0||this.summoned&&this.distance(this.pet,ref)===0))return fail('Hãy bước ra khỏi cửa trước khi đóng.');this.editMap(ref,to);this.nativeEffect(21,ref);return true;
+  }
+  if(script==='computer.lua'){this.message('Máy tính PC Pokémon · chạm nút PC để mở kho.');return true;}
+  if(script==='video game.lua')return this.enterColiseum?.()||false;
+  if(script==='casino.lua'){
+   if(this.gymBattle||this.itemCount(2157)<1)return fail('Cần một Casino Coin để quay.');this.removeItem(2157,1);const n=Math.floor(this.random()*100);if(n<10){this.addItem(2157,5,'Trúng thưởng');this.nativeEffect(29,ref);}else if(n<35)this.addItem(2157,1,'Trúng thưởng');else this.message('Lần quay này chưa trúng.');return true;
+  }
+  return fail('Đồ vật này không có hành động dùng trực tiếp.');
+ };
+ W.prototype.fishAt=function(x,y,z=this.player.z){
+  const rod=this.fishingRod,level=this.team[this.active].level;if(!rod||this.itemCount(rod)<1||!this.summoned||this.gymBattle||this.safe(this.player)||this.distance(this.player,{x,y,z})>5||!this.terrainAt(x,y,z).includes('fishingWater')||(this.fishAtClock||0)>this.clock)return false;
+  const list=['magikarp','poliwag','goldeen','horsea','krabby','tentacool','staryu','seel','shellder','poliwhirl','slowpoke','seadra','seaking','kingler','starmie','gyarados','tentacruel','poliwrath'].slice(0,({13088:3,13089:10,13090:15,13091:18})[rod]||3);let point=null;
+  for(let radius=1;radius<=3&&!point;radius++)for(let dy=-radius;dy<=radius&&!point;dy++)for(let dx=-radius;dx<=radius;dx++){const p={x:this.player.x+dx,y:this.player.y+dy,z};if(this.canWalk(p.x,p.y,p.z)&&this.distance(p,this.pet)>0&&this.distance(p,this.player)>0&&!this.wild.some(w=>w.alive&&this.distance(w,p)===0)){point=p;break;}}
+  if(!point)return false;const name=list[Math.floor(this.random()*list.length)];const fish=this.spawnLocal(name,Math.max(1,level-5+Math.floor(this.random()*11)),point);if(!fish)return false;this.fishAtClock=this.clock+5000;this.nativeEffect(166,{x,y,z});this.message('Đã câu được '+this.catalog[name].name+'!');this.fishingRod=null;return true;
+ };
+ const move=W.prototype.move;W.prototype.move=function(dx,dy){
+  const digKey=K(this.player.x+dx,this.player.y+dy,this.player.z),field=this.data.fieldActions?.targets[digKey];if(this.story?.fieldChanges?.[digKey]&&this.data.fieldActions.actions[field?.clientId]?.ability==='Dig'){const [x,y,z]=digKey.split(',').map(Number);this.relocate([x,y,z+1]);return false;}
+  const ref=this.mapActionAt(this.player.x+dx,this.player.y+dy,this.player.z);
+  if(ref?.binding.value?.startsWith('door/')&&!this.canWalk(ref.x,ref.y,ref.z)){this.useMapAction(ref);return false;}
+  const before={...this.player},ok=move.call(this,dx,dy);if(ok&&this.data.content){const snow=this.terrainAt(this.player.x,this.player.y,this.player.z).includes('snow');this.storyState().skiing=snow&&this.storageValue(55002)>0&&!this.travelState();const items=this.data.content.mapItems[K(this.player.x,this.player.y,this.player.z)]||[];for(const i of items)if(i.aid>1000&&i.sid===416&&this.team[this.active].level<i.aid-1000)Object.assign(this.player,before);}
+  return ok;
+ };
+})(typeof globalThis!=='undefined'?globalThis:this);

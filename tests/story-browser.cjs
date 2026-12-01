@@ -8,7 +8,7 @@ const {chromium}=require('playwright'),path=require('path'),assert=require('asse
    const eltie=world.npcs.find(n=>n.name==='Eltie');check(eltie,'Eltie placement');await D.world.around(eltie.x,eltie.y,eltie.z);world.player={x:eltie.x+1,y:eltie.y,z:eltie.z,hp:100,dir:2};world.placePet();
    let session=new BBTKStory.Session(world,eltie);let reply=await session.say('hi');check(reply.ok,reply.error);const greeting=reply.messages.join(' ');check((await session.say('help')).ok,'help');check((await session.say('yes')).ok,'accept');check(world.storageValue(50005)===1,'accepted storage');
    await session.say('help');await session.say('yes');check(world.storageValue(50005)===1,'blocked missing dex');
-   for(const s of D.species)world.seen.add(s.key);
+   for(const s of D.species){world.seen.add(s.key);world.storyState().defeated=world.story.defeated||{};world.story.defeated[s.key]=true;}
    for(let stage=2;stage<=5;stage++){await session.say('help');reply=await session.say('yes');check(reply.ok,reply.error);check(world.storageValue(50005)===stage,'Eltie stage '+stage);}
    const saved=JSON.parse(JSON.stringify(world.save()));world=new BBTKCore.World(D,saved);check(world.storageValue(50005)===5,'Lua progress save migration');
    D.originalScripts['rollback-fixture.lua']='function onCreatureSay(cid, type, msg) doPlayerRemoveMoney(cid,500); doPlayerSetStorageValue(cid,12345,99); missingLegacyAPI(); end';world.coins=25;session=new BBTKStory.Session(world,{...eltie,script:'rollback-fixture.lua'});reply=await session.say('yes');check(!reply.ok,'unsupported call must fail');check(world.coins===25&&world.storageValue(12345)===-1,'money/storage rollback');

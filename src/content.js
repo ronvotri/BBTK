@@ -1,0 +1,42 @@
+/* Original definitions are inputs to the local simulation, never server processes. */
+(function(root){
+ const key=root.BBTKCore.key;
+ function install(data,content){
+  data.content=content;
+  const species=Object.fromEntries(data.species.map(s=>[s.key,s]));
+  for(const s of data.species){s.dexBase=s.key;for(const move of s.moves)move.originalRule=content.moves[move.move.toLowerCase()]||null;}
+  data.extraSpecies=[];
+  for(const [key,form] of Object.entries(content.forms||{})){const base=species[form.base];if(!base)continue;data.extraSpecies.push({...base,key,name:form.name,sourceLook:form.look,dexBase:form.base,moves:base.moves.map(m=>({...m}))});}
+  const lee=species.hitmonlee;if(lee)data.extraSpecies.push({...lee,key:'tyrogue',name:'Tyrogue',id:236,hp:35,atk:35,def:35,spatk:35,spdef:35,sourceLook:627,dexBase:'tyrogue',type1:'fighting',type2:'none',moves:lee.moves.slice(0,6).map((m,i)=>({...m,lvl:Math.min(m.lvl,1+i*5)})),dex:{hm:'Headbutt',info:'Pokémon phần thưởng của thử thách Athena.',evolve:'Luyện tập để phát triển thành một võ sĩ.'}});
+  const add=(id,kind,name,extra={})=>{const art=content.images[id];if(!art)return;data.itemCatalog[id]={...data.itemCatalog[id],id:Number(id),kind,name:name||content.itemMetadata[id]?.name||String(id),src:art.src,...extra};};
+  for(const [id,rule]of Object.entries(content.ballRules||{}))add(id,'ball',({2147:'Pokéball',2642:'Great Ball',2645:'Super Ball',2146:'Ultra Ball',2644:'Safari Ball',12645:'Mega Ball',12646:'Master Ball'})[id],{ballRate:rule.ballrate,master:Number(id)===12646,oncatch:rule.oncatch,onfail:rule.onfail});
+  for(const [id,kind,name]of [[2269,'revive','Revive'],[2275,'medicine','Medicine'],[13097,'evolution','Sách tiến hóa'],[2361,'boost','Boost Stone'],[6569,'candy','Rare Candy'],[2331,'box','Hộp Pokémon'],[805,'bike','Xe đạp'],[803,'bike','Xe đạp'],[2120,'rope','Dây thừng'],[2148,'currency','Tiền lẻ'],[2152,'currency','Tiền xu'],[2160,'currency','Tiền trăm'],[13156,'evolution','Trade Item'],[13088,'rod','Old Rod'],[13089,'rod','Good Rod'],[13090,'rod','Super Rod'],[13091,'rod','Master Rod']])add(id,kind,name);
+  const stones=new Set(Object.values(content.evolution.stone).flatMap(r=>[r.item1,r.item2]).filter(n=>n>0));for(const id of stones)add(id,'evolution');
+  for(const id of [1994,1997,1999,2003])add(id,'bag',({1994:'Pokébag',1997:'Great Bag',1999:'Super Bag',2003:'Ultra Bag'})[id],{capacity:({1994:40,1997:60,1999:90,2003:120})[id]});
+  for(const [id,meta]of Object.entries(content.images))if(!data.itemCatalog[id])add(id,'material');for(const id of content.furnitureIds||[])add(id,'furniture');for(const id of [3924,3925,3926])add(id,'package','Kiện nội thất');
+  for(const [id,cost]of Object.entries(content.shopBuy||{}))if(data.itemCatalog[id])data.services.shop.buy[id]=cost;
+  data.services.shop.buy[13156]=12000;data.services.shop.buy[2361]=25000;Object.assign(data.itemCatalog[2361],{unlockStorage:50005,unlockValue:5});for(const [id,price]of [[13088,1000],[13089,5000],[13090,12000],[13091,50000]])data.services.shop.buy[id]=price;
+  for(const [k,items]of Object.entries(content.mapItems)){if(items.some(i=>i.sid>=2631&&i.sid<=2638||i.sid===12639||i.sid===12640)){const [x,y,z]=k.split(',').map(Number);if(!data.services.pcs.some(p=>p.x===x&&p.y===y&&p.z===z))data.services.pcs.push({id:'native-pc-'+k,name:'PC Pokémon',x,y,z});}}
+  content.paletteTerrain={};for(const [kind,cids]of Object.entries(content.terrain))for(const cid of cids)(content.paletteTerrain[cid]||(content.paletteTerrain[cid]=[])).push(kind);
+  return data;
+ }
+ const W=root.BBTKCore.World;
+ W.prototype.terrainAt=function(x,y,z){const base=this.tileAt(x,y,z),cid=Number(base?.art?.find(a=>a.startsWith('0:'))?.split(':')[1]);const kinds=this.data.content?.paletteTerrain[cid]||[];return kinds.includes('water')&&base.art.some(a=>this.data.content.bridgeClients?.includes(Number(a.split(':')[1])))?kinds.filter(k=>k!=='water'&&k!=='fishingWater'):kinds;};
+ const storageValue=W.prototype.storageValue;W.prototype.storageValue=function(id){if(this.data.content&&!Object.hasOwn(this.storyState().storage,id)){const s=this.data.species.find(s=>61000+s.id===Number(id));if(s)return this.dexUnlocked(s.key)?1:-1;}return storageValue.call(this,id);};
+ W.prototype.sourceDefinition=function(actor){return this.data.content?.monsterDefinitions?.[(actor.sourceName||actor.name||'').toLowerCase()];};
+ W.prototype.spawnLocal=function(name,level,position,options={}){
+  const species=this.catalog[String(name).toLowerCase()];if(!species||!this.canWalk(position.x,position.y,position.z)||this.occupiedNpc(position.x,position.y,position.z)||this.wild.some(w=>w.alive&&this.distance(w,position)===0))return null;
+  const l=Math.max(1,Math.min(100,Math.floor(level))),maxHp=Math.max(30,Math.min(280,Math.round((species.hp||45)*.72+(species.def||40)*.12+12)*(1+Math.max(0,l-10)*.012)));
+  const w={...position,name:species.key,_sourceReady:true,id:this.wild.reduce((m,w)=>Math.max(m,w.id),0)+1,level:l,maxHp,hp:maxHp,alive:true,fainted:false,homeX:position.x,homeY:position.y,respawn:Infinity,attackAt:0,stepAt:0,wanderAt:this.clock+1500,dir:2,...options};this.wild.push(w);return w;
+ };
+ W.prototype.nativeEffect=function(id,p=this.pet,duration=700){if(!this.data.content?.effects?.[id])return;this.nativeEffects=this.nativeEffects||[];this.nativeEffects.push({id:Number(id),x:p.x,y:p.y,z:p.z,born:this.clock,until:this.clock+duration});if(this.nativeEffects.length>40)this.nativeEffects.shift();};
+ const tick=W.prototype.tick;
+ W.prototype.tick=function(ms){
+  if(this.data.content&&!this._sourceMonsters){
+   this._sourceMonsters=true;const peace=new Set(this.data.content.peace);
+   for(const w of this.wild){if(w._sourceReady)continue;w._sourceReady=true;const def=this.sourceDefinition(w),look=def?.look,low=Math.max(1,Number(look?.legs)||1),high=Math.max(low,Number(look?.feet)||low);w.level=w.level||low+((w.x*31+w.y*17+w.z)%Math.max(1,high-low+1));w.peaceful=peace.has(w.name);w.sourceLook=Number(look?.type)||null;w.maxHp=Math.max(30,Math.min(280,Math.round(w.maxHp*(1+Math.max(0,w.level-10)*.012))));w.hp=w.maxHp;}
+  }
+  tick.call(this,ms);if(this.nativeEffects)this.nativeEffects=this.nativeEffects.filter(e=>e.until>this.clock);
+ };
+ root.BBTKContent={install};if(typeof module!=='undefined')module.exports=root.BBTKContent;
+})(typeof globalThis!=='undefined'?globalThis:this);

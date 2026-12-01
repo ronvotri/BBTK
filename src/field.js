@@ -22,6 +22,7 @@
   if(o.action){
    const id=K(o.x,o.y,o.z);this.fieldChanges()[id]=15000;this.actionUntil=this.clock+650;this.actionMove={target:true};
    this.fieldEffects=this.fieldEffects||[];this.fieldEffects.push({x:o.x,y:o.y,z:o.z,ability:o.action.ability,born:this.clock,until:this.clock+800});
+   if(o.action.ability==='Headbutt'&&this.spawnLocal){const level=this.team[this.active].level,list=level>=65?['scyther','butterfree','beedrill','primeape']:level>=30?['butterfree','beedrill','arbok','fearow','pidgeot','primeape']:['metapod','weedle','kakuna','mankey','ekans'],name=list[Math.min(list.length-1,Math.floor(this.random()*list.length))];let point=null;for(const [dx,dy]of [[0,0],[0,1],[1,0],[-1,0],[0,-1]]){const p={x:o.x+dx,y:o.y+dy,z:o.z};if(this.canWalk(p.x,p.y,p.z)&&this.distance(this.player,p)>0&&this.distance(this.pet,p)>0){point=p;break;}}if(point)this.spawnLocal(name,Math.max(1,level-5+Math.floor(this.random()*11)),point);}
    this.message(this.form().name+' dùng '+o.action.ability+'.');this.petOrder=null;
   }else if(!this.safe(this.player)&&!this.safe(this.pet))for(const wild of this.wild)if(wild.alive&&!wild.gym&&!this.safe(wild)&&this.distance(this.pet,wild)<=2&&this.lineOfSight(this.pet,wild)&&!wild.attackAt)wild.attackAt=this.clock+900;
  };

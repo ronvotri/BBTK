@@ -1,23 +1,32 @@
-# Giai đoạn chuyển phần còn lại của game gốc
+# Chuyển nguồn sang web — 0.1.0
 
-Checkpoint v0.0.12. Nguồn chỉ đọc: `D:/3rd bbtk lvl`. Chưa có đầy đủ gameplay/cốt truyện của game gốc trong web.
+Nguồn chỉ đọc: `D:/3rd bbtk lvl`. Giữ nguyên thư mục gốc và client online. Kho GitHub BBTK là nguồn phát triển web; số liệu dưới đây lấy từ exporter và các bộ kiểm tra trong repo.
 
-| Phần | Đã có trong web | Khoảng thiếu / bước tiếp |
-| --- | --- | --- |
-| Thế giới | Toàn bộ 1.153.893 ô OTBM, 16 tầng, 3.529 art, 3.097 spawn, 83 vị trí NPC và Eltie bổ sung | Các action đặc biệt, chốt nhiệm vụ và cửa phải kiểm tra từng nhánh; đủ map không có nghĩa đủ gameplay |
-| Pokémon | 151 loài, Idle/Walk/Attack/Shoot/Hurt, Ditto, KO-first catch | Nguồn có 564 XML monster; chưa chuyển hết biến thể, hệ số chiến đấu, hành vi và trang phục/trạng thái gốc |
-| Kỹ năng | Tối đa 6 active + 4 passive, cooldown theo Pokémon/save | Runtime chiến đấu mới, chưa đạt cân bằng/parity với toàn bộ skill Lua |
-| Other | Cut, Rock Smash theo HM từng loài; 1.332 đối tượng không gắn cờ nhiệm vụ; hiệu ứng 119/154, biến thành 6216/2257 rồi hồi 15 giây; đến điểm trống và lure | Surf/Fly/Ride/Dig/Headbutt chưa port. Không tự bỏ qua đối tượng có aid/uid |
-| Cầu thang/PC | Các floor-change đã import; cầu thang on-use 1386 ở nhà và PC trên lầu nhà/Oak | Các thang đặc biệt khác cần bám action Lua/aid, không suy diễn teleport |
-| NPC | Lua cục bộ, Eltie/Shiko/Brock đã thử nhánh; 26/28 lời chào chạy trong audit cũ | 31 file Lua NPC trong thư mục nguồn, 30 được map importer tham chiếu; lời chào không chứng minh mọi nhánh chạy. heal/direction dùng adapter/không phải hội thoại |
-| Items/kinh tế | Túi riêng, 6 ô nhanh, 4 ball, 5 potion, Mark mua/bán, loot journal, PC trữ Pokémon | Những item không có tác dụng đã triển khai chưa được quảng cáo là dùng được; cần chuyển medicine/revive/boost/form từng nhóm |
-| Cốt truyện | 4 quest chain/7 mission metadata; một số nhánh đã có kiểm tra | Elite Four/Athena thiếu liên kết NPC trong nguồn cũ; cần phục dựng có chủ đích, không đánh dấu hoàn thành sẵn |
+| Nhóm | Đã chuyển / cách hoạt động |
+| --- | --- |
+| Thế giới | 1.153.893 ô, 16 tầng, 1.990 chunk, 3.097 spawn. Giữ tọa độ, floor-change, art và NPC gốc; bổ sung Eltie và 12 NPC phục dựng. |
+| Monster | 564 XML được lưu tư liệu; registry có 378 định nghĩa (gồm các khoảng level), 185 XML không được đăng ký. Chỉ có 151 bộ stats gốc hoàn chỉnh, không phải 564 loài hoạt động. Biến thể kế thừa stats/moves loài nền và dùng native outfit; Tyrogue phần thưởng được phục dựng riêng. |
+| Hình ảnh | 203 effect, 451 outfit, native item art/flags, sprite PMD năm trạng thái cho 151 loài. Bộ native nạp khi dùng và cache có giới hạn. |
+| Lua và đăng ký | Lưu 157 script, 36 action registration, 234 movement registration, 852 đồ vật aid/uid và 264 block move. Đây là đầu vào/tham chiếu; runtime JS triển khai hành vi offline, không tự chạy nguyên TFS. |
+| Di chuyển | Surf, Fly, Ride, Dive theo nhiệm vụ, Flash, Blink cho pet, Control Mind, rope, rods, Dig/Headbutt, Cut/Rock Smash, cửa có điều kiện, thang, PC và console. Giữ chống đi chéo xuyên góc, không cho pet/wild dùng ô bay ảo của người chơi. |
+| Items/NPC | Tiến hóa, Trade Item, revive/medicine, Boost cap50 sau Eltie, Candy +1 cấp, hộp theo hệ, đồ nội thất đóng gói có thuộc tính, xe đạp, outfit, biệt danh/đổi tên move, Casino, Safari, Mark/Flint, PC. Giao dịch lỗi khôi phục trạng thái. |
+| Cốt truyện | Oak, Eltie, Shiko, gym gốc và Lance/Bruno/Agatha/Lorelei–Jimmy/Athena. Rương thật giữ uid/level/stage, thưởng một lần; vòng đấu Coliseum 10 đợt lưu tiếp. |
 
-Thứ tự triển khai tiếp:
+## Chỗ phục dựng và điều chỉnh có chủ đích
 
-1. Action bản đồ: nhóm di chuyển Surf/Fly/Ride/Dig và điều kiện HM; test tuyến đi/về, save đang ở trạng thái đặc biệt, map gate và đồ vật aid/uid.
-2. Dịch vụ/tiến hóa: medicine, revive, evolution/boost, dạng Pokémon, mỗi nhóm có save migration và chống nhân đôi item.
-3. Đối chiếu monster/skill theo vùng: biến thể, hiệu ứng trạng thái và AI; giữ ngân sách 6 active/10 tổng do chủ dự án chọn, lập bảng khác biệt với bản gốc.
-4. Chạy từng quest chain từ đầu đến cuối bằng save riêng, kiểm tra NPC thiếu, map gate, reward một lần, rồi mới mở vùng/cốt truyện tương ứng.
+Nguồn cũ có door Crystal Onix/Dark Abra trỏ tới tọa độ không tồn tại và không có placement cửa đó trong map. Elite Four/Athena thiếu NPC/script liên kết. Web phục dựng NPC ở nền đi được, có chỗ đứng tiếp cận, mở các trận Crystal Onix/Dark Abra trực tiếp tại NPC; không quảng cáo các tọa độ hỏng là vùng chơi được. Đội hình sáu võ sĩ, duel Helix/Shiko và Tyrogue dùng cấu hình local trong `src/campaign.js`/`src/content.js`.
 
-Kiểm kê có SHA-256 từng file tại `docs/generated/source-port.json`. Tái tạo: `python tools/audit-source-port.py "D:/3rd bbtk lvl"`. Đây là danh sách đầu vào và khoảng thiếu, không phải chứng nhận đã chuyển toàn bộ code.
+Sửa nhánh Helix bị `itemid >= 0` làm return trước mọi hội thoại, tên ball viết sai, heal.lua thiếu town ở tọa độ NPC, Casino thiếu tiền và slot tên chiêu Videl. Các bản sửa nằm trong adapter, không ghi đè nguồn D:.
+
+Chuyển thiết kế chiến đấu sang sáu active + bốn passive theo yêu cầu chủ dự án; cooldown, sát thương, status và phần thưởng được cân bằng cho chơi đơn. Không chạy nguyên mọi hàm `doDamage*`/summon/địa hình của TFS. Rare Candy tăng một cấp thay vì gian lận tăng hàng trăm cấp. Boost tối đa50. Trade evolution được nối bằng Trade Item. Giá món bổ sung ở Mark chặn vòng mua rẻ/bán đắt với Flint. Nguồn `shiny.lua` không sinh shiny thực tế; không thêm tỉ lệ shiny giả.
+
+## Kiểm chứng
+
+- `tests/content.cjs`: registry/effect, tiến hóa/save, hồi sinh/chữa, Boost, Surf/Fly/Dive, Blink/Control Mind, fishing, nhiệm vụ/rương trên map thật; 100 Dark Abra, thưởng Elite Four/Athena một lần; nội thất thu hồi và đấu trường mười đợt có reload.
+- `tests/npc-content-browser.cjs`: lời chào/các lượt chung của 27 script; nhánh thật Bill, Helix, Suny, Videl, Flint, Casino, Rye, Mite, Safari; chặn giao dịch thiếu tiền và giữ thứ hạng Elite khi đổi hệ.
+- Browser suite cũ giữ kiểm tra Eltie/Shiko/Brock, ball success/failure, PC overflow, Mark, loot, HUD sáu ô, mobile/zoom và reload mất mạng. `tests/content-browser.cjs` kiểm tra Other giữ/chạm, bay, native portrait và effect.
+- `tests/balance.cjs` chạy tick/cast/AI thật, không chỉ so công thức. Kết quả và phạm vi scenario: `docs/generated/balance-trials.json`.
+
+Phạm vi tự động không phải chứng nhận đã đi bộ hết mọi tuyến map, thử mọi tổ hợp 264 chiêu, mọi nhánh hội thoại và mọi thiết bị. Không đưa database/tài khoản, máy chủ, admin, login, shop trả phí hoặc PvP vào game offline. XML không có registry/stats và tọa độ thiếu trong bản gốc vẫn là dữ liệu tham chiếu; không đánh dấu chúng đã chơi được.
+
+Tái tạo: `python tools/export-content.py "D:/3rd bbtk lvl"`, `python tools/export-field.py "D:/3rd bbtk lvl"`, `npm test`. Metadata import tại `docs/generated/content-import.json`; kiểm kê SHA-256 gốc tại `docs/generated/source-port.json`.

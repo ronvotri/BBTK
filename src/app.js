@@ -6,6 +6,9 @@ const STORAGE='pokebbtk-standalone-v001';let saved=null;
 try{saved=JSON.parse(localStorage.getItem(STORAGE)||'null');}catch{}
 let world=new BBTKCore.World(D,saved),atlases=[],portraitCache={},keys=new Set(),paused=false,last=0,walkAt=0,uiAt=0,saveAt=0,selectedDex='pikachu';
 const spriteImages={},motion=new BBTKMotion.Motion();let viewPlayer={...world.player},trainerImage=null;
+const pmdUsage=new Map();
+function pmdImage(id,name){const key=id+':'+name;const meta=D.pkmsvvSprites?.[id]?.[name];if(!meta)return null;pmdUsage.set(key,performance.now());if(spriteImages[key])return spriteImages[key];const im=new Image();spriteImages[key]=im;im.onload=()=>{teamSignature='';if(document.body.dataset.ready==='true'){if($('dex').open){for(const node of $('dexList').querySelectorAll('[data-dexid="'+id+'"] img'))node.src=portrait(D.species.find(s=>s.id===Number(id)));if(world.catalog[selectedDex]?.id===Number(id)){$('dexDetail').querySelector('img')?.setAttribute('src',portrait(world.catalog[selectedDex]));}}if($('partyDialog').open)for(const button of $('partyList').children){const member=world.team[Number(button.dataset.member)];if(member&&world.catalog[member.key].id===Number(id))button.querySelector('img').src=portrait(world.catalog[member.key]);}}};im.onerror=()=>{delete spriteImages[key];};im.src=meta.src;return im;}
+let spritePruneAt=0;function pruneSprites(){if(performance.now()<spritePruneAt)return;spritePruneAt=performance.now()+10000;const ids=new Set(world.team.map(m=>world.catalog[m.key].id));for(const w of world.wild)if((w.alive||world.isCatchable(w))&&world.distance(world.player,w)<24)ids.add(world.catalog[w.name].id);for(const [key,lastUsed]of pmdUsage)if(!ids.has(Number(key.split(':')[0]))&&performance.now()-lastUsed>60000){delete spriteImages[key];pmdUsage.delete(key);}}
 const canvas=$('map'),ctx=canvas.getContext('2d');let width=0,height=0,zoom=2,centerX=0,centerY=0;
 function image(key){
   if(!key)return '';
@@ -14,12 +17,12 @@ function image(key){
   const c=document.createElement('canvas');c.width=m.w;c.height=m.h;c.getContext('2d').drawImage(atlases[m.atlas],m.x,m.y,m.w,m.h,0,0,m.w,m.h);
   return portraitCache[key]=c.toDataURL('image/png');
 }
-function art(key,x,y){const m=D.images[key];if(!m)return;const im=m.src?spriteImages['art:'+key]:atlases[m.atlas];if(!im)return;ctx.save();ctx.setTransform(1,0,0,1,0,0);const dx=Math.round((x+32-m.w-m.dx)*zoom),dy=Math.round((y+32-m.h-m.dy)*zoom),w=Math.round(m.w*zoom),h=Math.round(m.h*zoom);if(m.src)ctx.drawImage(im,dx,dy,w,h);else ctx.drawImage(im,m.x,m.y,m.w,m.h,dx,dy,w,h);ctx.restore();}
+function art(key,x,y){if(key?.startsWith('native:')){drawNativeArt(key.split(':')[1],x,y);return;}const m=D.images[key];if(!m)return;const im=m.src?spriteImages['art:'+key]:atlases[m.atlas];if(!im)return;ctx.save();ctx.setTransform(1,0,0,1,0,0);const dx=Math.round((x+32-m.w-m.dx)*zoom),dy=Math.round((y+32-m.h-m.dy)*zoom),w=Math.round(m.w*zoom),h=Math.round(m.h*zoom);if(m.src)ctx.drawImage(im,dx,dy,w,h);else ctx.drawImage(im,m.x,m.y,m.w,m.h,dx,dy,w,h);ctx.restore();}
 function screen(x,y,z=world.player.z){const offset=z-world.player.z;return [Math.round(((x+offset-viewPlayer.x)*32+centerX)*zoom)/zoom,Math.round(((y+offset-viewPlayer.y)*32+centerY)*zoom)/zoom];}
 function portrait(species){
   const key='pmd:'+species.id;if(portraitCache[key])return portraitCache[key];
-  const meta=D.pkmsvvSprites?.[species.id]?.Idle,im=spriteImages[species.id+':Idle'];
-  if(!meta||!im)return image(species.portrait);
+  const meta=D.pkmsvvSprites?.[species.id]?.Idle,im=pmdImage(species.id,'Idle');
+  if(!meta||!im?.complete||!im.naturalWidth)return image(species.portrait);
   const c=document.createElement('canvas');c.width=64;c.height=64;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
   const scale=Math.min(1.8,54/Math.max(meta.ay,24));g.drawImage(im,0,0,meta.w,meta.h,32-meta.ax*scale,57-meta.ay*scale,meta.w*scale,meta.h*scale);
   return portraitCache[key]=c.toDataURL('image/png');
@@ -30,16 +33,17 @@ function drawCreature(position,species,label,hp,color,selected=false,id='player'
   if(species){ctx.fillStyle='rgba(6,16,28,.25)';ctx.beginPath();ctx.ellipse(x+16,y+28,13,4,0,0,Math.PI*2);ctx.fill();}
   if(selected){ctx.strokeStyle='#efc976';ctx.lineWidth=2;ctx.strokeRect(x+1,y+1,30,30);}
   const animations=species&&D.pkmsvvSprites?.[species.id];
-  if(animations){
+  const nativeLook=species?.sourceLook||(id==='player'?world.trainerOutfit?.():null);
+  if(nativeLook&&drawNativeCreature(nativeLook,x,y,position,smooth.moving)){}else if(animations){
     let name=position.fainted?'Hurt':smooth.moving?'Walk':'Idle';
     if(id==='pet'&&world.actionUntil>world.clock)name=world.actionMove?.target?'Attack':'Shoot';
     if(!position.fainted&&id.startsWith('wild:')&&position.actionUntil>world.clock)name='Attack';
     if(position.hurtUntil>world.clock)name='Hurt';
     if(!animations[name])name='Idle';
-    const meta=animations[name],im=spriteImages[species.id+':'+name],frame=position.fainted?0:BBTKMotion.frameAt(meta,world.clock);
+    const meta=animations[name],im=pmdImage(species.id,name),frame=position.fainted?0:BBTKMotion.frameAt(meta,world.clock);
     const direction=position.facing8??[4,2,0,6][position.dir??2],row=Math.min(direction,meta.r-1);
     const scale=meta.ay>36?(36+.4*(meta.ay-36))/meta.ay:1;
-    if(im){if(position.fainted){ctx.save();ctx.globalAlpha=.86;ctx.translate(x+16,y+22);ctx.rotate(Math.PI/2);ctx.drawImage(im,frame*meta.w,row*meta.h,meta.w,meta.h,-meta.w*scale/2,-meta.h*scale/2,meta.w*scale,meta.h*scale);ctx.restore();}else ctx.drawImage(im,frame*meta.w,row*meta.h,meta.w,meta.h,x+16-meta.ax*scale,y+30-meta.ay*scale,meta.w*scale,meta.h*scale);}
+    if(im?.complete&&im.naturalWidth){if(position.fainted){ctx.save();ctx.globalAlpha=.86;ctx.translate(x+16,y+22);ctx.rotate(Math.PI/2);ctx.drawImage(im,frame*meta.w,row*meta.h,meta.w,meta.h,-meta.w*scale/2,-meta.h*scale/2,meta.w*scale,meta.h*scale);ctx.restore();}else ctx.drawImage(im,frame*meta.w,row*meta.h,meta.w,meta.h,x+16-meta.ax*scale,y+30-meta.ay*scale,meta.w*scale,meta.h*scale);}
   }else if(key)art(key,x,y);else if(species?.portrait)art(species.portrait,x,y);else if(trainerImage){
     const meta=D.trainerSheet,frame=smooth.moving&&meta.n>1?1+Math.floor(world.clock/125)%(meta.n-1):0;
     ctx.drawImage(trainerImage,frame*meta.w,(position.dir??2)*meta.h,meta.w,meta.h,x+32-meta.w,y+32-meta.h,meta.w,meta.h);
@@ -58,7 +62,7 @@ function draw(){
     const offset=floor-p.z,depth=[];
     for(let y=p.y-offset-ry;y<=p.y-offset+ry;y++)for(let x=p.x-offset-rx;x<=p.x-offset+rx;x++){
       const tile=world.tileAt(x,y,floor);if(!tile)continue;const [sx,sy]=screen(x,y,floor);
-      tile.art.forEach((key,index)=>{if(!D.images[key])return;if(D.images[key].ground)art(key,sx,sy);else depth.push({y:y*32+31,x,order:index,draw:()=>art(key,sx,sy)});});
+      tile.art.forEach((key,index)=>{if(!D.images[key]&&!key.startsWith('native:'))return;if(D.images[key]?.ground||key.startsWith('native:')&&D.content?.images[key.split(':')[1]]?.ground)art(key,sx,sy);else depth.push({y:y*32+31,x,order:index,draw:()=>art(key,sx,sy)});});
     }
     const addCreature=(actor,species,label,hp,color,selected,id)=>{const pos=actor.fainted?actor:id==='player'?viewPlayer:motion.sample(id,actor,world.clock);depth.push({y:pos.y*32+31,x:pos.x,order:100,draw:()=>drawCreature(actor,species,label,hp,color,selected,id,muted)});};
     for(const c of world.wild)if((c.alive||world.isCatchable(c))&&c.z===floor&&Math.abs(c.x+offset-p.x)<=rx+2&&Math.abs(c.y+offset-p.y)<=ry+2)addCreature(c,world.catalog[c.name],world.catalog[c.name].name,world.hpPercent(c),'#d58b80',!muted&&world.target===c,'wild:'+c.id);
@@ -109,7 +113,7 @@ function dexList(){
   const query=$('dexSearch').value.toLowerCase().trim(),type=$('dexType').value;
   const found=D.species.filter(s=>($('dexFound').getAttribute('aria-pressed')!=='true'||world.dexUnlocked(s.key))&&(!type||(world.dexUnlocked(s.key)&&(s.type1===type||s.type2===type)))&&(!query||(world.dexUnlocked(s.key)&&s.key.includes(query))||String(s.id)===query.replace('#','')));
   $('dexCount').textContent=`${D.species.filter(s=>world.dexUnlocked(s.key)).length} / 151 đã mở`;$('dexList').innerHTML='';
-  for(const s of found){const b=document.createElement('button');b.innerHTML=world.dexUnlocked(s.key)?`<img class="portrait" src="${portrait(s)}" alt=""><span>#${String(s.id).padStart(3,'0')}<br>${escape(s.name)}</span>`:`<span class="lockedPortrait">?</span><span>#${String(s.id).padStart(3,'0')}<br>Chưa mở</span>`;b.onclick=()=>dexDetail(s.key);$('dexList').append(b);}
+  for(const s of found){const b=document.createElement('button');b.dataset.dexid=s.id;b.innerHTML=world.dexUnlocked(s.key)?`<img class="portrait" src="${portrait(s)}" alt=""><span>#${String(s.id).padStart(3,'0')}<br>${escape(s.name)}</span>`:`<span class="lockedPortrait">?</span><span>#${String(s.id).padStart(3,'0')}<br>Chưa mở</span>`;b.onclick=()=>dexDetail(s.key);$('dexList').append(b);}
   if(found.length)dexDetail(found.some(s=>s.key===selectedDex)?selectedDex:found[0].key);else $('dexDetail').textContent='Không có kết quả. Hãy thử tên hoặc hệ khác.';
 }
 function dexDetail(key){
@@ -131,7 +135,7 @@ function frame(now){
     finishTownNavigation();finishPcNavigation();
     if(now>saveAt){saveAt=now+5000;save();}
   }
-  draw();if(now>uiAt){uiAt=now+100;renderUI();}requestAnimationFrame(frame);
+  pruneSprites();draw();if(now>uiAt){uiAt=now+100;renderUI();}requestAnimationFrame(frame);
 }
 document.addEventListener('keydown',e=>{
   if(paused){if(e.key==='Escape'){e.preventDefault();if($('npcDialog').open)closeNpc();else if($('shopDialog').open)closeShop();else if($('pcDialog').open)closePC();else if($('dex').open)closeDex();else if($('partyDialog').open)closeParty();else if($('pokemonInfo').open)closePokemonInfo();else if($('bagDialog').open)closeBag();else if($('itemPicker').open)closeItemPicker();else if($('worldMap').open)closeWorldMap();else closeMobileMenu();}return;}
@@ -145,7 +149,11 @@ document.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 window.addEventListener('blur',()=>keys.clear());window.addEventListener('beforeunload',()=>save());window.addEventListener('resize',resize);
 canvas.addEventListener('click',e=>{
   if(paused)return;const r=canvas.getBoundingClientRect(),x=Math.floor((((e.clientX-r.left)*canvas.width/r.width)/zoom-centerX)/32+viewPlayer.x),y=Math.floor((((e.clientY-r.top)*canvas.height/r.height)/zoom-centerY)/32+viewPlayer.y);
-  if(otherArmed){world.orderPet(x,y);otherArmed=false;save();renderUI();return;}
+  if(otherArmed){executeOther(x,y);otherArmed=false;save();renderUI();return;}
+  if(world.placingFurniture){world.placeFurniture(world.placingFurniture,{x,y,z:world.player.z});save();renderUI();return;}
+  if(world.ropeArmed){world.ropeArmed=false;world.useRope({x,y,z:world.player.z});renderUI();return;}
+  if(world.fishingRod){world.fishAt(x,y);save();renderUI();return;}
+  const action=world.mapActionAt(x,y);if(action&&action.binding.value!=='computer.lua'){navigateMapAction(action);return;}
   if(world.useStairAt(x,y)){return;}
   if(armedBallSlot!==null){const target=world.wild.find(w=>(w.alive||world.isCatchable(w))&&w.x===x&&w.y===y&&w.z===world.player.z);if(target){if(target.alive){world.message('Pokémon còn tỉnh. Hãy đánh xỉu trước khi ném bóng.');renderUI();return;}world.selectTarget(target.id);const ballId=world.itemsState().quickSlots[armedBallSlot],before=world.itemCount(ballId);world.useQuickItem(armedBallSlot);if(world.itemCount(ballId)<before)armedBallSlot=null;save();renderUI();}else world.message('Chạm Pokémon đã xỉu để ném bóng.');return;}
   if(world.summoned&&x===world.pet.x&&y===world.pet.y){openPokemonInfo();return;}
@@ -179,7 +187,7 @@ for(const [key,meta]of Object.entries(D.catchEffects||{}))sheetPromises.push(new
 for(const [key,meta]of Object.entries(D.images))if(meta.src)sheetPromises.push(new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{spriteImages['art:'+key]=im;resolve();};im.onerror=reject;im.src=meta.src;}));
 for(const npc of D.npcs||[])sheetPromises.push(new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{spriteImages['npc:'+npc.id]=im;resolve();};im.onerror=reject;im.src=npc.src;}));
 if(D.trainerSheet)sheetPromises.push(new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{trainerImage=im;resolve();};im.onerror=reject;im.src=D.trainerSheet.src;}));
-for(const [dex,animations] of Object.entries(D.pkmsvvSprites||{}))for(const [name,meta]of Object.entries(animations))sheetPromises.push(new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{spriteImages[dex+':'+name]=im;resolve();};im.onerror=reject;im.src=meta.src;}));
+for(const [dex,animations] of Object.entries(D.pkmsvvSprites||{}))if(world.team.some(member=>world.catalog[member.key].id===Number(dex)))for(const [name,meta]of Object.entries(animations))sheetPromises.push(new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{spriteImages[dex+':'+name]=im;resolve();};im.onerror=reject;im.src=meta.src;}));
 Promise.all([Promise.all(sheetPromises),Promise.all(D.atlases.map(src=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=src;})))]).then(([,images])=>{
   atlases=images;for(const [key,label]of Object.entries(TYPE)){const o=document.createElement('option');o.value=key;o.textContent=label;$('dexType').append(o);}
   resize();renderUI();$('loading').remove();document.body.dataset.ready='true';

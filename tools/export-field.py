@@ -14,7 +14,7 @@ for ck,encoded in p['chunks'].items():
 def walk(x,y,z):
     index=cells.get(f'{x},{y},{z}');return index is not None and bool(p['palette'][index][1]&1)
 result={'actions':{},'images':{},'targets':{},'stairs':{}}
-for sid,to,ability,effect in [(2767,6216,'Cut',119),(1285,2257,'Rock Smash',154)]:
+for sid,to,ability,effect in [(2767,6216,'Cut',119),(1285,2257,'Rock Smash',154),(2707,12882,'Headbutt',154),(468,469,'Dig',154),(481,482,'Dig',154),(483,484,'Dig',154)]:
     cid=s['ids'][sid];to_cid=s['ids'][to];key=s['art'](to_cid);meta=s['images'][key].copy();im=s['slots'][meta.pop('slot')]
     outkey=f'field:{to}';meta['src']=s['uri'](im);result['images'][outkey]=meta
     result['actions'][str(cid)]={'ability':ability,'serverId':sid,'replacement':outkey,'replacementId':to,'effect':effect}
@@ -48,7 +48,7 @@ for raw,children in tree[1][0][1]:
             if dest:result['stairs'][k]={'destination':dest,'serverId':sid}
 
 result['effects']={}
-for ability,server_id in [('Cut',119),('Rock Smash',154)]:
+for ability,server_id in [('Cut',119),('Rock Smash',154),('Headbutt',154),('Dig',154)]:
     thing=s['things'][2][server_id+1];w,h=thing['w'],thing['h'];sheet=s['Image'].new('RGBA',(w*32*thing['frames'],h*32))
     for frame in range(thing['frames']):
         for layer in range(thing['layers']):

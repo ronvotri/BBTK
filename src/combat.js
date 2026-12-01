@@ -82,7 +82,7 @@
   this.cooldowns=this.combatBank();const member=this.team[this.active],before=member.hp;
   for(const w of this.wild)if(w.slowUntil>this.clock&&w.stepAt<=this.clock)w.stepAt=this.clock+500;
   originalTick.call(this,ms);
-  if(member.hp<before&&member.hp>0){const reduction=this.passiveStats().guard+(this.guardUntil>this.clock&&this.guardMember===this.active? .20:0);member.hp=Math.min(before,member.hp+(before-member.hp)*Math.min(.30,reduction));}
+  if(!this.data.content&&member.hp<before&&member.hp>0){const reduction=this.passiveStats().guard+(this.guardUntil>this.clock&&this.guardMember===this.active? .20:0);member.hp=Math.min(before,member.hp+(before-member.hp)*Math.min(.30,reduction));}
  };
  W.prototype.save=function(){
   this.combatBank();const s=originalSave.call(this);
