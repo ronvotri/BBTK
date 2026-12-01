@@ -21,7 +21,7 @@ function image(key){
 // Isolate atlas rectangles before scaling: GPU sampling must not read adjacent sprites.
 const artCrops=new Map();
 function artSprite(key){const meta=D.images[key];if(!meta)return null;if(meta.src)return spriteImages['art:'+key];let c=artCrops.get(key);if(c)return c;const source=atlases[meta.atlas];if(!source)return null;c=document.createElement('canvas');c.width=meta.w;c.height=meta.h;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(source,meta.x,meta.y,meta.w,meta.h,0,0,meta.w,meta.h);artCrops.set(key,c);if(artCrops.size>384)artCrops.delete(artCrops.keys().next().value);return c;}
-function art(key,x,y){if(key?.startsWith('native:')){drawNativeArt(key.split(':')[1],x,y);return;}const m=D.images[key],im=artSprite(key);if(!m||!im)return;ctx.save();ctx.setTransform(1,0,0,1,0,0);const left=(x+32-m.w-m.dx)*zoom,top=(y+32-m.h-m.dy)*zoom,dx=Math.round(left),dy=Math.round(top),w=Math.round(left+m.w*zoom)-dx,h=Math.round(top+m.h*zoom)-dy;ctx.drawImage(im,dx,dy,w+(m.ground?1:0),h+(m.ground?1:0));ctx.restore();}
+function art(key,x,y,tileX=0,tileY=0,tileZ=world.player.z){if(drawAnimatedWorldArt(key,x,y,tileX,tileY,tileZ))return;if(key?.startsWith('native:')){drawNativeArt(key.split(':')[1],x,y);return;}const m=D.images[key],im=artSprite(key);if(!m||!im)return;ctx.save();ctx.setTransform(1,0,0,1,0,0);const left=(x+32-m.w-m.dx)*zoom,top=(y+32-m.h-m.dy)*zoom,dx=Math.round(left),dy=Math.round(top),w=Math.round(left+m.w*zoom)-dx,h=Math.round(top+m.h*zoom)-dy;ctx.drawImage(im,dx,dy,w+(m.ground?1:0),h+(m.ground?1:0));ctx.restore();}
 function tileScreen(x,y,z=world.player.z){const offset=z-world.player.z;return [(x+offset-viewPlayer.x)*32+centerX,(y+offset-viewPlayer.y)*32+centerY];}
 function screen(x,y,z=world.player.z){const offset=z-world.player.z;return [Math.round(((x+offset-viewPlayer.x)*32+centerX)*zoom)/zoom,Math.round(((y+offset-viewPlayer.y)*32+centerY)*zoom)/zoom];}
 function portrait(species){
@@ -70,7 +70,7 @@ function draw(){
     const offset=floor-p.z,depth=[];
     for(let y=p.y-offset-ry;y<=p.y-offset+ry;y++)for(let x=p.x-offset-rx;x<=p.x-offset+rx;x++){
       const tile=world.tileAt(x,y,floor);if(!tile)continue;const [sx,sy]=tileScreen(x,y,floor);
-      tile.art.forEach((key,index)=>{if(!D.images[key]&&!key.startsWith('native:'))return;if(D.images[key]?.ground||key.startsWith('native:')&&D.content?.images[key.split(':')[1]]?.ground)art(key,sx,sy);else depth.push({y:y*32+31,x,order:index,draw:()=>art(key,sx,sy)});});
+      tile.art.forEach((key,index)=>{if(!D.images[key]&&!key.startsWith('native:'))return;if(D.images[key]?.ground||key.startsWith('native:')&&D.content?.images[key.split(':')[1]]?.ground)art(key,sx,sy,x,y,floor);else depth.push({y:y*32+31,x,order:index,draw:()=>art(key,sx,sy,x,y,floor)});});
     }
     const addCreature=(actor,species,label,hp,color,selected,id)=>{const pos=actor.fainted?actor:id==='player'?viewPlayer:motion.sample(id,actor,world.clock);depth.push({y:pos.y*32+31,x:pos.x,order:100,draw:()=>drawCreature(actor,species,label,hp,color,selected,id,muted)});};
     for(const c of world.wild)if((c.alive||world.isCatchable(c))&&c.z===floor&&Math.abs(c.x+offset-p.x)<=rx+2&&Math.abs(c.y+offset-p.y)<=ry+2)addCreature(c,world.catalog[c.name],world.catalog[c.name].name,world.hpPercent(c),'#d58b80',!muted&&world.target===c,'wild:'+c.id);

@@ -1,6 +1,6 @@
 # Native animation inventory v1 — asset branch
 
-This is an extraction checkpoint, **not runtime integration or skill parity**. No new native bundle is loaded or precached by the production build yet. Keep gameplay work on its own branch and reconcile with latest main before integration. Original binaries stay local; D:/3rd bbtk lvl was read only throughout.
+Original section below records extraction0.1.24. **Current0.1.25 integration loads item/outfit packs**, as documented in NATIVE-WORLD-ANIMATION.md. Projectile art/timelines remain separate; this is not full skill parity. Keep gameplay work on its own branch and reconcile with latest main before integration. Original binaries stay local; D:/3rd bbtk lvl was read only throughout.
 
 ## Reproduce and verify
 

@@ -1,6 +1,12 @@
-# BBTK web — checkpoint 0.1.24
+# BBTK web — checkpoint 0.1.25
 
 Repo `ronvotri/BBTK`, branch main, Cloudflare project `bbtk-web`, URL https://bbtk-web.pages.dev/. Thư mục nguồn game cũ `D:/3rd bbtk lvl` chỉ đọc; không sửa client online. Chủ dự án đã cho phép push source/assets công khai và deploy bằng tài khoản ronvotri Primary; không lưu token trong code.
+
+## Checkpoint 0.1.25 — native world/NPC animation
+
+Phản hồi chủ dự án áp dụng toàn bộ animation, hồ cá chỉ là ví dụ. Nhánh nhập asset `feature/native-animation-metadata` riêng, [PR #3](https://github.com/ronvotri/BBTK/pull/3) qua CI #48; runtime `feature/native-world-animation`. Đã nối258 animated item IDs (223 map +35 interactive/furniture),473 native look khả dụng,87 có AnimateAlways. Tất cả83 placement NPC có source sheet,22 outfit trước đây thiếu được bổ sung. Aquarium10129 có13 frame. NPC dùng nguồn XML speed/walkinterval, speed0 không đi; offline cap quanh nhà1 ô và dừng khi người chơi đến gần. Không bịa idle cho walk-only/Oak, không ép animation lên frame tĩnh. Xem [NATIVE-WORLD-ANIMATION.md](NATIVE-WORLD-ANIMATION.md) và `docs/generated/native-world-coverage.json`.
+
+Item/outfit pack hiện được nạp trong bootstrap và precache hashed offline; projectile pack chưa nạp. Cache64 sheet/16MiB,192 crop/8MiB; giải phóng ảnh/canvas khi loại. Preserve nguyên save/control/Other/catch/loading. Mapping skill giữ215/264, còn49; projectile pending75 rules, helper pending76 vẫn còn. Không dùng số file/khung để khẳng định toàn bộ game hoàn thiện. Kiểm thử native pixels và NPC walk/idle/offline thực tế qua browser; chưa thử điện thoại vật lý. Ghi CI/deploy theo head thực tế khi phát hành.
 
 ## Checkpoint Codex local 0.1.24 — 2026-12-01
 
