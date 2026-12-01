@@ -3,10 +3,12 @@
  const W=root.BBTKCore.World,tick=W.prototype.tick,catchTarget=W.prototype.catchTarget;
  W.prototype.isShiny=function(actor){return !!actor&&(actor.shiny===true||actor.variant==='shiny'||/^shiny[ _-]/i.test(actor.name)||this.catalog[actor.name]?.shiny===true);};
  W.prototype.detectShiny=function(){return this.wild.find(a=>a.alive&&this.isShiny(a)&&this.distance(this.player,a)<=14)||null;};
- W.prototype.setAutoAttack=function(enabled){
+ W.prototype.setAutoAttack=function(enabled,{keepTarget=false}={}){
   this.autoAttack=!!enabled;
   const shiny=this.autoAttack&&this.detectShiny();if(shiny){this.autoAttack=false;this.cancelTarget();this.message('Phát hiện Shiny! Đã dừng tự đánh để bạn xử lý.');return false;}
-  if(!enabled){this.cancelTarget();this.message('Đã tắt tự đánh.');}return this.autoAttack;
+  if(!enabled){if(keepTarget)this.pendingCast=null;else this.cancelTarget();this.message('Đã tắt tự đánh.');}
+  else this.petOrder=null; // Explicitly resuming auto combat exits a held Other order.
+  return this.autoAttack;
  };
  W.prototype.tick=function(ms){
   // Check before pet/basic/pending casts: not even one further automatic hit on detection.

@@ -6,5 +6,23 @@ let w=fixture();assert(!w.orderPet(7,5));assert(!w.canWalk(7,5,7));w.team[0].key
 let saved=JSON.parse(JSON.stringify(w.save()));w=fixture(saved);assert(w.canWalk(7,5,7));for(let i=0;i<64;i++)w.tick(250);assert(!w.canWalk(7,5,7),'Field object never regrows');
 w=fixture();assert(w.orderPet(9,7));for(let i=0;i<30;i++)w.tick(250);assert.equal(w.pet.x,9);assert.equal(w.pet.y,7);const at={...w.pet};w.tick(250);assert.equal(w.pet.x,at.x);assert.equal(w.pet.y,at.y);w.wild.push({x:10,y:7,z:7,alive:true,attackAt:0,homeX:10,homeY:7,hp:50,maxHp:50,wanderAt:Infinity,stepAt:Infinity,name:'pikachu'});w.tick(16);assert(w.wild[0].attackAt>0,'Order does not lure');w.cancelTarget();assert(!w.petOrder);
 w=fixture();w.team[0].key='machop';const rockId=Object.keys(field.actions).find(k=>field.actions[k].ability==='Rock Smash');w.data.fieldActions.targets['7,5,7'].clientId=rockId;assert(w.orderPet(7,5));for(let i=0;i<16;i++)w.tick(250);assert(w.canWalk(7,5,7));
+// A field order holds the companion without erasing the selected enemy.
+// Verify manual and auto combat transitions, pending cast cancellation,
+// explicit retarget/cancel, fainted target retention, and field action.
+function lockedTarget(w){const t={id:17,x:10,y:7,z:7,name:'pikachu',alive:true,attackAt:0,homeX:10,homeY:7,hp:100,maxHp:100,wanderAt:Infinity,stepAt:Infinity};w.wild.push(t);assert(w.selectTarget(t.id));return t;}
+for(const automatic of [false,true]){
+ const w=fixture(),target=lockedTarget(w);w.autoAttack=automatic;w.pendingCast={index:0,targetId:target.id};
+ w._timedMoves=[{companion:true},{companion:false}];w.prepareOtherOrder();
+ assert.strictEqual(w.target,target);assert.equal(w.autoAttack,false);assert.equal(w.pendingCast,null);assert.equal(w._timedMoves.length,2);
+ assert(w.orderPet(9,7));assert.strictEqual(w.target,target);assert.equal(w._timedMoves.length,1);
+ for(let i=0;i<20;i++)w.tick(250);
+ assert.strictEqual(w.target,target);assert.equal(w.pet.x,9);assert.equal(w.pet.y,7);assert.equal(target.hp,100);
+ assert(w.petOrder);w.setAutoAttack(true);assert.equal(w.petOrder,null);assert.strictEqual(w.target,target);
+ w.setAutoAttack(false);assert.equal(w.target,null); // existing explicit stop behavior
+}
+{const w=fixture(),target=lockedTarget(w);w.team[0].key='bellsprout';w.nextBasic=Infinity;assert(w.orderPet(7,5));for(let i=0;i<16;i++)w.tick(250);assert(w.canWalk(7,5,7));assert.strictEqual(w.target,target);assert.equal(w.petOrder,null);}
+{const w=fixture(),target=lockedTarget(w);target.alive=false;target.fainted=true;target.faintUntil=w.clock+45000;target.respawn=w.clock+60000;assert(w.orderPet(8,7));w.tick(250);assert.strictEqual(w.target,target);target.faintUntil=w.clock;w.tick(250);assert.equal(w.target,null);assert(w.petOrder);}
+{const w=fixture(),target=lockedTarget(w);assert(w.orderPet(8,7));w.cancelTarget();assert.equal(w.target,null);assert.equal(w.petOrder,null);}
+console.log('PASS Other preserves selected enemy through point/field orders and auto stop; keeps fainted target, expires invalid lock, explicit cancel unchanged');
 const out=path.resolve(__dirname,'../dist'),ctx={};vm.createContext(ctx);vm.runInContext(fs.readFileSync(path.join(out,fs.readdirSync(out).find(f=>/^data\./.test(f))),'utf8')+';this.data=GAME_DATA',ctx);const D=ctx.data,encoded=JSON.parse(fs.readFileSync(path.join(out,fs.readdirSync(out).find(f=>/^world\./.test(f))),'utf8').replace(/^const WORLD_PACK_GZIP=/,'').replace(/;$/,''));
 (async()=>{await BBTKWorld.prepare(D,encoded,{x:1008,y:1013,z:7});w=new World(D,{player:{x:1008,y:1013,z:7,hp:100}});assert(w.move(0,-1));await new Promise(r=>setTimeout(r,60));assert.deepEqual([w.player.x,w.player.y,w.player.z],[1008,1013,6]);assert(w.move(0,-1));await new Promise(r=>setTimeout(r,60));assert.equal(w.player.z,7);await D.world.around(1002,1015,6);Object.assign(w.player,{x:1002,y:1016,z:6});assert(w.canUsePc(),'Actual home terminal inaccessible');console.log('PASS Other species abilities, approach/clear/regrow/save, go-point/hold/lure, original home stairs both ways and home PC');})().catch(e=>{console.error(e);process.exitCode=1});

@@ -94,7 +94,7 @@ function makeSkills(){
   for(let i=0;i<Math.min(BBTKCore.ACTIVE_SLOTS,moves.length);i++){
     const move=moves[i],b=document.createElement('button');b.className='skill';b.style.borderBottomColor=COLOR[move.type]||'#8799ac';b.disabled=member.level<move.lvl;b.setAttribute('aria-label',move.move);b.title=`${move.move}\nCấp ${move.lvl} · Hồi ${move.cd||0}s · Tầm ${move.distance||1} ô`;
     b.innerHTML=`<span class="key">${i+1}</span>${move.icon?`<img src="${image(move.icon)}" alt="">`:'<span style="font-size:22px">↻</span>'}<small>${escape(move.move)}</small><span class="cd" id="cd${i}" hidden></span>`;
-    b.onclick=()=>{armedBallSlot=null;otherArmed=false;world.cast(i);renderUI();};$('skills').append(b);
+    b.onclick=()=>{armedBallSlot=null;disarmOtherOrder();world.cast(i);renderUI();};$('skills').append(b);
   }
   $('dockTitle').textContent=`${species.name.toUpperCase()} · CẤP ${member.level} · ${world.summoned?'1–6 / BẤM ĐỂ DÙNG CHIÊU':'SPACE ĐỂ GỌI POKÉMON'}`;
 }
@@ -183,7 +183,7 @@ document.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 window.addEventListener('blur',()=>keys.clear());window.addEventListener('beforeunload',()=>save());window.addEventListener('resize',resize);
 canvas.addEventListener('click',e=>{
   if(paused)return;const r=canvas.getBoundingClientRect(),x=Math.floor((((e.clientX-r.left)*canvas.width/r.width)/zoom-centerX)/32+viewPlayer.x),y=Math.floor((((e.clientY-r.top)*canvas.height/r.height)/zoom-centerY)/32+viewPlayer.y);
-  if(otherArmed){executeOther(x,y);otherArmed=false;save();renderUI();return;}
+  if(otherArmed){executeOther(x,y);disarmOtherOrder();save();renderUI();return;}
   if(world.placingFurniture){world.placeFurniture(world.placingFurniture,{x,y,z:world.player.z});save();renderUI();return;}
   if(world.ropeArmed){world.ropeArmed=false;world.useRope({x,y,z:world.player.z});renderUI();return;}
   if(world.fishingRod){world.fishAt(x,y);save();renderUI();return;}

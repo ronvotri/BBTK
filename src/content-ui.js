@@ -16,7 +16,7 @@ const basePortrait=portrait;portrait=function(species){if(!species.sourceLook)re
 const fieldEffects=drawCaptureEffects;drawCaptureEffects=function(){fieldEffects();for(const e of world.nativeEffects||[]){if(e.z!==world.player.z||e.born>world.clock||e.until<=world.clock||!world.nativeEffectCasterValid(e)||world.isCaptureEffect(e.id))continue;const m=D.content.effects[e.id],im=nativeImage('effects',e.id);if(!m||!im?.complete||!im.naturalWidth)continue;const frame=Math.min(m.frames-1,Math.floor((world.clock-e.born)/(e.until-e.born)*m.frames)),[x,y]=screen(e.x,e.y,e.z);ctx.drawImage(im,frame*m.w,0,m.w,m.h,x+32-m.w,y+32-m.h,m.w,m.h);}};
 function closeFieldCommands(){if($('fieldDialog').open)$('fieldDialog').close();syncOverlayPause();}
 function openFieldCommands(){closeOwnedWindows();const box=$('fieldCommands');box.replaceChildren();const add=(text,run,enabled=true)=>{const b=document.createElement('button');b.textContent=text;b.disabled=!enabled;b.onclick=async()=>{closeFieldCommands();await run();save();motion.clear();renderUI();};box.append(b);};
- add('Ra lệnh đến điểm / cắt cây / phá đá / đào / rung cây',()=>{otherArmed=true;world.message('Chọn đối tượng trên bản đồ.');});
+ add('Ra lệnh đến điểm / cắt cây / phá đá / đào / rung cây',()=>armOtherOrder());
  if(world.travelState())add('Xuống Pokémon / xuống xe',()=>world.endTravel());else{for(const [mode,name]of [['ride','Cưỡi Pokémon'],['fly','Bay'],['surf','Lướt sóng']])if(D.content.mounts[mode]?.[world.form().key])add(name,()=>world.beginTravel(mode));if(world.itemCount(805)+world.itemCount(803)>0)add('Xe đạp',()=>world.toggleBike());}
  if(world.travelState()?.mode==='fly'){add('Bay lên một tầng',()=>world.changeAltitude(-1));add('Hạ xuống một tầng',()=>world.changeAltitude(1));}
  const terrain=world.terrainAt(world.player.x,world.player.y,world.player.z);if(terrain.includes('water')||terrain.includes('underwater'))add(terrain.includes('water')?'Lặn xuống':'Nổi lên',()=>world.dive(terrain.includes('water')?1:-1),world.storageValue(50013)>=4);
@@ -25,9 +25,9 @@ function openFieldCommands(){closeOwnedWindows();const box=$('fieldCommands');bo
  if(world.nearestPc()&&world.form().key==='porygon')add('Vào không gian ảo',()=>world.enterDigitalRealm());if(world.storyState().digitalRealmOrigin)add('Rời không gian ảo',()=>world.leaveDigitalRealm());
  add('Trang phục mặc định',()=>{world.storyState().outfit=null;return true;});for(const outfit of D.content.clothes||[])if(world.storageValue(outfit.id)>0)add(outfit.name,()=>{world.storyState().outfit=world.storyState().sex===1?outfit.male:outfit.female;return true;});
  if(world.hasHM('Flash'))add('Bật / tắt Flash',()=>{world.storyState().flash=!world.storyState().flash ;return true;});
- if(world.hasHM('Blink'))add('Blink đến điểm chọn',()=>{otherArmed=true;world.blinkArmed=true;});
+ if(world.hasHM('Blink'))add('Blink đến điểm chọn',()=>armOtherOrder('blink'));
  for(const entry of world.bagEntries().filter(i=>i.kind==='rod'&&i.count>0))add('Câu bằng '+entry.name,()=>world.useBagItem(entry.id));
- if(world.itemCount(2120)>0)add('Dùng dây thừng',()=>{world.ropeArmed=true;otherArmed=true;world.message('Chọn điểm dây thừng ở cửa hang.');});
+ if(world.itemCount(2120)>0)add('Dùng dây thừng',()=>armOtherOrder('rope'));
  $('fieldDialog').showModal();syncOverlayPause();
 }
 $('closeField').onclick=closeFieldCommands;$('fieldDialog').addEventListener('cancel',e=>{e.preventDefault();closeFieldCommands();});

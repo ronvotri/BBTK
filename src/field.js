@@ -5,6 +5,15 @@
  W.prototype.fieldChanges=function(){this.story=this.story||{};return this.story.fieldChanges||(this.story.fieldChanges={});};
  W.prototype.tileAt=function(x,y,z){const base=tile.call(this,x,y,z),id=K(x,y,z),change=this.story?.fieldChanges?.[id],target=this.data.fieldActions?.targets[id];return base&&change>0&&target?{...base,...target}:base;};
  W.prototype.fieldTarget=function(x,y,z){const id=K(x,y,z);return !this.story?.fieldChanges?.[id]?this.data.fieldActions?.targets[id]:null;};
+ // Other changes the companion's order, not the player's selected enemy.
+ // Cancel queued attacks only on a new accepted field order. Preserve the
+ // exact target object (including KO-first capture) and manual farm lock.
+ W.prototype.prepareOtherOrder=function(commit=false){
+  if(this.autoAttack)this.setAutoAttack(false,{keepTarget:true});
+  this.pendingCast=null;
+  if(commit&&this._timedMoves)this._timedMoves=this._timedMoves.filter(e=>!e.companion);
+ };
+ W.prototype.clearFieldCombatTarget=function(){this.target=null;this.pendingCast=null;this._farmSelectedId=null;};
  W.prototype.orderPet=function(x,y,z=this.player.z){
   if(!this.summoned||this.team[this.active].hp<=0||this.gymBattle||!Number.isInteger(x)||!Number.isInteger(y)||this.distance(this.player,{x,y,z})>8){this.message('Gọi Pokémon và chọn điểm trong 8 ô trên cùng tầng.');return false;}
   const object=this.fieldTarget(x,y,z),action=object&&this.data.fieldActions.actions[object.clientId];
@@ -12,15 +21,16 @@
   const goal=(a,b)=>action?this.distance({x:a,y:b,z},{x,y,z})===1&&(!(a!==x&&b!==y)||(this.canWalk(a,y,z)&&this.canWalk(x,b,z))):this.canWalk(a,b,z)&&a===x&&b===y;
   if(!action&&(!this.canWalk(x,y,z)||this.occupiedNpc(x,y,z)||this.wild.some(w=>w.alive&&w.x===x&&w.y===y&&w.z===z))){this.message('Hãy chọn đất trống, cây có thể cắt hoặc đá có thể phá.');return false;}
   const route=this.findPathFrom(this.pet,x,y,z,4000,goal);if(!goal(this.pet.x,this.pet.y)&&!route.length){this.message('Pokémon chưa tìm được lối đến đó.');return false;}
-  if(this.autoAttack)this.setAutoAttack(false);this.cancelTarget();this.petOrder={x,y,z,action,goal};this.message(action?this.form().name+' đang đến dùng '+action.ability+'.':'Đã ra lệnh Pokémon đến điểm được chọn.');return true;
+  this.prepareOtherOrder(true);this.petOrder={x,y,z,action,goal};this.message(action?this.form().name+' đang đến dùng '+action.ability+'.':'Đã ra lệnh Pokémon đến điểm được chọn.');return true;
  };
  const tickPet=W.prototype.tickPet;
  W.prototype.tickPet=function(){
   const o=this.petOrder;if(!o)return tickPet.call(this);
+  if(this.target&&(!this.wild.includes(this.target)||(!this.target.alive&&!this.isCatchable(this.target))||this.distance(this.player,this.target)>12||this.safe(this.player)))this.clearFieldCombatTarget();
   if(!this.summoned||this.team[this.active].hp<=0||this.distance(this.player,o)>12||this.pet.z!==o.z){this.petOrder=null;return tickPet.call(this);}
   if(!o.goal(this.pet.x,this.pet.y)){if(this.clock>=this.nextPetStep){const path=this.findPathFrom(this.pet,o.x,o.y,o.z,4000,o.goal);if(!path.length||!this.stepActor(this.pet,path)){this.petOrder=null;this.message('Đường của Pokémon bị chặn.');}}return;}
   if(o.action){
-   const id=K(o.x,o.y,o.z);this.fieldChanges()[id]=15000;this.actionUntil=this.clock+650;this.actionMove={target:true};
+   const id=K(o.x,o.y,o.z);this.fieldChanges()[id]=15000;this.beginActorAction(this.pet,{target:true,distance:1},650,o);
    this.fieldEffects=this.fieldEffects||[];this.fieldEffects.push({x:o.x,y:o.y,z:o.z,ability:o.action.ability,born:this.clock,until:this.clock+800});
    if(o.action.ability==='Headbutt'&&this.spawnLocal){const level=this.team[this.active].level,list=level>=65?['scyther','butterfree','beedrill','primeape']:level>=30?['butterfree','beedrill','arbok','fearow','pidgeot','primeape']:['metapod','weedle','kakuna','mankey','ekans'],name=list[Math.min(list.length-1,Math.floor(this.random()*list.length))];let point=null;for(const [dx,dy]of [[0,0],[0,1],[1,0],[-1,0],[0,-1]]){const p={x:o.x+dx,y:o.y+dy,z:o.z};if(this.canWalk(p.x,p.y,p.z)&&this.distance(this.player,p)>0&&this.distance(this.pet,p)>0){point=p;break;}}if(point)this.spawnLocal(name,Math.max(1,level-5+Math.floor(this.random()*11)),point);}
    this.message(this.form().name+' dùng '+o.action.ability+'.');this.petOrder=null;

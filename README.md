@@ -1,6 +1,12 @@
-# Bửu Bối Thần Kỳ — Web offline 0.1.14
+# Bửu Bối Thần Kỳ — Web offline 0.1.15
 
 Chơi tại https://bbtk-web.pages.dev/. Bản chơi đơn xử lý hoàn toàn trong trình duyệt, không cần server game hoặc tài khoản. Sau lần tải đầu, website lưu bộ game để mở lại khi mất mạng; bản ZIP cũng mở bằng `index.html`. Save v1 và file JSON cũ tiếp tục dùng được.
+
+## Bản 0.1.15 — giữ target khi dùng Other
+
+- Tách tắt tự đánh khỏi xóa target. Chạm Other, phím 7, mở/đóng menu và chọn điểm không bỏ target đang hợp lệ; giữ cả mục tiêu đã xỉu còn trong thời gian bắt. Other tạm dừng auto và lệnh cast chờ; không tự bật lại auto. Lệnh môi trường hoặc Blink đã được chấp nhận hủy các đợt đánh chờ của đồng hành, không xóa khóa mục tiêu.
+- Pokémon đi/đứng tại điểm Other hoặc thực hiện khả năng môi trường; dùng skill đánh tiếp, chọn target hoặc bật auto chủ động kết thúc lệnh giữ điểm. Khi target thực sự không hợp lệ (hết hạn bắt, rời tầng/tầm, không còn trong world) hoặc thu/đổi Pokémon, đổi chế độ di chuyển, cancel chủ động, vẫn áp dụng luật bỏ target cũ. Control Mind chỉ bỏ target nếu chính nó bị chiếm. Các lệnh chuyển khu vực/thu Pokémon vẫn có điều kiện an toàn như trước.
+- Thống nhất trạng thái chọn điểm/rope/Blink giữa chạm, phím 7 và menu giữ nút; tránh lệnh phụ còn mắc sau khi thoát. Test logic và trình duyệt cho thao tác Other trên cả portrait/landscape. Không đổi save, hình loading, learnset hoặc cân bằng skill.
 
 ## Bản 0.1.14 — vùng đánh di động và nhánh riêng theo loài
 

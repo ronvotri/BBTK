@@ -425,6 +425,18 @@ for(const [name,type]of [...movingCases.map(c=>[c[0],'normal']),['Earthquake','g
 }
 assert(movingActive>0);
 console.log('PASS 12 additional reviewed moving/conditional area rules, '+movingActive+' real active-slot casts, live position, frozen/live facing, twin Blastoise, Big Onix, finite repeated damage and cancellation');
+// Native Other commands also preserve a live selected target; Blink holds
+// at its new tile, then the next combat slot resumes the same target.
+{
+ const {w,primary}=sequenceFixture('Thunder Shock','electric');w.team[0].key='alakazam';w.storyState().blinkCooldown=0;
+ assert(w.hasHM('Blink'));assert(w.blink({x:11,y:11,z:7}));assert.strictEqual(w.target,primary);assert(w.petOrder);assert.equal(w.pet.x,11);assert.equal(w.pet.y,11);
+ w.tick(200);assert.strictEqual(w.target,primary);
+}
+{
+ const {w,primary,move,slot}=sequenceFixture('Thunder Shock','electric');assert(slot>=0);w.pet.dir=1;
+ assert(w.orderPet(12,11));assert.strictEqual(w.target,primary);assert(w.petOrder);
+ assert(w.cast(slot));assert.strictEqual(w.target,primary);assert.equal(w.petOrder,null);assert(primary.hp<1000);
+}
 const reservedCandidates=Object.entries(content.moves).filter(([,rule])=>rule.effects.some(id=>captureIds.has(Number(id)))).map(([name,rule])=>({name,excluded:rule.effects.filter(id=>captureIds.has(Number(id)))}));
 console.log('Capture-only FX IDs: '+JSON.stringify([...captureIds].sort((a,b)=>a-b))+'; source Absorb IDs: '+JSON.stringify(content.moves.absorb?.effects||[])+'; moves with excluded candidates: '+reservedCandidates.length);
 for(const id of [2147,2642,2645,2146,2644,12645,12646])for(const success of (id===12646?[true]:[true,false])){const c=fixture();const target=c.wild[0];c.addItem(id,1);const count=c.itemCount(id);c.damage(target,999);c.selectTarget(target.id);assert.strictEqual(c.catchTarget(()=>success?0:1,id),success);assert.equal(c.itemCount(id),count-1);assert.equal(c.captureEffects.length,1);assert.equal(c.captureEffects[0].ballId,id);assert.equal(c.captureEffects[0].success,success);assert((c.nativeEffects||[]).every(e=>!captureIds.has(e.id)));}
