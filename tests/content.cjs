@@ -95,14 +95,16 @@ console.log('PASS strict source visual compiler on all original rule names; unkn
 // Actual timed Gust: source 7 cells, 200 ms per cell, odd-cell art only.
 // Freeze unrelated AI/basic movement so assertions measure the spell, not other attacks.
 function timedFixture(){
- const w=fixture('butterfree');w.team[0].level=100;w.tick(1);w.pet={...caster};w.nextBasic=w.nextPetStep=Infinity;
+ const gustSpecies=enemyWorld.data.species.find(s=>BBTKCombat.profile(s).active.some(m=>m.move.toLowerCase()==='gust'));
+ assert(gustSpecies,'No species has Gust in its actual active profile');
+ const w=fixture(gustSpecies.key);w.team[0].level=100;w.tick(1);w.pet={...caster};w.nextBasic=w.nextPetStep=Infinity;
  const primary=w.wild[0];Object.assign(primary,{x:13,y:10,z:7,hp:1000,maxHp:1000,alive:true,peaceful:true});
  const add=(x,y,extra={})=>{const a=w.spawnLocal('rattata',20,{x,y,z:7},{peaceful:true,...extra});assert(a);Object.assign(a,{hp:1000,maxHp:1000});return a;};
  const second=add(14,10),third=add(15,10),off=add(13,11),shiny=add(16,10,{shiny:true}),blocked=add(18,10);
  w.data.tiles[key(17,10,7)]={walk:false,solid:true,art:['0:106:0:0']};
  for(const actor of w.wild){actor.wanderAt=actor.nextSkillAt=actor.stepAt=Infinity;actor.attackAt=0;}
  w.random=()=>.5;const slot=w.activeMoves().findIndex(m=>m.move.toLowerCase()==='gust');
- assert(slot>=0,'Butterfree Gust missing from active profile');w.selectTarget(primary.id);
+ assert(slot>=0,'Gust missing from actual active profile');w.selectTarget(primary.id);
  return {w,primary,second,third,off,shiny,blocked,slot};
 }
 for(const [dir,[dx,dy]] of [[0,-1],[1,0],[0,1],[-1,0]].entries())assert.deepEqual(BBTKBalance.sourceTimedPlan(sampleMove('Gust'),{...caster,dir}),Array.from({length:7},(_,i)=>({x:12+dx*(i+1),y:10+dy*(i+1),z:7,delay:i*200,effect:i%2===0?171:null})));
