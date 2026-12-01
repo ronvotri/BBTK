@@ -1,0 +1,3141 @@
+{
+  "checkpoint": "0.1.33",
+  "scope": "Bindings for named actions/scripts/moves.lua branches; not whole-server equivalence",
+  "sourceSha256": "782caeb5a760c2d3cc129f069ff20bdcc53185337857f58211783476f34ff27d",
+  "counts": {
+    "sourceBlocks": 265,
+    "rules": 265,
+    "manual": 212,
+    "direct": 41,
+    "area": 12,
+    "geometry": 49,
+    "timedDamage": 106,
+    "timedArea": 82,
+    "movingArea": 16,
+    "speciesConditional": 3,
+    "timedVisual": 10,
+    "multiHit": 20,
+    "statusOnly": 14,
+    "storm": 6,
+    "shootArea": 23,
+    "typedSequence": 1,
+    "supportReviewed": 28,
+    "targetCentered": 7,
+    "composite": 3,
+    "pending": 0,
+    "activeNames": 212,
+    "learnsetNames": 248,
+    "activeCovered": 208,
+    "projectileRendered": 89,
+    "projectilePending": 0,
+    "helperPending": 0
+  },
+  "activeNotInMovesLua": [
+    "silver wind",
+    "bone rush",
+    "team slice",
+    "transform"
+  ],
+  "rows": [
+    {
+      "name": "fury cutter",
+      "line": 390,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "mega horn",
+      "line": 418,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "pin missile",
+      "line": 422,
+      "kind": "manual-reviewed",
+      "active": false,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "red fury",
+      "line": 426,
+      "kind": "manual-reviewed",
+      "active": false,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "signal beam",
+      "line": 454,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "fury",
+      "line": 478,
+      "kind": "manual-reviewed",
+      "active": false,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "string shot",
+      "line": 502,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "x-scissor",
+      "line": 507,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "bug bite",
+      "line": 527,
+      "kind": "strict-direct",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "bite",
+      "line": 532,
+      "kind": "strict-direct",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "crunch",
+      "line": 536,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "dark pulse",
+      "line": 557,
+      "kind": "manual-reviewed",
+      "active": false,
+      "reviewedHelpers": [
+        "doConfusionArea"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "dark void",
+      "line": 583,
+      "kind": "manual-reviewed",
+      "active": false,
+      "reviewedHelpers": [
+        "doSleepArea"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "dark wheel",
+      "line": 595,
+      "kind": "manual-reviewed",
+      "active": false,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "night daze",
+      "line": 612,
+      "kind": "manual-reviewed",
+      "active": false,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "night slash",
+      "line": 616,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "taunt",
+      "line": 629,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [
+        "doSilenceArea"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "dragon breath",
+      "line": 635,
+      "kind": "strict-area",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "dragon claw",
+      "line": 639,
+      "kind": "strict-direct",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "rage",
+      "line": 643,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "sky storm",
+      "line": 647,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "twister",
+      "line": 652,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "charge beam",
+      "line": 659,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [
+        "doSlowArea"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "discharge",
+      "line": 674,
+      "kind": "manual-reviewed",
+      "active": false,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "electric storm",
+      "line": 679,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [
+        "doSlowArea"
+      ],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "electro ball",
+      "line": 700,
+      "kind": "manual-reviewed",
+      "active": false,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "spark",
+      "line": 705,
+      "kind": "strict-direct",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "thunder bolt",
+      "line": 710,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "thunder fang",
+      "line": 724,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [
+        "doSlow"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "thunder punch",
+      "line": 730,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [
+        "doSlow"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "thunder shock",
+      "line": 736,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "thunder wave",
+      "line": 741,
+      "kind": "strict-area",
+      "active": true,
+      "reviewedHelpers": [
+        "doSlowArea"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "thunder",
+      "line": 746,
+      "kind": "strict-area",
+      "active": true,
+      "reviewedHelpers": [
+        "doSlowArea"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "volt tackle",
+      "line": 751,
+      "kind": "manual-reviewed",
+      "active": false,
+      "reviewedHelpers": [
+        "doSlow"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "zap cannon",
+      "line": 758,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [
+        "doSlowArea"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "elemental hands",
+      "line": 774,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "fighter spirit",
+      "line": 814,
+      "kind": "manual-reviewed",
+      "active": false,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "focus blast",
+      "line": 820,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "focus punch",
+      "line": 843,
+      "kind": "manual-reviewed",
+      "active": false,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "furious legs",
+      "line": 854,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [
+        "doAddChancePassive"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "hi jump kick",
+      "line": 859,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [
+        "doInvisible"
+      ],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "jump kick",
+      "line": 872,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [
+        "doSetCreatureOutfit"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "karate chop",
+      "line": 883,
+      "kind": "strict-direct",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "mega kick",
+      "line": 887,
+      "kind": "strict-direct",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "mega punch",
+      "line": 891,
+      "kind": "strict-direct",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "multi-kick",
+      "line": 895,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "multi-punch",
+      "line": 899,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "rolling-kick",
+      "line": 903,
+      "kind": "manual-reviewed",
+      "active": false,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "sky uppercut",
+      "line": 907,
+      "kind": "manual-reviewed",
+      "active": false,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "superpower",
+      "line": 914,
+      "kind": "strict-direct",
+      "active": false,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "triple kick",
+      "line": 918,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "triple punch",
+      "line": 924,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "ultimate champion",
+      "line": 930,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [
+        "doAddChancePassive"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "vital throw",
+      "line": 935,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "wake-up slap",
+      "line": 939,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "aura sphere",
+      "line": 948,
+      "kind": "strict-direct",
+      "active": false,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "cross chop",
+      "line": 954,
+      "kind": "strict-area",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "dynamic punch",
+      "line": 958,
+      "kind": "strict-direct",
+      "active": true,
+      "reviewedHelpers": [
+        "doConfusion"
+      ],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "blaze kick",
+      "line": 965,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "ember",
+      "line": 980,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "eruption",
+      "line": 986,
+      "kind": "manual-reviewed",
+      "active": false,
+      "reviewedHelpers": [
+        "doFireArea",
+        "doSetCreatureOutfit"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "fire blast",
+      "line": 1002,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [
+        "doFireArea"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "fire fang",
+      "line": 1025,
+      "kind": "manual-reviewed",
+      "active": false,
+      "reviewedHelpers": [
+        "doFire"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "fire punch",
+      "line": 1031,
+      "kind": "manual-reviewed",
+      "active": false,
+      "reviewedHelpers": [
+        "doFire"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "fire tornado",
+      "line": 1037,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [
+        "doFireArea"
+      ],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "fireball",
+      "line": 1047,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [
+        "doFireArea"
+      ],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "flame burst",
+      "line": 1053,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [
+        "doFireArea"
+      ],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "flame wheel",
+      "line": 1058,
+      "kind": "manual-reviewed",
+      "active": false,
+      "reviewedHelpers": [
+        "doFireArea"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "flamethrower",
+      "line": 1076,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [
+        "doFireArea"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "inferno",
+      "line": 1102,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [
+        "doFireArea"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "magma storm",
+      "line": 1107,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [
+        "doFireArea"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "overheat",
+      "line": 1122,
+      "kind": "manual-reviewed",
+      "active": false,
+      "reviewedHelpers": [
+        "doFireArea"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "sacred fire",
+      "line": 1146,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [
+        "doFireArea"
+      ],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "sunny day",
+      "line": 1152,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [
+        "doSilenceArea"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "tri flames",
+      "line": 1157,
+      "kind": "manual-reviewed",
+      "active": false,
+      "reviewedHelpers": [
+        "doFireArea"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "drill peck",
+      "line": 1163,
+      "kind": "strict-direct",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "gust",
+      "line": 1167,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "hurricane",
+      "line": 1190,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [
+        "doSetCreatureOutfit"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "pluck",
+      "line": 1209,
+      "kind": "strict-direct",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "roost",
+      "line": 1213,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "stick throw",
+      "line": 1230,
+      "kind": "strict-direct",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "stickmerang",
+      "line": 1235,
+      "kind": "manual-reviewed",
+      "active": false,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "whirlwind",
+      "line": 1258,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "wing attack",
+      "line": 1270,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "aeroblast",
+      "line": 1292,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "agility",
+      "line": 1296,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "air cutter",
+      "line": 1300,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "air slash",
+      "line": 1322,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "dark accurate",
+      "line": 1332,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "invisible",
+      "line": 1337,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [
+        "doInvisible:render"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "night shade",
+      "line": 1341,
+      "kind": "strict-area",
+      "active": true,
+      "reviewedHelpers": [
+        "doConfusionArea"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "nightmare",
+      "line": 1346,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "shadow ball",
+      "line": 1360,
+      "kind": "strict-direct",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "shadow claw",
+      "line": 1365,
+      "kind": "manual-reviewed",
+      "active": false,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "shadow punch",
+      "line": 1370,
+      "kind": "manual-reviewed",
+      "active": false,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "shadow storm",
+      "line": 1375,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "confuse ray",
+      "line": 1395,
+      "kind": "strict-direct",
+      "active": true,
+      "reviewedHelpers": [
+        "doConfusion"
+      ],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "giga drain",
+      "line": 1402,
+      "kind": "manual-reviewed",
+      "active": false,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "leaf blade",
+      "line": 1412,
+      "kind": "strict-direct",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "leaf storm",
+      "line": 1417,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "leech seed",
+      "line": 1421,
+      "kind": "strict-direct",
+      "active": true,
+      "reviewedHelpers": [
+        "doLeech"
+      ],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "magical leaf",
+      "line": 1426,
+      "kind": "manual-reviewed",
+      "active": false,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "moss wall",
+      "line": 1438,
+      "kind": "manual-reviewed",
+      "active": false,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "petal dance",
+      "line": 1465,
+      "kind": "manual-reviewed",
+      "active": false,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "razor leaf",
+      "line": 1469,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "seed bomb",
+      "line": 1480,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "sleep power",
+      "line": 1507,
+      "kind": "strict-area",
+      "active": true,
+      "reviewedHelpers": [
+        "doSleepArea"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "solar beam",
+      "line": 1512,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "stun spore",
+      "line": 1530,
+      "kind": "strict-area",
+      "active": true,
+      "reviewedHelpers": [
+        "doSlowArea"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "super vines",
+      "line": 1535,
+      "kind": "manual-reviewed",
+      "active": false,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "vine whip",
+      "line": 1544,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "absorb",
+      "line": 1566,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "bullet seed",
+      "line": 1575,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "energy ball",
+      "line": 1579,
+      "kind": "manual-reviewed",
+      "active": false,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "bone slash",
+      "line": 1603,
+      "kind": "manual-reviewed",
+      "active": false,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "bonemerang",
+      "line": 1615,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "bulldoze",
+      "line": 1626,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "crusher stomp",
+      "line": 1648,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [
+        "doSlowArea"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "drill run",
+      "line": 1654,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "earth power",
+      "line": 1659,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "earthquake",
+      "line": 1667,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [
+        "doSlowArea"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "epicenter",
+      "line": 1689,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "fissure",
+      "line": 1693,
+      "kind": "manual-reviewed",
+      "active": false,
+      "reviewedHelpers": [
+        "doSlowArea"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "mud bomb",
+      "line": 1698,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [
+        "doSlowArea"
+      ],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "mud shot",
+      "line": 1704,
+      "kind": "strict-direct",
+      "active": true,
+      "reviewedHelpers": [
+        "doSlow"
+      ],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "mud slap",
+      "line": 1710,
+      "kind": "strict-direct",
+      "active": true,
+      "reviewedHelpers": [
+        "doSlow"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "sand attack",
+      "line": 1715,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [
+        "doSlowArea"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "smoke screen",
+      "line": 1738,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [
+        "doSlowArea"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "stomp",
+      "line": 1750,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [
+        "doSlowArea"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "bone club",
+      "line": 1755,
+      "kind": "strict-direct",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "ice beam",
+      "line": 1760,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [
+        "doFreezeArea"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "ice fang",
+      "line": 1775,
+      "kind": "manual-reviewed",
+      "active": false,
+      "reviewedHelpers": [
+        "doFreeze"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "ice punch",
+      "line": 1781,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [
+        "doPauseCreature"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "ice shards",
+      "line": 1787,
+      "kind": "strict-direct",
+      "active": true,
+      "reviewedHelpers": [
+        "doFreeze"
+      ],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "icicle spear",
+      "line": 1793,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "icy wind",
+      "line": 1804,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [
+        "doFreezeArea"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "aurora beam",
+      "line": 1809,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [
+        "doFreezeArea"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "blizzard",
+      "line": 1824,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [
+        "doFreezeArea"
+      ],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "frost breath",
+      "line": 1845,
+      "kind": "manual-reviewed",
+      "active": false,
+      "reviewedHelpers": [
+        "doFreezeArea"
+      ],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "metronome",
+      "line": 1851,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "elemental punch",
+      "line": 2040,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "dizzy punch",
+      "line": 2069,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [
+        "doConfusion"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "doubleslap",
+      "line": 2076,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "egg bomb",
+      "line": 2081,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "egg rain",
+      "line": 2086,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "emergency call",
+      "line": 2106,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "extreme speed",
+      "line": 2123,
+      "kind": "manual-reviewed",
+      "active": false,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "focus",
+      "line": 2131,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "follow me",
+      "line": 2136,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "fury attack",
+      "line": 2141,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "fury swipes",
+      "line": 2165,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "great love",
+      "line": 2175,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [
+        "doConfusionArea"
+      ],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "guillotine",
+      "line": 2180,
+      "kind": "strict-direct",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "harden",
+      "line": 2184,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "headbutt",
+      "line": 2188,
+      "kind": "strict-direct",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "healarea",
+      "line": 2192,
+      "kind": "manual-reviewed",
+      "active": false,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "horn attack",
+      "line": 2214,
+      "kind": "strict-direct",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "horn drill",
+      "line": 2219,
+      "kind": "strict-direct",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "hyper beam",
+      "line": 2224,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "hyper fang",
+      "line": 2238,
+      "kind": "strict-direct",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "hyper voice",
+      "line": 2242,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [
+        "doSlowArea"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "lick",
+      "line": 2247,
+      "kind": "strict-direct",
+      "active": true,
+      "reviewedHelpers": [
+        "doSlow"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "lovely kiss",
+      "line": 2252,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "mean look",
+      "line": 2263,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [
+        "doScareArea"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "multi-slap",
+      "line": 2267,
+      "kind": "strict-area",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "pay day",
+      "line": 2271,
+      "kind": "strict-direct",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "protect",
+      "line": 2276,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "protection",
+      "line": 2281,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "quick attack",
+      "line": 2292,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "recover",
+      "line": 2296,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "rest",
+      "line": 2316,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "roar",
+      "line": 2336,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [
+        "doScareArea"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "rock n'rock",
+      "line": 2340,
+      "kind": "manual-reviewed",
+      "active": false,
+      "reviewedHelpers": [
+        "doConfusionArea"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "round",
+      "line": 2358,
+      "kind": "manual-reviewed",
+      "active": false,
+      "reviewedHelpers": [
+        "doConfusionArea"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "scratch",
+      "line": 2364,
+      "kind": "strict-direct",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "selfdestruction",
+      "line": 2368,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "shredder team",
+      "line": 2377,
+      "kind": "manual-reviewed",
+      "active": false,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "sing",
+      "line": 2422,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [
+        "doSleepArea",
+        "doFocus"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "skull bash",
+      "line": 2433,
+      "kind": "manual-reviewed",
+      "active": false,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "slam",
+      "line": 2456,
+      "kind": "strict-direct",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "slash",
+      "line": 2460,
+      "kind": "strict-direct",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "sleep talk",
+      "line": 2464,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "softboiled",
+      "line": 2484,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "sonicboom",
+      "line": 2501,
+      "kind": "strict-direct",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "spike cannon",
+      "line": 2506,
+      "kind": "manual-reviewed",
+      "active": false,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "squishy licking",
+      "line": 2510,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [
+        "doSlowArea"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "strafe",
+      "line": 2523,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "super fang",
+      "line": 2527,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [
+        "doScare"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "super sonic",
+      "line": 2533,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "swift",
+      "line": 2544,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "tackle",
+      "line": 2555,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "take down",
+      "line": 2559,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "thrash",
+      "line": 2582,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "tri-attack",
+      "line": 2586,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [
+        "doFire",
+        "doSlow",
+        "doFreeze"
+      ],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "war dog",
+      "line": 2610,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "wrap",
+      "line": 2615,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "ancient fury",
+      "line": 2627,
+      "kind": "manual-reviewed",
+      "active": false,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "bind",
+      "line": 2637,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "body slam",
+      "line": 2649,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "charm",
+      "line": 2654,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": "original spells/scripts/Normal/charm.lua; missing doAddCharmTime helper"
+    },
+    {
+      "name": "defense curl",
+      "line": 2658,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "sludge bomb",
+      "line": 2663,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [
+        "doPoisonArea"
+      ],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "sludge wave",
+      "line": 2669,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [
+        "doFireArea"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "sludge",
+      "line": 2691,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [
+        "doSlow",
+        "doPoison"
+      ],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "toxic spikes",
+      "line": 2701,
+      "kind": "strict-direct",
+      "active": true,
+      "reviewedHelpers": [
+        "doPoison"
+      ],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "toxic",
+      "line": 2707,
+      "kind": "manual-reviewed",
+      "active": false,
+      "reviewedHelpers": [
+        "doPoisonArea"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "venoshock",
+      "line": 2728,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [
+        "doSlowArea",
+        "doPoisonArea"
+      ],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "acid armor",
+      "line": 2750,
+      "kind": "manual-reviewed",
+      "active": false,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "acid",
+      "line": 2756,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "cross poison",
+      "line": 2762,
+      "kind": "strict-area",
+      "active": true,
+      "reviewedHelpers": [
+        "doPoisonArea"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "gunk shot",
+      "line": 2767,
+      "kind": "strict-direct",
+      "active": false,
+      "reviewedHelpers": [
+        "doPoison"
+      ],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "mortal gas",
+      "line": 2773,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [
+        "doSlowArea",
+        "doPoisonArea"
+      ],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "poison fang",
+      "line": 2779,
+      "kind": "strict-direct",
+      "active": true,
+      "reviewedHelpers": [
+        "doPoison"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "poison gas",
+      "line": 2784,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [
+        "doSlowArea",
+        "doPoisonArea"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "poison powder",
+      "line": 2803,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [
+        "doPoisonArea"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "poison sting",
+      "line": 2808,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "venom gale",
+      "line": 2814,
+      "kind": "manual-reviewed",
+      "active": false,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "hypnosis",
+      "line": 2836,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "magic coat",
+      "line": 2848,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "mimic wall",
+      "line": 2853,
+      "kind": "manual-reviewed",
+      "active": false,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "miracle eye",
+      "line": 2880,
+      "kind": "manual-reviewed",
+      "active": false,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "mirror coat",
+      "line": 2885,
+      "kind": "manual-reviewed",
+      "active": false,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "psy pulse",
+      "line": 2890,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "psybeam",
+      "line": 2901,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [
+        "doConfusionArea"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "psychic cut",
+      "line": 2908,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "psychic",
+      "line": 2920,
+      "kind": "strict-area",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "psyshock",
+      "line": 2924,
+      "kind": "manual-reviewed",
+      "active": false,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "psystrike",
+      "line": 2944,
+      "kind": "manual-reviewed",
+      "active": false,
+      "reviewedHelpers": [
+        "doConfusion",
+        "doFire"
+      ],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "psyusion",
+      "line": 2963,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [
+        "doConfusionArea"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "psywave",
+      "line": 2976,
+      "kind": "strict-area",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "reflect",
+      "line": 2980,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "synchronoise",
+      "line": 2985,
+      "kind": "manual-reviewed",
+      "active": false,
+      "reviewedHelpers": [
+        "doConfusionArea"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "calm mind",
+      "line": 3002,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "confusion",
+      "line": 3006,
+      "kind": "strict-area",
+      "active": true,
+      "reviewedHelpers": [
+        "doConfusionArea"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "dream eater",
+      "line": 3011,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "power gem",
+      "line": 3027,
+      "kind": "manual-reviewed",
+      "active": false,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "rock blast",
+      "line": 3048,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "rock slide",
+      "line": 3052,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "rock tomb",
+      "line": 3066,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "rock throw",
+      "line": 3086,
+      "kind": "strict-direct",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "rollout",
+      "line": 3091,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [
+        "doSetCreatureOutfit"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "stone edge",
+      "line": 3133,
+      "kind": "strict-direct",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "ancient power",
+      "line": 3138,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "iron tail",
+      "line": 3161,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "magnet bomb",
+      "line": 3165,
+      "kind": "manual-reviewed",
+      "active": false,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "metal claw",
+      "line": 3170,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "bullet punch",
+      "line": 3178,
+      "kind": "manual-reviewed",
+      "active": false,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "iron defenses",
+      "line": 3197,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [
+        "doSetCreatureOutfit"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "iron head",
+      "line": 3204,
+      "kind": "strict-direct",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "meteor mash",
+      "line": 3208,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "hydro cannon",
+      "line": 3215,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "hydropump",
+      "line": 3250,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "muddy water",
+      "line": 3270,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [
+        "doSlowArea"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "rain dance",
+      "line": 3293,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "splash",
+      "line": 3314,
+      "kind": "manual-reviewed",
+      "active": false,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "water gun",
+      "line": 3319,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "water pulse",
+      "line": 3333,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [
+        "doConfusionArea"
+      ],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "water sport",
+      "line": 3359,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "waterball",
+      "line": 3373,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "aqua tail",
+      "line": 3378,
+      "kind": "strict-direct",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "brine",
+      "line": 3383,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "bubblebeam",
+      "line": 3387,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "bubbles",
+      "line": 3398,
+      "kind": "strict-direct",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "clamp",
+      "line": 3403,
+      "kind": "strict-direct",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": true,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    },
+    {
+      "name": "crabhammer",
+      "line": 3408,
+      "kind": "manual-reviewed",
+      "active": true,
+      "reviewedHelpers": [],
+      "projectileRendered": false,
+      "projectilePending": false,
+      "helperPending": false,
+      "adapter": null
+    }
+  ]
+}

@@ -1,4 +1,9 @@
-# Bửu Bối Thần Kỳ — Web offline 0.1.32
+# Bửu Bối Thần Kỳ — Web offline 0.1.33
+
+## Bản0.1.33 — skill gốc và target
+
+Đã nối32 quy tắc còn lại cùng Rock n'Rock, sửa bộ đếm thành265 quy tắc và nối89 binding đường đạn bằng sprite gốc. Có Metronome14 nhánh, Sleep Talk, tư thế nguyên tố, tường tạm, bản sao và phản chiêu. Vòng target đổi thành elip đỏ nhạt, mỏng và trong suốt dưới chân Pokémon. Save cũ/JSON,6 active+4 passive và bắt sau khi đánh xỉu được giữ nguyên. [Phạm vi, kiểm thử và các adapter/giới hạn](docs/SOURCE-PARITY-033.md); đây không phải tuyên bố toàn bộ game gốc đã phục dựng tương đương.
+
 
 ## Bản0.1.32 — phục dựng thêm skill
 

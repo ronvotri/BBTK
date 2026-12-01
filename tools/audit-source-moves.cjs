@@ -4,14 +4,14 @@ const root=path.resolve(__dirname,'..');
 const c=JSON.parse(zlib.gunzipSync(Buffer.from(fs.readFileSync(path.join(root,'assets/content.json.gz.b64'),'utf8'),'base64')));
 const file='actions/scripts/moves.lua',source=c.scripts[file];
 assert(typeof source==='string'&&source.length>1000,'Packed original move source missing');
-const starts=[...source.matchAll(/(?:if|elseif)\s+(\w+)\s*==\s*['"]([^'"]+)['"]\s+then/g)];
+const starts=[...source.matchAll(/(?:if|elseif)\s+(moves)\s*==\s*(['"])(.*?)\2\s+then/g)];
 const reserved=new Set([3,4,9,10,12,13,15,16,21,195,196]);
 for(const r of Object.values(c.ballRules))for(const n of [r.oncatch,r.onfail])if(n!==undefined&&n!==null&&n!=='')reserved.add(Number(n));
 const sheets=new Set([...reserved].map(n=>c.effects[n]?.src).filter(Boolean));
 for(const [n,m]of Object.entries(c.effects))if(sheets.has(m.src))reserved.add(Number(n));
 const lineAt=i=>source.slice(0,i).split('\n').length;
 const rows=starts.map((m,i)=>{
- const end=starts[i+1]?.index??source.length,block=source.slice(m.index,end),name=m[2].toLowerCase(),rule=c.moves[name];
+ const end=starts[i+1]?.index??source.length,block=source.slice(m.index,end),name=m[3].toLowerCase(),rule=c.moves[name];
  const calls=[...block.matchAll(/\b(do[A-Z]\w*|addEvent)\s*\(/g)].map(x=>x[1]);
  return {name,selector:m[1],startLine:lineAt(m.index),endLine:lineAt(end),calls,hasDelay:calls.includes('addEvent'),hasProjectile:calls.some(n=>/Distance|Shoot|Projectile/i.test(n)),hasArea:calls.some(n=>/Area|Wave/i.test(n)),effectCandidates:rule?.effects||[],reservedCandidates:(rule?.effects||[]).filter(n=>reserved.has(n)),block};
 });

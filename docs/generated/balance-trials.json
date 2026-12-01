@@ -144,7 +144,7 @@
       "own": "pidgey",
       "foe": "rattata",
       "level": 30,
-      "seconds": 1.25,
+      "seconds": 1.75,
       "won": true,
       "hp": 95,
       "enemyHp": 0
@@ -164,7 +164,7 @@
       "level": 30,
       "seconds": 1.25,
       "won": true,
-      "hp": 98,
+      "hp": 97,
       "enemyHp": 0
     },
     {
@@ -243,7 +243,7 @@
       "own": "sandshrew",
       "foe": "rattata",
       "level": 30,
-      "seconds": 1.25,
+      "seconds": 1.75,
       "won": true,
       "hp": 97,
       "enemyHp": 0
@@ -315,7 +315,7 @@
       "own": "clefairy",
       "foe": "rattata",
       "level": 30,
-      "seconds": 1.75,
+      "seconds": 2,
       "won": true,
       "hp": 97,
       "enemyHp": 0
@@ -452,7 +452,7 @@
       "level": 30,
       "seconds": 1.25,
       "won": true,
-      "hp": 94,
+      "hp": 92,
       "enemyHp": 0
     },
     {
@@ -461,7 +461,7 @@
       "level": 30,
       "seconds": 1.25,
       "won": true,
-      "hp": 96,
+      "hp": 95,
       "enemyHp": 0
     },
     {
@@ -531,7 +531,7 @@
       "own": "arcanine",
       "foe": "rattata",
       "level": 30,
-      "seconds": 0.75,
+      "seconds": 1.25,
       "won": true,
       "hp": 98,
       "enemyHp": 0
@@ -749,7 +749,7 @@
       "level": 30,
       "seconds": 1.25,
       "won": true,
-      "hp": 97,
+      "hp": 96,
       "enemyHp": 0
     },
     {
@@ -758,16 +758,16 @@
       "level": 30,
       "seconds": 1.25,
       "won": true,
-      "hp": 96,
+      "hp": 95,
       "enemyHp": 0
     },
     {
       "own": "dodrio",
       "foe": "rattata",
       "level": 30,
-      "seconds": 0.75,
+      "seconds": 1.25,
       "won": true,
-      "hp": 98,
+      "hp": 97,
       "enemyHp": 0
     },
     {
@@ -855,9 +855,9 @@
       "own": "onix",
       "foe": "rattata",
       "level": 30,
-      "seconds": 2,
+      "seconds": 4.75,
       "won": true,
-      "hp": 96,
+      "hp": 94,
       "enemyHp": 0
     },
     {
@@ -1019,7 +1019,7 @@
       "level": 30,
       "seconds": 5.75,
       "won": true,
-      "hp": 92,
+      "hp": 100,
       "enemyHp": 0
     },
     {
@@ -1028,7 +1028,7 @@
       "level": 30,
       "seconds": 1.75,
       "won": true,
-      "hp": 97,
+      "hp": 95,
       "enemyHp": 0
     },
     {
@@ -1197,7 +1197,7 @@
       "own": "eevee",
       "foe": "rattata",
       "level": 30,
-      "seconds": 1.25,
+      "seconds": 1.75,
       "won": true,
       "hp": 96,
       "enemyHp": 0
@@ -1280,7 +1280,7 @@
       "level": 30,
       "seconds": 1.75,
       "won": true,
-      "hp": 96,
+      "hp": 98,
       "enemyHp": 0
     },
     {
@@ -1296,27 +1296,27 @@
       "own": "articuno",
       "foe": "rattata",
       "level": 30,
-      "seconds": 6.25,
+      "seconds": 7.75,
       "won": true,
-      "hp": 92,
+      "hp": 87,
       "enemyHp": 0
     },
     {
       "own": "zapdos",
       "foe": "rattata",
       "level": 30,
-      "seconds": 6.25,
+      "seconds": 7.75,
       "won": true,
-      "hp": 92,
+      "hp": 87,
       "enemyHp": 0
     },
     {
       "own": "moltres",
       "foe": "rattata",
       "level": 30,
-      "seconds": 4.75,
+      "seconds": 6.25,
       "won": true,
-      "hp": 92,
+      "hp": 89,
       "enemyHp": 0
     },
     {
@@ -1325,7 +1325,7 @@
       "level": 30,
       "seconds": 1.25,
       "won": true,
-      "hp": 100,
+      "hp": 95,
       "enemyHp": 0
     },
     {
@@ -1334,7 +1334,7 @@
       "level": 30,
       "seconds": 1.25,
       "won": true,
-      "hp": 100,
+      "hp": 97,
       "enemyHp": 0
     },
     {
@@ -1343,7 +1343,7 @@
       "level": 30,
       "seconds": 1.25,
       "won": true,
-      "hp": 100,
+      "hp": 98,
       "enemyHp": 0
     },
     {

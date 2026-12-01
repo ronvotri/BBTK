@@ -170,10 +170,10 @@
  function compileSourceVisuals(content){
   if(visualAuditCache.has(content))return visualAuditCache.get(content);
   const source=content.scripts?.['actions/scripts/moves.lua']||'';
-  const starts=[...source.matchAll(/(?:if|elseif)\s+\w+\s*==\s*['"]([^'"]+)['"]\s+then/g)];
+  const starts=[...source.matchAll(/(?:if|elseif)\s+moves\s*==\s*(['"])(.*?)\1\s+then/g)];
   const blocks=new Map(),matrices=sourceAreaMatrices(source);
   for(const [i,m]of starts.entries()){
-   const name=m[1].toLowerCase(),end=starts[i+1]?.index??source.length;
+   const name=m[2].toLowerCase(),end=starts[i+1]?.index??source.length;
    const info={name,line:source.slice(0,m.index).split('\n').length,body:source.slice(m.index+m[0].length,end)};
    if(!blocks.has(name))blocks.set(name,[]);blocks.get(name).push(info);
   }
@@ -195,7 +195,7 @@
   const peaceTable=content.scripts['creaturescripts/scripts/mspawn.lua']?.match(/local\s+peace\s*=\s*\{([^}]+)\}/)?.[1];if(peaceTable)content.peace=Array.from(peaceTable.matchAll(/(['"])(.*?)\1/g),m=>m[2]);
   data.content=content;captureEffectIds(content);compileSourceVisuals(content);
   const species=Object.fromEntries(data.species.map(s=>[s.key,s]));
-  for(const s of data.species){s.dexBase=s.key;for(const move of s.moves)move.originalRule=content.moves[move.move.toLowerCase()]||null;}
+  for(const s of data.species){s.dexBase=s.key;for(const move of s.moves)move.originalRule=content.moves[move.move.toLowerCase()==='sleep powder'?'sleep power':move.move.toLowerCase()]||null;}
   data.extraSpecies=[];
   for(const [key,form] of Object.entries(content.forms||{})){const base=species[form.base];if(!base)continue;data.extraSpecies.push({...base,key,name:form.name,sourceLook:form.look,dexBase:form.base,moves:base.moves.map(m=>({...m}))});}
   const lee=species.hitmonlee;if(lee)data.extraSpecies.push({...lee,key:'tyrogue',name:'Tyrogue',id:236,hp:35,atk:35,def:35,spatk:35,spdef:35,sourceLook:627,dexBase:'tyrogue',type1:'fighting',type2:'none',moves:lee.moves.slice(0,6).map((m,i)=>({...m,lvl:Math.min(m.lvl,1+i*5)})),dex:{hm:'Headbutt',info:'Pokémon phần thưởng của thử thách Athena.',evolve:'Luyện tập để phát triển thành một võ sĩ.'}});

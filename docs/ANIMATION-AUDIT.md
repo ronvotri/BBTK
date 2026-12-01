@@ -1,5 +1,9 @@
 # Animation audit — 0.1.2
 
+## Update0.1.33
+
+See [SOURCE-PARITY-033.md](SOURCE-PARITY-033.md) for the current265-rule/89-projectile binding inventory, native poses/walls, bounded helpers and explicit source/offline differences. Older pending counts below are historical. Six active/four passive and original assets remain; binding coverage is not whole-game parity or physical-phone certification.
+
 Source pack currently contains 203 native magic-effect sheets and 264 extracted move rule blocks (effect IDs, mechanic names, some power). These counts do NOT establish source parity. Exporter sorts/deduplicates IDs, omitting call order, positions, delayed callbacks, projectile sprites and per-move geometry. Current combat uses one matched native effect per impact and a balanced local damage/status model. Frame pace (75 ms/frame, bounded 150–4000 ms) is a provisional rendering choice, not a source-confirmed duration. The generic stroke is retained only as fallback when no native sheet is visible. Do not blindly play every extracted ID: some are alternate paths.
 
 The map exporter renders the first frame into its atlas; native object export also stores single-frame art. NPC world pack stores one facing frame, with look IDs retained. Some NPC looks overlap existing outfit sheets; those now face nearby players, but no synthetic idle/walking animation is applied. NPCs with missing sheets remain static. Actual walking behavior requires checking original XML/route settings. Reimport authentic item frames, NPC sheets/directions and projectile sprites from the read-only original DAT/SPR. The original source directory is not included in the GitHub repo.

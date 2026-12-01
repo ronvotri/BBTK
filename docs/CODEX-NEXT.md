@@ -1,5 +1,10 @@
 # BBTK — Codex continuation plan (owner handoff, 2026-12-01)
 
+## Current checkpoint0.1.33
+
+The requested32 pending rules plus Rock n'Rock now have executable adapters; source inventory265 and89 projectile bindings are recorded in SOURCE-PARITY-033.md/generated/source-parity-coverage.json. Zero old inventory pending means bindings, not whole-server equivalence. Read Charm fallback, source defects, finite DOT/clone budgets and geometry exceptions. Sleep Powder reaches verified Sleep Power source via alias. Four active names remain outside moves.lua (three fallback moves and the existing custom Transform); whole-game port limits remain explicit. Target is now the owner-requested pale-red translucent ground ellipse, superseding older circle wording. Run/check33 own full tests, CI, deploy and live save check;32 deploy71 was verified. Historical plans/counts below are superseded.
+
+
 ## Current skill batch0.1.32
 
 SOURCE-BEAMS-032.md records ten new source mappings:232/264,32 pending,198/212 active covered. Projectile/helper inventories remain75/76 pending. Continue active pending rules using actual Lua, including Sand Attack, Sleep Talk, Elemental Hands/Punch, Roar, Venoshock and Metronome. Charm helper definition is absent from supplied Lua; do not invent behavior. Preserve31 UI/source rules. Check32 own tests/CI/deploy; prior31 main a3ee85f passed deploy68/live/save import. Historical counts below are superseded.
