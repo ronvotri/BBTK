@@ -260,7 +260,7 @@
         }
       }
     }
-    nearestNpc(){return this.npcs.filter(n=>this.distance(this.player,n)<=2&&this.lineOfSight(this.player,n)).sort((a,b)=>this.distance(this.player,a)-this.distance(this.player,b))[0]||null;}
+    nearestNpc(){return this.npcs.filter(n=>this.canTalk(n.id)).sort((a,b)=>this.distance(this.player,a)-this.distance(this.player,b))[0]||null;}
     canTalk(id){const npc=this.npcs.find(n=>n.id===id);return !!npc&&this.distance(this.player,npc)<=2&&this.lineOfSight(this.player,npc);}
     questProgress(){const wins=Math.min(2,Math.max(0,this.wins-this.quest.baselineWins)),team=this.team.length>=2;return {wins,team,ready:this.quest.state==='active'&&wins>=2&&team};}
     acceptQuest(id='oak'){
