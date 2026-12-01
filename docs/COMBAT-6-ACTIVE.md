@@ -20,3 +20,6 @@ Các hằng số nằm ở `src/balance.js`; thuật toán chọn chiêu ở `sr
 
 ### 0.1.9 — delayed impacts
 Gust giữ lịch nguồn 7 ô mỗi200ms, FX171 ở ô lẻ; dùng công thức cân bằng hiện có tại thời điểm ô trúng đòn. Đối thủ né được nếu ra khỏi ô; một hit/đối thủ/luồng, tối đa8. Giữ range kích hoạt cũ, LOS/khu an toàn, cùng nhóm encounter; không đánh lan shiny chưa chọn, auto dừng hủy timeline. Queue64 runtime-only, không đổi save hoặc hồi chiêu.
+
+### 0.1.12 — chuỗi hit đơn mục tiêu
+Doubleslap, Triple Kick/Punch, Fury Swipes chia một ngân sách sát thương đã cân bằng (trước bonus passive/làm tròn từng hit) thành các phần theo trọng số Lua; Meteor Mash/Super Fang dời damage đến 100/300ms. 9 chiêu còn lại có hit đầu và magic sau, magic không gây thêm damage. Một lần hồi chiêu, một lần thử status; giữ recoil của Volt Tackle. Hit trễ kiểm tra mục tiêu gốc còn sống, trong tầm và LOS, không tự chuyển mục tiêu. Không thay đổi active/passive/save. Helper gốc chưa mô phỏng đủ.

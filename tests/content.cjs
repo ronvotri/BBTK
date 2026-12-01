@@ -85,9 +85,9 @@ const inventory=coverage.rows.map(r=>{
   for(const e of plan)assert(content.effects[e.id]&&!captureIds.has(e.id),r.name+' unsafe FX');
   if(!manual){enemyWorld.nativeEffects=[];enemyWorld.playMoveEffect(m,victim,caster);assert.deepEqual(enemyWorld.nativeEffects.map(e=>({id:e.id,x:e.x,y:e.y,z:e.z})),plan.map(({delay,...e})=>e),r.name);}
  }
- return {...r,kind,active:allProfileMoves.has(r.name),learnset:allLearnset.has(r.name),projectilePending:manual?spec?.projectile!==undefined:!!r.plan?.projectiles.length,helperPending:!!r.plan?.helpers.length};
+ return {...r,kind,active:allProfileMoves.has(r.name),learnset:allLearnset.has(r.name),projectilePending:manual?spec?.projectile!==undefined:!!r.plan?.projectiles.length,helperPending:!!(manual?spec?.helpers?.length:r.plan?.helpers.length),timedDamage:!!(spec?.timed||spec?.sequence?.some(p=>p.kind==='hit'&&p.delay>0)),timedVisual:!!spec?.sequence?.some(p=>p.kind==='flash'&&p.delay>0)};
 });
-const counts={sourceBlocks:coverage.sourceBlocks,rules:inventory.length,manual:inventory.filter(r=>r.kind==='manual-reviewed').length,direct:compiledRows.filter(r=>!r.plan.area).length,area:areaRows.length,geometry:inventory.filter(r=>BBTKBalance.sourceSpec(sampleMove(r.name))?.area).length,pending:inventory.filter(r=>r.kind==='pending').length,activeNames:allProfileMoves.size,learnsetNames:allLearnset.size,activeCovered:inventory.filter(r=>r.active&&r.kind!=='pending').length,projectilePending:inventory.filter(r=>r.projectilePending).length,helperPending:inventory.filter(r=>r.helperPending).length};
+const counts={sourceBlocks:coverage.sourceBlocks,rules:inventory.length,manual:inventory.filter(r=>r.kind==='manual-reviewed').length,direct:compiledRows.filter(r=>!r.plan.area).length,area:areaRows.length,geometry:inventory.filter(r=>BBTKBalance.sourceSpec(sampleMove(r.name))?.area).length,timedDamage:inventory.filter(r=>r.timedDamage).length,timedVisual:inventory.filter(r=>r.timedVisual).length,pending:inventory.filter(r=>r.kind==='pending').length,activeNames:allProfileMoves.size,learnsetNames:allLearnset.size,activeCovered:inventory.filter(r=>r.active&&r.kind!=='pending').length,projectilePending:inventory.filter(r=>r.projectilePending).length,helperPending:inventory.filter(r=>r.helperPending).length};
 const reasons={};for(const r of inventory)if(r.kind==='pending')reasons[r.reason]=(reasons[r.reason]||0)+1;
 const reportDir=path.resolve(__dirname,'../test-results');fs.mkdirSync(reportDir,{recursive:true});fs.writeFileSync(path.join(reportDir,'move-visual-coverage.json'),JSON.stringify({counts,reasons,rows:inventory},null,2));
 console.log('MOVE_VISUAL_COVERAGE '+JSON.stringify({counts,reasons,additional:compiledRows.filter(r=>!r.plan.area).map(r=>r.name),areaNames:areaRows.map(r=>r.name)}));
@@ -142,6 +142,65 @@ for(const cancel of ['recall','replace','floor','ko','auto-stop','shiny-detected
  w.damage(primary,9999,'normal');assert(!primary.alive&&primary.respawn>w.clock);w.tick(200);assert(!primary.alive);assert.equal(w._timedMoves.length,0);
 }
 console.log('PASS timed Gust damage on live cell occupancy, four directions, 200ms cadence, one-hit cap, dodge, LOS, shiny and cancellation');
+// Verify the 15 reviewed source sequences against actual Lua call arguments.
+const sequenceCases=[
+ ['Shadow Punch','ghost',[[0,127,9]],[[200,152]]],['Shadow Claw','ghost',[[0,127,7.5]],[[200,122]]],
+ ['Doubleslap','normal',[[0,120,3],[200,null,3]],[]],
+ ['Ice Fang','ice',[[0,169,7]],[[200,131]]],['Fire Fang','fire',[[0,145,7]],[[200,131]]],
+ ['Fire Punch','fire',[[0,145,8]],[[200,152]]],['Ice Punch','ice',[[0,169,8]],[[200,152]]],
+ ['Thunder Fang','electric',[[0,125,7]],[[200,131]]],['Thunder Punch','electric',[[0,125,8]],[[200,152]]],
+ ['Meteor Mash','steel',[[100,152,12]],[[0,27]]],['Volt Tackle','electric',[[0,125,12]],[[0,114],[200,153]]],
+ ['Super Fang','normal',[[300,131,15]],[[0,129]]],['Triple Kick','fighting',[[0,121,4],[150,null,3],[300,null,2]],[]],
+ ['Triple Punch','fighting',[[0,121,3],[150,null,3],[300,null,3]],[]],['Fury Swipes','normal',[[0,122,6],[500,122,6]],[]]
+];
+for(const [name,type,hits,flashes]of sequenceCases){
+ const lua=block(name),move=sampleMove(name),plan=BBTKBalance.sourceTargetPlan(move,caster,victim);
+ assert(plan,name+' plan missing');assert.deepEqual(plan.filter(e=>e.kind==='hit').map(e=>[e.delay,e.effect,e.weight]),hits,name);
+ assert.deepEqual(plan.filter(e=>e.kind==='flash').map(e=>[e.delay,e.effect]),flashes,name);
+ for(const [delay,id,weight]of hits){assert(lua.includes("'"+type+"', "+(id===null?"'none'":id)+", "+weight),name+' source base/FX');if(delay>0)assert(lua.includes('addEvent(')&&lua.includes(', '+delay+', '),name+' source delay');}
+ for(const [delay,id]of flashes){assert(lua.includes(', '+id+')'),name+' flash ID');if(delay>0)assert(lua.includes('addEvent(doSendMagicEffect, '+delay+','),name+' flash delay');}
+ assert(plan.filter(e=>e.effect!==null).every(e=>content.effects[e.effect]&&!captureIds.has(e.effect)),name+' unsafe effect');
+}
+assert.deepEqual(BBTKBalance.sourceTargetPlan(sampleMove('Super Fang'),caster,victim).find(p=>p.kind==='flash'),{delay:0,effect:129,anchor:'caster',dx:0,dy:1,kind:'flash',x:12,y:11,z:7});
+assert.deepEqual(BBTKBalance.splitDamageBudget(37,[4,3,2]),[16,13,8]);for(let n=0;n<=100;n++)assert.equal(BBTKBalance.splitDamageBudget(n,[4,3,2]).reduce((a,b)=>a+b,0),n);
+function sequenceFixture(name,type){
+ const keyName=BBTKCombat.norm(name),actual=enemyWorld.data.species.find(s=>BBTKCombat.profile(s).active.some(m=>BBTKCombat.norm(m.move)===keyName));
+ const w=fixture(actual?.key||'pikachu');w.team[0].level=100;w.tick(1);w.pet={...caster};w.nextBasic=w.nextPetStep=Infinity;
+ const primary=w.wild[0];Object.assign(primary,{name:'rattata',x:13,y:10,z:7,hp:1000,maxHp:1000,alive:true,peaceful:true,wanderAt:Infinity,nextSkillAt:Infinity,stepAt:Infinity,attackAt:0});
+ const nearby=w.spawnLocal('rattata',20,{x:14,y:10,z:7},{peaceful:true});assert(nearby);Object.assign(nearby,{hp:1000,maxHp:1000,wanderAt:Infinity,nextSkillAt:Infinity,stepAt:Infinity,attackAt:0});
+ w.random=()=>.99;w.selectTarget(primary.id);
+ const slot=w.activeMoves().findIndex(m=>BBTKCombat.norm(m.move)===keyName),move=slot>=0?w.activeMoves()[slot]:{...sampleMove(name),type,distance:1,kind:'damage',cd:10,lvl:1};
+ return {w,primary,nearby,move,slot};
+}
+let activeSequenceTests=0;
+for(const [name,type,hits,flashes]of sequenceCases){
+ const {w,primary,nearby,move,slot}=sequenceFixture(name,type);const start=w.clock,budget=w.balancedMoveAmount(move,primary),parts=BBTKBalance.splitDamageBudget(budget,hits.map(h=>h[2])),passive=w.passiveStats().damage;
+ const expected=parts.map(p=>Math.round(p*(1+passive))),base=1000;
+ if(slot>=0){assert(w.cast(slot),name+' real cast');activeSequenceTests++;assert(w.cooldownLeft(slot)>0);}else assert(w.startTimedMove(move,w.pet,primary),name+' direct runtime');
+ let previous=0;const times=[...new Set([...hits,...flashes].map(p=>p[0]))].sort((a,b)=>a-b);
+ for(const t of times){
+  if(t>previous){let left=t-previous-1;while(left>0){const step=Math.min(200,left);w.tick(step);left-=step;}assert.equal(primary.hp,base-hits.reduce((sum,p,i)=>sum+(p[0]<=previous?expected[i]:0),0),name+' before pulse '+t);w.tick(1);}
+  assert.equal(primary.hp,base-hits.reduce((sum,p,i)=>sum+(p[0]<=t?expected[i]:0),0),name+' HP at '+t);
+  for(const [delay,id] of [...hits,...flashes])if(delay===t&&id!==null)assert(w.nativeEffects.some(e=>e.id===id&&e.born===start+t),name+' FX '+id+' at '+t);
+  previous=t;
+ }
+ assert.equal(nearby.hp,1000,name+' collateral');assert.equal(w._timedMoves.length,0,name+' completed');
+ assert(!JSON.stringify(w.save()).includes('_timedMoves'));
+ if(slot>=0)assert.equal(w.cooldownLeft(slot),move.cd*1000-previous,name+' single cooldown');
+}
+assert(activeSequenceTests>=3,'Expected real active-slot coverage');
+{const {w,primary,move}=sequenceFixture('Fury Swipes','normal');assert(w.startTimedMove(move,w.pet,primary));const hp=primary.hp;primary.y=12;w.tick(250);w.tick(250);assert.equal(primary.hp,hp,'target moved out of range');}
+{const {w,primary,nearby,move}=sequenceFixture('Triple Kick','fighting');assert(w.startTimedMove(move,w.pet,primary));const hp=primary.hp;w.selectTarget(nearby.id);w.tick(150);assert(primary.hp<hp);assert.equal(nearby.hp,1000,'no retarget of pending hits');w.damage(primary,99999,'normal');const wins=w.wins;w.tick(150);assert.equal(w.wins,wins,'KO cannot award twice');}
+{const {w,primary,move}=sequenceFixture('Shadow Punch','ghost');assert(w.startTimedMove(move,w.pet,primary));primary.y=11;w.tick(200);assert(w.nativeEffects.some(e=>e.id===152&&e.x===13&&e.y===10),'delayed magic stays at source snapshot');}
+for(const cancel of ['recall','replace','floor','auto-stop','shiny']){
+ const {w,primary,nearby,move}=sequenceFixture('Doubleslap','normal');
+ if(cancel==='auto-stop'||cancel==='shiny')w.autoAttack=true;
+ assert(w.startTimedMove(move,w.pet,primary));const hp=primary.hp;
+ if(cancel==='recall')w.toggleSummon();else if(cancel==='replace')w.placePet();else if(cancel==='floor')w.player.z=6;else if(cancel==='auto-stop')w.setAutoAttack(false);else nearby.shiny=true;
+ w.tick(200);assert.equal(primary.hp,hp,cancel);assert.equal(w._timedMoves.length,0,cancel);
+}
+{const {w,primary,move}=sequenceFixture('Doubleslap','normal');primary.dir=3;const hp=w.team[0].hp,budget=w.incomingDamage(4+primary.level*.065,false,'normal'),parts=BBTKBalance.splitDamageBudget(budget,[3,3]);assert(w.startTimedMove(move,primary,w.pet));assert.equal(w.team[0].hp,hp-parts[0]);w.tick(200);assert.equal(w.team[0].hp,hp-budget);}
+console.log('PASS 15 reviewed target timelines; '+activeSequenceTests+' real active-slot casts; weighted damage budget, delayed FX, target identity, cancellation, wild damage and one cooldown');
 const reservedCandidates=Object.entries(content.moves).filter(([,rule])=>rule.effects.some(id=>captureIds.has(Number(id)))).map(([name,rule])=>({name,excluded:rule.effects.filter(id=>captureIds.has(Number(id)))}));
 console.log('Capture-only FX IDs: '+JSON.stringify([...captureIds].sort((a,b)=>a-b))+'; source Absorb IDs: '+JSON.stringify(content.moves.absorb?.effects||[])+'; moves with excluded candidates: '+reservedCandidates.length);
 for(const id of [2147,2642,2645,2146,2644,12645,12646])for(const success of (id===12646?[true]:[true,false])){const c=fixture();const target=c.wild[0];c.addItem(id,1);const count=c.itemCount(id);c.damage(target,999);c.selectTarget(target.id);assert.strictEqual(c.catchTarget(()=>success?0:1,id),success);assert.equal(c.itemCount(id),count-1);assert.equal(c.captureEffects.length,1);assert.equal(c.captureEffects[0].ballId,id);assert.equal(c.captureEffects[0].success,success);assert((c.nativeEffects||[]).every(e=>!captureIds.has(e.id)));}

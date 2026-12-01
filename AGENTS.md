@@ -49,3 +49,5 @@
 - Timed combat events use world.clock and bounded runtime-only queues, never wall-clock timers or save fields; preserve fixed launch geometry, live target occupancy, identity/floor/encounter/safe/LOS validation, auto/shiny cancellation, offline damage budget and one cooldown per cast. Do not infer unknown delayed Lua behavior; inspect source first.
 
 - Official loading art supplied by owner: assets/bbtk-loading.webp. Preserve full 16:9 artwork and embedded Vietnamese title/credit. No added progress bar or fake delay; display during startup, remove when first game frame ready. Use content-hash + offline precache; do not crop on portrait or block startup if splash fails.
+
+- For reviewed target timelines, separate explicit position-snapshot magic from real delayed target hits. Split one balanced damage budget by source weights (existing passive rounding per impact), roll status once and spend cooldown once; revalidate original target and caster, never retarget or reward a KO twice. Keep Gust cell sweep independent; retain reserved capture guard and report missing projectile/helper art/logic.

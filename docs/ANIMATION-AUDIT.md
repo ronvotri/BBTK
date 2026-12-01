@@ -48,3 +48,27 @@ Evidence: CI #23 logged source area matrix declarations and lib/area function.lu
 ## 0.1.9 — actual timed damage
 
 CI #24 baseline: 63 explicit visual rules, 12 verified area geometries, 201 pending. Gust now applies damage at seven scheduled tiles (0,200,400,600,800,1000,1200ms) using the source loop in moves.lua lines1167–1190. Odd tiles show 171; no magic projectile ID inferred. Actual wild and companion casts use shared timeline scheduler, not immediate damage. Runtime-only queue validates caster/pet/member/form, world floor, encounter, safe/LOS/range and auto/shiny state, fixed launch position, live occupancy. Balance remains offline: one hit per creature per wave, max8, secondary65%, original activation range, tick granularity, existing damage formula. This is one source-timed move, not full parity. Audit adds all delayed blocks as artifact plus concise sample logs. Source helpers with randomness, multi-hit chains, summons, target position changes, projectile art etc. require evidence/implementation before being claimed complete.
+
+## 0.1.12 — reviewed target timeline batch
+
+Source: packed actions/scripts/moves.lua, CI #25 SOURCE_TIMED_SAMPLE. Fifteen reviewed rules, in addition to previous visual and Gust geometry work:
+
+| Move | Source lines | Damage events (ms: FX, relative base) | Additional magic events |
+|---|---:|---|---|
+| Shadow Punch |1370–1375|0:127,9|200:152 target snapshot|
+| Shadow Claw |1365–1370|0:127,7.5|200:122 target snapshot|
+| Doubleslap |2076–2081|0:120,3; 200:none,3|—|
+| Ice Fang |1775–1781|0:169,7|200:131|
+| Fire Fang |1025–1031|0:145,7|200:131|
+| Fire Punch |1031–1037|0:145,8|200:152|
+| Ice Punch |1781–1787|0:169,8|200:152|
+| Thunder Fang |724–730|0:125,7|200:131|
+| Thunder Punch |730–736|0:125,8|200:152|
+| Meteor Mash |3208–3215|100:152,12|0:27; projectile25 pending|
+| Volt Tackle |751–758|0:125,12|0:114 caster; 200:153|
+| Super Fang |2527–2533|300:131,15|0:129 caster offset y+1|
+| Triple Kick |918–924|0:121,4; 150:none,3; 300:none,2|—|
+| Triple Punch |924–930|0:121,3; 150:none,3; 300:none,3|—|
+| Fury Swipes |2165–2175|0:122,6; 500:122,6|—|
+
+Damage events use exact reviewed timing and original target identity. Extra magic events retain cast-coordinate snapshot and do not create damage. Delayed target hits validate current range, LOS, floor, safe area, encounter, live target and caster; no retarget. Split one offline-balanced budget per cast by relative base weights, not original server formulas; passive rounding per hit; status rolled once, exact helper behavior remains pending. One cooldown and transient bounded queue. Gust remains a separate fixed-cell sweep. No projectile sheets imported in this pass.

@@ -20,6 +20,11 @@
  // Projectile IDs belong to a DIFFERENT DAT category; never use them as magic IDs.
  // This first pass ports visual placement and the verified single-target scope.
  // Area damage/timing and projectile sprite import are still separate work.
+ // Source-reviewed target sequences: hit weights are relative Lua base values,
+ // NOT additional damage multipliers. Visual-only events never damage.
+ const hit=(delay,effect,weight)=>({delay,effect,weight,kind:'hit'});
+ const flash=(delay,effect,anchor='target',dx=0,dy=0)=>({delay,effect,anchor,dx,dy,kind:'flash'});
+ const sequence=(events,extra={})=>({single:true,sequence:events,...extra});
  const reviewedFX=Object.freeze({
   thundershock:{target:125,projectile:33,single:true},
   quickattack:{target:153,single:true},tackle:{target:153,single:true},irontail:{target:118,single:true},
@@ -29,7 +34,22 @@
   stringshot:{projectile:24,single:true},
   vinewhip:{directions:[[79,1,-1],[80,2,1],[81,1,2],[82,-1,1]],area:{matrix:[[1,1,1],[1,1,1],[1,1,1],[0,2,0]],directional:true,effect:null,impact:175,element:'grass'}},
   watergun:{directions:[[71,0,-1],[72,6,0],[71,0,6],[72,-1,0]],area:{matrix:[[1],[1],[1],[1],[1],[1],[2]],directional:true,effect:null,impact:174,element:'water'}},
-  gust:{sweep:171,timed:{count:7,interval:200,visualEvery:2}}
+  gust:{sweep:171,timed:{count:7,interval:200,visualEvery:2}},
+  shadowpunch:sequence([hit(0,127,9),flash(200,152)]),
+  shadowclaw:sequence([hit(0,127,7.5),flash(200,122)]),
+  doubleslap:sequence([hit(0,120,3),hit(200,null,3)]),
+  icefang:sequence([hit(0,169,7),flash(200,131)],{helpers:['doFreeze']}),
+  firefang:sequence([hit(0,145,7),flash(200,131)],{helpers:['doFire']}),
+  firepunch:sequence([hit(0,145,8),flash(200,152)],{helpers:['doFire']}),
+  icepunch:sequence([hit(0,169,8),flash(200,152)],{helpers:['doPauseCreature']}),
+  thunderfang:sequence([hit(0,125,7),flash(200,131)],{helpers:['doSlow']}),
+  thunderpunch:sequence([hit(0,125,8),flash(200,152)],{helpers:['doSlow']}),
+  meteormash:sequence([flash(0,27),hit(100,152,12)],{projectile:25}),
+  volttackle:sequence([flash(0,114,'caster'),hit(0,125,12),flash(200,153)],{helpers:['doSlow']}),
+  superfang:sequence([flash(0,129,'caster',0,1),hit(300,131,15)],{helpers:['doScare']}),
+  triplekick:sequence([hit(0,121,4),hit(150,null,3),hit(300,null,2)]),
+  triplepunch:sequence([hit(0,121,3),hit(150,null,3),hit(300,null,3)]),
+  furyswipes:sequence([hit(0,122,6),hit(500,122,6)])
  });
  const sourceSpec=move=>move?.originalRule&&typeof move.move==='string'?reviewedFX[norm(move.move)]||root.BBTKContent.sourceVisualForRule(move.originalRule):null;
  function facingFor(caster,target){const dx=target.x-caster.x,dy=target.y-caster.y;return dx||dy?(Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0)):(caster.dir??2);}
@@ -40,9 +60,23 @@
   return Array.from({length:r.timed.count},(_,i)=>({x:caster.x+dx*(i+1),y:caster.y+dy*(i+1),z:caster.z,delay:i*r.timed.interval,effect:i%r.timed.visualEvery===0?r.sweep:null}));
  }
  W.prototype.sourceCastPosition=function(move,caster,target){const cells=sourceAreaCells(move,caster,target)||sourceTimedPlan(move,caster,target);return !cells||cells.some(p=>p.x===target.x&&p.y===target.y&&p.z===target.z);};
+ // Keep explicit getThingPos(...) flashes at their launch snapshot. Delayed
+ // doDamageElementTarget references the same living target, not a fixed cell.
+ function sourceTargetPlan(move,caster,target){
+  const spec=sourceSpec(move);if(!spec?.sequence||!target)return null;
+  return spec.sequence.map(event=>{if(event.kind==='hit')return {...event};
+   const p=event.anchor==='caster'?caster:target;
+   return {...event,x:p.x+event.dx,y:p.y+event.dy,z:p.z};
+  });
+ }
+ function splitDamageBudget(total,weights){
+  total=Math.max(0,Math.round(total));const sum=weights.reduce((a,b)=>a+b,0);let used=0,weight=0;
+  return weights.map(w=>{weight+=w;const next=Math.round(total*weight/sum),part=next-used;used=next;return part;});
+ }
  function sourceVisualPlan(move,caster,target){
   const r=sourceSpec(move);if(!r)return null;
   const at=(id,p,delay=0)=>({id,x:p.x,y:p.y,z:p.z,delay});
+  if(r.sequence)return (sourceTargetPlan(move,caster,target)||[]).filter(e=>e.effect!==null).map(e=>at(e.effect,e.kind==='hit'?target:e,e.delay));
   if(r.events)return r.events.flatMap(e=>{const p=e.anchor==='caster'?caster:target;return p?[at(e.id,p)]:[];});
   if(r.target!==undefined)return target?[at(r.target,target)]:[];
   if(r.caster!==undefined)return [at(r.caster,caster)];
@@ -53,7 +87,7 @@
   return []; // String Shot only has a distance shoot; projectile art not yet imported.
  }
  W.prototype.moveEffectIds=function(move){
-  const r=sourceSpec(move),ids=r?[r.target,r.caster,r.sweep,r.area?.effect,r.area?.impact,...(r.events||[]).map(e=>e.id),...(r.directions||[]).map(d=>d[0])].filter(id=>id!==undefined&&id!==null):[move.originalRule?.effects?.find(id=>this.data.content?.effects?.[id]&&!this.isCaptureEffect(id))];
+  const r=sourceSpec(move),ids=r?[r.target,r.caster,r.sweep,r.area?.effect,r.area?.impact,...(r.sequence||[]).map(e=>e.effect),...(r.events||[]).map(e=>e.id),...(r.directions||[]).map(d=>d[0])].filter(id=>id!==undefined&&id!==null):[move.originalRule?.effects?.find(id=>this.data.content?.effects?.[id]&&!this.isCaptureEffect(id))];
   return [...new Set(ids)].filter(id=>id!==undefined&&this.data.content?.effects?.[id]&&!this.isCaptureEffect(id));
  };
  W.prototype.moveEffectId=function(move){return this.moveEffectIds(move)[0]??null;};
@@ -65,14 +99,19 @@
   return first;
  };
  // All immediate and timed impacts share the existing offline balance formula.
- W.prototype.hitBalancedMove=function(move,opponent,primary=true){
-  if(!opponent.alive)return 0;
-  const member=this.team[this.active],rule=move.balance||recipe(move),s=this.form(),special=(move.distance||1)>1||/beam|flame|pulse|psychic|blast|thunder|surf|wave/.test(norm(move.move)),atk=special?s.spatk||s.atk:s.atk;let inflicted=0;
+ W.prototype.balancedMoveAmount=function(move,opponent,primary=true){
+  const member=this.team[this.active],rule=move.balance||recipe(move),s=this.form(),special=(move.distance||1)>1||/beam|flame|pulse|psychic|blast|thunder|surf|wave/.test(norm(move.move)),atk=special?s.spatk||s.atk:s.atk;
    const defender=this.catalog[opponent.name],mult=effectiveness(move.type,defender),stab=[s.type1,s.type2].includes(move.type)?1.15:1,buff=this.supportBuff?.index===this.active&&this.supportBuff.remaining>0&&this.supportBuff.kind==='attack'?1.2:1;
    const base=(atk*.13+member.level*.18+rule.power-(special?defender.spdef||defender.def:defender.def)*.055)*(move.kind==='control'?.38:1),amount=mult===0?0:clamp(Math.round(base*stab*Math.min(3,mult)*buff*(1+(member.boost||0)*.004)*(primary?1:.65)),3,72);
-   const status=this.actorStatuses(this.pet),enemyStatus=this.actorStatuses(opponent),weather=this.supportBuff?.remaining>0&&this.supportBuff.index===this.active&&((this.supportBuff.kind==='sun'&&move.type==='fire')||(this.supportBuff.kind==='rain'&&move.type==='water'))?1.2:1,adjusted=Math.round(amount*weather*(['weaken','blind','confusion'].some(k=>status[k]?.remaining>0)?.75:1)*(enemyStatus.exposed?.remaining>0?1.2:1));if(adjusted>0){const before=opponent.hp;this.damage(opponent,adjusted,move.type);inflicted+=before-opponent.hp;}else this.popups.push({...opponent,text:'Miễn nhiễm',born:this.clock,until:this.clock+800,color:'#bbc8d3'});
-   if(opponent.alive&&rule.status&&this.random()<rule.chance&&mult!==0)this.applyStatus(opponent,rule.status,['poison','burn','seed','weaken','exposed','blind'].includes(rule.status)?6000:3000);
-  return inflicted;
+   const status=this.actorStatuses(this.pet),enemyStatus=this.actorStatuses(opponent),weather=this.supportBuff?.remaining>0&&this.supportBuff.index===this.active&&((this.supportBuff.kind==='sun'&&move.type==='fire')||(this.supportBuff.kind==='rain'&&move.type==='water'))?1.2:1,adjusted=Math.round(amount*weather*(['weaken','blind','confusion'].some(k=>status[k]?.remaining>0)?.75:1)*(enemyStatus.exposed?.remaining>0?1.2:1));return adjusted;
+ };
+ W.prototype.hitBalancedMove=function(move,opponent,primary=true,budget=null,rollStatus=true){
+  if(!opponent.alive)return 0;
+  const rule=move.balance||recipe(move),mult=effectiveness(move.type,this.catalog[opponent.name]),amount=budget??this.balancedMoveAmount(move,opponent,primary),before=opponent.hp;
+  if(amount>0&&mult!==0)this.damage(opponent,amount,move.type);
+  else if(mult===0&&rollStatus)this.popups.push({...opponent,text:'Miễn nhiễm',born:this.clock,until:this.clock+800,color:'#bbc8d3'});
+  if(opponent.alive&&rollStatus&&rule.status&&this.random()<rule.chance&&mult!==0)this.applyStatus(opponent,rule.status,['poison','burn','seed','weaken','exposed','blind'].includes(rule.status)?6000:3000);
+  return before-opponent.hp;
  };
  // A timeline is transient and owns a snapshot of its launch position, not a
  // target coordinate that can follow an enemy. No browser timers or save fields.
@@ -82,7 +121,39 @@
   if(e.companion)return !e.auto||this.autoAttack&&!this.detectShiny();
   return e.caster.alive&&this.wild.includes(e.caster);
  };
+ W.prototype.targetSequenceValid=function(e){
+  const t=e.primary;
+  if(!t||t.z!==e.origin.z||this.safe(t)||this.distance(this.player,t)>12||this.distance(e.caster,t)>e.range||!this.lineOfSight(e.caster,t))return false;
+  if(!e.companion)return t===this.pet&&e.member.hp>0;
+  return t.alive&&this.wild.includes(t)&&!!t.gym===e.targetGym&&!!t.arena===e.targetArena&&!!t.campaign===e.targetCampaign&&(!e.auto||!this.isShiny(t))&&(!e.farm||!this.inFarmView||this.inFarmView(t));
+ };
+ W.prototype.sequenceEffect=function(id,p){
+  if(id===null)return null;
+  const meta=this.data.content.effects[id];
+  return meta&&this.nativeEffect(id,p,clamp(meta.frames*75,150,4000))?id:null;
+ };
+ W.prototype.runTargetPulse=function(e,p){
+  if(p.kind==='flash'){
+   // Explicit source magic uses a position snapshot, not the target's later tile.
+   if(p.z===this.player.z&&this.distance(this.player,p)<=12&&!this.safe(p))this.sequenceEffect(p.effect,p);
+   return;
+  }
+  if(!this.targetSequenceValid(e))return;
+  const t=e.primary,fx=this.sequenceEffect(p.effect,t),rollStatus=!e.statusRolled;
+  e.statusRolled=true;
+  if(e.companion){
+   const previous=this.effects.length,inflicted=this.hitBalancedMove(e.move,t,true,p.amount,rollStatus);
+   if(fx!==null)for(const effect of this.effects.slice(previous))effect.nativeId=fx;
+   // The reviewed recoil move (Volt Tackle) has one damage event. Never charge recoil on a flash.
+   if(rollStatus&&recipe(e.move).recoil)e.member.hp=Math.max(1,e.member.hp-Math.max(2,inflicted*.15));
+  }else{
+   const amount=p.amount;
+   if(amount>0){e.member.hp=Math.max(0,e.member.hp-amount);this.markHurt(this.pet,350);}
+   const rule=recipe(e.move);if(rollStatus&&rule.status&&this.random()<.15)this.applyStatus(this.pet,rule.status,2500);
+  }
+ };
  W.prototype.runTimedPulse=function(e,p){
+  if(e.sequence){this.runTargetPulse(e,p);return;}
   // A source sweep stays anchored at launch and may be dodged. Preserve local
   // line-of-sight/safe-zone guards even though the original Lua area helper did
   // not enforce them. Each actor receives at most one impact per cast.
@@ -110,13 +181,21 @@
   return e.next<e.pulses.length&&this.timedMoveValid(e);
  };
  W.prototype.startTimedMove=function(move,caster,primary){
-  const pulses=sourceTimedPlan(move,caster);if(!pulses?.length)return false;
+  const targetPulses=sourceTargetPlan(move,caster,primary),pulses=targetPulses||sourceTimedPlan(move,caster);if(!pulses?.length)return false;
   const companion=caster===this.pet;
   this._timedMoves=(this._timedMoves||[]).filter(e=>e.caster!==caster&&this.timedMoveValid(e));
   // Reserve one of the 64 slots for the player. One active sequence per actor.
   if(!companion&&this._timedMoves.length>=63)return false;
   const e={move,caster,primary,companion,pet:this.pet,member:this.team[this.active],form:this.form().key,origin:{x:caster.x,y:caster.y,z:caster.z},gym:this.gymBattle,arena:!!this.storyState().arena?.active,targetGym:!!primary?.gym,targetArena:!!primary?.arena,targetCampaign:!!primary?.campaign,auto:companion&&!!this.autoAttack,farm:companion&&(this._farmSelectedId===primary?.id||!!this.autoAttack),pulses,born:this.clock,next:0,hit:new Set()};
   if(!this.timedMoveValid(e))return false;
+  if(targetPulses){
+   e.sequence=true;e.range=companion?(move.kind==='control'?Math.max(4,move.distance||1):move.target===false?4:move.distance||1):move.distance||1;
+   if(!this.targetSequenceValid(e))return false;
+   const statuses=this.actorStatuses(caster),weak=['weaken','blind','confusion'].some(k=>statuses[k]?.remaining>0)?.75:1;
+   const budget=companion?this.balancedMoveAmount(move,primary):this.incomingDamage((4+(caster.level||1)*.065)*weak,(move.distance||1)>1,move.type);
+   const impacts=pulses.filter(p=>p.kind==='hit'),amounts=splitDamageBudget(budget,impacts.map(p=>p.weight));
+   impacts.forEach((p,i)=>p.amount=amounts[i]);e.budget=budget;e.statusRolled=false;
+  }
   if(this.advanceTimedMove(e))this._timedMoves.push(e);return true;
  };
  W.prototype.advanceTimedMoves=function(){if(this._timedMoves?.length)this._timedMoves=this._timedMoves.filter(e=>this.advanceTimedMove(e));};
@@ -139,7 +218,8 @@
   if(!this.summoned||member.level<move.lvl||(this.cooldowns[index]||0)>this.clock||this.safe(this.pet)||this.safe(this.player)||this.safe(target)||this.distance(this.pet,target)>range||!this.lineOfSight(this.pet,target)||!this.sourceCastPosition(move,this.pet,target))return false;
   this.pendingCast=null;this.castReadyAt=this.clock+450;this.cooldowns[index]=this.clock+(move.cd||10)*1000;this.beginActorAction(this.pet,move,650,target);
   if(move.kind==='transform'){this.transform=target.name;this.cooldowns=this.combatBank();this.nativeEffect(199,this.pet);this.message('Ditto biến hình thành '+this.form().name+'.');return true;}
-  if(sourceSpec(move)?.timed){this.startTimedMove(move,this.pet,target);this.message(move.move+' · luồng gió lan theo hướng thi triển.');return true;}
+  const source=sourceSpec(move);
+  if(source?.timed||source?.sequence){this.startTimedMove(move,this.pet,target);this.message(move.move+(source.timed?' · luồng gió lan theo hướng thi triển.':' · thi triển theo nhịp đòn.'));return true;}
   const rule=move.balance||recipe(move),reviewed=sourceSpec(move),areaCells=sourceAreaCells(move,this.pet),targets=[target,...((areaCells||rule.aoe&&!reviewed?.single)?this.wild.filter(w=>w!==target&&w.alive&&w.z===target.z&&!this.safe(w)&&!this.isShiny(w)&&!!w.gym===!!target.gym&&!!w.arena===!!target.arena&&!!w.campaign===!!target.campaign&&this.lineOfSight(this.pet,w)&&(areaCells?areaCells.some(p=>p.x===w.x&&p.y===w.y):this.distance(w,target)<=1)&&(!this._farmSelectedId||!this.inFarmView||this.inFarmView(w))):[])].slice(0,8);let inflicted=0;
   const castFX=reviewed?this.playMoveEffect(move,target,this.pet):null;
   for(const [i,opponent]of targets.entries()){
@@ -172,5 +252,5 @@
   if(member.hp<before&&this.supportBuff?.kind==='reflect'&&this.supportBuff.index===this.active&&this.supportBuff.remaining>0){const target=this.target?.alive?this.target:null;if(target&&this.distance(target,this.pet)<=3)this.damage(target,Math.min(8,Math.round((before-member.hp)*.2)),'normal');}
   if(member.hp<=0&&this.summoned){this.summoned=false;this.cancelTarget();this.message(this.form().name+' đã xỉu. Đổi Pokémon hoặc dùng Revive.');}
  };
- root.BBTKBalance={effectiveness,recipe,profile:balancedProfile,reviewedFX,sourceVisualPlan,sourceSpec,sourceAreaCells,sourceTimedPlan,facingFor};if(typeof module!=='undefined')module.exports=root.BBTKBalance;
+ root.BBTKBalance={effectiveness,recipe,profile:balancedProfile,reviewedFX,sourceVisualPlan,sourceSpec,sourceAreaCells,sourceTimedPlan,sourceTargetPlan,splitDamageBudget,facingFor};if(typeof module!=='undefined')module.exports=root.BBTKBalance;
 })(typeof globalThis!=='undefined'?globalThis:this);

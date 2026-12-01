@@ -1,6 +1,12 @@
-# Bửu Bối Thần Kỳ — Web offline 0.1.11
+# Bửu Bối Thần Kỳ — Web offline 0.1.12
 
 Chơi tại https://bbtk-web.pages.dev/. Bản chơi đơn xử lý hoàn toàn trong trình duyệt, không cần server game hoặc tài khoản. Sau lần tải đầu, website lưu bộ game để mở lại khi mất mạng; bản ZIP cũng mở bằng `index.html`. Save v1 và file JSON cũ tiếp tục dùng được.
+
+## Bản 0.1.12 — nhịp đánh nhiều hit và hiệu ứng trễ
+
+- 15 quy tắc Lua đã đối chiếu thêm: Doubleslap, Triple Kick, Triple Punch, Fury Swipes; Meteor Mash, Super Fang; Shadow Punch, Shadow Claw, Ice Fang, Fire Fang, Fire Punch, Ice Punch, Thunder Fang, Thunder Punch, Volt Tackle.
+- Chiêu nhiều hit chia sát thương cân bằng của một lần cast theo trọng số nguồn, không nhân nguyên sát thương cho mỗi hit. Hiệu ứng trễ không tự gây damage. Mỗi cast dùng một cooldown và thử status một lần; giữ phần recoil hiện có của Volt Tackle. Sát thương đánh sau theo đúng mục tiêu còn hợp lệ; magic dùng tọa độ chụp lúc cast nếu Lua truyền getThingPos. Hủy chuỗi khi thu/đổi/KO, chuyển tầng, auto dừng; không chuyển hit sang mục tiêu mới hoặc thưởng KO lặp.
+- Áp dụng cho đồng hành và địch; giữ giới hạn runtime queue, save v1, 6 active + 4 passive, hình loading 0.1.11. Tỉ lệ status/helper gốc và sprite projectile vẫn cần phục dựng. Kiểm thử theo từng mốc thời gian, phạm vi, cooldown và KO.
 
 ## Bản 0.1.11 — thay ảnh màn hình chờ
 
