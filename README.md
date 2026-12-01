@@ -1,6 +1,12 @@
-# Bửu Bối Thần Kỳ — Web offline 0.1.6
+# Bửu Bối Thần Kỳ — Web offline 0.1.7
 
 Chơi tại https://bbtk-web.pages.dev/. Bản chơi đơn xử lý hoàn toàn trong trình duyệt, không cần server game hoặc tài khoản. Sau lần tải đầu, website lưu bộ game để mở lại khi mất mạng; bản ZIP cũng mở bằng `index.html`. Save v1 và file JSON cũ tiếp tục dùng được.
+
+## Bản 0.1.7 — mở rộng kiểm kê và phục dựng skill theo lô
+
+- Rà toàn bộ 264 quy tắc nguồn đã đóng gói. Bộ nhận dạng chặt chẽ đọc những hàm Lua tuyến tính, nhận đúng đối số ID magic, vị trí người thi triển/đích và ID distance shoot riêng biệt; không chạy Lua chiến đấu gốc, không đoán nhánh phức tạp. 12 quy tắc đã đối chiếu riêng vẫn ưu tiên.
+- Các quy tắc đơn mục tiêu đủ điều kiện được dùng ngay cho hình ảnh đồng hành và địch; ID thiếu sprite hoặc thuộc nhóm bắt bóng bị từ chối. Các lệnh helper, projectile chưa nhập sprite, vùng/timing và nhánh phức tạp vẫn có trạng thái cần hoàn thiện, không coi là đã port đủ.
+- CI sinh báo cáo `test-results/move-visual-coverage.json` với từng tên skill, nguồn, trạng thái, lý do chờ và phân biệt learnset/active; báo cáo nằm trong artifact BBTK-browser-checks. Không đổi save, cooldown, công thức cân bằng hay ngân sách sáu active/bốn passive. Thumbnail chờ ảnh chính thức.
 
 ## Bản 0.1.6 — phục dựng hình ảnh 12 chiêu từ Lua gốc
 

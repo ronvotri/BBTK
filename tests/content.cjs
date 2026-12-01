@@ -40,6 +40,37 @@ const gustWorld=fixture('butterfree');gustWorld.pet={...caster};gustWorld.native
 const enemyWorld=fixture('pikachu');const enemy=enemyWorld.wild[0];enemy.dir=3;enemyWorld.pet={...caster};enemyWorld.nativeEffects=[];enemyWorld.playMoveEffect(sampleMove('Absorb'),enemyWorld.pet,enemy);assert(enemyWorld.nativeEffects.some(e=>e.id===139&&e.x===enemy.x&&e.y===enemy.y));assert(!enemyWorld.nativeEffects.some(e=>captureIds.has(e.id)));
 assert.equal(enemyWorld.moveEffectIds(sampleMove('Vine Whip')).length,4);
 console.log('PASS 12 source-reviewed visual plans, caster/target placement, four directions, Gust delay and capture guard; projectile art pending');
+// Compile all rules from exact straight-line blocks. Manual reviewed plans take precedence.
+const coverage=BBTKContent.compileSourceVisuals(content),parse=BBTKContent.parseDirectVisualBlock;
+const directBody=lines=>['function onCastSpell(cid, target)',...lines,'end'].join('\n');
+assert.deepEqual(parse(directBody(["doSendDistanceShoot(getThingPos(cid), getThingPos(target), 12)","doDamageElementTarget(cid, target, 'poison', 167, 4)"]),content).plan.events,[{id:167,anchor:'target'}]);
+assert.deepEqual(parse(directBody(["doDamageElementTarget(cid, target, 'grass', 'none', 1, 5)"]),content).plan.events,[]);
+assert.equal(parse(directBody(["doDamageElementTarget(cid, target, 'grass', 12, 5)"]),content).reason,'reserved-magic-id');
+assert.equal(parse(directBody(["if x then","doSendMagicEffect(getThingPos(cid), 125)","end"]),content).plan,null);
+assert.equal(parse(directBody(["doDamageElementArea(cid, area_3x3, getThingPos(cid), 'electric', 125, 3)"]),content).plan,null);
+assert.equal(parse(directBody(["doSendMagicEffect(getThingPos(target), 125)","addEvent(other, 500)"]),content).plan,null);
+assert.equal(parse(directBody(["doDamageElementTarget(cid, target, 'normal', 153, 5)","unknownHelper(cid)"]),content).plan,null);
+assert.deepEqual(parse(directBody(["doSendMagicEffect(getThingPos(cid), 139)","doSendMagicEffect(getThingPos(target), 153)"]),content).plan.events,[{id:139,anchor:'caster'},{id:153,anchor:'target'}]);
+assert.equal(coverage.rows.length,Object.keys(content.moves).length);
+const byNorm=new Set(Object.keys(BBTKBalance.reviewedFX)),compiledRows=coverage.rows.filter(r=>r.plan&&!byNorm.has(BBTKCombat.norm(r.name)));
+assert(compiledRows.length>0,'Expected additional direct visual plans beyond 12 manual moves');
+const allProfileMoves=new Map(),allLearnset=new Set();
+for(const species of enemyWorld.data.species){for(const move of species.moves)allLearnset.add(move.move.toLowerCase());for(const move of BBTKCombat.profile(species).active)allProfileMoves.set(move.move.toLowerCase(),move);}
+const inventory=coverage.rows.map(r=>{
+ const m=sampleMove(r.name),manual=byNorm.has(BBTKCombat.norm(r.name)),spec=BBTKBalance.sourceSpec(m);
+ const kind=manual?'manual-reviewed':r.plan?'strict-direct':'pending';
+ if(spec){
+  const plan=BBTKBalance.sourceVisualPlan(m,caster,victim);assert(Array.isArray(plan),r.name);
+  for(const e of plan)assert(content.effects[e.id]&&!captureIds.has(e.id),r.name+' unsafe FX');
+  if(!manual){enemyWorld.nativeEffects=[];enemyWorld.playMoveEffect(m,victim,caster);assert.deepEqual(enemyWorld.nativeEffects.map(e=>({id:e.id,x:e.x,y:e.y,z:e.z})),plan.map(({delay,...e})=>e),r.name);}
+ }
+ return {...r,kind,active:allProfileMoves.has(r.name),learnset:allLearnset.has(r.name),projectilePending:manual?spec?.projectile!==undefined:!!r.plan?.projectiles.length,helperPending:!!r.plan?.helpers.length};
+});
+const counts={sourceBlocks:coverage.sourceBlocks,rules:inventory.length,manual:inventory.filter(r=>r.kind==='manual-reviewed').length,direct:compiledRows.length,pending:inventory.filter(r=>r.kind==='pending').length,activeNames:allProfileMoves.size,learnsetNames:allLearnset.size,activeCovered:inventory.filter(r=>r.active&&r.kind!=='pending').length,projectilePending:inventory.filter(r=>r.projectilePending).length,helperPending:inventory.filter(r=>r.helperPending).length};
+const reasons={};for(const r of inventory)if(r.kind==='pending')reasons[r.reason]=(reasons[r.reason]||0)+1;
+const reportDir=path.resolve(__dirname,'../test-results');fs.mkdirSync(reportDir,{recursive:true});fs.writeFileSync(path.join(reportDir,'move-visual-coverage.json'),JSON.stringify({counts,reasons,rows:inventory},null,2));
+console.log('MOVE_VISUAL_COVERAGE '+JSON.stringify({counts,reasons,additional:compiledRows.map(r=>r.name)}));
+console.log('PASS strict source visual compiler on all original rule names; unknown calls and geometry stay pending');
 const reservedCandidates=Object.entries(content.moves).filter(([,rule])=>rule.effects.some(id=>captureIds.has(Number(id)))).map(([name,rule])=>({name,excluded:rule.effects.filter(id=>captureIds.has(Number(id)))}));
 console.log('Capture-only FX IDs: '+JSON.stringify([...captureIds].sort((a,b)=>a-b))+'; source Absorb IDs: '+JSON.stringify(content.moves.absorb?.effects||[])+'; moves with excluded candidates: '+reservedCandidates.length);
 for(const id of [2147,2642,2645,2146,2644,12645,12646])for(const success of (id===12646?[true]:[true,false])){const c=fixture();const target=c.wild[0];c.addItem(id,1);const count=c.itemCount(id);c.damage(target,999);c.selectTarget(target.id);assert.strictEqual(c.catchTarget(()=>success?0:1,id),success);assert.equal(c.itemCount(id),count-1);assert.equal(c.captureEffects.length,1);assert.equal(c.captureEffects[0].ballId,id);assert.equal(c.captureEffects[0].success,success);assert((c.nativeEffects||[]).every(e=>!captureIds.has(e.id)));}

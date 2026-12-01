@@ -41,3 +41,5 @@
 - Keep animation time local to each actor action/hit, begin one-shot sprite at frame0 and face intended target; preserve fainted pose and save-v1 isolation. Do not claim lexical source audit is a complete Lua timeline. No baked loading bar in artwork; wait for owner's official thumbnail before integrating.
 
 - For source-reviewed moves, preserve source caster/target placement, direction offsets, visual schedule and verified target scope. Keep distance-shoot IDs distinct from magic IDs. Delayed visual events must not draw before born or launch from removed casters. Do not claim visual timing is actual multi-hit damage or source-area parity.
+
+- Maintain complete per-source-rule coverage inventory; distinguish explicit visual mapping, projectile/helper pending, area/timing pending and full gameplay parity. Only recognize exact straight-line literal calls in batch parser; reject ambiguous flow, missing/reserved magic sheets and unknown arguments. Do not count projectile metadata as rendered art or expand active slots silently.
