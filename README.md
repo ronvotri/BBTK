@@ -1,6 +1,10 @@
-# Bửu Bối Thần Kỳ — Web offline 0.1.27
+# Bửu Bối Thần Kỳ — Web offline 0.1.28
 
 Chơi tại https://bbtk-web.pages.dev/. Bản chơi đơn xử lý hoàn toàn trong trình duyệt, không cần server game hoặc tài khoản. Sau lần tải đầu, website lưu bộ game để mở lại khi mất mạng; bản ZIP cũng mở bằng `index.html`. Save v1 và file JSON cũ tiếp tục dùng được.
+
+## Bản 0.1.28 — bờ biển và camera
+
+Rà969 mẫu nền nước trên479.235 ô map; chặn đi bộ trên các nền nước nguồn còn thiếu, giữ cầu/Surf hợp lệ và đưa save cũ đứng ngoài biển về bờ gần đó. Camera dùng chung tọa độ pixel; bổ sung kiểm tra đường tối ở75 mẫu map/viewport và9 mức zoom. Chưa tái hiện đúng đường nứt trên điện thoại của chủ dự án; xem [giới hạn kiểm tra](docs/COASTLINE-AUDIT.md).
 
 ## Bản 0.1.27 — hỗ trợ và phá miễn nhiễm
 

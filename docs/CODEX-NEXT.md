@@ -1,6 +1,10 @@
 # BBTK — Codex continuation plan (owner handoff, 2026-12-01)
 
-## 1. Verified starting point
+## Current checkpoint
+
+Verified release0.1.27: main59b1c9baafa24780c051ccd23457e6196c2ea765, CI/deploy#55 (46669576522) success and live boot confirmed. Mapping222/264,42 pending,193/212 active; native258 item animations,37 projectile entries (3 rules rendered). Priority coastline0.1.28 is in PR#7; only call it released after its own main deploy/live verification. Exact owner Android stripe remains unconfirmed; see COASTLINE-AUDIT.md.
+
+## 1. Historical Cloud starting point
 
 - Repository: https://github.com/ronvotri/BBTK, production branch main.
 - Last verified gameplay release: **0.1.23**, commit `f76cfe97ac550c10883a1fd7527f00b4a800705f`.
@@ -74,3 +78,7 @@ Seed Bomb/Water Sport/Rain Dance now have reviewed snapshot/live logic and nativ
 ## Source support0.1.27
 
 Protection/Emergency Call/Follow Me/Dark Accurate reviewed and implemented; source semantics and single-companion adaptations are in SOURCE-SUPPORT.md. Mapping222/264,42 pending. Emergency uses status storages, not41000+move CDs. Charm still lacks doAddCharmTime in available source and remains pending. Continue remaining active source blocks and native projectile/helper timelines; preserve per-hit Dark Accurate charge behavior.
+
+## Owner coastline follow-up0.1.28
+
+See COASTLINE-AUDIT.md for water/bridge/Surf/save fixes and camera pixel-phase hardening. Do not report the exact Android stripe fixed: current desktop headless75 real samples and9 grass scales do not reproduce it. Source skill work remains222/264 (42 pending), resume ranged/native and helper parity after this priority hotfix.

@@ -1,6 +1,12 @@
-# BBTK web — checkpoint 0.1.27
+# BBTK web — checkpoint 0.1.28
 
 Repo `ronvotri/BBTK`, branch main, Cloudflare project `bbtk-web`, URL https://bbtk-web.pages.dev/. Thư mục nguồn game cũ `D:/3rd bbtk lvl` chỉ đọc; không sửa client online. Chủ dự án đã cho phép push source/assets công khai và deploy bằng tài khoản ronvotri Primary; không lưu token trong code.
+
+## Checkpoint 0.1.28 — shoreline and pixel phase
+
+Owner sea/vertical-cut report is prioritized. Water classification now includes source fishing-water ground and reads actual/native ground. Valid bridge/Surf preserved; blocked Surf preflight and staircase destinations use runtime collision. Invalid walking sea saves recover to same-floor shore, without loss of team/items/coins. Shared camera pixel phase plus75 real scene samples and9 uniform-source fractional-scale stripe checks; exact owner device stripe not reproduced or certified fixed. See [COASTLINE-AUDIT.md](COASTLINE-AUDIT.md). Mapping remains222/264,42 pending; no asset parity claim. Full local/CI/deploy results must be checked for this head.
+
+Support PR#6 merged as59b1c9baafa24780c051ccd23457e6196c2ea765 after CI#54 success on retry (first attempt Ubuntu font mirror timeout, not test failure). Main CI/deploy#55 run46669576522 success.
 
 ## Checkpoint 0.1.27 — source support helpers
 

@@ -208,10 +208,20 @@
   data.services.shop.buy[13156]=12000;data.services.shop.buy[2361]=25000;Object.assign(data.itemCatalog[2361],{unlockStorage:50005,unlockValue:5});for(const [id,price]of [[13088,1000],[13089,5000],[13090,12000],[13091,50000]])data.services.shop.buy[id]=price;
   for(const [k,items]of Object.entries(content.mapItems)){if(items.some(i=>i.sid>=2631&&i.sid<=2638||i.sid===12639||i.sid===12640)){const [x,y,z]=k.split(',').map(Number);if(!data.services.pcs.some(p=>p.x===x&&p.y===y&&p.z===z))data.services.pcs.push({id:'native-pc-'+k,name:'PC Pokémon',x,y,z});}}
   content.paletteTerrain={};for(const [kind,cids]of Object.entries(content.terrain))for(const cid of cids)(content.paletteTerrain[cid]||(content.paletteTerrain[cid]=[])).push(kind);
+  // Fishing-water ground includes the six legacy sea variants (client629–634).
+  // DAT marks them walkable; movement Lua alone supplies the Surf restriction.
+  for(const cid of content.terrain.fishingWater||[]){const traits=content.itemTraits?.[cid],kinds=content.paletteTerrain[cid];if(traits?.ground&&!kinds.includes('water'))kinds.push('water');}
   return data;
  }
  const W=root.BBTKCore.World;
- W.prototype.terrainAt=function(x,y,z){const base=this.tileAt(x,y,z),cid=Number(base?.art?.find(a=>a.startsWith('0:'))?.split(':')[1]);const kinds=this.data.content?.paletteTerrain[cid]||[];return kinds.includes('water')&&base.art.some(a=>this.data.content.bridgeClients?.includes(Number(a.split(':')[1])))?kinds.filter(k=>k!=='water'&&k!=='fishingWater'):kinds;};
+ W.prototype.terrainAt=function(x,y,z){
+  const base=this.tileAt(x,y,z),content=this.data.content;if(!base||!content)return [];
+  const clients=base.art.map(a=>a.startsWith('native:')?content.images[a.split(':')[1]]?.clientId:a.startsWith('0:')?Number(a.split(':')[1]):undefined).filter(Number.isFinite);
+  // Read actual ground, including edited/native ground; decoration order must not
+  // turn water into land. The source bridge overlay remains an explicit exception.
+  const ground=clients.filter(cid=>content.itemTraits?.[cid]?.ground),cid=ground.at(-1)??clients[0],kinds=content.paletteTerrain[cid]||[];
+  return kinds.includes('water')&&clients.some(cid=>content.bridgeClients?.includes(cid))?kinds.filter(k=>k!=='water'&&k!=='fishingWater'):kinds;
+ };
  const storageValue=W.prototype.storageValue;W.prototype.storageValue=function(id){if(this.data.content&&!Object.hasOwn(this.storyState().storage,id)){const s=this.data.species.find(s=>61000+s.id===Number(id));if(s)return this.dexUnlocked(s.key)?1:-1;}return storageValue.call(this,id);};
  W.prototype.sourceDefinition=function(actor){return this.data.content?.monsterDefinitions?.[(actor.sourceName||actor.name||'').toLowerCase()];};
  W.prototype.spawnLocal=function(name,level,position,options={}){
