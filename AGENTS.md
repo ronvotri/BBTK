@@ -31,3 +31,5 @@
 - Captures beyond six go to save-v1 story.box, never fail only because the party is full. PC terminals are the three real computers upstairs at Oak (floor6); proximity is mandatory for withdraw/deposit/swap. Preserve members and recharge; never deposit the last party member.
 - Mark uses a dedicated transactional shop, original numeric prices and supported usable stock. Keep real per-ball stacks and native animations. Reject unaffordable/invalid trades atomically.
 - No legacy free-text NPC chat or duplicate original-conversation entry button. Quest NPCs expose a contextual quest action and marker; keep the original local Lua progression behind the clean choices.
+
+- Farm/auto target acquisition: max five tiles, same floor, line of sight, actual canvas visibility. Keep manual selection and special encounters separate. Preserve stable forward/reverse cycling and do not re-sort existing targets on every click. Do not silently invent item/NPC animation frames or treat a list of effect IDs as a source skill timeline.

@@ -57,7 +57,9 @@ function drawCreature(position,species,label,hp,color,selected=false,id='player'
   ctx.fillStyle='#172536';ctx.fillRect(x,y-7,32,3);ctx.fillStyle=color;ctx.fillRect(x,y-7,32*Math.max(0,hp)/100,3);
 }
 function resize(){const r=canvas.getBoundingClientRect();width=canvas.width=Math.floor(r.width);height=canvas.height=Math.floor(r.height);zoom=(matchMedia('(pointer:coarse)').matches||width<=900)?(width<520||innerHeight<520?1.25:1.5):2;centerX=width/zoom/2-16;centerY=height/zoom/2-35;ctx.imageSmoothingEnabled=false;}
+function farmViewportContains(actor){if(!width||!height)return true;const center=viewPlayer.z===world.player.z&&world.distance(viewPlayer,world.player)<=1?viewPlayer:world.player;const x=(actor.x-center.x)*32+centerX,y=(actor.y-center.y)*32+centerY;return x>=0&&y>=0&&x+32<=width/zoom&&y+32<=height/zoom;}
 function draw(){
+  world.farmViewportContains=farmViewportContains;
   viewPlayer=motion.sample('player',world.player,world.clock);
   ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#08111c';ctx.fillRect(0,0,width,height);ctx.scale(zoom,zoom);ctx.imageSmoothingEnabled=false;
   const p=world.player,rx=Math.ceil(width/zoom/64)+3,ry=Math.ceil(height/zoom/64)+4;
@@ -76,7 +78,7 @@ function draw(){
   for(const floor of floors)if(floor!==p.z)drawFloor(floor,true);
   if(floors.length>1){ctx.fillStyle='rgba(125,132,143,.22)';ctx.fillRect(0,0,width/zoom,height/zoom);}
   drawFloor(p.z);
-  for(const e of world.effects||[]){if(e.z!==p.z)continue;const [x,y]=screen(e.x,e.y),[sx,sy]=screen(e.from.x,e.from.y),progress=(world.clock-e.born)/(e.until-e.born);ctx.strokeStyle=COLOR[e.type]||'#cddbeb';ctx.globalAlpha=1-progress;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sx+16,sy+14);ctx.lineTo(x+16,y+14);ctx.stroke();ctx.beginPath();ctx.arc(x+16,y+16,5+progress*18,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;}
+  for(const e of world.effects||[]){if(e.z!==p.z)continue;if(e.nativeId!==undefined){const native=nativeImage('effects',e.nativeId);if(native?.complete&&native.naturalWidth)continue;}const [x,y]=screen(e.x,e.y),[sx,sy]=screen(e.from.x,e.from.y),progress=(world.clock-e.born)/(e.until-e.born);ctx.strokeStyle=COLOR[e.type]||'#cddbeb';ctx.globalAlpha=1-progress;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sx+16,sy+14);ctx.lineTo(x+16,y+14);ctx.stroke();ctx.beginPath();ctx.arc(x+16,y+16,5+progress*18,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;}
   drawCaptureEffects();
   for(const popup of world.popups||[]){if(popup.z!==p.z)continue;const [x,y]=screen(popup.x,popup.y),t=(world.clock-popup.born)/(popup.until-popup.born);ctx.globalAlpha=1-t;ctx.font='bold 13px "Segoe UI"';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#06101c';ctx.strokeText(popup.text,x+16,y-15-t*23);ctx.fillStyle=popup.color;ctx.fillText(popup.text,x+16,y-15-t*23);ctx.globalAlpha=1;}
 }
@@ -146,7 +148,7 @@ document.addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();
   if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){e.preventDefault();keys.add(k);return;}
   if(e.repeat)return;
-  if(k==='e'){e.preventDefault();interactContext();}else if(k==='p'){e.preventDefault();openDex();}else if(k==='escape'){e.preventDefault();armedBallSlot=null;world.setAutoAttack(false);world.cancelTarget();world.path=[];pendingTalk=null;world.message('Đã bỏ mục tiêu.');}else if(k===' '){e.preventDefault();world.toggleSummon();}else if(k==='tab'){e.preventDefault();world.cycleTarget();}else if(k==='c'){const slot=world.itemsState().quickSlots.findIndex(id=>D.itemCatalog[id]?.kind==='ball');if(slot>=0)armBall(slot);else world.message('Gán Pokéball vào ô vật phẩm trước khi bắt.');}else if(/^f([1-9]|1[0-2])$/.test(k)){e.preventDefault();world.cast(Number(k.slice(1))-1);}else if(/^[1-6]$/.test(k)){e.preventDefault();world.cast(k==='0'?9:Number(k)-1);}
+  if(k==='e'){e.preventDefault();interactContext();}else if(k==='p'){e.preventDefault();openDex();}else if(k==='escape'){e.preventDefault();armedBallSlot=null;world.setAutoAttack(false);world.cancelTarget();world.path=[];pendingTalk=null;world.message('Đã bỏ mục tiêu.');}else if(k===' '){e.preventDefault();world.toggleSummon();}else if(k==='tab'){e.preventDefault();world.cycleTarget(e.shiftKey?-1:1);}else if(k==='c'){const slot=world.itemsState().quickSlots.findIndex(id=>D.itemCatalog[id]?.kind==='ball');if(slot>=0)armBall(slot);else world.message('Gán Pokéball vào ô vật phẩm trước khi bắt.');}else if(/^f([1-9]|1[0-2])$/.test(k)){e.preventDefault();world.cast(Number(k.slice(1))-1);}else if(/^[1-6]$/.test(k)){e.preventDefault();world.cast(k==='0'?9:Number(k)-1);}
   renderUI();
 });
 document.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));

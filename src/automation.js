@@ -14,9 +14,10 @@
    if(this.detectShiny()){this.autoAttack=false;this.cancelTarget();this.message('Phát hiện Shiny! Đã dừng tự đánh để bạn xử lý.');}
    else if(!this.summoned||this.team[this.active].hp<=0||this.safe(this.player)||this.gymBattle){this.autoAttack=false;this.cancelTarget();}
    else{
-    if(!this.target?.alive||this.isShiny(this.target)){
-     const target=this.wild.filter(a=>a.alive&&!a.gym&&!this.isShiny(a)&&!this.safe(a)&&this.distance(this.player,a)<=8&&this.lineOfSight(this.player,a)).sort((a,b)=>this.distance(this.player,a)-this.distance(this.player,b))[0];
-     if(target)this.selectTarget(target.id);else this.cancelTarget();
+    const localFarm=!!(this.data.content&&this.isFarmTarget&&!this.storyState?.().arena?.active&&!this.target?.arena&&!this.target?.campaign);
+    if(!this.target?.alive||this.isShiny(this.target)||(localFarm&&!this.isFarmTarget(this.target))){
+     if(localFarm){const target=this.farmTargets()[0];if(target)this.selectFarmTarget(target);else this.cancelTarget();}
+     else{const target=this.wild.filter(a=>a.alive&&!a.gym&&!this.isShiny(a)&&!this.safe(a)&&this.distance(this.player,a)<=8&&this.lineOfSight(this.player,a)).sort((a,b)=>this.distance(this.player,a)-this.distance(this.player,b))[0];if(target)this.selectTarget(target.id);else this.cancelTarget();}
     }
     if(this.target?.alive&&!this.pendingCast){const slot=this.activeMoves().findIndex((m,i)=>m.kind!=='transform'&&m.kind!=='support'&&m.lvl<=this.team[this.active].level&&this.cooldownLeft(i)<=0);if(slot>=0)this.cast(slot);}
    }

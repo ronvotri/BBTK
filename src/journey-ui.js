@@ -62,7 +62,9 @@ function drawTownNpcs(depth,floor=world.player.z,muted=false){
     if(npc.z!==floor||Math.max(Math.abs(npc.x-world.player.x),Math.abs(npc.y-world.player.y))>24)continue;
     const [x,y]=screen(npc.x,npc.y,npc.z),image=spriteImages['npc:'+npc.id];
     depth.push({y:npc.y*32+31,x:npc.x,order:100,draw:()=>{
-      if(image)ctx.drawImage(image,x+32-npc.w,y+32-npc.h,npc.w,npc.h);
+      // Source outfits have four directions; only turn stationary NPCs if their original sheet exists.
+      const dx=world.player.x-npc.x,dy=world.player.y-npc.y,near=!muted&&world.distance(world.player,npc)<=2&&world.lineOfSight(world.player,npc);const dir=near?(Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy<0?0:2)):(npc.dir??2);
+      const drawn=npc.look&&drawNativeCreature(npc.look,x,y,{dir},false);if(!drawn&&image)ctx.drawImage(image,x+32-npc.w,y+32-npc.h,npc.w,npc.h);
       if(muted)return;
       if(typeof npcHasQuest==='function'&&npcHasQuest(npc)){ctx.font='bold 16px "Segoe UI"';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#34322a';ctx.strokeText('!',x+16,y-28);ctx.fillStyle='#f5d869';ctx.fillText('!',x+16,y-28);}
       ctx.font='9px "Segoe UI"';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#06101c';ctx.strokeText(npc.name,x+16,y-12);ctx.fillStyle='#a6dced';ctx.fillText(npc.name,x+16,y-12);

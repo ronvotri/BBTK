@@ -1,6 +1,12 @@
-# Bửu Bối Thần Kỳ — Web offline 0.1.1
+# Bửu Bối Thần Kỳ — Web offline 0.1.2
 
 Chơi tại https://bbtk-web.pages.dev/. Bản chơi đơn xử lý hoàn toàn trong trình duyệt, không cần server game hoặc tài khoản. Sau lần tải đầu, website lưu bộ game để mở lại khi mất mạng; bản ZIP cũng mở bằng `index.html`. Save v1 và file JSON cũ tiếp tục dùng được.
+
+## Bản 0.1.2 — farm gần và bước đầu chỉnh hiệu ứng
+
+- Chọn mục tiêu farm/auto trong 5 ô, cùng tầng, không bị chắn và nằm trọn trong khung game. Giữ vòng chuyển đích ổn định; Tab/chạm để chọn tiếp, Shift+Tab/giữ nút để quay lại. Không tự chọn Shiny; giữ chọn tay và luật bắt xỉu.
+- Skill có sheet native dùng thời lượng theo số frame (75 ms/frame thử nghiệm, có giới hạn); không vẽ thêm đường/vòng damage chung khi sheet thật đã tải. Chưa port đủ thứ tự, projectile, vùng đánh và multi-hit Lua của từng skill. NPC có sheet native có thể quay mặt về người chơi ở gần, không tự giả lập bước đi khi đứng yên.
+- Vật phẩm/map và NPC chưa có sheet phải nhập lại frame từ DAT/SPR gốc. Xem [kiểm kê animation](docs/ANIMATION-AUDIT.md), không tuyên bố đã hoàn thành toàn bộ.
 
 ## Bản 0.1.1
 

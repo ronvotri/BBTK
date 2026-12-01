@@ -15,3 +15,5 @@ Lỗi hình: đã gặp đường nứt thực tế mà test nền một màu tr
 Công việc tiếp theo của tôi: [ĐIỀN YÊU CẦU MỚI Ở ĐÂY].
 
 Hãy thực hiện đến cùng, giữ các quyết định trước, chạy kiểm tra phù hợp, sửa lỗi tìm thấy, cập nhật tài liệu khi hành vi đổi. Kiểm tra remote trước commit/push, giữ thay đổi của người khác. Nếu cập nhật main thì theo dõi cả CI và deploy, xác minh URL/version hoạt động rồi báo kết quả và giới hạn kiểm tra. Không báo hoàn thành khi mới build local hoặc chỉ vừa push. Không thêm chức năng còn dang dở rồi bỏ giữa chừng.
+
+Checkpoint 0.1.2: farm radius5 + viewport, vòng đổi mục tiêu ổn định và đảo chiều; giữ các luật chọn tay và Shiny. Hiệu ứng native có nhịp frame riêng, không chồng FX chung khi ảnh thật đã tải. NPC sheet có sẵn quay mặt khi đến gần. Đọc docs/ANIMATION-AUDIT.md để tiếp tục kiểm kê/port từng skill và nhập frame từ DAT/SPR; chưa đủ animation, không báo parity.
