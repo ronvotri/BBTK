@@ -10,7 +10,7 @@
     "audit:skills": "node tests/balance.cjs",
     "pack:assets": "node tools/pack-data.mjs",
     "deploy": "npm test && wrangler pages deploy dist --project-name bbtk-web --branch main",
-    "test:browser": "node tests/mobile.cjs && node tests/story-browser.cjs && node tests/offline-browser.cjs && node tests/wildlife-browser.cjs && node tests/bag-map-browser.cjs && node tests/hud-browser.cjs && node tests/services-browser.cjs && node tests/brand-browser.cjs && node tests/npc-content-browser.cjs && node tests/content-browser.cjs && node tests/playability-browser.cjs && node tests/healing-sleep-browser.cjs",
+    "test:browser": "node tests/mobile.cjs && node tests/story-browser.cjs && node tests/offline-browser.cjs && node tests/wildlife-browser.cjs && node tests/bag-map-browser.cjs && node tests/hud-browser.cjs && node tests/services-browser.cjs && node tests/brand-browser.cjs && node tests/npc-content-browser.cjs && node tests/content-browser.cjs && node tests/playability-browser.cjs && node tests/healing-sleep-browser.cjs && node tests/native-assets-browser.cjs",
     "audit:source-moves": "node tools/audit-source-moves.cjs",
     "audit:native-assets": "node tests/native-assets.cjs"
   },
