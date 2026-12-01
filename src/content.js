@@ -45,11 +45,78 @@
   if(events.length>8||projectiles.length>8)return reject('event-budget');
   return {plan:{events,projectiles,helpers,single:targetInteraction,explicitOnly:true},reason:'straight-line-explicit'};
  }
+
+ // Literal matrices from the source preamble. No Lua evaluation. Cell 2 marks
+ // the origin without an impact; cell 3 marks the origin WITH an impact.
+ function validArea(matrix){
+  return Array.isArray(matrix)&&matrix.length>=1&&matrix.length<=15&&matrix.every(row=>Array.isArray(row)&&row.length>=1&&row.length<=15&&row.every(n=>Number.isInteger(n)&&n>=0&&n<=3))&&matrix.flat().filter(n=>n===2||n===3).length===1&&matrix.flat().filter(n=>n===1||n===3).length<=40&&matrix.flat().some(n=>n===1||n===3);
+ }
+ function readAreaLiteral(value){
+  if(!/^\s*\{[\s{},0-3]+\}\s*$/.test(value))return null;
+  try{const matrix=JSON.parse(value.replaceAll('{','[').replaceAll('}',']').replace(/,\s*]/g,']'));return validArea(matrix)?matrix:null;}catch{return null;}
+ }
+ function sourceAreaMatrices(source){
+  const preamble=source.split(/(?:if|elseif)\s+\w+\s*==\s*['"][^'"]+['"]\s+then/)[0],result=Object.create(null),dupes=new Set();
+  for(const m of preamble.matchAll(/\b(area_\w+)\s*=\s*(\{(?:\s*\{[\s0-3,]+\}\s*,?)+\s*\})/g)){
+   if(Object.hasOwn(result,m[1]))dupes.add(m[1]);const matrix=readAreaLiteral(m[2]);if(matrix)result[m[1]]=matrix;
+  }
+  for(const name of dupes)delete result[name];return result;
+ }
+ const areaOffsetCache=new WeakMap();
+ function areaOffsets(matrix,directional=false,dir=0){
+  if(!Array.isArray(matrix))return [];
+  const cacheKey=directional?dir:4,cached=areaOffsetCache.get(matrix);
+  if(cached?.has(cacheKey))return cached.get(cacheKey);
+  if(!validArea(matrix))return [];
+  let cx=0,cy=0;matrix.forEach((row,y)=>row.forEach((n,x)=>{if(n===2||n===3){cx=x;cy=y;}}));
+  const offsets=[];matrix.forEach((row,y)=>row.forEach((n,x)=>{if(n!==1&&n!==3)return;let dx=x-cx,dy=y-cy;
+   // Match lib/area function.lua getAreaForDir, including its reflections.
+   if(directional){if(dir===1)[dx,dy]=[-dy,dx];else if(dir===2)dy=-dy;else if(dir===3)[dx,dy]=[dy,dx];}
+   offsets.push([dx,dy]);
+  }));const cache=cached||new Map();cache.set(cacheKey,offsets);areaOffsetCache.set(matrix,cache);return offsets;
+ }
+ function parseAreaVisualBlock(block,content,matrices){
+  const reject=reason=>({plan:null,reason});
+  if(/--\[\[|\[\[/.test(block))return reject('long-comment-or-string');
+  const lines=block.split(/\r?\n/).map(l=>l.replace(/--.*$/,'').trim()).filter(Boolean);
+  if(!/^function\s+onCastSpell\s*\(\s*cid\s*,\s*target\s*\)$/.test(lines[0]||'')||lines.at(-1)!=='end')return reject('non-standard-function');
+  // The comma inside getAreaForDir is captured as part of the exact area expression.
+  const damage=/^doDamageElementArea\(\s*cid\s*,\s*(.+?)\s*,\s*getThingPos\(\s*cid\s*\)\s*,\s*['"]([a-zA-Z]+)['"]\s*,\s*(\d+|['"]none['"])\s*,\s*-?\d+(?:\.\d+)?(?:\s*,\s*-?\d+(?:\.\d+)?)?\s*\)\s*;?$/;
+  const status=/^(do(?:Slow|Confusion|Sleep|Freeze|Poison|Fire|Scare|Silence|Paralyze)Area)\(\s*cid\s*,\s*getThingPos\(\s*cid\s*\)\s*,\s*(.+?)(?:\s*,\s*(?:-?\d+(?:\.\d+)?|['"][a-zA-Z0-9 _-]+['"]))*\s*\)\s*;?$/;
+  const read=expression=>{
+   let name=expression.trim(),directional=false;const rotated=name.match(/^getAreaForDir\(\s*(.+?)\s*,\s*getCreatureLookDir\(\s*cid\s*\)\s*\)$/);
+   if(rotated){name=rotated[1].trim();directional=true;}
+   const matrix=/^area_\w+$/.test(name)?matrices[name]:readAreaLiteral(name);
+   if(!validArea(matrix))return null;
+   const offsets=areaOffsets(matrix,directional,0);if(!offsets.some(([x,y])=>Math.abs(x)+Math.abs(y)===1))return null;
+   return {matrix,directional};
+  };
+  let area=null;const helpers=[];
+  for(const line of lines.slice(1,-1)){
+   let m;if((m=line.match(damage))){
+    if(area)return reject('multiple-area-damage-calls');
+    const geometry=read(m[1]);if(!geometry)return reject('unsupported-area-matrix');
+    const effect=/^\d+$/.test(m[3])?Number(m[3]):null;
+    if(effect!==null&&(!content.effects?.[effect]||captureEffectIds(content).has(effect)))return reject('missing-or-reserved-area-effect');
+    // Original doDamageElementArea invokes a separate elemental impact for each enemy.
+    const impact=({rock:172,water:174,electric:125,grass:175,poison:143,ice:169})[m[2]]??null;
+    if(impact!==null&&(!content.effects?.[impact]||captureEffectIds(content).has(impact)))return reject('missing-or-reserved-impact');
+    area={...geometry,effect,impact,element:m[2]};continue;
+   }
+   if((m=line.match(status))){
+    if(!area)return reject('status-before-area-damage');
+    const geometry=read(m[2]);if(!geometry||JSON.stringify(geometry)!==JSON.stringify({matrix:area.matrix,directional:area.directional}))return reject('different-status-area');
+    helpers.push(m[1]);continue;
+   }
+   return reject('complex-area-body');
+  }
+  return area?{plan:{area,helpers,projectiles:[],single:false,explicitOnly:true},reason:'literal-area-damage'}:reject('no-area-damage');
+ }
  function compileSourceVisuals(content){
   if(visualAuditCache.has(content))return visualAuditCache.get(content);
   const source=content.scripts?.['actions/scripts/moves.lua']||'';
   const starts=[...source.matchAll(/(?:if|elseif)\s+\w+\s*==\s*['"]([^'"]+)['"]\s+then/g)];
-  const blocks=new Map();
+  const blocks=new Map(),matrices=sourceAreaMatrices(source);
   for(const [i,m]of starts.entries()){
    const name=m[1].toLowerCase(),end=starts[i+1]?.index??source.length;
    const info={name,line:source.slice(0,m.index).split('\n').length,body:source.slice(m.index+m[0].length,end)};
@@ -58,11 +125,12 @@
   const rows=[];
   for(const [name,rule]of Object.entries(content.moves||{})){
    const candidates=blocks.get(name)||[];
-   const result=candidates.length===1?parseDirectVisualBlock(candidates[0].body,content):{plan:null,reason:candidates.length?'duplicate-source-block':'missing-source-block'};
+   let result=candidates.length===1?parseDirectVisualBlock(candidates[0].body,content):{plan:null,reason:candidates.length?'duplicate-source-block':'missing-source-block'};
+   if(!result.plan&&candidates.length===1&&/doDamageElementArea\s*\(/.test(candidates[0].body)){const area=parseAreaVisualBlock(candidates[0].body,content,matrices);if(area.plan)result=area;}
    if(result.plan)visualRuleCache.set(rule,result.plan);else visualRuleCache.delete(rule);
    rows.push({name,line:candidates[0]?.line??null,reason:result.reason,plan:result.plan});
   }
-  const report={sourceBlocks:starts.length,rows};
+  const report={sourceBlocks:starts.length,rows,matrices};
   visualAuditCache.set(content,report);return report;
  }
  function sourceVisualForRule(rule){return rule&&visualRuleCache.get(rule)||null;}
@@ -121,5 +189,5 @@
    return true;
   });
  };
- root.BBTKContent={install,captureEffectIds,compileSourceVisuals,parseDirectVisualBlock,sourceVisualForRule};if(typeof module!=='undefined')module.exports=root.BBTKContent;
+ root.BBTKContent={install,captureEffectIds,compileSourceVisuals,parseDirectVisualBlock,sourceVisualForRule,parseAreaVisualBlock,sourceAreaMatrices,areaOffsets};if(typeof module!=='undefined')module.exports=root.BBTKContent;
 })(typeof globalThis!=='undefined'?globalThis:this);

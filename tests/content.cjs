@@ -38,10 +38,11 @@ for(const [dir,[dx,dy]] of [[0,-1],[1,0],[0,1],[-1,0]].entries())assert.deepEqua
 assert.deepEqual(BBTKBalance.sourceVisualPlan(sampleMove('String Shot'),caster,victim),[]);assert(block('String Shot').includes('getThingPos(target), 24)'));
 const gustWorld=fixture('butterfree');gustWorld.pet={...caster};gustWorld.nativeEffects=[];const t=gustWorld.clock;assert.equal(gustWorld.playMoveEffect(sampleMove('Gust'),victim),171);assert.deepEqual(gustWorld.nativeEffects.map(e=>[e.x,e.y,e.born-t]),[[13,10,0],[15,10,400],[17,10,800],[19,10,1200]]);gustWorld.placePet();assert(gustWorld.nativeEffects.filter(e=>e.born>t).every(e=>!gustWorld.nativeEffectCasterValid(e)));assert(!JSON.stringify(gustWorld.save()).includes('nativeEffects'));
 const enemyWorld=fixture('pikachu');const enemy=enemyWorld.wild[0];enemy.dir=3;enemyWorld.pet={...caster};enemyWorld.nativeEffects=[];enemyWorld.playMoveEffect(sampleMove('Absorb'),enemyWorld.pet,enemy);assert(enemyWorld.nativeEffects.some(e=>e.id===139&&e.x===enemy.x&&e.y===enemy.y));assert(!enemyWorld.nativeEffects.some(e=>captureIds.has(e.id)));
-assert.equal(enemyWorld.moveEffectIds(sampleMove('Vine Whip')).length,4);
+assert.deepEqual(enemyWorld.moveEffectIds(sampleMove('Vine Whip')).sort((a,b)=>a-b),[79,80,81,82,175]);
 console.log('PASS 12 source-reviewed visual plans, caster/target placement, four directions, Gust delay and capture guard; projectile art pending');
 // Compile all rules from exact straight-line blocks. Manual reviewed plans take precedence.
 const coverage=BBTKContent.compileSourceVisuals(content),parse=BBTKContent.parseDirectVisualBlock;
+const areaParse=BBTKContent.parseAreaVisualBlock,offsets=BBTKContent.areaOffsets;
 const directBody=lines=>['function onCastSpell(cid, target)',...lines,'end'].join('\n');
 assert.deepEqual(parse(directBody(["doSendDistanceShoot(getThingPos(cid), getThingPos(target), 12)","doDamageElementTarget(cid, target, 'poison', 167, 4)"]),content).plan.events,[{id:167,anchor:'target'}]);
 assert.deepEqual(parse(directBody(["doDamageElementTarget(cid, target, 'grass', 'none', 1, 5)"]),content).plan.events,[]);
@@ -53,12 +54,32 @@ assert.equal(parse(directBody(["doDamageElementTarget(cid, target, 'normal', 153
 assert.deepEqual(parse(directBody(["doSendMagicEffect(getThingPos(cid), 139)","doSendMagicEffect(getThingPos(target), 153)"]),content).plan.events,[{id:139,anchor:'caster'},{id:153,anchor:'target'}]);
 assert.equal(coverage.rows.length,Object.keys(content.moves).length);
 const byNorm=new Set(Object.keys(BBTKBalance.reviewedFX)),compiledRows=coverage.rows.filter(r=>r.plan&&!byNorm.has(BBTKCombat.norm(r.name)));
+const areaRows=compiledRows.filter(r=>r.plan.area);
+assert(areaRows.length>0,'Expected at least one source area plan');
+assert.deepEqual(coverage.matrices.area_3_dir,[[1,1,1],[1,1,1],[1,1,1],[0,2,0]]);
+assert.deepEqual(offsets([[1],[1],[2]],true,1),[[2,0],[1,0]]);
+assert.deepEqual(offsets([[1],[1],[2]],true,3),[[-2,0],[-1,0]]);
+assert.deepEqual(offsets([[3]],false,0),[[0,0]]);
+for(const name of ['Thunder Wave','Thunder','Confusion'])assert(BBTKBalance.sourceSpec(sampleMove(name))?.area,name+' area not recognized');
+assert.equal(BBTKBalance.sourceAreaCells(sampleMove('Water Gun'),caster).length,6);
+assert.deepEqual(BBTKBalance.sourceAreaCells(sampleMove('Water Gun'),caster).map(p=>[p.x,p.y]),[[18,10],[17,10],[16,10],[15,10],[14,10],[13,10]]);
+assert(!enemyWorld.sourceCastPosition(sampleMove('Water Gun'),caster,{x:13,y:11,z:7}));
+assert(enemyWorld.sourceCastPosition(sampleMove('Water Gun'),caster,victim));
+assert(!enemyWorld.sourceCastPosition(sampleMove('Water Gun'),caster,{...victim,z:6}));
+assert.equal(areaParse(directBody(["doDamageElementArea(cid, area_wave, getThingPos(cid), 'electric', 12, 3)"]),content,coverage.matrices).plan,null);
+assert.equal(areaParse(directBody(["doDamageElementArea(cid, area_wave, getThingPos(cid), 'electric', 125, 3)","doSlowArea(cid, getThingPos(cid), area_3x3, 'electric', 10)"]),content,coverage.matrices).plan,null);
+// Actual cast: Water Gun should hit enemies along its line, not off-axis or shiny.
+{const w=fixture('squirtle');w.team[0].level=40;w.tick(1);w.pet={...caster};w.wild[0].hp=100;w.wild[0].maxHp=100;const primary=w.wild[0];primary.x=13;primary.y=10;
+ const inside=w.spawnLocal('rattata',20,{x:14,y:10,z:7},{peaceful:true}),outside=w.spawnLocal('rattata',20,{x:13,y:11,z:7},{peaceful:true}),shiny=w.spawnLocal('rattata',20,{x:15,y:10,z:7},{peaceful:true,shiny:true});assert(inside&&outside&&shiny);
+ const slot=w.activeMoves().findIndex(m=>m.move.toLowerCase()==='water gun');assert(slot>=0);w.selectTarget(primary.id);assert(w.cast(slot));assert(primary.hp<100&&inside.hp<inside.maxHp);assert.equal(outside.hp,outside.maxHp);assert.equal(shiny.hp,shiny.maxHp);
+ assert(w.nativeEffects.some(e=>e.id===174&&e.x===inside.x&&e.y===inside.y));
+}
 assert(compiledRows.length>0,'Expected additional direct visual plans beyond 12 manual moves');
 const allProfileMoves=new Map(),allLearnset=new Set();
 for(const species of enemyWorld.data.species){for(const move of species.moves)allLearnset.add(move.move.toLowerCase());for(const move of BBTKCombat.profile(species).active)allProfileMoves.set(move.move.toLowerCase(),move);}
 const inventory=coverage.rows.map(r=>{
  const m=sampleMove(r.name),manual=byNorm.has(BBTKCombat.norm(r.name)),spec=BBTKBalance.sourceSpec(m);
- const kind=manual?'manual-reviewed':r.plan?'strict-direct':'pending';
+ const kind=manual?'manual-reviewed':r.plan?.area?'strict-area':r.plan?'strict-direct':'pending';
  if(spec){
   const plan=BBTKBalance.sourceVisualPlan(m,caster,victim);assert(Array.isArray(plan),r.name);
   for(const e of plan)assert(content.effects[e.id]&&!captureIds.has(e.id),r.name+' unsafe FX');
@@ -66,10 +87,10 @@ const inventory=coverage.rows.map(r=>{
  }
  return {...r,kind,active:allProfileMoves.has(r.name),learnset:allLearnset.has(r.name),projectilePending:manual?spec?.projectile!==undefined:!!r.plan?.projectiles.length,helperPending:!!r.plan?.helpers.length};
 });
-const counts={sourceBlocks:coverage.sourceBlocks,rules:inventory.length,manual:inventory.filter(r=>r.kind==='manual-reviewed').length,direct:compiledRows.length,pending:inventory.filter(r=>r.kind==='pending').length,activeNames:allProfileMoves.size,learnsetNames:allLearnset.size,activeCovered:inventory.filter(r=>r.active&&r.kind!=='pending').length,projectilePending:inventory.filter(r=>r.projectilePending).length,helperPending:inventory.filter(r=>r.helperPending).length};
+const counts={sourceBlocks:coverage.sourceBlocks,rules:inventory.length,manual:inventory.filter(r=>r.kind==='manual-reviewed').length,direct:compiledRows.filter(r=>!r.plan.area).length,area:areaRows.length,geometry:inventory.filter(r=>BBTKBalance.sourceSpec(sampleMove(r.name))?.area).length,pending:inventory.filter(r=>r.kind==='pending').length,activeNames:allProfileMoves.size,learnsetNames:allLearnset.size,activeCovered:inventory.filter(r=>r.active&&r.kind!=='pending').length,projectilePending:inventory.filter(r=>r.projectilePending).length,helperPending:inventory.filter(r=>r.helperPending).length};
 const reasons={};for(const r of inventory)if(r.kind==='pending')reasons[r.reason]=(reasons[r.reason]||0)+1;
 const reportDir=path.resolve(__dirname,'../test-results');fs.mkdirSync(reportDir,{recursive:true});fs.writeFileSync(path.join(reportDir,'move-visual-coverage.json'),JSON.stringify({counts,reasons,rows:inventory},null,2));
-console.log('MOVE_VISUAL_COVERAGE '+JSON.stringify({counts,reasons,additional:compiledRows.map(r=>r.name)}));
+console.log('MOVE_VISUAL_COVERAGE '+JSON.stringify({counts,reasons,additional:compiledRows.filter(r=>!r.plan.area).map(r=>r.name),areaNames:areaRows.map(r=>r.name)}));
 console.log('PASS strict source visual compiler on all original rule names; unknown calls and geometry stay pending');
 const reservedCandidates=Object.entries(content.moves).filter(([,rule])=>rule.effects.some(id=>captureIds.has(Number(id)))).map(([name,rule])=>({name,excluded:rule.effects.filter(id=>captureIds.has(Number(id)))}));
 console.log('Capture-only FX IDs: '+JSON.stringify([...captureIds].sort((a,b)=>a-b))+'; source Absorb IDs: '+JSON.stringify(content.moves.absorb?.effects||[])+'; moves with excluded candidates: '+reservedCandidates.length);

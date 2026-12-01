@@ -1,6 +1,12 @@
-# Bửu Bối Thần Kỳ — Web offline 0.1.7
+# Bửu Bối Thần Kỳ — Web offline 0.1.8
 
 Chơi tại https://bbtk-web.pages.dev/. Bản chơi đơn xử lý hoàn toàn trong trình duyệt, không cần server game hoặc tài khoản. Sau lần tải đầu, website lưu bộ game để mở lại khi mất mạng; bản ZIP cũng mở bằng `index.html`. Save v1 và file JSON cũ tiếp tục dùng được.
+
+## Bản 0.1.8 — vùng sát thương theo ma trận nguồn
+
+- Nhập ma trận ô literal từ Lua và phép đổi hướng đúng helper gốc; chỉ nhận khối một lần đánh diện rộng, tâm caster, không có nhánh phức tạp. Vine Whip/Water Gun dùng ma trận riêng đã xác minh. Pokémon chọn vị trí thi triển phù hợp với vùng đánh.
+- Vùng sát thương được giới hạn theo ô nguồn và LOS, giữ mức sát thương/cooldown cân bằng offline, tối đa 8 đối thủ. Không đánh lan sang shiny chưa chọn, khu an toàn hoặc nhóm encounter khác. Skill diện rộng phát effect trên các ô thật và effect impact theo helper khi có. Gust timed damage và các khối phức tạp vẫn chưa port.
+- Báo cáo coverage CI phân biệt strict-direct/strict-area/manual-reviewed/pending. Xem `docs/CODEX-ASSET-HANDOFF.md` cho phần nhập tài nguyên gốc trên máy chủ dự án; không cần cài server hoặc sửa client gốc.
 
 ## Bản 0.1.7 — mở rộng kiểm kê và phục dựng skill theo lô
 

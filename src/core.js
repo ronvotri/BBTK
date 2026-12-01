@@ -193,7 +193,7 @@
         this.nextPetStep=this.clock+STEP_MS;
         if(combat){
           const pending=this.pendingCast,move=pending&&this.form().moves[pending.index],range=pending?(this.form().key==='ditto'?6:(move?.distance||1)):1;
-          const goal=(x,y)=>!(x===target.x&&y===target.y)&&!(x===this.player.x&&y===this.player.y)&&this.distance({x,y,z:this.pet.z},target)<=range&&this.lineOfSight({x,y,z:this.pet.z},target)&&!this.safe({x,y,z:this.pet.z});
+          const goal=(x,y)=>!(x===target.x&&y===target.y)&&!(x===this.player.x&&y===this.player.y)&&this.distance({x,y,z:this.pet.z},target)<=range&&this.lineOfSight({x,y,z:this.pet.z},target)&&!this.safe({x,y,z:this.pet.z})&&(!pending||!this.sourceCastPosition||this.sourceCastPosition(move,{x,y,z:this.pet.z},target));
           if(!goal(this.pet.x,this.pet.y)){
             const path=this.findPathFrom(this.pet,target.x,target.y,this.pet.z,1500,goal);
             if(path[0]&&!(path[0][0]===this.player.x&&path[0][1]===this.player.y))this.stepActor(this.pet,path);
