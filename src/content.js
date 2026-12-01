@@ -216,7 +216,7 @@
  const W=root.BBTKCore.World;
  W.prototype.terrainAt=function(x,y,z){
   const base=this.tileAt(x,y,z),content=this.data.content;if(!base||!content)return [];
-  const clients=base.art.map(a=>a.startsWith('native:')?content.images[a.split(':')[1]]?.clientId:Number(a.split(':')[1])).filter(Number.isFinite);
+  const clients=base.art.map(a=>a.startsWith('native:')?content.images[a.split(':')[1]]?.clientId:a.startsWith('0:')?Number(a.split(':')[1]):undefined).filter(Number.isFinite);
   // Read actual ground, including edited/native ground; decoration order must not
   // turn water into land. The source bridge overlay remains an explicit exception.
   const ground=clients.filter(cid=>content.itemTraits?.[cid]?.ground),cid=ground.at(-1)??clients[0],kinds=content.paletteTerrain[cid]||[];

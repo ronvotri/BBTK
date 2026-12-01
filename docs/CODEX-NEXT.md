@@ -1,6 +1,10 @@
 # BBTK — Codex continuation plan (owner handoff, 2026-12-01)
 
-## 1. Verified starting point
+## Current checkpoint
+
+Verified release0.1.27: main59b1c9baafa24780c051ccd23457e6196c2ea765, CI/deploy#55 (46669576522) success and live boot confirmed. Mapping222/264,42 pending,193/212 active; native258 item animations,37 projectile entries (3 rules rendered). Priority coastline0.1.28 is in PR#7; only call it released after its own main deploy/live verification. Exact owner Android stripe remains unconfirmed; see COASTLINE-AUDIT.md.
+
+## 1. Historical Cloud starting point
 
 - Repository: https://github.com/ronvotri/BBTK, production branch main.
 - Last verified gameplay release: **0.1.23**, commit `f76cfe97ac550c10883a1fd7527f00b4a800705f`.

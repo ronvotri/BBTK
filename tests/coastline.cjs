@@ -11,8 +11,9 @@ for(const cid of content.terrain.fishingWater){
  assert(!w.findPathFrom(w.player,11,10,7).length);
  if(traits.walk){const surf=fixture('squirtle');surf.data.tiles['11,10,7']=w.data.tiles['11,10,7'];assert(surf.move(1,0));assert.equal(surf.travelState().mode,'surf');assert(!surf.summoned);assert(!surf.canWalk(11,10,7,surf.pet));assert(surf.move(-1,0));assert(!surf.travelState());}
 }
+let w=fixture('oddish');w.data.tiles['11,10,7']={walk:true,solid:false,art:['0:106:0:0','field:4809']};assert(w.canWalk(11,10,7),'Field server-ID namespace must not become a water client ID');
 // A decorative layer before the ground, or a native ground edit, cannot hide water.
-let w=fixture('oddish');w.data.tiles['11,10,7']={walk:true,solid:false,art:['0:1755:0:0','0:4809:0:0']};
+w=fixture('oddish');w.data.tiles['11,10,7']={walk:true,solid:false,art:['0:1755:0:0','0:4809:0:0']};
 // 1755 really is an explicit bridge: preserve that exception.
 assert(w.canWalk(11,10,7));
 w.data.tiles['11,10,7'].art=['0:1182:0:0','0:4809:0:0'];assert(!w.canWalk(11,10,7));
