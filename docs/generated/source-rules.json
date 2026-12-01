@@ -1,0 +1,530 @@
+{
+  "scope": "Original OTB blockSolid + XML override and ground group, preserving approved ordinary door mapping. Only additional source blocks applied; client-blocked water/cliffs are not opened. No new art invented.",
+  "counts": {
+    "tiles": 1153893,
+    "blocked": 179,
+    "unblocked": 202269
+  },
+  "appliedTiles": 179,
+  "samples": [
+    {
+      "position": [
+        1013,
+        372,
+        12
+      ],
+      "sids": [
+        918,
+        4655
+      ],
+      "oldWalk": true,
+      "sourceWalk": false,
+      "blockers": [
+        918
+      ]
+    },
+    {
+      "position": [
+        1013,
+        373,
+        12
+      ],
+      "sids": [
+        918,
+        4645
+      ],
+      "oldWalk": true,
+      "sourceWalk": false,
+      "blockers": [
+        918
+      ]
+    },
+    {
+      "position": [
+        1013,
+        374,
+        12
+      ],
+      "sids": [
+        918,
+        4645
+      ],
+      "oldWalk": true,
+      "sourceWalk": false,
+      "blockers": [
+        918
+      ]
+    },
+    {
+      "position": [
+        1013,
+        375,
+        12
+      ],
+      "sids": [
+        918,
+        4645
+      ],
+      "oldWalk": true,
+      "sourceWalk": false,
+      "blockers": [
+        918
+      ]
+    },
+    {
+      "position": [
+        1014,
+        372,
+        12
+      ],
+      "sids": [
+        918,
+        4646
+      ],
+      "oldWalk": true,
+      "sourceWalk": false,
+      "blockers": [
+        918
+      ]
+    },
+    {
+      "position": [
+        1015,
+        372,
+        12
+      ],
+      "sids": [
+        918,
+        4654
+      ],
+      "oldWalk": true,
+      "sourceWalk": false,
+      "blockers": [
+        918
+      ]
+    },
+    {
+      "position": [
+        1015,
+        373,
+        12
+      ],
+      "sids": [
+        918,
+        4650,
+        3572
+      ],
+      "oldWalk": true,
+      "sourceWalk": false,
+      "blockers": [
+        918
+      ]
+    },
+    {
+      "position": [
+        1015,
+        375,
+        12
+      ],
+      "sids": [
+        918,
+        4648,
+        3572
+      ],
+      "oldWalk": true,
+      "sourceWalk": false,
+      "blockers": [
+        918
+      ]
+    },
+    {
+      "position": [
+        1013,
+        376,
+        12
+      ],
+      "sids": [
+        918,
+        4653
+      ],
+      "oldWalk": true,
+      "sourceWalk": false,
+      "blockers": [
+        918
+      ]
+    },
+    {
+      "position": [
+        1014,
+        376,
+        12
+      ],
+      "sids": [
+        918,
+        4644
+      ],
+      "oldWalk": true,
+      "sourceWalk": false,
+      "blockers": [
+        918
+      ]
+    },
+    {
+      "position": [
+        927,
+        575,
+        4
+      ],
+      "sids": [
+        918
+      ],
+      "oldWalk": true,
+      "sourceWalk": false,
+      "blockers": [
+        918
+      ]
+    },
+    {
+      "position": [
+        925,
+        583,
+        4
+      ],
+      "sids": [
+        918
+      ],
+      "oldWalk": true,
+      "sourceWalk": false,
+      "blockers": [
+        918
+      ]
+    },
+    {
+      "position": [
+        927,
+        581,
+        4
+      ],
+      "sids": [
+        918
+      ],
+      "oldWalk": true,
+      "sourceWalk": false,
+      "blockers": [
+        918
+      ]
+    },
+    {
+      "position": [
+        927,
+        582,
+        4
+      ],
+      "sids": [
+        918,
+        5065
+      ],
+      "oldWalk": true,
+      "sourceWalk": false,
+      "blockers": [
+        918
+      ]
+    },
+    {
+      "position": [
+        925,
+        584,
+        4
+      ],
+      "sids": [
+        918
+      ],
+      "oldWalk": true,
+      "sourceWalk": false,
+      "blockers": [
+        918
+      ]
+    },
+    {
+      "position": [
+        927,
+        584,
+        4
+      ],
+      "sids": [
+        918,
+        4462
+      ],
+      "oldWalk": true,
+      "sourceWalk": false,
+      "blockers": [
+        918
+      ]
+    },
+    {
+      "position": [
+        928,
+        582,
+        4
+      ],
+      "sids": [
+        918
+      ],
+      "oldWalk": true,
+      "sourceWalk": false,
+      "blockers": [
+        918
+      ]
+    },
+    {
+      "position": [
+        929,
+        581,
+        4
+      ],
+      "sids": [
+        918,
+        5065
+      ],
+      "oldWalk": true,
+      "sourceWalk": false,
+      "blockers": [
+        918
+      ]
+    },
+    {
+      "position": [
+        929,
+        582,
+        4
+      ],
+      "sids": [
+        918,
+        5064
+      ],
+      "oldWalk": true,
+      "sourceWalk": false,
+      "blockers": [
+        918
+      ]
+    },
+    {
+      "position": [
+        1167,
+        385,
+        11
+      ],
+      "sids": [
+        918,
+        4647
+      ],
+      "oldWalk": true,
+      "sourceWalk": false,
+      "blockers": [
+        918
+      ]
+    },
+    {
+      "position": [
+        1165,
+        390,
+        11
+      ],
+      "sids": [
+        918,
+        4648,
+        3572
+      ],
+      "oldWalk": true,
+      "sourceWalk": false,
+      "blockers": [
+        918
+      ]
+    },
+    {
+      "position": [
+        1205,
+        442,
+        12
+      ],
+      "sids": [
+        918
+      ],
+      "oldWalk": true,
+      "sourceWalk": false,
+      "blockers": [
+        918
+      ]
+    },
+    {
+      "position": [
+        1205,
+        446,
+        12
+      ],
+      "sids": [
+        918
+      ],
+      "oldWalk": true,
+      "sourceWalk": false,
+      "blockers": [
+        918
+      ]
+    },
+    {
+      "position": [
+        1206,
+        446,
+        12
+      ],
+      "sids": [
+        918,
+        4462
+      ],
+      "oldWalk": true,
+      "sourceWalk": false,
+      "blockers": [
+        918
+      ]
+    },
+    {
+      "position": [
+        1185,
+        450,
+        12
+      ],
+      "sids": [
+        918,
+        4459
+      ],
+      "oldWalk": true,
+      "sourceWalk": false,
+      "blockers": [
+        918
+      ]
+    },
+    {
+      "position": [
+        1186,
+        450,
+        12
+      ],
+      "sids": [
+        918
+      ],
+      "oldWalk": true,
+      "sourceWalk": false,
+      "blockers": [
+        918
+      ]
+    },
+    {
+      "position": [
+        1063,
+        523,
+        11
+      ],
+      "sids": [
+        420,
+        463,
+        463,
+        1740
+      ],
+      "oldWalk": true,
+      "sourceWalk": false,
+      "blockers": [
+        1740
+      ]
+    },
+    {
+      "position": [
+        1124,
+        587,
+        7
+      ],
+      "sids": [
+        4526,
+        4013
+      ],
+      "oldWalk": true,
+      "sourceWalk": false,
+      "blockers": [
+        4013
+      ]
+    },
+    {
+      "position": [
+        1040,
+        668,
+        6
+      ],
+      "sids": [
+        4537,
+        4013
+      ],
+      "oldWalk": true,
+      "sourceWalk": false,
+      "blockers": [
+        4013
+      ]
+    },
+    {
+      "position": [
+        1064,
+        671,
+        7
+      ],
+      "sids": [
+        4526,
+        4013
+      ],
+      "oldWalk": true,
+      "sourceWalk": false,
+      "blockers": [
+        4013
+      ]
+    }
+  ],
+  "badges": [
+    {
+      "name": "Brock",
+      "id": 13504,
+      "clientId": 10234,
+      "w": 32,
+      "h": 32
+    },
+    {
+      "name": "Koga",
+      "id": 13505,
+      "clientId": 10235,
+      "w": 32,
+      "h": 32
+    },
+    {
+      "name": "Lt. Surge",
+      "id": 13506,
+      "clientId": 10236,
+      "w": 32,
+      "h": 32
+    },
+    {
+      "name": "Erika",
+      "id": 13507,
+      "clientId": 10237,
+      "w": 32,
+      "h": 32
+    }
+  ],
+  "source": {
+    "data/items/items.otb": "3758c25cb1519ece91e7c60337c48e5673e84f697a492f26eb04e752f6a91459",
+    "data/items/items.xml": "0fb12eacc2e05392abbda51b76e3de048465855ca839c89cfec9270b8b2916e4",
+    "data/world/poke.otbm": "dbb51b8fd94ee19023af3ab997d7fe6e369eef158f226c3c476d5cd1c8ccd25c",
+    "OTClient/data/things/854/tibia.dat": "0126481ad8e7365e5810e7d5aba6f3b02145d9c2ef1849cedcab1527eec71e4e",
+    "OTClient/data/things/854/tibia.spr": "302b69d0e28c1dcc9a4220943092f8694cca345eadc8c9f15f35744065c72064",
+    "data/npc/scripts/gym.lua": "096a4bac0e8c188809ff2c6dd6017a7bb2a43ee8497f2beef50c0f4b0f67fecd",
+    "data/actions/scripts/item/ball.lua": "45586f9c0c884978795e32863da28078d43c04cbfdff809459603d967c177e0c",
+    "data/lib/bbtk function.lua": "a9d81db5089eb8195bfc20b20c37631f8e676c27289f2fe49e90aa1b61055cb7",
+    "data/lib/game rate.lua": "d62d278b5266b5c078b6ebd740f16ead522163723c7dfc5d15251eaebde30a9a"
+  },
+  "reference": "https://github.com/otland/forgottenserver/blob/master/src/itemloader.h"
+}

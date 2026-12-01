@@ -25,7 +25,7 @@
     if(!cells)return target[k];
     const index=cells.get((y%size)*size+x%size);if(index===undefined)return undefined;
     if(tileCache.has(k))return tileCache.get(k);
-    const [art,flags]=pack.palette[index],tile={art,walk:!!(flags&1),safe:!!(flags&2),solid:!!(flags&4)};
+    const [art,flags]=pack.palette[index],tile={art,sourceBlocked:data.sourceRules?.tiles?.[k]===0,walk:data.sourceRules?.tiles?.[k]===0?false:!!(flags&1),safe:!!(flags&2),solid:!!(flags&4)};
     tileCache.set(k,tile);if(tileCache.size>18000)tileCache.clear();return tile;
    }});
    const offset=data.atlases.length;data.atlases.push(...pack.atlases);

@@ -192,6 +192,7 @@
  }
  function sourceVisualForRule(rule){return rule&&visualRuleCache.get(rule)||null;}
  function install(data,content){
+  const peaceTable=content.scripts['creaturescripts/scripts/mspawn.lua']?.match(/local\s+peace\s*=\s*\{([^}]+)\}/)?.[1];if(peaceTable)content.peace=Array.from(peaceTable.matchAll(/(['"])(.*?)\1/g),m=>m[2]);
   data.content=content;captureEffectIds(content);compileSourceVisuals(content);
   const species=Object.fromEntries(data.species.map(s=>[s.key,s]));
   for(const s of data.species){s.dexBase=s.key;for(const move of s.moves)move.originalRule=content.moves[move.move.toLowerCase()]||null;}
@@ -227,7 +228,7 @@
  W.prototype.spawnLocal=function(name,level,position,options={}){
   const species=this.catalog[String(name).toLowerCase()];if(!species||!this.canWalk(position.x,position.y,position.z)||this.occupiedNpc(position.x,position.y,position.z)||this.wild.some(w=>w.alive&&this.distance(w,position)===0))return null;
   const l=Math.max(1,Math.min(100,Math.floor(level))),maxHp=Math.max(30,Math.min(280,Math.round((species.hp||45)*.72+(species.def||40)*.12+12)*(1+Math.max(0,l-10)*.012)));
-  const w={...position,name:species.key,_sourceReady:true,id:this.wild.reduce((m,w)=>Math.max(m,w.id),0)+1,level:l,maxHp,hp:maxHp,alive:true,fainted:false,homeX:position.x,homeY:position.y,respawn:Infinity,attackAt:0,stepAt:0,wanderAt:this.clock+1500,dir:2,...options};this.wild.push(w);return w;
+  const w={...position,name:species.key,peaceful:this.data.content.peace.includes(species.key),_sourceReady:true,id:this.wild.reduce((m,w)=>Math.max(m,w.id),0)+1,level:l,maxHp,hp:maxHp,alive:true,fainted:false,homeX:position.x,homeY:position.y,respawn:Infinity,attackAt:0,stepAt:0,wanderAt:this.clock+1500,dir:2,...options};this.wild.push(w);return w;
  };
  W.prototype.isCaptureEffect=function(id){return !!this.data.content&&captureEffectIds(this.data.content).has(Number(id));};
  W.prototype.nativeEffect=function(id,p=this.pet,duration=700,delay=0,caster=null){
@@ -247,7 +248,7 @@
  W.prototype.tick=function(ms){
   if(this.data.content&&!this._sourceMonsters){
    this._sourceMonsters=true;const peace=new Set(this.data.content.peace);
-   for(const w of this.wild){if(w._sourceReady)continue;w._sourceReady=true;const def=this.sourceDefinition(w),look=def?.look,low=Math.max(1,Number(look?.legs)||1),high=Math.max(low,Number(look?.feet)||low);w.level=w.level||low+((w.x*31+w.y*17+w.z)%Math.max(1,high-low+1));w.peaceful=peace.has(w.name);w.sourceLook=Number(look?.type)||null;w.maxHp=Math.max(30,Math.min(280,Math.round(w.maxHp*(1+Math.max(0,w.level-10)*.012))));w.hp=w.maxHp;}
+   for(const w of this.wild){if(w._sourceReady)continue;w._sourceReady=true;const def=this.sourceDefinition(w),look=def?.look,low=Math.max(1,Number(look?.legs)||1),high=Math.max(low,Number(look?.feet)||low);w.level=w.level||this.rollSourceWildLevel?.(w)||low+((w.x*31+w.y*17+w.z)%Math.max(1,high-low+1));w.peaceful=peace.has(w.name);w.sourceLook=Number(look?.type)||null;w.maxHp=Math.max(30,Math.min(280,Math.round(w.maxHp*(1+Math.max(0,w.level-10)*.012))));w.hp=w.maxHp;}
   }
   tick.call(this,ms);if(this.nativeEffects)this.nativeEffects=this.nativeEffects.filter(e=>{
    if(e.until<=this.clock)return false;

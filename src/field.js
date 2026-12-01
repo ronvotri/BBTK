@@ -3,7 +3,7 @@
  const W=root.BBTKCore.World,K=root.BBTKCore.key;
  const tile=W.prototype.tileAt;
  W.prototype.fieldChanges=function(){this.story=this.story||{};return this.story.fieldChanges||(this.story.fieldChanges={});};
- W.prototype.tileAt=function(x,y,z){const base=tile.call(this,x,y,z),id=K(x,y,z),change=this.story?.fieldChanges?.[id],target=this.data.fieldActions?.targets[id];return base&&change>0&&target?{...base,...target}:base;};
+ W.prototype.tileAt=function(x,y,z){const base=tile.call(this,x,y,z),id=K(x,y,z),change=this.story?.fieldChanges?.[id],target=this.data.fieldActions?.targets[id];return base&&change>0&&target?{...base,...target,sourceBlocked:false}:base;};
  W.prototype.fieldTarget=function(x,y,z){const id=K(x,y,z);return !this.story?.fieldChanges?.[id]?this.data.fieldActions?.targets[id]:null;};
  // Other changes the companion's order, not the player's selected enemy.
  // Cancel queued attacks only on a new accepted field order. Preserve the

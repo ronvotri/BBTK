@@ -18,6 +18,7 @@
  W.prototype.surfTileClear=function(x,y,z){const base=this.tileAt(x,y,z),c=this.data.content;if(!base||base.solid)return false;if(base.walk)return true;const traits=base.art.map(a=>a.startsWith('native:')?c?.images[a.split(':')[1]]:c?.itemTraits?.[a.split(':')[1]]);return traits.length>0&&traits.every(t=>t&&t.walk!==false);};
  W.prototype.canWalk=function(x,y,z,actor=null){
   if(!this.data.content)return canWalk.call(this,x,y,z);const base=this.tileAt(x,y,z),cid=Number(base?.art?.[0]?.split(':')[1]),kinds=this.terrainAt(x,y,z),mode=this.travelState()?.mode;
+  if(base?.sourceBlocked)return false;
   if(base?.air)return (!actor||actor===this.player)&&mode==='fly';
   if(kinds.includes('water'))return (!actor||actor===this.player)&&(mode==='fly'||mode==='surf'&&this.surfTileClear(x,y,z))&&!base.solid;
   if(kinds.includes('underwater'))return !!base&&!base.solid;

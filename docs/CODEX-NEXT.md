@@ -2,6 +2,9 @@
 
 ## Current checkpoint
 
+0.1.31 source/UI batch supersedes older bag/level/map/catch wording. Read latest HANDOFF and SOURCE-GAMEPLAY-031.md; keep explored-only60% map/save1, party levels/hero-side arrows/header evolution replacing summon, blue-pink genders, bag upgrade inventory and eligible info evolution, source179 blockers/four genuine badges, uniform wild level respawns, quote-aware peace parsing and discrete capture. Verify its actual CI/deploy before calling released. Skill mapping remains222/264,42 pending.
+
+
 Owner correction0.1.30: upstairs Heather buys player Pokémon, not Mark selling Magikarp/Eevee. Current feature has source look160/script identity, consistent quoted payout and explicit guarded confirmation. See latest HANDOFF/TRAINER-CAPTURE-SERVICES.0.1.29 was verified main15d5dff/CI64/live/save update; check0.1.30's own CI/deploy before reporting release. Historical0.1.29 shop-stock wording below is superseded.
 
 
