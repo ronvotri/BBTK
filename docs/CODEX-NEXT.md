@@ -2,6 +2,9 @@
 
 ## Current checkpoint
 
+Owner correction0.1.30: upstairs Heather buys player Pokémon, not Mark selling Magikarp/Eevee. Current feature has source look160/script identity, consistent quoted payout and explicit guarded confirmation. See latest HANDOFF/TRAINER-CAPTURE-SERVICES.0.1.29 was verified main15d5dff/CI64/live/save update; check0.1.30's own CI/deploy before reporting release. Historical0.1.29 shop-stock wording below is superseded.
+
+
 Verified gameplay release0.1.28: main aa14b6ed36a6637006055f0054229eb0402c7fd9, CI/deploy#58 (46672952117) success, live boot and optional production update preserving save confirmed. Current0.1.29 trainer/capture/services feature is documented in TRAINER-CAPTURE-SERVICES.md and HANDOFF.md; check its own CI/deploy before calling released. Source skill mapping222/264,42 pending; native258 animated items and37 projectile entries (3 reviewed rules rendered). Pelipper local audit exists; no new mod art imported. Exact Android stripe is still unconfirmed.
 
 ## 1. Historical Cloud starting point
