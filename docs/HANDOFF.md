@@ -1,6 +1,14 @@
-# BBTK web — checkpoint 0.1.23
+# BBTK web — checkpoint 0.1.24
 
 Repo `ronvotri/BBTK`, branch main, Cloudflare project `bbtk-web`, URL https://bbtk-web.pages.dev/. Thư mục nguồn game cũ `D:/3rd bbtk lvl` chỉ đọc; không sửa client online. Chủ dự án đã cho phép push source/assets công khai và deploy bằng tài khoản ronvotri Primary; không lưu token trong code.
+
+## Checkpoint Codex local 0.1.24 — 2026-12-01
+
+Đã đồng bộ fast-forward từ local 0.1.1 lên bàn giao `95c5cfd8ddc4c683de18a17c1faf018237a18e4b`, không mất thay đổi local. Baseline npm test + toàn bộ browser PASS. Nhánh gameplay `feature/skill-parity-next`, asset `feature/native-asset-restoration` trong worktree độc lập. Nguồn D chỉ đọc.
+
+Sáu rule mới: Recover, Softboiled, Roost, Rest, Nightmare, Dream Eater. Đọc trực tiếp Lua và helper, phục hồi Focus, hồi máu có giới hạn, self-sleep, tư thế native Rest đã tồn tại và AI hồi máu có cooldown; không đổi slot/save/target/Other. Xem [HEALING-SLEEP.md](HEALING-SLEEP.md). Mapping 215/264 (162 manual, 41 direct, 12 area), còn49; active186/212; projectile-pending75 và helper-pending76 chưa giảm. Không tuyên bố gameplay parity.
+
+Tiếp theo vẫn theo CODEX-NEXT: Seed Bomb (snapshot và 400ms callback, không sao chép lỗi đổi target), Water Sport/Rain Dance, Protection/Emergency Call, Charm/Follow Me/Dark Accurate rồi phần pending còn lại. Asset native tách riêng, không dùng projectile ID làm magic hay thay bằng Pokéball. Chưa thử trên điện thoại thật. Ghi nhận CI/deploy bằng kết quả thực tế sau push; lịch sử #41 bên dưới thuộc 0.1.23.
 
 ## Bàn giao toàn bộ sang Codex — 2026-12-01
 

@@ -1,6 +1,13 @@
-# Bửu Bối Thần Kỳ — Web offline 0.1.23
+# Bửu Bối Thần Kỳ — Web offline 0.1.24
 
 Chơi tại https://bbtk-web.pages.dev/. Bản chơi đơn xử lý hoàn toàn trong trình duyệt, không cần server game hoặc tài khoản. Sau lần tải đầu, website lưu bộ game để mở lại khi mất mạng; bản ZIP cũng mở bằng `index.html`. Save v1 và file JSON cũ tiếp tục dùng được.
+
+## Bản 0.1.24 — hồi máu và giấc ngủ
+
+- Recover hồi 35% HP, hoặc 50% khi hệ chính Psychic/Ghost; Softboiled/Roost hồi 35%. Focus nhân hồi máu 1,5 lần, tiêu thụ một lần; HP không vượt 100%. Đây là cân bằng offline có ghi rõ so với Lua gốc.
+- Rest hồi đầy, tự ngủ 7–10 giây; dùng tư thế gốc của Snorlax, Big Snorlax, Tauros, Dewgong đã có trong pack. Nightmare/Dream Eater chỉ gây damage khi mục tiêu ngủ; chỉ Dream Eater hồi 30% HP (45% với Focus), chỉ khi trúng đối thủ không miễn nhiễm.
+- Pokémon hoang dã có chiêu hồi máu trong sáu active được dùng khi HP ≤40%, có hồi chiêu riêng. Giữ target, save v1, Other và điều khiển cũ.
+- Mapping 215/264 quy tắc, còn 49; active 186/212. Không phải tỷ lệ hoàn thiện gameplay/hình ảnh. Xem [bằng chứng và giới hạn](docs/HEALING-SLEEP.md).
 
 ## Bản 0.1.23 — lao tới, trói và nhiều vùng sát thương
 

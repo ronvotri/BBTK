@@ -16,7 +16,7 @@ things=ns['things'];sprite=ns['sprite'];uri=ns['uri']
 def sha(b):return hashlib.sha256(b).hexdigest()
 def compact(v):return json.dumps(v,ensure_ascii=False,separators=(',',':'))
 def unpack(name):
- m=json.loads((ROOT/f'assets/{name}-parts.json').read_text());return json.loads(gzip.decompress(base64.b64decode(''.join((ROOT/f'assets/{name}-parts'/p).read_text() for p in m['parts']))))
+ m=json.loads((ROOT/f'assets/{name}-parts.json').read_text(encoding='utf-8'));return json.loads(gzip.decompress(base64.b64decode(''.join((ROOT/f'assets/{name}-parts'/p).read_text(encoding='utf-8') for p in m['parts']))))
 world=unpack('world');content=json.loads(gzip.decompress(base64.b64decode((ROOT/'assets/content.json.gz.b64').read_bytes())))
 moves=content['scripts']['actions/scripts/moves.lua'];native_paths=['OTClient/data/things/854/tibia.dat','OTClient/data/things/854/tibia.spr']
 source={p:{'bytes':(GAME/p).stat().st_size,'sha256':sha((GAME/p).read_bytes())} for p in native_paths}

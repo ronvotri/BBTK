@@ -38,7 +38,7 @@ function drawCreature(position,species,label,hp,color,selected=false,id='player'
   if(species){ctx.fillStyle='rgba(6,16,28,.25)';ctx.beginPath();ctx.ellipse(x+16,y+28,13,4,0,0,Math.PI*2);ctx.fill();}
   if(selected){ctx.strokeStyle='#efc976';ctx.lineWidth=2;ctx.strokeRect(x+1,y+1,30,30);}
   const animations=species&&D.pkmsvvSprites?.[species.id];
-  const nativeLook=species?.sourceLook||(id==='player'?world.trainerOutfit?.():null);
+  const nativeLook=world.sourceVisualOutfit?.(position)||species?.sourceLook||(id==='player'?world.trainerOutfit?.():null);
   if(nativeLook&&drawNativeCreature(nativeLook,x,y,position,smooth.moving)){}else if(animations){
     let visual=BBTKMotion.actorAnimation(position,smooth.moving,world.clock);
     if(!animations[visual.name])visual={name:'Idle',age:world.clock,loop:true};

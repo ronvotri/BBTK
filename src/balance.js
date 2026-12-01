@@ -134,6 +134,12 @@
   return [[cx,cy],[size+1-cy,cx],[cx,size+1-cy],[cy,cx]][dir]||[cx,cy];
  };
  const reviewedFX=Object.freeze({
+  recover:{heal:{source:.5,sourcePrimary:.8,balanced:.35,balancedPrimary:.50,focus:1.5,primaryTypes:['psychic','ghost']},caster:139,forceKind:'support'},
+  softboiled:{heal:{source:.5,balanced:.35,focus:1.5},caster:132,forceKind:'support'},
+  roost:{heal:{source:.5,balanced:.35,focus:1.5},caster:28,forceKind:'support'},
+  rest:{heal:{source:1,balanced:1,selfSleep:7,variants:{snorlax:{seconds:10,look:258,outfitSeconds:10},bigsnorlax:{seconds:10,look:748,outfitSeconds:7},tauros:{seconds:7,look:987,outfitSeconds:7},dewgong:{seconds:7,look:986,outfitSeconds:7}}},caster:146,forceKind:'support'},
+  nightmare:{single:true,target:131,sourceElement:'ghost',sleepStrike:{power:14,focusPower:21,heal:0},forceKind:'damage'},
+  dreameater:{single:true,target:131,sourceElement:'psychic',sleepStrike:{power:12,focusPower:18,heal:.30,focusHeal:.45},forceKind:'damage'},
   bodyslam:sequence([dash(0),hit(0,154,11)],{sourceElement:'normal',dash:true}),
   jumpkick:sequence([flash(0,128,'caster'),hit(0,null,7),dash(200)],{sourceElement:'fighting',dash:true,distancePower:true,helpers:['doSetCreatureOutfit']}),
   metalclaw:{single:true,target:123,variantTarget:156,variantNames:['scizor','krabby','shinykrabby','kingler','shinykingler'],sourceElement:'steel'},
@@ -824,6 +830,50 @@
   this.playMoveEffect(move,spec.single?primary:this.pet,this.pet);return true;
  };
 
+ // Source healing is separate from generic support/guard. HP is normalized
+ // for the companion and uses actual maxHp for wild; no transient visual state is saved.
+ W.prototype.healSourceActor=function(actor,fraction){
+  const own=actor===this.pet,member=this.team[this.active];if(own?(!this.summoned||member.hp<=0):(!actor?.alive||!this.wild.includes(actor)))return 0;
+  const max=own?100:actor.maxHp||100,before=own?member.hp:actor.hp,next=Math.min(max,Math.round((before+max*fraction)*1000)/1000);
+  if(own)member.hp=next;else actor.hp=next;
+  const amount=next-before;if(amount>0)this.popups.push({x:actor.x,y:actor.y,z:actor.z,text:'+'+Math.round(amount),born:this.clock,until:this.clock+900,color:'#56b786'});return amount;
+ };
+ W.prototype.sourceHeal=function(move,caster=this.pet){
+  const rule=sourceSpec(move)?.heal;if(!rule)return false;
+  const own=caster===this.pet,name=norm(this.sourceCasterName(caster)),species=own?this.form():this.catalog[caster.name];
+  if(own?(!this.summoned||this.team[this.active].hp<=0):(!caster.alive||!this.wild.includes(caster)))return false;
+  const primary=rule.primaryTypes?.includes(species.type1),focused=own&&rule.focus&&this.sourceBuffValue('focus')>0;
+  const fraction=(primary?rule.balancedPrimary:rule.balanced)*(focused?rule.focus:1);
+  if(focused)delete this.sourceBuffBank().values.focus;
+  this.healSourceActor(caster,fraction);this.playMoveEffect(move,caster,caster);
+  if(rule.selfSleep){
+   const variant=rule.variants[name],seconds=variant?.seconds||rule.selfSleep;
+   // A voluntary Rest must work through the enemy status-immunity window and Invisible.
+   this.actorStatuses(caster).sleep={remaining:seconds*1000,tick:1000};caster.statusImmuneUntil=Math.max(caster.statusImmuneUntil||0,this.clock+seconds*1000+5000);
+   this._sourceRests=this._sourceRests||new Map();this._sourceRests.set(caster,{member:this.team[this.active],pet:this.pet,form:this.form().key,z:caster.z,next:this.clock+1000,until:this.clock+seconds*1000,look:variant?.look,outfitUntil:this.clock+(variant?.outfitSeconds||0)*1000});
+  }
+  return true;
+ };
+ W.prototype.sourceRestState=function(actor){
+  const state=this._sourceRests?.get(actor);if(!state)return null;
+  if(!this.summoned||this.pet!==state.pet||this.team[this.active]!==state.member||state.member.hp<=0||this.form().key!==state.form||actor.z!==state.z||this.player.z!==state.z||this.travelState()||!this.actorStatuses(actor).sleep?.remaining||actor!==this.pet&&(!actor.alive||!this.wild.includes(actor))){this._sourceRests.delete(actor);return null;}return state;
+ };
+ W.prototype.sourceVisualOutfit=function(actor){const state=this.sourceRestState(actor);return state?.look&&this.clock<state.outfitUntil&&this.data.content.outfits[state.look]?state.look:null;};
+ W.prototype.tickSourceRests=function(){if(!this._sourceRests)return;for(const actor of this._sourceRests.keys()){const state=this.sourceRestState(actor);if(state&&state.next<=this.clock&&this.clock<state.until){this.sequenceEffect(146,actor);state.next+=1000;}}};
+ W.prototype.sourceSleepStrike=function(move,caster,target){
+  const spec=sourceSpec(move),own=caster===this.pet,rule=spec?.sleepStrike;if(!rule)return null;
+  if(!this.summoned||this.team[this.active].hp<=0||caster.z!==target.z||this.safe(this.player)||this.safe(caster)||this.safe(target)||!this.lineOfSight(caster,target)||this.distance(caster,target)>(move.distance||1)||(own?(!target.alive||!this.wild.includes(target)):(!caster.alive||!this.wild.includes(caster)||target!==this.pet)))return 0;
+  this.playMoveEffect(move,target,caster);
+  if(!(this.actorStatuses(target).sleep?.remaining>0))return 0;
+  let focused=false;if(own){const next=this.takeSourceFocus(move);focused=!!next.sourceFocus;move=next;}
+  move={...move,type:spec.sourceElement,balance:{...(move.balance||recipe(move)),power:rule.power,status:null,drain:false}};
+  let landed=0;
+  if(own)landed=this.hitBalancedMove(move,target,true,null,false);
+  else if(effectiveness(move.type,this.form())!==0)landed=this.receiveSourceHit(this.incomingDamage(4+(caster.level||1)*.065,true,move.type),caster);
+  // Nightmare only displays '+' in Lua; it never calls doCreatureAddHealth.
+  if(landed>0&&rule.heal)this.healSourceActor(caster,focused?rule.focusHeal:rule.heal);
+  return landed;
+ };
  const cast=W.prototype.cast,perform=W.prototype.performCast;
  W.prototype.cast=function(slot){
   if(!this.data.content)return cast.call(this,slot);const member=this.team[this.active],move=this.activeMoves()[slot];
@@ -833,6 +883,7 @@
    const reviewed=sourceSpec(move);
    if(reviewed?.selfStatusArea&&(this.safe(this.player)||this.safe(this.pet)))return false;
    this.cooldowns=this.combatBank();this.cooldowns[move.index]=this.clock+move.cd*1000;this.castReadyAt=this.clock+450;this.beginActorAction(this.pet,move,650);
+   if(reviewed?.heal){this.sourceHeal(move);this.message(move.move+' · hồi phục.');return true;}
    if(reviewed?.supportBuffs){this.setSourceBuffs(reviewed);this.playMoveEffect(move,this.pet);this.message(move.move+' · hiệu lực '+reviewed.supportSeconds+' giây.');return true;}
    if(reviewed?.selfStatusArea){this.applySourceStatusArea(move,this.target?.alive?this.target:null);this.message(move.move+' · câm lặng theo vùng.');return true;}
    const name=norm(move.move),heal=/recover|rest|softboiled|synthesis|roost|healarea/.test(name),kind=/swords|focus|growth|meditate|calmmind/.test(name)?'attack':/reflect|mirror/.test(name)?'reflect':/sunnyday/.test(name)?'sun':/raindance/.test(name)?'rain':'guard';
@@ -849,6 +900,7 @@
   if(move.kind==='transform'){this.transform=target.name;this.cooldowns=this.combatBank();this.nativeEffect(199,this.pet);this.message('Ditto biến hình thành '+this.form().name+'.');return true;}
   const source=sourceSpec(move);
   if(source?.sourceStatusSeconds){this.applySourceStatusArea(move,target);this.message(move.move+' · khống chế theo vùng.');return true;}
+  if(source?.sleepStrike){const amount=this.sourceSleepStrike(move,this.pet,target);this.message(move.move+(amount>0?' · '+Math.round(amount)+' HP.':' · cần mục tiêu đang ngủ và có thể trúng đòn.'));return true;}
   move=this.takeSourceFocus(move);
   if(source?.sourceElement)move={...move,type:source.sourceElement};
   const wake=source?.wakeSleep&&this.actorStatuses(target).sleep?.remaining>0;
@@ -876,6 +928,7 @@
  const tick=W.prototype.tick;
  W.prototype.tick=function(ms){
   if(!this.data.content)return tick.call(this,ms);if(this.autoAttack&&this.detectShiny()){this.autoAttack=false;this.cancelTarget();this.message('Phát hiện Shiny! Đã dừng tự đánh để bạn xử lý.');}const dt=clamp(ms,0,250),member=this.team[this.active],before=member.hp;
+  this.tickSourceRests();
   if(this.supportBuff)this.supportBuff.remaining=Math.max(0,this.supportBuff.remaining-dt);
   for(const actor of [this.pet,...this.wild.filter(w=>w.alive&&this.distance(this.player,w)<22)]){
    const statuses=this.actorStatuses(actor);for(const [kind,status]of Object.entries(statuses)){
