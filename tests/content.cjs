@@ -139,7 +139,7 @@ for(const cancel of ['recall','replace','floor','ko','auto-stop','shiny-detected
  const {w,primary}=timedFixture();w.pet={x:11,y:10,z:7,dir:1};primary.x=13;primary.dir=3;
  const move={...sampleMove('Gust'),distance:1,type:'flying',kind:'damage'};const hp=w.team[0].hp;
  assert(w.startTimedMove(move,primary,w.pet));w.pet.y=11;w.tick(200);assert.equal(w.team[0].hp,hp);
- primary.alive=false;w.tick(200);assert.equal(w._timedMoves.length,0);
+ w.damage(primary,9999,'normal');assert(!primary.alive&&primary.respawn>w.clock);w.tick(200);assert(!primary.alive);assert.equal(w._timedMoves.length,0);
 }
 console.log('PASS timed Gust damage on live cell occupancy, four directions, 200ms cadence, one-hit cap, dodge, LOS, shiny and cancellation');
 const reservedCandidates=Object.entries(content.moves).filter(([,rule])=>rule.effects.some(id=>captureIds.has(Number(id)))).map(([name,rule])=>({name,excluded:rule.effects.filter(id=>captureIds.has(Number(id)))}));
