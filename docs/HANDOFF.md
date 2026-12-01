@@ -1,4 +1,4 @@
-# BBTK web — checkpoint 0.1.10
+# BBTK web — checkpoint 0.1.11
 
 Repo `ronvotri/BBTK`, branch main, Cloudflare project `bbtk-web`, URL https://bbtk-web.pages.dev/. Thư mục nguồn game cũ `D:/3rd bbtk lvl` chỉ đọc; không sửa client online. Chủ dự án đã cho phép push source/assets công khai và deploy bằng tài khoản ronvotri Primary; không lưu token trong code.
 
@@ -65,3 +65,7 @@ Verified CI #24: 63/264 source visual rules (12 manual +41 direct +10 literal ar
 ## 0.1.10 — owner-approved startup artwork
 
 Owner supplied final 16:9 key art on 2026-12-01, no loading bar. Existing input was WebP 1672x941 / 568102 bytes. Optimized assets/bbtk-loading.webp 1440x810 / 303902 bytes SHA256 02f896d18ca28c0a7a61223b15942c5ca721fe3299759ed66700ae4854c2bd2f. No regenerated art, no added text. build.mjs emits loading.<hash>.webp, replaces LOADING_ART in HTML preload and early body img, includes asset in service worker precache and immutable headers, ZIP dist. loading.css placed after light/brand overrides, full viewport object-fit contain (dark green background in unused area), no progress bar or minimum display time. Image load failure reveals Vietnamese text; data errors remain readable. App draws initial map after sprites/UI ready before removing overlay. Offline-browser test deliberately stalls data request and checks actual image before startup, landscape/portrait viewport, removal, offline cache bytes and missing-art fallback. CI #27 verified prior 0.1.9 build/deploy success. No changes to timed moves or Codex extraction scope.
+
+## 0.1.11 — replace startup artwork
+
+Owner explicitly replaced the earlier startup artwork with the second approved image on 2026-12-01. Input WebP 1672x941 / 624948 bytes; optimized assets/bbtk-loading.webp 1440x810 / 352656 bytes SHA256 a7e062bdbcfe84d4d8441b212398ee0790e7064e3405b58639c0c80765d1b791. This supersedes the 0.1.10 artwork/checksum. Existing startup layout, content-hash, cache, fallback and ready behavior unchanged. CI #28 (0.1.10) completed successfully. No gameplay or Codex asset handoff changes. Resume pending timed-move work separately.

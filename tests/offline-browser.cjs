@@ -11,7 +11,7 @@ const fs=require('fs'),path=require('path'),http=require('http'),assert=require(
  try{
   browser=await chromium.launch({headless:true,...(process.env.BBTK_BROWSER?{executablePath:process.env.BBTK_BROWSER}:{})});const context=await browser.newContext(),page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
   const splashName=fs.readdirSync(dir).find(n=>/^loading\.[a-f0-9]+\.webp$/.test(n)),bytes=fs.readFileSync(path.join(dir,splashName));
-  assert.equal(bytes.length,303902);assert.equal(createHash('sha256').update(bytes).digest('hex'),'02f896d18ca28c0a7a61223b15942c5ca721fe3299759ed66700ae4854c2bd2f');
+  assert.equal(bytes.length,352656);assert.equal(createHash('sha256').update(bytes).digest('hex'),'a7e062bdbcfe84d4d8441b212398ee0790e7064e3405b58639c0c80765d1b791');
   const base='http://127.0.0.1:'+server.address().port+'/';
   const dataPattern=/\/data\.[a-f0-9]+\.js$/;
   // Block the heavy data request, not the art: assert a real first-load screen.
@@ -36,7 +36,7 @@ const fs=require('fs'),path=require('path'),http=require('http'),assert=require(
   await page.setViewportSize({width:1280,height:720});
   console.log('PASS first-load owner artwork, preload, full viewport, contain portrait/landscape, no baked or UI progress bar, removal after ready');
   await page.locator('#menuButton').click();await page.locator('[data-tab=settings]').click();await page.locator('#offlineButton').click();await page.waitForFunction(()=>document.getElementById('offlineStatus').textContent.startsWith('Đã sẵn sàng'),null,{timeout:30000});
-  assert(await page.evaluate(async name=>{const response=await caches.match('./'+name);return !!response&&response.ok&&(await response.arrayBuffer()).byteLength===303902;},splashName),'Loading artwork missing from offline cache');
+  assert(await page.evaluate(async name=>{const response=await caches.match('./'+name);return !!response&&response.ok&&(await response.arrayBuffer()).byteLength===352656;},splashName),'Loading artwork missing from offline cache');
   await page.evaluate(()=>{world.coins=37;save();});await context.setOffline(true);await page.reload();await page.waitForFunction(()=>document.body.dataset.ready==='true');assert.equal(await page.evaluate(()=>world.coins),37);assert.equal(await page.locator('#skills .skill').count(),6);assert.equal(errors.length,0,errors.join('\n'));assert.equal(await page.locator('#loading').count(),0);
   // Missing art must not prevent the game from loading; retain legible fallback.
   const fallbackContext=await browser.newContext({viewport:{width:390,height:844}}),fallback=await fallbackContext.newPage();

@@ -1,6 +1,11 @@
-# Bửu Bối Thần Kỳ — Web offline 0.1.10
+# Bửu Bối Thần Kỳ — Web offline 0.1.11
 
 Chơi tại https://bbtk-web.pages.dev/. Bản chơi đơn xử lý hoàn toàn trong trình duyệt, không cần server game hoặc tài khoản. Sau lần tải đầu, website lưu bộ game để mở lại khi mất mạng; bản ZIP cũng mở bằng `index.html`. Save v1 và file JSON cũ tiếp tục dùng được.
+
+## Bản 0.1.11 — thay ảnh màn hình chờ
+
+- Thay ảnh màn hình chờ cũ bằng ảnh mới do chủ dự án duyệt (nhân vật và Pokémon lớn hơn, thác nước và ánh sáng rõ hơn). WebP 1440×810, 352.656 byte từ ảnh 624.948 byte.
+- Giữ nguyên cơ chế hiển thị/contain, preload, cache offline, không thêm thanh tải hoặc thời gian chờ. Asset mới mang hash mới, không dùng lại ảnh cũ khi build. Cập nhật kiểm tra byte và SHA-256. Không thay đổi gameplay/save.
 
 ## Bản 0.1.10 — màn hình chờ chính thức
 
