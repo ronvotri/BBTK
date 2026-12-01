@@ -69,14 +69,14 @@ out['experience']={lvl:list(map(int,re.findall(r'\d+',values))) for lvl,values i
 out['catchRates']={name:int(value) for name,value in re.findall(r"\['([^']+)'\]\s*=\s*(\d+)",table(read('lib/game rate.lua'),'rate'))}
 out['peace']=[value for quote,value in re.findall(r"(['\"])(.*?)\1",table(read('creaturescripts/scripts/mspawn.lua'),'peace'))]
 move_source=read('actions/scripts/moves.lua')
-matches=list(re.finditer(r"(?:if|elseif)\s+\w+\s*==\s*['\"]([^'\"]+)['\"]\s+then",move_source))
+matches=list(re.finditer(r"(?:if|elseif)\s+moves\s*==\s*(['\"])(.*?)\1\s+then",move_source))
 for i,m in enumerate(matches):
  block=move_source[m.end():matches[i+1].start() if i+1<len(matches) else len(move_source)]
  fx=sorted(set(int(n) for n in re.findall(r'do(?:SendMagicEffect|Effect|SendMagicEffectArea)\([^\n]*?,\s*(\d+)\s*[,)]',block)))
  fx=sorted(set(fx+[int(n) for n in re.findall(r"doDamageElement\w*\([^\n]*?['\"]\w+['\"],\s*(\d+)",block)]))
  calls=sorted(set(re.findall(r'\b(do(?:Sleep|Freeze|Poison|Fire|Slow|Confusion|Leech|Silence|Scare|Protect|Reflect|IncreasesATK|IncreasesDEF|IncreasesSpeed|Invisible|Focus|Wrap)\w*)\s*\(',block)))
  damage=[float(n) for n in re.findall(r"doDamageElement\w*\([^\n]*?['\"]\w+['\"],\s*\d+,\s*(\d+(?:\.\d+)?)",block)] + [float(n) for n in re.findall(r'(?:damage|dano)\s*=\s*(\d+(?:\.\d+)?)',block,re.I)]
- out['moves'][m[1].lower()]={'effects':fx,'mechanics':calls,'sourcePower':damage[:3]}
+ out['moves'][m[2].lower()]={'effects':fx,'mechanics':calls,'sourcePower':damage[:3]}
 for e in ET.fromstring((GAME/'data/items/items.xml').read_bytes()):
  if e.tag!='item':continue
  a=int(e.get('id',e.get('fromid','0')));b=int(e.get('toid',str(a)))
