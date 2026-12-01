@@ -1,6 +1,14 @@
-# BBTK web — checkpoint 0.1.25
+# BBTK web — checkpoint 0.1.26
 
 Repo `ronvotri/BBTK`, branch main, Cloudflare project `bbtk-web`, URL https://bbtk-web.pages.dev/. Thư mục nguồn game cũ `D:/3rd bbtk lvl` chỉ đọc; không sửa client online. Chủ dự án đã cho phép push source/assets công khai và deploy bằng tài khoản ronvotri Primary; không lưu token trong code.
+
+## Checkpoint 0.1.26 — Seed/Rain/projectile
+
+Seed Bomb và Water Sport giữ actor snapshot lúc cast, hit400/250ms; Rain Dance6–9 phase live caster,800ms, một damage budget/foe. Seed Bomb sửa lỗi source getCreatureTarget và cap tổng heal10–20%, chỉ hit hợp lệ. Projectile gốc IDs0/1 render cho3 rule này, pack37 entries được nạp/cache offline, queue96 gắn cast context; còn75 rule projectile và76 helper chưa phục dựng đầy đủ. Mapping218/264, còn46, active189/212. Xem [SEED-RAIN.md](SEED-RAIN.md).
+
+Phát hành animation0.1.25 [PR #4](https://github.com/ronvotri/BBTK/pull/4) qua CI#50, main `14042cfc142908f18ced5aac4140362e3ed75082` [CI/deploy #51](https://github.com/ronvotri/BBTK/actions/runs/46662460678) success; đã boot production thật, version0.1.25,258 item và aquarium pixel thay đổi/save1. Source group mới phải qua CI/deploy của head mới trước khi gọi là phát hành.
+
+**Lưu ý sửa kế hoạch từ bằng chứng:** Emergency Call xóa10001–10007/10011 (status/buff), trong khi cooldown move dùng41000+index; không mặc định reset sáu cooldown. Charm gọi doAddCharmTime nhưng chưa tìm thấy định nghĩa Lua trong bộ D; tiếp tục kiểm tra thay vì bịa attack-down. Chủ dự án yêu cầu tiếp tục đến hoàn thành, không dừng ở ví dụ hồ cá hay một checkpoint lẻ.
 
 ## Checkpoint 0.1.25 — native world/NPC animation
 

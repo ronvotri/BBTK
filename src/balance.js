@@ -134,6 +134,9 @@
   return [[cx,cy],[size+1-cy,cx],[cx,size+1-cy],[cy,cx]][dir]||[cx,cy];
  };
  const reviewedFX=Object.freeze({
+  seedbomb:{timed:{pattern:'snapshot',mode:'seed',element:'grass',art:176,impact:null,extraEffects:[176]},sourceElement:'grass',forceKind:'damage',projectile:0,projectileReviewed:true},
+  watersport:{timed:{pattern:'snapshot',mode:'sport',element:'water',art:173,impact:174,extraEffects:[173,174]},sourceElement:'water',forceKind:'damage',projectile:1,projectileReviewed:true},
+  raindance:{...moving([phase(0,'area_3x3',null,'water',1)],{rain:true,repeat:true,extraEffects:[166]}),sourceElement:'water',forceKind:'damage',projectile:1,projectileReviewed:true},
   recover:{heal:{source:.5,sourcePrimary:.8,balanced:.35,balancedPrimary:.50,focus:1.5,primaryTypes:['psychic','ghost']},caster:139,forceKind:'support'},
   softboiled:{heal:{source:.5,balanced:.35,focus:1.5},caster:132,forceKind:'support'},
   roost:{heal:{source:.5,balanced:.35,focus:1.5},caster:28,forceKind:'support'},
@@ -310,6 +313,7 @@
  };
  function movingPhases(spec,variant='',count=undefined){
   const t=spec.timed;
+  if(t.rain)return Array.from({length:count??6},(_,i)=>({...t.phases[0],delay:i*800}));
   count=count??(t.recurMin||17)+2;
   if(!t.recur)return t.phases;
   const base=t.phases[0],matrix=variant==='big'&&t.bigOnix?movingMatrices.area_3x3:base.matrix;
@@ -339,7 +343,9 @@
   }else{
    const cell=(x,y,delay)=>events.push({x,y,delay,effect:t.areaEffect??null,impact:t.impact??null});
    const flash=(x,y,delay,id)=>{if(id!==null&&id!==undefined)events.push({x,y,delay,effect:id,kind:'flash'});};
-   if(t.pattern==='fixedArea'){
+   if(t.pattern==='snapshot'){
+    for(const [x,y]of root.BBTKContent.areaOffsets(movingMatrices.area_3x3,false,0,64))cell(x,y,t.mode==='seed'?400:250);
+   }else if(t.pattern==='fixedArea'){
     for(const [x,y]of root.BBTKContent.areaOffsets(t.matrix,!!t.directional,dir,64))events.push({x,y,delay:t.delay,effect:t.areaEffect??null,impact:null,type:t.element});
     for(const [id,x,y]of t.offsetArt||[])flash(x,y,0,id);
     if(t.directionArt){const [id,x,y]=t.directionArt[dir];flash(x,y,0,id);}
@@ -547,6 +553,7 @@
   for(const offset of movingOffsets(e.moving,p,dir)){
    const pos={x:origin.x+offset.x,y:origin.y+offset.y,z:origin.z};
    if(!allowed(pos))continue;
+   if(t.rain){const time=randInt(()=>this.random(),0,250);if(randInt(()=>this.random(),1,5)>1){this.nativeProjectile?.(1,{x:pos.x-10,y:pos.y-10,z:pos.z},pos,e,e.born+p.delay+time);const event={...pos,origin:{...origin},kind:'rainFlash',effect:166,delay:p.delay+200+time};const rest=e.pulses.slice(e.next).concat(event).sort((a,b)=>a.delay-b.delay);e.pulses.splice(e.next,e.pulses.length-e.next,...rest);}}
    this.sequenceEffect(offset.effect,pos);
    if(offset.kind!=='flash')cells.add(pos.x+','+pos.y);
   }
@@ -649,6 +656,26 @@
   }
   const rest=e.pulses.slice(e.next).concat(events).sort((a,b)=>a.delay-b.delay);e.pulses.splice(e.next,e.pulses.length-e.next,...rest);
  };
+ // Seed Bomb and Water Sport capture actor identities at cast, unlike storm acquisition at400ms.
+ W.prototype.runSnapshotAcquire=function(e,move){
+  const spec=e.storm.timed,origin={...e.origin},offsets=root.BBTKContent.areaOffsets(movingMatrices.area_3x3,false,0,64),cells=new Set(offsets.map(([x,y])=>(origin.x+x)+','+(origin.y+y))),actors=e.companion?[e.primary,...this.wild.filter(t=>t!==e.primary)]:[this.pet],chosen=[],occupied=new Set(),events=[];
+  for(const t of actors){if(chosen.length>=8)break;if(!this.stormTargetValid(e,t,origin)||!cells.has(t.x+','+t.y)||occupied.has(t.x+','+t.y))continue;chosen.push(t);occupied.add(t.x+','+t.y);}
+  e.seedTargets=chosen.length;
+  for(const [dx,dy]of offsets){
+   const pos={x:origin.x+dx,y:origin.y+dy,z:origin.z},sky={x:pos.x-10,y:pos.y-10,z:pos.z};
+   if(this.safe(pos)||!this.lineOfSight(origin,pos)||this.distance(this.player,pos)>12)continue;
+   if(spec.mode==='seed'){
+    const time=randInt(()=>this.random(),0,250);
+    if(randInt(()=>this.random(),1,3)<2){this.nativeProjectile?.(0,sky,pos,e,e.born+time);events.push({...pos,kind:'stormFlash',delay:200+time,effect:176});}
+    if(randInt(()=>this.random(),1,2)===1){this.nativeProjectile?.(0,sky,pos,e,e.born+300+time);events.push({...pos,kind:'stormFlash',delay:500+time,effect:176});}
+   }else{
+    this.nativeProjectile?.(1,origin,sky,e,e.born);this.nativeProjectile?.(1,sky,pos,e,e.born+200);events.push({...pos,kind:'stormFlash',delay:250,effect:173});
+   }
+  }
+  const statuses=this.actorStatuses(e.caster),weak=['weaken','blind','confusion'].some(k=>statuses[k]?.remaining>0)?.75:1;
+  for(const target of chosen){const budget=e.companion?this.balancedMoveAmount(move,target,target===e.primary):this.incomingDamage((4+(e.caster.level||1)*.065)*weak,true,move.type);events.push({kind:'stormHit',target,origin,delay:spec.mode==='seed'?400:250,amount:budget,rollStatus:false});}
+  const rest=e.pulses.slice(e.next).concat(events).sort((a,b)=>a.delay-b.delay);e.pulses.splice(e.next,e.pulses.length-e.next,...rest);
+ };
  W.prototype.runStormPulse=function(e,p){
   if(p.kind==='stormFlash'){
    if(p.z===this.player.z&&this.distance(this.player,p)<=12&&!this.safe(p)&&this.lineOfSight(e.origin,p))this.sequenceEffect(p.effect,p);
@@ -656,6 +683,7 @@
   }
   const random=()=>this.random(),spec=e.storm.timed,move={...e.move,type:p.element||spec.element};
   if(p.kind==='stormAcquire'){
+   if(spec.pattern==='snapshot'){this.runSnapshotAcquire(e,move);return;}
    if(spec.pattern==='shoot'){this.runShootAcquire(e,p,move);return;}
    if(spec.pattern==='composite'){this.runCompositeAcquire(e);return;}
    const origin={x:e.caster.x,y:e.caster.y,z:e.caster.z};
@@ -681,6 +709,7 @@
    return;
   }
   if(p.kind!=='stormHit'||!this.stormTargetValid(e,p.target,p.origin))return;
+  if(spec.mode==='seed'){const roll=randInt(()=>this.random(),1,2),amount=Math.round(p.amount*roll/2),landed=e.companion?this.hitBalancedMove(move,p.target,p.target===e.primary,amount,false):this.receiveSourceHit(amount,e.caster);if(landed>0&&e.seedTargets){const max=e.companion?100:e.caster.maxHp||100,remaining=Math.max(0,max*.20-(e.seedHealed||0)),wanted=max*.10*roll/e.seedTargets,allowed=Math.floor((Math.min(remaining,wanted)+1e-8)*1000)/1000;e.seedHealed=Math.round(((e.seedHealed||0)+this.healSourceActor(e.caster,allowed/max))*1000)/1000;}return;}
   const t=p.target,fx=this.sequenceEffect(p.impact===undefined?spec.impact:p.impact,t);
   if(e.companion){
    const previous=this.effects.length;
@@ -692,6 +721,7 @@
   }
  };
  W.prototype.runTimedPulse=function(e,p){
+  if(p.kind==='rainFlash'){if(p.z===this.player.z&&!this.safe(p)&&this.distance(this.player,p)<=12&&this.lineOfSight(p.origin,p))this.sequenceEffect(p.effect,p);return;}
   if(e.storm){this.runStormPulse(e,p);return;}
   if(e.sequence){this.runTargetPulse(e,p);return;}
   if(e.moving){this.runMovingPulse(e,p);return;}
@@ -725,7 +755,7 @@
   return e.next<e.pulses.length&&this.timedMoveValid(e);
  };
  W.prototype.startTimedMove=function(move,caster,primary){
-  const spec=sourceSpec(move),moving=spec?.timed?.pattern==='moving'?spec:null,storm=['storm','shoot','composite'].includes(spec?.timed?.pattern)?spec:null,name=this.sourceCasterName(caster);
+  const spec=sourceSpec(move),moving=spec?.timed?.pattern==='moving'?spec:null,storm=['storm','shoot','composite','snapshot'].includes(spec?.timed?.pattern)?spec:null,name=this.sourceCasterName(caster);
   if(spec?.sourceElement)move={...move,type:spec.sourceElement};
   if(spec?.distancePower)move={...move,balance:{...(move.balance||recipe(move)),power:clamp(7+this.distance(caster,primary)*2,4,18)}};
   const hits=spec?.randomHits?randInt(()=>this.random(),spec.minHits||2,spec.maxHits):undefined;
@@ -734,7 +764,7 @@
   // always runs; the next two indices independently test the source RNG.
   // Choose the equivalent bounded count distribution once at launch.
   const min=moving?.timed.recurMin||17;
-  const count=moving?.timed.statusOnly?randInt(()=>this.random(),min,min+2):moving?.timed.recur?(min+(this.random()<1/3?0:this.random()<2/3?1:2)):min+2;
+  const count=moving?.timed.rain?randInt(()=>this.random(),6,9):moving?.timed.statusOnly?randInt(()=>this.random(),min,min+2):moving?.timed.recur?(min+(this.random()<1/3?0:this.random()<2/3?1:2)):min+2;
   const pulses=targetPulses||(storm?(storm.timed.pattern!=='storm'?[{kind:'stormAcquire',delay:0}]:[...stormArtPlan(caster,storm,()=>this.random()),{kind:'stormAcquire',delay:400}].sort((a,b)=>a.delay-b.delay)):moving?movingPhases(moving,timedVariant(moving,name),count).map((p,index)=>({...p,index})):sourceTimedPlan(move,caster,null,name));if(!pulses?.length)return false;
   const companion=caster===this.pet;
   this._timedMoves=(this._timedMoves||[]).filter(e=>e.caster!==caster&&this.timedMoveValid(e));

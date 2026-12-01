@@ -1,6 +1,13 @@
-# Bửu Bối Thần Kỳ — Web offline 0.1.25
+# Bửu Bối Thần Kỳ — Web offline 0.1.26
 
 Chơi tại https://bbtk-web.pages.dev/. Bản chơi đơn xử lý hoàn toàn trong trình duyệt, không cần server game hoặc tài khoản. Sau lần tải đầu, website lưu bộ game để mở lại khi mất mạng; bản ZIP cũng mở bằng `index.html`. Save v1 và file JSON cũ tiếp tục dùng được.
+
+## Bản 0.1.26 — Seed Bomb, Water Sport và Rain Dance
+
+- Seed Bomb giữ đúng Pokémon đã bị bắt vào vùng lúc cast, đánh sau400ms; sửa lỗi Lua đổi mục tiêu giữa chừng, giới hạn tổng hồi10–20% HP mỗi lượt.
+- Water Sport đánh các mục tiêu đã lấy lúc cast sau250ms. Rain Dance có6–9 nhịp cách800ms theo vị trí caster, chia một ngân sách damage cho cả lượt, không nhân sát thương theo số hit.
+- Projectile gốc đã được nạp/cached offline và hiển thị cho ba chiêu này, đúng namespace kể cả ID0; không dùng hiệu ứng bắt bóng thay thế.
+- Mapping218/264, còn46; active189/212. Xem [nguồn, cân bằng và giới hạn](docs/SEED-RAIN.md). Tiếp tục phần pending, chưa khẳng định toàn bộ game hoàn thiện.
 
 ## Bản 0.1.25 — animation thế giới và NPC gốc
 
@@ -277,4 +284,4 @@ Save giữ schema v1, khóa `pokebbtk-standalone-v001`. Xuất JSON trước khi
 Nguồn và phạm vi: [CREDITS.md](CREDITS.md), [bàn giao](docs/HANDOFF.md), [lộ trình](docs/ROADMAP.md).
 
 
-Native extraction checkpoint: [authentic DAT/SPR inventory and limits](docs/NATIVE-ASSETS-V1.md); item/outfit packs are loaded by 0.1.25; projectile runtime remains pending.
+Native extraction checkpoint: [authentic DAT/SPR inventory and limits](docs/NATIVE-ASSETS-V1.md); item/outfit packs are loaded by 0.1.25; projectile runtime is restored for3 reviewed rules; the remaining source timelines are pending.

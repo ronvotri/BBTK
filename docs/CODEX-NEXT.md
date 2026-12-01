@@ -64,3 +64,8 @@ For each coherent batch, add deterministic source-evidence + runtime tests (both
 ## Native animation update0.1.25
 
 Owner clarified that the aquarium is only an example: native map/content animation and NPC motion apply across all referenced assets. This runtime work is documented in [NATIVE-WORLD-ANIMATION.md](NATIVE-WORLD-ANIMATION.md), with a machine inventory at docs/generated/native-world-coverage.json. Item/outfit packs now load and precache; do not re-extract or redo them. Continue pending skill batches and reviewed projectile/helper integration; counts remain215/264,49 pending, not complete parity.
+
+
+## Source corrections and progress0.1.26
+
+Seed Bomb/Water Sport/Rain Dance now have reviewed snapshot/live logic and native projectile0/1 rendering;37 projectile entries load offline,3 rendered rules,75 older pending rules remain. Mapping218/264,46 pending; see SEED-RAIN.md. Source investigation overrides the earlier Emergency Call cooldown-reset assumption:10001–10007 are status storages, move CD is41000+index. Verify actual semantics before support batch. Charm helper is missing from the available Lua definitions; do not invent canonical attack-down.

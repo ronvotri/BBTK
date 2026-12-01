@@ -23,8 +23,11 @@
     "originalNpcWalking": "source speed>0 + walkinterval; offline one-tile home cap and approach pause",
     "nativeBundles": [
       "items",
-      "outfits"
+      "outfits",
+      "projectiles"
     ],
+    "projectileArtEntries": 37,
+    "projectileRulesRendered": 3,
     "imageCache": {
       "maxSheets": 64,
       "maxSheetBytes": 16777216,
@@ -33,7 +36,6 @@
     }
   },
   "dataOnly": {
-    "projectileEntries": 37,
     "notUsedNativeOutfitIds": [
       "1",
       "8",
@@ -644,7 +646,7 @@
     "reason": "Unreferenced native looks are inventory, not a promise of full frames imported or playable species"
   },
   "remaining": {
-    "skillRules": 49,
+    "skillRules": 46,
     "projectileRuleTimelines": 75,
     "helperRules": 76,
     "pendingSkillNames": [
@@ -664,7 +666,6 @@
       "giga drain",
       "moss wall",
       "petal dance",
-      "seed bomb",
       "super vines",
       "fissure",
       "sand attack",
@@ -693,9 +694,7 @@
       "mirror coat",
       "magnet bomb",
       "bullet punch",
-      "rain dance",
       "splash",
-      "water sport",
       "crabhammer"
     ],
     "helperLookExpressions": [
