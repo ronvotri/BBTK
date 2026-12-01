@@ -1,4 +1,9 @@
-# BBTK web — checkpoint 0.1.33
+# BBTK web — checkpoint 0.1.34
+
+## Checkpoint0.1.34 — clean wild respawn status
+
+Final lifecycle review reproduced old burn/status state surviving KO→respawn on the reused wild object. Respawn now clears wild statuses and statusImmuneUntil before it becomes a new live encounter; owned statuses/save1 are unchanged. Logic/browser regression checks cover the boundary. Includes33 skill/asset/target changes from SOURCE-PARITY-033.md. Prior33 PR12 passed CI72 and merged main765276d88d72c59cb55071199936e8d7536ea26b; main CI/deploy73 (including Wrangler) and fresh live33 boot were verified. Both local34 logic and full browser suites passed; check34 own CI/deploy/live/save before calling current live.
+
 
 ## Checkpoint0.1.33 — remaining source rules and target appearance
 
