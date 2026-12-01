@@ -288,7 +288,7 @@
       "own": "nidoranma",
       "foe": "rattata",
       "level": 30,
-      "seconds": 1.25,
+      "seconds": 1.5,
       "won": true,
       "hp": 95,
       "enemyHp": 0
@@ -306,7 +306,7 @@
       "own": "nidoking",
       "foe": "rattata",
       "level": 30,
-      "seconds": 0.75,
+      "seconds": 1,
       "won": true,
       "hp": 97,
       "enemyHp": 0
@@ -315,7 +315,7 @@
       "own": "clefairy",
       "foe": "rattata",
       "level": 30,
-      "seconds": 1.25,
+      "seconds": 1.75,
       "won": true,
       "hp": 97,
       "enemyHp": 0
@@ -351,7 +351,7 @@
       "own": "jigglypuff",
       "foe": "rattata",
       "level": 30,
-      "seconds": 1.25,
+      "seconds": 1.75,
       "won": true,
       "hp": 97,
       "enemyHp": 0
@@ -369,9 +369,9 @@
       "own": "zubat",
       "foe": "rattata",
       "level": 30,
-      "seconds": 1.75,
+      "seconds": 2,
       "won": true,
-      "hp": 95,
+      "hp": 87,
       "enemyHp": 0
     },
     {
@@ -423,7 +423,7 @@
       "own": "parasect",
       "foe": "rattata",
       "level": 30,
-      "seconds": 0.75,
+      "seconds": 1.25,
       "won": true,
       "hp": 97,
       "enemyHp": 0
@@ -432,7 +432,7 @@
       "own": "venonat",
       "foe": "rattata",
       "level": 30,
-      "seconds": 1.25,
+      "seconds": 1.75,
       "won": true,
       "hp": 100,
       "enemyHp": 0
@@ -576,7 +576,7 @@
       "own": "kadabra",
       "foe": "rattata",
       "level": 30,
-      "seconds": 0.75,
+      "seconds": 1.25,
       "won": true,
       "hp": 95,
       "enemyHp": 0
@@ -585,7 +585,7 @@
       "own": "alakazam",
       "foe": "rattata",
       "level": 30,
-      "seconds": 0.75,
+      "seconds": 1.25,
       "won": true,
       "hp": 96,
       "enemyHp": 0
@@ -594,7 +594,7 @@
       "own": "machop",
       "foe": "rattata",
       "level": 30,
-      "seconds": 0.25,
+      "seconds": 0.5,
       "won": true,
       "hp": 97,
       "enemyHp": 0
@@ -603,9 +603,9 @@
       "own": "machoke",
       "foe": "rattata",
       "level": 30,
-      "seconds": 0.25,
+      "seconds": 0.5,
       "won": true,
-      "hp": 100,
+      "hp": 97,
       "enemyHp": 0
     },
     {
@@ -614,14 +614,14 @@
       "level": 30,
       "seconds": 0.25,
       "won": true,
-      "hp": 100,
+      "hp": 98,
       "enemyHp": 0
     },
     {
       "own": "bellsprout",
       "foe": "rattata",
       "level": 30,
-      "seconds": 1.25,
+      "seconds": 1.5,
       "won": true,
       "hp": 95,
       "enemyHp": 0
@@ -684,7 +684,7 @@
       "own": "golem",
       "foe": "rattata",
       "level": 30,
-      "seconds": 0.75,
+      "seconds": 1,
       "won": true,
       "hp": 98,
       "enemyHp": 0
@@ -738,7 +738,7 @@
       "own": "magneton",
       "foe": "rattata",
       "level": 30,
-      "seconds": 0.75,
+      "seconds": 1.25,
       "won": true,
       "hp": 98,
       "enemyHp": 0
@@ -810,7 +810,7 @@
       "own": "shellder",
       "foe": "rattata",
       "level": 30,
-      "seconds": 1.25,
+      "seconds": 1.75,
       "won": true,
       "hp": 96,
       "enemyHp": 0
@@ -819,7 +819,7 @@
       "own": "cloyster",
       "foe": "rattata",
       "level": 30,
-      "seconds": 0.75,
+      "seconds": 1.25,
       "won": true,
       "hp": 98,
       "enemyHp": 0
@@ -855,16 +855,16 @@
       "own": "onix",
       "foe": "rattata",
       "level": 30,
-      "seconds": 1.75,
+      "seconds": 2,
       "won": true,
-      "hp": 98,
+      "hp": 96,
       "enemyHp": 0
     },
     {
       "own": "drowzee",
       "foe": "rattata",
       "level": 30,
-      "seconds": 1.25,
+      "seconds": 1.75,
       "won": true,
       "hp": 96,
       "enemyHp": 0
@@ -927,7 +927,7 @@
       "own": "exeggutor",
       "foe": "rattata",
       "level": 30,
-      "seconds": 0.75,
+      "seconds": 1.25,
       "won": true,
       "hp": 100,
       "enemyHp": 0
@@ -956,16 +956,16 @@
       "level": 30,
       "seconds": 0.25,
       "won": true,
-      "hp": 100,
+      "hp": 96,
       "enemyHp": 0
     },
     {
       "own": "hitmonchan",
       "foe": "rattata",
       "level": 30,
-      "seconds": 0.25,
+      "seconds": 0.5,
       "won": true,
-      "hp": 100,
+      "hp": 97,
       "enemyHp": 0
     },
     {
@@ -981,9 +981,9 @@
       "own": "koffing",
       "foe": "rattata",
       "level": 30,
-      "seconds": 1.25,
+      "seconds": 1.75,
       "won": true,
-      "hp": 97,
+      "hp": 0,
       "enemyHp": 0
     },
     {
@@ -1017,25 +1017,25 @@
       "own": "chansey",
       "foe": "rattata",
       "level": 30,
-      "seconds": 4.75,
+      "seconds": 5.75,
       "won": true,
-      "hp": 95,
+      "hp": 92,
       "enemyHp": 0
     },
     {
       "own": "tangela",
       "foe": "rattata",
       "level": 30,
-      "seconds": 1.5,
+      "seconds": 1.75,
       "won": true,
-      "hp": 100,
+      "hp": 97,
       "enemyHp": 0
     },
     {
       "own": "kangaskhan",
       "foe": "rattata",
       "level": 30,
-      "seconds": 0.75,
+      "seconds": 1.25,
       "won": true,
       "hp": 98,
       "enemyHp": 0
@@ -1064,7 +1064,7 @@
       "level": 30,
       "seconds": 1.75,
       "won": true,
-      "hp": 97,
+      "hp": 91,
       "enemyHp": 0
     },
     {
@@ -1118,7 +1118,7 @@
       "level": 30,
       "seconds": 1.25,
       "won": true,
-      "hp": 100,
+      "hp": 97,
       "enemyHp": 0
     },
     {
@@ -1152,7 +1152,7 @@
       "own": "tauros",
       "foe": "rattata",
       "level": 30,
-      "seconds": 0.75,
+      "seconds": 1.25,
       "won": true,
       "hp": 98,
       "enemyHp": 0
@@ -1278,9 +1278,9 @@
       "own": "aerodactyl",
       "foe": "rattata",
       "level": 30,
-      "seconds": 1.25,
+      "seconds": 1.75,
       "won": true,
-      "hp": 98,
+      "hp": 96,
       "enemyHp": 0
     },
     {
