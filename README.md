@@ -1,6 +1,12 @@
-# Bửu Bối Thần Kỳ — Web offline 0.1.19
+# Bửu Bối Thần Kỳ — Web offline 0.1.20
 
 Chơi tại https://bbtk-web.pages.dev/. Bản chơi đơn xử lý hoàn toàn trong trình duyệt, không cần server game hoặc tài khoản. Sau lần tải đầu, website lưu bộ game để mở lại khi mất mạng; bản ZIP cũng mở bằng `index.html`. Save v1 và file JSON cũ tiếp tục dùng được.
+
+## Bản 0.1.20 — vùng projectile và Twister
+
+- Sửa bài test Rock Tomb: kiểm tra giới hạn hàng đợi trước khi kết thúc, xác nhận hàng đợi được dọn sau hit cuối. CI #37 chưa deploy.
+- Leaf Storm, Aeroblast, Epicenter dùng vùng 68 ô; Brine, Thrash, Mega Horn, Multi-Kick dùng ma trận định hướng area_shoot. Chốt target ngay khi cast, lịch hit/ngẫu nhiên và hit thứ hai theo helper nguồn, giữ giới hạn damage offline. Không tính projectile chưa có sprite là art đã hoàn thiện.
+- Twister dùng vùng damage gốc ngay lúc cast và hai đợt magic ở 200/300ms trên vùng xa riêng; Stomp dùng area_X_2, Dizzy Punch đánh đúng target. Helper trạng thái vẫn theo cân bằng offline. Không đổi save, loading, Other lock.
 
 ## Bản 0.1.19 — bão diện rộng và Tri-Attack
 

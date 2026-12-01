@@ -121,9 +121,9 @@ const inventory=coverage.rows.map(r=>{
   for(const e of plan)assert(content.effects[e.id]&&!captureIds.has(e.id),r.name+' unsafe FX');
   if(!manual){enemyWorld.nativeEffects=[];enemyWorld.playMoveEffect(m,victim,caster);assert.deepEqual(enemyWorld.nativeEffects.map(e=>({id:e.id,x:e.x,y:e.y,z:e.z})),plan.map(({delay,...e})=>e),r.name);}
  }
- return {...r,kind,active:allProfileMoves.has(r.name),learnset:allLearnset.has(r.name),projectilePending:manual?spec?.projectile!==undefined:!!r.plan?.projectiles.length,helperPending:!!(manual?spec?.helpers?.length:r.plan?.helpers.length),timedDamage:!!(spec?.timed||spec?.sequence?.some(p=>p.kind==='hit'&&p.delay>0)),timedArea:!!spec?.timed,movingArea:spec?.timed?.pattern==='moving',speciesConditional:!!(spec?.timed?.hydro||spec?.timed?.bigOnix),timedVisual:!!spec?.sequence?.some(p=>p.kind==='flash'&&p.delay>0),multiHit:(spec?.sequence?.filter(p=>p.kind==='hit').length||0)>1,statusOnly:!!spec?.statusOnly,storm:spec?.timed?.pattern==='storm',typedSequence:!!spec?.typedSequence};
+ return {...r,kind,active:allProfileMoves.has(r.name),learnset:allLearnset.has(r.name),projectilePending:manual?spec?.projectile!==undefined:!!r.plan?.projectiles.length,helperPending:!!(manual?spec?.helpers?.length:r.plan?.helpers.length),timedDamage:!!(spec?.timed||spec?.sequence?.some(p=>p.kind==='hit'&&p.delay>0)),timedArea:!!spec?.timed,movingArea:spec?.timed?.pattern==='moving',speciesConditional:!!(spec?.timed?.hydro||spec?.timed?.bigOnix),timedVisual:!!spec?.sequence?.some(p=>p.kind==='flash'&&p.delay>0),multiHit:(spec?.sequence?.filter(p=>p.kind==='hit').length||0)>1,statusOnly:!!spec?.statusOnly,storm:spec?.timed?.pattern==='storm',shootArea:spec?.timed?.pattern==='shoot',typedSequence:!!spec?.typedSequence};
 });
-const counts={sourceBlocks:coverage.sourceBlocks,rules:inventory.length,manual:inventory.filter(r=>r.kind==='manual-reviewed').length,direct:compiledRows.filter(r=>!r.plan.area).length,area:areaRows.length,geometry:inventory.filter(r=>BBTKBalance.sourceSpec(sampleMove(r.name))?.area).length,timedDamage:inventory.filter(r=>r.timedDamage).length,timedArea:inventory.filter(r=>r.timedArea).length,movingArea:inventory.filter(r=>r.movingArea).length,speciesConditional:inventory.filter(r=>r.speciesConditional).length,timedVisual:inventory.filter(r=>r.timedVisual).length,multiHit:inventory.filter(r=>r.multiHit).length,statusOnly:inventory.filter(r=>r.statusOnly).length,storm:inventory.filter(r=>r.storm).length,typedSequence:inventory.filter(r=>r.typedSequence).length,pending:inventory.filter(r=>r.kind==='pending').length,activeNames:allProfileMoves.size,learnsetNames:allLearnset.size,activeCovered:inventory.filter(r=>r.active&&r.kind!=='pending').length,projectilePending:inventory.filter(r=>r.projectilePending).length,helperPending:inventory.filter(r=>r.helperPending).length};
+const counts={sourceBlocks:coverage.sourceBlocks,rules:inventory.length,manual:inventory.filter(r=>r.kind==='manual-reviewed').length,direct:compiledRows.filter(r=>!r.plan.area).length,area:areaRows.length,geometry:inventory.filter(r=>BBTKBalance.sourceSpec(sampleMove(r.name))?.area).length,timedDamage:inventory.filter(r=>r.timedDamage).length,timedArea:inventory.filter(r=>r.timedArea).length,movingArea:inventory.filter(r=>r.movingArea).length,speciesConditional:inventory.filter(r=>r.speciesConditional).length,timedVisual:inventory.filter(r=>r.timedVisual).length,multiHit:inventory.filter(r=>r.multiHit).length,statusOnly:inventory.filter(r=>r.statusOnly).length,storm:inventory.filter(r=>r.storm).length,shootArea:inventory.filter(r=>r.shootArea).length,typedSequence:inventory.filter(r=>r.typedSequence).length,pending:inventory.filter(r=>r.kind==='pending').length,activeNames:allProfileMoves.size,learnsetNames:allLearnset.size,activeCovered:inventory.filter(r=>r.active&&r.kind!=='pending').length,projectilePending:inventory.filter(r=>r.projectilePending).length,helperPending:inventory.filter(r=>r.helperPending).length};
 const reasons={};for(const r of inventory)if(r.kind==='pending')reasons[r.reason]=(reasons[r.reason]||0)+1;
 const reportDir=path.resolve(__dirname,'../test-results');fs.mkdirSync(reportDir,{recursive:true});fs.writeFileSync(path.join(reportDir,'move-visual-coverage.json'),JSON.stringify({counts,reasons,rows:inventory},null,2));
 console.log('MOVE_VISUAL_COVERAGE '+JSON.stringify({counts,reasons,additional:compiledRows.filter(r=>!r.plan.area).map(r=>r.name),areaNames:areaRows.map(r=>r.name),statusOnlyNames:inventory.filter(r=>r.statusOnly).map(r=>r.name),multiHitNames:inventory.filter(r=>r.multiHit).map(r=>r.name)}));
@@ -393,9 +393,10 @@ console.log('PASS source target callback batch, bounded random hits, Focus Punch
   const hits=w._timedMoves[0].pulses.filter(p=>p.kind==='stormHit'&&p.target===primary);
   assert.deepEqual(hits.map(p=>p.delay),[403,505]);
   const parts=BBTKBalance.splitDamageBudget(budget,[1,1]);assert.deepEqual(hits.map(p=>p.amount),parts);
+  assert(w._timedMoves[0].pulses.length<=153);
   w.tick(3);assert.equal(primary.hp,1000-Math.round(parts[0]*(1+bonus)));
   w.tick(102);assert.equal(primary.hp,1000-parts.reduce((n,a)=>n+Math.round(a*(1+bonus)),0));
-  assert(w._timedMoves[0].pulses.length<=153);
+  assert.equal(w._timedMoves.length,0,'completed storm queue is removed');
  }
  {
   const {w,primary,move}=sequenceFixture('Rock Tomb','rock');w.random=()=>.999;
@@ -425,6 +426,61 @@ console.log('PASS source target callback batch, bounded random hits, Focus Punch
  }
 }
 console.log('PASS storm 68-cell geometry, 400ms live snapshot, randomized bounded art and damage, target identity, wild cast, shiny/KO guards, and typed Tri-Attack');
+
+
+// 0.1.20: source immediate projectile-area helper, directional masks, Twister.
+{
+ const readMask=name=>{const m=source.match(new RegExp('\\b'+name+'\\s*=\\s*(\\{(?:\\s*\\{[\\s0-3,]+\\}\\s*,?)+\\s*\\})'));assert(m,name);return JSON.parse(m[1].replaceAll('{','[').replaceAll('}',']').replace(/,\s*]/g,']'));};
+ assert.deepEqual(BBTKBalance.shootArea,readMask('area_shoot'));
+ assert.deepEqual(BBTKBalance.twisterArt,readMask('twister'));
+ const batch=[['Leaf Storm','grass',175,175,6,8,false],['Aeroblast','flying',171,null,30,10,false],['Epicenter','ground',185,null,null,10,false],['Brine','water',174,null,1,8,true],['Thrash','normal',186,null,36,5,true],['Mega Horn','bug',null,null,26,8,true],['Multi-Kick','fighting',151,153,21,8,true]];
+ for(const [name,type,art,impact,shot,speed,directional]of batch){
+  const spec=BBTKBalance.sourceSpec(sampleMove(name)),lua=block(name);
+  const token=n=>n===null?"'none'":String(n);
+  assert(lua.includes("'"+type+"', "+token(shot)+", "+token(art)+", "+token(impact)+", "+speed+","),name+' source helper');
+  assert.equal(spec.timed.directional,directional);assert.equal(spec.timed.speed,speed);
+  for(let dir=0;dir<4;dir++){
+   const mask=BBTKContent.areaOffsets(directional?BBTKBalance.shootArea:BBTKBalance.stormArea,directional,dir,72);
+   const plan=BBTKBalance.sourceTimedPlan(sampleMove(name),{...caster,dir});
+   assert.deepEqual(plan.map(p=>[p.x-caster.x,p.y-caster.y,p.delay,p.impact]),mask.map(([x,y])=>[x,y,0,impact]),name+' geometry');
+  }
+  const {w,primary,nearby,move}=sequenceFixture(name,type);
+  const allowed=BBTKBalance.sourceTimedPlan(move,w.pet,primary).some(p=>p.x===nearby.x&&p.y===nearby.y);
+  w.random=()=>.999;const budget=w.balancedMoveAmount({...move,type},primary),bonus=w.passiveStats().damage;
+  assert(w.startTimedMove(move,w.pet,primary));assert.equal(primary.hp,1000);
+  const seq=w._timedMoves[0],hits=seq.pulses.filter(p=>p.kind==='stormHit');
+  assert(hits.some(p=>p.target===primary),name+' immediate target snapshot');
+  assert.equal(hits.some(p=>p.target===nearby),allowed);
+  assert(hits.every(p=>p.delay>0&&p.delay<=500));
+  const first=hits.find(p=>p.target===primary).delay;
+  let ms=first-1;while(ms>0){const step=Math.min(200,ms);w.tick(step);ms-=step;}
+  assert.equal(primary.hp,1000);w.tick(1);assert.equal(primary.hp,1000-Math.round(budget*(1+bonus)));
+  for(let i=0;i<4;i++)w.tick(250);assert.equal(w._timedMoves.length,0);
+ }
+ {
+  const {w,primary,nearby,move}=sequenceFixture('Leaf Storm','grass');
+  nearby.x=18;nearby.y=10;w.random=()=>0;
+  assert(w.startTimedMove(move,w.pet,primary));const pulses=w._timedMoves[0].pulses;
+  assert(pulses.length<=153);assert.equal(pulses.filter(p=>p.kind==='stormFlash').length,136);
+  const hits=pulses.filter(p=>p.kind==='stormHit');assert.deepEqual(hits.map(p=>p.delay),[4,108]);
+  const budget=w.balancedMoveAmount({...move,type:'grass'},primary);assert.equal(hits.reduce((n,p)=>n+p.amount,0),budget);
+  nearby.x=14;nearby.y=10;w.tick(4);w.tick(104);assert.equal(nearby.hp,1000);
+ }
+ for(let dir=0;dir<4;dir++){
+  const plan=BBTKBalance.sourceTimedPlan(sampleMove('Twister'),{...caster,dir});
+  assert.deepEqual(plan.filter(p=>p.kind!=='flash').map(p=>[p.x-caster.x,p.y-caster.y,p.delay,p.type]),BBTKContent.areaOffsets(BBTKBalance.shootArea,true,dir).map(([x,y])=>[x,y,0,'dragon']));
+  const flashes=plan.filter(p=>p.kind==='flash');assert.equal(flashes.length,14);
+  assert.equal(flashes.filter(p=>p.delay===200&&p.effect===171).length,7);assert.equal(flashes.filter(p=>p.delay===300&&p.effect===172).length,7);
+ }
+ {
+  const {w,primary,nearby,move}=sequenceFixture('Twister','dragon');
+  assert(w.startTimedMove(move,w.pet,primary));assert(primary.hp<1000);assert.equal(nearby.hp,1000);
+  const hp=primary.hp;w.tick(200);w.tick(100);assert.equal(primary.hp,hp);assert.equal(w._timedMoves.length,0);
+ }
+ const stomp=BBTKBalance.sourceSpec(sampleMove('Stomp'));assert.deepEqual(stomp.area.matrix,readMask('area_X_2'));assert.equal(stomp.area.effect,154);
+ assert.deepEqual(BBTKBalance.sourceVisualPlan(sampleMove('Dizzy Punch'),caster,victim),[{id:152,...victim,delay:0}]);
+}
+console.log('PASS immediate projectile-area source helper, seven moves, exact rotated masks, target snapshot, bounded optional repeats, Twister art-only phases, Stomp and Dizzy Punch');
 
 // Fixed launch-position timed area plans, checked against packed source loops.
 const areaCases=[

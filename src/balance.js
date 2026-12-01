@@ -95,7 +95,24 @@
   }
   return events;
  }
+ // Literal area_shoot and twister masks, rotated using the same Lua helper.
+ const shootArea=[[0,1,0,1,0,1,0],[1,0,1,0,1,0,1],[0,1,0,1,0,1,0],[0,0,1,0,1,0,0],[0,0,0,1,0,0,0],[0,0,1,0,1,0,0],[0,0,0,1,0,0,0],[0,0,0,2,0,0,0]];
+ const twisterArt=[[0,1,0,1,0,1,0],[1,0,1,0,1,0,1],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,2,0,0,0]];
+ const shoot=(element,art,impact,projectile,speed,directional)=>({timed:{pattern:'shoot',element,art,impact,speed,directional,extraEffects:[art,impact]},...(projectile===null?{}:{projectile})});
+ const shootOffsets=(spec,dir)=>spec.timed.directional?root.BBTKContent.areaOffsets(shootArea,true,dir):stormOffsets();
+ // getAreaForDir pads the 8x7 source to a 9x9 square before rotation.
+ const shootCenter=dir=>[[4,8],[2,4],[4,2],[8,4]][dir]||[4,8];
  const reviewedFX=Object.freeze({
+  leafstorm:shoot('grass',175,175,6,8,false),
+  aeroblast:shoot('flying',171,null,30,10,false),
+  epicenter:shoot('ground',185,null,null,10,false),
+  brine:shoot('water',174,null,1,8,true),
+  thrash:shoot('normal',186,null,36,5,true),
+  megahorn:shoot('bug',null,null,26,8,true),
+  multikick:shoot('fighting',151,153,21,8,true),
+  twister:{timed:{pattern:'twister',extraEffects:[171,172]},projectile:[8,3]},
+  stomp:{area:{matrix:[[1,0,1,0,1],[0,1,1,1,0],[1,1,3,1,1],[0,1,1,1,0],[1,0,1,0,1]],directional:false,effect:154,impact:null,element:'ground'},helpers:['doSlowArea']},
+  dizzypunch:{target:152,single:true,helpers:['doConfusion']},
   electricstorm:storm('electric',125,125,33,['doSlowArea']),
   shadowstorm:storm('ghost',127,127,14),
   blizzard:storm('ice',170,169,8,['doFreezeArea']),
@@ -230,9 +247,15 @@
   }else{
    const cell=(x,y,delay)=>events.push({x,y,delay,effect:t.areaEffect??null,impact:t.impact??null});
    const flash=(x,y,delay,id)=>{if(id!==null&&id!==undefined)events.push({x,y,delay,effect:id,kind:'flash'});};
-   if(t.pattern==='storm'){
-    // Static preview is only the acquisition geometry, not a random visual plan.
-    for(const [x,y]of stormOffsets())cell(x,y,400);
+   if(t.pattern==='storm'||t.pattern==='shoot'){
+    // Static preview is only acquisition geometry, not a random visual plan.
+    for(const [x,y]of t.pattern==='shoot'?shootOffsets(spec,dir):stormOffsets())cell(x,y,t.pattern==='shoot'?0:400);
+   }else if(t.pattern==='twister'){
+    // Damage occurs immediately on area_shoot; distant magic is visual-only.
+    for(const [x,y]of root.BBTKContent.areaOffsets(shootArea,true,dir))events.push({x,y,delay:0,effect:null,impact:null,type:'dragon'});
+    for(const [x,y]of root.BBTKContent.areaOffsets(twisterArt,true,dir)){
+     flash(x,y,200,171);flash(x,y,300,172);
+    }
    }else if(t.pattern==='powergem'){
     // Source offsets the wave anchor one cell sideways for all four facings.
     const mask=root.BBTKContent.areaOffsets(powerGemArea,true,dir),[lx,ly]=dx===0?[1,0]:[0,1];
@@ -431,9 +454,43 @@
  // Storms have fixed launch-coordinate art, a live-caster acquisition at
  // 400ms, and subsequent identity-bound target hits. Random art never damages.
  W.prototype.stormTargetValid=function(e,t,origin){
-  if(!t||t.z!==origin.z||this.safe(t)||this.distance(this.player,t)>12||this.distance(origin,t)>4||this.distance(e.caster,t)>4||!this.lineOfSight(origin,t)||!this.lineOfSight(e.caster,t))return false;
+  const range=e.storm.timed.directional?7:4;
+  if(!t||t.z!==origin.z||this.safe(t)||this.distance(this.player,t)>12||this.distance(origin,t)>range||this.distance(e.caster,t)>range||!this.lineOfSight(origin,t)||!this.lineOfSight(e.caster,t))return false;
   if(!e.companion)return t===this.pet&&e.member.hp>0;
   return t.alive&&this.wild.includes(t)&&!!t.gym===e.targetGym&&!!t.arena===e.targetArena&&!!t.campaign===e.targetCampaign&&(!this.isShiny(t)||!e.auto&&t===e.primary)&&(!e.farm||!this.inFarmView||this.inFarmView(t));
+ };
+
+ // Immediate source shoot-area helper: snapshot at cast and calculate the
+ // random callback time from the actual rotated matrix indices. Art rolls
+ // are per cell; each occupied cell contributes at most one opponent.
+ W.prototype.runShootAcquire=function(e,p,move){
+  const spec=e.storm.timed,random=()=>this.random(),origin={...e.origin},dir=e.direction;
+  const offsets=shootOffsets(e.storm,dir),[cx,cy]=spec.directional?shootCenter(dir):[5,5];
+  const actors=e.companion?[e.primary,...this.wild.filter(t=>t!==e.primary)]:[this.pet],byCell=new Map();
+  for(const t of actors){
+   if(!this.stormTargetValid(e,t,origin))continue;
+   const k=(t.x-origin.x)+','+(t.y-origin.y);
+   if(!byCell.has(k))byCell.set(k,t);
+  }
+  const events=[],statuses=this.actorStatuses(e.caster),weak=['weaken','blind','confusion'].some(k=>statuses[k]?.remaining>0)?.75:1;
+  // Prioritize the selected target if it is inside the reviewed area, while
+  // keeping the eight-opponent safety cap independent of visual events.
+  const allowed=new Set(offsets.map(([x,y])=>byCell.get(x+','+y)).filter(Boolean));
+  const chosen=new Set(actors.filter(t=>allowed.has(t)).slice(0,8));
+  for(const [dx,dy]of offsets){
+   const pos={x:origin.x+dx,y:origin.y+dy,z:origin.z},x=cx+dx,y=cy+dy;
+   const time=spec.speed*(randInt(random,0,x)+randInt(random,0,y)+1)/2*randInt(random,1,5);
+   const first=Math.round(time),art1=spec.art!==null&&randInt(random,1,2)===1,repeat=randInt(random,1,4)===1;
+   const second=repeat?Math.round(2*time+randInt(random,100,250)):null;
+   if(art1)events.push({...pos,kind:'stormFlash',delay:first,effect:spec.art});
+   if(repeat&&spec.art!==null&&randInt(random,1,2)===1)events.push({...pos,kind:'stormFlash',delay:second,effect:spec.art});
+   const t=byCell.get(dx+','+dy);if(!chosen.has(t))continue;
+   const delays=repeat?[first,second]:[first],budget=e.companion?this.balancedMoveAmount(move,t,t===e.primary):this.incomingDamage((4+(e.caster.level||1)*.065)*weak,(move.distance||1)>1,move.type);
+   const amounts=splitDamageBudget(budget,delays.map(()=>1));
+   delays.forEach((delay,i)=>events.push({kind:'stormHit',target:t,origin,delay,amount:amounts[i],rollStatus:i===0}));
+  }
+  const rest=e.pulses.slice(e.next).concat(events).sort((a,b)=>a.delay-b.delay);
+  e.pulses.splice(e.next,e.pulses.length-e.next,...rest);
  };
  W.prototype.runStormPulse=function(e,p){
   if(p.kind==='stormFlash'){
@@ -442,6 +499,7 @@
   }
   const random=()=>this.random(),spec=e.storm.timed,move={...e.move,type:spec.element};
   if(p.kind==='stormAcquire'){
+   if(spec.pattern==='shoot'){this.runShootAcquire(e,p,move);return;}
    const origin={x:e.caster.x,y:e.caster.y,z:e.caster.z};
    const cells=new Set(stormOffsets().map(([x,y])=>(origin.x+x)+','+(origin.y+y)));
    const actors=e.companion?[e.primary,...this.wild.filter(t=>t!==e.primary)]:[this.pet],hits=[],occupied=new Set();
@@ -485,19 +543,20 @@
   if(this.distance(this.player,p)>12||this.safe(p)||!this.lineOfSight(e.origin,p))return;
   let fx=this.sequenceEffect(p.effect,p);
   if(p.kind==='flash')return; // Visual-only source anchors must never hit creatures.
+  const move=p.type?{...e.move,type:p.type}:e.move;
   if(e.companion){
    for(const w of this.wild){
     if(e.hit.size>=8)break;
     if(!w.alive||e.hit.has(w)||w.x!==p.x||w.y!==p.y||w.z!==p.z||this.safe(w)||(!e.auto&&w===e.primary?false:this.isShiny(w))||!!w.gym!==e.targetGym||!!w.arena!==e.targetArena||!!w.campaign!==e.targetCampaign||e.farm&&this.inFarmView&&!this.inFarmView(w))continue;
-    e.hit.add(w);const previousEffects=this.effects.length;this.hitBalancedMove(e.move,w,w===e.primary);
+    e.hit.add(w);const previousEffects=this.effects.length;this.hitBalancedMove(move,w,w===e.primary);
     const impact=p.impact===undefined||p.impact===fx?null:this.sequenceEffect(p.impact,w),shown=impact??fx;
     if(shown!==null)for(const effect of this.effects.slice(previousEffects))effect.nativeId=shown;
    }
   }else if(!e.hit.has(this.pet)&&this.pet.x===p.x&&this.pet.y===p.y&&this.pet.z===p.z){
    e.hit.add(this.pet);if(p.impact!==undefined&&p.impact!==fx)this.sequenceEffect(p.impact,this.pet);const statuses=this.actorStatuses(e.caster),weak=['weaken','blind','confusion'].some(k=>statuses[k]?.remaining>0)?.75:1;
-   const hit=this.incomingDamage((4+(e.caster.level||1)*.065)*weak,(e.move.distance||1)>1,e.move.type);
+   const hit=this.incomingDamage((4+(e.caster.level||1)*.065)*weak,(move.distance||1)>1,move.type);
    this.team[this.active].hp=Math.max(0,this.team[this.active].hp-hit);if(hit>0)this.markHurt(this.pet,350);
-   const rule=recipe(e.move);if(rule.status&&this.random()<.15)this.applyStatus(this.pet,rule.status,2500);
+   const rule=recipe(move);if(rule.status&&this.random()<.15)this.applyStatus(this.pet,rule.status,2500);
   }
  };
  W.prototype.advanceTimedMove=function(e){
@@ -508,7 +567,7 @@
   return e.next<e.pulses.length&&this.timedMoveValid(e);
  };
  W.prototype.startTimedMove=function(move,caster,primary){
-  const spec=sourceSpec(move),moving=spec?.timed?.pattern==='moving'?spec:null,storm=spec?.timed?.pattern==='storm'?spec:null,name=this.sourceCasterName(caster);
+  const spec=sourceSpec(move),moving=spec?.timed?.pattern==='moving'?spec:null,storm=['storm','shoot'].includes(spec?.timed?.pattern)?spec:null,name=this.sourceCasterName(caster);
   const hits=spec?.randomHits?2+Math.min(spec.maxHits-2,Math.floor(this.random()*(spec.maxHits-1))):undefined;
   const targetPulses=sourceTargetPlan(move,caster,primary,hits);
   // Source recursive i=0..16 (Earthquake/Gas) or i=0..9 (Hurricane/Rollout)
@@ -516,13 +575,13 @@
   // Choose the equivalent bounded count distribution once at launch.
   const min=moving?.timed.recurMin||17;
   const count=moving?.timed.recur?(min+(this.random()<1/3?0:this.random()<2/3?1:2)):min+2;
-  const pulses=targetPulses||(storm?[...stormArtPlan(caster,storm,()=>this.random()),{kind:'stormAcquire',delay:400}].sort((a,b)=>a.delay-b.delay):moving?movingPhases(moving,timedVariant(moving,name),count).map((p,index)=>({...p,index})):sourceTimedPlan(move,caster,null,name));if(!pulses?.length)return false;
+  const pulses=targetPulses||(storm?(storm.timed.pattern==='shoot'?[{kind:'stormAcquire',delay:0}]:[...stormArtPlan(caster,storm,()=>this.random()),{kind:'stormAcquire',delay:400}].sort((a,b)=>a.delay-b.delay)):moving?movingPhases(moving,timedVariant(moving,name),count).map((p,index)=>({...p,index})):sourceTimedPlan(move,caster,null,name));if(!pulses?.length)return false;
   const companion=caster===this.pet;
   this._timedMoves=(this._timedMoves||[]).filter(e=>e.caster!==caster&&this.timedMoveValid(e));
   // Reserve one of the 64 slots for the player. One active sequence per actor.
   if(!companion&&this._timedMoves.length>=63)return false;
   const e={move,caster,primary,companion,pet:this.pet,member:this.team[this.active],form:this.form().key,origin:{x:caster.x,y:caster.y,z:caster.z},gym:this.gymBattle,arena:!!this.storyState().arena?.active,targetGym:!!primary?.gym,targetArena:!!primary?.arena,targetCampaign:!!primary?.campaign,auto:companion&&!!this.autoAttack,farm:companion&&(this._farmSelectedId===primary?.id||!!this.autoAttack),pulses,born:this.clock,next:0,hit:new Set()};
-  if(storm)e.storm=storm;
+  if(storm){e.storm=storm;e.direction=primary?facingFor(caster,primary):(caster.dir??2);}
   if(moving){e.moving=moving;e.direction=caster.dir??(primary?facingFor(caster,primary):2);e.weights=pulses.map(p=>p.weight);e.budgets=new Map();e.statusActors=new Set();}
   if(!this.timedMoveValid(e))return false;
   if(targetPulses){
@@ -606,5 +665,5 @@
   if(member.hp<before&&this.supportBuff?.kind==='reflect'&&this.supportBuff.index===this.active&&this.supportBuff.remaining>0){const target=this.target?.alive?this.target:null;if(target&&this.distance(target,this.pet)<=3)this.damage(target,Math.min(8,Math.round((before-member.hp)*.2)),'normal');}
   if(member.hp<=0&&this.summoned){this.summoned=false;this.cancelTarget();this.message(this.form().name+' đã xỉu. Đổi Pokémon hoặc dùng Revive.');}
  };
- root.BBTKBalance={effectiveness,recipe,profile:balancedProfile,reviewedFX,sourceVisualPlan,sourceSpec,sourceAreaCells,sourceTimedPlan,sourceTargetPlan,splitDamageBudget,facingFor,movingMatrices,movingPhases,stormArea,stormArtPlan,triAttackRoll};if(typeof module!=='undefined')module.exports=root.BBTKBalance;
+ root.BBTKBalance={effectiveness,recipe,profile:balancedProfile,reviewedFX,sourceVisualPlan,sourceSpec,sourceAreaCells,sourceTimedPlan,sourceTargetPlan,splitDamageBudget,facingFor,movingMatrices,movingPhases,stormArea,stormArtPlan,triAttackRoll,shootArea,twisterArt};if(typeof module!=='undefined')module.exports=root.BBTKBalance;
 })(typeof globalThis!=='undefined'?globalThis:this);
