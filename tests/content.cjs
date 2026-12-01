@@ -121,9 +121,9 @@ const inventory=coverage.rows.map(r=>{
   for(const e of plan)assert(content.effects[e.id]&&!captureIds.has(e.id),r.name+' unsafe FX');
   if(!manual){enemyWorld.nativeEffects=[];enemyWorld.playMoveEffect(m,victim,caster);assert.deepEqual(enemyWorld.nativeEffects.map(e=>({id:e.id,x:e.x,y:e.y,z:e.z})),plan.map(({delay,...e})=>e),r.name);}
  }
- return {...r,kind,active:allProfileMoves.has(r.name),learnset:allLearnset.has(r.name),projectilePending:manual?spec?.projectile!==undefined:!!r.plan?.projectiles.length,helperPending:!!(manual?spec?.helpers?.length:r.plan?.helpers.length),timedDamage:!!(spec?.timed||spec?.sequence?.some(p=>p.kind==='hit'&&p.delay>0)),timedArea:!!spec?.timed,movingArea:spec?.timed?.pattern==='moving',speciesConditional:!!(spec?.timed?.hydro||spec?.timed?.bigOnix),timedVisual:!!spec?.sequence?.some(p=>p.kind==='flash'&&p.delay>0),multiHit:(spec?.sequence?.filter(p=>p.kind==='hit').length||0)>1,statusOnly:!!spec?.statusOnly,storm:spec?.timed?.pattern==='storm',shootArea:spec?.timed?.pattern==='shoot',typedSequence:!!spec?.typedSequence};
+ return {...r,kind,active:allProfileMoves.has(r.name),learnset:allLearnset.has(r.name),projectilePending:manual?spec?.projectile!==undefined:!!r.plan?.projectiles.length,helperPending:!!(manual?spec?.helpers?.length:r.plan?.helpers.length),timedDamage:!!(spec?.timed||spec?.sequence?.some(p=>p.kind==='hit'&&p.delay>0)),timedArea:!!spec?.timed,movingArea:spec?.timed?.pattern==='moving',speciesConditional:!!(spec?.timed?.hydro||spec?.timed?.bigOnix),timedVisual:!!spec?.sequence?.some(p=>p.kind==='flash'&&p.delay>0),multiHit:(spec?.sequence?.filter(p=>p.kind==='hit').length||0)>1,statusOnly:!!spec?.statusOnly,storm:spec?.timed?.pattern==='storm',shootArea:spec?.timed?.pattern==='shoot',typedSequence:!!spec?.typedSequence,supportReviewed:!!spec?.supportBuffs};
 });
-const counts={sourceBlocks:coverage.sourceBlocks,rules:inventory.length,manual:inventory.filter(r=>r.kind==='manual-reviewed').length,direct:compiledRows.filter(r=>!r.plan.area).length,area:areaRows.length,geometry:inventory.filter(r=>BBTKBalance.sourceSpec(sampleMove(r.name))?.area).length,timedDamage:inventory.filter(r=>r.timedDamage).length,timedArea:inventory.filter(r=>r.timedArea).length,movingArea:inventory.filter(r=>r.movingArea).length,speciesConditional:inventory.filter(r=>r.speciesConditional).length,timedVisual:inventory.filter(r=>r.timedVisual).length,multiHit:inventory.filter(r=>r.multiHit).length,statusOnly:inventory.filter(r=>r.statusOnly).length,storm:inventory.filter(r=>r.storm).length,shootArea:inventory.filter(r=>r.shootArea).length,typedSequence:inventory.filter(r=>r.typedSequence).length,pending:inventory.filter(r=>r.kind==='pending').length,activeNames:allProfileMoves.size,learnsetNames:allLearnset.size,activeCovered:inventory.filter(r=>r.active&&r.kind!=='pending').length,projectilePending:inventory.filter(r=>r.projectilePending).length,helperPending:inventory.filter(r=>r.helperPending).length};
+const counts={sourceBlocks:coverage.sourceBlocks,rules:inventory.length,manual:inventory.filter(r=>r.kind==='manual-reviewed').length,direct:compiledRows.filter(r=>!r.plan.area).length,area:areaRows.length,geometry:inventory.filter(r=>BBTKBalance.sourceSpec(sampleMove(r.name))?.area).length,timedDamage:inventory.filter(r=>r.timedDamage).length,timedArea:inventory.filter(r=>r.timedArea).length,movingArea:inventory.filter(r=>r.movingArea).length,speciesConditional:inventory.filter(r=>r.speciesConditional).length,timedVisual:inventory.filter(r=>r.timedVisual).length,multiHit:inventory.filter(r=>r.multiHit).length,statusOnly:inventory.filter(r=>r.statusOnly).length,storm:inventory.filter(r=>r.storm).length,shootArea:inventory.filter(r=>r.shootArea).length,typedSequence:inventory.filter(r=>r.typedSequence).length,supportReviewed:inventory.filter(r=>r.supportReviewed).length,pending:inventory.filter(r=>r.kind==='pending').length,activeNames:allProfileMoves.size,learnsetNames:allLearnset.size,activeCovered:inventory.filter(r=>r.active&&r.kind!=='pending').length,projectilePending:inventory.filter(r=>r.projectilePending).length,helperPending:inventory.filter(r=>r.helperPending).length};
 const reasons={};for(const r of inventory)if(r.kind==='pending')reasons[r.reason]=(reasons[r.reason]||0)+1;
 const reportDir=path.resolve(__dirname,'../test-results');fs.mkdirSync(reportDir,{recursive:true});fs.writeFileSync(path.join(reportDir,'move-visual-coverage.json'),JSON.stringify({counts,reasons,rows:inventory},null,2));
 console.log('MOVE_VISUAL_COVERAGE '+JSON.stringify({counts,reasons,additional:compiledRows.filter(r=>!r.plan.area).map(r=>r.name),areaNames:areaRows.map(r=>r.name),statusOnlyNames:inventory.filter(r=>r.statusOnly).map(r=>r.name),multiHitNames:inventory.filter(r=>r.multiHit).map(r=>r.name)}));
@@ -481,6 +481,71 @@ console.log('PASS storm 68-cell geometry, 400ms live snapshot, randomized bounde
  assert.deepEqual(BBTKBalance.sourceVisualPlan(sampleMove('Dizzy Punch'),caster,victim),[{id:152,...victim,delay:0}]);
 }
 console.log('PASS immediate projectile-area source helper, seven moves, exact rotated masks, target snapshot, bounded optional repeats, Twister art-only phases, Stomp and Dizzy Punch');
+
+
+// 0.1.21: actual source support mechanics, source durations and pure status.
+{
+ const batch=[
+  ['Rage',10,24,'attack',.20,'doIncreasesATK'],['Agility',10,25,'speed',.30,'doIncreasesSpeed'],
+  ['Strafe',10,23,'defense',.20,'doIncreasesDEF'],['Harden',10,179,'defense',.20,'doIncreasesDEF'],
+  ['Calm Mind',7,136,'attack',.35,'doIncreasesATK'],['Defense Curl',7,180,'defense',.20,'doIncreasesDEF'],
+  ['Focus',7,139,'focus',.35,'doFocus'],['War Dog',7,30,'attack',.20,'doIncreasesATK'],
+  ['Protect',6,179,'protect',.50,'doProtect'],['Reflect',6,137,'reflect',.20,'setReflect'],
+  ['Magic Coat',6,126,'reflect',.20,'setReflect'],['Iron Defenses',5,180,'defense',.35,'doIncreasesDEF'],
+  ['Furious Legs',7,24,'attack',.30,'doIncreasesATK'],['Ultimate Champion',7,23,'defense',.30,'doIncreasesDEF'],
+  ['Invisible',3,null,'invisible',1,'doInvisible']
+ ];
+ const equip=(w,name,kind='support')=>{const m={...sampleMove(name),kind,type:'normal',index:0,lvl:1,cd:15,distance:4};w.activeMoves=()=>[m];return m;};
+ for(const [name,seconds,id,kind,value,helper]of batch){
+  const spec=BBTKBalance.sourceSpec(sampleMove(name));assert(block(name).includes(helper));assert.equal(spec.supportSeconds,seconds);assert.equal(spec.supportBuffs[kind],value);
+  const {w,primary}=sequenceFixture(name,'normal');equip(w,name);
+  assert(w.cast(0),name+' support cast');assert.equal(w.sourceBuffValue(kind),value);
+  assert.equal(w.target,primary);assert(w.cooldownLeft(0)>0);
+  if(id!==null)assert(w.nativeEffects.some(e=>e.id===id),name+' native art');
+  assert(!JSON.stringify(w.save()).includes('_sourceBuffs'));
+  if(spec.supportRepeat){for(let t=0;t<1000;t+=250)w.tick(250);assert(w.nativeEffects.some(e=>e.id===id&&e.born===w.clock),name+' repeats magic');}
+  for(let t=spec.supportRepeat?1000:0;t<seconds*1000;t+=250)w.tick(250);
+  assert.equal(w.sourceBuffValue(kind),0,name+' expiration');assert.equal(primary.hp,1000,name+' no fake damage');
+ }
+ {
+  const {w,primary}=sequenceFixture('Rage','normal'),attack={...sampleMove('Quick Attack'),type:'normal',kind:'damage',distance:1,cd:10};
+  const base=w.balancedMoveAmount(attack,primary);equip(w,'Rage');assert(w.cast(0));assert(w.balancedMoveAmount(attack,primary)>=base);
+  const snap=w.sourceBuffBank();w.setSourceBuffs(BBTKBalance.sourceSpec(sampleMove('Rage')));assert.equal(w.sourceBuffValue('attack'),.20,'no duplicate stacking');assert.equal(w.sourceBuffBank(),snap);
+  w.placePet();assert.equal(w.sourceBuffValue('attack'),0,'replacement clears buff');
+ }
+ {
+  const {w,primary,nearby}=sequenceFixture('Reflect','normal');equip(w,'Reflect');assert(w.cast(0));
+  const hp=w.team[0].hp;assert.equal(w.receiveSourceHit(20,nearby),20);assert.equal(w.team[0].hp,hp-20);assert(nearby.hp<1000);assert.equal(primary.hp,1000,'reflect cannot damage selected bystander');
+  nearby.shiny=true;const old=nearby.hp;w.receiveSourceHit(10,nearby);assert.equal(nearby.hp,old,'no reflection onto unselected shiny');
+ }
+ {
+  const {w,primary}=sequenceFixture('Protect','normal');equip(w,'Protect');assert(w.cast(0));assert.equal(w.receiveSourceHit(20,primary),10);
+  const {w:q,primary:t}=sequenceFixture('Invisible','normal');equip(q,'Invisible');assert(q.cast(0));const hp=q.team[0].hp;assert.equal(q.receiveSourceHit(20,t),0);assert.equal(q.team[0].hp,hp);assert(!q.applyStatus(q.pet,'poison',3000));
+ }
+ {
+  const {w,primary}=sequenceFixture('Harden','normal'),before=w.incomingDamage(20,false,'normal');equip(w,'Harden');assert(w.cast(0));assert(w.incomingDamage(20,false,'normal')<=before);
+ }
+ {
+  const {w}=sequenceFixture('Agility','normal');const old={...w.pet};assert(w.stepActor(w.pet,[[old.x,old.y+1]]));const base=w.pet.stepDuration;
+  equip(w,'Agility');assert(w.cast(0));assert(w.stepActor(w.pet,[[old.x,old.y]]));assert(w.pet.stepDuration<base);
+ }
+ {
+  const {w,primary}=sequenceFixture('Focus','normal');equip(w,'Focus');assert(w.cast(0));
+  const m={...sampleMove('Quick Attack'),type:'normal',kind:'damage',distance:1};
+  const a=w.balancedMoveAmount(m,primary),boosted=w.takeSourceFocus(m);
+  assert.equal(boosted.sourceFocus,.35);assert.equal(w.sourceBuffValue('focus'),0);assert(w.balancedMoveAmount(boosted,primary)>=a);assert.equal(w.takeSourceFocus(m),m);
+ }
+ for(const [name,status,secs]of [['Mean Look','fear',3],['Poison Powder','poison',6],['Taunt','silence',3],['Sunny Day','silence',3]]){
+  const {w,primary,nearby}=sequenceFixture(name,'normal');const m=equip(w,name,name==='Sunny Day'?'support':'control');
+  const spec=BBTKBalance.sourceSpec(m);assert.equal(spec.statusOnly,status);assert.equal(spec.sourceStatusSeconds,secs);
+  const outside=w.spawnLocal('rattata',20,{x:17,y:10,z:7},{peaceful:true});assert(outside);
+  const shiny=w.spawnLocal('rattata',20,{x:13,y:11,z:7},{peaceful:true,shiny:true});assert(shiny);
+  assert(w.cast(0),name+' cast');assert.equal(primary.hp,1000);assert.equal(nearby.hp,1000);
+  assert.equal(w.actorStatuses(primary)[status]?.remaining,secs*1000);assert.equal(w.actorStatuses(nearby)[status]?.remaining,secs*1000);
+  assert(!w.actorStatuses(outside)[status]);assert(!w.actorStatuses(shiny)[status]);assert.equal(w.target,primary);
+ }
+}
+console.log('PASS reviewed support durations/effects, no fake damage, expiration, member identity, speed/defense/focus, attacker-bound reflect/protect/invisible, and four pure status areas');
 
 // Fixed launch-position timed area plans, checked against packed source loops.
 const areaCases=[

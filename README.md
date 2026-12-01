@@ -1,6 +1,12 @@
-# Bửu Bối Thần Kỳ — Web offline 0.1.20
+# Bửu Bối Thần Kỳ — Web offline 0.1.21
 
 Chơi tại https://bbtk-web.pages.dev/. Bản chơi đơn xử lý hoàn toàn trong trình duyệt, không cần server game hoặc tài khoản. Sau lần tải đầu, website lưu bộ game để mở lại khi mất mạng; bản ZIP cũng mở bằng `index.html`. Save v1 và file JSON cũ tiếp tục dùng được.
+
+## Bản 0.1.21 — buff theo thời hạn và khống chế
+
+- 15 skill hỗ trợ có buff riêng, thời hạn 3–10 giây theo Lua. Rage/Calm Mind/War Dog/Furious Legs tăng tấn công; Harden/Strafe/Defense Curl/Iron Defenses/Ultimate Champion tăng phòng thủ; Agility tăng tốc chạy; Focus tăng một skill gây damage kế tiếp; Protect giảm damage; Reflect/Magic Coat phản lại đúng attacker; Invisible tránh đòn trực tiếp trong 3 giây. Các mức tăng giảm được giới hạn cho offline, không bê hệ số server. Buff tạm thời theo Pokémon đang ra sân, không thêm save field. Helper hình thái, passive tăng tỷ lệ, hiển thị tàng hình còn chờ.
+- Mean Look, Poison Powder, Taunt, Sunny Day dùng đúng vùng Lua, không gây damage trực tiếp; Sunny Day gốc là vùng câm lặng, không phải thời tiết. Thời gian khống chế/poison theo cân bằng offline, giữ guard shiny/LOS/safe.
+- Refactor nhận damage để không phản vào target vô can, bảo toàn khóa target và Other.
 
 ## Bản 0.1.20 — vùng projectile và Twister
 

@@ -251,7 +251,7 @@
         }
         if(this.clock>=w.attackAt&&this.distance(w,victim)<=1&&this.lineOfSight(w,victim)){
           w.attackAt=this.clock+2200;this.beginActorAction(w,{target:true,distance:1},500,victim);
-          const ally=this.team[this.active],rawHit=w.level?clamp(Math.round(6+w.level*.2-ally.level*.1),4,18):8,hit=this.data.content&&this.incomingDamage?this.incomingDamage(rawHit,false,'normal'):rawHit;if(this.summoned){ally.hp=Math.max(0,ally.hp-hit);this.markHurt(this.pet);}else this.player.hp=Math.max(0,this.player.hp-6);
+          const ally=this.team[this.active],rawHit=w.level?clamp(Math.round(6+w.level*.2-ally.level*.1),4,18):8,hit=this.data.content&&this.incomingDamage?this.incomingDamage(rawHit,false,'normal'):rawHit;if(this.summoned){if(this.data.content&&this.receiveSourceHit)this.receiveSourceHit(hit,w);else{ally.hp=Math.max(0,ally.hp-hit);this.markHurt(this.pet);}}else this.player.hp=Math.max(0,this.player.hp-6);
           this.popups.push({x:victim.x,y:victim.y,z:victim.z,text:this.summoned?'-'+hit:'-6',born:this.clock,until:this.clock+900,color:'#ff8e8e'});
           if(ally.hp===0&&this.data.content&&this.player.hp>0){this.summoned=false;this.cancelTarget();w.attackAt=0;this.message(this.form().name+' đã xỉu. Đổi Pokémon hoặc dùng Revive.');}
           else if(this.player.hp===0&&this.data.content&&this.blackout){this.blackout();}
