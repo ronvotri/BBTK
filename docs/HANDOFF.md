@@ -1,6 +1,10 @@
-# BBTK web — checkpoint 0.1.30
+# BBTK web — checkpoint 0.1.31
 
 Repo `ronvotri/BBTK`, branch main, Cloudflare project `bbtk-web`, URL https://bbtk-web.pages.dev/. Thư mục nguồn game cũ `D:/3rd bbtk lvl` chỉ đọc; không sửa client online. Chủ dự án đã cho phép push source/assets công khai và deploy bằng tài khoản ronvotri Primary; không lưu token trong code.
+
+## Checkpoint0.1.31 — source rules and owner UI corrections
+
+See SOURCE-GAMEPLAY-031.md and generated/source-rules.json. Added179 source OTB/XML blockers without opening client-blocked terrain; verified NPC cell exclusion and all4 native gym badges(original art already matched). Party levels/header selector/blue-pink genders, bag upgrades back in inventory, eligible info evolution, circular target, closer60% explored-only per-floor map persisted in save1. Natural source ranges reroll on respawn and high-level catches survive save. Original discrete capture/exclusions use existing active-level adapter; offline damage budgets retained. Fixed quote parser corrupting peace entries after Farfetch'd and initial/spawnLocal passive classification. Source asset extraction committed separately before gameplay integration. Full tests/CI/deploy must be verified for this head. Prior buyer0.1.30: PR9 CI65 passed; mainf1c7b07920367950fe4ddcb7785b30ac3ee8a40f deploy66 must be checked.42 source skill rules remain pending; no full port/Android stripe/physical-phone claim.
 
 ## Checkpoint 0.1.30 — owner correction: Heather buys Pokémon
 

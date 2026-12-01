@@ -13,7 +13,7 @@
   const base=tile.call(this,x,y,z),edit=this.story?.mapEdits?.[K(x,y,z)],c=this.data.content;if(!base||!edit||!c)return base;
   const from=c.images[edit.from]?.clientId,opened=c.images[c.doors[edit.from]]?.clientId,art=base.art.filter(a=>![from,opened].includes(Number(a.split(':')[1])));if(edit.to)art.push('native:'+edit.to);
   const traits=art.map(a=>a.startsWith('native:')?c.images[a.split(':')[1]]:c.itemTraits?.[a.split(':')[1]]).filter(Boolean);
-  return {...base,art,walk:traits.some(t=>t.ground)&&traits.every(t=>t.walk!==false),solid:traits.some(t=>t.solid)};
+  return {...base,art,sourceBlocked:false,walk:traits.some(t=>t.ground)&&traits.every(t=>t.walk!==false),solid:traits.some(t=>t.solid)};
  };
  W.prototype.questChest=function(ref){
   const uid=ref.item.uid,s=this.storyState(),level=this.team[this.active].level,fail=t=>{this.message(t);return false;};

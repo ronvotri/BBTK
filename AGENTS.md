@@ -17,13 +17,13 @@
 - Bag, party and owned-Pokémon information are independent windows. Keep compact icon shortcuts and icon-only square skills; do not restore the permanent four-action button block.
 - Capture UI requires an assigned ball slot and an explicit manual tap on a fainted Pokémon or the Throw button (selected KO first, otherwise nearest visible eligible KO). Never auto-throw. One ball type is active at a time; repeated manual throws keep it active until empty/cancelled or a different mode is selected. Preserve original success/failure animations and reject living targets without consuming balls or starting combat.
 - Pokédex entries unlock only after defeating that species, persisted in save v1/story; selection/ownership alone must not unlock them.
-- Party button on the left opens only owned party portraits in circles (up to six), with HP percentage and no name/level rows. Avatar/facing-pet action opens owned Pokémon information; browsing another member does not switch the active member.
+- Party button on the left opens only owned party portraits in circles (up to six), with level and HP percentage, no name rows. Avatar/facing-pet action opens owned Pokémon information; browsing another member does not switch the active member.
 - Auto combat is opt-in and never resumes from a save; check nearby shiny before any automatic cast/basic/pending hit and cancel on detection.
 - Preserve eight-direction movement/pathfinding, corner collision guards, diagonal speed normalization and continuous movement interpolation.
 
 - Current move budget: at most six active plus four passive, ten total. Extra original moves are reference data, never hidden passive bonuses. Keep the sixth quick slot and migrate old five-slot saves without losing assignments.
 - Walking pace is 250 ms per cardinal tile, diagonal multiplied by sqrt(2); do not restore the fast 145 ms pace.
-- Full map opens zoomed out at the player, with rounded transparent terrain, floating controls and gameplay HUD hidden while open. Bag uses independent category tabs, an item grid and selected details; no aggregate Pokéball count in its header.
+- Full map opens closer at the player,60% terrain opacity, revealing only explored per-floor areas persisted in save1, with rounded transparent terrain, floating controls and gameplay HUD hidden while open. Bag uses independent category tabs, an item grid and selected details; no aggregate Pokéball count in its header. Hide evolution triggers/stones from the bag grid; eligible owned-info actions perform evolution with real item/level gates.
 
 - Current UI uses neutral white/gray surfaces and dark text; keep semantic HP/status colors. Never restore the dark blue theme without an owner request.
 - Layout must fit the visual viewport, including wide coarse-pointer devices (>900 CSS px), browser zoom, rotation and safe areas. Verify every skill/item and joystick bounds, not just document overflow.
@@ -58,5 +58,7 @@
 
 - Owner target-lock requirement: Other tap/7/hold-menu, valid point or environmental order and Blink must not erase the existing valid combat/capture target. Stop auto and pending combat independently; field hold supersedes movement/attack until intentional cast/retarget/auto, preserve invalid-target/floor/KO/travel/explicit cancel guards. Do not auto-reselect a different target merely to hide this bug.
 
-- Character information is an icon in the upper shortcuts. Wardrobe, rope and bag equipment belong to the character window as icons, not consumable grid entries; retain their real inventory backing and old saves.
+- Character information is an icon in the upper shortcuts. Wardrobe and rope belong to the character window as icons. Owner correction: Pokébag upgrade items return to the bag, showing capacity/equip; preserve their real inventory and existing saves.
 - Map recovery/shop shortcuts find the nearest reachable service using real collision and stairs, with manual cancellation. Mark lower floors sell items; upper floors host Heather (original look160, buy pkm.lua) buying Pokémon from the player, never selling Magikarp/Eevee. Require explicit confirmation, quoted-price agreement, identity/proximity/lock/wallet checks and retain at least one party member. New source-map overlays stay web-local and must not alter original game files.
+
+- Preserve source wild level ranges/respawn RNG, quote-aware mspawn peace-list parsing and first-tick passive classification. Source catch uses discrete ball.lua rolls/exclusions, retaining the documented active-companion level adapter and offline combat budgets. Keep source179-cell block additions and four verified original gym badges; do not invent eight.

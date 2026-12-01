@@ -67,7 +67,7 @@ out['boxPools']={}
 for label,table_name in {'fire':'fire','water':'water','grass':'grass','electric':'thunder','rock':'rock','ground':'earth','ice':'ice','fighting':'fight','flying':'fly','dragon':'dragon','poison':'poison','bug':'bug','normal':'normal','psychic':'psychic','ghost':'ghost'}.items():out['boxPools'][label]=[v.lower() for _,v in re.findall(r'\[\d+\]\s*=\s*([\"\'])(.*?)\1',table(read('actions/scripts/item/pro box.lua'),table_name))]
 out['experience']={lvl:list(map(int,re.findall(r'\d+',values))) for lvl,values in re.findall(r'\[(\d+)\]\s*=\s*\{([\d, ]+)\}',table(exp,'exptable'))}
 out['catchRates']={name:int(value) for name,value in re.findall(r"\['([^']+)'\]\s*=\s*(\d+)",table(read('lib/game rate.lua'),'rate'))}
-out['peace']=re.findall(r"['\"]([^'\"]+)['\"]",table(read('creaturescripts/scripts/mspawn.lua'),'peace'))
+out['peace']=[value for quote,value in re.findall(r"(['\"])(.*?)\1",table(read('creaturescripts/scripts/mspawn.lua'),'peace'))]
 move_source=read('actions/scripts/moves.lua')
 matches=list(re.finditer(r"(?:if|elseif)\s+\w+\s*==\s*['\"]([^'\"]+)['\"]\s+then",move_source))
 for i,m in enumerate(matches):
