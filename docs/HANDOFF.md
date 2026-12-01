@@ -1,4 +1,9 @@
-# BBTK web — checkpoint 0.1.31
+# BBTK web — checkpoint 0.1.32
+
+## Checkpoint0.1.32 — ten source skill rules
+
+See SOURCE-BEAMS-032.md. Explicit mappings232/264,32 pending, active198/212; projectile75/helper76 pending remain. Native directional/radial geometry and source Aurora freeze/Zap half-speed slow are connected and tested. Preserve offline budgets/save1/UI. Prior31 CI/deploy68 and live boot/save import were verified. Verify32 CI/deploy separately before calling released.
+
 
 Repo `ronvotri/BBTK`, branch main, Cloudflare project `bbtk-web`, URL https://bbtk-web.pages.dev/. Thư mục nguồn game cũ `D:/3rd bbtk lvl` chỉ đọc; không sửa client online. Chủ dự án đã cho phép push source/assets công khai và deploy bằng tài khoản ronvotri Primary; không lưu token trong code.
 

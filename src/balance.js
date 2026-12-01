@@ -134,6 +134,16 @@
   return [[cx,cy],[size+1-cy,cx],[cx,size+1-cy],[cy,cx]][dir]||[cx,cy];
  };
  const reviewedFX=Object.freeze({
+  electroball:{caster:198,area:{matrix:movingMatrices.area_1x1,directional:false,effect:null,impact:125,element:'electric'},sourceElement:'electric',forceKind:'damage'},
+  supervines:{events:[[79,1,-1],[80,2,1],[81,1,2],[82,-1,1]].map(([id,dx,dy])=>({id,dx,dy,anchor:'caster'})),area:{matrix:[[0,1,1,1,0],[1,1,1,1,1],[1,1,2,1,1],[1,1,1,1,1],[0,1,1,1,0]],directional:false,effect:null,impact:175,element:'grass'},sourceElement:'grass'},
+  bulletpunch:{directions:[[87,0,-1],[88,2,0],[89,1,3],[90,-1,0]],area:{matrix:flame3,directional:true,effect:null,impact:null,element:'steel'},sourceElement:'steel'},
+  takedown:{...line(7,150,null,153,{flashEvery:2}),sourceElement:'normal',forceKind:'damage'},
+  miracleeye:{supportBuffs:{immuneBreak:1},supportSeconds:5,caster:138,forceKind:'support'},
+  splash:{caster:173,area:{matrix:movingMatrices.area_1x1,directional:false,effect:null,impact:174,element:'water'},sourceElement:'water',forceKind:'damage'},
+  crabhammer:{single:true,target:156,sourceElement:'water'},
+  signalbeam:{directions:[[75,1,-1],[76,3,1],[77,1,3],[78,-1,1]],area:{matrix:[[0,1,1,1,0],[0,1,1,1,0],[0,1,1,1,0],[0,1,1,1,0],[0,0,1,0,0],[0,0,2,0,0]],directional:true,effect:null,impact:null,element:'bug'},sourceElement:'bug'},
+  aurorabeam:{directions:[[63,1,-1],[64,6,1],[63,1,6],[64,-1,1]],area:{matrix:beam6,directional:true,effect:null,impact:169,element:'ice'},sourceElement:'ice',hitStatus:{kind:'freeze',chance:.20,seconds:7,effect:142},reviewedHelpers:['doFreezeArea']},
+  zapcannon:{directions:[[69,0,-1],[70,6,0],[69,0,6],[70,-1,0]],area:{matrix:solarArea,directional:true,effect:114,impact:125,element:'electric'},sourceElement:'electric',hitStatus:{kind:'slow',chance:1,seconds:5,effect:125,element:'electric',speedFactor:.5},reviewedHelpers:['doSlowArea']},
   protection:{supportBuffs:{defense:.25},supportSeconds:7,supportFocusSeconds:15,supportAreaEffect:25,caster:180,supportRepeat:true,forceKind:'support'},
   emergencycall:{sourceCleanse:['sleep','slow','confusion','fear','burn','poison','seed','root'],supportAreaEffect:24,forceKind:'support'},
   followme:{sourceFollow:true,supportSeconds:5,supportVisualSeconds:4,caster:192,forceKind:'support'},
@@ -436,11 +446,11 @@
   const r=sourceSpec(move);if(!r)return null;
   const at=(id,p,delay=0)=>({id,x:p.x,y:p.y,z:p.z,delay});
   if(r.sequence)return (sourceTargetPlan(move,caster,target)||[]).filter(e=>e.effect!==null).map(e=>at(e.effect,e.kind==='hit'?target:e,e.delay));
-  if(r.events)return r.events.flatMap(e=>{const p=e.anchor==='caster'?caster:target;return p?[at(e.id,p)]:[];});
+  if(r.events)return r.events.flatMap(e=>{const p=e.anchor==='caster'?caster:target;return p?[at(e.id,{x:p.x+(e.dx||0),y:p.y+(e.dy||0),z:p.z})]:[];});
   if(r.target!==undefined)return target?[at(r.variantNames?.includes(norm(String(name||'')))?r.variantTarget:r.target,target)]:[];
   if(r.caster!==undefined)return [at(r.caster,caster)];
   const dir=Number.isInteger(caster.dir)&&caster.dir>=0&&caster.dir<=3?caster.dir:2;
-  if(r.directions){const [id,dx,dy]=r.directions[dir];return [at(id,{x:caster.x+dx,y:caster.y+dy,z:caster.z})];}
+  if(r.directions){const [id,dx,dy]=r.directions[dir],events=[at(id,{x:caster.x+dx,y:caster.y+dy,z:caster.z})];if(r.area?.effect!==null&&r.area?.effect!==undefined)events.push(...sourceAreaCells(move,caster,target).map(p=>at(r.area.effect,p)));return events;}
   if(r.area){const id=r.area.directionEffects?.[dir]??r.area.effect;return id===null?[]:sourceAreaCells(move,caster,r.area.anchor==='target'?target:null).map(p=>at(id,p));}
   if(r.timed)return sourceTimedPlan(move,caster,null,name).filter(p=>p.effect!==null).map(p=>at(p.effect,p,p.delay));
   return []; // String Shot only has a distance shoot; projectile art not yet imported.
@@ -471,7 +481,7 @@
   const rule=move.balance||recipe(move),mult=this.sourceDamageMultiplier(move.type,this.catalog[opponent.name]),amount=budget??this.balancedMoveAmount(move,opponent,primary),before=opponent.hp;
   if(amount>0&&mult!==0)this.damage(opponent,amount,move.type);
   else if(mult===0&&rollStatus)this.popups.push({...opponent,text:'Miễn nhiễm',born:this.clock,until:this.clock+800,color:'#bbc8d3'});
-  if(opponent.alive&&rollStatus&&rule.status&&this.random()<rule.chance&&mult!==0)this.applyStatus(opponent,rule.status,['poison','burn','seed','weaken','exposed','blind'].includes(rule.status)?6000:3000);
+  if(opponent.alive&&rollStatus&&mult!==0){if(sourceSpec(move)?.hitStatus)this.applyReviewedHitStatus(move,opponent);else if(rule.status&&this.random()<rule.chance)this.applyStatus(opponent,rule.status,['poison','burn','seed','weaken','exposed','blind'].includes(rule.status)?6000:3000);}
   const landed=before-opponent.hp;this.consumeSourceImmunityBreak(move.type,this.catalog[opponent.name],landed);return landed;
  };
  // A timeline is transient and owns a snapshot of its launch position, not a
@@ -982,7 +992,8 @@
   this.message(move.move+' · '+Math.round(inflicted)+' HP'+(rule.status?' · '+rule.status:''));return true;
  };
  const balancedDamage=W.prototype.damage;W.prototype.damage=function(target,amount,type){const alive=target?.alive,member=this.team[this.active],beforeHp=target?.hp,sourceBasic=type==='basic';if(type==='basic'){const status=this.actorStatuses(this.pet);amount=Math.round(amount*Math.min(3,this.sourceDamageMultiplier('normal',this.catalog[target.name]))*(['weaken','blind','confusion'].some(k=>status[k]?.remaining>0)?.75:1)*(1+this.sourceBuffValue('attack')));type='normal';if(amount===0)return;}balancedDamage.call(this,target,amount,type);if(sourceBasic)this.consumeSourceImmunityBreak('normal',this.catalog[target.name],beforeHp-target.hp);if(this.data.content&&alive&&!target.alive&&!target.gym){const shared=Math.max(1,Math.round((8+(target.level||1)*2+(this.catalog[target.name]?.hp||40)*.1)*.2));for(const other of this.team)if(other!==member&&other.hp>0&&other.level<100){other.xp=(other.xp||0)+shared;while(other.level<100&&other.xp>=other.level*20){other.xp-=other.level*20;other.level++;}}const extra=Math.max(0,Math.round(8+(target.level||1)*2+(this.catalog[target.name]?.hp||40)*.1)-20);member.xp+=extra;while(member.level<100&&member.xp>=member.level*20){member.xp-=member.level*20;member.level++;this.message(this.form().name+' lên cấp '+member.level+'!');}member.level=Math.min(100,member.level);if(member.level===100)member.xp=0;}};
- const step=W.prototype.stepActor;W.prototype.stepActor=function(actor,path){if(this.data.content&&this.statusBlocked(actor,'move'))return false;const ok=step.call(this,actor,path);if(ok&&this.data.content&&actor===this.pet){const speed=this.sourceBuffValue('speed'),slow=this.actorStatuses(actor).slow?.remaining>0?.30:0;if(speed||slow){actor.stepDuration*=1-speed+slow;this.nextPetStep=this.clock+actor.stepDuration;}}else if(ok&&this.data.content&&this.actorStatuses(actor).slow?.remaining>0){actor.stepDuration*=1.3;actor.stepAt=Math.max(actor.stepAt||0,this.clock+actor.stepDuration);}return ok;};
+ W.prototype.applyReviewedHitStatus=function(move,actor){const spec=sourceSpec(move)?.hitStatus;if(!spec||!actor||actor!==this.pet&&!actor.alive||this.isShiny(actor)&&(this.autoAttack||actor!==this.target))return false;const statuses=this.actorStatuses(actor),species=actor===this.pet?this.form():this.catalog[actor.name];if(!species||spec.element==='electric'&&[species.type1,species.type2].includes('ground')||spec.kind==='freeze'&&(statuses.sleep?.remaining>0||statuses.freeze?.remaining>0)||spec.kind==='slow'&&statuses.slow?.remaining>0)return false;if(spec.chance<1&&this.random()>=spec.chance)return false;if(!this.applyStatus(actor,spec.kind,spec.seconds*1000))return false;Object.assign(statuses[spec.kind],{sourceFx:spec.effect,...(spec.speedFactor?{speedFactor:spec.speedFactor}:{})});this.nativeEffect(spec.effect,actor);return true;};
+ const step=W.prototype.stepActor;W.prototype.stepActor=function(actor,path){if(this.data.content&&this.statusBlocked(actor,'move'))return false;const ok=step.call(this,actor,path);if(ok&&this.data.content){const slowed=this.actorStatuses(actor).slow,sourceSlow=slowed?.remaining>0&&slowed.speedFactor,slow=slowed?.remaining>0?.30:0;if(actor===this.pet){const speed=this.sourceBuffValue('speed');if(speed||slow){actor.stepDuration*=sourceSlow?1/sourceSlow:1-speed+slow;this.nextPetStep=this.clock+actor.stepDuration;}}else if(slow){actor.stepDuration*=sourceSlow?1/sourceSlow:1.3;actor.stepAt=Math.max(actor.stepAt||0,this.clock+actor.stepDuration);}}return ok;};
  const pet=W.prototype.tickPet;W.prototype.tickPet=function(){if(this.data.content&&(this.team[this.active].hp<=0||this.statusBlocked(this.pet)))return;return pet.call(this);};
  const tick=W.prototype.tick;
  W.prototype.tick=function(ms){
@@ -992,7 +1003,7 @@
   for(const actor of [this.pet,...this.wild.filter(w=>w.alive&&this.distance(this.player,w)<22)]){
    const statuses=this.actorStatuses(actor);for(const [kind,status]of Object.entries(statuses)){
     if(!status||!Number.isFinite(status.remaining)){delete statuses[kind];continue;}status.remaining-=dt;status.tick=(status.tick??1000)-dt;
-    if(status.tick<=0){status.tick=1000;if(['burn','poison','seed'].includes(kind)){if(actor===this.pet)member.hp=Math.max(0,member.hp-3);else{this.damage(actor,Math.max(2,Math.round(actor.maxHp*.025)),kind==='burn'?'fire':kind==='seed'?'grass':'poison');if(kind==='seed'&&member.hp>0)member.hp=Math.min(100,member.hp+2);}}}
+    if(status.tick<=0){status.tick=1000;if(status.sourceFx!==undefined&&status.remaining>0&&!(kind==='slow'&&(statuses.freeze?.remaining>0||statuses.sleep?.remaining>0)))this.nativeEffect(status.sourceFx,actor);if(['burn','poison','seed'].includes(kind)){if(actor===this.pet)member.hp=Math.max(0,member.hp-3);else{this.damage(actor,Math.max(2,Math.round(actor.maxHp*.025)),kind==='burn'?'fire':kind==='seed'?'grass':'poison');if(kind==='seed'&&member.hp>0)member.hp=Math.min(100,member.hp+2);}}}
     if(status.remaining<=0)delete statuses[kind];
    }
    if(actor!==this.pet&&this.statusBlocked(actor)){actor.stepAt=Math.max(actor.stepAt||0,this.clock+300);if(actor.attackAt)actor.attackAt=Math.max(actor.attackAt,this.clock+300);}

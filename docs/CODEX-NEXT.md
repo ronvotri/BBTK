@@ -1,5 +1,10 @@
 # BBTK — Codex continuation plan (owner handoff, 2026-12-01)
 
+## Current skill batch0.1.32
+
+SOURCE-BEAMS-032.md records ten new source mappings:232/264,32 pending,198/212 active covered. Projectile/helper inventories remain75/76 pending. Continue active pending rules using actual Lua, including Sand Attack, Sleep Talk, Elemental Hands/Punch, Roar, Venoshock and Metronome. Charm helper definition is absent from supplied Lua; do not invent behavior. Preserve31 UI/source rules. Check32 own tests/CI/deploy; prior31 main a3ee85f passed deploy68/live/save import. Historical counts below are superseded.
+
+
 ## Current checkpoint
 
 0.1.31 source/UI batch supersedes older bag/level/map/catch wording. Read latest HANDOFF and SOURCE-GAMEPLAY-031.md; keep explored-only60% map/save1, party levels/hero-side arrows/header evolution replacing summon, blue-pink genders, bag upgrade inventory and eligible info evolution, source179 blockers/four genuine badges, uniform wild level respawns, quote-aware peace parsing and discrete capture. Verify its actual CI/deploy before calling released. Skill mapping remains222/264,42 pending.
