@@ -33,10 +33,10 @@ for(const r of delayed.filter(r=>r.name!=='gust').sort((a,b)=>a.block.length-b.b
 // rather than requiring a local DAT/SPR dump or interpreting a lexical index.
 const nextBatch=new Set(['twister','electric storm','thunder bolt','focus punch','hi jump kick','jump kick','blaze kick','flame wheel','hurricane','shadow storm','magical leaf','seed bomb','bone slash','bonemerang','icicle spear','blizzard','fury attack','egg rain','swift','tri-attack','sludge','psy pulse','psychic cut','psystrike','power gem','rock slide','rock tomb','rollout']);
 for(const r of rows.filter(r=>nextBatch.has(r.name)))console.log('SOURCE_NEXT_BATCH '+r.name+' lines '+r.startLine+'-'+r.endLine+'\n'+r.block);
-const nextMatrices=new Set();
+const nextMatrices=new Set(['twister']);
 for(const r of rows.filter(r=>nextBatch.has(r.name)))for(const m of r.block.matchAll(/\barea_\w+\b/g))nextMatrices.add(m[0]);
 const preamble=source.slice(0,starts[0]?.index??0);
-for(const m of preamble.matchAll(/\b(area_\w+)\s*=\s*(\{(?:\s*\{[\s0-3,]+\}\s*,?)+\s*\})/g))if(nextMatrices.has(m[1]))console.log('SOURCE_NEXT_MATRIX '+m[1]+' = '+m[2]);
+for(const m of preamble.matchAll(/\b([a-zA-Z_]\w*)\s*=\s*(\{(?:\s*\{[\s0-3,]+\}\s*,?)+\s*\})/g))if(nextMatrices.has(m[1]))console.log('SOURCE_NEXT_MATRIX '+m[1]+' = '+m[2]);
 
 console.log('SOURCE_MOVE_AUDIT '+JSON.stringify(stats));
 console.log('SOURCE_HELPERS '+JSON.stringify(helpers));

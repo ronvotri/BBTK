@@ -121,12 +121,23 @@ const inventory=coverage.rows.map(r=>{
   for(const e of plan)assert(content.effects[e.id]&&!captureIds.has(e.id),r.name+' unsafe FX');
   if(!manual){enemyWorld.nativeEffects=[];enemyWorld.playMoveEffect(m,victim,caster);assert.deepEqual(enemyWorld.nativeEffects.map(e=>({id:e.id,x:e.x,y:e.y,z:e.z})),plan.map(({delay,...e})=>e),r.name);}
  }
- return {...r,kind,active:allProfileMoves.has(r.name),learnset:allLearnset.has(r.name),projectilePending:manual?spec?.projectile!==undefined:!!r.plan?.projectiles.length,helperPending:!!(manual?spec?.helpers?.length:r.plan?.helpers.length),timedDamage:!!(spec?.timed||spec?.sequence?.some(p=>p.kind==='hit'&&p.delay>0)),timedArea:!!spec?.timed,movingArea:spec?.timed?.pattern==='moving',speciesConditional:!!(spec?.timed?.hydro||spec?.timed?.bigOnix),timedVisual:!!spec?.sequence?.some(p=>p.kind==='flash'&&p.delay>0),multiHit:(spec?.sequence?.filter(p=>p.kind==='hit').length||0)>1,statusOnly:!!spec?.statusOnly};
+ return {...r,kind,active:allProfileMoves.has(r.name),learnset:allLearnset.has(r.name),projectilePending:manual?spec?.projectile!==undefined:!!r.plan?.projectiles.length,helperPending:!!(manual?spec?.helpers?.length:r.plan?.helpers.length),timedDamage:!!(spec?.timed||spec?.sequence?.some(p=>p.kind==='hit'&&p.delay>0)),timedArea:!!spec?.timed,movingArea:spec?.timed?.pattern==='moving',speciesConditional:!!(spec?.timed?.hydro||spec?.timed?.bigOnix),timedVisual:!!spec?.sequence?.some(p=>p.kind==='flash'&&p.delay>0),multiHit:(spec?.sequence?.filter(p=>p.kind==='hit').length||0)>1,statusOnly:!!spec?.statusOnly,storm:spec?.timed?.pattern==='storm',typedSequence:!!spec?.typedSequence};
 });
-const counts={sourceBlocks:coverage.sourceBlocks,rules:inventory.length,manual:inventory.filter(r=>r.kind==='manual-reviewed').length,direct:compiledRows.filter(r=>!r.plan.area).length,area:areaRows.length,geometry:inventory.filter(r=>BBTKBalance.sourceSpec(sampleMove(r.name))?.area).length,timedDamage:inventory.filter(r=>r.timedDamage).length,timedArea:inventory.filter(r=>r.timedArea).length,movingArea:inventory.filter(r=>r.movingArea).length,speciesConditional:inventory.filter(r=>r.speciesConditional).length,timedVisual:inventory.filter(r=>r.timedVisual).length,multiHit:inventory.filter(r=>r.multiHit).length,statusOnly:inventory.filter(r=>r.statusOnly).length,pending:inventory.filter(r=>r.kind==='pending').length,activeNames:allProfileMoves.size,learnsetNames:allLearnset.size,activeCovered:inventory.filter(r=>r.active&&r.kind!=='pending').length,projectilePending:inventory.filter(r=>r.projectilePending).length,helperPending:inventory.filter(r=>r.helperPending).length};
+const counts={sourceBlocks:coverage.sourceBlocks,rules:inventory.length,manual:inventory.filter(r=>r.kind==='manual-reviewed').length,direct:compiledRows.filter(r=>!r.plan.area).length,area:areaRows.length,geometry:inventory.filter(r=>BBTKBalance.sourceSpec(sampleMove(r.name))?.area).length,timedDamage:inventory.filter(r=>r.timedDamage).length,timedArea:inventory.filter(r=>r.timedArea).length,movingArea:inventory.filter(r=>r.movingArea).length,speciesConditional:inventory.filter(r=>r.speciesConditional).length,timedVisual:inventory.filter(r=>r.timedVisual).length,multiHit:inventory.filter(r=>r.multiHit).length,statusOnly:inventory.filter(r=>r.statusOnly).length,storm:inventory.filter(r=>r.storm).length,typedSequence:inventory.filter(r=>r.typedSequence).length,pending:inventory.filter(r=>r.kind==='pending').length,activeNames:allProfileMoves.size,learnsetNames:allLearnset.size,activeCovered:inventory.filter(r=>r.active&&r.kind!=='pending').length,projectilePending:inventory.filter(r=>r.projectilePending).length,helperPending:inventory.filter(r=>r.helperPending).length};
 const reasons={};for(const r of inventory)if(r.kind==='pending')reasons[r.reason]=(reasons[r.reason]||0)+1;
 const reportDir=path.resolve(__dirname,'../test-results');fs.mkdirSync(reportDir,{recursive:true});fs.writeFileSync(path.join(reportDir,'move-visual-coverage.json'),JSON.stringify({counts,reasons,rows:inventory},null,2));
 console.log('MOVE_VISUAL_COVERAGE '+JSON.stringify({counts,reasons,additional:compiledRows.filter(r=>!r.plan.area).map(r=>r.name),areaNames:areaRows.map(r=>r.name),statusOnlyNames:inventory.filter(r=>r.statusOnly).map(r=>r.name),multiHitNames:inventory.filter(r=>r.multiHit).map(r=>r.name)}));
+
+// Emit a bounded, active-first batch of remaining literal Lua for the next
+// cloud session. The coverage inventory decides what is actually pending.
+const sourceStarts=[...source.matchAll(/(?:if|elseif)\s+\w+\s*==\s*['"]([^'"]+)['"]\s+then/g)];
+const sourceBodies=new Map(sourceStarts.map((m,i)=>[m[1].toLowerCase(),source.slice(m.index,sourceStarts[i+1]?.index??source.length)]));
+const pendingEvidence=inventory.filter(r=>r.kind==='pending'&&sourceBodies.has(r.name)).sort((a,b)=>Number(b.active)-Number(a.active)||sourceBodies.get(a.name).length-sourceBodies.get(b.name).length).slice(0,32);
+for(const r of pendingEvidence)console.log('SOURCE_PENDING_BLOCK '+r.name+'\n'+sourceBodies.get(r.name));
+const neededMatrices=new Set(['twister']);
+for(const r of pendingEvidence)for(const m of sourceBodies.get(r.name).matchAll(/\barea_\w+\b/g))neededMatrices.add(m[0]);
+for(const m of source.slice(0,sourceStarts[0]?.index??0).matchAll(/\b([a-zA-Z_]\w*)\s*=\s*(\{(?:\s*\{[\s0-3,]+\}\s*,?)+\s*\})/g))if(neededMatrices.has(m[1]))console.log('SOURCE_PENDING_MATRIX '+m[1]+' = '+m[2]);
+
 console.log('PASS strict source visual compiler on all original rule names; unknown calls and geometry stay pending');
 // Actual timed Gust: source 7 cells, 200 ms per cell, odd-cell art only.
 // Freeze unrelated AI/basic movement so assertions measure the spell, not other attacks.
@@ -322,6 +333,98 @@ console.log('PASS 15 reviewed target timelines; '+activeSequenceTests+' real act
  }
 }
 console.log('PASS source target callback batch, bounded random hits, Focus Punch callback snapshot, Power Gem four facings and interruptible Hurricane/Rollout');
+
+
+// 0.1.19: random rain artwork, live acquisition, identity-bound delayed hits,
+// and independent typed Tri-Attack branches under one balanced budget.
+{
+ const batch=[['Electric Storm','electric',125,125,33],['Shadow Storm','ghost',127,127,14],['Blizzard','ice',170,169,8],['Egg Rain','ghost',165,165,9],['Rock Tomb','rock',172,172,7]];
+ const matrix=source.match(/\barea_4x4\s*=\s*(\{(?:\s*\{[\s0-3,]+\}\s*,?)+\s*\})/);
+ assert(matrix,'source area_4x4 matrix');
+ assert.deepEqual(BBTKBalance.stormArea,JSON.parse(matrix[1].replaceAll('{','[').replaceAll('}',']').replace(/,\s*]/g,']')));
+ assert.equal(BBTKContent.areaOffsets(BBTKBalance.stormArea,false,0,72).length,68);
+ assert.equal(BBTKContent.areaOffsets(BBTKBalance.stormArea,false,0,64).length,0);
+ for(const [name,type,art,impact,shot]of batch){
+  const lua=block(name),spec=BBTKBalance.sourceSpec(sampleMove(name));
+  assert(lua.includes("area_4x4, '"+type+"', 'none', 'none', "+impact+", 5,")&&lua.includes('addEvent(doDamage, 400, cid)'));
+  assert(lua.includes('200+time, pos, '+art)&&lua.includes('500+time, pos, '+art)&&spec.projectile===shot);
+  const geo=BBTKBalance.sourceTimedPlan(sampleMove(name),caster,victim);
+  assert.equal(geo.length,68);assert(geo.every(p=>p.delay===400&&p.effect===null&&p.impact===impact));
+  assert(!geo.some(p=>p.x===caster.x&&p.y===caster.y));
+  const flashes=BBTKBalance.stormArtPlan(caster,spec,()=>0);
+  assert.equal(flashes.length,136);assert(flashes.every(p=>p.kind==='stormFlash'&&p.effect===art&&[200,500].includes(p.delay)));
+  assert.equal(BBTKBalance.stormArtPlan(caster,spec,()=>.999).length,0);
+  const {w,primary,nearby,move}=sequenceFixture(name,type);
+  w.random=()=>.999;const typed={...move,type};
+  const budget=w.balancedMoveAmount(typed,primary),secondary=w.balancedMoveAmount(typed,nearby,false),bonus=w.passiveStats().damage;
+  assert(w.startTimedMove(move,w.pet,primary));w.tick(250);w.tick(149);
+  assert.equal(primary.hp,1000);assert.equal(nearby.hp,1000);
+  w.tick(1);assert.equal(primary.hp,1000);assert.equal(nearby.hp,1000);
+  assert.equal(w._timedMoves[0].pulses.filter(p=>p.kind==='stormHit').length,2);
+  w.tick(149);assert.equal(primary.hp,1000);
+  w.tick(1);assert.equal(primary.hp,1000-Math.round(budget*(1+bonus)));
+  w.tick(13);assert.equal(nearby.hp,1000-Math.round(secondary*(1+bonus)));
+  assert.equal(w._timedMoves.length,0);
+ }
+ // Snapshot uses current caster position at 400ms. No late entrants or
+ // unselected shiny targets; hits track the selected actor, not old tile.
+ {
+  const {w,primary,nearby,move}=sequenceFixture('Blizzard','ice');
+  Object.assign(nearby,{x:17,y:10});
+  const shiny=w.spawnLocal('rattata',20,{x:14,y:11,z:7},{peaceful:true,shiny:true});
+  const late=w.spawnLocal('rattata',20,{x:18,y:10,z:7},{peaceful:true});
+  assert(shiny&&late);for(const a of [shiny,late])Object.assign(a,{hp:1000,maxHp:1000,wanderAt:Infinity,nextSkillAt:Infinity,stepAt:Infinity,attackAt:0});
+  w.random=()=>.999;assert(w.startTimedMove(move,w.pet,primary));
+  w.tick(200);w.pet.x=13;w.pet.y=9;w.tick(200);
+  const e=w._timedMoves[0],hits=e.pulses.filter(p=>p.kind==='stormHit');
+  assert(hits.some(p=>p.target===nearby),'moved caster acquires new cell');
+  assert(hits.some(p=>p.target===primary)&&!hits.some(p=>p.target===shiny||p.target===late));
+  late.x=15;late.y=10;primary.x=14;primary.y=10;
+  w.tick(250);assert(primary.hp<1000&&nearby.hp<1000);
+  assert.equal(shiny.hp,1000);assert.equal(late.hp,1000);
+ }
+ // Both optional helper hits share a budget. Art-only events never damage,
+ // and the queued schedule is bounded even with all 136 visual events.
+ {
+  const {w,primary,move}=sequenceFixture('Rock Tomb','rock');w.random=()=>0;
+  const budget=w.balancedMoveAmount({...move,type:'rock'},primary),bonus=w.passiveStats().damage;
+  assert(w.startTimedMove(move,w.pet,primary));assert.equal(w._timedMoves[0].pulses.length,137);
+  w.tick(200);assert.equal(primary.hp,1000);w.tick(200);assert.equal(primary.hp,1000);
+  const hits=w._timedMoves[0].pulses.filter(p=>p.kind==='stormHit'&&p.target===primary);
+  assert.deepEqual(hits.map(p=>p.delay),[403,505]);
+  const parts=BBTKBalance.splitDamageBudget(budget,[1,1]);assert.deepEqual(hits.map(p=>p.amount),parts);
+  w.tick(3);assert.equal(primary.hp,1000-Math.round(parts[0]*(1+bonus)));
+  w.tick(102);assert.equal(primary.hp,1000-parts.reduce((n,a)=>n+Math.round(a*(1+bonus)),0));
+  assert(w._timedMoves[0].pulses.length<=153);
+ }
+ {
+  const {w,primary,move}=sequenceFixture('Rock Tomb','rock');w.random=()=>.999;
+  const hp=w.team[0].hp,budget=w.incomingDamage(4+primary.level*.065,(move.distance||1)>1,'rock');
+  assert(w.startTimedMove(move,primary,w.pet));w.tick(250);w.tick(150);assert.equal(w.team[0].hp,hp);
+  w.tick(250);assert.equal(w.team[0].hp,hp-budget);
+ }
+ // A removed actor and auto/shiny cancellation cannot be bypassed by rain.
+ {
+  const {w,primary,move}=sequenceFixture('Blizzard','ice');w.random=()=>.999;
+  assert(w.startTimedMove(move,w.pet,primary));w.tick(250);w.tick(150);
+  w.damage(primary,99999,'normal');const wins=w.wins;w.tick(250);assert.equal(w.wins,wins);
+ }
+ for(const [value,type,status,weight]of [[0,'fire','burn',5],[.25,'electric','paralyze',6],[.45,'ice','freeze',6],[.65,'normal',null,8],[.99,'normal',null,10]]){
+  const roll=BBTKBalance.triAttackRoll(()=>value);assert.equal(roll.type,type);assert.equal(roll.status,status);assert.equal(roll.weight,weight);
+ }
+ {
+  const lua=block('Tri-Attack');assert(lua.includes('math.random(1, 5)')&&lua.includes("target, 'normal', 184, math.random(5,10)"));
+  const {w,primary,nearby,move}=sequenceFixture('Tri-Attack','normal');
+  const draws=[0,0,.25,0,.45,0];w.random=()=>draws.length?draws.shift():.999;
+  const weights=[5,5,5],types=['fire','electric','ice'];
+  const parts=types.map((type,i)=>BBTKBalance.splitDamageBudget(w.balancedMoveAmount({...move,type},primary),weights)[i]),bonus=w.passiveStats().damage;
+  assert(w.startTimedMove(move,w.pet,primary));const pulses=w._timedMoves[0].pulses;
+  assert.deepEqual(pulses.map(p=>[p.delay,p.type,p.amount]),types.map((type,i)=>[(i+1)*400,type,parts[i]]));
+  let hp=1000;for(const amount of parts){w.tick(200);w.tick(199);assert.equal(primary.hp,hp);w.tick(1);hp-=Math.round(amount*(1+bonus));assert.equal(primary.hp,hp);}
+  assert.equal(nearby.hp,1000);assert.equal(w._timedMoves.length,0);
+ }
+}
+console.log('PASS storm 68-cell geometry, 400ms live snapshot, randomized bounded art and damage, target identity, wild cast, shiny/KO guards, and typed Tri-Attack');
 
 // Fixed launch-position timed area plans, checked against packed source loops.
 const areaCases=[

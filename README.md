@@ -1,6 +1,12 @@
-# Bửu Bối Thần Kỳ — Web offline 0.1.18
+# Bửu Bối Thần Kỳ — Web offline 0.1.19
 
 Chơi tại https://bbtk-web.pages.dev/. Bản chơi đơn xử lý hoàn toàn trong trình duyệt, không cần server game hoặc tài khoản. Sau lần tải đầu, website lưu bộ game để mở lại khi mất mạng; bản ZIP cũng mở bằng `index.html`. Save v1 và file JSON cũ tiếp tục dùng được.
+
+## Bản 0.1.19 — bão diện rộng và Tri-Attack
+
+- Electric Storm, Shadow Storm, Blizzard, Egg Rain, Rock Tomb dùng đúng vùng 68 ô. Mưa hiệu ứng ở vùng lúc cast; sau 400ms lấy vị trí caster hiện tại và chốt target, sau đó đánh theo nhịp ngẫu nhiên, có thể 1 hoặc 2 hit theo helper Lua. Tối đa 8 mục tiêu, chia ngân sách sát thương, không đánh Pokémon mới vào vùng sau khi chốt.
+- Tri-Attack đánh 3 lần ở 400/800/1200ms với nhánh Fire/Electric/Ice/Normal 20/20/20/40%, chia ngân sách theo trọng số và hệ. Giữ giới hạn status offline, không nhân damage.
+- Projectile gốc vẫn thiếu; dùng magic đã xác minh, không giả sprite. Giữ nguyên Other target lock, save, loading, tối đa 6 skill active/4 passive.
 
 ## Bản 0.1.18 — chuỗi đòn và vùng Power Gem
 

@@ -76,7 +76,32 @@
  }
  const variableHits=(kind,max,extra={})=>sequence(randomTargetEvents(kind,max),{randomHits:kind,maxHits:max,...extra});
  const powerGemArea=[[0,1,1,1,1,1,0],[1,0,0,3,0,0,1]];
+ // Reviewed area_4x4: 68 hit cells, center 2 is excluded. Only this
+ // explicit source mask uses cap72; existing automatic parser remains cap40.
+ const stormArea=[[0,0,1,1,1,1,1,0,0],[0,1,1,1,1,1,1,1,0],[1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1],[1,1,1,1,2,1,1,1,1],[1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1],[0,1,1,1,1,1,1,1,0],[0,0,1,1,1,1,1,0,0]];
+ const storm=(element,art,impact,projectile,helpers=[])=>({timed:{pattern:'storm',element,art,impact,extraEffects:[art,impact]},projectile,helpers});
+ const stormOffsets=()=>root.BBTKContent.areaOffsets(stormArea,false,0,72);
+ const randInt=(random,min,max)=>min+Math.min(max-min,Math.max(0,Math.floor(random()*(max-min+1))));
+ function triAttackRoll(random){
+  const branch=randInt(random,1,5),type=['fire','electric','ice','normal','normal'][branch-1];
+  return {type,weight:randInt(random,5,branch<=3?8:10),status:({fire:'burn',electric:'paralyze',ice:'freeze'})[type]||null,chance:type==='ice'?.15:.25};
+ }
+ function stormArtPlan(caster,spec,random){
+  const events=[];
+  for(const [dx,dy]of stormOffsets()){
+   const pos={x:caster.x+dx,y:caster.y+dy,z:caster.z},time=randInt(random,0,250);
+   if(randInt(random,1,3)<2)events.push({...pos,delay:200+time,effect:spec.timed.art,kind:'stormFlash'});
+   if(randInt(random,1,2)===1)events.push({...pos,delay:500+time,effect:spec.timed.art,kind:'stormFlash'});
+  }
+  return events;
+ }
  const reviewedFX=Object.freeze({
+  electricstorm:storm('electric',125,125,33,['doSlowArea']),
+  shadowstorm:storm('ghost',127,127,14),
+  blizzard:storm('ice',170,169,8,['doFreezeArea']),
+  eggrain:storm('ghost',165,165,9),
+  rocktomb:storm('rock',172,172,7),
+  triattack:repeatedHits([400,800,1200],184,5,{typedSequence:true,projectile:14,helpers:['doFire','doSlow','doFreeze']}),
   thunderbolt:repeatedHits([0,300],125,5,{projectile:33}),
   magicalleaf:repeatedHits([0,200,400],175,3,{projectile:23}),
   bonemerang:repeatedHits([100,600],155,7,{projectile:5}),
@@ -205,7 +230,10 @@
   }else{
    const cell=(x,y,delay)=>events.push({x,y,delay,effect:t.areaEffect??null,impact:t.impact??null});
    const flash=(x,y,delay,id)=>{if(id!==null&&id!==undefined)events.push({x,y,delay,effect:id,kind:'flash'});};
-   if(t.pattern==='powergem'){
+   if(t.pattern==='storm'){
+    // Static preview is only the acquisition geometry, not a random visual plan.
+    for(const [x,y]of stormOffsets())cell(x,y,400);
+   }else if(t.pattern==='powergem'){
     // Source offsets the wave anchor one cell sideways for all four facings.
     const mask=root.BBTKContent.areaOffsets(powerGemArea,true,dir),[lx,ly]=dx===0?[1,0]:[0,1];
     for(let i=1;i<=6;i++)for(const [mx,my]of mask)cell(dx*i+lx+mx,dy*i+ly+my,(i-1)*250);
@@ -341,17 +369,20 @@
    return;
   }
   if(!this.targetSequenceValid(e))return;
-  const t=e.primary,fx=this.sequenceEffect(p.effect,t),rollStatus=!e.statusRolled;
-  e.hitSnapshot={x:t.x,y:t.y,z:t.z};e.statusRolled=true;
+  const t=e.primary,fx=this.sequenceEffect(p.effect,t);
+  const move=e.typedSequence?{...e.move,type:p.type,balance:{...(e.move.balance||recipe(e.move)),status:p.status,chance:p.chance}}:e.move;
+  const defender=e.companion?this.catalog[t.name]:this.form();
+  const rollStatus=!e.statusRolled&&(!e.typedSequence||!!p.status&&effectiveness(move.type,defender)!==0);
+  e.hitSnapshot={x:t.x,y:t.y,z:t.z};if(rollStatus)e.statusRolled=true;
   if(e.companion){
-   const previous=this.effects.length,inflicted=this.hitBalancedMove(e.move,t,true,p.amount,rollStatus);
+   const previous=this.effects.length,inflicted=this.hitBalancedMove(move,t,true,p.amount,rollStatus);
    if(fx!==null)for(const effect of this.effects.slice(previous))effect.nativeId=fx;
    // The reviewed recoil move (Volt Tackle) has one damage event. Never charge recoil on a flash.
    if(rollStatus&&recipe(e.move).recoil)e.member.hp=Math.max(1,e.member.hp-Math.max(2,inflicted*.15));
   }else{
    const amount=p.amount;
    if(amount>0){e.member.hp=Math.max(0,e.member.hp-amount);this.markHurt(this.pet,350);}
-   const rule=recipe(e.move);if(rollStatus&&rule.status&&this.random()<.15)this.applyStatus(this.pet,rule.status,2500);
+   const rule=move.balance||recipe(move);if(rollStatus&&rule.status&&this.random()<.15)this.applyStatus(this.pet,rule.status,2500);
   }
  };
  // Live-centered grouped phases: scan wild actors once per phase, not once
@@ -396,7 +427,56 @@
    const rule=recipe(move);if(!e.statusActors.has(this.pet)&&effectiveness(move.type,this.form())!==0){e.statusActors.add(this.pet);if(rule.status&&this.random()<.15)this.applyStatus(this.pet,rule.status,2500);}
   }
  };
+
+ // Storms have fixed launch-coordinate art, a live-caster acquisition at
+ // 400ms, and subsequent identity-bound target hits. Random art never damages.
+ W.prototype.stormTargetValid=function(e,t,origin){
+  if(!t||t.z!==origin.z||this.safe(t)||this.distance(this.player,t)>12||this.distance(origin,t)>4||this.distance(e.caster,t)>4||!this.lineOfSight(origin,t)||!this.lineOfSight(e.caster,t))return false;
+  if(!e.companion)return t===this.pet&&e.member.hp>0;
+  return t.alive&&this.wild.includes(t)&&!!t.gym===e.targetGym&&!!t.arena===e.targetArena&&!!t.campaign===e.targetCampaign&&(!this.isShiny(t)||!e.auto&&t===e.primary)&&(!e.farm||!this.inFarmView||this.inFarmView(t));
+ };
+ W.prototype.runStormPulse=function(e,p){
+  if(p.kind==='stormFlash'){
+   if(p.z===this.player.z&&this.distance(this.player,p)<=12&&!this.safe(p)&&this.lineOfSight(e.origin,p))this.sequenceEffect(p.effect,p);
+   return;
+  }
+  const random=()=>this.random(),spec=e.storm.timed,move={...e.move,type:spec.element};
+  if(p.kind==='stormAcquire'){
+   const origin={x:e.caster.x,y:e.caster.y,z:e.caster.z};
+   const cells=new Set(stormOffsets().map(([x,y])=>(origin.x+x)+','+(origin.y+y)));
+   const actors=e.companion?[e.primary,...this.wild.filter(t=>t!==e.primary)]:[this.pet],hits=[],occupied=new Set();
+   for(const t of actors){
+    if(occupied.size>=8)break;
+    if(!this.stormTargetValid(e,t,origin))continue;
+    const cell=t.x+','+t.y;if(!cells.has(cell)||occupied.has(cell))continue;
+    occupied.add(cell);
+    // Source helper uses 1-based matrix indices. The optional second callback
+    // is scheduled at time+random(100,250), then delays its hit by time again.
+    const x=t.x-origin.x+5,y=t.y-origin.y+5,time=5*(randInt(random,0,x)+randInt(random,0,y)+1)/2*randInt(random,1,5);
+    const repeat=randInt(random,1,4)===1,delays=[Math.round(400+time)];
+    if(repeat)delays.push(Math.round(400+2*time+randInt(random,100,250)));
+    const statuses=this.actorStatuses(e.caster),weak=['weaken','blind','confusion'].some(k=>statuses[k]?.remaining>0)?.75:1;
+    const budget=e.companion?this.balancedMoveAmount(move,t,t===e.primary):this.incomingDamage((4+(e.caster.level||1)*.065)*weak,(move.distance||1)>1,move.type);
+    const amounts=splitDamageBudget(budget,delays.map(()=>1));
+    delays.forEach((delay,i)=>hits.push({kind:'stormHit',target:t,origin,delay,amount:amounts[i],rollStatus:i===0}));
+   }
+   const rest=e.pulses.slice(e.next).concat(hits).sort((a,b)=>a.delay-b.delay);
+   e.pulses.splice(e.next,e.pulses.length-e.next,...rest);
+   return;
+  }
+  if(p.kind!=='stormHit'||!this.stormTargetValid(e,p.target,p.origin))return;
+  const t=p.target,fx=this.sequenceEffect(spec.impact,t);
+  if(e.companion){
+   const previous=this.effects.length;
+   this.hitBalancedMove(move,t,t===e.primary,p.amount,p.rollStatus);
+   if(fx!==null)for(const effect of this.effects.slice(previous))effect.nativeId=fx;
+  }else{
+   if(p.amount>0){e.member.hp=Math.max(0,e.member.hp-p.amount);this.markHurt(this.pet,350);}
+   const rule=move.balance||recipe(move);if(p.rollStatus&&rule.status&&effectiveness(move.type,this.form())!==0&&this.random()<.15)this.applyStatus(this.pet,rule.status,2500);
+  }
+ };
  W.prototype.runTimedPulse=function(e,p){
+  if(e.storm){this.runStormPulse(e,p);return;}
   if(e.sequence){this.runTargetPulse(e,p);return;}
   if(e.moving){this.runMovingPulse(e,p);return;}
   // A source sweep stays anchored at launch and may be dodged. Preserve local
@@ -428,7 +508,7 @@
   return e.next<e.pulses.length&&this.timedMoveValid(e);
  };
  W.prototype.startTimedMove=function(move,caster,primary){
-  const spec=sourceSpec(move),moving=spec?.timed?.pattern==='moving'?spec:null,name=this.sourceCasterName(caster);
+  const spec=sourceSpec(move),moving=spec?.timed?.pattern==='moving'?spec:null,storm=spec?.timed?.pattern==='storm'?spec:null,name=this.sourceCasterName(caster);
   const hits=spec?.randomHits?2+Math.min(spec.maxHits-2,Math.floor(this.random()*(spec.maxHits-1))):undefined;
   const targetPulses=sourceTargetPlan(move,caster,primary,hits);
   // Source recursive i=0..16 (Earthquake/Gas) or i=0..9 (Hurricane/Rollout)
@@ -436,12 +516,13 @@
   // Choose the equivalent bounded count distribution once at launch.
   const min=moving?.timed.recurMin||17;
   const count=moving?.timed.recur?(min+(this.random()<1/3?0:this.random()<2/3?1:2)):min+2;
-  const pulses=targetPulses||(moving?movingPhases(moving,timedVariant(moving,name),count).map((p,index)=>({...p,index})):sourceTimedPlan(move,caster,null,name));if(!pulses?.length)return false;
+  const pulses=targetPulses||(storm?[...stormArtPlan(caster,storm,()=>this.random()),{kind:'stormAcquire',delay:400}].sort((a,b)=>a.delay-b.delay):moving?movingPhases(moving,timedVariant(moving,name),count).map((p,index)=>({...p,index})):sourceTimedPlan(move,caster,null,name));if(!pulses?.length)return false;
   const companion=caster===this.pet;
   this._timedMoves=(this._timedMoves||[]).filter(e=>e.caster!==caster&&this.timedMoveValid(e));
   // Reserve one of the 64 slots for the player. One active sequence per actor.
   if(!companion&&this._timedMoves.length>=63)return false;
   const e={move,caster,primary,companion,pet:this.pet,member:this.team[this.active],form:this.form().key,origin:{x:caster.x,y:caster.y,z:caster.z},gym:this.gymBattle,arena:!!this.storyState().arena?.active,targetGym:!!primary?.gym,targetArena:!!primary?.arena,targetCampaign:!!primary?.campaign,auto:companion&&!!this.autoAttack,farm:companion&&(this._farmSelectedId===primary?.id||!!this.autoAttack),pulses,born:this.clock,next:0,hit:new Set()};
+  if(storm)e.storm=storm;
   if(moving){e.moving=moving;e.direction=caster.dir??(primary?facingFor(caster,primary):2);e.weights=pulses.map(p=>p.weight);e.budgets=new Map();e.statusActors=new Set();}
   if(!this.timedMoveValid(e))return false;
   if(targetPulses){
@@ -449,8 +530,22 @@
    if(!this.targetSequenceValid(e))return false;
    const statuses=this.actorStatuses(caster),weak=['weaken','blind','confusion'].some(k=>statuses[k]?.remaining>0)?.75:1;
    const budget=companion?this.balancedMoveAmount(move,primary):this.incomingDamage((4+(caster.level||1)*.065)*weak,(move.distance||1)>1,move.type);
-   const impacts=pulses.filter(p=>p.kind==='hit'),amounts=splitDamageBudget(budget,impacts.map(p=>p.weight));
-   impacts.forEach((p,i)=>p.amount=amounts[i]);e.budget=budget;e.statusRolled=false;
+   const impacts=pulses.filter(p=>p.kind==='hit');
+   if(spec.typedSequence){
+    // Independent source branch/weight draws are made once at cast, not on
+    // UI frames. Shares use a common denominator and per-element offline budget.
+    e.typedSequence=true;for(const p of impacts)Object.assign(p,triAttackRoll(()=>this.random()));
+    const weights=impacts.map(p=>p.weight),byType=new Map();
+    impacts.forEach((p,i)=>{
+     if(!byType.has(p.type)){
+      const typed={...move,type:p.type};
+      const total=companion?this.balancedMoveAmount(typed,primary):this.incomingDamage((4+(caster.level||1)*.065)*weak,(move.distance||1)>1,p.type);
+      byType.set(p.type,splitDamageBudget(total,weights));
+     }
+     p.amount=byType.get(p.type)[i];
+    });
+   }else{const amounts=splitDamageBudget(budget,impacts.map(p=>p.weight));impacts.forEach((p,i)=>p.amount=amounts[i]);}
+   e.budget=budget;e.statusRolled=false;
   }
   if(this.advanceTimedMove(e))this._timedMoves.push(e);return true;
  };
@@ -511,5 +606,5 @@
   if(member.hp<before&&this.supportBuff?.kind==='reflect'&&this.supportBuff.index===this.active&&this.supportBuff.remaining>0){const target=this.target?.alive?this.target:null;if(target&&this.distance(target,this.pet)<=3)this.damage(target,Math.min(8,Math.round((before-member.hp)*.2)),'normal');}
   if(member.hp<=0&&this.summoned){this.summoned=false;this.cancelTarget();this.message(this.form().name+' đã xỉu. Đổi Pokémon hoặc dùng Revive.');}
  };
- root.BBTKBalance={effectiveness,recipe,profile:balancedProfile,reviewedFX,sourceVisualPlan,sourceSpec,sourceAreaCells,sourceTimedPlan,sourceTargetPlan,splitDamageBudget,facingFor,movingMatrices,movingPhases};if(typeof module!=='undefined')module.exports=root.BBTKBalance;
+ root.BBTKBalance={effectiveness,recipe,profile:balancedProfile,reviewedFX,sourceVisualPlan,sourceSpec,sourceAreaCells,sourceTimedPlan,sourceTargetPlan,splitDamageBudget,facingFor,movingMatrices,movingPhases,stormArea,stormArtPlan,triAttackRoll};if(typeof module!=='undefined')module.exports=root.BBTKBalance;
 })(typeof globalThis!=='undefined'?globalThis:this);
