@@ -7107,7 +7107,7 @@
       "layerSha256": [
         "d288fba37eea0cfe3f6386135ad908658055b00e22cca5cafbe4752de5a81f18"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:181": {
       "category": 0,
@@ -7159,7 +7159,7 @@
       "layerSha256": [
         "fe712297e4755e5811de82356aea7ffe99a9f8682aac64261c2368c9878dd706"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:195": {
       "category": 0,
@@ -7203,7 +7203,7 @@
       "layerSha256": [
         "8415e580c4aeaeb2c849675a5f592b0b903df4d975784ae91e6bf5085458c995"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:196": {
       "category": 0,
@@ -7237,7 +7237,7 @@
       "layerSha256": [
         "d4474a433ca1cfff17c8e5b75088f540002db00a1b3a8b17ebe4d39f1e488717"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:220": {
       "category": 0,
@@ -7269,7 +7269,7 @@
       "layerSha256": [
         "bb8e1643b3f128e606e7ce91c4ba7f5761d54f7a078269f659d3450ec8462300"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:232": {
       "category": 0,
@@ -7303,7 +7303,7 @@
       "layerSha256": [
         "c1b19084f673b0e7be8f0ebf935fab7db7bfd6a2943581896f3a980d58240c9c"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:391": {
       "category": 0,
@@ -7334,7 +7334,7 @@
       "layerSha256": [
         "b6bc293578d42415c97fec17dc88189bda3d4d3948f368a7ee0d5ea8f8da267a"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:619": {
       "category": 0,
@@ -7365,7 +7365,7 @@
       "layerSha256": [
         "24fcf9e17b38da4bd11eb39642a252c843c263473c538e5ff1b50ea64c407d3d"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:727": {
       "category": 0,
@@ -7425,7 +7425,7 @@
       "layerSha256": [
         "fb73a948a7826ad02dda7c546019e983f6f499d67c650dcf33f05a3fb1ecc455"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:728": {
       "category": 0,
@@ -7550,7 +7550,7 @@
         "cfccb451ab1b751ca0eb7f0b5f7dd7c61febbac844b5d8636e2333a16729fb81",
         "6695a98396881aaa6ab6616cbf344b770d4e51d9f6edf593a8719e1d9b07c3c9"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:729": {
       "category": 0,
@@ -7675,7 +7675,7 @@
         "cfccb451ab1b751ca0eb7f0b5f7dd7c61febbac844b5d8636e2333a16729fb81",
         "1333fbf2243af8dac5ade2e6bfaa71d9a890a7fb9b456d024da1092773bd3b92"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:730": {
       "category": 0,
@@ -7800,7 +7800,162 @@
         "cfccb451ab1b751ca0eb7f0b5f7dd7c61febbac844b5d8636e2333a16729fb81",
         "a6458ac2b1a36fb1f442fbc0f552e784078ebb7f6315964bed43f7e2dcc6754b"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
+    },
+    "0:802": {
+      "category": 0,
+      "datId": 802,
+      "w": 32,
+      "h": 32,
+      "frames": 3,
+      "patterns": [
+        1,
+        1,
+        1
+      ],
+      "layers": 1,
+      "sheet": [
+        96,
+        32
+      ],
+      "layout": "column=frame*patternsX+x; row=z*patternsY+y; separate original layers (outfit mask is not recolored)",
+      "displacement": [
+        0,
+        0
+      ],
+      "sourceSpriteIds": [
+        22432,
+        22433,
+        22434
+      ],
+      "layerSha256": [
+        "325ff188cb189fd979868057dbc961ebc5f343b2769912808acce8e8af5b4e2b"
+      ],
+      "reason": "animated native item referenced by map or interactive content art"
+    },
+    "0:803": {
+      "category": 0,
+      "datId": 803,
+      "w": 32,
+      "h": 32,
+      "frames": 3,
+      "patterns": [
+        1,
+        1,
+        1
+      ],
+      "layers": 1,
+      "sheet": [
+        96,
+        32
+      ],
+      "layout": "column=frame*patternsX+x; row=z*patternsY+y; separate original layers (outfit mask is not recolored)",
+      "displacement": [
+        0,
+        0
+      ],
+      "sourceSpriteIds": [
+        22435,
+        22436,
+        22437
+      ],
+      "layerSha256": [
+        "76a326a4520b121fbbc529c16dd89dc7d5dec7c353d3e1c459eef46c3ed26a79"
+      ],
+      "reason": "animated native item referenced by map or interactive content art"
+    },
+    "0:804": {
+      "category": 0,
+      "datId": 804,
+      "w": 32,
+      "h": 32,
+      "frames": 3,
+      "patterns": [
+        1,
+        1,
+        1
+      ],
+      "layers": 1,
+      "sheet": [
+        96,
+        32
+      ],
+      "layout": "column=frame*patternsX+x; row=z*patternsY+y; separate original layers (outfit mask is not recolored)",
+      "displacement": [
+        0,
+        0
+      ],
+      "sourceSpriteIds": [
+        22438,
+        22439,
+        22440
+      ],
+      "layerSha256": [
+        "f1622c2957354115f5e193df3e8bbd8fe6ea01269cd43c640f85b40ecba99be3"
+      ],
+      "reason": "animated native item referenced by map or interactive content art"
+    },
+    "0:805": {
+      "category": 0,
+      "datId": 805,
+      "w": 32,
+      "h": 32,
+      "frames": 3,
+      "patterns": [
+        1,
+        1,
+        1
+      ],
+      "layers": 1,
+      "sheet": [
+        96,
+        32
+      ],
+      "layout": "column=frame*patternsX+x; row=z*patternsY+y; separate original layers (outfit mask is not recolored)",
+      "displacement": [
+        0,
+        0
+      ],
+      "sourceSpriteIds": [
+        22441,
+        22442,
+        22443
+      ],
+      "layerSha256": [
+        "b81886255422fe8909ab7642cfb733ca996ced8b5e261a5bacf150069d9b89b4"
+      ],
+      "reason": "animated native item referenced by map or interactive content art"
+    },
+    "0:806": {
+      "category": 0,
+      "datId": 806,
+      "w": 32,
+      "h": 32,
+      "frames": 3,
+      "patterns": [
+        1,
+        1,
+        1
+      ],
+      "layers": 1,
+      "sheet": [
+        96,
+        32
+      ],
+      "layout": "column=frame*patternsX+x; row=z*patternsY+y; separate original layers (outfit mask is not recolored)",
+      "displacement": [
+        0,
+        0
+      ],
+      "sourceSpriteIds": [
+        22444,
+        22445,
+        22446
+      ],
+      "layerSha256": [
+        "ef4164444f2b8a447ec542c1a8765d6814eacfb029b35a998505423f5e78781e"
+      ],
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:871": {
       "category": 0,
@@ -7877,7 +8032,7 @@
         "252a88e3b844fe0cbb74985bdaadfa7a244dadd63f8cfd8032758dc16a01e7d8",
         "9f0becc44d5f939fe9b6a925bf371d10ef93956188b11141b1733d35dbea60fe"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:873": {
       "category": 0,
@@ -7954,7 +8109,7 @@
         "252a88e3b844fe0cbb74985bdaadfa7a244dadd63f8cfd8032758dc16a01e7d8",
         "2d861cdc90cea4997e4fbc85a145db033633ed175e2c0090d3972f5df1ad3722"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:1134": {
       "category": 0,
@@ -7984,7 +8139,7 @@
       "layerSha256": [
         "39d898fa789a547aa2affba6bae5f0c59796687d8d396b30f302a48f946cf538"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:1136": {
       "category": 0,
@@ -8014,7 +8169,7 @@
       "layerSha256": [
         "59aebd8817b384c33df60f17bd1205553191438305600316f79a323369fbf11e"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:1441": {
       "category": 0,
@@ -8066,7 +8221,7 @@
       "layerSha256": [
         "39616f53b31dcada0e6581c53997d051c7f262b201a13f418725a707af3aba87"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:1445": {
       "category": 0,
@@ -8106,7 +8261,7 @@
       "layerSha256": [
         "7466316f54e5815d4d7ba95f5e5b43ed63e7b333932f2637fd89b0d215962a81"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:1446": {
       "category": 0,
@@ -8158,7 +8313,7 @@
       "layerSha256": [
         "39616f53b31dcada0e6581c53997d051c7f262b201a13f418725a707af3aba87"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:1676": {
       "category": 0,
@@ -8219,7 +8374,7 @@
         "c27dbaef6c8d39f1b1d5f17859b70a40d0038f62a3dbb21e202f03a9f25888e7",
         "2dbdaeea034b7623b322f9641c428dc3256e3799d3cb4ac6c7a2f792276d3b98"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:1716": {
       "category": 0,
@@ -8265,7 +8420,7 @@
       "layerSha256": [
         "88173b1c2f1ef82e7de7140a2e3723dd00792bb09594072263adf214ee86f570"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:1717": {
       "category": 0,
@@ -8311,7 +8466,7 @@
       "layerSha256": [
         "659a8d32020ca358b0731764032d7f89ac5968a498d0b47dc965c1e690df8624"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:1718": {
       "category": 0,
@@ -8348,7 +8503,7 @@
       "layerSha256": [
         "c2f47fecc24513e9c643a24f2b4947fc9944824d02f4b471dc23756cd6490cae"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:1719": {
       "category": 0,
@@ -8385,7 +8540,7 @@
       "layerSha256": [
         "e635ba44288a80ece096d0dbce1b90a3ed2cdfb8cdd4292796dc7f8a636a5318"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:1720": {
       "category": 0,
@@ -8449,7 +8604,7 @@
       "layerSha256": [
         "98f98692592a3dfbd518311180e30437fb496edf0c299bf37b90b1d9cbd15cf2"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:1721": {
       "category": 0,
@@ -8513,7 +8668,7 @@
       "layerSha256": [
         "d6c0f05798f4e46e1a692dbe091081f4c5254bb0e8f5f77f95eaec32b8765b7e"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:1922": {
       "category": 0,
@@ -8543,7 +8698,7 @@
       "layerSha256": [
         "16010e5427f6f663d59c1734b8906f00a2091a692fa30e3c361bbaf84a1eb60f"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:1923": {
       "category": 0,
@@ -8573,7 +8728,7 @@
       "layerSha256": [
         "285aa444c3a8067f72e1c22eaafae720de3d2c908783c50ab8ef49bed4c21c67"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:1924": {
       "category": 0,
@@ -8603,7 +8758,7 @@
       "layerSha256": [
         "fd2b5d8661b9fee1d275955b1cab1403b7a6a539c5c2a5d04c4bddb3103eccb1"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:1925": {
       "category": 0,
@@ -8633,7 +8788,7 @@
       "layerSha256": [
         "97741a6fabfc5948f07393ccea13b06518c63443bad62a57fe9cc5e1345662e7"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:1936": {
       "category": 0,
@@ -8664,7 +8819,7 @@
       "layerSha256": [
         "b665517f763ee3e641776f7923783a73258e2b37bc88d7acc04e2fbbfe123f64"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:1937": {
       "category": 0,
@@ -8695,7 +8850,7 @@
       "layerSha256": [
         "3640c92cf25ea402e4551eb411de14f52592be6a3821b593238f7d3232c394d1"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:1938": {
       "category": 0,
@@ -8726,7 +8881,7 @@
       "layerSha256": [
         "76f829d07bcccb59f85238719818200e3a968aa0fbaeff6eb86b70097e82340d"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:1939": {
       "category": 0,
@@ -8757,7 +8912,7 @@
       "layerSha256": [
         "a4ed90e6dd25e1eed8a1d88e6cc84ac178b0bb202e4e5895f6972a5adbfdc8e0"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:1941": {
       "category": 0,
@@ -8793,7 +8948,7 @@
       "layerSha256": [
         "cf4cf378ba7b3ab2045e69205cf2aa1463775791e727f031e9dfdd4b2128ff51"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:1942": {
       "category": 0,
@@ -8829,7 +8984,7 @@
       "layerSha256": [
         "fc4069bd04533a4bedc13394905cc432a59f013a956848c566a8eae6fb1a5946"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:1943": {
       "category": 0,
@@ -8865,7 +9020,7 @@
       "layerSha256": [
         "ea0a674f4265adcedc8c819b2085d852c798eb7ac447637e53400a442a1a5f82"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:1944": {
       "category": 0,
@@ -8897,7 +9052,7 @@
       "layerSha256": [
         "f07cbcec97d3f69bbeb48a41b03bb36a1921dcb0653a7668c3255e32d4c8214a"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:1945": {
       "category": 0,
@@ -8929,7 +9084,7 @@
       "layerSha256": [
         "335109daaa37cf435c5fab95dd716c3e7f81d101bd4de0fd7edcf3613bc19b6a"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:1946": {
       "category": 0,
@@ -8959,7 +9114,7 @@
       "layerSha256": [
         "9cfc5a872d7fb0039425e9916a9d9471df0963251495e8bf810138594e7dffcd"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:1998": {
       "category": 0,
@@ -8989,7 +9144,67 @@
       "layerSha256": [
         "4f31655f95001934150c97f3b98120edd19ea674781f1e7471d6bca2e09a3abb"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
+    },
+    "0:1999": {
+      "category": 0,
+      "datId": 1999,
+      "w": 32,
+      "h": 32,
+      "frames": 2,
+      "patterns": [
+        1,
+        1,
+        1
+      ],
+      "layers": 1,
+      "sheet": [
+        64,
+        32
+      ],
+      "layout": "column=frame*patternsX+x; row=z*patternsY+y; separate original layers (outfit mask is not recolored)",
+      "displacement": [
+        0,
+        0
+      ],
+      "sourceSpriteIds": [
+        2695,
+        2696
+      ],
+      "layerSha256": [
+        "fbbabd0278d7abb6fa105b269c8c34637167d4e2d156bdc8e8ddc48b294ec692"
+      ],
+      "reason": "animated native item referenced by map or interactive content art"
+    },
+    "0:2003": {
+      "category": 0,
+      "datId": 2003,
+      "w": 32,
+      "h": 32,
+      "frames": 2,
+      "patterns": [
+        1,
+        1,
+        1
+      ],
+      "layers": 1,
+      "sheet": [
+        64,
+        32
+      ],
+      "layout": "column=frame*patternsX+x; row=z*patternsY+y; separate original layers (outfit mask is not recolored)",
+      "displacement": [
+        0,
+        0
+      ],
+      "sourceSpriteIds": [
+        2693,
+        2694
+      ],
+      "layerSha256": [
+        "f78161cf4aea71acdb8061a4dec6a3f408ef9beb9737a25ba05a84e590f62965"
+      ],
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:2008": {
       "category": 0,
@@ -9019,7 +9234,7 @@
       "layerSha256": [
         "ff028ae77f3d5e12ce6b7825bccc471e4c5b6bb87bcac8fe3a27a097776e6b51"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:2009": {
       "category": 0,
@@ -9049,7 +9264,7 @@
       "layerSha256": [
         "7e4e3cbe915c80e887c00785c2c5ddf86bf7bbafff2fee14647161fc836a3e09"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:2010": {
       "category": 0,
@@ -9079,7 +9294,7 @@
       "layerSha256": [
         "1269d0534336ff84729dca9c289de4d4008b479ea9afe51764d50a3fabb2966d"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:2011": {
       "category": 0,
@@ -9109,7 +9324,7 @@
       "layerSha256": [
         "b74a088d18a87339946519d79a08b19c1cc15017b0149f5c2fe3b87e83bb7766"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:2018": {
       "category": 0,
@@ -9153,7 +9368,7 @@
       "layerSha256": [
         "1767d088ade0c4de1ee1968d9e135ac497a290c197d6bfec1bf2bc5af533ef59"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:2020": {
       "category": 0,
@@ -9197,7 +9412,7 @@
       "layerSha256": [
         "f28c5e7e06ca16fe75aa00d41768ff2a2e7124e20fdb9f56eb1c9068159889cd"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:2032": {
       "category": 0,
@@ -9237,7 +9452,7 @@
       "layerSha256": [
         "c1dbb4e8531dbeed992855063cd44338a393d4485f1deda1171438875499c719"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:2071": {
       "category": 0,
@@ -9409,7 +9624,7 @@
       "layerSha256": [
         "0f3cb7221a6f2b3cc8d578f75b44c72e24a3cc37bb66fce34a68d9e609b2a26b"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:2072": {
       "category": 0,
@@ -9485,7 +9700,7 @@
       "layerSha256": [
         "14f820a249a324b2cbee9b0f0388fe973f6049438267de69d5a53fe636a1c73a"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:2073": {
       "category": 0,
@@ -9561,7 +9776,7 @@
       "layerSha256": [
         "d1392518b737ccec2057ff637613c14a0aa18164d1ccc114a553ac02ef3ed22f"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:2098": {
       "category": 0,
@@ -9592,7 +9807,7 @@
       "layerSha256": [
         "10728ffde64e3d0dc952cdd02ae9d3e065a4cc9e5603fb285d4ade16722045a3"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:2099": {
       "category": 0,
@@ -9623,7 +9838,7 @@
       "layerSha256": [
         "001d2e2466fe84382977842a7cc2466819be440af3ea9d7f743b0c0de10b52f9"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:2100": {
       "category": 0,
@@ -9654,7 +9869,7 @@
       "layerSha256": [
         "b5edfb46c3ad0f4d93def6436e63f5b8ba3cbcfa58160cc2919e86edd7762a66"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:2109": {
       "category": 0,
@@ -9690,7 +9905,7 @@
       "layerSha256": [
         "370de040cda02190591c349a52d0043584fce912f247c6a7cd0ca7ae43223840"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:2110": {
       "category": 0,
@@ -9720,7 +9935,7 @@
       "layerSha256": [
         "0660ef4507e65719c5926e04d6e4ad8fcbf9a8bf0e28b091395228bcc70231f1"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:2111": {
       "category": 0,
@@ -9750,7 +9965,7 @@
       "layerSha256": [
         "e991bd0a86214c206825a0248291881c3202ba5b5f9478ec4011917b1296c3a6"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:2113": {
       "category": 0,
@@ -9781,7 +9996,7 @@
       "layerSha256": [
         "bb84294ce98b23b7470a84e032812af308b1829c91abf885022ea3e9f188cdae"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:2115": {
       "category": 0,
@@ -9817,7 +10032,7 @@
       "layerSha256": [
         "03ba3c3fc4357f527e97cf8ca1fb20bc8266c0e749b2be17601ce559e83b2303"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:2117": {
       "category": 0,
@@ -9847,7 +10062,99 @@
       "layerSha256": [
         "10e2338487f2b8d789055517241fc0c1abb2ce526d210a6f4bee95f02ed640e0"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
+    },
+    "0:2119": {
+      "category": 0,
+      "datId": 2119,
+      "w": 32,
+      "h": 32,
+      "frames": 2,
+      "patterns": [
+        1,
+        1,
+        1
+      ],
+      "layers": 1,
+      "sheet": [
+        64,
+        32
+      ],
+      "layout": "column=frame*patternsX+x; row=z*patternsY+y; separate original layers (outfit mask is not recolored)",
+      "displacement": [
+        0,
+        0
+      ],
+      "sourceSpriteIds": [
+        494,
+        495
+      ],
+      "layerSha256": [
+        "c97f13ff7d51c47a9a6ce480a2a95d0e21304df395c4d4dc8715d70eefeba729"
+      ],
+      "reason": "animated native item referenced by map or interactive content art"
+    },
+    "0:2120": {
+      "category": 0,
+      "datId": 2120,
+      "w": 32,
+      "h": 32,
+      "frames": 2,
+      "patterns": [
+        1,
+        1,
+        1
+      ],
+      "layers": 1,
+      "sheet": [
+        64,
+        32
+      ],
+      "layout": "column=frame*patternsX+x; row=z*patternsY+y; separate original layers (outfit mask is not recolored)",
+      "displacement": [
+        0,
+        0
+      ],
+      "sourceSpriteIds": [
+        496,
+        497
+      ],
+      "layerSha256": [
+        "796cbba3a2951b723cc16abff7fba5dbdb9b95f4d704349a269b0ba0ef5162f1"
+      ],
+      "reason": "animated native item referenced by map or interactive content art"
+    },
+    "0:2121": {
+      "category": 0,
+      "datId": 2121,
+      "w": 32,
+      "h": 32,
+      "frames": 4,
+      "patterns": [
+        1,
+        1,
+        1
+      ],
+      "layers": 1,
+      "sheet": [
+        128,
+        32
+      ],
+      "layout": "column=frame*patternsX+x; row=z*patternsY+y; separate original layers (outfit mask is not recolored)",
+      "displacement": [
+        0,
+        0
+      ],
+      "sourceSpriteIds": [
+        10771,
+        10772,
+        10773,
+        10774
+      ],
+      "layerSha256": [
+        "58b68157b503e2487a5013f8300bfcafcbd9148d3e656922b56704e2527a972e"
+      ],
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:2445": {
       "category": 0,
@@ -9891,7 +10198,7 @@
       "layerSha256": [
         "ccad52542b170f3e4a8a47be31bfe405badb6b621e6587045b5582e001ea23d6"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:2446": {
       "category": 0,
@@ -9935,7 +10242,7 @@
       "layerSha256": [
         "d3299d8e7f1236e36d8bfaac943100688aaac62dabf1e4b1fb595fcb727eadb3"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:2535": {
       "category": 0,
@@ -9972,7 +10279,7 @@
         "fab0a63244b457b9512a4cff5b9c56242fd0c621de074908bac5057f0642d35f",
         "7df5401fe851dd5b4f53b4d5ca6803f4188f0c0e55b5aa58387d963bd71d57bf"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:2661": {
       "category": 0,
@@ -10017,7 +10324,7 @@
         "4f204a67cfa26c4b6aa56a9a6f126f597ee87983de6a8b185600636395bf4751",
         "d3b909dea21c533f7f46b081a04ed8f867bf0da9f519087c9710257d0d81dc4a"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:2662": {
       "category": 0,
@@ -10053,7 +10360,7 @@
       "layerSha256": [
         "6ecd96dee01f352f8a4ae81445633edf960dfbd6f470782625e880eee8ef0eed"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:2668": {
       "category": 0,
@@ -10129,7 +10436,7 @@
       "layerSha256": [
         "3a54a17aa6af5a0f1c790b9560641285f2baa58fd5f302d92216f8ef2bb3055e"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:2908": {
       "category": 0,
@@ -10161,7 +10468,7 @@
       "layerSha256": [
         "027e294a34b20d93d616b34ad8c1fc81a645dac890962ce75268acc6daacb348"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:2910": {
       "category": 0,
@@ -10193,7 +10500,7 @@
       "layerSha256": [
         "a3de3a8d61115b58cd0d4afc2af83dc9c4d25d77f2482da7559de919f48a38fb"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:2912": {
       "category": 0,
@@ -10223,7 +10530,7 @@
       "layerSha256": [
         "6c14a01b5feb96870065816effe581910df9f452ce6171a7be30c26e23f517e8"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:2929": {
       "category": 0,
@@ -10255,7 +10562,7 @@
       "layerSha256": [
         "c55741f6c0f46413d2d35b5fbacc9f4ef95eaabd88f41bed952e67b1778e0023"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:2931": {
       "category": 0,
@@ -10287,7 +10594,7 @@
       "layerSha256": [
         "8d6db0201bc9c1962454414f1645b23c4cb7e35f4c42bfc86b5be2cfc8f74781"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:2935": {
       "category": 0,
@@ -10319,7 +10626,7 @@
       "layerSha256": [
         "524c8aa4616e2aff61340c485de0889530e446658012c1737228218c1179f303"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:2937": {
       "category": 0,
@@ -10353,7 +10660,7 @@
       "layerSha256": [
         "53197d977a60560003def598ba44b0ffac9af06f68820973f81f70448839da19"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:2939": {
       "category": 0,
@@ -10387,7 +10694,7 @@
       "layerSha256": [
         "7a0a32f16d6e010207b182dbf803a8e425c4d38ab81e25e8353715bfbf40a495"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:2976": {
       "category": 0,
@@ -10419,7 +10726,7 @@
       "layerSha256": [
         "284267c37bafb2d120444ac3373a47b0fac6aa161ae8a4e84012a5f581d07277"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:2978": {
       "category": 0,
@@ -10452,7 +10759,7 @@
       "layerSha256": [
         "ce5acc9a275086ea5a25a06d17ea697342876050e627a32781ab0116c007a95c"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:2986": {
       "category": 0,
@@ -10496,7 +10803,7 @@
       "layerSha256": [
         "c5bbcaff9dc5bca16b92b06c41023859b839d1ef84158fc3eb9e2a4d1238990a"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:3164": {
       "category": 0,
@@ -10532,7 +10839,7 @@
       "layerSha256": [
         "b575e9eed8f0a9fff346f7ec010d586170332bf61970aa58250b29074148fae3"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:3166": {
       "category": 0,
@@ -10568,7 +10875,7 @@
       "layerSha256": [
         "f52809d514a3fb5acfc13c15ffe2d2b6cca77ffe70a37e5bbb850f4f2ab476af"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:3170": {
       "category": 0,
@@ -10604,7 +10911,7 @@
       "layerSha256": [
         "9fbc724a74dfae8f6eba0cbb1d846dcfdfb026f546c6cfb4c3faa113c6ae3cf7"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:3240": {
       "category": 0,
@@ -10634,7 +10941,7 @@
       "layerSha256": [
         "ac7a25e070207d51c7c15117780692ec661dde4977aec1c847ba47bba3baf43b"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:3510": {
       "category": 0,
@@ -10664,7 +10971,7 @@
       "layerSha256": [
         "688b42cd78242c3b5627b50174fc60fce194ec94410f5885f5caaed69a2ed80f"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:3511": {
       "category": 0,
@@ -10694,7 +11001,7 @@
       "layerSha256": [
         "4a48c903535f917b5ad13bf16a6a7815a379d194df92e418a3cbfa09e7fc052c"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:3512": {
       "category": 0,
@@ -10724,7 +11031,7 @@
       "layerSha256": [
         "a110413883d2a7147cd33d2038155bbb6eccec60ce9d8b01345915ed6a6735f5"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:3513": {
       "category": 0,
@@ -10755,7 +11062,7 @@
       "layerSha256": [
         "9b808bf522cab1ebc5c4d14ad00e7a2de65dc459ece202388dd2254e97ab6791"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:3925": {
       "category": 0,
@@ -10793,7 +11100,7 @@
       "layerSha256": [
         "48bc02613f1e864df48b7ea79b4dcc3a5866db7c6ae9b271296cc7c14ab63422"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:3933": {
       "category": 0,
@@ -10830,7 +11137,7 @@
       "layerSha256": [
         "3bf4ed06b471170c41eb50ecc42bc0ac6f05c1797dfb14c736ef54907abf3679"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:3978": {
       "category": 0,
@@ -10879,7 +11186,7 @@
         "48bc02613f1e864df48b7ea79b4dcc3a5866db7c6ae9b271296cc7c14ab63422",
         "9d844b08197ba35bf1d7d3fe009b4748fdfaa8e4efd701d9587d063cee712b0f"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:3984": {
       "category": 0,
@@ -10928,7 +11235,7 @@
         "83c1a4feca9e12b8b3f05fe2841790c4c43569c625cc2f81adb60d03251f6987",
         "9214491c0e51f1963a675e141229f918ed4121fdf79405f1e4cd569515010def"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:4597": {
       "category": 0,
@@ -10962,7 +11269,7 @@
       "layerSha256": [
         "fb3230663a3a3c560b2c982a2c896d7adf3dc9aff2e4147eafbbaccde42710a9"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:4598": {
       "category": 0,
@@ -10996,7 +11303,7 @@
       "layerSha256": [
         "90a39adb45f3553d0f9a2c2a8a18313ed055746dd5158964e83ebfb96d8e7d9c"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:4599": {
       "category": 0,
@@ -11030,7 +11337,7 @@
       "layerSha256": [
         "a54e85b549d4885b8d140c3b2e25100acd32685d2dccd7114258bbb58fd6e4ff"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:4602": {
       "category": 0,
@@ -11064,7 +11371,7 @@
       "layerSha256": [
         "8849cb4eef7f46215369f1c0ced106b89cc072474fe7a113319fd5085ad9f5f1"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:4609": {
       "category": 0,
@@ -11098,7 +11405,7 @@
       "layerSha256": [
         "fb3230663a3a3c560b2c982a2c896d7adf3dc9aff2e4147eafbbaccde42710a9"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:4610": {
       "category": 0,
@@ -11132,7 +11439,7 @@
       "layerSha256": [
         "90a39adb45f3553d0f9a2c2a8a18313ed055746dd5158964e83ebfb96d8e7d9c"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:4611": {
       "category": 0,
@@ -11166,7 +11473,7 @@
       "layerSha256": [
         "a54e85b549d4885b8d140c3b2e25100acd32685d2dccd7114258bbb58fd6e4ff"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:4612": {
       "category": 0,
@@ -11200,7 +11507,7 @@
       "layerSha256": [
         "31b1103ebacbc33982b8cd9765e62f55b406fe713d7b5bca1f5638b8004badc3"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:4613": {
       "category": 0,
@@ -11234,7 +11541,7 @@
       "layerSha256": [
         "6ad5bc2d76e82bca706636e11e7cfc9e2aaad58067c197bc0a03716fc9e8e212"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:4614": {
       "category": 0,
@@ -11268,7 +11575,7 @@
       "layerSha256": [
         "8849cb4eef7f46215369f1c0ced106b89cc072474fe7a113319fd5085ad9f5f1"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:4621": {
       "category": 0,
@@ -11304,7 +11611,7 @@
       "layerSha256": [
         "55b9df3b8d95a1342c0fb1d8ef1e5101c17ed8eb0d45ae372fe4204bdad85438"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:4622": {
       "category": 0,
@@ -11340,7 +11647,7 @@
       "layerSha256": [
         "a461876827fecd918137a95eca35653596b44b225e0e499d6081091ad16fdc4c"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:4623": {
       "category": 0,
@@ -11376,7 +11683,7 @@
       "layerSha256": [
         "42ead338fed27ba9b74a5d5528919754726d252b8d595fa17021e70f816fb18f"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:4624": {
       "category": 0,
@@ -11412,7 +11719,7 @@
       "layerSha256": [
         "726b5ea2b90ebcabecc54e61d31190760531910b86aff054c6abc557b9ccadb6"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:4625": {
       "category": 0,
@@ -11448,7 +11755,7 @@
       "layerSha256": [
         "2da0fc8fa7349169e957810156d9ead65089262c3c4919589e8ce5b53a9ebd1f"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:4626": {
       "category": 0,
@@ -11484,7 +11791,7 @@
       "layerSha256": [
         "a26ea4fb2f15bdd66c8283fee7f6718b0166f5393f01ea4d4efbe9a6711317cc"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:4627": {
       "category": 0,
@@ -11520,7 +11827,7 @@
       "layerSha256": [
         "eea3b3bc04a26b4ba1ed5d415a1d8d31e53478f7277b63d3cb5863802e4ea477"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:4628": {
       "category": 0,
@@ -11556,7 +11863,7 @@
       "layerSha256": [
         "fe59041aeadd609ab98e8389d7e4a2a2292cea2923791122dbbebbc512f6581c"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:4629": {
       "category": 0,
@@ -11592,7 +11899,7 @@
       "layerSha256": [
         "d7b30281f6f54463e520499c6e0918c907216d10acf5b9b3016a924bf0bd3b5f"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:4630": {
       "category": 0,
@@ -11628,7 +11935,7 @@
       "layerSha256": [
         "18bf4210e7c43a18994f1db3e41657b4735c1d496fdb152feda9965c8f56b9a6"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:4631": {
       "category": 0,
@@ -11664,7 +11971,7 @@
       "layerSha256": [
         "ccb230a9a7abb5aacda0e539afb6a16f1128f8e942aa0381ca37e622cc89b8e3"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:4632": {
       "category": 0,
@@ -11700,7 +12007,7 @@
       "layerSha256": [
         "980674125cbae4563a15e4853dd9d5d51d5a1e0576a66e78fba936c8608089cd"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:4633": {
       "category": 0,
@@ -11737,7 +12044,7 @@
       "layerSha256": [
         "e65b72521ca895290839bc640f1990392def6b1551177cd4116466a71efae457"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:4634": {
       "category": 0,
@@ -11774,7 +12081,7 @@
       "layerSha256": [
         "f24a85f628d691013771f3adad73c44c31300fbc4a532d917064f5a7361a4a90"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:4635": {
       "category": 0,
@@ -11811,7 +12118,7 @@
       "layerSha256": [
         "94af361f7247726f49a5a3d1651f42933a591cb8ffde9591ab332aa450567894"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:4636": {
       "category": 0,
@@ -11848,7 +12155,7 @@
       "layerSha256": [
         "d57a28ec4e6f0f3c3aefba3ced838899efcaf6ce64f1fe813de336b1e5f9e122"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:4637": {
       "category": 0,
@@ -11879,7 +12186,7 @@
       "layerSha256": [
         "31448a9d20af8e40197610cf8a6587d6534529afa03d502fc7b35c614dd7a868"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:4638": {
       "category": 0,
@@ -11910,7 +12217,7 @@
       "layerSha256": [
         "e8bf77c845b81260f31157c9b3c2105a43439635258703e118d1c581746eee00"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:4639": {
       "category": 0,
@@ -11941,7 +12248,7 @@
       "layerSha256": [
         "df1d0e0f283bfb2b7134f5426e265fe4f79be48394fd78fcc552b5f450244abf"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:4640": {
       "category": 0,
@@ -11972,7 +12279,7 @@
       "layerSha256": [
         "093f2f1e83bba2811d0c41d78a67833215554305e24fbbb1201a50b2816bcaad"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:4647": {
       "category": 0,
@@ -12008,7 +12315,7 @@
       "layerSha256": [
         "b86b0b6f0b52bfb1f3a272e974c2aa5523e461d3b09628f6b697c815accab1c0"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:4648": {
       "category": 0,
@@ -12044,7 +12351,7 @@
       "layerSha256": [
         "ece889880844a79cc92beea5842cc9d1e0877f19794e3effdd40779f0aca7761"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:4653": {
       "category": 0,
@@ -12088,7 +12395,7 @@
       "layerSha256": [
         "4a2d25ef2145753843f770260644700745dbad52227b03d3f9b1096ee0fa8e9a"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:4654": {
       "category": 0,
@@ -12132,7 +12439,7 @@
       "layerSha256": [
         "506f286b82af793411398dec7fe063db12cb16bf44203c6b0e0754bfdfe32662"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:4655": {
       "category": 0,
@@ -12176,7 +12483,7 @@
       "layerSha256": [
         "4296d93cdd73e30e340a6d91b005d5b1614cdeaecb255b62759bf3f915031493"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:4738": {
       "category": 0,
@@ -12230,7 +12537,7 @@
         "fb29e89ee75b516aa6142664bcaf100c6da31b701ca0a06fef140f74d14abe0a",
         "b950bd559a7a365808e60755a2624d6b8e7a28502f70ff4a63daba80632c55f3"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:4739": {
       "category": 0,
@@ -12267,7 +12574,7 @@
         "e99bbf4d75ec266661ad94387cc546963a9bcaea79b1099b67727f8e6cf356f6",
         "77502f3236baba4c6bf4161353772f0585a40117b9828f7d008f771c42c39d47"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:4740": {
       "category": 0,
@@ -12308,7 +12615,7 @@
         "00e44271e3ffad50a8152c2807e63f36f5d5fcc35540fd86990dd38395aac4b3",
         "89aea8a44c9966a73e0814c786803c17cd9a6152543b9a7ea911ef1450c5e6e4"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:4741": {
       "category": 0,
@@ -12353,7 +12660,7 @@
         "df330a35b83afec3e648f7ec43b11f019b4ea3c8b5a79ccc444b4bfb1abf0ac2",
         "3fc830f2d11fff06623f8f4cb0b3be1aa0c94815d1dfc65f773d5aaecabf489f"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:4742": {
       "category": 0,
@@ -12407,7 +12714,7 @@
         "aba6632d11776d8ae9149b884e586baabb50f5d16c4bef1b3560f63f211f8e93",
         "acfbd77a9879ed4183f6ab1030558d361f23fc7deeabf11002ce20943fb74041"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:4743": {
       "category": 0,
@@ -12476,7 +12783,7 @@
         "1ad7933330af60068fa3f79b479013ddf4a8cf2728eff028f00b23692810be30",
         "9aead8a046d1c864a0ef4cec74150dffd6b6a305c060de6044422cb03ff1c2ae"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:4744": {
       "category": 0,
@@ -12530,7 +12837,7 @@
         "f459da3c8f26e94b3da10e759c3963a9266e9418fcb9e9e25e75a13e9c76a4e6",
         "7f40a8b9b082a38b7b904307213dd0e6545f1dcc5660528e1267b8a1a2957d37"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:4809": {
       "category": 0,
@@ -12564,7 +12871,7 @@
       "layerSha256": [
         "fb3230663a3a3c560b2c982a2c896d7adf3dc9aff2e4147eafbbaccde42710a9"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:4810": {
       "category": 0,
@@ -12598,7 +12905,7 @@
       "layerSha256": [
         "90a39adb45f3553d0f9a2c2a8a18313ed055746dd5158964e83ebfb96d8e7d9c"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:4811": {
       "category": 0,
@@ -12632,7 +12939,7 @@
       "layerSha256": [
         "a54e85b549d4885b8d140c3b2e25100acd32685d2dccd7114258bbb58fd6e4ff"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:4812": {
       "category": 0,
@@ -12666,7 +12973,7 @@
       "layerSha256": [
         "31b1103ebacbc33982b8cd9765e62f55b406fe713d7b5bca1f5638b8004badc3"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:4813": {
       "category": 0,
@@ -12700,7 +13007,7 @@
       "layerSha256": [
         "6ad5bc2d76e82bca706636e11e7cfc9e2aaad58067c197bc0a03716fc9e8e212"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:4814": {
       "category": 0,
@@ -12734,7 +13041,7 @@
       "layerSha256": [
         "8849cb4eef7f46215369f1c0ced106b89cc072474fe7a113319fd5085ad9f5f1"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:4879": {
       "category": 0,
@@ -12787,7 +13094,7 @@
         "d3b76e135f6b35a0ddaae3b30e3707bbf154d4b66783047bb29655b1e6783dfd",
         "3ee96951754c489de0cd06284fdcd6f61ac627798742f93534cfb74ee5be0975"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:4989": {
       "category": 0,
@@ -12831,7 +13138,7 @@
       "layerSha256": [
         "4e4da8c63cace8f3ef6c590b6ae4af57590a54d3952e4b44068e57f4b25b87cd"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:5011": {
       "category": 0,
@@ -12883,7 +13190,7 @@
       "layerSha256": [
         "39616f53b31dcada0e6581c53997d051c7f262b201a13f418725a707af3aba87"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:5024": {
       "category": 0,
@@ -12913,7 +13220,7 @@
       "layerSha256": [
         "10e2338487f2b8d789055517241fc0c1abb2ce526d210a6f4bee95f02ed640e0"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:5037": {
       "category": 0,
@@ -12943,7 +13250,7 @@
       "layerSha256": [
         "10e2338487f2b8d789055517241fc0c1abb2ce526d210a6f4bee95f02ed640e0"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:5061": {
       "category": 0,
@@ -12989,7 +13296,7 @@
       "layerSha256": [
         "99e5b78c295ed83c12088aadd5db399e2f39257d9217996f439253a01f0b27ea"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:5062": {
       "category": 0,
@@ -13035,7 +13342,7 @@
       "layerSha256": [
         "f699a465b6ba5e90ccba90fa537a2039ec4bb4eb07a5407636e1cdfbfe151a7e"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:5063": {
       "category": 0,
@@ -13075,7 +13382,7 @@
       "layerSha256": [
         "33f4422e5a0a885b03f3fcec73197a06f98fc2c4083f13f616b7eef90e0facc4"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:5064": {
       "category": 0,
@@ -13109,7 +13416,7 @@
       "layerSha256": [
         "ee23f4033fd02196f2557e3e81f5b76ad94f4b1017b267fd7f13b55a348ab7a2"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:5066": {
       "category": 0,
@@ -13143,7 +13450,7 @@
       "layerSha256": [
         "ddbea61e5d94e787e215e39fd2464a08d7b4288f20f26aab4f6f392d227b0c68"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:5067": {
       "category": 0,
@@ -13177,7 +13484,7 @@
       "layerSha256": [
         "c5bc22a2bab48e3ab940d1b1c03ccfccacbc2ab3a467e26204547b8327ea4462"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:5068": {
       "category": 0,
@@ -13223,7 +13530,7 @@
       "layerSha256": [
         "a1054e51cd9586f4a08d99d4470d6f82d770e0c6d105d6bfcd5557d868d1c814"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:5069": {
       "category": 0,
@@ -13269,7 +13576,7 @@
       "layerSha256": [
         "e6b902d46d4a845c413679455a20fb277c8e70c6637819573d6c2f41009572b6"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:5070": {
       "category": 0,
@@ -13305,7 +13612,7 @@
       "layerSha256": [
         "0f2b0e01db31d711c0729eb53d09bd1269874cf812ed650599c98b94d76832c9"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:5071": {
       "category": 0,
@@ -13351,7 +13658,7 @@
       "layerSha256": [
         "4ad34daad58a76bf33a5db1d53515f0daa1f5a46a1b415c74a0a9238b1076658"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:5072": {
       "category": 0,
@@ -13397,7 +13704,7 @@
       "layerSha256": [
         "cc546c94ee01db95cce60b71a433719de3446bc52d6ed5fbee81ebb65e648ea8"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:5073": {
       "category": 0,
@@ -13433,7 +13740,7 @@
       "layerSha256": [
         "79b9911afdea09d2afdefda6366681b790f9138d7c4af1bac6de25231d7678af"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:5074": {
       "category": 0,
@@ -13477,7 +13784,7 @@
       "layerSha256": [
         "932cf373b7250d39ec0266d31b6f0df8a6fc571cd763b72bece8dd24690c4bd3"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:5076": {
       "category": 0,
@@ -13507,7 +13814,7 @@
       "layerSha256": [
         "3115511454ebbb8a3c0245d9f33b8776641cb15c9b5d5546068d98f36c5e5b96"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:5077": {
       "category": 0,
@@ -13537,7 +13844,7 @@
       "layerSha256": [
         "aec653f2e60fa0f543953e4c70b64940057730cbfc7ecb0420cacfc9e6ad9442"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:5078": {
       "category": 0,
@@ -13567,7 +13874,7 @@
       "layerSha256": [
         "f656b6f66235db9249bffa999660b45a57ef9674baae5041e35fb8df5ac8b191"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:5079": {
       "category": 0,
@@ -13597,7 +13904,556 @@
       "layerSha256": [
         "f60711c0344ed73845fa928da2d41808181f35fb6de617c654a123d1410d4945"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
+    },
+    "0:5104": {
+      "category": 0,
+      "datId": 5104,
+      "w": 64,
+      "h": 64,
+      "frames": 4,
+      "patterns": [
+        1,
+        1,
+        1
+      ],
+      "layers": 2,
+      "sheet": [
+        256,
+        64
+      ],
+      "layout": "column=frame*patternsX+x; row=z*patternsY+y; separate original layers (outfit mask is not recolored)",
+      "displacement": [
+        0,
+        0
+      ],
+      "sourceSpriteIds": [
+        4852,
+        4818,
+        10970,
+        10969,
+        10972,
+        10971,
+        0,
+        0,
+        4857,
+        4818,
+        10970,
+        10969,
+        10972,
+        10971,
+        0,
+        0,
+        4862,
+        4818,
+        10970,
+        10969,
+        10972,
+        10971,
+        0,
+        0,
+        4857,
+        4818,
+        10970,
+        10969,
+        10972,
+        10971,
+        0,
+        0
+      ],
+      "layerSha256": [
+        "b526f3fb0b30c72d3e87cc5dd524a4551f6bacb563a13625da6468c563ca457e",
+        "56166db20b1f410c33cd4b883904d8efce529438201eea33d6ee88e911020f37"
+      ],
+      "reason": "animated native item referenced by map or interactive content art"
+    },
+    "0:5113": {
+      "category": 0,
+      "datId": 5113,
+      "w": 64,
+      "h": 64,
+      "frames": 4,
+      "patterns": [
+        1,
+        1,
+        1
+      ],
+      "layers": 2,
+      "sheet": [
+        256,
+        64
+      ],
+      "layout": "column=frame*patternsX+x; row=z*patternsY+y; separate original layers (outfit mask is not recolored)",
+      "displacement": [
+        0,
+        0
+      ],
+      "sourceSpriteIds": [
+        718,
+        10975,
+        558,
+        10973,
+        10976,
+        0,
+        10974,
+        0,
+        718,
+        10975,
+        719,
+        10973,
+        10976,
+        0,
+        10974,
+        0,
+        718,
+        10975,
+        722,
+        10973,
+        10976,
+        0,
+        10974,
+        0,
+        718,
+        10975,
+        719,
+        10973,
+        10976,
+        0,
+        10974,
+        0
+      ],
+      "layerSha256": [
+        "882d193e09b37b53bc33cedb530479a582dc5de5ee4eb473805fca3b46d5c3b9",
+        "b0127e7631267dc82dbd005b09c4602e31a8b40bad8af21b97cf5275732be267"
+      ],
+      "reason": "animated native item referenced by map or interactive content art"
+    },
+    "0:5114": {
+      "category": 0,
+      "datId": 5114,
+      "w": 64,
+      "h": 64,
+      "frames": 4,
+      "patterns": [
+        1,
+        1,
+        1
+      ],
+      "layers": 2,
+      "sheet": [
+        256,
+        64
+      ],
+      "layout": "column=frame*patternsX+x; row=z*patternsY+y; separate original layers (outfit mask is not recolored)",
+      "displacement": [
+        0,
+        0
+      ],
+      "sourceSpriteIds": [
+        730,
+        723,
+        727,
+        726,
+        10976,
+        10975,
+        10974,
+        10973,
+        955,
+        731,
+        727,
+        726,
+        10976,
+        10975,
+        10974,
+        10973,
+        958,
+        956,
+        727,
+        726,
+        10976,
+        10975,
+        10974,
+        10973,
+        955,
+        731,
+        727,
+        726,
+        10976,
+        10975,
+        10974,
+        10973
+      ],
+      "layerSha256": [
+        "32cfdcd5b7f77d2d975760e6c36b7444a429c62dcc4a8db0be0797cb38408c44",
+        "6b5c0d1b733e26e1b67f32599b9ea7539573fd23e9ef5131b2b0fdf712a7b35b"
+      ],
+      "reason": "animated native item referenced by map or interactive content art"
+    },
+    "0:5122": {
+      "category": 0,
+      "datId": 5122,
+      "w": 64,
+      "h": 64,
+      "frames": 4,
+      "patterns": [
+        1,
+        1,
+        1
+      ],
+      "layers": 2,
+      "sheet": [
+        256,
+        64
+      ],
+      "layout": "column=frame*patternsX+x; row=z*patternsY+y; separate original layers (outfit mask is not recolored)",
+      "displacement": [
+        0,
+        0
+      ],
+      "sourceSpriteIds": [
+        4852,
+        4818,
+        8239,
+        3022,
+        7348,
+        2512,
+        0,
+        0,
+        4857,
+        4818,
+        8239,
+        3022,
+        7348,
+        2512,
+        0,
+        0,
+        4862,
+        4818,
+        8239,
+        3022,
+        7348,
+        2512,
+        0,
+        0,
+        4857,
+        4818,
+        8239,
+        3022,
+        7348,
+        2512,
+        0,
+        0
+      ],
+      "layerSha256": [
+        "153d38cd566c52315e693ed974adc0efd73dbc3a97921b46af20dddfe92bd609",
+        "e6f10190b7b3a5e068baa11261120f9c44e27f4a48fd74a77477bacd1de7235a"
+      ],
+      "reason": "animated native item referenced by map or interactive content art"
+    },
+    "0:5131": {
+      "category": 0,
+      "datId": 5131,
+      "w": 64,
+      "h": 64,
+      "frames": 4,
+      "patterns": [
+        1,
+        1,
+        1
+      ],
+      "layers": 2,
+      "sheet": [
+        256,
+        64
+      ],
+      "layout": "column=frame*patternsX+x; row=z*patternsY+y; separate original layers (outfit mask is not recolored)",
+      "displacement": [
+        0,
+        0
+      ],
+      "sourceSpriteIds": [
+        718,
+        3019,
+        558,
+        3018,
+        3020,
+        0,
+        2515,
+        0,
+        718,
+        3019,
+        719,
+        3018,
+        3020,
+        0,
+        2515,
+        0,
+        718,
+        3019,
+        722,
+        3018,
+        3020,
+        0,
+        2515,
+        0,
+        718,
+        3019,
+        719,
+        3018,
+        3020,
+        0,
+        2515,
+        0
+      ],
+      "layerSha256": [
+        "6f85214dce3b885ab9be6c67a2ff78b7b4fd44af352a706e1e0108cd8f4bc0be",
+        "91f4a49a0fdf48a73851ac124d6240934cfbc9f27615a1e52ab8de6fbec01ac2"
+      ],
+      "reason": "animated native item referenced by map or interactive content art"
+    },
+    "0:5132": {
+      "category": 0,
+      "datId": 5132,
+      "w": 64,
+      "h": 64,
+      "frames": 4,
+      "patterns": [
+        1,
+        1,
+        1
+      ],
+      "layers": 2,
+      "sheet": [
+        256,
+        64
+      ],
+      "layout": "column=frame*patternsX+x; row=z*patternsY+y; separate original layers (outfit mask is not recolored)",
+      "displacement": [
+        0,
+        0
+      ],
+      "sourceSpriteIds": [
+        730,
+        723,
+        727,
+        726,
+        3020,
+        3019,
+        2515,
+        3018,
+        955,
+        731,
+        727,
+        726,
+        3020,
+        3019,
+        2515,
+        3018,
+        958,
+        956,
+        727,
+        726,
+        3020,
+        3019,
+        2515,
+        3018,
+        955,
+        731,
+        727,
+        726,
+        3020,
+        3019,
+        2515,
+        3018
+      ],
+      "layerSha256": [
+        "32cfdcd5b7f77d2d975760e6c36b7444a429c62dcc4a8db0be0797cb38408c44",
+        "736ac66c4e29f6f9aabb04215b7f476815f5ff2b9f9f8ea6d8e73947b8ad1950"
+      ],
+      "reason": "animated native item referenced by map or interactive content art"
+    },
+    "0:5287": {
+      "category": 0,
+      "datId": 5287,
+      "w": 64,
+      "h": 64,
+      "frames": 4,
+      "patterns": [
+        1,
+        1,
+        1
+      ],
+      "layers": 2,
+      "sheet": [
+        256,
+        64
+      ],
+      "layout": "column=frame*patternsX+x; row=z*patternsY+y; separate original layers (outfit mask is not recolored)",
+      "displacement": [
+        0,
+        0
+      ],
+      "sourceSpriteIds": [
+        11244,
+        11245,
+        11243,
+        11242,
+        4838,
+        0,
+        4870,
+        0,
+        11244,
+        11245,
+        11243,
+        11242,
+        4838,
+        0,
+        4876,
+        0,
+        11244,
+        11245,
+        11243,
+        11242,
+        4838,
+        0,
+        4882,
+        0,
+        11244,
+        11245,
+        11243,
+        11242,
+        4838,
+        0,
+        4876,
+        0
+      ],
+      "layerSha256": [
+        "1751fb04625950c5364763503fb04a939d62049303a04f82ed2b5d3f1e2752dc",
+        "9bb2d7b73b5b8e3d3191e046414b237990bda7e6a3e58d5e8fe1bf11e93d0ee3"
+      ],
+      "reason": "animated native item referenced by map or interactive content art"
+    },
+    "0:5288": {
+      "category": 0,
+      "datId": 5288,
+      "w": 64,
+      "h": 64,
+      "frames": 4,
+      "patterns": [
+        1,
+        1,
+        1
+      ],
+      "layers": 2,
+      "sheet": [
+        256,
+        64
+      ],
+      "layout": "column=frame*patternsX+x; row=z*patternsY+y; separate original layers (outfit mask is not recolored)",
+      "displacement": [
+        0,
+        0
+      ],
+      "sourceSpriteIds": [
+        11244,
+        11245,
+        11243,
+        11242,
+        4869,
+        4867,
+        4835,
+        4833,
+        11244,
+        11245,
+        11243,
+        11242,
+        4874,
+        4873,
+        4835,
+        4833,
+        11244,
+        11245,
+        11243,
+        11242,
+        4881,
+        4879,
+        4835,
+        4833,
+        11244,
+        11245,
+        11243,
+        11242,
+        4874,
+        4873,
+        4835,
+        4833
+      ],
+      "layerSha256": [
+        "1751fb04625950c5364763503fb04a939d62049303a04f82ed2b5d3f1e2752dc",
+        "f8eedd348beb37d7c7585a4fa6ef6c1e653305104c31df9e1e600151c9477b9f"
+      ],
+      "reason": "animated native item referenced by map or interactive content art"
+    },
+    "0:5289": {
+      "category": 0,
+      "datId": 5289,
+      "w": 64,
+      "h": 64,
+      "frames": 4,
+      "patterns": [
+        1,
+        1,
+        1
+      ],
+      "layers": 2,
+      "sheet": [
+        256,
+        64
+      ],
+      "layout": "column=frame*patternsX+x; row=z*patternsY+y; separate original layers (outfit mask is not recolored)",
+      "displacement": [
+        0,
+        0
+      ],
+      "sourceSpriteIds": [
+        11241,
+        11240,
+        11239,
+        11238,
+        4852,
+        4818,
+        0,
+        0,
+        11241,
+        11240,
+        11239,
+        11238,
+        4857,
+        4818,
+        0,
+        0,
+        11241,
+        11240,
+        11239,
+        11238,
+        4862,
+        4818,
+        0,
+        0,
+        11241,
+        11240,
+        11239,
+        11238,
+        4857,
+        4818,
+        0,
+        0
+      ],
+      "layerSha256": [
+        "64adf39d313fc83d951e4b16cbeba43130914d7e63f28077343de2e759274696",
+        "2dbdaeea034b7623b322f9641c428dc3256e3799d3cb4ac6c7a2f792276d3b98"
+      ],
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:5394": {
       "category": 0,
@@ -13657,7 +14513,7 @@
       "layerSha256": [
         "de2cdaba1a2104965062c3ec6eacd53a7888f9f873e03efd8dbda12b095c4c78"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:5405": {
       "category": 0,
@@ -13688,7 +14544,7 @@
       "layerSha256": [
         "fdfd08e6f7458029c39d275801538738fff1cc453f373ea13dc4ab2ec25a0d0d"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:5406": {
       "category": 0,
@@ -13719,7 +14575,7 @@
       "layerSha256": [
         "f4418f11282580b338c0aaefe38b9aa85aab9aac30e103b0b88563d2fd971f99"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:5407": {
       "category": 0,
@@ -13750,7 +14606,7 @@
       "layerSha256": [
         "447d51a20567c8f551abf14e2009f32553e0b0b37c19e9d7ad05d1654e6253b2"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:5408": {
       "category": 0,
@@ -13781,7 +14637,7 @@
       "layerSha256": [
         "8aa09836b31a38b9b9f3647823e3baa6c5fc1c042b73a8b68de3f8d8d9a2dd63"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:5409": {
       "category": 0,
@@ -13812,7 +14668,7 @@
       "layerSha256": [
         "151b1bd1f59dfeeae9b8454d318bd1747608a7575472fae6301a4e56076e5849"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:5412": {
       "category": 0,
@@ -13848,7 +14704,7 @@
       "layerSha256": [
         "36a8c25fe48ae393efea53c99bc78267478f6587e7edccf993617cac87a978b0"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:5417": {
       "category": 0,
@@ -13878,7 +14734,7 @@
       "layerSha256": [
         "8bc2ca43e377fcaa818758204b47d4261c1a2489540895dd905527b0862051c7"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:5418": {
       "category": 0,
@@ -13909,7 +14765,7 @@
       "layerSha256": [
         "f95aac29816cf7581b8b6beb08635dfcac0d39df51a0b646bbd269db924205f5"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:5419": {
       "category": 0,
@@ -13941,7 +14797,7 @@
       "layerSha256": [
         "b9da3b71f289ea39e9afa2595e8cdac1f216c997773e5e8209478d71afbdb4ff"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:5420": {
       "category": 0,
@@ -14001,7 +14857,7 @@
       "layerSha256": [
         "ae45c1cf28be01d2fc7a235927613af4f395f78f5531f1d5ef4a2048056c9958"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:5443": {
       "category": 0,
@@ -14033,7 +14889,7 @@
       "layerSha256": [
         "6bd814494eeb43ce0205dade835b7279ba512ba0e8bf39cabff546d0cd4b8ad5"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:5553": {
       "category": 0,
@@ -14074,7 +14930,7 @@
       "layerSha256": [
         "5964fe4ee9c83fceafa2836900c44b8aef472eeb7ceda8028f9e35cf7148e97b"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:5661": {
       "category": 0,
@@ -14108,7 +14964,7 @@
       "layerSha256": [
         "07d122e6621edc8be0ab7dae2045a1367cc10663cc9562d3efe580cf5de203bf"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:5662": {
       "category": 0,
@@ -14148,7 +15004,7 @@
       "layerSha256": [
         "fb6cfa9e5ad879528c78150a754787e358845abac1484cc8161b92f6c2ffbd86"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:5674": {
       "category": 0,
@@ -14182,7 +15038,7 @@
       "layerSha256": [
         "58a4ea3a4d2c49b4e63d56777fc182432838e6038609ba398a31ebbe170af7a2"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:5675": {
       "category": 0,
@@ -14216,7 +15072,99 @@
       "layerSha256": [
         "bb9d4207a6810a7a40e01d6847b8dc199f79861f023ca7436c39b70ca008e08b"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
+    },
+    "0:5738": {
+      "category": 0,
+      "datId": 5738,
+      "w": 64,
+      "h": 64,
+      "frames": 16,
+      "patterns": [
+        1,
+        1,
+        1
+      ],
+      "layers": 1,
+      "sheet": [
+        1024,
+        64
+      ],
+      "layout": "column=frame*patternsX+x; row=z*patternsY+y; separate original layers (outfit mask is not recolored)",
+      "displacement": [
+        0,
+        0
+      ],
+      "sourceSpriteIds": [
+        12878,
+        0,
+        0,
+        0,
+        0,
+        12893,
+        0,
+        0,
+        0,
+        0,
+        0,
+        12880,
+        0,
+        0,
+        12881,
+        0,
+        12895,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        12895,
+        0,
+        0,
+        0,
+        0,
+        12893,
+        0,
+        0,
+        0,
+        0,
+        0,
+        12880,
+        0,
+        0,
+        12881,
+        0
+      ],
+      "layerSha256": [
+        "1dcae09ec8685aca8601fec5383f601dbee576692c57a22262a539ee3e51a553"
+      ],
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:5739": {
       "category": 0,
@@ -14252,7 +15200,190 @@
       "layerSha256": [
         "768c211651e67c9cc2ccdcab91f838e8a45a3264e87d40e367e95167063cacab"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
+    },
+    "0:5745": {
+      "category": 0,
+      "datId": 5745,
+      "w": 64,
+      "h": 64,
+      "frames": 4,
+      "patterns": [
+        1,
+        1,
+        1
+      ],
+      "layers": 2,
+      "sheet": [
+        256,
+        64
+      ],
+      "layout": "column=frame*patternsX+x; row=z*patternsY+y; separate original layers (outfit mask is not recolored)",
+      "displacement": [
+        0,
+        0
+      ],
+      "sourceSpriteIds": [
+        7327,
+        2045,
+        7115,
+        7114,
+        4852,
+        4818,
+        0,
+        0,
+        7327,
+        2045,
+        7115,
+        7114,
+        4857,
+        4818,
+        0,
+        0,
+        7327,
+        2045,
+        7115,
+        7114,
+        4862,
+        4818,
+        0,
+        0,
+        7327,
+        2045,
+        7115,
+        7114,
+        4857,
+        4818,
+        0,
+        0
+      ],
+      "layerSha256": [
+        "c6936610e23df0ed053b48942a77eae90192362825db7b8a00428668874301d9",
+        "2dbdaeea034b7623b322f9641c428dc3256e3799d3cb4ac6c7a2f792276d3b98"
+      ],
+      "reason": "animated native item referenced by map or interactive content art"
+    },
+    "0:5748": {
+      "category": 0,
+      "datId": 5748,
+      "w": 64,
+      "h": 64,
+      "frames": 4,
+      "patterns": [
+        1,
+        1,
+        1
+      ],
+      "layers": 2,
+      "sheet": [
+        256,
+        64
+      ],
+      "layout": "column=frame*patternsX+x; row=z*patternsY+y; separate original layers (outfit mask is not recolored)",
+      "displacement": [
+        0,
+        0
+      ],
+      "sourceSpriteIds": [
+        7457,
+        7113,
+        2184,
+        7090,
+        4869,
+        4867,
+        4835,
+        4833,
+        7457,
+        7113,
+        2184,
+        7090,
+        4874,
+        4873,
+        4835,
+        4833,
+        7457,
+        7113,
+        2184,
+        7090,
+        4881,
+        4879,
+        4835,
+        4833,
+        7457,
+        7113,
+        2184,
+        7090,
+        4874,
+        4873,
+        4835,
+        4833
+      ],
+      "layerSha256": [
+        "621853d9f54754eb02352368bb6cd2b4cd576cd2ab81440612abd99afcaf46ca",
+        "f8eedd348beb37d7c7585a4fa6ef6c1e653305104c31df9e1e600151c9477b9f"
+      ],
+      "reason": "animated native item referenced by map or interactive content art"
+    },
+    "0:5749": {
+      "category": 0,
+      "datId": 5749,
+      "w": 64,
+      "h": 64,
+      "frames": 4,
+      "patterns": [
+        1,
+        1,
+        1
+      ],
+      "layers": 2,
+      "sheet": [
+        256,
+        64
+      ],
+      "layout": "column=frame*patternsX+x; row=z*patternsY+y; separate original layers (outfit mask is not recolored)",
+      "displacement": [
+        0,
+        0
+      ],
+      "sourceSpriteIds": [
+        7457,
+        7113,
+        2184,
+        7090,
+        4838,
+        0,
+        4870,
+        0,
+        7457,
+        7113,
+        2184,
+        7090,
+        4838,
+        0,
+        4876,
+        0,
+        7457,
+        7113,
+        2184,
+        7090,
+        4838,
+        0,
+        4882,
+        0,
+        7457,
+        7113,
+        2184,
+        7090,
+        4838,
+        0,
+        4876,
+        0
+      ],
+      "layerSha256": [
+        "621853d9f54754eb02352368bb6cd2b4cd576cd2ab81440612abd99afcaf46ca",
+        "9bb2d7b73b5b8e3d3191e046414b237990bda7e6a3e58d5e8fe1bf11e93d0ee3"
+      ],
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:5805": {
       "category": 0,
@@ -14285,7 +15416,7 @@
       "layerSha256": [
         "96d7ab6a817a22dd2484748d9ee6931ad8d66bd8a5a9ec21be7a77abd7969bc4"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:5806": {
       "category": 0,
@@ -14318,7 +15449,7 @@
       "layerSha256": [
         "39f446f7688f1fa316674b669a5ebbc37a494162b049530f626e76d3e98358b6"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:5807": {
       "category": 0,
@@ -14351,7 +15482,7 @@
       "layerSha256": [
         "fef0155559f29a8cec184fda22c4fda342b846bba7bd31939b1e7136fbe1d7b9"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:5929": {
       "category": 0,
@@ -14383,7 +15514,7 @@
       "layerSha256": [
         "2156b8671a7a65851910924dd97dfece53aba291a4062bf3da01115129e2c003"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:6094": {
       "category": 0,
@@ -14485,7 +15616,7 @@
         "dd0c2f356be3581900014fc6f8374f656a72f1ed20900a73413a02a71650ce04",
         "68b7783720c44470f56ee030c7373c0eaab3032cf34ec7fd01ea13d9772701a5"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:6116": {
       "category": 0,
@@ -14531,7 +15662,7 @@
       "layerSha256": [
         "a1054e51cd9586f4a08d99d4470d6f82d770e0c6d105d6bfcd5557d868d1c814"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:6117": {
       "category": 0,
@@ -14577,7 +15708,373 @@
       "layerSha256": [
         "e6b902d46d4a845c413679455a20fb277c8e70c6637819573d6c2f41009572b6"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
+    },
+    "0:6201": {
+      "category": 0,
+      "datId": 6201,
+      "w": 64,
+      "h": 64,
+      "frames": 4,
+      "patterns": [
+        1,
+        1,
+        1
+      ],
+      "layers": 2,
+      "sheet": [
+        256,
+        64
+      ],
+      "layout": "column=frame*patternsX+x; row=z*patternsY+y; separate original layers (outfit mask is not recolored)",
+      "displacement": [
+        0,
+        0
+      ],
+      "sourceSpriteIds": [
+        718,
+        16604,
+        558,
+        16603,
+        16605,
+        0,
+        16602,
+        0,
+        718,
+        16604,
+        719,
+        16603,
+        16605,
+        0,
+        16602,
+        0,
+        718,
+        16604,
+        722,
+        16603,
+        16605,
+        0,
+        16602,
+        0,
+        718,
+        16604,
+        719,
+        16603,
+        16605,
+        0,
+        16602,
+        0
+      ],
+      "layerSha256": [
+        "34f7c595aff3e8cd9db66f742aa478116520e0ee772608d197654d5ba0f0d07b",
+        "2eed96b96473b597a87e831763760dd2fedd7e8547b4eb9a72eba1f2c0bddafc"
+      ],
+      "reason": "animated native item referenced by map or interactive content art"
+    },
+    "0:6202": {
+      "category": 0,
+      "datId": 6202,
+      "w": 64,
+      "h": 64,
+      "frames": 4,
+      "patterns": [
+        1,
+        1,
+        1
+      ],
+      "layers": 2,
+      "sheet": [
+        256,
+        64
+      ],
+      "layout": "column=frame*patternsX+x; row=z*patternsY+y; separate original layers (outfit mask is not recolored)",
+      "displacement": [
+        0,
+        0
+      ],
+      "sourceSpriteIds": [
+        730,
+        723,
+        727,
+        726,
+        16605,
+        16604,
+        16602,
+        16603,
+        955,
+        731,
+        727,
+        726,
+        16605,
+        16604,
+        16602,
+        16603,
+        958,
+        956,
+        727,
+        726,
+        16605,
+        16604,
+        16602,
+        16603,
+        955,
+        731,
+        727,
+        726,
+        16605,
+        16604,
+        16602,
+        16603
+      ],
+      "layerSha256": [
+        "32cfdcd5b7f77d2d975760e6c36b7444a429c62dcc4a8db0be0797cb38408c44",
+        "c66943e4be2f0f7c5c816b551a567d3f8b50a91c3ed1c45d84f55fcf1f646f42"
+      ],
+      "reason": "animated native item referenced by map or interactive content art"
+    },
+    "0:6203": {
+      "category": 0,
+      "datId": 6203,
+      "w": 64,
+      "h": 64,
+      "frames": 4,
+      "patterns": [
+        1,
+        1,
+        1
+      ],
+      "layers": 2,
+      "sheet": [
+        256,
+        64
+      ],
+      "layout": "column=frame*patternsX+x; row=z*patternsY+y; separate original layers (outfit mask is not recolored)",
+      "displacement": [
+        0,
+        0
+      ],
+      "sourceSpriteIds": [
+        16622,
+        16623,
+        16607,
+        16606,
+        16608,
+        16609,
+        0,
+        0,
+        16624,
+        16623,
+        16607,
+        16606,
+        16608,
+        16609,
+        0,
+        0,
+        16625,
+        16623,
+        16607,
+        16606,
+        16608,
+        16609,
+        0,
+        0,
+        16624,
+        16623,
+        16607,
+        16606,
+        16608,
+        16609,
+        0,
+        0
+      ],
+      "layerSha256": [
+        "81e6e9696537b90cfdf7d397dba4fa1fafc8480ea5aaf6d698190823611c273e",
+        "b4c94b813f7cb08ea17778796b15bc2104a28e83bac7d1fea2e94d3402188971"
+      ],
+      "reason": "animated native item referenced by map or interactive content art"
+    },
+    "0:6258": {
+      "category": 0,
+      "datId": 6258,
+      "w": 64,
+      "h": 64,
+      "frames": 4,
+      "patterns": [
+        1,
+        1,
+        1
+      ],
+      "layers": 2,
+      "sheet": [
+        256,
+        64
+      ],
+      "layout": "column=frame*patternsX+x; row=z*patternsY+y; separate original layers (outfit mask is not recolored)",
+      "displacement": [
+        0,
+        0
+      ],
+      "sourceSpriteIds": [
+        718,
+        16664,
+        558,
+        16665,
+        16663,
+        0,
+        16662,
+        0,
+        718,
+        16664,
+        719,
+        16665,
+        16663,
+        0,
+        16662,
+        0,
+        718,
+        16664,
+        722,
+        16665,
+        16663,
+        0,
+        16662,
+        0,
+        718,
+        16664,
+        719,
+        16665,
+        16663,
+        0,
+        16662,
+        0
+      ],
+      "layerSha256": [
+        "4b6514f7f7edae46c60f5faaa9e33d5f0ac7f72371afd880673490237cebbd17",
+        "58a4c24b00f83d54b407f273ba2bd458261e5b206d6cb51a8be6f50a66ed0148"
+      ],
+      "reason": "animated native item referenced by map or interactive content art"
+    },
+    "0:6259": {
+      "category": 0,
+      "datId": 6259,
+      "w": 64,
+      "h": 64,
+      "frames": 4,
+      "patterns": [
+        1,
+        1,
+        1
+      ],
+      "layers": 2,
+      "sheet": [
+        256,
+        64
+      ],
+      "layout": "column=frame*patternsX+x; row=z*patternsY+y; separate original layers (outfit mask is not recolored)",
+      "displacement": [
+        0,
+        0
+      ],
+      "sourceSpriteIds": [
+        730,
+        723,
+        727,
+        726,
+        16663,
+        16664,
+        16662,
+        16665,
+        955,
+        731,
+        727,
+        726,
+        16663,
+        16664,
+        16662,
+        16665,
+        958,
+        956,
+        727,
+        726,
+        16663,
+        16664,
+        16662,
+        16665,
+        955,
+        731,
+        727,
+        726,
+        16663,
+        16664,
+        16662,
+        16665
+      ],
+      "layerSha256": [
+        "32cfdcd5b7f77d2d975760e6c36b7444a429c62dcc4a8db0be0797cb38408c44",
+        "a7e6ceaef56dabc677747ef7beaf1013037b7525ae2d2ad58f483721a52aa71e"
+      ],
+      "reason": "animated native item referenced by map or interactive content art"
+    },
+    "0:6260": {
+      "category": 0,
+      "datId": 6260,
+      "w": 64,
+      "h": 64,
+      "frames": 4,
+      "patterns": [
+        1,
+        1,
+        1
+      ],
+      "layers": 2,
+      "sheet": [
+        256,
+        64
+      ],
+      "layout": "column=frame*patternsX+x; row=z*patternsY+y; separate original layers (outfit mask is not recolored)",
+      "displacement": [
+        0,
+        0
+      ],
+      "sourceSpriteIds": [
+        16622,
+        16623,
+        16667,
+        16666,
+        16668,
+        16672,
+        0,
+        0,
+        16624,
+        16623,
+        16667,
+        16666,
+        16668,
+        16672,
+        0,
+        0,
+        16625,
+        16623,
+        16667,
+        16666,
+        16668,
+        16672,
+        0,
+        0,
+        16624,
+        16623,
+        16667,
+        16666,
+        16668,
+        16672,
+        0,
+        0
+      ],
+      "layerSha256": [
+        "40ea0a065cd8c1090c6219ef4d48c0e188f9bc375323457ace2428462e502144",
+        "593ad3b486603cb9bc24cb738804fc89861434957ce9d6d9fb2912f775775f85"
+      ],
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:6389": {
       "category": 0,
@@ -14613,7 +16110,7 @@
       "layerSha256": [
         "fd5450fde746a369bd4e65a455e6620e328a9b631d7e61aa50f05331771edc12"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:6627": {
       "category": 0,
@@ -14649,7 +16146,7 @@
       "layerSha256": [
         "4e9987636b07a03def59743d150fb4641d085bacf90c6c094b3cdc802f3839bd"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:6628": {
       "category": 0,
@@ -14685,7 +16182,7 @@
       "layerSha256": [
         "75006bc1020e613abfd1b224c672aaac8878573227b40c73a6f2f5186e7825a3"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:6629": {
       "category": 0,
@@ -14721,7 +16218,7 @@
       "layerSha256": [
         "567cc88fd8e2eea4d81018afcc8519ec2fdf92a1b76af4cbc38f96a9500f32ea"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:6630": {
       "category": 0,
@@ -14757,7 +16254,7 @@
       "layerSha256": [
         "f479643cb32c4e734546d4f4c6768f21ddffa06e0f11805fb01562187dcd06c0"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:6631": {
       "category": 0,
@@ -14789,7 +16286,7 @@
       "layerSha256": [
         "10d9ee9096af89ef3e0375aa28933e026146c17ec08195f1d114628155e52ed1"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:6632": {
       "category": 0,
@@ -14821,7 +16318,7 @@
       "layerSha256": [
         "99be475dada07d89fb8e993bdbacc008906b8370a302eceac2a9182d09dee2b2"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:6633": {
       "category": 0,
@@ -14853,7 +16350,7 @@
       "layerSha256": [
         "e42569b346cb6717903b204978c162c8f5678ca8edd4a48def66aa90e333a8b3"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:6634": {
       "category": 0,
@@ -14885,7 +16382,7 @@
       "layerSha256": [
         "3bd4b94f2daf83c9982e0eb39052d92ec11a207d564b1c8173cdf1cd9c3f94c4"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:6635": {
       "category": 0,
@@ -14917,7 +16414,7 @@
       "layerSha256": [
         "68634bfce880ce6f167018d6bd8c221d2495cf9ec3014dd6f290e76414b75699"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:6636": {
       "category": 0,
@@ -14949,7 +16446,7 @@
       "layerSha256": [
         "17e9b720e16abc9b9c9af9fc234ba5c97dbf5f5a83b306d977d1ec4a70809bcc"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:6637": {
       "category": 0,
@@ -14981,7 +16478,7 @@
       "layerSha256": [
         "db86910697344d96eb2c861814e9dca84bca786263cc9c98520a23e24be728d3"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:6638": {
       "category": 0,
@@ -15013,7 +16510,7 @@
       "layerSha256": [
         "70395a883be88cf6c9c485494d2e0fc2060eddc277fdd8fded8b492bd57e39fb"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:6652": {
       "category": 0,
@@ -15045,7 +16542,7 @@
       "layerSha256": [
         "dfcfa67db0cfbeff65e7348cbe0e562ca62549381c3dbb47c938501b55b0601b"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:6654": {
       "category": 0,
@@ -15077,7 +16574,7 @@
       "layerSha256": [
         "104fe1667bcac8031001ca1e1ba9cb9c4a5e31b1b1ff97f345687db3460b0a14"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:6657": {
       "category": 0,
@@ -15109,7 +16606,373 @@
       "layerSha256": [
         "ecaf6edb8c1f8ef2793be4b7779e7d26f3a9177f77e4905637625b5add1dfd49"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
+    },
+    "0:6898": {
+      "category": 0,
+      "datId": 6898,
+      "w": 64,
+      "h": 64,
+      "frames": 4,
+      "patterns": [
+        1,
+        1,
+        1
+      ],
+      "layers": 2,
+      "sheet": [
+        256,
+        64
+      ],
+      "layout": "column=frame*patternsX+x; row=z*patternsY+y; separate original layers (outfit mask is not recolored)",
+      "displacement": [
+        0,
+        0
+      ],
+      "sourceSpriteIds": [
+        4852,
+        4818,
+        18593,
+        18602,
+        18590,
+        18601,
+        0,
+        0,
+        4857,
+        4818,
+        18593,
+        18602,
+        18590,
+        18601,
+        0,
+        0,
+        4862,
+        4818,
+        18593,
+        18602,
+        18590,
+        18601,
+        0,
+        0,
+        4857,
+        4818,
+        18593,
+        18602,
+        18590,
+        18601,
+        0,
+        0
+      ],
+      "layerSha256": [
+        "7528838a582040836589386504e5bf6d3dbf9adc1a233a6aa40d5fd82a5c7d6f",
+        "d9fd6a205c4510d2b16448d98892f19a72d7f8d661cd691fa41162ea98db6ed8"
+      ],
+      "reason": "animated native item referenced by map or interactive content art"
+    },
+    "0:6907": {
+      "category": 0,
+      "datId": 6907,
+      "w": 64,
+      "h": 64,
+      "frames": 4,
+      "patterns": [
+        1,
+        1,
+        1
+      ],
+      "layers": 2,
+      "sheet": [
+        256,
+        64
+      ],
+      "layout": "column=frame*patternsX+x; row=z*patternsY+y; separate original layers (outfit mask is not recolored)",
+      "displacement": [
+        0,
+        0
+      ],
+      "sourceSpriteIds": [
+        718,
+        18605,
+        558,
+        18604,
+        18606,
+        0,
+        18603,
+        0,
+        718,
+        18605,
+        719,
+        18604,
+        18606,
+        0,
+        18603,
+        0,
+        718,
+        18605,
+        722,
+        18604,
+        18606,
+        0,
+        18603,
+        0,
+        718,
+        18605,
+        719,
+        18604,
+        18606,
+        0,
+        18603,
+        0
+      ],
+      "layerSha256": [
+        "f2638e21e6393ab3e208ed5bd254587c85f79a926dc4e6e202c43ca0cce07fbb",
+        "a2292533aae4a271bc722ee5c52af6eec087cf23370d2699638c1c5fd4a35ce1"
+      ],
+      "reason": "animated native item referenced by map or interactive content art"
+    },
+    "0:6908": {
+      "category": 0,
+      "datId": 6908,
+      "w": 64,
+      "h": 64,
+      "frames": 4,
+      "patterns": [
+        1,
+        1,
+        1
+      ],
+      "layers": 2,
+      "sheet": [
+        256,
+        64
+      ],
+      "layout": "column=frame*patternsX+x; row=z*patternsY+y; separate original layers (outfit mask is not recolored)",
+      "displacement": [
+        0,
+        0
+      ],
+      "sourceSpriteIds": [
+        730,
+        723,
+        727,
+        726,
+        18606,
+        18605,
+        18603,
+        18604,
+        955,
+        731,
+        727,
+        726,
+        18606,
+        18605,
+        18603,
+        18604,
+        958,
+        956,
+        727,
+        726,
+        18606,
+        18605,
+        18603,
+        18604,
+        955,
+        731,
+        727,
+        726,
+        18606,
+        18605,
+        18603,
+        18604
+      ],
+      "layerSha256": [
+        "32cfdcd5b7f77d2d975760e6c36b7444a429c62dcc4a8db0be0797cb38408c44",
+        "692dddec9bbad080fd3ee7ecffee39f1f5302648d33b260f223a52a26e5d2529"
+      ],
+      "reason": "animated native item referenced by map or interactive content art"
+    },
+    "0:7040": {
+      "category": 0,
+      "datId": 7040,
+      "w": 64,
+      "h": 64,
+      "frames": 4,
+      "patterns": [
+        1,
+        1,
+        1
+      ],
+      "layers": 2,
+      "sheet": [
+        256,
+        64
+      ],
+      "layout": "column=frame*patternsX+x; row=z*patternsY+y; separate original layers (outfit mask is not recolored)",
+      "displacement": [
+        0,
+        0
+      ],
+      "sourceSpriteIds": [
+        4852,
+        4818,
+        18328,
+        18327,
+        18876,
+        18877,
+        0,
+        0,
+        4857,
+        4818,
+        18328,
+        18327,
+        18876,
+        18877,
+        0,
+        0,
+        4862,
+        4818,
+        18328,
+        18327,
+        18876,
+        18877,
+        0,
+        0,
+        4857,
+        4818,
+        18328,
+        18327,
+        18876,
+        18877,
+        0,
+        0
+      ],
+      "layerSha256": [
+        "e1aacd507d5a80f5f96d34490b9bdc5c6d0a134633c13a8a8efe8d48caab55c3",
+        "a0e732a11de1983c1215788e08b095145ea61b1696192bdf9444ebda0c443e8d"
+      ],
+      "reason": "animated native item referenced by map or interactive content art"
+    },
+    "0:7049": {
+      "category": 0,
+      "datId": 7049,
+      "w": 64,
+      "h": 64,
+      "frames": 4,
+      "patterns": [
+        1,
+        1,
+        1
+      ],
+      "layers": 2,
+      "sheet": [
+        256,
+        64
+      ],
+      "layout": "column=frame*patternsX+x; row=z*patternsY+y; separate original layers (outfit mask is not recolored)",
+      "displacement": [
+        0,
+        0
+      ],
+      "sourceSpriteIds": [
+        718,
+        18325,
+        558,
+        18326,
+        18878,
+        0,
+        18879,
+        0,
+        718,
+        18325,
+        719,
+        18326,
+        18878,
+        0,
+        18879,
+        0,
+        718,
+        18325,
+        722,
+        18326,
+        18878,
+        0,
+        18879,
+        0,
+        718,
+        18325,
+        719,
+        18326,
+        18878,
+        0,
+        18879,
+        0
+      ],
+      "layerSha256": [
+        "781a42babe22b4d708af54146a10246b5e2aa8c12d9043aca43daaa2d8fe5790",
+        "fba39098ab407d70dcc9a0800eb6e5a086d9b550d25a0f24c0d12e7e6e2a92cc"
+      ],
+      "reason": "animated native item referenced by map or interactive content art"
+    },
+    "0:7050": {
+      "category": 0,
+      "datId": 7050,
+      "w": 64,
+      "h": 64,
+      "frames": 4,
+      "patterns": [
+        1,
+        1,
+        1
+      ],
+      "layers": 2,
+      "sheet": [
+        256,
+        64
+      ],
+      "layout": "column=frame*patternsX+x; row=z*patternsY+y; separate original layers (outfit mask is not recolored)",
+      "displacement": [
+        0,
+        0
+      ],
+      "sourceSpriteIds": [
+        730,
+        723,
+        727,
+        726,
+        18878,
+        18325,
+        18879,
+        18326,
+        955,
+        731,
+        727,
+        726,
+        18878,
+        18325,
+        18879,
+        18326,
+        958,
+        956,
+        727,
+        726,
+        18878,
+        18325,
+        18879,
+        18326,
+        955,
+        731,
+        727,
+        726,
+        18878,
+        18325,
+        18879,
+        18326
+      ],
+      "layerSha256": [
+        "32cfdcd5b7f77d2d975760e6c36b7444a429c62dcc4a8db0be0797cb38408c44",
+        "5d26aaff4940d5192e1c525c269b0881421a77c7fa215a8d98f2441323cf6860"
+      ],
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:7856": {
       "category": 0,
@@ -15143,7 +17006,7 @@
       "layerSha256": [
         "1ab383af23e5d74c63ea45b0bdeff30679352b449c8b7be86d59d31153e21114"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:7857": {
       "category": 0,
@@ -15177,7 +17040,7 @@
       "layerSha256": [
         "66638e6e646b18112da5c0a9152d62b18d6b759aea2065a893a5380d1bff4f55"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:7858": {
       "category": 0,
@@ -15208,7 +17071,7 @@
       "layerSha256": [
         "88ab99378070e1a31ec486cf6bea31536d5e59e1845ca8cd7e8b0feaa082b58e"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:9858": {
       "category": 0,
@@ -15240,7 +17103,7 @@
       "layerSha256": [
         "e9a061649cbd7a57ac24703c118b2487dc0399de96044b5ce16b3680bee01ceb"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:9869": {
       "category": 0,
@@ -15280,7 +17143,7 @@
       "layerSha256": [
         "534584e211415ae8100805410a73aa73eed65d9441c5b14d13162abe03762d0f"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:9870": {
       "category": 0,
@@ -15316,7 +17179,7 @@
       "layerSha256": [
         "7932241f7d3f7bd1d90cc3b7fea1205ef33b0da4c662cd0f8e89b2e1b91c685f"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:9921": {
       "category": 0,
@@ -15346,7 +17209,7 @@
       "layerSha256": [
         "5ea3d542866758cd267e630b36c00bc86d99bfc1ba9afbd5256bce07b0520ed0"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:9922": {
       "category": 0,
@@ -15376,7 +17239,7 @@
       "layerSha256": [
         "2a7ffec20ea266f298dd8c50f8c4808b839e42bbf15bc93998f47f35e5b4a03f"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:9924": {
       "category": 0,
@@ -15406,7 +17269,7 @@
       "layerSha256": [
         "9f4e65fb9e4354aadce4c4ff556056fe3a9f767970939f91caf9be1fd33dd5bf"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:9925": {
       "category": 0,
@@ -15436,7 +17299,7 @@
       "layerSha256": [
         "b7e1db148d1bb33e8222aaa7fd81d882e3f5c9bd5c6b7cb896c70c4962f53598"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:9926": {
       "category": 0,
@@ -15466,7 +17329,7 @@
       "layerSha256": [
         "d88b4d2e9468647ff2f199a92e204ffea7b6de9c0648dd4daafdc1a75ab13a67"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:9927": {
       "category": 0,
@@ -15496,7 +17359,7 @@
       "layerSha256": [
         "20e50189201f79e0c26bce353e47b2d362afa9979dbb9dae81d527a293f5298c"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:9933": {
       "category": 0,
@@ -16165,7 +18028,7 @@
         "bdf3458d260a6d52420b2a4dd1c6a970e7641cd827c005cb3d374523b5de9ec5",
         "4f51d3bae6f2b7412e8d73711f34d95bd3c7c126703ebe8526c44594d204fa67"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:9934": {
       "category": 0,
@@ -16594,7 +18457,7 @@
         "83966779d8149cac6d9e31da8964efd2ab1c2db7839b38c441b825a800670341",
         "c59ca22222fe4a6aa3b27588da6d12529b16393e77ee2aedfbc95f924d650137"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:10057": {
       "category": 0,
@@ -16630,7 +18493,7 @@
       "layerSha256": [
         "c6f0b5737fedd0fab3fe50b21e1361a602f6389da4c65353e1f6b08d2b351f32"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:10058": {
       "category": 0,
@@ -16660,7 +18523,7 @@
       "layerSha256": [
         "df5088004b3bf4cb67fcbc91aa9902df9bcb4b30e407435993af0f41fe4462bd"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:10061": {
       "category": 0,
@@ -16728,7 +18591,7 @@
       "layerSha256": [
         "8c3d29e12453cffc89f77dcf24382a187018a8f25194cd1af860a4f443384c43"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:10129": {
       "category": 0,
@@ -16808,7 +18671,7 @@
       "layerSha256": [
         "28c47f6f5ab1779ab17e71346309673bea85c6b8be7a974f18cc6f903e885e8d"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:10153": {
       "category": 0,
@@ -16838,7 +18701,7 @@
       "layerSha256": [
         "33af1acf662cafba1060992da1c5b50d54a517311c5068d44433e0404daba166"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:10156": {
       "category": 0,
@@ -16874,7 +18737,7 @@
       "layerSha256": [
         "79baec339246f835b1472d1f69fe4f9e5edd0aabf5e09e23142b6baf6a7baef0"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:10163": {
       "category": 0,
@@ -16952,7 +18815,7 @@
       "layerSha256": [
         "7c600d6e88297c49ebd70590f2eeb5bc4bf3c8147344a87e18f382b0c7093d22"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:10177": {
       "category": 0,
@@ -17000,7 +18863,7 @@
       "layerSha256": [
         "60efa92bcac380cda3c139144530cbdb559b13cdf6d8603686bcd733be149063"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     },
     "0:10248": {
       "category": 0,
@@ -17037,7 +18900,7 @@
       "layerSha256": [
         "e6e121b017586fc41434ebf802790e9af14595fc4ec605ffb65b8e2e71dd9620"
       ],
-      "reason": "animated native item actually referenced by full-map art"
+      "reason": "animated native item referenced by map or interactive content art"
     }
   },
   "missing": [],
@@ -17067,11 +18930,11 @@
       "entries": 75
     },
     "items": {
-      "file": "items.c4546c11efd5.json.gz.b64",
-      "bytes": 1820820,
-      "sha256": "c4546c11efd50886247dfb5dba6a04958ece54d743508530b1f7cde68907351b",
-      "decodedSha256": "aa44979dee264ec02be5f7351c50bb5b490960266843ce1d0c080515c6c31878",
-      "entries": 223
+      "file": "items.39a5557a42b0.json.gz.b64",
+      "bytes": 2016064,
+      "sha256": "39a5557a42b012e3f297a140bbfc41333e9e4699f44511f1ed52ec6a8b53e6aa",
+      "decodedSha256": "07fe86fabf883685f6c8d211d8f531ccb256508dc113a672866897ef4d4c05ef",
+      "entries": 258
     }
   },
   "projectileCalls": [
@@ -17673,7 +19536,7 @@
     },
     "items": {
       "file": "items-preview.png",
-      "sha256": "4b25dc4692d44d251dc5f27582de722c34b5f03b09e093298a212d130bca4ff2",
+      "sha256": "496c699a3a5f4de077eed3ebd3b88047fe3cc0d7b26fb082d19b261f980fc4ee",
       "frame": 0,
       "pattern": [
         0,
@@ -17686,9 +19549,13 @@
   "counts": {
     "projectiles": 37,
     "outfits": 75,
-    "animatedMapItems": 223,
+    "animatedMapItems": 258,
     "missing": 0,
     "literalProjectileCalls": 87,
     "nonliteralProjectileCalls": 0
+  },
+  "animationPolicy": {
+    "file": "animation-policy.json",
+    "sha256": "ec53f7fab1c9eabae538a4b2385b1cd3411b666406d2353b530221837439a286"
   }
 }
