@@ -2,6 +2,12 @@
 
 Repo `ronvotri/BBTK`, branch main, Cloudflare project `bbtk-web`, URL https://bbtk-web.pages.dev/. Thư mục nguồn game cũ `D:/3rd bbtk lvl` chỉ đọc; không sửa client online. Chủ dự án đã cho phép push source/assets công khai và deploy bằng tài khoản ronvotri Primary; không lưu token trong code.
 
+## Bàn giao toàn bộ sang Codex — 2026-12-01
+
+**Checkpoint đã xác minh:** v0.1.23, commit gameplay `f76cfe97ac550c10883a1fd7527f00b4a800705f`, [CI #41](https://github.com/ronvotri/BBTK/actions/runs/46623295683) (build job 142558363660, deploy job 142561194790). npm test, Chromium browser suite, upload artifact và Cloudflare deploy đều success. 209/264 quy tắc có mapping (156 manual, 41 strict direct, 12 strict area), còn 55; 180/212 active names có mapping, 248 learnset names; 150/150 ordinary-species balance trials. 91 timed damage, 67 timed area, 14 moving area, 20 multi-hit, 15 reviewed support, 11 status-only, 6 target-centered, 3 composite. 75 projectile-pending và 76 helper-pending là số quy tắc có hạng mục còn thiếu, không phải số asset độc nhất. **Đây không phải 79,2% gameplay parity.**
+
+Chủ dự án chuyển từ Cloud sang Codex local để tiếp tục cả gameplay và asset. Xem [CODEX-NEXT.md](CODEX-NEXT.md) là kế hoạch hiện hành, [CODEX-ASSET-HANDOFF.md](CODEX-ASSET-HANDOFF.md) cho nhánh nhập asset độc lập. Các mục "Cloud continues gameplay" hoặc "expected209 pending CI" trong lịch sử checkpoint không còn là trạng thái hiện tại. Không cần làm lại v0.1.23. Đọc trạng thái git thật trước khi sửa, không reset work local. Không thay đổi version chỉ vì commit bàn giao tài liệu.
+
 ## Runtime
 
 Không có server nền hoặc account. Core JS + Fengari cho hội thoại NPC cục bộ. Save schema1/key `pokebbtk-standalone-v001`, JSON cũ giữ nguyên. Auto không được khởi động từ save. Giữ KO-first catch, PC overflow sáu con, walking250ms/tám hướng, Other là ô7, sáu quick items. UI theo hệ nền trắng, map70%, auto trên Other/hamburger ngoài minimap.
