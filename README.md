@@ -1,6 +1,12 @@
-# Bửu Bối Thần Kỳ — Web offline 0.1.26
+# Bửu Bối Thần Kỳ — Web offline 0.1.27
 
 Chơi tại https://bbtk-web.pages.dev/. Bản chơi đơn xử lý hoàn toàn trong trình duyệt, không cần server game hoặc tài khoản. Sau lần tải đầu, website lưu bộ game để mở lại khi mất mạng; bản ZIP cũng mở bằng `index.html`. Save v1 và file JSON cũ tiếp tục dùng được.
+
+## Bản 0.1.27 — hỗ trợ và phá miễn nhiễm
+
+- Protection tăng phòng thủ7 giây,15 giây khi dùng Focus; dùng hiệu ứng gốc. Emergency Call giải trạng thái đúng nhóm storage, giữ nguyên cooldown chiêu và trạng thái không liên quan.
+- Follow Me câm lặng các đối thủ hợp lệ5 giây, giữ target và bảo vệ Shiny ngoài mục tiêu. Dark Accurate có5 giây để phá miễn nhiễm cho đúng một đòn trúng, áp dụng cả basic và chiêu nhiều hit; không xóa miễn nhiễm vĩnh viễn.
+- Mapping222/264, còn42, active193/212. Charm vẫn thiếu helper trong bộ nguồn hiện có. Xem [bằng chứng và điều chỉnh offline](docs/SOURCE-SUPPORT.md).
 
 ## Bản 0.1.26 — Seed Bomb, Water Sport và Rain Dance
 

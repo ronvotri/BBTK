@@ -134,6 +134,10 @@
   return [[cx,cy],[size+1-cy,cx],[cx,size+1-cy],[cy,cx]][dir]||[cx,cy];
  };
  const reviewedFX=Object.freeze({
+  protection:{supportBuffs:{defense:.25},supportSeconds:7,supportFocusSeconds:15,supportAreaEffect:25,caster:180,supportRepeat:true,forceKind:'support'},
+  emergencycall:{sourceCleanse:['sleep','slow','confusion','fear','burn','poison','seed','root'],supportAreaEffect:24,forceKind:'support'},
+  followme:{sourceFollow:true,supportSeconds:5,supportVisualSeconds:4,caster:192,forceKind:'support'},
+  darkaccurate:{supportBuffs:{immuneBreak:1},supportSeconds:5,caster:126,forceKind:'support'},
   seedbomb:{timed:{pattern:'snapshot',mode:'seed',element:'grass',art:176,impact:null,extraEffects:[176]},sourceElement:'grass',forceKind:'damage',projectile:0,projectileReviewed:true},
   watersport:{timed:{pattern:'snapshot',mode:'sport',element:'water',art:173,impact:174,extraEffects:[173,174]},sourceElement:'water',forceKind:'damage',projectile:1,projectileReviewed:true},
   raindance:{...moving([phase(0,'area_3x3',null,'water',1)],{rain:true,repeat:true,extraEffects:[166]}),sourceElement:'water',forceKind:'damage',projectile:1,projectileReviewed:true},
@@ -456,17 +460,19 @@
  // All immediate and timed impacts share the existing offline balance formula.
  W.prototype.balancedMoveAmount=function(move,opponent,primary=true){
   const member=this.team[this.active],rule=move.balance||recipe(move),s=this.form(),special=(move.distance||1)>1||/beam|flame|pulse|psychic|blast|thunder|surf|wave/.test(norm(move.move)),atk=special?s.spatk||s.atk:s.atk;
-   const defender=this.catalog[opponent.name],mult=effectiveness(move.type,defender),stab=[s.type1,s.type2].includes(move.type)?1.15:1,buff=this.supportBuff?.index===this.active&&this.supportBuff.remaining>0&&this.supportBuff.kind==='attack'?1.2:1;
+   const defender=this.catalog[opponent.name],mult=this.sourceDamageMultiplier(move.type,defender),stab=[s.type1,s.type2].includes(move.type)?1.15:1,buff=this.supportBuff?.index===this.active&&this.supportBuff.remaining>0&&this.supportBuff.kind==='attack'?1.2:1;
    const base=(atk*.13+member.level*.18+rule.power-(special?defender.spdef||defender.def:defender.def)*.055)*(move.kind==='control'?.38:1),amount=mult===0?0:clamp(Math.round(base*stab*Math.min(3,mult)*buff*(1+this.sourceBuffValue('attack'))*(1+(move.sourceFocus||0))*(1+(member.boost||0)*.004)*(primary?1:.65)),3,72);
    const status=this.actorStatuses(this.pet),enemyStatus=this.actorStatuses(opponent),weather=this.supportBuff?.remaining>0&&this.supportBuff.index===this.active&&((this.supportBuff.kind==='sun'&&move.type==='fire')||(this.supportBuff.kind==='rain'&&move.type==='water'))?1.2:1,adjusted=Math.round(amount*weather*(['weaken','blind','confusion'].some(k=>status[k]?.remaining>0)?.75:1)*(enemyStatus.exposed?.remaining>0?1.2:1));return adjusted;
  };
+ W.prototype.sourceDamageMultiplier=function(type,defender){const raw=effectiveness(type,defender);return raw===0&&this.sourceBuffValue('immuneBreak')>0?1:raw;};
+ W.prototype.consumeSourceImmunityBreak=function(type,defender,landed){if(landed>0&&effectiveness(type,defender)===0&&this.sourceBuffValue('immuneBreak')>0)delete this.sourceBuffBank().values.immuneBreak;};
  W.prototype.hitBalancedMove=function(move,opponent,primary=true,budget=null,rollStatus=true){
   if(!opponent.alive)return 0;
-  const rule=move.balance||recipe(move),mult=effectiveness(move.type,this.catalog[opponent.name]),amount=budget??this.balancedMoveAmount(move,opponent,primary),before=opponent.hp;
+  const rule=move.balance||recipe(move),mult=this.sourceDamageMultiplier(move.type,this.catalog[opponent.name]),amount=budget??this.balancedMoveAmount(move,opponent,primary),before=opponent.hp;
   if(amount>0&&mult!==0)this.damage(opponent,amount,move.type);
   else if(mult===0&&rollStatus)this.popups.push({...opponent,text:'Miễn nhiễm',born:this.clock,until:this.clock+800,color:'#bbc8d3'});
   if(opponent.alive&&rollStatus&&rule.status&&this.random()<rule.chance&&mult!==0)this.applyStatus(opponent,rule.status,['poison','burn','seed','weaken','exposed','blind'].includes(rule.status)?6000:3000);
-  return before-opponent.hp;
+  const landed=before-opponent.hp;this.consumeSourceImmunityBreak(move.type,this.catalog[opponent.name],landed);return landed;
  };
  // A timeline is transient and owns a snapshot of its launch position, not a
  // target coordinate that can follow an enemy. No browser timers or save fields.
@@ -815,13 +821,13 @@
   if(!b)b=this._sourceBuffs={pet:this.pet,member:this.team[this.active],form:this.form().key,z:this.pet.z,values:{},visuals:{}};
   const until=this.clock+spec.supportSeconds*1000;
   for(const [kind,value]of Object.entries(spec.supportBuffs))b.values[kind]={value,until};
-  if(spec.supportRepeat&&spec.caster!==undefined)b.visuals[spec.caster]={until,next:this.clock+1000};
+  if(spec.supportRepeat&&spec.caster!==undefined)b.visuals[spec.caster]={until,next:this.clock+1000,kinds:Object.keys(spec.supportBuffs)};
  };
  W.prototype.tickSourceBuffs=function(){
   const b=this.sourceBuffBank();if(!b)return;
   for(const [k,v]of Object.entries(b.values))if(v.until<=this.clock)delete b.values[k];
   for(const [id,v]of Object.entries(b.visuals)){
-   if(v.until<=this.clock)delete b.visuals[id];
+   if(v.until<=this.clock||v.kinds&&!v.kinds.some(k=>this.sourceBuffValue(k)>0))delete b.visuals[id];
    else if(v.next<=this.clock){this.sequenceEffect(Number(id),this.pet);v.next+=1000;}
   }
   if(!Object.keys(b.values).length)this._sourceBuffs=null;
@@ -904,6 +910,27 @@
   if(landed>0&&rule.heal)this.healSourceActor(caster,focused?rule.focusHeal:rule.heal);
   return landed;
  };
+ W.prototype.sourceSupportArea=function(effect){
+  for(const [dx,dy]of root.BBTKContent.areaOffsets(movingMatrices.area_3x3,false,0,64)){const p={x:this.pet.x+dx,y:this.pet.y+dy,z:this.pet.z};if(this.distance(this.player,p)<=12&&this.lineOfSight(this.pet,p))this.sequenceEffect(effect,p);}
+ };
+ W.prototype.sourceEmergency=function(spec){
+  const statuses=this.actorStatuses(this.pet);for(const name of spec.sourceCleanse)delete statuses[name];const bank=this.sourceBuffBank();if(bank)delete bank.values.attack;
+  this.sourceSupportArea(spec.supportAreaEffect);return true;
+ };
+ W.prototype.sourceFollowMe=function(spec){
+  if(this.safe(this.player)||this.safe(this.pet))return false;
+  const primary=this.target,actors=[primary,...this.wild.filter(a=>a!==primary)],chosen=[];
+  for(const actor of actors){if(chosen.length>=8)break;if(!actor?.alive||!this.wild.includes(actor)||actor.z!==this.pet.z||this.distance(this.pet,actor)>4||this.safe(actor)||!this.lineOfSight(this.pet,actor)||this.isShiny(actor)&&actor!==primary||primary&&(!!actor.gym!==!!primary.gym||!!actor.arena!==!!primary.arena||!!actor.campaign!==!!primary.campaign)||!primary&&(actor.gym||actor.arena||actor.campaign)||(this._farmSelectedId||this.autoAttack)&&this.inFarmView&&!this.inFarmView(actor))continue;
+   if((this.actorStatuses(actor).silence?.remaining||0)>=spec.supportSeconds*1000)continue;this.applyStatus(actor,'silence',spec.supportSeconds*1000);chosen.push({actor,status:this.actorStatuses(actor).silence});
+  }
+  this._sourceFollow={pet:this.pet,member:this.team[this.active],form:this.form().key,z:this.pet.z,until:this.clock+spec.supportSeconds*1000,visualUntil:this.clock+spec.supportVisualSeconds*1000,next:this.clock+1000,chosen};this.sequenceEffect(spec.caster,this.pet);return true;
+ };
+ W.prototype.tickSourceFollow=function(){
+  const e=this._sourceFollow;if(!e)return;
+  const valid=this.summoned&&this.pet===e.pet&&this.team[this.active]===e.member&&e.member.hp>0&&this.form().key===e.form&&this.pet.z===e.z&&this.player.z===e.z&&!this.travelState()&&e.until>this.clock;
+  if(!valid){for(const r of e.chosen){const statuses=this.actorStatuses(r.actor);if(statuses.silence===r.status)delete statuses.silence;}this._sourceFollow=null;return;}
+  if(this.clock<e.visualUntil&&this.clock>=e.next){this.sequenceEffect(192,this.pet);e.next+=1000;}
+ };
  const cast=W.prototype.cast,perform=W.prototype.performCast;
  W.prototype.cast=function(slot){
   if(!this.data.content)return cast.call(this,slot);const member=this.team[this.active],move=this.activeMoves()[slot];
@@ -911,10 +938,12 @@
   if(move.kind==='support'||sourceSpec(move)?.supportBuffs){
    if(member.level<move.lvl||this.cooldownLeft(slot)>0)return false;
    const reviewed=sourceSpec(move);
-   if(reviewed?.selfStatusArea&&(this.safe(this.player)||this.safe(this.pet)))return false;
+   if((reviewed?.selfStatusArea||reviewed?.sourceFollow)&&(this.safe(this.player)||this.safe(this.pet)))return false;
    this.cooldowns=this.combatBank();this.cooldowns[move.index]=this.clock+move.cd*1000;this.castReadyAt=this.clock+450;this.beginActorAction(this.pet,move,650);
+   if(reviewed?.sourceCleanse){this.sourceEmergency(reviewed);this.message(move.move+' · giải trạng thái.');return true;}
+   if(reviewed?.sourceFollow){this.sourceFollowMe(reviewed);this.message(move.move+' · thu hút và câm lặng trong 5 giây.');return true;}
    if(reviewed?.heal){this.sourceHeal(move);this.message(move.move+' · hồi phục.');return true;}
-   if(reviewed?.supportBuffs){this.setSourceBuffs(reviewed);this.playMoveEffect(move,this.pet);this.message(move.move+' · hiệu lực '+reviewed.supportSeconds+' giây.');return true;}
+   if(reviewed?.supportBuffs){let adjusted=reviewed;if(reviewed.supportFocusSeconds&&this.sourceBuffValue('focus')>0){delete this.sourceBuffBank().values.focus;adjusted={...reviewed,supportSeconds:reviewed.supportFocusSeconds};}this.setSourceBuffs(adjusted);if(reviewed.supportAreaEffect!==undefined)this.sourceSupportArea(reviewed.supportAreaEffect);this.playMoveEffect(move,this.pet);this.message(move.move+' · hiệu lực '+adjusted.supportSeconds+' giây.');return true;}
    if(reviewed?.selfStatusArea){this.applySourceStatusArea(move,this.target?.alive?this.target:null);this.message(move.move+' · câm lặng theo vùng.');return true;}
    const name=norm(move.move),heal=/recover|rest|softboiled|synthesis|roost|healarea/.test(name),kind=/swords|focus|growth|meditate|calmmind/.test(name)?'attack':/reflect|mirror/.test(name)?'reflect':/sunnyday/.test(name)?'sun':/raindance/.test(name)?'rain':'guard';
    if(heal)member.hp=Math.min(100,member.hp+20);else if(name!=='splash'){this.supportBuff={index:this.active,remaining:8000,kind};if(kind==='guard'||kind==='reflect'){this.guardUntil=this.clock+8000;this.guardMember=this.active;}}
@@ -952,13 +981,13 @@
   if(rule.drain)member.hp=Math.min(100,member.hp+Math.max(1,inflicted*.35));if(rule.recoil)member.hp=Math.max(1,member.hp-Math.max(2,inflicted*.15));if(rule.selfDestruct){member.hp=0;this.summoned=false;this.cancelTarget();}
   this.message(move.move+' · '+Math.round(inflicted)+' HP'+(rule.status?' · '+rule.status:''));return true;
  };
- const balancedDamage=W.prototype.damage;W.prototype.damage=function(target,amount,type){const alive=target?.alive,member=this.team[this.active];if(type==='basic'){const status=this.actorStatuses(this.pet);amount=Math.round(amount*Math.min(3,effectiveness('normal',this.catalog[target.name]))*(['weaken','blind','confusion'].some(k=>status[k]?.remaining>0)?.75:1)*(1+this.sourceBuffValue('attack')));type='normal';if(amount===0)return;}balancedDamage.call(this,target,amount,type);if(this.data.content&&alive&&!target.alive&&!target.gym){const shared=Math.max(1,Math.round((8+(target.level||1)*2+(this.catalog[target.name]?.hp||40)*.1)*.2));for(const other of this.team)if(other!==member&&other.hp>0&&other.level<100){other.xp=(other.xp||0)+shared;while(other.level<100&&other.xp>=other.level*20){other.xp-=other.level*20;other.level++;}}const extra=Math.max(0,Math.round(8+(target.level||1)*2+(this.catalog[target.name]?.hp||40)*.1)-20);member.xp+=extra;while(member.level<100&&member.xp>=member.level*20){member.xp-=member.level*20;member.level++;this.message(this.form().name+' lên cấp '+member.level+'!');}member.level=Math.min(100,member.level);if(member.level===100)member.xp=0;}};
+ const balancedDamage=W.prototype.damage;W.prototype.damage=function(target,amount,type){const alive=target?.alive,member=this.team[this.active],beforeHp=target?.hp,sourceBasic=type==='basic';if(type==='basic'){const status=this.actorStatuses(this.pet);amount=Math.round(amount*Math.min(3,this.sourceDamageMultiplier('normal',this.catalog[target.name]))*(['weaken','blind','confusion'].some(k=>status[k]?.remaining>0)?.75:1)*(1+this.sourceBuffValue('attack')));type='normal';if(amount===0)return;}balancedDamage.call(this,target,amount,type);if(sourceBasic)this.consumeSourceImmunityBreak('normal',this.catalog[target.name],beforeHp-target.hp);if(this.data.content&&alive&&!target.alive&&!target.gym){const shared=Math.max(1,Math.round((8+(target.level||1)*2+(this.catalog[target.name]?.hp||40)*.1)*.2));for(const other of this.team)if(other!==member&&other.hp>0&&other.level<100){other.xp=(other.xp||0)+shared;while(other.level<100&&other.xp>=other.level*20){other.xp-=other.level*20;other.level++;}}const extra=Math.max(0,Math.round(8+(target.level||1)*2+(this.catalog[target.name]?.hp||40)*.1)-20);member.xp+=extra;while(member.level<100&&member.xp>=member.level*20){member.xp-=member.level*20;member.level++;this.message(this.form().name+' lên cấp '+member.level+'!');}member.level=Math.min(100,member.level);if(member.level===100)member.xp=0;}};
  const step=W.prototype.stepActor;W.prototype.stepActor=function(actor,path){if(this.data.content&&this.statusBlocked(actor,'move'))return false;const ok=step.call(this,actor,path);if(ok&&this.data.content&&actor===this.pet){const speed=this.sourceBuffValue('speed'),slow=this.actorStatuses(actor).slow?.remaining>0?.30:0;if(speed||slow){actor.stepDuration*=1-speed+slow;this.nextPetStep=this.clock+actor.stepDuration;}}else if(ok&&this.data.content&&this.actorStatuses(actor).slow?.remaining>0){actor.stepDuration*=1.3;actor.stepAt=Math.max(actor.stepAt||0,this.clock+actor.stepDuration);}return ok;};
  const pet=W.prototype.tickPet;W.prototype.tickPet=function(){if(this.data.content&&(this.team[this.active].hp<=0||this.statusBlocked(this.pet)))return;return pet.call(this);};
  const tick=W.prototype.tick;
  W.prototype.tick=function(ms){
   if(!this.data.content)return tick.call(this,ms);if(this.autoAttack&&this.detectShiny()){this.autoAttack=false;this.cancelTarget();this.message('Phát hiện Shiny! Đã dừng tự đánh để bạn xử lý.');}const dt=clamp(ms,0,250),member=this.team[this.active],before=member.hp;
-  this.tickSourceRests();
+  this.tickSourceRests();this.tickSourceFollow();
   if(this.supportBuff)this.supportBuff.remaining=Math.max(0,this.supportBuff.remaining-dt);
   for(const actor of [this.pet,...this.wild.filter(w=>w.alive&&this.distance(this.player,w)<22)]){
    const statuses=this.actorStatuses(actor);for(const [kind,status]of Object.entries(statuses)){
