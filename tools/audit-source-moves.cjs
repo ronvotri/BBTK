@@ -27,7 +27,7 @@ fs.writeFileSync(path.join(dirs,'source-move-samples.txt'),JSON.stringify(helper
 console.log('SOURCE_MOVE_AUDIT '+JSON.stringify(stats));
 console.log('SOURCE_HELPERS '+JSON.stringify(helpers));
 for(const name of ['lib/area function.lua','lib/doDamageElement.lua','lib/move effect.lua']){const script=c.scripts[name];if(script)console.log('SOURCE_AREA_HELPER '+name+'\n'+script.slice(0,14000));}
-const areaFiles=Object.entries(c.scripts).filter(([name,script])=>name.startsWith('lib/')&&/\barea_(?:3x3|2x2|wave|T|3_dir)\s*=/.test(script));
+const areaFiles=Object.entries(c.scripts).filter(([name,script])=>(name.startsWith('lib/')||name===file)&&/\barea_(?:3x3|2x2|wave|T|3_dir)\s*=/.test(script));
 for(const [name,script] of areaFiles){const matches=[...script.matchAll(/\b(area_(?:3x3|2x2|wave|T|3_dir))\s*=\s*(\{[\s\S]{0,2000}?\}\s*\})/g)];for(const m of matches)console.log('SOURCE_AREA_MATRIX '+name+' '+m[0]);}
 for(const r of sampleRows)console.log('SOURCE_MOVE '+r.name+' lines '+r.startLine+'-'+r.endLine+'\n'+r.block.slice(0,1800));
 assert(rows.length>=200&&sampleRows.some(r=>r.name==='absorb')&&sampleRows.some(r=>r.name==='thunder shock'),'Expected starter source blocks not found');
