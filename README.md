@@ -1,6 +1,12 @@
-# Bửu Bối Thần Kỳ — Web offline 0.1.8
+# Bửu Bối Thần Kỳ — Web offline 0.1.9
 
 Chơi tại https://bbtk-web.pages.dev/. Bản chơi đơn xử lý hoàn toàn trong trình duyệt, không cần server game hoặc tài khoản. Sau lần tải đầu, website lưu bộ game để mở lại khi mất mạng; bản ZIP cũng mở bằng `index.html`. Save v1 và file JSON cũ tiếp tục dùng được.
+
+## Bản 0.1.9 — đợt sát thương theo thời gian
+
+- Gust: đúng lịch 7 ô liên tiếp, mỗi ô cách 200ms, hiệu ứng171 ở ô lẻ; kiểm tra mục tiêu còn đứng ở ô đó khi luồng gió tới. Không trừ máu ngay trên đích rồi chỉ phát animation. Áp dụng cả Pokémon đồng hành và hoang dã.
+- Timeline theo world clock, giới hạn64 chuỗi (dành một cho người chơi), một chuỗi mỗi caster. Hủy khi đổi/thu/KO, chuyển tầng, vào khu an toàn, rời encounter hoặc auto bị dừng. Giữ LOS, phạm vi, shiny, tối đa8 mục tiêu và một lần trúng mỗi đối thủ trong một luồng gió để cân bằng offline; không đổi công thức/cooldown/save.
+- CI tạo `test-results/source-delayed-moves.txt` cho toàn bộ khối có addEvent và chỉ mục tên/dòng/call để phục dựng nhóm kế tiếp. Chỉ Gust đã chuyển sát thương theo thời gian; các timeline khác chưa được suy đoán tự động, sprite đường đạn vẫn chờ nguồn.
 
 ## Bản 0.1.8 — vùng sát thương theo ma trận nguồn
 

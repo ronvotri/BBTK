@@ -92,6 +92,54 @@ const reasons={};for(const r of inventory)if(r.kind==='pending')reasons[r.reason
 const reportDir=path.resolve(__dirname,'../test-results');fs.mkdirSync(reportDir,{recursive:true});fs.writeFileSync(path.join(reportDir,'move-visual-coverage.json'),JSON.stringify({counts,reasons,rows:inventory},null,2));
 console.log('MOVE_VISUAL_COVERAGE '+JSON.stringify({counts,reasons,additional:compiledRows.filter(r=>!r.plan.area).map(r=>r.name),areaNames:areaRows.map(r=>r.name)}));
 console.log('PASS strict source visual compiler on all original rule names; unknown calls and geometry stay pending');
+// Actual timed Gust: source 7 cells, 200 ms per cell, odd-cell art only.
+// Freeze unrelated AI/basic movement so assertions measure the spell, not other attacks.
+function timedFixture(){
+ const w=fixture('butterfree');w.team[0].level=100;w.tick(1);w.pet={...caster};w.nextBasic=w.nextPetStep=Infinity;
+ const primary=w.wild[0];Object.assign(primary,{x:13,y:10,z:7,hp:1000,maxHp:1000,alive:true,peaceful:true});
+ const add=(x,y,extra={})=>{const a=w.spawnLocal('rattata',20,{x,y,z:7},{peaceful:true,...extra});assert(a);Object.assign(a,{hp:1000,maxHp:1000});return a;};
+ const second=add(14,10),third=add(15,10),off=add(13,11),shiny=add(16,10,{shiny:true}),blocked=add(18,10);
+ w.data.tiles[key(17,10,7)]={walk:false,solid:true,art:['0:106:0:0']};
+ for(const actor of w.wild){actor.wanderAt=actor.nextSkillAt=actor.stepAt=Infinity;actor.attackAt=0;}
+ w.random=()=>.5;const slot=w.activeMoves().findIndex(m=>m.move.toLowerCase()==='gust');
+ assert(slot>=0,'Butterfree Gust missing from active profile');w.selectTarget(primary.id);
+ return {w,primary,second,third,off,shiny,blocked,slot};
+}
+for(const [dir,[dx,dy]] of [[0,-1],[1,0],[0,1],[-1,0]].entries())assert.deepEqual(BBTKBalance.sourceTimedPlan(sampleMove('Gust'),{...caster,dir}),Array.from({length:7},(_,i)=>({x:12+dx*(i+1),y:10+dy*(i+1),z:7,delay:i*200,effect:i%2===0?171:null})));
+{
+ const {w,primary,second,third,off,shiny,blocked,slot}=timedFixture();const start=w.clock;
+ assert(w.cast(slot));assert(primary.hp<1000);assert.equal(second.hp,1000);assert.equal(third.hp,1000);assert.equal(w._timedMoves.length,1);
+ const cooldown=w.cooldownLeft(slot),firstHP=primary.hp;assert(cooldown>0);
+ w.tick(199);assert.equal(second.hp,1000);w.tick(1);assert(second.hp<1000);assert.equal(third.hp,1000);
+ // Previously hit creatures moving ahead cannot be hit again by the same wave.
+ primary.x=16;primary.shiny=false;w.tick(200);assert(third.hp<1000);assert(w.nativeEffects.some(e=>e.id===171&&e.x===15&&e.born===start+400));
+ // A creature that leaves a cell before the wave arrives dodges it.
+ off.x=17;off.y=11;for(let i=0;i<4;i++)w.tick(200);
+ assert.equal(primary.hp,firstHP);assert.equal(off.hp,1000);assert.equal(shiny.hp,1000);assert.equal(blocked.hp,1000);assert.equal(w._timedMoves.length,0);
+ assert.equal(w.cooldownLeft(slot),cooldown-1200);assert(!JSON.stringify(w.save()).includes('_timedMoves'));
+}
+for(const cancel of ['recall','replace','floor','ko','auto-stop','shiny-detected']){
+ const {w,second,slot,shiny}=timedFixture();
+ if(cancel==='auto-stop'||cancel==='shiny-detected'){shiny.shiny=false;w.autoAttack=true;}
+ assert(w.cast(slot));assert.equal(second.hp,1000);
+ if(cancel==='recall')w.toggleSummon();else if(cancel==='replace')w.placePet();else if(cancel==='floor')w.player.z=6;else if(cancel==='ko')w.team[0].hp=0;else if(cancel==='auto-stop')w.setAutoAttack(false);else shiny.shiny=true;
+ w.tick(250);assert.equal(second.hp,1000,cancel);assert.equal(w._timedMoves.length,0,cancel);
+}
+// Wild caster uses the same timeline; moving the companion away dodges its cell.
+{
+ const {w,primary}=timedFixture();w.pet={x:11,y:10,z:7,dir:1};primary.x=13;primary.y=10;primary.dir=3;
+ const move={...sampleMove('Gust'),distance:1,type:'flying',kind:'damage'};const hp=w.team[0].hp;
+ assert(w.startTimedMove(move,primary,w.pet));assert.equal(w.team[0].hp,hp);
+ w.tick(199);assert.equal(w.team[0].hp,hp);w.tick(1);assert(w.team[0].hp<hp);
+ const after=w.team[0].hp;w.pet.x=10;w.tick(200);assert.equal(w.team[0].hp,after);
+}
+{
+ const {w,primary}=timedFixture();w.pet={x:11,y:10,z:7,dir:1};primary.x=13;primary.dir=3;
+ const move={...sampleMove('Gust'),distance:1,type:'flying',kind:'damage'};const hp=w.team[0].hp;
+ assert(w.startTimedMove(move,primary,w.pet));w.pet.y=11;w.tick(200);assert.equal(w.team[0].hp,hp);
+ primary.alive=false;w.tick(200);assert.equal(w._timedMoves.length,0);
+}
+console.log('PASS timed Gust damage on live cell occupancy, four directions, 200ms cadence, one-hit cap, dodge, LOS, shiny and cancellation');
 const reservedCandidates=Object.entries(content.moves).filter(([,rule])=>rule.effects.some(id=>captureIds.has(Number(id)))).map(([name,rule])=>({name,excluded:rule.effects.filter(id=>captureIds.has(Number(id)))}));
 console.log('Capture-only FX IDs: '+JSON.stringify([...captureIds].sort((a,b)=>a-b))+'; source Absorb IDs: '+JSON.stringify(content.moves.absorb?.effects||[])+'; moves with excluded candidates: '+reservedCandidates.length);
 for(const id of [2147,2642,2645,2146,2644,12645,12646])for(const success of (id===12646?[true]:[true,false])){const c=fixture();const target=c.wild[0];c.addItem(id,1);const count=c.itemCount(id);c.damage(target,999);c.selectTarget(target.id);assert.strictEqual(c.catchTarget(()=>success?0:1,id),success);assert.equal(c.itemCount(id),count-1);assert.equal(c.captureEffects.length,1);assert.equal(c.captureEffects[0].ballId,id);assert.equal(c.captureEffects[0].success,success);assert((c.nativeEffects||[]).every(e=>!captureIds.has(e.id)));}

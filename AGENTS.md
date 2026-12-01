@@ -45,3 +45,5 @@
 - Maintain complete per-source-rule coverage inventory; distinguish explicit visual mapping, projectile/helper pending, area/timing pending and full gameplay parity. Only recognize exact straight-line literal calls in batch parser; reject ambiguous flow, missing/reserved magic sheets and unknown arguments. Do not count projectile metadata as rendered art or expand active slots silently.
 
 - Source area geometry: honor 1/3 hit, 2/3 origin, exact source direction transforms, and cast positioning; preserve offline safe/LOS/range/cap8, special encounter isolation, no unselected shiny collateral, and farm visibility. Literal single-area plans only; do not infer complex/timed/random helpers. Keep local source asset extraction on a separate branch.
+
+- Timed combat events use world.clock and bounded runtime-only queues, never wall-clock timers or save fields; preserve fixed launch geometry, live target occupancy, identity/floor/encounter/safe/LOS validation, auto/shiny cancellation, offline damage budget and one cooldown per cast. Do not infer unknown delayed Lua behavior; inspect source first.

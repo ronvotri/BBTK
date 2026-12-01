@@ -17,3 +17,6 @@ Giữ45s Pokémon xỉu để bắt, một lần ném, sau60s respawn. Bảy bal
 `node tests/balance.cjs` chạy151 loài cấp30 trước Rattata cấp30, tick250ms/cast/AI thật, RNG cố định, không dùng item. 150 loài thường thắng trong một phút; Ditto cần chủ động biến hình và không được tính vào150. Đây là kiểm tra quái thường, không đại diện mọi boss hoặc PvP. Báo cáo máy đọc được có median/thời gian chậm nhất từng loài tại `docs/generated/balance-trials.json`. Bộ kiểm tra còn kiểm chứng bulk, status, type immunity; browser suite xác nhận cast/KO/catch thật.
 
 Các hằng số nằm ở `src/balance.js`; thuật toán chọn chiêu ở `src/combat.js`, tier/spawn ở `src/content.js`, AI/đấu trường ở `src/encounters.js`. Khi đổi công thức phải chạy lại cả logic + browser, giữ save v1 và ngân sách6/4.
+
+### 0.1.9 — delayed impacts
+Gust giữ lịch nguồn 7 ô mỗi200ms, FX171 ở ô lẻ; dùng công thức cân bằng hiện có tại thời điểm ô trúng đòn. Đối thủ né được nếu ra khỏi ô; một hit/đối thủ/luồng, tối đa8. Giữ range kích hoạt cũ, LOS/khu an toàn, cùng nhóm encounter; không đánh lan shiny chưa chọn, auto dừng hủy timeline. Queue64 runtime-only, không đổi save hoặc hồi chiêu.

@@ -24,6 +24,10 @@ const helpers=[];
 for(const [name,script] of Object.entries(c.scripts))if(name.startsWith('lib/'))for(const m of script.matchAll(/\bfunction\s+(doDamageElement\w*|doEffect\w*|doSendMagicEffectArea\w*)\s*\([^)]*\)/g))helpers.push({file:name,signature:m[0]});
 const snippets=sampleRows.map(r=>r.name+' (lines '+r.startLine+'-'+r.endLine+')\n'+r.block.slice(0,4500)).join('\n---\n');
 fs.writeFileSync(path.join(dirs,'source-move-samples.txt'),JSON.stringify(helpers,null,2)+'\n'+snippets);
+const delayed=rows.filter(r=>r.hasDelay);
+fs.writeFileSync(path.join(dirs,'source-delayed-moves.txt'),delayed.map(r=>r.name+' (lines '+r.startLine+'-'+r.endLine+')\n'+r.block).join('\n---\n'));
+console.log('SOURCE_DELAYED_INDEX '+JSON.stringify(delayed.map(({name,startLine,endLine,calls})=>({name,startLine,endLine,calls:[...new Set(calls)]}))));
+for(const r of delayed.filter(r=>r.name!=='gust').sort((a,b)=>a.block.length-b.block.length).slice(0,16))console.log('SOURCE_TIMED_SAMPLE '+r.name+' lines '+r.startLine+'-'+r.endLine+'\n'+r.block);
 console.log('SOURCE_MOVE_AUDIT '+JSON.stringify(stats));
 console.log('SOURCE_HELPERS '+JSON.stringify(helpers));
 for(const name of ['lib/area function.lua','lib/doDamageElement.lua','lib/move effect.lua']){const script=c.scripts[name];if(script)console.log('SOURCE_AREA_HELPER '+name+'\n'+script.slice(0,14000));}
