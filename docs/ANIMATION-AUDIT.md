@@ -125,3 +125,8 @@ The repeated phases use one offline damage budget per target, split by relative 
 ## Native asset extraction v1 — 2026-12-01
 
 Separate asset branch exports all37 projectiles,75 literal/NPC/Rest outfits and223 native animated map items, with original layer/frame/pattern data, checksums and previews. See [NATIVE-ASSETS-V1.md](NATIVE-ASSETS-V1.md). Not loaded in runtime yet; projectile/helper pending mapping counts do not change. Dynamic look helpers and source durations remain unresolved. No source file was modified.
+
+
+## Runtime integration0.1.25
+
+Native item/outfit packs are now loaded by build/bootstrap and precached offline.258 animated map/interactive IDs render all original frames/layers/spatial patterns;473 native outfit looks available,87 genuine AnimateAlways idle flags. NPC movement uses source speed/interval with an offline home/approach bound. See NATIVE-WORLD-ANIMATION.md and generated/native-world-coverage.json; extraction-only notes above are historical. Projectile/helper skill gaps remain explicit.

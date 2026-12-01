@@ -59,3 +59,8 @@ Follow docs/CODEX-ASSET-HANDOFF.md:
 ## 7. Definition of done and publishing
 
 For each coherent batch, add deterministic source-evidence + runtime tests (both real active-slot and wild where applicable), verify full npm test and headless browser suite, inspect coverage audit and visual artifacts. Report tested names, source lines, actual mapping count, pending counts, projectile/helper gaps, physical-phone vs emulated distinction. Update HANDOFF.md checkpoint, README, package.json/package-lock version only for gameplay release, and relevant audits; don't change approved splash or release version for documentation alone. Commit small coherent changes and push to GitHub non-force after checking remote; owner had authorized main release with automated CI. Use feature branch and PR/checks for new work; only merge reviewed changes, main CI must build/browser PASS before production deploy. Verify deploy job and live build/version when possible. Do not report pending CI as PASS. If blocked, record exact error/evidence and next action, not a fabricated success. Continue locally without waiting for Cloud; pause only for material design choices, missing rights/resources or irreconcilable conflicts.
+
+
+## Native animation update0.1.25
+
+Owner clarified that the aquarium is only an example: native map/content animation and NPC motion apply across all referenced assets. This runtime work is documented in [NATIVE-WORLD-ANIMATION.md](NATIVE-WORLD-ANIMATION.md), with a machine inventory at docs/generated/native-world-coverage.json. Item/outfit packs now load and precache; do not re-extract or redo them. Continue pending skill batches and reviewed projectile/helper integration; counts remain215/264,49 pending, not complete parity.

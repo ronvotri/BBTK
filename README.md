@@ -1,6 +1,13 @@
-# Bửu Bối Thần Kỳ — Web offline 0.1.24
+# Bửu Bối Thần Kỳ — Web offline 0.1.25
 
 Chơi tại https://bbtk-web.pages.dev/. Bản chơi đơn xử lý hoàn toàn trong trình duyệt, không cần server game hoặc tài khoản. Sau lần tải đầu, website lưu bộ game để mở lại khi mất mạng; bản ZIP cũng mở bằng `index.html`. Save v1 và file JSON cũ tiếp tục dùng được.
+
+## Bản 0.1.25 — animation thế giới và NPC gốc
+
+- Đã nối vào runtime258 loại vật thể map/nội thất có frame động: hồ cá13 frame, nước/lửa/cờ/quạt/máy và các vật thể có animation thực sự. Không chỉ sửa riêng hồ cá; frame tĩnh gốc giữ nguyên.
+- Bổ sung22 outfit NPC/pose trước đây thiếu trong runtime (tổng473 native look có ảnh), đọc cờ gốc để87 loại native look có idle tự cử động. NPC được phép đi theo speed/chu kỳ gốc, dừng khi đến gần nói chuyện; giới hạn quanh vị trí gốc cho offline. Oak chỉ có một frame gốc.
+- Hai gói item/outfit được content-hash và cache offline; ảnh chỉ giải mã khi thấy, có giới hạn bộ nhớ. Giữ save v1, loading chính thức và điều khiển.
+- Xem [phạm vi và phần còn thiếu](docs/NATIVE-WORLD-ANIMATION.md); projectile/helper skill chưa hoàn chỉnh, không phải toàn bộ server đã chuyển xong.
 
 ## Bản 0.1.24 — hồi máu và giấc ngủ
 
@@ -270,4 +277,4 @@ Save giữ schema v1, khóa `pokebbtk-standalone-v001`. Xuất JSON trước khi
 Nguồn và phạm vi: [CREDITS.md](CREDITS.md), [bàn giao](docs/HANDOFF.md), [lộ trình](docs/ROADMAP.md).
 
 
-Native extraction checkpoint: [authentic DAT/SPR inventory and limits](docs/NATIVE-ASSETS-V1.md); separate asset packs are not yet loaded by production.
+Native extraction checkpoint: [authentic DAT/SPR inventory and limits](docs/NATIVE-ASSETS-V1.md); item/outfit packs are loaded by 0.1.25; projectile runtime remains pending.
