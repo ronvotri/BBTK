@@ -23,3 +23,7 @@ Coverage now232/264 explicit mappings,32 pending; active198/212. Projectile time
 Prior0.1.31 main a3ee85f995bec810b225bcc3784f004358c93a06 passed CI/deploy68 (46704557726), actual live boot, controlled30→31 optional update and production import/reload of a30 save. This is prior-release evidence only; verify32's own CI/deploy before calling it live.
 
 Local verification: full `npm test` and full `npm run test:browser` passed, including the new source-beam cases. The version-only32 rebuild and beam browser check also passed. CI and actual deployment are still separate release gates.
+
+## Newly found source inventory omission
+
+A quote-aware read of `moves.lua` finds265 named `moves` branches, but the existing exported metadata/compiler/auditor inventories contain264. The omitted branch is `Rock n'Rock` (double-quoted Lua name with apostrophe); old parsing also merges its effect166/confusion/power9 metadata into Roar. The empty `params` check is not a move and must be excluded. Thus232/264 and32 pending above describe the existing exported inventory only: there is additionally one unexported/unmapped source rule (33 named rules without a mapping). Fix the exporter, compiler and audit together on the next reviewed batch, add a regression for quote matching and branch boundaries, and import corrected packed metadata separately from native art. Do not guess Roar from its contaminated old metadata. This batch leaves pending Roar gameplay unchanged.
