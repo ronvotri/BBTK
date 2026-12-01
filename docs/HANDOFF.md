@@ -1,4 +1,4 @@
-# BBTK web — checkpoint 0.1.0
+# BBTK web — checkpoint 0.1.1
 
 Repo `ronvotri/BBTK`, branch main, Cloudflare project `bbtk-web`, URL https://bbtk-web.pages.dev/. Thư mục nguồn game cũ `D:/3rd bbtk lvl` chỉ đọc; không sửa client online. Chủ dự án đã cho phép push source/assets công khai và deploy bằng tài khoản ronvotri Primary; không lưu token trong code.
 
@@ -19,3 +19,11 @@ Dữ liệu nền và map chia gói content-hash; nội dung nhập mới là `a
 GitHub Actions chạy toàn bộ logic và browser trước deploy. Push thường, so main remote trước; không force. Chỉ báo live đã cập nhật khi deploy xanh và HTTP/HTML đúng version. Thay đổi dữ liệu lớn chạy exporter rồi build. Bản ZIP đầy đủ chứa nội dung dist để mở `index.html`; backup/export save trước khi thử trên profile khác, không xóa localStorage để cập nhật.
 
 Không bảo đảm bug-free hay parity từng callback TFS: admin/login/database/PvP không thuộc game offline. Nội dung thiếu bản đồ/stats gốc được ghi rõ trong SOURCE-PORT; duy trì danh sách này khi mở rộng về sau.
+
+## 0.1.1 — phản hồi chơi thật
+
+`src/playability.js`/`src/playability-ui.js`: manual cycling/retaliation, source gender migration, wardrobe và trainer profile. Skill sau KO có thể chọn quái sống mới khi người chơi bấm skill; không tự mở auto. Giữ chuyển đích không reset cooldown, không tự chọn shiny. Chọn đích rõ ràng vẫn ưu tiên đích đã chọn. Tủ đồ không tự cấp trang phục chưa mua; default159/160 miễn phí, owned storage tương thích Lua, shop normal dùng xu và VIP dùng kim cương2145 theo giá nguồn.
+
+Nút Đang đồng hành trong modalhead, bảng Pokémon có giới tính/status, viền/tiêu đề đậm hơn. Native effect có kiểm tra pixel hiển thị. Tách sprite atlas qua cache384 crop, tileScreen giữ tọa độ thô để tính mép chung; ground phủ thêm1pixel tại mép nối. Kiểm tra cũ uniform không bao quát map thật; bổ sung vùng farm1011,995,7 và camera lẻ ở1.19/1.23/1.25/1.37/1.5. Không được thay bằng việc tô xanh các ô thiếu map.
+
+Cloud không cần ổ D/E để sửa/build game: repo có data/world-parts và content.gz. Muốn import lại nguyên DAT/SPR/OTBM mới vẫn cần bản nguồn riêng; repo không chứa nguyên cả thư mục server cũ. Chưa có natural-shiny roll. Chỉ thêm tỷ lệ khi chủ dự án chốt thiết kế, không quảng cáo như đã có.

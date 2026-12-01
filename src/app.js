@@ -17,7 +17,11 @@ function image(key){
   const c=document.createElement('canvas');c.width=m.w;c.height=m.h;c.getContext('2d').drawImage(atlases[m.atlas],m.x,m.y,m.w,m.h,0,0,m.w,m.h);
   return portraitCache[key]=c.toDataURL('image/png');
 }
-function art(key,x,y){if(key?.startsWith('native:')){drawNativeArt(key.split(':')[1],x,y);return;}const m=D.images[key];if(!m)return;const im=m.src?spriteImages['art:'+key]:atlases[m.atlas];if(!im)return;ctx.save();ctx.setTransform(1,0,0,1,0,0);const dx=Math.round((x+32-m.w-m.dx)*zoom),dy=Math.round((y+32-m.h-m.dy)*zoom),w=Math.round(m.w*zoom),h=Math.round(m.h*zoom);if(m.src)ctx.drawImage(im,dx,dy,w,h);else ctx.drawImage(im,m.x,m.y,m.w,m.h,dx,dy,w,h);ctx.restore();}
+// Isolate atlas rectangles before scaling: GPU sampling must not read adjacent sprites.
+const artCrops=new Map();
+function artSprite(key){const meta=D.images[key];if(!meta)return null;if(meta.src)return spriteImages['art:'+key];let c=artCrops.get(key);if(c)return c;const source=atlases[meta.atlas];if(!source)return null;c=document.createElement('canvas');c.width=meta.w;c.height=meta.h;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(source,meta.x,meta.y,meta.w,meta.h,0,0,meta.w,meta.h);artCrops.set(key,c);if(artCrops.size>384)artCrops.delete(artCrops.keys().next().value);return c;}
+function art(key,x,y){if(key?.startsWith('native:')){drawNativeArt(key.split(':')[1],x,y);return;}const m=D.images[key],im=artSprite(key);if(!m||!im)return;ctx.save();ctx.setTransform(1,0,0,1,0,0);const left=(x+32-m.w-m.dx)*zoom,top=(y+32-m.h-m.dy)*zoom,dx=Math.round(left),dy=Math.round(top),w=Math.round(left+m.w*zoom)-dx,h=Math.round(top+m.h*zoom)-dy;ctx.drawImage(im,dx,dy,w+(m.ground?1:0),h+(m.ground?1:0));ctx.restore();}
+function tileScreen(x,y,z=world.player.z){const offset=z-world.player.z;return [(x+offset-viewPlayer.x)*32+centerX,(y+offset-viewPlayer.y)*32+centerY];}
 function screen(x,y,z=world.player.z){const offset=z-world.player.z;return [Math.round(((x+offset-viewPlayer.x)*32+centerX)*zoom)/zoom,Math.round(((y+offset-viewPlayer.y)*32+centerY)*zoom)/zoom];}
 function portrait(species){
   const key='pmd:'+species.id;if(portraitCache[key])return portraitCache[key];
@@ -61,7 +65,7 @@ function draw(){
   const drawFloor=(floor,muted=false)=>{
     const offset=floor-p.z,depth=[];
     for(let y=p.y-offset-ry;y<=p.y-offset+ry;y++)for(let x=p.x-offset-rx;x<=p.x-offset+rx;x++){
-      const tile=world.tileAt(x,y,floor);if(!tile)continue;const [sx,sy]=screen(x,y,floor);
+      const tile=world.tileAt(x,y,floor);if(!tile)continue;const [sx,sy]=tileScreen(x,y,floor);
       tile.art.forEach((key,index)=>{if(!D.images[key]&&!key.startsWith('native:'))return;if(D.images[key]?.ground||key.startsWith('native:')&&D.content?.images[key.split(':')[1]]?.ground)art(key,sx,sy);else depth.push({y:y*32+31,x,order:index,draw:()=>art(key,sx,sy)});});
     }
     const addCreature=(actor,species,label,hp,color,selected,id)=>{const pos=actor.fainted?actor:id==='player'?viewPlayer:motion.sample(id,actor,world.clock);depth.push({y:pos.y*32+31,x:pos.x,order:100,draw:()=>drawCreature(actor,species,label,hp,color,selected,id,muted)});};
@@ -82,7 +86,7 @@ function makeSkills(){
   for(let i=0;i<Math.min(BBTKCore.ACTIVE_SLOTS,moves.length);i++){
     const move=moves[i],b=document.createElement('button');b.className='skill';b.style.borderBottomColor=COLOR[move.type]||'#8799ac';b.disabled=member.level<move.lvl;b.setAttribute('aria-label',move.move);b.title=`${move.move}\nCấp ${move.lvl} · Hồi ${move.cd||0}s · Tầm ${move.distance||1} ô`;
     b.innerHTML=`<span class="key">${i+1}</span>${move.icon?`<img src="${image(move.icon)}" alt="">`:'<span style="font-size:22px">↻</span>'}<small>${escape(move.move)}</small><span class="cd" id="cd${i}" hidden></span>`;
-    b.onclick=()=>{world.cast(i);renderUI();};$('skills').append(b);
+    b.onclick=()=>{armedBallSlot=null;otherArmed=false;world.cast(i);renderUI();};$('skills').append(b);
   }
   $('dockTitle').textContent=`${species.name.toUpperCase()} · CẤP ${member.level} · ${world.summoned?'1–6 / BẤM ĐỂ DÙNG CHIÊU':'SPACE ĐỂ GỌI POKÉMON'}`;
 }
@@ -142,7 +146,7 @@ document.addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();
   if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){e.preventDefault();keys.add(k);return;}
   if(e.repeat)return;
-  if(k==='e'){e.preventDefault();interactContext();}else if(k==='p'){e.preventDefault();openDex();}else if(k==='escape'){e.preventDefault();armedBallSlot=null;world.setAutoAttack(false);world.cancelTarget();world.path=[];pendingTalk=null;world.message('Đã bỏ mục tiêu.');}else if(k===' '){e.preventDefault();world.toggleSummon();}else if(k==='tab'){e.preventDefault();world.selectNearest();}else if(k==='c'){const slot=world.itemsState().quickSlots.findIndex(id=>D.itemCatalog[id]?.kind==='ball');if(slot>=0)armBall(slot);else world.message('Gán Pokéball vào ô vật phẩm trước khi bắt.');}else if(/^f([1-9]|1[0-2])$/.test(k)){e.preventDefault();world.cast(Number(k.slice(1))-1);}else if(/^[1-6]$/.test(k)){e.preventDefault();world.cast(k==='0'?9:Number(k)-1);}
+  if(k==='e'){e.preventDefault();interactContext();}else if(k==='p'){e.preventDefault();openDex();}else if(k==='escape'){e.preventDefault();armedBallSlot=null;world.setAutoAttack(false);world.cancelTarget();world.path=[];pendingTalk=null;world.message('Đã bỏ mục tiêu.');}else if(k===' '){e.preventDefault();world.toggleSummon();}else if(k==='tab'){e.preventDefault();world.cycleTarget();}else if(k==='c'){const slot=world.itemsState().quickSlots.findIndex(id=>D.itemCatalog[id]?.kind==='ball');if(slot>=0)armBall(slot);else world.message('Gán Pokéball vào ô vật phẩm trước khi bắt.');}else if(/^f([1-9]|1[0-2])$/.test(k)){e.preventDefault();world.cast(Number(k.slice(1))-1);}else if(/^[1-6]$/.test(k)){e.preventDefault();world.cast(k==='0'?9:Number(k)-1);}
   renderUI();
 });
 document.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));

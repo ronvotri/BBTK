@@ -1,6 +1,14 @@
-# Bửu Bối Thần Kỳ — Web offline 0.1.0
+# Bửu Bối Thần Kỳ — Web offline 0.1.1
 
 Chơi tại https://bbtk-web.pages.dev/. Bản chơi đơn xử lý hoàn toàn trong trình duyệt, không cần server game hoặc tài khoản. Sau lần tải đầu, website lưu bộ game để mở lại khi mất mạng; bản ZIP cũng mở bằng `index.html`. Save v1 và file JSON cũ tiếp tục dùng được.
+
+## Bản 0.1.1
+
+- Bấm skill sau KO sẽ chọn mục tiêu mới; ưu tiên quái đang giao chiến với mình khi chưa có đích. Nút đổi mục tiêu và Tab luân phiên khi có nhiều quái, giữ an toàn Shiny/cooldown/đích bắt.
+- Giới tính theo luật nguồn, giữ qua bắt/save/PC; hiển thị trạng thái và kiểm tra pixel effect skill thật.
+- Cài đặt có Trang phục (xem trước Nam/Nữ, đồ đã sở hữu, cửa hàng theo giá gốc) và Thông tin huấn luyện viên (huy hiệu thực nhận, EXP/rank/đội/PC).
+- Đưa nút đồng hành vào header, tăng độ tương phản tiêu đề/viền UI. Tách crop atlas, dùng mép ô chung và phủ mép nền để tránh nứt khi camera/zoom lẻ; QA map farm bắc ở năm mức zoom.
+- Prompt làm tiếp bằng Cloud: [docs/CLOUD_PROMPT.txt](docs/CLOUD_PROMPT.txt). Chưa thêm tỷ lệ sinh Shiny tự nhiên.
 
 ## Bản 0.1.0
 
