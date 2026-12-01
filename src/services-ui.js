@@ -81,9 +81,9 @@ function advanceServiceNavigation(){
  world.path=points;if(!nav.destination){pendingTalk=nav.plan.npcId;serviceNavigation=null;if(!points.length)finishTownNavigation();}
 }
 async function navigateNearestService(kind){
- cancelServiceNavigation();const token=serviceNavigationGeneration,current=world;world.path=[];pendingTalk=null;if(world.travelState()||world.gymBattle){$('mapStatus').textContent='Hãy trở lại đi bộ và kết thúc trận gym trước khi dẫn đường.';return;}
+ cancelServiceNavigation();const token=serviceNavigationGeneration,current=world,mapToken=mapBuildToken;world.path=[];pendingTalk=null;if(world.travelState()||world.gymBattle){$('mapStatus').textContent='Hãy trở lại đi bộ và kết thúc trận gym trước khi dẫn đường.';return;}
  $('healNavigate').disabled=$('shopNavigate').disabled=true;$('mapStatus').textContent='Đang tìm đường đến dịch vụ gần nhất…';
- try{const plan=await world.planNearestService(kind,{cancelled:()=>token!==serviceNavigationGeneration||world!==current||!$('worldMap').open});if(token!==serviceNavigationGeneration||world!==current||!$('worldMap').open)return;if(!plan){$('mapStatus').textContent='Chưa tìm được dịch vụ có đường đi an toàn trong vùng tìm kiếm.';return;}closeWorldMap();world.setAutoAttack(false);serviceNavigation={world,plan,index:0,destination:null};advanceServiceNavigation();world.message('Đang đi tới '+world.npcs.find(n=>n.id===plan.npcId).name+' gần nhất · điều khiển để hủy.');renderUI();}
+ try{const plan=await world.planNearestService(kind,{cancelled:()=>token!==serviceNavigationGeneration||world!==current||mapToken!==mapBuildToken||!$('worldMap').open});if(token!==serviceNavigationGeneration||world!==current||!$('worldMap').open)return;if(!plan){$('mapStatus').textContent='Chưa tìm được dịch vụ có đường đi an toàn trong vùng tìm kiếm.';return;}closeWorldMap();world.setAutoAttack(false);serviceNavigation={world,plan,index:0,destination:null};advanceServiceNavigation();world.message('Đang đi tới '+world.npcs.find(n=>n.id===plan.npcId).name+' gần nhất · điều khiển để hủy.');renderUI();}
  catch{if(token===serviceNavigationGeneration&&$('worldMap').open)$('mapStatus').textContent='Chưa đọc được đường dẫn dịch vụ. Hãy thử lại.';}
  finally{if(token===serviceNavigationGeneration)$('healNavigate').disabled=$('shopNavigate').disabled=false;}
 }

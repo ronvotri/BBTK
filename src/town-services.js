@@ -19,6 +19,7 @@
   }
  }
  const tile=W.prototype.tileAt;W.prototype.tileAt=function(x,y,z){const base=tile.call(this,x,y,z),id=this.data.serviceTiles?.[K(x,y,z)];return base&&id?{...base,art:[...base.art,'native:'+id]}:base;};
+ const canTalk=W.prototype.canTalk;W.prototype.canTalk=function(id){const n=this.npcs.find(n=>n.id===id);return n&&(n.role==='shop'||n.role==='pokemonShop'||n.name==='Mark')?this.distance(this.player,n)<=3&&this.lineOfSight(this.player,n):canTalk.call(this,id);};
  const canShop=W.prototype.canShop;W.prototype.canShop=function(id='mark'){return this.npcs.find(n=>n.id===id)?.role!=='pokemonShop'&&canShop.call(this,id);};
  W.prototype.canPokemonShop=function(id){return this.npcs.find(n=>n.id===id)?.role==='pokemonShop'&&this.canTalk(id)&&!this.gymBattle&&!this.travelling;};
  W.prototype.buyShopPokemon=function(key,id){
@@ -28,9 +29,9 @@
   catch{this.coins=coins;this.team.splice(team);this.storyState().box.splice(box);this.seen=seen;this.message('Chưa thể hoàn tất giao dịch Pokémon.');return false;}
  };
  class Heap{constructor(){this.q=[];}push(n){const q=this.q;q.push(n);let i=q.length-1;while(i){const p=(i-1)>>1;if(q[p].cost<=n.cost)break;q[i]=q[p];i=p;}q[i]=n;}pop(){const q=this.q,first=q[0],last=q.pop();if(q.length){let i=0;while(i*2+1<q.length){let j=i*2+1;if(j+1<q.length&&q[j+1].cost<q[j].cost)j++;if(q[j].cost>=last.cost)break;q[i]=q[j];i=j;}q[i]=last;}return first;}}
- W.prototype.planNearestService=async function(kind,{limit=50000,cancelled=()=>false}={}){
+ W.prototype.planNearestService=async function(kind,{limit=50000,cancelled=()=>false,npcId=null}={}){
   if(!['heal','shop'].includes(kind)||this.travelState?.()||this.gymBattle)return null;
-  const npcs=this.npcs.filter(n=>kind==='heal'?n.role==='heal'||n.script==='heal.lua':n.role==='shop'||n.name==='Mark'&&n.role!=='pokemonShop');if(!npcs.length)return null;
+  const npcs=this.npcs.filter(n=>npcId?n.id===npcId:kind==='heal'?n.role==='heal'||n.script==='heal.lua':n.role==='shop'||n.name==='Mark'&&n.role!=='pokemonShop');if(!npcs.length)return null;
   const start={...this.player},heap=new Heap(),costs=new Map([[K(start.x,start.y,start.z),0]]),parents=new Map(),chunks=new Set(),occupied=new Set(this.npcs.map(n=>K(n.x,n.y,n.z)));
   for(const a of this.wild||[])if(a.alive)occupied.add(K(a.x,a.y,a.z));
   const load=async(x,y,z)=>{const ck=K(Math.floor(x/32),Math.floor(y/32),z);if(!chunks.has(ck)){chunks.add(ck);await this.data.world.load(ck);}};
@@ -38,7 +39,8 @@
   heap.push({...start,cost:0});let visited=0;
   while(heap.q.length&&visited<limit){
    if(cancelled())return null;const p=heap.pop(),key=K(p.x,p.y,p.z);if(p.cost!==costs.get(key))continue;visited++;
-   const npc=npcs.find(n=>n.z===p.z&&Math.max(Math.abs(n.x-p.x),Math.abs(n.y-p.y))<=1&&this.lineOfSight(p,n));
+   let npc=null;const candidates=npcs.filter(n=>n.z===p.z&&Math.max(Math.abs(n.x-p.x),Math.abs(n.y-p.y))<=(n.name==='Mark'||['shop','pokemonShop'].includes(n.role)?3:2)).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));
+   for(const n of candidates){for(let cy=Math.floor(Math.min(p.y,n.y)/32);cy<=Math.floor(Math.max(p.y,n.y)/32);cy++)for(let cx=Math.floor(Math.min(p.x,n.x)/32);cx<=Math.floor(Math.max(p.x,n.x)/32);cx++)await load(cx*32,cy*32,p.z);if(this.lineOfSight(p,n)){npc=n;break;}}
    if(npc){const steps=[];let at=key;while(parents.has(at)){const e=parents.get(at);steps.push(e.step);at=e.from;}return {npcId:npc.id,distance:p.cost,steps:steps.reverse(),visited};}
    if(visited%512===0)await new Promise(resolve=>setTimeout(resolve,0));
    for(const [dx,dy]of [[0,-1],[1,0],[0,1],[-1,0],[1,-1],[1,1],[-1,1],[-1,-1]]){
