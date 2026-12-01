@@ -35,3 +35,5 @@ Farm/auto chỉ chọn thường trong 5 ô và toàn ô nằm trong viewport ca
 ## 0.1.3 — lỗi lẫn catch effect
 
 Ảnh chơi thật cho thấy bóng ở Absorb và cửa Mark. Cửa thường từng gọi nativeEffect(21,ref); bỏ hiệu ứng thừa. ID 12 là Ultra Ball success theo exporter, không dùng làm mặc định support/Flash. BBTKContent.captureEffectIds lấy oncatch/onfail từ ballRules, danh sách exporter và ID 21 được cách ly theo báo cáo, cả sheet trùng. nativeEffect và renderer chặn ID này ngoài captureEffects; playMoveEffect bỏ candidate lỗi, không chọn bừa fallback. Tests kiểm tra mở/đóng cửa, Absorb, toàn bộ rule và bảy loại bóng, browser chặn pixel leak; không thay save hoặc luật bắt. Chưa port đầy đủ thứ tự/vị trí/timing skill gốc.
+
+CI data audit: Absorb [1,139] =>139; 38 move blocks have reserved candidates; not 38 confirmed visible bugs. Test normal door open/close/reopen uses the source closed state, which can differ from the original locked state.
