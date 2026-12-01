@@ -1,6 +1,10 @@
-# BBTK web — checkpoint 0.1.29
+# BBTK web — checkpoint 0.1.30
 
 Repo `ronvotri/BBTK`, branch main, Cloudflare project `bbtk-web`, URL https://bbtk-web.pages.dev/. Thư mục nguồn game cũ `D:/3rd bbtk lvl` chỉ đọc; không sửa client online. Chủ dự án đã cho phép push source/assets công khai và deploy bằng tài khoản ronvotri Primary; không lưu token trong code.
+
+## Checkpoint 0.1.30 — owner correction: Heather buys Pokémon
+
+Upper counters now use original Heather look160/name/sprite/script metadata and buy owned party Pokémon from the player.0.1.29 Mark/Magikarp/Eevee stock was an incorrect interpretation and is removed; prior purchases/save1 remain intact. Explicit two-step confirmation, identity/price/proximity/lock/last-member/wallet guards, active member preservation and saved removal are tested. Source quote765/catchRate*level² is used consistently as local xu; original confirmation bug(msg="yes", differing formula/currency) is deliberately repaired. See TRAINER-CAPTURE-SERVICES.md. Existing original Heather/doll dialogue remains separate. Full logic/browser/CI/deploy must pass for this head; do not claim release before verifying. Prior0.1.29 main15d5dffb9c84184c2d86f4ed10e790b481c354e7 passed CI/deploy#64 and live optional update retained save.
 
 ## Checkpoint 0.1.29 — trainer/capture/town services
 

@@ -1,18 +1,12 @@
 {
-  "version": "0.1.29",
+  "version": "0.1.30",
   "originalNpcPlacements": 83,
-  "stock": [
-    {
-      "key": "magikarp",
-      "price": 500,
-      "level": 5
-    },
-    {
-      "key": "eevee",
-      "price": 40000,
-      "level": 5
-    }
-  ],
+  "service": {
+    "npc": "Heather",
+    "script": "buy pkm.lua",
+    "direction": "player sells party Pokemon to NPC",
+    "quote": "round(765/catchRate*level^2) xu"
+  },
   "buildings": [
     {
       "itemNpc": "original-30",
