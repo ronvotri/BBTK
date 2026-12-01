@@ -1,6 +1,12 @@
-# Bửu Bối Thần Kỳ — Web offline 0.1.16
+# Bửu Bối Thần Kỳ — Web offline 0.1.17
 
 Chơi tại https://bbtk-web.pages.dev/. Bản chơi đơn xử lý hoàn toàn trong trình duyệt, không cần server game hoặc tài khoản. Sau lần tải đầu, website lưu bộ game để mở lại khi mất mạng; bản ZIP cũng mở bằng `index.html`. Save v1 và file JSON cũ tiếp tục dùng được.
+
+## Bản 0.1.17 — khống chế theo vùng và đòn nhiều hit
+
+- Nhận diện cấu trúc Lua chỉ khống chế theo vùng, không gây sát thương: Stun Spore dùng vùng gốc và magic 27, giữ thời lượng/chống khóa cứng theo cân bằng offline. Chỉ nhận helper và vùng trùng khớp, không đoán hiệu ứng hoặc chạy Lua tùy ý.
+- Bộ nhận diện đòn trực tiếp nhiều hit chỉ chấp nhận 2–8 lệnh cùng target, cùng hệ và trọng số dương, chia một ngân sách sát thương. Kiểm tra mã hiệu ứng cấm, không nhân sát thương hoặc chi phí cooldown.
+- Bổ sung kiểm thử và in 28 nhóm Lua đã chọn vào CI để chuẩn bị các đợt phục dựng tiếp theo. Số quy tắc mới phải đợi CI; không đổi save, loading, learnset hay Other target lock.
 
 ## Bản 0.1.16 — phục dựng nhóm chiêu tầm xa
 

@@ -439,11 +439,14 @@
   const castFX=reviewed?this.playMoveEffect(move,target,this.pet):null;
   for(const [i,opponent]of targets.entries()){
    const previousEffects=this.effects.length;
-   inflicted+=this.hitBalancedMove(move,opponent,i===0);
+   if(reviewed?.statusOnly){
+    if(effectiveness(move.type,this.catalog[opponent.name])!==0&&this.random()<rule.chance)this.applyStatus(opponent,reviewed.statusOnly,3000);
+   }else inflicted+=this.hitBalancedMove(move,opponent,i===0);
    let fx=reviewed?castFX:this.playMoveEffect(move,opponent);
    if(reviewed?.area){const impact=reviewed.area.impact,meta=this.data.content.effects[impact];if(impact!==null&&meta&&impact!==reviewed.area.effect&&this.nativeEffect(impact,opponent,clamp(meta.frames*75,150,4000)))fx=impact;}
    if(fx!==null)for(let n=previousEffects;n<this.effects.length;n++){const e=this.effects[n];if(e.x===opponent.x&&e.y===opponent.y&&e.z===opponent.z&&e.born===this.clock)e.nativeId=fx;}
   }
+  if(reviewed?.statusOnly){this.message(move.move+' · khống chế theo vùng.');return true;}
   if(rule.drain)member.hp=Math.min(100,member.hp+Math.max(1,inflicted*.35));if(rule.recoil)member.hp=Math.max(1,member.hp-Math.max(2,inflicted*.15));if(rule.selfDestruct){member.hp=0;this.summoned=false;this.cancelTarget();}
   this.message(move.move+' · '+Math.round(inflicted)+' HP'+(rule.status?' · '+rule.status:''));return true;
  };

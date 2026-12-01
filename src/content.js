@@ -112,6 +112,61 @@
   }
   return area?{plan:{area,helpers,projectiles:[],single:false,explicitOnly:true},reason:'literal-area-damage'}:reject('no-area-damage');
  }
+
+ // Exact straight-line multi-hit target blocks, no arbitrary Lua or delayed inference.
+ // Each positive source weight shares ONE offline damage budget.
+ function parseMultiTargetVisualBlock(block,content){
+  const reject=reason=>({plan:null,reason});
+  if(/--\[\[|\[\[/.test(block))return reject('long-comment-or-string');
+  const lines=block.split(/\r?\n/).map(l=>l.replace(/--.*$/,'').trim()).filter(Boolean);
+  if(!/^function\s+onCastSpell\s*\(\s*cid\s*,\s*target\s*\)$/.test(lines[0]||'')||lines.at(-1)!=='end')return reject('non-standard-function');
+  const body=lines.slice(1,-1);
+  if(body.length<2||body.length>8)return reject('multi-hit-budget');
+  const damage=/^doDamageElementTarget\(\s*cid\s*,\s*target\s*,\s*['"]([a-zA-Z]+)['"]\s*,\s*(\d+|['"]none['"])\s*,\s*(\d+(?:\.\d+)?)\s*\)\s*;?$/;
+  const sequence=[];let element=null;
+  for(const line of body){
+   const m=line.match(damage);if(!m)return reject('complex-multi-hit-body');
+   if(element!==null&&element!==m[1])return reject('mixed-multi-hit-element');element=m[1];
+   const weight=Number(m[3]);if(!Number.isFinite(weight)||weight<=0||weight>1000)return reject('invalid-hit-weight');
+   const effect=/^\d+$/.test(m[2])?Number(m[2]):null;
+   if(effect!==null&&(!content.effects?.[effect]||captureEffectIds(content).has(effect)))return reject('missing-or-reserved-hit-effect');
+   sequence.push({kind:'hit',delay:0,effect,weight});
+  }
+  return {plan:{single:true,sequence,projectiles:[],helpers:[],explicitOnly:true},reason:'literal-multi-target-hit'};
+ }
+ // A pure status-area spell is NOT a damage spell. Accept only one known
+ // status helper and one unconditional native magic call with identical geometry.
+ function parseStatusAreaVisualBlock(block,content,matrices){
+  const reject=reason=>({plan:null,reason});
+  if(/--\[\[|\[\[/.test(block))return reject('long-comment-or-string');
+  const lines=block.split(/\r?\n/).map(l=>l.replace(/--.*$/,'').trim()).filter(Boolean);
+  if(!/^function\s+onCastSpell\s*\(\s*cid\s*,\s*target\s*\)$/.test(lines[0]||'')||lines.at(-1)!=='end'||lines.length!==4)return reject('complex-status-area-body');
+  const status=/^do(Sleep|Slow|Confusion)Area\(\s*cid\s*,\s*getThingPos\(\s*cid\s*\)\s*,\s*(.+?)\s*,\s*(?:(['"]stun['"])\s*,\s*)?(\d+)\s*\)\s*;?$/;
+  const magic=/^doSendMagicEffectArea\(\s*getThingPos\(\s*cid\s*\)\s*,\s*(.+?)\s*,\s*(\d+)\s*\)\s*;?$/;
+  const read=expression=>{
+   let name=expression.trim(),directional=false;
+   const rotated=name.match(/^getAreaForDir\(\s*(.+?)\s*,\s*getCreatureLookDir\(\s*cid\s*\)\s*\)$/);
+   if(rotated){name=rotated[1].trim();directional=true;}
+   const matrix=/^area_\w+$/.test(name)?matrices[name]:readAreaLiteral(name);
+   if(!validArea(matrix)||!areaOffsets(matrix,directional,0).some(([x,y])=>Math.abs(x)+Math.abs(y)===1))return null;
+   return {matrix,directional};
+  };
+  let geometry=null,visual=null,helper=null,statusOnly=null,effect=null;
+  for(const line of lines.slice(1,-1)){
+   let m;
+   if((m=line.match(status))){
+    if(helper||(m[1]==='Slow')!==Boolean(m[3])||Number(m[4])<=0||Number(m[4])>120)return reject('unsupported-status-helper');
+    geometry=read(m[2]);if(!geometry)return reject('unsupported-status-matrix');
+    helper='do'+m[1]+'Area';statusOnly=({Sleep:'sleep',Slow:'paralyze',Confusion:'confusion'})[m[1]];
+   }else if((m=line.match(magic))){
+    if(visual)return reject('multiple-status-visuals');
+    visual=read(m[1]);effect=Number(m[2]);
+    if(!visual||!content.effects?.[effect]||captureEffectIds(content).has(effect))return reject('missing-or-reserved-status-effect');
+   }else return reject('complex-status-area-body');
+  }
+  if(!geometry||!visual||JSON.stringify(geometry)!==JSON.stringify(visual))return reject('different-status-area');
+  return {plan:{area:{...geometry,effect,impact:null},statusOnly,helpers:[helper],projectiles:[],single:false,explicitOnly:true},reason:'literal-status-only-area'};
+ }
  function compileSourceVisuals(content){
   if(visualAuditCache.has(content))return visualAuditCache.get(content);
   const source=content.scripts?.['actions/scripts/moves.lua']||'';
@@ -127,6 +182,8 @@
    const candidates=blocks.get(name)||[];
    let result=candidates.length===1?parseDirectVisualBlock(candidates[0].body,content):{plan:null,reason:candidates.length?'duplicate-source-block':'missing-source-block'};
    if(!result.plan&&candidates.length===1&&/doDamageElementArea\s*\(/.test(candidates[0].body)){const area=parseAreaVisualBlock(candidates[0].body,content,matrices);if(area.plan)result=area;}
+   if(!result.plan&&candidates.length===1&&/doSendMagicEffectArea\s*\(/.test(candidates[0].body)){const status=parseStatusAreaVisualBlock(candidates[0].body,content,matrices);if(status.plan)result=status;}
+   if(!result.plan&&candidates.length===1&&result.reason==='multiple-damage-calls'){const multi=parseMultiTargetVisualBlock(candidates[0].body,content);if(multi.plan)result=multi;}
    if(result.plan)visualRuleCache.set(rule,result.plan);else visualRuleCache.delete(rule);
    rows.push({name,line:candidates[0]?.line??null,reason:result.reason,plan:result.plan});
   }
@@ -189,5 +246,5 @@
    return true;
   });
  };
- root.BBTKContent={install,captureEffectIds,compileSourceVisuals,parseDirectVisualBlock,sourceVisualForRule,parseAreaVisualBlock,sourceAreaMatrices,areaOffsets};if(typeof module!=='undefined')module.exports=root.BBTKContent;
+ root.BBTKContent={install,captureEffectIds,compileSourceVisuals,parseDirectVisualBlock,sourceVisualForRule,parseAreaVisualBlock,parseStatusAreaVisualBlock,parseMultiTargetVisualBlock,sourceAreaMatrices,areaOffsets};if(typeof module!=='undefined')module.exports=root.BBTKContent;
 })(typeof globalThis!=='undefined'?globalThis:this);

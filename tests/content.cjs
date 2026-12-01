@@ -74,6 +74,42 @@ assert.equal(areaParse(directBody(["doDamageElementArea(cid, area_wave, getThing
  const slot=w.activeMoves().findIndex(m=>m.move.toLowerCase()==='water gun');assert(slot>=0);w.selectTarget(primary.id);assert(w.cast(slot));assert(primary.hp<100&&inside.hp<inside.maxHp);assert.equal(outside.hp,outside.maxHp);assert.equal(shiny.hp,shiny.maxHp);
  assert(w.nativeEffects.some(e=>e.id===174&&e.x===inside.x&&e.y===inside.y));
 }
+
+// Strict status-only geometry and homogeneous direct multi-hit source parsing.
+{
+ const statusParse=BBTKContent.parseStatusAreaVisualBlock,multiParse=BBTKContent.parseMultiTargetVisualBlock;
+ const slow="doSlowArea(cid, getThingPos(cid), area_2x2, 'stun', 10)";
+ const magic="doSendMagicEffectArea(getThingPos(cid), area_2x2, 27)";
+ const spec=statusParse(directBody([slow,magic]),content,coverage.matrices).plan;
+ assert(spec&&spec.statusOnly==='paralyze'&&spec.area.effect===27&&spec.area.impact===null);
+ assert.equal(offsets(spec.area.matrix).length,20);
+ assert(block('Stun Spore').includes(slow)&&block('Stun Spore').includes(magic));
+ const real=BBTKBalance.sourceSpec(sampleMove('Stun Spore'));
+ assert(real&&real.statusOnly==='paralyze','actual Stun Spore pure status area');
+ assert.equal(BBTKBalance.sourceVisualPlan(sampleMove('Stun Spore'),caster,victim).length,20);
+ assert.equal(statusParse(directBody([slow,magic.replace('area_2x2','area_3x3')]),content,coverage.matrices).plan,null);
+ assert.equal(statusParse(directBody([slow,magic.replace('27','12')]),content,coverage.matrices).plan,null);
+ assert.equal(statusParse(directBody([slow,magic.replace('27)','27, 2)')]),content,coverage.matrices).plan,null);
+ assert.equal(statusParse(directBody([slow.replace("'stun'","'string'"),magic]),content,coverage.matrices).plan,null);
+ const a="doDamageElementTarget(cid, target, 'normal', 153, 4)",b="doDamageElementTarget(cid, target, 'normal', 'none', 2)";
+ const multi=multiParse(directBody([a,b]),content).plan;
+ assert.deepEqual(multi.sequence,[{kind:'hit',delay:0,effect:153,weight:4},{kind:'hit',delay:0,effect:null,weight:2}]);
+ assert.deepEqual(BBTKBalance.splitDamageBudget(30,multi.sequence.map(p=>p.weight)),[20,10]);
+ for(const bad of [b.replace("'normal'","'fire'"),b.replace('target,','cid,'),b.replace(', 2)',', 0)'),b.replace("'none'","12"),"unknownHelper(cid)"])assert.equal(multiParse(directBody([a,bad]),content).plan,null);
+ const owner=enemyWorld.data.species.find(s=>BBTKCombat.profile(s).active.some(m=>m.move.toLowerCase()==='stun spore'));
+ const w=fixture(owner?.key||'oddish');w.team[0].level=100;w.tick(1);w.pet={...caster};w.nextBasic=w.nextPetStep=Infinity;
+ if(!owner){const m={...sampleMove('Stun Spore'),type:'grass',kind:'control',target:false,index:0,lvl:1,cd:12,distance:1};w.activeMoves=()=>[m];}
+ const primary=w.wild[0];Object.assign(primary,{x:13,y:10,z:7,hp:1000,maxHp:1000,alive:true,peaceful:true});
+ const inside=w.spawnLocal('rattata',20,{x:14,y:10,z:7},{peaceful:true}),outside=w.spawnLocal('rattata',20,{x:15,y:10,z:7},{peaceful:true}),shiny=w.spawnLocal('rattata',20,{x:12,y:11,z:7},{peaceful:true,shiny:true});
+ assert(inside&&outside&&shiny);w.random=()=>0;const slot=w.activeMoves().findIndex(m=>m.move.toLowerCase()==='stun spore');
+ w.selectTarget(primary.id);const hp=[primary,inside,outside,shiny].map(a=>a.hp);
+ assert(w.cast(slot));assert.deepEqual([primary,inside,outside,shiny].map(a=>a.hp),hp,'pure control must not inflict damage');
+ assert(w.actorStatuses(primary).paralyze?.remaining>0&&w.actorStatuses(inside).paralyze?.remaining>0);
+ assert(!w.actorStatuses(outside).paralyze&&!w.actorStatuses(shiny).paralyze);
+ assert.strictEqual(w.target,primary);assert(w.cooldownLeft(slot)>0);
+}
+console.log('PASS pure status area, zero damage, exact source geometry, shiny guard and bounded literal multi-hit recognizer');
+
 assert(compiledRows.length>0,'Expected additional direct visual plans beyond 12 manual moves');
 const allProfileMoves=new Map(),allLearnset=new Set();
 for(const species of enemyWorld.data.species){for(const move of species.moves)allLearnset.add(move.move.toLowerCase());for(const move of BBTKCombat.profile(species).active)allProfileMoves.set(move.move.toLowerCase(),move);}
@@ -85,12 +121,12 @@ const inventory=coverage.rows.map(r=>{
   for(const e of plan)assert(content.effects[e.id]&&!captureIds.has(e.id),r.name+' unsafe FX');
   if(!manual){enemyWorld.nativeEffects=[];enemyWorld.playMoveEffect(m,victim,caster);assert.deepEqual(enemyWorld.nativeEffects.map(e=>({id:e.id,x:e.x,y:e.y,z:e.z})),plan.map(({delay,...e})=>e),r.name);}
  }
- return {...r,kind,active:allProfileMoves.has(r.name),learnset:allLearnset.has(r.name),projectilePending:manual?spec?.projectile!==undefined:!!r.plan?.projectiles.length,helperPending:!!(manual?spec?.helpers?.length:r.plan?.helpers.length),timedDamage:!!(spec?.timed||spec?.sequence?.some(p=>p.kind==='hit'&&p.delay>0)),timedArea:!!spec?.timed,movingArea:spec?.timed?.pattern==='moving',speciesConditional:!!(spec?.timed?.hydro||spec?.timed?.bigOnix),timedVisual:!!spec?.sequence?.some(p=>p.kind==='flash'&&p.delay>0)};
+ return {...r,kind,active:allProfileMoves.has(r.name),learnset:allLearnset.has(r.name),projectilePending:manual?spec?.projectile!==undefined:!!r.plan?.projectiles.length,helperPending:!!(manual?spec?.helpers?.length:r.plan?.helpers.length),timedDamage:!!(spec?.timed||spec?.sequence?.some(p=>p.kind==='hit'&&p.delay>0)),timedArea:!!spec?.timed,movingArea:spec?.timed?.pattern==='moving',speciesConditional:!!(spec?.timed?.hydro||spec?.timed?.bigOnix),timedVisual:!!spec?.sequence?.some(p=>p.kind==='flash'&&p.delay>0),multiHit:(spec?.sequence?.filter(p=>p.kind==='hit').length||0)>1,statusOnly:!!spec?.statusOnly};
 });
-const counts={sourceBlocks:coverage.sourceBlocks,rules:inventory.length,manual:inventory.filter(r=>r.kind==='manual-reviewed').length,direct:compiledRows.filter(r=>!r.plan.area).length,area:areaRows.length,geometry:inventory.filter(r=>BBTKBalance.sourceSpec(sampleMove(r.name))?.area).length,timedDamage:inventory.filter(r=>r.timedDamage).length,timedArea:inventory.filter(r=>r.timedArea).length,movingArea:inventory.filter(r=>r.movingArea).length,speciesConditional:inventory.filter(r=>r.speciesConditional).length,timedVisual:inventory.filter(r=>r.timedVisual).length,pending:inventory.filter(r=>r.kind==='pending').length,activeNames:allProfileMoves.size,learnsetNames:allLearnset.size,activeCovered:inventory.filter(r=>r.active&&r.kind!=='pending').length,projectilePending:inventory.filter(r=>r.projectilePending).length,helperPending:inventory.filter(r=>r.helperPending).length};
+const counts={sourceBlocks:coverage.sourceBlocks,rules:inventory.length,manual:inventory.filter(r=>r.kind==='manual-reviewed').length,direct:compiledRows.filter(r=>!r.plan.area).length,area:areaRows.length,geometry:inventory.filter(r=>BBTKBalance.sourceSpec(sampleMove(r.name))?.area).length,timedDamage:inventory.filter(r=>r.timedDamage).length,timedArea:inventory.filter(r=>r.timedArea).length,movingArea:inventory.filter(r=>r.movingArea).length,speciesConditional:inventory.filter(r=>r.speciesConditional).length,timedVisual:inventory.filter(r=>r.timedVisual).length,multiHit:inventory.filter(r=>r.multiHit).length,statusOnly:inventory.filter(r=>r.statusOnly).length,pending:inventory.filter(r=>r.kind==='pending').length,activeNames:allProfileMoves.size,learnsetNames:allLearnset.size,activeCovered:inventory.filter(r=>r.active&&r.kind!=='pending').length,projectilePending:inventory.filter(r=>r.projectilePending).length,helperPending:inventory.filter(r=>r.helperPending).length};
 const reasons={};for(const r of inventory)if(r.kind==='pending')reasons[r.reason]=(reasons[r.reason]||0)+1;
 const reportDir=path.resolve(__dirname,'../test-results');fs.mkdirSync(reportDir,{recursive:true});fs.writeFileSync(path.join(reportDir,'move-visual-coverage.json'),JSON.stringify({counts,reasons,rows:inventory},null,2));
-console.log('MOVE_VISUAL_COVERAGE '+JSON.stringify({counts,reasons,additional:compiledRows.filter(r=>!r.plan.area).map(r=>r.name),areaNames:areaRows.map(r=>r.name)}));
+console.log('MOVE_VISUAL_COVERAGE '+JSON.stringify({counts,reasons,additional:compiledRows.filter(r=>!r.plan.area).map(r=>r.name),areaNames:areaRows.map(r=>r.name),statusOnlyNames:inventory.filter(r=>r.statusOnly).map(r=>r.name),multiHitNames:inventory.filter(r=>r.multiHit).map(r=>r.name)}));
 console.log('PASS strict source visual compiler on all original rule names; unknown calls and geometry stay pending');
 // Actual timed Gust: source 7 cells, 200 ms per cell, odd-cell art only.
 // Freeze unrelated AI/basic movement so assertions measure the spell, not other attacks.
