@@ -646,7 +646,7 @@
     "reason": "Unreferenced native looks are inventory, not a promise of full frames imported or playable species"
   },
   "remaining": {
-    "skillRules": 46,
+    "skillRules": 42,
     "projectileRuleTimelines": 75,
     "helperRules": 76,
     "pendingSkillNames": [
@@ -662,7 +662,6 @@
       "rolling-kick",
       "eruption",
       "tri flames",
-      "dark accurate",
       "giga drain",
       "moss wall",
       "petal dance",
@@ -673,11 +672,8 @@
       "frost breath",
       "metronome",
       "elemental punch",
-      "emergency call",
       "extreme speed",
-      "follow me",
       "healarea",
-      "protection",
       "roar",
       "round",
       "selfdestruction",

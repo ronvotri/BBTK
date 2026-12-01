@@ -69,3 +69,8 @@ Owner clarified that the aquarium is only an example: native map/content animati
 ## Source corrections and progress0.1.26
 
 Seed Bomb/Water Sport/Rain Dance now have reviewed snapshot/live logic and native projectile0/1 rendering;37 projectile entries load offline,3 rendered rules,75 older pending rules remain. Mapping218/264,46 pending; see SEED-RAIN.md. Source investigation overrides the earlier Emergency Call cooldown-reset assumption:10001–10007 are status storages, move CD is41000+index. Verify actual semantics before support batch. Charm helper is missing from the available Lua definitions; do not invent canonical attack-down.
+
+
+## Source support0.1.27
+
+Protection/Emergency Call/Follow Me/Dark Accurate reviewed and implemented; source semantics and single-companion adaptations are in SOURCE-SUPPORT.md. Mapping222/264,42 pending. Emergency uses status storages, not41000+move CDs. Charm still lacks doAddCharmTime in available source and remains pending. Continue remaining active source blocks and native projectile/helper timelines; preserve per-hit Dark Accurate charge behavior.

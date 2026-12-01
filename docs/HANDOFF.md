@@ -1,6 +1,12 @@
-# BBTK web — checkpoint 0.1.26
+# BBTK web — checkpoint 0.1.27
 
 Repo `ronvotri/BBTK`, branch main, Cloudflare project `bbtk-web`, URL https://bbtk-web.pages.dev/. Thư mục nguồn game cũ `D:/3rd bbtk lvl` chỉ đọc; không sửa client online. Chủ dự án đã cho phép push source/assets công khai và deploy bằng tài khoản ronvotri Primary; không lưu token trong code.
+
+## Checkpoint 0.1.27 — source support helpers
+
+Protection7/15s Focus, Emergency Call status cleanup (không reset move CD), Follow Me silence5s/visual4s và Dark Accurate charge5s/đúng một immune hit đã phục dựng với source visual, target/save/Shiny/encounter guards. One-companion self-ally adaptation và source bugs được ghi rõ ở [SOURCE-SUPPORT.md](SOURCE-SUPPORT.md). Mapping222/264,42 pending, active193/212;3 projectile-rendered rules,75 projectile-pending và76 helper-pending vẫn còn. Charm chưa có helper nguồn, không đánh dấu hoàn tất.
+
+Seed/rain0.1.26 [PR #5](https://github.com/ronvotri/BBTK/pull/5) qua [CI #52](https://github.com/ronvotri/BBTK/actions/runs/46664271171); main `842f239c07db81a6c49d9036e3a0bc611c4d943f` [CI/deploy #53](https://github.com/ronvotri/BBTK/actions/runs/46665181410) build và Wrangler success. Kiểm tra CI/deploy của head mới cho group support; không dùng #53 làm chứng nhận phát hành0.1.27.
 
 ## Checkpoint 0.1.26 — Seed/Rain/projectile
 
