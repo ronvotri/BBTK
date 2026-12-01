@@ -13,7 +13,7 @@
     constructor(data,saved){
       this.data=data;this.catalog=Object.fromEntries([...data.species,...(data.extraSpecies||[])].map(s=>[s.key,s]));this.clock=0;this.events=[];this.target=null;this.npcs=(data.npcs||[]).map(n=>({...n}));
       this.story=saved?.story&&typeof saved.story==='object'&&!Array.isArray(saved.story)?JSON.parse(JSON.stringify(saved.story)):null;
-      this._restoreLevel=Number(saved?.team?.[Number(saved?.active)||0]?.level)||10;const p=saved?.player,valid=p&&Number.isInteger(p.x)&&Number.isInteger(p.y)&&Number.isInteger(p.z)&&this.canWalk(p.x,p.y,p.z);
+      this._restoreLevel=Number(saved?.team?.[Number(saved?.active)||0]?.level)||10;let p=saved?.player;const coordinatesValid=p&&Number.isInteger(p.x)&&Number.isInteger(p.y)&&Number.isInteger(p.z),shore=coordinatesValid&&!this.canWalk(p.x,p.y,p.z)?this.savedShorePosition?.(p):null;if(shore)p=shore;const valid=coordinatesValid&&this.canWalk(p.x,p.y,p.z);
       this.player=valid?{x:p.x,y:p.y,z:p.z,dir:clamp(Number.isInteger(p.dir)?p.dir:2,0,3),hp:clamp(Number(p.hp)||100,1,100)}:{x:data.start[0],y:data.start[1],z:data.start[2],dir:2,hp:100};
       this.player.facing8=valid&&Number.isInteger(p.facing8)?clamp(p.facing8,0,7):[4,2,0,6][this.player.dir];
       Object.defineProperty(this.player,'stepDuration',{value:STEP_MS,writable:true,enumerable:false});
@@ -29,6 +29,7 @@
       this.random=Math.random;
       this.wild=data.spawns.filter(s=>this.catalog[s.name]).map((s,i)=>{const c=this.catalog[s.name],maxHp=clamp(Math.round((c.hp||45)*.72+(c.def||40)*.12+12),30,140);return {...s,homeX:s.x,homeY:s.y,id:i,maxHp,hp:maxHp,alive:true,fainted:false,respawn:0,attackAt:0,stepAt:0,wanderAt:1000+(i%7)*230,dir:2};});
       this.message('Đánh xỉu rồi dùng ô Pokéball để bắt · 1–6 dùng chiêu.');
+      if(shore)this.message('Đã đưa bạn về bờ gần nhất từ vị trí nước trong bản lưu cũ.');
     }
     tileAt(x,y,z){return this.data.tiles[key(x,y,z)];}
     canWalk(x,y,z){return !!this.tileAt(x,y,z)?.walk;}

@@ -63,6 +63,9 @@ function farmViewportContains(actor){if(!width||!height)return true;const center
 function draw(){
   world.farmViewportContains=farmViewportContains;
   viewPlayer=motion.sample('player',world.player,world.clock);
+  // One shared pixel phase for the whole world, including animated water and
+  // overhanging sprites. Do not accumulate independent fractional camera offsets.
+  viewPlayer={...viewPlayer,x:Math.round(viewPlayer.x*32*zoom)/(32*zoom),y:Math.round(viewPlayer.y*32*zoom)/(32*zoom)};
   ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#08111c';ctx.fillRect(0,0,width,height);ctx.scale(zoom,zoom);ctx.imageSmoothingEnabled=false;
   const p=world.player,rx=Math.ceil(width/zoom/64)+3,ry=Math.ceil(height/zoom/64)+4;
   const floors=BBTKWorld.visibleFloors(p.z);

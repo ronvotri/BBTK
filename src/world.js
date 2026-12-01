@@ -55,7 +55,7 @@
  W.prototype.travelThrough=function(destination){
   if(this.travelling)return false;
   this.travelling=true;const p=this.player;
-  this.data.world.travel(...destination).then(ok=>{if(ok){[p.x,p.y,p.z]=destination;this.path=[];this.cancelTarget();this.placePet();this.message('Đã chuyển sang tầng '+p.z+'.');}else this.message('Điểm đến của cầu thang chưa có lối đi.');}).catch(()=>this.message('Không đọc được điểm đến.')).finally(()=>{this.travelling=false;});return true;
+  this.data.world.travel(...destination).then(ok=>{if(ok&&this.canWalk(...destination)&&!this.occupiedNpc(...destination)){[p.x,p.y,p.z]=destination;this.path=[];this.cancelTarget();this.placePet();this.message('Đã chuyển sang tầng '+p.z+'.');}else this.message('Điểm đến của cầu thang chưa có lối đi.');}).catch(()=>this.message('Không đọc được điểm đến.')).finally(()=>{this.travelling=false;});return true;
  };
  W.prototype.move=function(dx,dy){
   if(this.travelling)return false;
