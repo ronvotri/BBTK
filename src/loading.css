@@ -1,0 +1,6 @@
+
+/* Keep the owner-approved artwork whole, especially on portrait and ultrawide. */
+#loading{position:fixed;inset:0;display:grid;place-items:center;place-content:normal;z-index:2147483647;overflow:hidden;padding:0;background:radial-gradient(ellipse at center,#315b35,#0a2018);color:#f6f0d3;text-align:center;font-weight:600}
+#loading .loading-fallback{padding:24px;max-width:100%}
+#loading .loading-art{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;object-position:center;background:radial-gradient(ellipse at center,#315b35,#0a2018);user-select:none;-webkit-user-drag:none}
+#loading .loading-art[hidden]{display:none}

@@ -224,7 +224,7 @@ if(D.trainerSheet)sheetPromises.push(new Promise((resolve,reject)=>{const im=new
 for(const [dex,animations] of Object.entries(D.pkmsvvSprites||{}))if(world.team.some(member=>world.catalog[member.key].id===Number(dex)))for(const [name,meta]of Object.entries(animations))sheetPromises.push(new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{spriteImages[dex+':'+name]=im;resolve();};im.onerror=reject;im.src=meta.src;}));
 Promise.all([Promise.all(sheetPromises),Promise.all(D.atlases.map(src=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=src;})))]).then(([,images])=>{
   atlases=images;for(const [key,label]of Object.entries(TYPE)){const o=document.createElement('option');o.value=key;o.textContent=label;$('dexType').append(o);}
-  resize();renderUI();$('loading').remove();document.body.dataset.ready='true';
+  resize();renderUI();draw();$('loading').remove();document.body.dataset.ready='true';
   if(location.hash==='#dex')openDex();
   /* QA_START */
   if(location.hash==='#qa'){

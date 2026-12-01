@@ -144,3 +144,5 @@ Este es un proyecto de fan sin ánimo de lucro.
 ## Local Lua compatibility runtime
 
 Fengari Web 0.1.4, MIT license, https://github.com/fengari-lua/fengari-web. Browser bundle and license are vendored under vendor/fengari. Original BBTK NPC scripts run against the local compatibility layer; server-only APIs are not implied to be fully implemented.
+
+- Màn hình chờ Bửu Bối Thần Kỳ: ảnh do chủ dự án Votri Valley cung cấp ngày 01/12/2026; bản WebP tối ưu không thay đổi bố cục/nội dung.

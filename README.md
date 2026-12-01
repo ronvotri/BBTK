@@ -1,6 +1,12 @@
-# Bửu Bối Thần Kỳ — Web offline 0.1.9
+# Bửu Bối Thần Kỳ — Web offline 0.1.10
 
 Chơi tại https://bbtk-web.pages.dev/. Bản chơi đơn xử lý hoàn toàn trong trình duyệt, không cần server game hoặc tài khoản. Sau lần tải đầu, website lưu bộ game để mở lại khi mất mạng; bản ZIP cũng mở bằng `index.html`. Save v1 và file JSON cũ tiếp tục dùng được.
+
+## Bản 0.1.10 — màn hình chờ chính thức
+
+- Dùng ảnh 16:9 do chủ dự án cung cấp, giữ nguyên logo “Một tựa game của Votri Valley”, nén WebP 1440×810 / 303.902 byte từ 568.102 byte. Không thêm thanh tải.
+- Hiển thị sớm bằng preload và overlay toàn viewport; giữ toàn bộ ảnh bằng contain trên mọi tỉ lệ, nền xanh tối ở khoảng trống. Dỡ màn hình chờ sau khi dữ liệu và sprite đã nạp, UI và frame map đầu tiên đã vẽ; không thêm thời gian chờ giả. Nếu ảnh lỗi, vẫn nạp game và hiện chữ dự phòng.
+- Asset content-hash đi cùng bản offline ZIP và service worker. Không đổi gameplay/save. Kiểm thử ảnh trước khi data được tải, mobile dọc/ngang và cache offline.
 
 ## Bản 0.1.9 — đợt sát thương theo thời gian
 

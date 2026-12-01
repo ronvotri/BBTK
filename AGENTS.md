@@ -47,3 +47,5 @@
 - Source area geometry: honor 1/3 hit, 2/3 origin, exact source direction transforms, and cast positioning; preserve offline safe/LOS/range/cap8, special encounter isolation, no unselected shiny collateral, and farm visibility. Literal single-area plans only; do not infer complex/timed/random helpers. Keep local source asset extraction on a separate branch.
 
 - Timed combat events use world.clock and bounded runtime-only queues, never wall-clock timers or save fields; preserve fixed launch geometry, live target occupancy, identity/floor/encounter/safe/LOS validation, auto/shiny cancellation, offline damage budget and one cooldown per cast. Do not infer unknown delayed Lua behavior; inspect source first.
+
+- Official loading art supplied by owner: assets/bbtk-loading.webp. Preserve full 16:9 artwork and embedded Vietnamese title/credit. No added progress bar or fake delay; display during startup, remove when first game frame ready. Use content-hash + offline precache; do not crop on portrait or block startup if splash fails.
