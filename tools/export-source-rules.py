@@ -65,7 +65,11 @@ for name,sid in [('Brock',13504),('Koga',13505),('Lt. Surge',13506),('Erika',135
     badges.append({'name':name,'id':sid,'clientId':cid,'src':scope['uri'](im),'w':m['w'],'h':m['h']})
 sources=['data/items/items.otb','data/items/items.xml','data/world/poke.otbm','OTClient/data/things/854/tibia.dat','OTClient/data/things/854/tibia.spr','data/npc/scripts/gym.lua','data/actions/scripts/item/ball.lua','data/lib/bbtk function.lua','data/lib/game rate.lua']
 checksums={p:hashlib.sha256((game/p).read_bytes()).hexdigest() for p in sources}
-payload={'schema':1,'tiles':patches,'badges':badges,'source':checksums}
+rate_source=(game/'data/lib/game rate.lua').read_bytes().decode('latin1')
+catch_source=(game/'data/actions/scripts/item/ball.lua').read_bytes().decode('latin1')
+assert 'math.floor(2*level*255)' in catch_source and 'maxchance*10/math.max(1, getPlayerLevel(cid))' in catch_source
+catch_policy={k:re.findall(r"'([^']+)'",re.search(r'local '+k+r'\s*=\s*\{([^}]+)',rate_source)[1]) for k in ['legend','fossil']}
+payload={'schema':1,'tiles':patches,'badges':badges,'catch':catch_policy,'source':checksums}
 (root/'assets/source-rules.json').write_text(json.dumps(payload,ensure_ascii=False,separators=(',',':')),encoding='utf8')
 report={'scope':'Original OTB blockSolid + XML override and ground group, preserving approved ordinary door mapping. Only additional source blocks applied; client-blocked water/cliffs are not opened. No new art invented.','counts':counts,'appliedTiles':len(patches),'samples':samples,'badges':[{k:v for k,v in b.items() if k!='src'} for b in badges],'source':checksums,'reference':'https://github.com/otland/forgottenserver/blob/master/src/itemloader.h'}
 (root/'docs/generated/source-rules.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf8')
