@@ -27,3 +27,10 @@ Next: add a bounded lazy image cache and content-hashed offline preload on revie
 
 
 Validation after merging verified gameplay0.1.24: full npm test and headless npm run test:browser PASS. Additional browser decode/canvas test draws all381 native PNG layers sequentially (380 nonempty, one authentic empty layer retained); no fabricated replacement. Source pack checksums remain unchanged. This verifies available pixels, not live projectile integration, mobile cache overhead or source animation timing.
+
+
+## Extension for native world animation — 0.1.25 workstream
+
+Map+interactive content selection now includes258 animated item IDs (223 map IDs plus35 content/furniture IDs previously omitted). Aquarium client ID10129 has13 genuine frames. All37 projectiles and75 outfit exports are unchanged. Added animation-policy.json: original AnimateAlways flag/raw frame count/displacement metadata for all1078 DAT outfits and original NPC XML appearance/speed/walkinterval references. This is metadata for1078, not1078 exported pixel sheets. Missing literal requested assets remains0. Export totals440 original layers (the35 added objects include multiple original layers).
+
+8.54 raw attribute28 corresponds to AnimateAlways after the post-7.80 chargeable-attribute shift; documented by upstream [thingtype.cpp](https://github.com/edubart/otclient/blob/master/src/client/thingtype.cpp). Runtime fallback policy follows [item.cpp](https://github.com/edubart/otclient/blob/master/src/client/item.cpp) and [const.h](https://github.com/edubart/otclient/blob/master/src/client/const.h) (500ms/item frame), [creature.cpp](https://github.com/edubart/otclient/blob/master/src/client/creature.cpp) (AnimateAlways loops per1000ms). These are upstream compatibility defaults, not encoded per-frame durations from the local binary. No walk-only standing NPC loop is invented; Oak look177 has one source frame and remains stationary. Runtime integration is separate feature/native-world-animation.

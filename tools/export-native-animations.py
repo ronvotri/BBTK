@@ -64,8 +64,8 @@ outfits={str(cid):export(1,cid,'literal moves.lua lookType, native NPC XML, or r
 for helper in ['doSetCreatureOutfit','doJump','doRollout','doHurricane','doInvisible']:
  if helper in moves:manifest['pendingHelpers'].append({'name':helper,'reason':'Export does not implement helper timing/visibility/conditional look IDs. Resolve actual Lua before runtime integration.'})
 # Export all actual patterns/frames of animated items used by the existing full map.
-mapids={int(k.split(':')[1]) for k in world['images'] if k.startswith('0:')};animated={cid for cid in mapids if cid in things[0] and things[0][cid]['frames']>1}
-items={str(cid):export(0,cid,'animated native item actually referenced by full-map art') for cid in sorted(animated)}
+mapids={int(k.split(':')[1]) for k in world['images'] if k.startswith('0:')}|{int(k) for k in content['images']};animated={cid for cid in mapids if cid in things[0] and things[0][cid]['frames']>1}
+items={str(cid):export(0,cid,'animated native item referenced by map or interactive content art') for cid in sorted(animated)}
 for name,data in [('projectiles',projectiles),('outfits',outfits),('items',items)]:
  raw=compact({'schema':1,'namespace':name,'entries':data}).encode();packed=gzip.compress(raw,mtime=0);encoded=base64.b64encode(packed);filename=f'{name}.{sha(encoded)[:12]}.json.gz.b64';assert len(encoded)<25*1024*1024
  (OUT/filename).write_bytes(encoded);manifest['packs'][name]={'file':filename,'bytes':len(encoded),'sha256':sha(encoded),'decodedSha256':sha(raw),'entries':sum(v is not None for v in data.values())}
@@ -79,5 +79,12 @@ for name,cat,ids in [('projectiles',3,list(things[3])),('outfits',1,sorted(looks
 manifest['counts']={'projectiles':len(projectiles),'outfits':len(outfits),'animatedMapItems':len(items),'missing':len(manifest['missing']),'literalProjectileCalls':sum(r['literalLuaId'] is not None for r in refs),'nonliteralProjectileCalls':sum(r['literalLuaId'] is None for r in refs)}
 # Prove original files unchanged during extraction.
 for p,m in source.items():assert sha((GAME/p).read_bytes())==m['sha256']
+policy={'schema':1,'source':source,'clientVersion':854,'timing':{'itemFrameMs':500,'alwaysCycleMs':1000,'walkFrameMs':125,'provenance':'OTClient compatibility fallback, not phase durations encoded in DAT; world.clock pauses with gameplay'},'outfits':{str(cid):{'frames':t['frames'],'animateAlways':28 in t['attrs'],'displacement':list(struct.unpack('<HH',t['attrs'][25])) if 25 in t['attrs'] else [0,0]} for cid,t in things[1].items()},'npcs':{}}
+for path in sorted((GAME/'data/npc').glob('*.xml')):
+ try:
+  n=ET.fromstring(path.read_bytes());look=n.find('look')
+  if look is not None:policy['npcs'][n.get('name',path.stem)]={'source':path.relative_to(GAME).as_posix(),'look':dict(look.attrib),'speed':n.get('speed'),'walkinterval':n.get('walkinterval')}
+ except ET.ParseError:pass
+policy_raw=(json.dumps(policy,ensure_ascii=False,indent=2)+'\n').encode('utf-8');(OUT/'animation-policy.json').write_bytes(policy_raw);manifest['animationPolicy']={'file':'animation-policy.json','sha256':sha(policy_raw)}
 (OUT/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 print(json.dumps({'counts':manifest['counts'],'packs':manifest['packs']},indent=2))
