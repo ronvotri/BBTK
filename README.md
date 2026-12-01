@@ -1,4 +1,9 @@
-# Bửu Bối Thần Kỳ — Web offline 0.1.33
+# Bửu Bối Thần Kỳ — Web offline 0.1.34
+
+## Bản0.1.34 — trạng thái khi hồi sinh
+
+Quái hồi sinh bắt đầu sạch trạng thái cũ, tránh mang burn/poison/khống chế từ lần bị hạ trước. Bao gồm toàn bộ nhóm skill và target của0.1.33 bên dưới; save và Pokémon trong đội được giữ nguyên.
+
 
 ## Bản0.1.33 — skill gốc và target
 

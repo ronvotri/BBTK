@@ -1,5 +1,10 @@
 # BBTK — Codex continuation plan (owner handoff, 2026-12-01)
 
+## Current lifecycle fix0.1.34
+
+Includes the full33 binding batch and thin pale-red ground target. A reproduced KO→respawn leak is fixed by clearing wild statuses/immunity at the actual core respawn boundary; no player/party save reset. New logic/browser tests exercise this lifecycle. Read SOURCE-PARITY-033.md for scope and explicit adapter limits. Both local34 logic and full browser suites passed. Check34 own CI/deploy/live/save verification;33 PR12/CI72, main CI/deploy73 including Wrangler, and fresh live33 boot were verified.
+
+
 ## Current checkpoint0.1.33
 
 The requested32 pending rules plus Rock n'Rock now have executable adapters; source inventory265 and89 projectile bindings are recorded in SOURCE-PARITY-033.md/generated/source-parity-coverage.json. Zero old inventory pending means bindings, not whole-server equivalence. Read Charm fallback, source defects, finite DOT/clone budgets and geometry exceptions. Sleep Powder reaches verified Sleep Power source via alias. Four active names remain outside moves.lua (three fallback moves and the existing custom Transform); whole-game port limits remain explicit. Target is now the owner-requested pale-red translucent ground ellipse, superseding older circle wording. Run/check33 own full tests, CI, deploy and live save check;32 deploy71 was verified. Historical plans/counts below are superseded.
