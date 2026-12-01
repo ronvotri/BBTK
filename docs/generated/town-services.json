@@ -1,0 +1,143 @@
+{
+  "version": "0.1.29",
+  "originalNpcPlacements": 83,
+  "stock": [
+    {
+      "key": "magikarp",
+      "price": 500,
+      "level": 5
+    },
+    {
+      "key": "eevee",
+      "price": 40000,
+      "level": 5
+    }
+  ],
+  "buildings": [
+    {
+      "itemNpc": "original-30",
+      "pokemonNpc": "original-19",
+      "lower": 5,
+      "upper": 4,
+      "addedStair": null,
+      "itemPosition": [
+        1114,
+        930,
+        5
+      ],
+      "pokemonPosition": [
+        1114,
+        930,
+        4
+      ]
+    },
+    {
+      "itemNpc": "original-35",
+      "pokemonNpc": "original-27",
+      "lower": 6,
+      "upper": 5,
+      "addedStair": null,
+      "itemPosition": [
+        1261,
+        689,
+        6
+      ],
+      "pokemonPosition": [
+        1261,
+        689,
+        5
+      ]
+    },
+    {
+      "itemNpc": "original-62",
+      "pokemonNpc": "original-38",
+      "lower": 7,
+      "upper": 6,
+      "addedStair": null,
+      "itemPosition": [
+        1208,
+        846,
+        7
+      ],
+      "pokemonPosition": [
+        1208,
+        846,
+        6
+      ]
+    },
+    {
+      "itemNpc": "original-43",
+      "pokemonNpc": "pokemon-original-43",
+      "lower": 7,
+      "upper": 6,
+      "addedStair": [
+        1169,
+        727
+      ],
+      "itemPosition": [
+        1170,
+        727,
+        7
+      ],
+      "pokemonPosition": [
+        1170,
+        727,
+        6
+      ]
+    },
+    {
+      "itemNpc": "original-58",
+      "pokemonNpc": "pokemon-original-58",
+      "lower": 7,
+      "upper": 6,
+      "addedStair": null,
+      "itemPosition": [
+        989,
+        810,
+        7
+      ],
+      "pokemonPosition": [
+        989,
+        810,
+        6
+      ]
+    },
+    {
+      "itemNpc": "mark",
+      "pokemonNpc": "pokemon-mark",
+      "lower": 7,
+      "upper": 6,
+      "addedStair": null,
+      "itemPosition": [
+        1006,
+        1029,
+        7
+      ],
+      "pokemonPosition": [
+        1006,
+        1029,
+        6
+      ]
+    }
+  ],
+  "stairs": [
+    {
+      "position": "1169,727,7",
+      "serverId": 1386,
+      "destination": [
+        1169,
+        728,
+        6
+      ]
+    },
+    {
+      "position": "1169,727,6",
+      "serverId": 1385,
+      "destination": [
+        1169,
+        728,
+        7
+      ]
+    }
+  ]
+}

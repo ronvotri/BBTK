@@ -146,7 +146,7 @@ function frame(now){
     let dx=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0),dy=(keys.has('s')||keys.has('arrowdown')?1:0)-(keys.has('w')||keys.has('arrowup')?1:0),ax=dx,ay=dy;
     if(!dx&&!dy){const touch=touchMovement();dx=touch.dx;dy=touch.dy;ax=touch.ax??dx;ay=touch.ay??dy;}
     const manual=!!(dx||dy),intent=manual?dx+','+dy:'';
-    if(manual){world.path=[];pendingTalk=null;pendingPc=null;pendingMapAction=null;pathBlockedAt=null;}
+    if(manual){cancelServiceNavigation();world.path=[];pendingTalk=null;pendingPc=null;pendingMapAction=null;pathBlockedAt=null;}
     if(!manual&&!world.path.length){if(walkRetry||clock>=walkAt){walkAt=clock;walkRetry=false;walkIntent='';}world._manualAssist=null;}
     else if(!world.travelling&&(clock>=walkAt||(walkRetry&&manual&&intent!==walkIntent))){
       const p=world.player,ox=p.x,oy=p.y,oz=p.z,destination=manual?null:world.path[0];
@@ -179,20 +179,20 @@ document.addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();
   if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){e.preventDefault();keys.add(k);return;}
   if(e.repeat)return;
-  if(k==='e'){e.preventDefault();interactContext();}else if(k==='p'){e.preventDefault();openDex();}else if(k==='escape'){e.preventDefault();armedBallSlot=null;world.setAutoAttack(false);world.cancelTarget();world.path=[];pendingTalk=null;world.message('Đã bỏ mục tiêu.');}else if(k===' '){e.preventDefault();world.toggleSummon();}else if(k==='tab'){e.preventDefault();world.cycleTarget(e.shiftKey?-1:1);}else if(k==='c'){const slot=world.itemsState().quickSlots.findIndex(id=>D.itemCatalog[id]?.kind==='ball');if(slot>=0)armBall(slot);else world.message('Gán Pokéball vào ô vật phẩm trước khi bắt.');}else if(/^f([1-9]|1[0-2])$/.test(k)){e.preventDefault();world.cast(Number(k.slice(1))-1);}else if(/^[1-6]$/.test(k)){e.preventDefault();world.cast(k==='0'?9:Number(k)-1);}
+  if(k==='e'){e.preventDefault();interactContext();}else if(k==='p'){e.preventDefault();openDex();}else if(k==='escape'){e.preventDefault();cancelServiceNavigation();armedBallSlot=null;world.setAutoAttack(false);world.cancelTarget();world.path=[];pendingTalk=null;world.message('Đã bỏ mục tiêu.');}else if(k===' '){e.preventDefault();world.toggleSummon();}else if(k==='tab'){e.preventDefault();world.cycleTarget(e.shiftKey?-1:1);}else if(k==='c'){const slot=world.itemsState().quickSlots.findIndex(id=>D.itemCatalog[id]?.kind==='ball');if(slot>=0)armBall(slot);else world.message('Gán Pokéball vào ô vật phẩm trước khi bắt.');}else if(/^f([1-9]|1[0-2])$/.test(k)){e.preventDefault();world.cast(Number(k.slice(1))-1);}else if(/^[1-6]$/.test(k)){e.preventDefault();world.cast(k==='0'?9:Number(k)-1);}
   renderUI();
 });
 document.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 window.addEventListener('blur',()=>keys.clear());window.addEventListener('beforeunload',()=>save());window.addEventListener('resize',resize);
 canvas.addEventListener('click',e=>{
-  if(paused)return;const r=canvas.getBoundingClientRect(),x=Math.floor((((e.clientX-r.left)*canvas.width/r.width)/zoom-centerX)/32+viewPlayer.x),y=Math.floor((((e.clientY-r.top)*canvas.height/r.height)/zoom-centerY)/32+viewPlayer.y);
+  if(paused)return;cancelServiceNavigation();const r=canvas.getBoundingClientRect(),x=Math.floor((((e.clientX-r.left)*canvas.width/r.width)/zoom-centerX)/32+viewPlayer.x),y=Math.floor((((e.clientY-r.top)*canvas.height/r.height)/zoom-centerY)/32+viewPlayer.y);
   if(otherArmed){executeOther(x,y);disarmOtherOrder();save();renderUI();return;}
   if(world.placingFurniture){world.placeFurniture(world.placingFurniture,{x,y,z:world.player.z});save();renderUI();return;}
   if(world.ropeArmed){world.ropeArmed=false;world.useRope({x,y,z:world.player.z});renderUI();return;}
   if(world.fishingRod){world.fishAt(x,y);save();renderUI();return;}
+  if(armedBallSlot!==null){const at=w=>w.x===x&&w.y===y&&w.z===world.player.z,target=world.wild.find(w=>at(w)&&world.isCatchable(w))||world.wild.find(w=>at(w)&&w.alive);throwArmedBall(target||null);return;}
   const action=world.mapActionAt(x,y);if(action&&action.binding.value!=='computer.lua'){navigateMapAction(action);return;}
   if(world.useStairAt(x,y)){return;}
-  if(armedBallSlot!==null){const target=world.wild.find(w=>(w.alive||world.isCatchable(w))&&w.x===x&&w.y===y&&w.z===world.player.z);if(target){if(target.alive){world.message('Pokémon còn tỉnh. Hãy đánh xỉu trước khi ném bóng.');renderUI();return;}world.selectTarget(target.id);const ballId=world.itemsState().quickSlots[armedBallSlot],before=world.itemCount(ballId);world.useQuickItem(armedBallSlot);if(world.itemCount(ballId)<before)armedBallSlot=null;save();renderUI();}else world.message('Chạm Pokémon đã xỉu để ném bóng.');return;}
   if(world.summoned&&x===world.pet.x&&y===world.pet.y){openPokemonInfo();return;}
   pendingTalk=null;pendingPc=null;const pc=world.pcAt(x,y,world.player.z);if(pc){navigatePC(pc);return;}const npc=world.npcs.find(n=>n.x===x&&n.y===y&&n.z===world.player.z);if(npc){navigateNpc(npc.id);return;}
   const target=world.wild.find(w=>(w.alive||world.isCatchable(w))&&w.x===x&&w.y===y&&w.z===world.player.z);
@@ -203,7 +203,7 @@ $('dexSearch').oninput=dexList;$('dexType').onchange=dexList;
 $('saveButton').onclick=()=>{save(true);renderUI();};$('loadButton').onclick=()=>$('saveFile').click();
 $('saveFile').onchange=async e=>{
   const file=e.target.files[0];if(!file)return;
-  try{const value=JSON.parse(await file.text());if(value.version!==1||!Array.isArray(value.team))throw Error('invalid');closeServiceWindows();closeNpc();pendingTalk=null;pendingPc=null;paused=true;keys.clear();resetTouch();await BBTKWorld.prepare(D,WORLD_PACK_GZIP,value.player);world=new BBTKCore.World(D,value);motion.clear();skillSignature='';teamSignature='';save();renderUI();world.message('Đã nạp bản lưu.');}catch{world.message('File lưu không hợp lệ.');}finally{syncOverlayPause();}e.target.value='';
+  try{const value=JSON.parse(await file.text());if(value.version!==1||!Array.isArray(value.team))throw Error('invalid');armedBallSlot=null;cancelServiceNavigation();closeServiceWindows();closeNpc();pendingTalk=null;pendingPc=null;paused=true;keys.clear();resetTouch();await BBTKWorld.prepare(D,WORLD_PACK_GZIP,value.player);world=new BBTKCore.World(D,value);motion.clear();skillSignature='';teamSignature='';save();renderUI();world.message('Đã nạp bản lưu.');}catch{world.message('File lưu không hợp lệ.');}finally{syncOverlayPause();}e.target.value='';
 };
 $('helpButton').onclick=()=>{world.message('Bấm E cạnh NPC. Oak giao nhiệm vụ, Delia hồi phục, Mark bán Pokéball. Bấm các nút trong nhật ký để dẫn đường.');renderUI();};
 $('objective').style.cursor='pointer';$('objective').title='Bấm để tìm đường tới vùng có Pokémon hoang dã.';

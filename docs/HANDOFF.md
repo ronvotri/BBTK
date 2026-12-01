@@ -1,6 +1,12 @@
-# BBTK web — checkpoint 0.1.28
+# BBTK web — checkpoint 0.1.29
 
 Repo `ronvotri/BBTK`, branch main, Cloudflare project `bbtk-web`, URL https://bbtk-web.pages.dev/. Thư mục nguồn game cũ `D:/3rd bbtk lvl` chỉ đọc; không sửa client online. Chủ dự án đã cho phép push source/assets công khai và deploy bằng tài khoản ronvotri Primary; không lưu token trong code.
+
+## Checkpoint 0.1.29 — trainer/capture/town services
+
+Character upper shortcut, wardrobe/rope/bag icon tools, persistent exclusive ball activation and manual Throw/Cancel actions implemented. Map shortcuts use real weighted nearest-reachable routes including stairs, not hardcoded Delia/Mark or teleporting. Six shop buildings are split into item/Pokémon floors; source-priced Magikarp/Eevee default level5 and overflow PC, one web-only original-art ladder pair for the previously unreachable upper room. See TRAINER-CAPTURE-SERVICES.md and generated/town-services.json. Owner supplied E:/PelipperTown.Mod: read-only metadata/PNG inspection documented in PELIPPER-ASSET-AUDIT.md; no mod artwork imported. Mapping222/264,42 pending unchanged. Do not claim full port or Android stripe fixed.
+
+Prior gameplay0.1.28 is verified at main aa14b6ed36a6637006055f0054229eb0402c7fd9; PR#7 passed CI#57, main CI/deploy#58 (46672952117) success. Actual production0.1.27→0.1.28 optional update retained321 coins/Oddish8/save1 and did not force reload before pressing update. This feature head must pass its own full local/CI/deploy checks before release.
 
 ## Checkpoint 0.1.28 — shoreline and pixel phase
 

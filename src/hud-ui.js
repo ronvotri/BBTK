@@ -8,20 +8,38 @@ $('bagButton').onclick=openBag;$('closeBag').onclick=closeBag;$('bagDialog').add
 const menuWithoutBag=openMenu;openMenu=function(panel='pokemon'){closeBag();menuWithoutBag(panel);};
 $('journalButton').onclick=()=>openMenu('journey');$('settingsButton').onclick=()=>openMenu('settings');
 $('allyHUD').onclick=()=>openMenu('pokemon');$('allyHUD').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openMenu('pokemon');}};
-const icons={bagButton:'M6 8h12v12H6z M9 8V5h6v3 M6 13h12 M10 13v3h4v-3',dexButton:'M4 5h7v15H4z M13 5h7v15h-7 M7 9h1 M16 9h1 M7 13h1 M16 13h1',journalButton:'M8 5h12v15H8z M4 8l2 2 4-5 M11 10h6 M11 14h6 M11 17h4',settingsButton:'M12 3v3 M12 18v3 M3 12h3 M18 12h3 M5.6 5.6l2.1 2.1 M16.3 16.3l2.1 2.1 M5.6 18.4l2.1-2.1 M16.3 7.7l2.1-2.1 M16 12a4 4 0 1 0-8 0 4 4 0 0 0 8 0'};
+const icons={trainerButton:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M4 21v-3c0-5 16-5 16 0v3',bagButton:'M6 8h12v12H6z M9 8V5h6v3 M6 13h12 M10 13v3h4v-3',dexButton:'M4 5h7v15H4z M13 5h7v15h-7 M7 9h1 M16 9h1 M7 13h1 M16 13h1',journalButton:'M8 5h12v15H8z M4 8l2 2 4-5 M11 10h6 M11 14h6 M11 17h4',settingsButton:'M12 3v3 M12 18v3 M3 12h3 M18 12h3 M5.6 5.6l2.1 2.1 M16.3 16.3l2.1 2.1 M5.6 18.4l2.1-2.1 M16.3 7.7l2.1-2.1 M16 12a4 4 0 1 0-8 0 4 4 0 0 0 8 0'};
 for(const [id,d]of Object.entries(icons))$(id).innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';
+function armedBallItem(){
+ if(armedBallSlot===null)return null;const id=world.itemsState().quickSlots[armedBallSlot],item=D.itemCatalog[id];
+ if(item?.kind!=='ball'||world.itemCount(id)<1){armedBallSlot=null;return null;}return item;
+}
+function captureButtonTarget(){
+ if(world.isCatchable(world.target))return world.target;
+ return world.wild.filter(w=>world.isCatchable(w)&&world.distance(world.player,w)<=5&&world.lineOfSight(world.player,w)&&!world.safe(w)&&(!world.farmViewportContains||world.farmViewportContains(w))).sort((a,b)=>world.distance(world.player,a)-world.distance(world.player,b)||a.id-b.id)[0]||null;
+}
 function armBall(slot){
  if(D.itemCatalog[world.itemsState().quickSlots[slot]]?.kind!=='ball'||world.itemCount(world.itemsState().quickSlots[slot])<1){armedBallSlot=null;world.message('Ô bóng đã hết loại bóng này.');renderUI();return;}
- if(world.autoAttack)world.setAutoAttack(false);armedBallSlot=slot;world.cancelTarget();world.message('Chạm Pokémon đã xỉu để ném Pokéball.');renderUI();
+ if(armedBallSlot===slot){armedBallSlot=null;renderUI();return;}
+ world.fishingRod=null;world.placingFurniture=null;if(world.autoAttack)world.setAutoAttack(false,{keepTarget:true});armedBallSlot=slot;world.pendingCast=null;
+ if(!world.isCatchable(world.target))world.cancelTarget();world.message('Chạm Pokémon đã xỉu hoặc nhấn Ném bóng. Loại bóng này giữ hoạt động đến khi hủy, đổi hoặc hết.');renderUI();
 }
+function throwArmedBall(target=captureButtonTarget()){
+ const item=armedBallItem();if(!item){renderUI();return false;}
+ if(target?.alive){world.message('Pokémon còn tỉnh. Hãy đánh xỉu trước khi ném bóng.');renderUI();return false;}
+ if(!world.isCatchable(target)){world.message('Chưa có Pokémon đã xỉu ở gần để ném bóng.');renderUI();return false;}
+ if(!world.selectTarget(target.id)){world.message('Pokémon không còn ở tầng hiện tại.');renderUI();return false;}const before=world.itemCount(item.id),result=world.useQuickItem(armedBallSlot);if(world.itemCount(item.id)<1)armedBallSlot=null;
+ if(world.itemCount(item.id)<before)save();renderUI();return result;
+}
+$('throwBall').onclick=()=>throwArmedBall();
 $('cancelBall').onclick=()=>{armedBallSlot=null;renderUI();};
 $('autoAttackButton').onclick=()=>{armedBallSlot=null;if(!world.autoAttack&&(world.safe(world.player)||world.gymBattle||!world.summoned)){world.message('Gọi Pokémon và ra khỏi khu an toàn để tự đánh.');return;}world.setAutoAttack(!world.autoAttack);renderUI();};
 $('summonButton').onclick=()=>{if(world.autoAttack)world.setAutoAttack(false);world.toggleSummon();motion.entries.delete('pet');renderUI();};
 const contextualNpc=openNpc;openNpc=function(id){if(world.autoAttack)world.setAutoAttack(false);armedBallSlot=null;return contextualNpc(id);};
 const cleanHUD=renderCompactHUD;renderCompactHUD=function(){
- cleanHUD();$('autoAttackButton').setAttribute('aria-pressed',String(!!world.autoAttack));$('autoAttackButton').title=world.autoAttack?'Tắt tự đánh':'Bật tự đánh';
- $('cancelBall').hidden=armedBallSlot===null;$('autoAttackButton').hidden=armedBallSlot!==null;canvas.classList.toggle('aiming',armedBallSlot!==null);if(armedBallSlot!==null)$('touchTalk').hidden=true;
- quickButtons.forEach((b,i)=>b.classList.toggle('armed',i===armedBallSlot));$('summonButton').textContent=world.summoned?'Thu Pokémon về':'Gọi Pokémon ra';
+ cleanHUD();armedBallItem();$('autoAttackButton').setAttribute('aria-pressed',String(!!world.autoAttack));$('autoAttackButton').title=world.autoAttack?'Tắt tự đánh':'Bật tự đánh';
+ $('cancelBall').hidden=armedBallSlot===null;$('throwBall').hidden=armedBallSlot===null;$('throwBall').disabled=!captureButtonTarget()||world.safe(world.player);$('autoAttackButton').hidden=armedBallSlot!==null;canvas.classList.toggle('aiming',armedBallSlot!==null);if(armedBallSlot!==null)$('touchTalk').hidden=true;
+ quickButtons.forEach((b,i)=>{b.classList.toggle('armed',i===armedBallSlot);b.setAttribute('aria-pressed',String(i===armedBallSlot));});$('summonButton').textContent=world.summoned?'Thu Pokémon về':'Gọi Pokémon ra';
 };
 function drawCaptureEffects(){
  for(const e of world.captureEffects||[]){

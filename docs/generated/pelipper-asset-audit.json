@@ -1,0 +1,91 @@
+{
+  "source": {
+    "path": "E:/PelipperTown.Mod",
+    "name": "Pelipper Town",
+    "author": "AlexanderVerde",
+    "version": "1.2.7",
+    "filesReadOnly": true
+  },
+  "trainer": {
+    "joey": "assets/npcs/trainer_joey.png",
+    "size": [
+      64,
+      128
+    ],
+    "candidateSheets": 10,
+    "composition": "flattened Stardew-derived composites; separate farmer customization layers not found in packaged mod"
+  },
+  "mounts": {
+    "entries": 121,
+    "waterCapable": 18,
+    "flyOverWater": 46,
+    "meaning": "capability flags and rider offsets, not counts of dedicated swim/fly animation sheets"
+  },
+  "kantoProfiles": 148,
+  "examples": [
+    {
+      "id": "charizard",
+      "frame": [
+        60,
+        70
+      ],
+      "directions": 4,
+      "directionRows": [
+        1,
+        1,
+        0,
+        0,
+        3,
+        3,
+        2,
+        2
+      ],
+      "framesPerDirection": 47,
+      "clips": {
+        "walk": 4,
+        "idle": 4,
+        "attack": 14,
+        "hurt": 2,
+        "sleep": 2,
+        "shoot": 11,
+        "charge": 10
+      }
+    },
+    {
+      "id": "lapras",
+      "frame": [
+        87,
+        72
+      ],
+      "directions": 4,
+      "directionRows": [
+        1,
+        1,
+        0,
+        0,
+        3,
+        3,
+        2,
+        2
+      ],
+      "framesPerDirection": 46,
+      "clips": {
+        "walk": 4,
+        "idle": 4,
+        "attack": 12,
+        "hurt": 2,
+        "sleep": 2,
+        "shoot": 12,
+        "charge": 10
+      }
+    }
+  ],
+  "sha256": {
+    "manifest.json": "2bdf6334d95a0f53b542fc9b3b81fb61ed5d921b7dda82b3bd9fe63a91fa3790",
+    "THIRD_PARTY_NOTICES.md": "6ff7478ebfa96bbd0b8ff659a26de88a00653deff40a0210d009d13dba7d5167",
+    "assets/data/kanto_species.json": "325b2109de10ac9c1dc0cd228083521079c8674b967c6f2e6789865d814e51e7",
+    "assets/data/rideable_species.json": "8e57a8d1396a124d16a631a7160c99e1490d136ca435fc304bf736835fba372e",
+    "assets/npcs/trainer_joey.png": "2fe576c14de7fce43af7e3fef3d7e9596ed6037009a4cbee2d1f5d52677eccb7"
+  },
+  "publication": "Audit metadata only. No new mod artwork or Stardew textures imported/published in BBTK by this change."
+}

@@ -7,7 +7,7 @@ const menuBeforeServices=openMenu;openMenu=function(panel='pokemon'){closeServic
 const bagBeforeServices=openBag;openBag=function(){closeServiceWindows();bagBeforeServices();};$('bagButton').onclick=openBag;
 const dexBeforeServices=openDex;openDex=function(){closeServiceWindows();dexBeforeServices();};$('dexButton').onclick=openDex;
 function npcHasQuest(npc){
- if(!npc||npc.role==='shop'||npc.role==='heal'||npc.script==='heal.lua')return false;
+ if(!npc||npc.role==='shop'||npc.role==='pokemonShop'||npc.role==='heal'||npc.script==='heal.lua')return false;
  if(npc.role==='quest')return world.quest.state!=='claimed';
  if(npc.script==='eltie.lua')return Number(world.storageValue(50005))<5;
  if(npc.script==='shiko.lua')return Number(world.storageValue(50010))<8;
@@ -21,13 +21,14 @@ function openOakQuest(){
 }
 const npcBeforeServices=openNpc;openNpc=function(id){
  const npc=world.npcs.find(n=>n.id===id);if(!npc||!world.canTalk(id))return false;
- if(npc.role==='shop'||npc.name==='Mark')return openShop(id);
+ if(npc.role==='pokemonShop'||npc.role==='shop'||npc.name==='Mark')return openShop(id);
  closeServiceWindows();const result=npcBeforeServices(id);if(result&&npc.role==='quest')openOakQuest();else if(result&&npcHasQuest(npc))$('npcRole').textContent='Nhiệm vụ · '+npc.name;return result;
 };
 function interactContext(){const pc=world.nearestPc();if(pc)return openPC();const npc=world.nearestNpc();if(npc)return openNpc(npc.id);world.message('Đến gần NPC hoặc máy PC để tương tác.');}
 $('touchQuest').onclick=()=>{const npc=world.nearestNpc();if(npc&&!paused)openNpc(npc.id);};$('touchShop').onclick=()=>{const npc=world.nearestNpc();if(npc&&!paused)openShop(npc.id);};$('touchPC').onclick=()=>{if(!paused)openPC();};
 function shopEntries(){return Object.entries(D.services.shop[shopSide]).map(([id,price])=>({...D.itemCatalog[id],id:Number(id),price,owned:world.itemCount(id)})).filter(i=>i.name).sort((a,b)=>(shopSide==='sell'?Number(b.owned>0)-Number(a.owned>0):0)||(a.kind==='ball'?0:1)-(b.kind==='ball'?0:1)||(a.ballRate||a.heal||0)-(b.ballRate||b.heal||0)||a.id-b.id);}
 function renderShop(){
+ const pokemon=world.npcs.find(n=>n.id===shopNpcId)?.role==='pokemonShop';$('shopTitle').textContent=pokemon?'Mark · Pokémon tầng trên':'Mark · Vật phẩm tầng dưới';$('shopSell').hidden=pokemon;$('shopBuy').textContent=pokemon?'Mua Pokémon':'Mua đồ';if(pokemon){renderPokemonShop();return;}
  const entries=shopEntries();if(!entries.some(i=>i.id===shopItemId))shopItemId=entries[0]?.id??null;$('shopWallet').textContent=world.coins.toLocaleString('vi-VN')+' xu';$('shopBuy').setAttribute('aria-pressed',String(shopSide==='buy'));$('shopSell').setAttribute('aria-pressed',String(shopSide==='sell'));
  $('shopGrid').replaceChildren();for(const item of entries){const b=document.createElement('button');b.className='shopItem'+(item.id===shopItemId?' selected':'')+(shopSide==='sell'&&!item.owned?' unowned':'');b.dataset.item=item.id;b.innerHTML=itemIcon(item)+`<span><b>${escape(item.name)}</b><small>${item.price} xu / món · Có ${item.owned}</small></span>`;b.onclick=()=>{shopItemId=item.id;shopQuantity=1;renderShop();};$('shopGrid').append(b);}
  const item=entries.find(i=>i.id===shopItemId),detail=$('shopDetail');detail.replaceChildren();if(!item){detail.innerHTML='<p>Chưa có vật phẩm Mark thu mua trong túi.</p>';return;}
@@ -38,7 +39,7 @@ function renderShop(){
  $('shopQuantity').oninput=()=>{shopQuantity=Number($('shopQuantity').value);update();};$('shopMinus').onclick=()=>{shopQuantity=Math.max(1,shopQuantity-1);renderShop();};$('shopPlus').onclick=()=>{shopQuantity=Math.min(max||1,shopQuantity+1);renderShop();};$('shopMax').onclick=()=>{shopQuantity=max||1;renderShop();};
  $('shopConfirm').onclick=()=>{const ok=world.shopTrade(shopSide,item.id,shopQuantity,shopNpcId);$('shopReceipt').textContent=world.events.at(-1);if(ok){save();shopQuantity=1;renderShop();renderUI();}};
 }
-function openShop(id='mark'){if(!world.canShop(id)){world.message('Hãy đến gần Mark để mở cửa hàng.');return false;}closeOwnedWindows();if(world.autoAttack)world.setAutoAttack(false);world.cancelTarget();world.path=[];shopNpcId=id;shopSide='buy';shopItemId=null;shopQuantity=1;$('shopReceipt').textContent='';renderShop();$('shopDialog').showModal();syncOverlayPause();return true;}
+function openShop(id='mark'){if(!world.canShop(id)&&!world.canPokemonShop(id)){world.message('Hãy đến gần Mark để mở cửa hàng.');return false;}closeOwnedWindows();if(world.autoAttack)world.setAutoAttack(false);world.cancelTarget();world.path=[];shopNpcId=id;shopSide='buy';shopItemId=null;shopQuantity=1;$('shopReceipt').textContent='';renderShop();$('shopDialog').showModal();syncOverlayPause();return true;}
 $('shopBuy').onclick=()=>{shopSide='buy';shopItemId=null;shopQuantity=1;renderShop();};$('shopSell').onclick=()=>{shopSide='sell';shopItemId=null;shopQuantity=1;renderShop();};$('closeShop').onclick=closeShop;
 function pcCard(member,index,party=false){const s=world.catalog[member?.key],b=document.createElement('button');b.className='pcMember'+((party?pcPartyIndex:pcBoxIndex)===index?' selected':'');b.dataset[party?'party':'box']=index;if(!s){b.textContent='Dữ liệu chưa hỗ trợ';b.disabled=true;return b;}b.innerHTML=`<img src="${portrait(s)}" alt=""><b>${escape(s.name)}</b><small>Cấp ${member.level} · HP ${Math.ceil(member.hp)}%</small>`;b.onclick=()=>{if(party)pcPartyIndex=index;else pcBoxIndex=index;renderPC();};return b;}
 function renderPC(){
@@ -63,3 +64,28 @@ let viewportFrame=0;function updateServiceViewport(){
  document.body.classList.toggle('touch-layout',matchMedia('(pointer:coarse)').matches);document.body.classList.toggle('landscape-layout',w>h);document.body.classList.toggle('narrow-ui',w<600);document.body.classList.toggle('short-ui',h<330);resize();viewportFrame=0;
 }
 function scheduleServiceViewport(){if(!viewportFrame)viewportFrame=requestAnimationFrame(updateServiceViewport);}window.addEventListener('resize',scheduleServiceViewport);window.visualViewport?.addEventListener('resize',scheduleServiceViewport);window.visualViewport?.addEventListener('scroll',scheduleServiceViewport);updateServiceViewport();
+
+function renderPokemonShop(){
+ const offers=D.pokemonShopStock||[];if(!offers.some(o=>o.key===shopItemId))shopItemId=offers[0]?.key;const selected=offers.find(o=>o.key===shopItemId);$('shopWallet').textContent=world.coins.toLocaleString('vi-VN')+' xu';$('shopBuy').setAttribute('aria-pressed','true');$('shopGrid').replaceChildren();
+ for(const offer of offers){const species=world.catalog[offer.key],b=document.createElement('button');b.className='shopItem'+(offer.key===shopItemId?' selected':'');b.dataset.pokemon=offer.key;b.innerHTML='<img src="'+portrait(species)+'" alt=""><span><b>'+escape(species.name)+'</b><small>Cấp '+offer.level+' · '+offer.price.toLocaleString('vi-VN')+' xu</small></span>';b.onclick=()=>{shopItemId=offer.key;renderShop();};$('shopGrid').append(b);}
+ const detail=$('shopDetail');detail.replaceChildren();if(!selected)return;const species=world.catalog[selected.key];detail.innerHTML='<div class="shopItemHero"><img src="'+portrait(species)+'" alt=""><h3>'+escape(species.name)+'</h3></div><p>Cấp '+selected.level+' · HP 100%</p><p>Giá: <b>'+selected.price.toLocaleString('vi-VN')+' xu</b></p><p>Đội đủ 6 Pokémon sẽ gửi Pokémon mới về PC.</p><button id="shopPokemonConfirm">Mua Pokémon</button>';$('shopPokemonConfirm').disabled=world.coins<selected.price;
+ $('shopPokemonConfirm').onclick=()=>{const ok=world.buyShopPokemon(selected.key,shopNpcId);$('shopReceipt').textContent=world.events.at(-1);if(ok){save();renderShop();renderUI();}};
+}
+let serviceNavigation=null,serviceNavigationGeneration=0;
+function cancelServiceNavigation(){serviceNavigationGeneration++;if(serviceNavigation){serviceNavigation=null;world.path=[];pendingTalk=null;}}
+function advanceServiceNavigation(){
+ const nav=serviceNavigation;if(!nav||paused||world.travelling||world.path.length)return;
+ if(nav.world!==world){serviceNavigation=null;return;}
+ if(nav.destination){if(world.player.x!==nav.destination[0]||world.player.y!==nav.destination[1]||world.player.z!==nav.destination[2]){cancelServiceNavigation();world.message('Đường dẫn dịch vụ bị cản. Chọn dẫn đường lại trên bản đồ.');return;}nav.destination=null;}
+ const points=[];while(nav.index<nav.plan.steps.length){const s=nav.plan.steps[nav.index++];if(s.z!==world.player.z){cancelServiceNavigation();return;}points.push([s.x,s.y]);if(s.destination){nav.destination=s.destination;break;}}
+ world.path=points;if(!nav.destination){pendingTalk=nav.plan.npcId;serviceNavigation=null;if(!points.length)finishTownNavigation();}
+}
+async function navigateNearestService(kind){
+ cancelServiceNavigation();const token=serviceNavigationGeneration,current=world;world.path=[];pendingTalk=null;if(world.travelState()||world.gymBattle){$('mapStatus').textContent='Hãy trở lại đi bộ và kết thúc trận gym trước khi dẫn đường.';return;}
+ $('healNavigate').disabled=$('shopNavigate').disabled=true;$('mapStatus').textContent='Đang tìm đường đến dịch vụ gần nhất…';
+ try{const plan=await world.planNearestService(kind,{cancelled:()=>token!==serviceNavigationGeneration||world!==current||!$('worldMap').open});if(token!==serviceNavigationGeneration||world!==current||!$('worldMap').open)return;if(!plan){$('mapStatus').textContent='Chưa tìm được dịch vụ có đường đi an toàn trong vùng tìm kiếm.';return;}closeWorldMap();world.setAutoAttack(false);serviceNavigation={world,plan,index:0,destination:null};advanceServiceNavigation();world.message('Đang đi tới '+world.npcs.find(n=>n.id===plan.npcId).name+' gần nhất · điều khiển để hủy.');renderUI();}
+ catch{if(token===serviceNavigationGeneration&&$('worldMap').open)$('mapStatus').textContent='Chưa đọc được đường dẫn dịch vụ. Hãy thử lại.';}
+ finally{if(token===serviceNavigationGeneration)$('healNavigate').disabled=$('shopNavigate').disabled=false;}
+}
+$('healNavigate').onclick=()=>navigateNearestService('heal');$('shopNavigate').onclick=()=>navigateNearestService('shop');
+const serviceRouteHUD=renderCompactHUD;renderCompactHUD=function(){serviceRouteHUD();advanceServiceNavigation();};

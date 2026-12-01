@@ -2,83 +2,8 @@
 
 ## Current checkpoint
 
-Verified release0.1.27: main59b1c9baafa24780c051ccd23457e6196c2ea765, CI/deploy#55 (46669576522) success and live boot confirmed. Mapping222/264,42 pending,193/212 active; native258 item animations,37 projectile entries (3 rules rendered). Priority coastline0.1.28 is in PR#7; only call it released after its own main deploy/live verification. Exact owner Android stripe remains unconfirmed; see COASTLINE-AUDIT.md.
+Verified gameplay release0.1.28: main aa14b6ed36a6637006055f0054229eb0402c7fd9, CI/deploy#58 (46672952117) success, live boot and optional production update preserving save confirmed. Current0.1.29 trainer/capture/services feature is documented in TRAINER-CAPTURE-SERVICES.md and HANDOFF.md; check its own CI/deploy before calling released. Source skill mapping222/264,42 pending; native258 animated items and37 projectile entries (3 reviewed rules rendered). Pelipper local audit exists; no new mod art imported. Exact Android stripe is still unconfirmed.
 
-## 1. Historical Cloud starting point
+## Owner updates0.1.29
 
-- Repository: https://github.com/ronvotri/BBTK, production branch main.
-- Last verified gameplay release: **0.1.23**, commit `f76cfe97ac550c10883a1fd7527f00b4a800705f`.
-- GitHub Actions [#41](https://github.com/ronvotri/BBTK/actions/runs/46623295683): build and deploy success; npm ci, npm test, Chromium installation, npm run test:browser, artifacts, Cloudflare authorization and wrangler deploy passed.
-- Production: https://bbtk-web.pages.dev/. Last verified workflow deployment succeeded; no physical phone or current live HTTP response was independently measured for this handoff.
-- MOVE_VISUAL_COVERAGE:
-  - 264 source blocks/rules; 156 manual + 41 strict-direct + 12 strict-area = **209 explicit mappings (79.2%)**, 55 pending.
-  - Active unique names 212, covered 180 (32 pending active); 248 learnset names.
-  - Timed damage 91; timed area 67; moving area 14; multi-hit 20; status-only 11; support-reviewed 15; target-centered 6; composite 3; species conditional 3.
-  - Projectile-pending 75 rules, helper-pending 76 rules; these overlap and are not counts of unique sprites. Pending reasons: area-geometry 19, control-flow-or-local 25, unreviewed-call 9, non-standard-function 1, delayed-call 1.
-  - 150/150 ordinary-species runtime balance trials; median 1.25 s, slowest 10.75 s in #41's fixture, not a guarantee of real-world performance.
-- Last source SHA-256 recorded: `782caeb5a760c2d3cc129f069ff20bdcc53185337857f58211783476f34ff27d` for packed actions/scripts/moves.lua. Recompute from local pack.
-- Scope transition: owner explicitly wants Codex to continue development. Cloud's previous asset-only division is superseded. Keep gameplay and native asset workstreams separate for review; no need to reconstruct already-ported skill code.
-
-## 2. Start safely on the local PC
-
-Read AGENTS.md, docs/HANDOFF.md (latest checkpoint first), this file, docs/SOURCE-PORT.md, docs/COMBAT-6-ACTIVE.md, docs/ANIMATION-AUDIT.md, docs/CODEX-ASSET-HANDOFF.md.
-
-Inspect `git status --short --branch`, `git remote -v`, `git branch --show-current`, `git log -5 --oneline`, `git fetch origin`. Compare local changes against origin/main. Preserve uncommitted work, existing branches and save files; no reset --hard, checkout-over-local-edits, forced checkout or force push. If main advanced, use newest compatible verified main and reconcile; do not roll back to the checkpoint just because the document names it. Make a gameplay feature branch (suggest `feature/skill-parity-next`) based on latest main; use a separate `feature/native-asset-restoration` for DAT/SPR imports. Use existing Node >=20 (CI Node 22). On Windows use the installed headless Chromium or BBTK_BROWSER as documented, not user's keyboard/mouse/foreground UI.
-
-Run baseline `npm ci`, `npm test`, and `npm run test:browser` (install Playwright Chromium if needed). Save actual reports and confirm counts. If local baseline differs, inspect and fix reproducible regression before adding features; do not rewrite assertions merely to pass.
-
-## 3. Source evidence, not guessed behavior
-
-Repo already includes `assets/content.json.gz.b64`: base64 -> gzip -> JSON. Its scripts map contains `actions/scripts/moves.lua`, `lib/area function.lua`, `lib/doDamageElement.lua`, `lib/move effect.lua`, and other helpers. Inspect actual bodies, matrix declarations, source types, target/caster snapshots and callback schedules. Use `npm run audit:source-moves`; `npm test` generates `test-results/move-visual-coverage.json`, source-move-audit.json, source-move-samples.txt and source-delayed-moves.txt. Select pending entries from the full inventory (active first), not solely the 32 excerpts in CI. Cross-reference current `src/balance.js` reviewedFX and `src/content.js` strict compiler. Preserve original source checksums. No arbitrary execution of original server Lua for combat, no guessed helpers or numeric IDs.
-
-## 4. Gameplay next batch (start here)
-
-A. Recover, Softboiled, Roost, Rest: read source healing percentages, source visual IDs, Focus modifier and Rest self-sleep. Keep HP bounded to 100%, local balance (document deliberate percentages), no damage or target loss from healing. Respect sleep immunity rules but verify self-inflicted Rest can actually apply. Focus consumes once; Recover's Psychic/Ghost branch and Rest species variants require tests; do not claim outfit art until available.
-B. Nightmare, Dream Eater: source conditional on target sleep; no invented full damage/heal when awake. Verify source base=0 semantics and actual helper before deciding offline adaptation; document chosen behavior, type immunity, Focus, heal cap, no healing on invalid/immune targets. Seed Bomb: source rain and delayed 400ms target-capture callback, bounded healing and damage, protect target identity; source's getCreatureTarget retarget quirk must not cause unrelated or shiny damage offline.
-C. Water Sport, Rain Dance: source offensive area callbacks despite existing support classification; preserve snapshot vs live caster center and callback timing. Water Sport one delayed hit per acquired target at 250ms; Rain Dance bounded live phases i=0..random(5,8), interval 800ms, source rain magic. Split balanced damage and cap targets; do not treat as merely weather.
-D. Protection, Emergency Call: source allied defense / cooldown reset. Respect one-companion model, Focus semantics, prevent reset loops/self-reset, keep six active skill cooldowns and one cooldown per cast. Charm, Follow Me, Dark Accurate: inspect actual lib helper semantics before implementing; don't confuse charm with canonical attack-down, or overwrite target lock/auto safety. Dark Accurate immunity removal requires explicit bounded behavior and tests across all damage paths; not blanket permanent immunity bypass.
-
-Then continue remaining 55 pending rules. #41 active-first excerpt names (32, not full list): charm, follow me, dark accurate, protection, selfdestruction, nightmare, dream eater, emergency call, water sport, softboiled, roost, rest, rain dance, signal beam, recover, aurora beam, zap cannon, sleep talk, roar, take down, sand attack, venoshock, seed bomb, elemental punch, crabhammer, elemental hands, metronome, mirror coat, miracle eye, night daze, rolling-kick, fighter spirit. Prioritize real active casts, inspect each source and exact matrices. Signal Beam contains a source undefined-pos branch; choose safe documented adaptation. Selfdestruction source species exceptions; Sleep Talk/Metronome random selection must not grant new permanent active slots. Do not treat a mapping count as a gameplay-complete count.
-
-## 5. Native asset workstream (local Codex advantage)
-
-Source directory `D:/3rd bbtk lvl` is read-only; locate the actual DAT/SPR/client version and exporters, do not assume files are present. If absent, continue gameplay and report missing files instead of inventing art or blocking all work.
-
-Follow docs/CODEX-ASSET-HANDOFF.md:
-1. Distance-shoot projectiles, correctly separated from magic effects; audit ID -> real sprites, directions, offsets, frames and original metadata, including ID0.
-2. Missing special outfits/forms/actions: Hitmonlee/Elite Hitmonlee Jump Kick, Hi Jump Kick visibility, Hurricane/Rollout, Iron Defenses Steelix, Rest poses, and others verified from source. No placeholder art claimed as native.
-3. Animated map objects/items, NPC directions and actual available frames. Ordinary doors never emit capture FX.
-4. Export versioned separate native animation pack with checksums, manifests, preview contact sheets and missing-ID list. Keep each file below Cloudflare 25 MiB (existing content ~15.6 MB; do not bloat it), hashed offline precache and bounded image caches. Preserve asset credits.
-5. Test actual rendering (per-actor timing, direction, interpolation, delayed events, removal/KO/switch, capture guard, mobile memory and offline). Commit exporters/manifests/tests and only reviewed assets. Integrate through a reviewed branch/PR; no direct asset-branch deployment. Do not upload source client binaries, tokens, personal saves or database files.
-
-## 6. Non-negotiable regression gates
-
-- Offline local game; no login, server or online-client modifications. Save schema1, key `pokebbtk-standalone-v001`, old JSON imports intact. No new transient timeline/buff fields in save.
-- Six active + four passive maximum, six quick-item slots independent, walking 250ms/cardinal and sqrt2 diagonal, simultaneous joystick+skill touch, mobile portrait/landscape, independent bag/party/owned-info, official `assets/bbtk-loading.webp` 16:9 no crop, fake delay or progress bar.
-- **Other target lock**: tap Other/7, hold menu, point/environment commands and Blink preserve valid combat/capture target. Stop auto/pending separately. Field hold persists until intentional cast/retarget/auto. Do not resurrect invalid targets. Do not auto-select another target to mask the bug.
-- KO-first capture, real inventory counts, fainted actor retained, Pokédex defeat unlock, capture FX namespace isolation, no ordinary door capture effect. Auto opt-in only, stop before Shiny, no unselected shiny collateral (including reflect, AoE, status, delayed and support). Farm within 5 tiles and canvas visibility; manual/special modes remain distinct.
-- Same floor, LOS, range, safe zones, encounter categories, target identity, max 8 opponents per cast. Caster/pet/member/form/KO/recall/floor/travel invalidation. Runtime world.clock, bounded queues, no browser timers for combat. One cooldown and one offline damage budget, split weighted hits/layers, no double KO reward. Preserve immediate versus delayed target/area semantics. Reflect actual attacker only.
-- Original source and art must be distinguished from deliberate offline balance, source bugs, unresolved helpers, original projectiles not rendered. Keep parser cap 40 and explicit reviewed caps, reserved magic guard; do not relax recognizer just to increase counts.
-
-## 7. Definition of done and publishing
-
-For each coherent batch, add deterministic source-evidence + runtime tests (both real active-slot and wild where applicable), verify full npm test and headless browser suite, inspect coverage audit and visual artifacts. Report tested names, source lines, actual mapping count, pending counts, projectile/helper gaps, physical-phone vs emulated distinction. Update HANDOFF.md checkpoint, README, package.json/package-lock version only for gameplay release, and relevant audits; don't change approved splash or release version for documentation alone. Commit small coherent changes and push to GitHub non-force after checking remote; owner had authorized main release with automated CI. Use feature branch and PR/checks for new work; only merge reviewed changes, main CI must build/browser PASS before production deploy. Verify deploy job and live build/version when possible. Do not report pending CI as PASS. If blocked, record exact error/evidence and next action, not a fabricated success. Continue locally without waiting for Cloud; pause only for material design choices, missing rights/resources or irreconcilable conflicts.
-
-
-## Native animation update0.1.25
-
-Owner clarified that the aquarium is only an example: native map/content animation and NPC motion apply across all referenced assets. This runtime work is documented in [NATIVE-WORLD-ANIMATION.md](NATIVE-WORLD-ANIMATION.md), with a machine inventory at docs/generated/native-world-coverage.json. Item/outfit packs now load and precache; do not re-extract or redo them. Continue pending skill batches and reviewed projectile/helper integration; counts remain215/264,49 pending, not complete parity.
-
-
-## Source corrections and progress0.1.26
-
-Seed Bomb/Water Sport/Rain Dance now have reviewed snapshot/live logic and native projectile0/1 rendering;37 projectile entries load offline,3 rendered rules,75 older pending rules remain. Mapping218/264,46 pending; see SEED-RAIN.md. Source investigation overrides the earlier Emergency Call cooldown-reset assumption:10001–10007 are status storages, move CD is41000+index. Verify actual semantics before support batch. Charm helper is missing from the available Lua definitions; do not invent canonical attack-down.
-
-
-## Source support0.1.27
-
-Protection/Emergency Call/Follow Me/Dark Accurate reviewed and implemented; source semantics and single-companion adaptations are in SOURCE-SUPPORT.md. Mapping222/264,42 pending. Emergency uses status storages, not41000+move CDs. Charm still lacks doAddCharmTime in available source and remains pending. Continue remaining active source blocks and native projectile/helper timelines; preserve per-hit Dark Accurate charge behavior.
-
-## Owner coastline follow-up0.1.28
-
-See COASTLINE-AUDIT.md for water/bridge/Surf/save fixes and camera pixel-phase hardening. Do not report the exact Android stripe fixed: current desktop headless75 real samples and9 grass scales do not reproduce it. Source skill work remains222/264 (42 pending), resume ranged/native and helper parity after this priority hotfix.
+Do not revert persistent single-type ball selection/manual Throw button, character icon tools, map nearest-service routes or Mark floor split. PelipperTown.Mod assets were inspected read-only; trainer presets are flattened and actual farmer customization layers are not packaged. Continue independent source-skill work and a separate source-reviewed asset import when appropriate, retaining notices and contributor records.

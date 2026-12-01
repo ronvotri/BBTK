@@ -15,7 +15,7 @@
 - Living and fainted Pokémon share the same ground shadow. Preserve integer output tile pixels and snapped camera projection on mobile.
 - Minimap opens the local full terrain map. Fullscreen is an explicit Settings action; never force it at startup or reload mid-combat for updates.
 - Bag, party and owned-Pokémon information are independent windows. Keep compact icon shortcuts and icon-only square skills; do not restore the permanent four-action button block.
-- Capture UI requires an assigned ball slot and an explicit tap on a fainted Pokémon. Preserve original success/failure animations and reject living targets without consuming balls or starting combat.
+- Capture UI requires an assigned ball slot and an explicit manual tap on a fainted Pokémon or the Throw button (selected KO first, otherwise nearest visible eligible KO). Never auto-throw. One ball type is active at a time; repeated manual throws keep it active until empty/cancelled or a different mode is selected. Preserve original success/failure animations and reject living targets without consuming balls or starting combat.
 - Pokédex entries unlock only after defeating that species, persisted in save v1/story; selection/ownership alone must not unlock them.
 - Party button on the left opens only owned party portraits in circles (up to six), with HP percentage and no name/level rows. Avatar/facing-pet action opens owned Pokémon information; browsing another member does not switch the active member.
 - Auto combat is opt-in and never resumes from a save; check nearby shiny before any automatic cast/basic/pending hit and cancel on detection.
@@ -57,3 +57,6 @@
 - Moving-caster area plans: distinguish live origin, frozen direction and live direction from actual Lua callbacks; explicit reviewed matrices may use up to64 cells without relaxing automatic parser cap40. Group phase occupancy once; repeated impacts use bounded per-target weighted budget, one status roll, max8 distinct foes. Resolve Hydro Cannon twin / Big Onix radius by actual caster species, never by move name alone. Bound source recursive pulses and preserve interruption; disclose native art queue and helper limits.
 
 - Owner target-lock requirement: Other tap/7/hold-menu, valid point or environmental order and Blink must not erase the existing valid combat/capture target. Stop auto and pending combat independently; field hold supersedes movement/attack until intentional cast/retarget/auto, preserve invalid-target/floor/KO/travel/explicit cancel guards. Do not auto-reselect a different target merely to hide this bug.
+
+- Character information is an icon in the upper shortcuts. Wardrobe, rope and bag equipment belong to the character window as icons, not consumable grid entries; retain their real inventory backing and old saves.
+- Map recovery/shop shortcuts find the nearest reachable service using real collision and stairs, with manual cancellation. Mark lower floors sell items; upper floors sell source-priced Pokémon (current source stock Magikarp/Eevee, level5; overflow to PC). New source-map overlays stay web-local and must not alter original game files.
