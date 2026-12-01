@@ -1,6 +1,6 @@
 {
   "name": "pokebbtk-offline",
-  "version": "0.1.17",
+  "version": "0.1.18",
   "private": true,
   "description": "Bửu Bối Thần Kỳ — local offline web RPG",
   "scripts": {

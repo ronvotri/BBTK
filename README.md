@@ -1,6 +1,12 @@
-# Bửu Bối Thần Kỳ — Web offline 0.1.17
+# Bửu Bối Thần Kỳ — Web offline 0.1.18
 
 Chơi tại https://bbtk-web.pages.dev/. Bản chơi đơn xử lý hoàn toàn trong trình duyệt, không cần server game hoặc tài khoản. Sau lần tải đầu, website lưu bộ game để mở lại khi mất mạng; bản ZIP cũng mở bằng `index.html`. Save v1 và file JSON cũ tiếp tục dùng được.
+
+## Bản 0.1.18 — chuỗi đòn và vùng Power Gem
+
+- Thunder Bolt, Magical Leaf, Bonemerang, Icicle Spear, Swift, Psy Pulse, Psychic Cut, Rock Slide: các hit theo nhịp Lua gốc; Psystrike tụ nhịp 700ms, Focus Punch đánh ở 300ms và flash sau 200ms theo vị trí lúc hit. Sludge giữ phạm vi target.
+- Bone Slash 2–5 hit, Hi Jump Kick 2–4 hit, Fury Attack 2–5 hit; chọn số hit một lần khi cast, chia ngân sách offline. Không thêm nhánh flash 5-hit vốn dùng biến sai trong Lua gốc. Hi Jump Kick chưa có helper ẩn thân.
+- Power Gem phát sáu vùng lệch tâm theo hướng gốc mỗi 250ms. Hurricane/Rollout có 10–12 nhịp mỗi 800ms, theo vị trí caster và có thể bị ngắt; outfit riêng và projectile vẫn chờ đợt asset. Giữ cooldown, save và Other target lock.
 
 ## Bản 0.1.17 — khống chế theo vùng và đòn nhiều hit
 

@@ -63,7 +63,37 @@
   [[61,-1,1],[54,-6,1],[54,-5,1],[54,-4,1],[54,-3,1],[54,-2,1],[62,-7,1]]
  ];
  const pumpArea=[[0,0,1,0,0,0,1,0,0],[0,1,1,0,0,0,1,1,0],[1,1,1,0,0,0,1,1,1],[0,0,0,0,0,0,0,0,0],[0,0,0,0,2,0,0,0,0],[0,0,0,0,0,0,0,0,0],[1,1,1,0,0,0,1,1,1],[0,1,1,0,0,0,1,1,0],[0,0,1,0,0,0,1,0,0]];
+ // Verified target callbacks from the 0.1.17 source audit.
+ const repeatedHits=(delays,effect,weight,extra={})=>sequence(delays.map(delay=>hit(delay,effect,weight)),extra);
+ function randomTargetEvents(kind,count){
+  if(kind==='bone')return Array.from({length:count},(_,i)=>hit(i*300,155,4));
+  if(kind==='jump')return Array.from({length:count},(_,i)=>hit(i*300,186,6));
+  // Lua's five-hit branch tests the undefined 'hit', not 'hits'. Do not
+  // invent the missing 350ms visual. Only four-hit casts add the 200ms flash.
+  const events=[hit(0,count%2===0?120:121,3),...Array.from({length:count-1},(_,i)=>hit((i+1)*150,null,2))];
+  if(count===4)events.push(flash(200,120));
+  return events.sort((a,b)=>a.delay-b.delay);
+ }
+ const variableHits=(kind,max,extra={})=>sequence(randomTargetEvents(kind,max),{randomHits:kind,maxHits:max,...extra});
+ const powerGemArea=[[0,1,1,1,1,1,0],[1,0,0,3,0,0,1]];
  const reviewedFX=Object.freeze({
+  thunderbolt:repeatedHits([0,300],125,5,{projectile:33}),
+  magicalleaf:repeatedHits([0,200,400],175,3,{projectile:23}),
+  bonemerang:repeatedHits([100,600],155,7,{projectile:5}),
+  iciclespear:repeatedHits([0,300],null,5,{projectile:8}),
+  swift:repeatedHits([0,300],null,4,{projectile:28}),
+  psypulse:repeatedHits([100,300],136,4,{projectile:2}),
+  psychiccut:repeatedHits([100,250,400],124,3,{projectile:2}),
+  rockslide:repeatedHits([0,300],172,5,{projectile:7}),
+  sludge:{target:144,projectile:4,single:true,helpers:['doSlow','doPoison']},
+  psystrike:sequence([flash(0,135,'caster'),flash(0,135),hit(700,128,16)],{projectile:14,helpers:['doConfusion','doFire']}),
+  focuspunch:sequence([flash(0,132,'caster'),hit(300,186,17),{...flash(500,152),anchor:'hit'}]),
+  boneslash:variableHits('bone',5,{projectile:5}),
+  hijumpkick:variableHits('jump',4,{projectile:21,helpers:['doInvisible']}),
+  furyattack:variableHits('fury',5,{projectile:12,sequenceEffects:[120,121]}),
+  powergem:{timed:{pattern:'powergem',areaEffect:115,impact:172}},
+  hurricane:{...moving([phase(0,'area_1x1',null,'flying',2)],{repeat:true,recur:true,recurMin:10,recurInterval:800,interrupt:true}),helpers:['doSetCreatureOutfit']},
+  rollout:{...moving([phase(0,'area_1x1',null,'rock',2,172)],{repeat:true,recur:true,recurMin:10,recurInterval:800,interrupt:true}),helpers:['doSetCreatureOutfit']},
   solarbeam:moving([phase(0,[[2]],null),phase(1000,solarArea,null,'grass',1,175)],{solar:true,liveDir:true,directional:true,extraEffects:[189,53,54,55,56,57,58,59,60,61,62]}),
   hydropump:{timed:{pattern:'pump',extraEffects:[33,34,35,36,173,174]}},
   focusblast:{timed:{pattern:'focus',extraEffects:[200]}},
@@ -144,11 +174,12 @@
   if(raw==='bigonix'||raw==='shinyblastoise')return caster.sourceName;
   return this.catalog[caster.name]?.name||caster.name||caster.sourceName||caster.key;
  };
- function movingPhases(spec,variant='',count=19){
+ function movingPhases(spec,variant='',count=undefined){
   const t=spec.timed;
+  count=count??(t.recurMin||17)+2;
   if(!t.recur)return t.phases;
   const base=t.phases[0],matrix=variant==='big'&&t.bigOnix?movingMatrices.area_3x3:base.matrix;
-  return Array.from({length:count},(_,i)=>({...base,matrix,delay:i*500}));
+  return Array.from({length:count},(_,i)=>({...base,matrix,delay:i*(t.recurInterval||500)}));
  }
  function movingOffsets(spec,p,dir){
   const t=spec.timed,events=root.BBTKContent.areaOffsets(p.matrix,!!t.directional,dir,64).map(([x,y])=>({x,y,delay:p.delay,effect:p.effect,impact:p.impact,type:p.type}));
@@ -174,7 +205,11 @@
   }else{
    const cell=(x,y,delay)=>events.push({x,y,delay,effect:t.areaEffect??null,impact:t.impact??null});
    const flash=(x,y,delay,id)=>{if(id!==null&&id!==undefined)events.push({x,y,delay,effect:id,kind:'flash'});};
-   if(t.pattern==='focus'){
+   if(t.pattern==='powergem'){
+    // Source offsets the wave anchor one cell sideways for all four facings.
+    const mask=root.BBTKContent.areaOffsets(powerGemArea,true,dir),[lx,ly]=dx===0?[1,0]:[0,1];
+    for(let i=1;i<=6;i++)for(const [mx,my]of mask)cell(dx*i+lx+mx,dy*i+ly+my,(i-1)*250);
+   }else if(t.pattern==='focus'){
     // Source maps N/E/S/W to rotations 0/2/1/3, not the usual order.
     const mask=root.BBTKContent.areaOffsets([[1,3,1]],true,[0,2,1,3][dir]);
     for(let i=1;i<=7;i++){
@@ -224,9 +259,10 @@
  };
  // Keep explicit getThingPos(...) flashes at their launch snapshot. Delayed
  // doDamageElementTarget references the same living target, not a fixed cell.
- function sourceTargetPlan(move,caster,target){
+ function sourceTargetPlan(move,caster,target,count=undefined){
   const spec=sourceSpec(move);if(!spec?.sequence||!target)return null;
-  return spec.sequence.map(event=>{if(event.kind==='hit')return {...event};
+  const events=spec.randomHits?randomTargetEvents(spec.randomHits,Math.max(2,Math.min(spec.maxHits,count??spec.maxHits))):spec.sequence;
+  return events.map(event=>{if(event.kind==='hit')return {...event};
    const p=event.anchor==='caster'?caster:target;
    return {...event,x:p.x+event.dx,y:p.y+event.dy,z:p.z};
   });
@@ -249,7 +285,7 @@
   return []; // String Shot only has a distance shoot; projectile art not yet imported.
  }
  W.prototype.moveEffectIds=function(move){
-  const r=sourceSpec(move),ids=r?[r.target,r.caster,r.sweep,r.area?.effect,r.area?.impact,...(r.area?.directionEffects||[]),...(r.timed?.extraEffects||[]),r.timed?.areaEffect,r.timed?.impact,...(r.timed?.phases||[]).flatMap(p=>[p.effect,p.impact]),...(r.timed?.flashAll!==undefined||r.timed?.flashBase!==undefined?Array.from({length:4},(_,i)=>(r.timed.flashAll??r.timed.flashBase)+i):[]),...(Array.isArray(r.timed?.flash)?r.timed.flash:[r.timed?.flash]),...(r.sequence||[]).map(e=>e.effect),...(r.events||[]).map(e=>e.id),...(r.directions||[]).map(d=>d[0])].filter(id=>id!==undefined&&id!==null):[move.originalRule?.effects?.find(id=>this.data.content?.effects?.[id]&&!this.isCaptureEffect(id))];
+  const r=sourceSpec(move),ids=r?[r.target,r.caster,r.sweep,r.area?.effect,r.area?.impact,...(r.area?.directionEffects||[]),...(r.timed?.extraEffects||[]),r.timed?.areaEffect,r.timed?.impact,...(r.timed?.phases||[]).flatMap(p=>[p.effect,p.impact]),...(r.timed?.flashAll!==undefined||r.timed?.flashBase!==undefined?Array.from({length:4},(_,i)=>(r.timed.flashAll??r.timed.flashBase)+i):[]),...(Array.isArray(r.timed?.flash)?r.timed.flash:[r.timed?.flash]),...(r.sequence||[]).map(e=>e.effect),...(r.sequenceEffects||[]),...(r.events||[]).map(e=>e.id),...(r.directions||[]).map(d=>d[0])].filter(id=>id!==undefined&&id!==null):[move.originalRule?.effects?.find(id=>this.data.content?.effects?.[id]&&!this.isCaptureEffect(id))];
   return [...new Set(ids)].filter(id=>id!==undefined&&this.data.content?.effects?.[id]&&!this.isCaptureEffect(id));
  };
  W.prototype.moveEffectId=function(move){return this.moveEffectIds(move)[0]??null;};
@@ -298,12 +334,15 @@
  W.prototype.runTargetPulse=function(e,p){
   if(p.kind==='flash'){
    // Explicit source magic uses a position snapshot, not the target's later tile.
-   if(p.z===this.player.z&&this.distance(this.player,p)<=12&&!this.safe(p))this.sequenceEffect(p.effect,p);
+   // Focus Punch captures the target position when its 300ms callback lands,
+   // not at launch. If the callback was invalid there is no later flash.
+   const pos=p.anchor==='hit'?e.hitSnapshot:p;
+   if(pos&&pos.z===this.player.z&&this.distance(this.player,pos)<=12&&!this.safe(pos))this.sequenceEffect(p.effect,pos);
    return;
   }
   if(!this.targetSequenceValid(e))return;
   const t=e.primary,fx=this.sequenceEffect(p.effect,t),rollStatus=!e.statusRolled;
-  e.statusRolled=true;
+  e.hitSnapshot={x:t.x,y:t.y,z:t.z};e.statusRolled=true;
   if(e.companion){
    const previous=this.effects.length,inflicted=this.hitBalancedMove(e.move,t,true,p.amount,rollStatus);
    if(fx!==null)for(const effect of this.effects.slice(previous))effect.nativeId=fx;
@@ -390,11 +429,13 @@
  };
  W.prototype.startTimedMove=function(move,caster,primary){
   const spec=sourceSpec(move),moving=spec?.timed?.pattern==='moving'?spec:null,name=this.sourceCasterName(caster);
-  const targetPulses=sourceTargetPlan(move,caster,primary);
-  // Source recursive i=0..16 always runs, i=17/18 independently tests
-  // random(16,18). Choose the equivalent 17/18/19-count distribution once
-  // at launch to keep a finite queue and a predictable damage budget.
-  const count=moving?.timed.recur?(this.random()<1/3?17:this.random()<2/3?18:19):19;
+  const hits=spec?.randomHits?2+Math.min(spec.maxHits-2,Math.floor(this.random()*(spec.maxHits-1))):undefined;
+  const targetPulses=sourceTargetPlan(move,caster,primary,hits);
+  // Source recursive i=0..16 (Earthquake/Gas) or i=0..9 (Hurricane/Rollout)
+  // always runs; the next two indices independently test the source RNG.
+  // Choose the equivalent bounded count distribution once at launch.
+  const min=moving?.timed.recurMin||17;
+  const count=moving?.timed.recur?(min+(this.random()<1/3?0:this.random()<2/3?1:2)):min+2;
   const pulses=targetPulses||(moving?movingPhases(moving,timedVariant(moving,name),count).map((p,index)=>({...p,index})):sourceTimedPlan(move,caster,null,name));if(!pulses?.length)return false;
   const companion=caster===this.pet;
   this._timedMoves=(this._timedMoves||[]).filter(e=>e.caster!==caster&&this.timedMoveValid(e));

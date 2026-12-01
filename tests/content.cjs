@@ -237,6 +237,92 @@ for(const cancel of ['recall','replace','floor','auto-stop','shiny']){
 }
 {const {w,primary,move}=sequenceFixture('Doubleslap','normal');primary.dir=3;const hp=w.team[0].hp,budget=w.incomingDamage(4+primary.level*.065,false,'normal'),parts=BBTKBalance.splitDamageBudget(budget,[3,3]);assert(w.startTimedMove(move,primary,w.pet));assert.equal(w.team[0].hp,hp-parts[0]);w.tick(200);assert.equal(w.team[0].hp,hp-budget);}
 console.log('PASS 15 reviewed target timelines; '+activeSequenceTests+' real active-slot casts; weighted damage budget, delayed FX, target identity, cancellation, wild damage and one cooldown');
+
+// 0.1.18: packed callback schedules, variable hit counts and offset area wave.
+{
+ const batch=[
+  ['Thunder Bolt','electric',125,5,[0,300],33],
+  ['Magical Leaf','grass',175,3,[0,200,400],23],
+  ['Bonemerang','ground',155,7,[100,600],5],
+  ['Icicle Spear','ice',null,5,[0,300],8],
+  ['Swift','normal',null,4,[0,300],28],
+  ['Psy Pulse','psychic',136,4,[100,300],2],
+  ['Psychic Cut','psychic',124,3,[100,250,400],2],
+  ['Rock Slide','rock',172,5,[0,300],7]
+ ];
+ for(const [name,type,id,weight,delays,shot]of batch){
+  const lua=block(name),spec=BBTKBalance.sourceSpec(sampleMove(name));
+  assert(spec.projectile===shot&&lua.includes('doSendDistanceShoot'),name+' projectile metadata');
+  for(const delay of delays.filter(n=>n>0))assert(lua.includes('addEvent(doDamage, '+delay+','),name+' source cadence');
+  assert.deepEqual(BBTKBalance.sourceTargetPlan(sampleMove(name),caster,victim).map(p=>[p.delay,p.effect,p.weight]),delays.map(d=>[d,id,weight]));
+  const {w,primary,nearby,move}=sequenceFixture(name,type);
+  const budget=w.balancedMoveAmount(move,primary),shares=BBTKBalance.splitDamageBudget(budget,delays.map(()=>weight)),bonus=w.passiveStats().damage;
+  assert(w.startTimedMove(move,w.pet,primary),name+' runtime starts');
+  let previous=0;
+  for(const d of delays){
+   let left=d-previous;while(left>0){const dt=Math.min(200,left);w.tick(dt);left-=dt;}
+   assert.equal(primary.hp,1000-delays.reduce((n,t,i)=>n+(t<=d?Math.round(shares[i]*(1+bonus)):0),0),name+' runtime hit '+d);
+   assert.equal(nearby.hp,1000);previous=d;
+  }
+  assert.equal(w._timedMoves.length,0);
+ }
+ for(const [name,type,max,interval]of [['Bone Slash','ground',5,300],['Hi Jump Kick','fighting',4,300],['Fury Attack','normal',5,150]]){
+  const lua=block(name);assert(lua.includes('math.random('));
+  for(let count=2;count<=max;count++){
+   const {w,primary,nearby,move}=sequenceFixture(name,type);
+   w.random=()=>((count-2)+.5)/(max-1);
+   const plan=BBTKBalance.sourceTargetPlan(move,caster,victim,count),hits=plan.filter(p=>p.kind==='hit');
+   assert.deepEqual(hits.map(p=>p.delay),Array.from({length:count},(_,i)=>i*interval));
+   if(name==='Fury Attack'){assert.equal(hits[0].effect,count%2===0?120:121);assert.deepEqual(plan.filter(p=>p.kind==='flash').map(p=>p.delay),count===4?[200]:[]);}
+   const budget=w.balancedMoveAmount(move,primary),shares=BBTKBalance.splitDamageBudget(budget,hits.map(p=>p.weight)),bonus=w.passiveStats().damage;
+   assert(w.startTimedMove(move,w.pet,primary));assert.equal(w._timedMoves[0].pulses.filter(p=>p.kind==='hit').length,count);
+   for(let time=0;time<(count-1)*interval;time+=50)w.tick(50);
+   assert.equal(primary.hp,1000-shares.reduce((n,a)=>n+Math.round(a*(1+bonus)),0));assert.equal(nearby.hp,1000);assert.equal(w._timedMoves.length,0);
+  }
+ }
+ {
+  const {w,primary,move}=sequenceFixture('Focus Punch','fighting');move.distance=4;
+  assert(block('Focus Punch').includes('addEvent(doPunch, 300, cid, target)'));
+  assert(w.startTimedMove(move,w.pet,primary));const hp=primary.hp;
+  w.tick(200);assert.equal(primary.hp,hp);primary.y=11;w.tick(100);assert(primary.hp<hp);
+  primary.y=12;w.tick(200);
+  assert(w.nativeEffects.some(e=>e.id===152&&e.x===13&&e.y===11),'Focus Punch flash captures callback position');
+ }
+ {
+  const {w,primary,move}=sequenceFixture('Psystrike','psychic');
+  assert(w.startTimedMove(move,w.pet,primary));const hp=primary.hp;
+  w.tick(250);w.tick(250);w.tick(199);assert.equal(primary.hp,hp);w.tick(1);assert(primary.hp<hp);
+  assert(w.nativeEffects.some(e=>e.id===128));
+  assert(block('Psystrike').includes('addEvent(doDamage, 700, cid, target)'));
+ }
+ {
+  assert(block('Sludge').includes("doDamageElementTarget(cid, target, 'poison', 144, 6)"));
+  assert.deepEqual(BBTKBalance.sourceVisualPlan(sampleMove('Sludge'),caster,victim),[{id:144,...victim,delay:0}]);
+  assert(block('Power Gem').includes('{{0, 1, 1, 1, 1, 1, 0},{1, 0, 0, 3, 0, 0, 1}}'));
+  const raw=[[-2,-1],[-1,-1],[0,-1],[1,-1],[2,-1],[-3,0],[0,0],[3,0]];
+  for(const [dir,[dx,dy]]of [[0,-1],[1,0],[0,1],[-1,0]].entries()){
+   const plan=BBTKBalance.sourceTimedPlan(sampleMove('Power Gem'),{...caster,dir});
+   assert.equal(plan.length,48);
+   const [lx,ly]=dx===0?[1,0]:[0,1];
+   for(let i=1;i<=6;i++){
+    const expected=raw.map(([x,y])=>{if(dir===1)[x,y]=[-y,x];else if(dir===2)y=-y;else if(dir===3)[x,y]=[y,x];return [caster.x+dx*i+lx+x,caster.y+dy*i+ly+y,115,172];});
+    assert.deepEqual(plan.filter(p=>p.delay===(i-1)*250).map(p=>[p.x,p.y,p.effect,p.impact]),expected);
+   }
+  }
+ }
+ for(const [name,type]of [['Hurricane','flying'],['Rollout','rock']]){
+  const spec=BBTKBalance.sourceSpec(sampleMove(name)),lua=block(name);
+  assert(lua.includes('math.random(9, 11)')&&lua.includes('addEvent(doDamage, 800, cid, i+1)'));
+  for(const count of [10,11,12])assert.deepEqual(BBTKBalance.movingPhases(spec,'',count).map(p=>p.delay),Array.from({length:count},(_,i)=>i*800));
+  const {w,primary,move}=sequenceFixture(name,type);w.random=()=>0;
+  assert(w.startTimedMove(move,w.pet,primary));assert.equal(w._timedMoves[0].pulses.length,10);
+  const hp=primary.hp;w.tick(250);w.tick(250);w.tick(250);w.tick(50);assert(primary.hp<=hp);
+  w.applyStatus(w.pet,'sleep',3000);const stopped=primary.hp;for(let i=0;i<4;i++)w.tick(250);
+  assert.equal(w._timedMoves.length,0);assert.equal(primary.hp,stopped);
+ }
+}
+console.log('PASS source target callback batch, bounded random hits, Focus Punch callback snapshot, Power Gem four facings and interruptible Hurricane/Rollout');
+
 // Fixed launch-position timed area plans, checked against packed source loops.
 const areaCases=[
  ['Dark Pulse',7,200,1,null,178,2],['Stickmerang',7,200,1,null,157,2],['Energy Ball',7,150,1,null,189,2],
