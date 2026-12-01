@@ -10,6 +10,10 @@ Sáu rule mới: Recover, Softboiled, Roost, Rest, Nightmare, Dream Eater. Đọ
 
 Tiếp theo vẫn theo CODEX-NEXT: Seed Bomb (snapshot và 400ms callback, không sao chép lỗi đổi target), Water Sport/Rain Dance, Protection/Emergency Call, Charm/Follow Me/Dark Accurate rồi phần pending còn lại. Asset native tách riêng, không dùng projectile ID làm magic hay thay bằng Pokéball. Chưa thử trên điện thoại thật. Ghi nhận CI/deploy bằng kết quả thực tế sau push; lịch sử #41 bên dưới thuộc 0.1.23.
 
+### Xác nhận phát hành 0.1.24
+
+Gameplay [PR #1](https://github.com/ronvotri/BBTK/pull/1), head `c4cb62a8dcaa9e4439288c15c7447adadd456803`, đã qua [CI #43](https://github.com/ronvotri/BBTK/actions/runs/46650892460). Merge main `7d579a8ebb1758ce4d583862b3e554d9d8aaa91e` qua [CI #44](https://github.com/ronvotri/BBTK/actions/runs/46651375524), cả build và deploy success. Đã kiểm tra URL production bằng headless browser: ready=true, giao diện BBTK v0.1.24, Recover35%, native Rest258, Nightmare không hồi máu, save schema1; không có pageerror. Asset [PR #2](https://github.com/ronvotri/BBTK/pull/2) là inventory riêng, chưa nạp pack vào runtime và không phải thêm parity gameplay. Xem kết quả CI của đúng head trước khi merge.
+
 ## Bàn giao toàn bộ sang Codex — 2026-12-01
 
 **Checkpoint đã xác minh:** v0.1.23, commit gameplay `f76cfe97ac550c10883a1fd7527f00b4a800705f`, [CI #41](https://github.com/ronvotri/BBTK/actions/runs/46623295683) (build job 142558363660, deploy job 142561194790). npm test, Chromium browser suite, upload artifact và Cloudflare deploy đều success. 209/264 quy tắc có mapping (156 manual, 41 strict direct, 12 strict area), còn 55; 180/212 active names có mapping, 248 learnset names; 150/150 ordinary-species balance trials. 91 timed damage, 67 timed area, 14 moving area, 20 multi-hit, 15 reviewed support, 11 status-only, 6 target-centered, 3 composite. 75 projectile-pending và 76 helper-pending là số quy tắc có hạng mục còn thiếu, không phải số asset độc nhất. **Đây không phải 79,2% gameplay parity.**
