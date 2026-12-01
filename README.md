@@ -1,6 +1,12 @@
-# Bửu Bối Thần Kỳ — Web offline 0.1.21
+# Bửu Bối Thần Kỳ — Web offline 0.1.22
 
 Chơi tại https://bbtk-web.pages.dev/. Bản chơi đơn xử lý hoàn toàn trong trình duyệt, không cần server game hoặc tài khoản. Sau lần tải đầu, website lưu bộ game để mở lại khi mất mạng; bản ZIP cũng mở bằng `index.html`. Save v1 và file JSON cũ tiếp tục dùng được.
+
+## Bản 0.1.22 — nổ quanh mục tiêu và khống chế Focus
+
+- Egg Bomb, Waterball, Fireball, Sacred Fire, Mud Bomb, Sludge Bomb dùng tâm và mặt nạ nổ đúng Lua; giữ kiểm tra LOS, tầng, vùng an toàn, Shiny và tối đa 8 đối thủ.
+- Bullet Seed, Rock Blast, Multi-Punch, Vital Throw, Inferno, Great Love, Mortal Gas, Flame Burst dùng helper bắn vùng đã kiểm chứng. Great Love đổi từ support giả sang damage. Icy Wind, Hyper Voice, Earth Power dùng mặt nạ và vị trí magic gốc.
+- Wake-Up Slap mạnh hơn với đối thủ đang ngủ và đánh thức nó. Super Sonic, Lovely Kiss, Hypnosis, Sing không có damage trực tiếp; Focus tăng thời hạn khống chế từ 3s lên 4,5s và được tiêu thụ. Các hệ số/trạng thái là cân bằng offline, không khẳng định helper Lua hoàn chỉnh. Projectile chưa có sprite; giữ save/loading/Other lock.
 
 ## Bản 0.1.21 — buff theo thời hạn và khống chế
 

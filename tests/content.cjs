@@ -121,9 +121,9 @@ const inventory=coverage.rows.map(r=>{
   for(const e of plan)assert(content.effects[e.id]&&!captureIds.has(e.id),r.name+' unsafe FX');
   if(!manual){enemyWorld.nativeEffects=[];enemyWorld.playMoveEffect(m,victim,caster);assert.deepEqual(enemyWorld.nativeEffects.map(e=>({id:e.id,x:e.x,y:e.y,z:e.z})),plan.map(({delay,...e})=>e),r.name);}
  }
- return {...r,kind,active:allProfileMoves.has(r.name),learnset:allLearnset.has(r.name),projectilePending:manual?spec?.projectile!==undefined:!!r.plan?.projectiles.length,helperPending:!!(manual?spec?.helpers?.length:r.plan?.helpers.length),timedDamage:!!(spec?.timed||spec?.sequence?.some(p=>p.kind==='hit'&&p.delay>0)),timedArea:!!spec?.timed,movingArea:spec?.timed?.pattern==='moving',speciesConditional:!!(spec?.timed?.hydro||spec?.timed?.bigOnix),timedVisual:!!spec?.sequence?.some(p=>p.kind==='flash'&&p.delay>0),multiHit:(spec?.sequence?.filter(p=>p.kind==='hit').length||0)>1,statusOnly:!!spec?.statusOnly,storm:spec?.timed?.pattern==='storm',shootArea:spec?.timed?.pattern==='shoot',typedSequence:!!spec?.typedSequence,supportReviewed:!!spec?.supportBuffs};
+ return {...r,kind,active:allProfileMoves.has(r.name),learnset:allLearnset.has(r.name),projectilePending:manual?spec?.projectile!==undefined:!!r.plan?.projectiles.length,helperPending:!!(manual?spec?.helpers?.length:r.plan?.helpers.length),timedDamage:!!(spec?.timed||spec?.sequence?.some(p=>p.kind==='hit'&&p.delay>0)),timedArea:!!spec?.timed,movingArea:spec?.timed?.pattern==='moving',speciesConditional:!!(spec?.timed?.hydro||spec?.timed?.bigOnix),timedVisual:!!spec?.sequence?.some(p=>p.kind==='flash'&&p.delay>0),multiHit:(spec?.sequence?.filter(p=>p.kind==='hit').length||0)>1,statusOnly:!!spec?.statusOnly,storm:spec?.timed?.pattern==='storm',shootArea:spec?.timed?.pattern==='shoot',typedSequence:!!spec?.typedSequence,supportReviewed:!!spec?.supportBuffs,targetCentered:spec?.area?.anchor==='target'};
 });
-const counts={sourceBlocks:coverage.sourceBlocks,rules:inventory.length,manual:inventory.filter(r=>r.kind==='manual-reviewed').length,direct:compiledRows.filter(r=>!r.plan.area).length,area:areaRows.length,geometry:inventory.filter(r=>BBTKBalance.sourceSpec(sampleMove(r.name))?.area).length,timedDamage:inventory.filter(r=>r.timedDamage).length,timedArea:inventory.filter(r=>r.timedArea).length,movingArea:inventory.filter(r=>r.movingArea).length,speciesConditional:inventory.filter(r=>r.speciesConditional).length,timedVisual:inventory.filter(r=>r.timedVisual).length,multiHit:inventory.filter(r=>r.multiHit).length,statusOnly:inventory.filter(r=>r.statusOnly).length,storm:inventory.filter(r=>r.storm).length,shootArea:inventory.filter(r=>r.shootArea).length,typedSequence:inventory.filter(r=>r.typedSequence).length,supportReviewed:inventory.filter(r=>r.supportReviewed).length,pending:inventory.filter(r=>r.kind==='pending').length,activeNames:allProfileMoves.size,learnsetNames:allLearnset.size,activeCovered:inventory.filter(r=>r.active&&r.kind!=='pending').length,projectilePending:inventory.filter(r=>r.projectilePending).length,helperPending:inventory.filter(r=>r.helperPending).length};
+const counts={sourceBlocks:coverage.sourceBlocks,rules:inventory.length,manual:inventory.filter(r=>r.kind==='manual-reviewed').length,direct:compiledRows.filter(r=>!r.plan.area).length,area:areaRows.length,geometry:inventory.filter(r=>BBTKBalance.sourceSpec(sampleMove(r.name))?.area).length,timedDamage:inventory.filter(r=>r.timedDamage).length,timedArea:inventory.filter(r=>r.timedArea).length,movingArea:inventory.filter(r=>r.movingArea).length,speciesConditional:inventory.filter(r=>r.speciesConditional).length,timedVisual:inventory.filter(r=>r.timedVisual).length,multiHit:inventory.filter(r=>r.multiHit).length,statusOnly:inventory.filter(r=>r.statusOnly).length,storm:inventory.filter(r=>r.storm).length,shootArea:inventory.filter(r=>r.shootArea).length,typedSequence:inventory.filter(r=>r.typedSequence).length,supportReviewed:inventory.filter(r=>r.supportReviewed).length,targetCentered:inventory.filter(r=>r.targetCentered).length,pending:inventory.filter(r=>r.kind==='pending').length,activeNames:allProfileMoves.size,learnsetNames:allLearnset.size,activeCovered:inventory.filter(r=>r.active&&r.kind!=='pending').length,projectilePending:inventory.filter(r=>r.projectilePending).length,helperPending:inventory.filter(r=>r.helperPending).length};
 const reasons={};for(const r of inventory)if(r.kind==='pending')reasons[r.reason]=(reasons[r.reason]||0)+1;
 const reportDir=path.resolve(__dirname,'../test-results');fs.mkdirSync(reportDir,{recursive:true});fs.writeFileSync(path.join(reportDir,'move-visual-coverage.json'),JSON.stringify({counts,reasons,rows:inventory},null,2));
 console.log('MOVE_VISUAL_COVERAGE '+JSON.stringify({counts,reasons,additional:compiledRows.filter(r=>!r.plan.area).map(r=>r.name),areaNames:areaRows.map(r=>r.name),statusOnlyNames:inventory.filter(r=>r.statusOnly).map(r=>r.name),multiHitNames:inventory.filter(r=>r.multiHit).map(r=>r.name)}));
@@ -546,6 +546,70 @@ console.log('PASS immediate projectile-area source helper, seven moves, exact ro
  }
 }
 console.log('PASS reviewed support durations/effects, no fake damage, expiration, member identity, speed/defense/focus, attacker-bound reflect/protect/invisible, and four pure status areas');
+
+
+// 0.1.22: target-centered bombs, immediate shoot helpers, focused control.
+{
+ const mask=name=>{const m=source.match(new RegExp('\\b'+name+'\\s*=\\s*(\\{(?:\\s*\\{[\\s0-3,]+\\}\\s*,?)+\\s*\\})'));assert(m,name);return JSON.parse(m[1].replaceAll('{','[').replaceAll('}',']').replace(/,\s*]/g,']'));};
+ const equip=(w,name,type,kind='damage')=>{
+  const real=w.activeMoves().find(m=>BBTKCombat.norm(m.move)===BBTKCombat.norm(name));
+  const m={...(real||sampleMove(name)),type,kind,index:real?.index??0,lvl:1,cd:15,distance:4,target:true};
+  w.activeMoves=()=>[m];return m;
+ };
+ const bombBatch=[['Egg Bomb','normal','area_1x1_',165,9],['Waterball','water','area_2x2_',174,1],['Fireball','fire','area_2x2_',164,2],['Sacred Fire','fire','area_sacred',182,2],['Mud Bomb','ground','area_1x1_',144,4],['Sludge Bomb','poison','area_1x1_',143,4]];
+ for(const [name,type,matrix,art,shot]of bombBatch){
+  const spec=BBTKBalance.sourceSpec(sampleMove(name)),lua=block(name);assert(lua.includes("doDamageElementArea(cid, "+matrix+", getThingPos(target), '"+type+"', "+art+","));
+  assert.deepEqual(spec.area.matrix,mask(matrix));assert.equal(spec.projectile,shot);assert.equal(spec.area.anchor,'target');
+  const origin={x:12,y:10,z:7,dir:1},target={x:15,y:10,z:7};
+  const cells=BBTKBalance.sourceAreaCells(sampleMove(name),origin,target);
+  assert.deepEqual(cells,BBTKContent.areaOffsets(mask(matrix)).map(([x,y])=>({x:15+x,y:10+y,z:7})));
+  assert.equal(BBTKBalance.sourceAreaCells(sampleMove(name),origin).length,0);
+  assert.deepEqual(BBTKBalance.sourceVisualPlan(sampleMove(name),origin,target),cells.map(p=>({id:art,...p,delay:0})));
+  const {w,primary,nearby}=sequenceFixture(name,type),m=equip(w,name,type);
+  primary.x=15;nearby.x=16;
+  if(name==='Sacred Fire')nearby.y=10;
+  const excluded=w.spawnLocal('rattata',20,{x:12,y:11,z:7},{peaceful:true});assert(excluded);
+  const shiny=w.spawnLocal('rattata',20,{x:15,y:9,z:7},{peaceful:true,shiny:true});assert(shiny);
+  for(const a of [excluded,shiny])Object.assign(a,{hp:1000,maxHp:1000});
+  const base=w.balancedMoveAmount(m,primary),secondary=w.balancedMoveAmount(m,nearby,false),bonus=w.passiveStats().damage;
+  assert(w.performCast(m.index,primary),name+' direct runtime');
+  assert.equal(primary.hp,1000-Math.round(base*(1+bonus)));
+  assert.equal(nearby.hp,1000-Math.round(secondary*(1+bonus)));
+  assert.equal(excluded.hp,1000);assert.equal(shiny.hp,1000);assert.equal(w.target,primary);
+  assert(w.nativeEffects.some(e=>e.id===art&&e.x===15&&e.y===10));
+ }
+ const shootBatch=[['Bullet Seed','grass',176,null,0,8,true],['Rock Blast','rock',null,186,36,15,true],['Multi-Punch','fighting',152,153,31,8,true],['Vital Throw','fighting',153,null,27,10,true],['Inferno','fire',159,null,null,25,false],['Great Love','normal',150,null,13,5,false],['Mortal Gas','poison',161,143,11,7,false],['Flame Burst','fire',164,null,2,8,true]];
+ for(const [name,type,art,impact,shot,speed,dir]of shootBatch){
+  const spec=BBTKBalance.sourceSpec(sampleMove(name)),lua=block(name),token=n=>n===null?"'none'":String(n);
+  assert(lua.includes("'"+type+"', "+token(shot)+", "+token(art)+", "+token(impact)+", "+speed+","));assert.equal(spec.timed.speed,speed);assert.equal(spec.timed.directional,dir);
+  const {w,primary,nearby}=sequenceFixture(name,type),m=equip(w,name,type);
+  w.random=()=>.999;assert(w.startTimedMove(m,w.pet,primary));assert.equal(primary.hp,1000);
+  const hits=w._timedMoves[0].pulses.filter(p=>p.kind==='stormHit');assert(hits.some(p=>p.target===primary));
+  const last=Math.max(...w._timedMoves[0].pulses.map(p=>p.delay));for(let time=0;time<last;){const dt=Math.min(250,last-time);w.tick(dt);time+=dt;}
+  assert(primary.hp<1000,name+' damage');assert.equal(w._timedMoves.length,0);
+ }
+ assert(enemyWorld.data.species.flatMap(s=>BBTKCombat.profile(s).active).filter(m=>BBTKCombat.norm(m.move)==='greatlove').every(m=>m.kind==='damage'));
+ for(const [name,type,mat,id]of [['Icy Wind','ice','area_icy',169],['Hyper Voice','normal','area_wave',147]]){
+  const spec=BBTKBalance.sourceSpec(sampleMove(name));assert.deepEqual(spec.area.matrix,mask(mat));assert.equal(spec.area.effect,id);
+  for(let dir=0;dir<4;dir++)assert.deepEqual(BBTKBalance.sourceAreaCells(sampleMove(name),{...caster,dir}),BBTKContent.areaOffsets(mask(mat),true,dir).map(([x,y])=>({x:caster.x+x,y:caster.y+y,z:caster.z})));
+ }
+ assert.deepEqual(BBTKBalance.sourceVisualPlan(sampleMove('Earth Power'),caster,victim),[{id:185,x:caster.x+1,y:caster.y+1,z:caster.z,delay:0}]);
+ {
+  const {w,primary}=sequenceFixture('Wake-Up Slap','fighting'),m=equip(w,'Wake-Up Slap','fighting');w.applyStatus(primary,'sleep',5000);
+  const base=w.balancedMoveAmount({...m,balance:{...BBTKBalance.recipe(m),power:16}},primary),bonus=w.passiveStats().damage;
+  assert(w.performCast(m.index,primary));assert.equal(primary.hp,1000-Math.round(base*(1+bonus)));assert(!w.actorStatuses(primary).sleep);
+ }
+ for(const [name,status]of [['Super Sonic','confusion'],['Lovely Kiss','confusion'],['Hypnosis','sleep'],['Sing','sleep']]){
+  const {w,primary,nearby}=sequenceFixture(name,'normal'),m=equip(w,name,'normal','control');
+  w.setSourceBuffs(BBTKBalance.sourceSpec(sampleMove('Focus')));assert.equal(w.sourceBuffValue('focus'),.35);
+  assert(w.performCast(m.index,primary),name+' focused cast');
+  assert.equal(primary.hp,1000);assert.equal(nearby.hp,1000);
+  assert.equal(w.actorStatuses(primary)[status]?.remaining,4500);
+  assert.equal(w.actorStatuses(nearby)[status]?.remaining,name==='Sing'?4500:undefined);
+  assert.equal(w.sourceBuffValue('focus'),0);assert.equal(w.target,primary);
+ }
+}
+console.log('PASS six target-centered bomb areas, eight source shoot callbacks, three aimed/caster areas, Wake-Up Slap and four Focus-aware pure control moves');
 
 // Fixed launch-position timed area plans, checked against packed source loops.
 const areaCases=[
