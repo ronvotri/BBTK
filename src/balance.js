@@ -17,7 +17,7 @@
  W.prototype.statusBlocked=function(actor,action='act'){const statuses=this.actorStatuses(actor);return ['sleep','freeze','paralyze','fear',...(action==='move'?['root']:['silence'])].some(k=>statuses[k]?.remaining>0);};
  W.prototype.applyStatus=function(actor,status,duration=3000){if(!actor?.alive&&actor!==this.pet)return false;const s=actor===this.pet?this.form():this.catalog[actor.name];if(status==='poison'&&[s.type1,s.type2].some(t=>['poison','steel'].includes(t))||status==='burn'&&s.type1==='fire'||status==='freeze'&&s.type1==='ice')return false;const statuses=this.actorStatuses(actor);if((actor.statusImmuneUntil||0)>this.clock&&['sleep','freeze','paralyze'].includes(status))return false;statuses[status]={remaining:duration,tick:1000};actor.statusImmuneUntil=this.clock+duration+5000;return true;};
  // Use the existing native sheet at a per-frame pace rather than compressing every animation into 650 ms. Multi-stage Lua semantics still require source-specific ports.
- W.prototype.playMoveEffect=function(move,position,fallback=null){const fx=move.originalRule?.effects?.find(id=>this.data.content?.effects?.[id])??fallback,meta=this.data.content?.effects?.[fx];if(!meta)return null;this.nativeEffect(fx,position,clamp(meta.frames*75,150,4000));return fx;};
+ W.prototype.playMoveEffect=function(move,position){const fx=move.originalRule?.effects?.find(id=>this.data.content?.effects?.[id]&&!this.isCaptureEffect(id)),meta=this.data.content?.effects?.[fx];if(!meta)return null;return this.nativeEffect(fx,position,clamp(meta.frames*75,150,4000))?Number(fx):null;};
  const cast=W.prototype.cast,perform=W.prototype.performCast;
  W.prototype.cast=function(slot){
   if(!this.data.content)return cast.call(this,slot);const member=this.team[this.active],move=this.activeMoves()[slot];
@@ -27,7 +27,7 @@
    this.cooldowns=this.combatBank();this.cooldowns[move.index]=this.clock+move.cd*1000;this.castReadyAt=this.clock+450;this.actionUntil=this.clock+650;this.actionMove=move;
    const name=norm(move.move),heal=/recover|rest|softboiled|synthesis|roost|healarea/.test(name),kind=/swords|focus|growth|meditate|calmmind/.test(name)?'attack':/reflect|mirror/.test(name)?'reflect':/sunnyday/.test(name)?'sun':/raindance/.test(name)?'rain':'guard';
    if(heal)member.hp=Math.min(100,member.hp+20);else if(name!=='splash'){this.supportBuff={index:this.active,remaining:8000,kind};if(kind==='guard'||kind==='reflect'){this.guardUntil=this.clock+8000;this.guardMember=this.active;}}
-   this.playMoveEffect(move,this.pet,12);this.message(move.move+(name==='splash'?' · Không có tác dụng chiến đấu.':heal?' · hồi 20% HP.':' · hiệu lực 8 giây.'));return true;
+   this.playMoveEffect(move,this.pet);this.message(move.move+(name==='splash'?' · Không có tác dụng chiến đấu.':heal?' · hồi 20% HP.':' · hiệu lực 8 giây.'));return true;
   }
   const ok=cast.call(this,slot);if(ok)this.castReadyAt=this.clock+450;return ok;
  };

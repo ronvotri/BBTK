@@ -4,7 +4,7 @@ function nativeImage(kind,id){const key=kind+':'+id;if(nativeImages.has(key))ret
 function drawNativeArt(id,x,y){const meta=D.content?.images[id],im=nativeImage('images',id);if(!meta||!im?.complete||!im.naturalWidth)return;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(im,Math.round((x+32-meta.w-meta.dx)*zoom),Math.round((y+32-meta.h-meta.dy)*zoom),Math.round((x+32-meta.dx)*zoom)-Math.round((x+32-meta.w-meta.dx)*zoom),Math.round((y+32-meta.dy)*zoom)-Math.round((y+32-meta.h-meta.dy)*zoom));ctx.restore();}
 function drawNativeCreature(look,x,y,position,moving){const m=D.content?.outfits[look],im=nativeImage('outfits',look);if(!m||!im?.complete||!im.naturalWidth)return false;const frame=moving&&m.n>1?1+Math.floor(world.clock/125)%(m.n-1):0;ctx.drawImage(im,frame*m.w,(position.dir??2)*m.h,m.w,m.h,x+32-m.w,y+32-m.h,m.w,m.h);return true;}
 const basePortrait=portrait;portrait=function(species){if(!species.sourceLook)return basePortrait(species);const meta=D.content.outfits[species.sourceLook],im=nativeImage('outfits',species.sourceLook);if(!meta||!im?.complete||!im.naturalWidth)return basePortrait({...species,sourceLook:null});const key='native-portrait:'+species.key;if(portraitCache[key])return portraitCache[key];const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.imageSmoothingEnabled=false;const size=Math.min(58/meta.w,58/meta.h);g.drawImage(im,0,2*meta.h,meta.w,meta.h,32-meta.w*size/2,64-meta.h*size,meta.w*size,meta.h*size);return portraitCache[key]=c.toDataURL();};
-const fieldEffects=drawCaptureEffects;drawCaptureEffects=function(){fieldEffects();for(const e of world.nativeEffects||[]){if(e.z!==world.player.z)continue;const m=D.content.effects[e.id],im=nativeImage('effects',e.id);if(!m||!im?.complete||!im.naturalWidth)continue;const frame=Math.min(m.frames-1,Math.floor((world.clock-e.born)/(e.until-e.born)*m.frames)),[x,y]=screen(e.x,e.y,e.z);ctx.drawImage(im,frame*m.w,0,m.w,m.h,x+32-m.w,y+32-m.h,m.w,m.h);}};
+const fieldEffects=drawCaptureEffects;drawCaptureEffects=function(){fieldEffects();for(const e of world.nativeEffects||[]){if(e.z!==world.player.z||world.isCaptureEffect(e.id))continue;const m=D.content.effects[e.id],im=nativeImage('effects',e.id);if(!m||!im?.complete||!im.naturalWidth)continue;const frame=Math.min(m.frames-1,Math.floor((world.clock-e.born)/(e.until-e.born)*m.frames)),[x,y]=screen(e.x,e.y,e.z);ctx.drawImage(im,frame*m.w,0,m.w,m.h,x+32-m.w,y+32-m.h,m.w,m.h);}};
 function closeFieldCommands(){if($('fieldDialog').open)$('fieldDialog').close();syncOverlayPause();}
 function openFieldCommands(){closeOwnedWindows();const box=$('fieldCommands');box.replaceChildren();const add=(text,run,enabled=true)=>{const b=document.createElement('button');b.textContent=text;b.disabled=!enabled;b.onclick=async()=>{closeFieldCommands();await run();save();motion.clear();renderUI();};box.append(b);};
  add('Ra lệnh đến điểm / cắt cây / phá đá / đào / rung cây',()=>{otherArmed=true;world.message('Chọn đối tượng trên bản đồ.');});
@@ -15,7 +15,7 @@ function openFieldCommands(){closeOwnedWindows();const box=$('fieldCommands');bo
  if(world.storyState().arena?.active)add('Rời đấu trường',()=>world.leaveColiseum());
  if(world.nearestPc()&&world.form().key==='porygon')add('Vào không gian ảo',()=>world.enterDigitalRealm());if(world.storyState().digitalRealmOrigin)add('Rời không gian ảo',()=>world.leaveDigitalRealm());
  add('Trang phục mặc định',()=>{world.storyState().outfit=null;return true;});for(const outfit of D.content.clothes||[])if(world.storageValue(outfit.id)>0)add(outfit.name,()=>{world.storyState().outfit=world.storyState().sex===1?outfit.male:outfit.female;return true;});
- if(world.hasHM('Flash'))add('Bật / tắt Flash',()=>{world.storyState().flash=!world.storyState().flash;world.nativeEffect(12,world.pet);return true;});
+ if(world.hasHM('Flash'))add('Bật / tắt Flash',()=>{world.storyState().flash=!world.storyState().flash ;return true;});
  if(world.hasHM('Blink'))add('Blink đến điểm chọn',()=>{otherArmed=true;world.blinkArmed=true;});
  for(const entry of world.bagEntries().filter(i=>i.kind==='rod'&&i.count>0))add('Câu bằng '+entry.name,()=>world.useBagItem(entry.id));
  if(world.itemCount(2120)>0)add('Dùng dây thừng',()=>{world.ropeArmed=true;otherArmed=true;world.message('Chọn điểm dây thừng ở cửa hang.');});
@@ -27,7 +27,7 @@ function executeOther(x,y){const p={x,y,z:world.player.z},f=world.furnitureAt(x,
  if(world.ropeArmed){world.ropeArmed=false;return world.useRope?.(p);}
  if(world.blinkArmed){world.blinkArmed=false;return world.blink?.(p);}
  if(world.distance(world.player,p)===0){if(world.travelState())return world.endTravel();return world.beginTravel(D.content.mounts.fly[world.form().key]?'fly':'ride');}
- if(world.summoned&&world.distance(world.pet,p)===0){if(world.hasHM('Flash')){world.storyState().flash=!world.storyState().flash;world.nativeEffect(12,world.pet);return true;}return false;}
+ if(world.summoned&&world.distance(world.pet,p)===0){if(world.hasHM('Flash')){world.storyState().flash=!world.storyState().flash ;return true;}return false;}
  const wild=world.wild.find(w=>w.alive&&world.distance(w,p)===0);if(wild){if(['ditto','mew'].includes(world.species().key)){world.selectTarget(wild.id);return world.cast(0);}return world.controlMind?.(wild)||false;}
  return world.orderPet(x,y);
 }

@@ -45,7 +45,7 @@
   }
   if(script==='door/doors.lua'){
    if(!this.mapGateAllowed(ref.item))return fail('Chưa đủ điều kiện để đi qua cửa này.');
-   const openSid=this.data.content.doors[sid]||sid+1,openCid=this.data.content.images[openSid]?.clientId,current=s.mapEdits?.[ref.k]?.to||(this.tileAt(ref.x,ref.y,ref.z)?.art.some(a=>Number(a.split(':')[1])===openCid)?openSid:sid),to=this.data.content.doors[current]||current-1;if(!this.data.content.images[to])return false;if(to<current&&(this.distance(this.player,ref)===0||this.summoned&&this.distance(this.pet,ref)===0))return fail('Hãy bước ra khỏi cửa trước khi đóng.');this.editMap(ref,to);this.nativeEffect(21,ref);return true;
+   const openSid=this.data.content.doors[sid]||sid+1,openCid=this.data.content.images[openSid]?.clientId,current=s.mapEdits?.[ref.k]?.to||(this.tileAt(ref.x,ref.y,ref.z)?.art.some(a=>Number(a.split(':')[1])===openCid)?openSid:sid),to=this.data.content.doors[current]||current-1;if(!this.data.content.images[to])return false;if(to<current&&(this.distance(this.player,ref)===0||this.summoned&&this.distance(this.pet,ref)===0))return fail('Hãy bước ra khỏi cửa trước khi đóng.');this.editMap(ref,to);return true;
   }
   if(script==='computer.lua'){this.message('Máy tính PC Pokémon · chạm nút PC để mở kho.');return true;}
   if(script==='video game.lua')return this.enterColiseum?.()||false;

@@ -1,8 +1,21 @@
 /* Original definitions are inputs to the local simulation, never server processes. */
 (function(root){
  const key=root.BBTKCore.key;
+ // Lua IDs are zero-based, as are content.effects keys. Capture-only sheets must never
+ // be enqueued as generic magic effects. ID 21 is also quarantined: reported as a
+ // ball-looking animation when opening a door. Keep original catch rendering intact.
+ const captureCache=new WeakMap();
+ function captureEffectIds(content){
+  if(!content)return new Set();
+  if(captureCache.has(content))return captureCache.get(content);
+  const ids=new Set([3,4,9,10,12,13,15,16,21,195,196]);
+  for(const rule of Object.values(content.ballRules||{}))for(const raw of [rule.oncatch,rule.onfail])if(raw!==null&&raw!==undefined&&raw!==''&&Number.isInteger(Number(raw))&&Number(raw)>=0)ids.add(Number(raw));
+  const sheets=new Set([...ids].map(id=>content.effects?.[id]?.src).filter(Boolean));
+  for(const [id,meta]of Object.entries(content.effects||{}))if(meta.src&&sheets.has(meta.src))ids.add(Number(id));
+  captureCache.set(content,ids);return ids;
+ }
  function install(data,content){
-  data.content=content;
+  data.content=content;captureEffectIds(content);
   const species=Object.fromEntries(data.species.map(s=>[s.key,s]));
   for(const s of data.species){s.dexBase=s.key;for(const move of s.moves)move.originalRule=content.moves[move.move.toLowerCase()]||null;}
   data.extraSpecies=[];
@@ -29,7 +42,8 @@
   const l=Math.max(1,Math.min(100,Math.floor(level))),maxHp=Math.max(30,Math.min(280,Math.round((species.hp||45)*.72+(species.def||40)*.12+12)*(1+Math.max(0,l-10)*.012)));
   const w={...position,name:species.key,_sourceReady:true,id:this.wild.reduce((m,w)=>Math.max(m,w.id),0)+1,level:l,maxHp,hp:maxHp,alive:true,fainted:false,homeX:position.x,homeY:position.y,respawn:Infinity,attackAt:0,stepAt:0,wanderAt:this.clock+1500,dir:2,...options};this.wild.push(w);return w;
  };
- W.prototype.nativeEffect=function(id,p=this.pet,duration=700){if(!this.data.content?.effects?.[id])return;this.nativeEffects=this.nativeEffects||[];this.nativeEffects.push({id:Number(id),x:p.x,y:p.y,z:p.z,born:this.clock,until:this.clock+duration});if(this.nativeEffects.length>40)this.nativeEffects.shift();};
+ W.prototype.isCaptureEffect=function(id){return !!this.data.content&&captureEffectIds(this.data.content).has(Number(id));};
+ W.prototype.nativeEffect=function(id,p=this.pet,duration=700){if(!this.data.content?.effects?.[id]||this.isCaptureEffect(id))return false;this.nativeEffects=this.nativeEffects||[];this.nativeEffects.push({id:Number(id),x:p.x,y:p.y,z:p.z,born:this.clock,until:this.clock+duration});if(this.nativeEffects.length>40)this.nativeEffects.shift();return true;};
  const tick=W.prototype.tick;
  W.prototype.tick=function(ms){
   if(this.data.content&&!this._sourceMonsters){
@@ -38,5 +52,5 @@
   }
   tick.call(this,ms);if(this.nativeEffects)this.nativeEffects=this.nativeEffects.filter(e=>e.until>this.clock);
  };
- root.BBTKContent={install};if(typeof module!=='undefined')module.exports=root.BBTKContent;
+ root.BBTKContent={install,captureEffectIds};if(typeof module!=='undefined')module.exports=root.BBTKContent;
 })(typeof globalThis!=='undefined'?globalThis:this);

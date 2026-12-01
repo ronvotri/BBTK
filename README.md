@@ -1,6 +1,11 @@
-# Bửu Bối Thần Kỳ — Web offline 0.1.2
+# Bửu Bối Thần Kỳ — Web offline 0.1.3
 
 Chơi tại https://bbtk-web.pages.dev/. Bản chơi đơn xử lý hoàn toàn trong trình duyệt, không cần server game hoặc tài khoản. Sau lần tải đầu, website lưu bộ game để mở lại khi mất mạng; bản ZIP cũng mở bằng `index.html`. Save v1 và file JSON cũ tiếp tục dùng được.
+
+## Bản 0.1.3 — tách hiệu ứng bắt Pokémon
+
+- Cửa thường chỉ đổi sprite mở/đóng, bỏ FX 21 bị báo lẫn hình bóng. Magic FX không được dùng ID bắt bóng, kể cả từ Lua NPC, skill địch hay ID trùng sheet; nhận diện từ bảng bóng gốc và các ID đã xuất riêng. Bỏ fallback Ultra Ball ID 12 ở skill hỗ trợ/Flash.
+- Skill bỏ qua ID dành riêng cho bắt bóng; nếu không có effect gốc hợp lệ thì giữ fallback combat tối giản, không bịa ID. Ném bóng thật vẫn dùng hoạt ảnh thành công/thất bại và số lượng bóng riêng. Không tuyên bố đã sửa toàn bộ timeline Lua.
 
 ## Bản 0.1.2 — farm gần và bước đầu chỉnh hiệu ứng
 

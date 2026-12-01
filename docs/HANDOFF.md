@@ -1,4 +1,4 @@
-# BBTK web — checkpoint 0.1.2
+# BBTK web — checkpoint 0.1.3
 
 Repo `ronvotri/BBTK`, branch main, Cloudflare project `bbtk-web`, URL https://bbtk-web.pages.dev/. Thư mục nguồn game cũ `D:/3rd bbtk lvl` chỉ đọc; không sửa client online. Chủ dự án đã cho phép push source/assets công khai và deploy bằng tài khoản ronvotri Primary; không lưu token trong code.
 
@@ -31,3 +31,7 @@ Cloud không cần ổ D/E để sửa/build game: repo có data/world-parts và
 ## 0.1.2 — farm trong tầm nhìn và animation
 
 Farm/auto chỉ chọn thường trong 5 ô và toàn ô nằm trong viewport canvas; vẫn giữ chọn tay, nhiệm vụ/gym/arena, cooldown, KO-first và guard Shiny. Vòng cycle lưu thứ tự ID khi đổi đích, loại đích không hợp lệ, thêm đích mới cuối vòng; Shift+Tab/giữ nút500ms quay lại. Đích farm rời tầm bị hủy trước tick pet. Native move FX dùng 75ms/frame giới hạn150–4000ms, bỏ vòng/đường chung nếu ảnh thật đã tải; đây là pacing thử nghiệm, không phải tick Lua gốc. NPC có native outfit quay về người chơi ở gần. Vẫn thiếu projectile, timeline/area/multi-hit và frame vật phẩm/map/NPC chưa nhập; xem docs/ANIMATION-AUDIT.md. Kiểm tra CI/deploy và bản live trước khi báo xong.
+
+## 0.1.3 — lỗi lẫn catch effect
+
+Ảnh chơi thật cho thấy bóng ở Absorb và cửa Mark. Cửa thường từng gọi nativeEffect(21,ref); bỏ hiệu ứng thừa. ID 12 là Ultra Ball success theo exporter, không dùng làm mặc định support/Flash. BBTKContent.captureEffectIds lấy oncatch/onfail từ ballRules, danh sách exporter và ID 21 được cách ly theo báo cáo, cả sheet trùng. nativeEffect và renderer chặn ID này ngoài captureEffects; playMoveEffect bỏ candidate lỗi, không chọn bừa fallback. Tests kiểm tra mở/đóng cửa, Absorb, toàn bộ rule và bảy loại bóng, browser chặn pixel leak; không thay save hoặc luật bắt. Chưa port đầy đủ thứ tự/vị trí/timing skill gốc.

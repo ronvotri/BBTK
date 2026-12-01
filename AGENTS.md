@@ -33,3 +33,5 @@
 - No legacy free-text NPC chat or duplicate original-conversation entry button. Quest NPCs expose a contextual quest action and marker; keep the original local Lua progression behind the clean choices.
 
 - Farm/auto target acquisition: max five tiles, same floor, line of sight, actual canvas visibility. Keep manual selection and special encounters separate. Preserve stable forward/reverse cycling and do not re-sort existing targets on every click. Do not silently invent item/NPC animation frames or treat a list of effect IDs as a source skill timeline.
+
+- Reserve original capture effects for actual capture events only. Use ballRules oncatch/onfail, known exported capture IDs and matching sheets; quarantine ID21 reported at doors. Reject these IDs in generic nativeEffect/rendering and skip them in move candidates. Normal door open/close must not enqueue magic/capture FX. Never use a capture effect as a placeholder for an unknown skill.
