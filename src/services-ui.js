@@ -61,7 +61,7 @@ let lootSignature='';const hudBeforeServices=renderCompactHUD;renderCompactHUD=f
 };
 let viewportFrame=0;function updateServiceViewport(){
  const v=window.visualViewport,w=v?.width||innerWidth,h=v?.height||innerHeight,s=document.documentElement.style;s.setProperty('--ui-width',w+'px');s.setProperty('--ui-height',h+'px');s.setProperty('--ui-left',(v?.offsetLeft||0)+'px');s.setProperty('--ui-top',(v?.offsetTop||0)+'px');
- document.body.classList.toggle('touch-layout',matchMedia('(pointer:coarse)').matches);document.body.classList.toggle('landscape-layout',w>h);document.body.classList.toggle('narrow-ui',w<600);document.body.classList.toggle('short-ui',h<330);resize();viewportFrame=0;
+ document.body.classList.toggle('touch-layout',matchMedia('(pointer:coarse)').matches);document.body.classList.toggle('landscape-layout',w>h);document.body.classList.toggle('narrow-ui',w<600);document.body.classList.toggle('tiny-ui',w<370);document.body.classList.toggle('short-ui',h<330);resize();viewportFrame=0;
 }
 function scheduleServiceViewport(){if(!viewportFrame)viewportFrame=requestAnimationFrame(updateServiceViewport);}window.addEventListener('resize',scheduleServiceViewport);window.visualViewport?.addEventListener('resize',scheduleServiceViewport);window.visualViewport?.addEventListener('scroll',scheduleServiceViewport);updateServiceViewport();
 

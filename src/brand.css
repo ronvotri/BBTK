@@ -29,3 +29,5 @@ dialog:not(#worldMap),#sidePanel{border:2px solid color-mix(in srgb,var(--type-a
 .mapServices{position:absolute;left:14px;bottom:14px;z-index:3;display:flex;flex-wrap:wrap;gap:8px}.mapServices button{background:#ffffffe6;border:1px solid #7ea694;color:#2c5745;min-height:40px}.mapLegend{display:none}#shopDetail .shopItemHero img{width:64px;height:64px;object-fit:contain;image-rendering:pixelated}
 
 #trainerTools #trainerBags{display:contents}#trainerToolStatus:empty{display:none}@media(min-width:650px){#trainerSummary{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+body.narrow-ui.tiny-ui #allyHUD{width:112px}body.narrow-ui.tiny-ui #hudShortcuts button{width:32px;min-width:32px;padding:5px}body.narrow-ui.tiny-ui #mapHub{width:48px;height:48px}body.narrow-ui.tiny-ui #allyName{max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
