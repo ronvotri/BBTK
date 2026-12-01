@@ -99,3 +99,24 @@ Evidence: packed moves.lua from CI #30 artifact source-delayed-moves.txt and lib
 | Muddy Water |3270–3293|6 bands of 3,200ms|144 /33,34,35,36 each cell /174|
 
 Cardinal rays start at distance1/time0, diagonals distance1/time250. Ring and rays independent of facing. Area schedules use exact reviewed literals, no arbitrary Lua execution. One hit per target per sequence and max8 are deliberate offline balance restrictions, not source repeated-hit parity. Source status helpers remain approximated by existing balanced recipe. Air Cutter source literal 'fly' is not a supported type; preserve actual catalog move type. Other timeline types and native projectiles still pending. Report counts based on CI.
+
+## 0.1.14 — moving-caster and species-conditional area batch
+
+Evidence: actual packed source from CI #31 offline build and CI #30 delayed source artifact. Named masks below verified against moves.lua preamble by tests. In Lua getThingPos(cid) inside the delayed function reads caster's live position. Directional matrix passed to addEvent is frozen; Fury Cutter/Red Fury call getCreatureLookDir inside the delayed callback and are live-facing.
+
+| Move | Source lines | Timing and shape | Art / special branch |
+|---|---:|---|---|
+| Fury Cutter |390–418|100,400ms; live-facing area_1_dir|91–94 by direction, offset (+1,-1),(+2,+1),(+1,+2),(-1,+1)|
+| Red Fury |426–454|100,400ms; live-facing area_1_dir|99–102, same offsets|
+| Night Slash |616–629|0,900ms; area_1x1|115 cell art; 95–98 all four offset flashes|
+| Magma Storm |1107–1122|0/350/700 and1200/1550/1900ms; area_1x1/M/MM|165/163/164|
+| Overheat |1122–1146|7 fixed line cells,200ms|163 per cell,165 odd flash|
+| Whirlwind |1258–1270|100/300/500/700ms; captured-dir expanding masks|171|
+| Earthquake |1667–1689|17–19 pulses at500ms; live area_2x2 or area_3x3|154; Big Onix branch; interrupted by source status equivalents|
+| Squishy Licking |2510–2523|100/400/700/1000ms; captured-dir masks|181|
+| Poison Gas |2784–2803|17–19 pulses at500ms, area_2x2|161 cell,143 target; interrupted|
+| Psyusion |2963–2976|100/600/1100/1600ms; area1/area2/area3/area1|135/134/136/135; relative weights14/18/16/14|
+| Synchronoise |2985–3002|8 live rings every200ms starting100ms; area_1x1/N/NN/NNN twice|134/135/136/133, Ghost/Psychic alternating|
+| Hydro Cannon |3215–3250|6 fixed bands every200ms|174 cells/impact,41–44 flashes; 5-wide and two lateral flashes Blastoise/Shiny Blastoise, otherwise3-wide single flash|
+
+The repeated phases use one offline damage budget per target, split by relative phase weights; type-specific budgets in Synchronoise, passive rounding per impact. This is deliberately not original damage totals, source probability/status helper durations or arbitrary Lua execution. Source 17–19 recursive pulse distribution (17 with probability1/3,18 with4/9,19 with2/9) sampled at launch; exact RNG call ordering differs. Interrupted/evaded pulses do not award missing damage. At most8 unique foes per cast, existing safe/LOS/shiny/encounter guards. Native FX cap40 may omit earlier art in larger phases (48/44 cells); all eligible cells evaluated for damage. No projectile art added.

@@ -1,6 +1,13 @@
-# Bửu Bối Thần Kỳ — Web offline 0.1.13
+# Bửu Bối Thần Kỳ — Web offline 0.1.14
 
 Chơi tại https://bbtk-web.pages.dev/. Bản chơi đơn xử lý hoàn toàn trong trình duyệt, không cần server game hoặc tài khoản. Sau lần tải đầu, website lưu bộ game để mở lại khi mất mạng; bản ZIP cũng mở bằng `index.html`. Save v1 và file JSON cũ tiếp tục dùng được.
+
+## Bản 0.1.14 — vùng đánh di động và nhánh riêng theo loài
+
+- Thêm 12 quy tắc nguồn: Whirlwind, Squishy Licking, Fury Cutter, Red Fury, Night Slash, Magma Storm, Psyusion, Synchronoise, Earthquake, Poison Gas, Hydro Cannon và Overheat.
+- Ma trận vùng đánh được đối chiếu từ Lua. Các chiêu di động lấy vị trí caster tại từng đợt, giữ hướng ban đầu nếu nguồn truyền ma trận đã xoay; Fury Cutter/Red Fury đọc hướng hiện tại. Synchronoise luân phiên Ghost/Psychic. Earthquake/Poison Gas có 17–19 đợt cách 500ms và bị ngắt khi ngủ/đóng băng/sợ/trói.
+- Hydro Cannon dùng hai tia, rộng năm ô cho Blastoise và Shiny Blastoise, rộng ba ô cho loài khác. Earthquake của Big Onix dùng vùng 3x3 gốc (36 ô ảnh hưởng, không tính tâm), dạng thường dùng 2x2 (20 ô).
+- Chuỗi lặp chia ngân sách sát thương cân bằng theo trọng số các đợt, không nhân toàn bộ sát thương. Giữ tối đa tám đối thủ riêng biệt, status thử một lần trên mỗi đối thủ, giới hạn FX và queue, giữ các hàng rào LOS/an toàn/encounter/Shiny/auto. Với chuỗi gián đoạn, đợt né được không được bù sát thương. Chưa mô phỏng đủ helper trạng thái hay projectile gốc.
 
 ## Bản 0.1.13 — luồng đánh và vùng nhiều đợt
 

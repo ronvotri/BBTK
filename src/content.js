@@ -48,8 +48,8 @@
 
  // Literal matrices from the source preamble. No Lua evaluation. Cell 2 marks
  // the origin without an impact; cell 3 marks the origin WITH an impact.
- function validArea(matrix){
-  return Array.isArray(matrix)&&matrix.length>=1&&matrix.length<=15&&matrix.every(row=>Array.isArray(row)&&row.length>=1&&row.length<=15&&row.every(n=>Number.isInteger(n)&&n>=0&&n<=3))&&matrix.flat().filter(n=>n===2||n===3).length===1&&matrix.flat().filter(n=>n===1||n===3).length<=40&&matrix.flat().some(n=>n===1||n===3);
+ function validArea(matrix,maxCells=40){
+  return Array.isArray(matrix)&&matrix.length>=1&&matrix.length<=15&&matrix.every(row=>Array.isArray(row)&&row.length>=1&&row.length<=15&&row.every(n=>Number.isInteger(n)&&n>=0&&n<=3))&&matrix.flat().filter(n=>n===2||n===3).length===1&&matrix.flat().filter(n=>n===1||n===3).length<=maxCells&&matrix.flat().some(n=>n===1||n===3);
  }
  function readAreaLiteral(value){
   if(!/^\s*\{[\s{},0-3]+\}\s*$/.test(value))return null;
@@ -63,11 +63,11 @@
   for(const name of dupes)delete result[name];return result;
  }
  const areaOffsetCache=new WeakMap();
- function areaOffsets(matrix,directional=false,dir=0){
+ function areaOffsets(matrix,directional=false,dir=0,maxCells=40){
   if(!Array.isArray(matrix))return [];
-  const cacheKey=directional?dir:4,cached=areaOffsetCache.get(matrix);
+  const cacheKey=maxCells+':'+(directional?dir:4),cached=areaOffsetCache.get(matrix);
   if(cached?.has(cacheKey))return cached.get(cacheKey);
-  if(!validArea(matrix))return [];
+  if(!validArea(matrix,maxCells))return [];
   let cx=0,cy=0;matrix.forEach((row,y)=>row.forEach((n,x)=>{if(n===2||n===3){cx=x;cy=y;}}));
   const offsets=[];matrix.forEach((row,y)=>row.forEach((n,x)=>{if(n!==1&&n!==3)return;let dx=x-cx,dy=y-cy;
    // Match lib/area function.lua getAreaForDir, including its reflections.

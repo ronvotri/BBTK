@@ -85,9 +85,9 @@ const inventory=coverage.rows.map(r=>{
   for(const e of plan)assert(content.effects[e.id]&&!captureIds.has(e.id),r.name+' unsafe FX');
   if(!manual){enemyWorld.nativeEffects=[];enemyWorld.playMoveEffect(m,victim,caster);assert.deepEqual(enemyWorld.nativeEffects.map(e=>({id:e.id,x:e.x,y:e.y,z:e.z})),plan.map(({delay,...e})=>e),r.name);}
  }
- return {...r,kind,active:allProfileMoves.has(r.name),learnset:allLearnset.has(r.name),projectilePending:manual?spec?.projectile!==undefined:!!r.plan?.projectiles.length,helperPending:!!(manual?spec?.helpers?.length:r.plan?.helpers.length),timedDamage:!!(spec?.timed||spec?.sequence?.some(p=>p.kind==='hit'&&p.delay>0)),timedArea:!!spec?.timed,timedVisual:!!spec?.sequence?.some(p=>p.kind==='flash'&&p.delay>0)};
+ return {...r,kind,active:allProfileMoves.has(r.name),learnset:allLearnset.has(r.name),projectilePending:manual?spec?.projectile!==undefined:!!r.plan?.projectiles.length,helperPending:!!(manual?spec?.helpers?.length:r.plan?.helpers.length),timedDamage:!!(spec?.timed||spec?.sequence?.some(p=>p.kind==='hit'&&p.delay>0)),timedArea:!!spec?.timed,movingArea:spec?.timed?.pattern==='moving',speciesConditional:!!(spec?.timed?.hydro||spec?.timed?.bigOnix),timedVisual:!!spec?.sequence?.some(p=>p.kind==='flash'&&p.delay>0)};
 });
-const counts={sourceBlocks:coverage.sourceBlocks,rules:inventory.length,manual:inventory.filter(r=>r.kind==='manual-reviewed').length,direct:compiledRows.filter(r=>!r.plan.area).length,area:areaRows.length,geometry:inventory.filter(r=>BBTKBalance.sourceSpec(sampleMove(r.name))?.area).length,timedDamage:inventory.filter(r=>r.timedDamage).length,timedArea:inventory.filter(r=>r.timedArea).length,timedVisual:inventory.filter(r=>r.timedVisual).length,pending:inventory.filter(r=>r.kind==='pending').length,activeNames:allProfileMoves.size,learnsetNames:allLearnset.size,activeCovered:inventory.filter(r=>r.active&&r.kind!=='pending').length,projectilePending:inventory.filter(r=>r.projectilePending).length,helperPending:inventory.filter(r=>r.helperPending).length};
+const counts={sourceBlocks:coverage.sourceBlocks,rules:inventory.length,manual:inventory.filter(r=>r.kind==='manual-reviewed').length,direct:compiledRows.filter(r=>!r.plan.area).length,area:areaRows.length,geometry:inventory.filter(r=>BBTKBalance.sourceSpec(sampleMove(r.name))?.area).length,timedDamage:inventory.filter(r=>r.timedDamage).length,timedArea:inventory.filter(r=>r.timedArea).length,movingArea:inventory.filter(r=>r.movingArea).length,speciesConditional:inventory.filter(r=>r.speciesConditional).length,timedVisual:inventory.filter(r=>r.timedVisual).length,pending:inventory.filter(r=>r.kind==='pending').length,activeNames:allProfileMoves.size,learnsetNames:allLearnset.size,activeCovered:inventory.filter(r=>r.active&&r.kind!=='pending').length,projectilePending:inventory.filter(r=>r.projectilePending).length,helperPending:inventory.filter(r=>r.helperPending).length};
 const reasons={};for(const r of inventory)if(r.kind==='pending')reasons[r.reason]=(reasons[r.reason]||0)+1;
 const reportDir=path.resolve(__dirname,'../test-results');fs.mkdirSync(reportDir,{recursive:true});fs.writeFileSync(path.join(reportDir,'move-visual-coverage.json'),JSON.stringify({counts,reasons,rows:inventory},null,2));
 console.log('MOVE_VISUAL_COVERAGE '+JSON.stringify({counts,reasons,additional:compiledRows.filter(r=>!r.plan.area).map(r=>r.name),areaNames:areaRows.map(r=>r.name)}));
@@ -296,6 +296,135 @@ assert.equal(realAreaCasts,8,'active profile count from coverage report');
  w.pet.x=10;w.tick(200);assert.equal(w.team[0].hp,after);
 }
 console.log('PASS 18 additional fixed-origin source timed areas, '+realAreaCasts+' real active-slot casts, four directions, cell/flash separation, ring/ray timing, safe FX and wild damage');
+// Verify every named matrix against literal source bytes, including the
+// 48/44-cell reviewed masks that the automatic parser deliberately rejects.
+for(const [name,matrix]of Object.entries(BBTKBalance.movingMatrices)){
+ const literal=source.match(new RegExp('\\blocal '+name+'\\s*=\\s*(\\{(?:\\s*\\{[\\s0-3,]+\\}\\s*,?)+\\s*\\})'));
+ assert(literal,name+' source matrix');assert.deepEqual(matrix,JSON.parse(literal[1].replaceAll('{','[').replaceAll('}',']').replace(/,\s*]/g,']')),name);
+}
+assert.equal(BBTKContent.areaOffsets(BBTKBalance.movingMatrices.area_MM,false,0).length,0);
+assert.equal(BBTKContent.areaOffsets(BBTKBalance.movingMatrices.area_MM,false,0,64).length,48);
+assert.equal(BBTKContent.areaOffsets(BBTKBalance.movingMatrices.area_MM,false,0).length,0,'reviewed cache cannot relax ordinary parser budget');
+const movingCases=[
+ ['Whirlwind',[100,300,500,700],[1,3,3,3],171],
+ ['Squishy Licking',[100,400,700,1000],[1,3,3,3],181],
+ ['Fury Cutter',[100,400],[3,3],null],
+ ['Red Fury',[100,400],[3,3],null],
+ ['Night Slash',[0,900],[8,8],115],
+ ['Magma Storm',[0,350,700,1200,1550,1900],[8,16,48,8,16,48],null],
+ ['Psyusion',[100,600,1100,1600],[40,36,44,40],null],
+ ['Synchronoise',[100,300,500,700,900,1100,1300,1500],[8,12,16,20,8,12,16,20],null]
+];
+for(const [name,delays,counts,id]of movingCases){
+ const move=sampleMove(name),lua=block(name),spec=BBTKBalance.sourceSpec(move);
+ assert(spec?.timed?.pattern==='moving',name);assert(lua.includes('getThingPos(cid)'),name+' live origin');
+ for(const delay of delays)if(delay>0)assert(lua.includes('addEvent(doDamage, '+delay+','),name+' source delay '+delay);
+ for(let dir=0;dir<4;dir++){
+  const plan=BBTKBalance.sourceTimedPlan(move,{...caster,dir});
+  assert.deepEqual([...new Set(plan.map(p=>p.delay))],delays,name);
+  assert.deepEqual(delays.map(delay=>plan.filter(p=>p.delay===delay&&p.kind!=='flash').length),counts,name);
+  if(id!==null)assert(plan.filter(p=>p.kind!=='flash').every(p=>p.effect===id),name);
+  for(const p of plan)for(const fx of [p.effect,p.impact])if(fx!==null&&fx!==undefined)assert(content.effects[fx]&&!captureIds.has(fx),name+' unsafe effect '+fx);
+ }
+}
+assert.deepEqual(BBTKBalance.sourceTimedPlan(sampleMove('Synchronoise'),caster).filter(p=>p.kind!=='flash').reduce((a,p)=>(a[p.delay]=p.type,a),{}),{100:'ghost',300:'psychic',500:'ghost',700:'psychic',900:'ghost',1100:'psychic',1300:'ghost',1500:'psychic'});
+for(const name of ['Fury Cutter','Red Fury'])assert(block(name).includes('getAreaForDir(area_1_dir, getCreatureLookDir(cid))'));
+for(const name of ['Earthquake','Poison Gas']){
+ const lua=block(name),move=sampleMove(name);assert(lua.includes('i > math.random(16, 18)')&&lua.includes('addEvent(doDamage, 500, cid, i+1)')&&lua.includes('isWrap(cid)'));
+ const spec=BBTKBalance.sourceSpec(move);for(const count of [17,18,19])assert.deepEqual(BBTKBalance.movingPhases(spec,'',count).map(p=>p.delay),Array.from({length:count},(_,i)=>i*500));
+ const normal=BBTKBalance.sourceTimedPlan(move,caster),big=BBTKBalance.sourceTimedPlan(move,{...caster,name:'Big Onix'});
+ assert.equal(normal.length,19*20);assert.equal(big.length,19*(name==='Earthquake'?36:20));
+}
+assert(block('Earthquake').includes("getPokeName(cid, 1) == 'Big Onix'"));
+const hydro=sampleMove('Hydro Cannon');
+assert(block('Hydro Cannon').includes("{'blastoise', 'shiny blastoise'}")&&block('Hydro Cannon').includes('{{1, 1, 3, 1, 1}}'));
+for(const [dir,[dx,dy]]of [[0,-1],[1,0],[0,1],[-1,0]].entries()){
+ for(const name of ['Blastoise','Shiny Blastoise','Vaporeon']){
+  const twin=name!=='Vaporeon',plan=BBTKBalance.sourceTimedPlan(hydro,{...caster,dir,name}),[lx,ly]=dx===0?[1,0]:[0,1];
+  assert.equal(plan.filter(p=>p.kind!=='flash').length,6*(twin?5:3));assert.equal(plan.filter(p=>p.kind==='flash').length,6*(twin?2:1));
+  for(let i=1;i<=6;i++){
+   const d=(i-1)*200,x=caster.x+dx*i,y=caster.y+dy*i,step=plan.filter(p=>p.delay===d);
+   assert.deepEqual(step.filter(p=>p.kind==='flash').map(p=>[p.x,p.y,p.effect]),(twin?[1,-1]:[0]).map(k=>[x+k*lx,y+k*ly,41+dir]));
+   assert.deepEqual(step.filter(p=>p.kind!=='flash').map(p=>[p.x,p.y,p.effect]),(twin?[-2,-1,0,1,2]:[-1,0,1]).map(k=>[x+k*lx,y+k*ly,174]));
+  }
+ }
+}
+const overheat=sampleMove('Overheat');assert(block('Overheat').includes('i*200-200')&&block('Overheat').includes("{{3}}, pos, 'fire', 163, 12")&&block('Overheat').includes('doSendMagicEffect(pos, 165)'));
+assert.deepEqual(BBTKBalance.sourceTimedPlan(overheat,caster).filter(p=>p.kind==='flash').map(p=>[p.delay,p.effect]),[[0,165],[400,165],[800,165],[1200,165]]);
+function advanceBy(w,ms){for(let t=0;t<ms;){const dt=Math.min(200,ms-t);w.tick(dt);t+=dt;}}
+function movingMove(name,type,extra={}){return {...sampleMove(name),type,kind:'damage',distance:4,...extra};}
+// Whirlwind follows the caster, but its launch direction stays fixed.
+{
+ const {w,primary,nearby}=sequenceFixture('Whirlwind','flying'),move=movingMove('Whirlwind','flying');
+ w.pet.dir=1;nearby.x=13;nearby.y=10;primary.x=13;primary.y=11;
+ assert(w.startTimedMove(move,w.pet,primary));w.pet.y=11;w.pet.dir=0;
+ advanceBy(w,99);assert.equal(primary.hp,1000);advanceBy(w,1);assert(primary.hp<1000);assert.equal(nearby.hp,1000);
+ assert(w.nativeEffects.some(e=>e.id===171&&e.x===13&&e.y===11));
+}
+// Fury Cutter evaluates live direction on both 100ms and 400ms phases.
+// Repeated hits divide one budget (pre-passive rounding).
+{
+ const {w,primary,nearby}=sequenceFixture('Fury Cutter','bug'),move=movingMove('Fury Cutter','bug');
+ primary.x=12;primary.y=9;nearby.x=13;nearby.y=10;w.pet.dir=1;
+ const budget=w.balancedMoveAmount(move,primary),passive=w.passiveStats().damage,parts=BBTKBalance.splitDamageBudget(budget,[1,1]).map(n=>Math.round(n*(1+passive)));
+ assert(w.startTimedMove(move,w.pet,primary));w.pet.dir=0;advanceBy(w,100);assert.equal(primary.hp,1000-parts[0]);assert.equal(nearby.hp,1000);
+ assert(w.nativeEffects.some(e=>e.id===91&&e.x===13&&e.y===9));
+ w.pet.x=11;primary.x=12;primary.y=10;w.pet.dir=1;advanceBy(w,300);assert.equal(primary.hp,1000-parts[0]-parts[1]);assert.equal(w._timedMoves.length,0);
+ assert(w.nativeEffects.some(e=>e.id===92&&e.x===13&&e.y===11));
+}
+// Repeated multi-area phases use one full budget across the same two hits.
+{
+ const {w,primary}=sequenceFixture('Night Slash','dark'),move=movingMove('Night Slash','dark');
+ const amount=w.balancedMoveAmount(move,primary),passive=w.passiveStats().damage,parts=BBTKBalance.splitDamageBudget(amount,[1,1]).map(n=>Math.round(n*(1+passive)));
+ assert(w.startTimedMove(move,w.pet,primary));assert.equal(primary.hp,1000-parts[0]);advanceBy(w,899);assert.equal(primary.hp,1000-parts[0]);advanceBy(w,1);assert.equal(primary.hp,1000-parts[0]-parts[1]);
+}
+// Actual species lookup, not name guessed from the move, selects twin barrels.
+for(const [own,expected]of [['blastoise',true],['shiny blastoise',true],['squirtle',false]]){
+ const {w,primary,nearby}=sequenceFixture('Hydro Cannon','water'),move=movingMove('Hydro Cannon','water');
+ w.team[0].key=own;w.pet.dir=1;nearby.x=13;nearby.y=12;
+ assert.equal(w.sourceCastPosition(move,w.pet,{x:14,y:12,z:7}),expected,own+' targeting width');
+ assert(w.startTimedMove(move,w.pet,primary));assert(primary.hp<1000);assert.equal(nearby.hp<1000,expected,own+' twin collateral');
+ assert.equal(w.nativeEffects.filter(e=>e.id===42).length,expected?2:1);
+}
+// Big Onix uses its larger source matrix; repeated area is interrupted by
+// the same blocking statuses as the source recursion, never saved.
+for(const [own,expected]of [['onix',false],['big onix',true]]){
+ const {w,primary,nearby}=sequenceFixture('Earthquake','ground'),move=movingMove('Earthquake','ground');
+ w.team[0].key=own;w.random=()=>.99;nearby.x=15;nearby.y=10;
+ assert.equal(w.sourceCastPosition(move,w.pet,nearby),expected);
+ assert(w.startTimedMove(move,w.pet,primary));assert.equal(w._timedMoves[0].pulses.length,19);
+ assert.equal(nearby.hp<1000,expected);const hp=primary.hp;advanceBy(w,500);assert(primary.hp<hp);
+ const before=primary.hp;w.applyStatus(w.pet,'sleep',3000);advanceBy(w,500);assert.equal(w._timedMoves.length,0);assert.equal(primary.hp,before);
+ assert(!JSON.stringify(w.save()).includes('_timedMoves'));
+}
+for(const value of [0,.5,.99]){
+ const {w,primary}=sequenceFixture('Poison Gas','poison');w.random=()=>value;
+ assert(w.startTimedMove(movingMove('Poison Gas','poison'),w.pet,primary));
+ assert.equal(w._timedMoves[0].pulses.length,value===0?17:value===.5?18:19);
+}
+// A moving area from a wild caster follows its new tile instead of its
+// obsolete launch origin, and the target is still the current companion.
+{
+ const {w,primary}=sequenceFixture('Whirlwind','flying'),move=movingMove('Whirlwind','flying');
+ primary.dir=3;w.pet={x:12,y:11,z:7,dir:1};const hp=w.team[0].hp;
+ assert(w.startTimedMove(move,primary,w.pet));primary.y=11;advanceBy(w,100);assert(w.team[0].hp<hp);
+}
+// Check real active-profile casts where available, without changing the
+// player's six-slot selection. Freeze other AI as in the earlier fixture.
+let movingActive=0;
+for(const [name,type]of [...movingCases.map(c=>[c[0],'normal']),['Earthquake','ground'],['Poison Gas','poison'],['Hydro Cannon','water'],['Overheat','fire']]){
+ const {w,primary,move,slot}=sequenceFixture(name,type);if(slot<0)continue;
+ assert(w.cast(slot),name+' real cast');movingActive++;
+ assert(w.cooldownLeft(slot)>0);
+ const seq=w._timedMoves[0];assert(seq,name+' scheduled sequence');
+ const last=seq.pulses.at(-1).delay;
+ advanceBy(w,last);
+ assert.equal(w._timedMoves.length,0,name+' finished');
+ assert(primary.hp<1000,name+' active damage');
+ assert.equal(w.cooldownLeft(slot),Math.max(0,move.cd*1000-last),name+' cooldown once');
+}
+assert(movingActive>0);
+console.log('PASS 12 additional reviewed moving/conditional area rules, '+movingActive+' real active-slot casts, live position, frozen/live facing, twin Blastoise, Big Onix, finite repeated damage and cancellation');
 const reservedCandidates=Object.entries(content.moves).filter(([,rule])=>rule.effects.some(id=>captureIds.has(Number(id)))).map(([name,rule])=>({name,excluded:rule.effects.filter(id=>captureIds.has(Number(id)))}));
 console.log('Capture-only FX IDs: '+JSON.stringify([...captureIds].sort((a,b)=>a-b))+'; source Absorb IDs: '+JSON.stringify(content.moves.absorb?.effects||[])+'; moves with excluded candidates: '+reservedCandidates.length);
 for(const id of [2147,2642,2645,2146,2644,12645,12646])for(const success of (id===12646?[true]:[true,false])){const c=fixture();const target=c.wild[0];c.addItem(id,1);const count=c.itemCount(id);c.damage(target,999);c.selectTarget(target.id);assert.strictEqual(c.catchTarget(()=>success?0:1,id),success);assert.equal(c.itemCount(id),count-1);assert.equal(c.captureEffects.length,1);assert.equal(c.captureEffects[0].ballId,id);assert.equal(c.captureEffects[0].success,success);assert((c.nativeEffects||[]).every(e=>!captureIds.has(e.id)));}

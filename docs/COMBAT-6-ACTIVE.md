@@ -26,3 +26,6 @@ Doubleslap, Triple Kick/Punch, Fury Swipes chia một ngân sách sát thương 
 
 ### 0.1.13 — các vùng đánh theo thời gian
 18 quy tắc luồng thẳng/dải ba ô/vòng/tia tỏa sử dụng lịch và vị trí cố định từ Lua gốc. Mỗi mục tiêu được tính tối đa một hit trong cả chuỗi (tối đa8 mục tiêu) theo cân bằng Gust; flash không gây thêm damage. Giữ vị trí sống, LOS, safe/encounter/shiny/farm/auto, cooldown và save hiện tại. Không thay đổi trạng thái chính xác theo Lua helper ở đợt này.
+
+### 0.1.14 — vùng đánh di động và nhánh loài
+Các phase theo vị trí caster hiện tại; Whirlwind/Squishy giữ hướng lúc cast, Fury Cutter/Red Fury đọc hướng mới. Chuỗi lặp chia ngân sách per-target theo trọng số phase, Synchronoise luân phiên hai hệ; status thử một lần/đối thủ hợp lệ, tối đa8 đối thủ riêng biệt. Earthquake/Poison Gas 17–19 đợt, có thể bị khống chế làm dừng; Big Onix có ma trận lớn, Blastoise/Shiny Blastoise dùng Hydro Cannon 5-wide twin. Không tăng nguyên damage mỗi phase, không bù đợt hụt, giữ cooldown/save và giới hạn queue/FX. Helper source chưa port chính xác.
