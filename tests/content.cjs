@@ -470,3 +470,43 @@ const out=path.resolve(__dirname,'../dist'),ctx={};vm.createContext(ctx);vm.runI
  w.summoned=true;w.team[w.active].hp=100;w.team[w.active].level=80;assert(await w.enterColiseum());Object.assign(w.player,{x:1168,y:292,z:13});w.placePet();w.arenaWave();assert(w.wild.some(a=>a.arena&&a.alive));const arenaSave=JSON.parse(JSON.stringify(w.save())),arenaWorld=new World(D,arenaSave);arenaWorld.tick(1);assert(arenaWorld.wild.some(a=>a.arena&&a.alive));const candy=arenaWorld.itemCount(6569);for(let i=0;i<10;i++){for(const a of arenaWorld.wild.filter(a=>a.arena&&a.alive))arenaWorld.damage(a,999);arenaWorld.arenaWave();}assert.equal(arenaWorld.storyState().arena.cleared,10);assert(!arenaWorld.storyState().arena.active);assert.equal(arenaWorld.itemCount(6569),candy+1);arenaWorld.arenaWave();assert.equal(arenaWorld.itemCount(6569),candy+1);
  console.log('PASS native content registry/assets, all bounded profiles, evolution/medicine/revive/boost/candy/save, Surf/Fly restore, source levels/status/effects, real-map quest objects and restored Lance/Bruno/Lorelei/Athena chains without duplicate rewards');
 })().catch(e=>{console.error(e);process.exitCode=1});
+
+ // Ranged source batch: geometry and timing are independent of damage budget.
+ {
+  const plan=(name,dir=1)=>BBTKBalance.sourceTimedPlan(sampleMove(name),{...caster,dir});
+  for(let dir=0;dir<4;dir++){
+   const solar=plan('Solar Beam',dir),hits=solar.filter(e=>e.kind!=='flash');
+   assert.equal(hits.length,18);
+   assert(hits.every(e=>e.delay===1000&&e.impact===175));
+   assert.equal(solar.filter(e=>e.delay===0).length,1);
+   assert.equal(solar.find(e=>e.delay===0).effect,189);
+   assert(solar.some(e=>e.effect===55+2*dir&&e.delay===1000&&e.kind==='flash'));
+   const focus=plan('Focus Blast',dir);
+   assert.deepEqual(focus.filter(e=>e.kind==='flash').map(e=>e.delay),[150,450,750]);
+   assert.equal(focus.filter(e=>e.kind!=='flash').length,21);
+   assert(focus.filter(e=>e.kind!=='flash').every(e=>e.effect===null));
+   const pump=plan('Hydropump',dir);
+   assert.equal(pump.filter(e=>e.kind==='flash').length,20);
+   assert.equal(pump.filter(e=>e.effect===174).length,24);
+   assert.equal(pump.filter(e=>e.effect===173).length,40);
+   assert.equal(Math.max(...pump.map(e=>e.delay)),800);
+   for(const name of ['Ice Beam','Hyper Beam','Charge Beam']){
+    const actor={...caster,dir};
+    assert.equal(BBTKBalance.sourceVisualPlan(sampleMove(name),actor,victim).length,1);
+   }
+   assert.equal(BBTKBalance.sourceVisualPlan(sampleMove('Psybeam'),{...caster,dir},victim).length,5);
+  }
+  for(const [name,type,delay,id]of [['Razor Leaf','grass',200,175],['Bubblebeam','water',300,null]]){
+   const {w,primary,nearby,move}=sequenceFixture(name,type);
+   const events=BBTKBalance.sourceTargetPlan(move,w.pet,primary);
+   assert.deepEqual(events.map(e=>[e.delay,e.effect,e.weight]),[[0,id,5],[delay,id,5]]);
+   const before=primary.hp;
+   assert(w.startTimedMove(move,w.pet,primary),name+' starts');
+   const first=primary.hp;
+   assert(first<before,name+' first hit');
+   w.tick(delay-100);assert.equal(primary.hp,first);
+   w.tick(100);assert(primary.hp<first,name+' second hit');
+   assert.equal(nearby.hp,1000,name+' stays single target');
+  }
+  console.log('PASS ranged batch: source Solar Beam, Hydropump, Focus Blast, beam geometry and two-hit projectile logic');
+ }

@@ -1,6 +1,13 @@
-# Bửu Bối Thần Kỳ — Web offline 0.1.15
+# Bửu Bối Thần Kỳ — Web offline 0.1.16
 
 Chơi tại https://bbtk-web.pages.dev/. Bản chơi đơn xử lý hoàn toàn trong trình duyệt, không cần server game hoặc tài khoản. Sau lần tải đầu, website lưu bộ game để mở lại khi mất mạng; bản ZIP cũng mở bằng `index.html`. Save v1 và file JSON cũ tiếp tục dùng được.
+
+## Bản 0.1.16 — phục dựng nhóm chiêu tầm xa
+
+- Solar Beam tụ lực 1000ms rồi lấy vị trí/hướng hiện tại của Pokémon, đánh vùng 3×6; hiệu ứng tụ lực không gây sát thương.
+- Hydropump đánh vùng đầu và năm đợt tỏa bốn hướng; Focus Blast chạy bảy bước cách 150ms, hiệu ứng ở bước chẵn, giữ ma trận xoay riêng theo Lua.
+- Ice Beam, Hyper Beam, Charge Beam, Flamethrower, Psybeam dùng vùng và native magic theo hướng nguồn. Razor Leaf/Bubblebeam chia ngân sách sát thương thành hai hit; Sky Uppercut giữ hit mục tiêu. Sprite projectile gốc chưa nhập.
+- Giữ giới hạn sát thương offline, an toàn, LOS, shiny, đợt đánh chờ và target lock Other. Không đổi save, learnset hoặc tài nguyên loading.
 
 ## Bản 0.1.15 — giữ target khi dùng Other
 

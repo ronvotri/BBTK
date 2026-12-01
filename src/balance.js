@@ -52,7 +52,29 @@
  const moving=(phases,extra={})=>({timed:{pattern:'moving',phases,...extra}});
  const bladeFlash=[[0,1,-1],[0,2,1],[0,1,2],[0,-1,1]];
  const spread1=[[1],[2]],spread2=[[1,1,1],[0,0,0],[0,2,0]],spread3=[[1,0,1,0,1],[0,0,0,0,0],[0,0,0,0,0],[0,0,2,0,0]],spread4=[[1,0,1,0,1],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,2,0,0]];
+ // Reviewed ranged Lua matrices and native art anchors. Projectile ids remain metadata.
+ const beam6=[[1],[1],[1],[1],[1],[1],[2]],beam5=[[1],[1],[1],[1],[1],[2]],flame3=[[1,1,1],[1,1,1],[1,1,1],[0,2,0]];
+ const beam=(a,b,element,impact,helpers=[])=>({directions:[[a,0,-1],[b,6,0],[a,0,6],[b,-1,0]],area:{matrix:beam6,directional:true,effect:null,impact,element},helpers});
+ const solarArea=[[1,1,1],[1,1,1],[1,1,1],[1,1,1],[1,1,1],[1,1,1],[0,2,0]];
+ const solarArt=[
+  [[55,1,-1],[53,1,-5],[53,1,-4],[53,1,-3],[53,1,-2],[56,1,-6]],
+  [[57,2,1],[54,3,1],[54,4,1],[54,5,1],[54,6,1],[58,7,1]],
+  [[59,1,2],[53,1,3],[53,1,4],[53,1,5],[53,1,6],[60,1,7]],
+  [[61,-1,1],[54,-6,1],[54,-5,1],[54,-4,1],[54,-3,1],[54,-2,1],[62,-7,1]]
+ ];
+ const pumpArea=[[0,0,1,0,0,0,1,0,0],[0,1,1,0,0,0,1,1,0],[1,1,1,0,0,0,1,1,1],[0,0,0,0,0,0,0,0,0],[0,0,0,0,2,0,0,0,0],[0,0,0,0,0,0,0,0,0],[1,1,1,0,0,0,1,1,1],[0,1,1,0,0,0,1,1,0],[0,0,1,0,0,0,1,0,0]];
  const reviewedFX=Object.freeze({
+  solarbeam:moving([phase(0,[[2]],null),phase(1000,solarArea,null,'grass',1,175)],{solar:true,liveDir:true,directional:true,extraEffects:[189,53,54,55,56,57,58,59,60,61,62]}),
+  hydropump:{timed:{pattern:'pump',extraEffects:[33,34,35,36,173,174]}},
+  focusblast:{timed:{pattern:'focus',extraEffects:[200]}},
+  razorleaf:sequence([hit(0,175,5),hit(200,175,5)],{projectile:3}),
+  bubblebeam:sequence([hit(0,null,5),hit(300,null,5)],{projectile:1}),
+  skyuppercut:{target:153,projectile:27,single:true},
+  icebeam:beam(67,68,'ice',169,['doFreezeArea']),
+  hyperbeam:beam(65,66,'normal',null),
+  chargebeam:beam(69,70,'electric',125,['doSlowArea']),
+  flamethrower:{directions:[[83,1,-1],[84,3,1],[85,1,3],[86,-1,1]],area:{matrix:flame3,directional:true,effect:null,impact:null,element:'fire'},helpers:['doFireArea']},
+  psybeam:{area:{matrix:beam5,directional:true,effect:null,directionEffects:[73,74,73,74],impact:null,element:'psychic'},helpers:['doConfusionArea']},
   thundershock:{target:125,projectile:33,single:true},
   quickattack:{target:153,single:true},tackle:{target:153,single:true},irontail:{target:118,single:true},
   ember:{target:145,projectile:2,single:true},acid:{target:167,projectile:11,single:true},
@@ -130,6 +152,10 @@
  }
  function movingOffsets(spec,p,dir){
   const t=spec.timed,events=root.BBTKContent.areaOffsets(p.matrix,!!t.directional,dir,64).map(([x,y])=>({x,y,delay:p.delay,effect:p.effect,impact:p.impact,type:p.type}));
+  if(t.solar){
+   if(p.delay===0)return [{x:0,y:0,delay:0,effect:189,kind:'flash'}];
+   for(const [effect,x,y]of solarArt[dir])events.push({x,y,delay:p.delay,effect,kind:'flash'});
+  }
   const add=i=>{const [,x,y]=bladeFlash[i];events.push({x,y,delay:p.delay,effect:(t.flashAll??t.flashBase)+i,kind:'flash'});};
   if(t.flashAll!==undefined)for(let i=0;i<4;i++)add(i);
   else if(t.flashBase!==undefined)add(dir);
@@ -148,7 +174,22 @@
   }else{
    const cell=(x,y,delay)=>events.push({x,y,delay,effect:t.areaEffect??null,impact:t.impact??null});
    const flash=(x,y,delay,id)=>{if(id!==null&&id!==undefined)events.push({x,y,delay,effect:id,kind:'flash'});};
-   if(t.pattern==='line'){
+   if(t.pattern==='focus'){
+    // Source maps N/E/S/W to rotations 0/2/1/3, not the usual order.
+    const mask=root.BBTKContent.areaOffsets([[1,3,1]],true,[0,2,1,3][dir]);
+    for(let i=1;i<=7;i++){
+     const x=dx*i,y=dy*i,delay=(i-1)*150;
+     if(i%2===0)flash(x,y,delay,200);
+     for(const [mx,my]of mask)cell(x+mx,y+my,delay);
+    }
+   }else if(t.pattern==='pump'){
+    for(const [x,y]of root.BBTKContent.areaOffsets(pumpArea,false,0))events.push({x,y,delay:0,effect:174,impact:174});
+    for(let i=1;i<=5;i++)for(const [d,[vx,vy]]of [[0,-1],[1,0],[0,1],[-1,0]].entries()){
+     const x=vx*i,y=vy*i,delay=(i-1)*200;
+     flash(x,y,delay,33+d);
+     for(const [mx,my]of root.BBTKContent.areaOffsets([[0,3,1]],true,d))events.push({x:x+mx,y:y+my,delay,effect:173,impact:174});
+    }
+   }else if(t.pattern==='line'){
     const art=Array.isArray(t.flash)?t.flash[dir]:t.flash;
     const lateral=dx===0?[1,0]:[0,1],offset=t.flashOffset?lateral:[0,0];
     for(let i=1;i<=t.count;i++){
@@ -203,12 +244,12 @@
   if(r.caster!==undefined)return [at(r.caster,caster)];
   const dir=Number.isInteger(caster.dir)&&caster.dir>=0&&caster.dir<=3?caster.dir:2;
   if(r.directions){const [id,dx,dy]=r.directions[dir];return [at(id,{x:caster.x+dx,y:caster.y+dy,z:caster.z})];}
-  if(r.area)return r.area.effect===null?[]:sourceAreaCells(move,caster).map(p=>at(r.area.effect,p));
+  if(r.area){const id=r.area.directionEffects?.[dir]??r.area.effect;return id===null?[]:sourceAreaCells(move,caster).map(p=>at(id,p));}
   if(r.timed)return sourceTimedPlan(move,caster,null,name).filter(p=>p.effect!==null).map(p=>at(p.effect,p,p.delay));
   return []; // String Shot only has a distance shoot; projectile art not yet imported.
  }
  W.prototype.moveEffectIds=function(move){
-  const r=sourceSpec(move),ids=r?[r.target,r.caster,r.sweep,r.area?.effect,r.area?.impact,r.timed?.areaEffect,r.timed?.impact,...(r.timed?.phases||[]).flatMap(p=>[p.effect,p.impact]),...(r.timed?.flashAll!==undefined||r.timed?.flashBase!==undefined?Array.from({length:4},(_,i)=>(r.timed.flashAll??r.timed.flashBase)+i):[]),...(Array.isArray(r.timed?.flash)?r.timed.flash:[r.timed?.flash]),...(r.sequence||[]).map(e=>e.effect),...(r.events||[]).map(e=>e.id),...(r.directions||[]).map(d=>d[0])].filter(id=>id!==undefined&&id!==null):[move.originalRule?.effects?.find(id=>this.data.content?.effects?.[id]&&!this.isCaptureEffect(id))];
+  const r=sourceSpec(move),ids=r?[r.target,r.caster,r.sweep,r.area?.effect,r.area?.impact,...(r.area?.directionEffects||[]),...(r.timed?.extraEffects||[]),r.timed?.areaEffect,r.timed?.impact,...(r.timed?.phases||[]).flatMap(p=>[p.effect,p.impact]),...(r.timed?.flashAll!==undefined||r.timed?.flashBase!==undefined?Array.from({length:4},(_,i)=>(r.timed.flashAll??r.timed.flashBase)+i):[]),...(Array.isArray(r.timed?.flash)?r.timed.flash:[r.timed?.flash]),...(r.sequence||[]).map(e=>e.effect),...(r.events||[]).map(e=>e.id),...(r.directions||[]).map(d=>d[0])].filter(id=>id!==undefined&&id!==null):[move.originalRule?.effects?.find(id=>this.data.content?.effects?.[id]&&!this.isCaptureEffect(id))];
   return [...new Set(ids)].filter(id=>id!==undefined&&this.data.content?.effects?.[id]&&!this.isCaptureEffect(id));
  };
  W.prototype.moveEffectId=function(move){return this.moveEffectIds(move)[0]??null;};
