@@ -68,6 +68,7 @@
  function randomTargetEvents(kind,count){
   if(kind==='bone')return Array.from({length:count},(_,i)=>hit(i*300,155,4));
   if(kind==='jump')return Array.from({length:count},(_,i)=>hit(i*300,186,6));
+  if(kind==='wrap'||kind==='bind')return Array.from({length:count},(_,i)=>hit((i+1)*800,168,kind==='wrap'?3:4));
   // Lua's five-hit branch tests the undefined 'hit', not 'hits'. Do not
   // invent the missing 350ms visual. Only four-hit casts add the 200ms flash.
   const events=[hit(0,count%2===0?120:121,3),...Array.from({length:count-1},(_,i)=>hit((i+1)*150,null,2))];
@@ -113,7 +114,40 @@
  const bomb=(matrix,element,effect,projectile,helpers=[])=>({area:{matrix,directional:false,anchor:'target',effect,impact:null,element},sourceElement:element,projectile,helpers});
  const aimedArea=(matrix,element,effect,impact=null,helpers=[])=>({area:{matrix,directional:true,effect,impact,element},sourceElement:element,helpers});
  const singleStatus=(status,projectile,seconds,focusSeconds,effect=null)=>({single:true,statusOnly:status,sourceStatusSeconds:seconds,focusStatusSeconds:focusSeconds,projectile,...(effect===null?{}:{target:effect})});
+ // Separate displacement from damage. Snapshot the launch target tile; never
+ // teleport onto an occupied creature, across walls or map transitions.
+ const dash=delay=>({delay,kind:'dash',anchor:'target',dx:0,dy:0,effect:null});
+ const xArea=[[1,0,1],[0,1,0],[1,2,1]];
+ const crusherArt=[[0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,1,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0],[0,1,0,0,0,2,0,0,0,1,0],[0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,1,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0]];
+ const crusherArea=[[0,0,0,0,0,1,0,0,0,0,0],[0,1,0,0,1,1,1,0,0,1,0],[0,0,1,0,0,1,0,0,1,0,0],[0,0,0,1,0,1,0,1,0,0,0],[0,1,0,0,1,1,1,0,0,1,0],[1,1,1,1,1,2,1,1,1,1,1],[0,1,0,0,1,1,1,0,0,1,0],[0,0,0,1,0,1,0,1,0,0,0],[0,0,1,0,0,1,0,0,1,0,0],[0,1,0,0,1,1,1,0,0,1,0],[0,0,0,0,0,1,0,0,0,0,0]];
+ const skyA=[[0,0,0,1,0,1,0,0,0],[0,0,1,0,1,0,1,0,0],[0,1,0,1,0,1,0,1,0],[1,0,1,0,1,0,1,0,1],[0,1,0,1,3,1,0,1,0],[1,0,1,0,1,0,1,0,1],[0,1,0,1,0,1,0,1,0],[0,0,1,0,1,0,1,0,0],[0,0,0,1,0,1,0,0,0]];
+ const skyB=[[0,0,1,0,1,0,1,0,0],[0,1,0,1,0,1,0,1,0],[1,0,1,0,1,0,1,0,1],[0,1,0,1,0,1,0,1,0],[1,0,1,0,3,0,1,0,1],[0,1,0,1,0,1,0,1,0],[1,0,1,0,1,0,1,0,1],[0,1,0,1,0,1,0,1,0],[0,0,1,0,1,0,1,0,0]];
+ const drillArea=[[1,0,1],[0,1,0],[1,0,1],[0,1,0],[1,0,1],[0,1,0],[1,0,1],[0,2,0]];
+ const zArea=[[1,1,1],[1,1,1],[1,1,1],[1,1,1],[1,1,1],[1,1,1],[0,2,0]];
+ const fixedArea=(matrix,element,effect,directional,delay=0,extra={})=>({timed:{pattern:'fixedArea',matrix,element,areaEffect:effect,directional,delay,...extra}});
+ const layer=(matrix,element,art,impact,speed,weight)=>({matrix,element,art,impact,speed,weight});
+ const composite=(layers,directional,projectile,helpers=[])=>({timed:{pattern:'composite',layers,directional,extraEffects:layers.flatMap(l=>[l.art,l.impact])},projectile,helpers});
+ const matrixCenter=(matrix,dir,directional)=>{
+  let cx=0,cy=0;matrix.forEach((r,y)=>r.forEach((v,x)=>{if(v===2||v===3){cx=x+1;cy=y+1;}}));
+  if(!directional)return [cx,cy];
+  const n=Math.max(matrix.length,...matrix.map(r=>r.length)),size=n%2===0?n+1:n;
+  return [[cx,cy],[size+1-cy,cx],[cx,size+1-cy],[cy,cx]][dir]||[cx,cy];
+ };
  const reviewedFX=Object.freeze({
+  bodyslam:sequence([dash(0),hit(0,154,11)],{sourceElement:'normal',dash:true}),
+  jumpkick:sequence([flash(0,128,'caster'),hit(0,null,7),dash(200)],{sourceElement:'fighting',dash:true,distancePower:true,helpers:['doSetCreatureOutfit']}),
+  metalclaw:{single:true,target:123,variantTarget:156,variantNames:['scizor','krabby','shinykrabby','kingler','shinykingler'],sourceElement:'steel'},
+  wrap:{...variableHits('wrap',8,{minHits:4,rootEach:true,sourceElement:'normal'}),forceKind:'damage'},
+  bind:{...variableHits('bind',6,{minHits:3,rootEach:true,sourceElement:'normal'}),forceKind:'damage'},
+  smokescreen:{...moving([phase(0,'area_2x2',141)],{repeat:true,recur:true,recurMin:4,recurInterval:800,statusOnly:'slow'}),statusOnly:'slow',helpers:['doSlowArea']},
+  blazekick:fixedArea(xArea,'fire',164,true,200,{directionArt:[[151,-1,0],[151,1,0],[151,0,1],[151,-1,0]],extraEffects:[151]}),
+  crusherstomp:{...fixedArea(crusherArea,'ground',154,false,0,{artMatrix:crusherArt,artEffect:185,extraEffects:[185]}),helpers:['doSlowArea']},
+  airslash:fixedArea(movingMatrices.area_2x2,'flying',null,false,0,{offsetArt:[[103,1,0],[104,2,1],[105,1,2],[106,0,1]],extraEffects:[103,104,105,106]}),
+  xscissor:fixedArea(xArea,'bug',null,true,0,{directionArt:[[103,1,0],[104,2,1],[105,1,2],[106,0,1]],extraEffects:[103,104,105,106]}),
+  wingattack:fixedArea(movingMatrices.area_1_dir,'flying',null,true,0,{directionArt:[[91,1,-1],[92,2,1],[93,1,2],[94,-1,1]],extraEffects:[91,92,93,94]}),
+  skystorm:composite([layer(skyA,'dragon',158,null,10,18),layer(skyB,'dragon',171,172,10,15)],false,[8,1]),
+  drillrun:composite([layer(drillArea,'rock',null,186,5,8),layer(zArea,'ground',null,null,0,8)],true,26),
+  firetornado:composite([layer(skyA,'fire',163,145,10,17),layer(skyB,'flying',171,171,8,16)],false,[2,30],['doFireArea']),
   bulletseed:shoot('grass',176,null,0,8,true),
   rockblast:shoot('rock',null,186,36,15,true),
   multipunch:shoot('fighting',152,153,31,8,true),
@@ -299,7 +333,14 @@
   }else{
    const cell=(x,y,delay)=>events.push({x,y,delay,effect:t.areaEffect??null,impact:t.impact??null});
    const flash=(x,y,delay,id)=>{if(id!==null&&id!==undefined)events.push({x,y,delay,effect:id,kind:'flash'});};
-   if(t.pattern==='storm'||t.pattern==='shoot'){
+   if(t.pattern==='fixedArea'){
+    for(const [x,y]of root.BBTKContent.areaOffsets(t.matrix,!!t.directional,dir,64))events.push({x,y,delay:t.delay,effect:t.areaEffect??null,impact:null,type:t.element});
+    for(const [id,x,y]of t.offsetArt||[])flash(x,y,0,id);
+    if(t.directionArt){const [id,x,y]=t.directionArt[dir];flash(x,y,0,id);}
+    if(t.artMatrix)for(const [x,y]of root.BBTKContent.areaOffsets(t.artMatrix,false,0,64))flash(x,y,0,t.artEffect);
+   }else if(t.pattern==='composite'){
+    for(const l of t.layers)for(const [x,y]of root.BBTKContent.areaOffsets(l.matrix,!!t.directional,dir,64))events.push({x,y,delay:0,effect:null,impact:l.impact,type:l.element});
+   }else if(t.pattern==='storm'||t.pattern==='shoot'){
     // Static preview is only acquisition geometry, not a random visual plan.
     for(const [x,y]of t.pattern==='shoot'?shootOffsets(spec,dir):stormOffsets())cell(x,y,t.pattern==='shoot'?0:400);
    }else if(t.pattern==='twister'){
@@ -365,7 +406,7 @@
  // doDamageElementTarget references the same living target, not a fixed cell.
  function sourceTargetPlan(move,caster,target,count=undefined){
   const spec=sourceSpec(move);if(!spec?.sequence||!target)return null;
-  const events=spec.randomHits?randomTargetEvents(spec.randomHits,Math.max(2,Math.min(spec.maxHits,count??spec.maxHits))):spec.sequence;
+  const events=spec.randomHits?randomTargetEvents(spec.randomHits,Math.max(spec.minHits||2,Math.min(spec.maxHits,count??spec.maxHits))):spec.sequence;
   return events.map(event=>{if(event.kind==='hit')return {...event};
    const p=event.anchor==='caster'?caster:target;
    return {...event,x:p.x+event.dx,y:p.y+event.dy,z:p.z};
@@ -380,7 +421,7 @@
   const at=(id,p,delay=0)=>({id,x:p.x,y:p.y,z:p.z,delay});
   if(r.sequence)return (sourceTargetPlan(move,caster,target)||[]).filter(e=>e.effect!==null).map(e=>at(e.effect,e.kind==='hit'?target:e,e.delay));
   if(r.events)return r.events.flatMap(e=>{const p=e.anchor==='caster'?caster:target;return p?[at(e.id,p)]:[];});
-  if(r.target!==undefined)return target?[at(r.target,target)]:[];
+  if(r.target!==undefined)return target?[at(r.variantNames?.includes(norm(String(name||'')))?r.variantTarget:r.target,target)]:[];
   if(r.caster!==undefined)return [at(r.caster,caster)];
   const dir=Number.isInteger(caster.dir)&&caster.dir>=0&&caster.dir<=3?caster.dir:2;
   if(r.directions){const [id,dx,dy]=r.directions[dir];return [at(id,{x:caster.x+dx,y:caster.y+dy,z:caster.z})];}
@@ -389,7 +430,7 @@
   return []; // String Shot only has a distance shoot; projectile art not yet imported.
  }
  W.prototype.moveEffectIds=function(move){
-  const r=sourceSpec(move),ids=r?[r.target,r.caster,r.sweep,r.area?.effect,r.area?.impact,...(r.area?.directionEffects||[]),...(r.timed?.extraEffects||[]),r.timed?.areaEffect,r.timed?.impact,...(r.timed?.phases||[]).flatMap(p=>[p.effect,p.impact]),...(r.timed?.flashAll!==undefined||r.timed?.flashBase!==undefined?Array.from({length:4},(_,i)=>(r.timed.flashAll??r.timed.flashBase)+i):[]),...(Array.isArray(r.timed?.flash)?r.timed.flash:[r.timed?.flash]),...(r.sequence||[]).map(e=>e.effect),...(r.sequenceEffects||[]),...(r.events||[]).map(e=>e.id),...(r.directions||[]).map(d=>d[0])].filter(id=>id!==undefined&&id!==null):[move.originalRule?.effects?.find(id=>this.data.content?.effects?.[id]&&!this.isCaptureEffect(id))];
+  const r=sourceSpec(move),ids=r?[r.target,r.variantTarget,r.caster,r.sweep,r.area?.effect,r.area?.impact,...(r.area?.directionEffects||[]),...(r.timed?.extraEffects||[]),r.timed?.areaEffect,r.timed?.impact,...(r.timed?.phases||[]).flatMap(p=>[p.effect,p.impact]),...(r.timed?.flashAll!==undefined||r.timed?.flashBase!==undefined?Array.from({length:4},(_,i)=>(r.timed.flashAll??r.timed.flashBase)+i):[]),...(Array.isArray(r.timed?.flash)?r.timed.flash:[r.timed?.flash]),...(r.sequence||[]).map(e=>e.effect),...(r.sequenceEffects||[]),...(r.events||[]).map(e=>e.id),...(r.directions||[]).map(d=>d[0])].filter(id=>id!==undefined&&id!==null):[move.originalRule?.effects?.find(id=>this.data.content?.effects?.[id]&&!this.isCaptureEffect(id))];
   return [...new Set(ids)].filter(id=>id!==undefined&&this.data.content?.effects?.[id]&&!this.isCaptureEffect(id));
  };
  W.prototype.moveEffectId=function(move){return this.moveEffectIds(move)[0]??null;};
@@ -435,6 +476,20 @@
   const meta=this.data.content.effects[id];
   return meta&&this.nativeEffect(id,p,clamp(meta.frames*75,150,4000))?id:null;
  };
+ W.prototype.sourceDash=function(caster,snapshot,target){
+  if(caster.z!==snapshot.z||this.distance(this.player,snapshot)>12||this.safe(snapshot)||!this.lineOfSight(caster,snapshot))return false;
+  const cells=[];
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+   if(!dx&&!dy)continue;const pos={x:snapshot.x+dx,y:snapshot.y+dy,z:snapshot.z};
+   if(this.distance(this.player,pos)>12||this.safe(pos)||!this.canWalk(pos.x,pos.y,pos.z,caster)||this.occupiedNpc(pos.x,pos.y,pos.z)||this.data.world?.pack?.transitions?.[pos.x+','+pos.y+','+pos.z]||!this.lineOfSight(caster,pos)||!this.lineOfSight(pos,target))continue;
+   if(this.distance(pos,this.player)===0||caster!==this.pet&&this.distance(pos,this.pet)===0||this.wild.some(w=>w!==caster&&(w.alive||this.isCatchable(w))&&this.distance(w,pos)===0))continue;
+   if(this.distance(pos,target)>1)continue;
+   cells.push(pos);
+  }
+  cells.sort((a,b)=>this.distance(caster,a)-this.distance(caster,b)||Math.hypot(caster.x-a.x,caster.y-a.y)-Math.hypot(caster.x-b.x,caster.y-b.y));
+  if(!cells.length)return false;
+  Object.assign(caster,cells[0]);return true;
+ };
  W.prototype.runTargetPulse=function(e,p){
   if(p.kind==='flash'){
    // Explicit source magic uses a position snapshot, not the target's later tile.
@@ -444,20 +499,26 @@
    if(pos&&pos.z===this.player.z&&this.distance(this.player,pos)<=12&&!this.safe(pos))this.sequenceEffect(p.effect,pos);
    return;
   }
+  if(p.kind==='dash'){
+   if(this.targetSequenceValid(e)&&!this.statusBlocked(e.caster,'move'))this.sourceDash(e.caster,p,e.primary);
+   return;
+  }
   if(!this.targetSequenceValid(e))return;
   const t=e.primary,fx=this.sequenceEffect(p.effect,t);
   const move=e.typedSequence?{...e.move,type:p.type,balance:{...(e.move.balance||recipe(e.move)),status:p.status,chance:p.chance}}:e.move;
   const defender=e.companion?this.catalog[t.name]:this.form();
-  const rollStatus=!e.statusRolled&&(!e.typedSequence||!!p.status&&effectiveness(move.type,defender)!==0);
+  const rootEach=sourceSpec(e.move)?.rootEach;
+  const rollStatus=!rootEach&&!e.statusRolled&&(!e.typedSequence||!!p.status&&effectiveness(move.type,defender)!==0);
   e.hitSnapshot={x:t.x,y:t.y,z:t.z};if(rollStatus)e.statusRolled=true;
   if(e.companion){
    const previous=this.effects.length,inflicted=this.hitBalancedMove(move,t,true,p.amount,rollStatus);
    if(fx!==null)for(const effect of this.effects.slice(previous))effect.nativeId=fx;
+   if(rootEach&&inflicted>0&&t.alive)this.applyStatus(t,'root',1000);
    // The reviewed recoil move (Volt Tackle) has one damage event. Never charge recoil on a flash.
    if(rollStatus&&recipe(e.move).recoil)e.member.hp=Math.max(1,e.member.hp-Math.max(2,inflicted*.15));
   }else{
    const amount=p.amount;
-   this.receiveSourceHit(amount,e.caster);
+   const landed=this.receiveSourceHit(amount,e.caster);if(rootEach&&landed>0)this.applyStatus(this.pet,'root',1000);
    const rule=move.balance||recipe(move);if(rollStatus&&rule.status&&this.random()<.15)this.applyStatus(this.pet,rule.status,2500);
   }
  };
@@ -488,6 +549,7 @@
    for(const actor of this.wild){
     if(!actor.alive||actor.z!==origin.z||!cells.has(actor.x+','+actor.y)||(!e.hit.has(actor)&&e.hit.size>=8)||(!t.repeat&&e.hit.has(actor))||(!e.auto&&actor===e.primary?false:this.isShiny(actor))||!!actor.gym!==e.targetGym||!!actor.arena!==e.targetArena||!!actor.campaign!==e.targetCampaign||e.farm&&this.inFarmView&&!this.inFarmView(actor))continue;
     e.hit.add(actor);
+    if(t.statusOnly){this.applyStatus(actor,t.statusOnly,2500);continue;}
     const amount=this.movingDamagePart(e,p,actor,move),rollStatus=!e.statusActors.has(actor),previous=this.effects.length;
     if(effectiveness(move.type,this.catalog[actor.name])!==0)e.statusActors.add(actor);
     this.hitBalancedMove(move,actor,actor===e.primary,amount,rollStatus);
@@ -496,6 +558,7 @@
    }
   }else if(this.pet.z===origin.z&&cells.has(this.pet.x+','+this.pet.y)&&(t.repeat||!e.hit.has(this.pet))){
    e.hit.add(this.pet);
+   if(t.statusOnly){this.applyStatus(this.pet,t.statusOnly,2500);return;}
    const part=this.movingDamagePart(e,p,this.pet,move),statuses=this.actorStatuses(e.caster),weak=['weaken','blind','confusion'].some(k=>statuses[k]?.remaining>0)?.75:1;
    const amount=part??this.incomingDamage((4+(e.caster.level||1)*.065)*weak,(move.distance||1)>1,move.type);
    if(p.impact!==p.effect)this.sequenceEffect(p.impact,this.pet);
@@ -545,14 +608,50 @@
   const rest=e.pulses.slice(e.next).concat(events).sort((a,b)=>a.delay-b.delay);
   e.pulses.splice(e.next,e.pulses.length-e.next,...rest);
  };
+
+ // Composite source helpers use multiple distinct masks/elements. Acquire
+ // all target identities once; combine overlaps into a single weighted
+ // offline damage budget instead of multiplying the budget per layer.
+ W.prototype.runCompositeAcquire=function(e){
+  const spec=e.storm.timed,origin={...e.origin},dir=e.direction,random=()=>this.random(),actors=e.companion?[e.primary,...this.wild.filter(t=>t!==e.primary)]:[this.pet];
+  const byCell=new Map(),byActor=new Map(),events=[];
+  for(const t of actors){if(!this.stormTargetValid(e,t,origin))continue;const k=(t.x-origin.x)+','+(t.y-origin.y);if(!byCell.has(k))byCell.set(k,t);}
+  const offsets=spec.layers.map(l=>root.BBTKContent.areaOffsets(l.matrix,!!spec.directional,dir,64));
+  const allowed=new Set(offsets.flat().map(([x,y])=>byCell.get(x+','+y)).filter(Boolean)),chosen=new Set(actors.filter(t=>allowed.has(t)).slice(0,8));
+  spec.layers.forEach((l,index)=>{
+   const [cx,cy]=matrixCenter(l.matrix,dir,spec.directional);
+   for(const [dx,dy]of offsets[index]){
+    const pos={x:origin.x+dx,y:origin.y+dy,z:origin.z};
+    const time=l.speed?l.speed*(randInt(random,0,cx+dx)+randInt(random,0,cy+dy)+1)/2*randInt(random,1,5):0;
+    const first=Math.round(time),repeat=!!l.speed&&randInt(random,1,4)===1,second=repeat?Math.round(2*time+randInt(random,100,250)):null;
+    if(l.art!==null&&randInt(random,1,2)===1)events.push({...pos,kind:'stormFlash',delay:first,effect:l.art});
+    if(repeat&&l.art!==null&&randInt(random,1,2)===1)events.push({...pos,kind:'stormFlash',delay:second,effect:l.art});
+    const actor=byCell.get(dx+','+dy);if(!chosen.has(actor))continue;
+    const list=byActor.get(actor)||[];byActor.set(actor,list);
+    const delays=repeat?[first,second]:[first];
+    for(const delay of delays)list.push({kind:'stormHit',target:actor,origin,delay,element:l.element,impact:l.impact,weight:l.weight/delays.length});
+   }
+  });
+  const statuses=this.actorStatuses(e.caster),weak=['weaken','blind','confusion'].some(k=>statuses[k]?.remaining>0)?.75:1;
+  for(const [actor,list]of byActor){
+   list.sort((a,b)=>a.delay-b.delay);const weights=list.map(p=>p.weight),budgets=new Map();
+   list.forEach((p,i)=>{
+    const move={...e.move,type:p.element};
+    if(!budgets.has(p.element))budgets.set(p.element,splitDamageBudget(e.companion?this.balancedMoveAmount(move,actor,actor===e.primary):this.incomingDamage((4+(e.caster.level||1)*.065)*weak,(move.distance||1)>1,p.element),weights));
+    p.amount=budgets.get(p.element)[i];p.rollStatus=i===0;events.push(p);
+   });
+  }
+  const rest=e.pulses.slice(e.next).concat(events).sort((a,b)=>a.delay-b.delay);e.pulses.splice(e.next,e.pulses.length-e.next,...rest);
+ };
  W.prototype.runStormPulse=function(e,p){
   if(p.kind==='stormFlash'){
    if(p.z===this.player.z&&this.distance(this.player,p)<=12&&!this.safe(p)&&this.lineOfSight(e.origin,p))this.sequenceEffect(p.effect,p);
    return;
   }
-  const random=()=>this.random(),spec=e.storm.timed,move={...e.move,type:spec.element};
+  const random=()=>this.random(),spec=e.storm.timed,move={...e.move,type:p.element||spec.element};
   if(p.kind==='stormAcquire'){
    if(spec.pattern==='shoot'){this.runShootAcquire(e,p,move);return;}
+   if(spec.pattern==='composite'){this.runCompositeAcquire(e);return;}
    const origin={x:e.caster.x,y:e.caster.y,z:e.caster.z};
    const cells=new Set(stormOffsets().map(([x,y])=>(origin.x+x)+','+(origin.y+y)));
    const actors=e.companion?[e.primary,...this.wild.filter(t=>t!==e.primary)]:[this.pet],hits=[],occupied=new Set();
@@ -576,7 +675,7 @@
    return;
   }
   if(p.kind!=='stormHit'||!this.stormTargetValid(e,p.target,p.origin))return;
-  const t=p.target,fx=this.sequenceEffect(spec.impact,t);
+  const t=p.target,fx=this.sequenceEffect(p.impact===undefined?spec.impact:p.impact,t);
   if(e.companion){
    const previous=this.effects.length;
    this.hitBalancedMove(move,t,t===e.primary,p.amount,p.rollStatus);
@@ -620,15 +719,17 @@
   return e.next<e.pulses.length&&this.timedMoveValid(e);
  };
  W.prototype.startTimedMove=function(move,caster,primary){
-  const spec=sourceSpec(move),moving=spec?.timed?.pattern==='moving'?spec:null,storm=['storm','shoot'].includes(spec?.timed?.pattern)?spec:null,name=this.sourceCasterName(caster);
-  const hits=spec?.randomHits?2+Math.min(spec.maxHits-2,Math.floor(this.random()*(spec.maxHits-1))):undefined;
+  const spec=sourceSpec(move),moving=spec?.timed?.pattern==='moving'?spec:null,storm=['storm','shoot','composite'].includes(spec?.timed?.pattern)?spec:null,name=this.sourceCasterName(caster);
+  if(spec?.sourceElement)move={...move,type:spec.sourceElement};
+  if(spec?.distancePower)move={...move,balance:{...(move.balance||recipe(move)),power:clamp(7+this.distance(caster,primary)*2,4,18)}};
+  const hits=spec?.randomHits?randInt(()=>this.random(),spec.minHits||2,spec.maxHits):undefined;
   const targetPulses=sourceTargetPlan(move,caster,primary,hits);
   // Source recursive i=0..16 (Earthquake/Gas) or i=0..9 (Hurricane/Rollout)
   // always runs; the next two indices independently test the source RNG.
   // Choose the equivalent bounded count distribution once at launch.
   const min=moving?.timed.recurMin||17;
-  const count=moving?.timed.recur?(min+(this.random()<1/3?0:this.random()<2/3?1:2)):min+2;
-  const pulses=targetPulses||(storm?(storm.timed.pattern==='shoot'?[{kind:'stormAcquire',delay:0}]:[...stormArtPlan(caster,storm,()=>this.random()),{kind:'stormAcquire',delay:400}].sort((a,b)=>a.delay-b.delay)):moving?movingPhases(moving,timedVariant(moving,name),count).map((p,index)=>({...p,index})):sourceTimedPlan(move,caster,null,name));if(!pulses?.length)return false;
+  const count=moving?.timed.statusOnly?randInt(()=>this.random(),min,min+2):moving?.timed.recur?(min+(this.random()<1/3?0:this.random()<2/3?1:2)):min+2;
+  const pulses=targetPulses||(storm?(storm.timed.pattern!=='storm'?[{kind:'stormAcquire',delay:0}]:[...stormArtPlan(caster,storm,()=>this.random()),{kind:'stormAcquire',delay:400}].sort((a,b)=>a.delay-b.delay)):moving?movingPhases(moving,timedVariant(moving,name),count).map((p,index)=>({...p,index})):sourceTimedPlan(move,caster,null,name));if(!pulses?.length)return false;
   const companion=caster===this.pet;
   this._timedMoves=(this._timedMoves||[]).filter(e=>e.caster!==caster&&this.timedMoveValid(e));
   // Reserve one of the 64 slots for the player. One active sequence per actor.
@@ -770,7 +871,7 @@
   this.message(move.move+' · '+Math.round(inflicted)+' HP'+(rule.status?' · '+rule.status:''));return true;
  };
  const balancedDamage=W.prototype.damage;W.prototype.damage=function(target,amount,type){const alive=target?.alive,member=this.team[this.active];if(type==='basic'){const status=this.actorStatuses(this.pet);amount=Math.round(amount*Math.min(3,effectiveness('normal',this.catalog[target.name]))*(['weaken','blind','confusion'].some(k=>status[k]?.remaining>0)?.75:1)*(1+this.sourceBuffValue('attack')));type='normal';if(amount===0)return;}balancedDamage.call(this,target,amount,type);if(this.data.content&&alive&&!target.alive&&!target.gym){const shared=Math.max(1,Math.round((8+(target.level||1)*2+(this.catalog[target.name]?.hp||40)*.1)*.2));for(const other of this.team)if(other!==member&&other.hp>0&&other.level<100){other.xp=(other.xp||0)+shared;while(other.level<100&&other.xp>=other.level*20){other.xp-=other.level*20;other.level++;}}const extra=Math.max(0,Math.round(8+(target.level||1)*2+(this.catalog[target.name]?.hp||40)*.1)-20);member.xp+=extra;while(member.level<100&&member.xp>=member.level*20){member.xp-=member.level*20;member.level++;this.message(this.form().name+' lên cấp '+member.level+'!');}member.level=Math.min(100,member.level);if(member.level===100)member.xp=0;}};
- const step=W.prototype.stepActor;W.prototype.stepActor=function(actor,path){if(this.data.content&&this.statusBlocked(actor,'move'))return false;const ok=step.call(this,actor,path);if(ok&&this.data.content&&actor===this.pet){const speed=this.sourceBuffValue('speed');if(speed){actor.stepDuration*=1-speed;this.nextPetStep=this.clock+actor.stepDuration;}}return ok;};
+ const step=W.prototype.stepActor;W.prototype.stepActor=function(actor,path){if(this.data.content&&this.statusBlocked(actor,'move'))return false;const ok=step.call(this,actor,path);if(ok&&this.data.content&&actor===this.pet){const speed=this.sourceBuffValue('speed'),slow=this.actorStatuses(actor).slow?.remaining>0?.30:0;if(speed||slow){actor.stepDuration*=1-speed+slow;this.nextPetStep=this.clock+actor.stepDuration;}}else if(ok&&this.data.content&&this.actorStatuses(actor).slow?.remaining>0){actor.stepDuration*=1.3;actor.stepAt=Math.max(actor.stepAt||0,this.clock+actor.stepDuration);}return ok;};
  const pet=W.prototype.tickPet;W.prototype.tickPet=function(){if(this.data.content&&(this.team[this.active].hp<=0||this.statusBlocked(this.pet)))return;return pet.call(this);};
  const tick=W.prototype.tick;
  W.prototype.tick=function(ms){

@@ -1,6 +1,12 @@
-# Bửu Bối Thần Kỳ — Web offline 0.1.22
+# Bửu Bối Thần Kỳ — Web offline 0.1.23
 
 Chơi tại https://bbtk-web.pages.dev/. Bản chơi đơn xử lý hoàn toàn trong trình duyệt, không cần server game hoặc tài khoản. Sau lần tải đầu, website lưu bộ game để mở lại khi mất mạng; bản ZIP cũng mở bằng `index.html`. Save v1 và file JSON cũ tiếp tục dùng được.
+
+## Bản 0.1.23 — lao tới, trói và nhiều vùng sát thương
+
+- Body Slam lao sát target ngay khi cast; Jump Kick đánh ngay rồi lao sau 200ms. Chọn ô trống có LOS, không chồng actor/qua tường/đổi tầng. Outfit riêng còn chờ. Metal Claw có magic theo loài (Scizor/Krabby/Kingler và biến thể tương ứng theo Lua).
+- Wrap 4–8 hit, Bind 3–6 hit cách 800ms, mỗi hit khóa chân 1s với tổng damage giới hạn; Smoke Screen 4–6 nhịp 800ms quanh caster hiện tại, làm chậm không gây damage.
+- Blaze Kick, Crusher Stomp, Air Slash, X-Scissor, Wing Attack dùng vị trí magic và mask gốc; sửa tọa độ hướng Tây Blaze Kick bị typo trong Lua. Sky Storm, Drill Run, Fire Tornado dùng hai mask riêng, chia budget theo trọng số/hệ khi trùng vùng. Không giả projectile/outfit, không đổi save/loading/Other lock.
 
 ## Bản 0.1.22 — nổ quanh mục tiêu và khống chế Focus
 
