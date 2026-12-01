@@ -1,6 +1,10 @@
-# Bửu Bối Thần Kỳ — Web offline 0.1.28
+# Bửu Bối Thần Kỳ — Web offline 0.1.29
 
 Chơi tại https://bbtk-web.pages.dev/. Bản chơi đơn xử lý hoàn toàn trong trình duyệt, không cần server game hoặc tài khoản. Sau lần tải đầu, website lưu bộ game để mở lại khi mất mạng; bản ZIP cũng mở bằng `index.html`. Save v1 và file JSON cũ tiếp tục dùng được.
+
+## Bản 0.1.29 — nhân vật, chọn bóng và dịch vụ
+
+Icon nhân vật nằm trên HUD; trang phục/dây thừng/túi là icon trong bảng nhân vật. Chọn một loại bóng rồi ném nhiều lần bằng nút Ném bóng hoặc chạm Pokémon đã xỉu. Map dẫn tới nơi hồi phục/shop gần nhất qua đường đi thật. Sáu nhà Mark: tầng dưới bán đồ, tầng trên bán Magikarp/Eevee theo giá gốc, đầy đội gửi PC. Xem [chi tiết và giới hạn](docs/TRAINER-CAPTURE-SERVICES.md), [kiểm tra Pelipper Town](docs/PELIPPER-ASSET-AUDIT.md).
 
 ## Bản 0.1.28 — bờ biển và camera
 

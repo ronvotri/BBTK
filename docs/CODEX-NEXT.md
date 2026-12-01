@@ -2,7 +2,7 @@
 
 ## Current checkpoint
 
-Verified release0.1.27: main59b1c9baafa24780c051ccd23457e6196c2ea765, CI/deploy#55 (46669576522) success and live boot confirmed. Mapping222/264,42 pending,193/212 active; native258 item animations,37 projectile entries (3 rules rendered). Priority coastline0.1.28 is in PR#7; only call it released after its own main deploy/live verification. Exact owner Android stripe remains unconfirmed; see COASTLINE-AUDIT.md.
+Verified gameplay release0.1.28: main aa14b6ed36a6637006055f0054229eb0402c7fd9, CI/deploy#58 (46672952117) success, live boot and optional production update preserving save confirmed. Current0.1.29 trainer/capture/services feature is documented in TRAINER-CAPTURE-SERVICES.md and HANDOFF.md; check its own CI/deploy before calling released. Source skill mapping222/264,42 pending; native258 animated items and37 projectile entries (3 reviewed rules rendered). Pelipper local audit exists; no new mod art imported. Exact Android stripe is still unconfirmed.
 
 ## 1. Historical Cloud starting point
 
@@ -82,3 +82,7 @@ Protection/Emergency Call/Follow Me/Dark Accurate reviewed and implemented; sour
 ## Owner coastline follow-up0.1.28
 
 See COASTLINE-AUDIT.md for water/bridge/Surf/save fixes and camera pixel-phase hardening. Do not report the exact Android stripe fixed: current desktop headless75 real samples and9 grass scales do not reproduce it. Source skill work remains222/264 (42 pending), resume ranged/native and helper parity after this priority hotfix.
+
+## Owner updates0.1.29
+
+Do not revert persistent single-type ball selection/manual Throw button, character icon tools, map nearest-service routes or Mark floor split. PelipperTown.Mod assets were inspected read-only; trainer presets are flattened and actual farmer customization layers are not packaged. Continue independent source-skill work and a separate source-reviewed asset import when appropriate, retaining notices and contributor records.
