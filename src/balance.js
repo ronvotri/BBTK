@@ -17,14 +17,15 @@
  W.prototype.statusBlocked=function(actor,action='act'){const statuses=this.actorStatuses(actor);return ['sleep','freeze','paralyze','fear',...(action==='move'?['root']:['silence'])].some(k=>statuses[k]?.remaining>0);};
  W.prototype.applyStatus=function(actor,status,duration=3000){if(!actor?.alive&&actor!==this.pet)return false;const s=actor===this.pet?this.form():this.catalog[actor.name];if(status==='poison'&&[s.type1,s.type2].some(t=>['poison','steel'].includes(t))||status==='burn'&&s.type1==='fire'||status==='freeze'&&s.type1==='ice')return false;const statuses=this.actorStatuses(actor);if((actor.statusImmuneUntil||0)>this.clock&&['sleep','freeze','paralyze'].includes(status))return false;statuses[status]={remaining:duration,tick:1000};actor.statusImmuneUntil=this.clock+duration+5000;return true;};
  // Use the existing native sheet at a per-frame pace rather than compressing every animation into 650 ms. Multi-stage Lua semantics still require source-specific ports.
- W.prototype.playMoveEffect=function(move,position){const fx=move.originalRule?.effects?.find(id=>this.data.content?.effects?.[id]&&!this.isCaptureEffect(id)),meta=this.data.content?.effects?.[fx];if(!meta)return null;return this.nativeEffect(fx,position,clamp(meta.frames*75,150,4000))?Number(fx):null;};
+ W.prototype.moveEffectId=function(move){return move.originalRule?.effects?.find(id=>this.data.content?.effects?.[id]&&!this.isCaptureEffect(id))??null;};
+ W.prototype.playMoveEffect=function(move,position){const fx=this.moveEffectId(move),meta=this.data.content?.effects?.[fx];if(!meta)return null;return this.nativeEffect(fx,position,clamp(meta.frames*75,150,4000))?Number(fx):null;};
  const cast=W.prototype.cast,perform=W.prototype.performCast;
  W.prototype.cast=function(slot){
   if(!this.data.content)return cast.call(this,slot);const member=this.team[this.active],move=this.activeMoves()[slot];
   if(!move||!this.summoned||member.hp<=0||(this.castReadyAt||0)>this.clock||this.statusBlocked(this.pet)||this.travelState()||(this.swapUntil||0)>this.clock)return false;
   if(move.kind==='support'){
    if(member.level<move.lvl||this.cooldownLeft(slot)>0)return false;
-   this.cooldowns=this.combatBank();this.cooldowns[move.index]=this.clock+move.cd*1000;this.castReadyAt=this.clock+450;this.actionUntil=this.clock+650;this.actionMove=move;
+   this.cooldowns=this.combatBank();this.cooldowns[move.index]=this.clock+move.cd*1000;this.castReadyAt=this.clock+450;this.beginActorAction(this.pet,move,650);
    const name=norm(move.move),heal=/recover|rest|softboiled|synthesis|roost|healarea/.test(name),kind=/swords|focus|growth|meditate|calmmind/.test(name)?'attack':/reflect|mirror/.test(name)?'reflect':/sunnyday/.test(name)?'sun':/raindance/.test(name)?'rain':'guard';
    if(heal)member.hp=Math.min(100,member.hp+20);else if(name!=='splash'){this.supportBuff={index:this.active,remaining:8000,kind};if(kind==='guard'||kind==='reflect'){this.guardUntil=this.clock+8000;this.guardMember=this.active;}}
    this.playMoveEffect(move,this.pet);this.message(move.move+(name==='splash'?' · Không có tác dụng chiến đấu.':heal?' · hồi 20% HP.':' · hiệu lực 8 giây.'));return true;
@@ -35,7 +36,7 @@
   if(!this.data.content)return perform.call(this,index,target);const move=this.activeMoves().find(m=>m.index===index),member=this.team[this.active];if(!move||!target?.alive||(this.castReadyAt||0)>this.clock||this.statusBlocked(this.pet)||member.hp<=0)return false;
   this.cooldowns=this.combatBank();const range=move.kind==='transform'?6:move.kind==='control'?Math.max(4,move.distance||1):move.target===false?4:move.distance||1;
   if(!this.summoned||member.level<move.lvl||(this.cooldowns[index]||0)>this.clock||this.safe(this.pet)||this.safe(this.player)||this.safe(target)||this.distance(this.pet,target)>range||!this.lineOfSight(this.pet,target))return false;
-  this.pendingCast=null;this.castReadyAt=this.clock+450;this.cooldowns[index]=this.clock+(move.cd||10)*1000;this.actionUntil=this.clock+650;this.actionMove=move;
+  this.pendingCast=null;this.castReadyAt=this.clock+450;this.cooldowns[index]=this.clock+(move.cd||10)*1000;this.beginActorAction(this.pet,move,650,target);
   if(move.kind==='transform'){this.transform=target.name;this.cooldowns=this.combatBank();this.nativeEffect(199,this.pet);this.message('Ditto biến hình thành '+this.form().name+'.');return true;}
   const rule=move.balance||recipe(move),s=this.form(),special=(move.distance||1)>1||/beam|flame|pulse|psychic|blast|thunder|surf|wave/.test(norm(move.move)),atk=special?s.spatk||s.atk:s.atk,targets=[target,...(rule.aoe?this.wild.filter(w=>w!==target&&w.alive&&w.z===target.z&&this.distance(w,target)<=1&&!this.safe(w)&&this.lineOfSight(this.pet,w)):[])].slice(0,8);let inflicted=0;
   for(const [i,opponent]of targets.entries()){

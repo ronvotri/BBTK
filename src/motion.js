@@ -1,8 +1,16 @@
 (function(root){
   const STEP_MS=root.BBTKCore?.STEP_MS||250;
-  function frameAt(meta,ms){
-    const durations=meta.d,total=durations.reduce((a,b)=>a+b,0);let t=(Math.max(0,ms)*.06)%total;
-    for(let i=0;i<durations.length;i++){if(t<durations[i])return i;t-=durations[i];}return 0;
+  function frameAt(meta,ms,loop=true){
+    const durations=meta.d,total=durations.reduce((a,b)=>a+b,0);if(!(total>0))return 0;
+    let t=Math.max(0,ms)*.06;if(!loop&&t>=total)return durations.length-1;if(loop)t%=total;
+    for(let i=0;i<durations.length;i++){if(t<durations[i])return i;t-=durations[i];}return durations.length-1;
+  }
+  function actorAnimation(actor,moving,clock){
+    if(actor.fainted)return {name:'Hurt',age:0,loop:false};
+    const action=actor.actionUntil>clock,hurt=actor.hurtUntil>clock;
+    if(hurt&&(!action||(actor.hurtBorn??0)>(actor.actionBorn??0)))return {name:'Hurt',age:Math.max(0,clock-(actor.hurtBorn??clock)),loop:false};
+    if(action){const m=actor.actionMove;return {name:(m?.distance||1)>1||m?.kind==='support'?'Shoot':'Attack',age:Math.max(0,clock-(actor.actionBorn??clock)),loop:false};}
+    return {name:moving?'Walk':'Idle',age:clock,loop:true};
   }
   const STICK_DIRECTIONS=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]];
   function stickDirection(x,y,radius,previous=-1){
@@ -33,5 +41,5 @@
     }
     clear(){this.entries.clear();}
   }
-  root.BBTKMotion={Motion,frameAt,stickDirection};if(typeof module!=='undefined')module.exports=root.BBTKMotion;
+  root.BBTKMotion={Motion,frameAt,stickDirection,actorAnimation};if(typeof module!=='undefined')module.exports=root.BBTKMotion;
 })(typeof globalThis!=='undefined'?globalThis:this);

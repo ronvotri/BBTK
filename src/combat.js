@@ -50,7 +50,7 @@
    this.cooldowns[move.index]=this.clock+(move.cd||20)*1000;
    if(healing.test(norm(move.move)))this.team[this.active].hp=Math.min(100,this.team[this.active].hp+20);
    else{this.guardUntil=this.clock+8000;this.guardMember=this.active;}
-   this.actionUntil=this.clock+650;this.actionMove=move;this.message(move.move+(healing.test(norm(move.move))?' · hồi 20% HP.':' · giảm 20% sát thương trong 8 giây.'));return true;
+   this.beginActorAction(this.pet,move,650);this.message(move.move+(healing.test(norm(move.move))?' · hồi 20% HP.':' · giảm 20% sát thương trong 8 giây.'));return true;
   }
   return originalCast.call(this,move.index);
  };
@@ -60,7 +60,7 @@
   if(!this.summoned||member.level<move.lvl||(this.cooldowns[index]||0)>this.clock||this.safe(this.pet)||this.safe(this.player)||this.safe(target))return false;
   const range=move.kind==='transform'?6:move.kind==='control'?Math.max(4,move.distance||1):move.target===false?4:move.distance||1;
   if(this.distance(this.pet,target)>range||!this.lineOfSight(this.pet,target))return false;
-  this.pendingCast=null;this.cooldowns[index]=this.clock+(move.cd||12)*1000;this.actionUntil=this.clock+650;this.actionMove=move;
+  this.pendingCast=null;this.cooldowns[index]=this.clock+(move.cd||12)*1000;this.beginActorAction(this.pet,move,650,target);
   if(move.kind==='transform'){
    this.transform=target.name;this.cooldowns=this.combatBank();this.message('Ditto biến hình thành '+this.form().name+'.');return true;
   }

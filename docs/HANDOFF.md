@@ -1,4 +1,4 @@
-# BBTK web — checkpoint 0.1.4
+# BBTK web — checkpoint 0.1.5
 
 Repo `ronvotri/BBTK`, branch main, Cloudflare project `bbtk-web`, URL https://bbtk-web.pages.dev/. Thư mục nguồn game cũ `D:/3rd bbtk lvl` chỉ đọc; không sửa client online. Chủ dự án đã cho phép push source/assets công khai và deploy bằng tài khoản ronvotri Primary; không lưu token trong code.
 
@@ -41,3 +41,7 @@ CI data audit: Absorb [1,139] =>139; 38 move blocks have reserved candidates; no
 ## 0.1.4 — joystick/collision smoothing
 
 Core strict move validates destination + both diagonal shoulders against walkability, NPC and live wild. Manual moveWithIntent slides along an available intended axis, or sidesteps once for a single obstruction only if two forward cells on that side and the cell beyond original obstruction are clear. Never automatically enter special action tiles, water/air/underwater, stairs/transitions or gated tiles; direct intentional interactions still use existing world.move adapters. No auto-path assist. Main frame uses world.clock and actual p.stepDuration; blocked retry 60ms ordinary/180ms special, changed manual direction bypasses blocked wait, no catch-up burst. Auto path keeps blocked waypoint and gives up after 1s; manual input cancels pending NPC/PC/map navigation. Stick dead zone uses 22% radius (min5px), release65%, angular hysteresis 8deg. Keep 250ms/cardinal sqrt2 diagonal. Motion snaps on large/floor relocation. Tests: assistance and real map held diagonal on mobile portrait/landscape plus existing simultaneous skill touch. Physical phone remains unverified.
+
+## 0.1.5 — action-local animation / source evidence
+
+Core beginActorAction(actor,move,duration,target) records actionBorn/Until/Move on actual actor, faces target; markHurt has separate clock. PMD draw uses actorAnimation/frameAt with no loop for attack/hurt, starts at frame0, fainted first; new pet does not inherit old action. Shoot chosen by range/support for local PMD visuals (not source-verified animation choice). Action duration and gameplay damage unchanged; native outfits still have only existing frames. Current companion states and selected native FX for unlocked skills prewarm in makeSkills; LRU96 native cache, no UI rebuild for effect load. CI tools/audit-source-moves.cjs outputs test-results/source-move-audit.json and source-move-samples.txt from packed actions/scripts/moves.lua, source SHA256 and lexical call markers. Use evidence to manually verify source branches before porting effects; do not treat audit as executable timeline. No thumbnail integrated yet; owner is creating official 16:9 artwork without baked loading bar. Continue loading-screen integration after image provided.

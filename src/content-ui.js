@@ -1,6 +1,15 @@
 /* Lazy native images avoid decoding hundreds of unused sheets at startup. */
 const nativeImages=new Map();
-function nativeImage(kind,id){const key=kind+':'+id;if(nativeImages.has(key))return nativeImages.get(key);const meta=D.content?.[kind]?.[id];if(!meta?.src)return null;const im=new Image();im.onload=()=>{teamSignature='';bagSignature='';};im.src=meta.src;nativeImages.set(key,im);if(nativeImages.size>96)nativeImages.delete(nativeImages.keys().next().value);return im;}
+function nativeImage(kind,id){
+ const key=kind+':'+id;
+ if(nativeImages.has(key)){const im=nativeImages.get(key);nativeImages.delete(key);nativeImages.set(key,im);return im;}
+ const meta=D.content?.[kind]?.[id];if(!meta?.src)return null;
+ const im=new Image();im.onload=()=>{if(kind!=='effects'){teamSignature='';bagSignature='';}};
+ im.onerror=()=>{if(nativeImages.get(key)===im)nativeImages.delete(key);};
+ nativeImages.set(key,im);im.src=meta.src;
+ if(nativeImages.size>96)nativeImages.delete(nativeImages.keys().next().value);
+ return im;
+}
 function drawNativeArt(id,x,y){const meta=D.content?.images[id],im=nativeImage('images',id);if(!meta||!im?.complete||!im.naturalWidth)return;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(im,Math.round((x+32-meta.w-meta.dx)*zoom),Math.round((y+32-meta.h-meta.dy)*zoom),Math.round((x+32-meta.dx)*zoom)-Math.round((x+32-meta.w-meta.dx)*zoom),Math.round((y+32-meta.dy)*zoom)-Math.round((y+32-meta.h-meta.dy)*zoom));ctx.restore();}
 function drawNativeCreature(look,x,y,position,moving){const m=D.content?.outfits[look],im=nativeImage('outfits',look);if(!m||!im?.complete||!im.naturalWidth)return false;const frame=moving&&m.n>1?1+Math.floor(world.clock/125)%(m.n-1):0;ctx.drawImage(im,frame*m.w,(position.dir??2)*m.h,m.w,m.h,x+32-m.w,y+32-m.h,m.w,m.h);return true;}
 const basePortrait=portrait;portrait=function(species){if(!species.sourceLook)return basePortrait(species);const meta=D.content.outfits[species.sourceLook],im=nativeImage('outfits',species.sourceLook);if(!meta||!im?.complete||!im.naturalWidth)return basePortrait({...species,sourceLook:null});const key='native-portrait:'+species.key;if(portraitCache[key])return portraitCache[key];const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.imageSmoothingEnabled=false;const size=Math.min(58/meta.w,58/meta.h);g.drawImage(im,0,2*meta.h,meta.w,meta.h,32-meta.w*size/2,64-meta.h*size,meta.w*size,meta.h*size);return portraitCache[key]=c.toDataURL();};

@@ -54,6 +54,12 @@
       const {x,y,z}=from;
       return this.playerTileClear(x+dx,y+dy,z)&&(!(dx&&dy)||(this.playerTileClear(x+dx,y,z)&&this.playerTileClear(x,y+dy,z)));
     }
+    beginActorAction(actor,move,duration=650,target=null){
+      if(target&&target.z===actor.z)face(actor,target.x-actor.x,target.y-actor.y);
+      actor.actionBorn=this.clock;actor.actionUntil=this.clock+duration;actor.actionMove=move;
+      if(actor===this.pet){this.actionUntil=actor.actionUntil;this.actionMove=move;}
+    }
+    markHurt(actor,duration=450){actor.hurtBorn=this.clock;actor.hurtUntil=this.clock+duration;}
     move(dx,dy){
       if(!Number.isInteger(dx)||!Number.isInteger(dy)||Math.max(Math.abs(dx),Math.abs(dy))!==1)return false;
       const p=this.player,x=p.x+dx,y=p.y+dy;face(p,dx,dy);
@@ -155,13 +161,13 @@
       if(this.distance(this.pet,target)>range||!this.lineOfSight(this.pet,target))return false;
       face(this.pet,target.x-this.pet.x,target.y-this.pet.y);this.pendingCast=null;
       if(transform){this.transform=target.name;this.cooldowns={};this.message('Ditto biến hình thành '+this.catalog[target.name].name+'.');return true;}
-      this.cooldowns[index]=this.clock+(move.cd||7)*1000;this.actionUntil=this.clock+650;this.actionMove=move;
+      this.cooldowns[index]=this.clock+(move.cd||7)*1000;this.beginActorAction(this.pet,move,650,target);
       const opponent=this.catalog[target.name],damage=clamp(Math.round((species.atk+member.level)*.24-opponent.def*.06+8),8,40);
       this.damage(target,damage,move.type);this.message(`${species.name} dùng ${move.move}: -${damage} HP.`);return true;
     }
     damage(target,amount,type='normal'){
       if(!target.alive)return;
-      target.hp=clamp(target.hp-amount,0,target.maxHp||100);if(!target.attackAt)target.attackAt=this.clock+1800;target.hurtUntil=this.clock+450;
+      target.hp=clamp(target.hp-amount,0,target.maxHp||100);if(!target.attackAt)target.attackAt=this.clock+1800;this.markHurt(target);
       this.popups.push({x:target.x,y:target.y,z:target.z,text:'-'+amount,born:this.clock,until:this.clock+900,color:'#ffd788'});
       this.effects.push({from:{...this.pet},x:target.x,y:target.y,z:target.z,type,born:this.clock,until:this.clock+450});
       if(target.hp===0){
@@ -203,7 +209,7 @@
       if(combat){
         if(this.pendingCast&&this.pendingCast.targetId===target.id)this.performCast(this.pendingCast.index,target);
         if(target.alive&&!this.safe(this.pet)&&this.distance(this.pet,target)<=1&&this.lineOfSight(this.pet,target)&&this.clock>=this.nextBasic&&this.form().key!=='ditto'){
-          this.nextBasic=this.clock+1400;this.actionUntil=this.clock+450;this.actionMove={target:true};
+          this.nextBasic=this.clock+1400;this.beginActorAction(this.pet,{target:true,distance:1},450,target);
           this.damage(target,clamp(Math.round((this.form().atk+this.team[this.active].level)*.08-this.catalog[target.name].def*.025),4,12),this.data.content?'basic':'normal');
         }
       }
@@ -244,8 +250,8 @@
           this.stepActor(w,path);
         }
         if(this.clock>=w.attackAt&&this.distance(w,victim)<=1&&this.lineOfSight(w,victim)){
-          w.attackAt=this.clock+2200;face(w,victim.x-w.x,victim.y-w.y);w.actionUntil=this.clock+500;
-          const ally=this.team[this.active],rawHit=w.level?clamp(Math.round(6+w.level*.2-ally.level*.1),4,18):8,hit=this.data.content&&this.incomingDamage?this.incomingDamage(rawHit,false,'normal'):rawHit;if(this.summoned){ally.hp=Math.max(0,ally.hp-hit);this.pet.hurtUntil=this.clock+450;}else this.player.hp=Math.max(0,this.player.hp-6);
+          w.attackAt=this.clock+2200;this.beginActorAction(w,{target:true,distance:1},500,victim);
+          const ally=this.team[this.active],rawHit=w.level?clamp(Math.round(6+w.level*.2-ally.level*.1),4,18):8,hit=this.data.content&&this.incomingDamage?this.incomingDamage(rawHit,false,'normal'):rawHit;if(this.summoned){ally.hp=Math.max(0,ally.hp-hit);this.markHurt(this.pet);}else this.player.hp=Math.max(0,this.player.hp-6);
           this.popups.push({x:victim.x,y:victim.y,z:victim.z,text:this.summoned?'-'+hit:'-6',born:this.clock,until:this.clock+900,color:'#ff8e8e'});
           if(ally.hp===0&&this.data.content&&this.player.hp>0){this.summoned=false;this.cancelTarget();w.attackAt=0;this.message(this.form().name+' đã xỉu. Đổi Pokémon hoặc dùng Revive.');}
           else if(this.player.hp===0&&this.data.content&&this.blackout){this.blackout();}

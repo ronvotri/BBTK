@@ -40,12 +40,13 @@ function drawCreature(position,species,label,hp,color,selected=false,id='player'
   const animations=species&&D.pkmsvvSprites?.[species.id];
   const nativeLook=species?.sourceLook||(id==='player'?world.trainerOutfit?.():null);
   if(nativeLook&&drawNativeCreature(nativeLook,x,y,position,smooth.moving)){}else if(animations){
-    let name=position.fainted?'Hurt':smooth.moving?'Walk':'Idle';
-    if(id==='pet'&&world.actionUntil>world.clock)name=world.actionMove?.target?'Attack':'Shoot';
-    if(!position.fainted&&id.startsWith('wild:')&&position.actionUntil>world.clock)name='Attack';
-    if(position.hurtUntil>world.clock)name='Hurt';
-    if(!animations[name])name='Idle';
-    const meta=animations[name],im=pmdImage(species.id,name),frame=position.fainted?0:BBTKMotion.frameAt(meta,world.clock);
+    let visual=BBTKMotion.actorAnimation(position,smooth.moving,world.clock);
+    if(!animations[visual.name])visual={name:'Idle',age:world.clock,loop:true};
+    let meta=animations[visual.name],im=pmdImage(species.id,visual.name);
+    if((!im?.complete||!im.naturalWidth)&&visual.name!=='Idle'&&animations.Idle){
+      visual={name:'Idle',age:world.clock,loop:true};meta=animations.Idle;im=pmdImage(species.id,'Idle');
+    }
+    const frame=position.fainted?0:BBTKMotion.frameAt(meta,visual.age,visual.loop);
     const direction=position.facing8??[4,2,0,6][position.dir??2],row=Math.min(direction,meta.r-1);
     const scale=meta.ay>36?(36+.4*(meta.ay-36))/meta.ay:1;
     if(im?.complete&&im.naturalWidth){if(position.fainted){ctx.save();ctx.globalAlpha=.86;ctx.translate(x+16,y+22);ctx.rotate(Math.PI/2);ctx.drawImage(im,frame*meta.w,row*meta.h,meta.w,meta.h,-meta.w*scale/2,-meta.h*scale/2,meta.w*scale,meta.h*scale);ctx.restore();}else ctx.drawImage(im,frame*meta.w,row*meta.h,meta.w,meta.h,x+16-meta.ax*scale,y+30-meta.ay*scale,meta.w*scale,meta.h*scale);}
@@ -86,6 +87,10 @@ function draw(){
 function makeSkills(){
   const species=world.form(),member=world.team[world.active];$('skills').innerHTML='';
   const moves=world.activeMoves();
+  // Warm only the current companion and its unlocked active effects.
+  for(const name of ['Idle','Walk','Attack','Shoot','Hurt'])pmdImage(species.id,name);
+  if(species.sourceLook)nativeImage('outfits',species.sourceLook);
+  for(const move of moves)if(member.level>=move.lvl){const fx=world.moveEffectId?.(move);if(fx!==null&&fx!==undefined)nativeImage('effects',fx);}
   for(let i=0;i<Math.min(BBTKCore.ACTIVE_SLOTS,moves.length);i++){
     const move=moves[i],b=document.createElement('button');b.className='skill';b.style.borderBottomColor=COLOR[move.type]||'#8799ac';b.disabled=member.level<move.lvl;b.setAttribute('aria-label',move.move);b.title=`${move.move}\nCấp ${move.lvl} · Hồi ${move.cd||0}s · Tầm ${move.distance||1} ô`;
     b.innerHTML=`<span class="key">${i+1}</span>${move.icon?`<img src="${image(move.icon)}" alt="">`:'<span style="font-size:22px">↻</span>'}<small>${escape(move.move)}</small><span class="cd" id="cd${i}" hidden></span>`;

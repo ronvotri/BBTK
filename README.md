@@ -1,6 +1,12 @@
-# Bửu Bối Thần Kỳ — Web offline 0.1.4
+# Bửu Bối Thần Kỳ — Web offline 0.1.5
 
 Chơi tại https://bbtk-web.pages.dev/. Bản chơi đơn xử lý hoàn toàn trong trình duyệt, không cần server game hoặc tài khoản. Sau lần tải đầu, website lưu bộ game để mở lại khi mất mạng; bản ZIP cũng mở bằng `index.html`. Save v1 và file JSON cũ tiếp tục dùng được.
+
+## Bản 0.1.5 — nhịp hoạt ảnh chiến đấu và kiểm kê Lua
+
+- Từng đòn đánh bắt đầu sprite ở frame đầu, quay đúng hướng mục tiêu, không lấy pha animation từ đồng hồ chung. Hoạt ảnh đánh/hurt không tự lặp; quái hoang dùng đồng hồ hành động riêng. Đổi Pokémon không kế thừa animation của con trước.
+- Nạp trước năm trạng thái sprite của đồng hành và FX hợp lệ của các active đã mở. Native cache 96 ảnh ưu tiên ảnh vừa dùng, không rebuild UI chỉ vì ảnh effect tải xong. Dùng Idle khi sprite hành động chưa tải xong.
+- CI kiểm kê câu lệnh Lua gốc từ content pack, gồm vị trí nguồn, delay/projectile/area, ID bắt bóng cần loại trừ và mẫu skill đầu game. Đây là kiểm kê, chưa port timeline/damage/đường đạn gốc. Ảnh loading chính thức chờ chủ dự án cung cấp.
 
 ## Bản 0.1.4 — di chuyển mượt hơn
 
