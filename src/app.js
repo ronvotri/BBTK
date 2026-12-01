@@ -5,6 +5,7 @@ const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>'
 const STORAGE='pokebbtk-standalone-v001';let saved=null;
 try{saved=JSON.parse(localStorage.getItem(STORAGE)||'null');}catch{}
 let world=new BBTKCore.World(D,saved),atlases=[],portraitCache={},keys=new Set(),paused=false,last=0,walkAt=0,uiAt=0,saveAt=0,selectedDex='pikachu';
+let walkWorld=null,walkFloor=null,walkRetry=false,walkIntent='',pathBlockedAt=null;
 const spriteImages={},motion=new BBTKMotion.Motion();let viewPlayer={...world.player},trainerImage=null;
 const pmdUsage=new Map();
 function pmdImage(id,name){const key=id+':'+name;const meta=D.pkmsvvSprites?.[id]?.[name];if(!meta)return null;pmdUsage.set(key,performance.now());if(spriteImages[key])return spriteImages[key];const im=new Image();spriteImages[key]=im;im.onload=()=>{teamSignature='';if(document.body.dataset.ready==='true'){if($('dex').open){for(const node of $('dexList').querySelectorAll('[data-dexid="'+id+'"] img'))node.src=portrait(D.species.find(s=>s.id===Number(id)));if(world.catalog[selectedDex]?.id===Number(id)){$('dexDetail').querySelector('img')?.setAttribute('src',portrait(world.catalog[selectedDex]));}}if($('partyDialog').open)for(const button of $('partyList').children){const member=world.team[Number(button.dataset.member)];if(member&&world.catalog[member.key].id===Number(id))button.querySelector('img').src=portrait(world.catalog[member.key]);}}};im.onerror=()=>{delete spriteImages[key];};im.src=meta.src;return im;}
@@ -132,11 +133,33 @@ function frame(now){
   const dt=last?Math.min(100,now-last):16;last=now;
   if(!paused){
     world.tick(dt);
-    if(now>=walkAt){
-      let dx=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0),dy=(keys.has('s')||keys.has('arrowdown')?1:0)-(keys.has('w')||keys.has('arrowup')?1:0);
-      if(!dx&&!dy){const touch=touchMovement();dx=touch.dx;dy=touch.dy;}
-      if(dx||dy){world.path=[];pendingTalk=null;pendingPc=null;if(now-walkAt>BBTKCore.STEP_MS*1.5)walkAt=now;motion.sample('player',world.player,world.clock);if(world.move(dx,dy))motion.beginStep('player',world.player,world.clock,now-walkAt);walkAt+=BBTKCore.STEP_MS*Math.hypot(dx,dy);}
-      else if(world.path.length){const [x,y]=world.path.shift();if(now-walkAt>BBTKCore.STEP_MS*1.5)walkAt=now;motion.sample('player',world.player,world.clock);if(world.move(Math.sign(x-world.player.x),Math.sign(y-world.player.y)))motion.beginStep('player',world.player,world.clock,now-walkAt);walkAt+=world.player.stepDuration||BBTKCore.STEP_MS;}
+    const clock=world.clock;
+    if(walkWorld!==world||walkFloor!==world.player.z){walkWorld=world;walkFloor=world.player.z;walkAt=clock;walkRetry=false;walkIntent='';pathBlockedAt=null;}
+    let dx=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0),dy=(keys.has('s')||keys.has('arrowdown')?1:0)-(keys.has('w')||keys.has('arrowup')?1:0),ax=dx,ay=dy;
+    if(!dx&&!dy){const touch=touchMovement();dx=touch.dx;dy=touch.dy;ax=touch.ax??dx;ay=touch.ay??dy;}
+    const manual=!!(dx||dy),intent=manual?dx+','+dy:'';
+    if(manual){world.path=[];pendingTalk=null;pendingPc=null;pendingMapAction=null;pathBlockedAt=null;}
+    if(!manual&&!world.path.length){if(walkRetry||clock>=walkAt){walkAt=clock;walkRetry=false;walkIntent='';}world._manualAssist=null;}
+    else if(!world.travelling&&(clock>=walkAt||(walkRetry&&manual&&intent!==walkIntent))){
+      const p=world.player,ox=p.x,oy=p.y,oz=p.z,destination=manual?null:world.path[0];
+      if(destination){dx=Math.sign(destination[0]-ox);dy=Math.sign(destination[1]-oy);world._manualAssist=null;}
+      const lag=!walkRetry?Math.max(0,Math.min(30,clock-walkAt)):0;
+      motion.sample('player',p,clock);
+      const ok=manual?world.moveWithIntent(dx,dy,ax,ay):world.move(dx,dy),moved=p.x!==ox||p.y!==oy||p.z!==oz;
+      if(moved){
+        motion.beginStep('player',p,clock,lag);
+        walkAt=clock-lag+(p.stepDuration||BBTKCore.STEP_MS);walkRetry=false;pathBlockedAt=null;
+        if(destination&&world.path[0]===destination&&p.x===destination[0]&&p.y===destination[1])world.path.shift();
+      }else if(ok&&world.travelling){walkAt=clock+BBTKCore.STEP_MS;walkRetry=false;pathBlockedAt=null;}
+      else{
+        const special=world.manualSpecial(ox+dx,oy+dy,oz);
+        walkAt=clock+(special?180:60);walkRetry=true;
+        if(destination){
+          if(pathBlockedAt===null)pathBlockedAt=clock;
+          if(clock-pathBlockedAt>=1000){world.path=[];pendingTalk=null;pendingPc=null;pendingMapAction=null;world.message('Đường đang bị chắn. Hãy chọn lại đường đi.');pathBlockedAt=null;}
+        }
+      }
+      walkIntent=intent;
     }
     finishTownNavigation();finishPcNavigation();
     if(now>saveAt){saveAt=now+5000;save();}

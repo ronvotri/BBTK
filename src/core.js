@@ -46,11 +46,57 @@
       this.pet={...this.player};
       for(const [dx,dy]of [[-1,0],[1,0],[0,1],[0,-1]])if(this.canWalk(this.player.x+dx,this.player.y+dy,this.player.z)&&!this.occupiedNpc(this.player.x+dx,this.player.y+dy,this.player.z)&&!this.wild?.some(w=>(w.alive||this.isCatchable(w))&&w.x===this.player.x+dx&&w.y===this.player.y+dy&&w.z===this.player.z)){this.pet.x+=dx;this.pet.y+=dy;break;}
     }
+    playerTileClear(x,y,z){
+      return this.canWalk(x,y,z,this.player)&&!this.occupiedNpc(x,y,z)&&!this.wild?.some(w=>w.alive&&w.x===x&&w.y===y&&w.z===z);
+    }
+    canPlayerStep(dx,dy,from=this.player){
+      if(!Number.isInteger(dx)||!Number.isInteger(dy)||Math.max(Math.abs(dx),Math.abs(dy))!==1)return false;
+      const {x,y,z}=from;
+      return this.playerTileClear(x+dx,y+dy,z)&&(!(dx&&dy)||(this.playerTileClear(x+dx,y,z)&&this.playerTileClear(x,y+dy,z)));
+    }
     move(dx,dy){
-      if((!dx&&!dy)||Math.abs(dx)>1||Math.abs(dy)>1)return false;
+      if(!Number.isInteger(dx)||!Number.isInteger(dy)||Math.max(Math.abs(dx),Math.abs(dy))!==1)return false;
       const p=this.player,x=p.x+dx,y=p.y+dy;face(p,dx,dy);
-      if(!this.canWalk(x,y,p.z)||this.occupiedNpc(x,y,p.z)||this.wild?.some(w=>w.alive&&w.x===x&&w.y===y&&w.z===p.z)||(dx&&dy&&(!this.canWalk(p.x+dx,p.y,p.z)||!this.canWalk(p.x,p.y+dy,p.z))))return false;
+      if(!this.canPlayerStep(dx,dy))return false;
       p.stepDuration=STEP_MS*Math.hypot(dx,dy);p.x=x;p.y=y;this.steps++;return true;
+    }
+    // Assist only manual input. Strict move()/pathfinding remain grid based.
+    manualSpecial(x,y,z){
+      const k=key(x,y,z),kinds=this.terrainAt?.(x,y,z)||[];
+      return !!(this.data.world?.pack?.transitions?.[k]||this.data.fieldActions?.stairs?.[k]||
+        this.story?.fieldChanges?.[k]||this.mapActionAt?.(x,y,z)||
+        this.data.content?.mapItems?.[k]?.some(i=>i.aid||i.uid)||
+        kinds.some(t=>['water','air','underwater'].includes(t)));
+    }
+    moveWithIntent(dx,dy,ax=dx,ay=dy){
+      if(this.travelling||!Number.isInteger(dx)||!Number.isInteger(dy)||Math.max(Math.abs(dx),Math.abs(dy))!==1)return false;
+      const p=this.player,{x,y,z}=p,intent=dx+','+dy;
+      if(this._manualAssist?.intent!==intent||this._manualAssist?.z!==z)this._manualAssist={intent,z,sideUsed:false,axis:null};
+      const a=this._manualAssist,special=this.manualSpecial(x+dx,y+dy,z);
+      const corners=!(dx&&dy)||(this.playerTileClear(x+dx,y,z)&&this.playerTileClear(x,y+dy,z));
+      if(corners&&(this.canPlayerStep(dx,dy)||special)){
+        const ok=this.move(dx,dy);
+        if(ok&&(p.x!==x||p.y!==y||p.z!==z||this.travelling)){a.sideUsed=false;a.axis=null;return true;}
+        // An intentional door/transition/Surf interaction can return false while it changes state.
+        if(special||this.travelling)return false;
+      }
+      if(special){face(p,dx,dy);return false;}
+      const normal=(nx,ny)=>this.playerTileClear(nx,ny,z)&&!this.manualSpecial(nx,ny,z);
+      const tryStep=(sx,sy)=>normal(x+sx,y+sy)&&this.canPlayerStep(sx,sy)&&this.move(sx,sy);
+      if(dx&&dy){
+        const axes=Math.abs(ax)-Math.abs(ay)>.12?[[dx,0],[0,dy]]:Math.abs(ay)-Math.abs(ax)>.12?[[0,dy],[dx,0]]:a.axis==='y'?[[0,dy],[dx,0]]:[[dx,0],[0,dy]];
+        for(const [sx,sy] of axes)if(tryStep(sx,sy)){a.axis=sx?'x':'y';a.sideUsed=false;return true;}
+      }else if(!a.sideUsed&&!this.travelState?.()&&normal(x+2*dx,y+2*dy)){
+        // A single-tile obstruction may be skirted by ONE lateral step. Never
+        // slide along an entire wall or enter a special tile by accident.
+        for(const side of [1,-1]){
+          const sx=dy*side,sy=dx*side;
+          if(normal(x+sx+dx,y+sy+dy)&&normal(x+sx+2*dx,y+sy+2*dy)&&tryStep(sx,sy)){
+            a.sideUsed=true;return true;
+          }
+        }
+      }
+      face(p,dx,dy);return false;
     }
     lineOfSight(a,b,allowTargetSolid=false){
       if(a.z!==b.z)return false;

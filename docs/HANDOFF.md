@@ -1,4 +1,4 @@
-# BBTK web — checkpoint 0.1.3
+# BBTK web — checkpoint 0.1.4
 
 Repo `ronvotri/BBTK`, branch main, Cloudflare project `bbtk-web`, URL https://bbtk-web.pages.dev/. Thư mục nguồn game cũ `D:/3rd bbtk lvl` chỉ đọc; không sửa client online. Chủ dự án đã cho phép push source/assets công khai và deploy bằng tài khoản ronvotri Primary; không lưu token trong code.
 
@@ -37,3 +37,7 @@ Farm/auto chỉ chọn thường trong 5 ô và toàn ô nằm trong viewport ca
 Ảnh chơi thật cho thấy bóng ở Absorb và cửa Mark. Cửa thường từng gọi nativeEffect(21,ref); bỏ hiệu ứng thừa. ID 12 là Ultra Ball success theo exporter, không dùng làm mặc định support/Flash. BBTKContent.captureEffectIds lấy oncatch/onfail từ ballRules, danh sách exporter và ID 21 được cách ly theo báo cáo, cả sheet trùng. nativeEffect và renderer chặn ID này ngoài captureEffects; playMoveEffect bỏ candidate lỗi, không chọn bừa fallback. Tests kiểm tra mở/đóng cửa, Absorb, toàn bộ rule và bảy loại bóng, browser chặn pixel leak; không thay save hoặc luật bắt. Chưa port đầy đủ thứ tự/vị trí/timing skill gốc.
 
 CI data audit: Absorb [1,139] =>139; 38 move blocks have reserved candidates; not 38 confirmed visible bugs. Test normal door open/close/reopen uses the source closed state, which can differ from the original locked state.
+
+## 0.1.4 — joystick/collision smoothing
+
+Core strict move validates destination + both diagonal shoulders against walkability, NPC and live wild. Manual moveWithIntent slides along an available intended axis, or sidesteps once for a single obstruction only if two forward cells on that side and the cell beyond original obstruction are clear. Never automatically enter special action tiles, water/air/underwater, stairs/transitions or gated tiles; direct intentional interactions still use existing world.move adapters. No auto-path assist. Main frame uses world.clock and actual p.stepDuration; blocked retry 60ms ordinary/180ms special, changed manual direction bypasses blocked wait, no catch-up burst. Auto path keeps blocked waypoint and gives up after 1s; manual input cancels pending NPC/PC/map navigation. Stick dead zone uses 22% radius (min5px), release65%, angular hysteresis 8deg. Keep 250ms/cardinal sqrt2 diagonal. Motion snaps on large/floor relocation. Tests: assistance and real map held diagonal on mobile portrait/landscape plus existing simultaneous skill touch. Physical phone remains unverified.

@@ -32,6 +32,17 @@ const OUT=path.resolve(__dirname,'../dist'),REPORTS=path.resolve(__dirname,'../t
     if(await page.evaluate(()=>window.__castTaps)!==1){await page.screenshot({path:path.join(REPORTS,'touch-failure.png')});console.log(await page.evaluate(()=>window.__pointerTrail));}
     assert.equal(await page.evaluate(()=>window.__castTaps),1,'Skill tap was lost while joystick held');
     await cdp.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});assert(await page.evaluate(()=>touchState.dx===0&&touchState.dy===0&&touchState.pointerId===null));
+    if(name==='phone-portrait'||name==='phone-landscape'){
+     // Use the actual map, not a synthetic all-walkable tile grid. Keep one diagonal
+     // blocked by terrain and the other axis clear; a held touch must slide once.
+     const corner=await page.evaluate(()=>{const before={...world.player};world.wild=[];world._sourceMonsters=true;world.cancelTarget();world.path=[];for(let r=1;r<=12;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const p={x:before.x+dx,y:before.y+dy,z:before.z};if(!world.playerTileClear(p.x,p.y,p.z)||world.manualSpecial(p.x,p.y,p.z))continue;for(const sx of [1,-1])for(const sy of [1,-1]){const side={x:p.x,y:p.y+sy,z:p.z};if(world.playerTileClear(p.x+sx,p.y,p.z)||!world.playerTileClear(side.x,side.y,side.z)||world.manualSpecial(side.x,side.y,side.z)||world.manualSpecial(p.x+sx,p.y+sy,p.z))continue;Object.assign(world.player,p);world.placePet();motion.clear();walkAt=world.clock;walkRetry=false;world._manualAssist=null;return {p,sx,sy,steps:world.steps};}}return null;});
+     assert(corner,'Real-map corner fixture missing '+name);
+     const pad=await page.locator('#movePad').boundingBox(),tx=pad.x+pad.width/2+corner.sx*22,ty=pad.y+pad.height/2+corner.sy*22;
+     await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{id:8,x:tx,y:ty}]});
+     await page.waitForFunction(steps=>world.steps>steps,corner.steps,{timeout:2000});await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+     assert(await page.evaluate(({p,sy})=>world.player.y*sy>=p.y*sy+1&&world.canWalk(world.player.x,world.player.y,world.player.z),corner),'Held diagonal failed to slide on real terrain '+name);
+     assert(await page.evaluate(()=>touchState.index===-1&&touchState.pointerId===null));
+    }
     await page.locator('#menuButton').tap();assert(await page.evaluate(()=>mobileMenuOpen&&paused));const clock=await page.evaluate(()=>world.clock);await page.waitForTimeout(120);assert.equal(await page.evaluate(()=>world.clock),clock);
     if(name==='phone-portrait'){
      await page.locator('[data-tab="settings"]').tap();

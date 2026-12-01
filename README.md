@@ -1,6 +1,12 @@
-# Bửu Bối Thần Kỳ — Web offline 0.1.3
+# Bửu Bối Thần Kỳ — Web offline 0.1.4
 
 Chơi tại https://bbtk-web.pages.dev/. Bản chơi đơn xử lý hoàn toàn trong trình duyệt, không cần server game hoặc tài khoản. Sau lần tải đầu, website lưu bộ game để mở lại khi mất mạng; bản ZIP cũng mở bằng `index.html`. Save v1 và file JSON cũ tiếp tục dùng được.
+
+## Bản 0.1.4 — di chuyển mượt hơn
+
+- Joystick/bàn phím giữ hướng: trượt theo trục còn trống khi bị chắn đường chéo, né một ô khi có lối tiến tiếp. Không xuyên tường/NPC/quái; không tự lách vào cửa, cầu thang, điểm chuyển tầng, vật thể nhiệm vụ hoặc nước.
+- Nhịp bước đồng bộ với world clock và bước thật: 250 ms/ô thẳng, nhân sqrt(2) nếu chéo. Thử lại sau 60 ms khi bị chắn thường, 180 ms khi tương tác đặc biệt; hướng mới phản hồi ngay nếu không đang bước. Joystick có dead zone theo bán kính và hysteresis góc 8 độ.
+- Đường tự đi không bỏ qua ô bị chắn, thử lại rồi dừng nếu sau 1 giây chưa tiến được. Không đổi schema save. Kiểm thử headless cả màn dọc/ngang; cần xác nhận trên máy thật.
 
 ## Bản 0.1.3 — tách hiệu ứng bắt Pokémon
 
