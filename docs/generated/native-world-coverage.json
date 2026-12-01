@@ -646,17 +646,14 @@
     "reason": "Unreferenced native looks are inventory, not a promise of full frames imported or playable species"
   },
   "remaining": {
-    "skillRules": 42,
+    "skillRules": 32,
     "projectileRuleTimelines": 75,
     "helperRules": 76,
     "pendingSkillNames": [
       "pin missile",
-      "signal beam",
       "dark void",
       "night daze",
       "discharge",
-      "electro ball",
-      "zap cannon",
       "elemental hands",
       "fighter spirit",
       "rolling-kick",
@@ -665,10 +662,8 @@
       "giga drain",
       "moss wall",
       "petal dance",
-      "super vines",
       "fissure",
       "sand attack",
-      "aurora beam",
       "frost breath",
       "metronome",
       "elemental punch",
@@ -680,18 +675,13 @@
       "shredder team",
       "sleep talk",
       "spike cannon",
-      "take down",
       "ancient fury",
       "charm",
       "venoshock",
       "acid armor",
       "mimic wall",
-      "miracle eye",
       "mirror coat",
-      "magnet bomb",
-      "bullet punch",
-      "splash",
-      "crabhammer"
+      "magnet bomb"
     ],
     "helperLookExpressions": [
       {

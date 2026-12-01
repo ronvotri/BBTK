@@ -1,4 +1,9 @@
-# Bửu Bối Thần Kỳ — Web offline 0.1.31
+# Bửu Bối Thần Kỳ — Web offline 0.1.32
+
+## Bản0.1.32 — phục dựng thêm skill
+
+Thêm10 mapping theo Lua gốc, gồm Signal Beam, Aurora Beam, Zap Cannon và Crabhammer; khôi phục vùng đánh, vị trí hiệu ứng, đóng băng20%/7giây và làm chậm nửa tốc độ/5giây tương ứng. Hiện232/264 quy tắc được mapping, còn32; không đồng nghĩa toàn bộ game gốc đã phục dựng xong. [Chi tiết kiểm thử và giới hạn](docs/SOURCE-BEAMS-032.md).
+
 
 Chơi tại https://bbtk-web.pages.dev/. Bản chơi đơn xử lý hoàn toàn trong trình duyệt, không cần server game hoặc tài khoản. Sau lần tải đầu, website lưu bộ game để mở lại khi mất mạng; bản ZIP cũng mở bằng `index.html`. Save v1 và file JSON cũ tiếp tục dùng được.
 
