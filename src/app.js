@@ -90,7 +90,7 @@ function makeSkills(){
   // Warm only the current companion and its unlocked active effects.
   for(const name of ['Idle','Walk','Attack','Shoot','Hurt'])pmdImage(species.id,name);
   if(species.sourceLook)nativeImage('outfits',species.sourceLook);
-  for(const move of moves)if(member.level>=move.lvl){const fx=world.moveEffectId?.(move);if(fx!==null&&fx!==undefined)nativeImage('effects',fx);}
+  for(const move of moves)if(member.level>=move.lvl)for(const fx of world.moveEffectIds?.(move)||[])nativeImage('effects',fx);
   for(let i=0;i<Math.min(BBTKCore.ACTIVE_SLOTS,moves.length);i++){
     const move=moves[i],b=document.createElement('button');b.className='skill';b.style.borderBottomColor=COLOR[move.type]||'#8799ac';b.disabled=member.level<move.lvl;b.setAttribute('aria-label',move.move);b.title=`${move.move}\nCấp ${move.lvl} · Hồi ${move.cd||0}s · Tầm ${move.distance||1} ô`;
     b.innerHTML=`<span class="key">${i+1}</span>${move.icon?`<img src="${image(move.icon)}" alt="">`:'<span style="font-size:22px">↻</span>'}<small>${escape(move.move)}</small><span class="cd" id="cd${i}" hidden></span>`;

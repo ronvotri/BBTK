@@ -39,3 +39,5 @@
 - Manual input may slide along a free intended axis and sidestep one isolated obstacle only with clear forward cells. Never bypass walkability, corner blockers, NPCs, live wild, gates, special actions, water or floor transitions; no assist on auto-path. Step timing follows actual step distance and world.clock, never full diagonal delay after a failed collision. Preserve simultaneous touch skill input and use bounded retry/dead-zone hysteresis.
 
 - Keep animation time local to each actor action/hit, begin one-shot sprite at frame0 and face intended target; preserve fainted pose and save-v1 isolation. Do not claim lexical source audit is a complete Lua timeline. No baked loading bar in artwork; wait for owner's official thumbnail before integrating.
+
+- For source-reviewed moves, preserve source caster/target placement, direction offsets, visual schedule and verified target scope. Keep distance-shoot IDs distinct from magic IDs. Delayed visual events must not draw before born or launch from removed casters. Do not claim visual timing is actual multi-hit damage or source-area parity.

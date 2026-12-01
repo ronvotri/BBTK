@@ -43,14 +43,31 @@
   const w={...position,name:species.key,_sourceReady:true,id:this.wild.reduce((m,w)=>Math.max(m,w.id),0)+1,level:l,maxHp,hp:maxHp,alive:true,fainted:false,homeX:position.x,homeY:position.y,respawn:Infinity,attackAt:0,stepAt:0,wanderAt:this.clock+1500,dir:2,...options};this.wild.push(w);return w;
  };
  W.prototype.isCaptureEffect=function(id){return !!this.data.content&&captureEffectIds(this.data.content).has(Number(id));};
- W.prototype.nativeEffect=function(id,p=this.pet,duration=700){if(!this.data.content?.effects?.[id]||this.isCaptureEffect(id))return false;this.nativeEffects=this.nativeEffects||[];this.nativeEffects.push({id:Number(id),x:p.x,y:p.y,z:p.z,born:this.clock,until:this.clock+duration});if(this.nativeEffects.length>40)this.nativeEffects.shift();return true;};
+ W.prototype.nativeEffect=function(id,p=this.pet,duration=700,delay=0,caster=null){
+  if(!this.data.content?.effects?.[id]||this.isCaptureEffect(id))return false;
+  const born=this.clock+Math.max(0,Math.min(5000,Number(delay)||0));
+  this.nativeEffects=this.nativeEffects||[];
+  const e={id:Number(id),x:p.x,y:p.y,z:p.z,born,until:born+duration};
+  // Delayed visuals are transient; cancel if the original caster vanishes before launch.
+  if(caster&&born>this.clock){e.caster=caster;e.companion=caster===this.pet;}
+  this.nativeEffects.push(e);if(this.nativeEffects.length>40)this.nativeEffects.shift();return true;
+ };
+ W.prototype.nativeEffectCasterValid=function(e){
+  if(!e.caster)return true;
+  return e.z===this.player.z&&(e.companion?this.summoned&&this.pet===e.caster&&this.team[this.active].hp>0:e.caster.alive&&this.wild.includes(e.caster))&&e.caster.z===e.z;
+ };
  const tick=W.prototype.tick;
  W.prototype.tick=function(ms){
   if(this.data.content&&!this._sourceMonsters){
    this._sourceMonsters=true;const peace=new Set(this.data.content.peace);
    for(const w of this.wild){if(w._sourceReady)continue;w._sourceReady=true;const def=this.sourceDefinition(w),look=def?.look,low=Math.max(1,Number(look?.legs)||1),high=Math.max(low,Number(look?.feet)||low);w.level=w.level||low+((w.x*31+w.y*17+w.z)%Math.max(1,high-low+1));w.peaceful=peace.has(w.name);w.sourceLook=Number(look?.type)||null;w.maxHp=Math.max(30,Math.min(280,Math.round(w.maxHp*(1+Math.max(0,w.level-10)*.012))));w.hp=w.maxHp;}
   }
-  tick.call(this,ms);if(this.nativeEffects)this.nativeEffects=this.nativeEffects.filter(e=>e.until>this.clock);
+  tick.call(this,ms);if(this.nativeEffects)this.nativeEffects=this.nativeEffects.filter(e=>{
+   if(e.until<=this.clock)return false;
+   if(e.caster&&!this.nativeEffectCasterValid(e))return false;
+   if(e.caster&&e.born<=this.clock){delete e.caster;delete e.companion;}
+   return true;
+  });
  };
  root.BBTKContent={install,captureEffectIds};if(typeof module!=='undefined')module.exports=root.BBTKContent;
 })(typeof globalThis!=='undefined'?globalThis:this);

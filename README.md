@@ -1,6 +1,13 @@
-# Bửu Bối Thần Kỳ — Web offline 0.1.5
+# Bửu Bối Thần Kỳ — Web offline 0.1.6
 
 Chơi tại https://bbtk-web.pages.dev/. Bản chơi đơn xử lý hoàn toàn trong trình duyệt, không cần server game hoặc tài khoản. Sau lần tải đầu, website lưu bộ game để mở lại khi mất mạng; bản ZIP cũng mở bằng `index.html`. Save v1 và file JSON cũ tiếp tục dùng được.
+
+## Bản 0.1.6 — phục dựng hình ảnh 12 chiêu từ Lua gốc
+
+- Bảy chiêu có effect trúng đích đã đối chiếu: Thunder Shock, Quick Attack, Tackle, Iron Tail, Ember, Acid, Poison Sting. Absorb dùng FX 139 tại người thi triển; giữ cân bằng hồi HP offline.
+- Vine Whip và Water Gun đặt sprite đúng ID/toạ độ lệch theo bốn hướng. Gust phát bốn FX ở ô 1/3/5/7, tại 0/400/800/1200 ms, lấy vị trí ban đầu của người thi triển. Các FX chưa bắt đầu bị hủy nếu người thi triển biến mất/chuyển tầng.
+- String Shot chỉ có projectile trong Lua; không dùng ID đường đạn làm magic effect. Đường đạn gốc còn thiếu sprite, dùng fallback hình ảnh hiện tại nếu cần. Cả địch và đồng hành dùng chung quy tắc hình ảnh. Chỉ những chiêu có lệnh đơn mục tiêu xác minh được mới giới hạn sát thương một đích.
+- Chưa phục dựng vùng sát thương và nhịp sát thương thật của các chiêu diện rộng; Gust mới đúng chuỗi hình ảnh, không phải 7 hit. Không đổi công thức sát thương/cooldown, save, luật bắt hay loading screen.
 
 ## Bản 0.1.5 — nhịp hoạt ảnh chiến đấu và kiểm kê Lua
 

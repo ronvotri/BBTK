@@ -15,3 +15,24 @@ CI data audit confirmed reserved IDs [0,1,3,4,6,7,9,10,12,13,15,16,21,195,196]. 
 ## 0.1.5: per-action animation and evidence tooling
 
 Read-only tool tools/audit-source-moves.cjs extracts lexical branch/call evidence from packed actions/scripts/moves.lua into CI browser-checks artifact; report includes source SHA256, line ranges, delay/projectile/area indicators, reserved effect candidates and starter snippets. Verify nested conditions and helper signatures manually before implementing a timeline. No changes to Lua damage/cooldowns. PMD visual playback now starts at actor-local action/hurt time rather than an unrelated looping phase; current companion FX prewarm. This is not source parity. Continue with audited starter skills, then grouped timelines and source DAT/SPR object/NPC frame imports when owner source is available.
+
+## 0.1.6 — source-reviewed starter visual pass
+
+Evidence: packed actions/scripts/moves.lua SHA256 782caeb5a760c2d3cc129f069ff20bdcc53185337857f58211783476f34ff27d; CI #19 source excerpts. This file describes source-visible placement/timing only, not complete gameplay parity.
+
+| Move | Lua lines | Reviewed visual / scope |
+|---|---:|---|
+| String Shot | 502–507 | Distance shoot 24 only; no magic ID |
+| Thunder Shock | 736–741 | Target125, distance shoot33 |
+| Ember | 980–986 | Target145, distance shoot2 |
+| Gust | 1167–1190 | Effect171 on odd cells 1/3/5/7, 200ms per cell; visual events at 0/400/800/1200ms |
+| Vine Whip | 1544–1566 | North79 +1,-1; East80 +2,+1; South81 +1,+2; West82 -1,+1 |
+| Absorb | 1566–1575 | Caster139; source damage effect literal 'none', extracted 1 is base argument, not magic effect |
+| Quick Attack | 2292–2296 | Target153 |
+| Tackle | 2555–2559 | Target153 |
+| Acid | 2756–2762 | Target167, distance shoot11 |
+| Poison Sting | 2808–2814 | Target167, distance shoot12 |
+| Iron Tail | 3161–3165 | Target118 |
+| Water Gun | 3319–3333 | North71 0,-1; East72 +6,0; South71 0,+6; West72 -1,0 |
+
+Direct verified target spells no longer borrow generic secondary AoE. Visuals apply to actual caster for wild and pet. Original area matrices, 7-cell timed DAMAGE of Gust, Water Gun line and Vine Whip geometry, source Absorb heal formula, projectile sprites and status-specific formulas are not yet faithfully ported. Existing damage formula/cooldowns remain intentionally balanced. No synthetic projectile animation or invented magic ID. Tests assert original source lines, plans, IDs, cancellation, and browser start-time. Next: extract lib/area function.lua and area declarations from packed content, review helper signatures and actual hit semantics, then port geometry and timed damage without breaking KO-first, save, Shiny guard or encounter boundaries.
