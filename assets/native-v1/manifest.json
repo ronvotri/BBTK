@@ -18901,6 +18901,150 @@
         "e6e121b017586fc41434ebf802790e9af14595fc4ec605ffb65b8e2e71dd9620"
       ],
       "reason": "animated native item referenced by map or interactive content art"
+    },
+    "0:2128": {
+      "category": 0,
+      "datId": 2128,
+      "w": 64,
+      "h": 64,
+      "frames": 1,
+      "patterns": [
+        1,
+        1,
+        1
+      ],
+      "layers": 1,
+      "sheet": [
+        64,
+        64
+      ],
+      "layout": "column=frame*patternsX+x; row=z*patternsY+y; separate original layers (outfit mask is not recolored)",
+      "displacement": [
+        0,
+        0
+      ],
+      "sourceSpriteIds": [
+        25609,
+        25610,
+        25611,
+        25612
+      ],
+      "layerSha256": [
+        "4875fb83750e4408de3f20c9f5bd0fd1dee49a6f23b76c1e2bb5e707bc9ec57e"
+      ],
+      "reason": "source temporary wall item"
+    },
+    "0:2129": {
+      "category": 0,
+      "datId": 2129,
+      "w": 64,
+      "h": 64,
+      "frames": 1,
+      "patterns": [
+        1,
+        1,
+        1
+      ],
+      "layers": 1,
+      "sheet": [
+        64,
+        64
+      ],
+      "layout": "column=frame*patternsX+x; row=z*patternsY+y; separate original layers (outfit mask is not recolored)",
+      "displacement": [
+        0,
+        0
+      ],
+      "sourceSpriteIds": [
+        25613,
+        25614,
+        25615,
+        25616
+      ],
+      "layerSha256": [
+        "0a10cc641505f60018cfd0997fef4451ea47024555537c513b5e5802279c49f1"
+      ],
+      "reason": "source temporary wall item"
+    },
+    "0:6237": {
+      "category": 0,
+      "datId": 6237,
+      "w": 64,
+      "h": 64,
+      "frames": 1,
+      "patterns": [
+        1,
+        3,
+        1
+      ],
+      "layers": 1,
+      "sheet": [
+        64,
+        192
+      ],
+      "layout": "column=frame*patternsX+x; row=z*patternsY+y; separate original layers (outfit mask is not recolored)",
+      "displacement": [
+        0,
+        0
+      ],
+      "sourceSpriteIds": [
+        16637,
+        16638,
+        16640,
+        16639,
+        16643,
+        16593,
+        16641,
+        16642,
+        16644,
+        16647,
+        16645,
+        16646
+      ],
+      "layerSha256": [
+        "b6eae4e1381efb1cc28a1c861ad0cc006dda55588650fe7b0509117efe770dbb"
+      ],
+      "reason": "source temporary wall item"
+    },
+    "0:6238": {
+      "category": 0,
+      "datId": 6238,
+      "w": 64,
+      "h": 64,
+      "frames": 1,
+      "patterns": [
+        3,
+        1,
+        1
+      ],
+      "layers": 1,
+      "sheet": [
+        192,
+        64
+      ],
+      "layout": "column=frame*patternsX+x; row=z*patternsY+y; separate original layers (outfit mask is not recolored)",
+      "displacement": [
+        0,
+        0
+      ],
+      "sourceSpriteIds": [
+        16650,
+        16649,
+        16651,
+        16648,
+        16652,
+        16653,
+        16589,
+        16654,
+        16655,
+        16656,
+        16658,
+        16657
+      ],
+      "layerSha256": [
+        "aae8118a36edb0252629b07ff48038d4182c85b66b6a78df15a2a90768f989c6"
+      ],
+      "reason": "source temporary wall item"
     }
   },
   "missing": [],
@@ -18930,11 +19074,11 @@
       "entries": 75
     },
     "items": {
-      "file": "items.39a5557a42b0.json.gz.b64",
-      "bytes": 2016064,
-      "sha256": "39a5557a42b012e3f297a140bbfc41333e9e4699f44511f1ed52ec6a8b53e6aa",
-      "decodedSha256": "07fe86fabf883685f6c8d211d8f531ccb256508dc113a672866897ef4d4c05ef",
-      "entries": 258
+      "file": "items.96d1a2d7a795.json.gz.b64",
+      "bytes": 2058784,
+      "sha256": "96d1a2d7a795360e21bd9e15a87c18c22c8416c47def3973cea39dda680e0b73",
+      "decodedSha256": "5a835f9a9ad7c69dbc73cf84021e2eb2331f2a8f4938f5bba3713fc3a6b8f243",
+      "entries": 262
     }
   },
   "projectileCalls": [
@@ -19536,7 +19680,7 @@
     },
     "items": {
       "file": "items-preview.png",
-      "sha256": "496c699a3a5f4de077eed3ebd3b88047fe3cc0d7b26fb082d19b261f980fc4ee",
+      "sha256": "15cefac5b2e1be05e97499905277599297a08964f1eea38cea641f7ab6af12a6",
       "frame": 0,
       "pattern": [
         0,
@@ -19552,10 +19696,17 @@
     "animatedMapItems": 258,
     "missing": 0,
     "literalProjectileCalls": 87,
-    "nonliteralProjectileCalls": 0
+    "nonliteralProjectileCalls": 0,
+    "skillWallItems": 4
   },
   "animationPolicy": {
     "file": "animation-policy.json",
     "sha256": "ec53f7fab1c9eabae538a4b2385b1cd3411b666406d2353b530221837439a286"
+  },
+  "skillWalls": {
+    "1497": 2128,
+    "1498": 2129,
+    "6238": 6237,
+    "6239": 6238
   }
 }

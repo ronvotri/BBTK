@@ -44,6 +44,7 @@
   area3:[[0,1,0,0,1,0,1,0,0,1,0],[1,0,1,0,1,0,1,0,1,0,1],[0,1,0,1,1,0,1,1,0,1,0],[0,0,1,0,1,0,1,0,1,0,0],[0,0,0,1,0,0,0,1,0,0,0],[0,0,0,0,0,2,0,0,0,0,0],[0,0,0,1,0,0,0,1,0,0,0],[0,0,1,0,1,0,1,0,1,0,0],[0,1,0,1,1,0,1,1,0,1,0],[1,0,1,0,1,0,1,0,1,0,1],[0,1,0,0,1,0,1,0,0,1,0]],
   area_N:[[0,1,1,1,0],[1,0,0,0,1],[1,0,2,0,1],[1,0,0,0,1],[0,1,1,1,0]],
   area_NN:[[0,0,1,1,1,0,0],[0,1,0,0,0,1,0],[1,0,0,0,0,0,1],[1,0,0,2,0,0,1],[1,0,0,0,0,0,1],[0,1,0,0,0,1,0],[0,0,1,1,1,0,0]],
+  area_NNNN:[[0,0,0,0,1,1,1,0,0,0,0],[0,0,1,1,0,0,0,1,1,0,0],[0,1,1,0,0,0,0,0,1,1,0],[0,1,0,0,0,0,0,0,0,1,0],[1,0,0,0,0,0,0,0,0,0,1],[1,0,0,0,0,2,0,0,0,0,1],[1,0,0,0,0,0,0,0,0,0,1],[0,1,0,0,0,0,0,0,0,1,0],[0,1,1,0,0,0,0,0,1,1,0],[0,0,1,1,0,0,0,1,1,0,0],[0,0,0,0,1,1,1,0,0,0,0]],
   area_NNN:[[0,0,0,1,1,1,0,0,0],[0,0,1,0,0,0,1,0,0],[0,1,0,0,0,0,0,1,0],[1,0,0,0,0,0,0,0,1],[1,0,0,0,2,0,0,0,1],[1,0,0,0,0,0,0,0,1],[0,1,0,0,0,0,0,1,0],[0,0,1,0,0,0,1,0,0],[0,0,0,1,1,1,0,0,0]],
   area_2x2:[[0,1,1,1,0],[1,1,1,1,1],[1,1,2,1,1],[1,1,1,1,1],[0,1,1,1,0]],
   area_3x3:[[0,0,1,1,1,0,0],[0,1,1,1,1,1,0],[1,1,1,1,1,1,1],[1,1,1,2,1,1,1],[1,1,1,1,1,1,1],[0,1,1,1,1,1,0],[0,0,1,1,1,0,0]]
@@ -91,8 +92,8 @@
   const events=[];
   for(const [dx,dy]of stormOffsets()){
    const pos={x:caster.x+dx,y:caster.y+dy,z:caster.z},time=randInt(random,0,250);
-   if(randInt(random,1,3)<2)events.push({...pos,delay:200+time,effect:spec.timed.art,kind:'stormFlash'});
-   if(randInt(random,1,2)===1)events.push({...pos,delay:500+time,effect:spec.timed.art,kind:'stormFlash'});
+   if(randInt(random,1,3)<2)events.push({...pos,delay:200+time,effect:spec.timed.art,kind:'stormFlash',projectile:spec.projectile,launchDelay:time});
+   if(randInt(random,1,2)===1)events.push({...pos,delay:500+time,effect:spec.timed.art,kind:'stormFlash',projectile:spec.projectile,launchDelay:300+time});
   }
   return events;
  }
@@ -100,7 +101,7 @@
  const shootArea=[[0,1,0,1,0,1,0],[1,0,1,0,1,0,1],[0,1,0,1,0,1,0],[0,0,1,0,1,0,0],[0,0,0,1,0,0,0],[0,0,1,0,1,0,0],[0,0,0,1,0,0,0],[0,0,0,2,0,0,0]];
  const twisterArt=[[0,1,0,1,0,1,0],[1,0,1,0,1,0,1],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,2,0,0,0]];
  const shoot=(element,art,impact,projectile,speed,directional)=>({timed:{pattern:'shoot',element,art,impact,speed,directional,extraEffects:[art,impact]},...(projectile===null?{}:{projectile})});
- const shootOffsets=(spec,dir)=>spec.timed.directional?root.BBTKContent.areaOffsets(shootArea,true,dir):stormOffsets();
+ const shootOffsets=(spec,dir)=>spec.timed.matrix?root.BBTKContent.areaOffsets(spec.timed.matrix,!!spec.timed.directional,dir,72):spec.timed.directional?root.BBTKContent.areaOffsets(shootArea,true,dir):stormOffsets();
  // getAreaForDir pads the 8x7 source to a 9x9 square before rotation.
  const shootCenter=dir=>[[4,8],[2,4],[4,2],[8,4]][dir]||[4,8];
  // Source support helpers use source duration and explicit magic ID. The
@@ -134,6 +135,39 @@
   return [[cx,cy],[size+1-cy,cx],[cx,size+1-cy],[cy,cx]][dir]||[cx,cy];
  };
  const reviewedFX=Object.freeze({
+  elementalhands:{special:'hands',caster:152,forceKind:'support'},
+  elementalpunch:{special:'punch',target:152,single:true,forceKind:'damage'},
+  metronome:{special:'metronome',caster:192,forceKind:'damage'},
+  selfdestruction:{special:'selfdestruction',area:{matrix:movingMatrices.area_3x3,effect:165,impact:null},forceKind:'damage'},
+  shredderteam:{special:'clones',caster:128,forceKind:'support'},
+  sleeptalk:{special:'sleepTalk',single:true,target:152,forceKind:'damage'},
+  charm:{special:'charm',caster:149,forceKind:'support',sourceAdapter:'original spells/scripts/Normal/charm.lua; missing doAddCharmTime helper'},
+  mirrorcoat:{special:'mirror',caster:126,forceKind:'support'},
+  mosswall:{special:'wall',wallIds:[6239,6238,6239,6238],forceKind:'support'},
+  mimicwall:{special:'wall',wallIds:[1497,1498,1497,1498],forceKind:'support'},
+  venoshock:{...storm('poison',144,144,4),hitStatuses:[{kind:'slow',chance:1,seconds:10,effect:141,element:'ground',speedFactor:.5},{kind:'poison',chance:1,seconds:15,effect:143}],projectileReviewed:true,reviewedHelpers:['doSlowArea','doPoisonArea']},
+  pinmissile:{...shoot('bug',null,22,10,7,true),projectileReviewed:true},
+  nightdaze:{...shoot('dark',178,null,31,8,false),projectileReviewed:true},
+  discharge:{...shoot('electric',112,null,33,5,false),timed:{...shoot('electric',112,null,33,5,false).timed,matrix:movingMatrices.area_3x3},caster:198,projectileReviewed:true},
+  rollingkick:{...shoot('fighting',151,153,21,8,false),projectileReviewed:true},
+  petaldance:{...shoot('grass',null,175,23,8,true),projectileReviewed:true},
+  spikecannon:{...shoot('normal',null,22,10,8,true),projectileReviewed:true},
+  fissure:{...shoot('ground',187,null,null,10,false),hitStatus:{kind:'slow',chance:1,seconds:10,effect:141,speedFactor:.5},reviewedHelpers:['doSlowArea']},
+  frostbreath:{...shoot('ice',null,29,8,5,true),timed:{...shoot('ice',null,29,8,5,true).timed,matrix:[[1,1,1,1,1],[0,1,1,1,0],[0,1,1,1,0],[0,0,1,0,0],[0,0,2,0,0]]},hitStatus:{kind:'freeze',chance:.2,seconds:7,effect:142},projectileReviewed:true,reviewedHelpers:['doFreezeArea']},
+  magnetbomb:{...bomb(bomb1,'steel',32,24),projectileReviewed:true},
+  fighterspirit:support(7,25,{attack:.25,defense:.25,passiveChance:.5},true),
+  ancientfury:{...support(7,null,{attack:.30,defense:.30}),specialOutfits:{eldercharizard:773,shinyblastoise:774},outfitSeconds:7},
+  acidarmor:{...support(5,null,{protect:.5}),outfit:997,outfitSeconds:4.9},
+  healarea:{heal:{source:.4,balanced:.4,focus:1.5},area:{matrix:movingMatrices.area_3x3,effect:23,impact:null},forceKind:'support'},
+  gigadrain:{single:true,caster:139,projectile:15,projectileReviewed:true,sourceElement:'grass',sourceDrain:true,forceKind:'damage'},
+  extremespeed:{...sequence([hit(0,153,7),dash(300)],{sourceElement:'normal',distancePower:true}),projectile:20,projectileReviewed:true,sourceInvisible:50},
+  round:{caster:148,area:{matrix:movingMatrices.area_2x2,effect:147,impact:null},sourceElement:'normal',hitStatus:{kind:'confusion',chance:1,seconds:10,effect:148},reviewedHelpers:['doConfusionArea']},
+  rocknrock:{...moving(['area_1x1','area_N','area_NN','area_NNN','area_NNNN','area_NNN','area_NN','area_N','area_1x1'].map((m,i)=>phase(i*350,m,166,'normal')),{repeat:true}),hitStatus:{kind:'confusion',chance:1,seconds:10,effect:148},reviewedHelpers:['doConfusionArea']},
+  roar:{...statusArea(movingMatrices.area_3x3,'fear',7,null,null),forceKind:'control',statusEffect:191,reviewedHelpers:['doScareArea']},
+  sandattack:{...line(6,175,null,[49,50,51,52],{flashEvery:2}),statusOnly:'slow',sourceStatusSeconds:10,hitStatus:{kind:'slow',chance:1,seconds:10,effect:141,element:'ground',speedFactor:.5},forceKind:'control',reviewedHelpers:['doSlowArea']},
+  darkvoid:{...statusArea(stormArea,'sleep',8,198),area:{matrix:stormArea,directional:false,effect:198,impact:null,maxCells:72,chance:5},focusStatusSeconds:12,extraAreaEffects:[128],reviewedHelpers:['doSleepArea']},
+  triflames:{...aimedArea([[0,0,0,1,0,0,0],[0,0,0,1,0,0,0],[1,0,0,1,0,0,1],[0,1,0,1,0,1,0],[0,0,1,1,1,0,0],[0,0,0,1,0,0,0],[0,0,0,2,0,0,0]],'fire',164),hitStatus:{kind:'burn',chance:1,seconds:20,effect:145},reviewedHelpers:['doFireArea']},
+  eruption:{area:{matrix:movingMatrices.area_1x1,effect:null,impact:164},sourceElement:'fire',hitStatus:{kind:'burn',chance:1,seconds:5,effect:145},specialOutfits:{cyndaquil:547,quilava:597,typhlosion:625,shinytyphlosion:831},outfitSeconds:1.1,reviewedHelpers:['doFireArea','doSetCreatureOutfit']},
   electroball:{caster:198,area:{matrix:movingMatrices.area_1x1,directional:false,effect:null,impact:125,element:'electric'},sourceElement:'electric',forceKind:'damage'},
   supervines:{events:[[79,1,-1],[80,2,1],[81,1,2],[82,-1,1]].map(([id,dx,dy])=>({id,dx,dy,anchor:'caster'})),area:{matrix:[[0,1,1,1,0],[1,1,1,1,1],[1,1,2,1,1],[1,1,1,1,1],[0,1,1,1,0]],directional:false,effect:null,impact:175,element:'grass'},sourceElement:'grass'},
   bulletpunch:{directions:[[87,0,-1],[88,2,0],[89,1,3],[90,-1,0]],area:{matrix:flame3,directional:true,effect:null,impact:null,element:'steel'},sourceElement:'steel'},
@@ -310,9 +344,21 @@
   earthquake:{...moving([phase(0,'area_2x2',154,'ground',2)],{repeat:true,recur:true,bigOnix:true,interrupt:true}),helpers:['doSlowArea']},
   poisongas:{...moving([phase(0,'area_2x2',161,'poison',2,143)],{repeat:true,recur:true,interrupt:true}),helpers:['doSlowArea','doPoisonArea']}
  });
- const sourceSpec=move=>move?.originalRule&&typeof move.move==='string'?reviewedFX[norm(move.move)]||root.BBTKContent.sourceVisualForRule(move.originalRule):null;
+ const slowHelper=(seconds,element='stun')=>({kind:'slow',seconds,chance:1,effect:element==='electric'?125:141,element,speedFactor:.5});
+ const freezeHelper=seconds=>({kind:'freeze',seconds,chance:.2,effect:142});
+ const dotHelper=(kind,seconds)=>({kind,seconds,chance:1,effect:kind==='burn'?145:kind==='poison'?143:176});
+ const confuseHelper=(seconds,chance=1,effect=149)=>({kind:'confusion',seconds,chance,effect});
+ const sourceHelperBindings={
+  taunt:[{kind:'silence',seconds:10,chance:1,effect:31}],sleeppower:[{kind:'sleep',seconds:7,chance:1,effect:146}],sing:[{kind:'sleep',seconds:7,chance:1,effect:146}],sunnyday:[{kind:'silence',seconds:10,chance:1,effect:31}],darkpulse:[confuseHelper(3,.5)],chargebeam:[slowHelper(5,'electric')],electricstorm:[slowHelper(10,'electric')],thunderfang:[slowHelper(10,'electric')],thunderpunch:[slowHelper(10,'electric')],thunderwave:[slowHelper(10,'electric')],thunder:[slowHelper(5,'electric')],volttackle:[slowHelper(10,'electric')],dynamicpunch:[confuseHelper(7)],
+  fireblast:[dotHelper('burn',15)],firefang:[dotHelper('burn',20)],firepunch:[dotHelper('burn',10)],firetornado:[{...dotHelper('burn',15),chance:.5}],fireball:[dotHelper('burn',10)],flameburst:[dotHelper('burn',10)],flamewheel:[dotHelper('burn',15)],flamethrower:[dotHelper('burn',10)],inferno:[dotHelper('burn',15)],magmastorm:[dotHelper('burn',20)],overheat:[dotHelper('burn',10)],sacredfire:[dotHelper('burn',15)],
+  nightshade:[confuseHelper(10)],confuseray:[confuseHelper(5)],leechseed:[dotHelper('seed',15)],crusherstomp:[slowHelper(5)],earthquake:[slowHelper(3)],mudbomb:[slowHelper(10,'ground')],mudshot:[slowHelper(15,'ground')],mudslap:[slowHelper(15,'ground')],stomp:[slowHelper(10)],
+  smokescreen:[slowHelper(5,'ground')],stunspore:[slowHelper(10)],poisonpowder:[dotHelper('poison',15)],icebeam:[freezeHelper(5)],icefang:[freezeHelper(7)],icepunch:[{...freezeHelper(5),chance:1}],iceshards:[freezeHelper(5)],icywind:[freezeHelper(5)],blizzard:[freezeHelper(7)],dizzypunch:[confuseHelper(7,.4)],greatlove:[confuseHelper(7,1,150)],hypervoice:[slowHelper(10,'hyper voice')],lick:[slowHelper(10)],meanlook:[{kind:'fear',seconds:7,chance:1,effect:129}],squishylicking:[slowHelper(10)],superfang:[{kind:'fear',seconds:5,chance:1,effect:129}],
+  sludgebomb:[dotHelper('poison',10)],sludgewave:[dotHelper('burn',5)],sludge:[slowHelper(7,'ground'),dotHelper('poison',10)],toxicspikes:[dotHelper('poison',20)],toxic:[dotHelper('poison',10)],crosspoison:[dotHelper('poison',10)],gunkshot:[dotHelper('poison',10)],mortalgas:[slowHelper(10,'ground'),dotHelper('poison',15)],poisonfang:[dotHelper('poison',20)],poisongas:[slowHelper(3,'ground'),dotHelper('poison',5)],psybeam:[confuseHelper(5)],psystrike:[confuseHelper(7),dotHelper('burn',20)],psyusion:[confuseHelper(10)],synchronoise:[confuseHelper(10)],confusion:[confuseHelper(3)],muddywater:[slowHelper(7,'ground')],waterpulse:[confuseHelper(3,.5)]
+ };
+ const sourceSpecCache=new WeakMap();
+ const sourceSpec=move=>{if(move?._sourceSpec)return move._sourceSpec;if(!move?.originalRule||typeof move.move!=='string')return null;const name=norm(move.move)==='sleeppowder'?'sleeppower':norm(move.move),base=reviewedFX[name]||root.BBTKContent.sourceVisualForRule(move.originalRule);if(!base)return null;let bucket=sourceSpecCache.get(base);if(!bucket){bucket=new Map();sourceSpecCache.set(base,bucket);}if(bucket.has(name))return bucket.get(name);let bound={...base};if(name==='icywind')bound.helperGeometry={matrix:[[1,0,1,0,1],[0,1,1,1,0],[0,1,1,1,0],[0,0,1,0,0],[0,0,2,0,0]],directional:false,when:'cast'};if(name==='muddywater')bound.helperGeometry={matrix:[[1,3,1]],directional:true,when:'pulse'};if(base.projectile!==undefined||base.projectiles?.length)bound.projectileReviewed=true;if(['furiouslegs','ultimatechampion','fighterspirit'].includes(name)){bound.supportBuffs={...base.supportBuffs,passiveChance:.5};bound.reviewedHelpers=base.helpers||[];bound.helpers=[];}if(['jumpkick','hijumpkick','hurricane','rollout','irondefenses','invisible','triattack'].includes(name)){bound.reviewedHelpers=base.helpers||[];bound.helpers=[];}if(sourceHelperBindings[name]){bound.hitStatuses=sourceHelperBindings[name];if(bound.statusOnly&&bound.hitStatuses.length===1&&bound.hitStatuses[0].kind===bound.statusOnly)bound.sourceStatusSeconds=bound.hitStatuses[0].seconds;bound.reviewedHelpers=base.helpers||[];bound.helpers=[];}bucket.set(name,bound);return bound;};
  function facingFor(caster,target){const dx=target.x-caster.x,dy=target.y-caster.y;return dx||dy?(Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0)):(caster.dir??2);}
- function sourceAreaCells(move,caster,target=null){const area=sourceSpec(move)?.area;if(!area)return null;const dir=target?facingFor(caster,target):caster.dir??2,origin=area.anchor==='target'?target:caster;if(!origin||origin.z!==caster.z)return [];return root.BBTKContent.areaOffsets(area.matrix,area.directional,dir).map(([dx,dy])=>({x:origin.x+dx,y:origin.y+dy,z:origin.z}));}
+ function sourceAreaCells(move,caster,target=null){const area=sourceSpec(move)?.area;if(!area)return null;const dir=target?facingFor(caster,target):caster.dir??2,origin=area.anchor==='target'?target:caster;if(!origin||origin.z!==caster.z)return [];return root.BBTKContent.areaOffsets(area.matrix,area.directional,dir,area.maxCells||64).map(([dx,dy])=>({x:origin.x+dx,y:origin.y+dy,z:origin.z}));}
  function timedVariant(spec,name){
   const n=norm(String(name||''));
   if(spec.timed.hydro&&['blastoise','shinyblastoise'].includes(n))return 'twin';
@@ -448,10 +494,10 @@
   if(r.sequence)return (sourceTargetPlan(move,caster,target)||[]).filter(e=>e.effect!==null).map(e=>at(e.effect,e.kind==='hit'?target:e,e.delay));
   if(r.events)return r.events.flatMap(e=>{const p=e.anchor==='caster'?caster:target;return p?[at(e.id,{x:p.x+(e.dx||0),y:p.y+(e.dy||0),z:p.z})]:[];});
   if(r.target!==undefined)return target?[at(r.variantNames?.includes(norm(String(name||'')))?r.variantTarget:r.target,target)]:[];
-  if(r.caster!==undefined)return [at(r.caster,caster)];
+  if(r.caster!==undefined){const events=[at(r.caster,caster)];if(r.area?.effect!==null&&r.area?.effect!==undefined)events.push(...sourceAreaCells(move,caster,target).map(p=>at(r.area.effect,p)));return events;}
   const dir=Number.isInteger(caster.dir)&&caster.dir>=0&&caster.dir<=3?caster.dir:2;
   if(r.directions){const [id,dx,dy]=r.directions[dir],events=[at(id,{x:caster.x+dx,y:caster.y+dy,z:caster.z})];if(r.area?.effect!==null&&r.area?.effect!==undefined)events.push(...sourceAreaCells(move,caster,target).map(p=>at(r.area.effect,p)));return events;}
-  if(r.area){const id=r.area.directionEffects?.[dir]??r.area.effect;return id===null?[]:sourceAreaCells(move,caster,r.area.anchor==='target'?target:null).map(p=>at(id,p));}
+  if(r.area){const id=r.area.directionEffects?.[dir]??r.area.effect;return id===null?[]:sourceAreaCells(move,caster,r.area.anchor==='target'?target:null).map(p=>({...at(id,p),...(r.area.chance?{chance:r.area.chance}:{})}));}
   if(r.timed)return sourceTimedPlan(move,caster,null,name).filter(p=>p.effect!==null).map(p=>at(p.effect,p,p.delay));
   return []; // String Shot only has a distance shoot; projectile art not yet imported.
  }
@@ -464,7 +510,7 @@
   const reviewed=sourceVisualPlan(move,caster,position,this.sourceCasterName(caster));
   const fx=this.moveEffectId(move),plan=reviewed??(fx===null?[]:[{id:fx,x:position.x,y:position.y,z:position.z,delay:0}]);
   let first=null;
-  for(const e of plan){const meta=this.data.content?.effects?.[e.id];if(meta&&this.nativeEffect(e.id,e,clamp(meta.frames*75,150,4000),e.delay,e.delay?caster:null)&&first===null)first=Number(e.id);}
+  for(const e of plan){if(e.chance&&this.random()>=1/e.chance)continue;const meta=this.data.content?.effects?.[e.id];if(meta&&this.nativeEffect(e.id,e,clamp(meta.frames*75,150,4000),e.delay,e.delay?caster:null)&&first===null)first=Number(e.id);}
   return first;
  };
  // All immediate and timed impacts share the existing offline balance formula.
@@ -481,7 +527,7 @@
   const rule=move.balance||recipe(move),mult=this.sourceDamageMultiplier(move.type,this.catalog[opponent.name]),amount=budget??this.balancedMoveAmount(move,opponent,primary),before=opponent.hp;
   if(amount>0&&mult!==0)this.damage(opponent,amount,move.type);
   else if(mult===0&&rollStatus)this.popups.push({...opponent,text:'Miễn nhiễm',born:this.clock,until:this.clock+800,color:'#bbc8d3'});
-  if(opponent.alive&&rollStatus&&mult!==0){if(sourceSpec(move)?.hitStatus)this.applyReviewedHitStatus(move,opponent);else if(rule.status&&this.random()<rule.chance)this.applyStatus(opponent,rule.status,['poison','burn','seed','weaken','exposed','blind'].includes(rule.status)?6000:3000);}
+  if(opponent.alive&&rollStatus){if((sourceSpec(move)?.hitStatus||sourceSpec(move)?.hitStatuses))this.applyReviewedHitStatus(move,opponent);else if(mult!==0&&rule.status&&this.random()<rule.chance)this.applyStatus(opponent,rule.status,['poison','burn','seed','weaken','exposed','blind'].includes(rule.status)?6000:3000);}
   const landed=before-opponent.hp;this.consumeSourceImmunityBreak(move.type,this.catalog[opponent.name],landed);return landed;
  };
  // A timeline is transient and owns a snapshot of its launch position, not a
@@ -547,7 +593,7 @@
   }else{
    const amount=p.amount;
    const landed=this.receiveSourceHit(amount,e.caster);if(rootEach&&landed>0)this.applyStatus(this.pet,'root',1000);
-   const rule=move.balance||recipe(move);if(rollStatus&&rule.status&&this.random()<.15)this.applyStatus(this.pet,rule.status,2500);
+   const rule=move.balance||recipe(move);if(rollStatus&&(sourceSpec(move)?.hitStatus||sourceSpec(move)?.hitStatuses)&&this.sourceStatuses)this.sourceStatuses(move,this.pet,e.caster);else if(rollStatus&&rule.status&&this.random()<.15)this.applyStatus(this.pet,rule.status,2500);
   }
  };
  // Live-centered grouped phases: scan wild actors once per phase, not once
@@ -578,7 +624,7 @@
    for(const actor of this.wild){
     if(!actor.alive||actor.z!==origin.z||!cells.has(actor.x+','+actor.y)||(!e.hit.has(actor)&&e.hit.size>=8)||(!t.repeat&&e.hit.has(actor))||(!e.auto&&actor===e.primary?false:this.isShiny(actor))||!!actor.gym!==e.targetGym||!!actor.arena!==e.targetArena||!!actor.campaign!==e.targetCampaign||e.farm&&this.inFarmView&&!this.inFarmView(actor))continue;
     e.hit.add(actor);
-    if(t.statusOnly){this.applyStatus(actor,t.statusOnly,2500);continue;}
+    if(t.statusOnly){if(this.sourceStatuses&&sourceSpec(move)?.hitStatuses)this.sourceStatuses(move,actor,e.caster);else this.applyStatus(actor,t.statusOnly,2500);continue;}
     const amount=this.movingDamagePart(e,p,actor,move),rollStatus=!e.statusActors.has(actor),previous=this.effects.length;
     if(effectiveness(move.type,this.catalog[actor.name])!==0)e.statusActors.add(actor);
     this.hitBalancedMove(move,actor,actor===e.primary,amount,rollStatus);
@@ -587,19 +633,19 @@
    }
   }else if(this.pet.z===origin.z&&cells.has(this.pet.x+','+this.pet.y)&&(t.repeat||!e.hit.has(this.pet))){
    e.hit.add(this.pet);
-   if(t.statusOnly){this.applyStatus(this.pet,t.statusOnly,2500);return;}
+   if(t.statusOnly){if(this.sourceStatuses&&sourceSpec(move)?.hitStatuses)this.sourceStatuses(move,this.pet,e.caster);else this.applyStatus(this.pet,t.statusOnly,2500);return;}
    const part=this.movingDamagePart(e,p,this.pet,move),statuses=this.actorStatuses(e.caster),weak=['weaken','blind','confusion'].some(k=>statuses[k]?.remaining>0)?.75:1;
    const amount=part??this.incomingDamage((4+(e.caster.level||1)*.065)*weak,(move.distance||1)>1,move.type);
    if(p.impact!==p.effect)this.sequenceEffect(p.impact,this.pet);
    this.receiveSourceHit(amount,e.caster);
-   const rule=recipe(move);if(!e.statusActors.has(this.pet)&&effectiveness(move.type,this.form())!==0){e.statusActors.add(this.pet);if(rule.status&&this.random()<.15)this.applyStatus(this.pet,rule.status,2500);}
+   const rule=recipe(move);if(!e.statusActors.has(this.pet)){e.statusActors.add(this.pet);if((sourceSpec(move)?.hitStatus||sourceSpec(move)?.hitStatuses)&&this.sourceStatuses)this.sourceStatuses(move,this.pet,e.caster);else if(effectiveness(move.type,this.form())!==0&&rule.status&&this.random()<.15)this.applyStatus(this.pet,rule.status,2500);}
   }
  };
 
  // Storms have fixed launch-coordinate art, a live-caster acquisition at
  // 400ms, and subsequent identity-bound target hits. Random art never damages.
  W.prototype.stormTargetValid=function(e,t,origin){
-  const range=e.storm.timed.directional?7:4;
+  const range=e.range??(e.storm?.timed.directional?7:4);
   if(!t||t.z!==origin.z||this.safe(t)||this.distance(this.player,t)>12||this.distance(origin,t)>range||this.distance(e.caster,t)>range||!this.lineOfSight(origin,t)||!this.lineOfSight(e.caster,t))return false;
   if(!e.companion)return t===this.pet&&e.member.hp>0;
   return t.alive&&this.wild.includes(t)&&!!t.gym===e.targetGym&&!!t.arena===e.targetArena&&!!t.campaign===e.targetCampaign&&(!this.isShiny(t)||!e.auto&&t===e.primary)&&(!e.farm||!this.inFarmView||this.inFarmView(t));
@@ -610,7 +656,7 @@
  // are per cell; each occupied cell contributes at most one opponent.
  W.prototype.runShootAcquire=function(e,p,move){
   const spec=e.storm.timed,random=()=>this.random(),origin={...e.origin},dir=e.direction;
-  const offsets=shootOffsets(e.storm,dir),[cx,cy]=spec.directional?shootCenter(dir):[5,5];
+  const offsets=shootOffsets(e.storm,dir),[cx,cy]=spec.matrix?matrixCenter(spec.matrix,dir,!!spec.directional):spec.directional?shootCenter(dir):[5,5];
   const actors=e.companion?[e.primary,...this.wild.filter(t=>t!==e.primary)]:[this.pet],byCell=new Map();
   for(const t of actors){
    if(!this.stormTargetValid(e,t,origin))continue;
@@ -627,6 +673,10 @@
    const time=spec.speed*(randInt(random,0,x)+randInt(random,0,y)+1)/2*randInt(random,1,5);
    const first=Math.round(time),art1=spec.art!==null&&randInt(random,1,2)===1,repeat=randInt(random,1,4)===1;
    const second=repeat?Math.round(2*time+randInt(random,100,250)):null;
+   if(typeof e.storm.projectile==='number'&&this.distance(this.player,pos)<=12&&!this.safe(pos)&&this.lineOfSight(origin,pos)){
+    if(randInt(random,1,2)===1)this.nativeProjectile?.(e.storm.projectile,origin,pos,e,e.born+first);
+    if(repeat&&randInt(random,1,2)===1)this.nativeProjectile?.(e.storm.projectile,origin,pos,e,e.born+second);
+   }
    if(art1)events.push({...pos,kind:'stormFlash',delay:first,effect:spec.art});
    if(repeat&&spec.art!==null&&randInt(random,1,2)===1)events.push({...pos,kind:'stormFlash',delay:second,effect:spec.art});
    const t=byCell.get(dx+','+dy);if(!chosen.has(t))continue;
@@ -653,6 +703,7 @@
     const pos={x:origin.x+dx,y:origin.y+dy,z:origin.z};
     const time=l.speed?l.speed*(randInt(random,0,cx+dx)+randInt(random,0,cy+dy)+1)/2*randInt(random,1,5):0;
     const first=Math.round(time),repeat=!!l.speed&&randInt(random,1,4)===1,second=repeat?Math.round(2*time+randInt(random,100,250)):null;
+    const projectile=l.projectile??(Array.isArray(e.storm.projectile)?e.storm.projectile[index]:e.storm.projectile);if(projectile!==undefined&&this.distance(this.player,pos)<=12&&!this.safe(pos)&&this.lineOfSight(origin,pos)){if(randInt(random,1,2)===1)this.nativeProjectile?.(projectile,origin,pos,e,e.born+first);if(repeat&&randInt(random,1,2)===1)this.nativeProjectile?.(projectile,origin,pos,e,e.born+second);}
     if(l.art!==null&&randInt(random,1,2)===1)events.push({...pos,kind:'stormFlash',delay:first,effect:l.art});
     if(repeat&&l.art!==null&&randInt(random,1,2)===1)events.push({...pos,kind:'stormFlash',delay:second,effect:l.art});
     const actor=byCell.get(dx+','+dy);if(!chosen.has(actor))continue;
@@ -733,7 +784,7 @@
    if(fx!==null)for(const effect of this.effects.slice(previous))effect.nativeId=fx;
   }else{
    this.receiveSourceHit(p.amount,e.caster);
-   const rule=move.balance||recipe(move);if(p.rollStatus&&rule.status&&effectiveness(move.type,this.form())!==0&&this.random()<.15)this.applyStatus(this.pet,rule.status,2500);
+   const rule=move.balance||recipe(move);if(p.rollStatus){if((sourceSpec(move)?.hitStatus||sourceSpec(move)?.hitStatuses)&&this.sourceStatuses)this.sourceStatuses(move,this.pet,e.caster);else if(rule.status&&this.random()<.15)this.applyStatus(this.pet,rule.status,2500);}
   }
  };
  W.prototype.runTimedPulse=function(e,p){
@@ -752,15 +803,15 @@
    for(const w of this.wild){
     if(e.hit.size>=8)break;
     if(!w.alive||e.hit.has(w)||w.x!==p.x||w.y!==p.y||w.z!==p.z||this.safe(w)||(!e.auto&&w===e.primary?false:this.isShiny(w))||!!w.gym!==e.targetGym||!!w.arena!==e.targetArena||!!w.campaign!==e.targetCampaign||e.farm&&this.inFarmView&&!this.inFarmView(w))continue;
-    e.hit.add(w);const previousEffects=this.effects.length;this.hitBalancedMove(move,w,w===e.primary);
+    e.hit.add(w);if(sourceSpec(move)?.statusOnly){this.applyReviewedHitStatus(move,w);continue;}const previousEffects=this.effects.length;this.hitBalancedMove(move,w,w===e.primary);
     const impact=p.impact===undefined||p.impact===fx?null:this.sequenceEffect(p.impact,w),shown=impact??fx;
     if(shown!==null)for(const effect of this.effects.slice(previousEffects))effect.nativeId=shown;
    }
   }else if(!e.hit.has(this.pet)&&this.pet.x===p.x&&this.pet.y===p.y&&this.pet.z===p.z){
-   e.hit.add(this.pet);if(p.impact!==undefined&&p.impact!==fx)this.sequenceEffect(p.impact,this.pet);const statuses=this.actorStatuses(e.caster),weak=['weaken','blind','confusion'].some(k=>statuses[k]?.remaining>0)?.75:1;
+   e.hit.add(this.pet);if(sourceSpec(move)?.statusOnly){this.applyReviewedHitStatus(move,this.pet);return;}if(p.impact!==undefined&&p.impact!==fx)this.sequenceEffect(p.impact,this.pet);const statuses=this.actorStatuses(e.caster),weak=['weaken','blind','confusion'].some(k=>statuses[k]?.remaining>0)?.75:1;
    const hit=this.incomingDamage((4+(e.caster.level||1)*.065)*weak,(move.distance||1)>1,move.type);
    this.receiveSourceHit(hit,e.caster);
-   const rule=recipe(move);if(rule.status&&this.random()<.15)this.applyStatus(this.pet,rule.status,2500);
+   const rule=recipe(move);if((sourceSpec(move)?.hitStatus||sourceSpec(move)?.hitStatuses)&&this.sourceStatuses)this.sourceStatuses(move,this.pet,e.caster);else if(rule.status&&this.random()<.15)this.applyStatus(this.pet,rule.status,2500);
   }
  };
  W.prototype.advanceTimedMove=function(e){
@@ -786,10 +837,11 @@
   this._timedMoves=(this._timedMoves||[]).filter(e=>e.caster!==caster&&this.timedMoveValid(e));
   // Reserve one of the 64 slots for the player. One active sequence per actor.
   if(!companion&&this._timedMoves.length>=63)return false;
-  const e={move,caster,primary,companion,pet:this.pet,member:this.team[this.active],form:this.form().key,origin:{x:caster.x,y:caster.y,z:caster.z},gym:this.gymBattle,arena:!!this.storyState().arena?.active,targetGym:!!primary?.gym,targetArena:!!primary?.arena,targetCampaign:!!primary?.campaign,auto:companion&&!!this.autoAttack,farm:companion&&(this._farmSelectedId===primary?.id||!!this.autoAttack),pulses,born:this.clock,next:0,hit:new Set()};
+  const e={move,caster,primary,companion,pet:this.pet,member:this.team[this.active],form:this.form().key,origin:{x:caster.x,y:caster.y,z:caster.z},gym:this.gymBattle,arena:!!this.storyState().arena?.active,targetGym:!!primary?.gym,targetArena:!!primary?.arena,targetCampaign:!!primary?.campaign,auto:companion&&!!this.autoAttack,farm:companion&&(this._farmSelectedId===primary?.id||!!this.autoAttack),pulses,born:this.clock,next:0,hit:new Set(),direction:primary?facingFor(caster,primary):(caster.dir??2)};
   if(storm){e.storm=storm;e.direction=primary?facingFor(caster,primary):(caster.dir??2);}
   if(moving){e.moving=moving;e.direction=caster.dir??(primary?facingFor(caster,primary):2);e.weights=pulses.map(p=>p.weight);e.budgets=new Map();e.statusActors=new Set();}
   if(!this.timedMoveValid(e))return false;
+  for(const p of pulses)if(typeof p.projectile==='number'&&p.z===this.player.z&&this.distance(this.player,p)<=12&&!this.safe(p)&&this.lineOfSight(e.origin,p))this.nativeProjectile?.(p.projectile,{x:p.x-10,y:p.y-10,z:p.z},p,e,e.born+p.launchDelay);
   if(targetPulses){
    e.sequence=true;e.range=companion?(move.kind==='control'?Math.max(4,move.distance||1):move.target===false?4:move.distance||1):move.distance||1;
    if(!this.targetSequenceValid(e))return false;
@@ -871,7 +923,7 @@
   for(const w of actors){
    if(count>=8)break;
    if(!w.alive||w.z!==this.pet.z||!keys.has(w.x+','+w.y)||this.distance(this.player,w)>12||this.safe(w)||!this.lineOfSight(this.pet,w)||this.isShiny(w)&&(this.autoAttack||w!==primary)||!!w.gym!==!!primary?.gym||!!w.arena!==!!primary?.arena||!!w.campaign!==!!primary?.campaign||this._farmSelectedId&&this.inFarmView&&!this.inFarmView(w))continue;
-   count++;this.applyStatus(w,spec.statusOnly,duration);
+   count++;if(spec.hitStatuses&&this.sourceStatuses)this.sourceStatuses(focused?{...move,_sourceSpec:{...spec,hitStatuses:spec.hitStatuses.map(effect=>effect.kind===spec.statusOnly?{...effect,seconds:duration/1000}:effect)}}:move,w);else this.applyStatus(w,spec.statusOnly,duration);
   }
   this.playMoveEffect(move,spec.single?primary:this.pet,this.pet);return true;
  };
@@ -952,6 +1004,7 @@
    this.cooldowns=this.combatBank();this.cooldowns[move.index]=this.clock+move.cd*1000;this.castReadyAt=this.clock+450;this.beginActorAction(this.pet,move,650);
    if(reviewed?.sourceCleanse){this.sourceEmergency(reviewed);this.message(move.move+' · giải trạng thái.');return true;}
    if(reviewed?.sourceFollow){this.sourceFollowMe(reviewed);this.message(move.move+' · thu hút và câm lặng trong 5 giây.');return true;}
+   if(reviewed?.special&&this.performSourceSpecial){this.performSourceSpecial(move,this.pet,this.target);return true;}
    if(reviewed?.heal){this.sourceHeal(move);this.message(move.move+' · hồi phục.');return true;}
    if(reviewed?.supportBuffs){let adjusted=reviewed;if(reviewed.supportFocusSeconds&&this.sourceBuffValue('focus')>0){delete this.sourceBuffBank().values.focus;adjusted={...reviewed,supportSeconds:reviewed.supportFocusSeconds};}this.setSourceBuffs(adjusted);if(reviewed.supportAreaEffect!==undefined)this.sourceSupportArea(reviewed.supportAreaEffect);this.playMoveEffect(move,this.pet);this.message(move.move+' · hiệu lực '+adjusted.supportSeconds+' giây.');return true;}
    if(reviewed?.selfStatusArea){this.applySourceStatusArea(move,this.target?.alive?this.target:null);this.message(move.move+' · câm lặng theo vùng.');return true;}
@@ -968,7 +1021,8 @@
   this.pendingCast=null;this.castReadyAt=this.clock+450;this.cooldowns[index]=this.clock+(move.cd||10)*1000;this.beginActorAction(this.pet,move,650,target);
   if(move.kind==='transform'){this.transform=target.name;this.cooldowns=this.combatBank();this.nativeEffect(199,this.pet);this.message('Ditto biến hình thành '+this.form().name+'.');return true;}
   const source=sourceSpec(move);
-  if(source?.sourceStatusSeconds){this.applySourceStatusArea(move,target);this.message(move.move+' · khống chế theo vùng.');return true;}
+  if(source?.special&&this.performSourceSpecial){this.performSourceSpecial(move,this.pet,target);return true;}
+  if(source?.sourceStatusSeconds&&!source.timed){this.applySourceStatusArea(move,target);this.message(move.move+' · khống chế theo vùng.');return true;}
   if(source?.sleepStrike){const amount=this.sourceSleepStrike(move,this.pet,target);this.message(move.move+(amount>0?' · '+Math.round(amount)+' HP.':' · cần mục tiêu đang ngủ và có thể trúng đòn.'));return true;}
   move=this.takeSourceFocus(move);
   if(source?.sourceElement)move={...move,type:source.sourceElement};
@@ -988,7 +1042,7 @@
    if(fx!==null)for(let n=previousEffects;n<this.effects.length;n++){const e=this.effects[n];if(e.x===opponent.x&&e.y===opponent.y&&e.z===opponent.z&&e.born===this.clock)e.nativeId=fx;}
   }
   if(reviewed?.statusOnly){this.message(move.move+' · khống chế theo vùng.');return true;}
-  if(rule.drain)member.hp=Math.min(100,member.hp+Math.max(1,inflicted*.35));if(rule.recoil)member.hp=Math.max(1,member.hp-Math.max(2,inflicted*.15));if(rule.selfDestruct){member.hp=0;this.summoned=false;this.cancelTarget();}
+  if(rule.drain&&!reviewed?.sourceDrain)member.hp=Math.min(100,member.hp+Math.max(1,inflicted*.35));if(rule.recoil)member.hp=Math.max(1,member.hp-Math.max(2,inflicted*.15));if(rule.selfDestruct){member.hp=0;this.summoned=false;this.cancelTarget();}
   this.message(move.move+' · '+Math.round(inflicted)+' HP'+(rule.status?' · '+rule.status:''));return true;
  };
  const balancedDamage=W.prototype.damage;W.prototype.damage=function(target,amount,type){const alive=target?.alive,member=this.team[this.active],beforeHp=target?.hp,sourceBasic=type==='basic';if(type==='basic'){const status=this.actorStatuses(this.pet);amount=Math.round(amount*Math.min(3,this.sourceDamageMultiplier('normal',this.catalog[target.name]))*(['weaken','blind','confusion'].some(k=>status[k]?.remaining>0)?.75:1)*(1+this.sourceBuffValue('attack')));type='normal';if(amount===0)return;}balancedDamage.call(this,target,amount,type);if(sourceBasic)this.consumeSourceImmunityBreak('normal',this.catalog[target.name],beforeHp-target.hp);if(this.data.content&&alive&&!target.alive&&!target.gym){const shared=Math.max(1,Math.round((8+(target.level||1)*2+(this.catalog[target.name]?.hp||40)*.1)*.2));for(const other of this.team)if(other!==member&&other.hp>0&&other.level<100){other.xp=(other.xp||0)+shared;while(other.level<100&&other.xp>=other.level*20){other.xp-=other.level*20;other.level++;}}const extra=Math.max(0,Math.round(8+(target.level||1)*2+(this.catalog[target.name]?.hp||40)*.1)-20);member.xp+=extra;while(member.level<100&&member.xp>=member.level*20){member.xp-=member.level*20;member.level++;this.message(this.form().name+' lên cấp '+member.level+'!');}member.level=Math.min(100,member.level);if(member.level===100)member.xp=0;}};
@@ -1003,7 +1057,14 @@
   for(const actor of [this.pet,...this.wild.filter(w=>w.alive&&this.distance(this.player,w)<22)]){
    const statuses=this.actorStatuses(actor);for(const [kind,status]of Object.entries(statuses)){
     if(!status||!Number.isFinite(status.remaining)){delete statuses[kind];continue;}status.remaining-=dt;status.tick=(status.tick??1000)-dt;
-    if(status.tick<=0){status.tick=1000;if(status.sourceFx!==undefined&&status.remaining>0&&!(kind==='slow'&&(statuses.freeze?.remaining>0||statuses.sleep?.remaining>0)))this.nativeEffect(status.sourceFx,actor);if(['burn','poison','seed'].includes(kind)){if(actor===this.pet)member.hp=Math.max(0,member.hp-3);else{this.damage(actor,Math.max(2,Math.round(actor.maxHp*.025)),kind==='burn'?'fire':kind==='seed'?'grass':'poison');if(kind==='seed'&&member.hp>0)member.hp=Math.min(100,member.hp+2);}}}
+    if(status.tick<=0){status.tick=1000;if(status.sourceFx!==undefined&&status.remaining>0&&!(kind==='slow'&&(statuses.freeze?.remaining>0||statuses.sleep?.remaining>0)))this.nativeEffect(status.sourceFx,actor);
+     if(['burn','poison','seed'].includes(kind)){
+      let dotAmount=actor===this.pet?3:Math.max(2,Math.round(actor.maxHp*.025));
+      if(Number.isFinite(status.dotBudget)){const previous=Math.min(status.dotTicks,status.dotIndex||0),next=Math.min(status.dotTicks,previous+1);dotAmount=Math.floor(status.dotBudget*next/status.dotTicks)-Math.floor(status.dotBudget*previous/status.dotTicks);status.dotIndex=next;}
+      if(actor!==this.pet&&status.dotBudget!==undefined&&this.isShiny(actor)&&(this.autoAttack||actor!==this.target))dotAmount=0;
+      if(dotAmount>0){if(actor===this.pet)member.hp=Math.max(0,member.hp-dotAmount);else{this.damage(actor,dotAmount,kind==='burn'?'fire':kind==='seed'?'grass':'poison');if(kind==='seed'&&!status.dotNoHeal&&member.hp>0)member.hp=Math.min(100,member.hp+2);}}
+     }
+    }
     if(status.remaining<=0)delete statuses[kind];
    }
    if(actor!==this.pet&&this.statusBlocked(actor)){actor.stepAt=Math.max(actor.stepAt||0,this.clock+300);if(actor.attackAt)actor.attackAt=Math.max(actor.attackAt,this.clock+300);}

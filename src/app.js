@@ -36,7 +36,7 @@ function drawCreature(position,species,label,hp,color,selected=false,id='player'
   const smooth=position.fainted?position:id==='player'?viewPlayer:motion.sample(id,position,world.clock);
   const [x,y]=screen(smooth.x,smooth.y,position.z),key=species?.outfit?.[position.dir??2];
   if(species){ctx.fillStyle='rgba(6,16,28,.25)';ctx.beginPath();ctx.ellipse(x+16,y+28,13,4,0,0,Math.PI*2);ctx.fill();}
-  if(selected){ctx.strokeStyle='#efc976';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x+16,y+16,18,0,Math.PI*2);ctx.stroke();}
+  if(selected){ctx.save();ctx.strokeStyle='rgba(230,115,125,.55)';ctx.fillStyle='rgba(245,135,145,.06)';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(x+16,y+28,17,6,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();}
   const animations=species&&D.pkmsvvSprites?.[species.id];
   const nativeLook=world.sourceVisualOutfit?.(position)||species?.sourceLook||(id==='player'?world.trainerOutfit?.():null);
   if(nativeLook&&drawNativeCreature(nativeLook,x,y,position,smooth.moving)){}else if(animations){

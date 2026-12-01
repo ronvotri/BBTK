@@ -1,0 +1,17 @@
+{
+  "scope": "Original supplemental spell/clone/passive evidence; source files read-only",
+  "files": {
+    "data/spells/scripts/Normal/charm.lua": {
+      "sha256": "8523b682d681294f36f09a18fc61657d5893723713726a145c8783c7cc1d2bbe",
+      "source": "function onCastSpell(cid, var)\nif (math.random(1,100) <=40*getChanceCast(cid, 'normal')) then\nif isNpcPoke(cid) then\n\tdoCreatureSay(getNpcMaster(cid), getPokemonName(cid)..\", Charm!\", 1)\nelse\n\tdoCreatureSay(cid, \"CHARM!\", TALKTYPE_MONSTER)\nend\nlocal function castspell(cid)\nif math.random(1, 2) == 1 then\ndoIncreasesATK(cid, 10, 1.5, 149)\nelse\ndoIncreasesDEF(cid, 10, 1.5, 149)\nend\nend\ncastspell(cid)\ndoReflect(cid, getThingPos(cid), castspell)\nend\nend"
+    },
+    "data/creaturescripts/scripts/shredder team.lua": {
+      "sha256": "de7c002d1d3609e427c0d9fa561a6aea6c5d1eab52720d6ff446c31cf96f9330",
+      "source": "function onDeath(cid)\r\nif isCreature(getPlayerStorageValue(cid, 10023)) then\r\n\tlocal master = getPlayerStorageValue(cid, 10023)\r\n\tdoPlayerSetStorageValue(master, 10023, getPlayerStorageValue(master, 10023)-1)\r\nend\r\ndoRemoveCreature(cid)\r\nreturn false\r\nend\r\n\r\nfunction onThink(cid, interval)\r\nif isCreature(getPlayerStorageValue(cid, 10023)) then\r\n\tif getCreatureSkullType(getPlayerStorageValue(cid, 10023)) ~= getCreatureSkullType(cid) then\r\n\t\tdoCreatureSetSkullType(cid, getCreatureSkullType(getPlayerStorageValue(cid, 10023)))\r\n\tend\r\nelseif not isCreature(getPlayerStorageValue(cid, 10023)) then\r\n\tdoRemoveCreature(cid)\r\nend\r\nreturn true\r\nend"
+    },
+    "data/lib/vocation.lua": {
+      "sha256": "563a8897f6f37fa81bdeed982dc9e6f6dfb6b7eade2685c6fbcc14c279c4d792",
+      "source": "local vocation = {\r\n['rock'] = {2, 19},\r\n['water'] = {3, 19},\r\n['electric'] = {4, 19},\r\n['ghost'] = {5, 19},\r\n['grass'] = {6, 19},\r\n['poison'] = {7, 19},\r\n['psychic'] = {8, 19},\r\n['fighting'] = {9, 19},\r\n['fire'] = {10, 19},\r\n['ground'] = {11, 19},\r\n['normal'] = {12, 19},\r\n['dragon'] = {13, 19},\r\n['bug'] = {14, 19},\r\n['ice'] = {15, 19},\r\n['flying'] = {16, 19},\r\n['steel'] = {17, 19},\r\n['dark'] = {18, 19},\r\n}\r\n\r\nfunction getChanceCast(cid, elemental)\r\nif isPlayer(cid) then\r\n\treturn 0\r\nend\r\n\r\nif isSleep(cid) or isFreeze(cid) or isSilence(cid) then\r\nreturn 0\r\nend\r\n\r\nif elemental == 'none' then\r\n\tif isChancePassive(cid) then\r\n\t\treturn 1.5\r\n\telse\r\n\t\treturn 1\r\n\tend\r\nelseif isImage(cid) then\r\n\treturn 0\r\nelseif isPlayer(getCreatureMaster(cid)) and isMonster(cid) then\r\n\tif getPokeMoves(getPokeName(cid, 1)) then\r\n\t\tper = 0\r\n\telseif isParalyze(cid) and math.random(1,100) <= 30 then\r\n\t\tdoSendAnimatedText(getThingPos(cid), \"MISS\", 215)\r\n\t\treturn 0\r\n\telse\r\n\t\tper = 1\r\n\tend\r\nelseif not isPlayer(getCreatureMaster(cid))  then\r\n\tper = 0.3 + getPokeLevel(cid)/200\r\nend\r\nreturn per\r\nend\r\n\r\nfunction getVocationBonus(cid, type)\r\nif isPlayer(getCreatureMaster(cid)) and isMonster(cid) then\r\nlocal vocation = getPlayerVocation(getCreatureMaster(cid))\r\nif vocation == 0 or vocation == 1 then\r\nper = 1\r\nelseif isInArray(vocation[type], vocation) then\r\nper = 1.3\r\nelse\r\nper = 1\r\nend\r\nelseif not isPlayer(cid) then\r\nper = 1\r\nelse\r\nper = 0\r\nend\r\nreturn per\r\nend"
+    }
+  }
+}

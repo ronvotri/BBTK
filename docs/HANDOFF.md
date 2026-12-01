@@ -1,4 +1,9 @@
-# BBTK web — checkpoint 0.1.32
+# BBTK web — checkpoint 0.1.33
+
+## Checkpoint0.1.33 — remaining source rules and target appearance
+
+See SOURCE-PARITY-033.md and generated/source-parity-coverage.json. Quote-aware265 named rules, all bindings mapped;89 native projectile bindings, no pending entries in the former mapping/projectile/helper inventories. Read the documented offline adapters/Charm source alternative and remaining whole-game limits before interpreting these counts. Preserve source32 invariants/save1 and the owner’s new thin translucent pale-red ground ellipse target. Asset imports remain separately traceable on feature/source-metadata-quotes. Prior32 main da998f881013af22185a865c93aaf169c1fa23fe passed PR70/main CI+deploy71 and live/save import. Check33 own CI/deploy/live verification before reporting release.
+
 
 ## Checkpoint0.1.32 — ten source skill rules
 

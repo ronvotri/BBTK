@@ -62,3 +62,5 @@
 - Map recovery/shop shortcuts find the nearest reachable service using real collision and stairs, with manual cancellation. Mark lower floors sell items; upper floors host Heather (original look160, buy pkm.lua) buying Pokémon from the player, never selling Magikarp/Eevee. Require explicit confirmation, quoted-price agreement, identity/proximity/lock/wallet checks and retain at least one party member. New source-map overlays stay web-local and must not alter original game files.
 
 - Preserve source wild level ranges/respawn RNG, quote-aware mspawn peace-list parsing and first-tick passive classification. Source catch uses discrete ball.lua rolls/exclusions, retaining the documented active-companion level adapter and offline combat budgets. Keep source179-cell block additions and four verified original gym badges; do not invent eight.
+
+- Owner correction: selected target is a flattened ground ellipse under the Pokémon, thin pale-red translucent outline (17×6 world radius, 1px world stroke), not the former upright yellow circle. Draw it before the creature art.

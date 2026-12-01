@@ -12,6 +12,12 @@
   },
   "rendered": {
     "animatedMapAndInteractiveIds": 258,
+    "staticSkillWallIds": {
+      "1497": 2128,
+      "1498": 2129,
+      "6238": 6237,
+      "6239": 6238
+    },
     "aquarium": {
       "id": 10129,
       "frames": 13
@@ -27,7 +33,7 @@
       "projectiles"
     ],
     "projectileArtEntries": 37,
-    "projectileRulesRendered": 3,
+    "projectileRulesRendered": 89,
     "imageCache": {
       "maxSheets": 64,
       "maxSheetBytes": 16777216,
@@ -646,43 +652,10 @@
     "reason": "Unreferenced native looks are inventory, not a promise of full frames imported or playable species"
   },
   "remaining": {
-    "skillRules": 32,
-    "projectileRuleTimelines": 75,
-    "helperRules": 76,
-    "pendingSkillNames": [
-      "pin missile",
-      "dark void",
-      "night daze",
-      "discharge",
-      "elemental hands",
-      "fighter spirit",
-      "rolling-kick",
-      "eruption",
-      "tri flames",
-      "giga drain",
-      "moss wall",
-      "petal dance",
-      "fissure",
-      "sand attack",
-      "frost breath",
-      "metronome",
-      "elemental punch",
-      "extreme speed",
-      "healarea",
-      "roar",
-      "round",
-      "selfdestruction",
-      "shredder team",
-      "sleep talk",
-      "spike cannon",
-      "ancient fury",
-      "charm",
-      "venoshock",
-      "acid armor",
-      "mimic wall",
-      "mirror coat",
-      "magnet bomb"
-    ],
+    "skillRules": 0,
+    "projectileRuleTimelines": 0,
+    "helperRules": 0,
+    "pendingSkillNames": [],
     "helperLookExpressions": [
       {
         "line": 776,
@@ -735,7 +708,7 @@
     ],
     "other": [
       "Original outfit recolor masks are retained separately; runtime draws base art, not reconstructed palette/addons",
-      "Native skill-specific pose/visibility helpers still need source-reviewed timing",
+      "Skill helper adapters retain documented offline caps and source-bug repairs; runtime mapping is not exact server parity",
       "Original point-light/shader/sound systems have not been ported as a complete client engine",
       "Original server Lua and unregistered species remain reference data; do not claim complete story/gameplay parity"
     ]

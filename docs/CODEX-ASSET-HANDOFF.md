@@ -1,5 +1,9 @@
 # Native asset restoration — local Codex task
 
+## Update0.1.33
+
+See [SOURCE-PARITY-033.md](SOURCE-PARITY-033.md) for the current265-rule/89-projectile binding inventory, native poses/walls, bounded helpers and explicit source/offline differences. Older pending counts below are historical. Six active/four passive and original assets remain; binding coverage is not whole-game parity or physical-phone certification.
+
 Scope: BBTK `ronvotri/BBTK`, current main. Read AGENTS.md, HANDOFF.md, CODEX-NEXT.md and ANIMATION-AUDIT.md first. **2026-12-01 ownership transition:** Codex local now owns both gameplay continuation and missing source art. This document is specifically the independent asset workstream, not a restriction on Codex gameplay work in the separate gameplay branch.
 
 ## Before starting

@@ -1,5 +1,9 @@
 # Cân bằng chơi đơn — 0.1.0
 
+## Update0.1.33
+
+See [SOURCE-PARITY-033.md](SOURCE-PARITY-033.md) for the current265-rule/89-projectile binding inventory, native poses/walls, bounded helpers and explicit source/offline differences. Older pending counts below are historical. Six active/four passive and original assets remain; binding coverage is not whole-game parity or physical-phone certification.
+
 Mỗi Pokémon tối đa sáu active + bốn passive, tổng mười. Learnset dư chỉ để tham chiếu. Active giữ original move index để cooldown save cũ không mất. Ditto dùng Transform rồi nhận đúng profile dạng mới, không cộng hai bộ passive. Tyrogue phục dựng dùng tối đa sáu chiêu cơ bản võ sĩ.
 
 Cooldown sau chuyển: damage 5–26s, control 12–26s, support 15–28s; khóa chung giữa hai cast 450ms, đổi Pokémon khóa1s. Đủ cấp mới dùng được. Ngân sách passive: charge +3% mỗi chiêu, ward5%, pressure làm chậm có hồi nội bộ8s; trần12%/15%/15%. Không có passive tự tung thêm chiêu.
