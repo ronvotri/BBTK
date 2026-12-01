@@ -23,3 +23,6 @@ Gust giữ lịch nguồn 7 ô mỗi200ms, FX171 ở ô lẻ; dùng công thức
 
 ### 0.1.12 — chuỗi hit đơn mục tiêu
 Doubleslap, Triple Kick/Punch, Fury Swipes chia một ngân sách sát thương đã cân bằng (trước bonus passive/làm tròn từng hit) thành các phần theo trọng số Lua; Meteor Mash/Super Fang dời damage đến 100/300ms. 9 chiêu còn lại có hit đầu và magic sau, magic không gây thêm damage. Một lần hồi chiêu, một lần thử status; giữ recoil của Volt Tackle. Hit trễ kiểm tra mục tiêu gốc còn sống, trong tầm và LOS, không tự chuyển mục tiêu. Không thay đổi active/passive/save. Helper gốc chưa mô phỏng đủ.
+
+### 0.1.13 — các vùng đánh theo thời gian
+18 quy tắc luồng thẳng/dải ba ô/vòng/tia tỏa sử dụng lịch và vị trí cố định từ Lua gốc. Mỗi mục tiêu được tính tối đa một hit trong cả chuỗi (tối đa8 mục tiêu) theo cân bằng Gust; flash không gây thêm damage. Giữ vị trí sống, LOS, safe/encounter/shiny/farm/auto, cooldown và save hiện tại. Không thay đổi trạng thái chính xác theo Lua helper ở đợt này.

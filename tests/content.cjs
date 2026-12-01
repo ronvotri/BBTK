@@ -85,9 +85,9 @@ const inventory=coverage.rows.map(r=>{
   for(const e of plan)assert(content.effects[e.id]&&!captureIds.has(e.id),r.name+' unsafe FX');
   if(!manual){enemyWorld.nativeEffects=[];enemyWorld.playMoveEffect(m,victim,caster);assert.deepEqual(enemyWorld.nativeEffects.map(e=>({id:e.id,x:e.x,y:e.y,z:e.z})),plan.map(({delay,...e})=>e),r.name);}
  }
- return {...r,kind,active:allProfileMoves.has(r.name),learnset:allLearnset.has(r.name),projectilePending:manual?spec?.projectile!==undefined:!!r.plan?.projectiles.length,helperPending:!!(manual?spec?.helpers?.length:r.plan?.helpers.length),timedDamage:!!(spec?.timed||spec?.sequence?.some(p=>p.kind==='hit'&&p.delay>0)),timedVisual:!!spec?.sequence?.some(p=>p.kind==='flash'&&p.delay>0)};
+ return {...r,kind,active:allProfileMoves.has(r.name),learnset:allLearnset.has(r.name),projectilePending:manual?spec?.projectile!==undefined:!!r.plan?.projectiles.length,helperPending:!!(manual?spec?.helpers?.length:r.plan?.helpers.length),timedDamage:!!(spec?.timed||spec?.sequence?.some(p=>p.kind==='hit'&&p.delay>0)),timedArea:!!spec?.timed,timedVisual:!!spec?.sequence?.some(p=>p.kind==='flash'&&p.delay>0)};
 });
-const counts={sourceBlocks:coverage.sourceBlocks,rules:inventory.length,manual:inventory.filter(r=>r.kind==='manual-reviewed').length,direct:compiledRows.filter(r=>!r.plan.area).length,area:areaRows.length,geometry:inventory.filter(r=>BBTKBalance.sourceSpec(sampleMove(r.name))?.area).length,timedDamage:inventory.filter(r=>r.timedDamage).length,timedVisual:inventory.filter(r=>r.timedVisual).length,pending:inventory.filter(r=>r.kind==='pending').length,activeNames:allProfileMoves.size,learnsetNames:allLearnset.size,activeCovered:inventory.filter(r=>r.active&&r.kind!=='pending').length,projectilePending:inventory.filter(r=>r.projectilePending).length,helperPending:inventory.filter(r=>r.helperPending).length};
+const counts={sourceBlocks:coverage.sourceBlocks,rules:inventory.length,manual:inventory.filter(r=>r.kind==='manual-reviewed').length,direct:compiledRows.filter(r=>!r.plan.area).length,area:areaRows.length,geometry:inventory.filter(r=>BBTKBalance.sourceSpec(sampleMove(r.name))?.area).length,timedDamage:inventory.filter(r=>r.timedDamage).length,timedArea:inventory.filter(r=>r.timedArea).length,timedVisual:inventory.filter(r=>r.timedVisual).length,pending:inventory.filter(r=>r.kind==='pending').length,activeNames:allProfileMoves.size,learnsetNames:allLearnset.size,activeCovered:inventory.filter(r=>r.active&&r.kind!=='pending').length,projectilePending:inventory.filter(r=>r.projectilePending).length,helperPending:inventory.filter(r=>r.helperPending).length};
 const reasons={};for(const r of inventory)if(r.kind==='pending')reasons[r.reason]=(reasons[r.reason]||0)+1;
 const reportDir=path.resolve(__dirname,'../test-results');fs.mkdirSync(reportDir,{recursive:true});fs.writeFileSync(path.join(reportDir,'move-visual-coverage.json'),JSON.stringify({counts,reasons,rows:inventory},null,2));
 console.log('MOVE_VISUAL_COVERAGE '+JSON.stringify({counts,reasons,additional:compiledRows.filter(r=>!r.plan.area).map(r=>r.name),areaNames:areaRows.map(r=>r.name)}));
@@ -201,6 +201,101 @@ for(const cancel of ['recall','replace','floor','auto-stop','shiny']){
 }
 {const {w,primary,move}=sequenceFixture('Doubleslap','normal');primary.dir=3;const hp=w.team[0].hp,budget=w.incomingDamage(4+primary.level*.065,false,'normal'),parts=BBTKBalance.splitDamageBudget(budget,[3,3]);assert(w.startTimedMove(move,primary,w.pet));assert.equal(w.team[0].hp,hp-parts[0]);w.tick(200);assert.equal(w.team[0].hp,hp-budget);}
 console.log('PASS 15 reviewed target timelines; '+activeSequenceTests+' real active-slot casts; weighted damage budget, delayed FX, target identity, cancellation, wild damage and one cooldown');
+// Fixed launch-position timed area plans, checked against packed source loops.
+const areaCases=[
+ ['Dark Pulse',7,200,1,null,178,2],['Stickmerang',7,200,1,null,157,2],['Energy Ball',7,150,1,null,189,2],
+ ['Skull Bash',7,200,1,null,154,2],['Psyshock',7,150,1,198,null,1],['Toxic',5,175,1,161,null,1],
+ ['Water Pulse',7,200,1,166,174,2],
+ ['Fury',7,150,3,null,[105,106,103,104],2,true],['Fire Blast',6,200,3,163,[37,38,39,40],1],
+ ['Air Cutter',6,250,3,null,[91,92,93,94],1,true],['Bulldoze',6,250,3,null,[45,46,47,48],1,true],
+ ['Ancient Power',6,200,3,134,32,1],['Sludge Wave',6,200,3,161,null,1],
+ ['Muddy Water',6,200,3,144,[33,34,35,36],1,false,true]
+];
+for(const [name,count,interval,width,areaFX,flashFX,every,offset=false,each=false]of areaCases){
+ const lua=block(name),move=sampleMove(name);
+ assert(lua.includes('for i = 1, '+count+' do')&&lua.includes('i*'+interval+'-'+interval),name+' source loop');
+ assert(lua.includes(width===3?'{{1, 3, 1}}':'{{3}}'),name+' source geometry');
+ if(areaFX!==null)assert(lua.includes(', '+areaFX+', '),name+' area magic');
+ for(const id of Array.isArray(flashFX)?flashFX:flashFX===null?[]:[flashFX])assert(lua.includes(', '+id+')')||lua.includes(', '+id+', '),name+' flash ID');
+ if(every===2)assert(lua.includes('isOddNumber(i)'),name+' odd-only source flash');
+ for(const [dir,[dx,dy]]of [[0,-1],[1,0],[0,1],[-1,0]].entries()){
+  const plan=BBTKBalance.sourceTimedPlan(move,{...caster,dir}),damage=plan.filter(e=>e.kind!=='flash'),flashes=plan.filter(e=>e.kind==='flash'),[lx,ly]=dx===0?[1,0]:[0,1];
+  assert.equal(damage.length,count*width,name+' cells');
+  assert.equal(flashes.length,flashFX===null?0:Math.ceil(count/every)*(each?width:1),name+' flashes');
+  for(let i=1;i<=count;i++){
+   const time=(i-1)*interval,x=12+dx*i,y=10+dy*i;
+   assert.deepEqual(damage.filter(e=>e.delay===time).map(e=>[e.x,e.y,e.effect]),(width===3?[-1,0,1]:[0]).map(k=>[x+lx*k,y+ly*k,areaFX]),name+' direction '+dir);
+   const art=Array.isArray(flashFX)?flashFX[dir]:flashFX;
+   const expected=art!==null&&(i-1)%every===0?(each?[-1,0,1].map(k=>[x+lx*k,y+ly*k,art]):[[x+(offset?lx:0),y+(offset?ly:0),art]]):[];
+   assert.deepEqual(flashes.filter(e=>e.delay===time).map(e=>[e.x,e.y,e.effect]),expected,name+' flash anchor');
+  }
+ }
+}
+for(const [name,interval,id]of [['Dark Wheel',80,113],['Flame Wheel',100,164]]){
+ const lua=block(name),plan=BBTKBalance.sourceTimedPlan(sampleMove(name),caster);
+ const expected=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]];
+ assert.deepEqual(plan.map(p=>[p.x-12,p.y-10,p.delay,p.effect]),expected.map(([x,y],i)=>[x,y,i*interval,id]));
+ assert(lua.includes(', '+id+', ')&&lua.includes('addEvent(doDamage, '+7*interval+','));
+}
+for(const [name,count,diagonals,id]of [['Crunch',3,2,132],['Venom Gale',6,5,131]]){
+ const lua=block(name),plan=BBTKBalance.sourceTimedPlan(sampleMove(name),caster);
+ assert(lua.includes('for i = 1, '+count+' do')&&lua.includes('for z = 1, '+diagonals+' do')&&lua.includes('i*250-250')&&lua.includes('z*250'));
+ assert.equal(plan.length,4*(count+diagonals));assert(plan.every(p=>p.effect===id));
+ for(const p of plan){const x=Math.abs(p.x-12),y=Math.abs(p.y-10);assert(x===0||y===0||x===y);assert.equal(p.delay,(Math.max(x,y)-(x&&y?0:1))*250);}
+}
+for(const name of [...areaCases.map(c=>c[0]),'Dark Wheel','Flame Wheel','Crunch','Venom Gale']){
+ const move=sampleMove(name);for(let dir=0;dir<4;dir++)for(const p of BBTKBalance.sourceTimedPlan(move,{...caster,dir})){
+  for(const id of [p.effect,p.impact])if(id!==null&&id!==undefined)assert(content.effects[id]&&!captureIds.has(id),name+' safe FX '+id);
+ }
+}
+// Actual runtime: a three-wide wave hits side cells at the source cadence;
+// visual-only anchors cannot add damage or double-hit. Freeze unrelated AI.
+{
+ const {w,primary,nearby}=sequenceFixture('Fire Blast','fire'),move={...sampleMove('Fire Blast'),type:'fire',kind:'damage',distance:4,target:false};
+ nearby.x=14;nearby.y=11;const extra=w.spawnLocal('rattata',20,{x:14,y:12,z:7},{peaceful:true});assert(extra);Object.assign(extra,{hp:1000,maxHp:1000,stepAt:Infinity,wanderAt:Infinity,nextSkillAt:Infinity,attackAt:0});
+ assert(w.sourceCastPosition(move,w.pet,primary));assert(!w.sourceCastPosition(move,w.pet,extra));
+ assert(w.startTimedMove(move,w.pet,primary));assert(primary.hp<1000);const hp=primary.hp;
+ assert.equal(nearby.hp,1000);w.tick(199);assert.equal(nearby.hp,1000);w.tick(1);assert(nearby.hp<1000);assert.equal(extra.hp,1000);
+ assert(w.nativeEffects.some(e=>e.id===38&&e.x===14&&e.y===10));
+ primary.x=15;w.tick(200);assert.equal(primary.hp,hp,'one hit per sweep even if running ahead');
+ assert(!w.nativeEffects.some(e=>captureIds.has(e.id)));
+}
+{
+ const {w,primary,nearby}=sequenceFixture('Dark Wheel','dark'),move={...sampleMove('Dark Wheel'),type:'dark',kind:'damage',distance:1};
+ nearby.x=13;nearby.y=11;assert(w.startTimedMove(move,w.pet,primary));assert(primary.hp<1000);assert.equal(nearby.hp,1000);
+ w.tick(79);assert.equal(nearby.hp,1000);w.tick(1);assert(nearby.hp<1000);
+}
+{
+ const {w,primary}=sequenceFixture('Water Pulse','water'),move={...sampleMove('Water Pulse'),type:'water',kind:'damage',distance:4};
+ assert(w.startTimedMove(move,w.pet,primary));assert(w.nativeEffects.some(e=>e.id===174&&e.x===13&&e.y===10));assert(w.nativeEffects.some(e=>e.id===166&&e.x===13&&e.y===10));
+}
+// Directional sprite offset is a flash only, even if an enemy is on that
+// position. Check the actual pulse handler on an otherwise valid victim.
+{
+ const {w,primary}=sequenceFixture('Air Cutter','flying'),move={...sampleMove('Air Cutter'),type:'flying',kind:'damage',distance:4};
+ const old=primary.hp;w.runTimedPulse({move,origin:{...caster},companion:true,primary,hit:new Set(),targetGym:false,targetArena:false,targetCampaign:false},{kind:'flash',effect:92,x:primary.x,y:primary.y,z:7,delay:0});
+ assert.equal(primary.hp,old);assert(w.nativeEffects.some(e=>e.id===92));
+}
+// Exercise every newly reviewed area rule which is actually assigned to an active slot.
+const areaBatch=[...areaCases.map(c=>c[0]),'Dark Wheel','Flame Wheel','Crunch','Venom Gale'];let realAreaCasts=0;
+for(const name of areaBatch){
+ const {w,primary,move,slot}=sequenceFixture(name,'normal');if(slot<0)continue;
+ const plan=BBTKBalance.sourceTimedPlan(move,w.pet,primary),last=Math.max(...plan.map(p=>p.delay));
+ assert(w.cast(slot),name+' active cast');realAreaCasts++;assert(w.cooldownLeft(slot)>0);
+ for(let t=0;t<last;){const dt=Math.min(200,last-t);w.tick(dt);t+=dt;}
+ assert(primary.hp<1000,name+' real damage');assert.equal(w._timedMoves.length,0,name+' completed');assert.equal(w.cooldownLeft(slot),move.cd*1000-last,name+' single cooldown');
+}
+assert.equal(realAreaCasts,8,'active profile count from coverage report');
+// Wild Fire Blast: the pet starts outside the first band and receives its
+// actual hit at the next source pulse; no extra hits while moving with wave.
+{
+ const {w,primary}=sequenceFixture('Fire Blast','fire'),move={...sampleMove('Fire Blast'),type:'fire',kind:'damage',distance:4};
+ primary.dir=3;w.pet={x:11,y:11,z:7,dir:1};const hp=w.team[0].hp;
+ assert(w.startTimedMove(move,primary,w.pet));assert.equal(w.team[0].hp,hp);
+ w.tick(199);assert.equal(w.team[0].hp,hp);w.tick(1);assert(w.team[0].hp<hp);const after=w.team[0].hp;
+ w.pet.x=10;w.tick(200);assert.equal(w.team[0].hp,after);
+}
+console.log('PASS 18 additional fixed-origin source timed areas, '+realAreaCasts+' real active-slot casts, four directions, cell/flash separation, ring/ray timing, safe FX and wild damage');
 const reservedCandidates=Object.entries(content.moves).filter(([,rule])=>rule.effects.some(id=>captureIds.has(Number(id)))).map(([name,rule])=>({name,excluded:rule.effects.filter(id=>captureIds.has(Number(id)))}));
 console.log('Capture-only FX IDs: '+JSON.stringify([...captureIds].sort((a,b)=>a-b))+'; source Absorb IDs: '+JSON.stringify(content.moves.absorb?.effects||[])+'; moves with excluded candidates: '+reservedCandidates.length);
 for(const id of [2147,2642,2645,2146,2644,12645,12646])for(const success of (id===12646?[true]:[true,false])){const c=fixture();const target=c.wild[0];c.addItem(id,1);const count=c.itemCount(id);c.damage(target,999);c.selectTarget(target.id);assert.strictEqual(c.catchTarget(()=>success?0:1,id),success);assert.equal(c.itemCount(id),count-1);assert.equal(c.captureEffects.length,1);assert.equal(c.captureEffects[0].ballId,id);assert.equal(c.captureEffects[0].success,success);assert((c.nativeEffects||[]).every(e=>!captureIds.has(e.id)));}

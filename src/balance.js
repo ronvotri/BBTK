@@ -25,6 +25,12 @@
  const hit=(delay,effect,weight)=>({delay,effect,weight,kind:'hit'});
  const flash=(delay,effect,anchor='target',dx=0,dy=0)=>({delay,effect,anchor,dx,dy,kind:'flash'});
  const sequence=(events,extra={})=>({single:true,sequence:events,...extra});
+ // Fixed launch-origin area patterns reviewed against literal source loops.
+ // areaEffect hits every cell; impact is the separate elemental helper on a
+ // creature only; flash is visual-only and may have a source anchor offset.
+ const line=(count,interval,areaEffect=null,flash=null,extra={})=>({timed:{pattern:'line',count,interval,areaEffect,flash,...extra}});
+ const ring=(interval,areaEffect,helpers=[])=>({timed:{pattern:'ring',interval,areaEffect},helpers});
+ const rays=(count,diagonals,interval,areaEffect)=>({timed:{pattern:'rays',count,diagonals,interval,areaEffect}});
  const reviewedFX=Object.freeze({
   thundershock:{target:125,projectile:33,single:true},
   quickattack:{target:153,single:true},tackle:{target:153,single:true},irontail:{target:118,single:true},
@@ -49,17 +55,71 @@
   superfang:sequence([flash(0,129,'caster',0,1),hit(300,131,15)],{helpers:['doScare']}),
   triplekick:sequence([hit(0,121,4),hit(150,null,3),hit(300,null,2)]),
   triplepunch:sequence([hit(0,121,3),hit(150,null,3),hit(300,null,3)]),
-  furyswipes:sequence([hit(0,122,6),hit(500,122,6)])
+  furyswipes:sequence([hit(0,122,6),hit(500,122,6)]),
+  darkpulse:{...line(7,200,null,178,{flashEvery:2}),helpers:['doConfusionArea']},
+  stickmerang:line(7,200,null,157,{flashEvery:2}),
+  energyball:line(7,150,null,189,{flashEvery:2,impact:175}),
+  skullbash:line(7,200,null,154,{flashEvery:2}),
+  psyshock:line(7,150,198),
+  toxic:{...line(5,175,161,null,{impact:143}),helpers:['doPoisonArea']},
+  waterpulse:{...line(7,200,166,174,{flashEvery:2,impact:174}),helpers:['doConfusionArea']},
+  darkwheel:ring(80,113),flamewheel:ring(100,164,['doFireArea']),
+  crunch:rays(3,2,250,132),
+  venomgale:{timed:{pattern:'rays',count:6,diagonals:5,interval:250,areaEffect:131,impact:143}},
+  fury:line(7,150,null,[105,106,103,104],{width:3,flashEvery:2,flashOffset:true}),
+  fireblast:{...line(6,200,163,[37,38,39,40],{width:3}),helpers:['doFireArea']},
+  aircutter:line(6,250,null,[91,92,93,94],{width:3,flashOffset:true}),
+  bulldoze:line(6,250,null,[45,46,47,48],{width:3,flashOffset:true}),
+  ancientpower:line(6,200,134,32,{width:3,impact:172}),
+  sludgewave:{...line(6,200,161,null,{width:3,impact:143}),helpers:['doFireArea']},
+  muddywater:{...line(6,200,144,[33,34,35,36],{width:3,flashEach:true,impact:174}),helpers:['doSlowArea']}
  });
  const sourceSpec=move=>move?.originalRule&&typeof move.move==='string'?reviewedFX[norm(move.move)]||root.BBTKContent.sourceVisualForRule(move.originalRule):null;
  function facingFor(caster,target){const dx=target.x-caster.x,dy=target.y-caster.y;return dx||dy?(Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0)):(caster.dir??2);}
  function sourceAreaCells(move,caster,target=null){const area=sourceSpec(move)?.area;if(!area)return null;const dir=target?facingFor(caster,target):caster.dir??2;return root.BBTKContent.areaOffsets(area.matrix,area.directional,dir).map(([dx,dy])=>({x:caster.x+dx,y:caster.y+dy,z:caster.z}));}
+ const timedOffsetCache=new WeakMap();
+ function timedOffsets(spec,dir){
+  let cache=timedOffsetCache.get(spec);if(!cache){cache=new Map();timedOffsetCache.set(spec,cache);}
+  if(cache.has(dir))return cache.get(dir);
+  const t=spec.timed,[dx,dy]=[[0,-1],[1,0],[0,1],[-1,0]][dir]||[0,1],events=[];
+  if(!t.pattern){
+   // Keep the original Gust plan unchanged.
+   for(let i=0;i<t.count;i++)events.push({x:dx*(i+1),y:dy*(i+1),delay:i*t.interval,effect:i%t.visualEvery===0?spec.sweep:null});
+  }else{
+   const cell=(x,y,delay)=>events.push({x,y,delay,effect:t.areaEffect??null,impact:t.impact??null});
+   const flash=(x,y,delay,id)=>{if(id!==null&&id!==undefined)events.push({x,y,delay,effect:id,kind:'flash'});};
+   if(t.pattern==='line'){
+    const art=Array.isArray(t.flash)?t.flash[dir]:t.flash;
+    const lateral=dx===0?[1,0]:[0,1],offset=t.flashOffset?lateral:[0,0];
+    for(let i=1;i<=t.count;i++){
+     const x=dx*i,y=dy*i,delay=(i-1)*t.interval,show=(i-1)%(t.flashEvery||1)===0;
+     const span=t.width===3?[-1,0,1]:[0];
+     if(show&&!t.flashEach)flash(x+offset[0],y+offset[1],delay,art);
+     for(const side of span){
+      const px=x+lateral[0]*side,py=y+lateral[1]*side;
+      if(show&&t.flashEach)flash(px,py,delay,art);
+      cell(px,py,delay);
+     }
+    }
+   }else if(t.pattern==='ring'){
+    [[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]].forEach(([x,y],i)=>cell(x,y,i*t.interval));
+   }else if(t.pattern==='rays'){
+    for(let i=1;i<=t.count;i++)for(const [x,y]of [[0,-i],[0,i],[-i,0],[i,0]])cell(x,y,(i-1)*t.interval);
+    for(let i=1;i<=t.diagonals;i++)for(const [x,y]of [[-i,-i],[-i,i],[i,-i],[i,i]])cell(x,y,i*t.interval);
+   }
+  }
+  events.sort((a,b)=>a.delay-b.delay);cache.set(dir,events);return events;
+ }
  function sourceTimedPlan(move,caster,target=null){
   const r=sourceSpec(move);if(!r?.timed)return null;
-  const dir=target?facingFor(caster,target):caster.dir??2,[dx,dy]=[[0,-1],[1,0],[0,1],[-1,0]][dir]||[0,1];
-  return Array.from({length:r.timed.count},(_,i)=>({x:caster.x+dx*(i+1),y:caster.y+dy*(i+1),z:caster.z,delay:i*r.timed.interval,effect:i%r.timed.visualEvery===0?r.sweep:null}));
+  const dir=target?facingFor(caster,target):caster.dir??2;
+  return timedOffsets(r,dir).map(p=>({...p,x:caster.x+p.x,y:caster.y+p.y,z:caster.z}));
  }
- W.prototype.sourceCastPosition=function(move,caster,target){const cells=sourceAreaCells(move,caster,target)||sourceTimedPlan(move,caster,target);return !cells||cells.some(p=>p.x===target.x&&p.y===target.y&&p.z===target.z);};
+ W.prototype.sourceCastPosition=function(move,caster,target){
+  const spec=sourceSpec(move);
+  if(spec?.timed)return caster.z===target.z&&timedOffsets(spec,facingFor(caster,target)).some(p=>p.kind!=='flash'&&p.x===target.x-caster.x&&p.y===target.y-caster.y);
+  const cells=sourceAreaCells(move,caster,target);return !cells||cells.some(p=>p.x===target.x&&p.y===target.y&&p.z===target.z);
+ };
  // Keep explicit getThingPos(...) flashes at their launch snapshot. Delayed
  // doDamageElementTarget references the same living target, not a fixed cell.
  function sourceTargetPlan(move,caster,target){
@@ -87,7 +147,7 @@
   return []; // String Shot only has a distance shoot; projectile art not yet imported.
  }
  W.prototype.moveEffectIds=function(move){
-  const r=sourceSpec(move),ids=r?[r.target,r.caster,r.sweep,r.area?.effect,r.area?.impact,...(r.sequence||[]).map(e=>e.effect),...(r.events||[]).map(e=>e.id),...(r.directions||[]).map(d=>d[0])].filter(id=>id!==undefined&&id!==null):[move.originalRule?.effects?.find(id=>this.data.content?.effects?.[id]&&!this.isCaptureEffect(id))];
+  const r=sourceSpec(move),ids=r?[r.target,r.caster,r.sweep,r.area?.effect,r.area?.impact,r.timed?.areaEffect,r.timed?.impact,...(Array.isArray(r.timed?.flash)?r.timed.flash:[r.timed?.flash]),...(r.sequence||[]).map(e=>e.effect),...(r.events||[]).map(e=>e.id),...(r.directions||[]).map(d=>d[0])].filter(id=>id!==undefined&&id!==null):[move.originalRule?.effects?.find(id=>this.data.content?.effects?.[id]&&!this.isCaptureEffect(id))];
   return [...new Set(ids)].filter(id=>id!==undefined&&this.data.content?.effects?.[id]&&!this.isCaptureEffect(id));
  };
  W.prototype.moveEffectId=function(move){return this.moveEffectIds(move)[0]??null;};
@@ -158,16 +218,18 @@
   // line-of-sight/safe-zone guards even though the original Lua area helper did
   // not enforce them. Each actor receives at most one impact per cast.
   if(this.distance(this.player,p)>12||this.safe(p)||!this.lineOfSight(e.origin,p))return;
-  let fx=null;if(p.effect!==null){const meta=this.data.content.effects[p.effect];if(meta&&this.nativeEffect(p.effect,p,clamp(meta.frames*75,150,4000)))fx=p.effect;}
+  let fx=this.sequenceEffect(p.effect,p);
+  if(p.kind==='flash')return; // Visual-only source anchors must never hit creatures.
   if(e.companion){
    for(const w of this.wild){
     if(e.hit.size>=8)break;
     if(!w.alive||e.hit.has(w)||w.x!==p.x||w.y!==p.y||w.z!==p.z||this.safe(w)||(!e.auto&&w===e.primary?false:this.isShiny(w))||!!w.gym!==e.targetGym||!!w.arena!==e.targetArena||!!w.campaign!==e.targetCampaign||e.farm&&this.inFarmView&&!this.inFarmView(w))continue;
     e.hit.add(w);const previousEffects=this.effects.length;this.hitBalancedMove(e.move,w,w===e.primary);
-    if(fx!==null)for(const effect of this.effects.slice(previousEffects))effect.nativeId=fx;
+    const impact=p.impact===undefined||p.impact===fx?null:this.sequenceEffect(p.impact,w),shown=impact??fx;
+    if(shown!==null)for(const effect of this.effects.slice(previousEffects))effect.nativeId=shown;
    }
   }else if(!e.hit.has(this.pet)&&this.pet.x===p.x&&this.pet.y===p.y&&this.pet.z===p.z){
-   e.hit.add(this.pet);const statuses=this.actorStatuses(e.caster),weak=['weaken','blind','confusion'].some(k=>statuses[k]?.remaining>0)?.75:1;
+   e.hit.add(this.pet);if(p.impact!==undefined&&p.impact!==fx)this.sequenceEffect(p.impact,this.pet);const statuses=this.actorStatuses(e.caster),weak=['weaken','blind','confusion'].some(k=>statuses[k]?.remaining>0)?.75:1;
    const hit=this.incomingDamage((4+(e.caster.level||1)*.065)*weak,(e.move.distance||1)>1,e.move.type);
    this.team[this.active].hp=Math.max(0,this.team[this.active].hp-hit);if(hit>0)this.markHurt(this.pet,350);
    const rule=recipe(e.move);if(rule.status&&this.random()<.15)this.applyStatus(this.pet,rule.status,2500);
@@ -219,7 +281,7 @@
   this.pendingCast=null;this.castReadyAt=this.clock+450;this.cooldowns[index]=this.clock+(move.cd||10)*1000;this.beginActorAction(this.pet,move,650,target);
   if(move.kind==='transform'){this.transform=target.name;this.cooldowns=this.combatBank();this.nativeEffect(199,this.pet);this.message('Ditto biến hình thành '+this.form().name+'.');return true;}
   const source=sourceSpec(move);
-  if(source?.timed||source?.sequence){this.startTimedMove(move,this.pet,target);this.message(move.move+(source.timed?' · luồng gió lan theo hướng thi triển.':' · thi triển theo nhịp đòn.'));return true;}
+  if(source?.timed||source?.sequence){this.startTimedMove(move,this.pet,target);this.message(move.move+(source.timed?' · tấn công theo vùng và nhịp chiêu.':' · thi triển theo nhịp đòn.'));return true;}
   const rule=move.balance||recipe(move),reviewed=sourceSpec(move),areaCells=sourceAreaCells(move,this.pet),targets=[target,...((areaCells||rule.aoe&&!reviewed?.single)?this.wild.filter(w=>w!==target&&w.alive&&w.z===target.z&&!this.safe(w)&&!this.isShiny(w)&&!!w.gym===!!target.gym&&!!w.arena===!!target.arena&&!!w.campaign===!!target.campaign&&this.lineOfSight(this.pet,w)&&(areaCells?areaCells.some(p=>p.x===w.x&&p.y===w.y):this.distance(w,target)<=1)&&(!this._farmSelectedId||!this.inFarmView||this.inFarmView(w))):[])].slice(0,8);let inflicted=0;
   const castFX=reviewed?this.playMoveEffect(move,target,this.pet):null;
   for(const [i,opponent]of targets.entries()){

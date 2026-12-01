@@ -1,6 +1,12 @@
-# Bửu Bối Thần Kỳ — Web offline 0.1.12
+# Bửu Bối Thần Kỳ — Web offline 0.1.13
 
 Chơi tại https://bbtk-web.pages.dev/. Bản chơi đơn xử lý hoàn toàn trong trình duyệt, không cần server game hoặc tài khoản. Sau lần tải đầu, website lưu bộ game để mở lại khi mất mạng; bản ZIP cũng mở bằng `index.html`. Save v1 và file JSON cũ tiếp tục dùng được.
+
+## Bản 0.1.13 — luồng đánh và vùng nhiều đợt
+
+- Thêm 18 quy tắc đã đối chiếu từ Lua: Dark Pulse, Stickmerang, Energy Ball, Skull Bash, Psyshock, Toxic, Water Pulse; Dark Wheel, Flame Wheel; Crunch, Venom Gale; Fury, Fire Blast, Air Cutter, Bulldoze, Ancient Power, Sludge Wave, Muddy Water.
+- Khôi phục lịch từng ô, dải rộng ba ô, vòng xoay tám ô và các tia tỏa quanh caster theo nguồn. Hiệu ứng riêng ở vị trí lệch chỉ là hình ảnh, không thêm sát thương; hiệu ứng vùng và impact trúng đích tách biệt. Tính ô tương đối được cache cho bốn hướng, dùng chung khi tìm vị trí thi triển và khi chạy timeline.
+- Giữ nguyên cân bằng offline của Gust: mỗi đối thủ tối đa một hit/chuỗi, tối đa tám mục tiêu, vị trí phát cố định, kiểm tra vị trí sống ở mỗi mốc, LOS/khu an toàn/Shiny/encounter/auto. Không nhân sát thương theo số ô. Helper status gốc, chiêu có tâm chạy theo caster hoặc nhiều nhánh đặc biệt và projectile chưa hoàn chỉnh. Không đổi ảnh loading, save hoặc số active/passive.
 
 ## Bản 0.1.12 — nhịp đánh nhiều hit và hiệu ứng trễ
 

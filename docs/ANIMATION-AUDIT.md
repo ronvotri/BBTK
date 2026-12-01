@@ -72,3 +72,30 @@ Source: packed actions/scripts/moves.lua, CI #25 SOURCE_TIMED_SAMPLE. Fifteen re
 | Fury Swipes |2165–2175|0:122,6; 500:122,6|—|
 
 Damage events use exact reviewed timing and original target identity. Extra magic events retain cast-coordinate snapshot and do not create damage. Delayed target hits validate current range, LOS, floor, safe area, encounter, live target and caster; no retarget. Split one offline-balanced budget per cast by relative base weights, not original server formulas; passive rounding per hit; status rolled once, exact helper behavior remains pending. One cooldown and transient bounded queue. Gust remains a separate fixed-cell sweep. No projectile sheets imported in this pass.
+
+## 0.1.13 — fixed-origin timed area batch
+
+Evidence: packed moves.lua from CI #30 artifact source-delayed-moves.txt and lib/doDamageElement.lua in CI log. All below use launch-position snapshot in source; direction and geometry are captured at cast. "Flash" is visual-only, separate from area damage art. For wide lines, +1 perpendicular sprite anchor means +x for N/S and +y for E/W. Element helper impact only on hit, not every tile.
+
+| Move | Lua lines | Shape/cadence | Area magic / additional flash / impact |
+|---|---:|---|---|
+| Dark Pulse |557–583|7 cells, 200ms|none /178 odd cells /none|
+| Stickmerang |1235–1258|7 cells, 200ms|none /157 odd /none|
+| Energy Ball |1579–1603|7 cells, 150ms|none /189 odd /175|
+| Skull Bash |2433–2456|7 cells, 200ms|none /154 odd /none|
+| Psyshock |2924–2944|7 cells, 150ms|198 /none /none|
+| Toxic |2707–2728|5 cells, 175ms|161 /none /143|
+| Water Pulse |3333–3359|7 cells, 200ms|166 /174 odd /174|
+| Dark Wheel |595–612|8-cell clockwise ring from east, 80ms|113 /none /none|
+| Flame Wheel |1058–1076|8-cell clockwise ring from east, 100ms|164 /none /none|
+| Crunch |536–557|cardinal 3, diagonal 2, 250ms|132 /none /none|
+| Venom Gale |2814–2836|cardinal 6, diagonal 5, 250ms|131 /none /143|
+| Fury |478–502|7 bands of 3 cells,150ms|none /105,106,103,104 odd, offset /none|
+| Fire Blast |1002–1025|6 bands of 3,200ms|163 /37,38,39,40 center /none|
+| Air Cutter |1300–1322|6 bands of 3,250ms|none /91,92,93,94 offset /none|
+| Bulldoze |1626–1648|6 bands of 3,250ms|none /45,46,47,48 offset /none|
+| Ancient Power |3138–3161|6 bands of 3,200ms|134 /32 center /172|
+| Sludge Wave |2669–2691|6 bands of 3,200ms|161 /none /143|
+| Muddy Water |3270–3293|6 bands of 3,200ms|144 /33,34,35,36 each cell /174|
+
+Cardinal rays start at distance1/time0, diagonals distance1/time250. Ring and rays independent of facing. Area schedules use exact reviewed literals, no arbitrary Lua execution. One hit per target per sequence and max8 are deliberate offline balance restrictions, not source repeated-hit parity. Source status helpers remain approximated by existing balanced recipe. Air Cutter source literal 'fly' is not a supported type; preserve actual catalog move type. Other timeline types and native projectiles still pending. Report counts based on CI.

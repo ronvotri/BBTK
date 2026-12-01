@@ -18,7 +18,7 @@ async function checkGameUpdate(){
  try{
   updateRegistration=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
   updateRegistration.addEventListener('updatefound',()=>{const worker=updateRegistration.installing;worker?.addEventListener('statechange',()=>{if(worker.state==='installed')offerUpdate();});});
-  await updateRegistration.update();offerUpdate();if(!updateRegistration.waiting)$('updateStatus').textContent='Đang dùng BBTK v0.1.12. Bản offline mới sẽ sẵn sàng sau khi tải dữ liệu xong.';
+  await updateRegistration.update();offerUpdate();if(!updateRegistration.waiting)$('updateStatus').textContent='Đang dùng BBTK v0.1.13. Bản offline mới sẽ sẵn sàng sau khi tải dữ liệu xong.';
  }catch{$('updateStatus').textContent='Chưa kiểm tra cập nhật được. Bạn vẫn có thể tiếp tục chơi.';}
 }
 $('updateButton').onclick=async()=>{if(updateRegistration?.waiting){save();reloadingUpdate=true;updateRegistration.waiting.postMessage({type:'SKIP_WAITING'});}else await checkGameUpdate();};

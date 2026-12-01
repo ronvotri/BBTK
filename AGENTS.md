@@ -51,3 +51,5 @@
 - Official loading art supplied by owner: assets/bbtk-loading.webp. Preserve full 16:9 artwork and embedded Vietnamese title/credit. No added progress bar or fake delay; display during startup, remove when first game frame ready. Use content-hash + offline precache; do not crop on portrait or block startup if splash fails.
 
 - For reviewed target timelines, separate explicit position-snapshot magic from real delayed target hits. Split one balanced damage budget by source weights (existing passive rounding per impact), roll status once and spend cooldown once; revalidate original target and caster, never retarget or reward a KO twice. Keep Gust cell sweep independent; retain reserved capture guard and report missing projectile/helper art/logic.
+
+- Fixed-origin timed area plans: cache relative geometry by reviewed rule and direction; sourceCastPosition must ignore visual-only offsets. Distinguish tile magic, visual-only flash and hit-only elemental impact. Keep one hit/creature/max8 per sweep, bounded scheduler and existing safeguards; do not count source status/helper behavior or conditional species branches as restored unless implemented/tested.
