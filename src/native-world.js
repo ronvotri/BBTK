@@ -3,7 +3,7 @@
  'use strict';
  const mod=(v,n)=>((Math.trunc(v||0)%n)+n)%n;
  function install(data,packs,policy){
-  data.nativeWorld={items:packs.items?.entries||{},outfits:packs.outfits?.entries||{},policy};return data.nativeWorld;
+  data.nativeWorld={projectiles:packs.projectiles?.entries||{},items:packs.items?.entries||{},outfits:packs.outfits?.entries||{},policy};return data.nativeWorld;
  }
  function rect(meta,frame,x=0,y=0,z=0){
   const [px,py,pz]=meta.patterns;return {sx:(mod(frame,meta.frames)*px+mod(x,px))*meta.w,sy:(mod(z,pz)*py+mod(y,py))*meta.h,w:meta.w,h:meta.h,frame:mod(frame,meta.frames),x:mod(x,px),y:mod(y,py),z:mod(z,pz)};

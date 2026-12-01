@@ -33,3 +33,12 @@ drawNativeCreature=function(look,x,y,position,moving){
  else ctx.drawImage(im,frame*m.w,(position.dir??2)*m.h,m.w,m.h,x+32-m.w,y+32-m.h,m.w,m.h);
  return true;
 };
+function drawSourceProjectiles(){
+ for(const e of world._sourceProjectiles||[]){
+  if(world.clock<e.born||world.clock>=e.until||e.to.z!==world.player.z||!world.timedMoveValid(e.context))continue;
+  const entry=D.nativeWorld?.projectiles[e.id];if(!entry)continue;const [px,py]=BBTKProjectiles.pattern(e.from,e.to),cell=BBTKNativeWorld.rect(entry.meta,0,px,py),im=worldNativeCell('projectiles',String(e.id),entry,cell);if(!im)continue;
+  const t=(world.clock-e.born)/(e.until-e.born),[x,y]=screen(e.from.x+(e.to.x-e.from.x)*t,e.from.y+(e.to.y-e.from.y)*t,e.from.z),m=entry.meta,[dx,dy]=m.displacement;
+  ctx.drawImage(im,x+32-m.w-dx,y+32-m.h-dy,m.w,m.h);
+ }
+}
+const nativeProjectilesAfterEffects=drawCaptureEffects;drawCaptureEffects=function(){nativeProjectilesAfterEffects();drawSourceProjectiles();};
