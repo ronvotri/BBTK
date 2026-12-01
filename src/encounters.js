@@ -33,10 +33,14 @@
   if(this.data.content&&!this.safe(this.player)){for(const w of this.wild)if(w.alive&&this.distance(this.player,w)<=10){
    const victim=this.summoned?this.pet:this.player;if(!w.peaceful&&!w.attackAt&&this.distance(w,victim)<=3&&!this.safe(w)&&this.lineOfSight(w,victim))w.attackAt=this.clock+1500;
    if(!w.attackAt||!this.summoned||this.distance(w,this.pet)>6||!this.lineOfSight(w,this.pet)||this.statusBlocked(w)||(w.nextSkillAt||0)>this.clock)continue;
+   const available=root.BBTKCombat.profile(this.catalog[w.name]).active.filter(m=>m.lvl<=(w.level||1));
+   const healing=available.find(m=>root.BBTKBalance.sourceSpec(m)?.heal);
+   if(healing&&w.hp/(w.maxHp||100)<=.4&&(w.nextHealAt||0)<=this.clock){w.nextHealAt=this.clock+Math.max(15000,healing.cd*1000);w.nextSkillAt=this.clock+6000;this.beginActorAction(w,healing,650);this.sourceHeal(healing,w);continue;}
    w.nextSkillAt=this.clock+6000+(w.id%3)*500;const species=this.catalog[w.name],moves=root.BBTKCombat.profile(species).active.filter(m=>m.lvl<=(w.level||1)&&m.kind==='damage'),move=moves[(w.id+Math.floor(this.clock/6000))%Math.max(1,moves.length)];if(!move||this.distance(w,this.pet)>(move.distance||1)||!this.sourceCastPosition(move,w,this.pet))continue;
    if(root.BBTKBalance.sourceSpec(move)?.timed||root.BBTKBalance.sourceSpec(move)?.sequence){this.beginActorAction(w,move,650,this.pet);this.startTimedMove(move,w,this.pet);continue;}
    const reviewed=root.BBTKBalance.sourceSpec(move);
    if(reviewed?.statusOnly){this.beginActorAction(w,move,650,this.pet);this.playMoveEffect(move,this.pet,w);if(root.BBTKBalance.effectiveness(move.type,this.form())!==0&&this.random()<.15)this.applyStatus(this.pet,reviewed.statusOnly,2500);continue;}
+   if(reviewed?.sleepStrike){this.beginActorAction(w,move,650,this.pet);this.sourceSleepStrike(move,w,this.pet);continue;}
    const enemyStatus=this.actorStatuses(w),weak=['weaken','blind','confusion'].some(k=>enemyStatus[k]?.remaining>0)?.75:1,wake=reviewed?.wakeSleep&&this.actorStatuses(this.pet).sleep?.remaining>0;const hit=this.incomingDamage((4+(w.level||1)*.065)*weak*(wake?2:1),(move.distance||1)>1,reviewed?.sourceElement||move.type);const landed=this.receiveSourceHit(hit,w);if(wake&&landed>0)delete this.actorStatuses(this.pet).sleep;this.beginActorAction(w,move,650,this.pet);this.playMoveEffect(move,this.pet,w);const area=root.BBTKBalance.sourceSpec(move)?.area;if(area?.impact!==null&&area?.impact!==undefined&&area.impact!==area.effect){const meta=this.data.content.effects[area.impact];if(meta)this.nativeEffect(area.impact,this.pet,Math.max(150,Math.min(4000,meta.frames*75)));}const recipe=root.BBTKBalance.recipe(move);if(recipe.status&&this.random()<.15)this.applyStatus(this.pet,recipe.status,2500);
   }}
   tick.call(this,ms);if(this.safariExitAt&&this.clock>=this.safariExitAt)this.leaveSafari();if(s.arena?.active&&(this.arenaCheckAt||0)<this.clock){this.arenaCheckAt=this.clock+1000;this.arenaWave();}
