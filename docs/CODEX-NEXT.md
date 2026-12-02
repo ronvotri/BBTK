@@ -1,8 +1,8 @@
 # BBTK — Codex continuation plan (owner handoff, 2026-12-01)
 
-## Candidate follow-up — Ronny and Shirye (new CI pending)
+## Candidate follow-up — Ronny and Shirye (CI #81 FAIL; catalog test correction pending)
 
-See [NPC-SERVICES-036.md](NPC-SERVICES-036.md). CI #80 on 57ca893 passed logic/browser; deploy skipped. Restore Ronny's exact diamond trades and paired trainer appearance, Shirye's source-confirmed Champion conversions (800000 xu and +20), guarded quote and transaction tests. Verify this head separately; no version bump, merge or deploy. Keep wardrobe free selection, missing Venom map UID and 24 unverified quest gates explicit.
+See [NPC-SERVICES-036.md](NPC-SERVICES-036.md). CI #80 on 57ca893 passed logic/browser; deploy skipped. Restore Ronny's exact diamond trades and paired trainer appearance, Shirye's source-confirmed Champion conversions (800000 xu and +20), guarded quote and transaction tests. CI #81 (46798617445), head 46f2cac, passed npm test and the earlier browser suites but stopped in tests/npc-content-browser.cjs at `Shirye requires at least one supported conversion`. Ronny's deep assertions executed before that failure. The candidate test checked only D.species, whereas World constructs its catalog from D.species and D.extraSpecies (source-derived forms installed by src/content.js). Follow-up checks the actual World catalog and reports missing keys per conversion, preserving the requirement for at least one supported conversion and all cost, boost, lock, stale-quote, rollback and save assertions. This is a test-discovery correction only, not a new Pokémon or gameplay change. The new CI must confirm the actual conversion count and full browser result; do not mark Shirye verified or deploy yet. No version bump, merge or deploy. Keep wardrobe free selection, missing Venom map UID and 24 unverified quest gates explicit.
 
 ## Candidate follow-up — Time Maker (CI #80 PASS)
 

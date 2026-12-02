@@ -1,6 +1,8 @@
 # Ronny and Shirye — 0.1.36 candidate
 
-CI #80 (46797124706), head 57ca8936f73f3d016fc00b37c65ddaa7eebaeceb, completed successfully: npm test and browser passed; deployment skipped. This subsequent batch has not yet run its own CI.
+CI #80 (46797124706), head 57ca8936f73f3d016fc00b37c65ddaa7eebaeceb, completed successfully: npm test and browser passed; deployment skipped. 
+
+CI #81 (46798617445), head 46f2cac, passed npm test and the earlier browser suites but stopped in tests/npc-content-browser.cjs at `Shirye requires at least one supported conversion`. Ronny's deep assertions executed before that failure. The candidate test checked only D.species, whereas World constructs its catalog from D.species and D.extraSpecies (source-derived forms installed by src/content.js). Follow-up checks the actual World catalog and reports missing keys per conversion, preserving the requirement for at least one supported conversion and all cost, boost, lock, stale-quote, rollback and save assertions. This is a test-discovery correction only, not a new Pokémon or gameplay change. The new CI must confirm the actual conversion count and full browser result; do not mark Shirye verified or deploy yet.
 
 ## Original evidence
 - Archived data/npc/scripts/ronny.lua, SHA256 b8ba5351d98808fe3ae1d865b42056520c0b9748c848c089feb3c771593be869, lines 4–6, 16–17, 27–74: Mega Ball 12645 costs one diamond 2145, quantity 1–100; trainer sex change advertises five diamonds. Rental is explicitly under development. Source bugs: purchase state local to one invocation, exact balance refused, nonnumeric/fractional quantity unsafe, sex fee never deducted.

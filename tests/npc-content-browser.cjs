@@ -41,9 +41,11 @@ const {chromium}=require('playwright'),path=require('path'),fs=require('fs'),ass
 
   // Shirye: use the original ten-entry source table, not canonical evolution.
   const championPairs=[['hitmonlee','elite hitmonlee'],['hitmonchan','elite hitmonchan'],['hitmontop','elite hitmontop'],['vileplume','shiny vileplume'],['golem','shiny golem'],['nidoking','shiny nidoking'],['vaporeon','shiny vaporeon'],['flareon','shiny flareon'],['jolteon','shiny jolteon'],['hypno','shiny hypno']];
-  const championResults=[];
+  // The actual World catalog includes source-derived extraSpecies (e.g. Elder/Elite/Shiny), not just the base Pokédex.
+  const championCatalog=w.catalog,championResults=[];
   for(const [from,to] of championPairs){
-   if(!D.species.some(x=>x.key===from)||!D.species.some(x=>x.key===to)){championResults.push({from,to,status:'BLOCKED_MISSING_SPECIES'});continue;}
+   const missing=[from,to].filter(key=>!Object.hasOwn(championCatalog,key));
+   if(missing.length){championResults.push({from,to,status:'BLOCKED_MISSING_SPECIES',missing});continue;}
    ({w,s}=await setup('champion booster.lua'));Object.assign(w.team[0],{key:from,boost:20,level:80,xp:17,hp:73,caughtBall:2147,gender:'female',nickname:'Valley'});w.placePet();
    const before={...w.team[0]};await words(s,'hi','tell more');await words(s,'yes');
    check(w.team.length===1&&w.team[0].key===to&&w.coins===0,'Shirye exact cost and conversion '+from);
@@ -52,7 +54,7 @@ const {chromium}=require('playwright'),path=require('path'),fs=require('fs'),ass
    const reload=new BBTKCore.World(D,JSON.parse(JSON.stringify(w.save())));check(reload.team[0].key===to&&reload.team[0].boost===20&&reload.coins===0,'Shirye save reload '+from);
    championResults.push({from,to,status:'TESTED'});
   }
-  const supportedChampion=championResults.find(r=>r.status==='TESTED');check(supportedChampion,'Shirye requires at least one supported conversion');
+  const supportedChampion=championResults.find(r=>r.status==='TESTED');check(supportedChampion,'Shirye requires at least one supported conversion in the runtime catalog: '+JSON.stringify(championResults));
   const deniedChampion=async(boost,coins,lock=false)=>{
    ({w,s}=await setup('champion booster.lua'));Object.assign(w.team[0],{key:supportedChampion.from,boost,locked:lock});w.coins=coins;
    await words(s,'hi','tell more');const reply=await s.say('yes');check((lock?!reply.ok:reply.ok)&&w.team[0].key===supportedChampion.from&&w.coins===coins&&w.team.length===1,'Shirye denied/atomic '+boost+'/'+coins+'/'+lock);
