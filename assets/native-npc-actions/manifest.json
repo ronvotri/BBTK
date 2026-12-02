@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "source": {
+    "OTClient/data/things/854/tibia.dat": {
+      "bytes": 308956,
+      "sha256": "0126481ad8e7365e5810e7d5aba6f3b02145d9c2ef1849cedcab1527eec71e4e"
+    },
+    "OTClient/data/things/854/tibia.spr": {
+      "bytes": 63812270,
+      "sha256": "302b69d0e28c1dcc9a4220943092f8694cca345eadc8c9f15f35744065c72064"
+    },
+    "data/npc/scripts/heal.lua": {
+      "bytes": 8945,
+      "sha256": "6258228f8d715c8e5021310fd716d8fa930dce19d8e5b20be26f4f95fa7ab051"
+    }
+  },
+  "pack": {
+    "file": "npc-actions.cf4b7bd956ee.json.gz.b64",
+    "bytes": 4208,
+    "sha256": "cf4b7bd956ee2143a06df2a205e61e94cb908c0e9395f46be38d48584df56859",
+    "decodedSha256": "e896e7a56ccb9daf2e93d1cdc58e878daeecaea31182ab6999076e79effb6c85"
+  },
+  "preview": {
+    "file": "nurse-heal-preview.png",
+    "sha256": "7698fd2256e65e6c83313d12251e50ba4bae75e5eabf98a326308883c3aed736"
+  },
+  "looks": [
+    958
+  ],
+  "missing": [],
+  "sourceUnchanged": true,
+  "scope": "Literal Nurse Joy temporary outfit only; no invented frames, sound or engine timing."
+}
