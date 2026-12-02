@@ -1,6 +1,12 @@
 # BBTK web — checkpoint 0.1.35
 
-## Candidate follow-up — Ronny and Shirye (CI #81 FAIL; catalog test correction pending)
+## Candidate follow-up — graphics source inventory (CI pending)
+
+CI #82 (46799503705), head 960c0e9, completed successfully: npm test and full browser suite including the deep NPC transaction test passed; deploy skipped. At least one Champion conversion was actually exercised; inspect npc-content-audit.json for exact supported/missing pairs. This does not certify every source form. Main remains 0.1.35.
+
+See [GRAPHICS-SOURCE-036.md](GRAPHICS-SOURCE-036.md). A read-only source audit now enumerates raw DAT tag 22 candidates, archived GLSL fragments, shader textures and explicit Lua lighting call references from the existing verified archive. It does not implement lighting, assume raw tag semantics, compile shaders, or add assets to the browser payload. New CI must verify the audit and report actual counts. Keep the draft, save1, original map blockers and no deployment.
+
+## Candidate follow-up — Ronny and Shirye (CI #82 PASS; source form coverage still limited)
 
 See [NPC-SERVICES-036.md](NPC-SERVICES-036.md). CI #80 on 57ca893 passed logic/browser; deploy skipped. Restore Ronny's exact diamond trades and paired trainer appearance, Shirye's source-confirmed Champion conversions (800000 xu and +20), guarded quote and transaction tests. CI #81 (46798617445), head 46f2cac, passed npm test and the earlier browser suites but stopped in tests/npc-content-browser.cjs at `Shirye requires at least one supported conversion`. Ronny's deep assertions executed before that failure. The candidate test checked only D.species, whereas World constructs its catalog from D.species and D.extraSpecies (source-derived forms installed by src/content.js). Follow-up checks the actual World catalog and reports missing keys per conversion, preserving the requirement for at least one supported conversion and all cost, boost, lock, stale-quote, rollback and save assertions. This is a test-discovery correction only, not a new Pokémon or gameplay change. The new CI must confirm the actual conversion count and full browser result; do not mark Shirye verified or deploy yet. No version bump, merge or deploy. Keep wardrobe free selection, missing Venom map UID and 24 unverified quest gates explicit.
 

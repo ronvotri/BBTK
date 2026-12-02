@@ -5,7 +5,7 @@
   "description": "Bửu Bối Thần Kỳ — local offline web RPG",
   "scripts": {
     "build": "node tools/build.mjs",
-    "test": "npm run build && npm run audit:source-moves && node tests/core.cjs && node tests/combat.cjs && node tests/town.cjs && node tests/six-skills.cjs && node tests/world.cjs && node tests/wildlife.cjs && node tests/items.cjs && node tests/assistance.cjs && node tests/services.cjs && node tests/field.cjs && node tests/content.cjs && node tests/balance.cjs && node tests/playability.cjs && node tests/healing-sleep.cjs && npm run audit:native-assets && node tests/native-world.cjs && npm run audit:native-world && node tests/seed-rain.cjs && node tests/source-support.cjs && node tests/coastline.cjs && node tests/town-services.cjs && node tests/source-rules.cjs && node tests/source-beams.cjs && node tests/source-parity.cjs && node tests/restoration.cjs && node tools/audit-restoration.cjs && node tests/quest-return.cjs && node tools/audit-wardrobe-unlocks.cjs",
+    "test": "npm run build && npm run audit:source-moves && node tests/core.cjs && node tests/combat.cjs && node tests/town.cjs && node tests/six-skills.cjs && node tests/world.cjs && node tests/wildlife.cjs && node tests/items.cjs && node tests/assistance.cjs && node tests/services.cjs && node tests/field.cjs && node tests/content.cjs && node tests/balance.cjs && node tests/playability.cjs && node tests/healing-sleep.cjs && npm run audit:native-assets && node tests/native-world.cjs && npm run audit:native-world && node tests/seed-rain.cjs && node tests/source-support.cjs && node tests/coastline.cjs && node tests/town-services.cjs && node tests/source-rules.cjs && node tests/source-beams.cjs && node tests/source-parity.cjs && node tests/restoration.cjs && node tools/audit-restoration.cjs && node tests/quest-return.cjs && node tools/audit-wardrobe-unlocks.cjs && node tools/audit-graphics-source.cjs",
     "test:mobile": "npm run build && node tests/mobile.cjs",
     "audit:skills": "node tests/balance.cjs",
     "pack:assets": "node tools/pack-data.mjs",
@@ -13,7 +13,8 @@
     "test:browser": "node tests/mobile.cjs && node tests/story-browser.cjs && node tests/offline-browser.cjs && node tests/wildlife-browser.cjs && node tests/bag-map-browser.cjs && node tests/hud-browser.cjs && node tests/services-browser.cjs && node tests/brand-browser.cjs && node tests/npc-content-browser.cjs && node tests/content-browser.cjs && node tests/playability-browser.cjs && node tests/healing-sleep-browser.cjs && node tests/native-assets-browser.cjs && node tests/native-world-browser.cjs && node tests/seed-rain-browser.cjs && node tests/source-support-browser.cjs && node tests/coastline-browser.cjs && node tests/trainer-capture-services-browser.cjs && node tests/source-rules-browser.cjs && node tests/source-beams-browser.cjs && node tests/source-parity-browser.cjs && node tests/restoration-browser.cjs && node tests/original-library-browser.cjs && node tests/quest-return-browser.cjs",
     "audit:source-moves": "node tools/audit-source-moves.cjs",
     "audit:native-assets": "node tests/native-assets.cjs",
-    "audit:native-world": "node tools/audit-native-world.cjs"
+    "audit:native-world": "node tools/audit-native-world.cjs",
+    "audit:graphics-source": "node tools/audit-graphics-source.cjs"
   },
   "engines": {
     "node": ">=20"
