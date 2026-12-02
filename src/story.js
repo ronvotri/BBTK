@@ -100,6 +100,14 @@
    };
    functions.doPlayerSetStorageValue=functions.setPlayerStorageValue;functions.getPlayetName=functions.getPlayerName;
    Object.assign(functions,root.BBTKOriginalAPI?.(this,{member,item,storage,say,money})||{});
+   // Ronny's paid service changes the trainer, never the active Pokémon.
+   if(world.data.content&&npc.script==='ronny.lua')functions.doPlayerSetSex=(_,sex)=>{
+    const state=world.storyState(),look=world.trainerOutfit(),entries=world.wardrobeEntries();
+    const pair=entries.find(e=>world.ownsOutfit(e)&&(e.male===look||e.female===look))||
+     entries.find(e=>e.free||e.id===0);
+    if(![0,1].includes(sex)||sex===state.sex||!pair||!world.wearOutfit(pair.id,sex))throw Error('Không thể đổi giới tính lúc này.');
+    return true;
+   };
    for(const [name,fn]of Object.entries(functions))register(name,fn);
    const helpers=`CONST_SLOT_FEET=8; CONST_SLOT_BACKPACK=3; PLAYERSEX_FEMALE=0; PLAYERSEX_MALE=1; TRUE=true; FALSE=false; MESSAGE_INFO_DESCR=22; MESSAGE_STATUS_CONSOLE_BLUE=27; exhaustion={set=function() end}; function msgcontains(msg,part) return string.find(string.lower(msg),string.lower(part),1,true)~=nil end; function isInArray(t,v) for _,x in pairs(t) do if x==v then return true end end return false end; function isNumber(v) return tonumber(v)~=nil end; function removevn(s) return s end; string.removevn=stripVietnamese or removevn; function string.proper(s) return s:gsub('^%l',string.upper) end; if not isDropableItem then function isDropableItem() return true end end; if not isLockItem then function isLockItem() return false end end`;
    if(lauxlib.luaL_dostring(L,ls(helpers))!==lua.LUA_OK)throw Error(js(lua.lua_tostring(L,-1)));
@@ -110,6 +118,21 @@
     source=source.replace(/(elseif\s+talk_state\s*==\s*3\s+then\s+if\s+msgcontains\(msg,\s*['"]yes['"]\)\s+then\s+if\s+getPlayerStorageValue\(cid,\s*50014\)\s*>\s*0\s+and\s+getPlayerStorageValue\(cid,\s*50014\))\s*<\s*8\s+then(\s*doPlayerSetStorageValue\(cid,\s*60011,\s*)reward\[1\]\.type\)/,
      '$1 <= 8 then$2reward[getPlayerStorageValue(cid, 50014)].type)');
    }
+   // Keep the packed source immutable; reject drift rather than silently applying half a fix.
+   const patch=(pattern,replacement)=>{
+    if(!pattern.test(source))throw Error('Lua NPC source changed: '+npc.script+' / '+pattern);
+    source=source.replace(pattern,replacement);
+   };
+   if(world.data.content&&npc.script==='ronny.lua'){
+    patch(/(function onCreatureSay\(cid, type, msg\)\s*)local msg_buy\s*=\s*''\s*/, "local msg_buy = ''\n$1");
+    patch(/if tonumber\(msg\) > 0 and tonumber\(msg\) <= 100 then/, 'if tonumber(msg) and tonumber(msg) == math.floor(tonumber(msg)) and tonumber(msg) > 0 and tonumber(msg) <= 100 then');
+    patch(/getPlayerItemCount\(cid, 2145\) > diamonds/, 'getPlayerItemCount(cid, 2145) >= diamonds');
+    patch(/if getPlayerItemCount\(cid, 2145\) >= 5 then/, 'if getPlayerItemCount(cid, 2145) >= 5 and (getPlayerSex(cid) == 0 or getPlayerSex(cid) == 1) then\n doPlayerRemoveItem(cid, 2145, 5)');
+   }
+   if(world.data.content&&npc.script==='champion booster.lua'){
+    patch(/200,000 dollars/, '800,000 dollars');
+    patch(/\{'pokeball',/, "{'pokeball','poke ball',");
+   }
    if(lauxlib.luaL_dostring(L,ls(source))!==lua.LUA_OK)throw Error(js(lua.lua_tostring(L,-1)));
    lua.lua_sethook(L,()=>lauxlib.luaL_error(L,ls('Hội thoại vượt giới hạn xử lý.')),lua.LUA_MASKCOUNT,200000);
   }
@@ -119,9 +142,20 @@
    const world=this.world,fields=['story','team','coins','balls','player','active','summoned','transform','pet','path','_combatBanks'],snapshot=Object.fromEntries(fields.map(k=>[k,clone(k==='story'?world.storyState():world[k])])),seen=new Set(world.seen),wildLength=world.wild.length,previousTarget=world.target,previousGym=world.gymBattle;
    const {lua,to_luastring:ls,to_jsstring:js}=root.fengari,L=this.L;this.messages=[];this.pendingTravel=null;
    try{
+    const word=String(text).trim().toLowerCase(),ronny=this.npc.script==='ronny.lua',shirye=this.npc.script==='champion booster.lua';
+    if(world.data.content&&(ronny||shirye)){
+     if(this.npc.z!==world.player.z||world.distance(world.player,this.npc)>=4)throw Error('Hãy đến gần NPC để giao dịch.');
+     if((word.includes('yes')||ronny&&Number.isFinite(Number(word)))&&(world.gymBattle||world.travelling||world.travelState?.()))throw Error('Không thể giao dịch khi đang di chuyển hoặc chiến đấu đặc biệt.');
+     if(shirye&&word.includes('tell more'))this.championQuote={member:world.team[world.active],key:world.team[world.active]?.key};
+     if(shirye&&word.includes('yes')&&this.championQuote&&(world.team[world.active]!==this.championQuote.member||world.team[world.active]?.key!==this.championQuote.key))throw Error('Pokémon đã thay đổi; hãy hỏi lại giá.');
+    }
     lua.lua_getglobal(L,ls('onCreatureSay'));lua.lua_pushinteger(L,1);lua.lua_pushinteger(L,1);lua.lua_pushstring(L,ls(text.slice(0,200)));
     if(lua.lua_pcall(L,3,0,0)!==lua.LUA_OK){const error=js(lua.lua_tostring(L,-1));lua.lua_pop(L,1);throw Error(error);}
     this.finishMutation?.();
+    if(shirye&&word.includes('yes')&&this.championQuote){
+     if(world.team[world.active]?.key!==this.championQuote.key)world.cancelTarget();
+     this.championQuote=null;
+    }
     if(this.pendingTravel){if(this.npc.script==='roa.lua'){if(world.coins<200)throw Error('Chưa đủ 200 xu đi thuyền.');world.coins-=200;}const p=this.pendingTravel;if(!await world.data.world.travel(p.x,p.y,p.z)||world.data.content&&!world.canWalk(p.x,p.y,p.z))throw Error('Điểm đến không hợp lệ trong map gốc.');Object.assign(world.player,p);world.cancelTarget();world.path=[];world.placePet();}
     return {ok:true,messages:this.messages};
    }catch(error){for(const k of fields)world[k]=snapshot[k];world.seen=seen;world.wild.length=wildLength;world.target=previousTarget;world.gymBattle=previousGym;this.failed=true;this.pendingTravel=null;world.message('Giao dịch bị hủy; tiền, vật phẩm và tiến trình được giữ nguyên.');return {ok:false,messages:['Giao dịch không thành công. Tiền và vật phẩm được giữ nguyên. Hãy đóng và mở lại cửa sổ.'],error:error.message};}

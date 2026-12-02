@@ -16,7 +16,8 @@ async function showOriginalDialogue(npc){
  const choices=document.createElement('div');choices.className='dialogueChoices';$('npcActions').append(choices);
  if(!npc.script||['direction.lua','default.lua'].includes(npc.script)){history.textContent='Pokémon đang ở bên người huấn luyện của mình.';$('npcActions').replaceChildren();return;}
  try{originalSession=new BBTKStory.Session(world,npc);}catch(error){history.textContent='Chưa mở được hội thoại gốc cho nhân vật này.';console.warn(npc.script,error.message);return;}
- const source=D.originalScripts[npc.script]||'',words=['help','yes','no','bye',...Array.from(source.matchAll(/msgcontains\(msg,\s*['"]([^'"]+)['"]/g),m=>m[1])];
+ const source=D.originalScripts[npc.script]||'',ronny=npc.script==='ronny.lua',shirye=npc.script==='champion booster.lua';
+ const words=ronny?['offer','mega ball','sex','pokemon','yes','no','bye']:shirye?['tell more','yes','no','bye']:['help','yes','no','bye',...Array.from(source.matchAll(/msgcontains\(msg,\s*['"]([^'"]+)['"]/g),m=>m[1])];
  const send=async text=>{
   for(const button of $('npcActions').querySelectorAll('button'))button.disabled=true;
   const result=await originalSession.say(text);if(!result.ok)console.warn('NPC '+npc.script+': '+result.error);
@@ -24,13 +25,13 @@ async function showOriginalDialogue(npc){
 for(const button of $('npcActions').querySelectorAll('button'))button.disabled=false;save();renderUI();
   if(world.gymBattle){closeNpc();world.message('Trận đấu bắt đầu. Hãy chọn chiêu hoặc đổi Pokémon trong menu.');}
  };
- for(const word of [...new Set(words)].filter(w=>w!=='hi').slice(0,18)){const button=document.createElement('button');button.type='button';button.textContent={help:'Hỏi nhiệm vụ',offer:'Hỏi cửa hàng',yes:'Đồng ý',no:'Từ chối',bye:'Tạm biệt',battle:'Thách đấu'}[word]||word;button.onclick=()=>send(word);choices.append(button);}
+ for(const word of [...new Set(words)].filter(w=>w!=='hi').slice(0,18)){const button=document.createElement('button');button.type='button';button.textContent={help:'Hỏi nhiệm vụ',offer:'Hỏi cửa hàng',yes:'Đồng ý',no:'Từ chối',bye:'Tạm biệt',battle:'Thách đấu','mega ball':'Mua Mega Ball · 1 kim cương/quả',sex:'Đổi giới tính · 5 kim cương',pokemon:ronny?'Thuê Pokémon (chưa mở)':'Pokémon','tell more':shirye?'Nâng cấp Champion · 800.000 xu':'Tìm hiểu thêm'}[word]||word;button.onclick=()=>send(word);choices.append(button);}
 
  const options=new Set(Array.from(source.matchAll(/\[(['"])([^'"\n]{2,40})\1\]\s*=/g),m=>m[2]).filter(w=>!['m1','m2','Max','cost','name'].includes(w)));
  for(const match of source.matchAll(/name\s*=\s*\{([^}]+)\}/g)){const alias=[...match[1].matchAll(/(['"])(.*?)\1/g)][0]?.[2];if(alias)options.add(alias);}
  if(npc.script==='videl.lua')for(let i=1;i<=Math.min(10,world.form().moves.length);i++)options.add('move '+i);
- if(options.size){const row=document.createElement('div');row.className='npcParameter';const select=document.createElement('select');select.setAttribute('aria-label','Chọn dịch vụ hoặc vật phẩm');for(const value of options){const o=document.createElement('option');o.value=value;o.textContent=value;select.append(o);}const choose=document.createElement('button');choose.textContent='Chọn';choose.onclick=()=>send(select.value);row.append(select,choose);choices.append(row);}
- if(/isNumber|tonumber\(msg\)/.test(source)){const row=document.createElement('div');row.className='npcParameter';const input=document.createElement('input');input.type='number';input.min='1';input.max='99';input.value='1';input.setAttribute('aria-label','Số lượng');const submit=document.createElement('button');submit.textContent='Gửi số lượng';submit.onclick=()=>{const n=Number(input.value);if(Number.isInteger(n)&&n>=1&&n<=99)send(String(n));};row.append(input,submit);choices.append(row);}
+ if(options.size&&!ronny&&!shirye){const row=document.createElement('div');row.className='npcParameter';const select=document.createElement('select');select.setAttribute('aria-label','Chọn dịch vụ hoặc vật phẩm');for(const value of options){const o=document.createElement('option');o.value=value;o.textContent=value;select.append(o);}const choose=document.createElement('button');choose.textContent='Chọn';choose.onclick=()=>send(select.value);row.append(select,choose);choices.append(row);}
+ if(!shirye&&/isNumber|tonumber\(msg\)/.test(source)){const row=document.createElement('div');row.className='npcParameter';const input=document.createElement('input');input.type='number';input.min='1';input.max=ronny?'100':'99';input.value='1';input.setAttribute('aria-label','Số lượng');const submit=document.createElement('button');submit.textContent='Gửi số lượng';submit.onclick=()=>{const n=Number(input.value);if(Number.isInteger(n)&&n>=1&&n<=(ronny?100:99))send(String(n));};row.append(input,submit);choices.append(row);}
  if(['suny.lua','videl.lua'].includes(npc.script)){const row=document.createElement('div');row.className='npcParameter';const input=document.createElement('input');input.maxLength=20;input.minLength=4;input.placeholder='Biệt danh mới';input.setAttribute('aria-label','Biệt danh');const submit=document.createElement('button');submit.textContent='Xác nhận tên';submit.onclick=()=>{const name=input.value.trim();if(name.length>=4&&name.length<=20)send(name);};row.append(input,submit);choices.append(row);}
  await send('hi');
 }

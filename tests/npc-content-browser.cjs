@@ -18,6 +18,49 @@ const {chromium}=require('playwright'),path=require('path'),fs=require('fs'),ass
   ({w,s}=await setup('bike.lua'));w.coins=3000;await words(s,'hi','offer','yes');check(w.coins===1000&&w.itemCount(805)===1,'Rye original numeric price');check(w.useBagItem(805)&&w.travelState().mode==='bike','ride bike');check(w.endTravel(),'dismount bike');
   ({w,s}=await setup('mite.lua'));w.coins=3000;await words(s,'hi','computers','computer','1');check(w.coins===2000&&w.itemCount(3925)===1&&w.storyState().packages[3925][0].itemId===2631,'Mite computer package');
   ({w,s}=await setup('saffari.lua'));w.coins=1000;const origin={x:w.player.x,y:w.player.y,z:w.player.z};await words(s,'hi','saffari','yes');check(w.coins===500&&w.itemCount(2644)===30&&w.storageValue(60003)===1&&w.player.x===975&&w.player.y===756,'Safari entry fee/balls/teleport');check(await w.leaveSafari(),'Safari exit');check(w.player.x===origin.x&&w.player.y===origin.y,'Safari return origin');
+  // Ronny: actual packed source, persistent purchase state, exact costs, rollback.
+  ({w,s}=await setup('ronny.lua'));
+  w.addItem(2145,100);await words(s,'hi','offer','mega ball','100');
+  check(w.itemCount(2145)===0&&w.itemCount(12645)===100,'Ronny exact 100-ball purchase');
+  await words(s,'mega ball','1');check(w.itemCount(12645)===100&&w.itemCount(2145)===0,'Ronny insufficient diamonds');
+  w.addItem(2145,6);for(const badQty of ['0','-1','1.5','101','no']){
+   await words(s,'mega ball',badQty);check(w.itemCount(2145)===6&&w.itemCount(12645)===100,'Ronny invalid quantity '+badQty);
+  }
+  await words(s,'pokemon','yes');check(w.itemCount(2145)===6&&w.team.length===1,'Ronny rental remains closed');
+  await words(s,'mega ball','1');check(w.itemCount(2145)===5&&w.itemCount(12645)===101,'Ronny repeat purchase');
+  w.storyState().storage[100]=1;check(w.wearOutfit(100,1),'Ronny owned outfit fixture');w.setOutfitColor('body',94);
+  const pair=w.wardrobeEntries().find(e=>e.id===100),oldMember=JSON.stringify(w.team[0]);
+  await words(s,'sex','no');check(w.storyState().sex===1&&w.itemCount(2145)===5,'Ronny cancelled sex change');
+  await words(s,'sex','yes');check(w.storyState().sex===0&&w.trainerOutfit()===pair.female&&w.outfitColors()[1]===94&&w.itemCount(2145)===0&&JSON.stringify(w.team[0])===oldMember,'Ronny paid sex change preserves outfit pair, color and Pokémon');
+  await words(s,'sex','yes');check(w.storyState().sex===0&&w.itemCount(2145)===0,'Ronny insufficient sex-change fee');
+  const ronnyNpc=s.npc,ronnySave=JSON.parse(JSON.stringify(w.save()));check(ronnySave.version===1,'Ronny save schema');
+  w=new BBTKCore.World(D,ronnySave);check(w.storyState().sex===0&&w.trainerOutfit()===pair.female&&w.itemCount(12645)===101,'Ronny save reload');
+  s=new BBTKStory.Session(w,ronnyNpc);w.addItem(2145,5);await words(s,'hi','sex','yes');check(w.storyState().sex===1&&w.trainerOutfit()===pair.male&&w.itemCount(2145)===0,'Ronny reverse paid change');
+  ({w,s}=await setup('ronny.lua'));w.addItem(2145,1);w.addItem(12645,999999);
+  await words(s,'hi','mega ball');const fullRonny=await s.say('1');check(!fullRonny.ok&&w.itemCount(2145)===1&&w.itemCount(12645)===999999,'Ronny full inventory rollback');
+
+  // Shirye: use the original ten-entry source table, not canonical evolution.
+  const championPairs=[['hitmonlee','elite hitmonlee'],['hitmonchan','elite hitmonchan'],['hitmontop','elite hitmontop'],['vileplume','shiny vileplume'],['golem','shiny golem'],['nidoking','shiny nidoking'],['vaporeon','shiny vaporeon'],['flareon','shiny flareon'],['jolteon','shiny jolteon'],['hypno','shiny hypno']];
+  const championResults=[];
+  for(const [from,to] of championPairs){
+   if(!D.species.some(x=>x.key===from)||!D.species.some(x=>x.key===to)){championResults.push({from,to,status:'BLOCKED_MISSING_SPECIES'});continue;}
+   ({w,s}=await setup('champion booster.lua'));Object.assign(w.team[0],{key:from,boost:20,level:80,xp:17,hp:73,caughtBall:2147,gender:'female',nickname:'Valley'});w.placePet();
+   const before={...w.team[0]};await words(s,'hi','tell more');await words(s,'yes');
+   check(w.team.length===1&&w.team[0].key===to&&w.coins===0,'Shirye exact cost and conversion '+from);
+   for(const k of ['boost','level','xp','hp','caughtBall','gender','nickname'])check(w.team[0][k]===before[k],'Shirye preserve '+k+' '+from);
+   await words(s,'tell more','yes');check(w.team[0].key===to&&w.coins===0,'Shirye no repeat '+from);
+   const reload=new BBTKCore.World(D,JSON.parse(JSON.stringify(w.save())));check(reload.team[0].key===to&&reload.team[0].boost===20&&reload.coins===0,'Shirye save reload '+from);
+   championResults.push({from,to,status:'TESTED'});
+  }
+  const supportedChampion=championResults.find(r=>r.status==='TESTED');check(supportedChampion,'Shirye requires at least one supported conversion');
+  const deniedChampion=async(boost,coins,lock=false)=>{
+   ({w,s}=await setup('champion booster.lua'));Object.assign(w.team[0],{key:supportedChampion.from,boost,locked:lock});w.coins=coins;
+   await words(s,'hi','tell more');const reply=await s.say('yes');check((lock?!reply.ok:reply.ok)&&w.team[0].key===supportedChampion.from&&w.coins===coins&&w.team.length===1,'Shirye denied/atomic '+boost+'/'+coins+'/'+lock);
+  };
+  await deniedChampion(19,800000);await deniedChampion(20,799999);await deniedChampion(20,800000,true);
+  ({w,s}=await setup('champion booster.lua'));w.team[0].key=supportedChampion.from;await words(s,'hi','tell more','no');check(w.coins===800000&&w.team[0].key===supportedChampion.from,'Shirye cancelled');
+  await words(s,'tell more');w.team[0].key=supportedChampion.to;const stale=await s.say('yes');check(!stale.ok&&w.coins===800000&&w.team[0].key===supportedChampion.to,'Shirye stale quote rejected');
+  results.push({script:'ronny-transactions',ok:true,turns:[]},{script:'shirye-champion-transactions',ok:true,turns:[],conversions:championResults});
   // Actual packed Time Maker Lua. An absent NPC placement is reported explicitly;
   // a test-only nearby fixture then exercises logic, never adds a runtime NPC.
   const timeNpc=D.npcs.find(n=>n.script==='time maker.lua');

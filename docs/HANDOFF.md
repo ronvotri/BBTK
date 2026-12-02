@@ -1,6 +1,10 @@
 # BBTK web — checkpoint 0.1.35
 
-## Candidate follow-up — Time Maker (new CI pending)
+## Candidate follow-up — Ronny and Shirye (new CI pending)
+
+See [NPC-SERVICES-036.md](NPC-SERVICES-036.md). CI #80 on 57ca893 passed logic/browser; deploy skipped. Restore Ronny's exact diamond trades and paired trainer appearance, Shirye's source-confirmed Champion conversions (800000 xu and +20), guarded quote and transaction tests. Verify this head separately; no version bump, merge or deploy. Keep wardrobe free selection, missing Venom map UID and 24 unverified quest gates explicit.
+
+## Candidate follow-up — Time Maker (CI #80 PASS)
 
 See [TIME-MAKER-036.md](TIME-MAKER-036.md). CI #79 on 010e95e completed successfully, retaining explicit missing Venom map placement and 24 unverified outfit gates. This follow-up corrects the earned-title restoration branch and adds character-summary display plus eight milestone regression checks; no merge/deploy, no version bump. Verify this head independently, distinguish fixture logic from real NPC placement, and retain original map/old-save gates.
 
