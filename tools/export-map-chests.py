@@ -100,9 +100,9 @@ def export(game):
  out=R/'assets/map-chests-036';out.mkdir(parents=True,exist_ok=True)
  data=json.dumps(payload,ensure_ascii=False,separators=(',',':')).encode();(out/'chests.json').write_bytes(data)
  inventory={'sourceMapSha256':payload['sourceMapSha256'],'scope':'Reference only. Every root OTB container, including furniture/depot/barrels; not all are reward chests. All nested children were parsed.','containers':[{**r,'name':meta.get(r['sid'],{}).get('name','')} for r in containers]}
- (out/'container-inventory.json').write_text(json.dumps(inventory,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+ (out/'container-inventory.json').write_bytes((json.dumps(inventory,ensure_ascii=False,indent=2)+'\n').encode('utf-8'))
  assert all(sha((game/p).read_bytes())==m['sha256'] for p,m in sources.items())
  manifest={'schema':1,'sources':sources,'payload':{'file':'chests.json','bytes':len(data),'sha256':sha(data)},'inventory':{'file':'container-inventory.json','sha256':sha((out/'container-inventory.json').read_bytes())},'scan':scan,'sourceUnchanged':True,'limits':['Empty unbound containers have no invented reward or per-player quest storage.','UID1000 and55003 absent in original map. No placement or complete quest000 reward invented.','Upstream OTBM field widths are format evidence, not BBTK engine behavior certification.']}
- (out/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+ (out/'manifest.json').write_bytes((json.dumps(manifest,ensure_ascii=False,indent=2)+'\n').encode('utf-8'))
  print(json.dumps({'scan':scan,'questPlacements':{str(q['uid']):len(q['placements']) for q in quest},'payloadBytes':len(data),'candidates':[{k:r[k] for k in ['pos','sid','kind','status']} for r in candidates]}))
 if __name__=='__main__':export(Path(sys.argv[1]).resolve())
