@@ -41,6 +41,33 @@ const fs=require('fs'),path=require('path'),assert=require('node:assert/strict')
    check(dimensions.every(n=>n<=512),'buffer bound');
    $('lightPreviewToggle').click();check(!lightingEnabled&&lightingBuffer===null&&!lightingBubbles.size,'off releases buffers');
    draw();check(world.save().version===1,'save schema unchanged');
+   const member=world.team[world.active],oldKey=member.key,oldHP=member.hp,oldZ=player.z,oldPetZ=world.pet.z,oldSummoned=world.summoned;
+   const flashSpecies=Object.values(world.catalog).find(s=>String(s.dex?.hm||'').split(/\r?\n/).some(h=>h.trim()==='Flash'));
+   check(flashSpecies,'actual source HM catalog');
+   try{
+    member.key=flashSpecies.key;member.hp=100;world.summoned=true;world.pet.z=player.z;
+    openFieldCommands();const use=[...$('fieldCommands').querySelectorAll('button')].find(b=>b.textContent==='Dùng Flash');
+    check(use&&!use.disabled,'Other menu exposes Flash');use.click();
+    check(JSON.stringify(world.flashLight())==='[8,215]','actual Other menu activates source Flash');
+    $('lightPreviewToggle').click();let flashSources=[];
+    try{
+     lightingFinish=function(){flashSources=lightingFrame?.sources.filter(s=>s.kind==='flash')||[];return oldFinish();};
+     draw();const pos=motion.sample('pet',world.pet,world.clock),[sx,sy]=screen(pos.x,pos.y,world.pet.z);
+     check(flashSources.length===1,'one actual Flash source in draw');
+     check(Math.abs(flashSources[0].cx-(sx+16)*zoom)<1&&Math.abs(flashSources[0].cy-(sy+16)*zoom)<1,'light follows companion');
+     check(flashSources[0].profile.rgb.join(',')==='255,255,255'&&flashSources[0].profile.radiusTiles===8,'source light profile');
+    }finally{lightingFinish=oldFinish;$('lightPreviewToggle').click();}
+    // Explicit cave-floor fixture, not a real cave-map visit.
+    player.z=world.pet.z=8;motion.clear();
+    ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#fff';ctx.fillRect(0,0,width,height);ctx.restore();
+    lightingBegin();check(!!lightingFrame&&!lightingEnabled,'cave Flash independent of Settings');
+    check(lightingFrame.add(world.flashLight(),width/(2*zoom)-16,height/(2*zoom)-16,8,'flash'),'Flash pixel fixture');
+    check(lightingFinish()===1&&lightingFlashComposed,'cave light composed');
+    const center=Array.from(ctx.getImageData(Math.floor(width/2),Math.floor(height/2),1,1).data);
+    check(center.slice(0,3).every(v=>v>=250),'white Flash pixel');
+    check(world.toggleFlash(),'toggle off');lightingBegin();check(!lightingFrame&&!lightingBuffer,'Flash off releases compositor');
+    check(world.save().version===1&&!world.save().story?.flash,'no new Flash save flag');
+   }finally{closeFieldCommands();world._fieldFlash=null;member.key=oldKey;member.hp=oldHP;player.z=oldZ;world.pet.z=oldPetZ;world.summoned=oldSummoned;motion.clear();}
    return {source:key,raw,profile,dimensions,pixel,mapSources:observed.length};
   });
   for(const [width,height] of [[844,390],[1280,900]]){

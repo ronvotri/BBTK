@@ -33,7 +33,7 @@ for(const [index,category] of things.categories.entries()){
  }
  raw22[labels[index]]={total:Object.keys(category).length,with22,nonzeroFirstWord,distinctPairs:pairs.size,attributeCounts:counts,pairs:[...pairs].map(([pair,count])=>({pair,count}))};
 }
-const shaderFiles=[],textures=[],lightReferences=[];
+const shaderFiles=[],textures=[],lightReferences=[],lightContext=[];
 for(const [name,entry] of Object.entries(sources.files).sort(([a],[b])=>a.localeCompare(b))){
  const raw=Buffer.from(entry.rawBase64,'base64');
  assert.equal(sha(raw),entry.sha256,name);
@@ -49,12 +49,18 @@ for(const [name,entry] of Object.entries(sources.files).sort(([a],[b])=>a.locale
   const matches=[];
   for(const [i,line] of lines.entries()){
    const calls=[...line.matchAll(/\b(?:doSetCreatureLight|doSetItemLight|doSetWorldLight|getWorldLight|getWorldTime|setWorldLight|setCreatureLight|setItemLight|setShader|doSetShader|doCreatureSetShader)\b/g)].map(m=>m[0]);
-   if(calls.length)matches.push({line:i+1,calls:[...new Set(calls)]});
+   if(calls.length){
+     matches.push({line:i+1,calls:[...new Set(calls)]});
+     lightContext.push({path:name,line:i+1,context:lines.slice(Math.max(0,i-4),i+5).join('\n')});
+    }
   }
   if(matches.length)lightReferences.push({path:name,matches});
  }
 }
-const report={schema:1,scope:'Original reference archive inventory only; raw DAT tag 22 candidates, not verified light semantics or runtime restoration.',archiveSha256:{things:manifest.things.sha256,sources:manifest.sources.sha256},raw22,rows,shaderFiles,textures,lightReferences,remaining:['Confirm DAT 8.54 light attribute semantics against the matching client implementation.','Recover original ambient/world clock and shader registration/binding evidence; the archive does not include a full client engine.','Resolve actual map/actor/effect placement and lifetime before binding lights.','Implement and test a bounded renderer; separately verify physical mobile devices.'],runtimeChanged:false};
+const flashEvidence=lightContext.filter(x=>/\/order\.lua$/i.test(x.path)&&/doSetCreatureLight\s*\(\s*poke\s*,\s*8\s*,\s*215\s*,\s*-1\s*\)/.test(x.context));
+assert(flashEvidence.length,'original Flash literal missing');
+console.log('GRAPHICS LIGHT CONTEXT '+JSON.stringify(lightContext.slice(0,32)));
+const report={schema:1,lightContext,flashEvidence,scope:'Original reference archive inventory only; raw DAT tag 22 candidates, not verified light semantics or runtime restoration.',archiveSha256:{things:manifest.things.sha256,sources:manifest.sources.sha256},raw22,rows,shaderFiles,textures,lightReferences,remaining:['Confirm DAT 8.54 light attribute semantics against the matching client implementation.','Recover original ambient/world clock and shader registration/binding evidence; the archive does not include a full client engine.','Resolve actual map/actor/effect placement and lifetime before binding lights.','Implement and test a bounded renderer; separately verify physical mobile devices.'],runtimeChanged:false};
 const resultDir=path.join(root,'test-results');fs.mkdirSync(resultDir,{recursive:true});
 fs.writeFileSync(path.join(resultDir,'graphics-source-audit.json'),JSON.stringify(report,null,2)+'\n');
 console.log('GRAPHICS SOURCE INVENTORY '+JSON.stringify({raw22:Object.fromEntries(Object.entries(raw22).map(([k,v])=>[k,{total:v.total,with22:v.with22,nonzeroFirstWord:v.nonzeroFirstWord,distinctPairs:v.distinctPairs}])),shaderFiles:shaderFiles.map(s=>s.path),textures:textures.map(t=>t.path),lightReferenceFiles:lightReferences.map(s=>s.path),runtimeChanged:false}));

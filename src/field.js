@@ -13,6 +13,25 @@
   this.pendingCast=null;
   if(commit&&this._timedMoves)this._timedMoves=this._timedMoves.filter(e=>!e.companion);
  };
+ // Source order.lua: doSetCreatureLight(poke, 8, 215, -1).
+ // Runtime actor-bound override, not the legacy saved camera vignette.
+ const flashPair=Object.freeze([8,215]);
+ W.prototype.canUseFlash=function(){
+  const m=this.team[this.active];
+  return !!(this.summoned&&m?.hp>0&&this.pet&&this.pet.z===this.player.z&&!this.travelState?.()&&!this.controlledWild&&String(this.form()?.dex?.hm||'').split(/\r?\n/).some(s=>s.trim()==='Flash'));
+ };
+ W.prototype.flashLight=function(){
+  const s=this._fieldFlash;if(!s)return null;
+  if(!this.canUseFlash()||s.actor!==this.pet||s.member!==this.team[this.active]||s.key!==s.member.key||s.form!==this.form().key){this._fieldFlash=null;return null;}
+  return flashPair;
+ };
+ W.prototype.toggleFlash=function(){
+  if(!this.canUseFlash()){this._fieldFlash=null;this.message('Gọi Pokémon khỏe mạnh có Flash trên cùng tầng.');return false;}
+  // Keep the local toggle-off UI; exact original off/lifetime logic is unknown.
+  if(this.flashLight()){this._fieldFlash=null;this.message('Đã tắt Flash.');return true;}
+  this._fieldFlash={actor:this.pet,member:this.team[this.active],key:this.team[this.active].key,form:this.form().key};
+  this.message(this.form().name+' dùng Flash.');return true;
+ };
  W.prototype.clearFieldCombatTarget=function(){this.target=null;this.pendingCast=null;this._farmSelectedId=null;};
  W.prototype.orderPet=function(x,y,z=this.player.z){
   if(!this.summoned||this.team[this.active].hp<=0||this.gymBattle||!Number.isInteger(x)||!Number.isInteger(y)||this.distance(this.player,{x,y,z})>8){this.message('Gọi Pokémon và chọn điểm trong 8 ô trên cùng tầng.');return false;}
@@ -42,7 +61,7 @@
    const [x,y,z]=id.split(',').map(Number),occupied=[this.player,...(this.summoned?[this.pet]:[]),...this.wild.filter(w=>w.alive)].some(a=>a.x===x&&a.y===y&&a.z===z);
    if(remaining<=dt&&!occupied)delete this.story.fieldChanges[id];else this.story.fieldChanges[id]=Math.max(occupied?500:0,remaining-dt);
   }
-  tick.call(this,ms);if(this.fieldEffects)this.fieldEffects=this.fieldEffects.filter(e=>e.until>this.clock);
+  tick.call(this,ms);this.flashLight();if(this.fieldEffects)this.fieldEffects=this.fieldEffects.filter(e=>e.until>this.clock);
  };
  for(const name of ['cancelTarget','selectTarget','cast']){const original=W.prototype[name];W.prototype[name]=function(...args){this.petOrder=null;return original.apply(this,args);};}
  W.prototype.useStairAt=function(x,y,z=this.player.z){const stair=this.data.fieldActions?.stairs[K(x,y,z)];if(!stair||this.distance(this.player,{x,y,z})>1||this.travelling)return false;this.path=[];return this.travelThrough(stair.destination);};

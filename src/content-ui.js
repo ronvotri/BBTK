@@ -24,7 +24,7 @@ function openFieldCommands(){closeOwnedWindows();const box=$('fieldCommands');bo
  if(world.storyState().arena?.active)add('Rời đấu trường',()=>world.leaveColiseum());
  if(world.nearestPc()&&world.form().key==='porygon')add('Vào không gian ảo',()=>world.enterDigitalRealm());if(world.storyState().digitalRealmOrigin)add('Rời không gian ảo',()=>world.leaveDigitalRealm());
  add('Trang phục mặc định',()=>{world.storyState().outfit=null;return true;});for(const outfit of D.content.clothes||[])if(world.storageValue(outfit.id)>0)add(outfit.name,()=>{world.storyState().outfit=world.storyState().sex===1?outfit.male:outfit.female;return true;});
- if(world.hasHM('Flash'))add('Bật / tắt Flash',()=>{world.storyState().flash=!world.storyState().flash ;return true;});
+ if(world.hasHM('Flash'))add(world.flashLight()?'Tắt Flash':'Dùng Flash',()=>world.toggleFlash(),world.canUseFlash());
  if(world.hasHM('Blink'))add('Blink đến điểm chọn',()=>armOtherOrder('blink'));
  for(const entry of world.bagEntries().filter(i=>i.kind==='rod'&&i.count>0))add('Câu bằng '+entry.name,()=>world.useBagItem(entry.id));
  if(world.itemCount(2120)>0)add('Dùng dây thừng',()=>armOtherOrder('rope'));
@@ -36,7 +36,7 @@ function executeOther(x,y){const p={x,y,z:world.player.z},f=world.furnitureAt(x,
  if(world.ropeArmed){world.ropeArmed=false;return world.useRope?.(p);}
  if(world.blinkArmed){world.blinkArmed=false;return world.blink?.(p);}
  if(world.distance(world.player,p)===0){if(world.travelState())return world.endTravel();return world.beginTravel(D.content.mounts.fly[world.form().key]?'fly':'ride');}
- if(world.summoned&&world.distance(world.pet,p)===0){if(world.hasHM('Flash')){world.storyState().flash=!world.storyState().flash ;return true;}return false;}
+ if(world.summoned&&world.distance(world.pet,p)===0){if(world.hasHM('Flash'))return world.toggleFlash();return false;}
  const wild=world.wild.find(w=>w.alive&&world.distance(w,p)===0);if(wild){if(['ditto','mew'].includes(world.species().key)){world.selectTarget(wild.id);return world.cast(0);}return world.controlMind?.(wild)||false;}
  return world.orderPet(x,y);
 }
@@ -54,5 +54,5 @@ const beforeCampaignNpc=openNpc;openNpc=function(id){const npc=world.npcs.find(n
 const questBeforeCampaign=npcHasQuest;npcHasQuest=function(npc){if(npc?.role==='campaign')return !!world.campaignOffer(npc.id)?.action;return questBeforeCampaign(npc);};
 const contextWithCampaign=renderCompactHUD;renderCompactHUD=function(){contextWithCampaign();if($('originalMissing'))$('originalMissing').remove();if(mobileMenuOpen&&currentPanel==='journey'){let box=$('restoredJourney');if(!box){box=document.createElement('div');box.id='restoredJourney';$('worldJournal').append(box);}box.replaceChildren();for(const npc of world.npcs.filter(n=>n.role==='campaign'&&n.towerIndex===undefined)){const b=document.createElement('button');b.textContent=npc.name+' · tầng '+npc.z;b.onclick=()=>{closeMobileMenu();navigateNpc(npc.id);};box.append(b);}}};
 
-const contentDraw=draw;draw=function(){contentDraw();if(world.player.z>=8){ctx.save();ctx.setTransform(1,0,0,1,0,0);const x=width/2,y=height/2,r=world.storyState().flash?Math.max(width,height)*.75:Math.min(width,height)*.65,g=ctx.createRadialGradient(x,y,60,x,y,r);g.addColorStop(0,'rgba(5,10,20,0)');g.addColorStop(1,world.storyState().flash?'rgba(5,10,20,.08)':'rgba(5,10,20,.36)');ctx.fillStyle=g;ctx.fillRect(0,0,width,height);ctx.restore();}};
+const contentDraw=draw;draw=function(){contentDraw();if(world.player.z>=8&&!lightingFlashComposed){ctx.save();ctx.setTransform(1,0,0,1,0,0);const x=width/2,y=height/2,r=Math.min(width,height)*.65,g=ctx.createRadialGradient(x,y,Math.min(60,r*.5),x,y,r);g.addColorStop(0,'rgba(5,10,20,0)');g.addColorStop(1,'rgba(5,10,20,.36)');ctx.fillStyle=g;ctx.fillRect(0,0,width,height);ctx.restore();}};
 const statusLabels={sleep:'Ngủ',freeze:'Đóng băng',poison:'Độc',burn:'Bỏng',paralyze:'Tê liệt',root:'Trói',silence:'Câm lặng',confusion:'Rối loạn',fear:'Hoảng sợ',seed:'Hạt hút máu',exposed:'Giảm giáp',weaken:'Giảm công',blind:'Giảm chính xác'};const statusHud=renderCompactHUD;renderCompactHUD=function(){statusHud();const member=world.team[world.active],statuses=Object.keys(member.statuses||{}).filter(k=>member.statuses[k]?.remaining>0);if(statuses.length)$('allyStatus').textContent+=' · '+statuses.map(k=>statusLabels[k]||k).join(', ');};

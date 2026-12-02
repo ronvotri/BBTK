@@ -1,5 +1,10 @@
 # BBTK web — checkpoint 0.1.35
 
+## Candidate follow-up — creature-bound Flash (CI pending)
+
+CI #86 (46808064830), head 36ef857a, completed successfully. Draft PR #15 remains open; no deployment. See [FLASH-LIGHT-036.md](FLASH-LIGHT-036.md). Replaced legacy saved story.flash camera-vignette toggle with runtime-only creature light [8,215], no timer, source order.lua literal -1. Both Other paths share one guarded action; retain local toggle-off convenience, target lock and six active slots. Actor/member/form replacement, KO, recall and reload do not inherit light; actor replacement on stairs/relocation is a conservative local lifecycle choice, not verified source parity. Gameplay cave compositor runs independently of Settings; 64% cave ambient is explicitly local, DAT lights remain opt-in, old cave vignette remains fallback. Added source assertion/context report plus logic and browser checks. Full CI required; world clock, ambient protocol, exact recall lifetime, real cave map and physical phone remain unresolved. No save schema, version, merge or deploy.
+
+
 ## Candidate follow-up — original GLSL preview (CI pending)
 
 CI #85 (46804414772), head cc6c36e, PASS npm test and full browser suite; deploy skipped. 615 raw light entries, 8927 bytes, 157 map art keys/12 content overlay keys with light data, 69 sources in the temporary browser scene, source [7,206] rendered center RGBA [255,255,160,255], buffer [195,422]. Portrait/landscape/desktop and release passed. Physical devices and original ambient remain unresolved.
