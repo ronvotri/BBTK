@@ -4,3 +4,5 @@ assets/native-v1/*.json text eol=lf
 
 # Source chest evidence hashes are byte-exact on Windows and CI.
 assets/map-chests-036/*.json text eol=lf
+
+assets/map-places-036/*.json text eol=lf

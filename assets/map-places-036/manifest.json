@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "source": {
+    "path": "data/world/poke.otbm",
+    "sha256": "dbb51b8fd94ee19023af3ab997d7fe6e369eef158f226c3c476d5cd1c8ccd25c",
+    "bytes": 11126956
+  },
+  "payload": {
+    "file": "places.json",
+    "bytes": 757,
+    "sha256": "37a413196625056ee8b2df4a6326d1bef8b4cf3433ca5e807a77ae484d03efb5"
+  },
+  "townNodes": [
+    {
+      "id": 1,
+      "rawHex": "0d010000000a00466972737420546f776eee03f60307"
+    },
+    {
+      "id": 2,
+      "rawHex": "0d020000000d00546861702058696e6820446570f003b00304"
+    },
+    {
+      "id": 3,
+      "rawHex": "0d03000000060043697479203139049d0303"
+    },
+    {
+      "id": 4,
+      "rawHex": "0d040000000600436974792032a7042b0307"
+    },
+    {
+      "id": 5,
+      "rawHex": "0d050000000600436974792033d203200307"
+    },
+    {
+      "id": 6,
+      "rawHex": "0d060000001100546869207472616e206c696e6820686f6e6f04ce0207"
+    },
+    {
+      "id": 7,
+      "rawHex": "0d070000000600436974792034bb04900205"
+    },
+    {
+      "id": 8,
+      "rawHex": "0d0800000007004d742e4d6f6f6e34056c0307"
+    },
+    {
+      "id": 9,
+      "rawHex": "0d0900000010005468616e682070686f20646f206e61744705e90207"
+    }
+  ],
+  "sourceUnchanged": true,
+  "limits": [
+    "Town node positions are temple anchors, not measured city boundaries.",
+    "Generic City1-4 names stay generic; Vietnamese translations restore accents/descriptive meaning, not invented canonical names.",
+    "Labels must respect floor, exploration and viewport; existing source NPC services supply additional landmark labels."
+  ]
+}
