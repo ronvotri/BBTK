@@ -1,5 +1,7 @@
 # Original world clock evidence — 0.1.36 candidate
 
+Current owner-requested map/HUD follow-up: [MAP-CLOCK-036.md](MAP-CLOCK-036.md) adds display-only floor names and an HH:mm badge with optional save1 reference-cycle phase. Historical "no save change" notes below describe earlier checkpoints. Original engine schedule remains unverified; lighting is still opt-in.
+
 ## Confirmed and unknown
 
 Original 050-function.lua references getWorldTime() in getTibiaTime(); order.lua uses doSetCreatureLight(poke, 8, 215, -1). The source archives retain Lua/XML/GLSL/texture data, not a certified complete original engine. No evidence yet establishes the exact BBTK game-day duration, initial minute, dawn/dusk transitions, world-light level/color, pause behavior, spawn/quest day-night rules, or custom overrides. Time Maker progression is separate from the world clock.

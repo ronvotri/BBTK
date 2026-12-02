@@ -10,7 +10,7 @@ function renderMiniMap(){
  if(performance.now()<miniAt)return;miniAt=performance.now()+700;const c=$('miniMap'),g=c.getContext('2d'),p=world.player,step=2.5,radius=22;g.fillStyle='#142334';g.fillRect(0,0,c.width,c.height);
  for(let dy=-radius;dy<=radius;dy++)for(let dx=-radius;dx<=radius;dx++){const tile=D.tiles[BBTKCore.key(p.x+dx,p.y+dy,p.z)];if(!tile||!world.isMapExplored(p.x+dx,p.y+dy,p.z))continue;g.fillStyle='rgb('+mapColor(tile.art,tile.walk).join(',')+')';g.fillRect(56+dx*step,56+dy*step,step+.25,step+.25);}
  for(const npc of world.npcs)if(npc.z===p.z&&world.isMapExplored(npc.x,npc.y,npc.z)&&Math.max(Math.abs(npc.x-p.x),Math.abs(npc.y-p.y))<=radius){g.fillStyle='#f4d194';g.fillRect(55+(npc.x-p.x)*step,55+(npc.y-p.y)*step,3,3);}
- g.fillStyle='#8bf2ef';g.beginPath();g.moveTo(56,50);g.lineTo(52,60);g.lineTo(60,60);g.closePath();g.fill();$('miniFloor').textContent='Tầng '+p.z;
+ g.fillStyle='#8bf2ef';g.beginPath();g.moveTo(56,50);g.lineTo(52,60);g.lineTo(60,60);g.closePath();g.fill();$('miniFloor').textContent=BBTKGameClock.text(world);$('miniFloor').title='Giờ trong game';
 }
 let mapOffsetX=0,mapOffsetY=0;const mapScene=document.createElement('canvas'),mapFog=document.createElement('canvas');
 function closeWorldMap(){$('worldMap').close();document.body.classList.remove('map-open');mapBuildToken++;syncOverlayPause();}
@@ -50,13 +50,13 @@ function paintOverview(){
  const dot=(x,y,color,r=3)=>{g.fillStyle=color;g.strokeStyle='#162d3c';g.lineWidth=1.5;g.beginPath();g.arc(mapOffsetX+(x-mapBounds.x)*mapScale,mapOffsetY+(y-mapBounds.y)*mapScale,r,0,Math.PI*2);g.fill();g.stroke();};
  for(const npc of world.npcs)if(npc.z===floor&&world.isMapExplored(npc.x,npc.y,npc.z))dot(npc.x,npc.y,'#f4d194',2.5);if(world.player.z===floor)dot(world.player.x,world.player.y,'#7df7f0',5);
  paintMapPlaceNames(g,floor);
- $('mapStatus').textContent='Tầng '+floor+' · '+(world.player.z===floor?'Vị trí của bạn: '+world.player.x+', '+world.player.y:'Bạn đang ở tầng '+world.player.z);
+ $('mapStatus').textContent=BBTKGameClock.floorLabel(floor)+' · '+(world.player.z===floor?'Vị trí của bạn: '+world.player.x+', '+world.player.y:'Bạn đang ở '+BBTKGameClock.floorLabel(world.player.z).toLowerCase());
 }
 function focusPlayer(base,zoomOut=false){if(zoomOut)mapScale=Math.max(1.5,Math.min(6,$('mapViewport').clientWidth/320));mapOffsetX=$('mapViewport').clientWidth/2-(world.player.x-base.worldBounds.x)*mapScale;mapOffsetY=$('mapViewport').clientHeight/2-(world.player.y-base.worldBounds.y)*mapScale;paintOverview();}
 async function showMapFloor(){const floor=Number($('mapFloor').value),base=await buildOverview(floor);if(base&&$('worldMap').open&&Number($('mapFloor').value)===floor){if(floor===world.player.z)focusPlayer(base,true);else fitOverview();}}
 function zoomOverview(factor,x=$('fullMap').width/2,y=$('fullMap').height/2){const next=Math.max(.05,Math.min(8,mapScale*factor)),ratio=next/mapScale;mapOffsetX=x+(mapOffsetX-x)*ratio;mapOffsetY=y+(mapOffsetY-y)*ratio;mapScale=next;paintOverview();}
 function openWorldMap(){world.revealMap();closeBag();closeMobileMenu();if($('dex').open)closeDex();if($('npcDialog').open)closeNpc();armedBallSlot=null;$('mapFloor').value=String(world.player.z);document.body.classList.add('map-open');$('worldMap').showModal();syncOverlayPause();showMapFloor();}
-for(let z=0;z<16;z++){const option=document.createElement('option');option.value=z;option.textContent='Tầng '+z;$('mapFloor').append(option);}
+for(let z=0;z<16;z++){const option=document.createElement('option');option.value=z;option.textContent=BBTKGameClock.floorLabel(z);$('mapFloor').append(option);}
 $('miniMapButton').onclick=openWorldMap;$('closeMap').onclick=closeWorldMap;$('worldMap').addEventListener('cancel',e=>{e.preventDefault();closeWorldMap();});$('mapFloor').onchange=()=>showMapFloor();
 $('mapZoomIn').onclick=()=>zoomOverview(1.5);$('mapZoomOut').onclick=()=>zoomOverview(1/1.5);$('mapFit').onclick=fitOverview;
 $('mapCenter').onclick=async()=>{const floor=world.player.z;$('mapFloor').value=String(floor);const base=await buildOverview(floor);if(!base||!$('worldMap').open)return;focusPlayer(base);};

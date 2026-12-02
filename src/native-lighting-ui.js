@@ -16,7 +16,7 @@ function lightingClockStatus(){
  const node=$('lightClockStatus'),reference=lightingEnabled&&$('lightPreviewAmbient').value==='reference';
  if(node.hidden===reference)node.hidden=!reference;
  if(!reference){lightingStatusSample=null;lightingStatusCave=null;return;}
- const sample=BBTKLighting.referenceClock(world.clock),cave=world.player.z>=8;
+ const sample=BBTKLighting.referenceClock(world.gameClockMs()),cave=world.player.z>=8;
  if(sample===lightingStatusSample&&cave===lightingStatusCave)return;
  lightingStatusSample=sample;lightingStatusCave=cave;
  const hour=String(Math.floor(sample.minute/60)).padStart(2,'0'),minute=String(sample.minute%60).padStart(2,'0');
@@ -104,7 +104,7 @@ function lightingFinish(){
   const [w,h]=BBTKLighting.bufferSize(frame.width,frame.height);if(!w||!h)return 0;
   if(!lightingBuffer){lightingBuffer=document.createElement('canvas');lightingPreviousFrame=null;}
   if(lightingBuffer.width!==w||lightingBuffer.height!==h){lightingBuffer.width=w;lightingBuffer.height=h;lightingPreviousFrame=null;}
-  const ambient=BBTKLighting.previewAmbient($('lightPreviewAmbient').value,frame.floor,world.clock,lightingEnabled);
+  const ambient=BBTKLighting.previewAmbient($('lightPreviewAmbient').value,frame.floor,world.gameClockMs(),lightingEnabled);
   if(BBTKLighting.sameScene(lightingPreviousFrame,frame,lightingPreviousAmbient,ambient)){
    lightingStats.reuses++;
   }else{

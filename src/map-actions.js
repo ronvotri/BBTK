@@ -72,9 +72,7 @@
   }
   if(script==='computer.lua'){this.message('Máy tính PC Pokémon · chạm nút PC để mở kho.');return true;}
   if(script==='video game.lua')return this.enterColiseum?.()||false;
-  if(script==='casino.lua'){
-   if(this.gymBattle||this.itemCount(2157)<1)return fail('Cần một Casino Coin để quay.');this.removeItem(2157,1);const n=Math.floor(this.random()*100);if(n<10){this.addItem(2157,5,'Trúng thưởng');this.nativeEffect(29,ref);}else if(n<35)this.addItem(2157,1,'Trúng thưởng');else this.message('Lần quay này chưa trúng.');return true;
-  }
+
   return fail('Đồ vật này không có hành động dùng trực tiếp.');
  };
  W.prototype.fishAt=function(x,y,z=this.player.z){

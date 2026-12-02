@@ -1,4 +1,8 @@
 # BBTK — authoritative Codex handoff, 2026-12-02
+## Original Casino and map clock labels — unreleased0.1.36
+
+Parent bf0a969 passed CI105, deploy skipped. See [CASINO-036.md](CASINO-036.md) and [MAP-CLOCK-036.md](MAP-CLOCK-036.md). Restore original3×3/eight-line Casino, exact numeric10000 stake, source callback timings and native lever states, with bounded save1 pending wager/overflow escrow.72 full-Lua oracle boards and115 browser checks cover18 real machines. Map labels now say Mặt đất/Lầu/Hầm while numeric z stays unchanged; minimap shows a persistent HH:mm clock from the existing offline reference cycle, without enabling lighting or changing action timers. Full npm test/browser and controlled0.1.30 JSON/save/SW upgrade passed locally in headless Edge; own exact-head CI required after push; PR15 remains draft, no version/merge/deploy.
+
 ## Current local descendant — unreleased0.1.36 (supersedes historical status below)
 
 Continue feature/quest-chest-town-return-036, draft PR15. Gameplay/UI checkpoint bb507865363d9e36ad28f6697e3305c42e1f5577 includes all Cloud work plus local source/NPC/trait/chest fixes and the owner's walking owned-info preview, active/passive icons and compact translucent map labels. Latest plan is CODEX-NEXT.md, with INFO-MAP-036.md, CHESTS-036.md and CLOUD-TO-CODEX-036.json for machine-readable scope. Full npm test/browser passed locally in headless Edge; old0.1.30 JSON/save/SW update/reload passed. CI103 on c0e54be passed the chest LF fix; bb50786 has its own CI104 running at authoring. Check actual latest PR head and exact-head CI, including this documentation descendant; do not assume historical pending notes below describe current runtime.
