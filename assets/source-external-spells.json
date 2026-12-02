@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "spells": {
+    "silver wind": {
+      "path": "data/spells/scripts/Bug/silver wind.lua",
+      "sha256": "7094bfe9e544b112ce2851d3ecea678054afe7c3afe75aef96e5b705bb59d3c1",
+      "source": "function onCastSpell(cid, var)\r\nif (math.random(1,100) <=35*getChanceCast(cid, 'bug')) then\r\nif isNpcPoke(cid) then\r\n\tdoCreatureSay(getNpcMaster(cid), getPokemonName(cid)..\", Silver Wind!\", 1)\r\nelse\r\n\tdoCreatureSay(cid, \"SILVER WIND!\", TALKTYPE_MONSTER)\r\nend\r\nlocal function castspell(cid)\r\nlocal function doDamage(cid, effect, pos, pos2, area, i)\r\nif isCreature(cid) then\r\nif isOddNumber(i) then\r\ndoSendMagicEffect(pos2, effect)\r\nend\r\ndoDamageElementArea(cid, area, pos, 'bug', 'none', 12)\r\nend\r\nend\r\nlocal pos = getThingPos(cid)\r\nlocal area = getAreaForDir({{1, 3, 1}}, getCreatureLookDir(cid))\r\nfor i = 1, 7 do\r\nif getCreatureLookDir(cid) == 0 then\r\naddEvent(doDamage, i*150-150, cid, 105, {x=pos.x, y=pos.y-i, z=pos.z}, {x=pos.x+1, y=pos.y-i, z=pos.z}, area, i)\r\nelseif getCreatureLookDir(cid) == 1 then\r\naddEvent(doDamage, i*150-150, cid, 106, {x=pos.x+i, y=pos.y, z=pos.z}, {x=pos.x+i, y=pos.y+1, z=pos.z}, area, i)\r\nelseif getCreatureLookDir(cid) == 2 then\r\naddEvent(doDamage, i*150-150, cid, 103, {x=pos.x, y=pos.y+i, z=pos.z}, {x=pos.x+1, y=pos.y+i, z=pos.z}, area, i)\r\nelseif getCreatureLookDir(cid) == 3 then\r\naddEvent(doDamage, i*150-150, cid, 104, {x=pos.x-i, y=pos.y, z=pos.z}, {x=pos.x-i, y=pos.y+1, z=pos.z}, area, i)\r\nend\r\nend\r\nend\r\ncastspell(cid)\r\ndoReflect(cid, getThingPos(cid), castspell)\r\nend\r\nend",
+      "rule": {
+        "name": "silver wind",
+        "sourcePower": [
+          12
+        ],
+        "mechanics": [],
+        "origin": "spells/scripts/Bug/silver wind.lua"
+      }
+    },
+    "bone rush": {
+      "path": "data/spells/scripts/Ground/bone rush.lua",
+      "sha256": "5dac751916701e034edaeb652f4e1255f008b1ef1feef3c8031aad2bf1c37303",
+      "source": "function onCastSpell(cid, var)\r\nif (math.random(1,100) <=45*getChanceCast(cid, 'ground')) then\r\nif isNpcPoke(cid) then\r\n\tdoCreatureSay(getNpcMaster(cid), getPokemonName(cid)..\", Bone Rush!\", 1)\r\nelse\r\n\tdoCreatureSay(cid, \"BONE RUSH!\", TALKTYPE_MONSTER)\r\nend\r\nlocal function castspell(cid, target)\r\nlocal function doDamage(cid, target)\r\nif isCreature(cid) and isCreature(target) then\r\ndoSendDistanceShoot(getThingPos(cid), getThingPos(target), 5)\r\ndoDamageElementTarget(cid, target, 'ground', 155, 4)\r\nend\r\nend\r\nfor i = 0, math.random(1, 4) do\r\naddEvent(doDamage, 300*i, cid, target)\r\nend\r\nend\r\ncastspell(cid, getCreatureTarget(cid))\r\ndoReflectTarget(cid, getCreatureTarget(cid), castspell)\r\nend\r\nend",
+      "rule": {
+        "name": "bone rush",
+        "sourcePower": [
+          4
+        ],
+        "mechanics": [],
+        "origin": "spells/scripts/Ground/bone rush.lua"
+      }
+    },
+    "team slice": {
+      "path": "data/spells/scripts/Bug/team slice.lua",
+      "sha256": "09f5a5c6cb0acb27d1b2d29052608811593765237e9ece23f7d3d708d3fe5bfb",
+      "source": "local hide = createConditionObject(CONDITION_INVISIBLE)\r\nsetConditionParam(hide, CONDITION_PARAM_TICKS, 100)\r\n\r\nfunction onCastSpell(cid, var)\r\nif (math.random(1,100) <=60*getChanceCast(cid, 'bug')) then\r\nif isNpcPoke(cid) then\r\n\tdoCreatureSay(getNpcMaster(cid), getPokemonName(cid)..\", Team Slice!\", 1)\r\nelse\r\n\tdoCreatureSay(cid, \"TEAM SLICE!\", TALKTYPE_MONSTER)\r\nend\r\nlocal function castspell(cid, target)\r\nif getPlayerStorageValue(cid, 10023) >= 2 or isImage(cid) then\r\ndoSendDistanceShoot(getThingPos(cid), getThingPos(target), 18)\r\naddEvent(doSendDistanceShoot, 300, getThingPos(target), getThingPos(cid), 18)\r\ndoDamageElementTarget(cid, target, 'bug', 22, 8)\r\nif getPlayerStorageValue(cid, 10019) <= 0 then\r\ndoPlayerSetStorageValue(cid, 10019, getCreatureOutfit(cid).lookType)\r\nend\r\ndoSendMagicEffect(getThingPos(cid), 128)\r\ndoAddCondition(cid, hide)\r\ndoSetCreatureOutfit(cid, {lookType = 383}, 200)\r\nend\r\nend\r\ncastspell(cid, getCreatureTarget(cid))\r\ndoReflectTarget(cid, getCreatureTarget(cid), castspell)\r\nend\r\nend",
+      "rule": {
+        "name": "team slice",
+        "sourcePower": [
+          8
+        ],
+        "mechanics": [],
+        "origin": "spells/scripts/Bug/team slice.lua"
+      }
+    }
+  }
+}
