@@ -1,0 +1,767 @@
+{
+  "schema": 1,
+  "scope": "Reference library, not runtime game parity. Every original SPR slot plus all DAT categories/attributes. Excluded from dist/browser precache. Sprite0 is transparent. No invented frames.",
+  "source": {
+    "OTClient/data/things/854/tibia.dat": "0126481ad8e7365e5810e7d5aba6f3b02145d9c2ef1849cedcab1527eec71e4e",
+    "OTClient/data/things/854/tibia.spr": "302b69d0e28c1dcc9a4220943092f8694cca345eadc8c9f15f35744065c72064"
+  },
+  "spriteCount": 61977,
+  "atlases": [
+    {
+      "file": "sprites-00001-01024.png",
+      "first": 1,
+      "last": 1024,
+      "sha256": "dcf08d6dd3981324fc7a32cd5dd88aae16823274792ae4e369d24c014a6a1f58",
+      "bytes": 957708,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "59c236d877e3b4d59f742e14270eadde43de6cfb6ef429176b82e72d0edd19d8"
+    },
+    {
+      "file": "sprites-01025-02048.png",
+      "first": 1025,
+      "last": 2048,
+      "sha256": "851b8f6f196605476bf015bf0a9d54cc28585b0ed169b43b74cc29e282e28711",
+      "bytes": 918050,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "47c7f8dfc5baf8c1898f9a7f0fdf11dcea8b3210eb789cb36899dae16a12e411"
+    },
+    {
+      "file": "sprites-02049-03072.png",
+      "first": 2049,
+      "last": 3072,
+      "sha256": "d6985741ba15f882cc776c95fb8281936193451fe69e6039b98178b5b5ac6068",
+      "bytes": 849916,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "81a6bd918b7f42090f8977af354c21ccfb21d90a3c2dc86bc0ab6950b89f4d90"
+    },
+    {
+      "file": "sprites-03073-04096.png",
+      "first": 3073,
+      "last": 4096,
+      "sha256": "ae721d155fc31ec9a2c862706198b1e2c03cfbdf2bcfe9d9fac098ea3f87011f",
+      "bytes": 849894,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "8f0a3806d7c7e608de0d6f3e86b49173bca7626ba8b6a368a88f2da9f19c3b8d"
+    },
+    {
+      "file": "sprites-04097-05120.png",
+      "first": 4097,
+      "last": 5120,
+      "sha256": "6926c0b3f34cf0bdae8c2c1f76a431a1f4e324f7587d81d4c4c6b1249391f4c6",
+      "bytes": 955891,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "541690ad382683051ae8847d09b723c0bfe343d01493fde729182d49be349785"
+    },
+    {
+      "file": "sprites-05121-06144.png",
+      "first": 5121,
+      "last": 6144,
+      "sha256": "aaa83b712fc0f653b3aa8bb9acfe848813f7cb0739118807e6fc1d6bc029300a",
+      "bytes": 805333,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "6d2b1ef0f3dc4f7c5ee2dfdbe22485da4943ade840b6cfec6ceec21ca1f6da6c"
+    },
+    {
+      "file": "sprites-06145-07168.png",
+      "first": 6145,
+      "last": 7168,
+      "sha256": "400ba1409e440932b2f856c56f6cb50b386c78818693acc6b0410a8f83f6b34b",
+      "bytes": 990462,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "dd90982aa35741192854de228068a06138e811d0c72846a5a033a9fef6b55e49"
+    },
+    {
+      "file": "sprites-07169-08192.png",
+      "first": 7169,
+      "last": 8192,
+      "sha256": "dd0cff242867cd739b530f73b5b04d769e5a74111e290d56e6623c4b819bad21",
+      "bytes": 1038673,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "0069bb729ab0f7d9aee5e3b55a6c903cf6ef0f4c3553d8dc02746b3b2264a3da"
+    },
+    {
+      "file": "sprites-08193-09216.png",
+      "first": 8193,
+      "last": 9216,
+      "sha256": "87fae3224c57579efdfcb60534c3c1aa916e5dc9b4ad00c1b155982ebf1efa67",
+      "bytes": 891319,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "ca5432632df8d5d6766fd8c0a29465af71ce24f0eb6506f849127c7b5cd6a691"
+    },
+    {
+      "file": "sprites-09217-10240.png",
+      "first": 9217,
+      "last": 10240,
+      "sha256": "f3e21dd6be2e38e5e430b61b4767c233d00b0783d70fa04c2107a9756e74ed46",
+      "bytes": 999370,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "2598d6f8a0a0dc834fa3c93bd7f85f07aa3361679032d8f9d0bace58a70f492a"
+    },
+    {
+      "file": "sprites-10241-11264.png",
+      "first": 10241,
+      "last": 11264,
+      "sha256": "d40ee932ea87e3a05821267115ff10f3e65048b62d65f754ef82bfb333097878",
+      "bytes": 1013095,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "03b435973cffe24b36f5b510856075742538f9f4ec2d9f02a2f170187bbdcca0"
+    },
+    {
+      "file": "sprites-11265-12288.png",
+      "first": 11265,
+      "last": 12288,
+      "sha256": "93f1e6e67e3021edc65dfbf0cebecf71f4088030e857305f319fafb32533635d",
+      "bytes": 921498,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "aec2a9cc4e1ab723bb412d3ae31565931663261bd4c68ef74fa51ec41a1ef60d"
+    },
+    {
+      "file": "sprites-12289-13312.png",
+      "first": 12289,
+      "last": 13312,
+      "sha256": "3bb412905ccf7588eb860446e467ec837eb8e3fda673a285012cca397b8d6866",
+      "bytes": 938851,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "2200868f4e6d0e7122b9cf06715789ba55d2cb7f4d173e9320bc95f56e7920a9"
+    },
+    {
+      "file": "sprites-13313-14336.png",
+      "first": 13313,
+      "last": 14336,
+      "sha256": "55ecb815bd5481d1ccdde599a750b345bd80eebefbe1121269bde910fbff2f82",
+      "bytes": 339056,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "b2c632af2094c1c1da15f3fbcce300468df7fdeb103cae1a686c15a60fc7339f"
+    },
+    {
+      "file": "sprites-14337-15360.png",
+      "first": 14337,
+      "last": 15360,
+      "sha256": "245cdd76899729cb71b9e8b1b9f2f2044e8cacc2dee0ecb16984cfa753bafebb",
+      "bytes": 321696,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "b92480d3a04b786cf200644d81ea0f637f4f9f316b5babe07e92a7df106c4b09"
+    },
+    {
+      "file": "sprites-15361-16384.png",
+      "first": 15361,
+      "last": 16384,
+      "sha256": "26c54efec26099cd0b24cb857277006e3e0fcaf04f1bc63d019c6b29fd7477b0",
+      "bytes": 318851,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "1ff858cb041ba2e26cc3efcc045d85facfe166a5739c5eddc4624e7069a40ae5"
+    },
+    {
+      "file": "sprites-16385-17408.png",
+      "first": 16385,
+      "last": 17408,
+      "sha256": "e0edb8f7bd5568af5cf028025a36226d8ff5616586ae6456e58fa422729c314d",
+      "bytes": 900884,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "578aaaef9e00db5f23682c264547bdb3afefda3c48aa1359e6befc71942ea14f"
+    },
+    {
+      "file": "sprites-17409-18432.png",
+      "first": 17409,
+      "last": 18432,
+      "sha256": "66ae8fbdd76d7d1e78b014fd35721378b6ceadf87bc6160e84d2e62280f3670d",
+      "bytes": 900958,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "dba92379d4d3ce4b9acf9820e058405d9bf398454ecfa926e3234bd7b8154f42"
+    },
+    {
+      "file": "sprites-18433-19456.png",
+      "first": 18433,
+      "last": 19456,
+      "sha256": "eceb3a98abbe2196d0456506c8fc755421e047fb6b7dfea34ad354dd1729dab1",
+      "bytes": 848951,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "3fc7a5f3dfc0e5c9aa4691afac26a9a3d2b985a384574203dba31a0486c92d56"
+    },
+    {
+      "file": "sprites-19457-20480.png",
+      "first": 19457,
+      "last": 20480,
+      "sha256": "4ca9f53d84473083f2f68d40712a8ee6507914dc17901b5091f42b18e8abb836",
+      "bytes": 915599,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "3d6abf614a75014b2d43cf416de4902b54bfbbb41f49e4c75d686392e0011650"
+    },
+    {
+      "file": "sprites-20481-21504.png",
+      "first": 20481,
+      "last": 21504,
+      "sha256": "6ee545d9a9c3a687534547b8c7af8f84b7db029b98fcb3d06f426e67f605dda2",
+      "bytes": 591147,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "42771af935481a6cf8b78f14794ee415471a9b5a45af81e16a55734af143652f"
+    },
+    {
+      "file": "sprites-21505-22528.png",
+      "first": 21505,
+      "last": 22528,
+      "sha256": "a136bbb7361aa874b2bb70bec1e8cadee3e2238caad56a95be9ab621d1c12705",
+      "bytes": 797084,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "48c1859cfb6540127cbfda35c1b115fdab6aa4140b6f99c477a22dcd19775bfe"
+    },
+    {
+      "file": "sprites-22529-23552.png",
+      "first": 22529,
+      "last": 23552,
+      "sha256": "8874137abc17c581c46ed619146aa86aaaf0e5018fd1d90a517e52878a7c9b4c",
+      "bytes": 609888,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "29c2121dafc5e14c6cf74fd51277b1d54e663d562fec4502ed1e27431902be66"
+    },
+    {
+      "file": "sprites-23553-24576.png",
+      "first": 23553,
+      "last": 24576,
+      "sha256": "958a3d1853903f18d6fa6de8ea8d2ec13caaa085348b0db00fb9cdf2d78f1ddd",
+      "bytes": 792518,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "a405218222c2095f92544b0e55b6b39c0c9e58e627adf6d3629977a0e98ec613"
+    },
+    {
+      "file": "sprites-24577-25600.png",
+      "first": 24577,
+      "last": 25600,
+      "sha256": "5dcb3625f1aef21eedc7b21f5ee79967c055ad2c6076e723779e20ab040170ba",
+      "bytes": 396452,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "733cd03f88fd20ee7e38bf5920d0b4dcbc3c5b68284e1c34e7141ae0306cc713"
+    },
+    {
+      "file": "sprites-25601-26624.png",
+      "first": 25601,
+      "last": 26624,
+      "sha256": "0bdd8b65dd5ff488bf3c43bd43ba3b299f173c09ea087fe0449188ec37a0615a",
+      "bytes": 832556,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "96ea376efb9142506f1524dd81c4b743b44acccd3ac02542147cb885496bf4d3"
+    },
+    {
+      "file": "sprites-26625-27648.png",
+      "first": 26625,
+      "last": 27648,
+      "sha256": "fbc1c6912d9b0dfc4e2d67ac091e8c189308c73f5f8364ce6608386c3e2dab0e",
+      "bytes": 201742,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "f279f70868326830b09d53261eeccd7f1087c34b03ca0acf698d9fcb4be69db4"
+    },
+    {
+      "file": "sprites-27649-28672.png",
+      "first": 27649,
+      "last": 28672,
+      "sha256": "f12ddfea20dcca2fa350d75d5ed2ae76a4fffbcdfd2b8f2357558b90072dab9f",
+      "bytes": 4144,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "bb9f8df61474d25e71fa00722318cd387396ca1736605e1248821cc0de3d3af8"
+    },
+    {
+      "file": "sprites-28673-29696.png",
+      "first": 28673,
+      "last": 29696,
+      "sha256": "f12ddfea20dcca2fa350d75d5ed2ae76a4fffbcdfd2b8f2357558b90072dab9f",
+      "bytes": 4144,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "bb9f8df61474d25e71fa00722318cd387396ca1736605e1248821cc0de3d3af8"
+    },
+    {
+      "file": "sprites-29697-30720.png",
+      "first": 29697,
+      "last": 30720,
+      "sha256": "9ee5163b09bd28b5762c9d822c4d6d337e796d0de44a4dd92e8acce976e72f9a",
+      "bytes": 378116,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "d8fde4c045096030a4143fb1c9ff68fc1021506a387b0aba1e3309d49f0dc24f"
+    },
+    {
+      "file": "sprites-30721-31744.png",
+      "first": 30721,
+      "last": 31744,
+      "sha256": "07e852942e31977ed7123b301c4e63698fb3890297839406dfb85aa80badaca3",
+      "bytes": 857520,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "8ba2310e9b2a3b2a9e91ac5263edb01c940ffc400e9fd5e0d51eb79ced5180b4"
+    },
+    {
+      "file": "sprites-31745-32768.png",
+      "first": 31745,
+      "last": 32768,
+      "sha256": "55b062d2922a4d6dfcfad3b8703ae9831fe34388b573dade5e282e71bbf04ca4",
+      "bytes": 200781,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "f05b4984c57d9cd1a5bddc6d1756027bb0747f6805adeaa9e86a1fa7422f78c5"
+    },
+    {
+      "file": "sprites-32769-33792.png",
+      "first": 32769,
+      "last": 33792,
+      "sha256": "f12ddfea20dcca2fa350d75d5ed2ae76a4fffbcdfd2b8f2357558b90072dab9f",
+      "bytes": 4144,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "bb9f8df61474d25e71fa00722318cd387396ca1736605e1248821cc0de3d3af8"
+    },
+    {
+      "file": "sprites-33793-34816.png",
+      "first": 33793,
+      "last": 34816,
+      "sha256": "f12ddfea20dcca2fa350d75d5ed2ae76a4fffbcdfd2b8f2357558b90072dab9f",
+      "bytes": 4144,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "bb9f8df61474d25e71fa00722318cd387396ca1736605e1248821cc0de3d3af8"
+    },
+    {
+      "file": "sprites-34817-35840.png",
+      "first": 34817,
+      "last": 35840,
+      "sha256": "ff2749df56a6376c659e560876f3818b71b5da91664feac7eff230c97e10fd0d",
+      "bytes": 702730,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "04ec87a17ee2b5715ce69d6f9d7c2cffa2d751661c54c31886e1b51fdb40d9a0"
+    },
+    {
+      "file": "sprites-35841-36864.png",
+      "first": 35841,
+      "last": 36864,
+      "sha256": "55a12a4bceee2231ad792f559a2a24944f0ddb15cd97b948d4ee4b55f8c9e5b2",
+      "bytes": 724371,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "e64e6e3b183a56ef50bcd36fbffbd635c37b940a4cfb55422c331a641ca47c43"
+    },
+    {
+      "file": "sprites-36865-37888.png",
+      "first": 36865,
+      "last": 37888,
+      "sha256": "53710309ee7b71b09e50a81e8fe49c198d2f2c5c2faa689c6716b34c7b2f5d20",
+      "bytes": 691063,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "a0db4925a249f0a6ca50c350e5c10e90ce6135a33619fda5ec3854d47ca3bddf"
+    },
+    {
+      "file": "sprites-37889-38912.png",
+      "first": 37889,
+      "last": 38912,
+      "sha256": "cf7ebe1ee3b7649dd52cf202a3d95eb5af0f9ce1ed8f227438066a940daf7337",
+      "bytes": 842746,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "19ee6752336b988be231746cb03f700d1b01370616f1ea7d640782398fa06856"
+    },
+    {
+      "file": "sprites-38913-39936.png",
+      "first": 38913,
+      "last": 39936,
+      "sha256": "c8afdf27fa6873ef826d17612171c5984609a933d8035ea4b5606fdc8ba355e4",
+      "bytes": 350210,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "402a07c0eceb42f256dec47ade0075f6a4c09e05cb06d18dc4ad66c21ebb0500"
+    },
+    {
+      "file": "sprites-39937-40960.png",
+      "first": 39937,
+      "last": 40960,
+      "sha256": "2bedea4494d8f3e3285c438ebbc1365dabaf5c4332fde8d2460c4476d3ebf20c",
+      "bytes": 727059,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "f540fa76b60cfe635235c04d6365c3a3c3e40505a538f25061015b244cbd3a58"
+    },
+    {
+      "file": "sprites-40961-41984.png",
+      "first": 40961,
+      "last": 41984,
+      "sha256": "1f509cc44926ddc5cc9da02dee68e3c57f32ff5318bb22d1b8f499596c450825",
+      "bytes": 677179,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "f251eb0ef392aae1c5a3f694c5241f408b47cb557384969565091df8c0654e3c"
+    },
+    {
+      "file": "sprites-41985-43008.png",
+      "first": 41985,
+      "last": 43008,
+      "sha256": "cadfa477bb5f70542de8550a7f37a90c1188f19c9f602f69a1778b685506849b",
+      "bytes": 960504,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "8341acccfb0609d9903a1861cc1535c92d60af7218c9aae56dbe831907b08486"
+    },
+    {
+      "file": "sprites-43009-44032.png",
+      "first": 43009,
+      "last": 44032,
+      "sha256": "8f660070ff8646b016a7b85a4bbf1f4a84213603d1020722bfa330cf747cd4f5",
+      "bytes": 884144,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "0c621fabbc4597f0b8640a5bda0a3fb41595b8e06a78c655c39cae1c5233a63d"
+    },
+    {
+      "file": "sprites-44033-45056.png",
+      "first": 44033,
+      "last": 45056,
+      "sha256": "867416fc8252ba013ed566b90159ace92f0ddc8c7bec75379d1dbebcffa29248",
+      "bytes": 722122,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "7c95afe535144da111b6b1569f3697de2c11cc1f1e5d8f55fa773039316b0578"
+    },
+    {
+      "file": "sprites-45057-46080.png",
+      "first": 45057,
+      "last": 46080,
+      "sha256": "aaa06ad52e63c89a5c18faf93ddb13aeafe48cda42864a9d19bf37ec265bee92",
+      "bytes": 517169,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "8f4290e1cd0a81fa3e5506b03a9af592c113e6ed2a444a722740d6ceaf8c3547"
+    },
+    {
+      "file": "sprites-46081-47104.png",
+      "first": 46081,
+      "last": 47104,
+      "sha256": "754ceccf84e0aceccd32a2c6193a4bef366b3314760224232856b7d6d84525d2",
+      "bytes": 522363,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "0a3360e7dd279b40200a9bb89660928de0f40ef1e396649189695c6c7f841742"
+    },
+    {
+      "file": "sprites-47105-48128.png",
+      "first": 47105,
+      "last": 48128,
+      "sha256": "53b2801e92dba9a9a7f12d25628a947760b6d95d4b88d61e2238c9826a02971f",
+      "bytes": 373009,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "f5ff1c6265078880d9cf1c5e15d608b1f6ad4695fd96b7783c8938ebbcbf5af3"
+    },
+    {
+      "file": "sprites-48129-49152.png",
+      "first": 48129,
+      "last": 49152,
+      "sha256": "4fcd3caea9c06ca1f4fc9a6424b8eafd1c8e881b40ec3226d1bae459b89d8b7b",
+      "bytes": 615396,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "f35ecbc07f3e0b1f33fcd32146497ec0900b14ce56dcb68b82487825d656a73f"
+    },
+    {
+      "file": "sprites-49153-50176.png",
+      "first": 49153,
+      "last": 50176,
+      "sha256": "6e15dc61e266eed6317276d69ca0d52a43beaa455a37d9b0b40599c37fdcdd05",
+      "bytes": 337678,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "acb4a6f00391158c383eb412ed94a9f313d1c81f5d8bfef5e7d0e55ed7530094"
+    },
+    {
+      "file": "sprites-50177-51200.png",
+      "first": 50177,
+      "last": 51200,
+      "sha256": "28c9f21f56ca59348859c62c7e481f693e5a5b038922cac1b977da3a564f7ed9",
+      "bytes": 309036,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "f79ec2f5b5154f67e7f91aa174932de46cc3742a3b23af83ebc23b19df74b8f2"
+    },
+    {
+      "file": "sprites-51201-52224.png",
+      "first": 51201,
+      "last": 52224,
+      "sha256": "ded02cbbdcfb87863863489b9c4970b31533fa2c735d054ff346effee5d855c2",
+      "bytes": 516292,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "09b3d8df23ff58eecb8dca7db6d180b14491e57c33652c92385ec1927c446902"
+    },
+    {
+      "file": "sprites-52225-53248.png",
+      "first": 52225,
+      "last": 53248,
+      "sha256": "a7e939f9555d5609be7318542485622ab42da8757a408b59902cfea05635b6c4",
+      "bytes": 595105,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "1b7262d3b4f7ff647768a462dc49af76492fa04a25fe6b01741a826e3b9f53dc"
+    },
+    {
+      "file": "sprites-53249-54272.png",
+      "first": 53249,
+      "last": 54272,
+      "sha256": "99161384b69229ba4ab42ff1a330968a682b57a5fa685e17f3bd892148f268ff",
+      "bytes": 456588,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "270591e594d1e603b695d1cbcb3574b53713f246df6d5822b9142e50a70652e1"
+    },
+    {
+      "file": "sprites-54273-55296.png",
+      "first": 54273,
+      "last": 55296,
+      "sha256": "c166d71e03e6e05a47905630eb09f984a0ad0954b26fd13f817e7d6ea13ea56a",
+      "bytes": 453511,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "919fad6201de4ae5cfd2a08c72575dda97d3c9745c5cb165797bf2b352d414e7"
+    },
+    {
+      "file": "sprites-55297-56320.png",
+      "first": 55297,
+      "last": 56320,
+      "sha256": "3cf28b19a0ed539c10a34fa62f6c51b22ccb155a46ba0dc7373921de46e9575c",
+      "bytes": 413295,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "df712e3cf0d0b4725920f230eca27b7ebb37e90f5c9062e29d6877c3205e5ea3"
+    },
+    {
+      "file": "sprites-56321-57344.png",
+      "first": 56321,
+      "last": 57344,
+      "sha256": "5f0a096bdbb0cd772ba6e842c92f77c32cd1c6e3f09f1bb1762739352cc00940",
+      "bytes": 512466,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "cd9f817e8a5063dee927718fb2e3d171af458176964ba78d10ea2df5b0f90614"
+    },
+    {
+      "file": "sprites-57345-58368.png",
+      "first": 57345,
+      "last": 58368,
+      "sha256": "671bbf190a086bca208b17b2f1d3e45b9f223a769023231321bf79749755b0c3",
+      "bytes": 575227,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "28d4edce352fc16f0f46c9150904c05741b61178d37f55ad3b84d3b813f70e31"
+    },
+    {
+      "file": "sprites-58369-59392.png",
+      "first": 58369,
+      "last": 59392,
+      "sha256": "cbf87ada3a6e3a3d79ad6317f38c2e51d1eda4383593c9210f5c570c47ac3c2d",
+      "bytes": 332380,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "029a38bc594fcc7b8eb42356723a256584ed2ca24cf7ae32962836f3823172e4"
+    },
+    {
+      "file": "sprites-59393-60416.png",
+      "first": 59393,
+      "last": 60416,
+      "sha256": "907e13a6d979c49230ad69efc0324c9b5953584ed9618d36b867e26329c0545b",
+      "bytes": 385801,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "8dd920aa0641251a7c130d6d0bc9490ab24fa3af8b1986fcc49c665ce0d67a01"
+    },
+    {
+      "file": "sprites-60417-61440.png",
+      "first": 60417,
+      "last": 61440,
+      "sha256": "4e2446ba5f27b01e45c514269d0645d7454fdcf6715d7ab25ee5ba2067720e0c",
+      "bytes": 873536,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "29b489c30ebab3905f6920dafb0877d6198c2e6623916bd02b94f9aabc406ea5"
+    },
+    {
+      "file": "sprites-61441-61977.png",
+      "first": 61441,
+      "last": 61977,
+      "sha256": "b9c35cef856b8d68a703e6bea6b07bcaa92c740701972c7efc865fe5894ff4d1",
+      "bytes": 439444,
+      "size": [
+        1024,
+        1024
+      ],
+      "rgbaSha256": "063ef1a0c2200eb8e50e2c3f339700cf30c4ff88482bcbb9b1dc85092326a206"
+    }
+  ],
+  "things": {
+    "file": "things.5e8df5cde744.json.gz.b64",
+    "sha256": "5e8df5cde74410aa1d5b04a78399b1c39c8bbf7a776e5ad2c6ae9f06f6184d92",
+    "decodedSha256": "b22c1ed9caaacff5887e07aaaab1901d5a4cecb39e73e3aabd00dd8d8ed21929",
+    "categoryCounts": [
+      10171,
+      1078,
+      203,
+      37
+    ]
+  },
+  "sources": {
+    "file": "sources.da32b2d49d00.json.gz.b64",
+    "sha256": "da32b2d49d00088cfb1ada2cc1fb8fd39f4c4f49d5e945de299afbbce55f0d10",
+    "decodedSha256": "10ba21a0d2a19d2bb96386b11f866ed8381ebaec0dea16cf418b8685ef1b6d4a",
+    "files": 130,
+    "roots": [
+      "data/actions/scripts",
+      "data/movements/scripts",
+      "data/npc/scripts",
+      "data/lib"
+    ]
+  },
+  "remaining": "Sources are preserved for review; restoring each quest, shader and unused object still requires executable adapters and tests."
+}

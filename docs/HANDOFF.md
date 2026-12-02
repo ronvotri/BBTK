@@ -1,4 +1,10 @@
-# BBTK web — checkpoint 0.1.34
+# BBTK web — checkpoint 0.1.35
+
+Original source acquisition: assets/original-library has61977 original sprites in61 lossless atlases, complete DAT indices/attributes and130 additional gameplay/shader source files; assets/source-spells has283 spell files. All are source reference excluded from dist, with raw-byte/PNG checksums. Cloud can review source without D:. Read RESTORATION-035.md; acquisition is not a claim that every archived script has a working runtime adapter.
+
+## Checkpoint 0.1.35 — native wardrobe and external spells
+
+Read RESTORATION-035.md and generated/restoration-coverage.json.44 original wardrobe pairs/source gates,100 color-mask looks,50 new native base looks,133-color four-channel wardrobe save1, and three external active spells are restored.283 original spell scripts/registrations are archived as source reference with raw bytes. Old main34 CI/deploy75/live/old-save/respawn were verified. Check35 own tests, CI, Wrangler and production save before calling released. No wardrobe addons exist; lighting/nondefault shaders and all quest branches remain uncertified.
 
 ## Checkpoint0.1.34 — clean wild respawn status
 

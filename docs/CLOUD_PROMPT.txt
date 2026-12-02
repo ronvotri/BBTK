@@ -1,3 +1,5 @@
+CHECKPOINT 0.1.35: read docs/HANDOFF.md, CODEX-NEXT.md and RESTORATION-035.md first. Prior text/counts below are historical. Full original sprites and extra gameplay sources are archived in assets/original-library; full spell Lua is in assets/source-spells. Decode the hashed base64/gzip packs using their manifests and verify SHA256; do not treat archived source as already executed gameplay. Check current main/CI/deploy before changes.
+
 Bạn tiếp tục phát triển Bửu Bối Thần Kỳ từ repo https://github.com/ronvotri/BBTK, branch main. Đọc AGENTS.md, README.md, docs/HANDOFF.md, docs/SOURCE-PORT.md và docs/COMBAT-6-ACTIVE.md trước khi sửa. Kiểm tra commit hiện hành, không dựa vào mô tả cũ để kết luận tính năng còn thiếu.
 
 Game là web chơi đơn hoàn toàn local. KHÔNG đưa lại server nền, account, đăng nhập hay database. Cloudflare Pages https://bbtk-web.pages.dev/ tự triển khai sau khi push main và CI xanh. Chủ repo đã cho phép cập nhật source/assets công khai và deploy; không in/ghi/lấy token từ secrets và không force-push.

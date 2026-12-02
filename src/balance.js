@@ -135,6 +135,9 @@
   return [[cx,cy],[size+1-cy,cx],[cx,size+1-cy],[cy,cx]][dir]||[cx,cy];
  };
  const reviewedFX=Object.freeze({
+  silverwind:{...line(7,150,null,[105,106,103,104],{width:3,flashEvery:2,flashOffset:true}),sourceElement:'bug'},
+  bonerush:{special:'boneRush',single:true,sourceElement:'ground',forceKind:'damage'},
+  teamslice:{special:'teamSlice',single:true,sourceElement:'bug',forceKind:'damage'},
   elementalhands:{special:'hands',caster:152,forceKind:'support'},
   elementalpunch:{special:'punch',target:152,single:true,forceKind:'damage'},
   metronome:{special:'metronome',caster:192,forceKind:'damage'},

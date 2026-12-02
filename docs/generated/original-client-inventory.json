@@ -1,0 +1,110 @@
+{
+  "scope": "Read-only original client inventory; no executables, database, accounts or credentials copied.",
+  "dat": [
+    {
+      "path": "Client/bbtk.dat",
+      "sha256": "0126481ad8e7365e5810e7d5aba6f3b02145d9c2ef1849cedcab1527eec71e4e",
+      "counts": [
+        10270,
+        1078,
+        203,
+        37
+      ]
+    },
+    {
+      "path": "Client/tibia.dat",
+      "sha256": "0126481ad8e7365e5810e7d5aba6f3b02145d9c2ef1849cedcab1527eec71e4e",
+      "counts": [
+        10270,
+        1078,
+        203,
+        37
+      ]
+    },
+    {
+      "path": "OTClient/data/things/854/tibia.dat",
+      "sha256": "0126481ad8e7365e5810e7d5aba6f3b02145d9c2ef1849cedcab1527eec71e4e",
+      "counts": [
+        10270,
+        1078,
+        203,
+        37
+      ]
+    }
+  ],
+  "allDatIdentical": true,
+  "sprite": [
+    {
+      "path": "Client/bbtk.spr",
+      "bytes": 63812270,
+      "sha256": "302b69d0e28c1dcc9a4220943092f8694cca345eadc8c9f15f35744065c72064"
+    },
+    {
+      "path": "Client/tibia.spr",
+      "bytes": 63812270,
+      "sha256": "302b69d0e28c1dcc9a4220943092f8694cca345eadc8c9f15f35744065c72064"
+    },
+    {
+      "path": "OTClient/data/things/854/tibia.spr",
+      "bytes": 63812270,
+      "sha256": "302b69d0e28c1dcc9a4220943092f8694cca345eadc8c9f15f35744065c72064"
+    }
+  ],
+  "allSpriteIdentical": true,
+  "audio": [
+    {
+      "path": "OTClient/data/sounds/alarm.ogg",
+      "bytes": 118635,
+      "sha256": "2435c4354d7b01fbd913f1235d36f0a43004d26caecc255541d764c35327c486",
+      "use": "bot/chat alarm, not a combat soundtrack"
+    },
+    {
+      "path": "OTClient/data/sounds/Creature_Detected.ogg",
+      "bytes": 8348,
+      "sha256": "f9f60c85d2c162a4e08f92364875fa86792cedda5a3430b6081d1f4dd11ba9c4",
+      "use": "bot/chat alarm, not a combat soundtrack"
+    },
+    {
+      "path": "OTClient/data/sounds/Low_Health.ogg",
+      "bytes": 6433,
+      "sha256": "480aab5a80631d731971c7ffa50d4c327ff99e81be2cf5cecf2bebe2b36e663f",
+      "use": "bot/chat alarm, not a combat soundtrack"
+    },
+    {
+      "path": "OTClient/data/sounds/Low_Mana.ogg",
+      "bytes": 6713,
+      "sha256": "379e4173dd69257cff12875c3094a391c5f8ccd13596713e0d1e76edc41a5540",
+      "use": "bot/chat alarm, not a combat soundtrack"
+    },
+    {
+      "path": "OTClient/data/sounds/magnum.ogg",
+      "bytes": 52698,
+      "sha256": "ab2231339d7e718d73093f3bfe6141b490f7bf7967c1b66cf0678b36f51b0bb9",
+      "use": "bot/chat alarm, not a combat soundtrack"
+    },
+    {
+      "path": "OTClient/data/sounds/Player_Attack.ogg",
+      "bytes": 7524,
+      "sha256": "4e49a341e459ed63c140632d49b628bb521216bcafb7f059132b596ebaba3389",
+      "use": "bot/chat alarm, not a combat soundtrack"
+    },
+    {
+      "path": "OTClient/data/sounds/Player_Detected.ogg",
+      "bytes": 8461,
+      "sha256": "60e8d7754066c80ac69d636ec819e2cddb51ee11da82e9e5e5609c084732c639",
+      "use": "bot/chat alarm, not a combat soundtrack"
+    },
+    {
+      "path": "OTClient/data/sounds/Private_Message.ogg",
+      "bytes": 8047,
+      "sha256": "2ad6dcba62323b89d525c62fdbdc6b0443cdb1b1ec92f1abfe716cdfeef592fc",
+      "use": "bot/chat alarm, not a combat soundtrack"
+    }
+  ],
+  "runtimeAssetLimits": [
+    "523 referenced looks now have original base art available; unused DAT entries are not silently added as new game content.",
+    "Native wardrobe XML has 44 pairs, 88 looks, no addon Y patterns.",
+    "34 of 38 Surf sources are single frame; no new swim frames generated.",
+    "Lighting/nondefault shader behavior remains unimplemented; original default outfit mask shader is restored with credited upstream palette."
+  ]
+}
