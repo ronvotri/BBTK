@@ -15,14 +15,15 @@
     "saveVersion": 1,
     "storageKey": "pokebbtk-standalone-v001",
     "latestFlashParent": "767138e8094ad4ade4b8b67e1d214b60e1f94b1b",
-    "ci": "Parent9cb1e7f CI98 success; NPC transaction follow-up needs its own CI"
+    "ci": "Chest parent c0e54be CI103 success; UI map/icon/walk follow-up own CI pending"
   },
   "verified": {
     "full": {
-      "sha": "be0bf933c5bd213e8e68a67a00f54fb062956083",
-      "ci": 96,
-      "runId": 46838705617,
-      "result": "success"
+      "sha": "c0e54be9fe7b860624b6b6d37e48663d3afce694",
+      "ci": 103,
+      "runId": 46893894363,
+      "result": "success",
+      "deploy": "skipped"
     },
     "endurance": {
       "sha": "345c2302233e6e18d10078ebb2fbcb119d81bcaf",
@@ -63,6 +64,12 @@
       "runId": 46871174384,
       "result": "success",
       "deploy": "skipped"
+    },
+    "cloudFull": {
+      "sha": "be0bf933c5bd213e8e68a67a00f54fb062956083",
+      "ci": 96,
+      "runId": 46838705617,
+      "result": "success"
     }
   },
   "blockers": [
@@ -225,7 +232,7 @@
     "newEmptyInspections": 7,
     "inventedRewards": false,
     "originalSourceChanged": false,
-    "status": "canonical-LF correction full local test/browser/old-save verification passed; new own CI pending push",
+    "status": "verified CI103 after canonical-LF correction; PR15 draft",
     "releaseAuthorized": false,
     "verification": {
       "npmTest": "pass",
@@ -244,7 +251,13 @@
       "strictBinaryParser": "pass, Python3 standard library",
       "actualCanvasClick": "pass",
       "historicalSave": "controlled0.1.30 JSON/save/SW upgrade and reload passed",
-      "ci": "pending after push",
+      "ci": {
+        "run": 103,
+        "runId": 46893894363,
+        "head": "c0e54be9fe7b860624b6b6d37e48663d3afce694",
+        "result": "success",
+        "deploy": "skipped"
+      },
       "physicalDevice": false,
       "previousCi": {
         "run": 102,
@@ -257,5 +270,36 @@
       }
     },
     "sourceInitialImportCommit": "d2943a9"
+  },
+  "ownedInfoMapFollowup": {
+    "document": "docs/INFO-MAP-036.md",
+    "sourceAssetBranch": "feature/source-map-labels-036",
+    "sourceAssetCommit": "7e416e144befee9bb18822b8b457425955e3f275",
+    "townAnchors": 9,
+    "townLabelAlpha": 0.7,
+    "terrainAlpha": 0.6,
+    "serviceIcons": [
+      "shop",
+      "heal"
+    ],
+    "boxedLabels": false,
+    "canonicalCityMapping": "generic source City1-4 retained; no guessed Pallet/Cerulean placement",
+    "uniqueIconsDecoded": 236,
+    "walkingFrames": "actual native/PMD Walk sheets; UI clock only; source-static stays static",
+    "saveSchema": 1,
+    "status": "full local npm test/browser and controlled old-save verification passed; verify exact-head CI via PR15 before release",
+    "physicalDevice": false,
+    "releaseAuthorized": false,
+    "teleportTownAliases": 8,
+    "boatLandingAnchors": 5,
+    "gtoRegionAnchors": 11,
+    "verification": {
+      "npmTest": "pass",
+      "browser": "pass, headless Edge, portrait390x844/landscape844x390",
+      "historicalSave": "controlled0.1.30 JSON/save/SW upgrade and reload passed",
+      "uniqueIconsDecoded": 236,
+      "physicalDevice": false,
+      "ci": "exact-head CI required after push; main/deploy unauthorized"
+    }
   }
 }

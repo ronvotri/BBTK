@@ -1,4 +1,8 @@
 # BBTK web — checkpoint 0.1.35
+## Owned-info animation, skill icons and compact map places — unreleased0.1.36
+
+See [INFO-MAP-036.md](INFO-MAP-036.md). Real walking frames animate on a UI clock without advancing paused gameplay; original icons accompany active/passive skill rows. Map uses translucent plain town text and small shop/heal icons, with no boxed service labels. Nine source OTBM town anchors are verified against eight !tp aliases, with five boat landings and11 exact /gto region anchors; generic City1–4 names remain generic, not guessed Cerulean/Pallet mappings. Discovery/floor restrictions,60% terrain opacity, save1 and prior chest work retained. CI103 on c0e54be passed the chest LF fix; current UI follow-up passed full npm test/browser locally (headless Edge),236 icon decodes, portrait/landscape and controlled0.1.30 JSON/save/SW upgrade/reload; verify its own exact-head CI after push. PR15 stays draft; no merge/version/deploy.
+
 ## All original-map chests — unreleased0.1.36
 
 Parent788bf45 passed CI101, deploy skipped. See [CHESTS-036.md](CHESTS-036.md): entire map1,812-container inventory,9 placed chest objects/all7 UID quest registrations,7 newly inspectable empty chest/box objects, Charizard Heart full-stack reward fix and quarantine of unplaced/incomplete UID1000 reward. Keep original loot/gates, real map/collision and save1; Full npm test/browser passed locally in headless Edge, with all source chest/box actions,5 real UID quest placements, parser fixtures and controlled0.1.30 JSON/save/SW reload; own CI pending push. PR15 draft, no merge/version/deploy.

@@ -1,5 +1,7 @@
 # Bửu Bối Thần Kỳ — Web offline 0.1.35
 
+Unreleased candidate: walking owned-Pokémon previews, original active/passive icons and unobtrusive translucent town names/shop-heal icons. Source names stay evidence-based; see [INFO-MAP-036](docs/INFO-MAP-036.md). No main merge or deployment.
+
 Local continuation for unreleased0.1.36: original OTBM Venom absence confirmed, original client shader registration recovered and validated by build,65 Kanto evolution boundaries tested. See [LOCAL-SOURCE-036](docs/LOCAL-SOURCE-036.md). Main remains0.1.35; no release/merge/deploy without owner approval.
 
 

@@ -32,11 +32,24 @@ async function buildOverview(floor){
  g.putImageData(data,0,0);base.backgroundColor=floor===7?'rgb('+[...colorCounts.entries()].sort((a,b)=>b[1]-a[1])[0][0]+')':'#142330';mapBitmaps.set(floor,base);while(mapBitmaps.size>2)mapBitmaps.delete(mapBitmaps.keys().next().value);return base;
 }
 function fitOverview(){const base=mapBitmaps.get(Number($('mapFloor').value));if(!base)return;const box=$('mapViewport');mapScale=Math.min(box.clientWidth/base.width,box.clientHeight/base.height)*.94;mapOffsetX=(box.clientWidth-base.width*mapScale)/2;mapOffsetY=(box.clientHeight-base.height*mapScale)/2;paintOverview();}
+function paintMapPlaceNames(g,floor){
+ const c=$('fullMap'),cr=c.getBoundingClientRect(),obstacles=[...$('worldMap').querySelectorAll('button,select')].map(el=>el.getBoundingClientRect()).filter(r=>r.width&&r.height).map(r=>({x:r.left-cr.left,y:r.top-cr.top,w:r.width,h:r.height}));
+ const overlap=(a,b)=>a.x<b.x+b.w+4&&a.x+a.w+4>b.x&&a.y<b.y+b.h+4&&a.y+a.h+4>b.y;
+ const placed=[];g.save();g.font='600 13px "Segoe UI"';g.textAlign='center';g.textBaseline='middle';g.globalAlpha=.70;
+ for(const p of world.discoveredMapPlaces(floor)){const x=mapOffsetX+(p.x-mapBounds.x)*mapScale,y=mapOffsetY+(p.y-mapBounds.y)*mapScale,isTown=p.kind!=='service',w=isTown?Math.ceil(g.measureText(p.text).width)+4:18,h=18;if(x<0||x>c.width||y<0||y>c.height)continue;let box=null;for(const dy of (isTown?[-24,12,-44]:[-9,13,-31])){const candidate={x:Math.round(x-w/2),y:Math.round(y+dy),w,h};if(candidate.x<4||candidate.y<4||candidate.x+w>c.width-4||candidate.y+h>c.height-4||obstacles.some(r=>overlap(candidate,r))||placed.some(r=>overlap(candidate,r)))continue;box=candidate;break;}if(!box)continue;
+  if(isTown){g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=3;g.lineJoin='round';g.strokeText(p.text,box.x+w/2,box.y+h/2);g.fillStyle='#254638';g.fillText(p.text,box.x+w/2,box.y+h/2);}
+  else {const cx=box.x+w/2,cy=box.y+h/2;g.beginPath();if(p.icon==='heal'){g.moveTo(cx-5,cy);g.lineTo(cx+5,cy);g.moveTo(cx,cy-5);g.lineTo(cx,cy+5);}else{g.rect(cx-6,cy-3,12,9);g.moveTo(cx-3,cy-3);g.lineTo(cx-3,cy-6);g.lineTo(cx+3,cy-6);g.lineTo(cx+3,cy-3);g.moveTo(cx-6,cy);g.lineTo(cx+6,cy);g.moveTo(cx,cy-1);g.lineTo(cx,cy+2);}g.lineJoin='round';g.lineCap='round';g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=4.5;g.stroke();g.strokeStyle=p.icon==='heal'?'#b54d65':'#386467';g.lineWidth=1.8;g.stroke();}
+  placed.push({...box,id:p.id,text:p.text,kind:p.kind,icon:p.icon||null});if(placed.length>=24)break;
+ }
+
+ g.restore();return placed;
+}
 function paintOverview(){
  const floor=Number($('mapFloor').value),base=mapBitmaps.get(floor);if(!base)return;mapBounds=base.worldBounds;
  const c=$('fullMap'),box=$('mapViewport');c.width=box.clientWidth;c.height=box.clientHeight;mapScene.width=c.width;mapScene.height=c.height;const scene=mapScene.getContext('2d');scene.imageSmoothingEnabled=false;scene.fillStyle=base.backgroundColor;scene.fillRect(0,0,c.width,c.height);scene.drawImage(base,mapOffsetX,mapOffsetY,base.width*mapScale,base.height*mapScale);mapFog.width=c.width;mapFog.height=c.height;const mask=mapFog.getContext('2d');mask.fillStyle='#fff';for(const area of world.exploredMapChunks(floor)){for(let row=0;row<16;row++)for(let col=0;col<16;col++){const i=row*16+col;if(!(area.bits[i>>3]&(1<<(i%8))))continue;const x=mapOffsetX+(area.x+col-mapBounds.x)*mapScale,y=mapOffsetY+(area.y+row-mapBounds.y)*mapScale;mask.fillRect(Math.floor(x),Math.floor(y),Math.ceil(x+mapScale)-Math.floor(x),Math.ceil(y+mapScale)-Math.floor(y));}}scene.globalCompositeOperation='destination-in';scene.drawImage(mapFog,0,0);scene.globalCompositeOperation='source-over';const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.clearRect(0,0,c.width,c.height);g.globalAlpha=.60;g.drawImage(mapScene,0,0);g.globalAlpha=1;delete $('mapStatus').dataset.loading;
  const dot=(x,y,color,r=3)=>{g.fillStyle=color;g.strokeStyle='#162d3c';g.lineWidth=1.5;g.beginPath();g.arc(mapOffsetX+(x-mapBounds.x)*mapScale,mapOffsetY+(y-mapBounds.y)*mapScale,r,0,Math.PI*2);g.fill();g.stroke();};
  for(const npc of world.npcs)if(npc.z===floor&&world.isMapExplored(npc.x,npc.y,npc.z))dot(npc.x,npc.y,'#f4d194',2.5);if(world.player.z===floor)dot(world.player.x,world.player.y,'#7df7f0',5);
+ paintMapPlaceNames(g,floor);
  $('mapStatus').textContent='Tầng '+floor+' · '+(world.player.z===floor?'Vị trí của bạn: '+world.player.x+', '+world.player.y:'Bạn đang ở tầng '+world.player.z);
 }
 function focusPlayer(base,zoomOut=false){if(zoomOut)mapScale=Math.max(1.5,Math.min(6,$('mapViewport').clientWidth/320));mapOffsetX=$('mapViewport').clientWidth/2-(world.player.x-base.worldBounds.x)*mapScale;mapOffsetY=$('mapViewport').clientHeight/2-(world.player.y-base.worldBounds.y)*mapScale;paintOverview();}

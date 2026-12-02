@@ -54,3 +54,5 @@ This covers the supplied map revision and source registrations, not a different 
 
 
 CI102 follow-up: full earlier logic checks passed but the new inventory hash assertion failed because Windows export used CRLF while Git checkout on Linux used LF. Exporter now writes explicit UTF-8/LF bytes; .gitattributes pins chest JSON to LF. Exact checksum assertion retained, with an added no-CR regression. Source payload and gameplay unchanged; new head requires its own CI.
+
+CI103 run46893894363 on c0e54be9fe7b860624b6b6d37e48663d3afce694 passed full logic/browser after the canonical-LF correction; deploy skipped. CI102 remains a recorded failed predecessor.
