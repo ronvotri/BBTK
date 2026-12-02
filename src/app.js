@@ -7,9 +7,29 @@ try{saved=JSON.parse(localStorage.getItem(STORAGE)||'null');}catch{}
 let world=new BBTKCore.World(D,saved),atlases=[],portraitCache={},keys=new Set(),paused=false,last=0,walkAt=0,uiAt=0,saveAt=0,selectedDex='pikachu';
 let walkWorld=null,walkFloor=null,walkRetry=false,walkIntent='',pathBlockedAt=null;
 const spriteImages={},motion=new BBTKMotion.Motion();let viewPlayer={...world.player},trainerImage=null;
-const pmdUsage=new Map();
-function pmdImage(id,name){const key=id+':'+name;const meta=D.pkmsvvSprites?.[id]?.[name];if(!meta)return null;pmdUsage.set(key,performance.now());if(spriteImages[key])return spriteImages[key];const im=new Image();spriteImages[key]=im;im.onload=()=>{teamSignature='';if(document.body.dataset.ready==='true'){if($('dex').open){for(const node of $('dexList').querySelectorAll('[data-dexid="'+id+'"] img'))node.src=portrait(D.species.find(s=>s.id===Number(id)));if(world.catalog[selectedDex]?.id===Number(id)){$('dexDetail').querySelector('img')?.setAttribute('src',portrait(world.catalog[selectedDex]));}}if($('partyDialog').open)for(const button of $('partyList').children){const member=world.team[Number(button.dataset.member)];if(member&&world.catalog[member.key].id===Number(id))button.querySelector('img').src=portrait(world.catalog[member.key]);}}};im.onerror=()=>{delete spriteImages[key];};im.src=meta.src;return im;}
-let spritePruneAt=0;function pruneSprites(){if(performance.now()<spritePruneAt)return;spritePruneAt=performance.now()+10000;const ids=new Set(world.team.map(m=>world.catalog[m.key].id));for(const w of world.wild)if((w.alive||world.isCatchable(w))&&world.distance(world.player,w)<24)ids.add(world.catalog[w.name].id);for(const [key,lastUsed]of pmdUsage)if(!ids.has(Number(key.split(':')[0]))&&performance.now()-lastUsed>60000){delete spriteImages[key];pmdUsage.delete(key);}}
+const pmdUsage=new Map(),pmdStats={released:0,failures:0};
+ // The startup preload and the lazy renderer share one usage registry.
+ // A stale image callback may not delete or refresh a newer replacement.
+ function releasePmdImage(key,expected=spriteImages[key]){
+  if(spriteImages[key]!==expected)return false;
+  pmdUsage.delete(key);if(!expected)return false;
+  delete spriteImages[key];expected.onload=expected.onerror=null;expected.removeAttribute('src');
+  pmdStats.released++;return true;
+ }
+function pmdImage(id,name){const key=id+':'+name;const meta=D.pkmsvvSprites?.[id]?.[name];if(!meta)return null;pmdUsage.set(key,performance.now());if(spriteImages[key])return spriteImages[key];const im=new Image();spriteImages[key]=im;im.onload=()=>{if(spriteImages[key]!==im)return;teamSignature='';if(document.body.dataset.ready==='true'){if($('dex').open){for(const node of $('dexList').querySelectorAll('[data-dexid="'+id+'"] img'))node.src=portrait(D.species.find(s=>s.id===Number(id)));if(world.catalog[selectedDex]?.id===Number(id)){$('dexDetail').querySelector('img')?.setAttribute('src',portrait(world.catalog[selectedDex]));}}if($('partyDialog').open)for(const button of $('partyList').children){const member=world.team[Number(button.dataset.member)];if(member&&world.catalog[member.key].id===Number(id))button.querySelector('img').src=portrait(world.catalog[member.key]);}}};im.onerror=()=>{if(spriteImages[key]===im){pmdStats.failures++;releasePmdImage(key,im);}};im.src=meta.src;return im;}
+let spritePruneAt=0;
+function pruneSprites(now=performance.now()){
+ if(now<spritePruneAt)return;spritePruneAt=now+10000;
+ const ids=new Set(world.team.map(m=>world.catalog[m.key].id));
+ // Retain the previous nearby-species policy, including fainted catchable
+ // creatures and the displayed transformed form of the current companion.
+ if(world.summoned)ids.add(world.form().id);
+ for(const w of world.wild)if((w.alive||world.isCatchable(w))&&world.distance(world.player,w)<24)ids.add(world.catalog[w.name].id);
+ for(const [key,lastUsed]of pmdUsage){
+  if(!spriteImages[key]){pmdUsage.delete(key);continue;}
+  if(!ids.has(Number(key.split(':')[0]))&&now-lastUsed>60000)releasePmdImage(key);
+ }
+}
 const canvas=$('map'),ctx=canvas.getContext('2d');let width=0,height=0,zoom=2,centerX=0,centerY=0;
 function image(key){
   if(!key)return '';
@@ -230,7 +250,7 @@ for(const [key,meta]of Object.entries(D.catchEffects||{}))sheetPromises.push(new
 for(const [key,meta]of Object.entries(D.images))if(meta.src)sheetPromises.push(new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{spriteImages['art:'+key]=im;resolve();};im.onerror=reject;im.src=meta.src;}));
 for(const npc of D.npcs||[])sheetPromises.push(new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{spriteImages['npc:'+npc.id]=im;resolve();};im.onerror=reject;im.src=npc.src;}));
 if(D.trainerSheet)sheetPromises.push(new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{trainerImage=im;resolve();};im.onerror=reject;im.src=D.trainerSheet.src;}));
-for(const [dex,animations] of Object.entries(D.pkmsvvSprites||{}))if(world.team.some(member=>world.catalog[member.key].id===Number(dex)))for(const [name,meta]of Object.entries(animations))sheetPromises.push(new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{spriteImages[dex+':'+name]=im;resolve();};im.onerror=reject;im.src=meta.src;}));
+for(const [dex,animations] of Object.entries(D.pkmsvvSprites||{}))if(world.team.some(member=>world.catalog[member.key].id===Number(dex)))for(const [name,meta]of Object.entries(animations))sheetPromises.push(new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{const key=dex+':'+name;spriteImages[key]=im;pmdUsage.set(key,performance.now());resolve();};im.onerror=reject;im.src=meta.src;}));
 Promise.all([Promise.all(sheetPromises),Promise.all(D.atlases.map(src=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=src;})))]).then(([,images])=>{
   atlases=images;for(const [key,label]of Object.entries(TYPE)){const o=document.createElement('option');o.value=key;o.textContent=label;$('dexType').append(o);}
   resize();renderUI();draw();$('loading').remove();document.body.dataset.ready='true';

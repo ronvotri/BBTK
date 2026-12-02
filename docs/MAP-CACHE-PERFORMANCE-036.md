@@ -8,3 +8,7 @@ Base atlas map sprites used a 384-entry insertion-order crop cache with no RGBA 
 
 ## Next gates
 Run full CI and inspect browser artifact counters. Review combat effect rendering and PMD image pruning with a dense scene, then test actual physical phones (portrait/landscape, thermal, repeated region travel, crowded combat). No gameplay changes, save version changes, merge or deploy. CI pending.
+
+## CI #94 result
+
+Full logic/browser/artifacts PASS; 12 ready requests added zero new chunk decodes; one intentional corrupt load recovered, concurrent decode dedup passed. Actual atlas crop stress: 384 entries, 1,572,864 decoded RGBA bytes, hot retained, evicted backing store released, recrop identical. This is only the atlas crop cache, not total browser RAM. Deploy skipped.

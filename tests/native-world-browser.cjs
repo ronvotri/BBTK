@@ -23,6 +23,29 @@ const {chromium}=require('playwright'),path=require('path'),fs=require('fs'),ass
   const restored=artSprite(hotKey);if(restored===hot||restored.toDataURL()!==pixel)throw Error('Recrop did not preserve original pixels');
   return {size,bytes,hotRetained:true,evictedReleased:true,recropMatches:true};
  });
+ // PMD cache lifecycle: deterministic fixtures only, not a physical memory benchmark.
+ const pmdLifecycle=await page.evaluate(()=>{
+  const now=performance.now(),oldPruneAt=spritePruneAt,activeId=world.catalog[world.team[0].key].id;
+  const keys=['999999:fixture-old','999998:fixture-recent',activeId+':fixture-team','999997:fixture-missing','999996:fixture-replacement'];
+  const [oldKey,recentKey,teamKey,missingKey,replacementKey]=keys;
+  const make=()=>{const im=new Image();im.src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';return im;};
+  const stale=make(),recent=make(),team=make(),replacement=make(),obsolete=make();
+  const before=pmdStats.released;
+  try{
+   const initialPreloads=Object.keys(spriteImages).filter(k=>/^\d+:/.test(k));
+   if(!initialPreloads.every(k=>pmdUsage.has(k)))throw Error('Untracked PMD preload');
+   spriteImages[oldKey]=stale;spriteImages[recentKey]=recent;spriteImages[teamKey]=team;spriteImages[replacementKey]=replacement;
+   for(const k of [oldKey,teamKey,missingKey])pmdUsage.set(k,now-61000);
+   pmdUsage.set(recentKey,now);pmdUsage.set(replacementKey,now);
+   if(releasePmdImage(replacementKey,obsolete)||spriteImages[replacementKey]!==replacement)throw Error('Stale image removed replacement');
+   spritePruneAt=0;pruneSprites(now);
+   if(spriteImages[oldKey]||pmdUsage.has(oldKey)||stale.hasAttribute('src')||stale.onload||stale.onerror)throw Error('Expired animation not released');
+   if(spriteImages[teamKey]!==team||spriteImages[recentKey]!==recent||spriteImages[replacementKey]!==replacement)throw Error('Hot or team animation evicted');
+   if(pmdUsage.has(missingKey))throw Error('Orphan usage entry retained');
+   if(pmdStats.released-before!==1)throw Error('Unexpected prune count');
+   return {trackedRealPreloads:initialPreloads.length,expiredReleased:1,hotAndTeamRetained:true,orphanRemoved:true,replacementProtected:true};
+  }finally{for(const k of keys)releasePmdImage(k);obsolete.removeAttribute('src');spritePruneAt=oldPruneAt;}
+ });
  const bounds=await page.evaluate(()=>({sheets:nativeWorldSheets.entries.size,sheetBytes:nativeWorldSheets.bytes,cells:nativeWorldCells.entries.size,cellBytes:nativeWorldCells.bytes,schema:world.save().version}));assert(bounds.sheets<=64&&bounds.sheetBytes<=16*1024*1024&&bounds.cells<=192&&bounds.cellBytes<=8*1024*1024);assert.equal(bounds.schema,1);
- assert.deepEqual(errors,[]);fs.writeFileSync(path.resolve(__dirname,'../test-results/native-world-browser.json'),JSON.stringify({setup,npcs,bounds,inventory,walking,mapCrops},null,2));console.log('PASS real-map 13-frame aquarium pixel motion, native furniture rendering, actual Mr Mime idle/Oak static, bounded caches and save v1',JSON.stringify({tank:setup.tank,bounds,inventory,walking,mapCrops}));
+ assert.deepEqual(errors,[]);fs.writeFileSync(path.resolve(__dirname,'../test-results/native-world-browser.json'),JSON.stringify({setup,npcs,bounds,inventory,walking,mapCrops,pmdLifecycle},null,2));console.log('PASS real-map 13-frame aquarium pixel motion, native furniture rendering, actual Mr Mime idle/Oak static, bounded caches and save v1',JSON.stringify({tank:setup.tank,bounds,inventory,walking,mapCrops,pmdLifecycle}));
 }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1});
