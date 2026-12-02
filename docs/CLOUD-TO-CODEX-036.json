@@ -15,13 +15,13 @@
     "saveVersion": 1,
     "storageKey": "pokebbtk-standalone-v001",
     "latestFlashParent": "767138e8094ad4ade4b8b67e1d214b60e1f94b1b",
-    "ci": "Parent b461f85 CI107 passed; movement/furniture/HM continuation requires exact-head CI"
+    "ci": "Runtimec021635 passed CI108; exact current-head CI status is maintained in draft PR15. Subsequent checkpoint changes are reference/tests/docs only with unchanged24-file runtime fingerprint."
   },
   "verified": {
     "full": {
-      "sha": "b461f859ff8361ccc07544bf69ca49452521d293",
-      "ci": 107,
-      "runId": 46913084541,
+      "sha": "c021635890a5ae9c71cf17a00d011829e24842b7",
+      "ci": 108,
+      "runId": 46936470050,
       "result": "success",
       "deploy": "skipped"
     },
@@ -70,6 +70,23 @@
       "ci": 96,
       "runId": 46838705617,
       "result": "success"
+    },
+    "movementEnduranceLocal": {
+      "result": "pass",
+      "actualRealMs": 1800005,
+      "samples": 359,
+      "frames": 281745,
+      "visited": 15,
+      "moves": 179,
+      "casts": 40,
+      "reload": true,
+      "report": "docs/generated/endurance-movements-036.json",
+      "sha256": "fafa54030e2e08aafc0acb54f085c547980e731c638213dd46d246f6e55622b4",
+      "maxMovementTiles": 0,
+      "maxMovementActors": 12,
+      "maxProjectiles": 72,
+      "maxMagic": 36,
+      "separate650StepBudget": true
     }
   },
   "blockers": [
@@ -394,9 +411,11 @@
     "sourceMovementPlacements": "assets/source-movements-036/placements.json",
     "localLogic": "passed",
     "localBrowser": "passed",
-    "endurance": "running on frozen runtime; await result",
+    "endurance": "pass: 1800005 real ms, save/reload and runtime bounds verified",
     "sourceMismatch": "City2 Nurse1191,807,7 vs heal.lua1191,811,7; no guessed registration",
-    "ci": "required after push",
-    "release": "not authorized"
+    "ci": "Runtimec021635 CI108 success; check PR15 for exact documentation/test head",
+    "release": "not authorized",
+    "validation": "docs/generated/movement-validation-036.json",
+    "snowBudgetSteps": 650
   }
 }
