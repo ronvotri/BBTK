@@ -19,8 +19,11 @@ function image(key){
   return portraitCache[key]=c.toDataURL('image/png');
 }
 // Isolate atlas rectangles before scaling: GPU sampling must not read adjacent sprites.
-const artCrops=new Map();
-function artSprite(key){const meta=D.images[key];if(!meta)return null;if(meta.src)return spriteImages['art:'+key];let c=artCrops.get(key);if(c)return c;const source=atlases[meta.atlas];if(!source)return null;c=document.createElement('canvas');c.width=meta.w;c.height=meta.h;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(source,meta.x,meta.y,meta.w,meta.h,0,0,meta.w,meta.h);artCrops.set(key,c);if(artCrops.size>384)artCrops.delete(artCrops.keys().next().value);return c;}
+// Match native sheet/cell cache policy: hot atlas crops remain resident,
+ // and decoded RGBA cost is bounded independently of entry count.
+const artCrops=new BBTKNativeWorld.Cache(384,8*1024*1024);
+artCrops.onDelete=c=>{c.width=c.height=0;};
+function artSprite(key){const meta=D.images[key];if(!meta)return null;if(meta.src)return spriteImages['art:'+key];let c=artCrops.get(key);if(c)return c;const source=atlases[meta.atlas];if(!source)return null;c=document.createElement('canvas');c.width=meta.w;c.height=meta.h;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(source,meta.x,meta.y,meta.w,meta.h,0,0,meta.w,meta.h);artCrops.set(key,c,meta.w*meta.h*4);return c;}
 function art(key,x,y,tileX=0,tileY=0,tileZ=world.player.z){if(drawAnimatedWorldArt(key,x,y,tileX,tileY,tileZ)){lightingAt('item',key,x,y,tileZ);return true;}if(key?.startsWith('native:')){const drawn=drawNativeArt(key.split(':')[1],x,y);if(drawn)lightingAt('item',key,x,y,tileZ);return drawn;}const m=D.images[key],im=artSprite(key);if(!m||!im)return;ctx.save();ctx.setTransform(1,0,0,1,0,0);const left=(x+32-m.w-m.dx)*zoom,top=(y+32-m.h-m.dy)*zoom,dx=Math.round(left),dy=Math.round(top),w=Math.round(left+m.w*zoom)-dx,h=Math.round(top+m.h*zoom)-dy;ctx.drawImage(im,dx,dy,w+(m.ground?1:0),h+(m.ground?1:0));ctx.restore();lightingAt('item',key,x,y,tileZ);return true;}
 function tileScreen(x,y,z=world.player.z){const offset=z-world.player.z;return [(x+offset-viewPlayer.x)*32+centerX,(y+offset-viewPlayer.y)*32+centerY];}
 function screen(x,y,z=world.player.z){const offset=z-world.player.z;return [Math.round(((x+offset-viewPlayer.x)*32+centerX)*zoom)/zoom,Math.round(((y+offset-viewPlayer.y)*32+centerY)*zoom)/zoom];}

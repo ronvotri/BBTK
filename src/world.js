@@ -11,12 +11,18 @@
  async function prepare(data,encoded,position){
   if(!data.world){
    const pack=await unzip(encoded),original=data.tiles,loaded=new Map(),loading=new Map(),size=32;
+   // Runtime-only counters: distinguish ready-region requests from actual decodes.
+   const stats={regionRequests:0,readyRegions:0,chunkDecodes:0,sharedDecodes:0,chunkErrors:0};
    if(typeof STORY_RULES!=='undefined')pack.loot={...pack.loot,...STORY_RULES.loot};
    const load=async ck=>{
     if(loaded.has(ck))return loaded.get(ck);
-    if(loading.has(ck))return loading.get(ck);
+    if(loading.has(ck)){stats.sharedDecodes++;return loading.get(ck);}
     if(!pack.chunks[ck])return null;
-    const promise=unzip(pack.chunks[ck]).then(rows=>{const cells=new Map();for(let i=0;i<rows.length;i+=2)cells.set(rows[i],rows[i+1]);loaded.set(ck,cells);loading.delete(ck);return cells;});loading.set(ck,promise);return promise;
+    stats.chunkDecodes++;
+    const promise=unzip(pack.chunks[ck]).then(rows=>{const cells=new Map();for(let i=0;i<rows.length;i+=2)cells.set(rows[i],rows[i+1]);loaded.set(ck,cells);return cells;})
+     .catch(error=>{stats.chunkErrors++;throw error;})
+     .finally(()=>{loading.delete(ck);});
+    loading.set(ck,promise);return promise;
    };
    let tileCache=new Map();
    data.tiles=new Proxy(original,{get(target,k){
@@ -34,11 +40,17 @@
    data.npcs=pack.npcs.map(n=>{const role=roles[n.name];return role&&Math.max(Math.abs(n.x-data.start[0]),Math.abs(n.y-data.start[1]))<30?{...n,id:role[0],role:role[1]}:{...n};});
    const catalog=new Set(data.species.map(s=>s.key));data.spawns=pack.spawns.filter(s=>catalog.has(s.name));
    data.originalQuests=pack.quests;data.originalScripts=pack.scripts;
-   data.world={pack,loaded,load,loading,async around(x,y,z){
+   data.world={pack,loaded,load,loading,stats,async around(x,y,z){
+    stats.regionRequests++;
     const cx=Math.floor(x/size),cy=Math.floor(y/size),jobs=[];
     const floors=visibleFloors(z);
-    for(const floor of floors)for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)jobs.push(load(key(cx+dx,cy+dy,floor)));
-    await Promise.all(jobs);
+    // Existing decoded chunks and nonexistent chunks need no async load.
+    // Still share an in-flight decode, and preserve all requested floors.
+    for(const floor of floors)for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+     const ck=key(cx+dx,cy+dy,floor);
+     if(!loaded.has(ck)&&pack.chunks[ck])jobs.push(load(ck));
+    }
+    if(jobs.length)await Promise.all(jobs);else stats.readyRegions++;
     if(loaded.size>96)for(const ck of loaded.keys()){const [a,b,c]=ck.split(',').map(Number);if(!floors.includes(c)||Math.abs(a-cx)>1||Math.abs(b-cy)>1)loaded.delete(ck);if(loaded.size<=96)break;}
    },async travel(x,y,z){await this.around(x,y,z);return data.tiles[key(x,y,z)]?.walk;}};
   }

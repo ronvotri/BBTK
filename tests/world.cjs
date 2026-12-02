@@ -11,6 +11,25 @@ const encoded=JSON.parse(fs.readFileSync(path.join(out,worldFile),'utf8').replac
  for(const [arts]of p.palette)for(const art of arts)assert(D.images[art]);
  for(const [source,[x,y,z]]of Object.entries(p.transitions)){assert.equal(Math.abs(Number(source.split(',')[2])-z),1);const index=chunks[key(x>>5,y>>5,z)]?.get((y%32)*32+x%32);assert(index!==undefined&&(p.palette[index][1]&1));}
  const w=new World(D);assert(w.canWalk(...D.start));const stair=Object.entries(p.transitions).find(([k])=>k.endsWith(',7'));assert(stair);const [sx,sy,sz]=stair[0].split(',').map(Number);await D.world.around(sx,sy,sz);Object.assign(w.player,{x:sx-1,y:sy,z:sz});assert(w.move(1,0));await new Promise(resolve=>setTimeout(resolve,50));assert.equal(w.player.z,stair[1][2]);
+ // An already loaded neighborhood does not start new decompression jobs.
+ const [ax,ay,az]=D.start;await D.world.around(ax,ay,az);
+ const ready={...D.world.stats};
+ for(let i=0;i<12;i++)await D.world.around(ax,ay,az);
+ assert.equal(D.world.stats.chunkDecodes,ready.chunkDecodes);
+ assert.equal(D.world.stats.readyRegions-ready.readyRegions,12);
+ // A failed decode must not poison the in-flight cache forever.
+ const missing=Object.keys(p.chunks).find(k=>!D.world.loaded.has(k)&&!D.world.loading.has(k));
+ assert(missing);const original=p.chunks[missing],failedBefore=D.world.stats.chunkErrors;
+ try{p.chunks[missing]='!';await assert.rejects(D.world.load(missing));}
+ finally{p.chunks[missing]=original;}
+ assert.equal(D.world.stats.chunkErrors,failedBefore+1);
+ assert(!D.world.loading.has(missing)&&!D.world.loaded.has(missing));
+ const sharedBefore={...D.world.stats};
+ const [first,second]=await Promise.all([D.world.load(missing),D.world.load(missing)]);
+ assert.strictEqual(first,second);assert.equal(D.world.stats.chunkDecodes-sharedBefore.chunkDecodes,1);
+ assert.equal(D.world.stats.sharedDecodes-sharedBefore.sharedDecodes,1);
+ assert(!D.world.loading.has(missing));assert.equal(first.size,chunks[missing].size);
+ console.log('PASS map cache: 12 ready-region requests, zero new decodes; failed decode retry and concurrent dedup',JSON.stringify(D.world.stats));
  const saved=JSON.parse(JSON.stringify(w.save()));await prepare(D,encoded,saved.player);const restored=new World(D,saved);assert.equal(restored.player.z,w.player.z);assert.equal(restored.player.x,w.player.x);
  console.log('PASS all 1,153,893 original tiles, 16 floors, art references, 83 NPCs, 3,097 spawns, stairs and save outside starting region; chunk cache '+D.world.loaded.size);
 })().catch(e=>{console.error(e);process.exitCode=1});
