@@ -1,4 +1,8 @@
 # BBTK web — checkpoint 0.1.35
+## Travel and Other source gates —2026-12-03
+
+Read-only source comparison restored missing Surf/Fly/Ride/Bike PvP/control guards and order.lua sleep/freeze/exact-arena entry conditions for Other/Blink/Control Mind/Flash/Ride/Fly. Rejected commands preserve target, queued cast, actors and save1; existing Flash lifetime remains separate. See TRAVEL-GUARDS-036.md and generated/travel-guards-source-036.json. Full local/CI validation is in progress; deployment follows the tested runtime. Source files remain unchanged; no new assets/database import, main merge, tag or version bump.
+
 ## Verified online checkpoint —2026-12-03
 
 Verified runtime ca0c802d20c4f4628136147e184b4802cf7d9f4c passed full local npm test/browser, controlled old-save optional upgrade, and exact-head CI112/113 (46953636044/46953686534). Production8986fb96 now serves https://bbtk-web.pages.dev/; all23 public files match the tested dist. Actual-host headless mobile checks passed boot, animated owned portrait,8 HM destinations, save1 reload, portrait bounds and offline reload, with zero page errors. See docs/generated/online-recovery-validation-036.json for fingerprints and evidence. This updates the owner-authorized existing URL only; Git main remains unchanged and package stays0.1.35. No merge, tag or release bump. Full source parity and physical-phone certification remain unclaimed.

@@ -150,9 +150,10 @@
         "src/expedition.js"
       ],
       "verification": [
-        "tests/content.cjs"
+        "tests/content.cjs",
+        "tests/travel-guards-browser.cjs"
       ],
-      "limits": "Source looks/ownership; owner250ms walk and explicit travel controls."
+      "limits": "Source looks/ownership and exact PvP0/1 entry gate; owner250ms walk and explicit travel controls."
     },
     {
       "path": "data/actions/scripts/item/evolution.lua",
@@ -449,9 +450,10 @@
       ],
       "verification": [
         "tests/playability-browser.cjs",
-        "tests/source-movements-browser.cjs"
+        "tests/source-movements-browser.cjs",
+        "tests/travel-guards-browser.cjs"
       ],
-      "limits": "Other/7 retains valid target; source HM/field art, offline collision/bounded orders. !tp restored separately."
+      "limits": "Other/7 retains valid target; source sleep/freeze/arena entry gates and mount-control/PvP guards, offline collision/bounded orders. !tp restored separately."
     },
     {
       "path": "data/actions/scripts/tool/pokedex.lua",
@@ -596,9 +598,10 @@
       ],
       "verification": [
         "tests/content.cjs",
-        "tests/trainer-capture-services-browser.cjs"
+        "tests/trainer-capture-services-browser.cjs",
+        "tests/travel-guards-browser.cjs"
       ],
-      "limits": "Native source travel looks/terrain/entitlements; explicit local HM and virtual-air adapter, owner pace retained. Source speed multipliers not blindly imported."
+      "limits": "Native source travel looks/terrain/entitlements and reviewed entry gates; explicit local HM and virtual-air adapter, owner pace retained. Source speed multipliers not blindly imported."
     },
     {
       "path": "data/movements/scripts/portrait.lua",
@@ -651,9 +654,10 @@
       ],
       "verification": [
         "tests/content.cjs",
-        "tests/trainer-capture-services-browser.cjs"
+        "tests/trainer-capture-services-browser.cjs",
+        "tests/travel-guards-browser.cjs"
       ],
-      "limits": "Native source travel looks/terrain/entitlements; explicit local HM and virtual-air adapter, owner pace retained. Source speed multipliers not blindly imported."
+      "limits": "Native source travel looks/terrain/entitlements and reviewed entry gates; explicit local HM and virtual-air adapter, owner pace retained. Source speed multipliers not blindly imported."
     },
     {
       "path": "data/movements/scripts/surfcancel.lua",
@@ -665,9 +669,10 @@
       ],
       "verification": [
         "tests/content.cjs",
-        "tests/trainer-capture-services-browser.cjs"
+        "tests/trainer-capture-services-browser.cjs",
+        "tests/travel-guards-browser.cjs"
       ],
-      "limits": "Native source travel looks/terrain/entitlements; explicit local HM and virtual-air adapter, owner pace retained. Source speed multipliers not blindly imported."
+      "limits": "Native source travel looks/terrain/entitlements and reviewed entry gates; explicit local HM and virtual-air adapter, owner pace retained. Source speed multipliers not blindly imported."
     },
     {
       "path": "data/movements/scripts/teleport.lua",
@@ -708,9 +713,10 @@
       ],
       "verification": [
         "tests/content.cjs",
-        "tests/trainer-capture-services-browser.cjs"
+        "tests/trainer-capture-services-browser.cjs",
+        "tests/travel-guards-browser.cjs"
       ],
-      "limits": "Native source travel looks/terrain/entitlements; explicit local HM and virtual-air adapter, owner pace retained. Source speed multipliers not blindly imported."
+      "limits": "Native source travel looks/terrain/entitlements and reviewed entry gates; explicit local HM and virtual-air adapter, owner pace retained. Source speed multipliers not blindly imported."
     },
     {
       "path": "data/movements/scripts/valley.lua",

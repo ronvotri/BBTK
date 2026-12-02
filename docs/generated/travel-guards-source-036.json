@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "scope": "Source-backed travel/Other command-entry guards, not full HM or engine parity",
+  "sourceUnchanged": true,
+  "sources": [
+    {
+      "path": "data/actions/scripts/tool/order.lua",
+      "bytes": 18529,
+      "sha256": "2703ea5aaad30be3bc798f9950e8db73761b75c3fda2a82f8ad33832d83cdd56",
+      "matchesArchivedReference": true
+    },
+    {
+      "path": "data/movements/scripts/surf.lua",
+      "bytes": 3896,
+      "sha256": "b7d95a7ee4d8ed8d05ff530baa31438a76978f3c438d4ce282ece088e85a381f",
+      "matchesArchivedReference": true
+    },
+    {
+      "path": "data/actions/scripts/item/bike.lua",
+      "bytes": 1621,
+      "sha256": "1abcd78c8241b3fcd0141ab49182b2eddacc2cc3ee003be048b9cc6eeff2640e",
+      "matchesArchivedReference": true
+    }
+  ],
+  "preserved": [
+    "save schema1",
+    "manual KO capture",
+    "250ms walk",
+    "existing valid target on rejection",
+    "original source geometry/assets",
+    "existing Flash lifetime and runtime queues"
+  ],
+  "limits": [
+    "Offline active-arena flag maps local arena to the original PvP restriction",
+    "Native speed multipliers and asynchronous mount approach remain existing offline adapters",
+    "No new asset extraction, fabricated sprite or source write",
+    "Original sleeping/frozen command gate applies to order.lua operations, not an invented Surf sleep rule"
+  ]
+}

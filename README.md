@@ -343,3 +343,5 @@ Nguồn và phạm vi: [CREDITS.md](CREDITS.md), [bàn giao](docs/HANDOFF.md), [
 Native extraction checkpoint: [authentic DAT/SPR inventory and limits](docs/NATIVE-ASSETS-V1.md); item/outfit packs are loaded by 0.1.25; projectile runtime is restored for3 reviewed rules; the remaining source timelines are pending.
 
 Online test: runtime `ca0c802` / CI113 PASS is deployed at https://bbtk-web.pages.dev/ (Production8986fb96). Real-host save/offline reload and23 asset hashes passed. See `docs/ONLINE-RECOVERY-036.md`; main/package remain0.1.35 with no release merge.
+
+Original travel/Other gate restoration and its source/testing boundaries: `docs/TRAVEL-GUARDS-036.md`.
