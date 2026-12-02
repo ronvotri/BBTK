@@ -5,6 +5,15 @@
  'use strict';
  const modes=['map_default','map_rainbow','outfit_default','outfit_rainbow'];
  const identity=[1,0,0,0,1,0,0,0,1];
+ // GLSL u_Color columns: head/yellow, body/red, legs/green, feet/blue.
+ function outfitColorMatrix(ids,palette){
+  if(!Array.isArray(ids)||ids.length!==4||typeof palette!=='function')throw Error('Invalid outfit palette');
+  return ids.flatMap(id=>{
+   const rgb=palette(id);
+   if(!Array.isArray(rgb)||rgb.length!==3||!rgb.every(v=>Number.isInteger(v)&&v>=0&&v<=255))throw Error('Invalid outfit RGB');
+   return [...rgb.map(v=>v/255),1];
+  });
+ }
  function translate(source,stage){
   if(!['vertex','fragment'].includes(stage)||typeof source!=='string'||/^\s*#version/m.test(source))throw Error('Unsupported archived shader format');
   const fragment=stage==='fragment';
@@ -104,6 +113,6 @@
    this.canvas.width=this.canvas.height=1;
   }
  }
- root.BBTKShaders={modes,translate,Renderer};
+ root.BBTKShaders={modes,translate,Renderer,outfitColorMatrix};
  if(typeof module!=='undefined')module.exports=root.BBTKShaders;
 })(typeof globalThis!=='undefined'?globalThis:this);

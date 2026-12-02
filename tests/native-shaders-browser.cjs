@@ -27,23 +27,36 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
     check(eq(tinted,[0,100,100,255])&&eq(untinted,[100,100,100,255]),'original outfit color mask '+tinted+' '+untinted);
     r.render('outfit_rainbow',1);const masked=pixel(),unmasked=pixel(1);
     check(eq(masked,[50,25,13,255])&&eq(unmasked,[100,100,100,255]),'original Rainbow mask '+masked+' '+unmasked);
-    return {programs:[...r.programs.keys()],normal,rainbow,tinted,untinted,masked,unmasked};
+    // Four source mask channels in a single row: head, body, legs, feet.
+    const all=make(8,1),a=all.getContext('2d');
+    a.fillStyle='rgb(100,100,100)';a.fillRect(0,0,4,1);
+    for(const [i,color] of ['#ffff00','#ff0000','#00ff00','#0000ff'].entries()){a.fillStyle=color;a.fillRect(4+i,0,1,1);}
+    const ids=[1,80,100,132],actualColors=BBTKShaders.outfitColorMatrix(ids,BBTKAppearance.color);
+    r.setSource(all,'outfit',4,1);r.render('outfit_default',0,actualColors);
+    const palettePixels=ids.map((id,i)=>{const p=pixel(i),expected=[...BBTKAppearance.color(id).map(v=>Math.round(v*100/255)),255];check(eq(p,expected),'palette channel '+i+': '+p);return p;});
+    return {programs:[...r.programs.keys()],normal,rainbow,tinted,untinted,masked,unmasked,palettePixels};
    }finally{r.dispose();}
   });
   // User-facing preview uses the actual source Rainbow PNG and current rendered map.
-  await page.evaluate(()=>{const panel=$('shaderPreviewDetails').closest('[data-panel="settings"]');panel.hidden=false;$('shaderPreviewDetails').open=true;});
+  await page.evaluate(()=>{openMenu('settings');$('shaderPreviewDetails').open=true;});
   await page.waitForFunction(()=>shaderPreviewRenderer!==null&&shaderPreviewKind==='map'&&!$('shaderPreviewCanvas').hidden);
   const map=await page.evaluate(()=>{const r=shaderPreviewRenderer,p=new Uint8Array(r.canvas.width*r.canvas.height*4);r.gl.readPixels(0,0,r.canvas.width,r.canvas.height,r.gl.RGBA,r.gl.UNSIGNED_BYTE,p);return {dimensions:[r.canvas.width,r.canvas.height],nonempty:p.some((v,i)=>i%4===3&&v>0),status:$('shaderPreviewStatus').textContent};});
   assert.deepEqual(map.dimensions,[160,112]);assert(map.nonempty);
   await page.evaluate(()=>{$('shaderPreviewKind').value='outfit';$('shaderPreviewKind').dispatchEvent(new Event('change'));});
   await page.waitForFunction(()=>shaderPreviewRenderer!==null&&shaderPreviewKind==='outfit'&&!$('shaderPreviewCanvas').hidden);
-  const outfit=await page.evaluate(()=>{const r=shaderPreviewRenderer,p=new Uint8Array(r.canvas.width*r.canvas.height*4);r.gl.readPixels(0,0,r.canvas.width,r.canvas.height,r.gl.RGBA,r.gl.UNSIGNED_BYTE,p);$('shaderPreviewTime').value='2';$('shaderPreviewTime').dispatchEvent(new Event('input'));return {dimensions:[r.canvas.width,r.canvas.height],nonempty:p.some((v,i)=>i%4===3&&v>0),status:$('shaderPreviewStatus').textContent,save:world.save().version};});
-  assert(outfit.nonempty);assert.equal(outfit.save,1);
+  const outfit=await page.evaluate(()=>{const r=shaderPreviewRenderer,p=new Uint8Array(r.canvas.width*r.canvas.height*4);r.gl.readPixels(0,0,r.canvas.width,r.canvas.height,r.gl.RGBA,r.gl.UNSIGNED_BYTE,p);$('shaderPreviewTime').value='2';$('shaderPreviewTime').dispatchEvent(new Event('input'));return {dimensions:[r.canvas.width,r.canvas.height],nonempty:p.some((v,i)=>i%4===3&&v>0),status:$('shaderPreviewStatus').textContent,save:world.save().version,paletteMatches:JSON.stringify(shaderPreviewColors)===JSON.stringify(BBTKShaders.outfitColorMatrix(D.appearance?.entries[String(world.trainerOutfit())]?.meta.layers===2?world.outfitColors():[0,0,0,0],BBTKAppearance.color))};});
+  assert(outfit.nonempty);assert.equal(outfit.save,1);assert(outfit.paletteMatches);
   await page.evaluate(()=>{$('shaderPreviewDetails').open=false;});await page.waitForFunction(()=>shaderPreviewRenderer===null&&$('shaderPreviewCanvas').hidden);
-  await page.setViewportSize({width:844,height:390});await page.evaluate(()=>{resize();$('shaderPreviewDetails').open=true;});
+  await page.setViewportSize({width:844,height:390});await page.evaluate(()=>{resize();openMenu('settings');$('shaderPreviewDetails').open=true;});
   await page.waitForFunction(()=>shaderPreviewRenderer!==null&&!$('shaderPreviewCanvas').hidden);
-  await page.evaluate(()=>{$('shaderPreviewDetails').closest('[data-panel="settings"]').hidden=true;});
-  await page.waitForFunction(()=>shaderPreviewRenderer===null);
+  await page.evaluate(()=>$('closeMenu').click());
+  await page.waitForFunction(()=>shaderPreviewRenderer===null&&$('shaderPreviewCanvas').hidden&&!$('shaderPreviewDetails').open);
+  await page.evaluate(()=>openMenu('settings'));
+  assert(await page.evaluate(()=>shaderPreviewRenderer===null&&!$('shaderPreviewDetails').open),'reopen does not allocate GPU');
+  await page.evaluate(()=>$('shaderPreviewDetails').open=true);
+  await page.waitForFunction(()=>shaderPreviewRenderer!==null&&!$('shaderPreviewCanvas').hidden);
+  await page.evaluate(()=>openMenu('journey'));
+  await page.waitForFunction(()=>shaderPreviewRenderer===null&&$('shaderPreviewCanvas').hidden);
   assert.deepEqual(errors,[]);
   fs.mkdirSync(path.resolve(__dirname,'../test-results'),{recursive:true});
   fs.writeFileSync(path.resolve(__dirname,'../test-results/native-shader-preview.json'),JSON.stringify({pixels,map,outfit},null,2));

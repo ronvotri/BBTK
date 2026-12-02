@@ -23,3 +23,11 @@ const scope={};vm.createContext(scope);vm.runInContext(fs.readFileSync(path.join
 assert.deepEqual(JSON.parse(JSON.stringify(scope.shaders)),pack);
 assert(!fs.readFileSync(path.join(dir,'sw.js'),'utf8').includes('original-library/'));
 console.log('PASS exact 8 archived GLSL files, original Rainbow PNG, preserved shader constants, compact offline payload',JSON.stringify({bytes:Buffer.byteLength(JSON.stringify(pack)),texture:[pack.rainbow.width,pack.rainbow.height]}));
+
+const appearance=require('../src/appearance.js');
+const paletteIds=[1,80,100,132],matrix=S.outfitColorMatrix(paletteIds,appearance.color);
+assert.deepEqual(matrix,paletteIds.flatMap(id=>[...appearance.color(id).map(v=>v/255),1]));
+assert.deepEqual(S.outfitColorMatrix([0,0,0,0],appearance.color),Array(16).fill(1));
+assert.throws(()=>S.outfitColorMatrix([0],appearance.color));
+assert.throws(()=>S.outfitColorMatrix([0,0,0,0],()=>[256,0,0]));
+console.log('PASS actual outfit palette to original GLSL column mapping');

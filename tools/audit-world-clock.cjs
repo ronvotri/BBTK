@@ -27,6 +27,18 @@ assert(typeof npcScripts['ronny.lua']==='string','known Ronny NPC script missing
 const strong=/\b(?:getWorldTime|getTibiaTime|getFormattedWorldTime|getWorldLight|doSetWorldLight|setWorldLight|doSetCreatureLight|setCreatureLight|doSetItemLight|setItemLight|sendWorldLight|sendWorldTime|Game\.getWorldTime|Game\.getWorldLight|lightHourDelta|lightHour|lightLevel|SUNRISE|SUNSET|LIGHT_LEVEL_DAY|LIGHT_LEVEL_NIGHT|EVENT_LIGHTINTERVAL|checkLight|defaultWorldLight)\b/g;
 const related=/\b(?:isNight|isDay|isDaytime|isNighttime|timeOfDay|dayTime|nightTime|lightState|CONDITION_LIGHT|CONDITION_PARAM_LIGHT_LEVEL|CONDITION_PARAM_LIGHT_COLOR)\b/g;
 const realtime=/\bos\.(?:time|date|clock)\s*\(/g;
+// Broad lexical candidates, not actual registration or unlock evidence.
+const shaderSymbol=/\b[\w.]*shader[\w]*\b|\b(?:map|outfit)_(?:default|rainbow)\b|\b(?:rainbow|brazil|sweden|stars|gold)\.png\b/gi;
+function scanShader(text){
+ const lines=text.split(/\r?\n/),hits=[];
+ for(let i=0;i<lines.length;i++){
+  const symbols=[...new Set([...lines[i].matchAll(shaderSymbol)].map(m=>m[0]))];
+  if(symbols.length)hits.push({line:i+1,symbols,context:lines.slice(Math.max(0,i-4),i+9).join('\n')});
+ }
+ return hits;
+}
+assert.deepEqual(scanShader('g_shaders.createShader("map_rainbow")')[0].symbols,['g_shaders','createShader','map_rainbow']);
+assert.equal(scanShader('gold = 10 -- stars').length,0);
 function scanText(text){
  const lines=text.split(/\r?\n/),hits=[];
  for(let i=0;i<lines.length;i++){
@@ -40,8 +52,8 @@ assert.equal(scanText('local time = os.time()\nlocal label = "Time Maker"\ngetWo
 assert.equal(scanText('if isNight() then').hits[0].candidates[0],'isNight');
 const docs=[];
 function add(origin,file,text,digest){
- if(!/\.(lua|xml|cpp|c|h|hpp|otmod)$/i.test(file)||typeof text!=='string')return;
- const result=scanText(text);docs.push({origin,path:file,sha256:digest,...result});
+ if(!/\.(lua|xml|cpp|c|h|hpp|otmod|otui|otml)$/i.test(file)||typeof text!=='string')return;
+ const result=scanText(text);docs.push({origin,path:file,sha256:digest,...result,shaderHits:scanShader(text)});
 }
 for(const [file,e]of Object.entries(rawLibrary)){
  const bytes=Buffer.from(e.rawBase64,'base64');assert.equal(sha(bytes),e.sha256,file);add('original-library',file,bytes.toString('latin1'),e.sha256);
@@ -70,3 +82,11 @@ unique.sort((a,b)=>rank(a)-rank(b)||a.path.localeCompare(b.path)||a.line-b.line)
 for(const h of unique.slice(0,40))console.log('WORLD CLOCK SOURCE '+JSON.stringify({...h,context:h.context.slice(0,2200)}));
 for(const h of hits.filter(h=>!h.symbols.length).slice(0,30))console.log('WORLD CLOCK RELATED '+JSON.stringify({...h,context:h.context.slice(0,2200)}));
 console.log('PASS source clock lexical inventory; no gameplay/day-night gating changes');
+
+const shaderHits=docs.flatMap(d=>d.shaderHits.map(h=>({origin:d.origin,path:d.path,sha256:d.sha256,...h})));
+const clientPaths=Object.keys(rawLibrary).filter(p=>/^OTClient\//i.test(p)).sort();
+const clientModuleSources=clientPaths.filter(p=>/\.(lua|otmod|otui|otml|cpp|c|h|hpp)$/i.test(p));
+const shaderReport={schema:1,scope:'Lexical inventory across all four verified source packs. Excludes GLSL definitions from activation candidates; comments and generic words may match. No proof of absence beyond these archives.',packs:report.packs,scannedRecords:docs.length,clientPaths,clientModuleSources,hits:shaderHits,confirmedBindings:[],runtimeChanged:false};
+fs.writeFileSync(path.join(dir,'shader-binding-source-audit.json'),JSON.stringify(shaderReport,null,2)+'\n');
+console.log('SHADER BINDING INVENTORY '+JSON.stringify({records:shaderReport.scannedRecords,clientPaths,clientModuleSources,candidateLines:shaderHits.length}));
+for(const h of shaderHits.slice(0,40))console.log('SHADER BINDING CANDIDATE '+JSON.stringify({...h,context:h.context.slice(0,1800)}));
