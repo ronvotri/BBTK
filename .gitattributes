@@ -15,3 +15,5 @@ assets/source-movements-036/*.b64 text eol=lf
 # Preserve the recorded real-wall-time report checksum across Windows and CI.
 docs/generated/endurance-movements-036.json text eol=lf
 docs/generated/movement-validation-036.json text eol=lf
+
+assets/npc-rewards-036/rewards.json text eol=lf
