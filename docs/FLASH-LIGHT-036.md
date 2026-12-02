@@ -11,3 +11,7 @@ CI #86 (46808064830) passed on 36ef857a. Source archive order.lua lines 397–40
 ## Verification
 
 Logic tests: exact pair, no timer, target, on/off, old save, recall, swap, KO, actor/floor isolation. Browser: actual Other menu, real draw hook, companion position, source white radius 8, cave-floor compositor fixture without Settings, pixel output and release. Fixture is not a real cave map visit or physical device. Run npm test and npm run test:browser on new head. No merge/deploy until old-save/live gates.
+
+## Dense light priority (candidate)
+
+The previous nearest-only collector could discard visible Flash when the source budget was full or deduplicate it behind a coincident decorative source, leaving lightingFlashComposed false. Preserve Flash ahead of ordinary sources; promote matching rounded key to actual Flash center without duplicate brightness. Same 128-source budget, viewport/floor guards, source raw [8,215], no state or save changes. This is an offline rendering safeguard, not an assertion about original server priority. New tests cover full-cap compositor and exact duplicate promotion. Pending full CI; endurance #1 unchanged.

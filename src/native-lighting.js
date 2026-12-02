@@ -61,12 +61,21 @@
    const cx=(x+16)*this.zoom,cy=(y+16)*this.zoom,r=p.radiusTiles*32*this.zoom;
    if(cx+r<=0||cy+r<=0||cx-r>=this.width||cy-r>=this.height)return false;
    const key=[Math.round(cx),Math.round(cy),p.radiusTiles,p.rgb.join(',')].join(':');
-   if(this.keys.has(key))return false;
    const distance=(cx-this.width/2)**2+(cy-this.height/2)**2;
    const entry={key,cx,cy,r,profile:p,distance,kind};
+   // Flash is a player action, not an optional decorative source. Promote
+   // coincident light without drawing it twice, keeping Flash's exact center.
+   if(this.keys.has(key)){
+    if(kind!=='flash')return false;
+    const i=this.sources.findIndex(s=>s.key===key);
+    if(i<0||this.sources[i].kind==='flash')return false;
+    this.sources[i]=entry;return true;
+   }
    if(this.sources.length>=this.max){
-    let worst=0;for(let i=1;i<this.sources.length;i++)if(this.sources[i].distance>this.sources[worst].distance)worst=i;
-    if(this.sources[worst].distance<=distance)return false;
+    // Keep nearest ordinary sources, but never evict visible Flash for them.
+    let worst=-1;
+    for(let i=0;i<this.sources.length;i++)if(this.sources[i].kind!=='flash'&&(worst<0||this.sources[i].distance>this.sources[worst].distance))worst=i;
+    if(worst<0||(kind!=='flash'&&this.sources[worst].distance<=distance))return false;
     this.keys.delete(this.sources[worst].key);this.sources[worst]=entry;
    }else this.sources.push(entry);
    this.keys.add(key);return true;

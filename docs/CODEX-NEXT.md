@@ -1,5 +1,10 @@
 # BBTK — Codex continuation plan (owner handoff, 2026-12-01)
 
+## Candidate follow-up — preserve Flash in dense light scenes (CI pending)
+
+Independent 30-minute endurance workflow #1 (46847673773) on 345c230 still running when this checkpoint was prepared. Keep that immutable run and verified PR #15 be0bf93 intact. This descendant adds one correctness safeguard to the opt-in light collector: visible player-activated Flash takes priority over nearest-only decorative sources at the unchanged 128-source cap; coincident rounded light is promoted to Flash without duplicate additive brightness, retaining its exact center. Ordinary lights retain nearest-only policy; floor and viewport rejection unchanged. Pure and browser fixtures cover saturation, later ordinary-source insertion, coincident promotion, bounded keys, actual compositor flag and offscreen/floor guards. This is a local rendering policy, not an original-server behavior claim. No save/gameplay/clock/shader changes, merge, deploy or physical-device measurement. Separate branch feature/flash-priority-036, full CI required after endurance gate.
+
+
 ## Candidate follow-up — wall-clock endurance QA
 
 CI #96 (46838705617), be0bf93, PASS full suite; Seed Bomb/Water Sport/Rain Dance each before=0/after=1/offscreen=0/reentered=1, damage and target retained. Render-only crowd 152 checked/149 culled/one magic, shot, wall lookup; PMD lifecycle 5 tracked actual preloads, expired released, hot/team retained, orphan removed, replacement protected. No physical FPS/RAM certification. New standalone real-wall-time 30-minute Playwright endurance test runs on dedicated feature/endurance-036 push workflow with no deployment; live RAF, original map QA relocation and actual local movement, alternating isolated real source skill casts, rotation, lighting, sampled bounded caches/queues/errors, save/reload. Does not claim an unbroken walking route, natural dense battle, or physical phone test. No production game code or save/version change. Parent PR #15 remains at verified CI #96 until endurance validated; next step review JSON and logs, then fast-forward test/docs if appropriate.
