@@ -428,7 +428,19 @@
     "latestVerification": "See PR15 deployment record",
     "docs": "docs/ONLINE-RECOVERY-036.md",
     "gitMainMerged": false,
-    "versionBumped": false
+    "versionBumped": false,
+    "deployment": "8986fb96",
+    "runtimeCommit": "ca0c802d20c4f4628136147e184b4802cf7d9f4c",
+    "ci": {
+      "run": 46953686534,
+      "number": 113,
+      "conclusion": "success",
+      "url": "https://github.com/ronvotri/BBTK/actions/runs/46953686534",
+      "duplicateRun": 46953636044,
+      "duplicateConclusion": "success"
+    },
+    "liveOfflineReload": "passed",
+    "validation": "docs/generated/online-recovery-validation-036.json"
   },
   "onlineRecoveryFollowup": {
     "logic": "passed locally",
