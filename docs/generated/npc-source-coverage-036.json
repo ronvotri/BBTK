@@ -1,0 +1,453 @@
+{
+  "schema": 1,
+  "scope": "31 source scripts explicitly accounted for; not certification of every engine branch or original-server equivalence",
+  "scripts": 31,
+  "rows": [
+    {
+      "path": "data/npc/scripts/default.lua",
+      "sha256": "76afe09e2b2c67acedf11c3c0156db816179a9305eb4b2032b99eb5053a72a74",
+      "status": "engine-reference",
+      "implementation": [
+        "src/native-world.js",
+        "src/native-world-ui.js"
+      ],
+      "verification": [
+        "tests/native-world-browser.cjs"
+      ],
+      "limits": "Native source walking/idle/facing adapter; not the full original NPC engine."
+    },
+    {
+      "path": "data/npc/scripts/direction.lua",
+      "sha256": "eabfe2d0bba86115b11cb47ba66bc7255f8d38dec49eb576667a64165371f2f3",
+      "status": "engine-reference",
+      "implementation": [
+        "src/native-world.js",
+        "src/native-world-ui.js"
+      ],
+      "verification": [
+        "tests/native-world-browser.cjs"
+      ],
+      "limits": "Native source walking/idle/facing adapter; not the full original NPC engine."
+    },
+    {
+      "path": "data/npc/scripts/pokemon start.lua",
+      "sha256": "81cc43b861ba580b30c9ede9f7ee4bfdac62f2f9eddbe8b72a775f41d5972a39",
+      "status": "owner-design-override",
+      "implementation": [
+        "src/core.js",
+        "src/content.js",
+        "src/story-ui.js"
+      ],
+      "verification": [
+        "tests/core.cjs",
+        "tests/story-browser.cjs"
+      ],
+      "limits": "Existing Pikachu/survey startup retained; original online shared starter reset/ownership is not reinstated."
+    },
+    {
+      "path": "data/npc/scripts/sell eevee.lua",
+      "sha256": "638e8f7e8f3f4252ce6f990918c859e9fbaf0d2782c0f9be3dbbab6259dc0a40",
+      "status": "owner-design-buyer",
+      "implementation": [
+        "src/town-services.js",
+        "src/services-ui.js"
+      ],
+      "verification": [
+        "tests/trainer-capture-services-browser.cjs"
+      ],
+      "limits": "Owner correction: upper-floor Heather buys party Pokémon, never restores an unsolicited Pokémon seller. Source price/identity/lock/last-member safeguards."
+    },
+    {
+      "path": "data/npc/scripts/sell magikarp.lua",
+      "sha256": "765846aeee851cb2e9a92faa759ac07fced4cdf924ea6177c5244bcda94bbc61",
+      "status": "owner-design-buyer",
+      "implementation": [
+        "src/town-services.js",
+        "src/services-ui.js"
+      ],
+      "verification": [
+        "tests/trainer-capture-services-browser.cjs"
+      ],
+      "limits": "Owner correction: upper-floor Heather buys party Pokémon, never restores an unsolicited Pokémon seller. Source price/identity/lock/last-member safeguards."
+    },
+    {
+      "path": "data/npc/scripts/buy pkm.lua",
+      "sha256": "e1a259fdf701c040b4c0868f88b3586ab1f0c36ee4803c6e2022fcdba638f09f",
+      "status": "owner-design-buyer",
+      "implementation": [
+        "src/town-services.js",
+        "src/services-ui.js"
+      ],
+      "verification": [
+        "tests/trainer-capture-services-browser.cjs"
+      ],
+      "limits": "Owner correction: upper-floor Heather buys party Pokémon, never restores an unsolicited Pokémon seller. Source price/identity/lock/last-member safeguards."
+    },
+    {
+      "path": "data/npc/scripts/casino.lua",
+      "sha256": "32b5389397a7fc1414451c20d3d6b87183979099140eed83dc6e4a75bf47c611",
+      "status": "reviewed-source-lua",
+      "implementation": [
+        "src/story.js",
+        "src/npc-api.js",
+        "src/story-ui.js"
+      ],
+      "verification": [
+        "tests/npc-gifts-browser.cjs",
+        "tests/master-lock-browser.cjs"
+      ],
+      "limits": "Original coin exchange and Dratini/Porygon rewards, bounded inventory/wallet and party/PC overflow; slot-machine actions audited separately."
+    },
+    {
+      "path": "data/npc/scripts/mark.lua",
+      "sha256": "23d3156cba5b4d928552eade1417f5d298832337d9b22967c60da6cda8711c71",
+      "status": "owner-design-shop",
+      "implementation": [
+        "src/services.js",
+        "src/services-ui.js"
+      ],
+      "verification": [
+        "tests/services-browser.cjs"
+      ],
+      "limits": "Dedicated source-price item shop replaces free-text trade syntax."
+    },
+    {
+      "path": "data/npc/scripts/flint.lua",
+      "sha256": "a370e3734b7d7d020c79fb2c8ba474501ee8f4f174c04b670552ec6a45bf868e",
+      "status": "reviewed-source-lua",
+      "implementation": [
+        "src/story.js",
+        "src/npc-api.js",
+        "src/story-ui.js",
+        "src/playability-ui.js"
+      ],
+      "verification": [
+        "tests/master-lock-browser.cjs"
+      ],
+      "limits": "Full original Lua paths tested for9 Flint/20 Mite offers, Rye price,15 Bill reward pools, finite calendar locks and Suny boost gate. Bill steel/dark pools absent; no invented Gen2 rewards."
+    },
+    {
+      "path": "data/npc/scripts/mite.lua",
+      "sha256": "fbe4fcf8a0a363165039a7afcceffd0504691075176efee52b3e687d746a2389",
+      "status": "reviewed-source-lua",
+      "implementation": [
+        "src/story.js",
+        "src/npc-api.js",
+        "src/story-ui.js",
+        "src/playability-ui.js"
+      ],
+      "verification": [
+        "tests/master-lock-browser.cjs"
+      ],
+      "limits": "Full original Lua paths tested for9 Flint/20 Mite offers, Rye price,15 Bill reward pools, finite calendar locks and Suny boost gate. Bill steel/dark pools absent; no invented Gen2 rewards."
+    },
+    {
+      "path": "data/npc/scripts/bike.lua",
+      "sha256": "d411548ec440668764e2c2d7797d2b803a39ee55a135a862f4b40c289b0f4f25",
+      "status": "reviewed-source-lua",
+      "implementation": [
+        "src/story.js",
+        "src/npc-api.js",
+        "src/story-ui.js",
+        "src/playability-ui.js"
+      ],
+      "verification": [
+        "tests/master-lock-browser.cjs"
+      ],
+      "limits": "Full original Lua paths tested for9 Flint/20 Mite offers, Rye price,15 Bill reward pools, finite calendar locks and Suny boost gate. Bill steel/dark pools absent; no invented Gen2 rewards."
+    },
+    {
+      "path": "data/npc/scripts/bill.lua",
+      "sha256": "6094ace2fda2bb62ca29e668fae2b697a101e05dcded97c52a5c059477ad4775",
+      "status": "reviewed-source-lua",
+      "implementation": [
+        "src/story.js",
+        "src/npc-api.js",
+        "src/story-ui.js",
+        "src/playability-ui.js"
+      ],
+      "verification": [
+        "tests/master-lock-browser.cjs"
+      ],
+      "limits": "Full original Lua paths tested for9 Flint/20 Mite offers, Rye price,15 Bill reward pools, finite calendar locks and Suny boost gate. Bill steel/dark pools absent; no invented Gen2 rewards."
+    },
+    {
+      "path": "data/npc/scripts/lock ball.lua",
+      "sha256": "ba0baf5b85fb6e653956e27ea6a6eca1a0e7410bbc6c8df3cdde5f80d45810e8",
+      "status": "reviewed-source-lua",
+      "implementation": [
+        "src/story.js",
+        "src/npc-api.js",
+        "src/story-ui.js",
+        "src/playability-ui.js"
+      ],
+      "verification": [
+        "tests/master-lock-browser.cjs"
+      ],
+      "limits": "Full original Lua paths tested for9 Flint/20 Mite offers, Rye price,15 Bill reward pools, finite calendar locks and Suny boost gate. Bill steel/dark pools absent; no invented Gen2 rewards."
+    },
+    {
+      "path": "data/npc/scripts/suny.lua",
+      "sha256": "7256ed42c75c27fcc3f468d482c9ad79ff6a7fc4d9c4dccdb60cef2a4339072c",
+      "status": "reviewed-source-lua",
+      "implementation": [
+        "src/story.js",
+        "src/npc-api.js",
+        "src/story-ui.js",
+        "src/playability-ui.js"
+      ],
+      "verification": [
+        "tests/master-lock-browser.cjs"
+      ],
+      "limits": "Full original Lua paths tested for9 Flint/20 Mite offers, Rye price,15 Bill reward pools, finite calendar locks and Suny boost gate. Bill steel/dark pools absent; no invented Gen2 rewards."
+    },
+    {
+      "path": "data/npc/scripts/hugh.lua",
+      "sha256": "9e537b7808adb75094f416fbadd51d03b8e32feac456a4ac31fded03a6f6fd01",
+      "status": "reviewed-source-lua",
+      "implementation": [
+        "src/story.js",
+        "src/story-ui.js",
+        "src/npc-api.js"
+      ],
+      "verification": [
+        "tests/npc-rewards-browser.cjs",
+        "tests/master-lock-browser.cjs"
+      ],
+      "limits": "Original prices/reward gates/native item art; explicit local repairs and legacy adapters documented. Online unique-item/nested ownership is not a full inventory engine port."
+    },
+    {
+      "path": "data/npc/scripts/rikando.lua",
+      "sha256": "050e552a835621dd6923033ffafdd4b007d3299c0a23e1a5bd94512561be7548",
+      "status": "reviewed-source-lua",
+      "implementation": [
+        "src/story.js",
+        "src/story-ui.js",
+        "src/npc-api.js"
+      ],
+      "verification": [
+        "tests/npc-rewards-browser.cjs",
+        "tests/master-lock-browser.cjs"
+      ],
+      "limits": "Original prices/reward gates/native item art; explicit local repairs and legacy adapters documented. Online unique-item/nested ownership is not a full inventory engine port."
+    },
+    {
+      "path": "data/npc/scripts/time maker.lua",
+      "sha256": "1cb8bcc7746671374566b450fbf72e624232cc786da9ba9f4dd0e0b7d0b60d2a",
+      "status": "reviewed-source-lua",
+      "implementation": [
+        "src/story.js",
+        "src/story-ui.js",
+        "src/npc-api.js"
+      ],
+      "verification": [
+        "tests/npc-rewards-browser.cjs",
+        "tests/master-lock-browser.cjs"
+      ],
+      "limits": "Original prices/reward gates/native item art; explicit local repairs and legacy adapters documented. Online unique-item/nested ownership is not a full inventory engine port."
+    },
+    {
+      "path": "data/npc/scripts/eltie.lua",
+      "sha256": "9b807277cc550ad33ae20a038aa53b888f0a8bffb374b437913cfbc71c351dc8",
+      "status": "source-lua-with-offline-adapters",
+      "implementation": [
+        "src/story.js",
+        "src/npc-api.js",
+        "src/campaign.js"
+      ],
+      "verification": [
+        "tests/story-browser.cjs",
+        "tests/npc-gifts-browser.cjs"
+      ],
+      "limits": "Research/hunt/gift progress tested; original Shiko battle engine/team linkage is an explicit local adapter."
+    },
+    {
+      "path": "data/npc/scripts/shiko.lua",
+      "sha256": "cbd04e03e0cf1791277c8d8e64a30e78dcb9deefaf216a9b8df571f6a9601e46",
+      "status": "source-lua-with-offline-adapters",
+      "implementation": [
+        "src/story.js",
+        "src/npc-api.js",
+        "src/campaign.js"
+      ],
+      "verification": [
+        "tests/story-browser.cjs",
+        "tests/npc-gifts-browser.cjs"
+      ],
+      "limits": "Research/hunt/gift progress tested; original Shiko battle engine/team linkage is an explicit local adapter."
+    },
+    {
+      "path": "data/npc/scripts/gym.lua",
+      "sha256": "096a4bac0e8c188809ff2c6dd6017a7bb2a43ee8497f2beef50c0f4b0f67fecd",
+      "status": "source-lua-with-offline-adapters",
+      "implementation": [
+        "src/story.js",
+        "src/npc-api.js"
+      ],
+      "verification": [
+        "tests/story-browser.cjs",
+        "tests/npc-events-browser.cjs"
+      ],
+      "limits": "Original four lineups/fees/badges and real Brock AFK flow; bounded local arena/scheduler replaces server creature events."
+    },
+    {
+      "path": "data/npc/scripts/helix.lua",
+      "sha256": "13056eb13943b5f148eca6a2d8a51380a57dddbad31d4b1a9ad0af475276f1d4",
+      "status": "source-lua-with-offline-adapters",
+      "implementation": [
+        "src/story.js",
+        "src/npc-api.js",
+        "src/campaign.js"
+      ],
+      "verification": [
+        "tests/npc-transactions-browser.cjs"
+      ],
+      "limits": "Original conversion gates/numeric cost and stale-member/lock checks. Helix uppercase battle helper/team definition unavailable in original gym lib; local battle lineup is not certified original."
+    },
+    {
+      "path": "data/npc/scripts/champion booster.lua",
+      "sha256": "1a0feb3fc6819c138f3587c7db583b83990715c272f4a62d702136507e1e9ffc",
+      "status": "source-lua-with-offline-adapters",
+      "implementation": [
+        "src/story.js",
+        "src/npc-api.js",
+        "src/campaign.js"
+      ],
+      "verification": [
+        "tests/npc-transactions-browser.cjs"
+      ],
+      "limits": "Original conversion gates/numeric cost and stale-member/lock checks. Helix uppercase battle helper/team definition unavailable in original gym lib; local battle lineup is not certified original."
+    },
+    {
+      "path": "data/npc/scripts/heal.lua",
+      "sha256": "6258228f8d715c8e5021310fd716d8fa930dce19d8e5b20be26f4f95fa7ab051",
+      "status": "reviewed-source-lua",
+      "implementation": [
+        "src/story.js",
+        "src/npc-api.js",
+        "src/npc-actions.js",
+        "src/source-movements.js"
+      ],
+      "verification": [
+        "tests/heal-repair-browser.cjs",
+        "tests/npc-actions-browser.cjs"
+      ],
+      "limits": "All9 town healers and native pose, exact City2 repair; Coliseum has no source town row."
+    },
+    {
+      "path": "data/npc/scripts/ronny.lua",
+      "sha256": "b8ba5351d98808fe3ae1d865b42056520c0b9748c848c089feb3c771593be869",
+      "status": "source-lua-source-closed-branch",
+      "implementation": [
+        "src/story.js",
+        "src/story-ui.js",
+        "src/npc-api.js"
+      ],
+      "verification": [
+        "tests/npc-transactions-browser.cjs"
+      ],
+      "limits": "Mega Ball and trainer-sex services tested. Rental branch explicitly says under maintenance in source; no rental pool/quest invented."
+    },
+    {
+      "path": "data/npc/scripts/clothes.lua",
+      "sha256": "b2940284f741748d5b6e94795682f3012b9126408ebdcb8d2031c67eb43825e4",
+      "status": "source-lua-with-source-limits",
+      "implementation": [
+        "src/appearance.js",
+        "src/appearance-ui.js",
+        "src/npc-api.js"
+      ],
+      "verification": [
+        "tests/local-source-036.cjs",
+        "tests/restoration-browser.cjs"
+      ],
+      "limits": "Original shop ownership/prices and native masks;24 quest-only unlock writers remain unverified/absent and are not granted."
+    },
+    {
+      "path": "data/npc/scripts/clothes vip.lua",
+      "sha256": "5be1de70ff9138b8188861bf476135bf8ef4ec8dd80d650ed9845016458ed758",
+      "status": "source-lua-with-source-limits",
+      "implementation": [
+        "src/appearance.js",
+        "src/appearance-ui.js",
+        "src/npc-api.js"
+      ],
+      "verification": [
+        "tests/local-source-036.cjs",
+        "tests/restoration-browser.cjs"
+      ],
+      "limits": "Original shop ownership/prices and native masks;24 quest-only unlock writers remain unverified/absent and are not granted."
+    },
+    {
+      "path": "data/npc/scripts/color ball.lua",
+      "sha256": "f13752143fed7299cbf2f65213564604f4a08be9ae62709223efb512ccf73fd5",
+      "status": "reviewed-source-lua",
+      "implementation": [
+        "src/story.js",
+        "src/story-ui.js",
+        "src/npc-api.js"
+      ],
+      "verification": [
+        "tests/npc-transactions-browser.cjs"
+      ],
+      "limits": "Source color/nickname services use actual equipped member and keep original costs/gates; six-active/four-passive owner limits remain."
+    },
+    {
+      "path": "data/npc/scripts/videl.lua",
+      "sha256": "cdefc7a68b7b89a3565674faa11a39510a9994299eb5ab73cf6a38da3eba2e56",
+      "status": "reviewed-source-lua",
+      "implementation": [
+        "src/story.js",
+        "src/story-ui.js",
+        "src/npc-api.js"
+      ],
+      "verification": [
+        "tests/npc-transactions-browser.cjs"
+      ],
+      "limits": "Source color/nickname services use actual equipped member and keep original costs/gates; six-active/four-passive owner limits remain."
+    },
+    {
+      "path": "data/npc/scripts/roa.lua",
+      "sha256": "60a0d5e6e4eaeb8f6c0842f8bf5dfea0d96ad9b9c8207c8a1ed040768387362b",
+      "status": "source-lua-with-offline-adapters",
+      "implementation": [
+        "src/story.js",
+        "src/npc-api.js",
+        "src/encounters.js"
+      ],
+      "verification": [
+        "tests/content.cjs",
+        "tests/npc-transactions-browser.cjs"
+      ],
+      "limits": "Original destinations/fees/Safari Ball rules; local travel/expiry/save validation replaces multiplayer sessions."
+    },
+    {
+      "path": "data/npc/scripts/saffari.lua",
+      "sha256": "b49ba4b0006e994d7efccf17f760e7f848e00de55634bc7640ed6b95b305be59",
+      "status": "source-lua-with-offline-adapters",
+      "implementation": [
+        "src/story.js",
+        "src/npc-api.js",
+        "src/encounters.js"
+      ],
+      "verification": [
+        "tests/content.cjs",
+        "tests/npc-transactions-browser.cjs"
+      ],
+      "limits": "Original destinations/fees/Safari Ball rules; local travel/expiry/save validation replaces multiplayer sessions."
+    },
+    {
+      "path": "data/npc/scripts/ly ly.lua",
+      "sha256": "cc6a0851322b51fc4528b813d0dada9d1bf761951ba8c16d6d5b0f6e06f9f676",
+      "status": "source-only-greeting-flag",
+      "implementation": [
+        "src/story-ui.js",
+        "src/npc-api.js"
+      ],
+      "verification": [
+        "tests/content.cjs"
+      ],
+      "limits": "Source supplies greeting/storage99998 only. No missing continuation or romance reward is invented."
+    }
+  ]
+}

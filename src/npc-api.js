@@ -13,15 +13,19 @@
    }
    return rules[helper][String(name).toLowerCase()]||(random()<.5?'male':'female');
    }
+ const masteryTypes={2:'rock',3:'water',4:'electric',5:'ghost',6:'grass',7:'poison',8:'psychic',9:'fighting',10:'fire',11:'ground',12:'normal',13:'dragon',14:'bug',15:'ice',16:'flying',17:'steel',18:'dark'},masteryNames={rock:'đá',water:'nước',electric:'điện',ghost:'ma',grass:'cỏ',poison:'độc',psychic:'siêu linh',fighting:'giác đấu',fire:'lửa',ground:'đất',normal:'thường',dragon:'rồng',bug:'bọ',ice:'băng',flying:'bay',steel:'thép',dark:'bóng tối'};
+ W.prototype.masteryType=function(){return masteryTypes[Number(this.storyState().vocation)]||null;};
+ W.prototype.masteryName=function(){const type=this.masteryType();return type?'Bậc thầy '+masteryNames[type]:'Huấn luyện viên';};
  root.BBTKOriginalAPI=function(session,helpers){
   const world=session.world,c=world.data.content;if(!c)return {};const {item,say}=helpers,member=()=>world.team[world.active],resolve=uid=>uid===900?member():uid>=10000&&uid<10006?world.team[uid-10000]:null;
   // Distinct source helpers: doMakePokeBall uses getSexByName, while
   // doAddGender without an explicit value uses the game-rate tables.
   const genderForBall=(name,helper)=>sourceGiftGender(c,name,helper,()=>world.random());
+  const locked=m=>!!(m?.locked&&(!(Number(m.lockUntil)>0)||Number(m.lockUntil)>Date.now()/1000));
   const fullName=m=>world.catalog[m?.key]?.name||'',charged=m=>m?.ballStyle||c.ballRules[m?.caughtBall||2147]?.ball||2222;
   const attributes=uid=>{
    const m=resolve(uid);if(!m)return item(uid).attributes||{};
-   return {...m,...(m.sourceTraits||{}),pkname:fullName(m),petname:m.nickname||'none',hp:m.hp+'/100',boost:m.boost||0,gender:m.gender||'none',level:m.level,description:'[ '+fullName(m)+' ] '+(m.gender==='female'?'[F]':'[M]')+' Stats:level='+(m.level||1)+',boost='+(m.boost||0),lock:m.locked?'Time: '+Math.floor(Date.now()/1000+86400):null};
+   return {...m,...(m.sourceTraits||{}),pkname:fullName(m),petname:m.nickname||'none',hp:m.hp+'/100',boost:m.boost||0,gender:m.gender||'none',level:m.level,description:'[ '+fullName(m)+' ] '+(m.gender==='female'?'[F]':'[M]')+' Stats:level='+(m.level||1)+',boost='+(m.boost||0),lock:locked(m)?(Number.isFinite(Number(m.lockUntil))&&Number(m.lockUntil)>0?'Time: '+Math.floor(Number(m.lockUntil)):'Legacy lock'):null};
   };
   const setAttribute=(uid,k,v)=>{const m=resolve(uid);if(!m){const it=item(uid);it.attributes=it.attributes||{};it.attributes[k]=v;return true;}
    if(k==='pkname'){const key=String(v).toLowerCase();if(!world.catalog[key])throw Error('Dạng Pokémon chưa có dữ liệu: '+v);m.key=key;}
@@ -41,7 +45,7 @@
    gift.gender=gender;gift.genderAssigned=true;return result;
   };
   session.finishMutation=()=>{if(session.removingMember!==undefined){if(world.team.length<=1)throw Error('Không bán Pokémon cuối cùng trong đội.');world.team.splice(session.removingMember,1);session.removingMember=undefined;world.refreshPcParty(Math.min(world.active,world.team.length-1));}};
-  const remove=(uid,n=1)=>{const m=resolve(uid);if(m){if(m.locked&&(!m.lockUntil||m.lockUntil>Date.now()/1000))throw Error('Pokémon đang khóa.');session.removingMember=world.team.indexOf(m);return true;}return world.removeItem(item(uid).itemid||uid,n);};
+  const remove=(uid,n=1)=>{const m=resolve(uid);if(m){if(locked(m))throw Error('Pokémon đang khóa.');session.removingMember=world.team.indexOf(m);return true;}return world.removeItem(item(uid).itemid||uid,n);};
   const nameToId=name=>{const key=String(name).toLowerCase();return Number(Object.keys(c.itemMetadata).find(id=>c.itemMetadata[id].name.toLowerCase()===key))||0;};
   const moves=name=>{const s=world.catalog[String(name).toLowerCase()]||world.form(),profile=world.activeMoves(),result={Max:Math.min(10,s.moves.length)};s.moves.slice(0,10).forEach((m,i)=>result['m'+(i+1)]={...m});return result;};
   const functions={
@@ -51,15 +55,15 @@
    getItemsInContainerByName:(_,name)=>world.team.map((m,i)=>({m,uid:i===world.active?900:10000+i})).filter(({m})=>(c.itemMetadata[charged(m)]?.name||'poke ball')===name).map(x=>x.uid),
    getBoostLevel:()=>member().boost||0,getBallInfo:uid=>({...attributes(uid),name:fullName(resolve(uid)||member())}),getBallStatu:uid=>attributes(uid).description||'Pokémon',
    getPokeName:()=>fullName(member()),getPokeMoves:moves,getCatchRate:name=>c.catchRates?.[String(name).toLowerCase()]||c.catchRates?.[member().key]||45,
-   doMakePokeBall:(_,name,stats,sex)=>give(name,stats,sex),doRemoveItem:remove,isDropableItem:uid=>!resolve(uid)?.locked,isLockItem:uid=>!!resolve(uid)?.locked,
-   doPlayerAddItemEx:(_,uid)=>{const it=item(uid),a=it.attributes||{};if(a.pkname)return give(a.pkname,a);if(a.item_id){const packages=world.storyState().packages||(world.storyState().packages={});(packages[it.itemid]||(packages[it.itemid]=[])).push({itemId:Number(a.item_id)});}if(it.itemid===2331){const s=world.storyState();s.proBoxes=s.proBoxes||[];s.proBoxes.push(a.type||'normal');}functions.doPlayerAddItem(1,it.itemid,1);return true;},
+   doMakePokeBall:(_,name,stats,sex)=>give(name,stats,sex),doRemoveItem:remove,isDropableItem:uid=>!locked(resolve(uid)),isLockItem:uid=>locked(resolve(uid)),
+   doPlayerAddItemEx:(_,uid)=>{const it=item(uid),a=it.attributes||{};if(a.pkname)return give(a.pkname,a);if(a.item_id){const packages=world.storyState().packages||(world.storyState().packages={});(packages[it.itemid]||(packages[it.itemid]=[])).push({itemId:Number(a.item_id)});}if(it.itemid===2331){const s=world.storyState();s.proBoxes=s.proBoxes||[];s.proBoxes.push(session.npc.script==='bill.lua'&&a.type==='leaf'?'grass':a.type||'normal');}functions.doPlayerAddItem(1,it.itemid,1);return true;},
    doPlayerRemoveItem:(_,id,n=1)=>{if(!Number.isSafeInteger(Number(n))||Number(n)<1||world.itemCount(id)<Number(n))throw Error('Không đủ vật phẩm.');return world.removeItem(id,Number(n));},
    doPlayerAddItem:(_,id,n=1)=>{if(!Number.isSafeInteger(Number(n))||Number(n)<1||world.itemCount(id)+Number(n)>(Number(id)===2147?9999:999999))throw Error('Túi đã đạt giới hạn.');return world.addItem(Number(id),Number(n));},
    doPlayerRemoveMoney:(_,raw)=>{const amount=Math.round(Number(raw)/100);if(!Number.isSafeInteger(amount)||amount<0||world.coins<amount)throw Error('Không đủ tiền.');world.coins-=amount;return true;},
    doPlayerAddMoney:(_,raw)=>{const n=Math.round(Number(raw)/100);if(!Number.isFinite(n)||n<0||world.coins+n>999999)throw Error('Ví đã đạt giới hạn hoặc tiền thưởng không hợp lệ.');world.coins+=n;return true;},
    doSetCreatureOutfit:(id,outfit,duration)=>{if(id===2){const npc=world.npcs.find(n=>n.id===session.npc.id);if(!world.setNpcOutfit(npc,Number(outfit?.lookType),Number(duration)))throw Error('Tư thế NPC chưa có dữ liệu gốc.');return true;}if(id!==1)return true;if(Number(duration)>0)world.previewOutfit={id:Number(outfit?.lookType)||159,until:Date.now()+Number(duration)};else world.storyState().outfit=Number(outfit?.lookType)||null;return true;},getCreatureOutfit:()=>({lookType:world.trainerOutfit()||159}),
    doPlayerSetTown:(_,id)=>world.registerSourceTown(id),getPlayerTown:()=>world.storyState().town||1,getTownTemplePosition:id=>world.sourceTemple(id??world.storyState().town??1),
-   getPlayerVocation:()=>world.storyState().vocation||1,doPlayerSetVocation:(_,rank)=>{world.storyState().vocation=Number(rank);world.storyState().masterType=Number(rank);return true;},getPlayerVocationName:()=>({2:'Bậc thầy đá',3:'Bậc thầy nước',4:'Bậc thầy điện',5:'Bậc thầy ma',6:'Bậc thầy cỏ'})[world.storyState().vocation]||'Huấn luyện viên',
+   getPlayerVocation:()=>world.storyState().vocation||1,doPlayerSetVocation:(_,rank)=>{const type=masteryTypes[Number(rank)];if(session.npc.script==='bill.lua'&&!world.data.sourceProBox?.order?.some(row=>row.type===type))throw Error('Hệ này chưa có hộp Pokémon phù hợp. Tiến trình được giữ nguyên.');world.storyState().vocation=Number(rank);world.storyState().masterType=Number(rank);return true;},getPlayerVocationName:()=>world.masteryName(),
    getPlayerSkillLevel:(_,id)=>id===6?(world.storyState().coliseumLevel||0):member().level,getPokeLevel:()=>member().level,
    doPlayerAddSkillTry:(_,__,n)=>{world.storyState().coliseumLevel=cap((world.storyState().coliseumLevel||0)+Number(n),0,250);return true;},
    doPlayerAddExperience:(_,xp)=>{world.storyState().trainerXp+=Math.max(0,Number(xp)||0);return true;},

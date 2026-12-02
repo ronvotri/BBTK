@@ -10,7 +10,7 @@
    const fail=text=>{this.message(text);return false;},stock=this.itemCount(2331),s=this.storyState(),r=this.data.sourceProBox;
    if(this._openingProBox||this.gymBattle||!this.team[index]||!Number.isInteger(stock)||stock<1||!Array.isArray(s.box))return false;
    if(s.proBoxes!==undefined&&!Array.isArray(s.proBoxes))return fail('Thông tin loại hộp Pokémon không hợp lệ.');
-   const boxes=s.proBoxes||[],type=boxes.length?boxes[0]:'normal',pool=r?.order?.find(row=>row.type===type)?.pool;
+   const boxes=s.proBoxes||[],type=boxes.length?(boxes[0]==='leaf'?'grass':boxes[0]):'normal',pool=r?.order?.find(row=>row.type===type)?.pool;
    if(boxes.length>stock||!pool?.length||pool.some(name=>!this.catalog[name.toLowerCase()]))return fail('Loại hộp hoặc Pokémon gốc chưa có đủ dữ liệu. Hộp vẫn được giữ lại.');
    this._openingProBox=true;let snapshot;
    try{

@@ -1,4 +1,8 @@
 # BBTK web — checkpoint 0.1.35
+## Source-supported NPC branch completion —2026-12-03
+
+Restore Bill mastery names/reward aliases, actual Pokéball calendar expiry, mobile lock/nickname choices, Rye price agreement and Casino Coin exchange guards. Replay20 furniture offers and9 stone buybacks.307 focused checks pass; the source inventory accounts explicitly for all31 NPC scripts without claiming full engine parity. Fix literal dollar-token corruption in bundled HTML and syntax-check built inline JavaScript. See NPC-BRANCHES-036.md and generated/npc-source-coverage-036.json. Full validation/publication is in progress; no main merge/version bump/tag, no new art/database import.
+
 ## Verified NPC reward art/service online checkpoint —2026-12-03
 
 Runtime5cb13fdfd8c4a93d27f3569f02c84f3a56b6e463 passed exact-head full CI122 (46973645583). Full local group logic/browser passed on77d0594; final label-only mobile cleanup and235 focused checks passed on5cb13fd. Restore original Mew-bag sprite/reward equipment at Time Maker stage7/level210,22 Rikando purchases/23 source bag capacities,24 Hugh individual/sell-all transactions and native previews. Actual-host235 focused checks,23 public hashes, source sprite/mobile visual review, save1 reload and offline reload passed. Production841753bd updates the owner-authorized old URL https://bbtk-web.pages.dev/. See NPC-REWARDS-036.md and generated/npc-rewards-validation-036.json. Source assets isolated on feature/source-npc-rewards-036/5697e59, source read-only. No main merge, tag or version bump.185 unregistered XML are enumerated files (56 NPC,74 Shiny/special,12 legend-folder,43 other), not185 missing species; Kanto scope remains.

@@ -135,6 +135,14 @@
     patch(/getPlayerItemCount\(cid, 2145\) > diamonds/, 'getPlayerItemCount(cid, 2145) >= diamonds');
     patch(/if getPlayerItemCount\(cid, 2145\) >= 5 then/, 'if getPlayerItemCount(cid, 2145) >= 5 and (getPlayerSex(cid) == 0 or getPlayerSex(cid) == 1) then\n doPlayerRemoveItem(cid, 2145, 5)');
    }
+   if(world.data.content&&npc.script==='casino.lua'){
+    patch(/getPlayerMoney\(cid\)\*100 >= tonumber\(msg\)/, 'getPlayerMoney(cid) >= tonumber(msg)*100');
+    patch(/if isNumber\(msg\) then/g, 'if isNumber(msg) and tonumber(msg) == math.floor(tonumber(msg)) and tonumber(msg) > 0 then');
+   }
+   if(world.data.content&&npc.script==='bike.lua'){patch(/20\.000\$/, '2.000$');}
+   if(world.data.content&&npc.script==='lock ball.lua'){
+    patch(/if tonumber\(msg\) >= 1 and tonumber\(msg\) <= 30 then/, 'if tonumber(msg) and tonumber(msg) == math.floor(tonumber(msg)) and tonumber(msg) >= 1 and tonumber(msg) <= 30 then');
+   }
    if(world.data.content&&npc.script==='hugh.lua'){
     patch(/if string.find\(msg, 'hi'\) then/, "if msg == 'hi' then");
     patch(/(\[12992\][^\n]*?name\s*=\s*)([^\n]+?)(\},)/, '$1{$2}$3');
