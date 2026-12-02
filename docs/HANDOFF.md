@@ -1,5 +1,10 @@
 # BBTK web — checkpoint 0.1.35
 
+## Candidate 0.1.36 — town-return quest chests (UNVERIFIED)
+
+See [QUEST-RETURN-036.md](QUEST-RETURN-036.md). Source-confirmed Pewter/Desert/Venom reward return adapter and Ice ski storage regression on feature/quest-chest-town-return-036. Main remains verified 0.1.35; feature CI, old-save and production gates pending. Do not merge/deploy until verified.
+
+
 Original source acquisition: assets/original-library has61977 original sprites in61 lossless atlases, complete DAT indices/attributes and130 additional gameplay/shader source files; assets/source-spells has283 spell files. All are source reference excluded from dist, with raw-byte/PNG checksums. Cloud can review source without D:. Read RESTORATION-035.md; acquisition is not a claim that every archived script has a working runtime adapter.
 
 ## Checkpoint 0.1.35 — native wardrobe and external spells

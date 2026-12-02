@@ -15,10 +15,33 @@
   const traits=art.map(a=>a.startsWith('native:')?c.images[a.split(':')[1]]:c.itemTraits?.[a.split(':')[1]]).filter(Boolean);
   return {...base,art,sourceBlocked:false,walk:traits.some(t=>t.ground)&&traits.every(t=>t.walk!==false),solid:traits.some(t=>t.solid)};
  };
+ /* Original Pewter/Desert/Venom chests return the trainer and summoned Pokémon
+    to the town temple. In the offline world, home is the last registered recovery
+    point, or the original start for a schema-1 save with no home yet. */
+ W.prototype.claimTownQuest=async function(uid,q){
+  const s=this.storyState(),fail=t=>{this.message(t);return false;};
+  if(this.storageValue(uid)>0)return fail('Bạn đã nhận phần thưởng này.');
+  if(this._townQuestPending||this.travelling||this.gymBattle||s.arena?.active||this.travelState()||s.underwater)return fail('Kết thúc di chuyển hoặc trận đấu trước khi mở rương.');
+  if(this.team[this.active].level<q.level)return fail('Cần cấp '+q.level+' để mở rương.');
+  if(q.items.some(([id,n])=>this.itemCount(id)+n>999999))return fail('Túi không đủ chỗ nhận toàn bộ phần thưởng.');
+  const home=s.home||{x:this.data.start[0],y:this.data.start[1],z:this.data.start[2]};
+  this._townQuestPending=true;
+  try{
+   // A failed destination must not consume the one-time storage gate or grant partial loot.
+   if(!await this.relocate([home.x,home.y,home.z]))return fail('Không thể về điểm hồi phục. Rương vẫn chưa nhận thưởng.');
+   this.setAutoAttack(false);
+   s.skiing=false;
+   s.storage[uid]=1;
+   for(const [id,n]of q.items)this.addItem(id,n,'Nhận được');
+   s.trainerXp+=q.xp;
+   this.message('Hoàn thành thử thách · +'+q.xp+' EXP huấn luyện viên. Đã trở về điểm hồi phục.');
+   return true;
+  }finally{this._townQuestPending=false;}
+ };
  W.prototype.questChest=function(ref){
   const uid=ref.item.uid,s=this.storyState(),level=this.team[this.active].level,fail=t=>{this.message(t);return false;};
   const quests={55000:{level:36,items:[[2146,10],[2160,50]],xp:30000},55001:{level:41,items:[[2645,30],[2160,50]],xp:40000},55003:{level:31,items:[[2160,30]],xp:20000}};
-  const q=quests[uid];if(q){if(level<q.level)return fail('Cần cấp '+q.level+' để mở rương.');if(this.storageValue(uid)>0)return fail('Bạn đã nhận phần thưởng này.');s.storage[uid]=1;for(const [id,n]of q.items)this.addItem(id,n,'Nhận được');s.trainerXp+=q.xp;this.nativeEffect(21,this.player);this.message('Hoàn thành thử thách · +'+q.xp+' EXP huấn luyện viên.');return true;}
+  const q=quests[uid];if(q)return this.claimTownQuest(uid,q);
   if(uid===55002){if(this.storageValue(uid)>0)return fail('Đã có trang phục trượt tuyết.');s.storage[uid]=1;this.nativeEffect(29,this.player);this.message('Đã mở trang phục trượt tuyết.');return true;}
   if(uid===50004){if(level<61)return fail('Cần cấp 61 để lấy trái tim Charizard.');if(this.storageValue(uid)>=2)return fail('Rương đã trống.');s.storage[uid]=2;this.addItem(2353,1,'Nhận được');return true;}
   if(uid===50013){if(this.storageValue(uid)!==1)return fail('Hãy nhận nhiệm vụ tìm tàu trước.');s.storage[uid]=2;this.message('Đã tìm thấy dấu vết tàu mất tích. Báo lại thuyền trưởng.');return true;}

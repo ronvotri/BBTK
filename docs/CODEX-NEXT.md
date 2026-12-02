@@ -1,5 +1,10 @@
 # BBTK — Codex continuation plan (owner handoff, 2026-12-01)
 
+## Candidate 0.1.36 — town-return quest chests (UNVERIFIED)
+
+See [QUEST-RETURN-036.md](QUEST-RETURN-036.md). Source-confirmed Pewter/Desert/Venom reward return adapter and Ice ski storage regression on feature/quest-chest-town-return-036. Main remains verified 0.1.35; feature CI, old-save and production gates pending. Do not merge/deploy until verified.
+
+
 ## Current checkpoint 0.1.35
 
 Read RESTORATION-035.md before older plans. Native appearance assets are separately traceable on feature/native-appearance-assets. Full XML44 wardrobe pairs and genuine color masks are connected with source ownership gates. Three active fallbacks now use actual spells/scripts source; Transform remains custom. Archive assets/source-spells contains283 source files and registrations with original bytes. The next work is source-confirmed quest/unlock behavior and lighting/nondefault shader review; do not invent missing addon/swim frames, source stats or soundtrack. Preserve all34 invariants. Check35 own CI/deploy/live/save before release; prior34 main bef0a1a/CI75 including Wrangler/live/save were verified.
