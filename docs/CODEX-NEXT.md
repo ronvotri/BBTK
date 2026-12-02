@@ -1,6 +1,12 @@
 # BBTK — Codex continuation plan (owner handoff, 2026-12-01)
 
-## Candidate follow-up — graphics source inventory (CI pending)
+## Candidate follow-up — native light metadata (CI pending)
+
+CI #83 (46801598805) PASS: 363 item, 176 outfit, 65 magic-effect and 11 projectile raw DAT tag-22 entries; eight GLSL files and five textures archived; lexical references in order.lua and 050-function.lua. Upstream OTClient 7.80–8.54 attribute shift and ThingAttrLight=21 confirm raw tag 22 contains little-endian intensity/color. The original exact custom client implementation and server world clock are still absent.
+
+See [NATIVE-LIGHT-METADATA-036.md](NATIVE-LIGHT-METADATA-036.md). Build extracts the 615 original pairs into a compact runtime registry; helpers resolve map/overlay IDs, outfits, magic and projectiles, and expose the upstream compatible palette/radius/falloff. Full checksum, source-pair and browser lookup tests are added; no renderer pass or day/night simulation is enabled. Verify new CI before proceeding. No save change, merge or deployment.
+
+## Candidate follow-up — graphics source inventory (CI #83 PASS)
 
 CI #82 (46799503705), head 960c0e9, completed successfully: npm test and full browser suite including the deep NPC transaction test passed; deploy skipped. At least one Champion conversion was actually exercised; inspect npc-content-audit.json for exact supported/missing pairs. This does not certify every source form. Main remains 0.1.35.
 

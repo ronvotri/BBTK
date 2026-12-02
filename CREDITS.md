@@ -150,3 +150,6 @@ Fengari Web 0.1.4, MIT license, https://github.com/fengari-lua/fengari-web. Brow
 ## Native appearance restoration
 
 Original BBTK DAT/SPR outfit bases and color masks remain credited to the source game. Native shader channel semantics come from the owner's OTClient outfit_default_fragment.frag. The 19×7 outfit palette is adapted from OTClient Outfit::getColor, Copyright (c) 2010-2020 OTClient, MIT: https://github.com/edubart/otclient/blob/master/src/client/outfit.cpp. Full notice is in vendor/otclient/LICENSE and the offline bundle's OTCLIENT-LICENSE.txt. This restores existing art; no addon frames are generated.
+
+
+Native lighting metadata: original BBTK DAT attribute values, decoded using the compatible 7.80–8.54 OTClient attribute mapping; local-light palette, radius and falloff helpers adapted from OTClient ThingType, LightView and Color, Copyright (c) 2010-2020 OTClient, MIT. https://github.com/edubart/otclient ; full notice in vendor/otclient/LICENSE and the offline bundle. These helpers do not activate lighting or reproduce the custom server clock.

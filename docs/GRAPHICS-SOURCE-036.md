@@ -2,6 +2,8 @@
 
 CI #82 (46799503705), head 960c0e9, completed successfully: npm test and full browser suite including the deep NPC transaction test passed; deploy skipped. At least one Champion conversion was actually exercised; inspect npc-content-audit.json for exact supported/missing pairs. This does not certify every source form. Main remains 0.1.35.
 
+CI #83 (46801598805) PASS: 363 item, 176 outfit, 65 magic-effect and 11 projectile raw DAT tag-22 entries; eight GLSL files and five textures archived; lexical references in order.lua and 050-function.lua. Upstream OTClient 7.80–8.54 attribute shift and ThingAttrLight=21 confirm raw tag 22 contains little-endian intensity/color. The original exact custom client implementation and server world clock are still absent.
+
 ## Archived vs playable
 
 - Original DAT/SPR: all raw DAT attributes and sprite indices are preserved for 10,171 item definitions, 1,078 outfits, 203 magic effects and 37 distance projectiles. The original 61,977 sprite slots are archived as 61 atlases. These large reference packs are not production payloads.
