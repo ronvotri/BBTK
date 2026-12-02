@@ -3,12 +3,12 @@ from pathlib import Path
 import sys,json,re,hashlib,base64,gzip,struct,xml.etree.ElementTree as ET
 from PIL import Image
 R=Path(__file__).resolve().parents[1];G=Path(sys.argv[1]).resolve();sha=lambda b:hashlib.sha256(b).hexdigest()
-paths=['OTClient/data/things/854/tibia.dat','OTClient/data/things/854/tibia.spr','data/items/items.otb','data/items/items.xml','data/movements/movements.xml','data/movements/scripts/snow.lua','data/movements/scripts/tiles.lua','data/movements/scripts/valley.lua','data/npc/scripts/heal.lua']
+paths=['OTClient/data/things/854/tibia.dat','OTClient/data/things/854/tibia.spr','data/items/items.otb','data/items/items.xml','data/movements/movements.xml','data/movements/scripts/snow.lua','data/movements/scripts/tiles.lua','data/movements/scripts/valley.lua','data/npc/scripts/heal.lua','data/talkactions/scripts/teleport.lua','data/lib/area function.lua','data/XML/vocations.xml']
 raw={p:(G/p).read_bytes() for p in paths};source={p:{'bytes':len(b),'sha256':sha(b)} for p,b in raw.items()}
 reader=R/'tools/export-world.py';ns={'__file__':str(reader),'__name__':'movement_asset_reader'};sys.argv=[str(reader),str(G)]
 exec(compile(reader.read_text(encoding='utf-8').split('\nconstants=')[0],str(reader),'exec'),ns)
 texts={p:b.decode('latin1') for p,b in raw.items() if p.endswith('.lua')}
-heal=texts['data/npc/scripts/heal.lua'];towns=[{'npc':[int(x),int(y),int(z)],'town':int(t)} for x,y,z,t in re.findall(r"\['(\d+)/(\d+)/(\d+)'\]\s*=\s*\{town\s*=\s*(\d+)",heal)];assert len(towns)==9
+heal=texts['data/npc/scripts/heal.lua','data/talkactions/scripts/teleport.lua','data/lib/area function.lua','data/XML/vocations.xml'];towns=[{'npc':[int(x),int(y),int(z)],'town':int(t)} for x,y,z,t in re.findall(r"\['(\d+)/(\d+)/(\d+)'\]\s*=\s*\{town\s*=\s*(\d+)",heal)];assert len(towns)==9
 valley=texts['data/movements/scripts/valley.lua'];portals={','.join([x,y,z]):[int(a),int(b),int(c)] for x,y,z,a,b,c in re.findall(r"\['(\d+)/(\d+)/(\d+)'\]\s*=\s*\{x=(\d+),\s*y=\s*(\d+),\s*z=\s*(\d+)\}",valley)};assert len(portals)==2
 tiles=texts['data/movements/scripts/tiles.lua'];pairs={int(a):int(b) for a,b in re.findall(r'\[(\d+)\]\s*=\s*(\d+)',re.search(r'local increasingItems = \{([^}]+)\}',tiles)[1])};assert len(pairs)==6
 items=ET.fromstring(raw['data/items/items.xml']);decays={}
@@ -33,7 +33,11 @@ for sid in sorted({194,670,6594,6598,*pairs,*pairs.values()}):
  disp=list(struct.unpack('<HH',t['attrs'][25])) if 25 in t['attrs'] else [0,0]
  entries[str(cid)]={'meta':{'w':w,'h':h,'frames':t['frames'],'patterns':[t['px'],t['py'],t['pz']],'layers':t['layers'],'sheet':[w*t['frames']*t['px'],h*t['py']*t['pz']],'displacement':disp,'sourceSpriteIds':list(t['sprites']),'layerSha256':layerHashes},'sheets':sheets}
  images[str(sid)]={'clientId':cid,'w':w,'h':h,'dx':disp[0],'dy':disp[1],'ground':0 in t['attrs'] or 1 in t['attrs'],'walk':12 not in t['attrs'],'solid':13 in t['attrs'],'src':ns['uri'](composite)};previews.append(composite)
-rules={'healTowns':towns,'valley':{'itemId':194,'effect':177,'destinations':portals},'snow':{'steps':{'670':6594,'6594':6598},'decays':decays},'pressure':{str(k):v for k,v in pairs.items()}}
+tp=texts['data/talkactions/scripts/teleport.lua'];aliases=re.findall(r"'([^']+)'",re.search(r'local townname = \{([^}]+)\}',tp)[1]);assert len(aliases)==8
+center=re.search(r'getPosInArea\(\{x = (\d+), y = (\d+), z = (\d+)\}, getAreaXY\((\d+), (\d+), 3\)\)',tp);assert center
+x,y,z,rows,cols=map(int,center.groups());townManifest=json.loads((R/'assets/map-places-036/manifest.json').read_text(encoding='utf-8'));assert aliases==townManifest['teleport']['townAliases']
+teleport={'townIds':townManifest['teleport']['townIds'],'aliases':aliases,'blockedCenter':[x,y,z],'blockedRadius':[cols,rows],'effect':177}
+rules={'teleport':teleport,'healTowns':towns,'valley':{'itemId':194,'effect':177,'destinations':portals},'snow':{'steps':{'670':6594,'6594':6598},'decays':decays},'pressure':{str(k):v for k,v in pairs.items()}}
 payload={'schema':1,'entries':entries,'images':images,'rules':rules};out=R/'assets/source-movements-036';out.mkdir(parents=True,exist_ok=True)
 encoded=base64.b64encode(gzip.compress(json.dumps(payload,ensure_ascii=False,separators=(',',':')).encode(),mtime=0));(out/'movement.json.gz.b64').write_bytes(encoded)
 preview=Image.new('RGBA',(len(previews)*64,64),(238,238,238,255))
