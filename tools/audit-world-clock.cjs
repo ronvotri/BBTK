@@ -28,7 +28,7 @@ const strong=/\b(?:getWorldTime|getTibiaTime|getFormattedWorldTime|getWorldLight
 const related=/\b(?:isNight|isDay|isDaytime|isNighttime|timeOfDay|dayTime|nightTime|lightState|CONDITION_LIGHT|CONDITION_PARAM_LIGHT_LEVEL|CONDITION_PARAM_LIGHT_COLOR)\b/g;
 const realtime=/\bos\.(?:time|date|clock)\s*\(/g;
 // Broad lexical candidates, not actual registration or unlock evidence.
-const shaderSymbol=/\b[\w.]*shader[\w]*\b|\b(?:map|outfit)_(?:default|rainbow)\b|\b(?:rainbow|brazil|sweden|stars|gold)\.png\b/gi;
+const shaderSymbol=/\b\w*shader\w*\b|\b(?:map|outfit)_(?:default|rainbow)\b|\b(?:rainbow|brazil|sweden|stars|gold)\.png\b/gi;
 function scanShader(text){
  const lines=text.split(/\r?\n/),hits=[];
  for(let i=0;i<lines.length;i++){
