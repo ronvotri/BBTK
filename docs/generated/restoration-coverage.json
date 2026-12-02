@@ -31,7 +31,7 @@
     },
     {
       "group": "timing/graphics",
-      "status": "Source 8.54 DAT lacks per-frame duration metadata. Compatibility frame timings retained. Lighting and nondefault shaders are not ported."
+      "status": "Source 8.54 DAT lacks per-frame duration metadata. Compatibility frame timings retained. Source-light metadata and optional clock/shader previews exist; exact original engine schedule and four-layer behavior remain unverified."
     },
     {
       "group": "audio",
@@ -42,6 +42,15 @@
       "status": "Headless browser coverage is not physical-phone verification."
     }
   ],
+  "itemActionSources": {
+    "registeredBindings": 210,
+    "uniqueScripts": 53,
+    "nestedScripts": 27,
+    "missing": 0,
+    "referenceArchiveInBrowser": false,
+    "proBoxTypes": 15,
+    "scope": "Registered source coverage; does not certify every action/movement behavior."
+  },
   "referenceLibrary": {
     "sprites": 61977,
     "atlases": 61,

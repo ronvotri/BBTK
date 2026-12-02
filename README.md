@@ -1,5 +1,7 @@
 # Bửu Bối Thần Kỳ — Web offline 0.1.35
 
+Unreleased candidate restores Pro Box source selection/gift helpers with one-time party/PC delivery and recovers all registered action/movement Lua as a separate reference archive. [Scope and validation](docs/ITEM-ACTIONS-036.md); archive is excluded from Web.
+
 Unreleased candidate adds source Casino machines with reload-safe wagers, map-only ground/upper/basement names and a persistent minimap clock. [Casino scope](docs/CASINO-036.md), [map/clock behavior](docs/MAP-CLOCK-036.md). Main stays0.1.35; no deployment.
 
 Unreleased candidate: walking owned-Pokémon previews, original active/passive icons and unobtrusive translucent town names/shop-heal icons. Source names stay evidence-based; see [INFO-MAP-036](docs/INFO-MAP-036.md). No main merge or deployment.

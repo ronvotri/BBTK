@@ -1,11 +1,7 @@
 /* Local equivalents for original NPC services; mutations participate in turn rollback. */
 (function(root){
  const W=root.BBTKCore.World,cap=(n,a,b)=>Math.max(a,Math.min(b,n)),copy=v=>JSON.parse(JSON.stringify(v)),genderRules=new WeakMap();
- root.BBTKOriginalAPI=function(session,helpers){
-  const world=session.world,c=world.data.content;if(!c)return {};const {item,say}=helpers,member=()=>world.team[world.active],resolve=uid=>uid===900?member():uid>=10000&&uid<10006?world.team[uid-10000]:null;
-  // Distinct source helpers: doMakePokeBall uses getSexByName, while
-  // doAddGender without an explicit value uses the game-rate tables.
-  const genderForBall=(name,helper)=>{
+ function sourceGiftGender(c,name,helper,random){
    let rules=genderRules.get(c);if(!rules){rules={};genderRules.set(c,rules);}
    if(!rules[helper]){
     const source=helper==='make'?c.scripts['lib/bbtk function.lua']?.split('function getSexByName(name)')[1]?.split('function ')[0]:c.scripts['lib/game rate.lua'];
@@ -15,8 +11,13 @@
      for(const match of body.matchAll(/['"]([^'"]+)['"]/g))table[match[1]]=value;
     }rules[helper]=table;
    }
-   return rules[helper][String(name).toLowerCase()]||(world.random()<.5?'male':'female');
-  };
+   return rules[helper][String(name).toLowerCase()]||(random()<.5?'male':'female');
+   }
+ root.BBTKOriginalAPI=function(session,helpers){
+  const world=session.world,c=world.data.content;if(!c)return {};const {item,say}=helpers,member=()=>world.team[world.active],resolve=uid=>uid===900?member():uid>=10000&&uid<10006?world.team[uid-10000]:null;
+  // Distinct source helpers: doMakePokeBall uses getSexByName, while
+  // doAddGender without an explicit value uses the game-rate tables.
+  const genderForBall=(name,helper)=>sourceGiftGender(c,name,helper,()=>world.random());
   const fullName=m=>world.catalog[m?.key]?.name||'',charged=m=>m?.ballStyle||c.ballRules[m?.caughtBall||2147]?.ball||2222;
   const attributes=uid=>{
    const m=resolve(uid);if(!m)return item(uid).attributes||{};
@@ -76,5 +77,6 @@
   functions.setPlayerStorageValue=(_,id,v)=>{if(Number(id)===60003&&Number(v)>0)world.storyState().safariOrigin={x:world.player.x,y:world.player.y,z:world.player.z};if(Number(id)===50010&&(Number(v)===3||Number(v)===6))world.storyState().huntCounts={};if(Number(id)===60001&&Number(world.storageValue(id))>=19&&Number(v)<=18)return true;world.storyState().storage[id]=v;return true;};functions.doPlayerSetStorageValue=functions.setPlayerStorageValue;functions.doPlayerAddCoin=(_,n)=>functions.doPlayerAddItem(1,2157,n);functions.doPlayerRemoveCoin=(_,n)=>functions.doPlayerRemoveItem(1,2157,n);
   functions.doPlayerAddExp=functions.doPlayerAddExperience;return functions;
  };
+ root.BBTKOriginalAPI.sourceGiftGender=sourceGiftGender;
  const tick=W.prototype.tick;W.prototype.tick=function(ms){tick.call(this,ms);if(this.luaEvents?.length){const ready=this.luaEvents.filter(e=>e.at<=this.clock);this.luaEvents=this.luaEvents.filter(e=>e.at>this.clock);for(const e of ready.slice(0,10))e.session.invokeCallback(e.ref,e.args);}};
 })(typeof globalThis!=='undefined'?globalThis:this);

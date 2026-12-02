@@ -1,4 +1,8 @@
 # BBTK web — checkpoint 0.1.35
+## Registered action source and original Pro Box — unreleased0.1.36
+
+Parent d28911a passed CI106, deploy skipped. See [ITEM-ACTIONS-036.md](ITEM-ACTIONS-036.md). Recovered210 action/movement bindings across53 exact Lua scripts (27 nested, zero missing) on a separate source branch; raw reference excluded from Web. Pro Box now follows15 original pool rolls and shared source gender/personal helpers, preserves level30/typed queue, grants once, sends overflow to PC and rolls back late failure.285 targeted assertions include56 full-Lua oracle cases and an actual bag tap/reload. Registered-source coverage is not complete gameplay parity. Full npm test/browser and controlled0.1.30 JSON/save/SW upgrade passed locally; own exact-head CI required after push; PR15 draft, no merge/version/deploy.
+
 ## Original Casino and map clock labels — unreleased0.1.36
 
 Parent bf0a969 passed CI105, deploy skipped. See [CASINO-036.md](CASINO-036.md) and [MAP-CLOCK-036.md](MAP-CLOCK-036.md). Restore original3×3/eight-line Casino, exact numeric10000 stake, source callback timings and native lever states, with bounded save1 pending wager/overflow escrow.72 full-Lua oracle boards and115 browser checks cover18 real machines. Map labels now say Mặt đất/Lầu/Hầm while numeric z stays unchanged; minimap shows a persistent HH:mm clock from the existing offline reference cycle, without enabling lighting or changing action timers. Full npm test/browser and controlled0.1.30 JSON/save/SW upgrade passed locally in headless Edge; own exact-head CI required after push; PR15 remains draft, no version/merge/deploy.

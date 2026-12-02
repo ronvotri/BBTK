@@ -15,13 +15,13 @@
     "saveVersion": 1,
     "storageKey": "pokebbtk-standalone-v001",
     "latestFlashParent": "767138e8094ad4ade4b8b67e1d214b60e1f94b1b",
-    "ci": "Parentbf0a969 CI105 success; Casino/map clock descendant requires own exact-head CI"
+    "ci": "Parentd28911a CI106 passed; registered-action/Pro Box descendant needs exact-head CI"
   },
   "verified": {
     "full": {
-      "sha": "bf0a9696ded1af83acaaeda69a5f5e9b26c2fc44",
-      "ci": 105,
-      "runId": 46900260182,
+      "sha": "d28911aca92cf970a59f0fcf9c0b29b7aad4b4c7",
+      "ci": 106,
+      "runId": 46907975041,
       "result": "success",
       "deploy": "skipped"
     },
@@ -340,6 +340,43 @@
       "clockStateChecks": 14,
       "actualMachineCanvasClick": "pass",
       "actualClockPageReload": "pass",
+      "historicalSave": "controlled0.1.30 JSON/save/SW update/reload pass",
+      "physicalDevice": false,
+      "ci": {
+        "run": 106,
+        "runId": 46907975041,
+        "head": "d28911aca92cf970a59f0fcf9c0b29b7aad4b4c7",
+        "result": "success",
+        "deploy": "skipped"
+      }
+    }
+  },
+  "itemActionFollowup": {
+    "document": "docs/ITEM-ACTIONS-036.md",
+    "sourceAssetBranch": "feature/source-item-actions-036",
+    "sourceAssetCommit": "b6ac2120521ef1a9488de82b22335a08e16a5c54",
+    "registeredBindings": 210,
+    "uniqueScripts": 53,
+    "nestedScripts": 27,
+    "missingReferencedFiles": 0,
+    "referenceArchiveInBrowser": false,
+    "compactRuntimeBytes": 1271,
+    "proBoxTypes": 15,
+    "proBoxLevel": 30,
+    "oracleCases": 56,
+    "targetedAssertions": 285,
+    "sourceCaseAdapter": "canonical lowercase fixed-gender keys retained from NPC compatibility",
+    "status": "full local npm test/browser and historical save/SW verification passed; own exact-head CI required after push",
+    "saveSchema": 1,
+    "releaseAuthorized": false,
+    "physicalDevice": false,
+    "verification": {
+      "npmTest": "pass",
+      "browser": "pass, headless Edge",
+      "assertions": 285,
+      "actualLuaOracleCases": 56,
+      "typedPartyPcScenarios": 30,
+      "actualBagTapAndReload": "pass",
       "historicalSave": "controlled0.1.30 JSON/save/SW update/reload pass",
       "physicalDevice": false
     }

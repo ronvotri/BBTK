@@ -33,9 +33,6 @@
   if(item?.kind==='rope'){this.ropeArmed=true;this.message('Chọn điểm dây thừng ở cửa hang.');return true;}
   if(item?.kind==='bike')return this.toggleBike?.()||false;
   if(item?.kind==='rod'){this.fishingRod=id;this.message('Chọn ô nước để câu bằng '+item.name+'.');return true;}
-  if(item?.kind==='box'){
-   if(this.gymBattle)return false;const boxes=this.storyState().proBoxes||(this.storyState().proBoxes=[]),type=boxes[0]||'normal',list=(this.data.content.boxPools[type]||[]).filter(k=>this.catalog[k]);if(!list.length)return false;const chosen=list[Math.min(list.length-1,Math.floor(this.random()*list.length))];this.removeItem(id,1);if(boxes.length)boxes.shift();this.givePokemon(chosen,30);this.nativeEffect(27,this.player);return true;
-  }
   if(item?.kind==='boost'){this.message('Dùng Boost Stone tại máy Boost sau nhiệm vụ Eltie.');return false;}
   if(index!==this.active&&item?.kind==='potion'){
    this.itemsState();if(this.gymBattle||member.hp<=0||member.hp>=100||this.potionReadyAt>this.clock)return false;this.removeItem(id,1);member.hp=Math.min(100,member.hp+item.heal);this.potionReadyAt=this.clock+8000;this.message(item.name+' · '+this.catalog[member.key].name+' HP '+Math.ceil(member.hp)+'%.');return true;
