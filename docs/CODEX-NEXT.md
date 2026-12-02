@@ -1,5 +1,10 @@
 # BBTK — Codex continuation plan (owner handoff, 2026-12-01)
 
+## Candidate follow-up — world clock evidence (CI pending)
+
+CI #87 on 0e1381ed: npm test PASS, browser still in progress at inspection; do not mark full Flash parity yet. Added independent `npm run audit:world-clock` to the normal test chain, covering raw original-library Lua/XML, all 283 archived spells, packed gameplay scripts, and packed NPC dialogue. Verifies existing archive checksums, separates real-time os.time/date from world-time APIs, logs the known helper and prioritized direct source contexts, writes test-results/world-clock-source-audit.json. Duplicate paths across distinct packs retain provenance. No invented engine constants, no runtime/day-night change, no new payload, save/version change, merge or deploy. See [WORLD-CLOCK-SOURCE-036.md](WORLD-CLOCK-SOURCE-036.md). Verify CI #87 and next head independently, then review source clock consumers and obtain original C++/OTClient module evidence or explicitly label any future reference-only mode.
+
+
 ## Candidate follow-up — creature-bound Flash (CI pending)
 
 CI #86 (46808064830), head 36ef857a, completed successfully. Draft PR #15 remains open; no deployment. See [FLASH-LIGHT-036.md](FLASH-LIGHT-036.md). Replaced legacy saved story.flash camera-vignette toggle with runtime-only creature light [8,215], no timer, source order.lua literal -1. Both Other paths share one guarded action; retain local toggle-off convenience, target lock and six active slots. Actor/member/form replacement, KO, recall and reload do not inherit light; actor replacement on stairs/relocation is a conservative local lifecycle choice, not verified source parity. Gameplay cave compositor runs independently of Settings; 64% cave ambient is explicitly local, DAT lights remain opt-in, old cave vignette remains fallback. Added source assertion/context report plus logic and browser checks. Full CI required; world clock, ambient protocol, exact recall lifetime, real cave map and physical phone remain unresolved. No save schema, version, merge or deploy.
