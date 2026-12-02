@@ -7,6 +7,8 @@
   for(const [id,image] of Object.entries(pack.images)){if(!data.content.images[id])data.content.images[id]=image;if(image.ground)data.movementGroundIds.set(image.clientId,Number(id));}
  }
  function temple(data,id){const town=data.sourcePlaces?.towns.find(t=>t.id===Number(id));return town?{x:town.pos[0],y:town.pos[1],z:town.pos[2]}:null;}
+ function healRepair(data,npc){if(npc?.script!=='heal.lua')return null;return data.sourceHealRepair?.healers.find(r=>r.name===npc.name&&r.script===npc.script&&r.actual.join(',')===key(npc)&&data.sourceMovements?.healTowns.some(t=>t.town===r.town&&t.npc.join(',')===r.sourceKey.join(','))&&key(temple(data,r.town)||{})===r.temple.join(','))||null;}
+ function healTown(data,npc){if(npc?.script!=='heal.lua')return null;return data.sourceMovements?.healTowns.find(t=>t.npc.join(',')===key(npc))?.town||healRepair(data,npc)?.town||null;}
  function groundId(world,tile){
   if(!tile)return null;for(const art of tile.art){const parts=art.split(':');if(parts[0]==='native'&&world.data.content.images[parts[1]]?.ground)return Number(parts[1]);if(parts[0]==='0'){const id=world.data.movementGroundIds?.get(Number(parts[1]));if(id!==undefined)return id;}}return null;
  }
@@ -25,6 +27,7 @@
   const state=w=>{let s=states.get(w);if(!s){s={tiles:new Map(),actors:new Map()};states.set(w,s);}return s;};
   W.prototype.sourceMovementStats=function(){const s=states.get(this);return {tiles:s?.tiles.size||0,actors:s?.actors.size||0,maxTiles:512,maxActors:512};};
   W.prototype.sourceTemple=function(id){return temple(this.data,id);};
+  W.prototype.sourceHealTown=function(npc){return healTown(this.data,npc);};
   const gate=W.prototype.mapGateAllowed;W.prototype.mapGateAllowed=function(item,actor=null){const allowed=doorGate(this,item,actor);return allowed===null?gate.call(this,item,actor):allowed;};
   // Offline collision adapter: an original NPC (Mr Mime in First Town) occupies
   // a temple. Retain its source placement and land at most one cardinal tile away.
@@ -38,7 +41,7 @@
     this.setAutoAttack(false);Object.assign(this.player,landing);this.path=[];this.cancelTarget();this.placePet();const s=this.storyState();s.storage[60003]=-1;s.safariOrigin=null;this.safariExitAt=0;this.nativeEffect(this.data.sourceMovements.teleport.effect,landing);return true;
    }catch{this.message('Không đọc được điểm dịch chuyển.');return false;}finally{this.travelling=false;}
   };
-  const heal=W.prototype.healAt;W.prototype.healAt=function(id){const ok=heal.call(this,id);if(!ok)return false;const npc=this.npcs.find(n=>n.id===(id||'delia')),rule=npc?.script==='heal.lua'&&this.data.sourceMovements?.healTowns.find(t=>t.npc.join(',')===key(npc));if(rule)this.registerSourceTown(rule.town);return true;};
+  const heal=W.prototype.healAt;W.prototype.healAt=function(id){const ok=heal.call(this,id);if(!ok)return false;const npc=this.npcs.find(n=>n.id===(id||'delia')),town=this.sourceHealTown(npc);if(town)this.registerSourceTown(town);return true;};
   W.prototype.tileAt=function(x,y,z){const base=baseTile.call(this,x,y,z),change=states.get(this)?.tiles.get(x+','+y+','+z);if(!base||!change)return base;const cid=this.data.content.images[change.base]?.clientId;return {...base,art:base.art.filter(a=>a!=='native:'+change.base&&!a.startsWith('0:'+cid+':')).concat('native:'+change.to)};};
   function update(w){
    const rules=w.data.sourceMovements;if(!rules)return;const s=state(w);
@@ -62,5 +65,5 @@
   const tick=W.prototype.tick;W.prototype.tick=function(ms){const result=tick.call(this,ms);update(this);return result;};
   const canWalk=W.prototype.canWalk;W.prototype.canWalk=function(x,y,z,actor=null){const items=this.data.content?.mapItems[x+','+y+','+z]||[],pairs=this.data.sourceMovements?.pressure||{};if(items.some(i=>(pairs[i.sid]||Object.values(pairs).includes(i.sid))&&!actorGate(this,i,actor)))return false;return canWalk.call(this,x,y,z,actor);};
  }
- root.BBTKSourceMovements={install,temple,actorGate,doorGate};if(typeof module!=='undefined')module.exports=root.BBTKSourceMovements;
+ root.BBTKSourceMovements={install,temple,healRepair,healTown,actorGate,doorGate};if(typeof module!=='undefined')module.exports=root.BBTKSourceMovements;
 })(typeof globalThis!=='undefined'?globalThis:this);

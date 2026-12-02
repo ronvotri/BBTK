@@ -6,7 +6,7 @@ PR15 (draft): https://github.com/ronvotri/BBTK/pull/15
 Web chính: https://bbtk-web.pages.dev/
 Main/package vẫn là0.1.35. Candidate0.1.36 CHƯA PHÁT HÀNH.
 
-Đồng bộ an toàn: kiểm tra status/remote/nhánh, fetch, đối chiếu head PR và tài liệu mới nhất. Giữ toàn bộ thay đổi local; không reset hard, force push hay quay về checkpoint lịch sử. Không sửa dist trực tiếp. Chưa được merge main, tăng version, tạo release tag hoặc deploy Cloudflare nếu chủ dự án chưa đồng ý mới.
+Đồng bộ an toàn: kiểm tra status/remote/nhánh, fetch, đối chiếu head PR và tài liệu mới nhất. Giữ toàn bộ thay đổi local; không reset hard, force push hay quay về checkpoint lịch sử. Không sửa dist trực tiếp. Chủ dự án đã yêu cầu đưa bản test vào đúng https://bbtk-web.pages.dev/. Có thể tiếp tục deploy những sửa chữa đã kiểm thử trong phạm vi bản test này; không tự merge main, tăng version hay tạo release tag.
 
 Đọc theo thứ tự:
 1. AGENTS.md
@@ -14,7 +14,8 @@ Main/package vẫn là0.1.35. Candidate0.1.36 CHƯA PHÁT HÀNH.
 3. docs/CLOUD-TO-CODEX-036.md/.json, ưu tiên phần tiếp tục mới nhất ở đầu
 4. docs/RESTORATION-FINISH-036.md
 5. docs/MOVEMENTS-036.md và docs/generated/registered-action-status-036.json
-6. docs/SOURCE-PORT.md, docs/COMBAT-6-ACTIVE.md, docs/ENDURANCE-036.md
+6. docs/ONLINE-RECOVERY-036.md
+7. docs/SOURCE-PORT.md, docs/COMBAT-6-ACTIVE.md, docs/ENDURANCE-036.md
 
 Không làm lại các phần đã qua kiểm chứng. Những con số42/32 skill còn thiếu trong lịch sử đã lỗi thời: audit hiện có265/265 binding được mapping, projectilePending0/helperPending0; ba active ngoài moves.lua và Transform có adapter riêng. Đây không phải chứng nhận100% mọi hành vi engine/quest gốc.
 
@@ -35,8 +36,8 @@ Giữ các thiết kế đã chốt:
 - UI trắng/xám/chữ tối/nhấn theo hệ; map fog theo tầng, opacity60%, tên thành phố chữ mờ và shop/heal bằng icon. Map-only Mặt đất/Lầu/Hầm; minimap HH:mm dùng chu kỳ tham chiếu đã ghi rõ.
 - Giữ collision/map/source art, original loading, kỹ năng nhiều hit một ngân sách sát thương/một thưởng KO; không tự đổi cân bằng, mật độ quái hoặc bịa sprite/frame/quest.
 
-Các giới hạn phải giữ trung thực: UID55003/1000 vắng trong OTBM; reward1000 thiếu định nghĩa;24 outfit quest chưa có đường mở khóa xác minh; heal.lua City2 lệch tọa độ NPC; thiếu engine C++ ánh sáng/giờ/shader binding behavior và bộ âm thanh chiến đấu;34/38 Surf vốn chỉ có1 frame; không có addon Y frames trong88 wardrobe looks. Không cấp miễn phí, bịa vị trí, biến admin command thành gameplay hay gọi adapter offline là hành vi nguyên bản. Kanto là phạm vi hiện tại.
+Các giới hạn phải giữ trung thực: UID55003/1000 vắng trong OTBM; reward1000 thiếu định nghĩa;24 outfit quest chưa có đường mở khóa xác minh; City2 đã có adapter sửa lỗi tọa độ được đối chiếu source (đọc ONLINE-RECOVERY-036); Coliseum vẫn không có town row; thiếu engine C++ ánh sáng/giờ/shader binding behavior và bộ âm thanh chiến đấu;34/38 Surf vốn chỉ có1 frame; không có addon Y frames trong88 wardrobe looks. Không cấp miễn phí, bịa vị trí, biến admin command thành gameplay hay gọi adapter offline là hành vi nguyên bản. Kanto là phạm vi hiện tại.
 
-Triển khai công việc mới đến cùng qua nhiều nhóm liên tiếp, không chỉ đưa kế hoạch hoặc dừng sau từng commit nhỏ. Chạy npm ci nếu cần, npm test, npm run test:browser; Chromium headless dùng Playwright. Giữ assertion đúng, sửa nguyên nhân thay vì nới kiểm tra. Nếu runtime/queue/cache thay đổi đáng kể, dùng bài endurance thời gian thực phù hợp và ghi rõ phạm vi, không thay thế bằng đồng hồ giả. Cập nhật HANDOFF/CODEX-NEXT/ledger, commit/push nhánh và xác nhận exact-head CI. Phân biệt headless với điện thoại thật. Chỉ phát hành khi có đồng ý của chủ dự án.
+Triển khai công việc mới đến cùng qua nhiều nhóm liên tiếp, không chỉ đưa kế hoạch hoặc dừng sau từng commit nhỏ. Chạy npm ci nếu cần, npm test, npm run test:browser; Chromium headless dùng Playwright. Giữ assertion đúng, sửa nguyên nhân thay vì nới kiểm tra. Nếu runtime/queue/cache thay đổi đáng kể, dùng bài endurance thời gian thực phù hợp và ghi rõ phạm vi, không thay thế bằng đồng hồ giả. Cập nhật HANDOFF/CODEX-NEXT/ledger, commit/push nhánh và xác nhận exact-head CI. Phân biệt headless với điện thoại thật. Cập nhật online trong phạm vi bản test đã được chủ dự án yêu cầu; vẫn chưa tự merge main/tạo bản phát hành.
 
 Công việc tiếp theo của tôi: [ĐIỀN YÊU CẦU MỚI].

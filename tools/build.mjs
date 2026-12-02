@@ -23,6 +23,9 @@ const placeManifest=JSON.parse(read('assets/map-places-036/manifest.json')),plac
 if(hash(placeBytes)!==placeManifest.payload.sha256)throw Error('Source place checksum mismatch');browserData.sourcePlaces=JSON.parse(placeBytes);
 const proBoxManifest=JSON.parse(read('assets/source-item-actions-036/manifest.json')),proBoxBytes=fs.readFileSync(path.join(root,'assets/source-item-actions-036',proBoxManifest.runtime.file));
 if(hash(proBoxBytes)!==proBoxManifest.runtime.sha256)throw Error('Source Pro Box checksum mismatch');browserData.sourceProBox=JSON.parse(proBoxBytes);
+browserData.appVersion=JSON.parse(read('package.json')).version;
+const healRepairManifest=JSON.parse(read('assets/source-movements-036/heal-repair-manifest.json')),healRepairBytes=fs.readFileSync(path.join(root,'assets/source-movements-036',healRepairManifest.payload.file));
+if(hash(healRepairBytes)!==healRepairManifest.payload.sha256)throw Error('Healer repair checksum mismatch');browserData.sourceHealRepair=JSON.parse(healRepairBytes);
 browserData.nativeLighting=packLighting(root);
 browserData.nativeShaders=packShaders(root);
 const browserBytes=Buffer.from('const GAME_DATA='+JSON.stringify(browserData)+';');
@@ -69,8 +72,8 @@ fs.copyFileSync(path.join(root,'assets/app-icon.png'),path.join(output,'app-icon
 const iconNames=[192,512,180,64].map(size=>'app-icon-v012-'+size+'.png');for(const name of iconNames)fs.copyFileSync(path.join(root,'assets',name),path.join(output,name));
 fs.writeFileSync(path.join(output,'app.webmanifest'),JSON.stringify({id:'./',name:'Bửu Bối Thần Kỳ',short_name:'Bửu Bối Thần Kỳ',start_url:'./',scope:'./',display:'fullscreen',background_color:'#edf6f0',theme_color:'#edf6f0',icons:[{src:iconNames[0],sizes:'192x192',type:'image/png',purpose:'any maskable'},{src:iconNames[1],sizes:'512x512',type:'image/png',purpose:'any maskable'}]}));
 const precache=['./','./index.html','./'+dataName,'./'+worldName,'./'+contentName,...nativeNames.map(n=>'./'+n),'./'+vendorName,'./'+splashName,'./app.webmanifest','./app.webmanifest?v=12','./app-icon.png',...iconNames.map(n=>'./'+n)];
-const version=hash(html).slice(0,16);
-fs.writeFileSync(path.join(output,'sw.js'),`const CACHE='bbtk-${version}',FILES=${JSON.stringify(precache)};self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES))));self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('bbtk-')&&key!==CACHE).map(key=>caches.delete(key))))));self.addEventListener('message',event=>{if(event.data?.type==='SKIP_WAITING')self.skipWaiting();});self.addEventListener('fetch',event=>{if(event.request.method!=='GET'||new URL(event.request.url).origin!==self.location.origin)return;event.respondWith(event.request.mode==='navigate'?fetch(event.request).catch(()=>caches.match('./index.html')):caches.match(event.request).then(cached=>cached||fetch(event.request)));});`);
+const workerRuntime=read('src/service-worker.js'),version=hash(html+workerRuntime).slice(0,16);
+fs.writeFileSync(path.join(output,'sw.js'),`const CACHE='bbtk-${version}',FILES=${JSON.stringify(precache)};\n${workerRuntime}`);
 fs.writeFileSync(path.join(output,'_headers'),'/\n  Cache-Control: no-cache\n/index.html\n  Cache-Control: no-cache\n/sw.js\n  Cache-Control: no-cache\n/data.*.js\n  Cache-Control: public, max-age=31536000, immutable\n/world.*.js\n  Cache-Control: public, max-age=31536000, immutable\n/loading.*.webp\n  Cache-Control: public, max-age=31536000, immutable\n');
 const files=fs.readdirSync(output).filter(name=>/\.(html|js|webp)$/.test(name));
 for(const name of files)if(fs.statSync(path.join(output,name)).size>25*1024*1024)throw Error('Cloudflare 25 MiB limit: '+name);

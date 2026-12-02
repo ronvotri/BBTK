@@ -60,6 +60,21 @@
     "healRules": 9,
     "matchedHealPlacements": 8,
     "sourceHealCoordinateMismatchTown": 4,
+    "explicitHealRepair": {
+      "town": 4,
+      "proof": "assets/source-movements-036/heal-repair-manifest.json",
+      "actualNpc": [
+        1191,
+        807,
+        7
+      ],
+      "originalTemple": [
+        1191,
+        811,
+        7
+      ]
+    },
+    "effectiveTownHealers": 9,
     "teleportTowns": [
       3,
       4,

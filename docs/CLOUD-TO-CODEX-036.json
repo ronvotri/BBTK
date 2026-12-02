@@ -15,13 +15,13 @@
     "saveVersion": 1,
     "storageKey": "pokebbtk-standalone-v001",
     "latestFlashParent": "767138e8094ad4ade4b8b67e1d214b60e1f94b1b",
-    "ci": "Runtimec021635 passed CI108; exact current-head CI status is maintained in draft PR15. Subsequent checkpoint changes are reference/tests/docs only with unchanged24-file runtime fingerprint."
+    "ci": "Parentbe736b9 passed CI111. Online/offline/healer follow-up requires its own exact-head checks; see PR15."
   },
   "verified": {
     "full": {
-      "sha": "c021635890a5ae9c71cf17a00d011829e24842b7",
-      "ci": 108,
-      "runId": 46936470050,
+      "sha": "be736b9d5b7ea03179d0ca085a201e71ca80d8a8",
+      "ci": 111,
+      "runId": 46942198735,
       "result": "success",
       "deploy": "skipped"
     },
@@ -86,7 +86,8 @@
       "maxMovementActors": 12,
       "maxProjectiles": 72,
       "maxMagic": 36,
-      "separate650StepBudget": true
+      "separate650StepBudget": true,
+      "runtimeCommit": "c021635890a5ae9c71cf17a00d011829e24842b7"
     }
   },
   "blockers": [
@@ -412,10 +413,33 @@
     "localLogic": "passed",
     "localBrowser": "passed",
     "endurance": "pass: 1800005 real ms, save/reload and runtime bounds verified",
-    "sourceMismatch": "City2 Nurse1191,807,7 vs heal.lua1191,811,7; no guessed registration",
+    "sourceMismatch": "City2 repaired through exact original NPC/machine/temple evidence; unmapped Coliseum is not assigned a guessed town.",
     "ci": "Runtimec021635 CI108 success; check PR15 for exact documentation/test head",
     "release": "not authorized",
     "validation": "docs/generated/movement-validation-036.json",
     "snowBudgetSteps": 650
+  },
+  "onlineTest": {
+    "ownerAuthorized": true,
+    "url": "https://bbtk-web.pages.dev/",
+    "initialDeploymentId": "6224d4de",
+    "initialSourceCommit": "be736b9d5b7ea03179d0ca085a201e71ca80d8a8",
+    "initialPublicHashesChecked": 23,
+    "latestVerification": "See PR15 deployment record",
+    "docs": "docs/ONLINE-RECOVERY-036.md",
+    "gitMainMerged": false,
+    "versionBumped": false
+  },
+  "onlineRecoveryFollowup": {
+    "logic": "passed locally",
+    "oldSaveUpgrade": "passed locally0.1.30 SW/JSON",
+    "newHealerChecks": 54,
+    "originalLuaTownHealers": 9,
+    "sourceAssetBranch": "feature/source-movements-036",
+    "sourceAssetCommit": "bbea0e8",
+    "runtimeCity2Repair": "exact alias, no NPC relocation or machine art",
+    "numericBridge": "int32 integrals as integers; fractions/larger values remain floats",
+    "offlineRegression": "canonical308 redirect reproduced failure before fix; passed after fix",
+    "deployAuthorization": "Original URL authorized for current tested-candidate scope; no Git main merge/tag/version bump"
   }
 }

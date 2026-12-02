@@ -70,7 +70,9 @@
  }
  function push(L,value){
   const {lua,to_luastring:ls}=root.fengari;
-  if(value==null)lua.lua_pushnil(L);else if(typeof value==='boolean')lua.lua_pushboolean(L,value);else if(typeof value==='number')lua.lua_pushnumber(L,value);else if(typeof value==='string')lua.lua_pushstring(L,ls(value));
+  // Fengari5.3 otherwise formats integer coordinates as1191.0, breaking source
+  // position-string table keys. Preserve fractions and values outside its int32 range.
+  if(value==null)lua.lua_pushnil(L);else if(typeof value==='boolean')lua.lua_pushboolean(L,value);else if(typeof value==='number'){if(Number.isInteger(value)&&value>=-2147483648&&value<=2147483647)lua.lua_pushinteger(L,value);else lua.lua_pushnumber(L,value);}else if(typeof value==='string')lua.lua_pushstring(L,ls(value));
   else{lua.lua_newtable(L);for(const [k,v]of Object.entries(value)){if(Array.isArray(value))lua.lua_pushinteger(L,Number(k)+1);else if(/^\d+$/.test(k))lua.lua_pushinteger(L,Number(k));else lua.lua_pushstring(L,ls(k));push(L,v);lua.lua_settable(L,-3);}}
  }
  class Session{
@@ -112,6 +114,10 @@
    const helpers=`CONST_SLOT_FEET=8; CONST_SLOT_BACKPACK=3; PLAYERSEX_FEMALE=0; PLAYERSEX_MALE=1; TRUE=true; FALSE=false; MESSAGE_INFO_DESCR=22; MESSAGE_STATUS_CONSOLE_BLUE=27; exhaustion={set=function() end}; function msgcontains(msg,part) return string.find(string.lower(msg),string.lower(part),1,true)~=nil end; function isInArray(t,v) for _,x in pairs(t) do if x==v then return true end end return false end; function isNumber(v) return tonumber(v)~=nil end; function removevn(s) return s end; string.removevn=stripVietnamese or removevn; function string.proper(s) return s:gsub('^%l',string.upper) end; if not isDropableItem then function isDropableItem() return true end end; if not isLockItem then function isLockItem() return false end end`;
    if(lauxlib.luaL_dostring(L,ls(helpers))!==lua.LUA_OK)throw Error(js(lua.lua_tostring(L,-1)));
    let source=world.data.originalScripts[npc.script];if(world.data.content&&npc.script==='heal.lua')source=source?.replace('doPlayerSetTown(cid, townpos[strpos].town)','if not townpos[strpos] then townpos[strpos]={town=getPlayerTown(cid),pos=pos} end; doPlayerSetTown(cid, townpos[strpos].town)');if(world.data.content&&npc.script==='helix.lua')source=source?.replace('CONST_SLOT_FEET).itemid >= 0','CONST_SLOT_FEET).itemid <= 0').replace("{'pokeball',","{'poke ball',");if(!source)throw Error('NPC này không có script hội thoại trong dữ liệu gốc.');
+   // City2's source heal table uses its temple instead of the actual NPC tile.
+   // Alias only the source-proven healer to the original row; keep its machine data.
+   const healerAlias=root.BBTKSourceMovements?.healRepair(world.data,npc);
+   if(healerAlias){const marker='local machine =';if(!source.includes(marker))throw Error('Source heal table changed.');source=source.replace(marker,'townpos["'+healerAlias.actual.join('/')+'"] = townpos["'+healerAlias.sourceKey.join('/')+'"]\n'+marker);}
    // Original Time Maker show branch selects reward[1] and excludes stage 8.
    // Correct only the earned-title restoration; keep the source reward table and gates.
    if(world.data.content&&npc.script==='time maker.lua'){
