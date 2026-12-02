@@ -53,7 +53,7 @@
   },
   "inventory": {
     "file": "container-inventory.json",
-    "sha256": "9209ac22ff4d4fb0760b3c048c9353d5782f2c8343ab0583d6caf411ff1d38a5"
+    "sha256": "3454e922d113286b11c050d6397387e5a32df9e50d8fe01df60cfb7adedeafd4"
   },
   "scan": {
     "nodes": 1484333,
