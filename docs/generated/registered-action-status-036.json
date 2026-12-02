@@ -1,0 +1,745 @@
+{
+  "schema": 1,
+  "scope": "Explicit implementation/evidence ledger. Status is not a percentage of original-server equivalence.",
+  "sourceArchive": "ec29b514e1a0047cbe67f141b499889d511d2c0f85e621e4c9397fc126601d63",
+  "files": 53,
+  "bindings": 210,
+  "rows": [
+    {
+      "path": "data/actions/scripts/boost machine.lua",
+      "sha256": "07ec882b10fd66dee04b276209a9390692b6a69c45f3e060f0578bfe14ab54bc",
+      "bindings": 1,
+      "status": "offline-adapter",
+      "implementation": [
+        "src/progression.js"
+      ],
+      "verification": [
+        "tests/content.cjs"
+      ],
+      "limits": "Source research/boost gates and costs; offline six-slot move system."
+    },
+    {
+      "path": "data/actions/scripts/casino.lua",
+      "sha256": "03fcad3350e26e20c86c22ad6b32fa3a7bcb8f29c30eeaa7e0006b055f2b0df0",
+      "bindings": 1,
+      "status": "reviewed-adapter",
+      "implementation": [
+        "src/casino.js"
+      ],
+      "verification": [
+        "tests/casino.cjs",
+        "tests/casino-browser.cjs"
+      ],
+      "limits": "Full-Lua board oracle and real machines; offline save escrow/currency representation."
+    },
+    {
+      "path": "data/actions/scripts/changegold.lua",
+      "sha256": "2a3d76fc6c17a2e1de1f0b959fe36ccd2a8738f906f17d324d3e2742803b2fe9",
+      "bindings": 1,
+      "status": "offline-adapter",
+      "implementation": [
+        "src/progression.js",
+        "src/items.js"
+      ],
+      "verification": [
+        "tests/content.cjs"
+      ],
+      "limits": "Local wallet/stack conversion; no server money object engine."
+    },
+    {
+      "path": "data/actions/scripts/computer.lua",
+      "sha256": "1951c272e908b2749bfb1ecca4bb7e39e55072f6e9095cec08eaf154573e97b6",
+      "bindings": 1,
+      "status": "offline-adapter",
+      "implementation": [
+        "src/collection.js",
+        "src/content-ui.js"
+      ],
+      "verification": [
+        "tests/services-browser.cjs"
+      ],
+      "limits": "Real upstairs terminals and proximity; local PC save1 rather than original GUI protocol."
+    },
+    {
+      "path": "data/actions/scripts/door/crystal door.lua",
+      "sha256": "570d996a1353ca368f3378d01c53b9dff0e6607e12f5b8264b74fb052a30efec",
+      "bindings": 1,
+      "status": "offline-adapter",
+      "implementation": [
+        "src/map-actions.js"
+      ],
+      "verification": [
+        "tests/content.cjs"
+      ],
+      "limits": "Original quest/storage conditions; native collision and field changes."
+    },
+    {
+      "path": "data/actions/scripts/door/dark abra door.lua",
+      "sha256": "dd245efce699eb82eda5b211edbf5408b4d9b24169416c2b814a1e67459f3e91",
+      "bindings": 1,
+      "status": "offline-adapter",
+      "implementation": [
+        "src/map-actions.js"
+      ],
+      "verification": [
+        "tests/content.cjs"
+      ],
+      "limits": "Original quest/storage conditions; native collision and field changes."
+    },
+    {
+      "path": "data/actions/scripts/door/doors.lua",
+      "sha256": "5cc6b983d88e6b968641c3b29188c01b99632e1888cc58dcd224effe644ffdab",
+      "bindings": 2,
+      "status": "reviewed-adapter",
+      "implementation": [
+        "src/map-actions.js",
+        "src/source-movements.js"
+      ],
+      "verification": [
+        "tests/source-movements-browser.cjs"
+      ],
+      "limits": "72 full-Lua gate cases; expertise AID0 stays blocked. Engine push/removal is conservative vacant-tile closure."
+    },
+    {
+      "path": "data/actions/scripts/door/winter door.lua",
+      "sha256": "f34088fc2cf9a94afd9902473e156ae2e868b0ee5d96239438318bd0a2b42562",
+      "bindings": 1,
+      "status": "offline-adapter",
+      "implementation": [
+        "src/map-actions.js"
+      ],
+      "verification": [
+        "tests/content.cjs"
+      ],
+      "limits": "Original quest/storage conditions; native collision and field changes."
+    },
+    {
+      "path": "data/actions/scripts/goback.lua",
+      "sha256": "40a1442aeca014af08c03173575450f905dc5b5e10c5f589a3e9ad5625292e6d",
+      "bindings": 1,
+      "status": "owner-design-adapter",
+      "implementation": [
+        "src/core.js",
+        "src/collection.js"
+      ],
+      "verification": [
+        "tests/hud-browser.cjs"
+      ],
+      "limits": "Manual party summoning/PC with preserved save; not original item-slot engine."
+    },
+    {
+      "path": "data/actions/scripts/item/ball.lua",
+      "sha256": "45586f9c0c884978795e32863da28078d43c04cbfdff809459603d967c177e0c",
+      "bindings": 1,
+      "status": "owner-design-adapter",
+      "implementation": [
+        "src/content.js",
+        "src/collection.js"
+      ],
+      "verification": [
+        "tests/trainer-capture-services-browser.cjs"
+      ],
+      "limits": "Manual KO-first capture and source discrete odds/exclusions; documented active-member level adapter."
+    },
+    {
+      "path": "data/actions/scripts/item/bike.lua",
+      "sha256": "1abcd78c8241b3fcd0141ab49182b2eddacc2cc3ee003be048b9cc6eeff2640e",
+      "bindings": 1,
+      "status": "offline-adapter",
+      "implementation": [
+        "src/expedition.js"
+      ],
+      "verification": [
+        "tests/content.cjs"
+      ],
+      "limits": "Source looks/ownership; owner250ms walk and explicit travel controls."
+    },
+    {
+      "path": "data/actions/scripts/item/evolution.lua",
+      "sha256": "6135dd79acae1806b37883ba26107c5e0e99e88a47a46536026458a1322dedce",
+      "bindings": 1,
+      "status": "owner-design-adapter",
+      "implementation": [
+        "src/progression.js",
+        "src/content-ui.js"
+      ],
+      "verification": [
+        "tests/local-source-036.cjs"
+      ],
+      "limits": "Exact Kanto gates; evolution action belongs in eligible owned-info, not bag."
+    },
+    {
+      "path": "data/actions/scripts/item/medicine.lua",
+      "sha256": "8daa9115f8b3001d1bdc92532dcbaed8e17c5a488821298552812a1fe48c8bdc",
+      "bindings": 1,
+      "status": "offline-adapter",
+      "implementation": [
+        "src/progression.js"
+      ],
+      "verification": [
+        "tests/content.cjs"
+      ],
+      "limits": "Local HP/status/level representation; source usable item rules and stack checks."
+    },
+    {
+      "path": "data/actions/scripts/item/package.lua",
+      "sha256": "0e6ed86ce9059b9d9edeea9fb93b9635cac23100d18a96597cfbc6a85a4cf28a",
+      "bindings": 1,
+      "status": "offline-adapter",
+      "implementation": [
+        "src/housing.js"
+      ],
+      "verification": [
+        "tests/content.cjs"
+      ],
+      "limits": "Source item_id preserved; bounded owned offline home placement, no online house GUID entitlement."
+    },
+    {
+      "path": "data/actions/scripts/item/potion.lua",
+      "sha256": "8d9006b499d3c0f4e037ea600738fa5a9475d0bc22deae7785044167c68c8ce6",
+      "bindings": 1,
+      "status": "offline-adapter",
+      "implementation": [
+        "src/progression.js"
+      ],
+      "verification": [
+        "tests/content.cjs"
+      ],
+      "limits": "Local HP/status/level representation; source usable item rules and stack checks."
+    },
+    {
+      "path": "data/actions/scripts/item/pro box.lua",
+      "sha256": "cf2993c21434ebb9f80724a9936100dd67f132306fe75a9ac3b7345dcb656308",
+      "bindings": 1,
+      "status": "reviewed-adapter",
+      "implementation": [
+        "src/pro-box.js"
+      ],
+      "verification": [
+        "tests/pro-box.cjs",
+        "tests/pro-box-browser.cjs"
+      ],
+      "limits": "56 full-Lua reward/helper cases;15 source RNG draws, typed queue, rollback and PC overflow."
+    },
+    {
+      "path": "data/actions/scripts/item/rare candy.lua",
+      "sha256": "edb1a25dd4e4d06b08e47404f78e9a7c6ee044670a9d848883452baa83e5a2d3",
+      "bindings": 1,
+      "status": "offline-adapter",
+      "implementation": [
+        "src/progression.js"
+      ],
+      "verification": [
+        "tests/content.cjs"
+      ],
+      "limits": "Local HP/status/level representation; source usable item rules and stack checks."
+    },
+    {
+      "path": "data/actions/scripts/item/revive.lua",
+      "sha256": "8b03823771f6a189fbd0a8389df0919e79f4870d9362c1b7fe1a97b3f9137742",
+      "bindings": 1,
+      "status": "offline-adapter",
+      "implementation": [
+        "src/progression.js"
+      ],
+      "verification": [
+        "tests/content.cjs"
+      ],
+      "limits": "Local HP/status/level representation; source usable item rules and stack checks."
+    },
+    {
+      "path": "data/actions/scripts/ladder stair.lua",
+      "sha256": "138faca84fb72cc169d7ea54b212d47223a42dbfca741b44e3e90269acb4fbbc",
+      "bindings": 1,
+      "status": "offline-adapter",
+      "implementation": [
+        "src/map-actions.js",
+        "src/world.js"
+      ],
+      "verification": [
+        "tests/content.cjs"
+      ],
+      "limits": "Actual map destination/blocked checks; local async chunk traversal."
+    },
+    {
+      "path": "data/actions/scripts/moves.lua",
+      "sha256": "3605772c019f6e6c8cdc0406646a57d2b89233302be761bede5e03834b73d43a",
+      "bindings": 1,
+      "status": "owner-design-adapter",
+      "implementation": [
+        "src/source-rules.js",
+        "src/source-parity.js"
+      ],
+      "verification": [
+        "tests/source-rules-browser.cjs",
+        "tests/source-parity-browser.cjs"
+      ],
+      "limits": "265 explicit bindings; six active/four passive, offline damage/target/scheduler guards. Not arbitrary Lua or full engine equivalence."
+    },
+    {
+      "path": "data/actions/scripts/quest/000.lua",
+      "sha256": "86663311a537e054301938d7ea04985b7ebb5450d6b00b3925cdec5737d2c39b",
+      "bindings": 1,
+      "status": "blocked-source-definition",
+      "implementation": [
+        "src/map-actions.js"
+      ],
+      "verification": [
+        "tests/map-chests.cjs",
+        "tests/map-chests-browser.cjs"
+      ],
+      "limits": "UID1000 absent and Pokémon reward attributes incomplete; no invented reward."
+    },
+    {
+      "path": "data/actions/scripts/quest/dark abra.lua",
+      "sha256": "6d63e1917aba4e255bc9515fe718ad035e58ec40bf9287d84a731140bdcc8b6a",
+      "bindings": 1,
+      "status": "offline-adapter",
+      "implementation": [
+        "src/map-actions.js",
+        "src/campaign.js"
+      ],
+      "verification": [
+        "tests/content.cjs"
+      ],
+      "limits": "Source item/storage progression; missing NPC links use explicitly documented offline campaign placements."
+    },
+    {
+      "path": "data/actions/scripts/quest/desert.lua",
+      "sha256": "f2bbe7cfc7c12a0bfa344b096d85c503b13777b17e09d3ee49888231b8537cef",
+      "bindings": 1,
+      "status": "reviewed-adapter",
+      "implementation": [
+        "src/map-actions.js"
+      ],
+      "verification": [
+        "tests/map-chests-browser.cjs",
+        "tests/quest-return-browser.cjs",
+        "tests/source-movements-browser.cjs"
+      ],
+      "limits": "All five real registered quest placements; original reward/gate/once-only rules. Bounded occupied-temple landing adapter."
+    },
+    {
+      "path": "data/actions/scripts/quest/dive.lua",
+      "sha256": "5d3eb567e0bb915bde9871c593d0c2e4bf2cbcb0ee2ff9f6a15b1f2b57c1b363",
+      "bindings": 1,
+      "status": "reviewed-adapter",
+      "implementation": [
+        "src/map-actions.js"
+      ],
+      "verification": [
+        "tests/map-chests-browser.cjs",
+        "tests/quest-return-browser.cjs",
+        "tests/source-movements-browser.cjs"
+      ],
+      "limits": "All five real registered quest placements; original reward/gate/once-only rules. Bounded occupied-temple landing adapter."
+    },
+    {
+      "path": "data/actions/scripts/quest/ice.lua",
+      "sha256": "e4c43d26594137cf14395723bf94196d6a312dc1e3aa1f823aabcf13e876d8ed",
+      "bindings": 1,
+      "status": "reviewed-adapter",
+      "implementation": [
+        "src/map-actions.js"
+      ],
+      "verification": [
+        "tests/map-chests-browser.cjs",
+        "tests/quest-return-browser.cjs",
+        "tests/source-movements-browser.cjs"
+      ],
+      "limits": "All five real registered quest placements; original reward/gate/once-only rules. Bounded occupied-temple landing adapter."
+    },
+    {
+      "path": "data/actions/scripts/quest/pewter.lua",
+      "sha256": "2ad16da5db6515ffb5db75a9bd7643c623ffa36b999d1f42cf3f0d1943e74380",
+      "bindings": 1,
+      "status": "reviewed-adapter",
+      "implementation": [
+        "src/map-actions.js"
+      ],
+      "verification": [
+        "tests/map-chests-browser.cjs",
+        "tests/quest-return-browser.cjs",
+        "tests/source-movements-browser.cjs"
+      ],
+      "limits": "All five real registered quest placements; original reward/gate/once-only rules. Bounded occupied-temple landing adapter."
+    },
+    {
+      "path": "data/actions/scripts/quest/valley.lua",
+      "sha256": "c7c3ceba766021bf22cf9a87a2791aa2f44907ef489448cc7f707cdd3fab2f67",
+      "bindings": 1,
+      "status": "reviewed-adapter",
+      "implementation": [
+        "src/map-actions.js"
+      ],
+      "verification": [
+        "tests/map-chests-browser.cjs",
+        "tests/quest-return-browser.cjs",
+        "tests/source-movements-browser.cjs"
+      ],
+      "limits": "All five real registered quest placements; original reward/gate/once-only rules. Bounded occupied-temple landing adapter."
+    },
+    {
+      "path": "data/actions/scripts/quest/venom.lua",
+      "sha256": "0fa78c2c8f82b247bf1180d364d8e0522d39e36fdc51d610e9cf32e9adccc044",
+      "bindings": 1,
+      "status": "blocked-source-placement",
+      "implementation": [
+        "src/map-actions.js"
+      ],
+      "verification": [
+        "tests/quest-return.cjs",
+        "tests/map-chests.cjs"
+      ],
+      "limits": "UID55003 absent in entire original OTBM; reward logic tested separately without placement."
+    },
+    {
+      "path": "data/actions/scripts/tool/auto loot.lua",
+      "sha256": "e662ef7666ccad30de90fa958c0ed9f57b6a10ce72ef68aa4bc71756c8006165",
+      "bindings": 1,
+      "status": "owner-design-adapter",
+      "implementation": [
+        "src/content.js",
+        "src/items.js"
+      ],
+      "verification": [
+        "tests/services-browser.cjs"
+      ],
+      "limits": "Local loot receipts/queued toast/history; no bot/network option."
+    },
+    {
+      "path": "data/actions/scripts/tool/dexinfo.lua",
+      "sha256": "25ba68902fdf44e19b5b69ca3eebd1d391bdd60c7f7aead658f617af5bb1bde4",
+      "bindings": 1,
+      "status": "owner-design-adapter",
+      "implementation": [
+        "src/content-ui.js",
+        "src/owned-info-ui.js",
+        "src/party-ui.js"
+      ],
+      "verification": [
+        "tests/info-map-browser.cjs",
+        "tests/hud-browser.cjs"
+      ],
+      "limits": "Owner defeat-only unlock, level/gender/status/icon/portrait UI; not original online panel protocol."
+    },
+    {
+      "path": "data/actions/scripts/tool/fishing.lua",
+      "sha256": "764a5e71633404ec9db4eac13e9c13fc3aba0807106feaee2a12934973ca63fc",
+      "bindings": 1,
+      "status": "reviewed-adapter",
+      "implementation": [
+        "src/map-actions.js"
+      ],
+      "verification": [
+        "tests/source-movements-browser.cjs"
+      ],
+      "limits": "16 full-Lua fishing cases on source shoreline. Four exact pools/abs level; zero clamped1, fixed bounded land placement/5s offline cooldown, no capture195 placeholder."
+    },
+    {
+      "path": "data/actions/scripts/tool/order.lua",
+      "sha256": "2703ea5aaad30be3bc798f9950e8db73761b75c3fda2a82f8ad33832d83cdd56",
+      "bindings": 1,
+      "status": "owner-design-adapter",
+      "implementation": [
+        "src/field.js",
+        "src/encounters.js",
+        "src/expedition.js",
+        "src/content-ui.js"
+      ],
+      "verification": [
+        "tests/playability-browser.cjs",
+        "tests/source-movements-browser.cjs"
+      ],
+      "limits": "Other/7 retains valid target; source HM/field art, offline collision/bounded orders. !tp restored separately."
+    },
+    {
+      "path": "data/actions/scripts/tool/pokedex.lua",
+      "sha256": "fea87a35da0cd4ba736b443c0e0c3c7309406bd6be84b904cad3a3987dcb327e",
+      "bindings": 1,
+      "status": "owner-design-adapter",
+      "implementation": [
+        "src/content-ui.js",
+        "src/owned-info-ui.js",
+        "src/party-ui.js"
+      ],
+      "verification": [
+        "tests/info-map-browser.cjs",
+        "tests/hud-browser.cjs"
+      ],
+      "limits": "Owner defeat-only unlock, level/gender/status/icon/portrait UI; not original online panel protocol."
+    },
+    {
+      "path": "data/actions/scripts/tool/rope.lua",
+      "sha256": "96acd202e243b0df59010f9979f0b247914bc2673d20665463a0a0e59dba7c96",
+      "bindings": 1,
+      "status": "offline-adapter",
+      "implementation": [
+        "src/progression.js",
+        "src/field.js"
+      ],
+      "verification": [
+        "tests/content.cjs"
+      ],
+      "limits": "Manual source rope point/proximity; local cave traversal."
+    },
+    {
+      "path": "data/actions/scripts/video game.lua",
+      "sha256": "063ca3ef0e6d59a9507c0aeceae668510c19b3338df324113f0c3adc9937b74c",
+      "bindings": 1,
+      "status": "offline-adapter",
+      "implementation": [
+        "src/encounters.js"
+      ],
+      "verification": [
+        "tests/content.cjs"
+      ],
+      "limits": "Local timed Coliseum adaptation; no multiplayer/server sessions."
+    },
+    {
+      "path": "data/movements/scripts/anti nil.lua",
+      "sha256": "99e9d28a21821013a6a66976a5d85ebacf5aa3dd5127145f86c4b754d3d7a99e",
+      "bindings": 1,
+      "status": "collision-adapter",
+      "implementation": [
+        "src/core.js",
+        "src/expedition.js"
+      ],
+      "verification": [
+        "tests/assistance.cjs",
+        "tests/coastline-browser.cjs"
+      ],
+      "limits": "Preflight original blockers/actor occupancy/corners instead of stepping illegally and pushing back. No initial walkback placement found."
+    },
+    {
+      "path": "data/movements/scripts/citizen.lua",
+      "sha256": "7444cafd4cc1e663729d7f1d68fa622c6b727ee53fb40e1e59e84d7a77b6f17e",
+      "bindings": 1,
+      "status": "unplaced-reference",
+      "implementation": [],
+      "verification": [
+        "tests/source-movements.cjs"
+      ],
+      "limits": "No initial source1387 citizen placement. Recovery towns restored from actual heal NPCs; no new citizenship tile invented."
+    },
+    {
+      "path": "data/movements/scripts/closingdoor.lua",
+      "sha256": "7838bca9a212e82494dd8af9167fb8a12bd7c779a292956c3eaf14c9b7b1e5e6",
+      "bindings": 70,
+      "status": "reviewed-adapter",
+      "implementation": [
+        "src/source-movements.js"
+      ],
+      "verification": [
+        "tests/source-movements-browser.cjs"
+      ],
+      "limits": "Registered open states created by actions close when vacated. No original initially open placement; no deletion/pushing of actors, KOs or furniture."
+    },
+    {
+      "path": "data/movements/scripts/decay.lua",
+      "sha256": "47d8452de646ccf300a56fe55872be34c4ca1b68c3a8643c3dfc6b79c71bb897",
+      "bindings": 2,
+      "status": "unplaced-reference",
+      "implementation": [],
+      "verification": [
+        "tests/source-movements.cjs"
+      ],
+      "limits": "No initial293/461 placement found. No fake trapdoor placement; original server transform/decay reference retained."
+    },
+    {
+      "path": "data/movements/scripts/deportrait.lua",
+      "sha256": "218614fd030a6622058314b06f4d2d835751744d0abb177a1b453c06823aa2ce",
+      "bindings": 1,
+      "status": "equipment-adapter",
+      "implementation": [
+        "src/collection.js",
+        "src/party-ui.js"
+      ],
+      "verification": [
+        "tests/hud-browser.cjs"
+      ],
+      "limits": "Local equipped party/member portrait synchronization rather than native Equip/DeEquip protocol."
+    },
+    {
+      "path": "data/movements/scripts/dough.lua",
+      "sha256": "08c37eb907ecb7e3f65840325a3c0a41766119f2c0d2476381c41a5ec5f44f90",
+      "bindings": 4,
+      "status": "not-exposed-engine-operation",
+      "implementation": [],
+      "verification": [
+        "tests/pro-box.cjs"
+      ],
+      "limits": "Original AddItem oven/ground-item event; current offline controls do not expose arbitrary ground-item dropping. Script retained, not claimed playable."
+    },
+    {
+      "path": "data/movements/scripts/first poke.lua",
+      "sha256": "25b98aae7439371c6b9771e872fa305b261bde2ec4e46ce27563e324ba8dddc4",
+      "bindings": 1,
+      "status": "owner-design-adapter",
+      "implementation": [
+        "src/core.js",
+        "src/content.js"
+      ],
+      "verification": [
+        "tests/core.cjs",
+        "tests/content.cjs"
+      ],
+      "limits": "Owner existing starter/save startup retained; original four starter positions/source storage reference not used to reset old games."
+    },
+    {
+      "path": "data/movements/scripts/fly.lua",
+      "sha256": "71864aedf06253c79e357d0166b875fef689fb92ce2b08e3546040d938dd8833",
+      "bindings": 1,
+      "status": "travel-adapter",
+      "implementation": [
+        "src/expedition.js"
+      ],
+      "verification": [
+        "tests/content.cjs",
+        "tests/trainer-capture-services-browser.cjs"
+      ],
+      "limits": "Native source travel looks/terrain/entitlements; explicit local HM and virtual-air adapter, owner pace retained. Source speed multipliers not blindly imported."
+    },
+    {
+      "path": "data/movements/scripts/portrait.lua",
+      "sha256": "2dcf153581b3934d4f3abf555c385b8bbf17b838976fba83fe3a1dee56107d4a",
+      "bindings": 1,
+      "status": "equipment-adapter",
+      "implementation": [
+        "src/collection.js",
+        "src/party-ui.js"
+      ],
+      "verification": [
+        "tests/hud-browser.cjs"
+      ],
+      "limits": "Local equipped party/member portrait synchronization rather than native Equip/DeEquip protocol."
+    },
+    {
+      "path": "data/movements/scripts/pvp.lua",
+      "sha256": "c1b08e0c722e90a989fe4ade0f2f5ac0508c94bf967d9509a0aedf094463e7f2",
+      "bindings": 1,
+      "status": "offline-only-adapter",
+      "implementation": [
+        "src/encounters.js"
+      ],
+      "verification": [
+        "tests/content.cjs"
+      ],
+      "limits": "Original team/multiplayer areas do not enable online PvP; existing local arena remains."
+    },
+    {
+      "path": "data/movements/scripts/snow.lua",
+      "sha256": "fd33097f86bdceacff7176a05b8c015d0c83667a7a3399d57a9d9d695998c694",
+      "bindings": 2,
+      "status": "reviewed-adapter",
+      "implementation": [
+        "src/source-movements.js"
+      ],
+      "verification": [
+        "tests/source-movements.cjs",
+        "tests/source-movements-browser.cjs"
+      ],
+      "limits": "Actual source snow/plate/Valley positions, native art/decay and75 Lua actor-gate cases. Preserve original blocks and bounded transient state."
+    },
+    {
+      "path": "data/movements/scripts/surf.lua",
+      "sha256": "b7d95a7ee4d8ed8d05ff530baa31438a76978f3c438d4ce282ece088e85a381f",
+      "bindings": 1,
+      "status": "travel-adapter",
+      "implementation": [
+        "src/expedition.js"
+      ],
+      "verification": [
+        "tests/content.cjs",
+        "tests/trainer-capture-services-browser.cjs"
+      ],
+      "limits": "Native source travel looks/terrain/entitlements; explicit local HM and virtual-air adapter, owner pace retained. Source speed multipliers not blindly imported."
+    },
+    {
+      "path": "data/movements/scripts/surfcancel.lua",
+      "sha256": "f4c914419541ebbad5bbefb62abf9f8cdf5465f5b2fd677ab3cb11f38ff5f7cc",
+      "bindings": 1,
+      "status": "travel-adapter",
+      "implementation": [
+        "src/expedition.js"
+      ],
+      "verification": [
+        "tests/content.cjs",
+        "tests/trainer-capture-services-browser.cjs"
+      ],
+      "limits": "Native source travel looks/terrain/entitlements; explicit local HM and virtual-air adapter, owner pace retained. Source speed multipliers not blindly imported."
+    },
+    {
+      "path": "data/movements/scripts/teleport.lua",
+      "sha256": "dc2fb1e149337ffed28d4b493a6cc117c4252ba1caf941ec8649df345c67edc1",
+      "bindings": 2,
+      "status": "travel-adapter",
+      "implementation": [
+        "src/world.js",
+        "src/expedition.js"
+      ],
+      "verification": [
+        "tests/world.cjs",
+        "tests/content.cjs"
+      ],
+      "limits": "Map stair/floor transitions and companion follow; source cleanup of synthetic air has no global terrain-delete equivalent offline."
+    },
+    {
+      "path": "data/movements/scripts/tiles.lua",
+      "sha256": "59e06ad72f074b336baa5fc735d27b0bd029030ada7f9dab8767678f9bb6fcdd",
+      "bindings": 12,
+      "status": "reviewed-adapter",
+      "implementation": [
+        "src/source-movements.js"
+      ],
+      "verification": [
+        "tests/source-movements.cjs",
+        "tests/source-movements-browser.cjs"
+      ],
+      "limits": "Actual source snow/plate/Valley positions, native art/decay and75 Lua actor-gate cases. Preserve original blocks and bounded transient state."
+    },
+    {
+      "path": "data/movements/scripts/underwater.lua",
+      "sha256": "9d0b0fef312df27d633d5780f0bcc1870e19c689d16244a639595e923ddbdb31",
+      "bindings": 2,
+      "status": "travel-adapter",
+      "implementation": [
+        "src/expedition.js"
+      ],
+      "verification": [
+        "tests/content.cjs",
+        "tests/trainer-capture-services-browser.cjs"
+      ],
+      "limits": "Native source travel looks/terrain/entitlements; explicit local HM and virtual-air adapter, owner pace retained. Source speed multipliers not blindly imported."
+    },
+    {
+      "path": "data/movements/scripts/valley.lua",
+      "sha256": "303e95ecde564b2e2c087f6ec241e464276bda712053d280c2302faf377f1485",
+      "bindings": 1,
+      "status": "reviewed-adapter",
+      "implementation": [
+        "src/source-movements.js"
+      ],
+      "verification": [
+        "tests/source-movements.cjs",
+        "tests/source-movements-browser.cjs"
+      ],
+      "limits": "Actual source snow/plate/Valley positions, native art/decay and75 Lua actor-gate cases. Preserve original blocks and bounded transient state."
+    },
+    {
+      "path": "data/movements/scripts/walkback.lua",
+      "sha256": "d5d1f05bbb1f1027046893da98d8b74986e9458ed9ad59dcdfecd478f7ef29c3",
+      "bindings": 70,
+      "status": "collision-adapter",
+      "implementation": [
+        "src/core.js",
+        "src/expedition.js"
+      ],
+      "verification": [
+        "tests/assistance.cjs",
+        "tests/coastline-browser.cjs"
+      ],
+      "limits": "Preflight original blockers/actor occupancy/corners instead of stepping illegally and pushing back. No initial walkback placement found."
+    }
+  ]
+}

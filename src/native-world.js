@@ -10,9 +10,12 @@
  }
  function art(data,key,clock,tileX=0,tileY=0,tileZ=0){
   if(typeof key!=='string')return null;const match=key.match(/^0:(\d+):(\d+):(\d+)$/)||key.match(/^native:(\d+)$/);if(!match)return null;
-  const entry=data.nativeWorld?.items[match[1]];if(!entry||entry.meta.frames<2)return null;
+  // Map atlas keys contain DAT client IDs; placed native items contain server IDs.
+  // Resolve through the verified OTB mapping instead of aliasing the namespaces.
+  const serverId=key.startsWith('native:')?Number(match[1]):null,id=serverId===null?match[1]:data.content?.images?.[serverId]?.clientId;
+  if(id===undefined)return null;const entry=data.nativeWorld?.items[id];if(!entry||entry.meta.frames<2&&!entry.movementGround)return null;
   const m=entry.meta,frame=Math.floor(Math.max(0,clock)/(data.nativeWorld.policy?.timing.itemFrameMs||500));
-  return {id:match[1],entry,cell:rect(m,frame,match[2]===undefined?tileX:Number(match[2]),match[3]===undefined?tileY:Number(match[3]),tileZ)};
+  return {id:String(id),serverId,entry,cell:rect(m,frame,match[2]===undefined?tileX:Number(match[2]),match[3]===undefined?tileY:Number(match[3]),tileZ)};
  }
  function creatureFrame(data,look,frames,actor,moving,clock){
   if(actor?.fainted||frames<2)return 0;

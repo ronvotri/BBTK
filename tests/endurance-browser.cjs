@@ -91,7 +91,7 @@ const write=()=>fs.writeFileSync(path.join(out,'endurance-browser.json'),JSON.st
      }
     }
     const cached=[artCrops,nativeWorldSheets,nativeWorldCells].map(c=>({entries:c.entries.size,bytes:c.bytes,maxEntries:c.maxEntries,maxBytes:c.maxBytes}));
-    return {clock:world.clock,frames:s.frames,slowFrames:s.slowFrames,maxFrameMs:s.maxFrameMs,position:{x:world.player.x,y:world.player.y,z:world.player.z},visited:s.visited.size,moves:s.moves,casts:s.casts,damage:s.damage+(s.target?Math.max(0,s.target.maxHp-s.target.hp):0),chunks:D.world.loaded.size,loading:D.world.loading.size,chunkErrors:D.world.stats.chunkErrors,cached,nativeImages:nativeImages.size,pmdImages:pmdUsage.size,pmdReleased:pmdStats.released,lightSources:lightingPreviousFrame?.sources.length||0,lightBubbles:lightingBubbles.size,lightBuffer:lightingBuffer?[lightingBuffer.width,lightingBuffer.height]:[],projectiles:world._sourceProjectiles?.length||0,magic:world.nativeEffects?.length||0,saveVersion:world.save().version,heap:performance.memory?.usedJSHeapSize??null};
+    return {clock:world.clock,frames:s.frames,slowFrames:s.slowFrames,maxFrameMs:s.maxFrameMs,position:{x:world.player.x,y:world.player.y,z:world.player.z},visited:s.visited.size,moves:s.moves,casts:s.casts,damage:s.damage+(s.target?Math.max(0,s.target.maxHp-s.target.hp):0),chunks:D.world.loaded.size,loading:D.world.loading.size,chunkErrors:D.world.stats.chunkErrors,cached,movement:world.sourceMovementStats(),nativeImages:nativeImages.size,pmdImages:pmdUsage.size,pmdReleased:pmdStats.released,lightSources:lightingPreviousFrame?.sources.length||0,lightBubbles:lightingBubbles.size,lightBuffer:lightingBuffer?[lightingBuffer.width,lightingBuffer.height]:[],projectiles:world._sourceProjectiles?.length||0,magic:world.nativeEffects?.length||0,saveVersion:world.save().version,heap:performance.memory?.usedJSHeapSize??null};
    });
    assert.equal(report.errors.length,0,report.errors.join('\n'));
    assert(sample.clock>=lastClock,'world clock regressed');assert(sample.frames>lastFrames,'RAF stopped');
@@ -99,6 +99,7 @@ const write=()=>fs.writeFileSync(path.join(out,'endurance-browser.json'),JSON.st
    assert(sample.cached.every(c=>c.entries<=c.maxEntries&&c.bytes<=c.maxBytes),'image cache overflow');
    assert(sample.nativeImages<=96&&sample.lightSources<=128&&sample.lightBubbles<=24&&sample.lightBuffer.every(n=>n<=512),'render cache overflow');
    assert(sample.projectiles<=96&&sample.magic<=40,'effect queue overflow');
+   assert(sample.movement.tiles<=sample.movement.maxTiles&&sample.movement.actors<=sample.movement.maxActors,'movement state overflow');
    lastClock=sample.clock;lastFrames=sample.frames;
    report.samples.push({...sample,elapsedMs:Math.round(performance.now()-start)});
    write();

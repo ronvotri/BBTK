@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "date": "2026-12-02",
+  "date": "2026-12-03",
   "repository": "https://github.com/ronvotri/BBTK",
   "publicWeb": "https://bbtk-web.pages.dev/",
   "released": {
@@ -15,13 +15,13 @@
     "saveVersion": 1,
     "storageKey": "pokebbtk-standalone-v001",
     "latestFlashParent": "767138e8094ad4ade4b8b67e1d214b60e1f94b1b",
-    "ci": "Parentd28911a CI106 passed; registered-action/Pro Box descendant needs exact-head CI"
+    "ci": "Parent b461f85 CI107 passed; movement/furniture/HM continuation requires exact-head CI"
   },
   "verified": {
     "full": {
-      "sha": "d28911aca92cf970a59f0fcf9c0b29b7aad4b4c7",
-      "ci": 106,
-      "runId": 46907975041,
+      "sha": "b461f859ff8361ccc07544bf69ca49452521d293",
+      "ci": 107,
+      "runId": 46913084541,
       "result": "success",
       "deploy": "skipped"
     },
@@ -380,5 +380,23 @@
       "historicalSave": "controlled0.1.30 JSON/save/SW update/reload pass",
       "physicalDevice": false
     }
+  },
+  "localMovementContinuation": {
+    "docs": [
+      "docs/MOVEMENTS-036.md",
+      "docs/RESTORATION-FINISH-036.md",
+      "docs/generated/registered-action-status-036.json"
+    ],
+    "sourceBranch": "feature/source-movements-036",
+    "sourceItems": 16,
+    "targetedBrowserChecks": 554,
+    "fullLuaOracleCases": 181,
+    "sourceMovementPlacements": "assets/source-movements-036/placements.json",
+    "localLogic": "passed",
+    "localBrowser": "passed",
+    "endurance": "running on frozen runtime; await result",
+    "sourceMismatch": "City2 Nurse1191,807,7 vs heal.lua1191,811,7; no guessed registration",
+    "ci": "required after push",
+    "release": "not authorized"
   }
 }

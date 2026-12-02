@@ -8,3 +8,6 @@ assets/map-chests-036/*.json text eol=lf
 assets/map-places-036/*.json text eol=lf
 assets/source-item-actions-036/*.json text eol=lf
 assets/source-item-actions-036/*.b64 text eol=lf
+
+assets/source-movements-036/*.json text eol=lf
+assets/source-movements-036/*.b64 text eol=lf

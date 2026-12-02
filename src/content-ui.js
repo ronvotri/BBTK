@@ -26,6 +26,7 @@ function openFieldCommands(){closeOwnedWindows();const box=$('fieldCommands');bo
  add('Trang phục mặc định',()=>{world.storyState().outfit=null;return true;});for(const outfit of D.content.clothes||[])if(world.storageValue(outfit.id)>0)add(outfit.name,()=>{world.storyState().outfit=world.storyState().sex===1?outfit.male:outfit.female;return true;});
  if(world.hasHM('Flash'))add(world.flashLight()?'Tắt Flash':'Dùng Flash',()=>world.toggleFlash(),world.canUseFlash());
  if(world.hasHM('Blink'))add('Blink đến điểm chọn',()=>armOtherOrder('blink'));
+ if(world.hasHM('Teleport'))for(const id of D.sourceMovements.teleport.townIds){const town=D.sourcePlaces.towns.find(t=>t.id===id);if(town)add('Dịch chuyển · '+town.name,()=>world.teleportToTown(id),world.canTownTeleport(id));}
  for(const entry of world.bagEntries().filter(i=>i.kind==='rod'&&i.count>0))add('Câu bằng '+entry.name,()=>world.useBagItem(entry.id));
  if(world.itemCount(2120)>0)add('Dùng dây thừng',()=>armOtherOrder('rope'));
  $('fieldDialog').showModal();syncOverlayPause();

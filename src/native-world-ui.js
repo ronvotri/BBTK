@@ -19,7 +19,7 @@ function worldNativeCell(kind,id,entry,cell){
 function drawAnimatedWorldArt(key,x,y,tileX=0,tileY=0,tileZ=world.player.z){
  const d=BBTKNativeWorld.art(D,key,world.clock,tileX,tileY,tileZ);if(!d)return false;
  const im=worldNativeCell('items',d.id,d.entry,d.cell);if(!im)return false;
- const original=key.startsWith('native:')?D.content?.images[d.id]:D.images[key],m=d.entry.meta,[dx,dy]=m.displacement;
+ const original=key.startsWith('native:')?D.content?.images[d.serverId]:D.images[key],m=d.entry.meta,[dx,dy]=m.displacement;
  ctx.save();ctx.setTransform(1,0,0,1,0,0);const left=(x+32-m.w-dx)*zoom,top=(y+32-m.h-dy)*zoom,a=Math.round(left),b=Math.round(top),w=Math.round(left+m.w*zoom)-a,h=Math.round(top+m.h*zoom)-b;
  ctx.drawImage(im,a,b,w+(original?.ground?1:0),h+(original?.ground?1:0));ctx.restore();return true;
 }

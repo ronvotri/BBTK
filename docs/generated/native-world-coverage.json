@@ -39,6 +39,12 @@
       "maxSheetBytes": 16777216,
       "maxCrops": 192,
       "maxCropBytes": 8388608
+    },
+    "nativeFurnitureNamespace": "serverSID -> content.images[SID].clientId -> DAT entry; atlas0:CID remains direct",
+    "movementSupplement": {
+      "items": 16,
+      "packSha256": "2e7094fa181a03998acad3fb0e8dc6a1b922930590ff2ef85479de9c1b8d6b48",
+      "scope": "Original ground patterns/layers including static snow/plate/Valley states; not fabricated frames"
     }
   },
   "dataOnly": {
@@ -707,7 +713,7 @@
       }
     ],
     "other": [
-      "Original outfit recolor masks are retained separately; runtime draws base art, not reconstructed palette/addons",
+      "Original four-channel wardrobe masks are rendered by the appearance module; quest entitlements, four-layer semantics and absent addon frames remain separately documented",
       "Skill helper adapters retain documented offline caps and source-bug repairs; runtime mapping is not exact server parity",
       "Original point-light/shader/sound systems have not been ported as a complete client engine",
       "Original server Lua and unregistered species remain reference data; do not claim complete story/gameplay parity"
