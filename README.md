@@ -351,3 +351,5 @@ Latest online test: `c5ec8a2`, CI115 PASS, Productiond7e6c4fa. Original travel/O
 Original NPC callback/Gym AFK restoration and offline adapter limits: `docs/NPC-EVENTS-036.md`.
 
 Latest online test: `9f42356`, CI117 PASS, Productionfc86f83b. NPC callback/Gym AFK restoration passed32 focused checks, complete local/browser tests and actual-host offline/save checks. Main remains unmerged.
+
+Source NPC reward art/service continuation: `docs/NPC-REWARDS-036.md`; original185-file registry inventory: `docs/generated/unregistered-monster-files-036.json`.

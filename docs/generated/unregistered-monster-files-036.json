@@ -1,0 +1,755 @@
+{
+  "schema": 1,
+  "scope": "Registry audit:185 XML files, not185 unique species or185 missing gameplay implementations",
+  "sourceRegistrySha256": "228fa9f8d033ee5bcd0a75726fb2e5ac0ed0b494d17a1e5356211f73aa48ba84",
+  "registryEntries": 378,
+  "unreferencedFiles": 185,
+  "groups": {
+    "other": 43,
+    "legend-folder": 12,
+    "npc": 56,
+    "shiny-special": 74
+  },
+  "rows": [
+    {
+      "file": "pokemon/bug/Heracross.xml",
+      "name": "Heracross"
+    },
+    {
+      "file": "pokemon/bug/Scizor.xml",
+      "name": "Scizor"
+    },
+    {
+      "file": "pokemon/dark/Umbreon.xml",
+      "name": "Umbreon"
+    },
+    {
+      "file": "pokemon/fight/Hitmontop.xml",
+      "name": "Hitmontop"
+    },
+    {
+      "file": "pokemon/fight/Tyrogue.xml",
+      "name": "Tyrogue"
+    },
+    {
+      "file": "pokemon/fire/Cyndaquil.xml",
+      "name": "Cyndaquil"
+    },
+    {
+      "file": "pokemon/fire/Magby.xml",
+      "name": "Magby"
+    },
+    {
+      "file": "pokemon/fire/Quilava.xml",
+      "name": "Quilava"
+    },
+    {
+      "file": "pokemon/fire/Typhlosion.xml",
+      "name": "Typhlosion"
+    },
+    {
+      "file": "pokemon/ghost/Misdreavus.xml",
+      "name": "Misdreavus"
+    },
+    {
+      "file": "pokemon/grass/Bayleef.xml",
+      "name": "Bayleef"
+    },
+    {
+      "file": "pokemon/grass/Chikorita.xml",
+      "name": "Chikorita"
+    },
+    {
+      "file": "pokemon/grass/Meganium.xml",
+      "name": "Meganium"
+    },
+    {
+      "file": "pokemon/ice/Smoochum.xml",
+      "name": "Smoochum"
+    },
+    {
+      "file": "pokemon/legend/Articuno.xml",
+      "name": "Articuno"
+    },
+    {
+      "file": "pokemon/legend/Celebi.xml",
+      "name": "Celebi"
+    },
+    {
+      "file": "pokemon/legend/Darkrai.xml",
+      "name": "Darkrai"
+    },
+    {
+      "file": "pokemon/legend/Deoxys.xml",
+      "name": "Deoxys"
+    },
+    {
+      "file": "pokemon/legend/Entei.xml",
+      "name": "Entei"
+    },
+    {
+      "file": "pokemon/legend/Mew.xml",
+      "name": "Mew"
+    },
+    {
+      "file": "pokemon/legend/Mewtwo.xml",
+      "name": "Mewtwo"
+    },
+    {
+      "file": "pokemon/legend/Moltres.xml",
+      "name": "Moltres"
+    },
+    {
+      "file": "pokemon/legend/Raikou.xml",
+      "name": "Raikou"
+    },
+    {
+      "file": "pokemon/legend/Shiny Celebi.xml",
+      "name": "Celebi"
+    },
+    {
+      "file": "pokemon/legend/Suicune.xml",
+      "name": "Suicune"
+    },
+    {
+      "file": "pokemon/legend/Zapdos.xml",
+      "name": "Zapdos"
+    },
+    {
+      "file": "pokemon/normal/Blissey.xml",
+      "name": "Blissey"
+    },
+    {
+      "file": "pokemon/normal/Cleffa.xml",
+      "name": "Cleffa"
+    },
+    {
+      "file": "pokemon/normal/Furret.xml",
+      "name": "Furret"
+    },
+    {
+      "file": "pokemon/normal/Hoothoot.xml",
+      "name": "Hoothoot"
+    },
+    {
+      "file": "pokemon/normal/Igglybuff.xml",
+      "name": "Igglybuff"
+    },
+    {
+      "file": "pokemon/normal/Noctowl.xml",
+      "name": "Noctowl"
+    },
+    {
+      "file": "pokemon/normal/Sentret.xml",
+      "name": "Sentret"
+    },
+    {
+      "file": "pokemon/normal/Teddiursa.xml",
+      "name": "Teddiursa"
+    },
+    {
+      "file": "pokemon/normal/Ursaring.xml",
+      "name": "Ursaring"
+    },
+    {
+      "file": "pokemon/npc/bug/Scyther.xml",
+      "name": "Scyther"
+    },
+    {
+      "file": "pokemon/npc/dragon/Dragonite.xml",
+      "name": "Dragonite"
+    },
+    {
+      "file": "pokemon/npc/earth/Dugtrio.xml",
+      "name": "Dugtrio"
+    },
+    {
+      "file": "pokemon/npc/fight/Hitmonchan.xml",
+      "name": "Hitmonchan"
+    },
+    {
+      "file": "pokemon/npc/fight/Hitmonlee.xml",
+      "name": "Hitmonlee"
+    },
+    {
+      "file": "pokemon/npc/fight/Hitmontop.xml",
+      "name": "Hitmontop"
+    },
+    {
+      "file": "pokemon/npc/fight/Machamp.xml",
+      "name": "Machamp"
+    },
+    {
+      "file": "pokemon/npc/fight/Machoke.xml",
+      "name": "Machoke"
+    },
+    {
+      "file": "pokemon/npc/fight/Machop.xml",
+      "name": "Machop"
+    },
+    {
+      "file": "pokemon/npc/fight/Mankey.xml",
+      "name": "Mankey"
+    },
+    {
+      "file": "pokemon/npc/fight/Primeape.xml",
+      "name": "Primeape"
+    },
+    {
+      "file": "pokemon/npc/fire/Arcanine.xml",
+      "name": "Arcanine"
+    },
+    {
+      "file": "pokemon/npc/fire/Growlithe.xml",
+      "name": "Growlithe"
+    },
+    {
+      "file": "pokemon/npc/fire/Magmar.xml",
+      "name": "Magmar"
+    },
+    {
+      "file": "pokemon/npc/fire/Ponyta.xml",
+      "name": "Ponyta"
+    },
+    {
+      "file": "pokemon/npc/fire/Rapidash.xml",
+      "name": "Rapidash"
+    },
+    {
+      "file": "pokemon/npc/ghost/Gengar.xml",
+      "name": "Gengar"
+    },
+    {
+      "file": "pokemon/npc/grass/Tangela.xml",
+      "name": "Tangela"
+    },
+    {
+      "file": "pokemon/npc/grass/Venusaur.xml",
+      "name": "Venusaur"
+    },
+    {
+      "file": "pokemon/npc/grass/Victreebel.xml",
+      "name": "Victreebel"
+    },
+    {
+      "file": "pokemon/npc/grass/Vileplume.xml",
+      "name": "Vileplume"
+    },
+    {
+      "file": "pokemon/npc/normal/Porygon.xml",
+      "name": "Porygon"
+    },
+    {
+      "file": "pokemon/npc/poison/Arbok.xml",
+      "name": "Arbok"
+    },
+    {
+      "file": "pokemon/npc/poison/Koffing.xml",
+      "name": "Koffing"
+    },
+    {
+      "file": "pokemon/npc/poison/Muk.xml",
+      "name": "Muk"
+    },
+    {
+      "file": "pokemon/npc/poison/Nidoking.xml",
+      "name": "Nidoking"
+    },
+    {
+      "file": "pokemon/npc/poison/Nidoqueen.xml",
+      "name": "Nidoqueen"
+    },
+    {
+      "file": "pokemon/npc/poison/Venomoth.xml",
+      "name": "Venomoth"
+    },
+    {
+      "file": "pokemon/npc/poison/Weezing.xml",
+      "name": "Weezing"
+    },
+    {
+      "file": "pokemon/npc/psychic/Alakazam.xml",
+      "name": "Alakazam"
+    },
+    {
+      "file": "pokemon/npc/psychic/Kadabra.xml",
+      "name": "Kadabra"
+    },
+    {
+      "file": "pokemon/npc/psychic/Mr.Mime.xml",
+      "name": "Mr.Mime"
+    },
+    {
+      "file": "pokemon/npc/rock/Aerodactyl.xml",
+      "name": "Aerodactyl"
+    },
+    {
+      "file": "pokemon/npc/rock/Geodude.xml",
+      "name": "Geodude"
+    },
+    {
+      "file": "pokemon/npc/rock/Onix.xml",
+      "name": "Onix"
+    },
+    {
+      "file": "pokemon/npc/rock/Rhydon.xml",
+      "name": "Rhydon"
+    },
+    {
+      "file": "pokemon/npc/rock/Rhyhorn.xml",
+      "name": "Rhyhorn"
+    },
+    {
+      "file": "pokemon/npc/shiny/Big Onix.xml",
+      "name": "Onix"
+    },
+    {
+      "file": "pokemon/npc/shiny/Blastoise.xml",
+      "name": "Blastoise"
+    },
+    {
+      "file": "pokemon/npc/shiny/Crystal Onix.xml",
+      "name": "Onix"
+    },
+    {
+      "file": "pokemon/npc/shiny/Dragonair.xml",
+      "name": "Dragonair"
+    },
+    {
+      "file": "pokemon/npc/shiny/Elder Charizard.xml",
+      "name": "Charizard"
+    },
+    {
+      "file": "pokemon/npc/shiny/Elite Hitmonchan.xml",
+      "name": "Hitmonchan"
+    },
+    {
+      "file": "pokemon/npc/shiny/Elite Hitmonlee.xml",
+      "name": "Hitmonlee"
+    },
+    {
+      "file": "pokemon/npc/shiny/Elite Hitmontop.xml",
+      "name": "Hitmontop"
+    },
+    {
+      "file": "pokemon/npc/shiny/Red Gyarados.xml",
+      "name": "Gyarados"
+    },
+    {
+      "file": "pokemon/npc/shiny/Venusaur.xml",
+      "name": "Venusaur"
+    },
+    {
+      "file": "pokemon/npc/thunder/Electabuzz.xml",
+      "name": "Electabuzz"
+    },
+    {
+      "file": "pokemon/npc/thunder/Pikachu.xml",
+      "name": "Pikachu"
+    },
+    {
+      "file": "pokemon/npc/thunder/Raichu.xml",
+      "name": "Raichu"
+    },
+    {
+      "file": "pokemon/npc/thunder/Voltorb.xml",
+      "name": "Voltorb"
+    },
+    {
+      "file": "pokemon/npc/water/Gyarados.xml",
+      "name": "Gyarados"
+    },
+    {
+      "file": "pokemon/npc/water/Poliwhirl.xml",
+      "name": "Poliwhirl"
+    },
+    {
+      "file": "pokemon/npc/water/Poliwrath.xml",
+      "name": "Poliwrath"
+    },
+    {
+      "file": "pokemon/npc/water/Starmie.xml",
+      "name": "Starmie"
+    },
+    {
+      "file": "pokemon/npc/water/Staryu.xml",
+      "name": "Staryu"
+    },
+    {
+      "file": "pokemon/psychic/Espeon.xml",
+      "name": "Espeon"
+    },
+    {
+      "file": "pokemon/rock/Larvitar.xml",
+      "name": "Larvitar"
+    },
+    {
+      "file": "pokemon/rock/Pupitar.xml",
+      "name": "Pupitar"
+    },
+    {
+      "file": "pokemon/rock/Tyranitar.xml",
+      "name": "Tyranitar"
+    },
+    {
+      "file": "pokemon/shiny/Alakazam.xml",
+      "name": "Alakazam"
+    },
+    {
+      "file": "pokemon/shiny/Arcanine.xml",
+      "name": "Arcanine"
+    },
+    {
+      "file": "pokemon/shiny/Beedrill.xml",
+      "name": "Beedrill"
+    },
+    {
+      "file": "pokemon/shiny/Big Onix.xml",
+      "name": "Onix"
+    },
+    {
+      "file": "pokemon/shiny/Big Snorlax.xml",
+      "name": "Snorlax"
+    },
+    {
+      "file": "pokemon/shiny/Blastoise.xml",
+      "name": "Blastoise"
+    },
+    {
+      "file": "pokemon/shiny/Butterfree.xml",
+      "name": "Butterfree"
+    },
+    {
+      "file": "pokemon/shiny/Cloyster.xml",
+      "name": "Cloyster"
+    },
+    {
+      "file": "pokemon/shiny/Crystal Onix.xml",
+      "name": "Onix"
+    },
+    {
+      "file": "pokemon/shiny/Cubone.xml",
+      "name": "Cubone"
+    },
+    {
+      "file": "pokemon/shiny/Dark Abra.xml",
+      "name": "Abra"
+    },
+    {
+      "file": "pokemon/shiny/Dragonair.xml",
+      "name": "Dragonair"
+    },
+    {
+      "file": "pokemon/shiny/Dragonite.xml",
+      "name": "Dragonite"
+    },
+    {
+      "file": "pokemon/shiny/Dratini.xml",
+      "name": "Dratini"
+    },
+    {
+      "file": "pokemon/shiny/Elder Charizard.xml",
+      "name": "Charizard"
+    },
+    {
+      "file": "pokemon/shiny/Elder Feraligatr.xml",
+      "name": "Feraligatr"
+    },
+    {
+      "file": "pokemon/shiny/Electabuzz.xml",
+      "name": "Electabuzz"
+    },
+    {
+      "file": "pokemon/shiny/Electrode.xml",
+      "name": "Electrode"
+    },
+    {
+      "file": "pokemon/shiny/Elite Farfetch'd.xml",
+      "name": "Farfetch'd"
+    },
+    {
+      "file": "pokemon/shiny/Elite Hitmonchan.xml",
+      "name": "Hitmonchan"
+    },
+    {
+      "file": "pokemon/shiny/Elite Hitmonlee.xml",
+      "name": "Hitmonlee"
+    },
+    {
+      "file": "pokemon/shiny/Elite Hitmontop.xml",
+      "name": "Hitmontop"
+    },
+    {
+      "file": "pokemon/shiny/Exeggcute.xml",
+      "name": "Exeggcute"
+    },
+    {
+      "file": "pokemon/shiny/Exeggutor.xml",
+      "name": "Exeggutor"
+    },
+    {
+      "file": "pokemon/shiny/Fearow.xml",
+      "name": "Fearow"
+    },
+    {
+      "file": "pokemon/shiny/Feraligatr.xml",
+      "name": "Feraligatr"
+    },
+    {
+      "file": "pokemon/shiny/Flareon.xml",
+      "name": "Flareon"
+    },
+    {
+      "file": "pokemon/shiny/Gengar.xml",
+      "name": "Gengar"
+    },
+    {
+      "file": "pokemon/shiny/Golbat.xml",
+      "name": "Golbat"
+    },
+    {
+      "file": "pokemon/shiny/Golem.xml",
+      "name": "Golem"
+    },
+    {
+      "file": "pokemon/shiny/Grimer.xml",
+      "name": "Grimer"
+    },
+    {
+      "file": "pokemon/shiny/Growlithe.xml",
+      "name": "Growlithe"
+    },
+    {
+      "file": "pokemon/shiny/Horsea.xml",
+      "name": "Horsea"
+    },
+    {
+      "file": "pokemon/shiny/Hypno.xml",
+      "name": "Hypno"
+    },
+    {
+      "file": "pokemon/shiny/Jolteon.xml",
+      "name": "Jolteon"
+    },
+    {
+      "file": "pokemon/shiny/Jynx.xml",
+      "name": "Jynx"
+    },
+    {
+      "file": "pokemon/shiny/Kingdra.xml",
+      "name": "Kingdra"
+    },
+    {
+      "file": "pokemon/shiny/Kingler.xml",
+      "name": "Kingler"
+    },
+    {
+      "file": "pokemon/shiny/Krabby.xml",
+      "name": "Krabby"
+    },
+    {
+      "file": "pokemon/shiny/Lapras.xml",
+      "name": "Lapras"
+    },
+    {
+      "file": "pokemon/shiny/Magikarp.xml",
+      "name": "Magikarp"
+    },
+    {
+      "file": "pokemon/shiny/Magmar.xml",
+      "name": "Magmar"
+    },
+    {
+      "file": "pokemon/shiny/Marowak.xml",
+      "name": "Marowak"
+    },
+    {
+      "file": "pokemon/shiny/Meganium.xml",
+      "name": "Meganium"
+    },
+    {
+      "file": "pokemon/shiny/Muk.xml",
+      "name": "Muk"
+    },
+    {
+      "file": "pokemon/shiny/Nidoking.xml",
+      "name": "Nidoking"
+    },
+    {
+      "file": "pokemon/shiny/Oddish.xml",
+      "name": "Oddish"
+    },
+    {
+      "file": "pokemon/shiny/Onix.xml",
+      "name": "Onix"
+    },
+    {
+      "file": "pokemon/shiny/Paras.xml",
+      "name": "Paras"
+    },
+    {
+      "file": "pokemon/shiny/Parasect.xml",
+      "name": "Parasect"
+    },
+    {
+      "file": "pokemon/shiny/Pidgeot.xml",
+      "name": "Pidgeot"
+    },
+    {
+      "file": "pokemon/shiny/Pinsir.xml",
+      "name": "Pinsir"
+    },
+    {
+      "file": "pokemon/shiny/Raichu.xml",
+      "name": "Raichu"
+    },
+    {
+      "file": "pokemon/shiny/Raticate.xml",
+      "name": "Raticate"
+    },
+    {
+      "file": "pokemon/shiny/Rattata.xml",
+      "name": "Rattata"
+    },
+    {
+      "file": "pokemon/shiny/Red Gyarados.xml",
+      "name": "Gyarados"
+    },
+    {
+      "file": "pokemon/shiny/Sandshrew.xml",
+      "name": "Sandshrew"
+    },
+    {
+      "file": "pokemon/shiny/Sandslash.xml",
+      "name": "Sandslash"
+    },
+    {
+      "file": "pokemon/shiny/Scyther.xml",
+      "name": "Scyther"
+    },
+    {
+      "file": "pokemon/shiny/Seadra.xml",
+      "name": "Seadra"
+    },
+    {
+      "file": "pokemon/shiny/Starmie.xml",
+      "name": "Starmie"
+    },
+    {
+      "file": "pokemon/shiny/Staryu.xml",
+      "name": "Staryu"
+    },
+    {
+      "file": "pokemon/shiny/Tangela.xml",
+      "name": "Tangela"
+    },
+    {
+      "file": "pokemon/shiny/Tentacool.xml",
+      "name": "Tentacool"
+    },
+    {
+      "file": "pokemon/shiny/Tentacruel.xml",
+      "name": "Tentacruel"
+    },
+    {
+      "file": "pokemon/shiny/Typhlosion.xml",
+      "name": "Typhlosion"
+    },
+    {
+      "file": "pokemon/shiny/Vaporeon.xml",
+      "name": "Vaporeon"
+    },
+    {
+      "file": "pokemon/shiny/Venomoth.xml",
+      "name": "Venomoth"
+    },
+    {
+      "file": "pokemon/shiny/Venonat.xml",
+      "name": "Venonat"
+    },
+    {
+      "file": "pokemon/shiny/Venusaur.xml",
+      "name": "Venusaur"
+    },
+    {
+      "file": "pokemon/shiny/Vileplume.xml",
+      "name": "Vileplume"
+    },
+    {
+      "file": "pokemon/shiny/Voltorb.xml",
+      "name": "Voltorb"
+    },
+    {
+      "file": "pokemon/shiny/Winter Ninetales.xml",
+      "name": "Ninetales"
+    },
+    {
+      "file": "pokemon/shiny/Zubat.xml",
+      "name": "Zubat"
+    },
+    {
+      "file": "pokemon/steel/Aggron.xml",
+      "name": "Aggron"
+    },
+    {
+      "file": "pokemon/steel/Steelix.xml",
+      "name": "Steelix"
+    },
+    {
+      "file": "pokemon/thunder/Ampharos.xml",
+      "name": "Ampharos"
+    },
+    {
+      "file": "pokemon/thunder/Elekid.xml",
+      "name": "Elekid"
+    },
+    {
+      "file": "pokemon/thunder/Flaaffy.xml",
+      "name": "Flaaffy"
+    },
+    {
+      "file": "pokemon/thunder/Mareep.xml",
+      "name": "Mareep"
+    },
+    {
+      "file": "pokemon/thunder/Pichu.xml",
+      "name": "Pichu"
+    },
+    {
+      "file": "pokemon/water/Corsola.xml",
+      "name": "Corsola"
+    },
+    {
+      "file": "pokemon/water/Croconaw.xml",
+      "name": "Croconaw"
+    },
+    {
+      "file": "pokemon/water/Feraligatr.xml",
+      "name": "Feraligatr"
+    },
+    {
+      "file": "pokemon/water/Kingdra.xml",
+      "name": "Kingdra"
+    },
+    {
+      "file": "pokemon/water/Mantine.xml",
+      "name": "Mantine"
+    },
+    {
+      "file": "pokemon/water/Octillery.xml",
+      "name": "Octillery"
+    },
+    {
+      "file": "pokemon/water/Qwilfish.xml",
+      "name": "Qwilfish"
+    },
+    {
+      "file": "pokemon/water/Remoraid.xml",
+      "name": "Remoraid"
+    },
+    {
+      "file": "pokemon/water/Totodile.xml",
+      "name": "Totodile"
+    }
+  ]
+}
