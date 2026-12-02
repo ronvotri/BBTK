@@ -1,5 +1,10 @@
 # BBTK web — checkpoint 0.1.35
 
+## Candidate follow-up — fix World Clock archive source (CI pending)
+
+CI #87 (46811702201) npm test PASS; browser cancelled when the next head superseded it. CI #88 (46812031171) passed earlier gameplay and graphics logic checks but failed the new audit at `packed NPC Lua`: base data does not own originalScripts. Actual runtime src/world.js prepare assigns data.originalScripts = pack.scripts from world-parts. Follow-up changes only audit input: checksum-verified 31-part world pack, actual NPC registry and known Time Maker/Ronny strings asserted; records real NPC count and world hash. No relaxed assertion, no gameplay/save/version change. Earlier CI logged source order.lua Flash and 050-function.lua getTibiaTime() with getWorldTime() followed by a while(minutes > 60) conversion; exact helper tail and server time scheduler still need review. Full browser and audit results must be verified on the new head. Keep draft, no merge/deploy; avoid superseding active full CI.
+
+
 ## Candidate follow-up — world clock evidence (CI pending)
 
 CI #87 on 0e1381ed: npm test PASS, browser still in progress at inspection; do not mark full Flash parity yet. Added independent `npm run audit:world-clock` to the normal test chain, covering raw original-library Lua/XML, all 283 archived spells, packed gameplay scripts, and packed NPC dialogue. Verifies existing archive checksums, separates real-time os.time/date from world-time APIs, logs the known helper and prioritized direct source contexts, writes test-results/world-clock-source-audit.json. Duplicate paths across distinct packs retain provenance. No invented engine constants, no runtime/day-night change, no new payload, save/version change, merge or deploy. See [WORLD-CLOCK-SOURCE-036.md](WORLD-CLOCK-SOURCE-036.md). Verify CI #87 and next head independently, then review source clock consumers and obtain original C++/OTClient module evidence or explicitly label any future reference-only mode.

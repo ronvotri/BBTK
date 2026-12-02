@@ -14,11 +14,16 @@ assert.equal(Object.keys(rawLibrary).length,library.sources.files);
 assert.equal(Object.keys(rawSpells).length,spells.scripts);
 const contentBytes=zlib.gunzipSync(Buffer.from(read('assets/content.json.gz.b64').toString('ascii'),'base64'));
 const content=JSON.parse(contentBytes);assert(content.scripts&&typeof content.scripts==='object');
-const dataManifest=json('assets/data-parts.json');
-const dataBytes=zlib.gunzipSync(Buffer.from(dataManifest.parts.map(p=>read('assets/data-parts/'+p).toString('ascii')).join(''),'base64'));
-assert.equal(sha(dataBytes),dataManifest.sha256,'base data');
-const data=JSON.parse(dataBytes.toString('utf8').trim().replace(/^const GAME_DATA=/,'').replace(/;$/,''));
-assert(data.originalScripts&&typeof data.originalScripts==='object','packed NPC Lua');
+// Match src/world.js prepare(): data.originalScripts = pack.scripts.
+// The base data asset has no originalScripts until this world pack is loaded.
+const worldManifest=json('assets/world-parts.json');
+const worldBytes=zlib.gunzipSync(Buffer.from(worldManifest.parts.map(p=>read('assets/world-parts/'+p).toString('ascii')).join(''),'base64'));
+assert.equal(sha(worldBytes),worldManifest.sha256,'original world pack');
+const worldPack=JSON.parse(worldBytes.toString('utf8'));
+const npcScripts=worldPack.scripts;
+assert(npcScripts&&typeof npcScripts==='object'&&!Array.isArray(npcScripts),'packed world NPC Lua');
+assert(typeof npcScripts['time maker.lua']==='string','known Time Maker NPC script missing');
+assert(typeof npcScripts['ronny.lua']==='string','known Ronny NPC script missing');
 const strong=/\b(?:getWorldTime|getTibiaTime|getFormattedWorldTime|getWorldLight|doSetWorldLight|setWorldLight|doSetCreatureLight|setCreatureLight|doSetItemLight|setItemLight|sendWorldLight|sendWorldTime|Game\.getWorldTime|Game\.getWorldLight|lightHourDelta|lightHour|lightLevel|SUNRISE|SUNSET|LIGHT_LEVEL_DAY|LIGHT_LEVEL_NIGHT|EVENT_LIGHTINTERVAL|checkLight|defaultWorldLight)\b/g;
 const related=/\b(?:isNight|isDay|isDaytime|isNighttime|timeOfDay|dayTime|nightTime|lightState|CONDITION_LIGHT|CONDITION_PARAM_LIGHT_LEVEL|CONDITION_PARAM_LIGHT_COLOR)\b/g;
 const realtime=/\bos\.(?:time|date|clock)\s*\(/g;
@@ -45,7 +50,7 @@ for(const [file,e]of Object.entries(rawSpells)){
  const bytes=Buffer.from(e.rawBase64,'base64');assert.equal(sha(bytes),e.sha256,file);add('source-spells',file.startsWith('data/')?file:'data/'+file,bytes.toString('latin1'),e.sha256);
 }
 for(const [file,text]of Object.entries(content.scripts))if(typeof text==='string')add('packed-gameplay',file.startsWith('data/')?file:'data/'+file,text,sha(Buffer.from(text)));
-for(const [file,text]of Object.entries(data.originalScripts))if(typeof text==='string')add('packed-npc','data/npc/scripts/'+file,text,sha(Buffer.from(text)));
+for(const [file,text]of Object.entries(npcScripts))if(typeof text==='string')add('packed-npc','data/npc/scripts/'+file,text,sha(Buffer.from(text)));
 const hits=docs.flatMap(d=>d.hits.map(h=>({origin:d.origin,path:d.path,sha256:d.sha256,...h})));
 const direct=hits.filter(h=>h.symbols.length);
 assert(direct.some(h=>h.origin==='original-library'&&h.symbols.includes('getWorldTime')),'known world time API missing');
@@ -55,9 +60,9 @@ assert(helper,'known source helper missing');
 const engineFiles=docs.filter(d=>/\.(cpp|c|h|hpp)$/i.test(d.path)).map(d=>({origin:d.origin,path:d.path}));
 const counts={};
 for(const d of docs){const c=counts[d.origin]||(counts[d.origin]={files:0,filesWithClockOrLight:0,lexicalHits:0,realtimeReferences:0});c.files++;if(d.hits.length)c.filesWithClockOrLight++;c.lexicalHits+=d.hits.length;c.realtimeReferences+=d.realtimeReferences;}
-const report={schema:1,scope:'Lexical source inventory, includes duplicate path variants from separate packs; not a Lua execution trace or proof of absence outside archives.',packs:{originalLibrary:library.sources.sha256,sourceSpells:spells.pack.sha256,packedContent:sha(contentBytes),packedData:dataManifest.sha256},counts,engineFiles,directReferences:direct.length,relatedReferences:hits.length-direct.length,helper:helper.hits,hits,remaining:['Recover exact original engine clock and light scheduler/constants, plus custom overrides.','Review all getTibiaTime consumers and helper conditions before touching gameplay.','Trace recall/condition removal and actual map-view ambient/floor logic.','Keep real-time os.time/os.date separate from the simulated world clock.'],runtimeChanged:false};
+const report={schema:1,scope:'Lexical source inventory, includes duplicate path variants from separate packs; not a Lua execution trace or proof of absence outside archives.',packs:{originalLibrary:library.sources.sha256,sourceSpells:spells.pack.sha256,packedContent:sha(contentBytes),packedWorld:worldManifest.sha256},counts,engineFiles,directReferences:direct.length,relatedReferences:hits.length-direct.length,helper:helper.hits,npcScriptCount:Object.values(npcScripts).filter(s=>typeof s==='string').length,hits,remaining:['Recover exact original engine clock and light scheduler/constants, plus custom overrides.','Review all getTibiaTime consumers and helper conditions before touching gameplay.','Trace recall/condition removal and actual map-view ambient/floor logic.','Keep real-time os.time/os.date separate from the simulated world clock.'],runtimeChanged:false};
 const dir=path.join(root,'test-results');fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(path.join(dir,'world-clock-source-audit.json'),JSON.stringify(report,null,2)+'\n');
-console.log('WORLD CLOCK INVENTORY '+JSON.stringify({counts,engineFiles,directReferences:report.directReferences,relatedReferences:report.relatedReferences}));
+console.log('WORLD CLOCK INVENTORY '+JSON.stringify({counts,engineFiles,npcScriptCount:report.npcScriptCount,directReferences:report.directReferences,relatedReferences:report.relatedReferences}));
 console.log('WORLD CLOCK HELPER '+JSON.stringify(helper.hits));
 const seen=new Set(),unique=direct.filter(h=>{const k=h.path+':'+h.line+':'+h.symbols.join(',');if(seen.has(k))return false;seen.add(k);return true;});
 const rank=h=>h.symbols.some(s=>/WorldTime|TibiaTime|WorldLight|lightHour|SUNRISE|SUNSET|checkLight/.test(s))?0:1;
