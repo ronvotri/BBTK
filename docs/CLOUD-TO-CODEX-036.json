@@ -149,7 +149,7 @@
     "originalSourceChanged": false,
     "saveSchema": 1,
     "randomStatBonusesRestored": false,
-    "status": "full local verification passed; own CI pending push",
+    "status": "verified CI100, PR15 draft",
     "releaseAuthorized": false,
     "verification": {
       "npmTest": "pass",
@@ -157,8 +157,51 @@
       "newRewardAssertions": 74,
       "priorTransactionAssertions": 61,
       "historicalSave": "controlled0.1.30 JSON/save/SW upgrade and reload passed",
-      "ci": "pending after push",
+      "ci": {
+        "run": 100,
+        "runId": 46879681511,
+        "head": "0969f7fda63f9fcc9cd18e5cbc5a28d10c4ffbd7",
+        "result": "success",
+        "deploy": "skipped"
+      },
       "physicalDevice": false
+    }
+  },
+  "nativeHelperFollowup": {
+    "document": "docs/SOURCE-HELPERS-036.md",
+    "sourceAssetBranch": "feature/npc-action-assets-036",
+    "sourceAssetCommit": "61db33f",
+    "nativeNurseLook": 958,
+    "sourceDurationMs": 400,
+    "inventedFrames": false,
+    "sourcePersonalRolls": true,
+    "legacyMembersRerolled": false,
+    "resistanceCombatConsumer": "not verified; metadata preserved only",
+    "saveSchema": 1,
+    "releaseAuthorized": false,
+    "status": "full local verification passed; own CI pending push",
+    "verification": {
+      "npmTest": "pass",
+      "browser": "pass, headless Edge",
+      "npcActionAssertions": 16,
+      "personalRollAssertions": 29,
+      "originalLuaOracleCases": 16,
+      "priorGiftAssertions": 74,
+      "priorTransactionAssertions": 61,
+      "historicalSave": "controlled0.1.30 JSON/save/SW upgrade and reload passed",
+      "ci": "pending after push",
+      "physicalDevice": false,
+      "enduranceSmoke": {
+        "wallMs": 60001,
+        "gameClockMs": 55421.8,
+        "frames": 12861,
+        "steps": 6,
+        "casts": 3,
+        "damage": 122,
+        "regions": 3,
+        "samples": 12,
+        "reload": true
+      }
     }
   }
 }

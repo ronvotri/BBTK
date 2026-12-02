@@ -1,4 +1,8 @@
 # BBTK — Codex continuation plan (owner handoff, 2026-12-01)
+## Native recovery and source personal rolls — unreleased0.1.36
+
+Parent0969f7f passed CI100, deploy skipped. See [SOURCE-HELPERS-036.md](SOURCE-HELPERS-036.md): native Nurse Joy look958/400ms, recovery status/reserve cooldown UI, source doAddStart rolls for new gifts/captures, bounded save1 personal bonuses and one-budget combat integration. Full npm test/browser passed locally:16 native recovery checks,29 personal-roll checks (16 actual Lua oracle cases), existing74 gift/61 transaction checks. Controlled0.1.30 JSON/save/SW upgrade passed; own CI pending push. Keep PR15 draft; no merge/version/deploy.
+
 ## NPC source reward initialization — unreleased0.1.36
 
 Parent401cb74 passed full CI99, deploy skipped. See [NPC-GIFTS-036.md](NPC-GIFTS-036.md). Restore source default level5 for new NPC Pokémon and item-specific gender assignment/delivery; retain existing party members, PC overflow, original reward gates/odds and conversion stats. Full npm test and npm run test:browser passed locally in headless Edge, including74 new NPC reward assertions and the prior61 transaction checks. Controlled0.1.30 JSON/save/SW upgrade passed. Own CI pending push. Keep PR15 draft, no main/version/deploy change.

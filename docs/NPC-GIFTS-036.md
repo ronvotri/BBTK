@@ -1,5 +1,7 @@
 # Original NPC Pokémon rewards — unreleased 0.1.36
 
+Later integrated personal-roll restoration and native recovery scope: [SOURCE-HELPERS-036.md](SOURCE-HELPERS-036.md). The notes below describe this earlier reward checkpoint.
+
 Parent 401cb749e66193f913b9546852e92b95c780932b passed CI99 (46876007987), deployment skipped. Continue draft PR15 on feature/quest-chest-town-return-036; main/package remain0.1.35. No merge, release or deployment.
 
 ## Original source evidence (read only)

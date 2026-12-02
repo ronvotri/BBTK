@@ -16,6 +16,7 @@
  }
  function creatureFrame(data,look,frames,actor,moving,clock){
   if(actor?.fainted||frames<2)return 0;
+  if(actor?.nativeOutfitAction){const action=actor.nativeOutfitAction;return Math.min(frames-1,Math.floor(Math.max(0,clock-action.born)*frames/(action.until-action.born)));}
   if(data.nativeWorld?.policy?.outfits[look]?.animateAlways){const step=Math.max(1,Math.floor(1000/frames));return Math.floor(Math.max(0,clock)/step)%frames;}
   return moving?1+Math.floor(Math.max(0,clock)/125)%(frames-1):0;
  }

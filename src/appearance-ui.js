@@ -1,6 +1,6 @@
 /* Source base/mask compositing, using the existing bounded native caches. */
 function appearanceCell(look,frame,dir,ids){
- const entry=D.appearance?.entries[look];if(!entry)return null;
+ const entry=(D.npcActions?.entries[look]||D.appearance?.entries[look]);if(!entry)return null;
  const m=entry.meta,cell=BBTKNativeWorld.rect(m,frame,dir),key=['appearance',look,cell.frame,cell.x,ids.join(',')].join(':');
  const cached=nativeWorldCells.get(key);if(cached)return cached;
  const base=worldNativeSheet('appearance',look,entry,0),mask=entry.sheets[1]?worldNativeSheet('appearance',look,entry,1):null;
@@ -11,7 +11,7 @@ function appearanceCell(look,frame,dir,ids){
 }
 const appearancePreviousCreature=drawNativeCreature;
 drawNativeCreature=function(look,x,y,position,moving){
- const entry=D.appearance?.entries[look];if(!entry)return appearancePreviousCreature(look,x,y,position,moving);
+ const entry=(D.npcActions?.entries[look]||D.appearance?.entries[look]);if(!entry)return appearancePreviousCreature(look,x,y,position,moving);
  let ids=[0,0,0,0];
  if(position===world.player){ids=world.outfitColors();if(world.travelState()?.mode==='bike')ids=ids.map(()=>ids[0]);}
  else{const policy=D.nativeWorld?.policy?.npcs[position.name]?.look;if(policy)ids=BBTKAppearance.colors(Object.fromEntries(BBTKAppearance.parts.map(p=>[p,Number(policy[p])||0])));}
@@ -26,7 +26,7 @@ const appearanceLabels={head:'Tóc / đầu',body:'Áo',legs:'Quần',feet:'Già
 for(const part of BBTKAppearance.parts){const b=document.createElement('button');b.textContent=appearanceLabels[part];b.dataset.part=part;b.onclick=()=>{appearancePart=part;appearanceChoices.open=true;renderAppearanceEditor();};$('appearanceParts').append(b);}
 for(let id=0;id<133;id++){const b=document.createElement('button');b.dataset.color=id;b.setAttribute('aria-label','Màu '+(id+1));b.title='Màu '+(id+1);b.style.backgroundColor='rgb('+BBTKAppearance.color(id).join(',')+')';b.onclick=()=>{if(world.setOutfitColor(appearancePart,id)){save();renderAppearanceEditor();}};$('appearancePalette').append(b);}
 function renderAppearanceEditor(){
- const ids=world.outfitColors(),look=world.trainerOutfit(),entry=D.appearance?.entries[look],token=++appearancePreviewToken;
+ const ids=world.outfitColors(),look=world.trainerOutfit(),entry=(D.npcActions?.entries[look]||D.appearance?.entries[look]),token=++appearancePreviewToken;
  for(const b of $('appearanceParts').children)b.setAttribute('aria-pressed',String(b.dataset.part===appearancePart));
  for(const b of $('appearancePalette').children){b.disabled=!!world.travelState()||!!world.gymBattle||entry?.meta.layers<2;b.setAttribute('aria-pressed',String(Number(b.dataset.color)===ids[BBTKAppearance.parts.indexOf(appearancePart)]));}
  $('appearanceHint').textContent=entry?.meta.layers>1?'Màu được lưu cho nhân vật.':'Mẫu này không có lớp đổi màu trong sprite gốc.';

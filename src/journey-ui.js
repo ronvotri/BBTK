@@ -27,7 +27,7 @@ function openNpc(id){
     }else{paragraph('Cảm ơn cháu đã hoàn thành chuyến khảo sát. Hãy tiếp tục khám phá và bổ sung những người bạn mới vào đội!');paragraph('Nhiệm vụ mở đầu đã hoàn thành. Phần cốt truyện tiếp theo sẽ được bổ sung trong bản sau.');}
   }else if(npc.role==='heal'){
     paragraph(npc.id==='delia'?'Chào con! Để mẹ chăm sóc các Pokémon nhé.':'Chào bạn! Cả đội sẽ được hồi đầy HP và sẵn sàng dùng chiêu trở lại.');
-    const needs=world.player.hp<100||world.team.some(t=>t.hp<100)||Object.values(world.cooldowns).some(t=>t>world.clock);
+    const needs=world.needsRecovery();
     action(needs?'Hồi phục toàn bộ đội — miễn phí':'Cả đội đã khỏe mạnh',()=>world.healAt(id),!needs);
   }else{
     paragraph('Chào mừng đến cửa hàng! Một Pokéball có giá 5 xu. Cháu có thể kiếm thêm xu bằng cách chiến thắng Pokémon hoang dã.');
@@ -64,7 +64,8 @@ function drawTownNpcs(depth,floor=world.player.z,muted=false){
     depth.push({y:smooth.y*32+31,x:smooth.x,order:100,draw:()=>{
       // Source outfits have four directions; only turn stationary NPCs if their original sheet exists.
       const dx=world.player.x-npc.x,dy=world.player.y-npc.y,near=!muted&&world.distance(world.player,npc)<=2&&world.lineOfSight(world.player,npc);const dir=near&&!smooth.moving?(Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy<0?0:2)):(npc.dir??2);
-      const drawn=npc.look&&drawNativeCreature(npc.look,x,y,{...npc,dir},smooth.moving);if(!drawn&&image){ctx.drawImage(image,x+32-npc.w,y+32-npc.h,npc.w,npc.h);lightingActor(npc.look,x,y,npc);}
+      const nativeOutfitAction=world.npcOutfitAction(npc),look=nativeOutfitAction?.look||npc.look;
+      const drawn=look&&drawNativeCreature(look,x,y,{...npc,dir,nativeOutfitAction},smooth.moving);if(!drawn&&image){ctx.drawImage(image,x+32-npc.w,y+32-npc.h,npc.w,npc.h);lightingActor(npc.look,x,y,npc);}
       if(muted)return;
       if(typeof npcHasQuest==='function'&&npcHasQuest(npc)){ctx.font='bold 16px "Segoe UI"';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#34322a';ctx.strokeText('!',x+16,y-28);ctx.fillStyle='#f5d869';ctx.fillText('!',x+16,y-28);}
       ctx.font='9px "Segoe UI"';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#06101c';ctx.strokeText(npc.name,x+16,y-12);ctx.fillStyle='#a6dced';ctx.fillText(npc.name,x+16,y-12);
