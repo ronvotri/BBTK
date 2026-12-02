@@ -1,4 +1,8 @@
 # BBTK web — checkpoint 0.1.35
+## Original NPC timer continuation —2026-12-03
+
+Source review found dropped due Lua callbacks and an unconnected original Gym AFK revoke. Restore bounded lossless scheduling, failed-turn timer/ref rollback and battle-scoped watcher cleanup.32 focused checks include the real original Brock/gym.lua fee/lineup/grace/reset/victory flow. Baseline and focused tests passed; full local/browser/CI validation is in progress before updating the owner-authorized old URL. See NPC-EVENTS-036.md. No main merge, tag, version bump, new assets or database import.
+
 ## Verified travel/Other online checkpoint —2026-12-03
 
 Runtime c5ec8a289094cbe418f9bb6a651949f6759ab858 passed baseline/final npm test, final complete npm run test:browser and exact-head CI115 (46957248042). The179 focused checks include28 full original-Lua oracle cases. Productiond7e6c4fa updates the owner-authorized https://bbtk-web.pages.dev/; all23 public file hashes match. Actual-host179 focused checks plus save1 reload, mobile portrait bounds, animation/HM UI and offline reload passed with zero page errors. See generated/travel-guards-validation-036.json and TRAVEL-GUARDS-036.md. Source remains read-only; no new asset/database import, main merge, tag or version bump. Original missing source/placement/unlock/frame limitations remain, without a100% parity claim.

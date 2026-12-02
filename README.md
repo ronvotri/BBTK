@@ -347,3 +347,5 @@ Online test: runtime `ca0c802` / CI113 PASS is deployed at https://bbtk-web.page
 Original travel/Other gate restoration and its source/testing boundaries: `docs/TRAVEL-GUARDS-036.md`.
 
 Latest online test: `c5ec8a2`, CI115 PASS, Productiond7e6c4fa. Original travel/Other guards passed179 focused checks (28 full-Lua oracle cases), full local/browser tests and actual-host offline/save checks. Main stays unmerged.
+
+Original NPC callback/Gym AFK restoration and offline adapter limits: `docs/NPC-EVENTS-036.md`.

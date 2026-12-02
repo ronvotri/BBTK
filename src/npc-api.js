@@ -67,7 +67,7 @@
    doSendMagicEffect:(p,id)=>{world.nativeEffect(id,p);return true;},doChangeBall:()=>true,doRemoveMoves:()=>true,
    doChangeItem:()=>true,getConfigInfo:name=>name==='maximumDoorLevel'?50000:null,getCreatureCondition:()=>false,
    getPlayerGroupId:()=>1,getPlayerGUID:()=>1,isPlayer:id=>id===1,isMonster:id=>id===3,isNpc:id=>id===2,isPremium:()=>true,
-   addEvent:(fn,delay,...args)=>{if(!fn?.__luaCallback)return false;world.luaEvents=world.luaEvents||[];if(world.luaEvents.length>=100)throw Error('Quá nhiều sự kiện hội thoại.');world.luaEvents.push({session,ref:fn.__luaCallback,args,at:world.clock+cap(Number(delay)||0,0,120000)});return true;},
+   addEvent:(fn,delay,...args)=>{if(!fn?.__luaCallback)return false;world.luaEvents=world.luaEvents||[];if(world.luaEvents.length>=100){session.releaseCallback(fn.__luaCallback);throw Error('Quá nhiều sự kiện hội thoại.');}const battle=['gym.lua','helix.lua','shiko.lua'].includes(session.npc.script)?world.gymBattle:null;world.luaEvents.push({session,ref:fn.__luaCallback,args,at:world.clock+cap(Number(delay)||0,0,120000),battle});return true;},
    doPlayerPopupFYI:(_,text)=>say(text),doPlayerSendCancel:(_,text)=>say(text),doPlayerSendDefaultCancel:(_,text)=>say(text),
    getNpcName:()=>session.npc.name,getNpcId:()=>2,getCreatureName:id=>id===2?session.npc.name:id===3?fullName(member()):'Bạn',
    stripVietnamese:text=>String(text).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D'),
@@ -78,5 +78,16 @@
   functions.doPlayerAddExp=functions.doPlayerAddExperience;return functions;
  };
  root.BBTKOriginalAPI.sourceGiftGender=sourceGiftGender;
- const tick=W.prototype.tick;W.prototype.tick=function(ms){tick.call(this,ms);if(this.luaEvents?.length){const ready=this.luaEvents.filter(e=>e.at<=this.clock);this.luaEvents=this.luaEvents.filter(e=>e.at>this.clock);for(const e of ready.slice(0,10))e.session.invokeCallback(e.ref,e.args);}};
+ W.prototype.cancelLuaEvents=function(predicate){let removed=0;this.luaEvents=(this.luaEvents||[]).filter(e=>{if(!predicate(e))return true;e.session.releaseCallback(e.ref);removed++;return false;});return removed;};
+ const tick=W.prototype.tick;W.prototype.tick=function(ms){
+  tick.call(this,ms);if(!this.luaEvents?.length)return;
+  // Retain excess due work: the old filter removed it before slice(0,10).
+  this.cancelLuaEvents(e=>e.battle&&e.battle!==this.gymBattle);
+  const watched=this.gymBattle&&this.luaEvents.some(e=>e.battle===this.gymBattle);
+  const ready=this.luaEvents.filter(e=>e.at<=this.clock).sort((a,b)=>a.at-b.at).slice(0,10),selected=new Set(ready);this.luaEvents=this.luaEvents.filter(e=>!selected.has(e));
+  for(const e of ready){if(e.battle&&e.battle!==this.gymBattle)e.session.releaseCallback(e.ref);else e.session.invokeCallback(e.ref,e.args);}
+  // Original AFK callbacks revoke storage40006; end the corresponding local bout.
+  if(watched&&this.gymBattle&&Number(this.storageValue(40006))<0){for(const w of this.wild)if(w.gym){w.alive=false;w.respawn=Infinity;}this.gymBattle=null;this._nextGym=false;if(this.target?.gym)this.cancelTarget();this.message('Trận đấu kết thúc vì quá thời gian gọi Pokémon.');}
+  this.cancelLuaEvents(e=>e.battle&&e.battle!==this.gymBattle);
+ };
 })(typeof globalThis!=='undefined'?globalThis:this);

@@ -149,7 +149,8 @@
    if(lauxlib.luaL_dostring(L,ls(source))!==lua.LUA_OK)throw Error(js(lua.lua_tostring(L,-1)));
    lua.lua_sethook(L,()=>lauxlib.luaL_error(L,ls('Hội thoại vượt giới hạn xử lý.')),lua.LUA_MASKCOUNT,200000);
   }
-  invokeCallback(ref,args){const {lua,lauxlib,to_jsstring:js}=root.fengari,L=this.L;lua.lua_rawgeti(L,lua.LUA_REGISTRYINDEX,ref);for(const arg of args)push(L,arg);if(lua.lua_pcall(L,args.length,0,0)!==lua.LUA_OK){this.world.message('Sự kiện NPC bị hủy: '+js(lua.lua_tostring(L,-1)));lua.lua_pop(L,1);}lauxlib.luaL_unref(L,lua.LUA_REGISTRYINDEX,ref);}
+  releaseCallback(ref){const {lua,lauxlib}=root.fengari;lauxlib.luaL_unref(this.L,lua.LUA_REGISTRYINDEX,ref);}
+  invokeCallback(ref,args){const {lua,to_jsstring:js}=root.fengari,L=this.L;try{lua.lua_rawgeti(L,lua.LUA_REGISTRYINDEX,ref);for(const arg of args)push(L,arg);if(lua.lua_pcall(L,args.length,0,0)!==lua.LUA_OK){this.world.message('Sự kiện NPC bị hủy: '+js(lua.lua_tostring(L,-1)));lua.lua_pop(L,1);}}finally{this.releaseCallback(ref);}}
   reject(error){this.failed=true;this.pendingTravel=null;this.world.message('Giao dịch bị hủy; tiền, vật phẩm và tiến trình được giữ nguyên.');return {ok:false,messages:['Giao dịch không thành công. Tiền và vật phẩm được giữ nguyên. Hãy đóng và mở lại cửa sổ.'],error:error.message};}
   async say(text){
    if(this.failed)return {ok:false,messages:['Hãy đóng và mở lại hội thoại để tiếp tục.'],error:'Session invalidated after unsupported operation'};
@@ -169,7 +170,7 @@
      if(conversion&&word.includes('yes')&&this.championQuote&&(world.team[world.active]!==this.championQuote.member||world.team[world.active]?.key!==this.championQuote.key))throw Error('Pokémon đã thay đổi; hãy hỏi lại giá.');
     }
    }catch(error){return this.reject(error);}
-   const fields=['story','team','coins','balls','player','active','summoned','transform','pet','path','_combatBanks'],snapshot=Object.fromEntries(fields.map(k=>[k,clone(k==='story'?world.storyState():world[k])])),seen=new Set(world.seen),wildLength=world.wild.length,previousTarget=world.target,previousGym=world.gymBattle;
+   const eventCheckpoint=new Set(world.luaEvents||[]),fields=['story','team','coins','balls','player','active','summoned','transform','pet','path','_combatBanks'],snapshot=Object.fromEntries(fields.map(k=>[k,clone(k==='story'?world.storyState():world[k])])),seen=new Set(world.seen),wildLength=world.wild.length,previousTarget=world.target,previousGym=world.gymBattle;
    const {lua,to_luastring:ls,to_jsstring:js}=root.fengari,L=this.L;
    try{
     lua.lua_getglobal(L,ls('onCreatureSay'));lua.lua_pushinteger(L,1);lua.lua_pushinteger(L,1);lua.lua_pushstring(L,ls(text.slice(0,200)));
@@ -181,7 +182,7 @@
     }
     if(this.pendingTravel){if(this.npc.script==='roa.lua'){if(world.coins<200)throw Error('Chưa đủ 200 xu đi thuyền.');world.coins-=200;}const p=this.pendingTravel;if(!await world.data.world.travel(p.x,p.y,p.z)||world.data.content&&!world.canWalk(p.x,p.y,p.z))throw Error('Điểm đến không hợp lệ trong map gốc.');Object.assign(world.player,p);world.cancelTarget();world.path=[];world.placePet();}
     return {ok:true,messages:this.messages};
-   }catch(error){for(const k of fields)world[k]=snapshot[k];world.seen=seen;world.wild.length=wildLength;world.target=previousTarget;world.gymBattle=previousGym;return this.reject(error);}
+   }catch(error){world.cancelLuaEvents?.(e=>e.session===this&&!eventCheckpoint.has(e));for(const k of fields)world[k]=snapshot[k];world.seen=seen;world.wild.length=wildLength;world.target=previousTarget;world.gymBattle=previousGym;return this.reject(error);}
   }
  }
  root.BBTKStory={Session};if(typeof module!=='undefined')module.exports=root.BBTKStory;
