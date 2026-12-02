@@ -1,4 +1,8 @@
 # BBTK — Codex continuation plan (owner handoff, 2026-12-01)
+## NPC transaction follow-up — unreleased0.1.36
+
+Parent9cb1e7f passed CI98, deploy skipped. See [NPC-TRANSACTIONS-036.md](NPC-TRANSACTIONS-036.md). Reproduced and repaired Snowy exact-funds refusal, remote original-NPC transactions, Helix stale-member confirmation and Master Ball name typo; remove obsolete campaign-unplayable journal warning. Source prices, boost/lock gates, rewards, catch rules and save1 retained. Full npm test and npm run test:browser passed locally (headless Edge), including61 real NPC transaction checks and preflight actor identity. Controlled0.1.30 save/SW upgrade and reload passed. Follow-up CI pending push. Keep PR15 draft; no main merge/version bump/deploy without owner approval.
+
 ## Local Codex continuation — 2026-12-02
 
 Read [LOCAL-SOURCE-036.md](LOCAL-SOURCE-036.md) with the authoritative Cloud handoff. Parent53521f0 passed CI97; local full baseline/Flash128-source tests passed. Original OTBM scan confirms no item UID/AID55003; no replacement placement invented.14 client/global-event source files recovered, four shader registrations/two Rainbow bindings now validated by the build.24 outfit gates remain locked; exact52 level/13 stone Kanto evolution boundary tests added with no rule changes. This follow-up needs its own CI. Main/version0.1.35 and draft PR15 release gate remain unchanged; no merge/deploy authorization.

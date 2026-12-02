@@ -41,6 +41,6 @@ renderCompactHUD=function(){
  $('bagInfo').textContent=`${world.balls} Pokéball · ${world.coins} xu`;
  if(mobileMenuOpen&&currentPanel==='journey'){
   const state=$('originalProgress')||document.createElement('p');state.id='originalProgress';state.className='storyProgress';state.textContent=D.content?'Tiếp tục nghiên cứu cùng Eltie và Shiko, thử sức với các thủ lĩnh và khám phá những vùng đất mới.':'Tiến trình gốc: '+(D.originalQuests||[]).flatMap(q=>q.missions.map(m=>m.name+' ['+world.storageValue(Number(m.storageid))+']')).join(' · ');$('worldJournal').append(state);
-  const missing=$('originalMissing')||document.createElement('p');missing.id='originalMissing';missing.className='muted';missing.textContent='Bộ gốc chưa có NPC/script cho Elite Four và Athena. Các mục đó được giữ làm tham chiếu, chưa phải nhiệm vụ chơi được.';$('worldJournal').append(missing);
+  if(D.content)$('originalMissing')?.remove();else{const missing=$('originalMissing')||document.createElement('p');missing.id='originalMissing';missing.className='muted';missing.textContent='Các thử thách mở theo tiến trình nhiệm vụ.';$('worldJournal').append(missing);}
  }
 };

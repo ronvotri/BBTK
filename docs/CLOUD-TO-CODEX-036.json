@@ -15,7 +15,7 @@
     "saveVersion": 1,
     "storageKey": "pokebbtk-standalone-v001",
     "latestFlashParent": "767138e8094ad4ade4b8b67e1d214b60e1f94b1b",
-    "ci": "Parent53521f09 CI97 success; local source-registration follow-up requires its own CI"
+    "ci": "Parent9cb1e7f CI98 success; NPC transaction follow-up needs its own CI"
   },
   "verified": {
     "full": {
@@ -56,6 +56,13 @@
       "ci": 97,
       "runId": 46868134825,
       "result": "success"
+    },
+    "localSource": {
+      "sha": "9cb1e7fb604c72f417d12c2755d70675763dc116",
+      "ci": 98,
+      "runId": 46871174384,
+      "result": "success",
+      "deploy": "skipped"
     }
   },
   "blockers": [
@@ -104,6 +111,26 @@
         "reload": true
       },
       "ci": "pending after push"
+    }
+  },
+  "npcFollowup": {
+    "document": "docs/NPC-TRANSACTIONS-036.md",
+    "scope": [
+      "Snowy exact-balance prices",
+      "original NPC distance/floor validity",
+      "Helix stale-member quote and Master Ball typo",
+      "obsolete journal warning"
+    ],
+    "releaseAuthorized": false,
+    "status": "local full verification passed; own CI pending push",
+    "verification": {
+      "npmTest": "pass",
+      "browser": "pass, headless Edge",
+      "transactionAssertions": 61,
+      "preflightActorIdentity": "pass, five remote refusals",
+      "historicalSave": "controlled0.1.30 JSON/reload and optional local SW upgrade passed",
+      "ci": "pending after push",
+      "physicalDevice": false
     }
   }
 }
