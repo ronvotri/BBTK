@@ -17,7 +17,7 @@ for item in items:
   attrs={a.get('key'):a.get('value') for a in item};decays[item.get('id')]={'to':int(attrs['decayTo']),'ms':int(attrs['duration'])*1000}
 assert decays=={'6594':{'to':670,'ms':30000},'6598':{'to':6594,'ms':10000}}
 entries={};images={};previews=[]
-for sid in sorted({670,6594,6598,*pairs,*pairs.values()}):
+for sid in sorted({194,670,6594,6598,*pairs,*pairs.values()}):
  cid=ns['ids'][sid];t=ns['things'][0][cid];w,h=t['w']*32,t['h']*32;sheets=[];layerHashes=[];composite=Image.new('RGBA',(w,h))
  for layer in range(t['layers']):
   sheet=Image.new('RGBA',(w*t['frames']*t['px'],h*t['py']*t['pz']))

@@ -40,12 +40,12 @@
   },
   "payload": {
     "file": "movement.json.gz.b64",
-    "bytes": 80872,
-    "sha256": "c0725c2ba49288f3d0657faa97109368f26ccc5176c81de24195d331665c6a8f"
+    "bytes": 86268,
+    "sha256": "7ce30ea552038db4e8faefdec117172d86043fe4499e7e3f060e99a686e3b6dd"
   },
   "preview": {
     "file": "preview.png",
-    "sha256": "ab554a671197121b0ee27a42adb5df6124db4a9283fb88d188cd06b7dc606bf2"
+    "sha256": "416a7b4e27d69e22c3750290ce2b7196037f2f6671e423e7f3319bb3a408bc20"
   },
   "sourceUnchanged": true,
   "rules": {
