@@ -15,7 +15,7 @@
     "saveVersion": 1,
     "storageKey": "pokebbtk-standalone-v001",
     "latestFlashParent": "767138e8094ad4ade4b8b67e1d214b60e1f94b1b",
-    "ci": "verify actual handoff head; Flash priority pending"
+    "ci": "Parent53521f09 CI97 success; local source-registration follow-up requires its own CI"
   },
   "verified": {
     "full": {
@@ -50,19 +50,60 @@
         "loggedChunkErrors": 0
       },
       "limits": "headless mobile viewport, controlled relocation/combat, logged peaks only"
+    },
+    "handoff": {
+      "sha": "53521f09dde4329081b7296fb3419a602dcf29cf",
+      "ci": 97,
+      "runId": 46868134825,
+      "result": "success"
     }
   },
   "blockers": [
-    "Flash priority new head full CI pending",
-    "Venom UID/AID 55003 absent exported map",
-    "24 quest wardrobe unlock routes unverified",
-    "remaining source NPC/monster/form/coordinate gaps",
-    "original engine world time and shader bindings not archived",
-    "physical device and historical save verification"
+    "Venom UID/AID55003 absent in original OTBM, not only export",
+    "24 quest wardrobe legitimate unlock routes unverified",
+    "remaining source NPC/monster/form/coordinate gaps; Hitmontop outside Kanto scope",
+    "original C++ world-time/light engine and shader entitlement unavailable; client registration recovered",
+    "physical-device verification and this follow-up own CI pending"
   ],
   "release": {
     "merge": false,
     "deploy": false,
     "ownerApprovalRequired": true
+  },
+  "localFollowup": {
+    "sourceDocument": "docs/LOCAL-SOURCE-036.md",
+    "mapEvidence": "assets/local-source-036/evidence.json",
+    "originalMapVenomUidAid55003": false,
+    "shaderProgramsRegistered": [
+      "map_default",
+      "map_rainbow",
+      "outfit_default",
+      "outfit_rainbow"
+    ],
+    "originalEngineSourceFound": false,
+    "physicalDeviceTested": false,
+    "releaseAuthorized": false,
+    "verification": {
+      "npmCi": "pass",
+      "npmTest": "pass",
+      "browser": "pass, headless Edge",
+      "sourceEvolutionBranches": {
+        "level": 52,
+        "stone": 13
+      },
+      "historicalSave": "0.1.30 synthetic JSON import/reload + optional local SW update passed on candidate (package remains0.1.35)",
+      "enduranceSmoke": {
+        "actualRealMs": 60005,
+        "gameClockMs": 55455.1,
+        "frames": 12460,
+        "moves": 6,
+        "casts": 3,
+        "damage": 122,
+        "regions": 3,
+        "samples": 12,
+        "reload": true
+      },
+      "ci": "pending after push"
+    }
   }
 }

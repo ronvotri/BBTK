@@ -40,3 +40,7 @@ No direct numeric storage setter for these 24 gates found in the inspected Lua u
 `npm test` runs `tools/audit-wardrobe-unlocks.cjs`: validates archive hashes, original XML and both source shop tables, matches runtime wardrobe metadata, inventories lexical candidates (including dynamic storage expressions), emits `test-results/wardrobe-unlock-audit.json`. Runtime regression verifies all 24 cannot be purchased or worn without source entitlement. Source gaps must remain locked; no fabricated unlock, free grant, shop entry, new NPC or map coordinate. No save schema change.
 
 Local follow-up: compare the actual `D:/3rd bbtk lvl/data/world/poke.otbm` read-only with the exporter; inspect omitted source scripts, original quest registrations, NPC XML and any legitimate dynamic outfit grants. Do not publish private configuration or player/account data. CI #78 failed because map UID 55003 is absent; see QUEST-RETURN-036.md. The next CI is pending and this audit does not certify 24 obtainable outfits or production deploy.
+
+## Local source follow-up
+
+Local data/mods scan covers1146 Lua/XML files with setter candidates preserved; no direct numeric setter for the24 quest gates found. Alias/dynamic/engine uncertainty remains, so no new entitlement is granted. See LOCAL-SOURCE-036.md for exact evidence and limitations.

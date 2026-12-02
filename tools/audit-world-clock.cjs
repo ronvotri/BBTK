@@ -63,6 +63,8 @@ for(const [file,e]of Object.entries(rawSpells)){
 }
 for(const [file,text]of Object.entries(content.scripts))if(typeof text==='string')add('packed-gameplay',file.startsWith('data/')?file:'data/'+file,text,sha(Buffer.from(text)));
 for(const [file,text]of Object.entries(npcScripts))if(typeof text==='string')add('packed-npc','data/npc/scripts/'+file,text,sha(Buffer.from(text)));
+const localEvidence=require('./local-source-036.cjs').read(root);
+for(const [file,e]of Object.entries(localEvidence.files)){const bytes=Buffer.from(e.rawBase64,'base64');add('local-source-036',file,bytes.toString('latin1'),e.sha256);}
 const hits=docs.flatMap(d=>d.hits.map(h=>({origin:d.origin,path:d.path,sha256:d.sha256,...h})));
 const direct=hits.filter(h=>h.symbols.length);
 assert(direct.some(h=>h.origin==='original-library'&&h.symbols.includes('getWorldTime')),'known world time API missing');
@@ -84,9 +86,9 @@ for(const h of hits.filter(h=>!h.symbols.length).slice(0,30))console.log('WORLD 
 console.log('PASS source clock lexical inventory; no gameplay/day-night gating changes');
 
 const shaderHits=docs.flatMap(d=>d.shaderHits.map(h=>({origin:d.origin,path:d.path,sha256:d.sha256,...h})));
-const clientPaths=Object.keys(rawLibrary).filter(p=>/^OTClient\//i.test(p)).sort();
+const clientPaths=[...new Set([...Object.keys(rawLibrary),...Object.keys(localEvidence.files)].filter(p=>/^OTClient\//i.test(p)))].sort();
 const clientModuleSources=clientPaths.filter(p=>/\.(lua|otmod|otui|otml|cpp|c|h|hpp)$/i.test(p));
-const shaderReport={schema:1,scope:'Lexical inventory across all four verified source packs. Excludes GLSL definitions from activation candidates; comments and generic words may match. No proof of absence beyond these archives.',packs:report.packs,scannedRecords:docs.length,clientPaths,clientModuleSources,hits:shaderHits,confirmedBindings:[],runtimeChanged:false};
+const shaderReport={schema:1,scope:'Lexical inventory plus recovered local literal registration; no server entitlement or unarchived engine proof.',packs:report.packs,scannedRecords:docs.length,clientPaths,clientModuleSources,hits:shaderHits,confirmedBindings:require('./local-source-036.cjs').registration(root),runtimeChanged:false};
 fs.writeFileSync(path.join(dir,'shader-binding-source-audit.json'),JSON.stringify(shaderReport,null,2)+'\n');
 console.log('SHADER BINDING INVENTORY '+JSON.stringify({records:shaderReport.scannedRecords,clientPaths,clientModuleSources,candidateLines:shaderHits.length}));
 for(const h of shaderHits.slice(0,40))console.log('SHADER BINDING CANDIDATE '+JSON.stringify({...h,context:h.context.slice(0,1800)}));

@@ -1,4 +1,8 @@
 # BBTK web — checkpoint 0.1.35
+## Local Codex continuation — 2026-12-02
+
+Read [LOCAL-SOURCE-036.md](LOCAL-SOURCE-036.md) with the authoritative Cloud handoff. Parent53521f0 passed CI97; local full baseline/Flash128-source tests passed. Original OTBM scan confirms no item UID/AID55003; no replacement placement invented.14 client/global-event source files recovered, four shader registrations/two Rainbow bindings now validated by the build.24 outfit gates remain locked; exact52 level/13 stone Kanto evolution boundary tests added with no rule changes. This follow-up needs its own CI. Main/version0.1.35 and draft PR15 release gate remain unchanged; no merge/deploy authorization.
+
 
 ## Authoritative handoff — 2026-12-02
 

@@ -980,3 +980,14 @@ const out=path.resolve(__dirname,'../dist'),ctx={};vm.createContext(ctx);vm.runI
   }
   console.log('PASS ranged batch: source Solar Beam, Hydropump, Focus Blast, beam geometry and two-hit projectile logic');
  }
+// All source Kanto level/stone boundaries, not only the starter examples.
+{
+ let levelCount=0,stoneCount=0;
+ for(const [key,rule] of Object.entries(content.evolution.level)){
+  const w=fixture(key);assert(w.catalog[key]&&w.catalog[key].id<=151);assert(w.catalog[rule.evolution]&&w.catalog[rule.evolution].id<=151);w.team[0].level=rule.level-1;w.addItem(13097,1);assert(!w.evolveMember(13097),key+' below source level');assert.equal(w.team[0].key,key);assert.equal(w.itemCount(13097),1);w.team[0].level=rule.level;assert(w.evolveMember(13097),key+' at exact source level');assert.equal(w.team[0].key,rule.evolution);assert.equal(w.itemCount(13097),1,'Source evolution book is reusable');const restored=fixture(rule.evolution,JSON.parse(JSON.stringify(w.save())));assert.equal(restored.team[0].key,rule.evolution);levelCount++;
+ }
+ for(const [key,rule] of Object.entries(content.evolution.stone)){
+  const w=fixture(key);assert(w.catalog[key]&&w.catalog[key].id<=151);assert(w.catalog[rule.evolution]&&w.catalog[rule.evolution].id<=151);assert(!w.evolveMember(rule.item1),key+' missing source stone');assert.equal(w.team[0].key,key);const items=[[rule.item1,rule.count],[rule.item2,rule.count2]].filter(([id,n])=>id>0&&n>0);for(const [id,n] of items)w.addItem(id,n);assert(w.evolveMember(rule.item1),key+' exact source stone count');assert.equal(w.team[0].key,rule.evolution);for(const [id] of items)assert.equal(w.itemCount(id),0,'Consume exact source cost');stoneCount++;
+ }
+ console.log('PASS exhaustive source Kanto evolution level/stone gates, unchanged costs and level-save reload '+JSON.stringify({levelCount,stoneCount}));
+}
