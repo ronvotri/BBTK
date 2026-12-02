@@ -2,10 +2,10 @@
   "schema": 1,
   "scope": "Source reference only. Not arbitrary Lua execution or gameplay parity. Explicit whitelist data/spells/scripts/**/*.lua and data/spells/spells.xml.",
   "pack": {
-    "file": "spells.b91e02f02653.json.gz.b64",
-    "bytes": 58208,
-    "sha256": "b91e02f02653da1aef052d13fb56d1be13a83b398d9aa2ed56393ec45159db6c",
-    "decodedSha256": "f74699c9f139f9ba94742a3fe492a7c4335157ddf42802208ba6eedccf5b1483"
+    "file": "spells.100f70da904e.json.gz.b64",
+    "bytes": 132964,
+    "sha256": "100f70da904e0b7bc68a4c6c1476f3971af32e012abf207b18763e25c0d21662",
+    "decodedSha256": "fec568ac5436bb23494894f1a9bbf4bf43c555d8c9759c8ff648223439c7028b"
   },
   "sourceRegistry": {
     "path": "data/spells/spells.xml",
