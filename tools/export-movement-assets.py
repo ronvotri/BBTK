@@ -3,7 +3,7 @@ from pathlib import Path
 import sys,json,re,hashlib,base64,gzip,struct,xml.etree.ElementTree as ET
 from PIL import Image
 R=Path(__file__).resolve().parents[1];G=Path(sys.argv[1]).resolve();sha=lambda b:hashlib.sha256(b).hexdigest()
-paths=['OTClient/data/things/854/tibia.dat','OTClient/data/things/854/tibia.spr','data/items/items.otb','data/items/items.xml','data/movements/movements.xml','data/movements/scripts/snow.lua','data/movements/scripts/tiles.lua','data/movements/scripts/valley.lua','data/npc/scripts/heal.lua','data/talkactions/scripts/teleport.lua','data/lib/area function.lua','data/XML/vocations.xml','data/actions/scripts/tool/fishing.lua','data/movements/scripts/closingdoor.lua']
+paths=['OTClient/data/things/854/tibia.dat','OTClient/data/things/854/tibia.spr','data/items/items.otb','data/items/items.xml','data/movements/movements.xml','data/movements/scripts/snow.lua','data/movements/scripts/tiles.lua','data/movements/scripts/valley.lua','data/npc/scripts/heal.lua','data/talkactions/scripts/teleport.lua','data/lib/area function.lua','data/XML/vocations.xml','data/actions/scripts/tool/fishing.lua','data/movements/scripts/closingdoor.lua','data/lib/000-constant.lua']
 raw={p:(G/p).read_bytes() for p in paths};source={p:{'bytes':len(b),'sha256':sha(b)} for p,b in raw.items()}
 reader=R/'tools/export-world.py';ns={'__file__':str(reader),'__name__':'movement_asset_reader'};sys.argv=[str(reader),str(G)]
 exec(compile(reader.read_text(encoding='utf-8').split('\nconstants=')[0],str(reader),'exec'),ns)
@@ -39,7 +39,13 @@ x,y,z,rows,cols=map(int,center.groups());townManifest=json.loads((R/'assets/map-
 teleport={'townIds':townManifest['teleport']['townIds'],'aliases':aliases,'blockedCenter':[x,y,z],'blockedRadius':[cols,rows],'effect':177}
 closing={n.get('itemid'):int(n.get('itemid'))-1 for n in ET.fromstring(raw['data/movements/movements.xml']) if n.get('type')=='StepOut' and n.get('value')=='closingdoor.lua'};assert len(closing)>=8
 fishing=texts['data/actions/scripts/tool/fishing.lua'];fishPools={rod:re.findall(r"\[\d+\]='([^']+)'",body) for rod,body in re.findall(r'\[(130\d+)\]\s*=\s*\{([^}]+)\}',fishing)};assert sorted(map(len,fishPools.values()))==[3,10,15,18];assert 'math.abs(getPokeLevel(getCreatureSummons(cid)[1])+math.random(-5, 5))' in fishing
-rules={'closingDoors':closing,'fishing':{'pools':fishPools,'levelOffset':[-5,5],'effect':166},'teleport':teleport,'healTowns':towns,'valley':{'itemId':194,'effect':177,'destinations':portals},'snow':{'steps':{'670':6594,'6594':6598},'decays':decays},'pressure':{str(k):v for k,v in pairs.items()}}
+levelDoors={}
+for item in items:
+ for a in item:
+  if a.get('key')=='levelDoor':levelDoors[item.get('id')]=int(a.get('value'))
+special=re.search(r'^specialDoors\s*=\s*\{([^}]+)\}',texts['data/lib/000-constant.lua'],re.M);assert special
+specialDoors=list(map(int,re.findall(r'\d+',special[1])))
+rules={'levelDoors':levelDoors,'specialDoors':specialDoors,'closingDoors':closing,'fishing':{'pools':fishPools,'levelOffset':[-5,5],'effect':166},'teleport':teleport,'healTowns':towns,'valley':{'itemId':194,'effect':177,'destinations':portals},'snow':{'steps':{'670':6594,'6594':6598},'decays':decays},'pressure':{str(k):v for k,v in pairs.items()}}
 payload={'schema':1,'entries':entries,'images':images,'rules':rules};out=R/'assets/source-movements-036';out.mkdir(parents=True,exist_ok=True)
 encoded=base64.b64encode(gzip.compress(json.dumps(payload,ensure_ascii=False,separators=(',',':')).encode(),mtime=0));(out/'movement.json.gz.b64').write_bytes(encoded)
 preview=Image.new('RGBA',(len(previews)*64,64),(238,238,238,255))
