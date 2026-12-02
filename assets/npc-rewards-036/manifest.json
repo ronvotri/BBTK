@@ -25,12 +25,16 @@
     "data/npc/scripts/time maker.lua": {
       "bytes": 9989,
       "sha256": "1cb8bcc7746671374566b450fbf72e624232cc786da9ba9f4dd0e0b7d0b60d2a"
+    },
+    "data/npc/scripts/hugh.lua": {
+      "bytes": 3489,
+      "sha256": "9e537b7808adb75094f416fbadd51d03b8e32feac456a4ac31fded03a6f6fd01"
     }
   },
   "payload": {
     "file": "rewards.json",
-    "bytes": 2295,
-    "sha256": "2c87ba6486e7a7fa102783d19987a0f55f8f799330c099e232864d683892aa9a"
+    "bytes": 3445,
+    "sha256": "16c8b8f2b5fde21f3751be34a463c3c0996de66ce85648472ca04de400e7c442"
   },
   "sprite": {
     "serverId": 13106,
