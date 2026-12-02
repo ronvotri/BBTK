@@ -6,7 +6,7 @@
  W.prototype.sourceContext=function(caster=this.pet,primary=this.target){return {caster,primary,companion:caster===this.pet,pet:this.pet,member:this.team[this.active],form:this.form().key,origin:copy(caster),gym:this.gymBattle,arena:!!this.storyState().arena?.active,auto:caster===this.pet&&!!this.autoAttack,targetGym:!!primary?.gym,targetArena:!!primary?.arena,targetCampaign:!!primary?.campaign,range:8};};
  W.prototype.sourceIdentityValid=function(c){return this.summoned&&this.pet===c.pet&&this.team[this.active]===c.member&&c.member.hp>0&&this.form().key===c.form&&this.player.z===c.origin.z&&c.caster.z===c.origin.z&&!this.travelState()&&(c.companion||c.caster.alive&&this.wild.includes(c.caster));};
  W.prototype.sourceJob=function(caster,delay,run,primary=this.target){const context=this.sourceContext(caster,primary);if(!this.timedMoveValid(context))return false;this._sourceJobs=this._sourceJobs||[];if(this._sourceJobs.length>=256)return false;this._sourceJobs.push({context,at:this.clock+delay,run});return true;};
- W.prototype.sourcePose=function(caster,look,seconds){if(!look||!this.data.nativeWorld?.outfits[look]&&!this.data.content?.outfits[look])return false;this._sourcePoses=this._sourcePoses||new Map();if(this._sourcePoses.size>=96&&!this._sourcePoses.has(caster)){for(const [actor,p]of this._sourcePoses)if(p.until<=this.clock||!this.sourceIdentityValid(p.context))this._sourcePoses.delete(actor);if(this._sourcePoses.size>=96)this._sourcePoses.delete([...this._sourcePoses.keys()].find(a=>a!==this.pet));}this._sourcePoses.set(caster,{context:this.sourceContext(caster),look,until:this.clock+seconds*1000});return true;};
+ W.prototype.sourcePose=function(caster,look,seconds){if(!look||!this.data.nativeWorld?.outfits[look]&&!this.data.content?.outfits[look]&&!this.data.appearance?.entries[look])return false;this._sourcePoses=this._sourcePoses||new Map();if(this._sourcePoses.size>=96&&!this._sourcePoses.has(caster)){for(const [actor,p]of this._sourcePoses)if(p.until<=this.clock||!this.sourceIdentityValid(p.context))this._sourcePoses.delete(actor);if(this._sourcePoses.size>=96)this._sourcePoses.delete([...this._sourcePoses.keys()].find(a=>a!==this.pet));}this._sourcePoses.set(caster,{context:this.sourceContext(caster),look,until:this.clock+seconds*1000});return true;};
  const outfit=W.prototype.sourceVisualOutfit;
  W.prototype.sourceVisualOutfit=function(actor){const p=this._sourcePoses?.get(actor);if(p){if(p.until>this.clock&&this.sourceIdentityValid(p.context))return p.look;this._sourcePoses.delete(actor);}return outfit.call(this,actor);};
  W.prototype.sourceStatuses=function(move,actor,caster=this.pet,force=false){
@@ -38,7 +38,7 @@
  const targetPulse=W.prototype.runTargetPulse;W.prototype.runTargetPulse=function(e,p){const s=spec(e.move),name=norm(e.move.move);if(p.kind==='hit'&&this.targetSequenceValid(e)&&typeof s.projectile==='number'){
   if(['thunderbolt','rockslide'].includes(name)){const pos=copy(e.primary),sky={x:pos.x-10,y:pos.y-10,z:pos.z};this.nativeProjectile?.(s.projectile,e.caster,sky,e);this.nativeProjectile?.(s.projectile,sky,pos,e,this.clock+200);}
   else if(name==='hijumpkick'){const spots=[];for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++){const pos={x:e.primary.x+x,y:e.primary.y+y,z:e.primary.z};if((x||y)&&this.canWalk(pos.x,pos.y,pos.z,e.caster)&&!this.occupiedNpc(pos.x,pos.y,pos.z)&&!this.safe(pos)&&this.lineOfSight(pos,e.primary))spots.push(pos);}if(spots.length)this.nativeProjectile?.(21,spots[roll(this,spots.length)],e.primary,e);this._sourceInvisible=this._sourceInvisible||new WeakMap();this._sourceInvisible.set(e.caster,this.clock+50);}
-  else if(['razorleaf','magicalleaf','boneslash','bonemerang','swift','iciclespear','psypulse','bubblebeam'].includes(name)||name==='furyattack'&&p.delay>0)this.nativeProjectile?.(s.projectile,e.caster,e.primary,e);
+  else if(['bonerush','razorleaf','magicalleaf','boneslash','bonemerang','swift','iciclespear','psypulse','bubblebeam'].includes(name)||name==='furyattack'&&p.delay>0)this.nativeProjectile?.(s.projectile,e.caster,e.primary,e);
  }return targetPulse.call(this,e,p);};
  const timedStart=W.prototype.startTimedMove;W.prototype.startTimedMove=function(move,caster,target){if(norm(move.move)==='firetornado'&&!move._sourceBurnRolled){const s=spec(move);move={...move,_sourceBurnRolled:true,_sourceSpec:{...s,hitStatuses:this.random()<.5?(s.hitStatuses||[]).map(e=>({...e,chance:1})):[]}};}const ok=timedStart.call(this,move,caster,target),s=spec(move);if(ok&&s?.timed?.pattern==='twister'){const context=this.sourceContext(caster,target),dir=B.facingFor(caster,target);for(const [dx,dy]of root.BBTKContent.areaOffsets(B.twisterArt,true,dir))for(const [id,delay]of [[8,0],[3,100]])this.nativeProjectile?.(id,caster,{x:caster.x+dx,y:caster.y+dy,z:caster.z},context,this.clock+delay);}if(ok&&s?.sourceInvisible){this._sourceInvisible=this._sourceInvisible||new WeakMap();this._sourceInvisible.set(caster,this.clock+s.sourceInvisible);}return ok;};
  const poseRules={jumpkick:{seconds:.5,looks:{hitmonlee:301,elitehitmonlee:527}},hurricane:{seconds:1.1,look:889},rollout:{seconds:1.1,looks:{golem:288,shinygolem:746,electrode:286,voltorb:287,shinyelectrode:513,shinyvoltorb:514,sandslash:285,sandshrew:284,shinysandslash:783,shinysandshrew:887,omastar:935}},irondefenses:{seconds:5,looks:{steelix:761}}};
@@ -63,6 +63,18 @@
  const sleepTalk=[['dark',132,6],['fighting',152,9.5],['normal',154,6],['normal',154,11],['normal',122,5],['normal',152,10]];
  W.prototype.performSourceSpecial=function(move,caster,target){
   const s=spec(move),own=caster===this.pet;if(!s?.special)return false;
+  if(s.special==='boneRush'){
+   const count=2+roll(this,4),plan={single:true,sourceElement:'ground',projectile:5,sequence:Array.from({length:count},(_,i)=>({delay:i*300,effect:155,weight:4,kind:'hit'}))};
+   return this.executeSourcePlan(move,caster,target,plan);
+  }
+  if(s.special==='teamSlice'){
+   const group=this._sourceClones,ready=group&&group.context.caster===caster&&group.until>this.clock&&this.timedMoveValid(group.context)&&group.clones.filter(c=>c.hp>0).length>=2;
+   if(!ready){if(own)this.message('Team Slice cần ít nhất hai bản sao từ Shredder Team.');return true;}
+   const context=this.sourceContext(caster,target);if(!target||!this.stormTargetValid(context,target,caster))return false;
+   const from=copy(caster),to=copy(target);this.nativeProjectile?.(18,from,to,context);this.nativeProjectile?.(18,to,from,context,this.clock+300);
+   this.sequenceEffect(128,caster);this._sourceInvisible=this._sourceInvisible||new WeakMap();this._sourceInvisible.set(caster,this.clock+100);this.sourcePose(caster,383,.2);
+   return this.executeSourcePlan(move,caster,target,{single:true,target:22,sourceElement:'bug'});
+  }
   if(s.special==='hands'){
    const elite=norm(this.sourceCasterName(caster))==='elitehitmonchan',looks=elite?[486,780,782,781,779]:[38,775,778,777,776],old=this.sourceVisualOutfit(caster)||looks[0],index=(looks.indexOf(old)+1+looks.length)%looks.length;this.sourcePose(caster,looks[index],Infinity);const effect=[null,163,169,125,113][index];if(effect!==null)this.sequenceEffect(effect,caster);this.sourceJob(caster,100,()=>this.sequenceEffect(152,caster),target);return true;
   }

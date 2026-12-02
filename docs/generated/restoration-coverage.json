@@ -1,0 +1,57 @@
+{
+  "version": "0.1.35",
+  "scope": "Artifact coverage, not certification of all original quests or server behavior.",
+  "wardrobe": {
+    "pairs": 44,
+    "newBaseLooks": 50,
+    "maskLooks": 100,
+    "exportedLooks": 102,
+    "totalReferencedLooks": 523,
+    "addonLooks": 0
+  },
+  "spells": {
+    "archived": 283,
+    "registered": 283,
+    "missingRegistered": 0,
+    "externalActiveAdapters": [
+      "silver wind",
+      "bone rush",
+      "team slice"
+    ],
+    "arbitraryLuaExecution": false
+  },
+  "remaining": [
+    {
+      "group": "quests/content",
+      "status": "185 original monster XML remain unregistered; missing source stats/NPC links and broken coordinates must not be invented."
+    },
+    {
+      "group": "wardrobe unlocks",
+      "status": "24 XML quest-gated pairs have no price in either clothing shop; keep source storage gates. Their unlock routes are not certified."
+    },
+    {
+      "group": "timing/graphics",
+      "status": "Source 8.54 DAT lacks per-frame duration metadata. Compatibility frame timings retained. Lighting and nondefault shaders are not ported."
+    },
+    {
+      "group": "audio",
+      "status": "Only eight bot/chat alarm OGG files were found in source; no native combat soundtrack or cry recordings. These alarms are not substituted for skill sounds."
+    },
+    {
+      "group": "devices",
+      "status": "Headless browser coverage is not physical-phone verification."
+    }
+  ],
+  "referenceLibrary": {
+    "sprites": 61977,
+    "atlases": 61,
+    "datCategories": [
+      10171,
+      1078,
+      203,
+      37
+    ],
+    "additionalGameplaySourceFiles": 130,
+    "browserPayload": false
+  }
+}

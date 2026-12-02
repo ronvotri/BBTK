@@ -146,3 +146,7 @@ Este es un proyecto de fan sin ánimo de lucro.
 Fengari Web 0.1.4, MIT license, https://github.com/fengari-lua/fengari-web. Browser bundle and license are vendored under vendor/fengari. Original BBTK NPC scripts run against the local compatibility layer; server-only APIs are not implied to be fully implemented.
 
 - Màn hình chờ Bửu Bối Thần Kỳ: ảnh thay thế do chủ dự án Votri Valley cung cấp và duyệt ngày 01/12/2026; bản WebP tối ưu giữ nội dung, thay cho ảnh màn hình chờ đầu tiên.
+
+## Native appearance restoration
+
+Original BBTK DAT/SPR outfit bases and color masks remain credited to the source game. Native shader channel semantics come from the owner's OTClient outfit_default_fragment.frag. The 19×7 outfit palette is adapted from OTClient Outfit::getColor, Copyright (c) 2010-2020 OTClient, MIT: https://github.com/edubart/otclient/blob/master/src/client/outfit.cpp. Full notice is in vendor/otclient/LICENSE and the offline bundle's OTCLIENT-LICENSE.txt. This restores existing art; no addon frames are generated.

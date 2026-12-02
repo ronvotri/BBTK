@@ -7,7 +7,7 @@ const scope={};vm.createContext(scope);vm.runInContext(fs.readFileSync(path.reso
 const content=JSON.parse(zlib.gunzipSync(Buffer.from(fs.readFileSync(path.resolve(__dirname,'../assets/content.json.gz.b64'),'utf8'),'base64')));
 function trial(own,foe,level=30){
  const tiles={};for(let x=0;x<20;x++)for(let y=0;y<20;y++)tiles[key(x,y,7)]={walk:true,art:['0:106:0:0']};
- const D={species:JSON.parse(JSON.stringify(scope.D.species)),tiles,start:[10,10,7],spawns:[],npcs:[],images:{},itemCatalog:JSON.parse(fs.readFileSync(path.resolve(__dirname,'../assets/items.json'))),services:JSON.parse(fs.readFileSync(path.resolve(__dirname,'../assets/services.json'))),world:{pack:{transitions:{},loot:{},gymTeams:{}},around:async()=>{}}};BBTKContent.install(D,content);
+ const D={sourceSpells:require('../assets/source-external-spells.json').spells,species:JSON.parse(JSON.stringify(scope.D.species)),tiles,start:[10,10,7],spawns:[],npcs:[],images:{},itemCatalog:JSON.parse(fs.readFileSync(path.resolve(__dirname,'../assets/items.json'))),services:JSON.parse(fs.readFileSync(path.resolve(__dirname,'../assets/services.json'))),world:{pack:{transitions:{},loot:{},gymTeams:{}},around:async()=>{}}};BBTKContent.install(D,content);
  const w=new World(D);w.team[0].key=own;w.team[0].level=level;w.pet={x:12,y:10,z:7,dir:1};w.random=()=>.5;
  const enemy=w.spawnLocal(foe,level,{x:13,y:10,z:7},{peaceful:false});assert(enemy);enemy.wanderAt=Infinity;w.selectTarget(enemy.id);
  for(let ms=0;ms<60000&&enemy.alive&&w.team[0].hp>0;ms+=250){const slot=w.activeMoves().findIndex((m,i)=>m.lvl<=level&&w.cooldownLeft(i)<=0&&m.kind!=='support'&&m.kind!=='transform');if(slot>=0)w.cast(slot);w.tick(250);}

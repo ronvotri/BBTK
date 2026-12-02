@@ -64,3 +64,5 @@
 - Preserve source wild level ranges/respawn RNG, quote-aware mspawn peace-list parsing and first-tick passive classification. Source catch uses discrete ball.lua rolls/exclusions, retaining the documented active-companion level adapter and offline combat budgets. Keep source179-cell block additions and four verified original gym badges; do not invent eight.
 
 - Owner correction: selected target is a flattened ground ellipse under the Pokémon, thin pale-red translucent outline (17×6 world radius, 1px world stroke), not the former upright yellow circle. Draw it before the creature art.
+
+- Native wardrobe uses source XML ownership gates and four original mask channels. Do not grant quest-only outfits for free or invent addon frames; all88 wardrobe looks in this DAT have one Y pattern. Keep the large original-library/source-spells reference archives out of the browser payload/precache. Preserve original default trainer159 until an explicit outfit/sex choice.

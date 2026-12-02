@@ -1,5 +1,10 @@
 # Chuyển nguồn sang web — 0.1.0
 
+## Update 0.1.35
+
+See RESTORATION-035.md for44 native wardrobe pairs,100 color-mask looks,50 newly available base looks, three external source active spells and the283-script source archive. Native frames/addons/audio limits are explicit; old skill-pending counts below are historical.
+
+
 Nguồn chỉ đọc: `D:/3rd bbtk lvl`. Giữ nguyên thư mục gốc và client online. Kho GitHub BBTK là nguồn phát triển web; số liệu dưới đây lấy từ exporter và các bộ kiểm tra trong repo.
 
 | Nhóm | Đã chuyển / cách hoạt động |

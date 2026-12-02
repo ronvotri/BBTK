@@ -1,5 +1,10 @@
 # Native asset restoration — local Codex task
 
+## Update 0.1.35
+
+See RESTORATION-035.md for44 native wardrobe pairs,100 color-mask looks,50 newly available base looks, three external source active spells and the283-script source archive. Native frames/addons/audio limits are explicit; old skill-pending counts below are historical.
+
+
 ## Update0.1.33
 
 See [SOURCE-PARITY-033.md](SOURCE-PARITY-033.md) for the current265-rule/89-projectile binding inventory, native poses/walls, bounded helpers and explicit source/offline differences. Older pending counts below are historical. Six active/four passive and original assets remain; binding coverage is not whole-game parity or physical-phone certification.

@@ -1,4 +1,8 @@
-# Bửu Bối Thần Kỳ — Web offline 0.1.34
+# Bửu Bối Thần Kỳ — Web offline 0.1.35
+
+## Bản 0.1.35 — trang phục và nguồn chiêu còn thiếu
+
+Khôi phục đủ danh mục 44 bộ nam/nữ, lớp đổi màu tóc/áo/quần/giày lưu trong save, 50 native look còn thiếu và ba chiêu Silver Wind, Bone Rush, Team Slice từ thư mục spells gốc. Giữ khóa nhiệm vụ, không thêm addon/frame giả. Lưu tư liệu đủ 61.977 sprite gốc, toàn bộ chỉ mục DAT, 283 script chiêu và 130 file nguồn gameplay/shader bổ sung để tiếp tục trên Cloud; đây không phải thực thi toàn bộ Lua máy chủ. Phạm vi và các phần còn thiếu: [RESTORATION-035](docs/RESTORATION-035.md).
 
 ## Bản0.1.34 — trạng thái khi hồi sinh
 

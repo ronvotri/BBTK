@@ -1,5 +1,12 @@
 # BBTK — Codex continuation plan (owner handoff, 2026-12-01)
 
+## Current checkpoint 0.1.35
+
+Read RESTORATION-035.md before older plans. Native appearance assets are separately traceable on feature/native-appearance-assets. Full XML44 wardrobe pairs and genuine color masks are connected with source ownership gates. Three active fallbacks now use actual spells/scripts source; Transform remains custom. Archive assets/source-spells contains283 source files and registrations with original bytes. The next work is source-confirmed quest/unlock behavior and lighting/nondefault shader review; do not invent missing addon/swim frames, source stats or soundtrack. Preserve all34 invariants. Check35 own CI/deploy/live/save before release; prior34 main bef0a1a/CI75 including Wrangler/live/save were verified.
+
+
+Original source acquisition: assets/original-library has61977 original sprites in61 lossless atlases, complete DAT indices/attributes and130 additional gameplay/shader source files; assets/source-spells has283 spell files. All are source reference excluded from dist, with raw-byte/PNG checksums. Cloud can review source without D:. Read RESTORATION-035.md; acquisition is not a claim that every archived script has a working runtime adapter.
+
 ## Current lifecycle fix0.1.34
 
 Includes the full33 binding batch and thin pale-red ground target. A reproduced KO→respawn leak is fixed by clearing wild statuses/immunity at the actual core respawn boundary; no player/party save reset. New logic/browser tests exercise this lifecycle. Read SOURCE-PARITY-033.md for scope and explicit adapter limits. Both local34 logic and full browser suites passed. Check34 own CI/deploy/live/save verification;33 PR12/CI72, main CI/deploy73 including Wrangler, and fresh live33 boot were verified.
