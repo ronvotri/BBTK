@@ -4,6 +4,7 @@ import {gunzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import packLighting from './pack-lighting.cjs';
+import packShaders from './pack-shaders.cjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const read=name=>fs.readFileSync(path.join(root,name),'utf8').replace(/\r\n/g,'\n');
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -17,6 +18,7 @@ function unpack(name){
 const data=unpack('data'),world=unpack('world'),contentEncoded=read('assets/content.json.gz.b64').trim();
 const browserData=JSON.parse(data.bytes.toString('utf8').trim().replace(/^const GAME_DATA=/,'').replace(/;$/,''));browserData.sourceSpells=JSON.parse(read('assets/source-external-spells.json')).spells;browserData.sourceRules=JSON.parse(read('assets/source-rules.json'));browserData.services=JSON.parse(read('assets/services.json'));browserData.catchEffects=JSON.parse(read('assets/catch-effects.json'));browserData.itemCatalog=JSON.parse(read('assets/items.json'));browserData.fieldActions=JSON.parse(read('assets/field-actions.json'));Object.assign(browserData.images,browserData.fieldActions.images);for(const [k,v]of Object.entries(browserData.fieldActions.effects))browserData.catchEffects['field:'+k]=v;browserData.tiles={};browserData.spawns=[];browserData.trainerSheet=JSON.parse(read('assets/player-sprites.json')).male;
 browserData.nativeLighting=packLighting(root);
+browserData.nativeShaders=packShaders(root);
 const browserBytes=Buffer.from('const GAME_DATA='+JSON.stringify(browserData)+';');
 fs.writeFileSync(path.join(root,'assets/data.js'),data.bytes);
 const output=path.join(root,'dist');fs.mkdirSync(output,{recursive:true});
@@ -39,8 +41,8 @@ const appearanceName='native-appearance.'+appearanceManifest.pack.sha256.slice(0
 const nativePolicy='const NATIVE_ANIMATION_POLICY='+nativePolicyBytes.toString('utf8')+';\n';
 const restored='const RESTORED_NPCS='+read('assets/restored-npcs.json')+';\n';
 const rules='const STORY_RULES='+read('assets/story-rules.json')+';\n';
-const core=nativePolicy+restored+rules+['core.js','combat.js','world.js','story.js','items.js','collection.js','automation.js','services.js','field.js','content.js','progression.js','expedition.js','map-actions.js','npc-api.js','balance.js','campaign.js','encounters.js','housing.js','playability.js','town-services.js','motion.js','native-world.js','source-projectiles.js','source-rules.js','source-parity.js','appearance.js','native-lighting.js'].map(f=>read('src/'+f)).join('\n');
-const app=['app.js','journey-ui.js','touch-ui.js','compact-ui.js','story-ui.js','bag-ui.js','map-ui.js','platform-ui.js','hud-ui.js','party-ui.js','services-ui.js','brand-ui.js','content-ui.js','native-world-ui.js','playability-ui.js','source-parity-ui.js','appearance-ui.js','native-lighting-ui.js'].map(f=>read('src/'+f)).join('\n');
+const core=nativePolicy+restored+rules+['core.js','combat.js','world.js','story.js','items.js','collection.js','automation.js','services.js','field.js','content.js','progression.js','expedition.js','map-actions.js','npc-api.js','balance.js','campaign.js','encounters.js','housing.js','playability.js','town-services.js','motion.js','native-world.js','source-projectiles.js','source-rules.js','source-parity.js','appearance.js','native-lighting.js','native-shaders.js'].map(f=>read('src/'+f)).join('\n');
+const app=['app.js','journey-ui.js','touch-ui.js','compact-ui.js','story-ui.js','bag-ui.js','map-ui.js','platform-ui.js','hud-ui.js','party-ui.js','services-ui.js','brand-ui.js','content-ui.js','native-world-ui.js','playability-ui.js','source-parity-ui.js','appearance-ui.js','native-lighting-ui.js','native-shaders-ui.js'].map(f=>read('src/'+f)).join('\n');
 const inline=code=>'<script>\n'+code.replace(/<\/script/gi,'<\\/script')+'\n</script>';
 let page=read('src/page.html').replace('</style>',read('src/mobile.css')+'\n'+read('src/compact.css')+'\n'+read('src/expansion.css')+'\n'+read('src/hud.css')+'\n'+read('src/light.css')+'\n'+read('src/brand.css')+'\n'+read('src/loading.css')+'\n'+read('src/appearance.css')+'</style>').replaceAll('<!--LOADING_ART-->',splashName);
 page=page.replace('<!--DATA-->','<script src="'+dataName+'"></script>').replace('<!--WORLD-->','<script src="'+worldName+'"></script><script src="'+contentName+'"></script>'+nativeNames.map(n=>'<script src="'+n+'"></script>').join('')).replace('<!--CORE-->','<script src="'+vendorName+'"></script>'+inline(core));

@@ -153,3 +153,6 @@ Original BBTK DAT/SPR outfit bases and color masks remain credited to the source
 
 
 Native lighting metadata: original BBTK DAT attribute values, decoded using the compatible 7.80–8.54 OTClient attribute mapping; local-light palette, radius and falloff helpers adapted from OTClient ThingType, LightView and Color, Copyright (c) 2010-2020 OTClient, MIT. https://github.com/edubart/otclient ; full notice in vendor/otclient/LICENSE and the offline bundle. These helpers do not activate lighting or reproduce the custom server clock.
+
+
+Shader preview: exact owner-supplied OTClient/data/shaders map/outfit default and Rainbow GLSL pairs and OTClient/data/images/shaders/rainbow.png are restored from the original reference archive. WebGL2 syntax translation and preview uniform bindings are offline compatibility adapters, not evidence of original client shader registration. Other four decorative PNGs remain reference-only; no invented unlocks.

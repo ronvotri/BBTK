@@ -1,10 +1,16 @@
 # BBTK web — checkpoint 0.1.35
 
-## Candidate follow-up — opt-in native lighting preview (CI pending)
+## Candidate follow-up — original GLSL preview (CI pending)
+
+CI #85 (46804414772), head cc6c36e, PASS npm test and full browser suite; deploy skipped. 615 raw light entries, 8927 bytes, 157 map art keys/12 content overlay keys with light data, 69 sources in the temporary browser scene, source [7,206] rendered center RGBA [255,255,160,255], buffer [195,422]. Portrait/landscape/desktop and release passed. Physical devices and original ambient remain unresolved.
+
+See [SHADER-PREVIEW-036.md](SHADER-PREVIEW-036.md). Source archive contains exact map/outfit default and Rainbow vertex+fragment pairs; Rainbow PNG 456x342, shaders deliberately retain original 466x342 constants. Build embeds the 8 exact GLSL texts and selected original PNG. WebGL2 adapter translates only language syntax and explicitly binds matrices, texture/mask, center, and time. Manual Settings preview samples current map or two-layer original outfit; no gameplay shader activation or unlock, no startup GPU work. Added unit checksum and headless real shader pixel tests. Original source order.lua line397–400 confirms Flash `doSetCreatureLight(poke, 8, 215, -1)`; 050-function.lua line141 uses `getWorldTime()` but not its implementation. Next: verify new CI, review Flash lifetime/recall/swap, find actual shader registration and world clock. No merge/deploy.
+
+## Candidate follow-up — opt-in native lighting preview (CI #85 PASS)
 
 CI #83 passed; CI #84 had passed npm test and browser was still running when this follow-up began. See [LIGHTING-PREVIEW-036.md](LIGHTING-PREVIEW-036.md). The Canvas 2D preview uses original DAT pairs, viewport/floor and lifetime guards, bounded current-frame lights, a small compositing buffer and a manual ambient selector. Default off, no save changes, no invented original day/night cycle. Verify CI #84 and this new head independently, including actual visual artifacts and mobile emulation. No merge/deploy.
 
-## Candidate follow-up — native light metadata (CI pending)
+## Candidate follow-up — native light metadata (CI #84 PASS)
 
 CI #83 (46801598805) PASS: 363 item, 176 outfit, 65 magic-effect and 11 projectile raw DAT tag-22 entries; eight GLSL files and five textures archived; lexical references in order.lua and 050-function.lua. Upstream OTClient 7.80–8.54 attribute shift and ThingAttrLight=21 confirm raw tag 22 contains little-endian intensity/color. The original exact custom client implementation and server world clock are still absent.
 

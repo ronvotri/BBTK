@@ -1,5 +1,7 @@
 # Native Lighting preview — 0.1.36 candidate
 
+CI #85 (46804414772), head cc6c36e, PASS npm test and full browser suite; deploy skipped. 615 raw light entries, 8927 bytes, 157 map art keys/12 content overlay keys with light data, 69 sources in the temporary browser scene, source [7,206] rendered center RGBA [255,255,160,255], buffer [195,422]. Portrait/landscape/desktop and release passed. Physical devices and original ambient remain unresolved.
+
 ## Scope
 
 A first executable local-light renderer using the original 615 DAT intensity/color pairs and the reviewed OTClient-compatible profile. The original custom ambient/world clock and live server light overrides are absent; this is **not** day/night parity. The preview is deliberately opt-in via Settings, with user-selected neutral 25%, 50%, or 75% ambient. Default off each reload; no save schema or gameplay changes.
