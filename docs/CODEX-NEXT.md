@@ -1,4 +1,8 @@
 # BBTK — Codex continuation plan (owner handoff, 2026-12-01)
+## Verified NPC reward art/service online checkpoint —2026-12-03
+
+Runtime5cb13fdfd8c4a93d27f3569f02c84f3a56b6e463 passed exact-head full CI122 (46973645583). Full local group logic/browser passed on77d0594; final label-only mobile cleanup and235 focused checks passed on5cb13fd. Restore original Mew-bag sprite/reward equipment at Time Maker stage7/level210,22 Rikando purchases/23 source bag capacities,24 Hugh individual/sell-all transactions and native previews. Actual-host235 focused checks,23 public hashes, source sprite/mobile visual review, save1 reload and offline reload passed. Production841753bd updates the owner-authorized old URL https://bbtk-web.pages.dev/. See NPC-REWARDS-036.md and generated/npc-rewards-validation-036.json. Source assets isolated on feature/source-npc-rewards-036/5697e59, source read-only. No main merge, tag or version bump.185 unregistered XML are enumerated files (56 NPC,74 Shiny/special,12 legend-folder,43 other), not185 missing species; Kanto scope remains.
+
 ## Source NPC reward art continuation —2026-12-03
 
 Restore source Time Maker Mew-bag art and connect its earned stage7/level210 reward to equipment UI; classify23 bags by source XML capacities; make22 Rikando offers reachable with native icons and correct buy commands/exact5-diamond balance.131 focused browser checks and source unit checks passed before final complete-suite verification. Asset extraction isolated on feature/source-npc-rewards-036; no source writes or invented frames. See NPC-REWARDS-036.md. Validation/publication in progress on feature branch only; no main merge/version bump/tag.

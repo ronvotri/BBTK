@@ -429,17 +429,17 @@
     "docs": "docs/ONLINE-RECOVERY-036.md",
     "gitMainMerged": false,
     "versionBumped": false,
-    "deployment": "fc86f83b",
-    "runtimeCommit": "9f423567277aef74a12874720ae91f3c10857d9d",
+    "deployment": "841753bd",
+    "runtimeCommit": "5cb13fdfd8c4a93d27f3569f02c84f3a56b6e463",
     "ci": {
-      "number": 117,
-      "run": 46961145495,
+      "number": 122,
+      "run": 46973645583,
       "conclusion": "success",
-      "url": "https://github.com/ronvotri/BBTK/actions/runs/46961145495"
+      "url": "https://github.com/ronvotri/BBTK/actions/runs/46973645583"
     },
     "liveOfflineReload": "passed",
-    "validation": "docs/generated/npc-events-validation-036.json",
-    "liveFocusedChecks": 32
+    "validation": "docs/generated/npc-rewards-validation-036.json",
+    "liveFocusedChecks": 235
   },
   "onlineRecoveryFollowup": {
     "logic": "passed locally",
@@ -469,5 +469,17 @@
     "sourceUnchanged": true,
     "queueCap": 100,
     "perTickCap": 10
+  },
+  "npcRewards": {
+    "runtimeCommit": "5cb13fdfd8c4a93d27f3569f02c84f3a56b6e463",
+    "assetBranch": {
+      "name": "feature/source-npc-rewards-036",
+      "commit": "5697e59"
+    },
+    "validation": "docs/generated/npc-rewards-validation-036.json",
+    "checks": 235,
+    "bags": 23,
+    "rikandoOffers": 22,
+    "hughOffers": 24
   }
 }
