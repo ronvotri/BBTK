@@ -7,3 +7,7 @@ Browser fixture inserts synthetic image entries with controlled timestamps, veri
 ## Integration
 
 CI #95 on combat-only parent failed the Seed Rain browser fixture. Preserve ec2e080 and add deterministic viewport regression correction as descendant. Both changes will be tested together in next full CI, no merge or deploy.
+
+## CI #96 result
+
+Full suite PASS; five actual PMD preloads registered; controlled expired image released, hot/team retained, orphan removed and replacement protected. This verifies lifecycle, not total browser RAM. Deploy skipped.

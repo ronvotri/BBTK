@@ -15,7 +15,8 @@
     "audit:native-assets": "node tests/native-assets.cjs",
     "audit:native-world": "node tools/audit-native-world.cjs",
     "audit:graphics-source": "node tools/audit-graphics-source.cjs",
-    "audit:world-clock": "node tools/audit-world-clock.cjs"
+    "audit:world-clock": "node tools/audit-world-clock.cjs",
+    "test:endurance": "node tests/endurance-browser.cjs"
   },
   "engines": {
     "node": ">=20"

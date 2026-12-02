@@ -1,5 +1,10 @@
 # BBTK web — checkpoint 0.1.35
 
+## Candidate follow-up — wall-clock endurance QA
+
+CI #96 (46838705617), be0bf93, PASS full suite; Seed Bomb/Water Sport/Rain Dance each before=0/after=1/offscreen=0/reentered=1, damage and target retained. Render-only crowd 152 checked/149 culled/one magic, shot, wall lookup; PMD lifecycle 5 tracked actual preloads, expired released, hot/team retained, orphan removed, replacement protected. No physical FPS/RAM certification. New standalone real-wall-time 30-minute Playwright endurance test runs on dedicated feature/endurance-036 push workflow with no deployment; live RAF, original map QA relocation and actual local movement, alternating isolated real source skill casts, rotation, lighting, sampled bounded caches/queues/errors, save/reload. Does not claim an unbroken walking route, natural dense battle, or physical phone test. No production game code or save/version change. Parent PR #15 remains at verified CI #96 until endurance validated; next step review JSON and logs, then fast-forward test/docs if appropriate.
+
+
 ## Candidate follow-up — deterministic projectile viewport regression
 
 CI #95 (46835798712), a6ed080, npm test PASS; browser stopped at tests/seed-rain-browser.cjs:11 assert(r.after>0). Earlier browser checks passed through native-world; new crowd and shader checks not reached. Direct projectile renderer calls after relocating the player bypass draw() camera refresh, so newly added culling makes the prior camera-dependent assertion invalid when the shot is outside the stale viewport. This is the diagnosed fixture risk, not yet a proven runtime fix. Test now explicitly centers the camera on actual interpolated projectile at a valid in-flight time, asserts no pre-birth draw, visible draw, no offscreen draw, visible reentry without queue mutation, preserves original damage/target checks, restores view/clock/queue. No production culling relaxation or skill changes. Combined previously staged animation checkpoint ec2e080 (not yet CI tested) as parent, preserving its work; next full CI must verify both. No merge/deploy or save/version changes. 30-minute endurance not yet run.

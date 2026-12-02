@@ -11,3 +11,7 @@ Parent CI #94 completed successfully; a6ed080 fast-forwarded into draft PR #15 w
 ## CI #95 failure and deterministic regression
 
 Logic passed; full browser stopped at Seed Rain post-birth draw assertion (line 11), before the new crowd fixture. Direct drawSourceProjectiles calls did not update camera after moving player. Now explicitly sample the real shot position/time, pin viewPlayer for timing test and test offscreen/reentry with same shot identity; keep damage/target checks and restore all fixture state. No gameplay change to address this likely fixture issue. New CI must confirm.
+
+## CI #96 result
+
+Full suite PASS. Three real source projectile casts recorded before=0, after=1, offscreen=0, reentered=1 and actual damage/target lock. Render-only fixture 152 checked, 149 culled, one lookup for each magic/projectile/wall. Not physical FPS. Deploy skipped.
