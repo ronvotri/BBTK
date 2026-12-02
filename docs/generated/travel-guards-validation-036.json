@@ -1,0 +1,309 @@
+{
+  "schema": 1,
+  "date": "2026-12-03",
+  "runtimeCommit": "c5ec8a289094cbe418f9bb6a651949f6759ab858",
+  "ci": {
+    "number": 115,
+    "run": 46957248042,
+    "conclusion": "success",
+    "url": "https://github.com/ronvotri/BBTK/actions/runs/46957248042",
+    "deployJob": "skipped"
+  },
+  "local": {
+    "baselineLogic": "passed",
+    "finalLogic": "passed",
+    "finalFullBrowser": "passed",
+    "focused": {
+      "checks": 179,
+      "fullLuaOracleCases": 28,
+      "sourceModes": 4,
+      "saveSchema": 1
+    }
+  },
+  "deployment": {
+    "ownerAuthorized": true,
+    "url": "https://bbtk-web.pages.dev/",
+    "id": "d7e6c4fa",
+    "environment": "Production",
+    "gitMainMerged": false
+  },
+  "liveFocused": {
+    "checks": 179,
+    "fullLuaOracleCases": 28,
+    "sourceModes": 4,
+    "saveSchema": 1
+  },
+  "liveBrowser": {
+    "url": "https://bbtk-web.pages.dev/",
+    "commit": "c5ec8a289094cbe418f9bb6a651949f6759ab858",
+    "liveBoot": true,
+    "ownedInfoFrames": true,
+    "hmMenuTowns": 8,
+    "saveReload": {
+      "schema": 1,
+      "team": [
+        "pikachu",
+        "bulbasaur"
+      ],
+      "items": 278,
+      "towns": 8
+    },
+    "portraitBounds": {
+      "x": 12,
+      "y": 77,
+      "width": 366,
+      "height": 690
+    },
+    "offlineReload": true,
+    "pageErrors": []
+  },
+  "liveAssets": {
+    "url": "https://bbtk-web.pages.dev/",
+    "commit": "c5ec8a289094cbe418f9bb6a651949f6759ab858",
+    "checked": 23,
+    "files": [
+      {
+        "file": "app-icon-v012-192.png",
+        "bytes": 49045,
+        "match": true
+      },
+      {
+        "file": "app-icon-v012-180.png",
+        "bytes": 43980,
+        "match": true
+      },
+      {
+        "file": "app-icon-v012-512.png",
+        "bytes": 278873,
+        "match": true
+      },
+      {
+        "file": "app.webmanifest",
+        "bytes": 387,
+        "match": true
+      },
+      {
+        "file": "app-icon-v012-64.png",
+        "bytes": 7555,
+        "match": true
+      },
+      {
+        "file": "app-icon.png",
+        "bytes": 49045,
+        "match": true
+      },
+      {
+        "file": "CREDITS.md",
+        "bytes": 18765,
+        "match": true
+      },
+      {
+        "file": "FENGARI-LICENSE.txt",
+        "bytes": 1131,
+        "match": true
+      },
+      {
+        "file": "fengari-web.0.1.4.js",
+        "bytes": 219639,
+        "match": true
+      },
+      {
+        "file": "index.html",
+        "bytes": 809471,
+        "match": true
+      },
+      {
+        "file": "loading.a7e062bdbcfe.webp",
+        "bytes": 352656,
+        "match": true
+      },
+      {
+        "file": "native-appearance.76ead0497c46.js",
+        "bytes": 2666308,
+        "match": true
+      },
+      {
+        "file": "native-ground.2e7094fa181a.js",
+        "bytes": 87718,
+        "match": true
+      },
+      {
+        "file": "data.b485eb2bc8eb.js",
+        "bytes": 13640610,
+        "match": true
+      },
+      {
+        "file": "native-npc-actions.cf4b7bd956ee.js",
+        "bytes": 4241,
+        "match": true
+      },
+      {
+        "file": "native-outfits.5247c0250037.js",
+        "bytes": 1766349,
+        "match": true
+      },
+      {
+        "file": "native-projectiles.a83b88580923.js",
+        "bytes": 233465,
+        "match": true
+      },
+      {
+        "file": "native-items.96d1a2d7a795.js",
+        "bytes": 2058811,
+        "match": true
+      },
+      {
+        "file": "NOTICE-PKMSVV.txt",
+        "bytes": 1380,
+        "match": true
+      },
+      {
+        "file": "OTCLIENT-LICENSE.txt",
+        "bytes": 1114,
+        "match": true
+      },
+      {
+        "file": "sw.js",
+        "bytes": 2034,
+        "match": true
+      },
+      {
+        "file": "content.748aee33c50f.js",
+        "bytes": 15469399,
+        "match": true
+      },
+      {
+        "file": "world.e5a6fdef2ec3.js",
+        "bytes": 14575533,
+        "match": true
+      }
+    ]
+  },
+  "distFiles": [
+    {
+      "file": "_headers",
+      "bytes": 297,
+      "sha256": "0ed03a73057f6b5df0c43c9f4f5eaa509e62fe3f1e22964f7df9272db4e311de"
+    },
+    {
+      "file": "app-icon-v012-180.png",
+      "bytes": 43980,
+      "sha256": "fe2065e51e241eba0ce8d671a1357434a3b7a35055e6e7c4af3f88c33f7de88d"
+    },
+    {
+      "file": "app-icon-v012-192.png",
+      "bytes": 49045,
+      "sha256": "8c2714e549b18cc69a077d0868c496dba640a61618acfebb27f8738882b2c223"
+    },
+    {
+      "file": "app-icon-v012-512.png",
+      "bytes": 278873,
+      "sha256": "2cce194cfbb40fee15dfc09dcbfa0c73f735940a9265067d7f744f7332a32a01"
+    },
+    {
+      "file": "app-icon-v012-64.png",
+      "bytes": 7555,
+      "sha256": "2242daaeddc3514f5ebf62253cba944210ddf2c8971d32f2bd94be34d2a94e2b"
+    },
+    {
+      "file": "app-icon.png",
+      "bytes": 49045,
+      "sha256": "8c2714e549b18cc69a077d0868c496dba640a61618acfebb27f8738882b2c223"
+    },
+    {
+      "file": "app.webmanifest",
+      "bytes": 387,
+      "sha256": "549489b9f175eef25e344717b328e97079697aa9b7b075460c1fe9f850f7c402"
+    },
+    {
+      "file": "content.748aee33c50f.js",
+      "bytes": 15469399,
+      "sha256": "9f1c232e9eb84c4706b234a6ab4999554633bafe045486a968412266250a3e1c"
+    },
+    {
+      "file": "CREDITS.md",
+      "bytes": 18765,
+      "sha256": "dd7d842947f73a2632a51659c12f473582d5b261aa016d498cbfe134eed0b637"
+    },
+    {
+      "file": "data.b485eb2bc8eb.js",
+      "bytes": 13640610,
+      "sha256": "b485eb2bc8eb6a84ae503b94872a220cd32e29f4bdbffabb0dd70065867f545b"
+    },
+    {
+      "file": "FENGARI-LICENSE.txt",
+      "bytes": 1131,
+      "sha256": "01c92545c6d57747e4d385f8c4f10633b74a3c84378cd2381db2209d4c024466"
+    },
+    {
+      "file": "fengari-web.0.1.4.js",
+      "bytes": 219639,
+      "sha256": "2f5ac2303f4d1e81c01c4cd2ea6ace831187131001d869a6345a854180aec6d4"
+    },
+    {
+      "file": "index.html",
+      "bytes": 809471,
+      "sha256": "0b404ee5d89f3a640e6e1bcc768ca714cdab2b5efa3533443cd214ae52c5f6f7"
+    },
+    {
+      "file": "loading.a7e062bdbcfe.webp",
+      "bytes": 352656,
+      "sha256": "a7e062bdbcfe84d4d8441b212398ee0790e7064e3405b58639c0c80765d1b791"
+    },
+    {
+      "file": "native-appearance.76ead0497c46.js",
+      "bytes": 2666308,
+      "sha256": "abaf84dc37b6718a03f0bf588dd8f067ff01e0d4df088d8217f23fbf434a4f30"
+    },
+    {
+      "file": "native-ground.2e7094fa181a.js",
+      "bytes": 87718,
+      "sha256": "e9c00e35108b1dc0905f97d9a6bafc7b6512f4eb27bfd3fd9eaf7e7fcd6f1c15"
+    },
+    {
+      "file": "native-items.96d1a2d7a795.js",
+      "bytes": 2058811,
+      "sha256": "7758e255c8c25cc13accd553630912cc5f42739446f654fd925d71e69d8013e8"
+    },
+    {
+      "file": "native-npc-actions.cf4b7bd956ee.js",
+      "bytes": 4241,
+      "sha256": "d3c0fcd2fd92e9c5d10ccae4ff9768b71c177911f8f577cf5b96e76472283cc8"
+    },
+    {
+      "file": "native-outfits.5247c0250037.js",
+      "bytes": 1766349,
+      "sha256": "25e3c6686824df6e1808162d0832df010d512fe54aa04d316854369970c570d4"
+    },
+    {
+      "file": "native-projectiles.a83b88580923.js",
+      "bytes": 233465,
+      "sha256": "5c0007adc70d5ca1d8fa9fffaead1a843414dd62d55838d38a88032756961fdd"
+    },
+    {
+      "file": "NOTICE-PKMSVV.txt",
+      "bytes": 1380,
+      "sha256": "aa368bb7190bdd8d06d7a4b94a17ad572e721bf5d7ff2fc1b42e6da3d323799b"
+    },
+    {
+      "file": "OTCLIENT-LICENSE.txt",
+      "bytes": 1114,
+      "sha256": "809387556bf11813d30b4e04fe63a13be3c2101d7b31460ffe1915b2bffb375f"
+    },
+    {
+      "file": "sw.js",
+      "bytes": 2034,
+      "sha256": "03db40eb7633fdb0dbbbf01f7614380c43a1c26cd376bccec20a6d710fd71394"
+    },
+    {
+      "file": "world.e5a6fdef2ec3.js",
+      "bytes": 14575533,
+      "sha256": "0fb8ba97da094ef9a16df5af05dca66813ce6828bdfaaf1113e647aa6170c8bd"
+    }
+  ],
+  "limits": [
+    "Headless emulation, not physical-phone certification",
+    "Prior endurance is historical, not rerun for this entry-gate change",
+    "Source-limited engine/audio/chest/unlock gaps remain documented"
+  ]
+}

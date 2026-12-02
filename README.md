@@ -345,3 +345,5 @@ Native extraction checkpoint: [authentic DAT/SPR inventory and limits](docs/NATI
 Online test: runtime `ca0c802` / CI113 PASS is deployed at https://bbtk-web.pages.dev/ (Production8986fb96). Real-host save/offline reload and23 asset hashes passed. See `docs/ONLINE-RECOVERY-036.md`; main/package remain0.1.35 with no release merge.
 
 Original travel/Other gate restoration and its source/testing boundaries: `docs/TRAVEL-GUARDS-036.md`.
+
+Latest online test: `c5ec8a2`, CI115 PASS, Productiond7e6c4fa. Original travel/Other guards passed179 focused checks (28 full-Lua oracle cases), full local/browser tests and actual-host offline/save checks. Main stays unmerged.

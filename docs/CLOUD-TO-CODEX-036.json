@@ -429,18 +429,18 @@
     "docs": "docs/ONLINE-RECOVERY-036.md",
     "gitMainMerged": false,
     "versionBumped": false,
-    "deployment": "8986fb96",
-    "runtimeCommit": "ca0c802d20c4f4628136147e184b4802cf7d9f4c",
+    "deployment": "d7e6c4fa",
+    "runtimeCommit": "c5ec8a289094cbe418f9bb6a651949f6759ab858",
     "ci": {
-      "run": 46953686534,
-      "number": 113,
+      "number": 115,
+      "run": 46957248042,
       "conclusion": "success",
-      "url": "https://github.com/ronvotri/BBTK/actions/runs/46953686534",
-      "duplicateRun": 46953636044,
-      "duplicateConclusion": "success"
+      "url": "https://github.com/ronvotri/BBTK/actions/runs/46957248042",
+      "deployJob": "skipped"
     },
     "liveOfflineReload": "passed",
-    "validation": "docs/generated/online-recovery-validation-036.json"
+    "validation": "docs/generated/travel-guards-validation-036.json",
+    "liveFocusedChecks": 179
   },
   "onlineRecoveryFollowup": {
     "logic": "passed locally",
@@ -453,5 +453,13 @@
     "numericBridge": "int32 integrals as integers; fractions/larger values remain floats",
     "offlineRegression": "canonical308 redirect reproduced failure before fix; passed after fix",
     "deployAuthorization": "Original URL authorized for current tested-candidate scope; no Git main merge/tag/version bump"
+  },
+  "travelOtherGuards": {
+    "runtimeCommit": "c5ec8a289094cbe418f9bb6a651949f6759ab858",
+    "sourceEvidence": "docs/generated/travel-guards-source-036.json",
+    "validation": "docs/generated/travel-guards-validation-036.json",
+    "checks": 179,
+    "fullLuaCases": 28,
+    "sourceUnchanged": true
   }
 }

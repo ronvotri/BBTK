@@ -1,4 +1,8 @@
 # BBTK — authoritative Codex handoff, 2026-12-02
+## Verified travel/Other online checkpoint —2026-12-03
+
+Runtime c5ec8a289094cbe418f9bb6a651949f6759ab858 passed baseline/final npm test, final complete npm run test:browser and exact-head CI115 (46957248042). The179 focused checks include28 full original-Lua oracle cases. Productiond7e6c4fa updates the owner-authorized https://bbtk-web.pages.dev/; all23 public file hashes match. Actual-host179 focused checks plus save1 reload, mobile portrait bounds, animation/HM UI and offline reload passed with zero page errors. See generated/travel-guards-validation-036.json and TRAVEL-GUARDS-036.md. Source remains read-only; no new asset/database import, main merge, tag or version bump. Original missing source/placement/unlock/frame limitations remain, without a100% parity claim.
+
 ## Verified online checkpoint —2026-12-03
 
 Verified runtime ca0c802d20c4f4628136147e184b4802cf7d9f4c passed full local npm test/browser, controlled old-save optional upgrade, and exact-head CI112/113 (46953636044/46953686534). Production8986fb96 now serves https://bbtk-web.pages.dev/; all23 public files match the tested dist. Actual-host headless mobile checks passed boot, animated owned portrait,8 HM destinations, save1 reload, portrait bounds and offline reload, with zero page errors. See docs/generated/online-recovery-validation-036.json for fingerprints and evidence. This updates the owner-authorized existing URL only; Git main remains unchanged and package stays0.1.35. No merge, tag or release bump. Full source parity and physical-phone certification remain unclaimed.

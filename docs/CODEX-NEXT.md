@@ -1,4 +1,8 @@
 # BBTK — Codex continuation plan (owner handoff, 2026-12-01)
+## Verified travel/Other online checkpoint —2026-12-03
+
+Runtime c5ec8a289094cbe418f9bb6a651949f6759ab858 passed baseline/final npm test, final complete npm run test:browser and exact-head CI115 (46957248042). The179 focused checks include28 full original-Lua oracle cases. Productiond7e6c4fa updates the owner-authorized https://bbtk-web.pages.dev/; all23 public file hashes match. Actual-host179 focused checks plus save1 reload, mobile portrait bounds, animation/HM UI and offline reload passed with zero page errors. See generated/travel-guards-validation-036.json and TRAVEL-GUARDS-036.md. Source remains read-only; no new asset/database import, main merge, tag or version bump. Original missing source/placement/unlock/frame limitations remain, without a100% parity claim.
+
 ## Travel and Other source gates —2026-12-03
 
 Read-only source comparison restored missing Surf/Fly/Ride/Bike PvP/control guards and order.lua sleep/freeze/exact-arena entry conditions for Other/Blink/Control Mind/Flash/Ride/Fly. Rejected commands preserve target, queued cast, actors and save1; existing Flash lifetime remains separate. See TRAVEL-GUARDS-036.md and generated/travel-guards-source-036.json. Full local/CI validation is in progress; deployment follows the tested runtime. Source files remain unchanged; no new assets/database import, main merge, tag or version bump.
