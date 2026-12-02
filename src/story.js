@@ -104,6 +104,12 @@
    const helpers=`CONST_SLOT_FEET=8; CONST_SLOT_BACKPACK=3; PLAYERSEX_FEMALE=0; PLAYERSEX_MALE=1; TRUE=true; FALSE=false; MESSAGE_INFO_DESCR=22; MESSAGE_STATUS_CONSOLE_BLUE=27; exhaustion={set=function() end}; function msgcontains(msg,part) return string.find(string.lower(msg),string.lower(part),1,true)~=nil end; function isInArray(t,v) for _,x in pairs(t) do if x==v then return true end end return false end; function isNumber(v) return tonumber(v)~=nil end; function removevn(s) return s end; string.removevn=stripVietnamese or removevn; function string.proper(s) return s:gsub('^%l',string.upper) end; if not isDropableItem then function isDropableItem() return true end end; if not isLockItem then function isLockItem() return false end end`;
    if(lauxlib.luaL_dostring(L,ls(helpers))!==lua.LUA_OK)throw Error(js(lua.lua_tostring(L,-1)));
    let source=world.data.originalScripts[npc.script];if(world.data.content&&npc.script==='heal.lua')source=source?.replace('doPlayerSetTown(cid, townpos[strpos].town)','if not townpos[strpos] then townpos[strpos]={town=getPlayerTown(cid),pos=pos} end; doPlayerSetTown(cid, townpos[strpos].town)');if(world.data.content&&npc.script==='helix.lua')source=source?.replace('CONST_SLOT_FEET).itemid >= 0','CONST_SLOT_FEET).itemid <= 0').replace("{'pokeball',","{'poke ball',");if(!source)throw Error('NPC này không có script hội thoại trong dữ liệu gốc.');
+   // Original Time Maker show branch selects reward[1] and excludes stage 8.
+   // Correct only the earned-title restoration; keep the source reward table and gates.
+   if(world.data.content&&npc.script==='time maker.lua'){
+    source=source.replace(/(elseif\s+talk_state\s*==\s*3\s+then\s+if\s+msgcontains\(msg,\s*['"]yes['"]\)\s+then\s+if\s+getPlayerStorageValue\(cid,\s*50014\)\s*>\s*0\s+and\s+getPlayerStorageValue\(cid,\s*50014\))\s*<\s*8\s+then(\s*doPlayerSetStorageValue\(cid,\s*60011,\s*)reward\[1\]\.type\)/,
+     '$1 <= 8 then$2reward[getPlayerStorageValue(cid, 50014)].type)');
+   }
    if(lauxlib.luaL_dostring(L,ls(source))!==lua.LUA_OK)throw Error(js(lua.lua_tostring(L,-1)));
    lua.lua_sethook(L,()=>lauxlib.luaL_error(L,ls('Hội thoại vượt giới hạn xử lý.')),lua.LUA_MASKCOUNT,200000);
   }

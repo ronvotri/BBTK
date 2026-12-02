@@ -1,5 +1,9 @@
 # BBTK — Codex continuation plan (owner handoff, 2026-12-01)
 
+## Candidate follow-up — Time Maker (new CI pending)
+
+See [TIME-MAKER-036.md](TIME-MAKER-036.md). CI #79 on 010e95e completed successfully, retaining explicit missing Venom map placement and 24 unverified outfit gates. This follow-up corrects the earned-title restoration branch and adds character-summary display plus eight milestone regression checks; no merge/deploy, no version bump. Verify this head independently, distinguish fixture logic from real NPC placement, and retain original map/old-save gates.
+
 ## Candidate 0.1.36 — town-return quest chests (UNVERIFIED)
 
 See [QUEST-RETURN-036.md](QUEST-RETURN-036.md) and [WARDROBE-UNLOCK-AUDIT-036.md](WARDROBE-UNLOCK-AUDIT-036.md). CI #78 passed npm test but failed browser at Venom UID 55003, absent from the current exported map despite a registered Lua script. Browser tests now distinguish that explicit source blocker from actual placed chest regression tests; Venom logic coverage is retained. All 24 quest-only outfit storage gates have been inventoried (110–132, 137); no verified award route in the available sources, keep locked. Shiko's existing Rapper storage 102 reward is separately tested. Main remains 0.1.35. Check the new head's CI and old-save behavior; inspect original poke.otbm for Venom. Do not merge/deploy or call full quest parity verified while the source gap is unresolved.

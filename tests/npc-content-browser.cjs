@@ -18,6 +18,40 @@ const {chromium}=require('playwright'),path=require('path'),fs=require('fs'),ass
   ({w,s}=await setup('bike.lua'));w.coins=3000;await words(s,'hi','offer','yes');check(w.coins===1000&&w.itemCount(805)===1,'Rye original numeric price');check(w.useBagItem(805)&&w.travelState().mode==='bike','ride bike');check(w.endTravel(),'dismount bike');
   ({w,s}=await setup('mite.lua'));w.coins=3000;await words(s,'hi','computers','computer','1');check(w.coins===2000&&w.itemCount(3925)===1&&w.storyState().packages[3925][0].itemId===2631,'Mite computer package');
   ({w,s}=await setup('saffari.lua'));w.coins=1000;const origin={x:w.player.x,y:w.player.y,z:w.player.z};await words(s,'hi','saffari','yes');check(w.coins===500&&w.itemCount(2644)===30&&w.storageValue(60003)===1&&w.player.x===975&&w.player.y===756,'Safari entry fee/balls/teleport');check(await w.leaveSafari(),'Safari exit');check(w.player.x===origin.x&&w.player.y===origin.y,'Safari return origin');
+  // Actual packed Time Maker Lua. An absent NPC placement is reported explicitly;
+  // a test-only nearby fixture then exercises logic, never adds a runtime NPC.
+  const timeNpc=D.npcs.find(n=>n.script==='time maker.lua');
+  check(typeof D.originalScripts['time maker.lua']==='string','Time Maker packed Lua missing');
+  let tm;
+  if(timeNpc)tm=await setup('time maker.lua');
+  else{tm=await setup('bill.lua');tm.npc={...tm.npc,id:'qa-time-maker',name:'Time Maker',script:'time maker.lua'};tm.s=new BBTKStory.Session(tm.w,tm.npc);}
+  ({w,s}=tm);const titleSet=new Set(),milestones=[[20,2157,2],[50,2157,5],[70,12645,50],[100,2145,30],[135,2361,2],[170,6569,5],[210,13106,1],[250,12646,1]];
+  await words(s,'hi');
+  for(const [i,[level,id,count]] of milestones.entries()){
+   w.storyState().coliseumLevel=level-1;const before=w.itemCount(id);
+   await words(s,'help','yes');check(Math.max(0,Number(w.storageValue(50014)))===i&&w.itemCount(id)===before,'Time Maker locked milestone '+level);
+   w.storyState().coliseumLevel=level;await words(s,'help','yes');
+   const title=w.storageValue(60011);check(w.storageValue(50014)===i+1&&w.itemCount(id)===before+count,'Time Maker reward '+level);
+   check(typeof title==='string'&&title.length>0&&!titleSet.has(title),'Time Maker unique title '+level);titleSet.add(title);
+   await words(s,'hide','yes');check(w.storageValue(60011)===-1,'Time Maker hide '+level);
+   await words(s,'show','yes');check(w.storageValue(60011)===title,'Time Maker restore earned title '+level);
+  }
+  const finalTitle=w.storageValue(60011),finalBall=w.itemCount(12646);
+  const saved=JSON.parse(JSON.stringify(w.save()));w=new BBTKCore.World(D,saved);s=new BBTKStory.Session(w,tm.npc);
+  check(w.storageValue(50014)===8&&w.storageValue(60011)===finalTitle&&w.itemCount(12646)===finalBall,'Time Maker save1 reload');
+  await words(s,'hi','help','yes');check(w.itemCount(12646)===finalBall&&w.storageValue(50014)===8,'Time Maker final reward is one-time');
+  await words(s,'hide','yes','show','yes');check(w.storageValue(60011)===finalTitle,'Time Maker final title after reload');
+  w.storyState().storage[60010]=4999;const gems=w.itemCount(2145);
+  await words(s,'change','1');check(w.itemCount(2145)===gems&&w.storageValue(60010)===4999,'Time Maker insufficient points');
+  w.storyState().storage[60010]=10000;await words(s,'change','2');check(w.itemCount(2145)===gems+2&&w.storageValue(60010)===0,'Time Maker exact exchange');
+  await words(s,'change');const invalid=await s.say('-1');check(!invalid.ok&&w.itemCount(2145)===gems+2&&w.storageValue(60010)===0,'Time Maker negative exchange rollback');
+  // Character summary uses actual saved storage rather than a separate entitlement.
+  const uiState=world.storyState(),oldArena=uiState.coliseumLevel,oldStorage={...uiState.storage};
+  try{uiState.coliseumLevel=250;uiState.storage[50014]=8;uiState.storage[60010]=5000;uiState.storage[60011]=finalTitle;openTrainer();
+   check(document.getElementById('trainerSummary').textContent.includes(finalTitle),'Character summary earned title');closeTrainer();
+   uiState.storage[60011]=-1;openTrainer();check(!document.getElementById('trainerSummary').textContent.includes(finalTitle),'Character summary hidden title');closeTrainer();
+  }finally{uiState.storage=oldStorage;if(oldArena===undefined)delete uiState.coliseumLevel;else uiState.coliseumLevel=oldArena;}
+  results.push({script:'time-maker-milestones',ok:true,turns:[],milestones:8,placement:timeNpc?'PLACED_NPC_LOGIC':'BLOCKED_MISSING_NPC_PLACEMENT_TEST_FIXTURE_ONLY'});
   results.push({script:'deep-service-branches',ok:true,turns:[]});return results;
  });fs.writeFileSync(path.resolve(__dirname,'../test-results/npc-content-audit.json'),JSON.stringify(results,null,2));const failed=results.filter(r=>!r.ok);assert.deepEqual(failed,[]);assert.deepEqual(errors,[]);console.log('PASS original NPC greeting/help/offer/yes/no/bye turns through local APIs for '+(results.length-1)+' scripts plus deep service transactions');
 }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1});
