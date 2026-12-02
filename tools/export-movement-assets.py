@@ -8,7 +8,7 @@ raw={p:(G/p).read_bytes() for p in paths};source={p:{'bytes':len(b),'sha256':sha
 reader=R/'tools/export-world.py';ns={'__file__':str(reader),'__name__':'movement_asset_reader'};sys.argv=[str(reader),str(G)]
 exec(compile(reader.read_text(encoding='utf-8').split('\nconstants=')[0],str(reader),'exec'),ns)
 texts={p:b.decode('latin1') for p,b in raw.items() if p.endswith('.lua')}
-heal=texts['data/npc/scripts/heal.lua','data/talkactions/scripts/teleport.lua','data/lib/area function.lua','data/XML/vocations.xml'];towns=[{'npc':[int(x),int(y),int(z)],'town':int(t)} for x,y,z,t in re.findall(r"\['(\d+)/(\d+)/(\d+)'\]\s*=\s*\{town\s*=\s*(\d+)",heal)];assert len(towns)==9
+heal=texts['data/npc/scripts/heal.lua'];towns=[{'npc':[int(x),int(y),int(z)],'town':int(t)} for x,y,z,t in re.findall(r"\['(\d+)/(\d+)/(\d+)'\]\s*=\s*\{town\s*=\s*(\d+)",heal)];assert len(towns)==9
 valley=texts['data/movements/scripts/valley.lua'];portals={','.join([x,y,z]):[int(a),int(b),int(c)] for x,y,z,a,b,c in re.findall(r"\['(\d+)/(\d+)/(\d+)'\]\s*=\s*\{x=(\d+),\s*y=\s*(\d+),\s*z=\s*(\d+)\}",valley)};assert len(portals)==2
 tiles=texts['data/movements/scripts/tiles.lua'];pairs={int(a):int(b) for a,b in re.findall(r'\[(\d+)\]\s*=\s*(\d+)',re.search(r'local increasingItems = \{([^}]+)\}',tiles)[1])};assert len(pairs)==6
 items=ET.fromstring(raw['data/items/items.xml']);decays={}
