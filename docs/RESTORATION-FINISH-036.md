@@ -34,3 +34,7 @@ The owner requested consecutive completion work rather than ending after each sm
 |Physical-device certification | Headless portrait/landscape/rotation/zoom/control/pixel/endurance checks are reproducible, but cannot establish real phone GPU/touch performance. |
 
 These constraints prevent a truthful claim of “100% identical original game.” They are not reasons to skip available source-backed fixes. Refer to HANDOFF.md/CODEX-NEXT.md for exact current commit, CI and final endurance result, and MOVEMENTS-036.md for the latest implementation and test boundaries.
+
+## NPC source completion follow-up —2026-12-03
+
+All31 original NPC script files are now explicitly accounted for in `generated/npc-source-coverage-036.json`, with hashes checked against the current read-only source. `NPC-BRANCHES-036.md` records source-supported mastery/lock/nickname/coin paths and all20 furniture/nine stone offers, with307 focused actual-host checks and full local/CI126 validation. Source Mew bag/native previews and Hugh/Rikando services were restored in the preceding checkpoint. Rental/source-only greetings, missing Bill reward pools, unknown outfit unlock writers and Helix helper/team are identified honestly; these are not silently marked equivalent to the original server.

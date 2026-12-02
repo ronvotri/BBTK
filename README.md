@@ -1,5 +1,7 @@
 # Bửu Bối Thần Kỳ — Web offline 0.1.35
 
+Latest tested candidate at [the existing web URL](https://bbtk-web.pages.dev/): runtime9580e85, CI126, full local suites and307 actual-host NPC checks passed. Source mastery/locks/coin/nickname,20 furniture offers and9 stone trades verified; [checkpoint and limits](docs/NPC-BRANCHES-036.md). Git main stays0.1.35, no merge.
+
 Candidate NPC branch completion: source mastery/lock/nickname/coin paths,20 furniture offers and9 stone buybacks; [scope, checks and genuine source limits](docs/NPC-BRANCHES-036.md). All31 source NPC scripts have an explicit coverage status. Validation is in progress on the feature branch; no main merge.
 
 Owner-authorized candidate testing now uses the existing https://bbtk-web.pages.dev/ URL. The follow-up repairs real-host offline reload and source healer registration; see [ONLINE-RECOVERY-036](docs/ONLINE-RECOVERY-036.md). Git main is not merged or version-bumped.

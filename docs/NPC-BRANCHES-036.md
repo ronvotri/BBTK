@@ -18,3 +18,7 @@ Source remains read-only. This checkpoint connects source-supported NPC paths wi
 ## Genuine remaining source limits
 
 No Bill steel/dark reward pools are invented. Ronny rental is explicitly under maintenance in source. Ly Ly supplies only a greeting/storage flag. Twenty-four quest wardrobe unlock writers and the original Helix battle helper/team remain unverified. Original missing chest placement/reward data, engine C++/audio and absent animation frames remain documented in the restoration ledger. Physical-phone testing and full engine equivalence remain unverified. No new artwork, database, credentials, main merge, release version or tag is introduced.
+
+## Verified publication
+
+Runtime `9580e85e3705bf241a2fd849587d30731a96017f` passed full local `npm test` and `npm run test:browser`, then exact-head [CI126](https://github.com/ronvotri/BBTK/actions/runs/46982828435). Production `6fb46085` updates the owner-authorized existing URL;307 actual-host focused checks,23 file hashes, save1/mobile/animation/HM/offline reload and zero page errors are recorded in `generated/npc-branches-validation-036.json`. All31 current source Lua files match the archived checksums. Native UI was visually reviewed. Main is unchanged; no release/tag/version bump. The earlier regression expected a Lua failure on coin shortage; it now checks complete-save preservation and explicitly re-enters the original buy state before retrying. No assertion was removed.

@@ -15,7 +15,7 @@
     "saveVersion": 1,
     "storageKey": "pokebbtk-standalone-v001",
     "latestFlashParent": "767138e8094ad4ade4b8b67e1d214b60e1f94b1b",
-    "ci": "Parentbe736b9 passed CI111. Online/offline/healer follow-up requires its own exact-head checks; see PR15."
+    "ci": "Runtime9580e85 passed full local logic/browser and CI126; online6fb46085 verified, no main merge."
   },
   "verified": {
     "full": {
@@ -481,5 +481,16 @@
     "bags": 23,
     "rikandoOffers": 22,
     "hughOffers": 24
+  },
+  "npcBranches": {
+    "runtimeCommit": "9580e85e3705bf241a2fd849587d30731a96017f",
+    "validation": "docs/generated/npc-branches-validation-036.json",
+    "sourceLedger": "docs/generated/npc-source-coverage-036.json",
+    "sourceScripts": 31,
+    "checks": 307,
+    "ci": 126,
+    "runId": 46982828435,
+    "deployment": "6fb46085",
+    "sourceUnchanged": true
   }
 }

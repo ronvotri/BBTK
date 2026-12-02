@@ -1,4 +1,8 @@
 # BBTK web — checkpoint 0.1.35
+## Verified source NPC branches online checkpoint —2026-12-03
+
+Runtime9580e85e3705bf241a2fd849587d30731a96017f passed full local npm test/browser and exact-head CI126 (46982828435).307 focused checks also pass on the actual old URL; all23 public file hashes match, save1 reload/mobile bounds/owned animation/8 HM destinations/offline reload pass with zero page errors. Production6fb46085 now serves https://bbtk-web.pages.dev/. Source Bill mastery/reward aliases, actual lock expiry, Suny/Rye/Casino UI and exchange guards are restored;20 furniture offers/9 stone buybacks replayed. All31 current original NPC Lua hashes match the archive and have explicit coverage/owner/source-limit status. See NPC-BRANCHES-036.md and generated/npc-branches-validation-036.json. Main remains2ab6509/package0.1.35; no merge, tag, release bump or new asset/database import. No full engine/physical-phone parity claim.
+
 ## Source-supported NPC branch completion —2026-12-03
 
 Restore Bill mastery names/reward aliases, actual Pokéball calendar expiry, mobile lock/nickname choices, Rye price agreement and Casino Coin exchange guards. Replay20 furniture offers and9 stone buybacks.307 focused checks pass; the source inventory accounts explicitly for all31 NPC scripts without claiming full engine parity. Fix literal dollar-token corruption in bundled HTML and syntax-check built inline JavaScript. See NPC-BRANCHES-036.md and generated/npc-source-coverage-036.json. Full validation/publication is in progress; no main merge/version bump/tag, no new art/database import.
