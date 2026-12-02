@@ -1,0 +1,173 @@
+{
+  "schema": 1,
+  "source": {
+    "OTClient/data/things/854/tibia.dat": {
+      "bytes": 308956,
+      "sha256": "0126481ad8e7365e5810e7d5aba6f3b02145d9c2ef1849cedcab1527eec71e4e"
+    },
+    "OTClient/data/things/854/tibia.spr": {
+      "bytes": 63812270,
+      "sha256": "302b69d0e28c1dcc9a4220943092f8694cca345eadc8c9f15f35744065c72064"
+    },
+    "data/items/items.otb": {
+      "bytes": 528390,
+      "sha256": "3758c25cb1519ece91e7c60337c48e5673e84f697a492f26eb04e752f6a91459"
+    },
+    "data/items/items.xml": {
+      "bytes": 671078,
+      "sha256": "0fb12eacc2e05392abbda51b76e3de048465855ca839c89cfec9270b8b2916e4"
+    },
+    "data/movements/movements.xml": {
+      "bytes": 20372,
+      "sha256": "0a3a8701626b4cbdd9b4034d21be1e78ae5009d59fd4ebd1dc3d55c184c09bea"
+    },
+    "data/movements/scripts/snow.lua": {
+      "bytes": 1291,
+      "sha256": "fd33097f86bdceacff7176a05b8c015d0c83667a7a3399d57a9d9d695998c694"
+    },
+    "data/movements/scripts/tiles.lua": {
+      "bytes": 3677,
+      "sha256": "59e06ad72f074b336baa5fc735d27b0bd029030ada7f9dab8767678f9bb6fcdd"
+    },
+    "data/movements/scripts/valley.lua": {
+      "bytes": 509,
+      "sha256": "303e95ecde564b2e2c087f6ec241e464276bda712053d280c2302faf377f1485"
+    },
+    "data/npc/scripts/heal.lua": {
+      "bytes": 8945,
+      "sha256": "6258228f8d715c8e5021310fd716d8fa930dce19d8e5b20be26f4f95fa7ab051"
+    }
+  },
+  "payload": {
+    "file": "movement.json.gz.b64",
+    "bytes": 80872,
+    "sha256": "c0725c2ba49288f3d0657faa97109368f26ccc5176c81de24195d331665c6a8f"
+  },
+  "preview": {
+    "file": "preview.png",
+    "sha256": "ab554a671197121b0ee27a42adb5df6124db4a9283fb88d188cd06b7dc606bf2"
+  },
+  "sourceUnchanged": true,
+  "rules": {
+    "healTowns": [
+      {
+        "npc": [
+          1005,
+          1014,
+          7
+        ],
+        "town": 1
+      },
+      {
+        "npc": [
+          1008,
+          941,
+          4
+        ],
+        "town": 2
+      },
+      {
+        "npc": [
+          1085,
+          924,
+          3
+        ],
+        "town": 3
+      },
+      {
+        "npc": [
+          1191,
+          811,
+          7
+        ],
+        "town": 4
+      },
+      {
+        "npc": [
+          977,
+          796,
+          7
+        ],
+        "town": 5
+      },
+      {
+        "npc": [
+          1136,
+          714,
+          7
+        ],
+        "town": 6
+      },
+      {
+        "npc": [
+          1212,
+          651,
+          5
+        ],
+        "town": 7
+      },
+      {
+        "npc": [
+          1332,
+          873,
+          7
+        ],
+        "town": 8
+      },
+      {
+        "npc": [
+          1351,
+          741,
+          7
+        ],
+        "town": 9
+      }
+    ],
+    "valley": {
+      "itemId": 194,
+      "effect": 177,
+      "destinations": {
+        "936,586,3": [
+          936,
+          583,
+          3
+        ],
+        "936,584,3": [
+          936,
+          587,
+          3
+        ]
+      }
+    },
+    "snow": {
+      "steps": {
+        "670": 6594,
+        "6594": 6598
+      },
+      "decays": {
+        "6594": {
+          "to": 670,
+          "ms": 30000
+        },
+        "6598": {
+          "to": 6594,
+          "ms": 10000
+        }
+      }
+    },
+    "pressure": {
+      "416": 417,
+      "426": 425,
+      "446": 447,
+      "3216": 3217,
+      "3202": 3215,
+      "11059": 11060
+    }
+  },
+  "limits": [
+    "Only actual DAT patterns/frames; most ground states are static.",
+    "Source snow speed+500 is not imported: owner cardinal walking remains250ms.",
+    "Pressure AID actor gates are tested as fixtures; map audit found no AID on placed movement tiles.",
+    "Native engine NPC portal pushing and original light engine are not reconstructed."
+  ]
+}
