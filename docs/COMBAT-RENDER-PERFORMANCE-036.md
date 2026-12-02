@@ -7,3 +7,7 @@ Verification: geometry tests (four edges, oversize/displaced art, subpixel margi
 ## PR integration
 
 Parent CI #94 completed successfully; a6ed080 fast-forwarded into draft PR #15 without force on 2026-12-02. CI #95 (46835798712) is the first full integration test for combat culling. Results pending at authoring. No merge/deploy.
+
+## CI #95 failure and deterministic regression
+
+Logic passed; full browser stopped at Seed Rain post-birth draw assertion (line 11), before the new crowd fixture. Direct drawSourceProjectiles calls did not update camera after moving player. Now explicitly sample the real shot position/time, pin viewPlayer for timing test and test offscreen/reentry with same shot identity; keep damage/target checks and restore all fixture state. No gameplay change to address this likely fixture issue. New CI must confirm.
