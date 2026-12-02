@@ -2,7 +2,7 @@
 
 ## Candidate 0.1.36 — town-return quest chests (UNVERIFIED)
 
-See [QUEST-RETURN-036.md](QUEST-RETURN-036.md). Source-confirmed Pewter/Desert/Venom reward return adapter and Ice ski storage regression on feature/quest-chest-town-return-036. Main remains verified 0.1.35; feature CI, old-save and production gates pending. Do not merge/deploy until verified.
+See [QUEST-RETURN-036.md](QUEST-RETURN-036.md) and [WARDROBE-UNLOCK-AUDIT-036.md](WARDROBE-UNLOCK-AUDIT-036.md). CI #78 passed npm test but failed browser at Venom UID 55003, absent from the current exported map despite a registered Lua script. Browser tests now distinguish that explicit source blocker from actual placed chest regression tests; Venom logic coverage is retained. All 24 quest-only outfit storage gates have been inventoried (110–132, 137); no verified award route in the available sources, keep locked. Shiko's existing Rapper storage 102 reward is separately tested. Main remains 0.1.35. Check the new head's CI and old-save behavior; inspect original poke.otbm for Venom. Do not merge/deploy or call full quest parity verified while the source gap is unresolved.
 
 
 Original source acquisition: assets/original-library has61977 original sprites in61 lossless atlases, complete DAT indices/attributes and130 additional gameplay/shader source files; assets/source-spells has283 spell files. All are source reference excluded from dist, with raw-byte/PNG checksums. Cloud can review source without D:. Read RESTORATION-035.md; acquisition is not a claim that every archived script has a working runtime adapter.

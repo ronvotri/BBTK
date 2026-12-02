@@ -12,3 +12,9 @@ Added logic checks referencing the actual archived Lua, and a headless browser c
 
 ## Remaining
 24 quest-gated wardrobe pairs: need individual source storage-writer and obtainable route verification. NPC branch coverage, missing registrations, shader behavior and physical device verification remain open. Do not reopen completed skill mapping work.
+
+## CI #78 follow-up (2026-12-02)
+
+[CI #78](https://github.com/ronvotri/BBTK/actions/runs/46787450730) completed: npm test PASS, browser FAIL `No reachable source chest 55003`; deploy skipped. The packed map contains Pewter (1001,1048,8), Desert (1063,523,11) and Ice (1024,1092,11), but no item with UID or AID 55003. The Lua registration exists. The test previously assumed the missing UID was placed. Preserve Venom's logic test, record an explicit BLOCKED_MISSING_MAP_UID row in browser evidence, and run strict real dispatcher checks for present chests; if a real Venom UID is recovered, exercise it instead. This is a coverage correction, not certification of Venom playability. No fabricated chest placement, no changes to game data. Original `data/world/poke.otbm` is needed to distinguish missing source placement from an exporter omission. Do not release this candidate as complete before the source gap is resolved (or the owner explicitly accepts the narrower scope), new CI passes and old-save/live checks are done.
+
+See WARDROBE-UNLOCK-AUDIT-036.md for the 24 missing unlock routes and the separately verified source Shiko reward. No gameplay entitlement changes in this follow-up.
