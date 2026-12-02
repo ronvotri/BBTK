@@ -2,6 +2,10 @@
  * is manual or an explicitly optional historical engine reference, not original BBTK time. */
 let lightingEnabled=false,lightingFrame=null,lightingBuffer=null,lightingFlashComposed=false,lightingUnavailable=false;
 const lightingBubbles=new Map();
+// Retain one completed source frame. Still composite the game canvas each draw.
+let lightingPreviousFrame=null,lightingPreviousAmbient=null;
+const lightingStats={rebuilds:0,reuses:0,bubbleDraws:0};
+let lightingStatusSample=null,lightingStatusCave=null;
 function lightingSync(){
  $('lightPreviewToggle').setAttribute('aria-pressed',String(lightingEnabled));
  $('lightPreviewToggle').textContent=lightingEnabled?'Tắt ánh sáng thử nghiệm':'Bật ánh sáng thử nghiệm';
@@ -10,14 +14,18 @@ function lightingSync(){
 }
 function lightingClockStatus(){
  const node=$('lightClockStatus'),reference=lightingEnabled&&$('lightPreviewAmbient').value==='reference';
- node.hidden=!reference;if(!reference)return;
- const sample=BBTKLighting.referenceClock(world.clock),hour=String(Math.floor(sample.minute/60)).padStart(2,'0'),minute=String(sample.minute%60).padStart(2,'0');
+ if(node.hidden===reference)node.hidden=!reference;
+ if(!reference){lightingStatusSample=null;lightingStatusCave=null;return;}
+ const sample=BBTKLighting.referenceClock(world.clock),cave=world.player.z>=8;
+ if(sample===lightingStatusSample&&cave===lightingStatusCave)return;
+ lightingStatusSample=sample;lightingStatusCave=cave;
+ const hour=String(Math.floor(sample.minute/60)).padStart(2,'0'),minute=String(sample.minute%60).padStart(2,'0');
  const label={day:'Ban ngày',night:'Ban đêm',sunrise:'Bình minh',sunset:'Hoàng hôn'}[sample.phase];
  const text=hour+':'+minute+' · '+label+(world.player.z>=8?' · Hang động: ánh sáng nền cục bộ':'')+' (tham chiếu)';
  if(node.textContent!==text)node.textContent=text;
 }
 function lightingRelease(){
- lightingFrame=null;
+ lightingFrame=null;lightingPreviousFrame=null;lightingPreviousAmbient=null;
  if(lightingBuffer){lightingBuffer.width=lightingBuffer.height=0;lightingBuffer=null;}
  for(const bubble of lightingBubbles.values()){bubble.width=bubble.height=0;}lightingBubbles.clear();
 }
@@ -83,13 +91,19 @@ function lightingFinish(){
  if(!lightingEnabled&&!hasFlash){lightingRelease();return 0;}
  try{
   const [w,h]=BBTKLighting.bufferSize(frame.width,frame.height);if(!w||!h)return 0;
-  if(!lightingBuffer)lightingBuffer=document.createElement('canvas');
-  if(lightingBuffer.width!==w||lightingBuffer.height!==h){lightingBuffer.width=w;lightingBuffer.height=h;}
-  const g=lightingBuffer.getContext('2d',{alpha:false});if(!g)throw Error('Light buffer unavailable');
+  if(!lightingBuffer){lightingBuffer=document.createElement('canvas');lightingPreviousFrame=null;}
+  if(lightingBuffer.width!==w||lightingBuffer.height!==h){lightingBuffer.width=w;lightingBuffer.height=h;lightingPreviousFrame=null;}
   const ambient=BBTKLighting.previewAmbient($('lightPreviewAmbient').value,frame.floor,world.clock,lightingEnabled);
-  g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.fillStyle='rgb('+[ambient,ambient,ambient].join(',')+')';g.fillRect(0,0,w,h);
-  g.setTransform(w/frame.width,0,0,h/frame.height,0,0);g.globalCompositeOperation='lighter';g.imageSmoothingEnabled=true;
-  for(const source of frame.sources)g.drawImage(lightingBubble(source.profile),source.cx-source.r,source.cy-source.r,source.r*2,source.r*2);
+  if(BBTKLighting.sameScene(lightingPreviousFrame,frame,lightingPreviousAmbient,ambient)){
+   lightingStats.reuses++;
+  }else{
+   const g=lightingBuffer.getContext('2d',{alpha:false});if(!g)throw Error('Light buffer unavailable');
+   g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.fillStyle='rgb('+[ambient,ambient,ambient].join(',')+')';g.fillRect(0,0,w,h);
+   g.setTransform(w/frame.width,0,0,h/frame.height,0,0);g.globalCompositeOperation='lighter';g.imageSmoothingEnabled=true;
+   for(const source of frame.sources)g.drawImage(lightingBubble(source.profile),source.cx-source.r,source.cy-source.r,source.r*2,source.r*2);
+   lightingPreviousFrame=frame;lightingPreviousAmbient=ambient;
+   lightingStats.rebuilds++;lightingStats.bubbleDraws+=frame.sources.length;
+  }
   ctx.save();
   try{ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='multiply';ctx.imageSmoothingEnabled=true;ctx.drawImage(lightingBuffer,0,0,frame.width,frame.height);}
   finally{ctx.restore();}

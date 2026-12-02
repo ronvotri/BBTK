@@ -21,3 +21,7 @@ Original dynamic lighting evidence retrieved from source archive: data/actions/s
 ## Candidate shader preview follow-up
 
 CI #90 passed full logic/browser including original four shader pairs and exact pixel formulas. Original texture registration remains unknown. Default outfit shader now receives current trainer head/body/legs/feet RGB palette via four u_Color matrix columns; fallback sample remains white. Rainbow formula is unchanged. Preview requires open Settings drawer, expanded details and visible document; deletes shader programs, buffers and textures on drawer close/tab switch/document hide; no automatic reopen GPU allocation. Browser tests exercise all four original mask channels and real UI close/reopen. Expanded shader lexical scan covers four verified packs and inventories archived client-module source files. Results are evidence candidates only, not automatic unlocks. Brazil/gold/stars/sweden remain reference-only. New CI pending.
+
+## CI #92 result
+
+Full logic and browser PASS, deploy skipped. Palette pixels [100,83,75,255], [67,100,0,255], [25,75,0,255], [50,0,0,255]; actual equipped palette matches; close/reopen/rotate/switch passes. Binding audit across 587 records produced 13 client assets, 0 client module sources, 0 candidate lines. This is not proof that bindings never existed: source extraction excluded the client modules/engine. Keep four unbound textures archived; obtain exact registration from local source or runtime observation before assigning effects.

@@ -61,6 +61,18 @@
    this.keys.add(key);return true;
   }
  }
+ // Exact equality of completed light scenes. Do not use rounded dedup keys
+ // alone: fractional camera/actor movement must invalidate the cached buffer.
+ function sameScene(a,b,ambientA,ambientB){
+  if(!a||!b||ambientA!==ambientB||a.width!==b.width||a.height!==b.height||
+   a.zoom!==b.zoom||a.floor!==b.floor||a.sources.length!==b.sources.length)return false;
+  for(let i=0;i<a.sources.length;i++){
+   const x=a.sources[i],y=b.sources[i];
+   if(x.key!==y.key||x.cx!==y.cx||x.cy!==y.cy||x.r!==y.r||
+    x.kind!==y.kind||x.profile.brightness!==y.profile.brightness)return false;
+  }
+  return true;
+ }
  function bufferSize(width,height){
   if(!Number.isFinite(width)||!Number.isFinite(height)||width<1||height<1)return [0,0];
   const factor=Math.min(.5,512/Math.max(width,height));
@@ -96,6 +108,6 @@
   if(mode==='reference')return floor>=8?Math.round(255*.64):referenceClock(ms).level;
   const pct=Number(mode);return Math.round(255*([25,50,75].includes(pct)?pct:50)/100);
  }
- const api={lookup,item,outfit,magic,projectile,rgb,profile,falloff,Frame,bufferSize,referenceConfig,referenceClock,previewAmbient};
+ const api={lookup,item,outfit,magic,projectile,rgb,profile,falloff,Frame,sameScene,bufferSize,referenceConfig,referenceClock,previewAmbient};
  root.BBTKLighting=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

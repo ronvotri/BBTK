@@ -35,11 +35,29 @@ const fs=require('fs'),path=require('path'),assert=require('node:assert/strict')
    check(lightingFinish()===1,'one light composed');
    const pixel=Array.from(ctx.getImageData(Math.floor(width/2),Math.floor(height/2),1,1).data);
    check(Math.max(...pixel.slice(0,3))>64,'original colored light increases preview ambient');
+   // Repaint the white test background each frame; reuse must still composite
+   // onto the freshly drawn scene and must not accumulate darkness.
+   const paint=()=>{ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#fff';ctx.fillRect(0,0,width,height);ctx.restore();};
+   const centerPixel=()=>Array.from(ctx.getImageData(Math.floor(width/2),Math.floor(height/2),1,1).data);
+   const counts={...lightingStats};
+   for(let i=0;i<12;i++){
+    paint();lightingBegin();check(lightingAt('item',key,x,y,player.z),'repeated source');lightingFinish();
+    check(JSON.stringify(centerPixel())===JSON.stringify(pixel),'cached frame preserves pixel');
+   }
+   check(lightingStats.rebuilds===counts.rebuilds&&lightingStats.bubbleDraws===counts.bubbleDraws&&lightingStats.reuses-counts.reuses===12,'12 repeated frames skip lightbuffer rebuild and bubble draws');
+   const cached={repeatedFrames:12,reused:lightingStats.reuses-counts.reuses,avoidedBubbleDraws:12};
+   paint();lightingBegin();check(lightingAt('item',key,x+.01,y,player.z),'fractional movement');lightingFinish();
+   check(lightingStats.rebuilds===counts.rebuilds+1,'fractional movement rebuilds');
+   $('lightPreviewAmbient').value='50';paint();lightingBegin();lightingAt('item',key,x+.01,y,player.z);lightingFinish();
+   check(lightingStats.rebuilds===counts.rebuilds+2,'ambient change rebuilds');
+   $('lightPreviewAmbient').value='25';paint();
    lightingBegin();check(lightingFrame.sources.length===0,'no stale source');
    lightingFinish();check(lightingBubbles.size<=24,'bubble cache bound');
+   check(centerPixel().slice(0,3).every(v=>Math.abs(v-64)<=1),'removed light does not linger');
+   check(lightingStats.rebuilds===counts.rebuilds+3,'removed source rebuilds');
    const dimensions=[lightingBuffer.width,lightingBuffer.height];
    check(dimensions.every(n=>n<=512),'buffer bound');
-   $('lightPreviewToggle').click();check(!lightingEnabled&&lightingBuffer===null&&!lightingBubbles.size,'off releases buffers');
+   $('lightPreviewToggle').click();check(!lightingEnabled&&lightingBuffer===null&&!lightingBubbles.size&&!lightingPreviousFrame,'off releases buffers and cached frame');
    draw();check(world.save().version===1,'save schema unchanged');
    // Reference clock is opt-in and does not persist or gate gameplay.
    const beforeClock=world.clock,beforeFloor=player.z,beforeMode=$('lightPreviewAmbient').value;
@@ -87,7 +105,7 @@ const fs=require('fs'),path=require('path'),assert=require('node:assert/strict')
     check(world.toggleFlash(),'toggle off');lightingBegin();check(!lightingFrame&&!lightingBuffer,'Flash off releases compositor');
     check(world.save().version===1&&!world.save().story?.flash,'no new Flash save flag');
    }finally{closeFieldCommands();world._fieldFlash=null;member.key=oldKey;member.hp=oldHP;player.z=oldZ;world.pet.z=oldPetZ;world.summoned=oldSummoned;motion.clear();}
-   return {source:key,raw,profile,dimensions,pixel,mapSources:observed.length};
+   return {source:key,raw,profile,dimensions,pixel,mapSources:observed.length,cached};
   });
   for(const [width,height] of [[844,390],[1280,900]]){
    await page.setViewportSize({width,height});

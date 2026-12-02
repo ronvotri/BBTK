@@ -41,3 +41,19 @@ assert.equal(L.previewAmbient('reference',7,night,false),163);
 assert.equal(L.previewAmbient('25',7,night,true),64);
 assert.equal(L.previewAmbient('invalid',7,night,true),128);
 console.log('PASS optional OpenTibia reference clock, full cycle, transition steps, surface/cave/manual isolation (not original BBTK time)');
+
+function sampleScene({width=800,height=600,zoom=2,floor=7,x=184,y=134,raw=[2,215],kind='item',empty=false}={}){
+ const f=new L.Frame(width,height,zoom,floor);
+ if(!empty)assert(f.add(raw,x,y,floor,kind));return f;
+}
+const a=sampleScene(),b=sampleScene();
+assert(L.sameScene(a,b,64,64),'exact repeated scene');
+assert(!L.sameScene(a,b,64,65),'ambient change');
+assert(!L.sameScene(a,sampleScene({x:184.01}),64,64),'fractional movement despite same rounded key');
+assert.equal(a.sources[0].key,sampleScene({x:184.01}).sources[0].key);
+for(const change of [{floor:8},{width:801},{height:601},{zoom:1.5},{raw:[2,206]},{raw:[3,215]},{kind:'flash'},{empty:true}]){
+ assert(!L.sameScene(a,sampleScene(change),64,64),'must rebuild '+JSON.stringify(change));
+}
+assert(!L.sameScene(null,b,64,64));
+assert(L.sameScene(sampleScene({empty:true}),sampleScene({empty:true}),64,64),'empty ambient can reuse');
+console.log('PASS exact lightbuffer scene reuse/invalidation; no reduced quality or stale fractional movement');
