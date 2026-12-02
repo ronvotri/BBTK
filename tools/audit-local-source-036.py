@@ -2,7 +2,7 @@
 Produces portable evidence; does not invent missing map placements/unlocks.
 """
 from pathlib import Path
-import sys,struct,json,hashlib,base64,collections,re
+import sys,struct,json,hashlib,base64,collections,re,subprocess,shutil
 R=Path(__file__).resolve().parents[1];G=Path(sys.argv[1]).resolve();O=R/'assets/local-source-036';O.mkdir(parents=True,exist_ok=True)
 sha=lambda b:hashlib.sha256(b).hexdigest()
 p=G/'data/world/poke.otbm';blob=p.read_bytes();stack=[];counts=collections.Counter();hits={str(v):[] for v in [55000,55001,55002,55003]};i=4;scanned=0
@@ -41,7 +41,13 @@ files={}
 for rel in refs:
  b=(G/rel).read_bytes();files[rel]={'sha256':sha(b),'rawBase64':base64.b64encode(b).decode()}
 engineFiles=[f.relative_to(G).as_posix() for root in [G/'OTClient',G/'Client',G/'data',G/'doc'] if root.exists() for f in root.rglob('*') if f.suffix.lower() in ['.cpp','.c','.h','.hpp']]
-report={'schema':1,'map':mapReport,'wardrobe':{'scannedSourceFiles':sourceFiles,'setterCandidates':writers,'directQuestStorageSetters':direct,'limits':'Lexical setter inventory; dynamic writes and missing engine code do not prove an obtainable route. Do not unlock the 24 costumes without evidence.'},'engine':{'files':engineFiles,'scope':'Local OTClient, Client, data and doc source directories; excludes backups/private config/databases. No native binary execution.'},'files':files,'sourceUnchanged':sha(p.read_bytes())==mapReport['sha256']}
+archiveFindings=[]
+rar=G/'forgottenserver.rar';seven=shutil.which('7z') or ('C:/Program Files/7-Zip/7z.exe' if Path('C:/Program Files/7-Zip/7z.exe').is_file() else None)
+if rar.is_file() and seven:
+ listing=subprocess.check_output([seven,'l','-slt',str(rar)],text=True,encoding='utf8').split('----------',1)[-1]
+ archiveFindings=[{'path':'forgottenserver.rar','entries':re.findall(r'^Path = (.+)$',listing,re.M),'scope':'Archive filenames only; no database extracted, read or copied.'}]
+for rel,v in files.items():assert sha((G/rel).read_bytes())==v['sha256']
+report={'schema':1,'map':mapReport,'wardrobe':{'scannedSourceFiles':sourceFiles,'setterCandidates':writers,'directQuestStorageSetters':direct,'limits':'Lexical setter inventory; dynamic writes and missing engine code do not prove an obtainable route. Do not unlock the 24 costumes without evidence.'},'engine':{'files':engineFiles,'archiveMetadata':archiveFindings,'scope':'Local OTClient, Client, data and doc source directories; excludes backups/private config/databases. No native binary execution.'},'files':files,'sourceUnchanged':sha(p.read_bytes())==mapReport['sha256']}
 assert report['sourceUnchanged']
 (O/'evidence.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
 print(json.dumps({'mapSha':mapReport['sha256'],'nodes':scanned,'tiles':counts[5]+counts[14],'chests':{k:len(v) for k,v in hits.items()},'sourceFiles':sourceFiles,'directQuestStorageSetters':len(direct),'engineFiles':engineFiles,'referenceFiles':len(files)}))

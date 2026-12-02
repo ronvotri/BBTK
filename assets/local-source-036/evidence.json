@@ -960,6 +960,15 @@
   },
   "engine": {
     "files": [],
+    "archiveMetadata": [
+      {
+        "path": "forgottenserver.rar",
+        "entries": [
+          "forgottenserver.s3db"
+        ],
+        "scope": "Archive filenames only; no database extracted, read or copied."
+      }
+    ],
     "scope": "Local OTClient, Client, data and doc source directories; excludes backups/private config/databases. No native binary execution."
   },
   "files": {
