@@ -16,3 +16,7 @@ Unit checks compare source hashes with the existing original-library archive, co
 The185 unregistered monster XML were also enumerated by actual registry paths in generated/unregistered-monster-files-036.json. They are files, not185 unique new species or185 unimplemented Pokémon: the set includes NPC copies, Shiny/special copies, Gen1 legends, Gen2 and a few later-generation names. Current Kanto gameplay scope is unchanged.
 
 Exact runtime/CI/deployment evidence is recorded in HANDOFF/CODEX-NEXT. Source-limited missing quest placements, wardrobe writers, engine/audio/addon/Surf frames remain separate. Headless viewport tests do not certify physical phones.
+
+## Hugh source trade branch
+
+The same batch exposes Hugh's24 original loot purchase rules through a structured material/quantity/sell-all UI and real source item icons. Prices and ASCII aliases are extracted from hugh.lua on the isolated asset branch. Fix only the local source execution copy: the Gyarados-tail name field is a malformed string instead of an alias table, and substring `hi` greeting interception prevents sales of names such as Hitmonlee/Hitmonchan. Use the alias table and exact greeting, leaving raw Lua unchanged. Original inventory/money API rollback protects wallet overflow.234 focused checks now include all24 original individual/sell-all transactions and actual Hugh controls; portrait/landscape bounds are checked separately.

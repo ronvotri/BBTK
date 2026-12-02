@@ -135,6 +135,10 @@
     patch(/getPlayerItemCount\(cid, 2145\) > diamonds/, 'getPlayerItemCount(cid, 2145) >= diamonds');
     patch(/if getPlayerItemCount\(cid, 2145\) >= 5 then/, 'if getPlayerItemCount(cid, 2145) >= 5 and (getPlayerSex(cid) == 0 or getPlayerSex(cid) == 1) then\n doPlayerRemoveItem(cid, 2145, 5)');
    }
+   if(world.data.content&&npc.script==='hugh.lua'){
+    patch(/if string.find\(msg, 'hi'\) then/, "if msg == 'hi' then");
+    patch(/(\[12992\][^\n]*?name\s*=\s*)([^\n]+?)(\},)/, '$1{$2}$3');
+   }
    if(world.data.content&&npc.script==='rikando.lua'){
     patch(/getPlayerItemCount\(cid, 2145\) > diamonds/, 'getPlayerItemCount(cid, 2145) >= diamonds');
     patch(/local item = msg:sub\(5 , #msg\)/, 'itemid = 0; talk_state = 0\n local item = msg:sub(5 , #msg)');

@@ -41,3 +41,5 @@ body.narrow-ui.tiny-ui #allyHUD{width:112px}body.narrow-ui.tiny-ui #hudShortcuts
 #infoMoves .infoMoveRow{display:flex;align-items:center;gap:10px}#infoMoves .infoMoveIcon{width:34px;height:34px;flex:0 0 34px;object-fit:contain;image-rendering:pixelated}#infoMoves .infoMoveText{display:flex;flex-direction:column;gap:3px;min-width:0}#infoMoves .infoMoveText strong{font-weight:600;color:#34433b}#infoMoves .infoMoveRow.locked .infoMoveIcon{opacity:.48}
 
 .npcOfferPreview{display:flex;align-items:center;gap:10px;flex:1 1 100%;padding:8px;border:1px solid #b6d1c1;border-radius:12px;background:#f0f8f2;color:#294d3b}.npcOfferPreview img{width:40px;height:40px;object-fit:contain;image-rendering:pixelated}
+
+.npcLootTrade{display:grid;grid-template-columns:minmax(0,1fr) minmax(72px,.45fr)}.npcLootTrade button{min-width:0;white-space:normal}.npcOfferPreview span:last-child{min-width:0;overflow-wrap:anywhere}
