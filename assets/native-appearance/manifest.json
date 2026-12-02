@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "source": {
+    "OTClient/data/things/854/tibia.dat": {
+      "bytes": 308956,
+      "sha256": "0126481ad8e7365e5810e7d5aba6f3b02145d9c2ef1849cedcab1527eec71e4e"
+    },
+    "OTClient/data/things/854/tibia.spr": {
+      "bytes": 63812270,
+      "sha256": "302b69d0e28c1dcc9a4220943092f8694cca345eadc8c9f15f35744065c72064"
+    },
+    "data/XML/outfits.xml": {
+      "bytes": 6743,
+      "sha256": "887a760c5c2c2d0723714154b70109a5cd04efe81c18a0eb31dbd6f8881e378b"
+    },
+    "OTClient/data/shaders/outfit_default_fragment.frag": {
+      "bytes": 497,
+      "sha256": "8e5cf86efc266569c8182eca480890af614313fa465b3792b42453c6161abb3a"
+    },
+    "OTClient/modules/game_outfit/outfit.lua": {
+      "bytes": 36629,
+      "sha256": "a88f6b22cff8386942166481f80e7379bc8055b41e31c40e3cdfca06f26e2bcf"
+    }
+  },
+  "pack": {
+    "file": "outfits.980c99543aec.json.gz.b64",
+    "bytes": 2666032,
+    "sha256": "980c99543aec27bb8e92121a5c60ce4295a67bf641d2f5c23fee9162a7a9636b",
+    "decodedSha256": "46993665bda7663347b24154d09c705ae728f253832d8c9fdac73d52176b43a7"
+  },
+  "preview": {
+    "file": "wardrobe-preview.png",
+    "sha256": "4e29b6bd87b0601357f5e41b3fb4116579299c9613c4ec4f682262e336257153"
+  },
+  "counts": {
+    "looks": 101,
+    "referencedLooks": 522,
+    "newBaseLooks": 49,
+    "wardrobePairs": 44,
+    "layered": 100,
+    "wardrobeAddonLooks": 0
+  },
+  "missingLooks": [],
+  "limits": [
+    "DAT 854 has frame counts, no frame durations. Existing compatibility timing retained.",
+    "All 88 wardrobe looks have one Y pattern: no wardrobe addon sprites exist here. Do not invent addons.",
+    "Source supplies mask shader but not C++ palette implementation. Use credited upstream OTClient 19x7 palette.",
+    "Quest-only outfits retain source storage gates; absent unlock quests are not granted for free."
+  ]
+}
