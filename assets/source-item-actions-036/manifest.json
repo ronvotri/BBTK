@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "sourceUnchanged": true,
+  "registeredBindings": 210,
+  "uniqueScripts": 53,
+  "nestedScripts": 27,
+  "missing": [],
+  "proBoxSource": {
+    "path": "data/actions/scripts/item/pro box.lua",
+    "sha256": "cf2993c21434ebb9f80724a9936100dd67f132306fe75a9ac3b7345dcb656308",
+    "bytes": 2235
+  },
+  "runtime": {
+    "file": "pro-box.json",
+    "sha256": "17734837ac5136b985f0b6aa4cd37ef73723041c6a5e056d11db54831b74861a",
+    "bytes": 1271
+  },
+  "reference": {
+    "file": "registered-source.json.gz.b64",
+    "sha256": "ec29b514e1a0047cbe67f141b499889d511d2c0f85e621e4c9397fc126601d63",
+    "bytes": 96225,
+    "excludedFromBrowser": true
+  },
+  "limits": [
+    "Archive coverage is not gameplay-parity certification.",
+    "Exact registered source bytes only; no accounts, saves, databases, configs or engine binaries.",
+    "Unknown/missing source routes remain blocked; Pro Box runtime contains only verified literal pool/order/level/effect data."
+  ]
+}
