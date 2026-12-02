@@ -122,13 +122,41 @@
       "obsolete journal warning"
     ],
     "releaseAuthorized": false,
-    "status": "local full verification passed; own CI pending push",
+    "status": "verified CI99, PR15 draft",
     "verification": {
       "npmTest": "pass",
       "browser": "pass, headless Edge",
       "transactionAssertions": 61,
       "preflightActorIdentity": "pass, five remote refusals",
       "historicalSave": "controlled0.1.30 JSON/reload and optional local SW upgrade passed",
+      "ci": {
+        "run": 99,
+        "runId": 46876007987,
+        "head": "401cb749e66193f913b9546852e92b95c780932b",
+        "result": "success",
+        "deploy": "skipped"
+      },
+      "physicalDevice": false
+    }
+  },
+  "npcGiftFollowup": {
+    "document": "docs/NPC-GIFTS-036.md",
+    "scope": [
+      "source default level5 for new NPC gifts",
+      "item/member UID gender targeting",
+      "explicit gift gender and party/PC delivery"
+    ],
+    "originalSourceChanged": false,
+    "saveSchema": 1,
+    "randomStatBonusesRestored": false,
+    "status": "full local verification passed; own CI pending push",
+    "releaseAuthorized": false,
+    "verification": {
+      "npmTest": "pass",
+      "browser": "pass, headless Edge",
+      "newRewardAssertions": 74,
+      "priorTransactionAssertions": 61,
+      "historicalSave": "controlled0.1.30 JSON/save/SW upgrade and reload passed",
       "ci": "pending after push",
       "physicalDevice": false
     }

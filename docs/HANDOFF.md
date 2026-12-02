@@ -1,4 +1,8 @@
 # BBTK web — checkpoint 0.1.35
+## NPC source reward initialization — unreleased0.1.36
+
+Parent401cb74 passed full CI99, deploy skipped. See [NPC-GIFTS-036.md](NPC-GIFTS-036.md). Restore source default level5 for new NPC Pokémon and item-specific gender assignment/delivery; retain existing party members, PC overflow, original reward gates/odds and conversion stats. Full npm test and npm run test:browser passed locally in headless Edge, including74 new NPC reward assertions and the prior61 transaction checks. Controlled0.1.30 JSON/save/SW upgrade passed. Own CI pending push. Keep PR15 draft, no main/version/deploy change.
+
 ## NPC transaction follow-up — unreleased0.1.36
 
 Parent9cb1e7f passed CI98, deploy skipped. See [NPC-TRANSACTIONS-036.md](NPC-TRANSACTIONS-036.md). Reproduced and repaired Snowy exact-funds refusal, remote original-NPC transactions, Helix stale-member confirmation and Master Ball name typo; remove obsolete campaign-unplayable journal warning. Source prices, boost/lock gates, rewards, catch rules and save1 retained. Full npm test and npm run test:browser passed locally (headless Edge), including61 real NPC transaction checks and preflight actor identity. Controlled0.1.30 save/SW upgrade and reload passed. Follow-up CI pending push. Keep PR15 draft; no main merge/version bump/deploy without owner approval.
