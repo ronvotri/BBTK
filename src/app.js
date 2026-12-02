@@ -21,7 +21,7 @@ function image(key){
 // Isolate atlas rectangles before scaling: GPU sampling must not read adjacent sprites.
 const artCrops=new Map();
 function artSprite(key){const meta=D.images[key];if(!meta)return null;if(meta.src)return spriteImages['art:'+key];let c=artCrops.get(key);if(c)return c;const source=atlases[meta.atlas];if(!source)return null;c=document.createElement('canvas');c.width=meta.w;c.height=meta.h;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(source,meta.x,meta.y,meta.w,meta.h,0,0,meta.w,meta.h);artCrops.set(key,c);if(artCrops.size>384)artCrops.delete(artCrops.keys().next().value);return c;}
-function art(key,x,y,tileX=0,tileY=0,tileZ=world.player.z){if(drawAnimatedWorldArt(key,x,y,tileX,tileY,tileZ))return;if(key?.startsWith('native:')){drawNativeArt(key.split(':')[1],x,y);return;}const m=D.images[key],im=artSprite(key);if(!m||!im)return;ctx.save();ctx.setTransform(1,0,0,1,0,0);const left=(x+32-m.w-m.dx)*zoom,top=(y+32-m.h-m.dy)*zoom,dx=Math.round(left),dy=Math.round(top),w=Math.round(left+m.w*zoom)-dx,h=Math.round(top+m.h*zoom)-dy;ctx.drawImage(im,dx,dy,w+(m.ground?1:0),h+(m.ground?1:0));ctx.restore();}
+function art(key,x,y,tileX=0,tileY=0,tileZ=world.player.z){if(drawAnimatedWorldArt(key,x,y,tileX,tileY,tileZ)){lightingAt('item',key,x,y,tileZ);return true;}if(key?.startsWith('native:')){const drawn=drawNativeArt(key.split(':')[1],x,y);if(drawn)lightingAt('item',key,x,y,tileZ);return drawn;}const m=D.images[key],im=artSprite(key);if(!m||!im)return;ctx.save();ctx.setTransform(1,0,0,1,0,0);const left=(x+32-m.w-m.dx)*zoom,top=(y+32-m.h-m.dy)*zoom,dx=Math.round(left),dy=Math.round(top),w=Math.round(left+m.w*zoom)-dx,h=Math.round(top+m.h*zoom)-dy;ctx.drawImage(im,dx,dy,w+(m.ground?1:0),h+(m.ground?1:0));ctx.restore();lightingAt('item',key,x,y,tileZ);return true;}
 function tileScreen(x,y,z=world.player.z){const offset=z-world.player.z;return [(x+offset-viewPlayer.x)*32+centerX,(y+offset-viewPlayer.y)*32+centerY];}
 function screen(x,y,z=world.player.z){const offset=z-world.player.z;return [Math.round(((x+offset-viewPlayer.x)*32+centerX)*zoom)/zoom,Math.round(((y+offset-viewPlayer.y)*32+centerY)*zoom)/zoom];}
 function portrait(species){
@@ -49,11 +49,11 @@ function drawCreature(position,species,label,hp,color,selected=false,id='player'
     const frame=position.fainted?0:BBTKMotion.frameAt(meta,visual.age,visual.loop);
     const direction=position.facing8??[4,2,0,6][position.dir??2],row=Math.min(direction,meta.r-1);
     const scale=meta.ay>36?(36+.4*(meta.ay-36))/meta.ay:1;
-    if(im?.complete&&im.naturalWidth){if(position.fainted){ctx.save();ctx.globalAlpha=.86;ctx.translate(x+16,y+22);ctx.rotate(Math.PI/2);ctx.drawImage(im,frame*meta.w,row*meta.h,meta.w,meta.h,-meta.w*scale/2,-meta.h*scale/2,meta.w*scale,meta.h*scale);ctx.restore();}else ctx.drawImage(im,frame*meta.w,row*meta.h,meta.w,meta.h,x+16-meta.ax*scale,y+30-meta.ay*scale,meta.w*scale,meta.h*scale);}
-  }else if(key)art(key,x,y);else if(species?.portrait)art(species.portrait,x,y);else if(trainerImage){
+    if(im?.complete&&im.naturalWidth){lightingActor(nativeLook,x,y,position,key);if(position.fainted){ctx.save();ctx.globalAlpha=.86;ctx.translate(x+16,y+22);ctx.rotate(Math.PI/2);ctx.drawImage(im,frame*meta.w,row*meta.h,meta.w,meta.h,-meta.w*scale/2,-meta.h*scale/2,meta.w*scale,meta.h*scale);ctx.restore();}else ctx.drawImage(im,frame*meta.w,row*meta.h,meta.w,meta.h,x+16-meta.ax*scale,y+30-meta.ay*scale,meta.w*scale,meta.h*scale);}
+  }else if(key){if(art(key,x,y))lightingActor(nativeLook,x,y,position,key);}else if(species?.portrait){if(art(species.portrait,x,y))lightingActor(nativeLook,x,y,position,key);}else if(trainerImage){
     const meta=D.trainerSheet,frame=smooth.moving&&meta.n>1?1+Math.floor(world.clock/125)%(meta.n-1):0;
-    ctx.drawImage(trainerImage,frame*meta.w,(position.dir??2)*meta.h,meta.w,meta.h,x+32-meta.w,y+32-meta.h,meta.w,meta.h);
-  }else art(D.trainer[position.dir??2],x,y);
+    ctx.drawImage(trainerImage,frame*meta.w,(position.dir??2)*meta.h,meta.w,meta.h,x+32-meta.w,y+32-meta.h,meta.w,meta.h);lightingActor(nativeLook,x,y,position);
+  }else{if(art(D.trainer[position.dir??2],x,y))lightingActor(nativeLook,x,y,position,D.trainer[position.dir??2]);}
   if(muted)return;
   ctx.font='9px "Segoe UI"';ctx.textAlign='center';ctx.lineWidth=2;ctx.strokeStyle='#06101c';ctx.strokeText(position.fainted?'Đã xỉu':label,x+16,y-10);ctx.fillStyle=position.fainted?'#f1d395':color;ctx.fillText(position.fainted?'Đã xỉu':label,x+16,y-10);if(position.fainted)return;
   ctx.fillStyle='#172536';ctx.fillRect(x,y-7,32,3);ctx.fillStyle=color;ctx.fillRect(x,y-7,32*Math.max(0,hp)/100,3);
@@ -61,6 +61,7 @@ function drawCreature(position,species,label,hp,color,selected=false,id='player'
 function resize(){const r=canvas.getBoundingClientRect();width=canvas.width=Math.floor(r.width);height=canvas.height=Math.floor(r.height);zoom=(matchMedia('(pointer:coarse)').matches||width<=900)?(width<520||innerHeight<520?1.25:1.5):2;centerX=width/zoom/2-16;centerY=height/zoom/2-35;ctx.imageSmoothingEnabled=false;}
 function farmViewportContains(actor){if(!width||!height)return true;const center=viewPlayer.z===world.player.z&&world.distance(viewPlayer,world.player)<=1?viewPlayer:world.player;const x=(actor.x-center.x)*32+centerX,y=(actor.y-center.y)*32+centerY;return x>=0&&y>=0&&x+32<=width/zoom&&y+32<=height/zoom;}
 function draw(){
+  lightingBegin();
   world.farmViewportContains=farmViewportContains;
   viewPlayer=motion.sample('player',world.player,world.clock);
   // One shared pixel phase for the whole world, including animated water and
@@ -85,6 +86,7 @@ function draw(){
   drawFloor(p.z);
   for(const e of world.effects||[]){if(e.z!==p.z)continue;if(e.nativeId!==undefined&&!world.isCaptureEffect(e.nativeId)){const native=nativeImage('effects',e.nativeId);if(native?.complete&&native.naturalWidth)continue;}const [x,y]=screen(e.x,e.y),[sx,sy]=screen(e.from.x,e.from.y),progress=(world.clock-e.born)/(e.until-e.born);ctx.strokeStyle=COLOR[e.type]||'#cddbeb';ctx.globalAlpha=1-progress;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sx+16,sy+14);ctx.lineTo(x+16,y+14);ctx.stroke();ctx.beginPath();ctx.arc(x+16,y+16,5+progress*18,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;}
   drawCaptureEffects();
+  lightingFinish();
   for(const popup of world.popups||[]){if(popup.z!==p.z)continue;const [x,y]=screen(popup.x,popup.y),t=(world.clock-popup.born)/(popup.until-popup.born);ctx.globalAlpha=1-t;ctx.font='bold 13px "Segoe UI"';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#06101c';ctx.strokeText(popup.text,x+16,y-15-t*23);ctx.fillStyle=popup.color;ctx.fillText(popup.text,x+16,y-15-t*23);ctx.globalAlpha=1;}
 }
 function makeSkills(){

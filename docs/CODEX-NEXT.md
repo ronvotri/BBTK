@@ -1,5 +1,9 @@
 # BBTK — Codex continuation plan (owner handoff, 2026-12-01)
 
+## Candidate follow-up — opt-in native lighting preview (CI pending)
+
+CI #83 passed; CI #84 had passed npm test and browser was still running when this follow-up began. See [LIGHTING-PREVIEW-036.md](LIGHTING-PREVIEW-036.md). The Canvas 2D preview uses original DAT pairs, viewport/floor and lifetime guards, bounded current-frame lights, a small compositing buffer and a manual ambient selector. Default off, no save changes, no invented original day/night cycle. Verify CI #84 and this new head independently, including actual visual artifacts and mobile emulation. No merge/deploy.
+
 ## Candidate follow-up — native light metadata (CI pending)
 
 CI #83 (46801598805) PASS: 363 item, 176 outfit, 65 magic-effect and 11 projectile raw DAT tag-22 entries; eight GLSL files and five textures archived; lexical references in order.lua and 050-function.lua. Upstream OTClient 7.80–8.54 attribute shift and ThingAttrLight=21 confirm raw tag 22 contains little-endian intensity/color. The original exact custom client implementation and server world clock are still absent.

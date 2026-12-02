@@ -38,7 +38,7 @@ function drawSourceProjectiles(){
   if(world.clock<e.born||world.clock>=e.until||e.to.z!==world.player.z||!world.timedMoveValid(e.context))continue;
   const entry=D.nativeWorld?.projectiles[e.id];if(!entry)continue;const [px,py]=BBTKProjectiles.pattern(e.from,e.to),cell=BBTKNativeWorld.rect(entry.meta,0,px,py),im=worldNativeCell('projectiles',String(e.id),entry,cell);if(!im)continue;
   const t=(world.clock-e.born)/(e.until-e.born),[x,y]=screen(e.from.x+(e.to.x-e.from.x)*t,e.from.y+(e.to.y-e.from.y)*t,e.from.z),m=entry.meta,[dx,dy]=m.displacement;
-  ctx.drawImage(im,x+32-m.w-dx,y+32-m.h-dy,m.w,m.h);
+  ctx.drawImage(im,x+32-m.w-dx,y+32-m.h-dy,m.w,m.h);lightingAt('projectile',e.id,x,y,e.from.z);
  }
 }
 const nativeProjectilesAfterEffects=drawCaptureEffects;drawCaptureEffects=function(){nativeProjectilesAfterEffects();drawSourceProjectiles();};

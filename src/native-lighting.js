@@ -1,6 +1,6 @@
 /* Original DAT light metadata and OTClient-compatible local light profiles.
  * Reference: edubart/otclient, MIT, notice in vendor/otclient/LICENSE.
- * Does not activate the scene lighting pass or simulate a server world clock. */
+ * Scene preview is opt-in; the original server world clock remains unresolved. */
 (function(root){
  'use strict';
  function integer(v){if(typeof v==='number')return Number.isSafeInteger(v)&&v>=0?v:null;if(typeof v==='string'&&/^\d+$/.test(v)){const n=Number(v);return Number.isSafeInteger(n)?n:null;}return null;}
@@ -38,6 +38,34 @@
   const t=Math.max(0,Math.min(1,(1-normalizedRadius)/.9));
   return t*t;
  }
- const api={lookup,item,outfit,magic,projectile,rgb,profile,falloff};
+ // Source collection is rebuilt each draw, in canvas-pixel coordinates.
+ class Frame{
+  constructor(width,height,zoom,floor,max=128){
+   this.width=width;this.height=height;this.zoom=zoom;this.floor=floor;
+   this.max=Math.max(1,Math.min(128,Math.trunc(max)||128));this.sources=[];this.keys=new Set();
+  }
+  add(raw,x,y,z,kind){
+   if(z!==this.floor||![x,y,this.width,this.height,this.zoom].every(Number.isFinite)||this.zoom<=0)return false;
+   const p=profile(raw);if(!p)return false;
+   const cx=(x+16)*this.zoom,cy=(y+16)*this.zoom,r=p.radiusTiles*32*this.zoom;
+   if(cx+r<=0||cy+r<=0||cx-r>=this.width||cy-r>=this.height)return false;
+   const key=[Math.round(cx),Math.round(cy),p.radiusTiles,p.rgb.join(',')].join(':');
+   if(this.keys.has(key))return false;
+   const distance=(cx-this.width/2)**2+(cy-this.height/2)**2;
+   const entry={key,cx,cy,r,profile:p,distance,kind};
+   if(this.sources.length>=this.max){
+    let worst=0;for(let i=1;i<this.sources.length;i++)if(this.sources[i].distance>this.sources[worst].distance)worst=i;
+    if(this.sources[worst].distance<=distance)return false;
+    this.keys.delete(this.sources[worst].key);this.sources[worst]=entry;
+   }else this.sources.push(entry);
+   this.keys.add(key);return true;
+  }
+ }
+ function bufferSize(width,height){
+  if(!Number.isFinite(width)||!Number.isFinite(height)||width<1||height<1)return [0,0];
+  const factor=Math.min(.5,512/Math.max(width,height));
+  return [Math.max(1,Math.round(width*factor)),Math.max(1,Math.round(height*factor))];
+ }
+ const api={lookup,item,outfit,magic,projectile,rgb,profile,falloff,Frame,bufferSize};
  root.BBTKLighting=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

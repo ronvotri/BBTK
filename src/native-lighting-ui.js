@@ -1,0 +1,74 @@
+/* Opt-in Canvas 2D lighting preview. Source color/radius from DAT; ambient
+ * is a user-selected preview value, never presented as original world time. */
+let lightingEnabled=false,lightingFrame=null,lightingBuffer=null;
+const lightingBubbles=new Map();
+function lightingSync(){
+ $('lightPreviewToggle').setAttribute('aria-pressed',String(lightingEnabled));
+ $('lightPreviewToggle').textContent=lightingEnabled?'Tắt ánh sáng thử nghiệm':'Bật ánh sáng thử nghiệm';
+ $('lightPreviewAmbient').disabled=!lightingEnabled;
+}
+function lightingRelease(){
+ lightingFrame=null;
+ if(lightingBuffer){lightingBuffer.width=lightingBuffer.height=0;lightingBuffer=null;}
+ for(const bubble of lightingBubbles.values()){bubble.width=bubble.height=0;}lightingBubbles.clear();
+}
+$('lightPreviewToggle').onclick=()=>{lightingEnabled=!lightingEnabled;if(!lightingEnabled)lightingRelease();lightingSync();};
+lightingSync();
+function lightingBegin(){
+ lightingFrame=lightingEnabled&&width>0&&height>0?new BBTKLighting.Frame(width,height,zoom,world.player.z):null;
+}
+function lightingAt(kind,id,x,y,z){
+ if(!lightingFrame||z!==lightingFrame.floor)return false;
+ let raw=null;
+ if(kind==='item')raw=BBTKLighting.item(D,id);
+ else if(kind==='itemCID')raw=BBTKLighting.lookup(D,'items',id);
+ else if(kind==='outfit')raw=BBTKLighting.outfit(D,id);
+ else if(kind==='magic')raw=BBTKLighting.magic(D,id);
+ else if(kind==='projectile')raw=BBTKLighting.projectile(D,id);
+ return lightingFrame.add(raw,x,y,z,kind);
+}
+function lightingActor(look,x,y,actor,originalKey){
+ if(!lightingFrame||!actor||actor.fainted)return;
+ const match=typeof originalKey==='string'&&originalKey.match(/^1:(\d+):\d+:\d+$/);
+ const sourceLook=look||match?.[1];
+ if(sourceLook)lightingAt('outfit',sourceLook,x,y,actor.z);
+}
+// Hook the final native outfit renderer, including actual NPCs and clones.
+// The draw succeeds only once; failed native art never produces a ghost light.
+const lightingNativeCreature=drawNativeCreature;
+drawNativeCreature=function(look,x,y,actor,moving){
+ const drawn=lightingNativeCreature(look,x,y,actor,moving);
+ if(drawn)lightingActor(look,x,y,actor);
+ return drawn;
+};
+function lightingBubble(p){
+ const key=[p.radiusTiles,...p.rgb].join(':');
+ if(lightingBubbles.has(key)){const c=lightingBubbles.get(key);lightingBubbles.delete(key);lightingBubbles.set(key,c);return c;}
+ const c=document.createElement('canvas');c.width=c.height=64;
+ const g=c.getContext('2d');if(!g)throw Error('Light texture unavailable');
+ const rgb=p.rgb.map(v=>Math.round(v*p.brightness));
+ const gradient=g.createRadialGradient(32,32,0,32,32,32);
+ for(let i=0;i<=10;i++){const t=i/10;gradient.addColorStop(t,'rgba('+rgb.join(',')+','+BBTKLighting.falloff(t)+')');}
+ g.fillStyle=gradient;g.fillRect(0,0,64,64);
+ lightingBubbles.set(key,c);
+ if(lightingBubbles.size>24){const oldest=lightingBubbles.keys().next().value,discard=lightingBubbles.get(oldest);discard.width=discard.height=0;lightingBubbles.delete(oldest);}
+ return c;
+}
+function lightingFinish(){
+ const frame=lightingFrame;lightingFrame=null;
+ if(!frame)return 0;
+ try{
+  const [w,h]=BBTKLighting.bufferSize(frame.width,frame.height);if(!w||!h)return 0;
+  if(!lightingBuffer)lightingBuffer=document.createElement('canvas');
+  if(lightingBuffer.width!==w||lightingBuffer.height!==h){lightingBuffer.width=w;lightingBuffer.height=h;}
+  const g=lightingBuffer.getContext('2d',{alpha:false});if(!g)throw Error('Light buffer unavailable');
+  const value=Number($('lightPreviewAmbient').value),ambient=Math.round(255*([25,50,75].includes(value)?value:50)/100);
+  g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.fillStyle='rgb('+[ambient,ambient,ambient].join(',')+')';g.fillRect(0,0,w,h);
+  g.setTransform(w/frame.width,0,0,h/frame.height,0,0);g.globalCompositeOperation='lighter';g.imageSmoothingEnabled=true;
+  for(const source of frame.sources)g.drawImage(lightingBubble(source.profile),source.cx-source.r,source.cy-source.r,source.r*2,source.r*2);
+  ctx.save();
+  try{ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='multiply';ctx.imageSmoothingEnabled=true;ctx.drawImage(lightingBuffer,0,0,frame.width,frame.height);}
+  finally{ctx.restore();}
+  return frame.sources.length;
+ }catch(error){lightingEnabled=false;lightingRelease();lightingSync();$('lightPreviewHint').textContent='Trình duyệt không hỗ trợ lớp ánh sáng này. Đã trở về đồ họa thường.';return 0;}
+}
