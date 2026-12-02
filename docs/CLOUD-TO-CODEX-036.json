@@ -179,7 +179,7 @@
     "resistanceCombatConsumer": "not verified; metadata preserved only",
     "saveSchema": 1,
     "releaseAuthorized": false,
-    "status": "full local verification passed; own CI pending push",
+    "status": "verified CI101, PR15 draft",
     "verification": {
       "npmTest": "pass",
       "browser": "pass, headless Edge",
@@ -189,7 +189,13 @@
       "priorGiftAssertions": 74,
       "priorTransactionAssertions": 61,
       "historicalSave": "controlled0.1.30 JSON/save/SW upgrade and reload passed",
-      "ci": "pending after push",
+      "ci": {
+        "run": 101,
+        "runId": 46887263355,
+        "head": "788bf459cef8afc697cb9bdb63b8c443ce222ce2",
+        "result": "success",
+        "deploy": "skipped"
+      },
       "physicalDevice": false,
       "enduranceSmoke": {
         "wallMs": 60001,
@@ -202,6 +208,44 @@
         "samples": 12,
         "reload": true
       }
+    }
+  },
+  "chestFollowup": {
+    "document": "docs/CHESTS-036.md",
+    "sourceAssetBranch": "feature/source-chests-036",
+    "sourceAssetCommit": "d2943a9",
+    "rootContainersAudited": 1812,
+    "chests": 9,
+    "questUidBindings": 7,
+    "placedQuestUids": 5,
+    "absentQuestUids": [
+      1000,
+      55003
+    ],
+    "newEmptyInspections": 7,
+    "inventedRewards": false,
+    "originalSourceChanged": false,
+    "status": "full local verification passed; own CI pending push",
+    "releaseAuthorized": false,
+    "verification": {
+      "npmTest": "pass",
+      "browser": "pass, headless Edge",
+      "emptyInspections": 7,
+      "existingBoostPriorities": 10,
+      "sideQuestGates": [
+        "50004 level/capacity/reward/reload",
+        "50013 prerequisite/state/reload"
+      ],
+      "priorRealQuestGates": [
+        55000,
+        55001,
+        55002
+      ],
+      "strictBinaryParser": "pass, Python3 standard library",
+      "actualCanvasClick": "pass",
+      "historicalSave": "controlled0.1.30 JSON/save/SW upgrade and reload passed",
+      "ci": "pending after push",
+      "physicalDevice": false
     }
   }
 }

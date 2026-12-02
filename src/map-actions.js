@@ -43,9 +43,9 @@
   const quests={55000:{level:36,items:[[2146,10],[2160,50]],xp:30000},55001:{level:41,items:[[2645,30],[2160,50]],xp:40000},55003:{level:31,items:[[2160,30]],xp:20000}};
   const q=quests[uid];if(q)return this.claimTownQuest(uid,q);
   if(uid===55002){if(this.storageValue(uid)>0)return fail('Đã có trang phục trượt tuyết.');s.storage[uid]=1;this.nativeEffect(29,this.player);this.message('Đã mở trang phục trượt tuyết.');return true;}
-  if(uid===50004){if(level<61)return fail('Cần cấp 61 để lấy trái tim Charizard.');if(this.storageValue(uid)>=2)return fail('Rương đã trống.');s.storage[uid]=2;this.addItem(2353,1,'Nhận được');return true;}
+  if(uid===50004){if(level<61)return fail('Cần cấp 61 để lấy trái tim Charizard.');if(this.storageValue(uid)>=2)return fail('Rương đã trống.');if(this.itemCount(2353)>=999999)return fail('Túi không đủ chỗ nhận trái tim Charizard. Rương vẫn chưa nhận thưởng.');s.storage[uid]=2;this.addItem(2353,1,'Nhận được');return true;}
   if(uid===50013){if(this.storageValue(uid)!==1)return fail('Hãy nhận nhiệm vụ tìm tàu trước.');s.storage[uid]=2;this.message('Đã tìm thấy dấu vết tàu mất tích. Báo lại thuyền trưởng.');return true;}
-  if(uid===1000){s.chests=s.chests||{};if(s.chests[ref.token])return fail('Rương đã trống.');if(!this.catalog['elite hitmonlee'])return false;s.chests[ref.token]=true;this.givePokemon('elite hitmonlee',100);const list=[...this.team,...s.box];list.at(-1).boost=50;this.message('Đã nhận Elite Hitmonlee từ rương đặc biệt.');return true;}
+  if(uid===1000)return fail('Nhánh rương gốc chưa có dữ liệu phần thưởng Pokémon hoàn chỉnh.');
   return false;
  };
  W.prototype.useMapAction=async function(ref){

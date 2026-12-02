@@ -6,3 +6,5 @@ assets/data.js
 test-results/
 .openai/
 .wrangler/
+
+__pycache__/

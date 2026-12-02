@@ -1,4 +1,8 @@
 # BBTK web — checkpoint 0.1.35
+## All original-map chests — unreleased0.1.36
+
+Parent788bf45 passed CI101, deploy skipped. See [CHESTS-036.md](CHESTS-036.md): entire map1,812-container inventory,9 placed chest objects/all7 UID quest registrations,7 newly inspectable empty chest/box objects, Charizard Heart full-stack reward fix and quarantine of unplaced/incomplete UID1000 reward. Keep original loot/gates, real map/collision and save1; Full npm test/browser passed locally in headless Edge, with all source chest/box actions,5 real UID quest placements, parser fixtures and controlled0.1.30 JSON/save/SW reload; own CI pending push. PR15 draft, no merge/version/deploy.
+
 ## Native recovery and source personal rolls — unreleased0.1.36
 
 Parent0969f7f passed CI100, deploy skipped. See [SOURCE-HELPERS-036.md](SOURCE-HELPERS-036.md): native Nurse Joy look958/400ms, recovery status/reserve cooldown UI, source doAddStart rolls for new gifts/captures, bounded save1 personal bonuses and one-budget combat integration. Full npm test/browser passed locally:16 native recovery checks,29 personal-roll checks (16 actual Lua oracle cases), existing74 gift/61 transaction checks. Controlled0.1.30 JSON/save/SW upgrade passed; own CI pending push. Keep PR15 draft; no merge/version/deploy.

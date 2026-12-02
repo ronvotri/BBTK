@@ -9,6 +9,8 @@ Source reward initialization follow-up: NPC gifts use the original default level
 
 Unreleased candidate follow-up restores Nurse Joy’s original healing pose and source personal rolls for newly granted/captured Pokémon, with save1/PC preservation and legacy members unchanged. See [SOURCE-HELPERS-036](docs/SOURCE-HELPERS-036.md) for verified scope and local testing.
 
+Chest follow-up audits all1,812 original map containers and all7 UID quest registrations, enables inspection of7 source-empty chest/box objects and fixes Charizard Heart rewards at full inventory. See [CHESTS-036](docs/CHESTS-036.md) for positions, original rewards and unplaced source gaps.
+
 ## Bản 0.1.35 — trang phục và nguồn chiêu còn thiếu
 
 Khôi phục đủ danh mục 44 bộ nam/nữ, lớp đổi màu tóc/áo/quần/giày lưu trong save, 50 native look còn thiếu và ba chiêu Silver Wind, Bone Rush, Team Slice từ thư mục spells gốc. Giữ khóa nhiệm vụ, không thêm addon/frame giả. Lưu tư liệu đủ 61.977 sprite gốc, toàn bộ chỉ mục DAT, 283 script chiêu và 130 file nguồn gameplay/shader bổ sung để tiếp tục trên Cloud; đây không phải thực thi toàn bộ Lua máy chủ. Phạm vi và các phần còn thiếu: [RESTORATION-035](docs/RESTORATION-035.md).
