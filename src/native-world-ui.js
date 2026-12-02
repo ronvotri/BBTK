@@ -36,8 +36,10 @@ drawNativeCreature=function(look,x,y,position,moving){
 function drawSourceProjectiles(){
  for(const e of world._sourceProjectiles||[]){
   if(world.clock<e.born||world.clock>=e.until||e.to.z!==world.player.z||!world.timedMoveValid(e.context))continue;
-  const entry=D.nativeWorld?.projectiles[e.id];if(!entry)continue;const [px,py]=BBTKProjectiles.pattern(e.from,e.to),cell=BBTKNativeWorld.rect(entry.meta,0,px,py),im=worldNativeCell('projectiles',String(e.id),entry,cell);if(!im)continue;
+  const entry=D.nativeWorld?.projectiles[e.id];if(!entry)continue;
   const t=(world.clock-e.born)/(e.until-e.born),[x,y]=screen(e.from.x+(e.to.x-e.from.x)*t,e.from.y+(e.to.y-e.from.y)*t,e.from.z),m=entry.meta,[dx,dy]=m.displacement;
+  if(!renderEffectVisible('projectile',e.id,x,y,e.from.z,m.w,m.h,dx,dy))continue;
+  const [px,py]=BBTKProjectiles.pattern(e.from,e.to),cell=BBTKNativeWorld.rect(m,0,px,py),im=worldNativeCell('projectiles',String(e.id),entry,cell);if(!im)continue;
   ctx.drawImage(im,x+32-m.w-dx,y+32-m.h-dy,m.w,m.h);lightingAt('projectile',e.id,x,y,e.from.z);
  }
 }

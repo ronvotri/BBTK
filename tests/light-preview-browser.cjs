@@ -78,6 +78,40 @@ const fs=require('fs'),path=require('path'),assert=require('node:assert/strict')
     $('lightPreviewToggle').click();check($('lightClockStatus').hidden&&lightingBuffer===null,'reference off releases');
     check(world.save().version===1,'reference save1');
    }finally{if(lightingEnabled)$('lightPreviewToggle').click();world.clock=beforeClock;player.z=beforeFloor;$('lightPreviewAmbient').value=beforeMode;lightingClockStatus();}
+   // Render-only crowd fixture: actual exported effect/projectile/wall IDs,
+   // no mutations to active combat queues or context validity after restoration.
+   const oldEffects=world.nativeEffects,oldProjectiles=world._sourceProjectiles,oldWalls=world._sourceWalls,oldClones=world._sourceClones,oldValid=world.timedMoveValid,oldImage=nativeImage,oldCell=worldNativeCell,oldView=viewPlayer;
+   let crowd;
+   try{
+    const id=Number(Object.keys(D.content.effects).find(k=>!world.isCaptureEffect(Number(k))));
+    const shotId=Number(Object.keys(D.nativeWorld.projectiles)[0]),wallId=[2128,2129,6237,6238].find(k=>D.nativeWorld.items[k]);
+    check(Number.isInteger(id)&&Number.isInteger(shotId)&&wallId,'actual original combat art fixture IDs');
+    viewPlayer={...player};const near={x:player.x,y:player.y,z:player.z},far={x:player.x+100,y:player.y+100,z:player.z};
+    const effect=p=>({...p,id,born:world.clock,until:world.clock+1000});
+    const shot=p=>({id:shotId,from:p,to:{...p,x:p.x+1},born:world.clock,until:world.clock+1000,context:{}});
+    const wall=p=>({...p,cid:wallId,until:world.clock+1000,context:{}});
+    world.nativeEffects=[effect(near),...Array.from({length:39},()=>effect(far))];
+    world._sourceProjectiles=[shot(near),...Array.from({length:95},()=>shot(far))];
+    world._sourceWalls=[wall(near),...Array.from({length:15},()=>wall(far))];world._sourceClones=null;
+    world.timedMoveValid=()=>true; // isolate render-only fixture from real gameplay
+    let magicLookups=0,shotLookups=0,wallLookups=0;
+    nativeImage=function(kind,id){if(kind==='effects')magicLookups++;return null;};
+    worldNativeCell=function(kind,...args){if(kind==='projectiles')shotLookups++;if(kind==='items')wallLookups++;return null;};
+    const prev={...effectRenderStats},lengths=[world.nativeEffects.length,world._sourceProjectiles.length,world._sourceWalls.length];
+    lightingBegin();drawCaptureEffects();lightingFinish();
+    crowd={checked:effectRenderStats.checked-prev.checked,culled:effectRenderStats.culled-prev.culled,magicLookups,shotLookups,wallLookups};
+    check(crowd.checked===152&&crowd.culled===149,'dense viewport fixture culling '+JSON.stringify(crowd));
+    check(magicLookups===1&&shotLookups===1&&wallLookups===1,'culled effects skip image/crop requests');
+    check(JSON.stringify(lengths)===JSON.stringify([world.nativeEffects.length,world._sourceProjectiles.length,world._sourceWalls.length]),'renderer must not remove queues');
+    $('lightPreviewToggle').click();lightingBegin();
+    const lit=Object.entries(D.nativeLighting.categories.magicEffects).find(([k,v])=>BBTKLighting.profile(v)&&D.content.effects[Number(k)-1]&&!world.isCaptureEffect(Number(k)-1)&&v[0]>=2);
+    check(lit,'actual light-emitting magic');
+    const raw=lit[1],litId=Number(lit[0])-1;
+    const lx=width/zoom+1,ly=height/(2*zoom)-16;
+    check(!BBTKLighting.effectVisible(width,height,zoom,lx,ly,32,32),'offscreen sprite rectangle');
+    check(renderEffectVisible('magic',litId,lx,ly,player.z,32,32),'light overlap preserves offscreen effect');
+    lightingFinish();$('lightPreviewToggle').click();
+   }finally{if(lightingEnabled)$('lightPreviewToggle').click();world.nativeEffects=oldEffects;world._sourceProjectiles=oldProjectiles;world._sourceWalls=oldWalls;world._sourceClones=oldClones;world.timedMoveValid=oldValid;nativeImage=oldImage;worldNativeCell=oldCell;viewPlayer=oldView;}
    const member=world.team[world.active],oldKey=member.key,oldHP=member.hp,oldZ=player.z,oldPetZ=world.pet.z,oldSummoned=world.summoned;
    const flashSpecies=Object.values(world.catalog).find(s=>String(s.dex?.hm||'').split(/\r?\n/).some(h=>h.trim()==='Flash'));
    check(flashSpecies,'actual source HM catalog');
@@ -105,7 +139,7 @@ const fs=require('fs'),path=require('path'),assert=require('node:assert/strict')
     check(world.toggleFlash(),'toggle off');lightingBegin();check(!lightingFrame&&!lightingBuffer,'Flash off releases compositor');
     check(world.save().version===1&&!world.save().story?.flash,'no new Flash save flag');
    }finally{closeFieldCommands();world._fieldFlash=null;member.key=oldKey;member.hp=oldHP;player.z=oldZ;world.pet.z=oldPetZ;world.summoned=oldSummoned;motion.clear();}
-   return {source:key,raw,profile,dimensions,pixel,mapSources:observed.length,cached};
+   return {source:key,raw,profile,dimensions,pixel,mapSources:observed.length,cached,crowd};
   });
   for(const [width,height] of [[844,390],[1280,900]]){
    await page.setViewportSize({width,height});

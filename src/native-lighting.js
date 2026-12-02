@@ -38,6 +38,17 @@
   const t=Math.max(0,Math.min(1,(1-normalizedRadius)/.9));
   return t*t;
  }
+ // Sprite destination matches the actual bottom-right tile anchor. Keep a
+ // one-output-pixel guard for fractional transforms; retain offscreen art if
+ // its light reaches the viewport. Invalid bounds fail open.
+ function effectVisible(width,height,zoom,x,y,w,h,dx=0,dy=0,raw=null){
+  if(![width,height,zoom,x,y,w,h,dx,dy].every(Number.isFinite)||width<=0||height<=0||zoom<=0||w<=0||h<=0)return true;
+  const right=(x+32-dx)*zoom,bottom=(y+32-dy)*zoom,left=right-w*zoom,top=bottom-h*zoom;
+  if(right>=-1&&bottom>=-1&&left<=width+1&&top<=height+1)return true;
+  const p=profile(raw);if(!p)return false;
+  const cx=(x+16)*zoom,cy=(y+16)*zoom,r=p.radiusTiles*32*zoom;
+  return cx+r>0&&cy+r>0&&cx-r<width&&cy-r<height;
+ }
  // Source collection is rebuilt each draw, in canvas-pixel coordinates.
  class Frame{
   constructor(width,height,zoom,floor,max=128){
@@ -108,6 +119,6 @@
   if(mode==='reference')return floor>=8?Math.round(255*.64):referenceClock(ms).level;
   const pct=Number(mode);return Math.round(255*([25,50,75].includes(pct)?pct:50)/100);
  }
- const api={lookup,item,outfit,magic,projectile,rgb,profile,falloff,Frame,sameScene,bufferSize,referenceConfig,referenceClock,previewAmbient};
+ const api={lookup,item,outfit,magic,projectile,rgb,profile,falloff,effectVisible,Frame,sameScene,bufferSize,referenceConfig,referenceClock,previewAmbient};
  root.BBTKLighting=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

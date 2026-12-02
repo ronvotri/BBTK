@@ -40,15 +40,26 @@ function lightingBegin(){
  lightingFrame=!lightingUnavailable&&(lightingEnabled||flashOnly)&&width>0&&height>0?new BBTKLighting.Frame(width,height,zoom,world.player.z):null;
  if(!lightingFrame&&lightingBuffer)lightingRelease();
 }
+function lightingRaw(kind,id){
+ if(kind==='item')return BBTKLighting.item(D,id);
+ if(kind==='itemCID')return BBTKLighting.lookup(D,'items',id);
+ if(kind==='outfit')return BBTKLighting.outfit(D,id);
+ if(kind==='magic')return BBTKLighting.magic(D,id);
+ if(kind==='projectile')return BBTKLighting.projectile(D,id);
+ return null;
+}
 function lightingAt(kind,id,x,y,z){
  if(!lightingEnabled||!lightingFrame||z!==lightingFrame.floor)return false;
- let raw=null;
- if(kind==='item')raw=BBTKLighting.item(D,id);
- else if(kind==='itemCID')raw=BBTKLighting.lookup(D,'items',id);
- else if(kind==='outfit')raw=BBTKLighting.outfit(D,id);
- else if(kind==='magic')raw=BBTKLighting.magic(D,id);
- else if(kind==='projectile')raw=BBTKLighting.projectile(D,id);
- return lightingFrame.add(raw,x,y,z,kind);
+ return lightingFrame.add(lightingRaw(kind,id),x,y,z,kind);
+}
+// Rendering counters only, never part of save or combat scheduling.
+const effectRenderStats={checked:0,culled:0};
+function renderEffectVisible(kind,id,x,y,z,w,h,dx=0,dy=0){
+ effectRenderStats.checked++;
+ const raw=lightingEnabled&&lightingFrame&&z===lightingFrame.floor?lightingRaw(kind,id):null;
+ const visible=BBTKLighting.effectVisible(width,height,zoom,x,y,w,h,dx,dy,raw);
+ if(!visible)effectRenderStats.culled++;
+ return visible;
 }
 function lightingActor(look,x,y,actor,originalKey){
  if(!lightingEnabled||!lightingFrame||!actor||actor.fainted)return;

@@ -57,3 +57,15 @@ for(const change of [{floor:8},{width:801},{height:601},{zoom:1.5},{raw:[2,206]}
 assert(!L.sameScene(null,b,64,64));
 assert(L.sameScene(sampleScene({empty:true}),sampleScene({empty:true}),64,64),'empty ambient can reuse');
 console.log('PASS exact lightbuffer scene reuse/invalidation; no reduced quality or stale fractional movement');
+
+const visible=(x,y,w=32,h=32,dx=0,dy=0,raw=null)=>L.effectVisible(400,300,2,x,y,w,h,dx,dy,raw);
+assert(visible(0,0));assert(!visible(-200,0));assert(!visible(300,0));assert(!visible(0,-200));assert(!visible(0,300));
+assert(visible(-32.25,0),'subpixel edge guard');
+assert(visible(210,0,96,64),'large art extends into view');
+assert(visible(210,0,32,32,24,0),'displacement extends into view');
+assert(!visible(210,0),'sprite outside');
+assert(visible(210,0,32,32,0,0,[2,215]),'offscreen light reaches viewport');
+assert(!visible(500,0,32,32,0,0,[8,215]),'offscreen light beyond radius');
+assert(!visible(210,0,32,32,0,0,[0,215]));
+assert(L.effectVisible(400,300,0,10000,10000,32,32),'invalid geometry fails open');
+console.log('PASS combat effect rectangle culling, large/displaced sprite edges and offscreen light overlap');
