@@ -1,0 +1,1433 @@
+{
+  "schema": 1,
+  "scope": "Source reference only. Not arbitrary Lua execution or gameplay parity. Explicit whitelist data/spells/scripts/**/*.lua and data/spells/spells.xml.",
+  "pack": {
+    "file": "spells.b91e02f02653.json.gz.b64",
+    "bytes": 58208,
+    "sha256": "b91e02f02653da1aef052d13fb56d1be13a83b398d9aa2ed56393ec45159db6c",
+    "decodedSha256": "f74699c9f139f9ba94742a3fe492a7c4335157ddf42802208ba6eedccf5b1483"
+  },
+  "sourceRegistry": {
+    "path": "data/spells/spells.xml",
+    "sha256": "8aa443ff2fbfab98cbcd4270f87f93331a1f47584ccb108f11fa2bb3eac51528"
+  },
+  "scripts": 283,
+  "registered": [
+    {
+      "name": "fire punch",
+      "path": "spells/scripts/Fire/fire punch.lua",
+      "present": true
+    },
+    {
+      "name": "ember",
+      "path": "spells/scripts/Fire/ember.lua",
+      "present": true
+    },
+    {
+      "name": "fire blast",
+      "path": "spells/scripts/Fire/fire blast.lua",
+      "present": true
+    },
+    {
+      "name": "tri flames",
+      "path": "spells/scripts/Fire/tri flames.lua",
+      "present": true
+    },
+    {
+      "name": "fire fang",
+      "path": "spells/scripts/Fire/fire fang.lua",
+      "present": true
+    },
+    {
+      "name": "fireball",
+      "path": "spells/scripts/Fire/fireball.lua",
+      "present": true
+    },
+    {
+      "name": "flamethrower",
+      "path": "spells/scripts/Fire/flamethrower.lua",
+      "present": true
+    },
+    {
+      "name": "inferno",
+      "path": "spells/scripts/Fire/inferno.lua",
+      "present": true
+    },
+    {
+      "name": "magma storm",
+      "path": "spells/scripts/Fire/magma storm.lua",
+      "present": true
+    },
+    {
+      "name": "flame wheel",
+      "path": "spells/scripts/Fire/flame wheel.lua",
+      "present": true
+    },
+    {
+      "name": "fire tornado",
+      "path": "spells/scripts/Fire/fire tornado.lua",
+      "present": true
+    },
+    {
+      "name": "blaze kick",
+      "path": "spells/scripts/Fire/blaze kick.lua",
+      "present": true
+    },
+    {
+      "name": "eruption",
+      "path": "spells/scripts/Fire/eruption.lua",
+      "present": true
+    },
+    {
+      "name": "overheat",
+      "path": "spells/scripts/Fire/overheat.lua",
+      "present": true
+    },
+    {
+      "name": "sunny day",
+      "path": "spells/scripts/Fire/sunny day.lua",
+      "present": true
+    },
+    {
+      "name": "flame burst",
+      "path": "spells/scripts/Fire/flame burst.lua",
+      "present": true
+    },
+    {
+      "name": "sacred fire",
+      "path": "spells/scripts/Fire/sacred fire.lua",
+      "present": true
+    },
+    {
+      "name": "splash",
+      "path": "spells/scripts/Passive/splash.lua",
+      "present": true
+    },
+    {
+      "name": "demon kicker",
+      "path": "spells/scripts/Passive/demon kicker.lua",
+      "present": true
+    },
+    {
+      "name": "demon puncher",
+      "path": "spells/scripts/Passive/demon puncher.lua",
+      "present": true
+    },
+    {
+      "name": "bone chop",
+      "path": "spells/scripts/Passive/bone chop.lua",
+      "present": true
+    },
+    {
+      "name": "lifesteal",
+      "path": "spells/scripts/Passive/lifesteal.lua",
+      "present": true
+    },
+    {
+      "name": "mega wrap",
+      "path": "spells/scripts/Passive/mega wrap.lua",
+      "present": true
+    },
+    {
+      "name": "foresight",
+      "path": "spells/scripts/Passive/foresight.lua",
+      "present": true
+    },
+    {
+      "name": "evasion",
+      "path": "spells/scripts/Passive/evasion.lua",
+      "present": true
+    },
+    {
+      "name": "evasion mew",
+      "path": "spells/scripts/Passive/evasion mew.lua",
+      "present": true
+    },
+    {
+      "name": "snore",
+      "path": "spells/scripts/Passive/snore.lua",
+      "present": true
+    },
+    {
+      "name": "double team",
+      "path": "spells/scripts/Passive/double team.lua",
+      "present": true
+    },
+    {
+      "name": "atk",
+      "path": "spells/scripts/Passive/atk.lua",
+      "present": true
+    },
+    {
+      "name": "hp",
+      "path": "spells/scripts/Passive/hp.lua",
+      "present": true
+    },
+    {
+      "name": "range",
+      "path": "spells/scripts/Passive/range.lua",
+      "present": true
+    },
+    {
+      "name": "defense curl",
+      "path": "spells/scripts/Normal/defense curl.lua",
+      "present": true
+    },
+    {
+      "name": "harden",
+      "path": "spells/scripts/Normal/harden.lua",
+      "present": true
+    },
+    {
+      "name": "protect",
+      "path": "spells/scripts/Normal/protect.lua",
+      "present": true
+    },
+    {
+      "name": "ancient fury",
+      "path": "spells/scripts/Normal/ancient fury.lua",
+      "present": true
+    },
+    {
+      "name": "strafe",
+      "path": "spells/scripts/Normal/strafe.lua",
+      "present": true
+    },
+    {
+      "name": "war dog",
+      "path": "spells/scripts/Normal/war dog.lua",
+      "present": true
+    },
+    {
+      "name": "roar",
+      "path": "spells/scripts/Normal/roar.lua",
+      "present": true
+    },
+    {
+      "name": "mean look",
+      "path": "spells/scripts/Normal/mean look.lua",
+      "present": true
+    },
+    {
+      "name": "rest",
+      "path": "spells/scripts/Normal/rest.lua",
+      "present": true
+    },
+    {
+      "name": "substitute",
+      "path": "spells/scripts/Normal/substitute.lua",
+      "present": true
+    },
+    {
+      "name": "recover",
+      "path": "spells/scripts/Normal/recover.lua",
+      "present": true
+    },
+    {
+      "name": "softboiled",
+      "path": "spells/scripts/Normal/softboiled.lua",
+      "present": true
+    },
+    {
+      "name": "healarea",
+      "path": "spells/scripts/Normal/healarea.lua",
+      "present": true
+    },
+    {
+      "name": "follow me",
+      "path": "spells/scripts/Normal/follow me.lua",
+      "present": true
+    },
+    {
+      "name": "round",
+      "path": "spells/scripts/Normal/round.lua",
+      "present": true
+    },
+    {
+      "name": "sing",
+      "path": "spells/scripts/Normal/sing.lua",
+      "present": true
+    },
+    {
+      "name": "focus",
+      "path": "spells/scripts/Normal/focus.lua",
+      "present": true
+    },
+    {
+      "name": "charm",
+      "path": "spells/scripts/Normal/charm.lua",
+      "present": true
+    },
+    {
+      "name": "super sonic",
+      "path": "spells/scripts/Normal/super sonic.lua",
+      "present": true
+    },
+    {
+      "name": "lick",
+      "path": "spells/scripts/Normal/lick.lua",
+      "present": true
+    },
+    {
+      "name": "lovely kiss",
+      "path": "spells/scripts/Normal/lovely kiss.lua",
+      "present": true
+    },
+    {
+      "name": "scratch",
+      "path": "spells/scripts/Normal/scratch.lua",
+      "present": true
+    },
+    {
+      "name": "fury swipes",
+      "path": "spells/scripts/Normal/fury swipes.lua",
+      "present": true
+    },
+    {
+      "name": "slam",
+      "path": "spells/scripts/Normal/slam.lua",
+      "present": true
+    },
+    {
+      "name": "shredder team",
+      "path": "spells/scripts/Normal/shredder team.lua",
+      "present": true
+    },
+    {
+      "name": "guillotine",
+      "path": "spells/scripts/Normal/guillotine.lua",
+      "present": true
+    },
+    {
+      "name": "tri attack",
+      "path": "spells/scripts/Normal/tri attack.lua",
+      "present": true
+    },
+    {
+      "name": "wrap",
+      "path": "spells/scripts/Normal/wrap.lua",
+      "present": true
+    },
+    {
+      "name": "bind",
+      "path": "spells/scripts/Normal/bind.lua",
+      "present": true
+    },
+    {
+      "name": "extreme speed",
+      "path": "spells/scripts/Normal/extreme speed.lua",
+      "present": true
+    },
+    {
+      "name": "tackle",
+      "path": "spells/scripts/Normal/tackle.lua",
+      "present": true
+    },
+    {
+      "name": "quick attack",
+      "path": "spells/scripts/Normal/quick attack.lua",
+      "present": true
+    },
+    {
+      "name": "horn attack",
+      "path": "spells/scripts/Normal/horn attack.lua",
+      "present": true
+    },
+    {
+      "name": "horn drill",
+      "path": "spells/scripts/Normal/horn drill.lua",
+      "present": true
+    },
+    {
+      "name": "skull bash",
+      "path": "spells/scripts/Normal/skull bash.lua",
+      "present": true
+    },
+    {
+      "name": "spike cannon",
+      "path": "spells/scripts/Normal/spike cannon.lua",
+      "present": true
+    },
+    {
+      "name": "hyper beam",
+      "path": "spells/scripts/Normal/hyper beam.lua",
+      "present": true
+    },
+    {
+      "name": "take down",
+      "path": "spells/scripts/Normal/take down.lua",
+      "present": true
+    },
+    {
+      "name": "headbutt",
+      "path": "spells/scripts/Normal/headbutt.lua",
+      "present": true
+    },
+    {
+      "name": "doubleslap",
+      "path": "spells/scripts/Normal/doubleslap.lua",
+      "present": true
+    },
+    {
+      "name": "fury attack",
+      "path": "spells/scripts/Normal/fury attack.lua",
+      "present": true
+    },
+    {
+      "name": "dizzy punch",
+      "path": "spells/scripts/Normal/dizzy punch.lua",
+      "present": true
+    },
+    {
+      "name": "swift",
+      "path": "spells/scripts/Normal/swift.lua",
+      "present": true
+    },
+    {
+      "name": "slash",
+      "path": "spells/scripts/Normal/slash.lua",
+      "present": true
+    },
+    {
+      "name": "selfdestruction",
+      "path": "spells/scripts/Normal/selfdestruction.lua",
+      "present": true
+    },
+    {
+      "name": "egg bomb",
+      "path": "spells/scripts/Normal/egg bomb.lua",
+      "present": true
+    },
+    {
+      "name": "great love",
+      "path": "spells/scripts/Normal/great love.lua",
+      "present": true
+    },
+    {
+      "name": "sonicboom",
+      "path": "spells/scripts/Normal/sonicboom.lua",
+      "present": true
+    },
+    {
+      "name": "rock n roll",
+      "path": "spells/scripts/Normal/rock n roll.lua",
+      "present": true
+    },
+    {
+      "name": "egg rain",
+      "path": "spells/scripts/Normal/egg rain.lua",
+      "present": true
+    },
+    {
+      "name": "emergency call",
+      "path": "spells/scripts/Normal/emergency call.lua",
+      "present": true
+    },
+    {
+      "name": "protection",
+      "path": "spells/scripts/Normal/protection.lua",
+      "present": true
+    },
+    {
+      "name": "body slam",
+      "path": "spells/scripts/Normal/body slam.lua",
+      "present": true
+    },
+    {
+      "name": "thrash",
+      "path": "spells/scripts/Normal/thrash.lua",
+      "present": true
+    },
+    {
+      "name": "sleep talk",
+      "path": "spells/scripts/Normal/sleep talk.lua",
+      "present": true
+    },
+    {
+      "name": "squishy licking",
+      "path": "spells/scripts/Normal/squishy licking.lua",
+      "present": true
+    },
+    {
+      "name": "hyper voice",
+      "path": "spells/scripts/Normal/hyper voice.lua",
+      "present": true
+    },
+    {
+      "name": "multi slap",
+      "path": "spells/scripts/Normal/multi slap.lua",
+      "present": true
+    },
+    {
+      "name": "hyper fang",
+      "path": "spells/scripts/Normal/hyper fang.lua",
+      "present": true
+    },
+    {
+      "name": "super fang",
+      "path": "spells/scripts/Normal/super fang.lua",
+      "present": true
+    },
+    {
+      "name": "pay day",
+      "path": "spells/scripts/Normal/pay day.lua",
+      "present": true
+    },
+    {
+      "name": "water gun",
+      "path": "spells/scripts/Water/water gun.lua",
+      "present": true
+    },
+    {
+      "name": "water sport",
+      "path": "spells/scripts/Water/water sport.lua",
+      "present": true
+    },
+    {
+      "name": "water pulse",
+      "path": "spells/scripts/Water/water pulse.lua",
+      "present": true
+    },
+    {
+      "name": "aqua tail",
+      "path": "spells/scripts/Water/aqua tail.lua",
+      "present": true
+    },
+    {
+      "name": "bubbles",
+      "path": "spells/scripts/Water/bubbles.lua",
+      "present": true
+    },
+    {
+      "name": "clamp",
+      "path": "spells/scripts/Water/clamp.lua",
+      "present": true
+    },
+    {
+      "name": "waterball",
+      "path": "spells/scripts/Water/waterball.lua",
+      "present": true
+    },
+    {
+      "name": "hydro cannon",
+      "path": "spells/scripts/Water/hydro cannon.lua",
+      "present": true
+    },
+    {
+      "name": "hydropump",
+      "path": "spells/scripts/Water/hydropump.lua",
+      "present": true
+    },
+    {
+      "name": "brine",
+      "path": "spells/scripts/Water/brine.lua",
+      "present": true
+    },
+    {
+      "name": "rain dance",
+      "path": "spells/scripts/Water/rain dance.lua",
+      "present": true
+    },
+    {
+      "name": "bubblebeam",
+      "path": "spells/scripts/Water/bubblebeam.lua",
+      "present": true
+    },
+    {
+      "name": "muddy water",
+      "path": "spells/scripts/Water/muddy water.lua",
+      "present": true
+    },
+    {
+      "name": "crabhammer",
+      "path": "spells/scripts/Water/crabhammer.lua",
+      "present": true
+    },
+    {
+      "name": "furious legs",
+      "path": "spells/scripts/Fight/furious legs.lua",
+      "present": true
+    },
+    {
+      "name": "elemental hands",
+      "path": "spells/scripts/Fight/elemental hands.lua",
+      "present": true
+    },
+    {
+      "name": "ultimate champion",
+      "path": "spells/scripts/Fight/ultimate champion.lua",
+      "present": true
+    },
+    {
+      "name": "fighter spirit",
+      "path": "spells/scripts/Fight/fighter spirit.lua",
+      "present": true
+    },
+    {
+      "name": "mega kick",
+      "path": "spells/scripts/Fight/mega kick.lua",
+      "present": true
+    },
+    {
+      "name": "jump kick",
+      "path": "spells/scripts/Fight/jump kick.lua",
+      "present": true
+    },
+    {
+      "name": "hi jump kick",
+      "path": "spells/scripts/Fight/hi jump kick.lua",
+      "present": true
+    },
+    {
+      "name": "rolling kick",
+      "path": "spells/scripts/Fight/rolling kick.lua",
+      "present": true
+    },
+    {
+      "name": "mega punch",
+      "path": "spells/scripts/Fight/mega punch.lua",
+      "present": true
+    },
+    {
+      "name": "sky uppercut",
+      "path": "spells/scripts/Fight/sky uppercut.lua",
+      "present": true
+    },
+    {
+      "name": "focus punch",
+      "path": "spells/scripts/Fight/focus punch.lua",
+      "present": true
+    },
+    {
+      "name": "triple kick",
+      "path": "spells/scripts/Fight/triple kick.lua",
+      "present": true
+    },
+    {
+      "name": "triple punch",
+      "path": "spells/scripts/Fight/triple punch.lua",
+      "present": true
+    },
+    {
+      "name": "karate chop",
+      "path": "spells/scripts/Fight/karate chop.lua",
+      "present": true
+    },
+    {
+      "name": "superpower",
+      "path": "spells/scripts/Fight/superpower.lua",
+      "present": true
+    },
+    {
+      "name": "dynamic punch",
+      "path": "spells/scripts/Fight/dynamic punch.lua",
+      "present": true
+    },
+    {
+      "name": "wake up slap",
+      "path": "spells/scripts/Fight/wake up slap.lua",
+      "present": true
+    },
+    {
+      "name": "multi kick",
+      "path": "spells/scripts/Fight/multi kick.lua",
+      "present": true
+    },
+    {
+      "name": "multi punch",
+      "path": "spells/scripts/Fight/multi punch.lua",
+      "present": true
+    },
+    {
+      "name": "cross chop",
+      "path": "spells/scripts/Fight/cross chop.lua",
+      "present": true
+    },
+    {
+      "name": "vital throw",
+      "path": "spells/scripts/Fight/vital throw.lua",
+      "present": true
+    },
+    {
+      "name": "focus blast",
+      "path": "spells/scripts/Fight/focus blast.lua",
+      "present": true
+    },
+    {
+      "name": "aura sphere",
+      "path": "spells/scripts/Fight/aura sphere.lua",
+      "present": true
+    },
+    {
+      "name": "ice punch",
+      "path": "spells/scripts/Ice/ice punch.lua",
+      "present": true
+    },
+    {
+      "name": "ice beam",
+      "path": "spells/scripts/Ice/ice beam.lua",
+      "present": true
+    },
+    {
+      "name": "ice fang",
+      "path": "spells/scripts/Ice/ice fang.lua",
+      "present": true
+    },
+    {
+      "name": "ice shards",
+      "path": "spells/scripts/Ice/ice shards.lua",
+      "present": true
+    },
+    {
+      "name": "icicle spear",
+      "path": "spells/scripts/Ice/icicle spear.lua",
+      "present": true
+    },
+    {
+      "name": "aurora beam",
+      "path": "spells/scripts/Ice/aurora beam.lua",
+      "present": true
+    },
+    {
+      "name": "blizzard",
+      "path": "spells/scripts/Ice/blizzard.lua",
+      "present": true
+    },
+    {
+      "name": "frost breath",
+      "path": "spells/scripts/Ice/frost breath.lua",
+      "present": true
+    },
+    {
+      "name": "icy wind",
+      "path": "spells/scripts/Ice/icy wind.lua",
+      "present": true
+    },
+    {
+      "name": "poison powder",
+      "path": "spells/scripts/Poison/poison powder.lua",
+      "present": true
+    },
+    {
+      "name": "cross poison",
+      "path": "spells/scripts/Poison/cross poison.lua",
+      "present": true
+    },
+    {
+      "name": "poison sting",
+      "path": "spells/scripts/Poison/poison sting.lua",
+      "present": true
+    },
+    {
+      "name": "poison fang",
+      "path": "spells/scripts/Poison/poison fang.lua",
+      "present": true
+    },
+    {
+      "name": "toxic spikes",
+      "path": "spells/scripts/Poison/toxic spikes.lua",
+      "present": true
+    },
+    {
+      "name": "sludge bomb",
+      "path": "spells/scripts/Poison/sludge bomb.lua",
+      "present": true
+    },
+    {
+      "name": "acid",
+      "path": "spells/scripts/Poison/acid.lua",
+      "present": true
+    },
+    {
+      "name": "poison gas",
+      "path": "spells/scripts/Poison/poison gas.lua",
+      "present": true
+    },
+    {
+      "name": "mortal gas",
+      "path": "spells/scripts/Poison/mortal gas.lua",
+      "present": true
+    },
+    {
+      "name": "venoshock",
+      "path": "spells/scripts/Poison/venoshock.lua",
+      "present": true
+    },
+    {
+      "name": "venom gale",
+      "path": "spells/scripts/Poison/venom gale.lua",
+      "present": true
+    },
+    {
+      "name": "acid armor",
+      "path": "spells/scripts/Poison/acid armor.lua",
+      "present": true
+    },
+    {
+      "name": "toxic",
+      "path": "spells/scripts/Poison/toxic.lua",
+      "present": true
+    },
+    {
+      "name": "gunk shot",
+      "path": "spells/scripts/Poison/gunk shot.lua",
+      "present": true
+    },
+    {
+      "name": "sludge",
+      "path": "spells/scripts/Poison/sludge.lua",
+      "present": true
+    },
+    {
+      "name": "sludge wave",
+      "path": "spells/scripts/Poison/sludge wave.lua",
+      "present": true
+    },
+    {
+      "name": "dark accurate",
+      "path": "spells/scripts/Ghost/dark accurate.lua",
+      "present": true
+    },
+    {
+      "name": "shadow claw",
+      "path": "spells/scripts/Ghost/shadow claw.lua",
+      "present": true
+    },
+    {
+      "name": "shadow punch",
+      "path": "spells/scripts/Ghost/shadow punch.lua",
+      "present": true
+    },
+    {
+      "name": "shadow ball",
+      "path": "spells/scripts/Ghost/shadow ball.lua",
+      "present": true
+    },
+    {
+      "name": "confuse ray",
+      "path": "spells/scripts/Ghost/confuse ray.lua",
+      "present": true
+    },
+    {
+      "name": "shadow storm",
+      "path": "spells/scripts/Ghost/shadow storm.lua",
+      "present": true
+    },
+    {
+      "name": "night shade",
+      "path": "spells/scripts/Ghost/night shade.lua",
+      "present": true
+    },
+    {
+      "name": "hide",
+      "path": "spells/scripts/Ghost/invisible.lua",
+      "present": true
+    },
+    {
+      "name": "nightmare",
+      "path": "spells/scripts/Ghost/nightmare.lua",
+      "present": true
+    },
+    {
+      "name": "dark void",
+      "path": "spells/scripts/Dark/dark void.lua",
+      "present": true
+    },
+    {
+      "name": "dark pulse",
+      "path": "spells/scripts/Dark/dark pulse.lua",
+      "present": true
+    },
+    {
+      "name": "dark wheel",
+      "path": "spells/scripts/Dark/dark wheel.lua",
+      "present": true
+    },
+    {
+      "name": "night slash",
+      "path": "spells/scripts/Dark/night slash.lua",
+      "present": true
+    },
+    {
+      "name": "bite",
+      "path": "spells/scripts/Dark/bite.lua",
+      "present": true
+    },
+    {
+      "name": "crunch",
+      "path": "spells/scripts/Dark/crunch.lua",
+      "present": true
+    },
+    {
+      "name": "taunt",
+      "path": "spells/scripts/Dark/taunt.lua",
+      "present": true
+    },
+    {
+      "name": "night daze",
+      "path": "spells/scripts/Dark/night daze.lua",
+      "present": true
+    },
+    {
+      "name": "moss wall",
+      "path": "spells/scripts/Grass/moss wall.lua",
+      "present": true
+    },
+    {
+      "name": "resurrection",
+      "path": "spells/scripts/Grass/resurrection.lua",
+      "present": true
+    },
+    {
+      "name": "leech seed",
+      "path": "spells/scripts/Grass/leech seed.lua",
+      "present": true
+    },
+    {
+      "name": "leaf blade",
+      "path": "spells/scripts/Grass/leaf blade.lua",
+      "present": true
+    },
+    {
+      "name": "solar beam",
+      "path": "spells/scripts/Grass/solar beam.lua",
+      "present": true
+    },
+    {
+      "name": "seed bomb",
+      "path": "spells/scripts/Grass/seed bomb.lua",
+      "present": true
+    },
+    {
+      "name": "razor leaf",
+      "path": "spells/scripts/Grass/razor leaf.lua",
+      "present": true
+    },
+    {
+      "name": "energy ball",
+      "path": "spells/scripts/Grass/energy ball.lua",
+      "present": true
+    },
+    {
+      "name": "magical leaf",
+      "path": "spells/scripts/Grass/magical leaf.lua",
+      "present": true
+    },
+    {
+      "name": "vine whip",
+      "path": "spells/scripts/Grass/vine whip.lua",
+      "present": true
+    },
+    {
+      "name": "absorb",
+      "path": "spells/scripts/Grass/absorb.lua",
+      "present": true
+    },
+    {
+      "name": "giga drain",
+      "path": "spells/scripts/Grass/giga drain.lua",
+      "present": true
+    },
+    {
+      "name": "bullet seed",
+      "path": "spells/scripts/Grass/bullet seed.lua",
+      "present": true
+    },
+    {
+      "name": "petal dance",
+      "path": "spells/scripts/Grass/petal dance.lua",
+      "present": true
+    },
+    {
+      "name": "super vines",
+      "path": "spells/scripts/Grass/super vines.lua",
+      "present": true
+    },
+    {
+      "name": "leaf storm",
+      "path": "spells/scripts/Grass/leaf storm.lua",
+      "present": true
+    },
+    {
+      "name": "sleep powder",
+      "path": "spells/scripts/Grass/sleep powder.lua",
+      "present": true
+    },
+    {
+      "name": "stun spore",
+      "path": "spells/scripts/Grass/stun spore.lua",
+      "present": true
+    },
+    {
+      "name": "thunder punch",
+      "path": "spells/scripts/Electric/thunder punch.lua",
+      "present": true
+    },
+    {
+      "name": "thunder fang",
+      "path": "spells/scripts/Electric/thunder fang.lua",
+      "present": true
+    },
+    {
+      "name": "thunder wave",
+      "path": "spells/scripts/Electric/thunder wave.lua",
+      "present": true
+    },
+    {
+      "name": "charge beam",
+      "path": "spells/scripts/Electric/charge beam.lua",
+      "present": true
+    },
+    {
+      "name": "zap cannon",
+      "path": "spells/scripts/Electric/zap cannon.lua",
+      "present": true
+    },
+    {
+      "name": "electric storm",
+      "path": "spells/scripts/Electric/electric storm.lua",
+      "present": true
+    },
+    {
+      "name": "thunder",
+      "path": "spells/scripts/Electric/thunder.lua",
+      "present": true
+    },
+    {
+      "name": "discharge",
+      "path": "spells/scripts/Electric/discharge.lua",
+      "present": true
+    },
+    {
+      "name": "electro ball",
+      "path": "spells/scripts/Electric/electro ball.lua",
+      "present": true
+    },
+    {
+      "name": "thunder shock",
+      "path": "spells/scripts/Electric/thunder shock.lua",
+      "present": true
+    },
+    {
+      "name": "thunder bolt",
+      "path": "spells/scripts/Electric/thunder bolt.lua",
+      "present": true
+    },
+    {
+      "name": "spark",
+      "path": "spells/scripts/Electric/spark.lua",
+      "present": true
+    },
+    {
+      "name": "volt tackle",
+      "path": "spells/scripts/Electric/volt tackle.lua",
+      "present": true
+    },
+    {
+      "name": "drill peck",
+      "path": "spells/scripts/Fly/drill peck.lua",
+      "present": true
+    },
+    {
+      "name": "pluck",
+      "path": "spells/scripts/Fly/pluck.lua",
+      "present": true
+    },
+    {
+      "name": "wing attack",
+      "path": "spells/scripts/Fly/wing attack.lua",
+      "present": true
+    },
+    {
+      "name": "whirlwind",
+      "path": "spells/scripts/Fly/whirlwind.lua",
+      "present": true
+    },
+    {
+      "name": "gust",
+      "path": "spells/scripts/Fly/gust.lua",
+      "present": true
+    },
+    {
+      "name": "aeroblast",
+      "path": "spells/scripts/Fly/aeroblast.lua",
+      "present": true
+    },
+    {
+      "name": "stickmerang",
+      "path": "spells/scripts/Fly/stickmerang.lua",
+      "present": true
+    },
+    {
+      "name": "stick throw",
+      "path": "spells/scripts/Fly/stick throw.lua",
+      "present": true
+    },
+    {
+      "name": "agility",
+      "path": "spells/scripts/Fly/agility.lua",
+      "present": true
+    },
+    {
+      "name": "air slash",
+      "path": "spells/scripts/Fly/air slash.lua",
+      "present": true
+    },
+    {
+      "name": "air cutter",
+      "path": "spells/scripts/Fly/air cutter.lua",
+      "present": true
+    },
+    {
+      "name": "roost",
+      "path": "spells/scripts/Fly/roost.lua",
+      "present": true
+    },
+    {
+      "name": "hurricane",
+      "path": "spells/scripts/Fly/hurricane.lua",
+      "present": true
+    },
+    {
+      "name": "metal claw",
+      "path": "spells/scripts/Steel/metal claw.lua",
+      "present": true
+    },
+    {
+      "name": "meteor mash",
+      "path": "spells/scripts/Steel/meteor mash.lua",
+      "present": true
+    },
+    {
+      "name": "iron head",
+      "path": "spells/scripts/Steel/iron head.lua",
+      "present": true
+    },
+    {
+      "name": "iron tail",
+      "path": "spells/scripts/Steel/iron tail.lua",
+      "present": true
+    },
+    {
+      "name": "magnet bomb",
+      "path": "spells/scripts/Steel/magnet bomb.lua",
+      "present": true
+    },
+    {
+      "name": "bullet punch",
+      "path": "spells/scripts/Steel/bullet punch.lua",
+      "present": true
+    },
+    {
+      "name": "iron defenses",
+      "path": "spells/scripts/Steel/iron defenses.lua",
+      "present": true
+    },
+    {
+      "name": "rollout",
+      "path": "spells/scripts/Rock/rollout.lua",
+      "present": true
+    },
+    {
+      "name": "rock tomb",
+      "path": "spells/scripts/Rock/rock tomb.lua",
+      "present": true
+    },
+    {
+      "name": "ancient power",
+      "path": "spells/scripts/Rock/ancient power.lua",
+      "present": true
+    },
+    {
+      "name": "power gem",
+      "path": "spells/scripts/Rock/power gem.lua",
+      "present": true
+    },
+    {
+      "name": "rock blast",
+      "path": "spells/scripts/Rock/rock blast.lua",
+      "present": true
+    },
+    {
+      "name": "stone edge",
+      "path": "spells/scripts/Rock/stone edge.lua",
+      "present": true
+    },
+    {
+      "name": "rock throw",
+      "path": "spells/scripts/Rock/rock throw.lua",
+      "present": true
+    },
+    {
+      "name": "rock slide",
+      "path": "spells/scripts/Rock/rock slide.lua",
+      "present": true
+    },
+    {
+      "name": "fury cutter",
+      "path": "spells/scripts/Bug/fury cutter.lua",
+      "present": true
+    },
+    {
+      "name": "red fury",
+      "path": "spells/scripts/Bug/red fury.lua",
+      "present": true
+    },
+    {
+      "name": "bug bite",
+      "path": "spells/scripts/Bug/bug bite.lua",
+      "present": true
+    },
+    {
+      "name": "x-scissor",
+      "path": "spells/scripts/Bug/x-scissor.lua",
+      "present": true
+    },
+    {
+      "name": "silver wind",
+      "path": "spells/scripts/Bug/silver wind.lua",
+      "present": true
+    },
+    {
+      "name": "pin missile",
+      "path": "spells/scripts/Bug/pin missile.lua",
+      "present": true
+    },
+    {
+      "name": "string shot",
+      "path": "spells/scripts/Bug/string shot.lua",
+      "present": true
+    },
+    {
+      "name": "mega horn",
+      "path": "spells/scripts/Bug/mega horn.lua",
+      "present": true
+    },
+    {
+      "name": "signal beam",
+      "path": "spells/scripts/Bug/signal beam.lua",
+      "present": true
+    },
+    {
+      "name": "team slice",
+      "path": "spells/scripts/Bug/team slice.lua",
+      "present": true
+    },
+    {
+      "name": "rage",
+      "path": "spells/scripts/Dragon/rage.lua",
+      "present": true
+    },
+    {
+      "name": "dragon breath",
+      "path": "spells/scripts/Dragon/dragon breath.lua",
+      "present": true
+    },
+    {
+      "name": "dragon claw",
+      "path": "spells/scripts/Dragon/dragon claw.lua",
+      "present": true
+    },
+    {
+      "name": "twister",
+      "path": "spells/scripts/Dragon/twister.lua",
+      "present": true
+    },
+    {
+      "name": "sky storm",
+      "path": "spells/scripts/Dragon/sky storm.lua",
+      "present": true
+    },
+    {
+      "name": "crusher stomp",
+      "path": "spells/scripts/Ground/crusher stomp.lua",
+      "present": true
+    },
+    {
+      "name": "epicenter",
+      "path": "spells/scripts/Ground/epicenter.lua",
+      "present": true
+    },
+    {
+      "name": "smoke screen",
+      "path": "spells/scripts/Ground/smoke screen.lua",
+      "present": true
+    },
+    {
+      "name": "fissure",
+      "path": "spells/scripts/Ground/fissure.lua",
+      "present": true
+    },
+    {
+      "name": "bone slash",
+      "path": "spells/scripts/Ground/bone slash.lua",
+      "present": true
+    },
+    {
+      "name": "bonemerang",
+      "path": "spells/scripts/Ground/bonemerang.lua",
+      "present": true
+    },
+    {
+      "name": "bone club",
+      "path": "spells/scripts/Ground/bone club.lua",
+      "present": true
+    },
+    {
+      "name": "bone rush",
+      "path": "spells/scripts/Ground/bone rush.lua",
+      "present": true
+    },
+    {
+      "name": "stomp",
+      "path": "spells/scripts/Ground/stomp.lua",
+      "present": true
+    },
+    {
+      "name": "earthquake",
+      "path": "spells/scripts/Ground/earthquake.lua",
+      "present": true
+    },
+    {
+      "name": "bulldoze",
+      "path": "spells/scripts/Ground/bulldoze.lua",
+      "present": true
+    },
+    {
+      "name": "drill run",
+      "path": "spells/scripts/Ground/drill run.lua",
+      "present": true
+    },
+    {
+      "name": "sand attack",
+      "path": "spells/scripts/Ground/sand attack.lua",
+      "present": true
+    },
+    {
+      "name": "earth power",
+      "path": "spells/scripts/Ground/earth power.lua",
+      "present": true
+    },
+    {
+      "name": "mud shot",
+      "path": "spells/scripts/Ground/mud shot.lua",
+      "present": true
+    },
+    {
+      "name": "mud slap",
+      "path": "spells/scripts/Ground/mud slap.lua",
+      "present": true
+    },
+    {
+      "name": "mud bomb",
+      "path": "spells/scripts/Ground/mud bomb.lua",
+      "present": true
+    },
+    {
+      "name": "miracle eye",
+      "path": "spells/scripts/Psychic/miracle eye.lua",
+      "present": true
+    },
+    {
+      "name": "psychic",
+      "path": "spells/scripts/Psychic/psychic.lua",
+      "present": true
+    },
+    {
+      "name": "psyshock",
+      "path": "spells/scripts/Psychic/psyshock.lua",
+      "present": true
+    },
+    {
+      "name": "synchronoise",
+      "path": "spells/scripts/Psychic/synchronoise.lua",
+      "present": true
+    },
+    {
+      "name": "confusion",
+      "path": "spells/scripts/Psychic/confusion.lua",
+      "present": true
+    },
+    {
+      "name": "psyusion",
+      "path": "spells/scripts/Psychic/psyusion.lua",
+      "present": true
+    },
+    {
+      "name": "psywave",
+      "path": "spells/scripts/Psychic/psywave.lua",
+      "present": true
+    },
+    {
+      "name": "psybeam",
+      "path": "spells/scripts/Psychic/psybeam.lua",
+      "present": true
+    },
+    {
+      "name": "reflect",
+      "path": "spells/scripts/Psychic/reflect.lua",
+      "present": true
+    },
+    {
+      "name": "magic coat",
+      "path": "spells/scripts/Psychic/magic coat.lua",
+      "present": true
+    },
+    {
+      "name": "psy pulse",
+      "path": "spells/scripts/Psychic/psy pulse.lua",
+      "present": true
+    },
+    {
+      "name": "hypnosis",
+      "path": "spells/scripts/Psychic/hypnosis.lua",
+      "present": true
+    },
+    {
+      "name": "dream eater",
+      "path": "spells/scripts/Psychic/dream eater.lua",
+      "present": true
+    },
+    {
+      "name": "psychic cut",
+      "path": "spells/scripts/Psychic/psychic cut.lua",
+      "present": true
+    },
+    {
+      "name": "calm mind",
+      "path": "spells/scripts/Psychic/calm mind.lua",
+      "present": true
+    },
+    {
+      "name": "psystrike",
+      "path": "spells/scripts/Psychic/psystrike.lua",
+      "present": true
+    },
+    {
+      "name": "mimic wall",
+      "path": "spells/scripts/Psychic/mimic wall.lua",
+      "present": true
+    },
+    {
+      "name": "elemental fang",
+      "path": "spells/scripts/Multi/elemental fang.lua",
+      "present": true
+    },
+    {
+      "name": "elemental absorb",
+      "path": "spells/scripts/Multi/elemental absorb.lua",
+      "present": true
+    },
+    {
+      "name": "elemental punch",
+      "path": "spells/scripts/Multi/elemental punch.lua",
+      "present": true
+    },
+    {
+      "name": "metronome",
+      "path": "spells/scripts/Multi/metronome.lua",
+      "present": true
+    }
+  ],
+  "missingRegistered": []
+}
