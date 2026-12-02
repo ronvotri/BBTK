@@ -1,4 +1,12 @@
 # BBTK — authoritative Codex handoff, 2026-12-02
+## Current local descendant — unreleased0.1.36 (supersedes historical status below)
+
+Continue feature/quest-chest-town-return-036, draft PR15. Gameplay/UI checkpoint bb507865363d9e36ad28f6697e3305c42e1f5577 includes all Cloud work plus local source/NPC/trait/chest fixes and the owner's walking owned-info preview, active/passive icons and compact translucent map labels. Latest plan is CODEX-NEXT.md, with INFO-MAP-036.md, CHESTS-036.md and CLOUD-TO-CODEX-036.json for machine-readable scope. Full npm test/browser passed locally in headless Edge; old0.1.30 JSON/save/SW update/reload passed. CI103 on c0e54be passed the chest LF fix; bb50786 has its own CI104 running at authoring. Check actual latest PR head and exact-head CI, including this documentation descendant; do not assume historical pending notes below describe current runtime.
+
+Source map naming is now cross-checked against !tp and /town resolution, five literal NPC boat landings and eleven /gto destinations. Keep plain town/region text at70% alpha and small shop/heal icons; no boxed service names. Generic City1–4 remain source names, not guessed Pallet/Cerulean aliases. Preserve60% terrain, exploration/floor gating, save1, offline, target lock and current main0.1.35. Asset imports live on separate feature/source-chests-036 and feature/source-map-labels-036 branches; no raw source archives added to Web.
+
+Open source gaps remain Venom55003 and incomplete/unplaced UID1000,24 unverified outfit unlock routes, original C++ lighting/time engine absent, personal resistance consumer unverified and no physical-phone certification. Do not claim100% original parity. No merge, release version bump, tag or deployment is authorized. Historical30-minute endurance certifies its recorded345c230 checkpoint only.
+
 ## Local Codex continuation — 2026-12-02
 
 Read [LOCAL-SOURCE-036.md](LOCAL-SOURCE-036.md) with the authoritative Cloud handoff. Parent53521f0 passed CI97; local full baseline/Flash128-source tests passed. Original OTBM scan confirms no item UID/AID55003; no replacement placement invented.14 client/global-event source files recovered, four shader registrations/two Rainbow bindings now validated by the build.24 outfit gates remain locked; exact52 level/13 stone Kanto evolution boundary tests added with no rule changes. This follow-up needs its own CI. Main/version0.1.35 and draft PR15 release gate remain unchanged; no merge/deploy authorization.

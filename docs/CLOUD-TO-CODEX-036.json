@@ -299,7 +299,9 @@
       "historicalSave": "controlled0.1.30 JSON/save/SW upgrade and reload passed",
       "uniqueIconsDecoded": 236,
       "physicalDevice": false,
-      "ci": "exact-head CI required after push; main/deploy unauthorized"
-    }
+      "ci": "exact-head CI required after push; main/deploy unauthorized",
+      "ci104": "running at documentation authoring; check latest PR exact-head CI"
+    },
+    "gameplayCommit": "bb507865363d9e36ad28f6697e3305c42e1f5577"
   }
 }
