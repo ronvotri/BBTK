@@ -20,22 +20,26 @@
     "OTClient/modules/game_outfit/outfit.lua": {
       "bytes": 36629,
       "sha256": "a88f6b22cff8386942166481f80e7379bc8055b41e31c40e3cdfca06f26e2bcf"
+    },
+    "data/spells/scripts/Bug/team slice.lua": {
+      "bytes": 1022,
+      "sha256": "09f5a5c6cb0acb27d1b2d29052608811593765237e9ece23f7d3d708d3fe5bfb"
     }
   },
   "pack": {
-    "file": "outfits.980c99543aec.json.gz.b64",
-    "bytes": 2666032,
-    "sha256": "980c99543aec27bb8e92121a5c60ce4295a67bf641d2f5c23fee9162a7a9636b",
-    "decodedSha256": "46993665bda7663347b24154d09c705ae728f253832d8c9fdac73d52176b43a7"
+    "file": "outfits.76ead0497c46.json.gz.b64",
+    "bytes": 2666276,
+    "sha256": "76ead0497c467a0a1de464c8bcad7022a3bc47a757433df29c055e2894186fe6",
+    "decodedSha256": "414a56b8b557fae4b5b6263001ac238a1bb7e40b8a6ccde0695ccc6af8ce0ede"
   },
   "preview": {
     "file": "wardrobe-preview.png",
     "sha256": "4e29b6bd87b0601357f5e41b3fb4116579299c9613c4ec4f682262e336257153"
   },
   "counts": {
-    "looks": 101,
-    "referencedLooks": 522,
-    "newBaseLooks": 49,
+    "looks": 102,
+    "referencedLooks": 523,
+    "newBaseLooks": 50,
     "wardrobePairs": 44,
     "layered": 100,
     "wardrobeAddonLooks": 0

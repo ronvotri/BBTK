@@ -9,7 +9,7 @@ reader=ROOT/'tools/export-world.py'; ns={'__file__':str(reader),'__name__':'appe
 exec(compile(reader.read_text(encoding='utf8').split('\nconstants=')[0],str(reader),'exec'),ns)
 sha=lambda b:hashlib.sha256(b).hexdigest()
 out=ROOT/'assets/native-appearance';out.mkdir(parents=True,exist_ok=True)
-paths=['OTClient/data/things/854/tibia.dat','OTClient/data/things/854/tibia.spr','data/XML/outfits.xml','OTClient/data/shaders/outfit_default_fragment.frag','OTClient/modules/game_outfit/outfit.lua']
+paths=['OTClient/data/things/854/tibia.dat','OTClient/data/things/854/tibia.spr','data/XML/outfits.xml','OTClient/data/shaders/outfit_default_fragment.frag','OTClient/modules/game_outfit/outfit.lua','data/spells/scripts/Bug/team slice.lua']
 source={p:{'bytes':(GAME/p).stat().st_size,'sha256':sha((GAME/p).read_bytes())} for p in paths}
 content=json.loads(gzip.decompress(base64.b64decode((ROOT/'assets/content.json.gz.b64').read_bytes())))
 native=json.loads((ROOT/'assets/native-v1/manifest.json').read_text(encoding='utf8'))
@@ -31,6 +31,7 @@ looks={int(k) for k in content['outfits']}|{int(k.split(':')[1]) for k in native
 looks|={row[g] for row in wardrobe for g in ['male','female']}
 existing={int(k) for k in content['outfits']}|{int(k.split(':')[1]) for k in native['entries'] if k.startswith('1:')}
 wardrobeLooks={row[g] for row in wardrobe for g in ['male','female']}
+looks.add(383) # Literal Team Slice temporary source look, not a generated frame.
 entries={};missing=[]
 for ident in sorted(looks):
  t=ns['things'][1].get(ident)
