@@ -19,7 +19,7 @@ for layer in range(t['layers']):
   for sx in range(t['w']):
    idx=(layer*t['h']+sy)*t['w']+sx;im.alpha_composite(ns['sprite'](t['sprites'][idx]),((t['w']-sx-1)*32,(t['h']-sy-1)*32))
 src=ns['uri'](im);png=base64.b64decode(src.split(',')[1]);(O/'mew-bag-preview.png').write_bytes(png)
-payload={'schema':1,'bags':bags,'images':{str(sid):{'clientId':cid,'src':src,'w':w,'h':h,'dx':0,'dy':0,'walk':False,'ground':False}},'rikandoIds':ids,'timeMakerReward':{'stage':7,'item':13106,'count':1}}
+payload={'schema':1,'bags':bags,'images':{str(sid):{'clientId':cid,'src':src,'w':w,'h':h,'dx':0,'dy':0,'walk':13 not in t['attrs'],'solid':15 in t['attrs'],'ground':0 in t['attrs'] or 1 in t['attrs']}},'rikandoIds':ids,'timeMakerReward':{'stage':7,'item':13106,'count':1}}
 b=(json.dumps(payload,ensure_ascii=False,separators=(',',':'))+'\n').encode();(O/'rewards.json').write_bytes(b)
 manifest={'schema':1,'sourceUnchanged':True,'source':{p:{'bytes':len(v),'sha256':sha(v)} for p,v in raw.items()},'payload':{'file':'rewards.json','bytes':len(b),'sha256':sha(b)},'sprite':{'serverId':sid,'clientId':cid,'category':0,'frames':t['frames'],'layers':t['layers'],'spriteIds':t['sprites'],'pngSha256':sha(png),'preview':'mew-bag-preview.png'},'limits':['Original single-frame art, no invented animation','Only source-backed bag capacities; legacy bag balance is unchanged','No raw source library/database/client binary in runtime payload']}
 assert all((G/p).read_bytes()==v for p,v in raw.items());(O/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n',encoding='utf-8');print(json.dumps({'bags':len(bags),'newArt':1,'sprite':cid,'bytes':len(b)}))
