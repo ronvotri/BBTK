@@ -572,5 +572,12 @@
     "Counts deduplicate StepIn/StepOut on the same item.",
     "No initial placement does not exclude states produced later by doors, decay or scripts.",
     "Strict original-map attribute reader; no source map edits or fabricated placements."
-  ]
+  ],
+  "snowPositions": {
+    "file": "snow-positions.json.gz.b64",
+    "bytes": 19808,
+    "sha256": "e2312825edc27e01de8411bc2ed6c188bb129910f7d2560783fa0704a81f83b8",
+    "count": 6185,
+    "scope": "Reference-only original positions for portable real-map state-budget QA; excluded from Web."
+  }
 }
