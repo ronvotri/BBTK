@@ -41,6 +41,25 @@ const fs=require('fs'),path=require('path'),assert=require('node:assert/strict')
    check(dimensions.every(n=>n<=512),'buffer bound');
    $('lightPreviewToggle').click();check(!lightingEnabled&&lightingBuffer===null&&!lightingBubbles.size,'off releases buffers');
    draw();check(world.save().version===1,'save schema unchanged');
+   // Reference clock is opt-in and does not persist or gate gameplay.
+   const beforeClock=world.clock,beforeFloor=player.z,beforeMode=$('lightPreviewAmbient').value;
+   try{
+    check($('lightClockStatus').hidden,'clock hidden by default');
+    $('lightPreviewToggle').click();$('lightPreviewAmbient').value='reference';$('lightPreviewAmbient').dispatchEvent(new Event('change'));
+    check(!$('lightClockStatus').hidden,'reference label visible');
+    const night=Array.from({length:360},(_,i)=>i*10000).find(t=>BBTKLighting.referenceClock(t).phase==='night');
+    check(Number.isFinite(night),'reference night sample');
+    player.z=7;world.clock=night;
+    ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#fff';ctx.fillRect(0,0,width,height);ctx.restore();
+    lightingBegin();lightingFinish();
+    const nightPixel=Array.from(ctx.getImageData(Math.floor(width/2),Math.floor(height/2),1,1).data);
+    check(nightPixel.slice(0,3).every(v=>Math.abs(v-40)<=1),'reference night actual pixel');
+    check($('lightClockStatus').textContent.includes('Ban đêm')&&$('lightClockStatus').textContent.includes('tham chiếu'),'reference status');
+    player.z=8;lightingBegin();check(BBTKLighting.previewAmbient('reference',8,world.clock,true)===163,'cave local ambient');lightingFinish();
+    check($('lightClockStatus').textContent.includes('Hang động'),'cave disclaimer');
+    $('lightPreviewToggle').click();check($('lightClockStatus').hidden&&lightingBuffer===null,'reference off releases');
+    check(world.save().version===1,'reference save1');
+   }finally{if(lightingEnabled)$('lightPreviewToggle').click();world.clock=beforeClock;player.z=beforeFloor;$('lightPreviewAmbient').value=beforeMode;lightingClockStatus();}
    const member=world.team[world.active],oldKey=member.key,oldHP=member.hp,oldZ=player.z,oldPetZ=world.pet.z,oldSummoned=world.summoned;
    const flashSpecies=Object.values(world.catalog).find(s=>String(s.dex?.hm||'').split(/\r?\n/).some(h=>h.trim()==='Flash'));
    check(flashSpecies,'actual source HM catalog');

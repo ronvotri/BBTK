@@ -1,11 +1,20 @@
 /* Opt-in Canvas 2D lighting preview. Source color/radius from DAT; ambient
- * is a user-selected preview value, never presented as original world time. */
+ * is manual or an explicitly optional historical engine reference, not original BBTK time. */
 let lightingEnabled=false,lightingFrame=null,lightingBuffer=null,lightingFlashComposed=false,lightingUnavailable=false;
 const lightingBubbles=new Map();
 function lightingSync(){
  $('lightPreviewToggle').setAttribute('aria-pressed',String(lightingEnabled));
  $('lightPreviewToggle').textContent=lightingEnabled?'Tắt ánh sáng thử nghiệm':'Bật ánh sáng thử nghiệm';
  $('lightPreviewAmbient').disabled=!lightingEnabled;
+ lightingClockStatus();
+}
+function lightingClockStatus(){
+ const node=$('lightClockStatus'),reference=lightingEnabled&&$('lightPreviewAmbient').value==='reference';
+ node.hidden=!reference;if(!reference)return;
+ const sample=BBTKLighting.referenceClock(world.clock),hour=String(Math.floor(sample.minute/60)).padStart(2,'0'),minute=String(sample.minute%60).padStart(2,'0');
+ const label={day:'Ban ngày',night:'Ban đêm',sunrise:'Bình minh',sunset:'Hoàng hôn'}[sample.phase];
+ const text=hour+':'+minute+' · '+label+(world.player.z>=8?' · Hang động: ánh sáng nền cục bộ':'')+' (tham chiếu)';
+ if(node.textContent!==text)node.textContent=text;
 }
 function lightingRelease(){
  lightingFrame=null;
@@ -13,8 +22,10 @@ function lightingRelease(){
  for(const bubble of lightingBubbles.values()){bubble.width=bubble.height=0;}lightingBubbles.clear();
 }
 $('lightPreviewToggle').onclick=()=>{lightingEnabled=!lightingEnabled;if(lightingEnabled)lightingUnavailable=false;if(!lightingEnabled)lightingRelease();lightingSync();};
+$('lightPreviewAmbient').onchange=lightingClockStatus;
 lightingSync();
 function lightingBegin(){
+ if(lightingEnabled&&$('lightPreviewAmbient').value==='reference')lightingClockStatus();
  lightingFlashComposed=false;
  // Flash gameplay is independent of the optional DAT-light preview.
  const flashOnly=world.player.z>=8&&world.flashLight();
@@ -75,7 +86,7 @@ function lightingFinish(){
   if(!lightingBuffer)lightingBuffer=document.createElement('canvas');
   if(lightingBuffer.width!==w||lightingBuffer.height!==h){lightingBuffer.width=w;lightingBuffer.height=h;}
   const g=lightingBuffer.getContext('2d',{alpha:false});if(!g)throw Error('Light buffer unavailable');
-  const value=Number($('lightPreviewAmbient').value),ambient=Math.round(255*(lightingEnabled?([25,50,75].includes(value)?value:50):64)/100); // local cave ambient, not original server clock
+  const ambient=BBTKLighting.previewAmbient($('lightPreviewAmbient').value,frame.floor,world.clock,lightingEnabled);
   g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.fillStyle='rgb('+[ambient,ambient,ambient].join(',')+')';g.fillRect(0,0,w,h);
   g.setTransform(w/frame.width,0,0,h/frame.height,0,0);g.globalCompositeOperation='lighter';g.imageSmoothingEnabled=true;
   for(const source of frame.sources)g.drawImage(lightingBubble(source.profile),source.cx-source.r,source.cy-source.r,source.r*2,source.r*2);

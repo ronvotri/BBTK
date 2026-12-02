@@ -31,7 +31,7 @@ function scanText(text){
  const lines=text.split(/\r?\n/),hits=[];
  for(let i=0;i<lines.length;i++){
   const line=lines[i],symbols=[...new Set([...line.matchAll(strong)].map(m=>m[0]))],candidates=[...new Set([...line.matchAll(related)].map(m=>m[0]))];
-  if(symbols.length||candidates.length)hits.push({line:i+1,symbols,candidates,context:lines.slice(Math.max(0,i-5),i+7).join('\n')});
+  if(symbols.length||candidates.length)hits.push({line:i+1,symbols,candidates,context:lines.slice(Math.max(0,i-5),i+18).join('\n')});
  }
  return {hits,realtimeReferences:[...text.matchAll(realtime)].length};
 }
@@ -68,4 +68,5 @@ const seen=new Set(),unique=direct.filter(h=>{const k=h.path+':'+h.line+':'+h.sy
 const rank=h=>h.symbols.some(s=>/WorldTime|TibiaTime|WorldLight|lightHour|SUNRISE|SUNSET|checkLight/.test(s))?0:1;
 unique.sort((a,b)=>rank(a)-rank(b)||a.path.localeCompare(b.path)||a.line-b.line);
 for(const h of unique.slice(0,40))console.log('WORLD CLOCK SOURCE '+JSON.stringify({...h,context:h.context.slice(0,2200)}));
-console.log('PASS source clock lexical inventory; no gameplay/day-night changes');
+for(const h of hits.filter(h=>!h.symbols.length).slice(0,30))console.log('WORLD CLOCK RELATED '+JSON.stringify({...h,context:h.context.slice(0,2200)}));
+console.log('PASS source clock lexical inventory; no gameplay/day-night gating changes');

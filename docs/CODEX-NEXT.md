@@ -1,5 +1,10 @@
 # BBTK — Codex continuation plan (owner handoff, 2026-12-01)
 
+## Candidate follow-up — optional OpenTibia reference day/night (CI pending)
+
+CI #89 (46812712325) on 4489537 PASS full npm test, browser (including Flash and shader previews), artifact upload; deploy skipped. Clock audit counted 117 original-library, 283 spell, 157 packed gameplay and 30 packed NPC source records (587 including overlapping archives); 5 direct and 6 related lexical hits, no archived C/C++ engine files. No source evidence for actual BBTK world light schedule. Added explicitly optional Settings preview mode for historical OpenTibia reference cycle, based on pinned opentibia/server 33a81ef95a9b407533e0a7ce48aff12204b4f3b1. 60 real active-play minutes, discrete 10s steps/4 game minutes, 250/40 light levels, thresholds 430/1305, bounded 360 samples. Runtime world.clock drives it, no wall clock, timers, save state or gameplay gating. Existing manual modes and default-off preserved; cave 64% local ambient remains. Added deterministic full-cycle, pixel and UI tests and more source context logging; new CI pending. See WORLD-CLOCK-SOURCE-036.md. No claim of original BBTK day/night, no merge/deploy.
+
+
 ## Candidate follow-up — fix World Clock archive source (CI pending)
 
 CI #87 (46811702201) npm test PASS; browser cancelled when the next head superseded it. CI #88 (46812031171) passed earlier gameplay and graphics logic checks but failed the new audit at `packed NPC Lua`: base data does not own originalScripts. Actual runtime src/world.js prepare assigns data.originalScripts = pack.scripts from world-parts. Follow-up changes only audit input: checksum-verified 31-part world pack, actual NPC registry and known Time Maker/Ronny strings asserted; records real NPC count and world hash. No relaxed assertion, no gameplay/save/version change. Earlier CI logged source order.lua Flash and 050-function.lua getTibiaTime() with getWorldTime() followed by a while(minutes > 60) conversion; exact helper tail and server time scheduler still need review. Full browser and audit results must be verified on the new head. Keep draft, no merge/deploy; avoid superseding active full CI.

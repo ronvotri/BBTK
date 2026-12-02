@@ -66,6 +66,36 @@
   const factor=Math.min(.5,512/Math.max(width,height));
   return [Math.max(1,Math.round(width*factor)),Math.max(1,Math.round(height*factor))];
  }
- const api={lookup,item,outfit,magic,projectile,rgb,profile,falloff,Frame,bufferSize};
+ // Optional historical OpenTibia reference, NOT verified original BBTK settings.
+ // Source: opentibia/server @ 33a81ef95a9b407533e0a7ce48aff12204b4f3b1,
+ // game.h:55,674-677; game.cpp:69-77,5057-5110. Independent offline adapter.
+ const referenceConfig=Object.freeze({stepMs:10000,minutesPerStep:4,day:250,night:40,sunrise:430,sunset:1305,color:215,periodMs:3600000});
+ // A full cycle repeats from the documented initial daytime midpoint.
+ // Precompute at most 360 small immutable samples; no catch-up loops or timers.
+ const referenceSamples=(()=>{
+  const c=referenceConfig,out=[];let minute=c.sunrise+Math.floor((c.sunset-c.sunrise)/2),level=c.day,phase='day';
+  for(let i=0;i<c.periodMs/c.stepMs;i++){
+   out.push(Object.freeze({minute,level,phase,color:c.color}));
+   minute=(minute+c.minutesPerStep)%1440;
+   if(Math.abs(minute-c.sunrise)<2*c.minutesPerStep)phase='sunrise';
+   else if(Math.abs(minute-c.sunset)<2*c.minutesPerStep)phase='sunset';
+   const delta=Math.floor((c.day-c.night)/30);
+   if(phase==='sunrise')level=Math.min(c.day,level+delta);
+   else if(phase==='sunset')level=Math.max(c.night,level-delta);
+   if(level===c.day)phase='day';
+   else if(level===c.night)phase='night';
+  }
+  return Object.freeze(out);
+ })();
+ function referenceClock(ms){
+  const time=Number.isFinite(ms)&&ms>=0?ms:0;
+  return referenceSamples[Math.floor((time%referenceConfig.periodMs)/referenceConfig.stepMs)];
+ }
+ function previewAmbient(mode,floor,ms,enabled){
+  if(!enabled)return Math.round(255*.64);
+  if(mode==='reference')return floor>=8?Math.round(255*.64):referenceClock(ms).level;
+  const pct=Number(mode);return Math.round(255*([25,50,75].includes(pct)?pct:50)/100);
+ }
+ const api={lookup,item,outfit,magic,projectile,rgb,profile,falloff,Frame,bufferSize,referenceConfig,referenceClock,previewAmbient};
  root.BBTKLighting=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
