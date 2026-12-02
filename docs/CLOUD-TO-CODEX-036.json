@@ -429,18 +429,17 @@
     "docs": "docs/ONLINE-RECOVERY-036.md",
     "gitMainMerged": false,
     "versionBumped": false,
-    "deployment": "d7e6c4fa",
-    "runtimeCommit": "c5ec8a289094cbe418f9bb6a651949f6759ab858",
+    "deployment": "fc86f83b",
+    "runtimeCommit": "9f423567277aef74a12874720ae91f3c10857d9d",
     "ci": {
-      "number": 115,
-      "run": 46957248042,
+      "number": 117,
+      "run": 46961145495,
       "conclusion": "success",
-      "url": "https://github.com/ronvotri/BBTK/actions/runs/46957248042",
-      "deployJob": "skipped"
+      "url": "https://github.com/ronvotri/BBTK/actions/runs/46961145495"
     },
     "liveOfflineReload": "passed",
-    "validation": "docs/generated/travel-guards-validation-036.json",
-    "liveFocusedChecks": 179
+    "validation": "docs/generated/npc-events-validation-036.json",
+    "liveFocusedChecks": 32
   },
   "onlineRecoveryFollowup": {
     "logic": "passed locally",
@@ -461,5 +460,14 @@
     "checks": 179,
     "fullLuaCases": 28,
     "sourceUnchanged": true
+  },
+  "npcTimers": {
+    "runtimeCommit": "9f423567277aef74a12874720ae91f3c10857d9d",
+    "evidence": "docs/generated/npc-events-source-036.json",
+    "validation": "docs/generated/npc-events-validation-036.json",
+    "checks": 32,
+    "sourceUnchanged": true,
+    "queueCap": 100,
+    "perTickCap": 10
   }
 }

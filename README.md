@@ -349,3 +349,5 @@ Original travel/Other gate restoration and its source/testing boundaries: `docs/
 Latest online test: `c5ec8a2`, CI115 PASS, Productiond7e6c4fa. Original travel/Other guards passed179 focused checks (28 full-Lua oracle cases), full local/browser tests and actual-host offline/save checks. Main stays unmerged.
 
 Original NPC callback/Gym AFK restoration and offline adapter limits: `docs/NPC-EVENTS-036.md`.
+
+Latest online test: `9f42356`, CI117 PASS, Productionfc86f83b. NPC callback/Gym AFK restoration passed32 focused checks, complete local/browser tests and actual-host offline/save checks. Main remains unmerged.

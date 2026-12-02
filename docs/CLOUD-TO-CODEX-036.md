@@ -1,4 +1,8 @@
 # BBTK — authoritative Codex handoff, 2026-12-02
+## Verified original NPC timer online checkpoint —2026-12-03
+
+Runtime9f423567277aef74a12874720ae91f3c10857d9d passed baseline/final npm test, the complete npm run test:browser suite and exact-head CI117 (46961145495).32 focused checks reproduce/fix due-callback loss, queue rollback/ref release and actual original Brock/gym.lua AFK grace/reset/victory. Productionfc86f83b now serves the owner-authorized https://bbtk-web.pages.dev/; all23 public files match the tested dist. Actual-host32 focused checks, save1 reload, mobile bounds, animated info/HM UI and offline reload passed with zero page errors. See NPC-EVENTS-036.md and generated/npc-events-validation-036.json. No main merge, version bump, tag, new asset or database import. Source-limited restoration gaps and physical-device/engine certification remain explicit.
+
 ## Verified travel/Other online checkpoint —2026-12-03
 
 Runtime c5ec8a289094cbe418f9bb6a651949f6759ab858 passed baseline/final npm test, final complete npm run test:browser and exact-head CI115 (46957248042). The179 focused checks include28 full original-Lua oracle cases. Productiond7e6c4fa updates the owner-authorized https://bbtk-web.pages.dev/; all23 public file hashes match. Actual-host179 focused checks plus save1 reload, mobile portrait bounds, animation/HM UI and offline reload passed with zero page errors. See generated/travel-guards-validation-036.json and TRAVEL-GUARDS-036.md. Source remains read-only; no new asset/database import, main merge, tag or version bump. Original missing source/placement/unlock/frame limitations remain, without a100% parity claim.

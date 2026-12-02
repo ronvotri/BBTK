@@ -1,4 +1,8 @@
 # BBTK — Codex continuation plan (owner handoff, 2026-12-01)
+## Verified original NPC timer online checkpoint —2026-12-03
+
+Runtime9f423567277aef74a12874720ae91f3c10857d9d passed baseline/final npm test, the complete npm run test:browser suite and exact-head CI117 (46961145495).32 focused checks reproduce/fix due-callback loss, queue rollback/ref release and actual original Brock/gym.lua AFK grace/reset/victory. Productionfc86f83b now serves the owner-authorized https://bbtk-web.pages.dev/; all23 public files match the tested dist. Actual-host32 focused checks, save1 reload, mobile bounds, animated info/HM UI and offline reload passed with zero page errors. See NPC-EVENTS-036.md and generated/npc-events-validation-036.json. No main merge, version bump, tag, new asset or database import. Source-limited restoration gaps and physical-device/engine certification remain explicit.
+
 ## Original NPC timer continuation —2026-12-03
 
 Source review found dropped due Lua callbacks and an unconnected original Gym AFK revoke. Restore bounded lossless scheduling, failed-turn timer/ref rollback and battle-scoped watcher cleanup.32 focused checks include the real original Brock/gym.lua fee/lineup/grace/reset/victory flow. Baseline and focused tests passed; full local/browser/CI validation is in progress before updating the owner-authorized old URL. See NPC-EVENTS-036.md. No main merge, tag, version bump, new assets or database import.
