@@ -15,3 +15,7 @@ Logic tests: exact pair, no timer, target, on/off, old save, recall, swap, KO, a
 ## Dense light priority (candidate)
 
 The previous nearest-only collector could discard visible Flash when the source budget was full or deduplicate it behind a coincident decorative source, leaving lightingFlashComposed false. Preserve Flash ahead of ordinary sources; promote matching rounded key to actual Flash center without duplicate brightness. Same 128-source budget, viewport/floor guards, source raw [8,215], no state or save changes. This is an offline rendering safeguard, not an assertion about original server priority. New tests cover full-cap compositor and exact duplicate promotion. Pending full CI; endurance #1 unchanged.
+
+## Codex handoff
+
+Priority checkpoint 767138e8094ad4ade4b8b67e1d214b60e1f94b1b included in the handoff descendant; run full CI on the exact new head before claiming PASS. The successful endurance run covered its parent, not this priority change. See CLOUD-TO-CODEX-036.md.

@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "date": "2026-12-02",
+  "repository": "https://github.com/ronvotri/BBTK",
+  "publicWeb": "https://bbtk-web.pages.dev/",
+  "released": {
+    "version": "0.1.35",
+    "branch": "main",
+    "sha": "2ab650959c1e6edeb63ba98b60c2fede20f3d839"
+  },
+  "candidate": {
+    "version": "0.1.36-unreleased",
+    "branch": "feature/quest-chest-town-return-036",
+    "pr": 15,
+    "saveVersion": 1,
+    "storageKey": "pokebbtk-standalone-v001",
+    "latestFlashParent": "767138e8094ad4ade4b8b67e1d214b60e1f94b1b",
+    "ci": "verify actual handoff head; Flash priority pending"
+  },
+  "verified": {
+    "full": {
+      "sha": "be0bf933c5bd213e8e68a67a00f54fb062956083",
+      "ci": 96,
+      "runId": 46838705617,
+      "result": "success"
+    },
+    "endurance": {
+      "sha": "345c2302233e6e18d10078ebb2fbcb119d81bcaf",
+      "runId": 46847673773,
+      "artifactId": 15589057967,
+      "result": "success",
+      "metrics": {
+        "actualRealMs": 1800003,
+        "gameClockMs": 1796711.2999999998,
+        "frames": 99535,
+        "moves": 177,
+        "casts": 40,
+        "damage": 1340,
+        "visited": 15,
+        "samples": 359,
+        "reload": true,
+        "loggedSamples": 60,
+        "loggedPeakChunks": 96,
+        "loggedPeakCacheBytes": {
+          "atlasCrops": 3411968,
+          "nativeSheets": 7393280,
+          "nativeCells": 1888256
+        },
+        "loggedPeakFrameGapMs": 116.8,
+        "loggedChunkErrors": 0
+      },
+      "limits": "headless mobile viewport, controlled relocation/combat, logged peaks only"
+    }
+  },
+  "blockers": [
+    "Flash priority new head full CI pending",
+    "Venom UID/AID 55003 absent exported map",
+    "24 quest wardrobe unlock routes unverified",
+    "remaining source NPC/monster/form/coordinate gaps",
+    "original engine world time and shader bindings not archived",
+    "physical device and historical save verification"
+  ],
+  "release": {
+    "merge": false,
+    "deploy": false,
+    "ownerApprovalRequired": true
+  }
+}

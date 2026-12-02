@@ -1,5 +1,10 @@
 # BBTK — Codex continuation plan (owner handoff, 2026-12-01)
 
+## Authoritative handoff — 2026-12-02
+
+**Read [CLOUD-TO-CODEX-036.md](CLOUD-TO-CODEX-036.md) first** (machine summary: [CLOUD-TO-CODEX-036.json](CLOUD-TO-CODEX-036.json)). CI #96 on be0bf93 PASS and Endurance #1 on 345c230 PASS (1,800,003ms wall, 99,535 frames, 15 regions, 177 steps, 40 casts, 359 samples, reload). New Flash priority 767138e descendant integrated for Codex handoff, pending full CI. Older sections below are historical; use current head/run status rather than stale "pending" notes. Main remains released v0.1.35, candidate unreleased, save1, no merge/deploy.
+
+
 ## Candidate follow-up — preserve Flash in dense light scenes (CI pending)
 
 Independent 30-minute endurance workflow #1 (46847673773) on 345c230 still running when this checkpoint was prepared. Keep that immutable run and verified PR #15 be0bf93 intact. This descendant adds one correctness safeguard to the opt-in light collector: visible player-activated Flash takes priority over nearest-only decorative sources at the unchanged 128-source cap; coincident rounded light is promoted to Flash without duplicate additive brightness, retaining its exact center. Ordinary lights retain nearest-only policy; floor and viewport rejection unchanged. Pure and browser fixtures cover saturation, later ordinary-source insertion, coincident promotion, bounded keys, actual compositor flag and offscreen/floor guards. This is a local rendering policy, not an original-server behavior claim. No save/gameplay/clock/shader changes, merge, deploy or physical-device measurement. Separate branch feature/flash-priority-036, full CI required after endurance gate.
