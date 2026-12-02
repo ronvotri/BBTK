@@ -238,3 +238,6 @@ Do not revert persistent single-type ball selection/manual Throw button, charact
 ## Newly found source inventory omission
 
 A quote-aware read of `moves.lua` finds265 named `moves` branches, but the existing exported metadata/compiler/auditor inventories contain264. The omitted branch is `Rock n'Rock` (double-quoted Lua name with apostrophe); old parsing also merges its effect166/confusion/power9 metadata into Roar. The empty `params` check is not a move and must be excluded. Thus232/264 and32 pending above describe the existing exported inventory only: there is additionally one unexported/unmapped source rule (33 named rules without a mapping). Fix the exporter, compiler and audit together on the next reviewed batch, add a regression for quote matching and branch boundaries, and import corrected packed metadata separately from native art. Do not guess Roar from its contaminated old metadata. This batch leaves pending Roar gameplay unchanged.
+
+
+CI102 follow-up: full earlier logic checks passed but the new inventory hash assertion failed because Windows export used CRLF while Git checkout on Linux used LF. Exporter now writes explicit UTF-8/LF bytes; .gitattributes pins chest JSON to LF. Exact checksum assertion retained, with an added no-CR regression. Source payload and gameplay unchanged; new head requires its own CI.

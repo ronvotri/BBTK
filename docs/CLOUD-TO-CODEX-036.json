@@ -213,7 +213,7 @@
   "chestFollowup": {
     "document": "docs/CHESTS-036.md",
     "sourceAssetBranch": "feature/source-chests-036",
-    "sourceAssetCommit": "d2943a9",
+    "sourceAssetCommit": "4857fcbd3c72a6379a533d7c5df89d31b3fe059c",
     "rootContainersAudited": 1812,
     "chests": 9,
     "questUidBindings": 7,
@@ -225,7 +225,7 @@
     "newEmptyInspections": 7,
     "inventedRewards": false,
     "originalSourceChanged": false,
-    "status": "full local verification passed; own CI pending push",
+    "status": "canonical-LF correction full local test/browser/old-save verification passed; new own CI pending push",
     "releaseAuthorized": false,
     "verification": {
       "npmTest": "pass",
@@ -245,7 +245,17 @@
       "actualCanvasClick": "pass",
       "historicalSave": "controlled0.1.30 JSON/save/SW upgrade and reload passed",
       "ci": "pending after push",
-      "physicalDevice": false
-    }
+      "physicalDevice": false,
+      "previousCi": {
+        "run": 102,
+        "runId": 46892573668,
+        "head": "8fb663e69ba9df9c137d45736a215fd422d13603",
+        "result": "failure",
+        "reason": "reference inventory CRLF/LF SHA mismatch; exact assertion retained; canonical LF exporter and Git policy added",
+        "browser": "not reached",
+        "deploy": "skipped"
+      }
+    },
+    "sourceInitialImportCommit": "d2943a9"
   }
 }

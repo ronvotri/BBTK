@@ -51,3 +51,6 @@ Baseline npm test passed on parent code. tests/map-chests.cjs compares complete 
 Full integrated npm test and npm run test:browser passed locally in headless Edge. The Python3 strict-parser fixtures and controlled0.1.30 JSON/save/SW update/reload passed. Own CI pending push. No physical-device or uninterrupted walking-route certification: tests use QA relocation to legal approach tiles on the real map. No new30-minute endurance claim. Official live web remains unchanged.
 
 This covers the supplied map revision and source registrations, not a different historical/server-persisted map. Other source limits in SOURCE-HELPERS-036.md remain open; the absence of a chest definition or award route is not filled with invented loot.
+
+
+CI102 follow-up: full earlier logic checks passed but the new inventory hash assertion failed because Windows export used CRLF while Git checkout on Linux used LF. Exporter now writes explicit UTF-8/LF bytes; .gitattributes pins chest JSON to LF. Exact checksum assertion retained, with an added no-CR regression. Source payload and gameplay unchanged; new head requires its own CI.

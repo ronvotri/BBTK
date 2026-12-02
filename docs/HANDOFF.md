@@ -330,3 +330,6 @@ CI #40 verified 39ce3b1 build/browser/deploy: 195/264 explicit (142 manual,41 di
 Actual source DAT/SPR found and unchanged. Exported37 projectile entries (all category3, Lua0 valid),75 literal/NPC/Rest outfits and223 animated full-map items into3 hashed packs below25MiB each. Manifest, authentic previews, unresolved look expressions and pending helpers included; source checksums and PNG dimensions verified. npm test and complete headless browser suite PASS on branch baseline0.1.23. Runtime does not load these packs yet, so no gameplay version or projectile-parity increase. Reconcile with newest gameplay main and re-test before merge; details [NATIVE-ASSETS-V1.md](NATIVE-ASSETS-V1.md).
 
 Asset branch reconciled with gameplay main0.1.24, retaining both healing and native audit scripts; integrated full logic/browser suites PASS and all381 native PNG layers decode/draw in Chromium. Packs remain excluded from production load/precache until reviewed runtime integration.
+
+
+CI102 follow-up: full earlier logic checks passed but the new inventory hash assertion failed because Windows export used CRLF while Git checkout on Linux used LF. Exporter now writes explicit UTF-8/LF bytes; .gitattributes pins chest JSON to LF. Exact checksum assertion retained, with an added no-CR regression. Source payload and gameplay unchanged; new head requires its own CI.
