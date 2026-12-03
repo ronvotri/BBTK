@@ -19,9 +19,16 @@
    for(const candidate of [early[0],moves.find(m=>m.kind==='control'),moves.find(m=>m.kind==='support'),early.find(m=>m.kind==='damage'&&m!==early[0]),[...early].reverse().find(m=>m.kind==='damage'),...early])if(candidate&&!selected.includes(candidate)&&selected.length<ACTIVE)selected.push(candidate);
   }
   for(const candidate of [...moves].sort((a,b)=>a.lvl-b.lvl||a.index-b.index))if(selected.length<ACTIVE&&!selected.includes(candidate))selected.push(candidate);
+  const dragonite=(species.dexBase||species.key)==='dragonite',sky=dragonite&&moves.find(m=>norm(m.move)==='skystorm'),beam=dragonite&&moves.find(m=>norm(m.move)==='hyperbeam');
+  if(dragonite&&sky&&beam){selected=selected.filter(m=>m!==sky);if(!selected.includes(beam)){if(selected.length>=ACTIVE)selected[ACTIVE-1]=beam;else selected.push(beam);}}
+  const snorlax=(species.dexBase||species.key)==='snorlax',sleepTalk=snorlax&&moves.find(m=>norm(m.move)==='sleeptalk'),sleep=snorlax?moves.find(m=>norm(m.move)==='rest'):moves.find(m=>/^(sleep|sleeppowder|sleeppower|hypnosis|sing|lovelykiss|spore|darkvoid|grasswhistle|yawn)$/.test(norm(m.move)));
+  if(sleep){selected=selected.filter(m=>m!==sleep&&m!==sleepTalk);for(const m of moves)if(selected.length<ACTIVE-1&&m!==sleep&&m!==sleepTalk&&!selected.includes(m))selected.push(m);selected=selected.slice(0,ACTIVE-1);selected.push(sleep);}
+  if(sleepTalk)selected=selected.filter(m=>m!==sleepTalk);
   const active=selected.slice(0,ACTIVE),indexes=new Set(active.map(m=>m.index));
   const remaining=moves.filter(m=>!indexes.has(m.index)).sort((a,b)=>a.lvl-b.lvl||a.index-b.index),passive=[];
   for(const candidate of [remaining.find(m=>m.kind==='support'),remaining.find(m=>m.kind==='control'),remaining.find(m=>m.kind==='damage'),...remaining])if(candidate&&!passive.includes(candidate)&&passive.length<TOTAL-ACTIVE)passive.push(candidate);
+  if(sky&&!passive.includes(sky)){if(passive.length>=TOTAL-ACTIVE)passive[passive.length-1]=sky;else passive.push(sky);}
+  if(sleepTalk&&!passive.includes(sleepTalk)){if(passive.length>=TOTAL-ACTIVE)passive[passive.length-1]=sleepTalk;else passive.push(sleepTalk);}
   const used=new Set([...indexes,...passive.map(m=>m.index)]);return {active,passive:passive.map(m=>({...m,effect:m.kind==='support'?'ward':m.kind==='control'?'pressure':'charge'})),reserve:moves.filter(m=>!used.has(m.index))};
  }
  W.prototype.combatProfile=function(){return profile(this.form());};
@@ -58,7 +65,7 @@
   const move=this.activeMoves().find(m=>m.index===index),member=this.team[this.active];if(!move||!target?.alive)return false;
   this.cooldowns=this.combatBank();
   if(!this.summoned||member.level<move.lvl||(this.cooldowns[index]||0)>this.clock||this.safe(this.pet)||this.safe(this.player)||this.safe(target))return false;
-  const range=move.kind==='transform'?6:move.kind==='control'?Math.max(4,move.distance||1):move.target===false?4:move.distance||1;
+  const range=/^(lick|bite|crunch)$/.test(norm(move.move))?1:move.kind==='transform'?6:move.kind==='control'?Math.max(4,move.distance||1):move.target===false?4:move.distance||1;
   if(this.distance(this.pet,target)>range||!this.lineOfSight(this.pet,target))return false;
   this.pendingCast=null;this.cooldowns[index]=this.clock+(move.cd||12)*1000;this.beginActorAction(this.pet,move,650,target);
   if(move.kind==='transform'){

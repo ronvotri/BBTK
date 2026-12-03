@@ -36,7 +36,7 @@
    const available=root.BBTKCombat.profile(this.catalog[w.name]).active.filter(m=>m.lvl<=(w.level||1));
    const healing=available.find(m=>root.BBTKBalance.sourceSpec(m)?.heal);
    if(healing&&w.hp/(w.maxHp||100)<=.4&&(w.nextHealAt||0)<=this.clock){w.nextHealAt=this.clock+Math.max(15000,healing.cd*1000);w.nextSkillAt=this.clock+6000;this.beginActorAction(w,healing,650);this.sourceHeal(healing,w);continue;}
-   w.nextSkillAt=this.clock+6000+(w.id%3)*500;const species=this.catalog[w.name],moves=root.BBTKCombat.profile(species).active.filter(m=>m.lvl<=(w.level||1)&&m.kind==='damage'),move=moves[(w.id+Math.floor(this.clock/6000))%Math.max(1,moves.length)];if(!move||this.distance(w,this.pet)>(move.distance||1)||!this.sourceCastPosition(move,w,this.pet))continue;
+   w.nextSkillAt=this.clock+6000+(w.id%3)*500;const species=this.catalog[w.name],moves=root.BBTKCombat.profile(species).active.filter(m=>m.lvl<=(w.level||1)&&m.kind==='damage'),move=moves[(w.id+Math.floor(this.clock/6000))%Math.max(1,moves.length)];if(!move||this.distance(w,this.pet)>(/^(lick|bite|crunch)$/i.test(move.move)?1:move.distance||1)||!this.sourceCastPosition(move,w,this.pet))continue;
    if(root.BBTKBalance.sourceSpec(move)?.timed||root.BBTKBalance.sourceSpec(move)?.sequence){this.beginActorAction(w,move,650,this.pet);this.startTimedMove(move,w,this.pet);continue;}
    const reviewed=root.BBTKBalance.sourceSpec(move);
    if(reviewed?.special&&this.performSourceSpecial){this.beginActorAction(w,move,650,this.pet);this.performSourceSpecial(move,w,this.pet);continue;}

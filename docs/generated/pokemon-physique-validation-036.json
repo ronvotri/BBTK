@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "date": "2026-12-04",
+  "scope": "Canonical Pokemon dimensions, individual size, canonical movement, skill ordering/contact, traversal HUD and mobile depot/Pokedex",
+  "saveSchema": 1,
+  "physicalPhone": false,
+  "canonicalSpecies": 151,
+  "extraCanonicalSpecies": [
+    "tyrogue"
+  ],
+  "humanMeters": 1.7,
+  "humanCardinalMs": 375,
+  "sizeRange": [
+    0.85,
+    1.15
+  ],
+  "hpMultiplier": "sizeScale",
+  "speedMultiplier": "2-sizeScale",
+  "pokemonCardinalMs": "375*60/canonicalBaseSpeed/(2-sizeScale)",
+  "local": [
+    "npm test PASS before final presentation-only follow-up",
+    "pokemon-size.cjs PASS",
+    "pokemon-size-browser.cjs PASS",
+    "movement-dex-browser.cjs PASS",
+    "source-traits-browser.cjs PASS with exact size-adjusted budget",
+    "source-parity-browser.cjs PASS; Sleep Talk source-only fixture",
+    "bag-map-browser.cjs PASS (same alive/fainted shadows)"
+  ],
+  "fixtures": [
+    "real source outdoor Fly column",
+    "surf/ride HUD layout fixtures",
+    "legal depot approach",
+    "Pokedex discovery test fixture; production defeat gate unchanged",
+    "PC direct guard fixture in logic test; proximity separately covered by service suite",
+    "source Sleep Talk isolated QA learnset since production Snorlax is passive"
+  ],
+  "publication": "Pending final complete suites and exact-commit CI; do not call live."
+}

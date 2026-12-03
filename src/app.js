@@ -58,8 +58,9 @@ function portrait(species){
 function drawCreature(position,species,label,hp,color,selected=false,id='player',muted=false){
   const smooth=position.fainted?position:id==='player'?viewPlayer:motion.sample(id,position,world.clock);
   const [x,y]=screen(smooth.x,smooth.y,position.z),key=species?.outfit?.[position.dir??2];
-  if(species){ctx.fillStyle='rgba(6,16,28,.25)';ctx.beginPath();ctx.ellipse(x+16,y+28,13,4,0,0,Math.PI*2);ctx.fill();}
+  if(species){const radius=Math.max(2,(creatureSizeGeometry(position,species,id)?.width||32)*.4);ctx.fillStyle='rgba(6,16,28,.25)';ctx.beginPath();ctx.ellipse(x+16,y+28,radius,Math.max(1,radius*4/13),0,0,Math.PI*2);ctx.fill();}
   if(selected){ctx.save();ctx.strokeStyle='rgba(230,115,125,.55)';ctx.fillStyle='rgba(245,135,145,.06)';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(x+16,y+28,17,6,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();}
+  ctx.save();applyCreatureSize(position,species,id,x,y);
   const animations=species&&D.pkmsvvSprites?.[species.id];
   const nativeLook=world.sourceVisualOutfit?.(position)||species?.sourceLook||(id==='player'?world.trainerOutfit?.():null);
   if(nativeLook&&drawNativeCreature(nativeLook,x,y,position,smooth.moving)){}else if(animations){
@@ -71,15 +72,17 @@ function drawCreature(position,species,label,hp,color,selected=false,id='player'
     }
     const frame=position.fainted?0:BBTKMotion.frameAt(meta,visual.age,visual.loop);
     const direction=position.facing8??[4,2,0,6][position.dir??2],row=Math.min(direction,meta.r-1);
-    const scale=meta.ay>36?(36+.4*(meta.ay-36))/meta.ay:1;
+    const scale=1;
     if(im?.complete&&im.naturalWidth){lightingActor(nativeLook,x,y,position,key);if(position.fainted){ctx.save();ctx.globalAlpha=.86;ctx.translate(x+16,y+22);ctx.rotate(Math.PI/2);ctx.drawImage(im,frame*meta.w,row*meta.h,meta.w,meta.h,-meta.w*scale/2,-meta.h*scale/2,meta.w*scale,meta.h*scale);ctx.restore();}else ctx.drawImage(im,frame*meta.w,row*meta.h,meta.w,meta.h,x+16-meta.ax*scale,y+30-meta.ay*scale,meta.w*scale,meta.h*scale);}
   }else if(key){if(art(key,x,y))lightingActor(nativeLook,x,y,position,key);}else if(species?.portrait){if(art(species.portrait,x,y))lightingActor(nativeLook,x,y,position,key);}else if(trainerImage){
     const meta=D.trainerSheet,frame=smooth.moving&&meta.n>1?1+Math.floor(world.clock/125)%(meta.n-1):0;
     ctx.drawImage(trainerImage,frame*meta.w,(position.dir??2)*meta.h,meta.w,meta.h,x+32-meta.w,y+32-meta.h,meta.w,meta.h);lightingActor(nativeLook,x,y,position);
   }else{if(art(D.trainer[position.dir??2],x,y))lightingActor(nativeLook,x,y,position,D.trainer[position.dir??2]);}
+  ctx.restore();
   if(muted)return;
-  ctx.font='9px "Segoe UI"';ctx.textAlign='center';ctx.lineWidth=2;ctx.strokeStyle='#06101c';ctx.strokeText(position.fainted?'Đã xỉu':label,x+16,y-10);ctx.fillStyle=position.fainted?'#f1d395':color;ctx.fillText(position.fainted?'Đã xỉu':label,x+16,y-10);if(position.fainted)return;
-  ctx.fillStyle='#172536';ctx.fillRect(x,y-7,32,3);ctx.fillStyle=color;ctx.fillRect(x,y-7,32*Math.max(0,hp)/100,3);
+  const nameY=creatureNameY(position,species,id,y);
+  ctx.font='9px "Segoe UI"';ctx.textAlign='center';ctx.lineWidth=2;ctx.strokeStyle='#06101c';ctx.strokeText(position.fainted?'Đã xỉu':label,x+16,nameY);ctx.fillStyle=position.fainted?'#f1d395':color;ctx.fillText(position.fainted?'Đã xỉu':label,x+16,nameY);if(position.fainted)return;
+  ctx.fillStyle='#172536';ctx.fillRect(x,nameY+3,32,3);ctx.fillStyle=color;ctx.fillRect(x,nameY+3,32*Math.max(0,hp)/100,3);
 }
 function resize(){const r=canvas.getBoundingClientRect();width=canvas.width=Math.floor(r.width);height=canvas.height=Math.floor(r.height);zoom=(matchMedia('(pointer:coarse)').matches||width<=900)?(width<520||innerHeight<520?1.25:1.5):2;centerX=width/zoom/2-16;centerY=height/zoom/2-35;ctx.imageSmoothingEnabled=false;}
 function farmViewportContains(actor){if(!width||!height)return true;const center=viewPlayer.z===world.player.z&&world.distance(viewPlayer,world.player)<=1?viewPlayer:world.player;const x=(actor.x-center.x)*32+centerX,y=(actor.y-center.y)*32+centerY;return x>=0&&y>=0&&x+32<=width/zoom&&y+32<=height/zoom;}
@@ -100,7 +103,7 @@ function draw(){
       tile.art.forEach((key,index)=>{if(!D.images[key]&&!key.startsWith('native:'))return;if(D.images[key]?.ground||key.startsWith('native:')&&D.content?.images[key.split(':')[1]]?.ground)art(key,sx,sy,x,y,floor);else depth.push({y:y*32+31,x,order:index,draw:()=>art(key,sx,sy,x,y,floor)});});
     }
     const addCreature=(actor,species,label,hp,color,selected,id)=>{const pos=actor.fainted?actor:id==='player'?viewPlayer:motion.sample(id,actor,world.clock);depth.push({y:pos.y*32+31,x:pos.x,order:100,draw:()=>drawCreature(actor,species,label,hp,color,selected,id,muted)});};
-    for(const c of world.wild)if((c.alive||world.isCatchable(c))&&c.z===floor&&Math.abs(c.x+offset-p.x)<=rx+2&&Math.abs(c.y+offset-p.y)<=ry+2)addCreature(c,world.catalog[c.name],world.catalog[c.name].name,world.hpPercent(c),'#d58b80',!muted&&world.target===c,'wild:'+c.id);
+    for(const c of world.wild)if((c.alive||world.isCatchable(c))&&c.z===floor&&Math.abs(c.x+offset-p.x)<=rx+3&&Math.abs(c.y+offset-p.y)<=ry+3)addCreature(c,world.catalog[c.name],world.catalog[c.name].name,world.hpPercent(c),'#d58b80',!muted&&world.target===c,'wild:'+c.id);
     if(!muted){if(world.summoned)addCreature(world.pet,world.form(),world.form().name,world.team[world.active].hp,'#84c3a0',false,'pet');addCreature(p,null,'Bạn',p.hp,'#b3d7f3',false,'player');}
     drawTownNpcs(depth,floor,muted);depth.sort((a,b)=>a.y-b.y||a.x-b.x||a.order-b.order);for(const command of depth)command.draw();
   };
@@ -199,7 +202,7 @@ function frame(now){
   pruneSprites();draw();if(now>uiAt){uiAt=now+100;renderUI();}requestAnimationFrame(frame);
 }
 document.addEventListener('keydown',e=>{
-  if(paused){if(e.key==='Escape'){e.preventDefault();if($('bagEquipDialog')?.open)closeBagEquipment();else if($('depotDialog')?.open)closeDepot();else if($('npcDialog').open)closeNpc();else if($('shopDialog').open)closeShop();else if($('pcDialog').open)closePC();else if($('dex').open)closeDex();else if($('partyDialog').open)closeParty();else if($('pokemonInfo').open)closePokemonInfo();else if($('bagDialog').open)closeBag();else if($('itemPicker').open)closeItemPicker();else if($('worldMap').open)closeWorldMap();else closeMobileMenu();}return;}
+  if(paused){if(e.key==='Escape'){e.preventDefault();if($('skillInfoDialog')?.open)closeSkillInfo();else if($('bagEquipDialog')?.open)closeBagEquipment();else if($('depotDialog')?.open)closeDepot();else if($('npcDialog').open)closeNpc();else if($('shopDialog').open)closeShop();else if($('pcDialog').open)closePC();else if($('dex').open)closeDex();else if($('partyDialog').open)closeParty();else if($('pokemonInfo').open)closePokemonInfo();else if($('bagDialog').open)closeBag();else if($('itemPicker').open)closeItemPicker();else if($('worldMap').open)closeWorldMap();else closeMobileMenu();}return;}
   const k=e.key.toLowerCase();
   if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){e.preventDefault();keys.add(k);return;}
   if(e.repeat)return;

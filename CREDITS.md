@@ -156,3 +156,6 @@ Native lighting metadata: original BBTK DAT attribute values, decoded using the 
 
 
 Shader preview: exact owner-supplied OTClient/data/shaders map/outfit default and Rainbow GLSL pairs and OTClient/data/images/shaders/rainbow.png are restored from the original reference archive. WebGL2 syntax translation and preview uniform bindings are offline compatibility adapters, not evidence of original client shader registration. Other four decorative PNGs remain reference-only; no invented unlocks.
+
+
+Pokemon canonical Kanto height/weight facts: PokeAPI pokemon.csv (https://github.com/PokeAPI/pokeapi/blob/master/data/v2/csv/pokemon.csv), snapshotted with SHA256 in assets/pokemon-sizes.json. Official Dragonite height cross-check: https://ph.portal-pokemon.com/pokedex/0149/. Pokemon names/art remain credited to their respective owners. Individual size/stat tradeoffs and a1.7m trainer reference are the project owner's offline design, not an original BBTK server mechanic.

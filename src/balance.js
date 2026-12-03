@@ -907,7 +907,7 @@
  // never uses the selected target as a proxy for the attacking creature.
  W.prototype.receiveSourceHit=function(amount,attacker){
   const member=this.team[this.active];if(!this.summoned||member.hp<=0||amount<=0||this.sourceBuffValue('invisible'))return 0;
-  const protect=this.sourceBuffValue('protect'),hit=Math.max(1,Math.round(amount*(1-protect))),before=member.hp;
+  const protect=this.sourceBuffValue('protect'),hit=Math.max(1,Math.round(amount*(1-protect)))/(this.data.pokemonSizes?(this.pokemonSize?.(member)??1):1),before=member.hp;
   member.hp=Math.max(0,member.hp-hit);this.markHurt(this.pet,350);
   const reflected=this.sourceBuffValue('reflect')||(this.supportBuff?.kind==='reflect'&&this.supportBuff.index===this.active&&this.supportBuff.remaining>0?.20:0);
   if(reflected&&attacker?.alive&&this.wild.includes(attacker)&&this.distance(this.pet,attacker)<=7&&this.distance(this.player,attacker)<=12&&!this.safe(this.pet)&&!this.safe(attacker)&&!this.safe(this.player)&&this.lineOfSight(this.pet,attacker)&&(!this.isShiny(attacker)||!this.autoAttack&&attacker===this.target)){
@@ -1019,7 +1019,7 @@
  };
  W.prototype.performCast=function(index,target){
   if(!this.data.content)return perform.call(this,index,target);let move=this.activeMoves().find(m=>m.index===index);const member=this.team[this.active];if(!move||!target?.alive||(this.castReadyAt||0)>this.clock||this.statusBlocked(this.pet)||member.hp<=0)return false;
-  this.cooldowns=this.combatBank();const range=move.kind==='transform'?6:move.kind==='control'?Math.max(4,move.distance||1):move.target===false?4:move.distance||1;
+  this.cooldowns=this.combatBank();const range=/^(lick|bite|crunch)$/.test(norm(move.move))?1:move.kind==='transform'?6:move.kind==='control'?Math.max(4,move.distance||1):move.target===false?4:move.distance||1;
   if(!this.summoned||member.level<move.lvl||(this.cooldowns[index]||0)>this.clock||this.safe(this.pet)||this.safe(this.player)||this.safe(target)||this.distance(this.pet,target)>range||!this.lineOfSight(this.pet,target)||!this.sourceCastPosition(move,this.pet,target))return false;
   this.pendingCast=null;this.castReadyAt=this.clock+450;this.cooldowns[index]=this.clock+(this.sourceCooldownMs?.(move.cd||10)??(move.cd||10)*1000);this.beginActorAction(this.pet,move,650,target);
   if(move.kind==='transform'){this.transform=target.name;this.cooldowns=this.combatBank();this.nativeEffect(199,this.pet);this.message('Ditto biến hình thành '+this.form().name+'.');return true;}
@@ -1065,7 +1065,7 @@
       let dotAmount=actor===this.pet?3:Math.max(2,Math.round(actor.maxHp*.025));
       if(Number.isFinite(status.dotBudget)){const previous=Math.min(status.dotTicks,status.dotIndex||0),next=Math.min(status.dotTicks,previous+1);dotAmount=Math.floor(status.dotBudget*next/status.dotTicks)-Math.floor(status.dotBudget*previous/status.dotTicks);status.dotIndex=next;}
       if(actor!==this.pet&&status.dotBudget!==undefined&&this.isShiny(actor)&&(this.autoAttack||actor!==this.target))dotAmount=0;
-      if(dotAmount>0){if(actor===this.pet)member.hp=Math.max(0,member.hp-dotAmount);else{this.damage(actor,dotAmount,kind==='burn'?'fire':kind==='seed'?'grass':'poison');if(kind==='seed'&&!status.dotNoHeal&&member.hp>0)member.hp=Math.min(100,member.hp+2);}}
+      if(dotAmount>0){if(actor===this.pet)member.hp=Math.max(0,member.hp-dotAmount/(this.data.pokemonSizes?(this.pokemonSize?.(member)??1):1));else{this.damage(actor,dotAmount,kind==='burn'?'fire':kind==='seed'?'grass':'poison');if(kind==='seed'&&!status.dotNoHeal&&member.hp>0)member.hp=Math.min(100,member.hp+2);}}
      }
     }
     if(status.remaining<=0)delete statuses[kind];

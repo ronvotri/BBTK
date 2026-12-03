@@ -23,7 +23,7 @@
 - Preserve eight-direction movement/pathfinding, corner collision guards, diagonal speed normalization and continuous movement interpolation.
 
 - Current move budget: at most six active plus four passive, ten total. Extra original moves are reference data, never hidden passive bonuses. Keep the sixth quick slot and migrate old five-slot saves without losing assignments.
-- Walking pace is 250 ms per cardinal tile, diagonal multiplied by sqrt(2); do not restore the fast 145 ms pace.
+- Owner update2026-12-04 supersedes the old pace: walking is375 ms per cardinal tile (two thirds of the former250ms speed), diagonal multiplied by sqrt(2); do not restore the fast145ms pace. Pokemon traversal uses canonical Pokedex Speed relative to60 at the human pace, times individual size speed factor.
 - Full map opens closer at the player,60% terrain opacity, revealing only explored per-floor areas persisted in save1, with rounded transparent terrain, floating controls and gameplay HUD hidden while open. Bag uses independent category tabs, an item grid and selected details; no aggregate Pokéball count in its header. Hide evolution triggers/stones from the bag grid; eligible owned-info actions perform evolution with real item/level gates.
 
 - Current UI uses neutral white/gray surfaces and dark text; keep semantic HP/status colors. Never restore the dark blue theme without an owner request.
@@ -73,3 +73,7 @@
 - Owner update2026-12-03: character selection must preserve the existing save1 as an independent profile. Full exploration granted to the privately converted owner character must never become a global map unlock. Red SID2589 terminals are item depots, separate from Pokemon PCs; preserve range/collision, stack counts and bound-ball ownership. Private character conversion was explicitly authorized; never bundle the database, account/login fields or private character saves in Git/Web/CI artifacts. The owner authorized publishing this tested batch to the existing URL, while Git main remains unmerged.
 
 - Keep rope/evolution items out of both bag and depot item grids. Do not delete counts. Reject new deposits; legacy depot holdings need an explicit guarded recovery path so character tools/evolution remain usable after old-save import.
+
+- Owner update2026-12-04: use canonical Pokemon dimensions against a1.7m trainer, preserve art aspect/feet and logical source collision. Captured individuals retain sizeScale0.85–1.15 through PC/evolution/save1; legacy owned Pokemon default1.0. HP multiplier=sizeScale, movement speed=2-sizeScale; no damage/cooldown bonus. Dragonite Hyper Beam active/Sky Storm passive/Twister unchanged. While mounted hide combat/item dock; Fly shows up/down/landing and Surf/Ride shows dismount only. Owned skill rows open accessible details.
+
+- Owner update2026-12-04: Lick/Bite/Crunch need adjacent contact. Sleep-inducing moves occupy active slot6 with other moves shifted forward; Snorlax Rest is slot6/Sleep Talk passive. Depot removes instructional paragraphs and keeps useful grid height in landscape. Pokedex has independent scrolling landscape panes and portrait list/detail navigation.
