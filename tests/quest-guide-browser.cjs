@@ -12,31 +12,47 @@ const {pathToFileURL}=require('node:url');
   await page.goto(pathToFileURL(path.resolve(__dirname,'../dist/index.html')).href);
   await page.waitForFunction(()=>document.body.dataset.ready==='true');
   const icon=page.getByRole('button',{name:'Mở nhiệm vụ',exact:true});
-  await icon.tap();
-  assert(await page.locator('#questProgress').isHidden());
-  assert(await page.locator('#sidePanel').evaluate(panel=>panel.getBoundingClientRect().height<260&&getComputedStyle(panel).backgroundColor.includes('0.84')));
-  await page.locator('#questTitle').tap();
-  assert.equal(await page.locator('#questTitle').textContent(),'Chuyến khảo sát đầu tiên');
-  assert.equal(await page.locator('[data-panel="journey"] #questCard').count(),1);
-  assert.equal(await icon.evaluate(el=>el.previousElementSibling.id),'bagButton');
-  assert.equal(await page.locator('#worldJournal, #lootJournal, #restoredJourney').count(),0);
+  const tracker=page.locator('#questTracker'),trackerLine=tracker.locator('summary');
+  assert.equal(await trackerLine.textContent(),'Chuyến khảo sát đầu tiên');
+  assert(await tracker.locator('.questProgress').isHidden());
+  assert(await tracker.evaluate(panel=>panel.getBoundingClientRect().top===106&&getComputedStyle(panel).backgroundColor.includes('0.84')));
+  await trackerLine.tap();
+  assert.match(await tracker.locator('.questProgress').textContent(),/Gặp Giáo sư Oak/);
+  assert(await page.locator('#sidePanel').isHidden());
+  await trackerLine.tap();
 
-  const progress=await page.evaluate(async()=>{
+  await icon.tap();
+  const list=page.locator('#questList');
+  assert.equal(await list.locator('details').count(),8);
+  assert.equal(await icon.evaluate(el=>el.previousElementSibling.id),'bagButton');
+  assert(await tracker.isHidden());
+  assert.match(await list.locator('details[data-quest="agatha"] summary').textContent(),/Chưa nhận/);
+  await page.locator('#closeMenu').tap();
+
+  const progress=await page.evaluate(()=>{
    world.quest.state='claimed';
    renderJourney();
-   const before=$('questTitle').textContent;
-   world.storyState().storage[50008]=1;
-   world.story.storage[50009]=37;
-   const snapshot=JSON.parse(JSON.stringify(world.save()));
-   world=new BBTKCore.World(D,snapshot);
+   const title=()=>$('questTracker').querySelector('summary').textContent;
+   const before=title();
+   Object.assign(world.storyState().storage,{50008:1,50009:37});
+   world=new BBTKCore.World(D,JSON.parse(JSON.stringify(world.save())));
    const saveBefore=JSON.stringify(world.save());
    renderJourney();
-   return {before,current:$('questTitle').textContent,prompt:$('questProgress').textContent,unchanged:saveBefore===JSON.stringify(world.save())};
+   return {before,current:title(),unchanged:saveBefore===JSON.stringify(world.save())};
   });
   assert.equal(progress.before,'Nghiên cứu của Eltie');
-  assert.equal(progress.current,'Giải cứu Dark Abra');
-  assert.match(progress.prompt,/37\/100 Dark Abra/);
+  assert.equal(progress.current,'Dark Abra · 37/100');
   assert(progress.unchanged);
+
+  await icon.tap();
+  const lorelei=list.locator('details[data-quest="lorelei"]');
+  await lorelei.locator('summary').tap();
+  await page.waitForFunction(()=>$('questList').querySelector('[data-quest="lorelei"] .questProgress').textContent.includes('Gặp Lorelei'));
+  assert.match(await lorelei.locator('.questProgress').textContent(),/Gặp Lorelei/);
+  assert.match(await list.locator('details[data-quest="oak"] summary').textContent(),/Hoàn thành/);
+  assert.match(await list.locator('summary[aria-current="true"]').textContent(),/Giải cứu Dark Abra/);
+  await page.locator('#closeMenu').tap();
+  assert.equal(await trackerLine.textContent(),'Dark Abra · 37/100');
 
   await page.evaluate(async()=>{
    const npc=world.npcs.find(n=>n.id==='campaign-agatha');
@@ -48,44 +64,46 @@ const {pathToFileURL}=require('node:url');
    world.placePet();
    renderJourney();
   });
-  await page.getByRole('button',{name:'Đến Agatha',exact:true}).tap();
+  await trackerLine.tap();
+  assert.match(await tracker.locator('.questProgress').textContent(),/37\/100 Dark Abra/);
+  await tracker.getByRole('button',{name:'Đến Agatha',exact:true}).tap();
   assert.equal(await page.locator('#npcName').textContent(),'Agatha');
   assert(await page.locator('#npcDialog').isVisible());
   await page.locator('#closeNpc').tap();
+
   await page.evaluate(()=>{
    Object.assign(world.story.storage,{50008:3,50013:0});
+   renderJourney();
   });
-  await icon.tap();
-  assert(await page.locator('#questProgress').isHidden());
-  await page.locator('#questTitle').tap();
-  assert.match(await page.locator('#questProgress').textContent(),/Gặp Captain Jimmy/);
+  await trackerLine.tap();
+  assert.match(await tracker.locator('.questProgress').textContent(),/Gặp Captain Jimmy/);
   await page.evaluate(()=>{world.story.storage[50013]=1;renderJourney();});
-  assert.match(await page.locator('#questProgress').textContent(),/rương trên tàu đắm/);
-  await page.getByRole('button',{name:'Xem vị trí',exact:true}).tap();
+  assert.match(await tracker.locator('.questProgress').textContent(),/rương trên tàu đắm/);
+  await tracker.getByRole('button',{name:'Xem vị trí',exact:true}).tap();
   await page.waitForFunction(()=>$('mapStatus').textContent.includes('Rương nhiệm vụ'));
   assert.equal(await page.locator('#mapFloor').inputValue(),'10');
   assert.match(await page.locator('#mapStatus').textContent(),/1316, 911/);
   assert.equal(await page.evaluate(()=>world.storageValue(50013)),1);
+  assert(await tracker.isHidden());
   await page.locator('#closeMap').tap();
-  await icon.tap();
-  assert(await page.locator('#questProgress').isHidden());
-  await page.locator('#questTitle').tap();
+  await trackerLine.tap();
   const remaining=await page.evaluate(()=>{
-   const read=()=>{renderJourney();return $('questProgress').textContent;};
+   const read=()=>{renderJourney();return $('questTracker').querySelector('.questProgress').textContent;};
    world.story.storage[50013]=2;const jimmy=read();
    world.story.storage[50013]=3;const lorelei=read();
    Object.assign(world.story.storage,{50005:5,50010:8,50004:3,50007:3,50013:4,50012:4});
-   const tower=read();
+   const tower=BBTKCampaign.objectives(world).find(quest=>quest.key==='athena').text;
    world.story.storage[50012]=8;read();
-   return {jimmy,lorelei,tower,title:$('questTitle').textContent};
+   return {jimmy,lorelei,tower};
   });
   assert.match(remaining.jimmy,/Báo cho Captain Jimmy/);
   assert.match(remaining.lorelei,/Báo lại Lorelei/);
   assert.match(remaining.tower,/Anthony/);
-  assert.equal(remaining.title,'Đã hoàn thành cốt truyện');
-  assert(await page.locator('#questNavigate').isHidden());
+  assert(await tracker.isHidden());
+  await icon.tap();
+  assert.equal(await list.getByText('Hoàn thành',{exact:true}).count(),8);
   assert.deepEqual(errors,[]);
-  console.log('PASS mission icon, linear objectives, old save, Agatha interaction, ship marker and turn-ins');
+  console.log('PASS full quest list, translucent tracker, old save, Agatha interaction, ship marker and turn-ins');
  }finally{
   await browser.close();
  }

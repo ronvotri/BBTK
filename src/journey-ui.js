@@ -51,31 +51,52 @@ function navigateNpc(id){
 function finishTownNavigation(){
   if(pendingTalk&&!world.path.length){const id=pendingTalk;pendingTalk=null;if(world.canTalk(id))openNpc(id);else world.message('Đường đi bị cản. Hãy thử dẫn đường lại.');}
 }
+function guideQuest(stage){
+  const point=stage.npc||stage.point;
+  cancelServiceNavigation();pendingTalk=null;pendingPc=null;pendingMapAction=null;world.path=[];
+  $('questTracker').open=false;
+  if(stage.wild){closeMobileMenu();navigateQuestWild();return;}
+  if(stage.npc&&point.z===world.player.z&&!world.gymBattle&&!world.travelState()&&navigateNpc(stage.npc.id))return;
+  if(point)openWorldMap({x:point.x,y:point.y,z:point.z,name:stage.npc?.name||'Rương nhiệm vụ'});
+}
+function renderQuestDetail(entry,stage){
+  const point=stage.npc||stage.point,button=entry.querySelector('.questNavigate');
+  entry.querySelector('.questProgress').textContent=stage.text;
+  entry.querySelector('.questLocation').textContent=point?BBTKGameClock.floorLabel(point.z):'';
+  button.hidden=!point&&!stage.wild;
+  button.textContent=stage.wild?'Ra vùng hoang dã':stage.npc&&point.z===world.player.z?'Đến '+stage.npc.name:'Xem vị trí';
+  button.onclick=button.hidden?null:()=>guideQuest(stage);
+}
 function renderJourney(){
-  const progress=world.questProgress(),state=world.quest.state;
+  const quests=BBTKCampaign.objectives(world),survey=quests[0];
+  const current=survey.status!=='done'?survey:quests.find(quest=>quest.status==='active')||quests.find(quest=>quest.status==='new');
+  const tracker=$('questTracker');
+  if(tracker.dataset.quest!==current?.key){tracker.open=false;tracker.dataset.quest=current?.key||'';}
+  tracker.hidden=!current;
+  if(current){
+    tracker.querySelector('.questEntryTitle').textContent=current.short||current.title;
+    renderQuestDetail(tracker,current);
+  }
   if(mobileMenuOpen&&currentPanel==='journey'){
-    const oak=world.npcs.find(n=>n.id==='oak');
-    const stage=state==='claimed'?BBTKCampaign.nextObjective(world):{
-      title:'Chuyến khảo sát đầu tiên',
-      text:state==='new'?'Gặp Giáo sư Oak trong phòng thí nghiệm để nhận nhiệm vụ.'
-       :progress.ready?'Quay lại Giáo sư Oak để nhận thưởng.'
-       :`Đánh bại Pokémon hoang dã ${progress.wins}/2 · Pokémon trong đội ${Math.min(2,world.team.length)}/2.`,
-      npc:state==='new'||progress.ready?oak:null,
-      wild:state==='active'&&!progress.ready
-    };
-    const point=stage?.npc||stage?.point,button=$('questNavigate');
-    $('questTitle').textContent=stage?.title||'Đã hoàn thành cốt truyện';
-    $('questProgress').textContent=stage?.text||'Bạn có thể tiếp tục khám phá và trò chuyện với các NPC.';
-    $('questLocation').textContent=point?BBTKGameClock.floorLabel(point.z):'';
-    button.hidden=!point&&!stage?.wild;
-    button.textContent=stage?.wild?'Ra vùng hoang dã':stage?.npc&&point.z===world.player.z?'Đến '+stage.npc.name:'Xem vị trí';
-    button.onclick=()=>{
-      if(!stage)return;
-      cancelServiceNavigation();pendingTalk=null;pendingPc=null;pendingMapAction=null;world.path=[];
-      if(stage.wild){closeMobileMenu();navigateQuestWild();return;}
-      if(stage.npc&&point.z===world.player.z&&!world.gymBattle&&!world.travelState()&&navigateNpc(stage.npc.id))return;
-      if(point)openWorldMap({x:point.x,y:point.y,z:point.z,name:stage.npc?.name||'Rương nhiệm vụ'});
-    };
+    const list=$('questList'),keys=quests.map(quest=>quest.key).join(',');
+    if(list.dataset.keys!==keys){
+      list.dataset.keys=keys;
+      list.replaceChildren(...quests.map(quest=>{
+        const entry=document.createElement('details');
+        entry.className='questEntry';entry.dataset.quest=quest.key;
+        entry.innerHTML='<summary><span class="questEntryTitle"></span><small class="questEntryStatus"></small></summary><div class="questDetails"><p class="questProgress"></p><p class="questLocation"></p><button class="questNavigate" hidden></button></div>';
+        entry.addEventListener('toggle',()=>{if(entry.open)renderJourney();});
+        return entry;
+      }));
+    }
+    for(const [index,quest]of quests.entries()){
+      const entry=list.children[index],summary=entry.querySelector('summary'),tracked=quest===current;
+      entry.querySelector('.questEntryTitle').textContent=quest.title;
+      entry.querySelector('.questEntryStatus').textContent=tracked?'Đang theo dõi':{new:'Chưa nhận',active:'Đang làm',done:'Hoàn thành'}[quest.status];
+      if(tracked)summary.setAttribute('aria-current','true');
+      else summary.removeAttribute('aria-current');
+      if(entry.open)renderQuestDetail(entry,quest);
+    }
   }
   const npc=world.nearestNpc();$('interactPrompt').hidden=!npc;$('interactPrompt').textContent=npc?(innerWidth<=900?'Nói chuyện với ':'E · Nói chuyện với ')+npc.name:'';
 }
