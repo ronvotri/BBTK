@@ -45,7 +45,7 @@
   if(battle.index>=battle.team.length){
    const badge={Brock:13504,Koga:13505,'Lt. Surge':13506,Erika:13507}[battle.name];if(badge)this.addItem(badge);
    this.storyState().storage[40006]=-1;this.storyState().storage[60001]=Math.max(2,Number(this.storageValue(60001)));
-   this.message('Chiến thắng '+battle.name+'! Đã nhận huy hiệu.');this.gymBattle=null;this.cancelTarget();return;
+   this.message('Chiến thắng '+battle.name+'!'+(badge?' Đã nhận huy hiệu.':''));this.gymBattle=null;this.cancelTarget();return;
   }
   const entry=battle.team[battle.index],p=this.player;let spot=null;
   for(let radius=2;radius<=5&&!spot;radius++)for(let dy=-radius;dy<=radius&&!spot;dy++)for(let dx=-radius;dx<=radius;dx++)if(this.canWalk(p.x+dx,p.y+dy,p.z)&&!this.occupiedNpc(p.x+dx,p.y+dy,p.z)&&!this.wild.some(w=>w.alive&&w.x===p.x+dx&&w.y===p.y+dy&&w.z===p.z)){spot={x:p.x+dx,y:p.y+dy,z:p.z};break;}

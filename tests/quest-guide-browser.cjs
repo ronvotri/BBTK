@@ -127,8 +127,33 @@ const {pathToFileURL}=require('node:url');
   await exchange.tap();
   assert(await page.evaluate(()=>world.storageValue(50004)===3&&world.itemCount(2353)===0&&world.itemCount(2285)===999999&&world.story.trainerXp===100000));
   assert.equal(await exchange.count(),0);
+  await page.locator('#closeNpc').tap();
+
+  const boxBefore=await page.evaluate(async()=>{
+   const npc=world.npcs.find(n=>n.id==='campaign-athena');
+   await D.world.around(npc.x,npc.y,npc.z);
+   const point=[[1,0],[0,1],[-1,0],[0,-1]].map(([dx,dy])=>({x:npc.x+dx,y:npc.y+dy,z:npc.z}))
+    .find(p=>world.canWalk(p.x,p.y,p.z)&&!world.occupiedNpc(p.x,p.y,p.z)&&world.lineOfSight(p,npc));
+   if(!point)throw Error('Athena approach missing');
+   Object.assign(world.player,point);world.placePet();
+   while(world.team.length<6)world.givePokemon('rattata',5);
+   world.story.storage[50012]=7;
+   renderJourney();
+   return world.story.box.length;
+  });
+  await trackerLine.tap();
+  await tracker.getByRole('button',{name:'Đến Athena',exact:true}).tap();
+  await page.getByRole('button',{name:'Nhận Tyrogue',exact:true}).tap();
+  assert.match(await page.locator('#npcText [role="status"]').textContent(),/Tyrogue.*PC/);
+  const received=await page.evaluate(()=>{
+   const restored=new BBTKCore.World(D,JSON.parse(JSON.stringify(world.save())));
+   const {box}=restored.storyState();
+   return {partyCount:restored.team.length,boxCount:box.length,key:box.at(-1)?.key,level:box.at(-1)?.level,stage:restored.storageValue(50012)};
+  });
+  assert.deepEqual(received,{partyCount:6,boxCount:boxBefore+1,key:'tyrogue',level:20,stage:8});
+  assert.equal(await page.getByRole('button',{name:'Nhận Tyrogue',exact:true}).count(),0);
   assert.deepEqual(errors,[]);
-  console.log('PASS full quest list, tracker, Agatha interaction, ship marker and retryable Lance reward');
+  console.log('PASS quest list, tracker, Agatha, ship marker, Lance retry and Athena PC reward');
  }finally{
   await browser.close();
  }

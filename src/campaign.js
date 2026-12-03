@@ -75,7 +75,8 @@
     if(stage<1)return visit('Gặp Athena để nhận thử thách tháp võ sĩ.');
     if(stage===7)return visit('Quay lại Athena để nhận Tyrogue.');
     const index=stage-1;
-    return visit('Thách đấu '+tower[index][0]+' trong tháp võ sĩ.',world.npcs.find(n=>n.id==='campaign-tower-'+index),'Thách đấu '+tower[index][0]);
+    const name=tower[index][0];
+    return visit('Đã vượt '+index+'/'+tower.length+' huấn luyện viên. Thách đấu '+name+' tiếp theo.',world.npcs.find(n=>n.id==='campaign-tower-'+index),'Tháp võ sĩ · '+index+'/'+tower.length);
    }
   }
  }
@@ -146,16 +147,23 @@
   else if(action==='jimmy-report')storage[50013]=3;
   else if(action==='lorelei-reward'){storage[50013]=4;s.trainerXp+=80000;}
   else if(action==='athena-start')storage[50012]=1;
-  else if(action==='athena-reward'){if(!this.catalog.tyrogue)return fail('Thiếu dữ liệu Tyrogue.');this.givePokemon('tyrogue',20);storage[50012]=8;}
+  else if(action==='athena-reward'){
+   if(!this.catalog.tyrogue||!this.givePokemon('tyrogue',20))return fail('Chưa thể nhận Tyrogue. Hãy thử lại.');
+   storage[50012]=8;
+  }
   else if(['tower-battle','bruno-battle','agatha-battle'].includes(action)){
    if(!this.summoned||this.team[this.active].hp<=0)return fail('Hãy gọi Pokémon còn khỏe ra sân trước.');
    const remaining=action==='agatha-battle'?darkAbraGoal-darkAbraDefeated(this):undefined;
    return this.startGym(npc,remaining);
   }
-  else return false;if([50004,50007,50008].every(k=>Number(storage[k])>=3)&&Number(storage[50013])>=4)storage[51000]=1;this.message('Đã cập nhật hành trình với '+npc.name+'.');this.nativeEffect(29,this.player);return true;
+  else return false;if([50004,50007,50008].every(k=>Number(storage[k])>=3)&&Number(storage[50013])>=4)storage[51000]=1;if(action!=='athena-reward')this.message('Đã cập nhật hành trình với '+npc.name+'.');this.nativeEffect(29,this.player);return true;
  };
- const next=W.prototype.nextGymOpponent;W.prototype.nextGymOpponent=function(){const b=this.gymBattle,complete=b&&b.index>=b.team.length,stage=this.npcs.find(n=>n.id===b?.npc)?.towerIndex;next.call(this);if(complete&&stage!==undefined&&this.storageValue(50012)===stage+1){this.storyState().storage[50012]=stage+2;this.message('Đã vượt '+b.name+'.');}};
  const damage=W.prototype.damage;W.prototype.damage=function(target,amount,type){const alive=target.alive;damage.call(this,target,amount,type);if(!alive||target.alive||!this.data.content)return;const base=this.catalog[target.name]?.dexBase;if(base){const s=this.storyState();s.defeated=s.defeated||{};s.defeated[base]=true;}
+  const battle=this.gymBattle;
+  if(target.gym&&battle&&battle.index===battle.team.length){
+   const stage=this.npcs.find(n=>n.id===battle.npc)?.towerIndex;
+   if(stage!==undefined&&this.storageValue(50012)===stage+1)this.storyState().storage[50012]=stage+2;
+  }
   if(target.name==='crystal onix'&&this.storageValue(50007)===1){this.storyState().storage[50007]=2;this.message('Đã đánh bại Crystal Onix. Báo lại Bruno.');}
   if(target.name==='dark abra'&&this.storageValue(50008)===1){const s=this.storyState();s.storage[50009]=Math.min(darkAbraGoal,darkAbraDefeated(this)+1);if(s.storage[50009]===darkAbraGoal)s.storage[50008]=2;this.message('Dark Abra '+s.storage[50009]+'/100');}
  };

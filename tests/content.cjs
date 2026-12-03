@@ -960,7 +960,41 @@ const out=path.resolve(__dirname,'../dist'),ctx={};vm.createContext(ctx);vm.runI
  assert.equal(w.storyState().trainerXp,brunoXp+50000);
  assert(!w.campaignAction(npc.id,'bruno-reward'));
  npc=await go('Lorelei');assert(w.campaignAction(npc.id,'lorelei-start'));npc=await go('Captain Jimmy');assert(w.campaignAction(npc.id,'jimmy-start'));await D.world.around(1316,911,10);Object.assign(w.player,{x:1316,y:912,z:10});assert(w.questChest(w.mapActionAt(1316,911,10)));npc=await go('Captain Jimmy');assert(w.campaignAction(npc.id,'jimmy-report'));npc=await go('Lorelei');assert(w.campaignAction(npc.id,'lorelei-reward'));assert.equal(w.storageValue(50013),4);
- npc=await go('Athena');assert(w.campaignAction(npc.id,'athena-start'));for(const [name]of BBTKCampaign.tower){npc=await go(name);assert(w.campaignAction(npc.id,'tower-battle'));while(w.gymBattle){w.damage(w.target,999);w.tick(1);}}npc=await go('Athena');assert(w.campaignAction(npc.id,'athena-reward'));assert([...w.team,...w.storyState().box].some(m=>m.key==='tyrogue'));assert.equal(w.storageValue(50012),8);assert(!w.campaignAction(npc.id,'athena-reward'));
+ npc=await go('Athena');
+ assert(w.campaignAction(npc.id,'athena-start'));
+ npc=await go('Aaron');
+ assert(!w.campaignAction(npc.id,'tower-battle'),'Cannot skip Nicholas');
+ npc=await go('Nicholas');
+ assert(w.campaignAction(npc.id,'tower-battle'));
+ w.damage(w.target,999);
+ const partial=JSON.parse(JSON.stringify(w.save()));
+ w=new World(D,partial);
+ assert.equal(w.storageValue(50012),1,'Reloading a partial fight keeps Nicholas as the opponent');
+ for(const [index,[name,team]]of BBTKCampaign.tower.entries()){
+  npc=await go(name);
+  assert(w.campaignAction(npc.id,'tower-battle'));
+  for(let i=0;i<team.length;i++){
+   w.damage(w.target,999);
+   if(i<team.length-1)w.tick(1);
+  }
+  assert.equal(w.storageValue(50012),index+2,'The last KO records tower progress before the next tick');
+  if(index===0){
+   w.tick(1);
+   assert(!w.events.some(message=>message.includes('Đã nhận huy hiệu')),'Tower victory gives no gym badge notice');
+  }
+  w=new World(D,JSON.parse(JSON.stringify(w.save())));
+  assert.equal(w.storageValue(50012),index+2,'Completed tower fight survives save and reload');
+ }
+ while(w.team.length<6)assert(w.givePokemon('rattata',5));
+ const beforeParty=JSON.stringify(w.team),beforeBox=w.storyState().box.length;
+ npc=await go('Athena');
+ assert(w.campaignAction(npc.id,'athena-reward'));
+ assert.equal(JSON.stringify(w.team),beforeParty,'The full party stays intact');
+ assert.equal(w.storyState().box.length,beforeBox+1);
+ assert.equal(w.storyState().box.at(-1).key,'tyrogue');assert.equal(w.storyState().box.at(-1).level,20);
+ assert.match(w.events.at(-1),/Tyrogue.*PC/);
+ assert.equal(w.storageValue(50012),8);assert(!w.campaignAction(npc.id,'athena-reward'));
+ assert.equal(w.storyState().box.length,beforeBox+1,'Athena grants Tyrogue once');
 
  npc=await go('Agatha');assert(w.campaignAction(npc.id,'agatha-start'));
  for(let i=0;i<33;i++){assert(w.campaignAction(npc.id,'agatha-battle'));while(w.gymBattle){w.damage(w.target,999);w.tick(1);}}

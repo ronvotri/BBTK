@@ -68,10 +68,11 @@ function openCampaignNpc(npc,feedback=''){
   button.textContent=offer.label;
   button.onclick=()=>{
    const ok=world.campaignAction(id,offer.action);
+   const feedback=!ok||offer.action==='athena-reward'?world.events.at(-1):'';
    if(ok)save();
    renderUI();
    if(world.gymBattle)closeNpc();
-   else openCampaignNpc(npc,ok?'':world.events.at(-1));
+   else openCampaignNpc(npc,feedback);
   };
   actions.append(button);
  }
