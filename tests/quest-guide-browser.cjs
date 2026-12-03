@@ -152,8 +152,26 @@ const {pathToFileURL}=require('node:url');
   });
   assert.deepEqual(received,{partyCount:6,boxCount:boxBefore+1,key:'tyrogue',level:20,stage:8});
   assert.equal(await page.getByRole('button',{name:'Nhận Tyrogue',exact:true}).count(),0);
+  await page.locator('#closeNpc').tap();
+  await page.evaluate(async()=>{
+   const npc=world.npcs.find(n=>n.id==='campaign-lorelei');
+   await D.world.around(npc.x,npc.y,npc.z);
+   const point=[[1,0],[0,1],[-1,0],[0,-1]].map(([dx,dy])=>({x:npc.x+dx,y:npc.y+dy,z:npc.z}))
+    .find(p=>world.canWalk(p.x,p.y,p.z)&&!world.occupiedNpc(p.x,p.y,p.z)&&world.lineOfSight(p,npc));
+   if(!point)throw Error('Lorelei approach missing');
+   world.story.storage[50013]=3;
+   window.loreleiXp=world.story.trainerXp;
+   Object.assign(world.player,point);world.placePet();renderJourney();
+  });
+  await trackerLine.tap();
+  await tracker.getByRole('button',{name:'Đến Lorelei',exact:true}).tap();
+  const diveReward=page.getByRole('button',{name:'Nhận đồ lặn',exact:true});
+  await diveReward.tap();
+  assert.match(await page.locator('#npcText [role="status"]').textContent(),/Đã mở khả năng lặn.*80.000 EXP.*Other/);
+  assert(await page.evaluate(()=>world.storageValue(50013)===4&&world.story.trainerXp===loreleiXp+80000));
+  assert.equal(await diveReward.count(),0);
   assert.deepEqual(errors,[]);
-  console.log('PASS quest list, tracker, Agatha, ship marker, Lance retry and Athena PC reward');
+  console.log('PASS quest list, tracker, Agatha, ship marker, Lance retry, Athena PC reward and Lorelei dive unlock');
  }finally{
   await browser.close();
  }

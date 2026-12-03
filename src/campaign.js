@@ -145,7 +145,10 @@
   else if(action==='lorelei-start')storage[50013]=0;
   else if(action==='jimmy-start')storage[50013]=1;
   else if(action==='jimmy-report')storage[50013]=3;
-  else if(action==='lorelei-reward'){storage[50013]=4;s.trainerXp+=80000;}
+  else if(action==='lorelei-reward'){
+   storage[50013]=4;s.trainerXp+=80000;
+   this.message('Đã mở khả năng lặn · +80.000 EXP huấn luyện viên. Giữ Other trên mặt nước rồi chọn Lặn xuống.');
+  }
   else if(action==='athena-start')storage[50012]=1;
   else if(action==='athena-reward'){
    if(!this.catalog.tyrogue||!this.givePokemon('tyrogue',20))return fail('Chưa thể nhận Tyrogue. Hãy thử lại.');
@@ -156,7 +159,7 @@
    const remaining=action==='agatha-battle'?darkAbraGoal-darkAbraDefeated(this):undefined;
    return this.startGym(npc,remaining);
   }
-  else return false;if([50004,50007,50008].every(k=>Number(storage[k])>=3)&&Number(storage[50013])>=4)storage[51000]=1;if(action!=='athena-reward')this.message('Đã cập nhật hành trình với '+npc.name+'.');this.nativeEffect(29,this.player);return true;
+  else return false;if([50004,50007,50008].every(k=>Number(storage[k])>=3)&&Number(storage[50013])>=4)storage[51000]=1;if(!['athena-reward','lorelei-reward'].includes(action))this.message('Đã cập nhật hành trình với '+npc.name+'.');this.nativeEffect(29,this.player);return true;
  };
  const damage=W.prototype.damage;W.prototype.damage=function(target,amount,type){const alive=target.alive;damage.call(this,target,amount,type);if(!alive||target.alive||!this.data.content)return;const base=this.catalog[target.name]?.dexBase;if(base){const s=this.storyState();s.defeated=s.defeated||{};s.defeated[base]=true;}
   const battle=this.gymBattle;

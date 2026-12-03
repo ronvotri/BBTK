@@ -920,7 +920,37 @@ const out=path.resolve(__dirname,'../dist'),ctx={};vm.createContext(ctx);vm.runI
  try{const door=doorWorld.mapActionAt(11,10,7),balls=doorWorld.itemCount(2147);assert(door);assert(await doorWorld.useMapAction(door));assert.equal(doorWorld.storyState().mapEdits[doorKey].to,opened);assert(await doorWorld.useMapAction(door));assert.equal(doorWorld.storyState().mapEdits[doorKey].to,reclosed);assert(await doorWorld.useMapAction(door));assert.equal(doorWorld.storyState().mapEdits[doorKey].to,opened);assert.equal(doorWorld.itemCount(2147),balls);assert(!(doorWorld.nativeEffects||[]).length);assert(!(doorWorld.captureEffects||[]).length);}finally{if(oldDoor)content.mapItems[doorKey]=oldDoor;else delete content.mapItems[doorKey];}
  console.log('PASS isolated capture FX for all seven balls, Oddish Absorb and ordinary door open/close');
  let gated=fixture();const gateKey=key(10,10,7),oldObjects=content.mapItems[gateKey];content.mapItems[gateKey]=[{sid:416,aid:1030}];const gatedSave=gated.save();gatedSave.team[0].level=40;const gateReload=new World(gated.data,gatedSave);assert.equal(gateReload.player.x,10);assert.equal(gateReload.team[0].level,40);if(oldObjects)content.mapItems[gateKey]=oldObjects;else delete content.mapItems[gateKey];
- let travel=fixture('squirtle');travel.data.tiles[key(10,10,7)]={walk:false,art:['0:'+content.terrain.water[0]+':0:0']};travel.data.tiles[key(10,10,8)]={walk:true,art:['0:'+content.terrain.underwater[0]+':0:0']};assert(travel.beginTravel('surf'));assert(!await travel.dive(1));travel.storyState().storage[50013]=4;assert(await travel.dive(1));assert.equal(travel.player.z,8);assert(travel.storyState().underwater);const diveSave=new World(travel.data,JSON.parse(JSON.stringify(travel.save())));assert.equal(diveSave.player.z,8);assert(await travel.dive(-1));assert.equal(travel.player.z,7);assert.equal(travel.travelState().mode,'surf');
+ const setupDive=()=>{
+  const w=fixture('squirtle');
+  for(const x of [10,11]){
+   w.data.tiles[key(x,10,7)]={walk:false,art:['0:'+content.terrain.water[0]+':0:0']};
+   w.data.tiles[key(x,10,8)]={walk:true,art:['0:'+content.terrain.underwater[0]+':0:0']};
+  }
+  assert(w.beginTravel('surf'));return w;
+ };
+ let travel=setupDive();
+ assert(!await travel.dive(1));assert.equal(travel.player.z,7);
+ travel.storyState().storage[50013]=4;
+ let releaseDive,loads=0;
+ travel.data.world.around=async()=>{loads++;await new Promise(resolve=>{releaseDive=resolve;});};
+ const pendingDive=travel.dive(1),secondDive=travel.dive(1);
+ assert.equal(loads,1,'Concurrent dive requests must use one destination load');
+ assert(!travel.move(1,0),'Movement cannot shift the pending dive column');
+ assert(!await secondDive);
+ releaseDive();
+ assert(await pendingDive);
+ assert.equal(travel.player.x,10);assert.equal(travel.player.z,8);assert(travel.storyState().underwater);
+ const diveSave=new World(travel.data,JSON.parse(JSON.stringify(travel.save())));
+ assert.equal(diveSave.player.z,8);assert(diveSave.storyState().underwater);
+ travel.data.world.around=async()=>{throw Error('missing dive chunk');};
+ assert(!await travel.dive(-1),'A failed surface load leaves the trainer underwater');
+ assert.equal(travel.player.z,8);assert(travel.storyState().underwater);assert.equal(travel.travelState(),null);
+ travel.data.world.around=async()=>{};
+ travel.data.tiles[key(10,10,7)].solid=true;
+ assert(!await travel.dive(-1),'Blocked surface does not switch the saved travel mode');
+ assert.equal(travel.player.z,8);assert(travel.storyState().underwater);assert.equal(travel.travelState(),null);
+ travel.data.tiles[key(10,10,7)].solid=false;
+ assert(await travel.dive(-1));assert.equal(travel.player.z,7);assert.equal(travel.travelState().mode,'surf');
  travel=fixture('alakazam');travel.team[0].level=80;assert(travel.blink({x:15,y:10,z:7}));assert.equal(travel.player.x,10);assert.equal(travel.pet.x,15);assert(!travel.blink({x:14,y:10,z:7}));const controlled=travel.wild[0];travel.storyState().blinkCooldown=0;controlled.level=5;assert(travel.controlMind(controlled));assert.equal(travel.storyState().controlCooldown,80000);assert(!controlled.alive);travel.releaseControl();assert(controlled.alive&&!travel.transform);
  travel=fixture();travel.addItem(13088,1);travel.data.tiles[key(11,10,7)]={walk:false,art:['0:'+content.terrain.fishingWater[0]+':0:0']};assert(travel.useBagItem(13088));assert(travel.fishAt(11,10,7));assert(!travel.fishAt(11,10,7));assert(travel.nativeEffects.some(e=>e.id===166));
  BBTKContent.install(D,content);await BBTKWorld.prepare(D,encoded);await BBTKCampaign.prepare(D);assert.equal(D.npcs.filter(n=>n.role==='campaign').length,12);assert(D.extraSpecies.some(s=>s.key==='crystal onix'));assert(D.extraSpecies.some(s=>s.key==='tyrogue'));await D.world.around(...D.start);w=new World(D);w.team[0].level=80;
@@ -959,7 +989,24 @@ const out=path.resolve(__dirname,'../dist'),ctx={};vm.createContext(ctx);vm.runI
  assert(w.campaignAction(npc.id,'bruno-reward'));assert.equal(w.itemCount(2142),1);
  assert.equal(w.storyState().trainerXp,brunoXp+50000);
  assert(!w.campaignAction(npc.id,'bruno-reward'));
- npc=await go('Lorelei');assert(w.campaignAction(npc.id,'lorelei-start'));npc=await go('Captain Jimmy');assert(w.campaignAction(npc.id,'jimmy-start'));await D.world.around(1316,911,10);Object.assign(w.player,{x:1316,y:912,z:10});assert(w.questChest(w.mapActionAt(1316,911,10)));npc=await go('Captain Jimmy');assert(w.campaignAction(npc.id,'jimmy-report'));npc=await go('Lorelei');assert(w.campaignAction(npc.id,'lorelei-reward'));assert.equal(w.storageValue(50013),4);
+ npc=await go('Lorelei');
+ assert(w.campaignAction(npc.id,'lorelei-start'));assert.equal(w.storageValue(50013),0);
+ npc=await go('Captain Jimmy');
+ assert(w.campaignAction(npc.id,'jimmy-start'));
+ await D.world.around(1316,911,10);
+ Object.assign(w.player,{x:1316,y:912,z:10});
+ const ship=w.mapActionAt(1316,911,10);
+ assert(await w.useMapAction(ship));
+ assert(!await w.useMapAction(ship));assert.match(w.events.at(-1),/Đã kiểm tra rương/);
+ w=new World(D,JSON.parse(JSON.stringify(w.save())));
+ assert.equal(w.storageValue(50013),2);
+ npc=await go('Captain Jimmy');assert(w.campaignAction(npc.id,'jimmy-report'));
+ npc=await go('Lorelei');
+ const loreleiXp=w.storyState().trainerXp;
+ assert(w.campaignAction(npc.id,'lorelei-reward'));assert.equal(w.storageValue(50013),4);
+ assert.equal(w.storyState().trainerXp,loreleiXp+80000);
+ assert(!w.campaignAction(npc.id,'lorelei-reward'));
+ assert.equal(w.storyState().trainerXp,loreleiXp+80000);
  npc=await go('Athena');
  assert(w.campaignAction(npc.id,'athena-start'));
  npc=await go('Aaron');

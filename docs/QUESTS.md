@@ -17,6 +17,8 @@ Lance checks the Dragonite Pokédex requirement before updating quest state. A f
 
 Athena's tower records each trainer victory on the last knockout, before the next game tick. Saves from an unfinished trainer battle restart the same trainer. The tracker shows completed trainers out of six. Athena places the level 20 Tyrogue in the PC when the party is full and confirms the destination in her dialogue.
 
+Lorelei confirms the dive unlock and 80,000 trainer EXP in her dialogue. Dive and surface hold the movement lock while the destination loads, then validate the terrain and complete in one transition. Failed loads and blocked terrain preserve the current position and travel mode.
+
 ## Workflow for quest changes
 
 1. Trace the actual entry point, prerequisite, stage and counter, objective location, completion and reward. Start with the current Lua/XML/map evidence and the quest's runtime in `src/campaign.js`, `src/story.js` or `src/map-actions.js`. Record any intentional offline adaptation.
