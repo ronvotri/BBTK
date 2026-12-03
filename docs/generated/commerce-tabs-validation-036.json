@@ -32,5 +32,21 @@
     "Dragonite": 80,
     "Mew": 100
   },
-  "publication": "Pending exact-head CI and existing-URL update; no main merge/version/tag."
+  "publication": {
+    "deployment": "d65621a8",
+    "url": "https://bbtk-web.pages.dev/",
+    "immutableUrl": "https://d65621a8.bbtk-web.pages.dev/",
+    "publicHashesVerified": 23,
+    "actualHostFocusedCommerce": "PASS",
+    "pageErrors": 0,
+    "mainUnmerged": true,
+    "versionUnchanged": "0.1.35"
+  },
+  "runtimeCommit": "460e4740c60ce71fd7458638cb67b14bf7c4d0cd",
+  "ci": {
+    "number": 153,
+    "run": 47160454867,
+    "conclusion": "success",
+    "url": "https://github.com/ronvotri/BBTK/actions/runs/47160454867"
+  }
 }
