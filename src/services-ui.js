@@ -27,12 +27,12 @@ const npcBeforeServices=openNpc;openNpc=function(id){
 };
 function interactContext(){const pc=world.nearestPc();if(pc)return openPC();const npc=world.nearestNpc();if(npc)return openNpc(npc.id);world.message('Đến gần NPC hoặc máy PC để tương tác.');}
 $('touchQuest').onclick=()=>{const npc=world.nearestNpc();if(npc&&!paused)openNpc(npc.id);};$('touchShop').onclick=()=>{const npc=world.nearestNpc();if(npc&&!paused)openShop(npc.id);};$('touchPC').onclick=()=>{if(!paused)openPC();};
-const shopCategory=item=>item.kind==='ball'?'ball':['potion','medicine','revive'].includes(item.kind)?'recovery':['bag','rod'].includes(item.kind)?'gear':'other';
-function shopEntries(){
+const shopCategory=item=>item.kind==='ball'?'ball':item.kind==='bag'?'bag':item.kind==='material'?'material':['potion','medicine','revive'].includes(item.kind)?'recovery':['rod','rope','bike'].includes(item.kind)?'gear':'other';
+function shopEntries(unfiltered=false){
  const category=$('shopCategory').value;
  return Object.keys(D.services.shop[shopSide]).map(id=>({...D.itemCatalog[id],id:Number(id),price:world.shopPrice(shopSide,id),owned:world.itemCount(id)}))
-  .filter(item=>item.name&&item.price!==null&&(shopSide==='sell'?item.owned>0:category==='all'||shopCategory(item)===category))
-  .sort((a,b)=>['ball','recovery','gear','other'].indexOf(shopCategory(a))-['ball','recovery','gear','other'].indexOf(shopCategory(b))||a.price-b.price||a.id-b.id);
+  .filter(item=>item.name&&item.price!==null&&(shopSide!=='sell'||item.owned>0)&&(unfiltered||((category==='all'||shopCategory(item)===category)&&commerceMatches(item.name+' '+item.id))))
+  .sort((a,b)=>['ball','recovery','bag','gear','material','other'].indexOf(shopCategory(a))-['ball','recovery','bag','gear','material','other'].indexOf(shopCategory(b))||a.price-b.price||a.id-b.id);
 }
 function renderShop(){
  const pokemon=world.isPokemonBuyer(shopNpcId);
@@ -48,13 +48,13 @@ function renderShop(){
  const item=entries.find(i=>i.id===shopItemId),detail=$('shopDetail');detail.replaceChildren();if(!item){detail.textContent=shopSide==='sell'?'Trong túi chưa có nguyên liệu Mark thu mua.':'Chưa có hàng trong nhóm này.';return;}
  const description=item.kind==='potion'?'Hồi '+item.heal+'% HP cho Pokémon đang ra sân. Hồi dùng 8 giây.':item.kind==='ball'?'Bóng cấp '+item.ballRate+' · Dùng lên Pokémon hoang dã đã xỉu.':item.kind==='bag'?'Túi trang bị · '+item.capacity+' ô hiển thị.':shopSide==='sell'?'Nguyên liệu trong túi có thể bán cho Mark.':'';
  const max=shopSide==='buy'?Math.max(0,Math.min(99,Math.floor(world.coins/item.price),(item.id===2147?9999:999999)-item.owned)):Math.min(item.owned,Math.floor((999999-world.coins)/item.price));shopQuantity=Math.max(1,Math.min(shopQuantity,max||1));
- detail.innerHTML=`<div class="shopItemHero">${itemIcon(item)}<h3>${escape(item.name)}</h3></div><p class="shopDescription">${escape(description)}</p><p>${shopSide==='buy'?'Giá mua':'Giá bán'}: <b>${item.price} xu / món</b></p><p>Trong túi: ${item.owned}</p><label for="shopQuantity">Số lượng</label><div class="quantityRow"><button id="shopMinus" aria-label="Giảm số lượng">−</button><input id="shopQuantity" type="number" min="1" max="${Math.max(1,max)}" step="1" value="${shopQuantity}"><button id="shopPlus" aria-label="Tăng số lượng">+</button><button id="shopMax">Tối đa</button></div><p id="shopTotal"></p><button id="shopConfirm">${shopSide==='buy'?'Mua':'Bán'} vật phẩm</button>`;
+ detail.innerHTML=`<div class="shopInfoScroll"><div class="shopItemHero">${itemIcon(item)}<h3>${escape(item.name)}</h3></div><p class="shopDescription">${escape(description)}</p><p>${shopSide==='buy'?'Giá mua':'Giá bán'}: <b>${item.price} xu / món</b></p><p>Trong túi: ${item.owned}</p></div><div class="shopTradeControls"><label for="shopQuantity">Số lượng</label><div class="quantityRow"><button id="shopMinus" aria-label="Giảm số lượng">−</button><input id="shopQuantity" type="number" min="1" max="${Math.max(1,max)}" step="1" value="${shopQuantity}"><button id="shopPlus" aria-label="Tăng số lượng">+</button><button id="shopMax">Tối đa</button></div><p id="shopTotal"></p><button id="shopConfirm">${shopSide==='buy'?'Mua':'Bán'} vật phẩm</button></div>`;
  const update=()=>{const valid=Number.isSafeInteger(shopQuantity)&&shopQuantity>=1&&shopQuantity<=max;$('shopTotal').textContent='Tổng: '+(Number.isFinite(shopQuantity)?item.price*shopQuantity:0).toLocaleString('vi-VN')+' xu';$('shopConfirm').disabled=!valid;};update();
  $('shopQuantity').oninput=()=>{shopQuantity=Number($('shopQuantity').value);update();};$('shopMinus').onclick=()=>{shopQuantity=Math.max(1,shopQuantity-1);renderShop();};$('shopPlus').onclick=()=>{shopQuantity=Math.min(max||1,shopQuantity+1);renderShop();};$('shopMax').onclick=()=>{shopQuantity=max||1;renderShop();};
  $('shopConfirm').onclick=()=>{const ok=world.shopTrade(shopSide,item.id,shopQuantity,shopNpcId);$('shopReceipt').textContent=world.events.at(-1);if(ok){save();shopQuantity=1;renderShop();renderUI();}};
 }
-function openShop(id='mark'){if(!world.canShop(id)&&!world.canPokemonShop(id)){world.message('Hãy đến gần quầy giao dịch.');return false;}closeOwnedWindows();if(world.autoAttack)world.setAutoAttack(false);world.cancelTarget();world.path=[];shopNpcId=id;shopSide='buy';shopItemId=null;shopQuantity=1;shopBoxPage=0;$('shopCategory').value='all';$('shopReceipt').textContent='';renderShop();$('shopDialog').showModal();syncOverlayPause();return true;}
-$('shopBuy').onclick=()=>{shopSide='buy';shopItemId=null;shopQuantity=1;renderShop();};$('shopSell').onclick=()=>{shopSide='sell';shopItemId=null;shopQuantity=1;renderShop();};$('closeShop').onclick=closeShop;
+function openShop(id='mark'){if(!world.canShop(id)&&!world.canPokemonShop(id)){world.message('Hãy đến gần quầy giao dịch.');return false;}closeOwnedWindows();if(world.autoAttack)world.setAutoAttack(false);world.cancelTarget();world.path=[];shopNpcId=id;shopSide='buy';shopItemId=null;shopQuantity=1;shopBoxPage=0;$('shopCategory').value='all';$('shopSearch').value='';$('shopPokemonSort').value='original';$('shopEligible').checked=false;$('shopReceipt').textContent='';renderShop();$('shopDialog').showModal();syncOverlayPause();return true;}
+$('shopBuy').onclick=()=>{shopSide='buy';shopItemId=null;shopQuantity=1;shopBoxPage=0;$('shopCategory').value='all';renderShop();};$('shopSell').onclick=()=>{shopSide='sell';shopItemId=null;shopQuantity=1;shopBoxPage=0;$('shopCategory').value='all';renderShop();};$('closeShop').onclick=closeShop;
 function pcCard(member,index,party=false){const s=world.catalog[member?.key],b=document.createElement('button');b.className='pcMember'+((party?pcPartyIndex:pcBoxIndex)===index?' selected':'');b.dataset[party?'party':'box']=index;if(!s){b.textContent='Dữ liệu chưa hỗ trợ';b.disabled=true;return b;}b.innerHTML=`<img src="${portrait(s)}" alt=""><b>${escape(s.name)}</b><small>Cấp ${member.level} · HP ${Math.ceil(member.hp)}%</small>`;b.onclick=()=>{if(party)pcPartyIndex=index;else pcBoxIndex=index;for(const cell of $('pcDialog').querySelectorAll('.pcMember'))cell.classList.toggle('selected',cell.dataset.party!==undefined?Number(cell.dataset.party)===pcPartyIndex:Number(cell.dataset.box)===pcBoxIndex);};bindTransferCell(b,'pokemon',party?'party':'box',index);return b;}
 function renderPC(){
  const box=world.storyState().box;pcPartyIndex=Math.max(0,Math.min(pcPartyIndex,world.team.length-1));pcBoxIndex=Math.max(0,Math.min(pcBoxIndex,box.length-1));pcPage=Math.max(0,Math.min(pcPage,Math.max(0,Math.ceil(box.length/30)-1)));
@@ -78,43 +78,6 @@ let viewportFrame=0;function updateServiceViewport(){
 }
 function scheduleServiceViewport(){if(!viewportFrame)viewportFrame=requestAnimationFrame(updateServiceViewport);}window.addEventListener('resize',scheduleServiceViewport);window.visualViewport?.addEventListener('resize',scheduleServiceViewport);window.visualViewport?.addEventListener('scroll',scheduleServiceViewport);updateServiceViewport();
 
-function renderPokemonShop(){
- const fromBox=shopSide==='sell',source=fromBox?'box':'party';
- const members=fromBox?world.storyState().box:world.team,perPage=30;
- const pages=Math.max(1,Math.ceil(members.length/perPage));
- shopBoxPage=Math.min(shopBoxPage,pages-1);
- const start=fromBox?shopBoxPage*perPage:0,visible=members.slice(start,start+perPage);
- if(!visible.includes(shopItemId))shopItemId=visible[0]??null;
- const selected=shopItemId,grid=$('shopGrid'),detail=$('shopDetail');
- $('shopWallet').textContent=world.coins.toLocaleString('vi-VN')+' xu';
- $('shopBuy').setAttribute('aria-pressed',String(!fromBox));$('shopSell').setAttribute('aria-pressed',String(fromBox));
- $('shopBoxPager').hidden=!fromBox||pages<=1;
- $('shopBoxPage').textContent=(shopBoxPage+1)+' / '+pages;
- $('shopBoxPrev').disabled=shopBoxPage===0;$('shopBoxNext').disabled=shopBoxPage+1>=pages;
- grid.replaceChildren();detail.replaceChildren();
- for(const [offset,member]of visible.entries()){
-  const species=world.catalog[member.key],price=world.pokemonSalePrice(member),button=document.createElement('button');
-  button.className='shopItem'+(member===selected?' selected':'');
-  button.dataset.member=start+offset;
-  button.innerHTML=(species?'<img src="'+portrait(species)+'" alt="">':'')+'<span><b>'+escape(member.nickname||species?.name||member.key)+'</b><small>Cấp '+member.level+' · '+(price===null?'Chưa có giá':price.toLocaleString('vi-VN')+' xu')+'</small></span>';
-  button.onclick=()=>{shopItemId=member;renderShop();};grid.append(button);
- }
- if(!selected){detail.textContent='PC chưa có Pokémon.';return;}
- const species=world.catalog[selected.key],price=world.pokemonSalePrice(selected),name=selected.nickname||species?.name||selected.key;
- detail.innerHTML='<div class="shopItemHero">'+(species?'<img src="'+portrait(species)+'" alt="">':'')+'<h3>'+escape(name)+'</h3></div><p>Cấp '+selected.level+' · HP '+Math.ceil(selected.hp)+'%</p><p>Heather trả: <b>'+(price===null?'Chưa có giá':price.toLocaleString('vi-VN')+' xu')+'</b></p><p id="shopPokemonSource">'+(fromBox?'Trong PC':'Trong đội')+'</p><button id="shopPokemonConfirm">Bán Pokémon</button><p id="shopSaleWarning" role="status"></p>';
- const button=$('shopPokemonConfirm');button.disabled=!world.canSellPokemon(selected,shopNpcId,source);
- let confirming=false;
- button.onclick=()=>{
-  if(!confirming){
-   confirming=true;button.textContent='Xác nhận bán · '+price.toLocaleString('vi-VN')+' xu';
-   $('shopSaleWarning').textContent='Heather sẽ nhận '+name+' cấp '+selected.level+' từ '+(fromBox?'PC':'đội')+'.';return;
-  }
-  button.disabled=true;
-  const ok=world.sellShopPokemon(selected,shopNpcId,price,source);
-  $('shopReceipt').textContent=world.events.at(-1);
-  if(ok){save();if(!fromBox){motion.clear();skillSignature='';teamSignature='';}renderShop();renderUI();}
- };
-}
 $('shopBoxPrev').onclick=()=>{shopBoxPage--;shopItemId=null;renderShop();};
 $('shopBoxNext').onclick=()=>{shopBoxPage++;shopItemId=null;renderShop();};
 $('shopCategory').onchange=()=>{shopItemId=null;shopQuantity=1;renderShop();};

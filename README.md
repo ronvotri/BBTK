@@ -372,3 +372,5 @@ Latest online test: `5cb13fd`, CI122 PASS, Production841753bd. Native Mew reward
 
 
 Character selection preserves independent offline save1 profiles. Import JSON from the startup chooser or Settings; each character retains their own explored map, Pokemon PC and item depot. Red original depot terminals store items; nearby computers remain Pokemon PC. See [character/depot notes](docs/CHARACTERS-DEPOT-036.md).
+
+Mark uses visible item category tabs and search; Heather supports global party/PC search, price/level sorting and explicit individual sale quotes. See [commerce UI notes](docs/COMMERCE-TABS-036.md).

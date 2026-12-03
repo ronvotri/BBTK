@@ -10,10 +10,14 @@ Runtime a101595 is published with the existing bag capacities/behavior.
 - A visible equipped-bag slot belongs in character equipment.
 - Equipping consumes the inventory bag; replacing destroys the old equipped bag.
 - Shop bag stock should disappear for that character after buying that type.
-- Rarer/upgraded bags should motivate progression. Remaining tier capacities,
-  prices and special-bag acquisition redesign are still to be settled.
+- Rarer/upgraded bags should motivate progression. The seven tier capacities are now approved below; prices, retirement of other
+  designs and save/overflow migration still need implementation in Cloud.
 - Preserve existing saves/items during migration. The above is an owner-authored
   offline redesign, distinct from the original source container engine.
+
+## Latest agreed tiers (Cloud implementation deferred)
+
+Pokebag10, Great20, Super30, Ultra40, Scyther60 (diamonds), Dragonite80 (diamonds), Mew100 (quest). Owner explicitly deferred bag implementation to Cloud and requested Mark/Heather UI work now. Preserve these numbers; the older six-tier suggestion in chat is superseded. Do not apply bag consumption/capacity/shop-stock rules in the commerce-UI batch.
 
 ## Current Web inventory:27 bag types
 
