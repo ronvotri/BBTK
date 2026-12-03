@@ -29,11 +29,7 @@
   if(item?.kind==='candy'){
    if(this.gymBattle||member.level>=100||member.hp<=0)return false;this.removeItem(id,1);member.level++;member.xp=0;this.nativeEffect(27,this.player);this.message(this.catalog[member.key].name+' lên cấp '+member.level+'!');return true;
   }
-  if(item?.kind==='bag'){
-   const state=this.storyState(),current=state.bagCapacity||30,capacity=item.capacity||30;
-   if(capacity<current){this.message('Túi hiện tại rộng hơn; giữ nguyên '+current+' ô hiển thị.');return true;}
-   state.bagCapacity=capacity;state.equippedBag=id;this.message('Đã trang bị '+item.name+' · '+capacity+' ô hiển thị.');return true;
-  }
+  if(item?.kind==='bag')return this.equipBag(id);
   if(item?.kind==='rope'){this.ropeArmed=true;this.message('Chọn điểm dây thừng ở cửa hang.');return true;}
   if(item?.kind==='bike')return this.toggleBike?.()||false;
   if(item?.kind==='rod'){this.fishingRod=id;this.message('Chọn ô nước để câu bằng '+item.name+'.');return true;}

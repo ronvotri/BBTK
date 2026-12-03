@@ -32,7 +32,7 @@ function renderTrainerTools(){
  $('trainerRope').disabled=world.itemCount(2120)<1;
  $('trainerBag').innerHTML=svgIcon(icons.bagButton);$('trainerBag').title='Hành trang · '+(world.storyState().bagCapacity||30)+' ô';
  $('trainerToolStatus').textContent='';
- $('trainerBags').replaceChildren();$('trainerBags').hidden=true;
+ renderEquippedBagSlot();
 }
 $('wardrobeButton').onclick=()=>{closeTrainer();openWardrobe();};
 $('trainerRope').onclick=()=>{if(world.itemCount(2120)<1)return;closeTrainer();armOtherOrder('rope');renderUI();};

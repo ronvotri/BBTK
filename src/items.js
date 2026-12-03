@@ -2,8 +2,17 @@
 (function(root){
  const W=root.BBTKCore.World,previousSave=W.prototype.save;
  W.prototype.isInventoryGridItem=function(id){return ![13156,2120].includes(Number(id))&&!['evolution','rope'].includes(this.data.itemCatalog?.[id]?.kind);};
+ W.prototype.bagEquipment=function(){const s=this.storyState(),bag=this.data.itemCatalog?.[s.equippedBag];if(s.bagEquipmentVersion==null||s.bagEquipmentVersion===0){if(bag?.kind==='bag'&&this.itemCount(s.equippedBag)>0)this.removeItem(Number(s.equippedBag),1);s.bagEquipmentVersion=1;}return bag?.kind==='bag'?bag:null;};
+ W.prototype.equipBag=function(id){
+  id=Number(id);this.bagEquipment();const item=this.data.itemCatalog?.[id],s=this.storyState();
+  if(this.gymBattle||this.travelState?.()||this.travelling){this.message('Kết thúc chiến đấu hoặc di chuyển đặc biệt trước khi thay túi.');return false;}
+  if(item?.kind!=='bag'||!Number.isInteger(item.capacity)||item.capacity<1||this.itemCount(id)<1)return false;
+  if(Number(s.equippedBag)===id){this.message('Bạn đang trang bị loại túi này.');return false;}
+  if(!this.removeItem(id,1))return false;s.equippedBag=id;s.bagCapacity=item.capacity;s.bagEquipmentVersion=1;this.message('Đã trang bị '+item.name+' · '+item.capacity+' ô. Túi đã chuyển vào ô trang bị.');return true;
+ };
  W.prototype.itemsState=function(){
   const s=this.storyState();if(!this._itemsLoaded){this._itemsLoaded=true;this.potionReadyAt=this.clock+Math.max(0,Math.min(8000,Number(s.potionCooldown)||0));}
+  this.bagEquipment();
   if(!Array.isArray(s.quickSlots))s.quickSlots=Array(root.BBTKCore.QUICK_SLOTS).fill(null);
   s.quickSlots=Array.from({length:root.BBTKCore.QUICK_SLOTS},(_,i)=>{const id=Number(s.quickSlots[i]);return ['ball','potion','revive','medicine'].includes(this.data.itemCatalog?.[id]?.kind)?id:null;});return s;
  };

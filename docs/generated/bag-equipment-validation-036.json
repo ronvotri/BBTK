@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "date": "2026-12-04",
+  "saveSchema": 1,
+  "scope": "Owner character bag slot, one-item consumption and legacy migration; depot controls bounded",
+  "local": [
+    "npm test PASS",
+    "bag-equipment-browser.cjs PASS",
+    "source-rules-browser.cjs PASS",
+    "trainer-capture-services-browser.cjs PASS",
+    "depot-browser.cjs PASS"
+  ],
+  "verified": [
+    "Character slot native icon and actual touch equip",
+    "One inventory item consumed; worn item not displayed as inventory",
+    "Replacement discards old bag; other contents unchanged",
+    "Same-type and rejected equips preserve copies",
+    "Extra copies can be deposited separately",
+    "Legacy migration applies exactly once across repeated reload",
+    "Legacy missing inventory preserves equipped entitlement without free copy",
+    "Bag header shows equipped name; source capacities unchanged",
+    "Depot transfer controls stay inside modal"
+  ],
+  "physicalPhone": false,
+  "tierRebalanceDeferredToCloud": true,
+  "publication": "Pending final full browser/CI and existing-URL verification."
+}

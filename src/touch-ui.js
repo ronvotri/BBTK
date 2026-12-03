@@ -2,7 +2,7 @@ let mobileMenuOpen=false;
 const touchState={dx:0,dy:0,ax:0,ay:0,index:-1,pointerId:null};
 function touchMovement(){return paused?{dx:0,dy:0}:touchState;}
 function resetTouch(){touchState.dx=touchState.dy=touchState.ax=touchState.ay=0;touchState.index=-1;touchState.pointerId=null;$('moveKnob').style.transform='translate(0px,0px)';}
-function syncOverlayPause(){paused=!!$('depotDialog')?.open||!!$('characterDialog')?.open||!!$('trainerDialog')?.open||!!$('wardrobeDialog')?.open||!!$('fieldDialog')?.open||!!$('donateDialog')?.open||$('dex').open||$('npcDialog').open||$('itemPicker').open||$('worldMap').open||$('bagDialog').open||$('partyDialog').open||$('pokemonInfo').open||$('shopDialog').open||$('pcDialog').open||mobileMenuOpen;keys.clear();resetTouch();}
+function syncOverlayPause(){paused=!!$('bagEquipDialog')?.open||!!$('depotDialog')?.open||!!$('characterDialog')?.open||!!$('trainerDialog')?.open||!!$('wardrobeDialog')?.open||!!$('fieldDialog')?.open||!!$('donateDialog')?.open||$('dex').open||$('npcDialog').open||$('itemPicker').open||$('worldMap').open||$('bagDialog').open||$('partyDialog').open||$('pokemonInfo').open||$('shopDialog').open||$('pcDialog').open||mobileMenuOpen;keys.clear();resetTouch();}
 function closeMobileMenu(){mobileMenuOpen=false;document.body.classList.remove('menu-open');$('menuButton').setAttribute('aria-expanded','false');syncOverlayPause();}
 function toggleMobileMenu(){mobileMenuOpen=!mobileMenuOpen;document.body.classList.toggle('menu-open',mobileMenuOpen);$('menuButton').setAttribute('aria-expanded',String(mobileMenuOpen));syncOverlayPause();}
 function updateJoystick(clientX,clientY){

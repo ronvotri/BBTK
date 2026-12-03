@@ -7,7 +7,7 @@ Runtime a101595 is published with the existing bag capacities/behavior.
 
 - Latest correction: starter Pokebag has10 slots, replacing the earlier40-slot
   proposal. The owner requests the full current list before redesigning tiers.
-- A visible equipped-bag slot belongs in character equipment.
+- A visible equipped-bag slot belongs in character equipment; this slot and one-item consumption are now implemented following the owner clarification.
 - Equipping consumes the inventory bag; replacing destroys the old equipped bag.
 - Shop bag stock should disappear for that character after buying that type.
 - Rarer/upgraded bags should motivate progression. The seven tier capacities are now approved below; prices, retirement of other
@@ -17,7 +17,7 @@ Runtime a101595 is published with the existing bag capacities/behavior.
 
 ## Latest agreed tiers (Cloud implementation deferred)
 
-Pokebag10, Great20, Super30, Ultra40, Scyther60 (diamonds), Dragonite80 (diamonds), Mew100 (quest). Owner explicitly deferred bag implementation to Cloud and requested Mark/Heather UI work now. Preserve these numbers; the older six-tier suggestion in chat is superseded. Do not apply bag consumption/capacity/shop-stock rules in the commerce-UI batch.
+Pokebag10, Great20, Super30, Ultra40, Scyther60 (diamonds), Dragonite80 (diamonds), Mew100 (quest). Owner explicitly deferred bag implementation to Cloud and requested Mark/Heather UI work now. Preserve these numbers; the older six-tier suggestion in chat is superseded. The commerce-UI batch did not alter bags. A later owner clarification now authorizes implementing the equipment slot and one-item consumption; seven-tier capacity/default starter/stock redesign still stays with Cloud.
 
 ## Current Web inventory:27 bag types
 
@@ -65,12 +65,6 @@ to repair the adapter, rather than silently misdescribing it as `>=5` parity.
 
 ## Existing behavior to replace carefully
 
-`src/progression.js` currently sets `bagCapacity`/`equippedBag` without consuming
-the bag and rejects smaller capacities. Bag capacity is presently a display
-capacity, not a universal hard inventory limit. Therefore a genuine capacity
-redesign also needs explicit policies for legacy overflow, quest rewards, loot,
-shop transactions, source Lua transfers and depot withdrawals. Do not introduce
-silent item loss or claim a real capacity limit by changing only the grid size.
+`World.equipBag` now consumes exactly one bag and stores its ID/capacity in character equipment. Replacing destroys the old equipment without removing ordinary contents. `bagEquipmentVersion:1` migrates a legacy equipped bag out of inventory once; absent inventory never generates a free copy. Extra unworn copies remain independent items and may be stored. The character slot opens an owned-bag chooser.
 
-The actual UI/source inventory was enumerated read-only; no new bag capacities,
-diamond/point awards, rarity tiers or shop prices were invented in this pass.
+Capacity is still the existing display capacity, not a universal hard inventory limit. The approved new seven-tier capacities/default starter/once-per-type shop stock and original-acquisition redesign remain for Cloud. A true capacity redesign needs explicit policies for legacy overflow, quest rewards, loot, source Lua transfers and depot withdrawals; never silently delete items. The current27 catalog entries/capacities and diamond rewards/prices are not rebalanced by the equipment-slot patch.

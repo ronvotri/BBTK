@@ -19,7 +19,7 @@
   if(side==='deposit'&&!this.isInventoryGridItem(id))return fail('Dùng công cụ trong nhân vật và tiến hóa trong thông tin Pokémon.');
   const s=this.storyState(),d=this.itemDepotState(),put=side==='deposit',owned=this.itemCount(id),stored=this.depotItemCount(id),available=put?owned:stored,limit=put?999999:id===2147?9999:999999;
   if(count>available||(put?stored:owned)+count>limit)return fail('Không đủ vật phẩm hoặc chồng đồ đã đầy.');
-  if(put&&Number(s.equippedBag)===id&&owned-count<1)return fail('Tháo túi đang trang bị trước khi gửi.');
+  if(put&&s.bagEquipmentVersion!==1&&Number(s.equippedBag)===id&&owned-count<1)return fail('Tháo túi đang trang bị trước khi gửi.');
   const vaultBound=d.boundBalls[id],validBound=vaultBound&&Number.isSafeInteger(vaultBound.count)&&vaultBound.count>0&&vaultBound.count<=stored&&typeof vaultBound.owner==='string'&&vaultBound.owner.length>0&&vaultBound.owner.length<=64?vaultBound:null;
   const sourceBound=put?this.boundBall(id):validBound,destBound=put?validBound:this.boundBall(id),movedBound=sourceBound?Math.min(count,sourceBound.count):0;
   if(movedBound&&destBound&&sourceBound.owner!==destBound.owner)return fail('Không gộp Pokéball có dấu sở hữu khác nhau.');

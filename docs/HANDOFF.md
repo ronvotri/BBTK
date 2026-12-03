@@ -1,5 +1,10 @@
 # BBTK web — checkpoint 0.1.35
 
+## Pokebag equipment slot and depot controls --2026-12-04
+
+Owner clarified the worn Pokebag must be a real character slot, not a duplicate inventory entry. World.equipBag consumes one bag, replacement discards old equipment and preserves all other contents; bagEquipmentVersion1 migrates old worn/inventory duplication once without granting missing inventory. Character slot opens an owned-bag chooser; worn bag name remains in inventory header even though its item count is0. Extra unworn copies can be deposited independently. Rejected/stale/same-type equips do not consume copies. Depot panels now use bounded flex layout so header/transfer controls remain inside the viewport. Real touch/native-icon, legacy repeated reload, spare/depot separation and old source/buyer regressions passed. Existing catalog capacities are unchanged; seven-tier balance/default starter/shop stock still go to Cloud. CI156 passed the prior tools-grid patch plus strict viewport-synchronized layout assertions; source155 failure was a premature resize measurement and was not deployed. Current full browser/CI/publication evidence follows after validation.
+
+
 ## Depot character-tool grid correction --2026-12-04
 
 Owner noticed evolution book/rope still shown in the item-vault inventory grid. Bag and depot now share isInventoryGridItem; evolution/rope entries (including explicit13156/2120 fallbacks) are hidden, and new depot deposits are rejected. Old depot holdings are preserved and can be explicitly recovered through a conditional button using the real guarded withdrawal API; no silent deletion/migration. Character rope and owned-Pokemon evolution still read the real inventory counts. npm test and focused deposit/recovery/rope/reload regressions passed; full browser/CI/publication follow after push. Heather's landscape left party/PC rail was already published by460e474/CI153/Productiond65621a8. Bag redesign remains deferred to Cloud.
