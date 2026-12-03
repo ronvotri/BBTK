@@ -1,4 +1,4 @@
-const {chromium}=require('playwright'),path=require('path'),assert=require('assert'),{pathToFileURL}=require('url');
+const {chromium}=require('./gameplay-browser.cjs'),path=require('path'),assert=require('assert'),{pathToFileURL}=require('url');
 (async()=>{
  const browser=await chromium.launch({headless:true,...(process.env.BBTK_BROWSER?{executablePath:process.env.BBTK_BROWSER}:{})});
  try{

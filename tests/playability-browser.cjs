@@ -1,4 +1,4 @@
-const {chromium}=require('playwright'),path=require('path'),assert=require('assert'),{pathToFileURL}=require('url');
+const {chromium}=require('./gameplay-browser.cjs'),path=require('path'),assert=require('assert'),{pathToFileURL}=require('url');
 (async()=>{const browser=await chromium.launch({headless:true,...(process.env.BBTK_BROWSER?{executablePath:process.env.BBTK_BROWSER}:{})});try{
  const page=await browser.newPage({viewport:{width:844,height:390},hasTouch:true,isMobile:true,deviceScaleFactor:3}),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(pathToFileURL(path.resolve(__dirname,'../dist/index.html')).href);await page.waitForFunction(()=>document.body.dataset.ready==='true');
  await page.evaluate(async()=>{paused=true;await D.world.around(1011,995,7);Object.assign(world.player,{x:1011,y:995,z:7});world.placePet();motion.clear();world.team[0].level=30;world.team[0].statuses={poison:{remaining:5000,tick:1000}};world.initializeGenders();world.addItem(13504,1);renderUI();});

@@ -1,0 +1,216 @@
+{
+  "schema": 1,
+  "scope": "This supplied source revision only; not proof of every revision of the owner server.",
+  "rewardTable": "data/creaturescripts/scripts/gym.lua:local gym_badge",
+  "earnedBadgeCount": 4,
+  "badgeStateItemCount": 8,
+  "badges": [
+    {
+      "leader": "Brock",
+      "earned": 13504,
+      "unearned": 13508,
+      "placements": [
+        [
+          1063,
+          888,
+          5
+        ]
+      ],
+      "registeredGymNpc": true
+    },
+    {
+      "leader": "Koga",
+      "earned": 13505,
+      "unearned": 13509,
+      "placements": [
+        [
+          1173,
+          852,
+          7
+        ]
+      ],
+      "registeredGymNpc": true
+    },
+    {
+      "leader": "Lt. Surge",
+      "earned": 13506,
+      "unearned": 13510,
+      "placements": [
+        [
+          939,
+          855,
+          7
+        ]
+      ],
+      "registeredGymNpc": true
+    },
+    {
+      "leader": "Erika",
+      "earned": 13507,
+      "unearned": 13511,
+      "placements": [
+        [
+          1241,
+          637,
+          6
+        ]
+      ],
+      "registeredGymNpc": true
+    }
+  ],
+  "gymNpcDefinitions": [
+    {
+      "name": "Brock",
+      "script": "gym.lua",
+      "file": "data/npc/Brock.xml"
+    },
+    {
+      "name": "Erika",
+      "script": "gym.lua",
+      "file": "data/npc/Erika.xml"
+    },
+    {
+      "name": "Koga",
+      "script": "gym.lua",
+      "file": "data/npc/Koga.xml"
+    },
+    {
+      "name": "Lt. Surge",
+      "script": "gym.lua",
+      "file": "data/npc/Lt. Surge.xml"
+    }
+  ],
+  "gymNpcNamesWithoutReward": [],
+  "eliteFourQuest": [
+    {
+      "name": "Elite Four",
+      "storage": "51000",
+      "missions": [
+        {
+          "name": "The secret in Valley",
+          "storage": "50004"
+        },
+        {
+          "name": "The Crystal Onix",
+          "storage": "50007"
+        },
+        {
+          "name": "An Abra dominated by darkness",
+          "storage": "50008"
+        },
+        {
+          "name": "The Lost Ship",
+          "storage": "50013"
+        }
+      ]
+    }
+  ],
+  "otherNpcEvidence": [
+    {
+      "name": "Craven",
+      "script": "saffari.lua",
+      "file": "data/npc/Craven.xml",
+      "placements": [
+        [
+          976,
+          759,
+          7
+        ]
+      ]
+    },
+    {
+      "name": "Helix",
+      "script": "helix.lua",
+      "file": "data/npc/Helix.xml",
+      "placements": [
+        [
+          1057,
+          369,
+          12
+        ]
+      ]
+    },
+    {
+      "name": "Shirye",
+      "script": "champion booster.lua",
+      "file": "data/npc/Shirye.xml",
+      "placements": [
+        [
+          1219,
+          686,
+          1
+        ]
+      ]
+    }
+  ],
+  "ownerGeography": {
+    "Safari": "Fuchsia",
+    "Fighting Tower": "Fuchsia",
+    "provenance": "Owner confirmation in chat; exact source tower placement unresolved."
+  },
+  "limits": [
+    "Before/after items are not separate Gym badges.",
+    "Elite Four quests, Champion conversion NPCs, move names and costume titles are distinct systems.",
+    "No city names, NPC coordinates, rewards or costume gates changed by this audit.",
+    "Existing web campaign NPC placements are offline adapters, not certified original placements."
+  ],
+  "sourceSha256": {
+    "data/creaturescripts/scripts/gym.lua": "b3f8346b56282e844914e564fa587d9830b97108ccc21aedd9f4178e7b5f4016",
+    "data/npc/Bill.xml": "fad6c5cfa21ad9a701f15f790bb53a01d92e046022aa2a10c5b5a6df74eda17b",
+    "data/npc/Boo.xml": "cac7b31b6c816e296e00a910f6b2c87fc4846adfe826d4245e8047ebb031ae7a",
+    "data/npc/Brock.xml": "0808da75bbe628953436a926d2bdbc93c472629d84ca300189d069f3bbf1f377",
+    "data/npc/Craven.xml": "078c130cee0683f9e4e0ddd78c554e2a34ce1fcd4053938974422ba4f87ec3e3",
+    "data/npc/Delia Ketchum.xml": "902c087bb5929a7766e53577a5f012b415ed474a1ff82e7b9301e1c1456b5e6b",
+    "data/npc/Delia Mr.Mime.xml": "a455d56e9ae9d9090c20b391aded34bb0e825f3db593482ea58d38852a420cdb",
+    "data/npc/Dialga.xml": "84833de1f12bcf16f981bd4385a3c6587f23934264643e33949698d787e30c09",
+    "data/npc/Duong.xml": "82dd17fcf6e3c416a07fdeedd0809e9d8eb04a74fe451aea21c550f5306cb2e0",
+    "data/npc/Eltie.xml": "d2896bee4671df667dc4ab12884381f9c1f2a7abc3dafc2d3295ad7dd00a12a1",
+    "data/npc/Erika.xml": "ff488c50f2d3b5e2a07a361d932199d34a87437fcccedba23d7ceaf7ddcda60f",
+    "data/npc/Flint.xml": "5cdec3d1c4345d9c75befc46695594e11ace7a9f28a20899928e185e27f34d3d",
+    "data/npc/Heather.xml": "55731abf197620c383dfa1aadd8cb2c0f87eaa26f9549e9700ef06f2c567d14e",
+    "data/npc/Helix Blast.xml": "0ecf41d0cb9227d65e075c777d11583659e221988fd7c0baf6d8e368180f82af",
+    "data/npc/Helix Venu.xml": "db935e7f6bf32568e8f7e4dcf236ee232cec47c3a86b7e57e70f39f0f1f7f177",
+    "data/npc/Helix Zard.xml": "9f6e94c27342ce67003b1abe8e794d0bc8601d61aaecaa000ac4e0faf712d166",
+    "data/npc/Helix.xml": "02423180a701d450fe004740fb7e8374821bcfb6613e87051657d4c074053b74",
+    "data/npc/Hugh.xml": "b4e9510a4bd47f705aed2dea5b1278212f80b90e212b10c0af778fbb4dd0c862",
+    "data/npc/Koga.xml": "e4a5f84640210578edd4bc9a75ab39d4b4531e1f3c17a4e73838df28235f5bee",
+    "data/npc/Lt. Surge.xml": "3bd717d41478eea195ba8b1de7d643555ccc98f9a6598089f24ba2ea9980bfb5",
+    "data/npc/Ly Ly.xml": "0441182a50ff37c1b36b8f8046926538c3506f0702c57ab616731f50d982bac2",
+    "data/npc/Mark.xml": "82837d58999f12933b3d39ca0970b80e472e0d978c761cd424dd7a06a3ca0e2d",
+    "data/npc/Melanie.xml": "0c2e2d10844ea9c8879c9d9034e5d5017b61e5493264b2112d32ed575d4bc6f1",
+    "data/npc/Mina.xml": "99cf7d6b548b6d9bd8f1ebe6d001609088f7007b9dbd45103f51c8cb9813e832",
+    "data/npc/Mite.xml": "2e2944ed4cc87d6a93bc20eab4e083e5c24f778fef70358068a12dac6cd7ad80",
+    "data/npc/Miyano.xml": "ddf00411a4b628277f9ed873b6556add5736e33eb59e28b092c09851cd3dcbbf",
+    "data/npc/Nurse Blissey.xml": "ad637d267bdda13699cde05c9006a182e2efae57576578b8c35dfc9ed2e60d96",
+    "data/npc/Nurse Chansey.xml": "0b6500fd48a6d37b18f096a51d6fd3e3b178b6d7c4d0e33755b7b96868a081fb",
+    "data/npc/Nurse.xml": "8126402443d9b741799e5ff587c5c4d123116b34142596ee731251f66a7a407e",
+    "data/npc/Professor Oak.xml": "8e9e6ce8b42b8255941a0d9bdb5a27a962441b8b3f33bf7386dfa3be70f251d8",
+    "data/npc/Rikando.xml": "f63201c259cdcc650553b9c4758502abb9a45dedd6db3b740505f7029f51b531",
+    "data/npc/Rin.xml": "b36c11274b7eb81cb6c96d5f2e6c229915d11469452848925649d87dbc244b9d",
+    "data/npc/Roa.xml": "538296a5d5319c875260554c05c612c82de49f63cb4022022fc1b1e866f71041",
+    "data/npc/Ron.xml": "74578895d7303783fe427dcab64a72765225027e0c10c3156227dff345f71049",
+    "data/npc/Ronny.xml": "960b96add5bcab77537e233a8b520a855eeaf6102db507f443e1c8b30de756c9",
+    "data/npc/Rye.xml": "a866d56cea3bcc6b14a5f6e73aaeccc45ee94f1aca5d07c91acf0e71c70f4383",
+    "data/npc/Sakura.xml": "2b599f36f56a3707ecf4076620ccde4c23675c75feb81eda1ffb4c4aabd8604e",
+    "data/npc/Shiko Erye.xml": "183a90e9f3572097ffb59076db042bec23276fe541886303aabe2be3b030c5d2",
+    "data/npc/Shirye Hitmonchan.xml": "9f5d9c8c20a46657962fe80503f67cee25b59d07bd94794c76135297a7dbd64c",
+    "data/npc/Shirye Hitmonlee.xml": "f3fe5865808ead5e8dfc58ad9d0222195144c424e56cdadb93932201bd3f9e0b",
+    "data/npc/Shirye Hitmontop.xml": "5c415bd9d0414bdc5718c6e115a3562d2c03bc86aeb94c53ce7c599f92844ec8",
+    "data/npc/Shirye.xml": "fcd55142a59f9a374dbbb7eedc46d4f1942b7a567ae62669fad7ad868a29c0f5",
+    "data/npc/Snowy Rose.xml": "e3437bf2ebe9e3f76feda64ed3dbf0b6784d5c2c867db0535c16f29fad2c612c",
+    "data/npc/Straight Flush.xml": "37c23f36b483092d7a8f9f27b51e1fbdda1504dd97aca6201f95d1ebf6467b12",
+    "data/npc/Suny.xml": "ffc1842abc68f839f2bb4cf12f4d82b1801c2167a3172d928203ff9df8543d9b",
+    "data/npc/Videl.xml": "750d30beedd4c3f1257c429b9138864c2eadb8e31fba8000ce55be50b147289f",
+    "data/world/spawn.xml": "b5160566d78c2289b582bb18f0ff27e8a1801a94713fffe49a60272670917d37",
+    "data/XML/quests.xml": "ed9f62f0ef2fc1851268cb2f33ab2e4010081925d38b9acd5d446d5632212936",
+    "data/creaturescripts/scripts/login.lua": "6b719fac4b387c480eb3ba7164e963768b5b0c2568a8644ade1a16ea979f6b81",
+    "data/npc/scripts/gym.lua": "096a4bac0e8c188809ff2c6dd6017a7bb2a43ee8497f2beef50c0f4b0f67fecd",
+    "data/lib/gym lib.lua": "b8708a0db08aba0d846bcc8f11d42b5945d6d70526ab3580f0b3968f114a1623",
+    "data/npc/scripts/champion booster.lua": "1a0feb3fc6819c138f3587c7db583b83990715c272f4a62d702136507e1e9ffc",
+    "data/npc/scripts/helix.lua": "13056eb13943b5f148eca6a2d8a51380a57dddbad31d4b1a9ad0af475276f1d4",
+    "data/npc/scripts/saffari.lua": "b49ba4b0006e994d7efccf17f760e7f848e00de55634bc7640ed6b95b305be59",
+    "data/talkactions/scripts/add.lua": "5b2dba705114a69e7dec0107eba50b62893db4039ac970a8e793725e97fd0125",
+    "data/items/items.xml": "0fb12eacc2e05392abbda51b76e3de048465855ca839c89cfec9270b8b2916e4",
+    "data/world/poke.otbm": "dbb51b8fd94ee19023af3ab997d7fe6e369eef158f226c3c476d5cd1c8ccd25c"
+  }
+}

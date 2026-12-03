@@ -1,0 +1,36 @@
+{
+  "checkpoint": "characters-depot-036",
+  "date": "2026-12-03",
+  "saveSchema": 1,
+  "privateOwnerDataBundled": false,
+  "sourceDepots": 51,
+  "sourceMapSha256": "dbb51b8fd94ee19023af3ab997d7fe6e369eef158f226c3c476d5cd1c8ccd25c",
+  "logic": "npm test PASS",
+  "browser": "npm run test:browser PASS; final layout also checked with parallel-storage-browser.cjs",
+  "focused": [
+    "characters-browser.cjs",
+    "depot-browser.cjs",
+    "parallel-storage-browser.cjs"
+  ],
+  "verified": [
+    "legacy save archived during JSON import",
+    "name/sex/level startup selection and pause",
+    "independent map/inventory/party/PC/item vault per character",
+    "quota rollback and unload-safe switching",
+    "actual native mouse drag/double click",
+    "actual CDP touch drag/double tap/vertical scroll",
+    "guarded whole-stack and partial transfers",
+    "last Pokemon retained and source ownership preserved",
+    "source art/fingerprint/proximity/collision guards",
+    "portrait/landscape layout and save1 reload"
+  ],
+  "privateConversion": "Allowlisted owner-authorized gameplay only; output kept outside Git/Web/CI; source DB query-only. Actual private JSON import/export/reload and Fly checked separately.",
+  "limitations": [
+    "physical phone not tested",
+    "PC/depot approach placement fixtures, not full journey certification",
+    "Kanto city/Fighting Tower exact-coordinate reconciliation remains open",
+    "Gym count finding limited to available original-folder revision",
+    "two source species lack original EXP-rate entries; private report retains source XP; imported levels preserved"
+  ],
+  "publication": "Pending exact-head CI and owner-authorized existing-URL deployment; Git main unmerged, version0.1.35 unchanged."
+}

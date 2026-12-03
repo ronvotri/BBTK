@@ -142,8 +142,9 @@ function renderUI(){
   renderCompactHUD();
 }
 function save(download=false){
-  const value=JSON.stringify(world.save());let stored=false;
-  try{localStorage.setItem(STORAGE,value);stored=true;}catch{}
+  if(characterReloadPending)return;
+  const state=world.save(),value=JSON.stringify(state);let stored=false;
+  try{persistCharacterSave(state);localStorage.setItem(STORAGE,value);stored=true;}catch{}
   if(download){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([value],{type:'application/json'}));a.download='PokeBBTK-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);world.message('Đã xuất bản lưu PokeBBTK-save.json.');}
   else if(!stored)world.message('Trình duyệt không cho lưu tự động. Dùng nút Lưu game để xuất file.');
 }
@@ -198,7 +199,7 @@ function frame(now){
   pruneSprites();draw();if(now>uiAt){uiAt=now+100;renderUI();}requestAnimationFrame(frame);
 }
 document.addEventListener('keydown',e=>{
-  if(paused){if(e.key==='Escape'){e.preventDefault();if($('npcDialog').open)closeNpc();else if($('shopDialog').open)closeShop();else if($('pcDialog').open)closePC();else if($('dex').open)closeDex();else if($('partyDialog').open)closeParty();else if($('pokemonInfo').open)closePokemonInfo();else if($('bagDialog').open)closeBag();else if($('itemPicker').open)closeItemPicker();else if($('worldMap').open)closeWorldMap();else closeMobileMenu();}return;}
+  if(paused){if(e.key==='Escape'){e.preventDefault();if($('depotDialog')?.open)closeDepot();else if($('npcDialog').open)closeNpc();else if($('shopDialog').open)closeShop();else if($('pcDialog').open)closePC();else if($('dex').open)closeDex();else if($('partyDialog').open)closeParty();else if($('pokemonInfo').open)closePokemonInfo();else if($('bagDialog').open)closeBag();else if($('itemPicker').open)closeItemPicker();else if($('worldMap').open)closeWorldMap();else closeMobileMenu();}return;}
   const k=e.key.toLowerCase();
   if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){e.preventDefault();keys.add(k);return;}
   if(e.repeat)return;
@@ -217,7 +218,7 @@ canvas.addEventListener('click',e=>{
   const action=world.mapActionAt(x,y);if(action&&action.binding.value!=='computer.lua'){navigateMapAction(action);return;}
   if(world.useStairAt(x,y)){return;}
   if(world.summoned&&x===world.pet.x&&y===world.pet.y){openPokemonInfo();return;}
-  pendingTalk=null;pendingPc=null;const pc=world.pcAt(x,y,world.player.z);if(pc){navigatePC(pc);return;}const npc=world.npcs.find(n=>n.x===x&&n.y===y&&n.z===world.player.z);if(npc){navigateNpc(npc.id);return;}
+  pendingTalk=null;pendingPc=null;pendingDepot=null;const depot=world.depotAt(x,y,world.player.z);if(depot){navigateDepot(depot);return;}const pc=world.pcAt(x,y,world.player.z);if(pc){navigatePC(pc);return;}const npc=world.npcs.find(n=>n.x===x&&n.y===y&&n.z===world.player.z);if(npc){navigateNpc(npc.id);return;}
   const target=world.wild.find(w=>(w.alive||world.isCatchable(w))&&w.x===x&&w.y===y&&w.z===world.player.z);
   if(target)world.selectTarget(target.id);else{world.path=world.findPath(x,y);if(!world.path.length)world.message('Không tìm được lối đi tới ô đó.');}renderUI();
 });
@@ -226,7 +227,7 @@ $('dexSearch').oninput=dexList;$('dexType').onchange=dexList;
 $('saveButton').onclick=()=>{save(true);renderUI();};$('loadButton').onclick=()=>$('saveFile').click();
 $('saveFile').onchange=async e=>{
   const file=e.target.files[0];if(!file)return;
-  try{const value=JSON.parse(await file.text());if(value.version!==1||!Array.isArray(value.team))throw Error('invalid');armedBallSlot=null;cancelServiceNavigation();closeServiceWindows();closeNpc();pendingTalk=null;pendingPc=null;paused=true;keys.clear();resetTouch();await BBTKWorld.prepare(D,WORLD_PACK_GZIP,value.player);world=new BBTKCore.World(D,value);motion.clear();skillSignature='';teamSignature='';save();renderUI();world.message('Đã nạp bản lưu.');}catch{world.message('File lưu không hợp lệ.');}finally{syncOverlayPause();}e.target.value='';
+  try{const value=JSON.parse(await file.text());if(value.version!==1||!Array.isArray(value.team))throw Error('invalid');armedBallSlot=null;cancelServiceNavigation();closeServiceWindows();closeNpc();pendingTalk=null;pendingPc=null;paused=true;keys.clear();resetTouch();await BBTKWorld.prepare(D,WORLD_PACK_GZIP,value.player);const imported=new BBTKCore.World(D,value);archiveImportedCharacter(imported.save());world=imported;motion.clear();skillSignature='';teamSignature='';save();renderUI();world.message('Đã nạp bản lưu.');if($('characterDialog')?.open)renderCharacters();}catch{world.message('File lưu không hợp lệ hoặc không đủ chỗ lưu.');if($('characterDialog')?.open)characterStatus('Không nạp được nhân vật. Kiểm tra file JSON và dung lượng lưu của trình duyệt.');}finally{syncOverlayPause();}e.target.value='';
 };
 $('helpButton').onclick=()=>{world.message('Bấm E cạnh NPC. Oak giao nhiệm vụ, Delia hồi phục, Mark bán Pokéball. Mở Nhiệm vụ để xem bước cốt truyện tiếp theo.');renderUI();};
 function navigateQuestWild(){
@@ -249,7 +250,7 @@ if(D.trainerSheet)sheetPromises.push(new Promise((resolve,reject)=>{const im=new
 for(const [dex,animations] of Object.entries(D.pkmsvvSprites||{}))if(world.team.some(member=>world.catalog[member.key].id===Number(dex)))for(const [name,meta]of Object.entries(animations))sheetPromises.push(new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{const key=dex+':'+name;spriteImages[key]=im;pmdUsage.set(key,performance.now());resolve();};im.onerror=reject;im.src=meta.src;}));
 Promise.all([Promise.all(sheetPromises),Promise.all(D.atlases.map(src=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=src;})))]).then(([,images])=>{
   atlases=images;for(const [key,label]of Object.entries(TYPE)){const o=document.createElement('option');o.value=key;o.textContent=label;$('dexType').append(o);}
-  resize();renderUI();draw();$('loading').remove();document.body.dataset.ready='true';
+  resize();renderUI();draw();$('loading').remove();document.body.dataset.ready='true';initializeDepot();initializeCharacters();
   if(location.hash==='#dex')openDex();
   /* QA_START */
   if(location.hash==='#qa'){

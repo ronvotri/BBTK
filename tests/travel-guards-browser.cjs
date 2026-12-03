@@ -1,4 +1,4 @@
-const fs=require('fs'),path=require('path'),z=require('zlib'),assert=require('assert/strict'),{pathToFileURL}=require('url'),{chromium}=require('playwright');
+const fs=require('fs'),path=require('path'),z=require('zlib'),assert=require('assert/strict'),{pathToFileURL}=require('url'),{chromium}=require('./gameplay-browser.cjs');
 const crypto=require('crypto'),evidence=require('../docs/generated/travel-guards-source-036.json');
 const archive=JSON.parse(z.gunzipSync(Buffer.from(fs.readFileSync('assets/source-item-actions-036/registered-source.json.gz.b64','utf8'),'base64'))),source={};for(const [mode,file]of Object.entries({surf:'data/movements/scripts/surf.lua',fly:'data/actions/scripts/tool/order.lua',ride:'data/actions/scripts/tool/order.lua',bike:'data/actions/scripts/item/bike.lua'}))source[mode]=Buffer.from(archive.files.find(f=>f.path===file).rawBase64,'base64').toString('latin1');
 for(const row of evidence.sources){const entry=archive.files.find(f=>f.path===row.path),raw=Buffer.from(entry.rawBase64,'base64');assert.equal(crypto.createHash('sha256').update(raw).digest('hex'),row.sha256);}

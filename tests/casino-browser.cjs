@@ -1,4 +1,4 @@
-const {chromium}=require('playwright'),path=require('path'),assert=require('assert'),fs=require('fs'),{pathToFileURL}=require('url');
+const {chromium}=require('./gameplay-browser.cjs'),path=require('path'),assert=require('assert'),fs=require('fs'),{pathToFileURL}=require('url');
 (async()=>{const b=await chromium.launch({headless:true,...(process.env.BBTK_BROWSER?{executablePath:process.env.BBTK_BROWSER}:{})});try{const p=await b.newPage({viewport:{width:844,height:390},hasTouch:true,isMobile:true}),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(pathToFileURL(path.resolve(__dirname,'../dist/index.html')).href);await p.waitForFunction(()=>document.body.dataset.ready==='true');const result=await p.evaluate(async()=>{
  paused=true;const stable=v=>JSON.stringify(v,(_,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,x[k]])):x);const checks=[],check=(ok,name)=>{checks.push({ok:!!ok,name});if(!ok)throw Error(name);},r=BBTKCasino.rules(D.content),F=fengari;
  // Execute the complete original action as an independent payout/timeline oracle.

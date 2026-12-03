@@ -1,0 +1,10 @@
+#characterDialog{width:min(620px,calc(100vw - 32px));max-height:calc(100dvh - 32px);height:auto;min-height:0;box-sizing:border-box;border:2px solid #8cb7a5;border-radius:24px;padding:clamp(18px,4vw,32px);background:#f9fcfa;color:#244b3b;overflow:auto}
+#characterDialog::backdrop{background:rgba(21,43,34,.58)}
+#characterDialog h2{font-size:clamp(23px,4vw,30px);color:#285c47;margin:0 0 20px}
+#characterList{display:grid;gap:12px}
+#characterDialog .characterCard{display:flex;flex-direction:column;align-items:flex-start;gap:7px;width:100%;padding:16px 20px;text-align:left;border:1px solid #abc8b9;border-radius:16px;background:#fff;color:#304a3e;min-height:104px}
+#characterDialog .characterCard[data-active=true]{border:2px solid #4f9277;background:#eef8f2}
+#characterDialog .characterCard strong{font-size:21px;color:#285c47}
+#characterDialog .characterCard span{font-size:16px}
+#characterImport{min-height:44px;margin-top:8px}
+#characterStatus{font-size:14px;line-height:1.5}

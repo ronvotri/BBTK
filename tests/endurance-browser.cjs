@@ -1,5 +1,5 @@
 'use strict';
-const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),{performance}=require('node:perf_hooks'),{pathToFileURL}=require('node:url'),{chromium}=require('playwright');
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),{performance}=require('node:perf_hooks'),{pathToFileURL}=require('node:url'),{chromium}=require('./gameplay-browser.cjs');
 const minutes=Number(process.env.BBTK_ENDURANCE_MINUTES||30);
 assert(Number.isFinite(minutes)&&minutes>=1&&minutes<=60,'duration must be 1..60 real minutes');
 const duration=minutes*60000,phaseMs=Math.min(60000,Math.floor(duration/6)),out=path.resolve(__dirname,'../test-results');

@@ -1,4 +1,4 @@
-const fs=require('fs'),path=require('path'),http=require('http'),assert=require('assert'),{createHash}=require('crypto'),{chromium}=require('playwright');
+const fs=require('fs'),path=require('path'),http=require('http'),assert=require('assert'),{createHash}=require('crypto'),{chromium}=require('./gameplay-browser.cjs');
 (async()=>{
  const dir=path.resolve(__dirname,'../dist');
  const server=http.createServer((req,res)=>{

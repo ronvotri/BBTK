@@ -369,3 +369,6 @@ Latest online test: `9f42356`, CI117 PASS, Productionfc86f83b. NPC callback/Gym 
 Source NPC reward art/service continuation: `docs/NPC-REWARDS-036.md`; original185-file registry inventory: `docs/generated/unregistered-monster-files-036.json`.
 
 Latest online test: `5cb13fd`, CI122 PASS, Production841753bd. Native Mew reward/Rikando/Hugh integration passed235 focused checks, full group/CI browser tests and real-host offline/save/mobile visual checks. Git main stays unmerged.
+
+
+Character selection preserves independent offline save1 profiles. Import JSON from the startup chooser or Settings; each character retains their own explored map, Pokemon PC and item depot. Red original depot terminals store items; nearby computers remain Pokemon PC. See [character/depot notes](docs/CHARACTERS-DEPOT-036.md).

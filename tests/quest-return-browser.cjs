@@ -1,5 +1,5 @@
 /* Real map, built production game and source action registrations. */
-const {chromium}=require('playwright'),path=require('path'),assert=require('assert'),fs=require('fs'),{pathToFileURL}=require('url');
+const {chromium}=require('./gameplay-browser.cjs'),path=require('path'),assert=require('assert'),fs=require('fs'),{pathToFileURL}=require('url');
 (async()=>{const browser=await chromium.launch({headless:true,...(process.env.BBTK_BROWSER?{executablePath:process.env.BBTK_BROWSER}:{})});try{
  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true}),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(pathToFileURL(path.resolve(__dirname,'../dist/index.html')).href);await page.waitForFunction(()=>document.body.dataset.ready==='true');
  const rows=await page.evaluate(async()=>{
