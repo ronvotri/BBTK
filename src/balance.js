@@ -166,7 +166,7 @@
   extremespeed:{...sequence([hit(0,153,7),dash(300)],{sourceElement:'normal',distancePower:true}),projectile:20,projectileReviewed:true,sourceInvisible:50},
   round:{caster:148,area:{matrix:movingMatrices.area_2x2,effect:147,impact:null},sourceElement:'normal',hitStatus:{kind:'confusion',chance:1,seconds:10,effect:148},reviewedHelpers:['doConfusionArea']},
   rocknrock:{...moving(['area_1x1','area_N','area_NN','area_NNN','area_NNNN','area_NNN','area_NN','area_N','area_1x1'].map((m,i)=>phase(i*350,m,166,'normal')),{repeat:true}),hitStatus:{kind:'confusion',chance:1,seconds:10,effect:148},reviewedHelpers:['doConfusionArea']},
-  roar:{...statusArea(movingMatrices.area_3x3,'fear',7,null,null),forceKind:'control',statusEffect:191,reviewedHelpers:['doScareArea']},
+  roar:{...statusArea(movingMatrices.area_3x3,'fear',7),forceKind:'control',hitStatuses:[{kind:'fear',chance:1,seconds:7,effect:191}],reviewedHelpers:['doScareArea']},
   sandattack:{...line(6,175,null,[49,50,51,52],{flashEvery:2}),statusOnly:'slow',sourceStatusSeconds:10,hitStatus:{kind:'slow',chance:1,seconds:10,effect:141,element:'ground',speedFactor:.5},forceKind:'control',reviewedHelpers:['doSlowArea']},
   darkvoid:{...statusArea(stormArea,'sleep',8,198),area:{matrix:stormArea,directional:false,effect:198,impact:null,maxCells:72,chance:5},focusStatusSeconds:12,extraAreaEffects:[128],reviewedHelpers:['doSleepArea']},
   triflames:{...aimedArea([[0,0,0,1,0,0,0],[0,0,0,1,0,0,0],[1,0,0,1,0,0,1],[0,1,0,1,0,1,0],[0,0,1,1,1,0,0],[0,0,0,1,0,0,0],[0,0,0,2,0,0,0]],'fire',164),hitStatus:{kind:'burn',chance:1,seconds:20,effect:145},reviewedHelpers:['doFireArea']},

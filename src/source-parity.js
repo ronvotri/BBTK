@@ -47,7 +47,6 @@
  const actionPose=W.prototype.beginActorAction;W.prototype.beginActorAction=function(caster,move,duration,target){this.applySourcePoseRule(move,caster);return actionPose.call(this,caster,move,duration,target);};
  const passive=W.prototype.passiveStats;W.prototype.passiveStats=function(){const p=passive.call(this),bonus=this.sourceBuffValue?.('passiveChance')||0;return bonus?{...p,damage:Math.min(.18,p.damage*1.5),guard:Math.min(.225,p.guard*1.5),pressure:Math.min(.225,p.pressure*1.5)}:p;};
  W.prototype.sourceActorInvisible=function(actor){return actor===this.pet&&this.sourceBuffValue('invisible')>0||(this._sourceInvisible?.get(actor)||0)>this.clock;};
- const applyArea=W.prototype.applySourceStatusArea;W.prototype.applySourceStatusArea=function(move,primary){const result=applyArea.call(this,move,primary),s=spec(move);if(result&&s?.statusEffect)for(const actor of this.wild){const state=this.actorStatuses(actor)[s.statusOnly];if(state&&state.remaining>0&&B.sourceAreaCells(move,this.pet,primary)?.some(p=>p.x===actor.x&&p.y===actor.y&&p.z===actor.z)){state.sourceFx=s.statusEffect;this._sourceStatusOrigins=this._sourceStatusOrigins||new WeakMap();this._sourceStatusOrigins.set(state,this.pet);this.sequenceEffect(s.statusEffect,actor);}}return result;};
  // Retain the original one-companion adaptation for Healarea: heal once, never once per nearby NPC.
 
  W.prototype.executeSourcePlan=function(move,caster,target,plan){
