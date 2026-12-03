@@ -1,7 +1,7 @@
 /* Scale opaque actor art around its feet; never stretch axes or alter collision. */
 function creatureSizeGeometry(position,species,id='player'){
  const data=D.pokemonSizes;if(!data)return null;
- const travel=id==='player'&&world.travelState(),member=id==='pet'||travel?world.team[world.active]:position,form=travel?world.form():species;
+ const travel=id==='player'&&world.travelState(),member=id==='pet'||travel?world.team[world.active]:position,form=travel?(travel.mode==='bike'?null:world.form()):species;
  const size=form&&(data.species[form.id]||data.extraSpecies?.[form.id]),factor=form?world.pokemonSize(member):1;
  const look=world.sourceVisualOutfit?.(position)||form?.sourceLook||(id==='player'?world.trainerOutfit?.():null),native=look&&D.content?.outfits[look];
  let natural=data.trainerPixels,opaqueHeight=null,opaqueWidth=null,originX=16,originY=30;
