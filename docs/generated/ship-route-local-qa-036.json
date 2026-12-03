@@ -1,0 +1,431 @@
+{
+  "checks": 117,
+  "walked": 2414,
+  "casts": 86,
+  "defeated": 51,
+  "recalls": 4,
+  "legs": [
+    {
+      "id": "campaign-jimmy",
+      "steps": 1,
+      "stairs": []
+    },
+    {
+      "id": "qa-ship",
+      "steps": 1203,
+      "stairs": [
+        {
+          "from": [
+            1082,
+            935,
+            5
+          ],
+          "to": [
+            1082,
+            934,
+            4
+          ],
+          "onUse": false
+        },
+        {
+          "from": [
+            1084,
+            912,
+            4
+          ],
+          "to": [
+            1084,
+            912,
+            5
+          ],
+          "onUse": false
+        },
+        {
+          "from": [
+            1075,
+            898,
+            5
+          ],
+          "to": [
+            1075,
+            898,
+            6
+          ],
+          "onUse": false
+        },
+        {
+          "from": [
+            1108,
+            962,
+            6
+          ],
+          "to": [
+            1108,
+            962,
+            7
+          ],
+          "onUse": false
+        },
+        {
+          "from": [
+            1076,
+            1041,
+            7
+          ],
+          "to": [
+            1076,
+            1040,
+            6
+          ],
+          "onUse": false
+        },
+        {
+          "from": [
+            1146,
+            1002,
+            6
+          ],
+          "to": [
+            1145,
+            1002,
+            5
+          ],
+          "onUse": false
+        },
+        {
+          "from": [
+            1156,
+            924,
+            5
+          ],
+          "to": [
+            1156,
+            924,
+            6
+          ],
+          "onUse": false
+        },
+        {
+          "from": [
+            1155,
+            926,
+            6
+          ],
+          "to": [
+            1155,
+            926,
+            7
+          ],
+          "onUse": false
+        },
+        {
+          "from": [
+            1130,
+            784,
+            7
+          ],
+          "to": [
+            1129,
+            784,
+            6
+          ],
+          "onUse": false
+        },
+        {
+          "from": [
+            1107,
+            783,
+            6
+          ],
+          "to": [
+            1107,
+            783,
+            7
+          ],
+          "onUse": false
+        },
+        {
+          "from": [
+            1141,
+            741,
+            7
+          ],
+          "to": [
+            1141,
+            742,
+            6
+          ],
+          "onUse": true
+        },
+        {
+          "from": [
+            1224,
+            766,
+            6
+          ],
+          "to": [
+            1224,
+            766,
+            7
+          ],
+          "onUse": false
+        },
+        {
+          "from": [
+            1224,
+            768,
+            7
+          ],
+          "to": [
+            1224,
+            768,
+            8
+          ],
+          "onUse": false
+        },
+        {
+          "from": [
+            1256,
+            840,
+            8
+          ],
+          "to": [
+            1256,
+            840,
+            9
+          ],
+          "onUse": false
+        },
+        {
+          "from": [
+            1262,
+            870,
+            9
+          ],
+          "to": [
+            1262,
+            870,
+            10
+          ],
+          "onUse": false
+        }
+      ]
+    },
+    {
+      "id": "campaign-jimmy",
+      "steps": 1208,
+      "stairs": [
+        {
+          "from": [
+            1262,
+            871,
+            10
+          ],
+          "to": [
+            1262,
+            872,
+            9
+          ],
+          "onUse": true
+        },
+        {
+          "from": [
+            1256,
+            840,
+            9
+          ],
+          "to": [
+            1256,
+            841,
+            8
+          ],
+          "onUse": true
+        },
+        {
+          "from": [
+            1224,
+            768,
+            8
+          ],
+          "to": [
+            1224,
+            769,
+            7
+          ],
+          "onUse": true
+        },
+        {
+          "from": [
+            1224,
+            766,
+            7
+          ],
+          "to": [
+            1224,
+            767,
+            6
+          ],
+          "onUse": true
+        },
+        {
+          "from": [
+            1142,
+            741,
+            6
+          ],
+          "to": [
+            1142,
+            741,
+            7
+          ],
+          "onUse": false
+        },
+        {
+          "from": [
+            1107,
+            782,
+            7
+          ],
+          "to": [
+            1108,
+            782,
+            6
+          ],
+          "onUse": false
+        },
+        {
+          "from": [
+            1130,
+            784,
+            6
+          ],
+          "to": [
+            1130,
+            784,
+            7
+          ],
+          "onUse": false
+        },
+        {
+          "from": [
+            1155,
+            926,
+            7
+          ],
+          "to": [
+            1155,
+            925,
+            6
+          ],
+          "onUse": false
+        },
+        {
+          "from": [
+            1156,
+            924,
+            6
+          ],
+          "to": [
+            1156,
+            923,
+            5
+          ],
+          "onUse": false
+        },
+        {
+          "from": [
+            1146,
+            1002,
+            5
+          ],
+          "to": [
+            1146,
+            1002,
+            6
+          ],
+          "onUse": false
+        },
+        {
+          "from": [
+            1076,
+            1041,
+            6
+          ],
+          "to": [
+            1076,
+            1041,
+            7
+          ],
+          "onUse": false
+        },
+        {
+          "from": [
+            1108,
+            962,
+            7
+          ],
+          "to": [
+            1108,
+            961,
+            6
+          ],
+          "onUse": false
+        },
+        {
+          "from": [
+            1075,
+            898,
+            6
+          ],
+          "to": [
+            1075,
+            897,
+            5
+          ],
+          "onUse": false
+        },
+        {
+          "from": [
+            1084,
+            912,
+            5
+          ],
+          "to": [
+            1083,
+            912,
+            4
+          ],
+          "onUse": false
+        },
+        {
+          "from": [
+            1082,
+            935,
+            4
+          ],
+          "to": [
+            1082,
+            935,
+            5
+          ],
+          "onUse": false
+        }
+      ]
+    },
+    {
+      "id": "campaign-lorelei",
+      "steps": 1,
+      "stairs": []
+    }
+  ],
+  "initialApproachFixture": true,
+  "levelAndSuppliesFixture": true,
+  "geometryIgnoresMonstersButMovementDoesNot": true,
+  "manualStairsAreSourceOnUseActions": true,
+  "forcedDamage": false,
+  "forcedEndpointRelocation": false,
+  "acceleratedClock": true,
+  "castCounterOnlyImmediateSuccesses": true,
+  "physicalPhone": false,
+  "pageErrors": []
+}

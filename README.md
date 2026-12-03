@@ -1,5 +1,7 @@
 # Bửu Bối Thần Kỳ — Web offline 0.1.35
 
+Local-only QA on PR15 covers the whole ship chest round trip through51 blocking Pokemon, Athena's six battles and Mark/bag/Heather with save1 import/reload. Route/commerce checkpoint4de0251 passed CI146; the ship extension passes final local npm test and the full browser suite. Check PR15 for its exact-head CI. [Evidence and fixture boundaries](docs/LOCAL-GAMEPLAY-QA-036.md). **This batch is not deployed; no main merge, tag or version bump.**
+
 Latest online candidate: runtime9af2062, CI131 PASS, production47829d4e at [the old URL](https://bbtk-web.pages.dev/). Full local suites and79 actual-host Revive checks passed; [Cloud handoff](docs/CODEX-TO-CLOUD-036.md), [validation](docs/REVIVE-COOLDOWNS-036.md). Main stays0.1.35, no merge/release bump.
 
 Latest tested candidate at [the existing web URL](https://bbtk-web.pages.dev/): runtime502afac/CI129. Source-earned Master Ball ownership now survives capture, PC and save1; marked Pokémon cannot be sold, while old untagged saves remain unchanged. Full local suites and91 actual-host focused checks passed; [scope and evidence](docs/SOURCE-OWNERSHIP-036.md). No main merge or release bump.

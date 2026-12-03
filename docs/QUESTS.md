@@ -7,6 +7,10 @@
 | Mapped quest chests | Five of seven registered quest UIDs are placed. Venom UID 55003 and UID 1000 lack a map placement. UID 1000 also lacks a complete Pokémon reward definition. | [Chest inventory and tests](CHESTS-036.md) |
 | Original Helix team and quest outfits | Helix uses an offline lineup. The original team/helper and unlock conditions for 24 quest outfit pairs remain unverified. | [Restoration ledger](RESTORATION-FINISH-036.md) |
 
+## Local route verification, 2026-12-03
+
+The complete Jimmy/ship chest/Jimmy/Lorelei itinerary is walked through real blocking Pokemon and original floor actions in a built headless browser:2414 steps and51 defeats. The chest and one-time Dive/80000EXP chain survive save1 reload. Source on-use ladders are part of the walk; no teleport or new placement was added. Level100/supplies/initial Lorelei approach are fixtures and simulation is accelerated: this is not new-player difficulty certification. Athena and commerce routes are also covered. [Local QA scope](LOCAL-GAMEPLAY-QA-036.md).
+
 ## Story guidance
 
 The Nhiệm vụ shortcut next to Túi đồ lists all eight tracked story quests, including completed chapters. The separate translucent line on the game screen shows the current chapter. Tap its title to show the next action. The suggested order is Oak → Eltie → Shiko → Lance → Bruno → Agatha → Lorelei → Athena. After Oak, the guide picks up an in-progress chapter before suggesting a new one. This is guidance and never blocks independent quest play.

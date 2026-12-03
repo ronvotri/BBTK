@@ -1,8 +1,7 @@
 # BBTK — Codex continuation plan (owner handoff, 2026-12-01)
-## Local gameplay route/commerce QA —2026-12-03 (in validation)
+## Local gameplay route/commerce and ship QA --2026-12-03
 
-Safe fast-forward to a969ad2 matched PR15/CI145. A large built-browser QA exercises actual runtime walking, stairs and29 real skill casts across Athena's six bouts, one-time PC reward/reload, real keyboard/touch events and frame-driven Mark→bag→Heather flow with an older-build save1 copy. Badge/material inputs and the initial campaign approach are explicit fixtures. No runtime change was retained where existing routes passed. Full Jimmy↔ship itinerary is not yet certified; no missing-source connection or fabricated shortcut is claimed.1146 local code files/map fingerprint were re-audited without new validated chest/outfit unlock evidence. See LOCAL-GAMEPLAY-QA-036.md. Full suites/CI pending; do not deploy/merge/tag/bump version under the owner's latest instruction.
-
+Safe fast-forward to a969ad2 matched PR15/CI145. Route/commerce checkpoint4de0251 passed exact-head CI146. Built-browser ship round trip:2414 runtime steps,51 blocking Pokemon defeated,86 immediately successful casts,4 ordinary recall/resummon pairs,30 floor transitions including5 source on-use ladders. Chest/report/Dive/80000EXP and save1 reload pass. Athena's six fights, keyboard/touch movement, Mark/bag/Heather/direct PC sale also pass local QA. Campaign start, level100/supplies, badge/material inputs and accelerated clocks are explicit fixtures; no fresh-player balance or physical-phone claim.1146 local code files/map fingerprint re-audited; no new validated chest/outfit unlock evidence. No runtime patch retained where existing behavior passed. See LOCAL-GAMEPLAY-QA-036.md and generated/ship-route-local-qa-036.json. Final local npm test and full npm run test:browser PASS, including repeat ship proof with zero page errors. Exact-head GitHub CI is checked on PR15 after push; CI146 PASS is the preceding checkpoint. **No deploy, merge, tag or version bump under the owner's latest instruction.**
 
 ## Roar fear isolation — 2026-12-03
 
