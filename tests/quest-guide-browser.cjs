@@ -14,6 +14,7 @@ const {pathToFileURL}=require('node:url');
   const icon=page.getByRole('button',{name:'Mở nhiệm vụ',exact:true});
   await icon.tap();
   assert(await page.locator('#questProgress').isHidden());
+  assert(await page.locator('#sidePanel').evaluate(panel=>panel.getBoundingClientRect().height<260&&getComputedStyle(panel).backgroundColor.includes('0.84')));
   await page.locator('#questTitle').tap();
   assert.equal(await page.locator('#questTitle').textContent(),'Chuyến khảo sát đầu tiên');
   assert.equal(await page.locator('[data-panel="journey"] #questCard').count(),1);

@@ -41,3 +41,6 @@ body.landscape-layout #pcReceipt{grid-column:1/-1;grid-row:5;margin:0;min-height
 #questCard{padding:0;background:rgba(228,228,228,.68)}#questTitle{padding:10px 12px;cursor:pointer;font-size:13px}#questTitle:focus-visible{outline:2px solid var(--type-accent)}.questDetails{padding:0 12px 12px;background:rgba(248,248,248,.78)}.questDetails #questProgress{margin:0;padding:9px 0}.shopBoxPager:not([hidden]){display:flex;align-items:center;justify-content:center;gap:8px}.shopBoxPager button{min-width:44px;min-height:36px}
 
 #bagCategories{flex-wrap:wrap}#shopCategory:not([hidden]){align-self:flex-start;margin-bottom:8px;min-height:34px;border:1px solid #aaa;border-radius:5px;background:#fafafa;color:#363636;padding:4px 8px}
+
+#sidePanel:has([data-panel="journey"]:not([hidden])){width:min(460px,calc(var(--ui-width) - 24px));height:auto;max-height:calc(var(--ui-height) - 24px);background:rgba(246,246,246,.84);box-shadow:0 14px 44px #0004}
+body.menu-open:has([data-panel="journey"]:not([hidden])) #drawerShade{background:#040e1938}
