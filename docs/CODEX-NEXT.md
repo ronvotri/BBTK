@@ -1,4 +1,8 @@
 # BBTK — Codex continuation plan (owner handoff, 2026-12-01)
+## Original unique ownership continuation —2026-12-03
+
+Restore explicit Time Maker stage8 Master Ball ownership through manual capture, party/PC, save1 and Heather's non-sale guard. Old saves remain untagged unless an explicit source attribute exists. Validate malformed imported tags and expose the restriction in bag/owned info; original costs/odds/balance unchanged. Focused source-oracle/UI checks passed; full local/CI/live verification is in progress. See SOURCE-OWNERSHIP-036.md. No main merge, version bump, tag or new asset/database import.
+
 ## Verified source NPC branches online checkpoint —2026-12-03
 
 Runtime9580e85e3705bf241a2fd849587d30731a96017f passed full local npm test/browser and exact-head CI126 (46982828435).307 focused checks also pass on the actual old URL; all23 public file hashes match, save1 reload/mobile bounds/owned animation/8 HM destinations/offline reload pass with zero page errors. Production6fb46085 now serves https://bbtk-web.pages.dev/. Source Bill mastery/reward aliases, actual lock expiry, Suny/Rye/Casino UI and exchange guards are restored;20 furniture offers/9 stone buybacks replayed. All31 current original NPC Lua hashes match the archive and have explicit coverage/owner/source-limit status. See NPC-BRANCHES-036.md and generated/npc-branches-validation-036.json. Main remains2ab6509/package0.1.35; no merge, tag, release bump or new asset/database import. No full engine/physical-phone parity claim.

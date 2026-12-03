@@ -172,7 +172,7 @@
    if(this.failed)return {ok:false,messages:['Hãy đóng và mở lại hội thoại để tiếp tục.'],error:'Session invalidated after unsupported operation'};
    const world=this.world;
    const word=String(text).trim().toLowerCase(),ronny=this.npc.script==='ronny.lua',shirye=this.npc.script==='champion booster.lua',helix=this.npc.script==='helix.lua',conversion=shirye||helix;
-   this.messages=[];this.pendingTravel=null;
+   this.messages=[];this.pendingTravel=null;this.lastItemGrant=null;
    try{
     if(world.data.content){
      // Original onThink drops focus outside the NPC's range. No global NPC
