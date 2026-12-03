@@ -1,6 +1,6 @@
 # Bửu Bối Thần Kỳ — Web offline 0.1.35
 
-Owner-confirmed continuation restores Venom on the existing Poison cave chest1273,964,9, retaining original reward/home/save guards. Outfit132 now unlocks with all current verified Gym badges under the owner's new rule. [Scope, route proof and remaining quest leads](docs/OWNER-QUEST-RESTORATION-036.md). Final tests/CI are checked on PR15; no merge/deploy.
+Owner-confirmed continuation restores Venom on the existing Poison cave chest1273,964,9, retaining original reward/home/save guards. Outfit132 now unlocks with all current verified Gym badges under the owner's new rule. Wedding/other gendered wardrobe labels follow the selected female/male preview. [Scope, route proof and remaining quest leads](docs/OWNER-QUEST-RESTORATION-036.md). Final tests/CI are checked on PR15; no merge/deploy.
 
 Source research distinguishes18 clan-named locked outfit pairs from6 other costumes; Bill's17 elemental promotions do not establish their unlock chain. Public same-name Venom scripts differ from BBTK. [Evidence and chest recheck](docs/CLAN-CHEST-RESEARCH-036.md). No gameplay grant, map placement or deployment added.
 

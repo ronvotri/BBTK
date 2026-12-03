@@ -31,3 +31,9 @@ This is an owner-designed rule, not a newly discovered original storage132 write
 ## Validation
 
 Focused actual-map tests pass level/capacity/home/concurrent/duplicate/reload guards and preservation of the other empty containers. Focused actual-touch wardrobe tests pass0/4,3/4,the real last-badge award branch triggered by a completed-battle fixture, explicit male/female equip, unchanged clan lock, save1 reload and portrait bounds. Logic tests cover old-save entitlement, empty/duplicate/invalid badge registries and no automatic equip/replayed notification. Full local npm test and npm run test:browser PASS. Both updated source audit tools also PASS. Exact-head GitHub CI is checked on PR15 after push; no merge, version/tag or deployment.
+
+## Bride/groom label correction
+
+The owner's screenshot exposed a generic male entry name being reused for a female preview. UI card text and canvas accessible names now follow the current sex selection; wedding female965 is Cô Dâu and male964 is Chú Rể. Other gendered costume labels use the same rule. This changes names only, not original sprites or unlock conditions. Focused touch tests check both names, preview save isolation, still-locked wedding ownership and explicit equip of both original looks from an owned QA fixture.
+
+![Female wedding preview with corrected label](previews/wedding-name-fix-036.png)

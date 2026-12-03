@@ -1,5 +1,9 @@
 # BBTK — Codex continuation plan (owner handoff, 2026-12-01)
 
+## Wardrobe sex-specific names --2026-12-03
+
+Owner caught a bride preview labelled groom. Card text and canvas accessible names now follow the selected sex for wedding and other gendered costume pairs; original look IDs and entitlement gates are unchanged. Wedding female965 is Cô Dâu, male964 is Chú Rể. Focused touch regression verifies labels, preview save isolation, locked wedding entitlement and actual equip from an explicitly owned test fixture. Broader Venom/full-Gym batch08d9ebd passed complete local suites and exact-head CI149 (47127932125). The label follow-up passes local npm test and focused touch checks; exact-head PR CI checks its full browser suite. See OWNER-QUEST-RESTORATION-036.md. No merge/deploy/version change.
+
 ## Owner-confirmed Venom and full-GYM costume --2026-12-03
 
 The owner confirmed the actual Poison cave chest1273,964,9/SID1748 by screenshot. Web-only/fingerprint/native-art guarded UID55003 binding now runs the existing level31/30x2160/20000XP/once/home rules; raw OTBM remains unchanged. A111-step real movement/combat route from the source Poison landmark passed with11 defeated blockers (level100/supplies/start fixture, accelerated clock). Owner also requested outfit132 for all current verified Gym badges: four current badges, no invented eight; progress UI, last-badge grant, explicit male/female equip and legacy save1 covered. Other23 outfits retain their gates. Clan rank1-5/Rocket casino/capture135/Halloween/wedding recollections are recorded separately from verified source. Athena source still awards Tyrogue; UID1000 not repurposed. See OWNER-QUEST-RESTORATION-036.md. No main merge, release bump/tag or deploy.

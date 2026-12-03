@@ -65,9 +65,27 @@ const { chromium } = require("playwright"),
         rect.x + rect.width <= 391 &&
         rect.y + rect.height <= 845,
     );
+    // Regression: preview names follow the selected sex, without granting ownership.
+    const previewSave=await p.evaluate(()=>JSON.stringify(world.save()));
+    await p.locator('#wardrobeFemale').tap();
+    for(const [id,label]of [[137,'Cô Dâu'],[130,'Phù Thủy'],[131,'Miêu Nữ'],[124,'Malefic Lady']]){
+      assert.equal(await p.locator('[data-outfit="'+id+'"] b').textContent(),label);
+      assert.equal(await p.locator('[data-outfit="'+id+'"] canvas').getAttribute('aria-label'),label);
+    }
+    await p.locator('[data-outfit="137"]').screenshot({path:'test-results/wedding-bride-label.png'});
+    await p.locator('#wardrobeMale').tap();
+    for(const [id,label]of [[137,'Chú Rể'],[130,'Dracula'],[131,'Đầu Lâu'],[124,'Malefic Lord']])assert.equal(await p.locator('[data-outfit="'+id+'"] b').textContent(),label);
+    assert.equal(await p.evaluate(()=>JSON.stringify(world.save())),previewSave,'Preview switches do not grant/equip/mutate save');
+    assert(await p.locator('[data-outfit="137"] button').isDisabled(),'Wedding condition unchanged');
+    // Explicitly owned fixture exercises the real equip buttons and original look IDs.
+    await p.evaluate(()=>{world.storyState().storage[137]=1;renderWardrobe();});
+    await p.locator('[data-outfit="137"] button').tap();
+    assert.equal(await p.evaluate(()=>world.trainerOutfit()),964);
+    await p.locator('#wardrobeFemale').tap();await p.locator('[data-outfit="137"] button').tap();
+    assert.equal(await p.evaluate(()=>world.trainerOutfit()),965);
     assert.deepEqual(errors, []);
     console.log(
-      "PASS actual last-GYM reward enables owner outfit, real touch equip both sexes, unchanged other gates, save1 reload and portrait bounds",
+      "PASS actual last-GYM reward enables owner outfit, real touch equip both sexes, unchanged other gates, save1 reload, portrait bounds and sex-specific wedding/costume labels",
     );
   } finally {
     await b.close();
