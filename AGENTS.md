@@ -7,6 +7,7 @@
 - Run `npm test` for logic changes. Run mobile browser checks for touch/layout changes; distinguish emulation from physical-phone verification.
 - Preserve asset credits. Do not add credentials, original user databases, saves or private signing material.
 - Use headless browser testing; do not control the user's mouse/keyboard or foreground apps.
+- For quest, NPC dialogue or journey-journal work, read [the quest guide](docs/QUESTS.md) before editing. It maps the current runtime and tests to relevant upstream game-development skills.
 
 - Preserve the owner's KO-first capture flow: wild Pokémon remain visibly fainted on the map and can only be caught after defeat. Never silently restore catching living Pokémon.
 - Default trainer walks without a mount; use the original default trainer art rather than outfit 128 (Arcanine rider).
