@@ -2,7 +2,7 @@
 
 ## Character equipment icon alignment --2026-12-04
 
-Owner requested equal-size equipment tiles and clearer icons. All four character tools/equipment now share64x76 CSS-pixel bounds and a common32px icon/caption baseline. Wardrobe, rope and inventory use dedicated duotone SVG art with short labels; the equipped bag retains its authentic native sprite. Empty bag slot follows the same footprint. Portrait and landscape headless touch tests check all four dimensions, captions, native icon decode and equip/reload behavior. No gameplay/capacity changes in this visual follow-up. Final full-suite/CI/publication evidence follows below after validation.
+Owner requested equal-size equipment tiles and clearer icons. Owner refined this again: all four tools/equipment share compact52x52 CSS-pixel bounds and28px centered icons, with no caption or capacity text enlarging the worn bag. Capacity remains in its accessible name/title and equipment chooser. Wardrobe, rope and inventory use dedicated duotone SVG art with accessible labels; the equipped bag retains its authentic native sprite. Empty bag slot follows the same footprint. Portrait and landscape headless touch tests check all four dimensions, accessible captions, native icon decode and equip/reload behavior. No gameplay/capacity changes in this visual follow-up. Final full-suite/CI/publication evidence follows below after validation.
 
 ## Pokebag equipment slot and depot controls --2026-12-04
 
