@@ -1,0 +1,199 @@
+{
+  "schema": 1,
+  "date": "2026-12-03",
+  "runtimeCommit": "9af2062ae5fe768085ffdccdc813190e8df13031",
+  "ci": {
+    "number": 131,
+    "run": 47007888688,
+    "conclusion": "success",
+    "url": "https://github.com/ronvotri/BBTK/actions/runs/47007888688"
+  },
+  "local": {
+    "baselineNpmTest": "passed",
+    "npmTest": "passed",
+    "npmRunTestBrowser": "passed",
+    "focused": {
+      "checks": 79,
+      "sourceOracleCases": 18,
+      "targets": [
+        0,
+        1,
+        2
+      ],
+      "allFormBanks": true,
+      "unrelatedTimersPreserved": true,
+      "saveSchema": 1
+    },
+    "beforeFixFailure": "reserve Revive did not clear cached member bank"
+  },
+  "online": {
+    "deployment": "47829d4e",
+    "focused": {
+      "checks": 79,
+      "sourceOracleCases": 18,
+      "targets": [
+        0,
+        1,
+        2
+      ],
+      "allFormBanks": true,
+      "unrelatedTimersPreserved": true,
+      "saveSchema": 1
+    },
+    "assets": {
+      "url": "https://bbtk-web.pages.dev/",
+      "commit": "9af2062ae5fe768085ffdccdc813190e8df13031",
+      "checked": 23,
+      "files": [
+        {
+          "file": "app-icon-v012-192.png",
+          "bytes": 49045,
+          "match": true
+        },
+        {
+          "file": "app-icon-v012-180.png",
+          "bytes": 43980,
+          "match": true
+        },
+        {
+          "file": "app-icon.png",
+          "bytes": 49045,
+          "match": true
+        },
+        {
+          "file": "app-icon-v012-512.png",
+          "bytes": 278873,
+          "match": true
+        },
+        {
+          "file": "app-icon-v012-64.png",
+          "bytes": 7555,
+          "match": true
+        },
+        {
+          "file": "app.webmanifest",
+          "bytes": 387,
+          "match": true
+        },
+        {
+          "file": "CREDITS.md",
+          "bytes": 18765,
+          "match": true
+        },
+        {
+          "file": "FENGARI-LICENSE.txt",
+          "bytes": 1131,
+          "match": true
+        },
+        {
+          "file": "fengari-web.0.1.4.js",
+          "bytes": 219639,
+          "match": true
+        },
+        {
+          "file": "content.748aee33c50f.js",
+          "bytes": 15469399,
+          "match": true
+        },
+        {
+          "file": "data.271eca325fb9.js",
+          "bytes": 13644074,
+          "match": true
+        },
+        {
+          "file": "loading.a7e062bdbcfe.webp",
+          "bytes": 352656,
+          "match": true
+        },
+        {
+          "file": "native-ground.2e7094fa181a.js",
+          "bytes": 87718,
+          "match": true
+        },
+        {
+          "file": "native-appearance.76ead0497c46.js",
+          "bytes": 2666308,
+          "match": true
+        },
+        {
+          "file": "native-items.96d1a2d7a795.js",
+          "bytes": 2058811,
+          "match": true
+        },
+        {
+          "file": "native-npc-actions.cf4b7bd956ee.js",
+          "bytes": 4241,
+          "match": true
+        },
+        {
+          "file": "native-projectiles.a83b88580923.js",
+          "bytes": 233465,
+          "match": true
+        },
+        {
+          "file": "native-outfits.5247c0250037.js",
+          "bytes": 1766349,
+          "match": true
+        },
+        {
+          "file": "NOTICE-PKMSVV.txt",
+          "bytes": 1380,
+          "match": true
+        },
+        {
+          "file": "OTCLIENT-LICENSE.txt",
+          "bytes": 1114,
+          "match": true
+        },
+        {
+          "file": "index.html",
+          "bytes": 821020,
+          "match": true
+        },
+        {
+          "file": "sw.js",
+          "bytes": 2034,
+          "match": true
+        },
+        {
+          "file": "world.e5a6fdef2ec3.js",
+          "bytes": 14575533,
+          "match": true
+        }
+      ]
+    },
+    "smoke": {
+      "url": "https://bbtk-web.pages.dev/",
+      "commit": "9af2062ae5fe768085ffdccdc813190e8df13031",
+      "liveBoot": true,
+      "ownedInfoFrames": true,
+      "hmMenuTowns": 8,
+      "saveReload": {
+        "schema": 1,
+        "team": [
+          "pikachu",
+          "bulbasaur"
+        ],
+        "items": 278,
+        "towns": 8
+      },
+      "portraitBounds": {
+        "x": 12,
+        "y": 77,
+        "width": 366,
+        "height": 690
+      },
+      "offlineReload": true,
+      "pageErrors": []
+    }
+  },
+  "sourceEvidence": "docs/generated/revive-cooldowns-source-036.json",
+  "sourceUnchanged": true,
+  "mainMerged": false,
+  "releaseVersionChanged": false,
+  "limits": [
+    "Existing KO-only revive/offline usable-ball rules retained",
+    "Physical phone not tested",
+    "No full original item-slot/controlcd engine claim"
+  ]
+}

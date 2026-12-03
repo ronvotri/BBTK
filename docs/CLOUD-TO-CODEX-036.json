@@ -15,7 +15,7 @@
     "saveVersion": 1,
     "storageKey": "pokebbtk-standalone-v001",
     "latestFlashParent": "767138e8094ad4ade4b8b67e1d214b60e1f94b1b",
-    "ci": "Runtime502afac passed full local npm test/browser and CI129; production2f0c182a verified at the old URL, no main merge."
+    "ci": "Runtime9af2062 passed full local logic/browser and CI131; owner next session is Cloud, read CODEX-TO-CLOUD-036.md/.json."
   },
   "verified": {
     "full": {
@@ -503,5 +503,14 @@
     "runId": 47004935229,
     "deployment": "2f0c182a",
     "legacyUntaggedSavesUnchanged": true
+  },
+  "latestCloudHandoff": "docs/CODEX-TO-CLOUD-036.md",
+  "reviveIsolation": {
+    "sha": "9af2062ae5fe768085ffdccdc813190e8df13031",
+    "ci": 131,
+    "runId": 47007888688,
+    "url": "https://bbtk-web.pages.dev/",
+    "deployment": "47829d4e",
+    "proof": "docs/generated/revive-cooldowns-validation-036.json"
   }
 }

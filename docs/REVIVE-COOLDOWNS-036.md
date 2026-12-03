@@ -7,3 +7,7 @@ The original revive action restores the selected ball HP and clears its twelve m
 The regression reproduces the original failure before the fix. Browser checks exercise active/reserve/consecutive Revives, elapsed timers, switching, save1 reload, ownership preservation and invalid requests. Eighteen full original-Lua oracle cases verify the real twelve-slot reset on all nine original charged/discharged ball styles. Original source hash is recorded in `generated/revive-cooldowns-source-036.json`.
 
 Existing KO-only revival, offline usable-ball adaptation, item cost, combat balance and save schema1 remain. This does not claim a full server item-slot/controlcd engine. Full local/CI/live evidence is appended after validation. No main merge, release/version bump, tag, new asset or database import.
+
+## Verified checkpoint
+
+Runtime `9af2062ae5fe768085ffdccdc813190e8df13031` passed full local logic/browser and [CI131](https://github.com/ronvotri/BBTK/actions/runs/47007888688). Production `47829d4e` serves the old URL;79 focused actual-host checks,23 public file hashes, save1/mobile/HM/animation/offline reload and zero page errors are recorded in `generated/revive-cooldowns-validation-036.json`. Main is unchanged.

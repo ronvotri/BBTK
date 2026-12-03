@@ -1,4 +1,8 @@
 # BBTK web — checkpoint 0.1.35
+## Verified Revive isolation and Cloud handoff —2026-12-03
+
+Runtime9af2062ae5fe768085ffdccdc813190e8df13031 passed baseline/final npm test, full local browser suite and exact-head CI131 (47007888688). Production47829d4e updates the owner-authorized old URL https://bbtk-web.pages.dev/.79 actual-host checks include18 complete original-Lua cases;23 public hashes, save1/mobile/animation/HM/offline reload passed with zero page errors. Revive clears only the selected member's stored/cached cooldowns without retaining reserve timers or extending unrelated deadlines; original effect25 is placed at the trainer. See REVIVE-COOLDOWNS-036.md and generated/revive-cooldowns-validation-036.json. The owner's next session is Cloud gameplay work: read CODEX-TO-CLOUD-036.md/.json first. No main merge, version bump, tag or new asset/database import; physical-phone/full-engine certification remains unclaimed.
+
 ## Original Revive cooldown isolation —2026-12-03
 
 Reproduce/fix reserve-member stale cooldowns and active-member cache rebuild extending unrelated timers. Source Revive clears only the selected member's move attributes; preserve other banks/deadlines, current actor/target and save1. Emit original effect25 at the trainer.18 full-Lua source cases and focused real Revive/switch/reload checks passed; complete local/CI/live validation is in progress. See REVIVE-COOLDOWNS-036.md. No main merge, version bump, tag or new asset/database import.

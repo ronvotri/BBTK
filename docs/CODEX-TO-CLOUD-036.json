@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "date": "2026-12-03",
+  "repository": "https://github.com/ronvotri/BBTK",
+  "branch": "feature/quest-chest-town-return-036",
+  "pullRequest": 15,
+  "main": {
+    "sha": "2ab650959c1e6edeb63ba98b60c2fede20f3d839",
+    "version": "0.1.35",
+    "mergeAuthorized": false
+  },
+  "runtime": {
+    "sha": "9af2062ae5fe768085ffdccdc813190e8df13031",
+    "ci": 131,
+    "runId": 47007888688,
+    "url": "https://bbtk-web.pages.dev/",
+    "deployment": "47829d4e",
+    "proof": "docs/generated/revive-cooldowns-validation-036.json"
+  },
+  "source": "docs/CODEX-TO-CLOUD-036.md",
+  "localDriveNotAssumedInCloud": true,
+  "cloudDeployNeedsAuthorizedEnvironment": true,
+  "releaseBumpAuthorized": false,
+  "saveVersion": 1,
+  "mappingCoverage": {
+    "rules": 265,
+    "mapped": 265,
+    "projectilePending": 0,
+    "helperPending": 0,
+    "fullGameplayParity": false
+  }
+}
