@@ -19,11 +19,19 @@
   ],
   "physicalPhone": false,
   "bagCapacityMechanicsChanged": false,
-  "publication": "Pending full browser/CI and existing-URL verification.",
+  "publication": {
+    "commit": "9d0aba05f3e3beebeda72c2256478456bd30264d",
+    "ci": 160,
+    "deployment": "00ec0692",
+    "url": "https://bbtk-web.pages.dev/",
+    "all23HashesMatch": true,
+    "actualHostDepotTools": "PASS",
+    "pageErrors": []
+  },
   "ci155": {
     "conclusion": "failure",
     "test": "commerce-tabs-browser small-landscape action bounds immediately after resize",
     "publication": "Not deployed",
-    "followup": "Await existing visual viewport synchronization and two rendering frames before measuring. Numeric bounds remain unchanged. 20 settled local resize repetitions pass. Exact-head CI rerun required."
+    "followup": "Strict viewport synchronization passed CI156, then the final equipment runtime passed CI160."
   }
 }

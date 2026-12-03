@@ -1,5 +1,7 @@
 # Bửu Bối Thần Kỳ — Web offline 0.1.35
 
+Current owner-authorized web candidate: **9d0aba0 / CI160 PASS / Production00ec0692** at [the existing URL](https://bbtk-web.pages.dev/). Character equipment now uses four equal52x52 icons and a real Pokebag slot: equip consumes one inventory bag, replacement discards the old bag and legacy saves migrate once. Rope/evolution cards are hidden from both bag/depot, with guarded recovery for old depot holdings. Local/full CI and actual-host portrait/landscape equipment plus Mark/Heather checks passed;23 public hashes match. [Validation and remaining scope](docs/HANDOFF.md). Seven-tier bag rebalance remains deferred to Cloud. **Git main stays unmerged at0.1.35.** Older checkpoint notes below describe their publication state at that time.
+
 Owner-confirmed continuation restores Venom on the existing Poison cave chest1273,964,9, retaining original reward/home/save guards. Outfit132 now unlocks with all current verified Gym badges under the owner's new rule. Wedding/other gendered wardrobe labels follow the selected female/male preview. [Scope, route proof and remaining quest leads](docs/OWNER-QUEST-RESTORATION-036.md). Final tests/CI are checked on PR15; no merge/deploy.
 
 Source research distinguishes18 clan-named locked outfit pairs from6 other costumes; Bill's17 elemental promotions do not establish their unlock chain. Public same-name Venom scripts differ from BBTK. [Evidence and chest recheck](docs/CLAN-CHEST-RESEARCH-036.md). No gameplay grant, map placement or deployment added.

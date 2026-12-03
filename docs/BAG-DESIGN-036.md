@@ -1,7 +1,6 @@
 # Bag redesign discussion — 2026-12-03
 
-This is a design checkpoint, not a claim that new bag rules are implemented.
-Runtime a101595 is published with the existing bag capacities/behavior.
+This is a design checkpoint for the seven-tier rebalance. The later owner-requested equipment slot/one-item consumption is implemented separately; capacities/acquisition below remain deferred to Cloud. See HANDOFF.md for the exact published checkpoint.
 
 ## Owner direction
 
