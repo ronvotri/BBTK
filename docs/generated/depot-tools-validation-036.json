@@ -6,7 +6,8 @@
   "local": [
     "npm test PASS",
     "depot-tools-browser.cjs PASS",
-    "depot-browser.cjs PASS"
+    "depot-browser.cjs PASS",
+    "npm run test:browser PASS"
   ],
   "verified": [
     "No evolution/rope cards in either depot pane or bag grid",
@@ -18,5 +19,11 @@
   ],
   "physicalPhone": false,
   "bagCapacityMechanicsChanged": false,
-  "publication": "Pending full browser/CI and existing-URL verification."
+  "publication": "Pending full browser/CI and existing-URL verification.",
+  "ci155": {
+    "conclusion": "failure",
+    "test": "commerce-tabs-browser small-landscape action bounds immediately after resize",
+    "publication": "Not deployed",
+    "followup": "Await existing visual viewport synchronization and two rendering frames before measuring. Numeric bounds remain unchanged. 20 settled local resize repetitions pass. Exact-head CI rerun required."
+  }
 }
