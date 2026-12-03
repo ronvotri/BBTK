@@ -51,7 +51,36 @@ const detailContent=renderBagDetail;renderBagDetail=function(){detailContent();c
 const originalInfo=renderPokemonInfo;renderPokemonInfo=function(){originalInfo();const m=world.team[inspectedMember];if(m.boost)$('infoSummary').textContent+=' · Boost +'+m.boost;if(m.nickname)$('infoName').textContent=m.nickname+' · '+world.catalog[m.key].name;const ready=world.readyEvolutions(inspectedMember);$('infoSummon').hidden=ready.length>0;for(const rule of ready){const button=document.createElement('button');button.className='evolvePokemon';button.textContent='Tiến hóa → '+world.catalog[rule.target].name;button.onclick=()=>{const member=world.team[inspectedMember],index=world.team.indexOf(m);if(member!==m||index<0)return;const id=rule.trigger||rule.items[0]?.[0];if(world.evolveMember(id,index)){save();motion.clear();skillSignature='';teamSignature='';renderPokemonInfo();renderUI();}};$('infoEvolution').append(button);}};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeFieldCommands();});
 
-const beforeCampaignNpc=openNpc;openNpc=function(id){const npc=world.npcs.find(n=>n.id===id);if(npc?.role!=='campaign')return beforeCampaignNpc(id);const offer=world.campaignOffer(id);if(!offer)return false;closeOwnedWindows();world.setAutoAttack(false);world.cancelTarget();world.path=[];activeNpc=id;$('npcName').textContent=npc.name;$('npcPortrait').src=npc.src;$('npcRole').textContent='Hành trình';$('npcText').replaceChildren();const p=document.createElement('p');p.textContent=offer.text;$('npcText').append(p);$('npcActions').replaceChildren();if(offer.action){const button=document.createElement('button');button.textContent=offer.label;button.onclick=()=>{world.campaignAction(id,offer.action);save();renderUI();if(world.gymBattle)closeNpc();else openNpc(id);};$('npcActions').append(button);}$('npcDialog').showModal();syncOverlayPause();return true;};
+const beforeCampaignNpc=openNpc;
+function openCampaignNpc(npc,feedback=''){
+ const {id}=npc;
+ const offer=world.campaignOffer(id);
+ if(!offer)return false;
+ closeOwnedWindows();world.setAutoAttack(false);world.cancelTarget();world.path=[];activeNpc=id;
+ $('npcName').textContent=npc.name;$('npcPortrait').src=npc.src;$('npcRole').textContent='Hành trình';
+ const text=$('npcText'),actions=$('npcActions'),paragraph=document.createElement('p');
+ paragraph.textContent=offer.text;text.replaceChildren(paragraph);actions.replaceChildren();
+ if(feedback){
+  const status=document.createElement('p');status.setAttribute('role','status');status.textContent=feedback;text.append(status);
+ }
+ if(offer.action){
+  const button=document.createElement('button');
+  button.textContent=offer.label;
+  button.onclick=()=>{
+   const ok=world.campaignAction(id,offer.action);
+   if(ok)save();
+   renderUI();
+   if(world.gymBattle)closeNpc();
+   else openCampaignNpc(npc,ok?'':world.events.at(-1));
+  };
+  actions.append(button);
+ }
+ $('npcDialog').showModal();syncOverlayPause();return true;
+}
+openNpc=function(id){
+ const npc=world.npcs.find(n=>n.id===id);
+ return npc?.role==='campaign'?openCampaignNpc(npc):beforeCampaignNpc(id);
+};
 const questBeforeCampaign=npcHasQuest;npcHasQuest=function(npc){if(npc?.role==='campaign')return !!world.campaignOffer(npc.id)?.action;return questBeforeCampaign(npc);};
 
 const contentDraw=draw;draw=function(){contentDraw();if(world.player.z>=8&&!lightingFlashComposed){ctx.save();ctx.setTransform(1,0,0,1,0,0);const x=width/2,y=height/2,r=Math.min(width,height)*.65,g=ctx.createRadialGradient(x,y,Math.min(60,r*.5),x,y,r);g.addColorStop(0,'rgba(5,10,20,0)');g.addColorStop(1,'rgba(5,10,20,.36)');ctx.fillStyle=g;ctx.fillRect(0,0,width,height);ctx.restore();}};

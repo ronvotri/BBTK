@@ -3,6 +3,11 @@
  const W=root.BBTKCore.World;
  const darkAbraGoal=100;
  const darkAbraDefeated=world=>Math.min(darkAbraGoal,Math.max(0,Math.floor(Number(world.storageValue(50009))||0)));
+ const itemRewards={
+  'lance-reward':{item:2285,xp:100000,stage:50004,required:2353},
+  'bruno-reward':{item:2142,xp:50000,stage:50007},
+  'agatha-reward':{item:2361,xp:250000,stage:50008}
+ };
  const mentors=[
   {id:'campaign-lance',name:'Lance',x:936,y:587,z:3,role:'campaign',look:159},
   {id:'campaign-bruno',name:'Bruno',x:1067,y:891,z:5,role:'campaign',look:159},
@@ -121,13 +126,18 @@
   return offer('Chúc bạn có một chuyến phiêu lưu tốt đẹp.');
  };
  W.prototype.campaignAction=function(id,action){
-  const offer=this.campaignOffer(id),npc=this.npcs.find(n=>n.id===id),s=this.storyState(),storage=s.storage,fail=t=>{this.message(t);return false;};if(!offer?.action||offer.action!==action||this.gymBattle)return false;
-  if(action==='lance-start'){storage[51000]=0;if(!this.dexUnlocked('dragonite'))return fail('Cần hạ Dragonite để mở dữ liệu Pokédex.');storage[50004]=1;}
-  else if(action==='lance-reward'){if(this.itemCount(2353)<1)return fail('Chưa có trái tim Charizard.');this.removeItem(2353,1);this.addItem(2285,1,'Nhận được');s.trainerXp+=100000;storage[50004]=3;}
+  const offer=this.campaignOffer(id),npc=this.npcs.find(n=>n.id===id),s=this.storyState(),storage=s.storage,fail=t=>{this.message(t);return false;};
+  if(!offer?.action||offer.action!==action||this.gymBattle)return fail('Chưa thể thực hiện bước nhiệm vụ này.');
+  if(action==='lance-start'){
+   if(!this.dexUnlocked('dragonite'))return fail('Cần hạ Dragonite để mở dữ liệu Pokédex.');
+   storage[51000]=0;storage[50004]=1;
+  }
   else if(action==='bruno-start'){if(![...this.team,...s.box].some(m=>this.catalog[m.key]?.dexBase==='onix'||m.key==='onix'))return fail('Cần sở hữu Onix để nhận thử thách.');storage[50007]=1;}
-  else if(action==='bruno-reward'||action==='agatha-reward'){
-   const [item,xp,stage]=action==='bruno-reward'?[2142,50000,50007]:[2361,250000,50008];
-   if(this.itemCount(item)>=999999)return fail('Túi đã đầy. Hãy chừa chỗ cho vật phẩm thưởng rồi quay lại.');
+  else if(Object.hasOwn(itemRewards,action)){
+   const {item,xp,stage,required}=itemRewards[action];
+   if(required&&!this.itemCount(required))return fail('Chưa có trái tim Charizard.');
+   if(this.itemCount(item)>=999999)return fail('Chồng '+this.data.itemCatalog[item].name+' đã đầy. Hãy chừa chỗ rồi quay lại nhận thưởng.');
+   if(required&&!this.removeItem(required,1))return fail('Chưa có trái tim Charizard.');
    this.addItem(item,1,'Nhận được');s.trainerXp+=xp;storage[stage]=3;
   }
   else if(action==='agatha-start'){storage[50008]=1;storage[50009]=0;}

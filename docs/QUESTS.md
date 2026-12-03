@@ -13,6 +13,8 @@ The Nhiệm vụ shortcut next to Túi đồ lists all eight tracked story quest
 
 The guide reads existing save v1 progress. Agatha displays the defeat count and sends the player back for the reward at completion. Lorelei's chain points to Captain Jimmy, the ship chest or Lorelei by stage. If the target cannot be reached by the current same-floor NPC navigation, the map can show its location without exposing unexplored terrain. A chest marker never interacts with the object. [Mobile browser tests](../tests/quest-guide-browser.cjs)
 
+Lance checks the Dragonite Pokédex requirement before updating quest state. A full Crystal Stone stack leaves the Charizard Heart and reward claim available. The NPC dialogue explains the refusal, and a successful retry grants the item and trainer XP once.
+
 ## Workflow for quest changes
 
 1. Trace the actual entry point, prerequisite, stage and counter, objective location, completion and reward. Start with the current Lua/XML/map evidence and the quest's runtime in `src/campaign.js`, `src/story.js` or `src/map-actions.js`. Record any intentional offline adaptation.

@@ -102,8 +102,33 @@ const {pathToFileURL}=require('node:url');
   assert(await tracker.isHidden());
   await icon.tap();
   assert.equal(await list.getByText('Hoàn thành',{exact:true}).count(),8);
+  await page.locator('#closeMenu').tap();
+
+  await page.evaluate(async()=>{
+   const npc=world.npcs.find(n=>n.id==='campaign-lance');
+   await D.world.around(npc.x,npc.y,npc.z);
+   const point=[[1,0],[0,1],[-1,0],[0,-1]].map(([dx,dy])=>({x:npc.x+dx,y:npc.y+dy,z:npc.z}))
+    .find(p=>world.canWalk(p.x,p.y,p.z)&&!world.occupiedNpc(p.x,p.y,p.z)&&world.lineOfSight(p,npc));
+   if(!point)throw Error('Lance approach missing');
+   Object.assign(world.player,point);
+   world.placePet();
+   world.story.storage[50004]=2;
+   world.addItem(2353,1);world.addItem(2285,999999);
+   world.story.trainerXp=0;
+   renderJourney();
+  });
+  await trackerLine.tap();
+  await tracker.getByRole('button',{name:'Đến Lance',exact:true}).tap();
+  const exchange=page.getByRole('button',{name:'Giao trái tim',exact:true});
+  await exchange.tap();
+  assert.match(await page.locator('#npcText [role="status"]').textContent(),/đã đầy/);
+  assert(await page.evaluate(()=>world.storageValue(50004)===2&&world.itemCount(2353)===1&&world.story.trainerXp===0));
+  await page.evaluate(()=>world.removeItem(2285,1));
+  await exchange.tap();
+  assert(await page.evaluate(()=>world.storageValue(50004)===3&&world.itemCount(2353)===0&&world.itemCount(2285)===999999&&world.story.trainerXp===100000));
+  assert.equal(await exchange.count(),0);
   assert.deepEqual(errors,[]);
-  console.log('PASS full quest list, translucent tracker, old save, Agatha interaction, ship marker and turn-ins');
+  console.log('PASS full quest list, tracker, Agatha interaction, ship marker and retryable Lance reward');
  }finally{
   await browser.close();
  }
