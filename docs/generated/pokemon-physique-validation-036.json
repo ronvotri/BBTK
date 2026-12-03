@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "date": "2026-12-04",
-  "scope": "Canonical Pokemon dimensions, individual size, canonical movement, skill ordering/contact, traversal HUD and mobile depot/Pokedex",
+  "scope": "Canonical Pokemon dimensions, individual size, canonical movement, skill ordering/contact, traversal HUD and mobile depot/Pokedex, player shadow and per-character native outfit previews",
   "saveSchema": 1,
   "physicalPhone": false,
   "canonicalSpecies": 151,
@@ -18,13 +18,12 @@
   "speedMultiplier": "2-sizeScale",
   "pokemonCardinalMs": "375*60/canonicalBaseSpeed/(2-sizeScale)",
   "local": [
-    "npm test PASS before final presentation-only follow-up",
-    "pokemon-size.cjs PASS",
-    "pokemon-size-browser.cjs PASS",
-    "movement-dex-browser.cjs PASS",
-    "source-traits-browser.cjs PASS with exact size-adjusted budget",
-    "source-parity-browser.cjs PASS; Sleep Talk source-only fixture",
-    "bag-map-browser.cjs PASS (same alive/fainted shadows)"
+    "npm test PASS",
+    "npm run test:browser PASS:59 suites",
+    "actual pixel probe:8 Dragonite facings /4 human facings, feet baseline32, human ground shadows",
+    "151 species /32 sleep-slot profiles /contact range /size save1 persistence",
+    "independent profile outfit previews and touch chooser/import/reload",
+    "source ship round trip:2414 legal walked steps; no forced damage or endpoint relocation"
   ],
   "fixtures": [
     "real source outdoor Fly column",
@@ -34,5 +33,155 @@
     "PC direct guard fixture in logic test; proximity separately covered by service suite",
     "source Sleep Talk isolated QA learnset since production Snorlax is passive"
   ],
-  "publication": "Pending final complete suites and exact-commit CI; do not call live."
+  "publication": {
+    "status": "verified",
+    "url": "https://bbtk-web.pages.dev/",
+    "deployment": "c60e3b75",
+    "preview": "https://c60e3b75.bbtk-web.pages.dev/",
+    "publicFileHashesVerified": 23,
+    "actualHost": [
+      "pokemon-size-browser",
+      "movement-dex-browser",
+      "characters-browser"
+    ],
+    "pageErrors": []
+  },
+  "runtimeCommit": "513806e8932a7e1cfd30abd46d798d684418850f",
+  "ci": {
+    "run_number": 169,
+    "id": 47196321989,
+    "status": "completed",
+    "conclusion": "success",
+    "head_sha": "513806e8932a7e1cfd30abd46d798d684418850f",
+    "html_url": "https://github.com/ronvotri/BBTK/actions/runs/47196321989"
+  },
+  "endurance": {
+    "realMs": 180001,
+    "frames": 38526,
+    "moves": 18,
+    "casts": 4,
+    "regions": 3,
+    "samples": 36,
+    "reload": true,
+    "mode": "3-minute real-time live-RAF smoke; explicit isolated combat/QA relocation fixtures; no physical-phone or30-minute certification"
+  },
+  "mainUnmerged": "2ab650959c1e6edeb63ba98b60c2fede20f3d839",
+  "version": "0.1.35",
+  "publicFiles": [
+    {
+      "name": "app-icon-v012-180.png",
+      "sha256": "fe2065e51e241eba0ce8d671a1357434a3b7a35055e6e7c4af3f88c33f7de88d",
+      "bytes": 43980
+    },
+    {
+      "name": "app-icon-v012-192.png",
+      "sha256": "8c2714e549b18cc69a077d0868c496dba640a61618acfebb27f8738882b2c223",
+      "bytes": 49045
+    },
+    {
+      "name": "app-icon-v012-512.png",
+      "sha256": "2cce194cfbb40fee15dfc09dcbfa0c73f735940a9265067d7f744f7332a32a01",
+      "bytes": 278873
+    },
+    {
+      "name": "app-icon-v012-64.png",
+      "sha256": "2242daaeddc3514f5ebf62253cba944210ddf2c8971d32f2bd94be34d2a94e2b",
+      "bytes": 7555
+    },
+    {
+      "name": "app-icon.png",
+      "sha256": "8c2714e549b18cc69a077d0868c496dba640a61618acfebb27f8738882b2c223",
+      "bytes": 49045
+    },
+    {
+      "name": "app.webmanifest",
+      "sha256": "549489b9f175eef25e344717b328e97079697aa9b7b075460c1fe9f850f7c402",
+      "bytes": 387
+    },
+    {
+      "name": "content.748aee33c50f.js",
+      "sha256": "9f1c232e9eb84c4706b234a6ab4999554633bafe045486a968412266250a3e1c",
+      "bytes": 15469399
+    },
+    {
+      "name": "CREDITS.md",
+      "sha256": "12638baba4dd63915dffc460130cd6a0f401b9715d37bdab71d9144669dc344a",
+      "bytes": 19246
+    },
+    {
+      "name": "data.7ac87220dab3.js",
+      "sha256": "7ac87220dab3a7a56af87a2cac91cec329502cb18053f6f1e75a742f7155488b",
+      "bytes": 13700044
+    },
+    {
+      "name": "FENGARI-LICENSE.txt",
+      "sha256": "01c92545c6d57747e4d385f8c4f10633b74a3c84378cd2381db2209d4c024466",
+      "bytes": 1131
+    },
+    {
+      "name": "fengari-web.0.1.4.js",
+      "sha256": "2f5ac2303f4d1e81c01c4cd2ea6ace831187131001d869a6345a854180aec6d4",
+      "bytes": 219639
+    },
+    {
+      "name": "index.html",
+      "sha256": "2494a1ab6285263bb3ee822580bb21df549e8a7430f8e903c1e5ea32430218c0",
+      "bytes": 927542
+    },
+    {
+      "name": "loading.a7e062bdbcfe.webp",
+      "sha256": "a7e062bdbcfe84d4d8441b212398ee0790e7064e3405b58639c0c80765d1b791",
+      "bytes": 352656
+    },
+    {
+      "name": "native-appearance.76ead0497c46.js",
+      "sha256": "abaf84dc37b6718a03f0bf588dd8f067ff01e0d4df088d8217f23fbf434a4f30",
+      "bytes": 2666308
+    },
+    {
+      "name": "native-ground.2e7094fa181a.js",
+      "sha256": "e9c00e35108b1dc0905f97d9a6bafc7b6512f4eb27bfd3fd9eaf7e7fcd6f1c15",
+      "bytes": 87718
+    },
+    {
+      "name": "native-items.96d1a2d7a795.js",
+      "sha256": "7758e255c8c25cc13accd553630912cc5f42739446f654fd925d71e69d8013e8",
+      "bytes": 2058811
+    },
+    {
+      "name": "native-npc-actions.cf4b7bd956ee.js",
+      "sha256": "d3c0fcd2fd92e9c5d10ccae4ff9768b71c177911f8f577cf5b96e76472283cc8",
+      "bytes": 4241
+    },
+    {
+      "name": "native-outfits.5247c0250037.js",
+      "sha256": "25e3c6686824df6e1808162d0832df010d512fe54aa04d316854369970c570d4",
+      "bytes": 1766349
+    },
+    {
+      "name": "native-projectiles.a83b88580923.js",
+      "sha256": "5c0007adc70d5ca1d8fa9fffaead1a843414dd62d55838d38a88032756961fdd",
+      "bytes": 233465
+    },
+    {
+      "name": "NOTICE-PKMSVV.txt",
+      "sha256": "aa368bb7190bdd8d06d7a4b94a17ad572e721bf5d7ff2fc1b42e6da3d323799b",
+      "bytes": 1380
+    },
+    {
+      "name": "OTCLIENT-LICENSE.txt",
+      "sha256": "809387556bf11813d30b4e04fe63a13be3c2101d7b31460ffe1915b2bffb375f",
+      "bytes": 1114
+    },
+    {
+      "name": "sw.js",
+      "sha256": "8b5b3dc02736a85210ff719d59ddcbaecbc1c68fb117f966d6a2605481bef707",
+      "bytes": 2034
+    },
+    {
+      "name": "world.e5a6fdef2ec3.js",
+      "sha256": "0fb8ba97da094ef9a16df5af05dca66813ce6828bdfaaf1113e647aa6170c8bd",
+      "bytes": 14575533
+    }
+  ]
 }
