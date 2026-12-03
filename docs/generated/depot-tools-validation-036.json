@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "date": "2026-12-04",
+  "scope": "Shared rope/evolution exclusion across bag and item-depot grids",
+  "saveSchema": 1,
+  "local": [
+    "npm test PASS",
+    "depot-tools-browser.cjs PASS",
+    "depot-browser.cjs PASS"
+  ],
+  "verified": [
+    "No evolution/rope cards in either depot pane or bag grid",
+    "New deposits rejected",
+    "Explicit old-depot recovery conserves quantities",
+    "Ordinary medicine unchanged",
+    "Trainer rope can still arm Other",
+    "Save1 reload preserves restored items"
+  ],
+  "physicalPhone": false,
+  "bagCapacityMechanicsChanged": false,
+  "publication": "Pending full browser/CI and existing-URL verification."
+}

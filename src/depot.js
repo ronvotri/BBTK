@@ -16,6 +16,7 @@
   const fail=t=>{this.message(t);return false;};
   if(!this.canUseDepot())return fail('Đến gần bục đỏ để gửi/rút vật phẩm.');
   if(!['deposit','withdraw'].includes(side)||!Number.isSafeInteger(id)||id<1||id>65535||!Number.isSafeInteger(count)||count<1||count>999999)return fail('Số lượng không hợp lệ.');
+  if(side==='deposit'&&!this.isInventoryGridItem(id))return fail('Dùng công cụ trong nhân vật và tiến hóa trong thông tin Pokémon.');
   const s=this.storyState(),d=this.itemDepotState(),put=side==='deposit',owned=this.itemCount(id),stored=this.depotItemCount(id),available=put?owned:stored,limit=put?999999:id===2147?9999:999999;
   if(count>available||(put?stored:owned)+count>limit)return fail('Không đủ vật phẩm hoặc chồng đồ đã đầy.');
   if(put&&Number(s.equippedBag)===id&&owned-count<1)return fail('Tháo túi đang trang bị trước khi gửi.');

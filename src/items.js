@@ -1,6 +1,7 @@
 /* Local Pokébag. Inventory uses the original server item IDs and save v1 storage. */
 (function(root){
  const W=root.BBTKCore.World,previousSave=W.prototype.save;
+ W.prototype.isInventoryGridItem=function(id){return ![13156,2120].includes(Number(id))&&!['evolution','rope'].includes(this.data.itemCatalog?.[id]?.kind);};
  W.prototype.itemsState=function(){
   const s=this.storyState();if(!this._itemsLoaded){this._itemsLoaded=true;this.potionReadyAt=this.clock+Math.max(0,Math.min(8000,Number(s.potionCooldown)||0));}
   if(!Array.isArray(s.quickSlots))s.quickSlots=Array(root.BBTKCore.QUICK_SLOTS).fill(null);

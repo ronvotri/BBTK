@@ -69,3 +69,6 @@ recorded in the private conversion report. Transient online timers, account
 identifiers, permissions and login fields are not imported.
 
 See `GYM-GEOGRAPHY-RECHECK-036.md` for the separate Gym/Fuchsia source audit.
+
+
+Owner correction2026-12-04: depot and bag grids share the same exclusion of evolution items and rope. These remain real inventory entries for character tools and Pokemon evolution, but cannot be newly deposited. A conditional recovery action retrieves legacy depot holdings through ordinary range/count-guarded withdrawals; full stacks remain untouched until room is available. No item is silently removed. tests/depot-tools-browser.cjs verifies both inventories, count conservation, ordinary medicine, character rope usability and save1 reload.
