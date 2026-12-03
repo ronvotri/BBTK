@@ -1,4 +1,8 @@
 # BBTK — Codex continuation plan (owner handoff, 2026-12-01)
+## Original Revive cooldown isolation —2026-12-03
+
+Reproduce/fix reserve-member stale cooldowns and active-member cache rebuild extending unrelated timers. Source Revive clears only the selected member's move attributes; preserve other banks/deadlines, current actor/target and save1. Emit original effect25 at the trainer.18 full-Lua source cases and focused real Revive/switch/reload checks passed; complete local/CI/live validation is in progress. See REVIVE-COOLDOWNS-036.md. No main merge, version bump, tag or new asset/database import.
+
 ## Verified original unique ownership online checkpoint —2026-12-03
 
 Runtime502afac709de8dec32323cc4495f19eeac1215c3 passed final full local npm test/browser and exact-head CI129 (47004935229). Production2f0c182a serves the owner-authorized https://bbtk-web.pages.dev/;91 actual-host focused checks,23 public hashes, native UI visual review, save1/mobile/HM/animation/offline reload passed with zero page errors. Preserve the real Time Maker stage8/level250 Master Ball unique mark through manual capture, party/PC, reload and Heather's non-sale guard; retain explicit ownership across all9 source-backed Kanto Champion conversions. Old untagged saves remain unchanged. See SOURCE-OWNERSHIP-036.md and generated/source-ownership-validation-036.json. No main merge, version bump, tag, new asset or database import; source hashes unchanged. Full original-engine/physical-phone parity remains unclaimed.

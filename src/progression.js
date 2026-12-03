@@ -24,7 +24,7 @@
    if(this.gymBattle)return false;const statuses=member.statuses||{};if(!Object.keys(statuses).length){this.message('Pokémon không có trạng thái bất lợi.');return false;}this.removeItem(id,1);this.clearMemberStatuses(member);this.nativeEffect(25,index===this.active?this.pet:this.player);this.message('Đã chữa trạng thái cho '+this.catalog[member.key].name+'.');return true;
   }
   if(item?.kind==='revive'){
-   if(this.gymBattle||member.hp>0){this.message('Revive dùng cho Pokémon đã xỉu, ngoài trận gym.');return false;}this.removeItem(id,1);member.hp=100;member.recharge={};this.clearMemberStatuses(member);if(index===this.active){this._combatBanks=undefined;this.cooldowns=this.combatBank();this.nativeEffect(25,this.pet);}this.message('Đã hồi sinh '+this.catalog[member.key].name+'.');return true;
+   if(this.gymBattle||member.hp>0){this.message('Revive dùng cho Pokémon đã xỉu, ngoài trận gym.');return false;}this.removeItem(id,1);member.hp=100;this.resetMemberCooldowns(index);this.clearMemberStatuses(member);this.nativeEffect(25,this.player);this.message('Đã hồi sinh '+this.catalog[member.key].name+'.');return true;
   }
   if(item?.kind==='candy'){
    if(this.gymBattle||member.level>=100||member.hp<=0)return false;this.removeItem(id,1);member.level++;member.xp=0;this.nativeEffect(27,this.player);this.message(this.catalog[member.key].name+' lên cấp '+member.level+'!');return true;

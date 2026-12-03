@@ -88,6 +88,7 @@
   this.combatBank();const s=originalSave.call(this);
   s.team=s.team.map((t,i)=>({...t,recharge:Object.fromEntries(Object.entries(this._combatBanks[i]||{}).map(([form,skills])=>[form,Object.fromEntries(Object.entries(skills).map(([k,until])=>[k,Math.max(0,until-this.clock)]).filter(([,left])=>left>0))]))}));return s;
  };
+ W.prototype.resetMemberCooldowns=function(index=this.active){if(!Number.isInteger(index)||!this.team[index])return false;this.combatBank();this.team[index].recharge={};this._combatBanks[index]={};if(index===this.active)this.cooldowns=this.combatBank();return true;};
  W.prototype.healCooldowns=function(){this._combatBanks=this.team.map(()=>({}));this.cooldowns=this.combatBank();};
  const originalHeal=W.prototype.healAt;W.prototype.healAt=function(id){const ok=originalHeal.call(this,id);if(ok)this.healCooldowns();return ok;};
  root.BBTKCombat={profile,norm};if(typeof module!=='undefined')module.exports=root.BBTKCombat;

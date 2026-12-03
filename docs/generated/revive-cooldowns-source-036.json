@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "date": "2026-12-03",
+  "source": "data/actions/scripts/item/revive.lua",
+  "sha256": "8b03823771f6a189fbd0a8389df0919e79f4870d9362c1b7fe1a97b3f9137742",
+  "sourceUnchanged": true,
+  "reproducedBeforeFix": "reserve Revive did not clear cached target banks; active cache rebuild could extend unrelated saved timers",
+  "limits": [
+    "Keep existing KO-only/offline usable-ball rules and healing budget",
+    "No original multiplayer item-slot engine or server controlcd representation claim"
+  ]
+}
