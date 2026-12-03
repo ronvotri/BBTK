@@ -24,7 +24,7 @@ The owner requested consecutive completion work rather than ending after each sm
 | Remaining item | Why it is not silently marked complete |
 | --- | --- |
 | Venom UID55003 / UID1000 placement | Absent in the complete supplied OTBM. UID1000's script also lacks a complete Pokémon reward definition. Existing source logic/evidence remains; no replacement coordinate/reward invented. |
-|24 quest wardrobe pairs | Original XML storage gates exist but no direct numeric unlock writers found in the audited Lua/XML roots. Generic storage/admin commands are not a legitimate mission chain. Keep locked. |
+|18 clan-named +6 other wardrobe pairs | Original XML storage gates exist but no direct numeric unlock writers found in the audited Lua/XML roots. Generic storage/admin commands are not a legitimate mission chain. Keep locked. |
 |City2/Coliseum heal table | City2 is now repaired by an exact source NPC/machine/temple alias; see ONLINE-RECOVERY-036.md. Coliseum still has no source town row and is not given a guessed entitlement. |
 |Source engine | C++ lightview/mapview/day-night/condition/Lua-binding source is absent. GLSL/Lua assets do not establish exact engine timing or four-layer shader semantics. No engine behavior is invented and called original. |
 |Audio | Only eight bot/chat alarm OGG files were found; no combat soundtrack/cry collection. Alarms are not substituted for game audio. |
@@ -42,3 +42,5 @@ All31 original NPC script files are now explicitly accounted for in `generated/n
 ## Explicit source ownership follow-up —2026-12-03
 
 The source Time Maker unique Master Ball mark is now carried through manual KO capture, party/PC and save1; Heather honors the original unique non-sale rule.91 focused actual-host checks include9 Kanto Champion conversions and5 complete-Lua presence oracle cases. Old untagged saves remain untouched; mixed item stacks spend marked charges first as an explicit offline adapter. Full local/CI129/live proof: `SOURCE-OWNERSHIP-036.md`. Online GUID/account and full inventory engine parity are not claimed.
+
+Clan/chest research follow-up: [CLAN-CHEST-RESEARCH-036.md](CLAN-CHEST-RESEARCH-036.md) distinguishes title origin from actual BBTK entitlement, and rejects a public UID3551 Venom script with different rewards. Original gates and missing-placement status remain unchanged.

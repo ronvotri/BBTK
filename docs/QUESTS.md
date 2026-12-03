@@ -5,7 +5,7 @@
 | Oak, Eltie, Shiko Erye and original gym leaders | Playable with offline adaptations. Eltie and Shiko include gated tasks and reward claims. | [Source port](SOURCE-PORT.md), [story browser scenarios](../tests/story-browser.cjs) |
 | Lance, Bruno, Agatha, Lorelei/Captain Jimmy and Athena | Playable in the campaign adapter. Bruno and Agatha run battles through their NPCs because the supplied map lacks the corresponding door placements. Athena has a fixed trainer sequence. | [Campaign runtime](../src/campaign.js), [campaign tests](../tests/content.cjs) |
 | Mapped quest chests | Five of seven registered quest UIDs are placed. Venom UID 55003 and UID 1000 lack a map placement. UID 1000 also lacks a complete Pokémon reward definition. | [Chest inventory and tests](CHESTS-036.md) |
-| Original Helix team and quest outfits | Helix uses an offline lineup. The original team/helper and unlock conditions for 24 quest outfit pairs remain unverified. | [Restoration ledger](RESTORATION-FINISH-036.md) |
+| Original Helix team and quest outfits | Helix uses an offline lineup. The original team/helper and unlock conditions for18 clan-named outfit pairs and6 other costumes remain unverified; these are not proven to follow Bill's17 elemental promotions. | [Restoration ledger](RESTORATION-FINISH-036.md) |
 
 ## Local route verification, 2026-12-03
 

@@ -44,3 +44,7 @@ Local follow-up: compare the actual `D:/3rd bbtk lvl/data/world/poke.otbm` read-
 ## Local source follow-up
 
 Local data/mods scan covers1146 Lua/XML files with setter candidates preserved; no direct numeric setter for the24 quest gates found. Alias/dynamic/engine uncertainty remains, so no new entitlement is granted. See LOCAL-SOURCE-036.md for exact evidence and limitations.
+
+## Clan classification follow-up, 2026-12-03
+
+18 of the24 locked pairs have nine clan-family names (base and advanced); the other6 are separate costumes. This does not certify a playable BBTK clan task chain or a Bill entitlement. See [source and public comparison](CLAN-CHEST-RESEARCH-036.md). The portable audit now emits this classification and distinguishes Bill's17 elemental vocations. Ownership gates are unchanged.

@@ -27,6 +27,25 @@ assert.equal(vendors.size,18);assert.deepEqual([...vendors.keys()].sort((a,b)=>a
 for(const r of rows){const a=appearance.wardrobe.find(v=>v.sourceId===r.sourceId);assert(a);assert.equal(a.female,r.female);assert.equal(a.male,r.male);assert.equal(!!a.free,!r.storage);if(r.storage)assert.equal(a.id,r.storage);const v=vendors.get(r.storage);if(v){assert.equal(a.vendor,v.vendor);assert.equal(a.cost,v.cost);assert.equal(r.male,v.male);assert.equal(r.female,v.female);}else assert(!a.vendor&&a.cost===undefined,'No invented shop '+r.sourceId);}
 const pending=rows.filter(r=>r.storage&&!vendors.has(r.storage)),ids=new Set(pending.map(r=>r.storage)),lookIds=new Set(pending.flatMap(r=>[r.male,r.female]));
 assert.deepEqual([...ids],[...Array.from({length:23},(_,i)=>110+i),137]);
+// Classify source names without inventing a Bill/vocation-to-outfit award.
+const clanFamilies=['Seavell','Naturia','Orebound','Raibolt','Psycraft','Wingeon','Malefic','Gardestrike','Volcanic'];
+const clanPairs=clanFamilies.map((name,i)=>{
+ const base=111+i*2,advanced=base+1,entries=[base,advanced].map(storage=>pending.find(r=>r.storage===storage));
+ assert(entries.every(Boolean),'Both source clan gates exist: '+name);
+ const xmlBlocks=entries.map(r=>xml.match(new RegExp('<outfit\\s+id="'+r.sourceId+'"[\\s\\S]*?<\\/outfit>'))?.[0]||'');
+ // Original source spells the advanced Seavell title "Sealvell".
+ assert(xmlBlocks.every(block=>new RegExp(name==='Seavell'?'Sea(?:l)?vell':name).test(block)),name+' source title');
+ return {name,storages:[base,advanced],sourceIds:entries.map(r=>r.sourceId),awardRoute:'UNVERIFIED',classification:'CLAN_NAMED_PAIR_NOT_PROVEN_BBTK_TASK'};
+});
+assert.equal(clanPairs.length*2,18);
+const otherPending=pending.filter(r=>!clanPairs.some(c=>c.storages.includes(r.storage))).map(r=>r.storage);
+assert.deepEqual(otherPending,[110,129,130,131,132,137]);
+const billSource=rawSources.get('data/npc/scripts/bill.lua');
+const billPromotions=[...billSource.matchAll(/\['([^']+)'\]\s*=\s*(\d+)/g)].map(m=>({type:m[1],vocation:Number(m[2])}));
+assert.equal(new Set(billPromotions.map(p=>p.vocation)).size,17);
+assert(billSource.includes('doPlayerSetVocation(cid, promotion[msg])'));
+assert(billSource.includes('doPlayerSetStorageValue(cid, 60001, promotion[msg])'));
+const wardrobeClassification={clanNamedPairs:clanPairs,otherPendingStorages:otherPending,bill:{promotionTypes:billPromotions,distinctVocations:17,directOutfitOrGateGrantFound:false,scope:'No grant found in this actual Bill script; not proof about unavailable engine callbacks.'},scope:'Names and XML gates only. External clan rank systems are not an entitlement for BBTK.'};
 const literalStorage=[],literalOutfit=[],dynamic=[],extra=[];
 function scan(p,s){
  const re=/\b(doPlayerSetStorageValue|setPlayerStorageValue|doCreatureSetStorage|setCreatureStorage|doPlayerAddStorageValue|addPlayerStorageValue|doPlayerAddOutfit|doPlayerAddAddons)\s*\(\s*([^,\n]+)\s*,\s*([^,\n)]+)/gi;
@@ -40,6 +59,6 @@ function scan(p,s){
 for(const [p,s] of rawSources)if(p.endsWith('.lua'))scan(p,s);
 for(const [p,s] of Object.entries(content.scripts))if(!rawSources.has('data/'+p)&&typeof s==='string'){extra.push(p);scan('packed:'+p,s);}
 const shiko=rawSources.get('data/npc/scripts/shiko.lua');assert(/getPlayerStorageValue\(cid,\s*50010\)\s*==\s*7[\s\S]*?doPlayerSetStorageValue\(cid,\s*102,\s*1\)[\s\S]*?doPlayerSetStorageValue\(cid,\s*60001,\s*19\)[\s\S]*?doPlayerSetStorageValue\(cid,\s*50010,\s*8\)/.test(shiko),'Shiko source reward');
-const audit={scope:'Lexical candidates only; no arbitrary execution, no proof of absence outside archive or indirect helpers.',counts:{originalLua:Object.keys(lib).filter(p=>p.endsWith('.lua')).length,spellLua:Object.keys(spells).filter(p=>p.endsWith('.lua')).length,additionalPackedScripts:extra.length,pairs:rows.length,free:2,sold:vendors.size,unverified:pending.length},pending:pending.map(r=>({...r,status:'UNVERIFIED_AWARD_ROUTE',storageCandidates:literalStorage.filter(x=>Number(x.argument)===r.storage),lookCandidates:literalOutfit.filter(x=>[r.male,r.female].includes(Number(x.argument)))})),literalStorage,literalOutfit,dynamic,extra,shiko:{storage:102,stage:7,nextStage:8,rankStorage:60001,rank:19,source:'data/npc/scripts/shiko.lua'}};
+const audit={wardrobeClassification,scope:'Lexical candidates only; no arbitrary execution, no proof of absence outside archive or indirect helpers.',counts:{originalLua:Object.keys(lib).filter(p=>p.endsWith('.lua')).length,spellLua:Object.keys(spells).filter(p=>p.endsWith('.lua')).length,additionalPackedScripts:extra.length,pairs:rows.length,free:2,sold:vendors.size,unverified:pending.length},pending:pending.map(r=>({...r,status:'UNVERIFIED_AWARD_ROUTE',storageCandidates:literalStorage.filter(x=>Number(x.argument)===r.storage),lookCandidates:literalOutfit.filter(x=>[r.male,r.female].includes(Number(x.argument)))})),literalStorage,literalOutfit,dynamic,extra,shiko:{storage:102,stage:7,nextStage:8,rankStorage:60001,rank:19,source:'data/npc/scripts/shiko.lua'}};
 fs.mkdirSync(path.join(root,'test-results'),{recursive:true});fs.writeFileSync(path.join(root,'test-results/wardrobe-unlock-audit.json'),JSON.stringify(audit,null,2)+'\n');
-console.log('WARDROBE SOURCE AUDIT: '+JSON.stringify(audit.counts)+'; direct storage candidates '+literalStorage.length+', direct look candidates '+literalOutfit.length+', dynamic candidates '+dynamic.length+'; 24 award routes remain uncertified, not granted.');
+console.log('WARDROBE SOURCE AUDIT: '+JSON.stringify(audit.counts)+'; direct storage candidates '+literalStorage.length+', direct look candidates '+literalOutfit.length+', dynamic candidates '+dynamic.length+'; 18 clan-named pairs and6 other gates; all24 award routes remain uncertified, not granted.');
