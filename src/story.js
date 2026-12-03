@@ -62,9 +62,26 @@
    const count=1+Math.floor(Math.random()*Math.max(1,Number(drop.countmax||target.level||5)));this.addItem(drop.id,count,'Nhặt được');
   }
   const stage=Number(this.storageValue(50010)),goals=this.shikoHuntGoals();
-  if(goals){const counts=state.huntCounts||(state.huntCounts={});counts[target.name]=(counts[target.name]||0)+1;if(Object.entries(goals).every(([k,v])=>(counts[k]||0)>=v)){state.storage[50010]=stage+1;this.message('Đã đủ mục tiêu săn bắt. Trở về gặp Shiko Erye.');}}
+  if(goals&&Object.hasOwn(goals,target.name)){
+   const counts=state.huntCounts||(state.huntCounts={}),goal=goals[target.name];
+   counts[target.name]=Math.min(goal,Math.max(0,Number(counts[target.name])||0)+1);
+   if(Object.entries(goals).every(([name,required])=>(counts[name]||0)>=required)){
+    state.storage[50010]=stage+1;this.message('Đã hạ đủ Pokémon. Trở về gặp Shiko Erye.');
+   }
+  }
  };
- W.prototype.tick=function(ms){const before={...this.player};tick.call(this,ms);if(this._nextGym){this._nextGym=false;this.nextGymOpponent();}if(this.gymBattle&&(this.distance(this.player,this.gymBattle.origin)>12||this.player.z!==before.z)){for(const w of this.wild)if(w.gym){w.alive=false;w.respawn=Infinity;}this.gymBattle=null;this.storyState().storage[40006]=-1;this.message('Trận đấu đã kết thúc vì rời đấu trường.');}};
+ W.prototype.tick=function(ms){
+  tick.call(this,ms);
+  const battle=this.gymBattle;
+  if(battle&&battle.index<battle.team.length&&this.distance(this.player,battle.origin)>12){
+   for(const w of this.wild)if(w.gym){w.alive=false;w.respawn=Infinity;}
+   this.gymBattle=null;
+   this.storyState().storage[40006]=-1;
+   if(this.target?.gym)this.cancelTarget();
+   this.message('Trận đấu đã kết thúc vì rời đấu trường.');
+  }
+  if(this._nextGym){this._nextGym=false;this.nextGymOpponent();}
+ };
  function fromLua(L,index,depth=0){
   const lua=root.fengari.lua,t=lua.lua_type(L,index);if(t===lua.LUA_TNIL)return null;
   if(t===lua.LUA_TBOOLEAN)return lua.lua_toboolean(L,index);if(t===lua.LUA_TNUMBER)return lua.lua_tonumber(L,index);

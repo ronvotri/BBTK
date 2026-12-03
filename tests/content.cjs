@@ -975,8 +975,11 @@ const out=path.resolve(__dirname,'../dist'),ctx={};vm.createContext(ctx);vm.runI
  assert.equal(w.storageValue(50004),3);assert.equal(w.storyState().trainerXp,lanceXp+100000);
  assert(!w.campaignAction(npc.id,'lance-reward'));assert.equal(w.storyState().trainerXp,lanceXp+100000);
  npc=await go('Bruno');
+ const brunoGuide=()=>BBTKCampaign.objectives(w).find(quest=>quest.key==='bruno');
+ assert.equal(brunoGuide().npc,null);
  assert(!w.campaignAction(npc.id,'bruno-start'));
- w.givePokemon('onix',30);
+ w.storyState().box.push({key:'onix',level:30,hp:100,xp:0});
+ assert.equal(brunoGuide().npc.id,npc.id,'The guide and battle gate both accept an Onix in PC');
  assert(w.campaignAction(npc.id,'bruno-start'));
  assert(w.campaignAction(npc.id,'bruno-battle'));
  w.damage(w.target,999);w.tick(1);
@@ -993,6 +996,8 @@ const out=path.resolve(__dirname,'../dist'),ctx={};vm.createContext(ctx);vm.runI
  assert(w.campaignAction(npc.id,'lorelei-start'));assert.equal(w.storageValue(50013),0);
  npc=await go('Captain Jimmy');
  assert(w.campaignAction(npc.id,'jimmy-start'));
+ assert.match(w.campaignOffer(npc.id).text,/rương trên tàu đắm/);
+ assert(!w.campaignAction(npc.id,'jimmy-report'));
  await D.world.around(1316,911,10);
  Object.assign(w.player,{x:1316,y:912,z:10});
  const ship=w.mapActionAt(1316,911,10);
@@ -1001,6 +1006,7 @@ const out=path.resolve(__dirname,'../dist'),ctx={};vm.createContext(ctx);vm.runI
  w=new World(D,JSON.parse(JSON.stringify(w.save())));
  assert.equal(w.storageValue(50013),2);
  npc=await go('Captain Jimmy');assert(w.campaignAction(npc.id,'jimmy-report'));
+ assert.match(w.campaignOffer(npc.id).text,/về gặp Lorelei để nhận đồ lặn/);
  npc=await go('Lorelei');
  const loreleiXp=w.storyState().trainerXp;
  assert(w.campaignAction(npc.id,'lorelei-reward'));assert.equal(w.storageValue(50013),4);
@@ -1015,6 +1021,12 @@ const out=path.resolve(__dirname,'../dist'),ctx={};vm.createContext(ctx);vm.runI
  assert(w.campaignAction(npc.id,'tower-battle'));
  w.damage(w.target,999);
  const partial=JSON.parse(JSON.stringify(w.save()));
+ const enemiesBeforeExit=w.wild.length;
+ w.player.z++;
+ w.tick(1);
+ assert(!w.gymBattle&&!w.target?.gym);
+ assert(!w.wild.slice(enemiesBeforeExit).some(enemy=>enemy.gym),'Leaving between opponents must not spawn the next wave on another floor');
+ assert.equal(w.storageValue(50012),1);
  w=new World(D,partial);
  assert.equal(w.storageValue(50012),1,'Reloading a partial fight keeps Nicholas as the opponent');
  for(const [index,[name,team]]of BBTKCampaign.tower.entries()){
@@ -1063,6 +1075,17 @@ const out=path.resolve(__dirname,'../dist'),ctx={};vm.createContext(ctx);vm.runI
  assert(w.campaignAction(npc.id,'agatha-reward'));assert.equal(w.itemCount(2361),stones+1);
  assert.equal(w.storyState().trainerXp,agathaXp+250000);
  assert.equal(w.storageValue(51000),1);assert(!w.campaignAction(npc.id,'agatha-reward'));
+ const hunt=fixture();
+ hunt.storyState().storage[50010]=3;
+ hunt.storyState().huntCounts={charizard:60,venusaur:44,blastoise:30};
+ for(const name of ['rattata','charizard','venusaur']){
+  const enemy=hunt.spawnLocal(name,20,{x:12,y:11,z:7},{peaceful:true});
+  assert(enemy);
+  hunt.damage(enemy,999);
+  if(name!=='venusaur')assert.equal(hunt.storageValue(50010),3);
+ }
+ assert.deepEqual(hunt.storyState().huntCounts,{charizard:60,venusaur:45,blastoise:30});
+ assert.equal(hunt.storageValue(50010),4);
  // Reversible furniture, metadata/save and home restrictions.
  await D.world.around(1004,1015,7);let placement=null;
  for(let y=1010;y<=1020&&!placement;y++)for(let x=999;x<=1009&&!placement;x++){const p={x,y,z:7};if(!w.canWalk(x,y,7)||w.occupiedNpc(x,y,7)||D.world.pack.transitions[key(x,y,7)]||content.mapItems[key(x,y,7)])continue;const standing=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>({x:x+dx,y:y+dy,z:7})).find(q=>w.canWalk(q.x,q.y,7)&&!w.occupiedNpc(q.x,q.y,7));if(standing)placement={p,standing};}

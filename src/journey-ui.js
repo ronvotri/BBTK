@@ -69,7 +69,8 @@ function renderQuestDetail(entry,stage){
 }
 function renderJourney(){
   const quests=BBTKCampaign.objectives(world),survey=quests[0];
-  const current=survey.status!=='done'?survey:quests.find(quest=>quest.status==='active')||quests.find(quest=>quest.status==='new');
+  const pinned=quests.find(quest=>quest.key===world.storyState().trackedQuest&&quest.status!=='done');
+  const current=pinned||(survey.status!=='done'?survey:quests.find(quest=>quest.status==='active')||quests.find(quest=>quest.status==='new'));
   const tracker=$('questTracker');
   if(tracker.dataset.quest!==current?.key){tracker.open=false;tracker.dataset.quest=current?.key||'';}
   tracker.hidden=!current;
@@ -84,7 +85,7 @@ function renderJourney(){
       list.replaceChildren(...quests.map(quest=>{
         const entry=document.createElement('details');
         entry.className='questEntry';entry.dataset.quest=quest.key;
-        entry.innerHTML='<summary><span class="questEntryTitle"></span><small class="questEntryStatus"></small></summary><div class="questDetails"><p class="questProgress"></p><p class="questLocation"></p><button class="questNavigate" hidden></button></div>';
+        entry.innerHTML='<summary><span class="questEntryTitle"></span><small class="questEntryStatus"></small></summary><div class="questDetails"><p class="questProgress"></p><p class="questLocation"></p><button class="questNavigate" hidden></button> <button class="questTrack" hidden></button></div>';
         entry.addEventListener('toggle',()=>{if(entry.open)renderJourney();});
         return entry;
       }));
@@ -95,7 +96,19 @@ function renderJourney(){
       entry.querySelector('.questEntryStatus').textContent=tracked?'Đang theo dõi':{new:'Chưa nhận',active:'Đang làm',done:'Hoàn thành'}[quest.status];
       if(tracked)summary.setAttribute('aria-current','true');
       else summary.removeAttribute('aria-current');
-      if(entry.open)renderQuestDetail(entry,quest);
+      if(entry.open){
+        renderQuestDetail(entry,quest);
+        const button=entry.querySelector('.questTrack');
+        button.hidden=quest.status==='done'||(tracked&&pinned!==quest);
+        button.textContent=pinned===quest?'Theo dõi tự động':'Theo dõi nhiệm vụ này';
+        button.onclick=()=>{
+          const state=world.storyState();
+          if(state.trackedQuest===quest.key)delete state.trackedQuest;
+          else state.trackedQuest=quest.key;
+          save();
+          renderJourney();
+        };
+      }
     }
   }
   const npc=world.nearestNpc();$('interactPrompt').hidden=!npc;$('interactPrompt').textContent=npc?(innerWidth<=900?'Nói chuyện với ':'E · Nói chuyện với ')+npc.name:'';

@@ -11,13 +11,19 @@
 
 The Nhiệm vụ shortcut next to Túi đồ lists all eight tracked story quests, including completed chapters. The separate translucent line on the game screen shows the current chapter. Tap its title to show the next action. The suggested order is Oak → Eltie → Shiko → Lance → Bruno → Agatha → Lorelei → Athena. After Oak, the guide picks up an in-progress chapter before suggesting a new one. This is guidance and never blocks independent quest play.
 
+Players can select a quest from the list to show on the HUD. That selection persists in save v1. Select automatic tracking from the same quest to resume the suggested order. Completing the selected quest also returns the HUD to that order.
+
 The guide reads existing save v1 progress. Agatha displays the defeat count and sends the player back for the reward at completion. Lorelei's chain points to Captain Jimmy, the ship chest or Lorelei by stage. If the target cannot be reached by the current same-floor NPC navigation, the map can show its location without exposing unexplored terrain. A chest marker never interacts with the object. [Mobile browser tests](../tests/quest-guide-browser.cjs)
+
+Eltie shows the number of Pokédex entries still needed. Shiko shows total and per-species progress during hunts and counts only targets required in the current hunt. Bruno's guide checks the same party-or-PC Onix requirement as the NPC.
 
 Lance checks the Dragonite Pokédex requirement before updating quest state. A full Crystal Stone stack leaves the Charizard Heart and reward claim available. The NPC dialogue explains the refusal, and a successful retry grants the item and trainer XP once.
 
 Athena's tower records each trainer victory on the last knockout, before the next game tick. Saves from an unfinished trainer battle restart the same trainer. The tracker shows completed trainers out of six. Athena places the level 20 Tyrogue in the PC when the party is full and confirms the destination in her dialogue.
 
 Lorelei confirms the dive unlock and 80,000 trainer EXP in her dialogue. Dive and surface hold the movement lock while the destination loads, then validate the terrain and complete in one transition. Failed loads and blocked terrain preserve the current position and travel mode.
+
+Captain Jimmy's dialogue follows the current ship quest stage after accepting, reporting and unlocking Dive. Leaving a trainer battle between opponents cancels the remaining lineup before the game can spawn the next Pokémon outside the arena.
 
 ## Workflow for quest changes
 

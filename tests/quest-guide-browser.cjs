@@ -51,6 +51,17 @@ const {pathToFileURL}=require('node:url');
   assert.match(await lorelei.locator('.questProgress').textContent(),/Gặp Lorelei/);
   assert.match(await list.locator('details[data-quest="oak"] summary').textContent(),/Hoàn thành/);
   assert.match(await list.locator('summary[aria-current="true"]').textContent(),/Giải cứu Dark Abra/);
+  await lorelei.getByRole('button',{name:'Theo dõi nhiệm vụ này',exact:true}).tap();
+  assert.match(await list.locator('summary[aria-current="true"]').textContent(),/Con tàu mất tích/);
+  await page.locator('#closeMenu').tap();
+  assert.equal(await trackerLine.textContent(),'Gặp Lorelei');
+  await page.evaluate(()=>{
+   world=new BBTKCore.World(D,JSON.parse(localStorage.getItem(STORAGE)));
+   renderJourney();
+  });
+  assert.equal(await trackerLine.textContent(),'Gặp Lorelei');
+  await icon.tap();
+  await lorelei.getByRole('button',{name:'Theo dõi tự động',exact:true}).tap();
   await page.locator('#closeMenu').tap();
   assert.equal(await trackerLine.textContent(),'Dark Abra · 37/100');
 
@@ -77,6 +88,7 @@ const {pathToFileURL}=require('node:url');
   });
   await trackerLine.tap();
   assert.match(await tracker.locator('.questProgress').textContent(),/Gặp Captain Jimmy/);
+  await page.evaluate(()=>{world.story.trackedQuest='lorelei';});
   await page.evaluate(()=>{world.story.storage[50013]=1;renderJourney();});
   assert.match(await tracker.locator('.questProgress').textContent(),/rương trên tàu đắm/);
   await tracker.getByRole('button',{name:'Xem vị trí',exact:true}).tap();
@@ -92,16 +104,18 @@ const {pathToFileURL}=require('node:url');
    world.story.storage[50013]=2;const jimmy=read();
    world.story.storage[50013]=3;const lorelei=read();
    Object.assign(world.story.storage,{50005:5,50010:8,50004:3,50007:3,50013:4,50012:4});
-   const tower=BBTKCampaign.objectives(world).find(quest=>quest.key==='athena').text;
+   const tower=read(),fallback=$('questTracker').querySelector('summary').textContent;
    world.story.storage[50012]=8;read();
-   return {jimmy,lorelei,tower};
+   return {jimmy,lorelei,tower,fallback};
   });
   assert.match(remaining.jimmy,/Báo cho Captain Jimmy/);
   assert.match(remaining.lorelei,/Báo lại Lorelei/);
   assert.match(remaining.tower,/Anthony/);
+  assert.equal(remaining.fallback,'Tháp võ sĩ · 3/6');
   assert(await tracker.isHidden());
   await icon.tap();
   assert.equal(await list.getByText('Hoàn thành',{exact:true}).count(),8);
+  assert(await lorelei.locator('.questTrack').isHidden());
   await page.locator('#closeMenu').tap();
 
   await page.evaluate(async()=>{

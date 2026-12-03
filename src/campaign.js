@@ -3,6 +3,7 @@
  const W=root.BBTKCore.World;
  const darkAbraGoal=100;
  const darkAbraDefeated=world=>Math.min(darkAbraGoal,Math.max(0,Math.floor(Number(world.storageValue(50009))||0)));
+ const ownsOnix=world=>[...world.team,...world.storyState().box].some(member=>member.key==='onix'||world.catalog[member.key]?.dexBase==='onix');
  const itemRewards={
   'lance-reward':{item:2285,xp:100000,stage:50004,required:2353},
   'bruno-reward':{item:2142,xp:50000,stage:50007},
@@ -39,13 +40,17 @@
     const missing=eltieDex[stage]?.filter(key=>!world.dexUnlocked(key));
     return visit(stage<1?'Gặp Eltie để nhận nhiệm vụ nghiên cứu.':missing?.length
      ?'Hạ các Pokémon sau để mở Pokédex: '+missing.map(key=>world.catalog[key].name).join(', ')+'.'
-     :'Báo lại kết quả Pokédex cho Eltie.',missing?.length?null:npc);
+     :'Báo lại kết quả Pokédex cho Eltie.',missing?.length?null:npc,
+     missing?.length?'Eltie · Còn '+missing.length+' mục Pokédex':undefined);
    }
    case 'shiko': {
     const goals=world.shikoHuntGoals();
     if(goals){
      const counts=world.storyState().huntCounts;
-     return visit(Object.entries(goals).map(([key,goal])=>world.catalog[key].name+' '+Math.min(goal,Number(counts?.[key])||0)+'/'+goal).join(' · '),null);
+     const entries=Object.entries(goals);
+     const progress=entries.map(([key,goal])=>Math.min(goal,Math.max(0,Number(counts?.[key])||0)));
+     return visit('Hạ Pokémon hoang dã: '+entries.map(([key,goal],i)=>world.catalog[key].name+' '+progress[i]+'/'+goal).join(' · '),null,
+      'Shiko · '+progress.reduce((sum,count)=>sum+count,0)+'/'+entries.reduce((sum,[,goal])=>sum+goal,0));
     }
     if(stage===1){
      const lava=Math.min(20,world.itemCount(8867)),fire=Math.min(500,world.itemCount(8866));
@@ -58,7 +63,8 @@
     if(stage<1&&!world.dexUnlocked('dragonite'))return visit('Hạ Dragonite để mở Pokédex, rồi gặp Lance.',null);
     return visit(stage===2?'Giao Trái tim Charizard cho Lance.':'Gặp Lance để nhận nhiệm vụ.');
    case 'bruno':
-    return visit(stage===2?'Quay lại Bruno để nhận thưởng.':stage===1?'Thách đấu Crystal Onix tại Bruno.':'Sở hữu Onix rồi gặp Bruno để nhận thử thách.');
+    if(stage<1&&!ownsOnix(world))return visit('Bắt Onix rồi gặp Bruno. Onix trong đội hoặc trong PC đều được.',null,'Bắt Onix');
+    return visit(stage===2?'Quay lại Bruno để nhận thưởng.':stage===1?'Thách đấu Crystal Onix tại Bruno.':'Gặp Bruno để nhận thử thách.');
    case 'agatha':
     if(stage===1){
      const progress=darkAbraDefeated(world)+'/'+darkAbraGoal;
@@ -121,7 +127,16 @@
   if(npc.name==='Bruno')return v(50007)<1?offer('Đã bắt được Onix? Hãy nhận thử thách và đánh bại Crystal Onix tại đây.','bruno-start','Nhận thử thách'):v(50007)===2?offer('Nhận Iron Stone và 50.000 EXP sau khi đánh bại Crystal Onix.','bruno-reward','Nhận thưởng'):v(50007)===1?offer('Sẵn sàng đối đầu Crystal Onix cấp 60?','bruno-battle','Thách đấu'):offer('Bạn đã vượt thử thách Crystal Onix.');
   if(npc.name==='Agatha')return v(50008)<1?offer('Có một trăm Abra bị bóng tối khống chế. Thách đấu tại đây để thanh tẩy chúng, tối đa ba đối thủ mỗi lượt.','agatha-start','Nhận nhiệm vụ'):v(50008)===2?offer('Nhận Boost Stone và 250.000 EXP.','agatha-reward','Nhận thưởng'):v(50008)===1?offer('Dark Abra đã đánh bại: '+darkAbraDefeated(this)+'/100.','agatha-battle','Thanh tẩy Dark Abra'):offer('Abra đã được giải thoát.');
   if(npc.name==='Lorelei')return v(50013)<0?offer('Hãy chuyển tin cho Captain Jimmy và tìm con tàu mất tích.','lorelei-start','Nhận nhiệm vụ'):v(50013)===3?offer('Bạn đã tìm thấy tàu. Nhận đồ lặn và 80.000 EXP; dùng Other trên mặt nước để lặn.','lorelei-reward','Nhận đồ lặn'):offer(v(50013)>=4?'Bạn đã có thể lặn tại nơi có địa hình dưới nước.':'Hãy nói chuyện với Captain Jimmy ở bến tàu.');
-  if(npc.name==='Captain Jimmy')return v(50013)===0?offer('Tìm chiếc rương trên tàu chìm trong vùng hang phía đông.','jimmy-start','Đi tìm tàu'):v(50013)===2?offer('Cảm ơn bạn đã tìm được tàu! Hãy báo tin cho Lorelei.','jimmy-report','Báo cáo'):offer('Nhận nhiệm vụ từ Lorelei, rồi đến gặp tôi.');
+  if(npc.name==='Captain Jimmy'){
+   switch(v(50013)){
+    case 0:return offer('Tìm chiếc rương trên tàu chìm trong vùng hang phía đông.','jimmy-start','Đi tìm tàu');
+    case 1:return offer('Khi tìm được rương trên tàu đắm trong vùng hang phía đông, hãy về báo cho tôi.');
+    case 2:return offer('Cảm ơn bạn đã tìm được tàu! Hãy báo tin cho Lorelei.','jimmy-report','Báo cáo');
+    case 3:return offer('Tôi đã nghe báo cáo. Hãy về gặp Lorelei để nhận đồ lặn.');
+    case 4:return offer('Lorelei đã giao đồ lặn cho bạn. Chúc bạn khám phá đáy biển an toàn!');
+    default:return offer('Nhận nhiệm vụ từ Lorelei, rồi đến gặp tôi.');
+   }
+  }
   if(npc.name==='Athena')return v(50012)<1?offer('Vượt sáu huấn luyện viên theo thứ tự Nicholas, Aaron, Giant, Anthony, Kiyo và Chuck Norris.','athena-start','Nhận thử thách'):v(50012)===7?offer('Bạn đã vượt tháp võ sĩ. Nhận Tyrogue làm bạn đồng hành.','athena-reward','Nhận Tyrogue'):offer(v(50012)>=8?'Bạn đã hoàn thành tháp võ sĩ.':'Huấn luyện viên tiếp theo: '+(tower[Math.max(0,v(50012)-1)]?.[0]||'Nicholas'));
   if(npc.towerIndex!==undefined)return v(50012)===npc.towerIndex+1?offer('Thử thách '+npc.name+' · đội '+tower[npc.towerIndex][1].map(([k,l])=>this.catalog[k].name+' '+l).join(', '),'tower-battle','Thách đấu'):offer('Hoàn thành thử thách trước theo thứ tự Athena đã giao.');
   return offer('Chúc bạn có một chuyến phiêu lưu tốt đẹp.');
@@ -133,7 +148,7 @@
    if(!this.dexUnlocked('dragonite'))return fail('Cần hạ Dragonite để mở dữ liệu Pokédex.');
    storage[51000]=0;storage[50004]=1;
   }
-  else if(action==='bruno-start'){if(![...this.team,...s.box].some(m=>this.catalog[m.key]?.dexBase==='onix'||m.key==='onix'))return fail('Cần sở hữu Onix để nhận thử thách.');storage[50007]=1;}
+  else if(action==='bruno-start'){if(!ownsOnix(this))return fail('Cần có Onix trong đội hoặc PC để nhận thử thách.');storage[50007]=1;}
   else if(Object.hasOwn(itemRewards,action)){
    const {item,xp,stage,required}=itemRewards[action];
    if(required&&!this.itemCount(required))return fail('Chưa có trái tim Charizard.');

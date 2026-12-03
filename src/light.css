@@ -59,4 +59,4 @@ body.map-open #questTracker,body.menu-open #questTracker{visibility:hidden}
 .questDetails{padding:0 12px 10px;color:#383838;font-size:12px;line-height:1.5}
 .questDetails p{margin:0;padding:4px 0}
 .questLocation:empty{display:none}
-.questNavigate{min-height:40px;margin-top:4px}
+.questNavigate,.questTrack{min-height:40px;margin-top:4px}
