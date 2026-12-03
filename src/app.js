@@ -137,9 +137,6 @@ function renderUI(){
   $('playerInfo').textContent=`HP ${Math.round(world.player.hp)}% · ${world.balls} Pokéball · ${world.coins} xu`;
   $('coords').textContent=`BBTK · ${world.player.x}, ${world.player.y} · Tầng ${world.player.z}${world.tile()?.safe?' · Khu an toàn':''}`;
   const t=world.target;$('target').innerHTML=t&&(t.alive||world.isCatchable(t))?`<span style="color:#91afc9;font-size:11px">MỤC TIÊU</span><div style="margin-top:6px">${escape(world.catalog[t.name].name)} · ${world.isCatchable(t)?'Đã xỉu · dùng Pokéball':world.hpPercent(t)+'% HP'}</div><div class="hp"><i style="width:${world.hpPercent(t)}%;background:#cf8878"></i></div>`:'<span style="color:#9ab0c6">Tab hoặc bấm vào Pokémon hoang dã để chọn mục tiêu.</span>';
-  $('log').innerHTML=world.events.slice(-4).map(s=>`<div>${escape(s)}</div>`).join('');
-  const near=world.wild.filter(w=>w.alive&&w.z===world.player.z&&!D.tiles[BBTKCore.key(w.x,w.y,w.z)]?.safe).sort((a,b)=>world.distance(world.player,a)-world.distance(world.player,b))[0];
-  $('objective').textContent=world.wins?`Đã thắng ${world.wins} trận · Đã xem ${world.seen.size} loài.`:near?`Pokémon hoang dã gần nhất: ${world.catalog[near.name].name}, cách ${world.distance(world.player,near)} ô (${near.x}, ${near.y}).`:'Khám phá bản đồ và mở Pokédex bằng P.';
   renderJourney();
   renderTouchControls();
   renderCompactHUD();
@@ -231,9 +228,8 @@ $('saveFile').onchange=async e=>{
   const file=e.target.files[0];if(!file)return;
   try{const value=JSON.parse(await file.text());if(value.version!==1||!Array.isArray(value.team))throw Error('invalid');armedBallSlot=null;cancelServiceNavigation();closeServiceWindows();closeNpc();pendingTalk=null;pendingPc=null;paused=true;keys.clear();resetTouch();await BBTKWorld.prepare(D,WORLD_PACK_GZIP,value.player);world=new BBTKCore.World(D,value);motion.clear();skillSignature='';teamSignature='';save();renderUI();world.message('Đã nạp bản lưu.');}catch{world.message('File lưu không hợp lệ.');}finally{syncOverlayPause();}e.target.value='';
 };
-$('helpButton').onclick=()=>{world.message('Bấm E cạnh NPC. Oak giao nhiệm vụ, Delia hồi phục, Mark bán Pokéball. Bấm các nút trong nhật ký để dẫn đường.');renderUI();};
-$('objective').style.cursor='pointer';$('objective').title='Bấm để tìm đường tới vùng có Pokémon hoang dã.';
-$('objective').onclick=()=>{
+$('helpButton').onclick=()=>{world.message('Bấm E cạnh NPC. Oak giao nhiệm vụ, Delia hồi phục, Mark bán Pokéball. Mở Nhiệm vụ để xem bước cốt truyện tiếp theo.');renderUI();};
+function navigateQuestWild(){
   pendingTalk=null;
   const choices=world.wild.filter(w=>w.alive&&w.z===world.player.z&&!D.tiles[BBTKCore.key(w.x,w.y,w.z)]?.safe).sort((a,b)=>world.distance(world.player,a)-world.distance(world.player,b)).slice(0,12);
   let best=null;
@@ -243,7 +239,7 @@ $('objective').onclick=()=>{
   }
   if(best){world.path=best.path;world.selectTarget(best.target.id);world.message('Đang đi tới vùng có '+world.catalog[best.target.name].name+'. WASD để dừng tự đi.');}
   else world.message('Không tìm được đường tới Pokémon gần đây.');renderUI();
-};
+}
 const sheetPromises=[];
 for(const [id,item]of Object.entries(D.itemCatalog||{}))if(item.kind==='ball')sheetPromises.push(new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{spriteImages['ball:'+id]=im;resolve();};im.onerror=reject;im.src=item.src;}));
 for(const [key,meta]of Object.entries(D.catchEffects||{}))sheetPromises.push(new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{spriteImages['capture:'+key]=im;resolve();};im.onerror=reject;im.src=meta.src;}));

@@ -22,7 +22,7 @@ function openNpc(id){
       else{
         paragraph(`Tiến độ: đánh bại ${progress.wins}/2 Pokémon sau khi nhận nhiệm vụ; đội có ${world.team.length}/2 Pokémon cần thiết.`);
         paragraph('Ra vùng cỏ, chọn mục tiêu bằng Tab rồi dùng chiêu. Khi Pokémon đã xỉu và nằm trên đất, gán Pokéball vào ô nhanh rồi dùng lên Pokémon. Delia có thể hồi phục đội cho cháu, Mark bán thêm Pokéball.');
-        action('Đi tới vùng hoang dã',()=>{closeNpc();$('objective').click();},false,false);
+        action('Đi tới vùng hoang dã',()=>{closeNpc();navigateQuestWild();},false,false);
       }
     }else{paragraph('Cảm ơn cháu đã hoàn thành chuyến khảo sát. Hãy tiếp tục khám phá và bổ sung những người bạn mới vào đội!');paragraph('Nhiệm vụ mở đầu đã hoàn thành. Phần cốt truyện tiếp theo sẽ được bổ sung trong bản sau.');}
   }else if(npc.role==='heal'){
@@ -39,22 +39,44 @@ function openNpc(id){
 }
 function navigateNpc(id){
   closeMobileMenu();closeNpc();if($('dex').open)closeDex();
-  const npc=world.npcs.find(n=>n.id===id);if(!npc)return;
+  const npc=world.npcs.find(n=>n.id===id);if(!npc)return false;
   world.cancelTarget();
-  if(world.canTalk(id)){openNpc(id);return;}
+  if(world.canTalk(id))return openNpc(id);
   const path=world.findPathFrom(world.player,npc.x,npc.y,npc.z,50000,(x,y)=>Math.max(Math.abs(x-npc.x),Math.abs(y-npc.y))<=1&&world.lineOfSight({x,y,z:npc.z},npc));
   if(path.length){world.path=path;pendingTalk=id;world.message('Đang đi tới '+npc.name+'. WASD để hủy tự đi.');}
   else{pendingTalk=null;world.message('Chưa tìm được đường tới '+npc.name+'.');}
   renderUI();
+  return path.length>0;
 }
 function finishTownNavigation(){
   if(pendingTalk&&!world.path.length){const id=pendingTalk;pendingTalk=null;if(world.canTalk(id))openNpc(id);else world.message('Đường đi bị cản. Hãy thử dẫn đường lại.');}
 }
 function renderJourney(){
   const progress=world.questProgress(),state=world.quest.state;
-  $('questTitle').textContent=state==='claimed'?'Khảo sát đã hoàn thành':'Chuyến khảo sát đầu tiên';
-  $('questProgress').textContent=state==='new'?'Gặp Giáo sư Oak trong phòng thí nghiệm để nhận nhiệm vụ.':state==='claimed'?'Đã nhận thưởng. Bạn có thể tiếp tục khám phá tự do.':`Đánh bại: ${progress.wins}/2 · Đội Pokémon: ${Math.min(2,world.team.length)}/2${progress.ready?' · Đã đủ điều kiện!':''}`;
-  $('questNavigate').textContent=state==='new'?'Gặp Giáo sư Oak':progress.ready?'Trở về nhận thưởng':'Ra vùng hoang dã';
+  if(mobileMenuOpen&&currentPanel==='journey'){
+    const oak=world.npcs.find(n=>n.id==='oak');
+    const stage=state==='claimed'?BBTKCampaign.nextObjective(world):{
+      title:'Chuyến khảo sát đầu tiên',
+      text:state==='new'?'Gặp Giáo sư Oak trong phòng thí nghiệm để nhận nhiệm vụ.'
+       :progress.ready?'Quay lại Giáo sư Oak để nhận thưởng.'
+       :`Đánh bại Pokémon hoang dã ${progress.wins}/2 · Pokémon trong đội ${Math.min(2,world.team.length)}/2.`,
+      npc:state==='new'||progress.ready?oak:null,
+      wild:state==='active'&&!progress.ready
+    };
+    const point=stage?.npc||stage?.point,button=$('questNavigate');
+    $('questTitle').textContent=stage?.title||'Đã hoàn thành cốt truyện';
+    $('questProgress').textContent=stage?.text||'Bạn có thể tiếp tục khám phá và trò chuyện với các NPC.';
+    $('questLocation').textContent=point?BBTKGameClock.floorLabel(point.z):'';
+    button.hidden=!point&&!stage?.wild;
+    button.textContent=stage?.wild?'Ra vùng hoang dã':stage?.npc&&point.z===world.player.z?'Đến '+stage.npc.name:'Xem vị trí';
+    button.onclick=()=>{
+      if(!stage)return;
+      cancelServiceNavigation();pendingTalk=null;pendingPc=null;pendingMapAction=null;world.path=[];
+      if(stage.wild){closeMobileMenu();navigateQuestWild();return;}
+      if(stage.npc&&point.z===world.player.z&&!world.gymBattle&&!world.travelState()&&navigateNpc(stage.npc.id))return;
+      if(point)openWorldMap({x:point.x,y:point.y,z:point.z,name:stage.npc?.name||'Rương nhiệm vụ'});
+    };
+  }
   const npc=world.nearestNpc();$('interactPrompt').hidden=!npc;$('interactPrompt').textContent=npc?(innerWidth<=900?'Nói chuyện với ':'E · Nói chuyện với ')+npc.name:'';
 }
 function drawTownNpcs(depth,floor=world.player.z,muted=false){
@@ -73,5 +95,4 @@ function drawTownNpcs(depth,floor=world.player.z,muted=false){
   }
 }
 $('closeNpc').onclick=closeNpc;$('npcDialog').addEventListener('cancel',e=>{e.preventDefault();closeNpc();});
-$('questNavigate').onclick=()=>{if(world.quest.state==='new'||world.questProgress().ready)navigateNpc('oak');else $('objective').click();};
 $('healNavigate').onclick=()=>navigateNpc('delia');$('shopNavigate').onclick=()=>navigateNpc('mark');

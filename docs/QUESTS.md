@@ -7,9 +7,11 @@
 | Mapped quest chests | Five of seven registered quest UIDs are placed. Venom UID 55003 and UID 1000 lack a map placement. UID 1000 also lacks a complete Pokémon reward definition. | [Chest inventory and tests](CHESTS-036.md) |
 | Original Helix team and quest outfits | Helix uses an offline lineup. The original team/helper and unlock conditions for 24 quest outfit pairs remain unverified. | [Restoration ledger](RESTORATION-FINISH-036.md) |
 
-## Quest journal
+## Story guidance
 
-The Hành trình tab already provides NPC navigation. When extending it, derive the current objective, progress and next destination from existing state. For example, Agatha uses stage 50008 and counter 50009, so the journal can show defeats out of 100 or direct the player to claim the reward when the goal is reached. For the Lorelei chain, direct the player to Captain Jimmy, the ship chest or Lorelei according to stage 50013. The journal should read progress without advancing a stage. [Current journal UI](../src/content-ui.js)
+The Nhiệm vụ shortcut opens one current story objective. The suggested order is Oak → Eltie → Shiko → Lance → Bruno → Agatha → Lorelei → Athena. After Oak, the guide picks up an in-progress chapter before suggesting a new one. This is guidance and never blocks independent quest play.
+
+The guide reads existing save v1 progress. Agatha displays the defeat count and sends the player back for the reward at completion. Lorelei's chain points to Captain Jimmy, the ship chest or Lorelei by stage. If the target cannot be reached by the current same-floor NPC navigation, the map can show its location without exposing unexplored terrain. A chest marker never interacts with the object. [Mobile browser tests](../tests/quest-guide-browser.cjs)
 
 ## Workflow for quest changes
 

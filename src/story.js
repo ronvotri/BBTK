@@ -3,6 +3,11 @@
 (function(root){
  'use strict';
  const W=root.BBTKCore.World,clone=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v)),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ const shikoHunts=Object.freeze({
+  3:Object.freeze({charizard:60,venusaur:45,blastoise:30}),
+  6:Object.freeze({gyarados:100,magmar:85,electabuzz:70,lapras:55,scyther:40,kangaskhan:40})
+ });
+ W.prototype.shikoHuntGoals=function(){return shikoHunts[this.storageValue(50010)];};
  W.prototype.storyState=function(){
   if(!this.story)this.story={storage:{},inventory:{},counts:{},box:[],trainerXp:0,sex:0};
   for(const [k,v]of Object.entries({storage:{},inventory:{},counts:{},box:[],trainerXp:0,sex:0}))if(this.story[k]===undefined)this.story[k]=v;
@@ -56,7 +61,7 @@
   for(const drop of drops)if(Math.random()*100000<Number(drop.chance||0)){
    const count=1+Math.floor(Math.random()*Math.max(1,Number(drop.countmax||target.level||5)));this.addItem(drop.id,count,'Nhặt được');
   }
-  const stage=Number(this.storageValue(50010)),goals=stage===3?{charizard:60,venusaur:45,blastoise:30}:stage===6?{gyarados:100,magmar:85,electabuzz:70,lapras:55,scyther:40,kangaskhan:40}:null;
+  const stage=Number(this.storageValue(50010)),goals=this.shikoHuntGoals();
   if(goals){const counts=state.huntCounts||(state.huntCounts={});counts[target.name]=(counts[target.name]||0)+1;if(Object.entries(goals).every(([k,v])=>(counts[k]||0)>=v)){state.storage[50010]=stage+1;this.message('Đã đủ mục tiêu săn bắt. Trở về gặp Shiko Erye.');}}
  };
  W.prototype.tick=function(ms){const before={...this.player};tick.call(this,ms);if(this._nextGym){this._nextGym=false;this.nextGymOpponent();}if(this.gymBattle&&(this.distance(this.player,this.gymBattle.origin)>12||this.player.z!==before.z)){for(const w of this.wild)if(w.gym){w.alive=false;w.respawn=Infinity;}this.gymBattle=null;this.storyState().storage[40006]=-1;this.message('Trận đấu đã kết thúc vì rời đấu trường.');}};

@@ -1,0 +1,84 @@
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const path=require('node:path');
+const {pathToFileURL}=require('node:url');
+
+(async()=>{
+ const browser=await chromium.launch({headless:true,...(process.env.BBTK_BROWSER?{executablePath:process.env.BBTK_BROWSER}:{})});
+ try{
+  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  const errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.goto(pathToFileURL(path.resolve(__dirname,'../dist/index.html')).href);
+  await page.waitForFunction(()=>document.body.dataset.ready==='true');
+  const icon=page.getByRole('button',{name:'Mở nhiệm vụ',exact:true});
+  await icon.tap();
+  assert.equal(await page.locator('#questTitle').textContent(),'Chuyến khảo sát đầu tiên');
+  assert.equal(await page.locator('[data-panel="journey"] #questCard').count(),1);
+  assert.equal(await page.locator('#worldJournal, #lootJournal, #restoredJourney').count(),0);
+
+  const progress=await page.evaluate(async()=>{
+   world.quest.state='claimed';
+   renderJourney();
+   const before=$('questTitle').textContent;
+   world.storyState().storage[50008]=1;
+   world.story.storage[50009]=37;
+   const snapshot=JSON.parse(JSON.stringify(world.save()));
+   world=new BBTKCore.World(D,snapshot);
+   const saveBefore=JSON.stringify(world.save());
+   renderJourney();
+   return {before,current:$('questTitle').textContent,prompt:$('questProgress').textContent,unchanged:saveBefore===JSON.stringify(world.save())};
+  });
+  assert.equal(progress.before,'Nghiên cứu của Eltie');
+  assert.equal(progress.current,'Giải cứu Dark Abra');
+  assert.match(progress.prompt,/37\/100 Dark Abra/);
+  assert(progress.unchanged);
+
+  await page.evaluate(async()=>{
+   const npc=world.npcs.find(n=>n.id==='campaign-agatha');
+   await D.world.around(npc.x,npc.y,npc.z);
+   const point=[[1,0],[0,1],[-1,0],[0,-1]].map(([dx,dy])=>({x:npc.x+dx,y:npc.y+dy,z:npc.z}))
+    .find(p=>world.canWalk(p.x,p.y,p.z)&&!world.occupiedNpc(p.x,p.y,p.z)&&world.lineOfSight(p,npc));
+   if(!point)throw Error('Agatha approach missing');
+   Object.assign(world.player,point);
+   world.placePet();
+   renderJourney();
+  });
+  await page.getByRole('button',{name:'Đến Agatha',exact:true}).tap();
+  assert.equal(await page.locator('#npcName').textContent(),'Agatha');
+  assert(await page.locator('#npcDialog').isVisible());
+  await page.locator('#closeNpc').tap();
+  await page.evaluate(()=>{
+   Object.assign(world.story.storage,{50008:3,50013:0});
+  });
+  await icon.tap();
+  assert.match(await page.locator('#questProgress').textContent(),/Gặp Captain Jimmy/);
+  await page.evaluate(()=>{world.story.storage[50013]=1;renderJourney();});
+  assert.match(await page.locator('#questProgress').textContent(),/rương trên tàu đắm/);
+  await page.getByRole('button',{name:'Xem vị trí',exact:true}).tap();
+  await page.waitForFunction(()=>$('mapStatus').textContent.includes('Rương nhiệm vụ'));
+  assert.equal(await page.locator('#mapFloor').inputValue(),'10');
+  assert.match(await page.locator('#mapStatus').textContent(),/1316, 911/);
+  assert.equal(await page.evaluate(()=>world.storageValue(50013)),1);
+  await page.locator('#closeMap').tap();
+  await icon.tap();
+  const remaining=await page.evaluate(()=>{
+   const read=()=>{renderJourney();return $('questProgress').textContent;};
+   world.story.storage[50013]=2;const jimmy=read();
+   world.story.storage[50013]=3;const lorelei=read();
+   Object.assign(world.story.storage,{50005:5,50010:8,50004:3,50007:3,50013:4,50012:4});
+   const tower=read();
+   world.story.storage[50012]=8;read();
+   return {jimmy,lorelei,tower,title:$('questTitle').textContent};
+  });
+  assert.match(remaining.jimmy,/Báo cho Captain Jimmy/);
+  assert.match(remaining.lorelei,/Báo lại Lorelei/);
+  assert.match(remaining.tower,/Anthony/);
+  assert.equal(remaining.title,'Đã hoàn thành cốt truyện');
+  assert(await page.locator('#questNavigate').isHidden());
+  assert.deepEqual(errors,[]);
+  console.log('PASS mission icon, linear objectives, old save, Agatha interaction, ship marker and turn-ins');
+ }finally{
+  await browser.close();
+ }
+})().catch(error=>{console.error(error);process.exitCode=1;});

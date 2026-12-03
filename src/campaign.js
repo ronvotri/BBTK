@@ -12,6 +12,70 @@
   {id:'campaign-athena',name:'Athena',x:1064,y:894,z:5,role:'campaign',look:160}
  ];
  const tower=[['Nicholas',[['machop',25],['mankey',25]]],['Aaron',[['machoke',32],['primeape',32]]],['Giant',[['onix',38],['machoke',38]]],['Anthony',[['hitmonlee',44],['hitmonchan',44]]],['Kiyo',[['machamp',50],['poliwrath',50]]],['Chuck Norris',[['machamp',58],['hitmonlee',58],['hitmonchan',58]]]];
+ const chapters=[
+  {key:'eltie',storage:50005,done:5,title:'Nghiên cứu của Eltie',name:'Eltie'},
+  {key:'shiko',storage:50010,done:8,title:'Thử thách của Shiko',name:'Shiko Erye'},
+  {key:'lance',storage:50004,done:3,title:'Trái tim Charizard',name:'Lance'},
+  {key:'bruno',storage:50007,done:3,title:'Crystal Onix',name:'Bruno'},
+  {key:'agatha',storage:50008,done:3,title:'Giải cứu Dark Abra',name:'Agatha'},
+  {key:'lorelei',storage:50013,start:0,done:4,title:'Con tàu mất tích',name:'Lorelei'},
+  {key:'athena',storage:50012,done:8,title:'Tháp võ sĩ',name:'Athena'}
+ ];
+ const eltieDex=[[],['venusaur','charizard','blastoise','gyarados'],['scyther','jynx','electabuzz','magmar','lapras'],['omastar','kabutops','aerodactyl'],['dragonite']];
+ function nextObjective(world){
+  const available=chapters.map(chapter=>({...chapter,stage:Math.floor(Number(world.storageValue(chapter.storage))||0),npc:world.npcs.find(n=>n.name===chapter.name)}))
+   .filter(chapter=>chapter.npc&&chapter.stage<chapter.done);
+  const current=available.find(chapter=>chapter.stage>=(chapter.start??1))||available[0];
+  if(!current)return null;
+  const {stage,title,npc}=current;
+  const visit=(text,target=npc)=>({title,text,npc:target});
+  const chest=(text,uid)=>{
+   const pos=world.data.mapChestSource?.quests.find(q=>q.uid===uid)?.placements[0]?.pos;
+   return {title,text,point:pos&&{x:pos[0],y:pos[1],z:pos[2]}};
+  };
+  switch(current.key){
+   case 'eltie': {
+    const missing=eltieDex[stage]?.filter(key=>!world.dexUnlocked(key));
+    return visit(stage<1?'Gặp Eltie để nhận nhiệm vụ nghiên cứu.':missing?.length
+     ?'Hạ các Pokémon sau để mở Pokédex: '+missing.map(key=>world.catalog[key].name).join(', ')+'.'
+     :'Báo lại kết quả Pokédex cho Eltie.',missing?.length?null:npc);
+   }
+   case 'shiko': {
+    const goals=world.shikoHuntGoals();
+    if(goals){
+     const counts=world.storyState().huntCounts;
+     return visit(Object.entries(goals).map(([key,goal])=>world.catalog[key].name+' '+Math.min(goal,Number(counts?.[key])||0)+'/'+goal).join(' · '),null);
+    }
+    if(stage===1){
+     const lava=Math.min(20,world.itemCount(8867)),fire=Math.min(500,world.itemCount(8866));
+     return visit('Thu thập Pot of Lava '+lava+'/20 và Essence of Fire '+fire+'/500 rồi giao cho Shiko.',lava===20&&fire===500?npc:null);
+    }
+    return visit(stage===4||stage===7?'Báo lại Shiko và nhận thưởng.':'Gặp Shiko để nhận nhiệm vụ tiếp theo.');
+   }
+   case 'lance':
+    if(stage===1)return chest('Dùng Pokémon từ cấp 61 để mở rương trong thung lũng Charizard.',50004);
+    if(stage<1&&!world.dexUnlocked('dragonite'))return visit('Hạ Dragonite để mở Pokédex, rồi gặp Lance.',null);
+    return visit(stage===2?'Giao Trái tim Charizard cho Lance.':'Gặp Lance để nhận nhiệm vụ.');
+   case 'bruno':
+    return visit(stage===2?'Quay lại Bruno để nhận thưởng.':stage===1?'Thách đấu Crystal Onix tại Bruno.':'Sở hữu Onix rồi gặp Bruno để nhận thử thách.');
+   case 'agatha':
+    return visit(stage===2?'Quay lại Agatha để nhận thưởng.':stage===1
+     ?'Đã đánh bại '+darkAbraDefeated(world)+'/100 Dark Abra. Gặp Agatha để tiếp tục.'
+     :'Gặp Agatha để nhận thử thách.');
+   case 'lorelei': {
+    const jimmy=world.npcs.find(n=>n.id==='campaign-jimmy');
+    if(stage===1)return chest('Tìm rương trên tàu đắm.',50013);
+    if(stage===0||stage===2)return visit(stage===0?'Gặp Captain Jimmy để hỏi về tàu mất tích.':'Báo cho Captain Jimmy về chiếc rương.',jimmy);
+    return visit(stage===3?'Báo lại Lorelei để mở khả năng lặn.':'Gặp Lorelei để nhận nhiệm vụ.');
+   }
+   case 'athena': {
+    if(stage<1)return visit('Gặp Athena để nhận thử thách tháp võ sĩ.');
+    if(stage===7)return visit('Quay lại Athena để nhận Tyrogue.');
+    const index=stage-1;
+    return visit('Thách đấu '+tower[index][0]+' trong tháp võ sĩ.',world.npcs.find(n=>n.id==='campaign-tower-'+index));
+   }
+  }
+ }
  async function prepare(data){
   if(!data.content||data._campaignPrepared)return;data._campaignPrepared=true;
   const pending=mentors.concat(tower.map(([name],i)=>({id:'campaign-tower-'+i,name,x:1060+(i%3)*4,y:899+Math.floor(i/3)*5,z:5,role:'campaign',look:159,towerIndex:i})));
@@ -69,5 +133,5 @@
  };
  W.prototype.spawnCampaignEnemy=function(name,level){for(let r=2;r<7;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const p={x:this.player.x+dx,y:this.player.y+dy,z:this.player.z};if(this.distance(p,this.pet)>0&&!this.safe(p)){const enemy=this.spawnLocal(name,level,p,{campaign:true,peaceful:false});if(enemy){enemy.attackAt=this.clock+1500;return enemy;}}}return null;};
  const tick=W.prototype.tick;W.prototype.tick=function(ms){tick.call(this,ms);if(this.data.content&&(this.campaignCheckAt||0)<this.clock){this.campaignCheckAt=this.clock+2000;this.campaignEncounter();}};
- root.BBTKCampaign={prepare,mentors,tower};if(typeof module!=='undefined')module.exports=root.BBTKCampaign;
+ root.BBTKCampaign={prepare,mentors,tower,nextObjective};if(typeof module!=='undefined')module.exports=root.BBTKCampaign;
 })(typeof globalThis!=='undefined'?globalThis:this);
