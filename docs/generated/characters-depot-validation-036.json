@@ -32,5 +32,24 @@
     "Gym count finding limited to available original-folder revision",
     "two source species lack original EXP-rate entries; private report retains source XP; imported levels preserved"
   ],
-  "publication": "Pending exact-head CI and owner-authorized existing-URL deployment; Git main unmerged, version0.1.35 unchanged."
+  "publication": {
+    "deployment": "796a1e0f",
+    "url": "https://bbtk-web.pages.dev/",
+    "immutableUrl": "https://796a1e0f.bbtk-web.pages.dev/",
+    "publicHashesVerified": 23,
+    "actualHostChooser": "passed",
+    "actualHostMouseAndTouchTransfers": "passed",
+    "actualHostPrivateSaveImportExportReloadFly": "passed",
+    "pageErrors": 0,
+    "gitMainUnmerged": true,
+    "versionUnchanged": "0.1.35"
+  },
+  "runtimeCommit": "a101595ca2ead02c51b56330be12713d391f441b",
+  "ci": {
+    "number": 151,
+    "run": 47150019089,
+    "conclusion": "success",
+    "url": "https://github.com/ronvotri/BBTK/actions/runs/47150019089"
+  },
+  "nextOwnerDesign": "Starter Pokebag10 slots requested after runtime commit; bag balance/consumption redesign not yet applied. See BAG-DESIGN-036.md."
 }
