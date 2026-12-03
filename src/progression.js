@@ -21,7 +21,7 @@
   if(item?.kind==='currency'){const rate=({2148:.01,2152:1,2160:100})[id],stock=this.itemCount(id),count=Math.min(stock,Math.floor((999999-this.coins)/rate));if(!rate||count<1)return false;const cents=Math.round(count*rate*100)+(this.storyState().walletCents||0);this.removeItem(id,count);this.coins+=Math.floor(cents/100);this.storyState().walletCents=cents%100;this.message('Đã đổi tiền vào ví.');return true;}
   if(item?.kind==='evolution')return this.evolveMember(id,index);
   if(item?.kind==='medicine'){
-   if(this.gymBattle)return false;const statuses=member.statuses||{};if(!Object.keys(statuses).length){this.message('Pokémon không có trạng thái bất lợi.');return false;}this.removeItem(id,1);this.clearMemberStatuses(member);this.nativeEffect(25,index===this.active?this.pet:this.player);this.message('Đã chữa trạng thái cho '+this.catalog[member.key].name+'.');return true;
+   if(this.gymBattle)return false;const statuses=member.statuses||{};if(!Object.keys(statuses).length){this.message('Pokémon không có trạng thái bất lợi.');return false;}this.removeItem(id,1);this.clearMemberStatuses(member);this.nativeEffect(25,index===this.active&&this.summoned&&member.hp>0?this.pet:this.player);this.message('Đã chữa trạng thái cho '+this.catalog[member.key].name+'.');return true;
   }
   if(item?.kind==='revive'){
    if(this.gymBattle||member.hp>0){this.message('Revive dùng cho Pokémon đã xỉu, ngoài trận gym.');return false;}this.removeItem(id,1);member.hp=100;this.resetMemberCooldowns(index);this.clearMemberStatuses(member);this.nativeEffect(25,this.player);this.message('Đã hồi sinh '+this.catalog[member.key].name+'.');return true;
@@ -38,7 +38,11 @@
    this.itemsState();if(this.gymBattle||member.hp<=0||member.hp>=100||this.potionReadyAt>this.clock)return false;this.removeItem(id,1);member.hp=Math.min(100,member.hp+item.heal);this.potionReadyAt=this.clock+8000;this.message(item.name+' · '+this.catalog[member.key].name+' HP '+Math.ceil(member.hp)+'%.');return true;
   }
   if(item?.kind==='potion'&&member.hp<=0){this.message('Pokémon đã xỉu. Hãy dùng Revive hoặc đến nơi hồi phục.');return false;}
-  return use.call(this,id);
+  const ok=use.call(this,id);
+  // Source potion.lua emits native magic 23 at the real receiving creature.
+  // Reserve-member healing is an offline adapter; never emit FX at a different pet.
+  if(ok&&item?.kind==='potion')this.nativeEffect(23,this.pet);
+  return ok;
  };
  const save=W.prototype.save;
  W.prototype.save=function(){const state=save.call(this);for(let i=0;i<state.team.length;i++)Object.assign(state.team[i],{boost:cap(Number(this.team[i].boost)||0,0,50),nickname:String(this.team[i].nickname||'').slice(0,32),gender:this.team[i].gender||'none',locked:!!this.team[i].locked,statuses:JSON.parse(JSON.stringify(this.team[i].statuses||{})),ballStyle:Number(this.team[i].ballStyle)||0,moveNames:this.team[i].moveNames||{},lockUntil:this.team[i].lockUntil||0});return state;};
