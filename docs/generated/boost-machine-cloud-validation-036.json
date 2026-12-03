@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "date": "2026-12-03",
+  "baseline": "2f3194b4e41c05b0396e07b62f2d464706050f38",
+  "baselineCI": {
+    "number": 133,
+    "runId": 47023369154,
+    "conclusion": "success",
+    "npmTest": "success",
+    "npmBrowser": "success",
+    "deploy": "skipped"
+  },
+  "source": {
+    "path": "data/actions/scripts/boost machine.lua",
+    "sha256": "07ec882b10fd66dee04b276209a9390692b6a69c45f3e060f0578bfe14ab54bc",
+    "registeredSids": [
+      8684,
+      8685,
+      8686
+    ],
+    "readySid": 8686,
+    "storage": 50005,
+    "stage": 5,
+    "stone": 2361,
+    "cost": 1,
+    "increment": 1,
+    "cap": 50
+  },
+  "focused": {
+    "scope": "exact fetched gameplay modules, synthetic map fixture; no actual map claim",
+    "baseline": {
+      "checks": 40,
+      "errors": [
+        "inactive SID 8684",
+        "inactive machine atomic 8684",
+        "inactive SID 8685",
+        "inactive machine atomic 8685",
+        "forged item cannot activate inactive machine",
+        "forged ref no mutation",
+        "reject remove-failed",
+        "atomic remove-failed"
+      ]
+    },
+    "candidate": {
+      "checks": 40,
+      "errors": []
+    }
+  },
+  "fullNewHeadCI": "not verified at commit creation",
+  "realMapPlacementResults": "pending new browser CI",
+  "liveDeploy": "not performed"
+}

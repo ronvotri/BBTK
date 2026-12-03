@@ -1,5 +1,10 @@
 # BBTK web — checkpoint 0.1.35
 
+## Cloud Boost Machine gate and debit — 2026-12-03
+
+Baseline 2f3194b4 passed CI133 (47023369154), npm test/browser and build artifacts; deploy skipped. The original action registers SIDs8684–8686 but only8686 upgrades. Validate the live map ref and exact ready SID before using existing Boost logic; require a successful one-stone debit before mutation. Preserve Eltie stage5, +1/cap50, Gym/travel/proximity, current active-member adapter, effect29 and save1. The focused fixture reproduced8 failed assertions on the baseline and passes40/40 with the changes. Added exact-source unit checks and built-browser map inventory/use checks; new HEAD CI and actual-map placement results pending. See BOOST-MACHINE-036.md. No source writes, invented map coordinates, main merge, version bump, tag or deployment.
+
+
 ## Cloud item effect restoration — 2026-12-03
 
 Baseline handoff1008bd99 passed exact-head CI132 (47009227949), including npm test and npm run test:browser. Source potion.lua emits native magic23 on the receiving creature; all five active potion types previously omitted it. Medicine now anchors effect25 on a living summoned target, or trainer for existing off-field/KO member use (offline adapter). Preserve HP values, 8s cooldown, costs, reserve potion behavior, target and save1. Rare Candy remains the owner's +1-level adapter; original trainer XP, duplicate2272 and timed potion branches are not copied as balance changes. The exact fetched gameplay modules reproduced7 failures and passed52 focused fixture checks after correction. Added logic and built-browser regressions; full CI for the new commit and live deploy are not yet verified. Container has no GitHub DNS/checkout or authorized deploy environment. See ITEM-EFFECTS-036.md and generated/item-effects-cloud-validation-036.json. No main merge/tag/version bump.

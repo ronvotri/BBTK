@@ -11,12 +11,15 @@
       "bindings": 1,
       "status": "offline-adapter",
       "implementation": [
-        "src/progression.js"
+        "src/progression.js",
+        "src/map-actions.js"
       ],
       "verification": [
-        "tests/content.cjs"
+        "tests/content.cjs",
+        "tests/boost-machine.cjs",
+        "tests/boost-machine-browser.cjs"
       ],
-      "limits": "Source research/boost gates and costs; offline six-slot move system."
+      "limits": "Original ready SID8686 only, exact research stage5, one Boost Stone/+1/cap50, successful debit before mutation. Source slot/name and broken ball.uid/level expressions use existing offline party adapter; map-placement verification is separate."
     },
     {
       "path": "data/actions/scripts/casino.lua",

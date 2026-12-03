@@ -40,7 +40,15 @@
       "effect": 25
     }
   },
-  "fullNewHeadCI": "not verified at commit creation",
+  "fullNewHeadCI": {
+    "runtime": "2f3194b4e41c05b0396e07b62f2d464706050f38",
+    "number": 133,
+    "runId": 47023369154,
+    "conclusion": "success",
+    "npmTest": "success",
+    "npmBrowser": "success",
+    "deploy": "skipped"
+  },
   "liveDeploy": "not performed",
   "lastVerifiedRuntime": "9af2062ae5fe768085ffdccdc813190e8df13031",
   "releaseChanged": false

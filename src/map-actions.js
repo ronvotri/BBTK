@@ -56,7 +56,11 @@
   if(script==='quest/dark abra.lua'){
    if(Number(this.storageValue(50008))!==1)return fail('Chưa nhận nhiệm vụ Dark Abra.');this.editMap(ref,0);s.trainerXp+=10000;s.storage[50009]=Math.max(0,Number(this.storageValue(50009)))+1;if(s.storage[50009]>=100)s.storage[50008]=2;this.nativeEffect(114,ref);this.message('Dark Abra '+Math.min(100,s.storage[50009])+'/100');return true;
   }
-  if(script==='boost machine.lua')return this.boostMember();
+  if(script==='boost machine.lua'){
+   // Registered 8684-8686, but original onUse upgrades only live SID 8686.
+   if(live.binding.value!==script||live.item.sid!==8686)return fail('Máy Boost chưa sẵn sàng.');
+   return this.boostMember();
+  }
   if(script==='ladder stair.lua'){
    if([1368,1369].includes(sid)&&aid!==100)return false;const up=[1386,3678,5543,8599,10035].includes(sid),z=ref.z+(up?-1:1);for(const y of up?[ref.y+1,ref.y-1]:[ref.y])if(await this.relocate([ref.x,y,z]))return true;return fail('Cầu thang chưa có điểm đến hợp lệ.');
   }

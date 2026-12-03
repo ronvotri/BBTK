@@ -14,7 +14,7 @@
   if(index===this.active){this.transform=null;this._combatBanks=undefined;this.cooldowns=this.combatBank();this.cancelTarget();this.placePet();this.nativeEffect(32,this.pet);}
   this.message(before+' đã tiến hóa thành '+this.catalog[member.key].name+'!');return true;
  };
- W.prototype.boostMember=function(index=this.active){const member=this.team[index];if(!member||this.gymBattle||this.travelState?.()||this.storageValue(50005)!==5){this.message('Hoàn thành nghiên cứu của Eltie trước khi dùng máy Boost.');return false;}if((member.boost||0)>=50||this.itemCount(2361)<1){this.message('Cần Boost Stone; mức Boost tối đa là 50.');return false;}this.removeItem(2361,1);member.boost=(member.boost||0)+1;this.nativeEffect(29,this.player);this.message(this.catalog[member.key].name+' · Boost +'+member.boost);return true;};
+ W.prototype.boostMember=function(index=this.active){const member=this.team[index];if(!member||this.gymBattle||this.travelState?.()||this.storageValue(50005)!==5){this.message('Hoàn thành nghiên cứu của Eltie trước khi dùng máy Boost.');return false;}if((member.boost||0)>=50||this.itemCount(2361)<1){this.message('Cần Boost Stone; mức Boost tối đa là 50.');return false;}if(!this.removeItem(2361,1))return false;member.boost=(member.boost||0)+1;this.nativeEffect(29,this.player);this.message(this.catalog[member.key].name+' · Boost +'+member.boost);return true;};
  const use=W.prototype.useBagItem;
  W.prototype.useBagItem=function(id,index=this.active){
   id=Number(id);const member=this.team[index],item=this.data.itemCatalog?.[id];if(!member||this.itemCount(id)<1)return false;
