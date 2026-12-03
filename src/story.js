@@ -28,11 +28,11 @@
  W.prototype.save=function(){const s=save.call(this);s.story=clone(this.storyState());return s;};
  W.prototype.safe=function(actor){return this.gymBattle&&actor.z===this.gymBattle.z&&this.distance(actor,this.gymBattle.origin)<=12?false:safe.call(this,actor);};
  W.prototype.catchTarget=function(random,ballId){if(this.target?.gym){this.message('Không thể bắt Pokémon của huấn luyện viên.');return false;}return catchTarget.call(this,random,ballId);};
- W.prototype.startGym=function(npc){
+ W.prototype.startGym=function(npc,maxOpponents){
   if(this.gymBattle)throw Error('Trận đấu đang diễn ra.');
   const lineup=this.data.world?.pack.gymTeams[npc.name];if(!lineup)throw Error('Chưa có đội hình gốc cho '+npc.name+'.');
   if(!this.summoned)throw Error('Hãy gọi Pokémon ra sân trước.');
-  this.gymBattle={npc:npc.id,name:npc.name,origin:{...this.player},z:this.player.z,team:clone(lineup),index:0};
+  this.gymBattle={npc:npc.id,name:npc.name,origin:{...this.player},z:this.player.z,team:clone(lineup.slice(0,maxOpponents)),index:0};
   this.nextGymOpponent();return true;
  };
  W.prototype.nextGymOpponent=function(){

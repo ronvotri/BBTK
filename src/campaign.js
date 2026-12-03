@@ -1,6 +1,8 @@
 /* Missing NPC links restored from quests.xml. Restored placements/teams are documented. */
 (function(root){
  const W=root.BBTKCore.World;
+ const darkAbraGoal=100;
+ const darkAbraDefeated=world=>Math.min(darkAbraGoal,Math.max(0,Math.floor(Number(world.storageValue(50009))||0)));
  const mentors=[
   {id:'campaign-lance',name:'Lance',x:936,y:587,z:3,role:'campaign',look:159},
   {id:'campaign-bruno',name:'Bruno',x:1067,y:891,z:5,role:'campaign',look:159},
@@ -25,7 +27,7 @@
   const v=k=>Number(this.storageValue(k)),s=this.storyState(),offer=(text,action,label='Đồng ý')=>({text,action,label});
   if(npc.name==='Lance')return v(50004)<1?offer('Ghi nhận Dragonite trong Pokédex rồi tìm bí mật tại thung lũng Charizard.','lance-start','Nhận nhiệm vụ'):v(50004)===2?offer('Bạn đã tìm được trái tim Charizard. Giao vật phẩm để nhận Crystal Stone và 100.000 EXP.','lance-reward','Giao trái tim'):offer(v(50004)>=3?'Bạn đã hoàn thành bí mật thung lũng.':'Tìm trái tim Charizard ở rương trong thung lũng. Cần Pokémon cấp 61.');
   if(npc.name==='Bruno')return v(50007)<1?offer('Đã bắt được Onix? Hãy nhận thử thách và đánh bại Crystal Onix tại đây.','bruno-start','Nhận thử thách'):v(50007)===2?offer('Nhận Iron Stone và 50.000 EXP sau khi đánh bại Crystal Onix.','bruno-reward','Nhận thưởng'):v(50007)===1?offer('Sẵn sàng đối đầu Crystal Onix cấp 60?','bruno-battle','Thách đấu'):offer('Bạn đã vượt thử thách Crystal Onix.');
-  if(npc.name==='Agatha')return v(50008)<1?offer('Có một trăm Abra bị bóng tối khống chế. Thách đấu tại đây để thanh tẩy chúng, mỗi lượt ba đối thủ.','agatha-start','Nhận nhiệm vụ'):v(50008)===2?offer('Nhận Boost Stone và 250.000 EXP.','agatha-reward','Nhận thưởng'):v(50008)===1?offer('Dark Abra đã đánh bại: '+Math.max(0,v(50009))+'/100. Mỗi thử thách có ba đối thủ.','agatha-battle','Thanh tẩy Dark Abra'):offer('Abra đã được giải thoát.');
+  if(npc.name==='Agatha')return v(50008)<1?offer('Có một trăm Abra bị bóng tối khống chế. Thách đấu tại đây để thanh tẩy chúng, tối đa ba đối thủ mỗi lượt.','agatha-start','Nhận nhiệm vụ'):v(50008)===2?offer('Nhận Boost Stone và 250.000 EXP.','agatha-reward','Nhận thưởng'):v(50008)===1?offer('Dark Abra đã đánh bại: '+darkAbraDefeated(this)+'/100.','agatha-battle','Thanh tẩy Dark Abra'):offer('Abra đã được giải thoát.');
   if(npc.name==='Lorelei')return v(50013)<0?offer('Hãy chuyển tin cho Captain Jimmy và tìm con tàu mất tích.','lorelei-start','Nhận nhiệm vụ'):v(50013)===3?offer('Bạn đã tìm thấy tàu. Nhận đồ lặn và 80.000 EXP; dùng Other trên mặt nước để lặn.','lorelei-reward','Nhận đồ lặn'):offer(v(50013)>=4?'Bạn đã có thể lặn tại nơi có địa hình dưới nước.':'Hãy nói chuyện với Captain Jimmy ở bến tàu.');
   if(npc.name==='Captain Jimmy')return v(50013)===0?offer('Tìm chiếc rương trên tàu chìm trong vùng hang phía đông.','jimmy-start','Đi tìm tàu'):v(50013)===2?offer('Cảm ơn bạn đã tìm được tàu! Hãy báo tin cho Lorelei.','jimmy-report','Báo cáo'):offer('Nhận nhiệm vụ từ Lorelei, rồi đến gặp tôi.');
   if(npc.name==='Athena')return v(50012)<1?offer('Vượt sáu huấn luyện viên theo thứ tự Nicholas, Aaron, Giant, Anthony, Kiyo và Chuck Norris.','athena-start','Nhận thử thách'):v(50012)===7?offer('Bạn đã vượt tháp võ sĩ. Nhận Tyrogue làm bạn đồng hành.','athena-reward','Nhận Tyrogue'):offer(v(50012)>=8?'Bạn đã hoàn thành tháp võ sĩ.':'Huấn luyện viên tiếp theo: '+(tower[Math.max(0,v(50012)-1)]?.[0]||'Nicholas'));
@@ -37,22 +39,29 @@
   if(action==='lance-start'){storage[51000]=0;if(!this.dexUnlocked('dragonite'))return fail('Cần hạ Dragonite để mở dữ liệu Pokédex.');storage[50004]=1;}
   else if(action==='lance-reward'){if(this.itemCount(2353)<1)return fail('Chưa có trái tim Charizard.');this.removeItem(2353,1);this.addItem(2285,1,'Nhận được');s.trainerXp+=100000;storage[50004]=3;}
   else if(action==='bruno-start'){if(![...this.team,...s.box].some(m=>this.catalog[m.key]?.dexBase==='onix'||m.key==='onix'))return fail('Cần sở hữu Onix để nhận thử thách.');storage[50007]=1;}
-  else if(action==='bruno-reward'){this.addItem(2142,1,'Nhận được');s.trainerXp+=50000;storage[50007]=3;}
+  else if(action==='bruno-reward'||action==='agatha-reward'){
+   const [item,xp,stage]=action==='bruno-reward'?[2142,50000,50007]:[2361,250000,50008];
+   if(this.itemCount(item)>=999999)return fail('Túi đã đầy. Hãy chừa chỗ cho vật phẩm thưởng rồi quay lại.');
+   this.addItem(item,1,'Nhận được');s.trainerXp+=xp;storage[stage]=3;
+  }
   else if(action==='agatha-start'){storage[50008]=1;storage[50009]=0;}
-  else if(action==='agatha-reward'){this.addItem(2361,1,'Nhận được');s.trainerXp+=250000;storage[50008]=3;}
   else if(action==='lorelei-start')storage[50013]=0;
   else if(action==='jimmy-start')storage[50013]=1;
   else if(action==='jimmy-report')storage[50013]=3;
   else if(action==='lorelei-reward'){storage[50013]=4;s.trainerXp+=80000;}
   else if(action==='athena-start')storage[50012]=1;
   else if(action==='athena-reward'){if(!this.catalog.tyrogue)return fail('Thiếu dữ liệu Tyrogue.');this.givePokemon('tyrogue',20);storage[50012]=8;}
-  else if(['tower-battle','bruno-battle','agatha-battle'].includes(action)){this.startGym(npc);return true;}
+  else if(['tower-battle','bruno-battle','agatha-battle'].includes(action)){
+   if(!this.summoned||this.team[this.active].hp<=0)return fail('Hãy gọi Pokémon còn khỏe ra sân trước.');
+   const remaining=action==='agatha-battle'?darkAbraGoal-darkAbraDefeated(this):undefined;
+   return this.startGym(npc,remaining);
+  }
   else return false;if([50004,50007,50008].every(k=>Number(storage[k])>=3)&&Number(storage[50013])>=4)storage[51000]=1;this.message('Đã cập nhật hành trình với '+npc.name+'.');this.nativeEffect(29,this.player);return true;
  };
  const next=W.prototype.nextGymOpponent;W.prototype.nextGymOpponent=function(){const b=this.gymBattle,complete=b&&b.index>=b.team.length,stage=this.npcs.find(n=>n.id===b?.npc)?.towerIndex;next.call(this);if(complete&&stage!==undefined&&this.storageValue(50012)===stage+1){this.storyState().storage[50012]=stage+2;this.message('Đã vượt '+b.name+'.');}};
  const damage=W.prototype.damage;W.prototype.damage=function(target,amount,type){const alive=target.alive;damage.call(this,target,amount,type);if(!alive||target.alive||!this.data.content)return;const base=this.catalog[target.name]?.dexBase;if(base){const s=this.storyState();s.defeated=s.defeated||{};s.defeated[base]=true;}
   if(target.name==='crystal onix'&&this.storageValue(50007)===1){this.storyState().storage[50007]=2;this.message('Đã đánh bại Crystal Onix. Báo lại Bruno.');}
-  if(target.name==='dark abra'&&this.storageValue(50008)===1){const s=this.storyState();s.storage[50009]=Math.min(100,Math.max(0,Number(this.storageValue(50009)))+1);if(s.storage[50009]>=100)s.storage[50008]=2;this.message('Dark Abra '+Math.min(100,s.storage[50009])+'/100');}
+  if(target.name==='dark abra'&&this.storageValue(50008)===1){const s=this.storyState();s.storage[50009]=Math.min(darkAbraGoal,darkAbraDefeated(this)+1);if(s.storage[50009]===darkAbraGoal)s.storage[50008]=2;this.message('Dark Abra '+s.storage[50009]+'/100');}
  };
  W.prototype.campaignEncounter=function(){
   if(this.storageValue(50007)===1&&this.player.z===8&&Math.abs(this.player.x-1865)<20&&Math.abs(this.player.y-1011)<20&&!this.wild.some(w=>w.name==='crystal onix'&&w.alive))this.spawnCampaignEnemy('crystal onix',60);

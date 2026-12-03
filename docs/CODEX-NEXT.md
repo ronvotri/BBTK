@@ -1,5 +1,9 @@
 # BBTK — Codex continuation plan (owner handoff, 2026-12-01)
 
+## Dark Abra and Crystal Onix campaign fixes — 2026-12-03
+
+Started from 58c4cf5, which passed [CI134](https://github.com/ronvotri/BBTK/actions/runs/47036832799) for the Boost Machine batch. Agatha now fields up to three Dark Abra per round and only as many as remain toward 100. Test the final fight after loading a save at 99/100. Campaign battles require a living summoned Pokémon. Bruno and Agatha keep their rewards claimable when the relevant item stack is full, and grant the item and trainer EXP once after a successful claim. The complete logic suite and focused landscape touch checks passed locally. No original doors or objects were added: their registered Lua is archived, but the supplied map has no matching quest placements. Keep the existing NPC battle paths for offline play.
+
 ## Cloud Boost Machine gate and debit — 2026-12-03
 
 Baseline 2f3194b4 passed CI133 (47023369154), npm test/browser and build artifacts; deploy skipped. The original action registers SIDs8684–8686 but only8686 upgrades. Validate the live map ref and exact ready SID before using existing Boost logic; require a successful one-stone debit before mutation. Preserve Eltie stage5, +1/cap50, Gym/travel/proximity, current active-member adapter, effect29 and save1. The focused fixture reproduced8 failed assertions on the baseline and passes40/40 with the changes. Added exact-source unit checks and built-browser map inventory/use checks; new HEAD CI and actual-map placement results pending. See BOOST-MACHINE-036.md. No source writes, invented map coordinates, main merge, version bump, tag or deployment.

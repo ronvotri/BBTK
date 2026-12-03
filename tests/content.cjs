@@ -926,13 +926,44 @@ const out=path.resolve(__dirname,'../dist'),ctx={};vm.createContext(ctx);vm.runI
  BBTKContent.install(D,content);await BBTKWorld.prepare(D,encoded);await BBTKCampaign.prepare(D);assert.equal(D.npcs.filter(n=>n.role==='campaign').length,12);assert(D.extraSpecies.some(s=>s.key==='crystal onix'));assert(D.extraSpecies.some(s=>s.key==='tyrogue'));await D.world.around(...D.start);w=new World(D);w.team[0].level=80;
  const go=async name=>{const npc=w.npcs.find(n=>n.name===name);await D.world.around(npc.x,npc.y,npc.z);const p=[[0,1],[1,0],[-1,0],[0,-1]].map(([dx,dy])=>({x:npc.x+dx,y:npc.y+dy,z:npc.z})).find(p=>w.canWalk(p.x,p.y,p.z)&&!w.occupiedNpc(p.x,p.y,p.z));assert(p,'NPC approach '+name+' '+JSON.stringify({npc,tiles:[[0,1],[1,0],[-1,0],[0,-1]].map(([dx,dy])=>({x:npc.x+dx,y:npc.y+dy,tile:D.tiles[key(npc.x+dx,npc.y+dy,npc.z)],walk:w.canWalk(npc.x+dx,npc.y+dy,npc.z),terrain:w.terrainAt(npc.x+dx,npc.y+dy,npc.z)}))}));Object.assign(w.player,p);w.placePet();return npc;};
  let npc=await go('Lance');assert(!w.campaignAction(npc.id,'lance-start'));w.storyState().defeated={dragonite:true};assert(w.campaignAction(npc.id,'lance-start'));const chest={x:907,y:589,z:5};await D.world.around(chest.x,chest.y,chest.z);Object.assign(w.player,{x:907,y:590,z:5});const ref=w.mapActionAt(907,589,5);assert(ref&&ref.item.uid===50004);assert(w.questChest(ref));assert(!w.questChest(ref));npc=await go('Lance');assert(w.campaignAction(npc.id,'lance-reward'));assert.equal(w.storageValue(50004),3);assert(!w.campaignAction(npc.id,'lance-reward'));
- npc=await go('Bruno');w.givePokemon('onix',30);assert(w.campaignAction(npc.id,'bruno-start'));assert(w.campaignAction(npc.id,'bruno-battle'));w.damage(w.target,999);w.tick(1);assert.equal(w.storageValue(50007),2);assert(!w.gymBattle);assert(w.campaignAction(npc.id,'bruno-reward'));assert.equal(w.itemCount(2142),1);
+ npc=await go('Bruno');
+ assert(!w.campaignAction(npc.id,'bruno-start'));
+ w.givePokemon('onix',30);
+ assert(w.campaignAction(npc.id,'bruno-start'));
+ assert(w.campaignAction(npc.id,'bruno-battle'));
+ w.damage(w.target,999);w.tick(1);
+ assert.equal(w.storageValue(50007),2);assert(!w.gymBattle);
+ const brunoXp=w.storyState().trainerXp;
+ w.addItem(2142,999999);
+ assert(!w.campaignAction(npc.id,'bruno-reward'),'Full bag must leave Crystal Onix reward claimable');
+ assert.equal(w.storageValue(50007),2);assert.equal(w.storyState().trainerXp,brunoXp);
+ assert(w.removeItem(2142,999999));
+ assert(w.campaignAction(npc.id,'bruno-reward'));assert.equal(w.itemCount(2142),1);
+ assert.equal(w.storyState().trainerXp,brunoXp+50000);
+ assert(!w.campaignAction(npc.id,'bruno-reward'));
  npc=await go('Lorelei');assert(w.campaignAction(npc.id,'lorelei-start'));npc=await go('Captain Jimmy');assert(w.campaignAction(npc.id,'jimmy-start'));await D.world.around(1316,911,10);Object.assign(w.player,{x:1316,y:912,z:10});assert(w.questChest(w.mapActionAt(1316,911,10)));npc=await go('Captain Jimmy');assert(w.campaignAction(npc.id,'jimmy-report'));npc=await go('Lorelei');assert(w.campaignAction(npc.id,'lorelei-reward'));assert.equal(w.storageValue(50013),4);
  npc=await go('Athena');assert(w.campaignAction(npc.id,'athena-start'));for(const [name]of BBTKCampaign.tower){npc=await go(name);assert(w.campaignAction(npc.id,'tower-battle'));while(w.gymBattle){w.damage(w.target,999);w.tick(1);}}npc=await go('Athena');assert(w.campaignAction(npc.id,'athena-reward'));assert([...w.team,...w.storyState().box].some(m=>m.key==='tyrogue'));assert.equal(w.storageValue(50012),8);assert(!w.campaignAction(npc.id,'athena-reward'));
 
  npc=await go('Agatha');assert(w.campaignAction(npc.id,'agatha-start'));
- for(let i=0;i<34;i++){assert(w.campaignAction(npc.id,'agatha-battle'));while(w.gymBattle){w.damage(w.target,999);w.tick(1);}}
- assert.equal(w.storageValue(50009),100);assert(w.campaignAction(npc.id,'agatha-reward'));assert.equal(w.storageValue(51000),1);assert(!w.campaignAction(npc.id,'agatha-reward'));
+ for(let i=0;i<33;i++){assert(w.campaignAction(npc.id,'agatha-battle'));while(w.gymBattle){w.damage(w.target,999);w.tick(1);}}
+ assert.equal(w.storageValue(50009),99);
+ w=new World(D,JSON.parse(JSON.stringify(w.save())));npc=await go('Agatha');
+ w.summoned=false;
+ assert(!w.campaignAction(npc.id,'agatha-battle'));assert(!w.gymBattle);
+ w.summoned=true;w.placePet();
+ assert(w.campaignAction(npc.id,'agatha-battle'));
+ assert.equal(w.gymBattle.team.length,1,'The final wave contains only the remaining Dark Abra');
+ assert.equal(D.world.pack.gymTeams.Agatha.length,3,'The shared lineup remains available for other saves');
+ w.damage(w.target,999);w.tick(1);
+ assert(!w.gymBattle);assert.equal(w.storageValue(50009),100);assert.equal(w.storageValue(50008),2);
+ const agathaXp=w.storyState().trainerXp,stones=w.itemCount(2361);
+ w.addItem(2361,999999);
+ assert(!w.campaignAction(npc.id,'agatha-reward'),'Full bag must leave Dark Abra reward claimable');
+ assert.equal(w.storageValue(50008),2);assert.equal(w.storyState().trainerXp,agathaXp);
+ assert(w.removeItem(2361,999999-stones));
+ assert(w.campaignAction(npc.id,'agatha-reward'));assert.equal(w.itemCount(2361),stones+1);
+ assert.equal(w.storyState().trainerXp,agathaXp+250000);
+ assert.equal(w.storageValue(51000),1);assert(!w.campaignAction(npc.id,'agatha-reward'));
  // Reversible furniture, metadata/save and home restrictions.
  await D.world.around(1004,1015,7);let placement=null;
  for(let y=1010;y<=1020&&!placement;y++)for(let x=999;x<=1009&&!placement;x++){const p={x,y,z:7};if(!w.canWalk(x,y,7)||w.occupiedNpc(x,y,7)||D.world.pack.transitions[key(x,y,7)]||content.mapItems[key(x,y,7)])continue;const standing=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>({x:x+dx,y:y+dy,z:7})).find(q=>w.canWalk(q.x,q.y,7)&&!w.occupiedNpc(q.x,q.y,7));if(standing)placement={p,standing};}
