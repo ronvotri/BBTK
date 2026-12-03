@@ -38,3 +38,7 @@ These constraints prevent a truthful claim of “100% identical original game.�
 ## NPC source completion follow-up —2026-12-03
 
 All31 original NPC script files are now explicitly accounted for in `generated/npc-source-coverage-036.json`, with hashes checked against the current read-only source. `NPC-BRANCHES-036.md` records source-supported mastery/lock/nickname/coin paths and all20 furniture/nine stone offers, with307 focused actual-host checks and full local/CI126 validation. Source Mew bag/native previews and Hugh/Rikando services were restored in the preceding checkpoint. Rental/source-only greetings, missing Bill reward pools, unknown outfit unlock writers and Helix helper/team are identified honestly; these are not silently marked equivalent to the original server.
+
+## Explicit source ownership follow-up —2026-12-03
+
+The source Time Maker unique Master Ball mark is now carried through manual KO capture, party/PC and save1; Heather honors the original unique non-sale rule.91 focused actual-host checks include9 Kanto Champion conversions and5 complete-Lua presence oracle cases. Old untagged saves remain untouched; mixed item stacks spend marked charges first as an explicit offline adapter. Full local/CI129/live proof: `SOURCE-OWNERSHIP-036.md`. Online GUID/account and full inventory engine parity are not claimed.

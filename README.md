@@ -1,5 +1,7 @@
 # Bửu Bối Thần Kỳ — Web offline 0.1.35
 
+Latest tested candidate at [the existing web URL](https://bbtk-web.pages.dev/): runtime502afac/CI129. Source-earned Master Ball ownership now survives capture, PC and save1; marked Pokémon cannot be sold, while old untagged saves remain unchanged. Full local suites and91 actual-host focused checks passed; [scope and evidence](docs/SOURCE-OWNERSHIP-036.md). No main merge or release bump.
+
 Latest tested candidate at [the existing web URL](https://bbtk-web.pages.dev/): runtime9580e85, CI126, full local suites and307 actual-host NPC checks passed. Source mastery/locks/coin/nickname,20 furniture offers and9 stone trades verified; [checkpoint and limits](docs/NPC-BRANCHES-036.md). Git main stays0.1.35, no merge.
 
 Candidate NPC branch completion: source mastery/lock/nickname/coin paths,20 furniture offers and9 stone buybacks; [scope, checks and genuine source limits](docs/NPC-BRANCHES-036.md). All31 source NPC scripts have an explicit coverage status. Validation is in progress on the feature branch; no main merge.

@@ -1,4 +1,8 @@
 # BBTK — Codex continuation plan (owner handoff, 2026-12-01)
+## Verified original unique ownership online checkpoint —2026-12-03
+
+Runtime502afac709de8dec32323cc4495f19eeac1215c3 passed final full local npm test/browser and exact-head CI129 (47004935229). Production2f0c182a serves the owner-authorized https://bbtk-web.pages.dev/;91 actual-host focused checks,23 public hashes, native UI visual review, save1/mobile/HM/animation/offline reload passed with zero page errors. Preserve the real Time Maker stage8/level250 Master Ball unique mark through manual capture, party/PC, reload and Heather's non-sale guard; retain explicit ownership across all9 source-backed Kanto Champion conversions. Old untagged saves remain unchanged. See SOURCE-OWNERSHIP-036.md and generated/source-ownership-validation-036.json. No main merge, version bump, tag, new asset or database import; source hashes unchanged. Full original-engine/physical-phone parity remains unclaimed.
+
 ## Original unique ownership continuation —2026-12-03
 
 Restore explicit Time Maker stage8 Master Ball ownership through manual capture, party/PC, save1 and Heather's non-sale guard. Old saves remain untagged unless an explicit source attribute exists. Validate malformed imported tags and expose the restriction in bag/owned info; original costs/odds/balance unchanged. Focused source-oracle/UI checks passed; full local/CI/live verification is in progress. See SOURCE-OWNERSHIP-036.md. No main merge, version bump, tag or new asset/database import.

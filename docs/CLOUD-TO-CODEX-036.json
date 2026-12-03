@@ -15,7 +15,7 @@
     "saveVersion": 1,
     "storageKey": "pokebbtk-standalone-v001",
     "latestFlashParent": "767138e8094ad4ade4b8b67e1d214b60e1f94b1b",
-    "ci": "Runtime9580e85 passed full local logic/browser and CI126; online6fb46085 verified, no main merge."
+    "ci": "Runtime502afac passed full local npm test/browser and CI129; production2f0c182a verified at the old URL, no main merge."
   },
   "verified": {
     "full": {
@@ -492,5 +492,16 @@
     "runId": 46982828435,
     "deployment": "6fb46085",
     "sourceUnchanged": true
+  },
+  "sourceOwnership": {
+    "runtimeCommit": "502afac709de8dec32323cc4495f19eeac1215c3",
+    "evidence": "docs/generated/source-ownership-036.json",
+    "validation": "docs/generated/source-ownership-validation-036.json",
+    "checks": 91,
+    "championConversions": 9,
+    "ci": 129,
+    "runId": 47004935229,
+    "deployment": "2f0c182a",
+    "legacyUntaggedSavesUnchanged": true
   }
 }

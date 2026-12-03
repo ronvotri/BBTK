@@ -214,7 +214,7 @@
         "tests/npc-rewards-browser.cjs",
         "tests/master-lock-browser.cjs"
       ],
-      "limits": "Original prices/reward gates/native item art; explicit local repairs and legacy adapters documented. Online unique-item/nested ownership is not a full inventory engine port."
+      "limits": "Original prices/reward gates/native item art; explicit local repairs and legacy adapters documented. Explicit unique rewards/captures are covered by SOURCE-OWNERSHIP-036.md; online GUID/nested ownership is not a full inventory engine port."
     },
     {
       "path": "data/npc/scripts/rikando.lua",
@@ -229,7 +229,7 @@
         "tests/npc-rewards-browser.cjs",
         "tests/master-lock-browser.cjs"
       ],
-      "limits": "Original prices/reward gates/native item art; explicit local repairs and legacy adapters documented. Online unique-item/nested ownership is not a full inventory engine port."
+      "limits": "Original prices/reward gates/native item art; explicit local repairs and legacy adapters documented. Explicit unique rewards/captures are covered by SOURCE-OWNERSHIP-036.md; online GUID/nested ownership is not a full inventory engine port."
     },
     {
       "path": "data/npc/scripts/time maker.lua",
@@ -244,7 +244,7 @@
         "tests/npc-rewards-browser.cjs",
         "tests/master-lock-browser.cjs"
       ],
-      "limits": "Original prices/reward gates/native item art; explicit local repairs and legacy adapters documented. Online unique-item/nested ownership is not a full inventory engine port."
+      "limits": "Original prices/reward gates/native item art; explicit local repairs and legacy adapters documented. Explicit unique rewards/captures are covered by SOURCE-OWNERSHIP-036.md; online GUID/nested ownership is not a full inventory engine port."
     },
     {
       "path": "data/npc/scripts/eltie.lua",
@@ -297,10 +297,12 @@
       "implementation": [
         "src/story.js",
         "src/npc-api.js",
-        "src/campaign.js"
+        "src/campaign.js",
+        "src/source-ownership.js"
       ],
       "verification": [
-        "tests/npc-transactions-browser.cjs"
+        "tests/npc-transactions-browser.cjs",
+        "tests/source-ownership-browser.cjs"
       ],
       "limits": "Original conversion gates/numeric cost and stale-member/lock checks. Helix uppercase battle helper/team definition unavailable in original gym lib; local battle lineup is not certified original."
     },
@@ -311,10 +313,12 @@
       "implementation": [
         "src/story.js",
         "src/npc-api.js",
-        "src/campaign.js"
+        "src/campaign.js",
+        "src/source-ownership.js"
       ],
       "verification": [
-        "tests/npc-transactions-browser.cjs"
+        "tests/npc-transactions-browser.cjs",
+        "tests/source-ownership-browser.cjs"
       ],
       "limits": "Original conversion gates/numeric cost and stale-member/lock checks. Helix uppercase battle helper/team definition unavailable in original gym lib; local battle lineup is not certified original."
     },
