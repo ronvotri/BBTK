@@ -26,11 +26,15 @@ $('trainerButton').onclick=openTrainer;$('closeTrainer').onclick=closeTrainer;$(
 const closePlay=closeOwnedWindows;closeOwnedWindows=function(){closeWardrobe();closeTrainer();closePlay();};
 
 // Character equipment is separate from consumable inventory, keeping real counts.
+function trainerEquipmentIcon(kind,label){
+ const art={wardrobe:'<path class="toolFill" d="m11 5-7 5 4 6 3-2v14h14V14l3 2 4-6-7-5-7 4z"/><path d="m11 5 7 4 7-4M18 9v19m-6-9h3m6 0h3"/><path class="toolAccent" d="m14 7 4 2 4-2-4 6z"/>',rope:'<ellipse class="toolFill" cx="16" cy="13" rx="11" ry="9"/><ellipse cx="16" cy="13" rx="7" ry="5"/><ellipse cx="16" cy="13" rx="3" ry="2"/><path d="M25 17v6c0 4-6 4-6 0v-3m-10-1v9m-2-2 2 3 2-3"/><path class="toolAccent" d="m6 19 6 2-1 4-6-2z"/>',bag:'<path d="M12 7V5a4 4 0 0 1 8 0v2"/><rect class="toolFill" x="5" y="7" width="22" height="23" rx="6"/><path d="M5 15h22M10 8v9m12-9v9"/><rect class="toolAccent" x="10" y="19" width="12" height="7" rx="2"/><path d="M14 19v2h4v-2"/>'};
+ return '<svg class="equipmentIcon" viewBox="0 0 36 34" aria-hidden="true">'+art[kind]+'</svg><small>'+label+'</small>';
+}
 function renderTrainerTools(){
- $('wardrobeButton').innerHTML=svgIcon('m8 4-5 4 3 4 2-2v11h8V10l2 2 3-4-5-4c0 4-8 4-8 0');
- $('trainerRope').innerHTML=svgIcon('M8 4c-5 0-5 9 1 9h6c6 0 6-9 1-9-4 0-4 5 0 5H8c-4 0-4 8 1 8h6m-3 0v5m4-5v5');
+ $('wardrobeButton').innerHTML=trainerEquipmentIcon('wardrobe','Trang phục');
+ $('trainerRope').innerHTML=trainerEquipmentIcon('rope','Dây thừng');
  $('trainerRope').disabled=world.itemCount(2120)<1;
- $('trainerBag').innerHTML=svgIcon(icons.bagButton);$('trainerBag').title='Hành trang · '+(world.storyState().bagCapacity||30)+' ô';
+ $('trainerBag').innerHTML=trainerEquipmentIcon('bag','Túi đồ');$('trainerBag').title='Hành trang · '+(world.storyState().bagCapacity||30)+' ô';
  $('trainerToolStatus').textContent='';
  renderEquippedBagSlot();
 }
