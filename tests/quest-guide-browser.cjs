@@ -13,8 +13,11 @@ const {pathToFileURL}=require('node:url');
   await page.waitForFunction(()=>document.body.dataset.ready==='true');
   const icon=page.getByRole('button',{name:'Mở nhiệm vụ',exact:true});
   await icon.tap();
+  assert(await page.locator('#questProgress').isHidden());
+  await page.locator('#questTitle').tap();
   assert.equal(await page.locator('#questTitle').textContent(),'Chuyến khảo sát đầu tiên');
   assert.equal(await page.locator('[data-panel="journey"] #questCard').count(),1);
+  assert.equal(await icon.evaluate(el=>el.previousElementSibling.id),'bagButton');
   assert.equal(await page.locator('#worldJournal, #lootJournal, #restoredJourney').count(),0);
 
   const progress=await page.evaluate(async()=>{
@@ -52,6 +55,8 @@ const {pathToFileURL}=require('node:url');
    Object.assign(world.story.storage,{50008:3,50013:0});
   });
   await icon.tap();
+  assert(await page.locator('#questProgress').isHidden());
+  await page.locator('#questTitle').tap();
   assert.match(await page.locator('#questProgress').textContent(),/Gặp Captain Jimmy/);
   await page.evaluate(()=>{world.story.storage[50013]=1;renderJourney();});
   assert.match(await page.locator('#questProgress').textContent(),/rương trên tàu đắm/);
@@ -62,6 +67,8 @@ const {pathToFileURL}=require('node:url');
   assert.equal(await page.evaluate(()=>world.storageValue(50013)),1);
   await page.locator('#closeMap').tap();
   await icon.tap();
+  assert(await page.locator('#questProgress').isHidden());
+  await page.locator('#questTitle').tap();
   const remaining=await page.evaluate(()=>{
    const read=()=>{renderJourney();return $('questProgress').textContent;};
    world.story.storage[50013]=2;const jimmy=read();

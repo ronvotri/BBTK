@@ -9,7 +9,7 @@
 
 ## Story guidance
 
-The Nhiệm vụ shortcut opens one current story objective. The suggested order is Oak → Eltie → Shiko → Lance → Bruno → Agatha → Lorelei → Athena. After Oak, the guide picks up an in-progress chapter before suggesting a new one. This is guidance and never blocks independent quest play.
+The Nhiệm vụ shortcut next to Túi đồ opens a collapsed story objective. Tap its title to show the next action. The suggested order is Oak → Eltie → Shiko → Lance → Bruno → Agatha → Lorelei → Athena. After Oak, the guide picks up an in-progress chapter before suggesting a new one. This is guidance and never blocks independent quest play.
 
 The guide reads existing save v1 progress. Agatha displays the defeat count and sends the player back for the reward at completion. Lorelei's chain points to Captain Jimmy, the ship chest or Lorelei by stage. If the target cannot be reached by the current same-floor NPC navigation, the map can show its location without exposing unexplored terrain. A chest marker never interacts with the object. [Mobile browser tests](../tests/quest-guide-browser.cjs)
 

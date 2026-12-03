@@ -24,3 +24,10 @@ The same batch exposes Hugh's24 original loot purchase rules through a structure
 ## Verified publication
 
 Runtime5cb13fdfd8c4a93d27f3569f02c84f3a56b6e463 passed exact-head full CI122 (46973645583). Full local group logic/browser passed on77d0594; final label-only mobile cleanup and235 focused checks passed on5cb13fd. Restore original Mew-bag sprite/reward equipment at Time Maker stage7/level210,22 Rikando purchases/23 source bag capacities,24 Hugh individual/sell-all transactions and native previews. Actual-host235 focused checks,23 public hashes, source sprite/mobile visual review, save1 reload and offline reload passed. Production841753bd updates the owner-authorized old URL https://bbtk-web.pages.dev/. See NPC-REWARDS-036.md and generated/npc-rewards-validation-036.json. Source assets isolated on feature/source-npc-rewards-036/5697e59, source read-only. No main merge, tag or version bump.185 unregistered XML are enumerated files (56 NPC,74 Shiny/special,12 legend-folder,43 other), not185 missing species; Kanto scope remains.
+
+
+## Shop and bag presentation
+
+- Túi đồ has a Túi trang bị filter. Equipping a bag expands the displayed grid while retaining the item and any larger prior capacity. Old saves can retain a capacity without an equipped bag name. Mew Bag provides 64 displayed slots. The offline inventory still accepts items beyond that grid.
+- Lower-floor Mark uniforms use six distinct body palette colors from the original outfit mask. Stock begins with five basic items and grows with the four local gym badges. Boost Stone retains the separate Eltie requirement. The purchase filter groups available items and the sell tab shows only eligible items in the player's bag.
+- Upper-floor Heather accepts Pokémon from the party or PC. Both sources use the same quote and ownership, proximity, lock and wallet checks. Selling from the PC leaves the active party intact.

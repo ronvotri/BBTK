@@ -15,6 +15,7 @@ drawNativeCreature=function(look,x,y,position,moving){
  let ids=[0,0,0,0];
  if(position===world.player){ids=world.outfitColors();if(world.travelState()?.mode==='bike')ids=ids.map(()=>ids[0]);}
  else{const policy=D.nativeWorld?.policy?.npcs[position.name]?.look;if(policy)ids=BBTKAppearance.colors(Object.fromEntries(BBTKAppearance.parts.map(p=>[p,Number(policy[p])||0])));}
+ if(position.markUniform)ids[1]=position.markUniform;
  const m=entry.meta,frame=BBTKNativeWorld.creatureFrame(D,look,m.frames,position,moving,world.clock),cell=appearanceCell(look,frame,position.dir??2,ids);
  if(!cell)return appearancePreviousCreature(look,x,y,position,moving);ctx.drawImage(cell,x+32-m.w,y+32-m.h,m.w,m.h);return true;
 };

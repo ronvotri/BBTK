@@ -37,3 +37,7 @@ body.landscape-layout #pcGrid{grid-column:2;grid-row:3;min-height:0;overflow:aut
 body.landscape-layout .pcTransfers{grid-column:1/-1;grid-row:4;margin:0;min-height:0}
 body.landscape-layout .pcTransfers button{height:36px;min-height:36px}
 body.landscape-layout #pcReceipt{grid-column:1/-1;grid-row:5;margin:0;min-height:0;font-size:10px;line-height:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+#questCard{padding:0;background:rgba(228,228,228,.68)}#questTitle{padding:10px 12px;cursor:pointer;font-size:13px}#questTitle:focus-visible{outline:2px solid var(--type-accent)}.questDetails{padding:0 12px 12px;background:rgba(248,248,248,.78)}.questDetails #questProgress{margin:0;padding:9px 0}.shopBoxPager:not([hidden]){display:flex;align-items:center;justify-content:center;gap:8px}.shopBoxPager button{min-width:44px;min-height:36px}
+
+#bagCategories{flex-wrap:wrap}#shopCategory:not([hidden]){align-self:flex-start;margin-bottom:8px;min-height:34px;border:1px solid #aaa;border-radius:5px;background:#fafafa;color:#363636;padding:4px 8px}
