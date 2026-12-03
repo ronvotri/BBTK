@@ -1,4 +1,8 @@
 # BBTK — Codex continuation plan (owner handoff, 2026-12-01)
+## Local gameplay route/commerce QA —2026-12-03 (in validation)
+
+Safe fast-forward to a969ad2 matched PR15/CI145. A large built-browser QA exercises actual runtime walking, stairs and29 real skill casts across Athena's six bouts, one-time PC reward/reload, real keyboard/touch events and frame-driven Mark→bag→Heather flow with an older-build save1 copy. Badge/material inputs and the initial campaign approach are explicit fixtures. No runtime change was retained where existing routes passed. Full Jimmy↔ship itinerary is not yet certified; no missing-source connection or fabricated shortcut is claimed.1146 local code files/map fingerprint were re-audited without new validated chest/outfit unlock evidence. See LOCAL-GAMEPLAY-QA-036.md. Full suites/CI pending; do not deploy/merge/tag/bump version under the owner's latest instruction.
+
 
 ## Roar fear isolation — 2026-12-03
 

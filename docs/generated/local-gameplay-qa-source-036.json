@@ -1,0 +1,141 @@
+{
+  "schema": 1,
+  "date": "2026-12-03",
+  "scope": "Read-only current local Lua/XML in data and mods; literal quest outfit unlock writer search, not proof of all dynamic semantics",
+  "codeFilesScanned": 1146,
+  "treeDigest": "4d5bd85872315f7f4d19f915745a7325f790d37b2f03bd5310e3f1aa4b7b0713",
+  "pendingOutfitStorages": [
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119,
+    120,
+    121,
+    122,
+    123,
+    124,
+    125,
+    126,
+    127,
+    128,
+    129,
+    130,
+    131,
+    132,
+    137
+  ],
+  "directUnlockWriters": [],
+  "dynamicStorageCallCount": 19,
+  "mapUnchanged": true,
+  "dynamicCallsReviewed": [
+    {
+      "path": "data/lib/034-exhaustion.lua",
+      "line": 30,
+      "keyExpression": "storage"
+    },
+    {
+      "path": "data/lib/bbtk function.lua",
+      "line": 83,
+      "keyExpression": "storage"
+    },
+    {
+      "path": "data/lib/bbtk function.lua",
+      "line": 120,
+      "keyExpression": "heal_storage"
+    },
+    {
+      "path": "data/lib/move effect.lua",
+      "line": 605,
+      "keyExpression": "followme"
+    },
+    {
+      "path": "data/lib/move effect.lua",
+      "line": 609,
+      "keyExpression": "followme"
+    },
+    {
+      "path": "data/actions/scripts/item/ball.lua",
+      "line": 105,
+      "keyExpression": "saffari_storage"
+    },
+    {
+      "path": "data/actions/scripts/item/ball.lua",
+      "line": 150,
+      "keyExpression": "caught_storage + pokeid"
+    },
+    {
+      "path": "data/actions/scripts/tool/order.lua",
+      "line": 60,
+      "keyExpression": "type"
+    },
+    {
+      "path": "data/actions/scripts/tool/order.lua",
+      "line": 86,
+      "keyExpression": "type"
+    },
+    {
+      "path": "data/actions/scripts/tool/order.lua",
+      "line": 442,
+      "keyExpression": "control_storage"
+    },
+    {
+      "path": "data/actions/scripts/tool/order.lua",
+      "line": 451,
+      "keyExpression": "master"
+    },
+    {
+      "path": "data/actions/scripts/tool/pokedex.lua",
+      "line": 74,
+      "keyExpression": "dex+pokeid"
+    },
+    {
+      "path": "data/npc/scripts/clothes vip.lua",
+      "line": 49,
+      "keyExpression": "outfit[outfit_name].id"
+    },
+    {
+      "path": "data/npc/scripts/clothes.lua",
+      "line": 51,
+      "keyExpression": "outfit[outfit_name].id"
+    },
+    {
+      "path": "data/npc/scripts/pokemon start.lua",
+      "line": 78,
+      "keyExpression": "storage"
+    },
+    {
+      "path": "data/npc/scripts/pokemon start.lua",
+      "line": 105,
+      "keyExpression": "storage"
+    },
+    {
+      "path": "data/npc/lib/npcsystem/modules.lua",
+      "line": 733,
+      "keyExpression": "parent.storageId"
+    },
+    {
+      "path": "data/talkactions/scripts/storage.lua",
+      "line": 17,
+      "keyExpression": "t[2]"
+    },
+    {
+      "path": "mods/monster/fsdfsdfsd.xml",
+      "line": 28,
+      "keyExpression": "config.storage"
+    }
+  ],
+  "knownArchivedReferenceFilesMatched": 117,
+  "mapSha256": "dbb51b8fd94ee19023af3ab997d7fe6e369eef158f226c3c476d5cd1c8ccd25c",
+  "newValidatedQuestPlacements": [],
+  "limits": [
+    "Literal writer scan and reviewed dynamic calls are not a proof of unavailable engine semantics",
+    "UID55003/UID1000 remain absent by unchanged complete-map fingerprint; UID1000 reward remains incomplete",
+    "No validated unlock chain for the24 pending pairs; no free entitlement granted"
+  ]
+}
