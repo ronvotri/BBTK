@@ -4,7 +4,7 @@
 // level-100 team and ordinary healing supplies are explicit fixtures.
 // Search omits monsters and models source on-use ladders. Execution restores
 // real actors/data and uses move/cast/toggleSummon/useMapAction without warps.
-// The 250 ms simulation clock is accelerated. Keyboard/touch frame QA lives
+// The accelerated clock uses <=250ms substeps for each actual walking duration. Keyboard/touch frame QA lives
 // separately in local-route-commerce-browser.cjs.
 
 const { chromium } = require("playwright"),
@@ -190,6 +190,8 @@ const { chromium } = require("playwright"),
         w.cancelTarget();
       }
 
+      function advanceWalkStep(){let left=w.player.stepDuration||BBTKCore.STEP_MS;while(left>0){const dt=Math.min(250,left);w.tick(dt);left-=dt;}}
+
       async function step(s) {
         await D.world.around(s.x, s.y, s.z);
         const key = [s.x, s.y, s.z].join(",");
@@ -226,7 +228,7 @@ const { chromium } = require("playwright"),
             w.player.z === expected[2]
           ) {
             walked++;
-            w.tick(250);
+            advanceWalkStep();
             if (walked % 100 === 0)
               await shipProgress({
                 walked,

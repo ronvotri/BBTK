@@ -10,3 +10,7 @@ w.wild[0].alive=false;w.wild[0].fainted=true;w.wild[0].faintUntil=w.clock+45000;
 let save=w.save();let restored=new World(data,JSON.parse(JSON.stringify(save)));assert.equal(restored.team[0].sizeScale,.85);assert.equal(restored.team[1].sizeScale,1.123);save.team.forEach(m=>delete m.sizeScale);restored=new World(data,save);assert(restored.team.every(m=>m.sizeScale===1));
 w.storyState().box.push({...w.team[1],sizeScale:1.14});w.canUsePc=()=>true;assert(w.pcTransfer('swap',1,0));assert.equal(w.team[1].sizeScale,1.14);assert.equal(w.storyState().box[0].sizeScale,1.123);assert.equal(w.save().version,1);
 console.log('PASS151 canonical dimensions,1.7m trainer, bounded independent size RNG, proportional HP/movement tradeoff, neutral legacy migration, capture/PC/save1 persistence. PC proximity covered by existing service tests.');
+
+// Health costs retain source fractions, independent of defensive size HP bonuses.
+for(const sizeScale of [.85,1,1.15]){const q=new World(data),actor=q.wild[0];actor.maxHp=actor.hp=100;actor.sizeScale=sizeScale;const wins=q.wins;q.damageHealthCost(actor,100/3);assert.equal(actor.hp,67);assert.equal(q._healthCostActor,undefined);q.damageHealthCost(actor,100);assert.equal(actor.alive,false);assert.equal(q.wins,wins+1);q.damageHealthCost(actor,100);assert.equal(q.wins,wins+1);assert(!JSON.stringify(q.save()).includes('_healthCostActor'));}
+const previousDamage=w.damage;w.damage=()=>{throw Error('test failure');};assert.throws(()=>w.damageHealthCost(t,100));assert.equal(w._healthCostActor,undefined);w.damage=previousDamage;

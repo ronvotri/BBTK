@@ -28,7 +28,7 @@ function archiveImportedCharacter(value){
 function renderCharacters(){
  const r=readCharacters(),list=$('characterList');list.replaceChildren();
  for(const profile of r.profiles){const s=profile.save,button=document.createElement('button');button.type='button';button.className='characterCard';button.dataset.character=profile.id;button.dataset.active=String(profile.id===r.active);
-  const title=document.createElement('strong');title.textContent=characterName(s);const details=document.createElement('span');details.textContent=(Number(s.story?.sex)===1?'Nam':'Nữ')+' · Cấp '+characterLevel(s);const party=document.createElement('span');party.className='muted';party.textContent=s.team.length+' Pokémon trong đội';button.append(title,details,party);button.onclick=()=>enterCharacter(profile.id);list.append(button);}
+  const title=document.createElement('strong');title.textContent=characterName(s);const details=document.createElement('span');details.textContent=(Number(s.story?.sex)===1?'Nam':'Nữ')+' · Cấp '+characterLevel(s);const party=document.createElement('span');party.className='muted';party.textContent=s.team.length+' Pokémon trong đội';const text=document.createElement('div');text.className='characterCardText';text.append(title,details,party);button.append(characterAvatar(profile),text);button.onclick=()=>enterCharacter(profile.id);list.append(button);}
 }
 async function enterCharacter(id){
  if(characterSwitching)return;const r=readCharacters(),profile=r.profiles.find(p=>p.id===id);if(!profile)return;characterSwitching=true;

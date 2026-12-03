@@ -170,7 +170,7 @@
     }
     damage(target,amount,type='normal'){
       if(!target.alive)return;
-      const effectiveAmount=amount/(this.data.pokemonSizes?(this.pokemonSize?.(target)??1):1);target.hp=clamp(target.hp-effectiveAmount,0,target.maxHp||100);if(!target.attackAt)target.attackAt=this.clock+1800;this.markHurt(target);
+      const effectiveAmount=amount/(this.data.pokemonSizes&&this._healthCostActor!==target?(this.pokemonSize?.(target)??1):1);target.hp=clamp(target.hp-effectiveAmount,0,target.maxHp||100);if(!target.attackAt)target.attackAt=this.clock+1800;this.markHurt(target);
       this.popups.push({x:target.x,y:target.y,z:target.z,text:'-'+Math.round(effectiveAmount*10)/10,born:this.clock,until:this.clock+900,color:'#ffd788'});
       this.effects.push({from:{...this.pet},x:target.x,y:target.y,z:target.z,type,born:this.clock,until:this.clock+450});
       if(target.hp===0){

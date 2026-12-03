@@ -8,3 +8,5 @@
 #characterDialog .characterCard span{font-size:16px}
 #characterImport{min-height:44px;margin-top:8px}
 #characterStatus{font-size:14px;line-height:1.5}
+
+#characterDialog .characterCard{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:12px;padding:12px}.characterAvatar{width:64px;height:76px;image-rendering:pixelated;object-fit:contain;border:1px solid #c4dacc;border-radius:12px;background:#edf6ee;box-sizing:border-box}.characterCardText{display:flex;flex-direction:column;gap:6px;min-width:0}#characterDialog .characterCard .characterCardText strong{font-size:18px;overflow-wrap:anywhere}#characterDialog .characterCard .characterCardText span{font-size:13px;line-height:1.4}@media(min-width:650px){#characterList{grid-template-columns:repeat(2,minmax(0,1fr))}}

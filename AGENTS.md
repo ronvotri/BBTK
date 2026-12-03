@@ -77,3 +77,5 @@
 - Owner update2026-12-04: use canonical Pokemon dimensions against a1.7m trainer, preserve art aspect/feet and logical source collision. Captured individuals retain sizeScale0.85–1.15 through PC/evolution/save1; legacy owned Pokemon default1.0. HP multiplier=sizeScale, movement speed=2-sizeScale; no damage/cooldown bonus. Dragonite Hyper Beam active/Sky Storm passive/Twister unchanged. While mounted hide combat/item dock; Fly shows up/down/landing and Surf/Ride shows dismount only. Owned skill rows open accessible details.
 
 - Owner update2026-12-04: Lick/Bite/Crunch need adjacent contact. Sleep-inducing moves occupy active slot6 with other moves shifted forward; Snorlax Rest is slot6/Sleep Talk passive. Depot removes instructional paragraphs and keeps useful grid height in landscape. Pokedex has independent scrolling landscape panes and portrait list/detail navigation.
+
+- Owner update2026-12-04: player has a ground shadow. Startup character cards preview each profile's own saved native outfit and mask colors, without mutating any character or granting wardrobe ownership.

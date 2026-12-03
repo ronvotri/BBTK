@@ -5,12 +5,17 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),ass
   const context=await browser.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true}),page=await context.newPage(),errors=[];
   page.on('pageerror',e=>{errors.push(e.message);console.error('PAGE ERROR',e.message);});
   await page.goto(pathToFileURL(path.resolve('dist/index.html')).href);await page.waitForFunction(()=>document.body.dataset.ready==='true');
+  await page.waitForFunction(()=>document.querySelector('.characterAvatar')?.dataset.previewReady==='true');
+  assert(await page.locator('.characterAvatar').evaluate(c=>c.getContext('2d').getImageData(0,0,c.width,c.height).data.some((v,i)=>i%4===3&&v>0)),'Startup renders real trainer pixels');
   assert(await page.locator('#characterDialog').evaluate(e=>e.open));assert.equal(await page.evaluate(()=>paused),true);
   const clock=await page.evaluate(()=>world.clock);await page.waitForTimeout(200);assert.equal(await page.evaluate(()=>world.clock),clock,'Startup selection pauses combat');
   await page.keyboard.press('Escape');assert(await page.locator('#characterDialog').evaluate(e=>e.open));
-  const input=await page.evaluate(()=>{const s=world.save();s.story.character={name:'Test Navigator',level:60};s.story.sex=1;s.team=[{key:'dragonite',level:70,xp:0,hp:100,gender:'male'}];s.story.exploredMap={'70,70,7':'ff'.repeat(32)};s.coins=456;return JSON.stringify(s);});
+  const input=await page.evaluate(()=>{const s=world.save();s.story.character={name:'Test Navigator',level:60};s.story.sex=1;s.story.outfit=163;s.story.appearance={head:20,body:94,legs:30,feet:40};s.team=[{key:'dragonite',level:70,xp:0,hp:100,gender:'male'}];s.story.exploredMap={'70,70,7':'ff'.repeat(32)};s.coins=456;return JSON.stringify(s);});
   await page.locator('#saveFile').setInputFiles({name:'navigator.json',mimeType:'application/json',buffer:Buffer.from(input)});
   await page.waitForFunction(()=>document.querySelectorAll('.characterCard').length===2);
+  await page.waitForFunction(()=>[...document.querySelectorAll('.characterAvatar')].every(c=>c.dataset.previewReady==='true'));
+  const previews=await page.locator('.characterAvatar').evaluateAll(cs=>cs.map(c=>Number(c.dataset.sourceLook)));assert.deepEqual(previews,[159,163],'Each card uses its own saved outfit');
+  assert.deepEqual(await page.evaluate(()=>world.outfitColors()),[20,94,30,40],'Preview leaves active appearance unchanged');
   assert((await page.locator('#characterList').innerText()).includes('Test Navigator'));assert((await page.locator('#characterList').innerText()).includes('Nam · Cấp 60'));
   await page.locator('.characterCard[data-active=true]').tap();assert.equal(await page.evaluate(()=>paused),false);
   assert.equal(await page.evaluate(()=>world.team[0].key),'dragonite');assert.equal(await page.evaluate(()=>world.isMapExplored(1120,1120,7)),true);
