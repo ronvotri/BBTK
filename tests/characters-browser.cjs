@@ -17,6 +17,8 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),ass
   assert.equal(await page.evaluate(()=>world.beginTravel('fly')),true);await page.evaluate(()=>{world.endTravel();save();openCharacters();});
   const activeId=await page.evaluate(()=>characterRegistry.active);
   await page.setViewportSize({width:390,height:844});
+  await page.waitForFunction(()=>{const css=getComputedStyle(document.documentElement),v=visualViewport;return Math.abs(parseFloat(css.getPropertyValue('--ui-width'))-v.width)<1&&Math.abs(parseFloat(css.getPropertyValue('--ui-height'))-v.height)<1;});
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   const bounds=await page.locator('#characterDialog').boundingBox();assert(bounds.x>=0&&bounds.y>=0&&bounds.x+bounds.width<=391&&bounds.y+bounds.height<=845);
   fs.mkdirSync('test-results',{recursive:true});await page.screenshot({path:'test-results/characters-portrait.png'});
   await Promise.all([page.waitForNavigation({waitUntil:'load'}),page.locator('.characterCard[data-character=legacy]').tap()]);await page.waitForFunction(()=>document.body.dataset.ready==='true');assert.equal(await page.evaluate(()=>world.team[0].key),'pikachu');
