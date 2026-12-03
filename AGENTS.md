@@ -67,3 +67,5 @@
 - Owner correction: selected target is a flattened ground ellipse under the Pokémon, thin pale-red translucent outline (17×6 world radius, 1px world stroke), not the former upright yellow circle. Draw it before the creature art.
 
 - Native wardrobe uses source XML ownership gates and four original mask channels. Do not grant quest-only outfits for free or invent addon frames; all88 wardrobe looks in this DAT have one Y pattern. Keep the large original-library/source-spells reference archives out of the browser payload/precache. Preserve original default trainer159 until an explicit outfit/sex choice.
+
+- Owner update2026-12-03: existing Poison cave chest1273,964,9/SID1748 was explicitly confirmed as Venom by screenshot. Keep the fingerprint/native-art guarded web binding and original55003 reward gates; do not edit source OTBM. Outfit132 unlocks with all current verified sourceRules.badges (four currently), preserves legacy save1 and never auto-equips. This is an owner rule, not a discovered source writer. Other23 pending outfit gates stay unchanged.

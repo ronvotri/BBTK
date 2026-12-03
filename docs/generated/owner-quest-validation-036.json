@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "date": "2026-12-03",
+  "base": "3ac760a3d38d54b1e215de68803d9fae442a7560",
+  "ownerConfirmation": {
+    "venom": [
+      1273,
+      964,
+      9
+    ],
+    "outfit132": "All current verified Gym badges"
+  },
+  "npmTest": "PASS",
+  "npmRunTestBrowser": "PASS",
+  "sourceAuditToolsAfterLedgerChanges": "PASS",
+  "physicalPhone": false,
+  "originalMapSha256": "dbb51b8fd94ee19023af3ab997d7fe6e369eef158f226c3c476d5cd1c8ccd25c",
+  "originalMapEdited": false,
+  "versionChanged": false,
+  "mainMerged": false,
+  "deployed": false,
+  "routeProof": "owner-venom-walk-036.json",
+  "logs": {
+    "owner-poison-gym-logic.log": {
+      "sha256": "3ff067c10e6f0657a332ee91513b7aa2a50b63c2e882d85b125aa8f0e9efbb97"
+    },
+    "owner-poison-gym-browser.log": {
+      "sha256": "be30226a99f18143777dff24f40d9173d22f7a6ed5a3ad82837de851748cae10"
+    }
+  }
+}

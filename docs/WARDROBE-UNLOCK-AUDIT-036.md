@@ -1,5 +1,7 @@
 # Wardrobe unlock audit — 0.1.36 candidate (source gap)
 
+Latest owner follow-up: [Venom and full-GYM outfit](OWNER-QUEST-RESTORATION-036.md). Existing chest1273,964,9 is now owner-confirmed Venom through a web-only binding; original OTBM still lacks UID55003. Outfit132 has the owner's all-current-Gym-badges rule; original writer remains unverified. Earlier blocked statements below describe source/history, not the new runtime status.
+
 Compared the original `data/XML/outfits.xml`, original NPC clothing tables and packed map/action registrations at commit `a369e78f59a44defe8aaf98f3dc796d0f6a3ff75`. XML defines 44 pairs: 2 unrestricted, 18 sold, 24 gated without a source shop entry. The gate is the XML **quest** storage, not the XML outfit ID. The available original-library contains 130 files (113 Lua); the separate spell archive contains 283 Lua scripts; also inspected the decoded scripts in the content pack that are absent from the raw archives. This is lexical evidence over the available sources, not proof about unarchived server code or arbitrary dynamic Lua execution.
 
 | XML outfit ID | Storage | Female look | Male look | Name | Award route |

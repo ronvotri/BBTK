@@ -1,5 +1,7 @@
 # Full original-map chest audit — candidate0.1.36
 
+Latest owner follow-up: [Venom and full-GYM outfit](OWNER-QUEST-RESTORATION-036.md). Existing chest1273,964,9 is now owner-confirmed Venom through a web-only binding; original OTBM still lacks UID55003. Outfit132 has the owner's all-current-Gym-badges rule; original writer remains unverified. Earlier blocked statements below describe source/history, not the new runtime status.
+
 Parent788bf45 passed CI101 (46887263355), deployment skipped. Continue draft PR15/feature/quest-chest-town-return-036; main/package remain0.1.35. No release, merge or deploy.
 
 ## Scope: all containers, not only Venom

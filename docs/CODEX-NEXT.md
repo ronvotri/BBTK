@@ -1,5 +1,9 @@
 # BBTK — Codex continuation plan (owner handoff, 2026-12-01)
 
+## Owner-confirmed Venom and full-GYM costume --2026-12-03
+
+The owner confirmed the actual Poison cave chest1273,964,9/SID1748 by screenshot. Web-only/fingerprint/native-art guarded UID55003 binding now runs the existing level31/30x2160/20000XP/once/home rules; raw OTBM remains unchanged. A111-step real movement/combat route from the source Poison landmark passed with11 defeated blockers (level100/supplies/start fixture, accelerated clock). Owner also requested outfit132 for all current verified Gym badges: four current badges, no invented eight; progress UI, last-badge grant, explicit male/female equip and legacy save1 covered. Other23 outfits retain their gates. Clan rank1-5/Rocket casino/capture135/Halloween/wedding recollections are recorded separately from verified source. Athena source still awards Tyrogue; UID1000 not repurposed. See OWNER-QUEST-RESTORATION-036.md. No main merge, release bump/tag or deploy.
+
 ## Clan outfit / chest source research --2026-12-03
 
 Owner clue confirmed:18 of24 locked male/female pairs have nine clan-family titles (base+advanced), while6 are other costumes. XML quest=storage is not a proven quest chain. Bill has17 elemental vocations, no direct grant to these outfit gates; a public matching-name clan helper uses different1816xx storages/tasks. Public Venom uses3551 and different rewards, not BBTK55003. Strict reparse of282892 items finds neither UID/AID1000,55003 nor3551. No alternative OTBM under the supplied folder; original RAR is database-only, not read/extracted. No unlock, replacement placement or runtime patch invented. See CLAN-CHEST-RESEARCH-036.md and generated/clan-chest-research-036.json. Prior gameplay checkpointdc7e7ae passed exact-head CI147; no merge/deploy.

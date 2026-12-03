@@ -387,15 +387,19 @@
       "path": "data/actions/scripts/quest/venom.lua",
       "sha256": "0fa78c2c8f82b247bf1180d364d8e0522d39e36fdc51d610e9cf32e9adccc044",
       "bindings": 1,
-      "status": "blocked-source-placement",
+      "status": "owner-confirmed-placement",
       "implementation": [
-        "src/map-actions.js"
+        "src/map-actions.js",
+        "src/map-chests.js"
       ],
       "verification": [
         "tests/quest-return.cjs",
-        "tests/map-chests.cjs"
+        "tests/map-chests.cjs",
+        "tests/quest-return-browser.cjs",
+        "tests/map-chests-browser.cjs",
+        "tests/venom-route-browser.cjs"
       ],
-      "limits": "UID55003 absent in entire original OTBM; reward logic tested separately without placement."
+      "limits": "Original OTBM lacks UID55003. Owner confirmed existing chest1273,964,9/SID1748 on2026-12-03; fingerprint/native-art guarded web binding retains source level31/reward/home/one-time rules without editing source map."
     },
     {
       "path": "data/actions/scripts/tool/auto loot.lua",

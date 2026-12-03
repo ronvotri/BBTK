@@ -1,5 +1,7 @@
 # Clan wardrobe and missing chest research -- 2026-12-03
 
+Latest owner follow-up: [Venom and full-GYM outfit](OWNER-QUEST-RESTORATION-036.md). Existing chest1273,964,9 is now owner-confirmed Venom through a web-only binding; original OTBM still lacks UID55003. Outfit132 has the owner's all-current-Gym-badges rule; original writer remains unverified. Earlier blocked statements below describe source/history, not the new runtime status.
+
 ## What the owner's clue establishes
 
 The 24 locked male/female outfit pairs are not one uniform quest category. Eighteen pairs, in nine families, have original clan names. This is a useful correction to the earlier generic "24 quest outfits" label. XML `quest` means an ownership storage gate, not a declaration of a playable quest.

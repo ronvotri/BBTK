@@ -21,3 +21,20 @@ console.log('PASS 44 source wardrobe gates/100 masks/50 new native looks, palett
 {const {w,t}=arena(),m=spell('Bone Rush');t.level=100;const hp=w.team[0].hp;assert(w.performSourceSpecial(m,t,w.pet));for(let i=0;i<5;i++)w.tick(100);assert(w.team[0].hp<hp);assert(w.team[0].hp>0);assert.equal(w.target,t);}
 {const {w,t}=arena(),m=spell('Bone Rush');w.performSourceSpecial(m,w.pet,t);const hp=t.hp;w.player.z=6;for(let i=0;i<12;i++)w.tick(100);assert.equal(t.hp,hp,'No later hit across floors');}
 console.log('PASS external Bone Rush enemy damage and floor cancellation');
+
+// Owner-approved full-GYM outfit: actual last-badge reward and old save1.
+{
+ const master=install(fixture()),badges=require('../assets/source-rules.json').badges;master.data.sourceRules={badges};
+ const entry=master.wardrobeEntries().find(e=>e.id===132),before=master.trainerOutfit();
+ assert.equal(badges.length,4);for(const badge of badges.slice(0,-1))master.addItem(badge.id);
+ assert(!master.ownsOutfit(entry));assert(!master.wearOutfit(132,1));assert(master.storageValue(132)<1);
+ master.gymBattle={name:'Erika',team:[],index:0};master.nextGymOpponent();
+ assert(master.gymMasterProgress().complete);assert.equal(master.storageValue(132),1);assert.equal(master.trainerOutfit(),before,'No automatic equip');
+ assert(master.wearOutfit(132,1));assert.equal(master.trainerOutfit(),entry.male);assert(master.wearOutfit(132,0));assert.equal(master.trainerOutfit(),entry.female);
+ assert(!master.ownsOutfit(master.wardrobeEntries().find(e=>e.id===110)));assert(!master.ownsOutfit(master.wardrobeEntries().find(e=>e.id===111)));
+ const save=master.save();assert.equal(save.version,1);delete save.story.storage[132];
+ const legacy=install(fixture('pikachu',save));legacy.data.sourceRules={badges};assert(legacy.ownsOutfit(entry));assert.equal(legacy.save().story.storage[132],1);
+ const messages=legacy.events.length;legacy.save();assert.equal(legacy.events.length,messages,'No replayed unlock notification');
+ for(const broken of [[],[badges[0],badges[0]], [{id:0}]]){const blank=install(fixture());blank.data.sourceRules={badges:broken};assert(!blank.gymMasterProgress().complete);assert(!blank.ownsOutfit(entry));}
+ console.log('PASS owner full-GYM outfit: no partial/empty/duplicate registry grant, actual final badge, explicit equip both sexes, legacy save1 and no other outfit grant');
+}

@@ -1,5 +1,7 @@
 # Restoration completion ledger — unreleased0.1.36
 
+Latest owner follow-up: [Venom and full-GYM outfit](OWNER-QUEST-RESTORATION-036.md). Existing chest1273,964,9 is now owner-confirmed Venom through a web-only binding; original OTBM still lacks UID55003. Outfit132 has the owner's all-current-Gym-badges rule; original writer remains unverified. Earlier blocked statements below describe source/history, not the new runtime status.
+
 The owner requested consecutive completion work rather than ending after each small checkpoint. This ledger supersedes historical42/32 pending-skill statements. It distinguishes available original content, implemented offline behavior and facts that this source revision cannot establish. Continue PR15 only; main/version0.1.35 stay unchanged until explicit owner release approval.
 
 ## Measured source and runtime coverage

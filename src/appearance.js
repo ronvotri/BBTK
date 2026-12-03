@@ -23,8 +23,24 @@
  function install(data,pack){data.appearance=pack;return pack;}
  if(root.BBTKCore){const W=root.BBTKCore.World,entries=W.prototype.wardrobeEntries,trainer=W.prototype.trainerOutfit;
   W.prototype.wardrobeEntries=function(){return this.data.appearance?.wardrobe||entries.call(this);};
-  W.prototype.ownsOutfit=function(entry){return !!entry&&(!!entry.free||entry.id===0||this.storageValue(entry.id)>0);};
-  W.prototype.wearOutfit=function(id,sex=this.storyState().sex){const entry=this.wardrobeEntries().find(v=>v.id===Number(id));if(!this.ownsOutfit(entry)||this.travelState()||this.gymBattle||![0,1].includes(Number(sex)))return false;this.storyState().sex=Number(sex);this.storyState().outfit=Number(sex)===1?entry.male:entry.female;this.previewOutfit=null;return true;};
+  // Owner rule (2026-12-03), distinct from an unverified original quest writer.
+  W.prototype.gymMasterProgress=function(){
+   const badges=this.data.sourceRules?.badges,ids=Array.isArray(badges)?badges.map(b=>b.id):[];
+   const valid=ids.length>0&&ids.every(id=>Number.isInteger(id)&&id>0)&&new Set(ids).size===ids.length;
+   const earned=valid?ids.filter(id=>{const count=this.itemCount(id);return Number.isFinite(count)&&count>0;}).length:0;
+   return {earned,total:valid?ids.length:0,complete:valid&&earned===ids.length};
+  };
+  W.prototype.unlockGymMasterOutfit=function(announce=false){
+   if(!this.data.appearance?.wardrobe?.some(e=>e.id===132)||this.storageValue(132)>0||!this.gymMasterProgress().complete)return false;
+   this.storyState().storage[132]=1;
+   if(announce)this.message('Đã mở trang phục Bậc Thầy Pokémon · đủ huy hiệu GYM!');
+   return true;
+  };
+  const addItem=W.prototype.addItem,save=W.prototype.save;
+  W.prototype.addItem=function(id,...args){const result=addItem.call(this,id,...args);if(this.data.sourceRules?.badges?.some(b=>b.id===Number(id)))this.unlockGymMasterOutfit(true);return result;};
+  W.prototype.save=function(){this.unlockGymMasterOutfit();return save.call(this);};
+  W.prototype.ownsOutfit=function(entry){return !!entry&&(!!entry.free||entry.id===0||this.storageValue(entry.id)>0||entry.id===132&&this.gymMasterProgress().complete);};
+  W.prototype.wearOutfit=function(id,sex=this.storyState().sex){const entry=this.wardrobeEntries().find(v=>v.id===Number(id));if(!this.ownsOutfit(entry)||this.travelState()||this.gymBattle||![0,1].includes(Number(sex)))return false;if(entry.id===132)this.unlockGymMasterOutfit();this.storyState().sex=Number(sex);this.storyState().outfit=Number(sex)===1?entry.male:entry.female;this.previewOutfit=null;return true;};
   const buy=W.prototype.buyOutfit;W.prototype.buyOutfit=function(id){const entry=this.wardrobeEntries().find(v=>v.id===Number(id));if(this.data.appearance&&(!entry?.vendor||!Number.isFinite(entry.cost)))return false;return buy.call(this,id);};
   W.prototype.outfitColors=function(){return colors(this.storyState().appearance);};
   W.prototype.setOutfitColor=function(part,id){if(!parts.includes(part)||!Number.isInteger(id)||id<0||id>=133||this.travelState()||this.gymBattle)return false;const s=this.storyState();s.appearance=Object.fromEntries(parts.map((p,i)=>[p,this.outfitColors()[i]]));s.appearance[part]=id;return true;};

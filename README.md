@@ -1,5 +1,7 @@
 # Bửu Bối Thần Kỳ — Web offline 0.1.35
 
+Owner-confirmed continuation restores Venom on the existing Poison cave chest1273,964,9, retaining original reward/home/save guards. Outfit132 now unlocks with all current verified Gym badges under the owner's new rule. [Scope, route proof and remaining quest leads](docs/OWNER-QUEST-RESTORATION-036.md). Final tests/CI are checked on PR15; no merge/deploy.
+
 Source research distinguishes18 clan-named locked outfit pairs from6 other costumes; Bill's17 elemental promotions do not establish their unlock chain. Public same-name Venom scripts differ from BBTK. [Evidence and chest recheck](docs/CLAN-CHEST-RESEARCH-036.md). No gameplay grant, map placement or deployment added.
 
 Local-only QA on PR15 covers the whole ship chest round trip through51 blocking Pokemon, Athena's six battles and Mark/bag/Heather with save1 import/reload. Route/commerce checkpoint4de0251 passed CI146; the ship extension passes final local npm test and the full browser suite. Check PR15 for its exact-head CI. [Evidence and fixture boundaries](docs/LOCAL-GAMEPLAY-QA-036.md). **This batch is not deployed; no main merge, tag or version bump.**
