@@ -30,16 +30,40 @@
   "versionBump": false,
   "sha256": {
     "assets/source-relays.json": "576a7cc78e48563d40e30c50c1b38bb530afb4b83305a9b932ed0d0c5f5e4924",
-    "src/balance.js": "210eb616ed66a4eab8ef616bc1e3a1561dd4d77d3d10aac71c2c4b33a33dcf24",
+    "src/balance.js": "12c7d20b4e8ea3fe9bc8c96f492030c460556272e87ef97a79a67cfa930710a7",
     "src/combat.js": "aadb985372e88b15f23ffdb6b13eae15754aaa7d972f28aadb935960908e11ee",
     "src/core.js": "2593e13a1403e3a7518245059f8ed973bfffdb393d76ac063ac29708fbe8026d",
     "src/encounters.js": "88c57a6be81456900c2e7afd9c912324b33d2958d648c7ae4004db02382e4e3a",
-    "src/source-parity.js": "601b09ecc821f4be9aa190b7dab2b243451c56ccdd2845e603b77af52fc6a863",
-    "src/source-relays.js": "8ed96acf425c10c0077a5aad55d3bb5716dd010fb4bd285ca90199f07dac21b5",
+    "src/source-parity.js": "e56a7b4f118eca6af4f3556429c5a0c96c02b9ce6dce577b6959540ba89086e8",
+    "src/source-relays.js": "fb1f48b2bf2f1d959b921b9995dca0330d403d72dd829b5f749a114d7f099742",
     "tools/build.mjs": "e4be1d48ebb4cfc2e5c9da9b8c4a0100f363ac366b4a7eec345c148ce83ce636",
-    "tests/source-relays.cjs": "4b5fcf8dde64b15b7d8a58a579a289686d13d2395a06d10ecad66e0acfd29df5",
+    "tests/source-relays.cjs": "1adb1c056ec2f03d1793b440f47f27a402ce4a07d1b0637320e750db13d4bf4d",
     "tests/skill-order.cjs": "80bba5734a2d3b64d4e9c572c3f433b80adb6763b6e8d1a572b8fcd3f79ec6d4",
-    "tests/source-relays-browser.cjs": "b5b35413b396ac7d2a5dc7823f9dd89cdf2585d82a88a93fb661e721234e687a",
+    "tests/source-relays-browser.cjs": "7a108c2f5e05e1e631c4d52fc7ba7592ae4b34e91204030c3a71b14199de8f31",
     "tests/movement-dex-browser.cjs": "0f1bd22068b26a083becf8f68ad5e713f59bc2a9c73544dc0267b9a3cb79a63f"
+  },
+  "followFactionCorrection": {
+    "base": "bd506c70b51872163422a9e80b3f33ef8d9803b8",
+    "baseCI": "https://github.com/ronvotri/BBTK/actions/runs/47407338525",
+    "baseCIConclusion": "success",
+    "sourceFiles": {
+      "lib/bbtk function.lua": "a9d81db5089eb8195bfc20b20c37631f8e676c27289f2fe49e90aa1b61055cb7",
+      "lib/move effect.lua": "b57bbac8ab8b4bc7dc357310c22d80719130330f6101182bc2d36167ff09dcfa",
+      "lib/doDamageElement.lua": "d1a965ae7238ff19bdfed6f0de6c485fb739e85b519591e6295495acee2d5d1d",
+      "spells/scripts/Normal/healarea.lua": "89e775ada6ed0fbf0d920c28e9461765a6bdf713036448d8a8b76e76837374ec",
+      "spells/scripts/Normal/protection.lua": "14583ea81aebda5aae70b8903b5cf63724545865465fda36ca9722eccb575aae",
+      "spells/scripts/Normal/emergency call.lua": "4173ac4f6dd0e156467c839345476cc34ffc8e3451b4c80a32440dfde9ccf1ae"
+    },
+    "checks": [
+      "owner faction for target/immediate/control/timed area relays",
+      "real caster origin/lifetime and link expiry",
+      "rounded7x7 ally support vs actor-local self helpers",
+      "shared20-point incoming/outgoing relay budget",
+      "manual target and save1 isolation"
+    ],
+    "logic": "PASS",
+    "browserSuites": 68,
+    "browser": "PASS",
+    "earlierAttempt": "HUD startup timeout during concurrent build refresh; standalone HUD and complete frozen-build rerun PASS; assertions unchanged"
   }
 }

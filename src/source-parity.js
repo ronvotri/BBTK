@@ -3,8 +3,8 @@
  const W=root.BBTKCore.World,B=root.BBTKBalance,norm=root.BBTKCombat.norm;
  const roll=(w,n)=>Math.min(n-1,Math.floor(w.random()*n));
  const spec=m=>B.sourceSpec(m),copy=p=>({x:p.x,y:p.y,z:p.z});
- W.prototype.sourceContext=function(caster=this.pet,primary=this.target){return {caster,primary,companion:caster===this.pet,pet:this.pet,member:this.team[this.active],form:this.form().key,origin:copy(caster),gym:this.gymBattle,arena:!!this.storyState().arena?.active,auto:caster===this.pet&&!!this.autoAttack,targetGym:!!primary?.gym,targetArena:!!primary?.arena,targetCampaign:!!primary?.campaign,range:8};};
- W.prototype.sourceIdentityValid=function(c){return this.summoned&&this.pet===c.pet&&this.team[this.active]===c.member&&c.member.hp>0&&this.form().key===c.form&&this.player.z===c.origin.z&&c.caster.z===c.origin.z&&!this.travelState()&&(c.companion||c.caster.alive&&this.wild.includes(c.caster));};
+ W.prototype.sourceContext=function(caster=this.pet,primary=this.target,move=null){return {caster,primary,relayAlly:!!move?._sourceRelayAlly,companion:caster===this.pet||!!move?._sourceRelayAlly,pet:this.pet,member:this.team[this.active],form:this.form().key,origin:copy(caster),gym:this.gymBattle,arena:!!this.storyState().arena?.active,auto:caster===this.pet&&!!this.autoAttack,targetGym:!!primary?.gym,targetArena:!!primary?.arena,targetCampaign:!!primary?.campaign,range:8};};
+ W.prototype.sourceIdentityValid=function(c){return this.summoned&&this.pet===c.pet&&this.team[this.active]===c.member&&c.member.hp>0&&this.form().key===c.form&&this.player.z===c.origin.z&&c.caster.z===c.origin.z&&!this.travelState()&&(c.caster===this.pet||c.caster.alive&&this.wild.includes(c.caster));};
  W.prototype.sourceJob=function(caster,delay,run,primary=this.target,options={}){if(!Number.isFinite(delay)||delay<0||typeof run!=='function')return false;const context=this.sourceContext(caster,primary);if(!this.timedMoveValid(context))return false;this._sourceJobs=this._sourceJobs||[];if(this._sourceJobs.length>=256)return false;this._sourceJobs.push({context,at:this.clock+(options.immediate?delay:Math.max(this.data.sourceRelays?.engineReference?.minimumTimerMs||0,delay)),order:this._sourceJobOrder=(this._sourceJobOrder||0)+1,run});return true;};
  W.prototype.sourcePose=function(caster,look,seconds){if(!look||!this.data.nativeWorld?.outfits[look]&&!this.data.content?.outfits[look]&&!this.data.appearance?.entries[look])return false;this._sourcePoses=this._sourcePoses||new Map();if(this._sourcePoses.size>=96&&!this._sourcePoses.has(caster)){for(const [actor,p]of this._sourcePoses)if(p.until<=this.clock||!this.sourceIdentityValid(p.context))this._sourcePoses.delete(actor);if(this._sourcePoses.size>=96)this._sourcePoses.delete([...this._sourcePoses.keys()].find(a=>a!==this.pet));}this._sourcePoses.set(caster,{context:this.sourceContext(caster),look,until:this.clock+seconds*1000});return true;};
  const outfit=W.prototype.sourceVisualOutfit;
@@ -20,7 +20,7 @@
  W.prototype.applyReviewedHitStatus=function(move,actor){return this.sourceStatuses(move,actor);};
  // A source helper can carry multiple statuses, rather than a generic name guess.
  const hit=W.prototype.hitBalancedMove;W.prototype.hitBalancedMove=function(move,target,primary,budget,rollStatus=true){const result=hit.call(this,move,target,primary,budget,rollStatus);if(result>0&&spec(move)?.sourceDrain)this.healSourceActor(this.pet,.1*(1+roll(this,2))*Math.min(2,B.effectiveness('grass',this.catalog[target.name])));return result;};
- W.prototype.applySourceHelperArea=function(move,caster,primary,dir){const s=spec(move),g=s.helperGeometry,context=this.sourceContext(caster,primary);if(!g||!this.timedMoveValid(context))return;const cells=new Set(root.BBTKContent.areaOffsets(g.matrix,g.directional,dir,64).map(([x,y])=>(caster.x+x)+','+(caster.y+y)));let n=0;for(const actor of caster===this.pet?[primary,...this.wild.filter(w=>w!==primary)]:[this.pet]){if(n>=8)break;if(actor&&cells.has(actor.x+','+actor.y)&&this.stormTargetValid(context,actor,caster)){this.sourceStatuses(move,actor,caster,true);n++;}}};
+ W.prototype.applySourceHelperArea=function(move,caster,primary,dir){const s=spec(move),g=s.helperGeometry,context=this.sourceContext(caster,primary,move);if(!g||!this.timedMoveValid(context))return;const cells=new Set(root.BBTKContent.areaOffsets(g.matrix,g.directional,dir,64).map(([x,y])=>(caster.x+x)+','+(caster.y+y)));let n=0;for(const actor of context.companion?[primary,...this.wild.filter(w=>w!==primary)]:[this.pet]){if(n>=8)break;if(actor&&cells.has(actor.x+','+actor.y)&&this.stormTargetValid(context,actor,caster)){this.sourceStatuses(move,actor,caster,true);n++;}}};
  const helperPulse=W.prototype.runTimedPulse;W.prototype.runTimedPulse=function(e,p){if(spec(e.move)?.helperGeometry?.when==='pulse'&&p.kind!=='flash'&&e.helperAt!==p.delay){e.helperAt=p.delay;this.applySourceHelperArea(e.move,e.caster,e.primary,e.direction);}return helperPulse.call(this,e,p);};
  const play=W.prototype.playMoveEffect;
  W.prototype.playMoveEffect=function(move,target,caster=this.pet){
@@ -52,11 +52,11 @@
  W.prototype.executeSourcePlan=function(move,caster,target,plan){
   const resolved={...move,_sourceSpec:plan,type:plan.sourceElement||move.type,kind:plan.forceKind||'damage',balance:{...(move.balance||B.recipe(move)),status:null,drain:false,recoil:false,selfDestruct:false}};
   if(plan.timed||plan.sequence)return this.startTimedMove(resolved,caster,target);
-  const context=this.sourceContext(caster,target);if(!this.timedMoveValid(context))return false;
-  const cells=B.sourceAreaCells(resolved,caster,target),actors=caster===this.pet?[target,...this.wild.filter(t=>t!==target)]:[this.pet];let count=0;
+  const context=this.sourceContext(caster,target,move);if(!this.timedMoveValid(context))return false;
+  const cells=B.sourceAreaCells(resolved,caster,target),actors=context.companion?[target,...this.wild.filter(t=>t!==target)]:[this.pet];let count=0;
   this.playMoveEffect(resolved,target||caster,caster);
   for(const actor of actors){if(count>=8)break;if(!actor||!this.stormTargetValid(context,actor,caster)||cells&&!cells.some(p=>p.x===actor.x&&p.y===actor.y&&p.z===actor.z))continue;count++;
-   if(caster===this.pet)this.hitBalancedMove(resolved,actor,actor===target);else{const amount=this.incomingDamage(4+(caster.level||1)*.065,(move.distance||1)>1,resolved.type,caster),landed=this.receiveSourceHit(amount,caster,resolved);if(landed>0)this.sourceStatuses(resolved,actor,caster);}
+   if(context.companion)this.hitBalancedMove(resolved,actor,actor===target);else{const amount=this.incomingDamage(4+(caster.level||1)*.065,(move.distance||1)>1,resolved.type,caster),landed=this.receiveSourceHit(amount,caster,resolved);if(landed>0)this.sourceStatuses(resolved,actor,caster);}
   }return true;
  };
  const sleepTalk=[['dark',132,6],['fighting',152,9.5],['normal',154,6],['normal',154,11],['normal',122,5],['normal',152,10]];

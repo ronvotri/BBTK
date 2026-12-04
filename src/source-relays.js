@@ -9,8 +9,28 @@
   if(actor===this.pet)return this.team[this.active].hp>0;
   return actor.alive&&this.wild.includes(actor)&&(!this.isShiny(actor)||!this.autoAttack&&actor===this.target)&&!!actor.gym===!!context.targetGym&&!!actor.arena===!!context.targetArena&&!!actor.campaign===!!context.targetCampaign;
  };
+ // Native isEnemy redirects a follower's faction to its stored owner. Keep
+ // the real caster position and lifetime; never impersonate the owned actor.
+ W.prototype.sourceFollowOwner=function(actor){
+  const f=this._sourceFollow;return f&&f.until>this.clock&&f.pet===this.pet&&f.member===this.team[this.active]&&f.form===this.form().key&&f.z===this.pet.z&&f.chosen.some(r=>r.actor===actor)?this.pet:null;
+ };
+ const relayHit=W.prototype.hitBalancedMove;
+ W.prototype.hitBalancedMove=function(move,target,primary,budget=null,rollStatus=true){
+  if(!move._sourceRelayAlly)return relayHit.call(this,move,target,primary,budget,rollStatus);
+  const bank=move._sourceRelayBudget,allowed=Math.min(bank?.remaining??20,budget??this.balancedMoveAmount(move,target,primary));
+  if(allowed<=0)return 0;const hit=relayHit.call(this,move,target,primary,allowed,rollStatus);if(bank)bank.remaining=Math.max(0,bank.remaining-hit);return hit;
+ };
  W.prototype.applyRelayHelper=function(move,actor){
   const s=spec(move);if(!s)return false;
+  if(this.sourceFollowOwner(actor)&&(s.supportAreaEffect!==undefined||norm(move.move)==='healarea')){
+   const own=this.pet,dx=Math.abs(actor.x-own.x),dy=Math.abs(actor.y-own.y);
+   // Original rounded seven-by-seven ally helper, centred on the follower.
+   if(own.z!==actor.z||dx>3||dy>3||dx+dy>4||this.safe(own)||!this.lineOfSight(actor,own))return false;
+   if(s.heal){const focused=this.wildBuffValue(actor,'focus')>0;this.healSourceActor(own,s.heal.balanced*(focused?s.heal.focus||1:1));if(focused)delete this.wildBuffBank(actor).values.focus;this.sequenceEffect(23,own);}
+   else if(s.sourceCleanse){for(const name of s.sourceCleanse)delete this.actorStatuses(own)[name];}
+   else{const focused=s.supportFocusSeconds&&this.wildBuffValue(actor,'focus')>0;this.setSourceBuffs(focused?{...s,supportSeconds:s.supportFocusSeconds}:s);if(focused)delete this.wildBuffBank(actor).values.focus;}
+   if(s.supportAreaEffect!==undefined)this.sequenceEffect(s.supportAreaEffect,own);return true;
+  }
   if(s.heal)return this.sourceHeal(move,actor);
   if(actor!==this.pet)return this.castWildSupport(actor,move,{relay:true});
   if(s.sourceCleanse)return this.sourceEmergency(s);
@@ -21,6 +41,10 @@
  };
  W.prototype.replaySourceRelay=function(move,actor,target,kind){
   const s=spec(move);if(!s)return false;
+  if(this.sourceFollowOwner(actor)){
+   if(kind==='target'&&target===this.pet)return false;
+   move={...move,_sourceRelayAlly:true};
+  }
   const old=this._sourceRelayRunning;this._sourceRelayRunning=true;
   try{
    if(s.special==='clones'||s.sourceFollow)return false;
@@ -29,7 +53,7 @@
    // Do not fabricate that unsupported native ownership model.
    if(s.special==='clones'||s.sourceFollow)return false;
    if(s.statusOnly){
-    const context=this.sourceContext(actor,target),cells=B.sourceAreaCells(move,actor,target),targets=actor===this.pet?[target,...this.wild.filter(a=>a!==target)]:[this.pet];this.playMoveEffect(move,target||actor,actor);let count=0;
+    const context=this.sourceContext(actor,target,move),cells=B.sourceAreaCells(move,actor,target),targets=(actor===this.pet||move._sourceRelayAlly)?[target,...this.wild.filter(a=>a!==target)]:[this.pet];this.playMoveEffect(move,target||actor,actor);let count=0;
     for(const recipient of targets){if(count>=8)break;if(!recipient||!this.stormTargetValid(context,recipient,actor)||cells&&!cells.some(p=>p.x===recipient.x&&p.y===recipient.y&&p.z===recipient.z))continue;count++;
      if(s.hitStatuses?.length)this.sourceStatuses(move,recipient,actor);else this.applyStatus(recipient,s.statusOnly,(s.sourceStatusSeconds||2.5)*1000);
     }return true;
@@ -58,7 +82,7 @@
    for(const actor of recipients){
     if(copies>=8)break;if(actor===caster||!this.relayActorValid(context,actor))continue;
     const mirror=this._sourceMirrors?.get(actor),follow=kind==='area'&&caster===this.pet&&this._sourceFollow;
-    const linked=follow&&follow.until>this.clock&&follow.pet===this.pet&&follow.member===this.team[this.active]&&follow.chosen.some(r=>r.actor===actor);
+    const linked=follow&&this.sourceFollowOwner(actor);
     if(mirror&&mirror.until>this.clock&&this.timedMoveValid(mirror.context)){
      this._sourceMirrors.delete(actor);this.sequenceEffect(137,actor);this.replaySourceRelay(relayedMove,actor,caster,kind);copies++;
     }

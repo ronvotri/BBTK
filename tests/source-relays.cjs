@@ -85,3 +85,25 @@ console.log('PASS literal native target/area routing, one-shot reflect/helper ty
 {
  const w=fixture(),a=actor(w,'hitmonlee');w.team[0].key='gastly';w.random=()=>0;w.tickNativeWildPassives(a);const bank=w.wildBuffBank(a);bank.nativeAt.demonkicker=bank.nativeAt.evasion=Infinity;w.clock=2000;w.tickNativeWildPassives(a);assert(w.team[0].hp<100,'Foresight uses the Lua real-amount override after elemental immunity');w.team[0].key='pikachu';w.team[0].hp=100;w.clock=4000;w.tickNativeWildPassives(a);assert.equal(w.team[0].hp,100,'Foresight ghost condition is mandatory');
 }
+
+{
+ const w=fixture(),a=actor(w);w.selectTarget(a.id);w.sourceFollowMe(BBTKBalance.reviewedFX.followme);
+ w.setWildBuffs(a,BBTKBalance.reviewedFX.reflect);const hp=w.team[0].hp;w.beginActorAction(w.pet,rule(w,'Bite'),650,a);w.tick(0);
+ assert.equal(w.team[0].hp,hp,'Linked reflector uses owner faction and cannot bite its owner');assert(!w._sourceMirrors.has(a),'Blocked allied reflection still consumes its one-shot marker');
+ const victim=actor(w,'rattata',15,12),before=victim.hp;w.replaySourceRelay({...rule(w,'Earthquake'),_sourceRelayBudget:{remaining:20}},a,w.pet,'area');
+ for(let i=0;i<15;i++)w.tick(100);assert.equal(w.team[0].hp,hp,'Follower-centred area cannot hit its owning pet');assert(victim.hp<before,'Follower area can hit a legal wild enemy');assert(before-victim.hp<=20,'Relayed ally damage keeps finite shared budget');
+ const jobs=(w._timedMoves||[]).filter(e=>e.caster===a);assert(jobs.length>0,'Delayed follower sequence remains scheduled');assert(jobs.every(e=>e.origin.x===a.x),'Area remains centred on actual follower');a.alive=false;assert(jobs.every(e=>!w.timedMoveValid(e)),'Owned-faction relay still requires original wild caster alive');
+}
+{
+ const w=fixture(),a=actor(w),other=actor(w,'rattata',15,12);w.selectTarget(a.id);w.sourceFollowMe(BBTKBalance.reviewedFX.followme);
+ w.replaySourceRelay(rule(w,'Protection'),a,w.pet,'area');assert(w.sourceBuffValue('defense')>0);assert.equal(w.wildBuffValue(other,'defense'),0,'Linked ally-area helper never buffs enemy faction');assert.equal(w.wildBuffValue(a,'defense'),0);
+ w.team[0].hp=20;a.hp=100;w.replaySourceRelay(rule(w,'Healarea'),a,w.pet,'area');assert(w.team[0].hp>20);assert.equal(a.hp,100,'Area heal follows owner faction');
+ w.replaySourceRelay(rule(w,'Recover'),a,w.pet,'area');assert(a.hp>100,'Direct self heal keeps actual follower as recipient');
+ w.pet.x=a.x+3;w.pet.y=a.y+2;w.sourceBuffBank().values={};w.replaySourceRelay(rule(w,'Protection'),a,w.pet,'area');assert.equal(w.sourceBuffValue('defense'),0,'Rounded native area excludes three-by-two corners');
+}
+console.log('PASS native Follow Me faction redirection, follower-centred AOE, shared budget, caster lifetime and area/self helper distinction');
+
+{
+ const w=fixture(),a=actor(w);w.selectTarget(a.id);w.sourceFollowMe(BBTKBalance.reviewedFX.followme);w.replaySourceRelay(rule(w,'Earthquake'),a,w.pet,'area');
+ const e=w._timedMoves.find(e=>e.caster===a);assert(e&&w.timedMoveValid(e));w._sourceFollow.until=w.clock;assert(!w.timedMoveValid(e),'Expired owner link cancels queued allegiance copy');
+}

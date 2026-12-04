@@ -145,3 +145,17 @@ fixtures. The generated balance-trial report reflects the new slot order, not
 changed damage coefficients. See `generated/native-relay-validation-036.json`;
 exact pushed-commit CI is checked separately. controlled fixtures and headless
 mobile emulation are not a physical-device or full-playthrough certification.
+
+## Follow Me ownership correction
+
+The original `lib/bbtk function.lua:isEnemy` resolves10018 to its owner before
+checking faction. A follower's area callback therefore keeps its real position
+and life identity but uses the owner's faction. This applies to immediate,
+control and timed damage, and to Protection/Emergency Call/Healarea recipients.
+The helper's rounded7x7 matrix excludes offsets whose absolute coordinates sum
+to more than4. Direct Harden/Recover/Rest continue targeting the actual caster.
+A target reflection into its owner consumes the one-shot marker and causes no
+friendly damage. Queued allegiance copies cancel on death, recall, floor or
+link expiry; the single20-point budget covers incoming and outgoing copies.
+Damage and healing amounts remain offline normalized; no claim of exact native
+server coefficients or independent creation-network parity is made.

@@ -18,6 +18,10 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
   world.setWildBuffs(a,BBTKBalance.reviewedFX.reflect);const hp=world.team[0].hp;world.beginActorAction(world.pet,find('Harden'),650,world.pet);world.tick(0);if(!world.wildBuffValue(a,'defense')||world.team[0].hp!==hp)throw Error('Helper relay became damage');
   world.setWildBuffs(a,BBTKBalance.reviewedFX.reflect);world.beginActorAction(world.pet,find('Bite'),650,a);world.tick(0);if(world.team[0].hp>=hp||world._sourceMirrors.has(a))throw Error('One-shot target reflection missing');const after=world.team[0].hp;world.tick(0);if(world.team[0].hp!==after)throw Error('Reflected recursively');
   world.setWildBuffs(a,BBTKBalance.reviewedFX.reflect);world.beginActorAction(world.pet,find('Hypnosis'),650,a);world.tick(0);if(world.team[0].hp!==after||!world.actorStatuses(world.pet).sleep?.remaining)throw Error('Control relay created damage or lost status');
+  world.team[0].statuses={};world.sourceFollowMe(BBTKBalance.reviewedFX.followme);world.setWildBuffs(a,BBTKBalance.reviewedFX.reflect);const ownerHp=world.team[0].hp;
+  world.beginActorAction(world.pet,find('Bite'),650,a);world.tick(0);if(world.team[0].hp!==ownerHp||world._sourceMirrors.has(a))throw Error('Linked reflection attacked owner or retained marker');
+  world.replaySourceRelay(find('Protection'),a,world.pet,'area');if(!world.sourceBuffValue('defense'))throw Error('Linked area support lost owner faction');
+  world.replaySourceRelay({...find('Earthquake'),_sourceRelayBudget:{remaining:20}},a,world.pet,'area');for(let i=0;i<15;i++)world.tick(100);if(world.team[0].hp!==ownerHp)throw Error('Linked timed AOE attacked owner');
   const save=JSON.stringify(world.save());if(save.includes('_sourceJobs')||save.includes('_sourceMirrors'))throw Error('Runtime relay leaked into save');
   return{rules:Object.keys(D.sourceRelays.rules).length,helperCopied:true,targetCopiedOnce:true,manualTargetKept:world.target===a,physicalPhone:false};
  });
