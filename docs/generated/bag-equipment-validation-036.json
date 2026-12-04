@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "date": "2026-12-04",
+  "saveSchema": 1,
+  "scope": "Owner character bag slot, one-item consumption and legacy migration; depot controls bounded",
+  "local": [
+    "npm test PASS",
+    "bag-equipment-browser.cjs PASS",
+    "source-rules-browser.cjs PASS",
+    "trainer-capture-services-browser.cjs PASS",
+    "depot-browser.cjs PASS",
+    "bag-equipment-browser.cjs compact52x52 portrait PASS",
+    "bag-equipment-browser.cjs compact52x52 landscape PASS",
+    "npc-rewards-browser.cjs 235 checks PASS",
+    "npm run test:browser PASS",
+    "small landscape568x320 equipment/depot PASS"
+  ],
+  "verified": [
+    "Character slot native icon and actual touch equip",
+    "One inventory item consumed; worn item not displayed as inventory",
+    "Replacement discards old bag; other contents unchanged",
+    "Same-type and rejected equips preserve copies",
+    "Extra copies can be deposited separately",
+    "Legacy migration applies exactly once across repeated reload",
+    "Legacy missing inventory preserves equipped entitlement without free copy",
+    "Bag header shows equipped name; source capacities unchanged",
+    "Depot transfer controls stay inside modal",
+    "All four character equipment buttons exactly52x52, native bag sprite retained, no capacity caption enlarging slot",
+    "Wardrobe/rope/inventory use dedicated duotone SVGs with accessible labels"
+  ],
+  "physicalPhone": false,
+  "tierRebalanceDeferredToCloud": true,
+  "publication": {
+    "url": "https://bbtk-web.pages.dev/",
+    "deployment": "00ec0692",
+    "immutableUrl": "https://00ec0692.bbtk-web.pages.dev/",
+    "commit": "9d0aba05f3e3beebeda72c2256478456bd30264d",
+    "publicHashesVerified": 23,
+    "actualHost": [
+      "portrait/landscape equipment52x52 and native sprite",
+      "equip/replacement/legacy repeated save1 reload",
+      "depot hidden tools and guarded recovery",
+      "Mark category trade and Heather direct PC sale/landscape rail"
+    ],
+    "pageErrors": []
+  },
+  "runtimeCommit": "9d0aba05f3e3beebeda72c2256478456bd30264d",
+  "ci": {
+    "run": 160,
+    "id": 47172802154,
+    "conclusion": "success",
+    "commit": "9d0aba05f3e3beebeda72c2256478456bd30264d"
+  }
+}

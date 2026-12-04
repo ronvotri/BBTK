@@ -60,10 +60,19 @@ for raw,children in nodes((game/'data/world/poke.otbm').read_bytes())[0][1][0][1
                 patches[f'{x},{y},{z}']=0
                 if len(samples)<30:samples.append({'position':[x,y,z],'sids':mapped,'oldWalk':old,'sourceWalk':walk,'blockers':blockers})
 badges=[]
-for name,sid in [('Brock',13504),('Koga',13505),('Lt. Surge',13506),('Erika',13507)]:
+# Discover rewards from the actual death handler, not a fixed four-entry port list.
+# An earned/unearned pair is one badge; additional source revisions may add rows.
+gym_death=(game/'data/creaturescripts/scripts/gym.lua').read_text(encoding='latin1')
+badge_table=re.search(r'local\s+gym_badge\s*=\s*\{(.*?)\n\}',gym_death,re.S)
+assert badge_table, 'Missing source gym_badge table'
+badge_rows=re.findall(r'\["([^"]+)"\]\s*=\s*\{after\s*=\s*(\d+),\s*before\s*=\s*(\d+)\s*\}',badge_table[1])
+assert badge_rows and len(badge_rows)==badge_table[1].count('after'), 'Unparsed Gym reward row'
+assert len({int(r[1]) for r in badge_rows})==len(badge_rows), 'Duplicate earned badge'
+for name,earned,unearned in badge_rows:
+    sid=int(earned)
     cid=ids[sid];key=scope['art'](cid);m=scope['images'][key];im=scope['slots'][m['slot']]
     badges.append({'name':name,'id':sid,'clientId':cid,'src':scope['uri'](im),'w':m['w'],'h':m['h']})
-sources=['data/items/items.otb','data/items/items.xml','data/world/poke.otbm','OTClient/data/things/854/tibia.dat','OTClient/data/things/854/tibia.spr','data/npc/scripts/gym.lua','data/actions/scripts/item/ball.lua','data/lib/bbtk function.lua','data/lib/game rate.lua']
+sources=['data/items/items.otb','data/items/items.xml','data/world/poke.otbm','OTClient/data/things/854/tibia.dat','OTClient/data/things/854/tibia.spr','data/npc/scripts/gym.lua','data/creaturescripts/scripts/gym.lua','data/actions/scripts/item/ball.lua','data/lib/bbtk function.lua','data/lib/game rate.lua']
 checksums={p:hashlib.sha256((game/p).read_bytes()).hexdigest() for p in sources}
 rate_source=(game/'data/lib/game rate.lua').read_bytes().decode('latin1')
 catch_source=(game/'data/actions/scripts/item/ball.lua').read_bytes().decode('latin1')

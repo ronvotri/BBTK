@@ -1,0 +1,1033 @@
+{
+  "schema": 1,
+  "map": {
+    "path": "data/world/poke.otbm",
+    "bytes": 11126956,
+    "sha256": "dbb51b8fd94ee19023af3ab997d7fe6e369eef158f226c3c476d5cd1c8ccd25c",
+    "nodes": 1484333,
+    "nodeKinds": {
+      "5": 1141085,
+      "4": 47535,
+      "6": 282892,
+      "14": 12808,
+      "13": 9,
+      "12": 1,
+      "15": 1,
+      "2": 1,
+      "0": 1
+    },
+    "questItemCandidates": {
+      "55000": [
+        {
+          "position": [
+            1001,
+            1048,
+            8
+          ],
+          "serverItemId": 1747,
+          "candidateFields": [
+            "uid"
+          ],
+          "containerDepth": 0,
+          "rawHex": "06d30605d8d6"
+        }
+      ],
+      "55001": [
+        {
+          "position": [
+            1063,
+            523,
+            11
+          ],
+          "serverItemId": 1740,
+          "candidateFields": [
+            "uid"
+          ],
+          "containerDepth": 0,
+          "rawHex": "06cc0605d9d6"
+        }
+      ],
+      "55002": [
+        {
+          "position": [
+            1024,
+            1092,
+            11
+          ],
+          "serverItemId": 7160,
+          "candidateFields": [
+            "uid"
+          ],
+          "containerDepth": 0,
+          "rawHex": "06f81b05dad6"
+        }
+      ],
+      "55003": []
+    },
+    "scope": "Every unescaped item node, including nested containers. Literal AID/UID tokens are candidates until parsed; zero means no encoded item AID/UID with that value. No map edits."
+  },
+  "wardrobe": {
+    "scannedSourceFiles": 1146,
+    "setterCandidates": [
+      {
+        "path": "data/actions/scripts/casino.lua",
+        "line": 57,
+        "text": "setPlayerStorageValue(cid, 60005, 1)"
+      },
+      {
+        "path": "data/actions/scripts/casino.lua",
+        "line": 151,
+        "text": "setPlayerStorageValue(cid, 60005, 0)"
+      },
+      {
+        "path": "data/actions/scripts/computer.lua",
+        "line": 8,
+        "text": "doPlayerSetStorageValue(cid, 60002, 1)"
+      },
+      {
+        "path": "data/actions/scripts/computer.lua",
+        "line": 9,
+        "text": "setPlayerStorageValue(cid, 60003, 0)"
+      },
+      {
+        "path": "data/actions/scripts/computer.lua",
+        "line": 11,
+        "text": "setPlayerStorageValue(cid, 60008, -1)"
+      },
+      {
+        "path": "data/actions/scripts/goback.lua",
+        "line": 71,
+        "text": "doPlayerSetStorageValue(cid, 60002, -1)"
+      },
+      {
+        "path": "data/actions/scripts/item/ball.lua",
+        "line": 105,
+        "text": "setPlayerStorageValue(cid, saffari_storage, -1)"
+      },
+      {
+        "path": "data/actions/scripts/item/ball.lua",
+        "line": 150,
+        "text": "setPlayerStorageValue(cid, caught_storage + pokeid, 1)"
+      },
+      {
+        "path": "data/actions/scripts/item/bike.lua",
+        "line": 3,
+        "text": "setPlayerStorageValue(cid, 20007, 0)"
+      },
+      {
+        "path": "data/actions/scripts/item/bike.lua",
+        "line": 27,
+        "text": "setPlayerStorageValue(cid, 20007, 1)"
+      },
+      {
+        "path": "data/actions/scripts/item/potion.lua",
+        "line": 48,
+        "text": "setPlayerStorageValue(item2.uid, 60006, 15)"
+      },
+      {
+        "path": "data/actions/scripts/item/potion.lua",
+        "line": 54,
+        "text": "setPlayerStorageValue(cid, 60006, -1)"
+      },
+      {
+        "path": "data/actions/scripts/item/potion.lua",
+        "line": 71,
+        "text": "setPlayerStorageValue(cid, 60006, getPlayerStorageValue(cid, 60006) - 1)"
+      },
+      {
+        "path": "data/actions/scripts/moves.lua",
+        "line": 1192,
+        "text": "doPlayerSetStorageValue(cid, 10019, getCreatureOutfit(cid).lookType)"
+      },
+      {
+        "path": "data/actions/scripts/moves.lua",
+        "line": 2400,
+        "text": "doPlayerSetStorageValue(image, 10023, master)"
+      },
+      {
+        "path": "data/actions/scripts/moves.lua",
+        "line": 2402,
+        "text": "doPlayerSetStorageValue(master, 10023, 1)"
+      },
+      {
+        "path": "data/actions/scripts/moves.lua",
+        "line": 2404,
+        "text": "doPlayerSetStorageValue(master, 10023, getPlayerStorageValue(master, 10023)+1)"
+      },
+      {
+        "path": "data/actions/scripts/moves.lua",
+        "line": 2411,
+        "text": "doPlayerSetStorageValue(master, 10023, getPlayerStorageValue(master, 10023)-1)"
+      },
+      {
+        "path": "data/actions/scripts/moves.lua",
+        "line": 2752,
+        "text": "doPlayerSetStorageValue(cid, 10019, getCreatureOutfit(cid).lookType)"
+      },
+      {
+        "path": "data/actions/scripts/quest/dark abra.lua",
+        "line": 9,
+        "text": "doPlayerSetStorageValue(cid, 50009, 1)"
+      },
+      {
+        "path": "data/actions/scripts/quest/dark abra.lua",
+        "line": 11,
+        "text": "doPlayerSetStorageValue(cid, 50009, getPlayerStorageValue(cid, 50009) + 1)"
+      },
+      {
+        "path": "data/actions/scripts/quest/dark abra.lua",
+        "line": 13,
+        "text": "doPlayerSetStorageValue(cid, 50008, 2)"
+      },
+      {
+        "path": "data/actions/scripts/quest/desert.lua",
+        "line": 5,
+        "text": "doPlayerSetStorageValue(cid, 55001, 1)"
+      },
+      {
+        "path": "data/actions/scripts/quest/dive.lua",
+        "line": 4,
+        "text": "doPlayerSetStorageValue(cid, 50013, 2)"
+      },
+      {
+        "path": "data/actions/scripts/quest/ice.lua",
+        "line": 3,
+        "text": "doPlayerSetStorageValue(cid, 55002, 1)"
+      },
+      {
+        "path": "data/actions/scripts/quest/pewter.lua",
+        "line": 5,
+        "text": "doPlayerSetStorageValue(cid, 55000, 1)"
+      },
+      {
+        "path": "data/actions/scripts/quest/valley.lua",
+        "line": 4,
+        "text": "doPlayerSetStorageValue(cid, 50004, 2)"
+      },
+      {
+        "path": "data/actions/scripts/quest/venom.lua",
+        "line": 5,
+        "text": "doPlayerSetStorageValue(cid, 55003, 1)"
+      },
+      {
+        "path": "data/actions/scripts/tool/order.lua",
+        "line": 60,
+        "text": "setPlayerStorageValue(cid, type, getPokeName(poke, 1))"
+      },
+      {
+        "path": "data/actions/scripts/tool/order.lua",
+        "line": 86,
+        "text": "setPlayerStorageValue(cid, type, -1)"
+      },
+      {
+        "path": "data/actions/scripts/tool/order.lua",
+        "line": 145,
+        "text": "setPlayerStorageValue(respawn, 60001, info[1])"
+      },
+      {
+        "path": "data/actions/scripts/tool/order.lua",
+        "line": 146,
+        "text": "setPlayerStorageValue(respawn, 60002, info[2])"
+      },
+      {
+        "path": "data/actions/scripts/tool/order.lua",
+        "line": 442,
+        "text": "setPlayerStorageValue(wild, control_storage, control[1]..' cña '..getCreatureName(cid))"
+      },
+      {
+        "path": "data/actions/scripts/tool/order.lua",
+        "line": 451,
+        "text": "setPlayerStorageValue(poke, master, wild)"
+      },
+      {
+        "path": "data/actions/scripts/tool/pokedex.lua",
+        "line": 74,
+        "text": "setPlayerStorageValue(cid, dex+pokeid, 1)"
+      },
+      {
+        "path": "data/actions/scripts/video game.lua",
+        "line": 25,
+        "text": "setPlayerStorageValue(cid, 60003, 0)"
+      },
+      {
+        "path": "data/actions/scripts/video game.lua",
+        "line": 27,
+        "text": "setPlayerStorageValue(cid, 60008, -1)"
+      },
+      {
+        "path": "data/actions/scripts/video game.lua",
+        "line": 33,
+        "text": "setPlayerStorageValue(cid, 60009, 'Time '..os.date('%d %B %Y ')..(os.date('%H')+1))"
+      },
+      {
+        "path": "data/actions/scripts/video game.lua",
+        "line": 35,
+        "text": "setPlayerStorageValue(cid, 60009, 'Time '..os.date('%d %B %Y %H'))"
+      },
+      {
+        "path": "data/actions/scripts/video game.lua",
+        "line": 47,
+        "text": "doPlayerSetStorageValue(cid, 60002, 1)"
+      },
+      {
+        "path": "data/creaturescripts/scripts/coliseum.lua",
+        "line": 64,
+        "text": "setPlayerStorageValue(killer, 60010, getPokeLevel(cid))"
+      },
+      {
+        "path": "data/creaturescripts/scripts/coliseum.lua",
+        "line": 66,
+        "text": "setPlayerStorageValue(killer, 60010, getPlayerStorageValue(killer, 60010)+getPokeLevel(cid))"
+      },
+      {
+        "path": "data/creaturescripts/scripts/goback.lua",
+        "line": 80,
+        "text": "doPlayerSetStorageValue(player, 60002, -1)"
+      },
+      {
+        "path": "data/creaturescripts/scripts/gym.lua",
+        "line": 38,
+        "text": "setPlayerStorageValue(player, 40006, -1)"
+      },
+      {
+        "path": "data/creaturescripts/scripts/login.lua",
+        "line": 110,
+        "text": "doPlayerSetStorageValue(cid, 99999, 1)"
+      },
+      {
+        "path": "data/creaturescripts/scripts/login.lua",
+        "line": 131,
+        "text": "doPlayerSetStorageValue(cid, 60009, -1)"
+      },
+      {
+        "path": "data/creaturescripts/scripts/login.lua",
+        "line": 138,
+        "text": "doPlayerSetStorageValue(cid, 60002, -1)"
+      },
+      {
+        "path": "data/creaturescripts/scripts/login.lua",
+        "line": 186,
+        "text": "doPlayerSetStorageValue(cid, 20008, 0)"
+      },
+      {
+        "path": "data/creaturescripts/scripts/login.lua",
+        "line": 187,
+        "text": "doPlayerSetStorageValue(cid, 20009, 0)"
+      },
+      {
+        "path": "data/creaturescripts/scripts/login.lua",
+        "line": 188,
+        "text": "doPlayerSetStorageValue(cid, 40006, -1)"
+      },
+      {
+        "path": "data/creaturescripts/scripts/mspawn.lua",
+        "line": 22,
+        "text": "setPlayerStorageValue(cid, 61000, getPokeLevel(cid))"
+      },
+      {
+        "path": "data/creaturescripts/scripts/mspawn.lua",
+        "line": 23,
+        "text": "setPlayerStorageValue(cid, 62000, getPokemonName(cid))"
+      },
+      {
+        "path": "data/creaturescripts/scripts/pvp.lua",
+        "line": 8,
+        "text": "setPlayerStorageValue(cid, 60008, -1)"
+      },
+      {
+        "path": "data/creaturescripts/scripts/shredder team.lua",
+        "line": 4,
+        "text": "doPlayerSetStorageValue(master, 10023, getPlayerStorageValue(master, 10023)-1)"
+      },
+      {
+        "path": "data/globalevents/scripts/coliseum of time.lua",
+        "line": 42,
+        "text": "setPlayerStorageValue(pid, 60009, -1)"
+      },
+      {
+        "path": "data/lib/034-exhaustion.lua",
+        "line": 30,
+        "text": "setPlayerStorageValue(cid, storage, os.time(t) + time)"
+      },
+      {
+        "path": "data/lib/050-function.lua",
+        "line": 116,
+        "text": "doPlayerAddOutfit(cid, maleOutfits[i], addon)"
+      },
+      {
+        "path": "data/lib/050-function.lua",
+        "line": 120,
+        "text": "doPlayerAddOutfit(cid, femaleOutfits[i], addon)"
+      },
+      {
+        "path": "data/lib/bbtk function.lua",
+        "line": 11,
+        "text": "setPlayerStorageValue(spawn, 60001, name)"
+      },
+      {
+        "path": "data/lib/bbtk function.lua",
+        "line": 12,
+        "text": "setPlayerStorageValue(spawn, 60002, 'x = '..pos.x ..', y = '..pos.y ..', z = '.. pos.z)"
+      },
+      {
+        "path": "data/lib/bbtk function.lua",
+        "line": 24,
+        "text": "setPlayerStorageValue(pokemon, 61000, level)"
+      },
+      {
+        "path": "data/lib/bbtk function.lua",
+        "line": 25,
+        "text": "setPlayerStorageValue(pokemon, 62000, poke)"
+      },
+      {
+        "path": "data/lib/bbtk function.lua",
+        "line": 83,
+        "text": "doPlayerSetStorageValue(cid, storage, getPlayerStorageValue(cid, storage) + value)"
+      },
+      {
+        "path": "data/lib/bbtk function.lua",
+        "line": 120,
+        "text": "setPlayerStorageValue(cid, heal_storage, 0)"
+      },
+      {
+        "path": "data/lib/gym lib.lua",
+        "line": 83,
+        "text": "setPlayerStorageValue(cid, 40006, -1)"
+      },
+      {
+        "path": "data/lib/gym lib.lua",
+        "line": 91,
+        "text": "setPlayerStorageValue(cid, 40006, -1)"
+      },
+      {
+        "path": "data/lib/gym lib.lua",
+        "line": 100,
+        "text": "setPlayerStorageValue(cid, 40006, -1)"
+      },
+      {
+        "path": "data/lib/gym lib.lua",
+        "line": 122,
+        "text": "setPlayerStorageValue(poke, 40006, npc)"
+      },
+      {
+        "path": "data/lib/gym lib.lua",
+        "line": 123,
+        "text": "setPlayerStorageValue(poke, 40007, cid)"
+      },
+      {
+        "path": "data/lib/move effect.lua",
+        "line": 605,
+        "text": "doPlayerSetStorageValue(pid, followme, -1)"
+      },
+      {
+        "path": "data/lib/move effect.lua",
+        "line": 609,
+        "text": "doPlayerSetStorageValue(pid, followme, cid)"
+      },
+      {
+        "path": "data/movements/scripts/pvp.lua",
+        "line": 40,
+        "text": "setPlayerStorageValue(cid, 60008, 0)"
+      },
+      {
+        "path": "data/movements/scripts/pvp.lua",
+        "line": 43,
+        "text": "setPlayerStorageValue(cid, 60008, 3)"
+      },
+      {
+        "path": "data/movements/scripts/pvp.lua",
+        "line": 49,
+        "text": "setPlayerStorageValue(cid, 60008, 1)"
+      },
+      {
+        "path": "data/movements/scripts/pvp.lua",
+        "line": 52,
+        "text": "setPlayerStorageValue(cid, 60008, 3)"
+      },
+      {
+        "path": "data/movements/scripts/pvp.lua",
+        "line": 57,
+        "text": "setPlayerStorageValue(cid, 60008, -1)"
+      },
+      {
+        "path": "data/movements/scripts/pvp.lua",
+        "line": 72,
+        "text": "setPlayerStorageValue(cid, 60008, 3)"
+      },
+      {
+        "path": "data/movements/scripts/snow.lua",
+        "line": 18,
+        "text": "doPlayerSetStorageValue(cid, 20009, 1)"
+      },
+      {
+        "path": "data/movements/scripts/snow.lua",
+        "line": 29,
+        "text": "doPlayerSetStorageValue(cid, 20009, 0)"
+      },
+      {
+        "path": "data/movements/scripts/surf.lua",
+        "line": 92,
+        "text": "setPlayerStorageValue(cid, 20004, getPokeName(poke, 1))"
+      },
+      {
+        "path": "data/movements/scripts/surfcancel.lua",
+        "line": 7,
+        "text": "setPlayerStorageValue(cid, 20004, 0)"
+      },
+      {
+        "path": "data/movements/scripts/underwater.lua",
+        "line": 4,
+        "text": "setPlayerStorageValue(cid, 20007, 0)"
+      },
+      {
+        "path": "data/movements/scripts/underwater.lua",
+        "line": 11,
+        "text": "setPlayerStorageValue(cid, 20000, 0)"
+      },
+      {
+        "path": "data/movements/scripts/underwater.lua",
+        "line": 12,
+        "text": "setPlayerStorageValue(cid, 20001, 0)"
+      },
+      {
+        "path": "data/movements/scripts/underwater.lua",
+        "line": 13,
+        "text": "setPlayerStorageValue(cid, 20004, 0)"
+      },
+      {
+        "path": "data/movements/scripts/underwater.lua",
+        "line": 29,
+        "text": "doPlayerSetStorageValue(cid, 20008, 1)"
+      },
+      {
+        "path": "data/movements/scripts/underwater.lua",
+        "line": 35,
+        "text": "doPlayerSetStorageValue(cid, 20008, 0)"
+      },
+      {
+        "path": "data/movements/scripts/underwater.lua",
+        "line": 40,
+        "text": "doPlayerSetStorageValue(cid, 20008, 0)"
+      },
+      {
+        "path": "data/npc/lib/npcsystem/modules.lua",
+        "line": 733,
+        "text": "doPlayerSetStorageValue(cid, parent.storageId, storage)"
+      },
+      {
+        "path": "data/npc/scripts/bill.lua",
+        "line": 72,
+        "text": "doPlayerSetStorageValue(cid, 60001, promotion[msg])"
+      },
+      {
+        "path": "data/npc/scripts/clothes vip.lua",
+        "line": 49,
+        "text": "setPlayerStorageValue(cid, outfit[outfit_name].id, 1)"
+      },
+      {
+        "path": "data/npc/scripts/clothes.lua",
+        "line": 51,
+        "text": "setPlayerStorageValue(cid, outfit[outfit_name].id, 1)"
+      },
+      {
+        "path": "data/npc/scripts/eltie.lua",
+        "line": 36,
+        "text": "doPlayerSetStorageValue(cid, 50005, 1)"
+      },
+      {
+        "path": "data/npc/scripts/eltie.lua",
+        "line": 41,
+        "text": "doPlayerSetStorageValue(cid, 50005, 2)"
+      },
+      {
+        "path": "data/npc/scripts/eltie.lua",
+        "line": 48,
+        "text": "doPlayerSetStorageValue(cid, 50005, 3)"
+      },
+      {
+        "path": "data/npc/scripts/eltie.lua",
+        "line": 55,
+        "text": "doPlayerSetStorageValue(cid, 50005, 4)"
+      },
+      {
+        "path": "data/npc/scripts/eltie.lua",
+        "line": 62,
+        "text": "doPlayerSetStorageValue(cid, 50005, 5)"
+      },
+      {
+        "path": "data/npc/scripts/gym.lua",
+        "line": 59,
+        "text": "setPlayerStorageValue(cid, 40006, number_poke[npcname])"
+      },
+      {
+        "path": "data/npc/scripts/gym.lua",
+        "line": 70,
+        "text": "setPlayerStorageValue(cid, 40006, -1)"
+      },
+      {
+        "path": "data/npc/scripts/gym.lua",
+        "line": 99,
+        "text": "setPlayerStorageValue(cid, 40006, -1)"
+      },
+      {
+        "path": "data/npc/scripts/gym.lua",
+        "line": 111,
+        "text": "setPlayerStorageValue(focus, 40006, -1)"
+      },
+      {
+        "path": "data/npc/scripts/gym.lua",
+        "line": 118,
+        "text": "setPlayerStorageValue(focus, 40006, -1)"
+      },
+      {
+        "path": "data/npc/scripts/helix.lua",
+        "line": 86,
+        "text": "setPlayerStorageValue(cid, 40006, 3)"
+      },
+      {
+        "path": "data/npc/scripts/helix.lua",
+        "line": 93,
+        "text": "setPlayerStorageValue(cid, 40006, -1)"
+      },
+      {
+        "path": "data/npc/scripts/helix.lua",
+        "line": 125,
+        "text": "setPlayerStorageValue(cid, 40006, -1)"
+      },
+      {
+        "path": "data/npc/scripts/ly ly.lua",
+        "line": 5,
+        "text": "setPlayerStorageValue(cid, 99998, 1)"
+      },
+      {
+        "path": "data/npc/scripts/pokemon start.lua",
+        "line": 78,
+        "text": "setPlayerStorageValue(cid, storage, 2)"
+      },
+      {
+        "path": "data/npc/scripts/pokemon start.lua",
+        "line": 105,
+        "text": "setPlayerStorageValue(cid, storage, 2)"
+      },
+      {
+        "path": "data/npc/scripts/saffari.lua",
+        "line": 32,
+        "text": "setPlayerStorageValue(cid, 60003, 1)"
+      },
+      {
+        "path": "data/npc/scripts/shiko.lua",
+        "line": 54,
+        "text": "doPlayerSetStorageValue(cid, 50010, 1)"
+      },
+      {
+        "path": "data/npc/scripts/shiko.lua",
+        "line": 60,
+        "text": "doPlayerSetStorageValue(cid, 50010, 2)"
+      },
+      {
+        "path": "data/npc/scripts/shiko.lua",
+        "line": 68,
+        "text": "doPlayerSetStorageValue(cid, 50010, 3)"
+      },
+      {
+        "path": "data/npc/scripts/shiko.lua",
+        "line": 69,
+        "text": "doPlayerSetStorageValue(cid, 50011, 'Venusaur: 0, Charizard: 0, Blastoise: 0.')"
+      },
+      {
+        "path": "data/npc/scripts/shiko.lua",
+        "line": 72,
+        "text": "doPlayerSetStorageValue(cid, 50010, 5)"
+      },
+      {
+        "path": "data/npc/scripts/shiko.lua",
+        "line": 82,
+        "text": "doPlayerSetStorageValue(cid, 50010, 6)"
+      },
+      {
+        "path": "data/npc/scripts/shiko.lua",
+        "line": 83,
+        "text": "doPlayerSetStorageValue(cid, 50011, 'Gyarados: 0, Magmar: 0, Electabuzz: 0, Lapras: 0, Scyther: 0, Kangaskhan: 0.')"
+      },
+      {
+        "path": "data/npc/scripts/shiko.lua",
+        "line": 88,
+        "text": "doPlayerSetStorageValue(cid, 102, 1)"
+      },
+      {
+        "path": "data/npc/scripts/shiko.lua",
+        "line": 89,
+        "text": "doPlayerSetStorageValue(cid, 60001, 19)"
+      },
+      {
+        "path": "data/npc/scripts/shiko.lua",
+        "line": 90,
+        "text": "doPlayerSetStorageValue(cid, 50010, 8)"
+      },
+      {
+        "path": "data/npc/scripts/shiko.lua",
+        "line": 107,
+        "text": "setPlayerStorageValue(cid, 40006, 6)"
+      },
+      {
+        "path": "data/npc/scripts/shiko.lua",
+        "line": 114,
+        "text": "setPlayerStorageValue(cid, 40006, -1)"
+      },
+      {
+        "path": "data/npc/scripts/shiko.lua",
+        "line": 146,
+        "text": "setPlayerStorageValue(cid, 40006, -1)"
+      },
+      {
+        "path": "data/npc/scripts/time maker.lua",
+        "line": 79,
+        "text": "doPlayerSetStorageValue(cid, 60010, getPlayerStorageValue(cid, 60010) - tonumber(msg)*5000)"
+      },
+      {
+        "path": "data/npc/scripts/time maker.lua",
+        "line": 93,
+        "text": "doPlayerSetStorageValue(cid, 60011, reward[1].type)"
+      },
+      {
+        "path": "data/npc/scripts/time maker.lua",
+        "line": 103,
+        "text": "doPlayerSetStorageValue(cid, 60011, -1)"
+      },
+      {
+        "path": "data/npc/scripts/time maker.lua",
+        "line": 116,
+        "text": "doPlayerSetStorageValue(cid, 60011, reward[1].type)"
+      },
+      {
+        "path": "data/npc/scripts/time maker.lua",
+        "line": 118,
+        "text": "doPlayerSetStorageValue(cid, 50014, 1)"
+      },
+      {
+        "path": "data/npc/scripts/time maker.lua",
+        "line": 121,
+        "text": "doPlayerSetStorageValue(cid, 50014, 0)"
+      },
+      {
+        "path": "data/npc/scripts/time maker.lua",
+        "line": 127,
+        "text": "doPlayerSetStorageValue(cid, 60011, reward[2].type)"
+      },
+      {
+        "path": "data/npc/scripts/time maker.lua",
+        "line": 129,
+        "text": "doPlayerSetStorageValue(cid, 50014, 2)"
+      },
+      {
+        "path": "data/npc/scripts/time maker.lua",
+        "line": 137,
+        "text": "doPlayerSetStorageValue(cid, 60011, reward[3].type)"
+      },
+      {
+        "path": "data/npc/scripts/time maker.lua",
+        "line": 139,
+        "text": "doPlayerSetStorageValue(cid, 50014, 3)"
+      },
+      {
+        "path": "data/npc/scripts/time maker.lua",
+        "line": 147,
+        "text": "doPlayerSetStorageValue(cid, 60011, reward[4].type)"
+      },
+      {
+        "path": "data/npc/scripts/time maker.lua",
+        "line": 149,
+        "text": "doPlayerSetStorageValue(cid, 50014, 4)"
+      },
+      {
+        "path": "data/npc/scripts/time maker.lua",
+        "line": 157,
+        "text": "doPlayerSetStorageValue(cid, 60011, reward[5].type)"
+      },
+      {
+        "path": "data/npc/scripts/time maker.lua",
+        "line": 159,
+        "text": "doPlayerSetStorageValue(cid, 50014, 5)"
+      },
+      {
+        "path": "data/npc/scripts/time maker.lua",
+        "line": 167,
+        "text": "doPlayerSetStorageValue(cid, 60011, reward[6].type)"
+      },
+      {
+        "path": "data/npc/scripts/time maker.lua",
+        "line": 169,
+        "text": "doPlayerSetStorageValue(cid, 50014, 6)"
+      },
+      {
+        "path": "data/npc/scripts/time maker.lua",
+        "line": 177,
+        "text": "doPlayerSetStorageValue(cid, 60011, reward[7].type)"
+      },
+      {
+        "path": "data/npc/scripts/time maker.lua",
+        "line": 179,
+        "text": "doPlayerSetStorageValue(cid, 50014, 7)"
+      },
+      {
+        "path": "data/npc/scripts/time maker.lua",
+        "line": 190,
+        "text": "doPlayerSetStorageValue(cid, 60011, reward[8].type)"
+      },
+      {
+        "path": "data/npc/scripts/time maker.lua",
+        "line": 191,
+        "text": "doPlayerSetStorageValue(cid, 50014, 8)"
+      },
+      {
+        "path": "data/spells/scripts/Bug/team slice.lua",
+        "line": 17,
+        "text": "doPlayerSetStorageValue(cid, 10019, getCreatureOutfit(cid).lookType)"
+      },
+      {
+        "path": "data/spells/scripts/Fly/hurricane.lua",
+        "line": 16,
+        "text": "doPlayerSetStorageValue(cid, 10019, getCreatureOutfit(cid).lookType)"
+      },
+      {
+        "path": "data/spells/scripts/Ghost/invisible.lua",
+        "line": 13,
+        "text": "doPlayerSetStorageValue(cid, 10019, getCreatureOutfit(cid).lookType)"
+      },
+      {
+        "path": "data/spells/scripts/Grass/resurrection.lua",
+        "line": 39,
+        "text": "setPlayerStorageValue(poke, 20003, getCreatureName(cid)..\"'s \"..name)"
+      },
+      {
+        "path": "data/spells/scripts/Grass/resurrection.lua",
+        "line": 52,
+        "text": "doPlayerSetStorageValue(poke, 10023, cid)"
+      },
+      {
+        "path": "data/spells/scripts/Grass/resurrection.lua",
+        "line": 53,
+        "text": "doPlayerSetStorageValue(poke, 10026, 1)"
+      },
+      {
+        "path": "data/spells/scripts/Grass/resurrection.lua",
+        "line": 55,
+        "text": "doPlayerSetStorageValue(cid, 10023, 1)"
+      },
+      {
+        "path": "data/spells/scripts/Grass/resurrection.lua",
+        "line": 57,
+        "text": "doPlayerSetStorageValue(cid, 10023, getPlayerStorageValue(cid, 10023)+1)"
+      },
+      {
+        "path": "data/spells/scripts/Grass/resurrection.lua",
+        "line": 64,
+        "text": "doPlayerSetStorageValue(mid, 10023, getPlayerStorageValue(mid, 10023)-1)"
+      },
+      {
+        "path": "data/spells/scripts/Normal/extreme speed.lua",
+        "line": 16,
+        "text": "doPlayerSetStorageValue(cid, 10019, getCreatureOutfit(cid).lookType)"
+      },
+      {
+        "path": "data/spells/scripts/Normal/shredder team.lua",
+        "line": 21,
+        "text": "doPlayerSetStorageValue(cid, 10019, getCreatureOutfit(cid).lookType)"
+      },
+      {
+        "path": "data/spells/scripts/Normal/shredder team.lua",
+        "line": 35,
+        "text": "doPlayerSetStorageValue(image, 10023, cid)"
+      },
+      {
+        "path": "data/spells/scripts/Normal/shredder team.lua",
+        "line": 37,
+        "text": "doPlayerSetStorageValue(cid, 10023, 2)"
+      },
+      {
+        "path": "data/spells/scripts/Normal/shredder team.lua",
+        "line": 39,
+        "text": "doPlayerSetStorageValue(cid, 10023, getPlayerStorageValue(cid, 10023)+1)"
+      },
+      {
+        "path": "data/spells/scripts/Normal/shredder team.lua",
+        "line": 46,
+        "text": "doPlayerSetStorageValue(cid, 10023, getPlayerStorageValue(cid, 10023)-1)"
+      },
+      {
+        "path": "data/spells/scripts/Normal/substitute.lua",
+        "line": 17,
+        "text": "doPlayerSetStorageValue(cid, 10019, getCreatureOutfit(cid).lookType)"
+      },
+      {
+        "path": "data/spells/scripts/Passive/double team.lua",
+        "line": 25,
+        "text": "doPlayerSetStorageValue(image, 10023, master)"
+      },
+      {
+        "path": "data/spells/scripts/Passive/double team.lua",
+        "line": 27,
+        "text": "doPlayerSetStorageValue(master, 10023, 1)"
+      },
+      {
+        "path": "data/spells/scripts/Passive/double team.lua",
+        "line": 29,
+        "text": "doPlayerSetStorageValue(master, 10023, getPlayerStorageValue(master, 10023)+1)"
+      },
+      {
+        "path": "data/spells/scripts/Passive/double team.lua",
+        "line": 36,
+        "text": "doPlayerSetStorageValue(master, 10023, getPlayerStorageValue(master, 10023)-1)"
+      },
+      {
+        "path": "data/spells/scripts/Poison/acid armor.lua",
+        "line": 10,
+        "text": "doPlayerSetStorageValue(cid, 10019, getCreatureOutfit(cid).lookType)"
+      },
+      {
+        "path": "data/talkactions/scripts/moves.lua",
+        "line": 558,
+        "text": "doPlayerSetStorageValue(cid, 10019, getCreatureOutfit(cid).lookType)"
+      },
+      {
+        "path": "data/talkactions/scripts/moves.lua",
+        "line": 1226,
+        "text": "doPlayerSetStorageValue(cid, 10019, getCreatureOutfit(cid).lookType)"
+      },
+      {
+        "path": "data/talkactions/scripts/moves.lua",
+        "line": 1375,
+        "text": "doPlayerSetStorageValue(cid, 10019, getCreatureOutfit(cid).lookType)"
+      },
+      {
+        "path": "data/talkactions/scripts/moves.lua",
+        "line": 2173,
+        "text": "doPlayerSetStorageValue(cid, 10019, getCreatureOutfit(cid).lookType)"
+      },
+      {
+        "path": "data/talkactions/scripts/moves.lua",
+        "line": 2401,
+        "text": "doPlayerSetStorageValue(cid, 10019, getCreatureOutfit(cid).lookType)"
+      },
+      {
+        "path": "data/talkactions/scripts/moves.lua",
+        "line": 2460,
+        "text": "doPlayerSetStorageValue(cid, 10019, getCreatureOutfit(cid).lookType)"
+      },
+      {
+        "path": "data/talkactions/scripts/moves.lua",
+        "line": 2474,
+        "text": "doPlayerSetStorageValue(image, 10023, cid)"
+      },
+      {
+        "path": "data/talkactions/scripts/moves.lua",
+        "line": 2476,
+        "text": "doPlayerSetStorageValue(cid, 10023, 2)"
+      },
+      {
+        "path": "data/talkactions/scripts/moves.lua",
+        "line": 2478,
+        "text": "doPlayerSetStorageValue(cid, 10023, getPlayerStorageValue(cid, 10023)+1)"
+      },
+      {
+        "path": "data/talkactions/scripts/moves.lua",
+        "line": 2485,
+        "text": "doPlayerSetStorageValue(cid, 10023, getPlayerStorageValue(cid, 10023)-1)"
+      },
+      {
+        "path": "data/talkactions/scripts/moves.lua",
+        "line": 2839,
+        "text": "doPlayerSetStorageValue(cid, 10019, getCreatureOutfit(cid).lookType)"
+      },
+      {
+        "path": "data/talkactions/scripts/storage.lua",
+        "line": 17,
+        "text": "setPlayerStorageValue(tid, t[2], t[3])"
+      },
+      {
+        "path": "data/talkactions/scripts/teleport.lua",
+        "line": 28,
+        "text": "setPlayerStorageValue(cid, 60003, -1)"
+      },
+      {
+        "path": "mods/monster/fsdfsdfsd.xml",
+        "line": 28,
+        "text": "setPlayerStorageValue(cid, config.storage, 1)"
+      }
+    ],
+    "directQuestStorageSetters": [],
+    "limits": "Lexical setter inventory; dynamic writes and missing engine code do not prove an obtainable route. Do not unlock the 24 costumes without evidence."
+  },
+  "engine": {
+    "files": [],
+    "archiveMetadata": [
+      {
+        "path": "forgottenserver.rar",
+        "entries": [
+          "forgottenserver.s3db"
+        ],
+        "scope": "Archive filenames only; no database extracted, read or copied."
+      }
+    ],
+    "scope": "Local OTClient, Client, data and doc source directories; excludes backups/private config/databases. No native binary execution."
+  },
+  "files": {
+    "OTClient/modules/game_shaders/shaders.lua": {
+      "sha256": "24d2df7e7bfdff6f4bbbfd1dedf5799953ea33491564c55dd6662f6b5c6770de",
+      "rawBase64": "ZnVuY3Rpb24gaW5pdCgpCiAgLS0gYWRkIG1hbnVhbGx5IHlvdXIgc2hhZGVycyBmcm9tIC9kYXRhL3NoYWRlcnMKCiAgLS0gbWFwIHNoYWRlcnMKICBnX3NoYWRlcnMuY3JlYXRlU2hhZGVyKCJtYXBfZGVmYXVsdCIsICIvc2hhZGVycy9tYXBfZGVmYXVsdF92ZXJ0ZXgiLCAiL3NoYWRlcnMvbWFwX2RlZmF1bHRfZnJhZ21lbnQiKSAgCgogIGdfc2hhZGVycy5jcmVhdGVTaGFkZXIoIm1hcF9yYWluYm93IiwgIi9zaGFkZXJzL21hcF9yYWluYm93X3ZlcnRleCIsICIvc2hhZGVycy9tYXBfcmFpbmJvd19mcmFnbWVudCIpCiAgZ19zaGFkZXJzLmFkZFRleHR1cmUoIm1hcF9yYWluYm93IiwgIi9pbWFnZXMvc2hhZGVycy9yYWluYm93LnBuZyIpCgogIC0tIHVzZSBtb2R1bGVzLmdhbWVfaW50ZXJmYWNlLmdhbWVNYXBQYW5lbDpzZXRTaGFkZXIoIm1hcF9yYWluYm93IikgdG8gc2V0IHNoYWRlcgoKICAtLSBvdXRmaXQgc2hhZGVycwogIGdfc2hhZGVycy5jcmVhdGVPdXRmaXRTaGFkZXIoIm91dGZpdF9kZWZhdWx0IiwgIi9zaGFkZXJzL291dGZpdF9kZWZhdWx0X3ZlcnRleCIsICIvc2hhZGVycy9vdXRmaXRfZGVmYXVsdF9mcmFnbWVudCIpCgogIGdfc2hhZGVycy5jcmVhdGVPdXRmaXRTaGFkZXIoIm91dGZpdF9yYWluYm93IiwgIi9zaGFkZXJzL291dGZpdF9yYWluYm93X3ZlcnRleCIsICIvc2hhZGVycy9vdXRmaXRfcmFpbmJvd19mcmFnbWVudCIpCiAgZ19zaGFkZXJzLmFkZFRleHR1cmUoIm91dGZpdF9yYWluYm93IiwgIi9pbWFnZXMvc2hhZGVycy9yYWluYm93LnBuZyIpCgogIC0tIHlvdSBjYW4gdXNlIGNyZWF0dXJlOnNldE91dGZpdFNoYWRlcigib3V0Zml0X3JhaW5ib3ciKSB0byBzZXQgc2hhZGVyCgplbmQKCmZ1bmN0aW9uIHRlcm1pbmF0ZSgpCmVuZAoKCg=="
+    },
+    "OTClient/modules/game_shaders/shaders.otmod": {
+      "sha256": "311955dd6847ae5edcc39c289732b39815a7c69c874f6cd3f6c80583521665fe",
+      "rawBase64": "TW9kdWxlCiAgbmFtZTogZ2FtZV9zaGFkZXJzCiAgZGVzY3JpcHRpb246IExvYWQgc2hhZGVycwogIGF1dGhvcjogb3RjbGllbnR2OAogIHdlYnNpdGU6IGh0dHA6Ly9vdGNsaWVudC5vdmgKICBzY3JpcHRzOiBbIHNoYWRlcnMgXQogIHNhbmRib3hlZDogdHJ1ZQogIEBvbkxvYWQ6IGluaXQoKQogIEBvblVubG9hZDogdGVybWluYXRlKCkK"
+    },
+    "OTClient/modules/game_interface/interface.otmod": {
+      "sha256": "d34013691593e6f8b9d44a3a4a96d9634f7d77cca1106971962b9b10b18dbe41",
+      "rawBase64": "TW9kdWxlCiAgbmFtZTogZ2FtZV9pbnRlcmZhY2UKICBkZXNjcmlwdGlvbjogQ3JlYXRlIHRoZSBnYW1lIGludGVyZmFjZSwgd2hlcmUgdGhlIGluZ2FtZSBzdHVmZiBzdGFydHMKICBhdXRob3I6IE9UQ2xpZW50IHRlYW0KICB3ZWJzaXRlOiBodHRwczovL2dpdGh1Yi5jb20vZWR1YmFydC9vdGNsaWVudAogIHNhbmRib3hlZDogdHJ1ZQogIHNjcmlwdHM6IFsgd2lkZ2V0cy91aWdhbWVtYXAsIGdhbWVpbnRlcmZhY2UgXQogIGxvYWQtbGF0ZXI6CiAgICAtIGdhbWVfYnV0dG9ucwogICAgLSBnYW1lX2hvdGtleXMKICAgIC0gZ2FtZV9xdWVzdGxvZwogICAgLSBnYW1lX3RleHRtZXNzYWdlCiAgICAtIGdhbWVfY29uc29sZQogICAgLSBnYW1lX291dGZpdAogICAgLSBnYW1lX2hlYWx0aGluZm8KICAgIC0gZ2FtZV9za2lsbHMKICAgIC0gZ2FtZV9pbnZlbnRvcnkKICAgIC0gZ2FtZV9jb250YWluZXJzCiAgICAtIGdhbWVfdmlwbGlzdAogICAgLSBnYW1lX2JhdHRsZQogICAgLSBnYW1lX21pbmltYXAKICAgIC0gZ2FtZV9ucGN0cmFkZQogICAgLSBnYW1lX3RleHR3aW5kb3cKICAgIC0gZ2FtZV9wbGF5ZXJ0cmFkZQogICAgLSBnYW1lX2J1Z3JlcG9ydAogICAgLSBnYW1lX3BsYXllcmRlYXRoCiAgICAtIGdhbWVfcGxheWVybW91bnQKICAgIC0gZ2FtZV9ydWxldmlvbGF0aW9uCiAgICAtIGdhbWVfbWFya2V0CiAgICAtIGdhbWVfc3BlbGxsaXN0CiAgICAtIGdhbWVfY29vbGRvd24KICAgIC0gZ2FtZV9tb2RhbGRpYWxvZwogICAgLSBnYW1lX3VuanVzdGlmaWVkcG9pbnRzCiAgICAtIGdhbWVfd2Fsa2luZwogICAgLSBnYW1lX3Nob3AKICAgIC0gZ2FtZV9pdGVtc2VsZWN0b3IKICAgIC0gY2xpZW50X3RleHRlZGl0CiAgICAtIGNsaWVudF9wcm9maWxlcwogICAgLSBnYW1lX2FjdGlvbmJhcgogICAgLSBnYW1lX3ByZXkKICAgIC0gZ2FtZV9pbWJ1aW5nCiAgICAtIGdhbWVfc3RhdHMKICAgIC0gZ2FtZV9zaGFkZXJzCiAgICAtIGdhbWVfYm90CiAgICAtIGdhbWVfbW92ZWJveAogICAgLSBnYW1lX3Bva2ViYXIKICAgIC0gZ2FtZV9wb2tlc2hvcAogICAgLSBnYW1lX3dvcmxkbWFwCiAgQG9uTG9hZDogaW5pdCgpCiAgQG9uVW5sb2FkOiB0ZXJtaW5hdGUoKQo="
+    },
+    "OTClient/modules/game_interface/gameinterface.lua": {
+      "sha256": "af59065d001821689c725724ed33c49a905832433b9f01852d5c073aa6f6135d",
+      "rawBase64": "Z2FtZVJvb3RQYW5lbCA9IG5pbApnYW1lTWFwUGFuZWwgPSBuaWwKZ2FtZVJpZ2h0UGFuZWxzID0gbmlsCmdhbWVMZWZ0UGFuZWxzID0gbmlsCmdhbWVCb3R0b21QYW5lbCA9IG5pbApnYW1lQm90dG9tQWN0aW9uUGFuZWwgPSBuaWwKZ2FtZUxlZnRBY3Rpb25QYW5lbCA9IG5pbApnYW1lUmlnaHRBY3Rpb25QYW5lbCA9IG5pbApnYW1lTGVmdEFjdGlvbnMgPSBuaWwKZ2FtZVRvcEJhciA9IG5pbApsb2dvdXRCdXR0b24gPSBuaWwKbW91c2VHcmFiYmVyV2lkZ2V0ID0gbmlsCmNvdW50V2luZG93ID0gbmlsCmxvZ291dFdpbmRvdyA9IG5pbApleGl0V2luZG93ID0gbmlsCmJvdHRvbVNwbGl0dGVyID0gbmlsCmxpbWl0ZWRab29tID0gZmFsc2UKaG9va2VkTWVudU9wdGlvbnMgPSB7fQpsYXN0RGlyVGltZSA9IGdfY2xvY2subWlsbGlzKCkKCmZ1bmN0aW9uIGluaXQoKQogIGdfdWkuaW1wb3J0U3R5bGUoJ3N0eWxlcy9jb3VudHdpbmRvdycpCgogIGNvbm5lY3QoZ19nYW1lLCB7CiAgICBvbkdhbWVTdGFydCA9IG9uR2FtZVN0YXJ0LAogICAgb25HYW1lRW5kID0gb25HYW1lRW5kLAogICAgb25Mb2dpbkFkdmljZSA9IG9uTG9naW5BZHZpY2UsCiAgfSwgdHJ1ZSkKCiAgLS0gQ2FsbCBsb2FkIEFGVEVSIGdhbWUgd2luZG93IGhhcyBiZWVuIGNyZWF0ZWQgYW5kIAogIC0tIHJlc2l6ZWQgdG8gYSBzdGFibGUgc3RhdGUsIG90aGVyd2lzZSB0aGUgc2F2ZWQgCiAgLS0gc2V0dGluZ3MgY2FuIGdldCBvdmVycmlkZGVuIGJ5IGZhbHNlIG9uR2VvbWV0cnlDaGFuZ2UKICAtLSBldmVudHMKICBjb25uZWN0KGdfYXBwLCB7CiAgICBvblJ1biA9IGxvYWQsCiAgICBvbkV4aXQgPSBzYXZlCiAgfSkKICAKICBnYW1lUm9vdFBhbmVsID0gZ191aS5kaXNwbGF5VUkoJ2dhbWVpbnRlcmZhY2UnKQogIGdhbWVSb290UGFuZWw6aGlkZSgpCiAgZ2FtZVJvb3RQYW5lbDpsb3dlcigpCiAgZ2FtZVJvb3RQYW5lbC5vbkdlb21ldHJ5Q2hhbmdlID0gdXBkYXRlU3RyZXRjaFNocmluawoKICBtb3VzZUdyYWJiZXJXaWRnZXQgPSBnYW1lUm9vdFBhbmVsOmdldENoaWxkQnlJZCgnbW91c2VHcmFiYmVyJykKICBtb3VzZUdyYWJiZXJXaWRnZXQub25Nb3VzZVJlbGVhc2UgPSBvbk1vdXNlR3JhYmJlclJlbGVhc2UKICBtb3VzZUdyYWJiZXJXaWRnZXQub25Ub3VjaFJlbGVhc2UgPSBtb3VzZUdyYWJiZXJXaWRnZXQub25Nb3VzZVJlbGVhc2UKCiAgYm90dG9tU3BsaXR0ZXIgPSBnYW1lUm9vdFBhbmVsOmdldENoaWxkQnlJZCgnYm90dG9tU3BsaXR0ZXInKQogIGdhbWVNYXBQYW5lbCA9IGdhbWVSb290UGFuZWw6Z2V0Q2hpbGRCeUlkKCdnYW1lTWFwUGFuZWwnKQogIGdhbWVSaWdodFBhbmVscyA9IGdhbWVSb290UGFuZWw6Z2V0Q2hpbGRCeUlkKCdnYW1lUmlnaHRQYW5lbHMnKQogIGdhbWVMZWZ0UGFuZWxzID0gZ2FtZVJvb3RQYW5lbDpnZXRDaGlsZEJ5SWQoJ2dhbWVMZWZ0UGFuZWxzJykKICBnYW1lQm90dG9tUGFuZWwgPSBnYW1lUm9vdFBhbmVsOmdldENoaWxkQnlJZCgnZ2FtZUJvdHRvbVBhbmVsJykKICBnYW1lQm90dG9tQWN0aW9uUGFuZWwgPSBnYW1lUm9vdFBhbmVsOmdldENoaWxkQnlJZCgnZ2FtZUJvdHRvbUFjdGlvblBhbmVsJykKICBnYW1lUmlnaHRBY3Rpb25QYW5lbCA9IGdhbWVSb290UGFuZWw6Z2V0Q2hpbGRCeUlkKCdnYW1lUmlnaHRBY3Rpb25QYW5lbCcpCiAgZ2FtZUxlZnRBY3Rpb25QYW5lbCA9IGdhbWVSb290UGFuZWw6Z2V0Q2hpbGRCeUlkKCdnYW1lTGVmdEFjdGlvblBhbmVsJykgIAogIGdhbWVUb3BCYXIgPSBnYW1lUm9vdFBhbmVsOmdldENoaWxkQnlJZCgnZ2FtZVRvcEJhcicpCiAgZ2FtZUxlZnRBY3Rpb25zID0gZ2FtZVJvb3RQYW5lbDpnZXRDaGlsZEJ5SWQoJ2dhbWVMZWZ0QWN0aW9ucycpCiAgY29ubmVjdChnYW1lTGVmdFBhbmVsLCB7IG9uVmlzaWJpbGl0eUNoYW5nZSA9IG9uTGVmdFBhbmVsVmlzaWJpbGl0eUNoYW5nZSB9KQoKICBsb2dvdXRCdXR0b24gPSBtb2R1bGVzLmNsaWVudF90b3BtZW51LmFkZExlZnRCdXR0b24oJ2xvZ291dEJ1dHRvbicsIHRyKCdFeGl0JyksCiAgICAnL2ltYWdlcy90b3BidXR0b25zL2xvZ291dCcsIHRyeUxvZ291dCwgdHJ1ZSkKCgogIGdhbWVSaWdodFBhbmVsczphZGRDaGlsZChnX3VpLmNyZWF0ZVdpZGdldCgnR2FtZVNpZGVQYW5lbCcpKQogCiAgc2V0dXBMZWZ0QWN0aW9ucygpCiAgcmVmcmVzaFZpZXdNb2RlKCkKCiAgYmluZEtleXMoKQogIAogIGNvbm5lY3QoZ2FtZU1hcFBhbmVsLCB7IG9uR2VvbWV0cnlDaGFuZ2UgPSB1cGRhdGVTaXplLCBvblZpc2libGVEaW1lbnNpb25DaGFuZ2UgPSB1cGRhdGVTaXplIH0pCiAgY29ubmVjdChnX2dhbWUsIHsgb25NYXBDaGFuZ2VBd2FyZVJhbmdlID0gdXBkYXRlU2l6ZSB9KQoKICBpZiBnX2dhbWUuaXNPbmxpbmUoKSB0aGVuCiAgICBzaG93KCkKICBlbmQKZW5kCgpmdW5jdGlvbiBiaW5kS2V5cygpCiAgZ2FtZVJvb3RQYW5lbDpzZXRBdXRvUmVwZWF0RGVsYXkoMTApCgogIGxvY2FsIGxhc3RBY3Rpb24gPSAwCiAgZ19rZXlib2FyZC5iaW5kS2V5UHJlc3MoJ0VzY2FwZScsIGZ1bmN0aW9uKCkgCiAgICBpZiBsYXN0QWN0aW9uICsgNTAgPiBnX2Nsb2NrLm1pbGxpcygpIHRoZW4gcmV0dXJuIGVuZCAKICAgIGxhc3RBY3Rpb24gPSBnX2Nsb2NrLm1pbGxpcygpCiAgICBnX2dhbWUuY2FuY2VsQXR0YWNrQW5kRm9sbG93KCkgCiAgZW5kLCBnYW1lUm9vdFBhbmVsKQogIGdfa2V5Ym9hcmQuYmluZEtleVByZXNzKCdDdHJsKz0nLCBmdW5jdGlvbigpIGlmIGdfZ2FtZS5nZXRGZWF0dXJlKEdhbWVOb0RlYnVnKSB0aGVuIHJldHVybiBlbmQgZ2FtZU1hcFBhbmVsOnpvb21JbigpIGVuZCwgZ2FtZVJvb3RQYW5lbCkKICBnX2tleWJvYXJkLmJpbmRLZXlQcmVzcygnQ3RybCstJywgZnVuY3Rpb24oKSBpZiBnX2dhbWUuZ2V0RmVhdHVyZShHYW1lTm9EZWJ1ZykgdGhlbiByZXR1cm4gZW5kIGdhbWVNYXBQYW5lbDp6b29tT3V0KCkgZW5kLCBnYW1lUm9vdFBhbmVsKQogIGdfa2V5Ym9hcmQuYmluZEtleURvd24oJ0N0cmwrUScsIGZ1bmN0aW9uKCkgdHJ5TG9nb3V0KGZhbHNlKSBlbmQsIGdhbWVSb290UGFuZWwpCiAgZ19rZXlib2FyZC5iaW5kS2V5RG93bignQ3RybCtMJywgZnVuY3Rpb24oKSB0cnlMb2dvdXQoZmFsc2UpIGVuZCwgZ2FtZVJvb3RQYW5lbCkKICBnX2tleWJvYXJkLmJpbmRLZXlEb3duKCdDdHJsK1cnLCBmdW5jdGlvbigpIGdfbWFwLmNsZWFuVGV4dHMoKSBtb2R1bGVzLmdhbWVfdGV4dG1lc3NhZ2UuY2xlYXJNZXNzYWdlcygpIGVuZCwgZ2FtZVJvb3RQYW5lbCkKZW5kCgpmdW5jdGlvbiB0ZXJtaW5hdGUoKQogIGhpZGUoKQoKICBob29rZWRNZW51T3B0aW9ucyA9IHt9CiAgbWFya1RoaW5nID0gbmlsCiAgCgogIGRpc2Nvbm5lY3QoZ19nYW1lLCB7CiAgICBvbkdhbWVTdGFydCA9IG9uR2FtZVN0YXJ0LAogICAgb25HYW1lRW5kID0gb25HYW1lRW5kLAogICAgb25Mb2dpbkFkdmljZSA9IG9uTG9naW5BZHZpY2UKICB9KQoKICBkaXNjb25uZWN0KGdhbWVNYXBQYW5lbCwgeyBvbkdlb21ldHJ5Q2hhbmdlID0gdXBkYXRlU2l6ZSB9KQogIGNvbm5lY3QoZ2FtZU1hcFBhbmVsLCB7IG9uR2VvbWV0cnlDaGFuZ2UgPSB1cGRhdGVTaXplLCBvblZpc2libGVEaW1lbnNpb25DaGFuZ2UgPSB1cGRhdGVTaXplIH0pCgogIGxvZ291dEJ1dHRvbjpkZXN0cm95KCkKICBnYW1lUm9vdFBhbmVsOmRlc3Ryb3koKQplbmQKCmZ1bmN0aW9uIG9uR2FtZVN0YXJ0KCkKICByZWZyZXNoVmlld01vZGUoKQogIHNob3coKQogIAogIC0tIG9wZW4gdGliaWEgaGFzIGRlbGF5IGluIGF1dG8gd2Fsa2luZwogIGlmIG5vdCBnX2dhbWUuaXNPZmZpY2lhbFRpYmlhKCkgdGhlbgogICAgZ19nYW1lLmVuYWJsZUZlYXR1cmUoR2FtZUZvcmNlRmlyc3RBdXRvV2Fsa1N0ZXApCiAgZWxzZQogICAgZ19nYW1lLmRpc2FibGVGZWF0dXJlKEdhbWVGb3JjZUZpcnN0QXV0b1dhbGtTdGVwKQogIGVuZAplbmQKCmZ1bmN0aW9uIG9uR2FtZUVuZCgpCiAgaGlkZSgpCiAgbW9kdWxlcy5jbGllbnRfdG9wbWVudS5nZXRUb3BNZW51KCk6c2V0SW1hZ2VDb2xvcignd2hpdGUnKQplbmQKCmZ1bmN0aW9uIHNob3coKQogIGNvbm5lY3QoZ19hcHAsIHsgb25DbG9zZSA9IHRyeUV4aXQgfSkKICBtb2R1bGVzLmNsaWVudF9iYWNrZ3JvdW5kLmhpZGUoKQogIGdhbWVSb290UGFuZWw6c2hvdygpCiAgZ2FtZVJvb3RQYW5lbDpmb2N1cygpCiAgZ2FtZU1hcFBhbmVsOmZvbGxvd0NyZWF0dXJlKGdfZ2FtZS5nZXRMb2NhbFBsYXllcigpKQogICAgCiAgdXBkYXRlU3RyZXRjaFNocmluaygpCiAgbG9nb3V0QnV0dG9uOnNldFRvb2x0aXAodHIoJ0xvZ291dCcpKQogIAogIGFkZEV2ZW50KGZ1bmN0aW9uKCkKICAgIGlmIG5vdCBsaW1pdGVkWm9vbSBvciBnX2dhbWUuaXNHTSgpIHRoZW4KICAgICAgZ2FtZU1hcFBhbmVsOnNldE1heFpvb21PdXQoNTEzKQogICAgICBnYW1lTWFwUGFuZWw6c2V0TGltaXRWaXNpYmxlUmFuZ2UoZmFsc2UpCiAgICBlbHNlCiAgICAgIGdhbWVNYXBQYW5lbDpzZXRNYXhab29tT3V0KDE1KQogICAgICBnYW1lTWFwUGFuZWw6c2V0TGltaXRWaXNpYmxlUmFuZ2UodHJ1ZSkKICAgIGVuZAogIGVuZCkKZW5kCgpmdW5jdGlvbiBoaWRlKCkKICBkaXNjb25uZWN0KGdfYXBwLCB7IG9uQ2xvc2UgPSB0cnlFeGl0IH0pCiAgbG9nb3V0QnV0dG9uOnNldFRvb2x0aXAodHIoJ0V4aXQnKSkKCiAgaWYgbG9nb3V0V2luZG93IHRoZW4KICAgIGxvZ291dFdpbmRvdzpkZXN0cm95KCkKICAgIGxvZ291dFdpbmRvdyA9IG5pbAogIGVuZAogIGlmIGV4aXRXaW5kb3cgdGhlbgogICAgZXhpdFdpbmRvdzpkZXN0cm95KCkKICAgIGV4aXRXaW5kb3cgPSBuaWwKICBlbmQKICBpZiBjb3VudFdpbmRvdyB0aGVuCiAgICBjb3VudFdpbmRvdzpkZXN0cm95KCkKICAgIGNvdW50V2luZG93ID0gbmlsCiAgZW5kCiAgZ2FtZVJvb3RQYW5lbDpoaWRlKCkKICBnYW1lTWFwUGFuZWw6c2V0U2hhZGVyKCIiKQogIG1vZHVsZXMuY2xpZW50X2JhY2tncm91bmQuc2hvdygpCmVuZAoKZnVuY3Rpb24gc2F2ZSgpCiAgbG9jYWwgc2V0dGluZ3MgPSB7fQogIHNldHRpbmdzLnNwbGl0dGVyTWFyZ2luQm90dG9tID0gYm90dG9tU3BsaXR0ZXI6Z2V0TWFyZ2luQm90dG9tKCkKICBnX3NldHRpbmdzLnNldE5vZGUoJ2dhbWVfaW50ZXJmYWNlJywgc2V0dGluZ3MpCmVuZAoKZnVuY3Rpb24gbG9hZCgpCiAgbG9jYWwgc2V0dGluZ3MgPSBnX3NldHRpbmdzLmdldE5vZGUoJ2dhbWVfaW50ZXJmYWNlJykKICBpZiBzZXR0aW5ncyB0aGVuCiAgICBpZiBzZXR0aW5ncy5zcGxpdHRlck1hcmdpbkJvdHRvbSB0aGVuCiAgICAgIGJvdHRvbVNwbGl0dGVyOnNldE1hcmdpbkJvdHRvbShzZXR0aW5ncy5zcGxpdHRlck1hcmdpbkJvdHRvbSkKICAgIGVuZAogIGVuZAplbmQKCmZ1bmN0aW9uIG9uTG9naW5BZHZpY2UobWVzc2FnZSkKICBkaXNwbGF5SW5mb0JveCh0cigiRm9yIFlvdXIgSW5mb3JtYXRpb24iKSwgbWVzc2FnZSkKZW5kCgpmdW5jdGlvbiBmb3JjZUV4aXQoKQogIGdfZ2FtZS5jYW5jZWxMb2dpbigpCiAgc2NoZWR1bGVFdmVudChleGl0LCAxMCkKICByZXR1cm4gdHJ1ZQplbmQKCmZ1bmN0aW9uIHRyeUV4aXQoKQogIGlmIGV4aXRXaW5kb3cgdGhlbgogICAgcmV0dXJuIHRydWUKICBlbmQKCiAgbG9jYWwgZXhpdEZ1bmMgPSBmdW5jdGlvbigpIHNjaGVkdWxlRXZlbnQoZXhpdCwgMTApIGVuZAogIGxvY2FsIGxvZ291dEZ1bmMgPSBmdW5jdGlvbigpIGdfZ2FtZS5zYWZlTG9nb3V0KCkgZXhpdFdpbmRvdzpkZXN0cm95KCkgZXhpdFdpbmRvdyA9IG5pbCBlbmQKICBsb2NhbCBjYW5jZWxGdW5jID0gZnVuY3Rpb24oKSBleGl0V2luZG93OmRlc3Ryb3koKSBleGl0V2luZG93ID0gbmlsIGVuZAoKICBleGl0V2luZG93ID0gZGlzcGxheUdlbmVyYWxCb3godHIoJ0V4aXQnKSwgdHIoIklmIHlvdSBzaHV0IGRvd24gdGhlIHByb2dyYW0sIHlvdXIgY2hhcmFjdGVyIG1pZ2h0IHN0YXkgaW4gdGhlIGdhbWUuXG5DbGljayBvbiAnTG9nb3V0JyB0byBlbnN1cmUgdGhhdCB5b3UgY2hhcmFjdGVyIGxlYXZlcyB0aGUgZ2FtZSBwcm9wZXJseS5cbkNsaWNrIG9uICdFeGl0JyBpZiB5b3Ugd2FudCB0byBleGl0IHRoZSBwcm9ncmFtIHdpdGhvdXQgbG9nZ2luZyBvdXQgeW91ciBjaGFyYWN0ZXIuIiksCiAgeyB7IHRleHQ9dHIoJ0ZvcmNlIEV4aXQnKSwgY2FsbGJhY2s9ZXhpdEZ1bmMgfSwKICAgIHsgdGV4dD10cignTG9nb3V0JyksIGNhbGxiYWNrPWxvZ291dEZ1bmMgfSwKICAgIHsgdGV4dD10cignQ2FuY2VsJyksIGNhbGxiYWNrPWNhbmNlbEZ1bmMgfSwKICAgIGFuY2hvcj1BbmNob3JIb3Jpem9udGFsQ2VudGVyIH0sIGxvZ291dEZ1bmMsIGNhbmNlbEZ1bmMpCgogIHJldHVybiB0cnVlCmVuZAoKZnVuY3Rpb24gdHJ5TG9nb3V0KHByb21wdCkKICBpZiB0eXBlKHByb21wdCkgfj0gImJvb2xlYW4iIHRoZW4KICAgIHByb21wdCA9IHRydWUKICBlbmQKICBpZiBub3QgZ19nYW1lLmlzT25saW5lKCkgdGhlbgogICAgZXhpdCgpCiAgICByZXR1cm4KICBlbmQKCiAgaWYgbG9nb3V0V2luZG93IHRoZW4KICAgIHJldHVybgogIGVuZAoKICBsb2NhbCBtc2csIHllc0NhbGxiYWNrCiAgaWYgbm90IGdfZ2FtZS5pc0Nvbm5lY3Rpb25PaygpIHRoZW4KICAgIG1zZyA9ICdZb3VyIGNvbm5lY3Rpb24gaXMgZmFpbGluZywgaWYgeW91IGxvZ291dCBub3cgeW91ciBjaGFyYWN0ZXIgd2lsbCBiZSBzdGlsbCBvbmxpbmUsIGRvIHlvdSB3YW50IHRvIGZvcmNlIGxvZ291dD8nCgogICAgeWVzQ2FsbGJhY2sgPSBmdW5jdGlvbigpCiAgICAgIGdfZ2FtZS5mb3JjZUxvZ291dCgpCiAgICAgIGlmIGxvZ291dFdpbmRvdyB0aGVuCiAgICAgICAgbG9nb3V0V2luZG93OmRlc3Ryb3koKQogICAgICAgIGxvZ291dFdpbmRvdz1uaWwKICAgICAgZW5kCiAgICBlbmQKICBlbHNlCiAgICBtc2cgPSAnQXJlIHlvdSBzdXJlIHlvdSB3YW50IHRvIGxvZ291dD8nCgogICAgeWVzQ2FsbGJhY2sgPSBmdW5jdGlvbigpCiAgICAgIGdfZ2FtZS5zYWZlTG9nb3V0KCkKICAgICAgaWYgbG9nb3V0V2luZG93IHRoZW4KICAgICAgICBsb2dvdXRXaW5kb3c6ZGVzdHJveSgpCiAgICAgICAgbG9nb3V0V2luZG93PW5pbAogICAgICBlbmQKICAgIGVuZAogIGVuZAoKICBsb2NhbCBub0NhbGxiYWNrID0gZnVuY3Rpb24oKQogICAgbG9nb3V0V2luZG93OmRlc3Ryb3koKQogICAgbG9nb3V0V2luZG93PW5pbAogIGVuZAoKICBpZiBwcm9tcHQgdGhlbgogICAgbG9nb3V0V2luZG93ID0gZGlzcGxheUdlbmVyYWxCb3godHIoJ0xvZ291dCcpLCB0cihtc2cpLCB7CiAgICAgIHsgdGV4dD10cignWWVzJyksIGNhbGxiYWNrPXllc0NhbGxiYWNrIH0sCiAgICAgIHsgdGV4dD10cignTm8nKSwgY2FsbGJhY2s9bm9DYWxsYmFjayB9LAogICAgICBhbmNob3I9QW5jaG9ySG9yaXpvbnRhbENlbnRlcn0sIHllc0NhbGxiYWNrLCBub0NhbGxiYWNrKQogIGVsc2UKICAgICB5ZXNDYWxsYmFjaygpCiAgZW5kCmVuZAoKZnVuY3Rpb24gdXBkYXRlU3RyZXRjaFNocmluaygpCiAgaWYgbW9kdWxlcy5jbGllbnRfb3B0aW9ucy5nZXRPcHRpb24oJ2RvbnRTdHJldGNoU2hyaW5rJykgYW5kIG5vdCBhbHRlcm5hdGl2ZVZpZXcgdGhlbgogICAgZ2FtZU1hcFBhbmVsOnNldFZpc2libGVEaW1lbnNpb24oeyB3aWR0aCA9IDE1LCBoZWlnaHQgPSAxMSB9KQoKICAgIC0tIFNldCBnYW1lTWFwUGFuZWwgc2l6ZSB0byBoZWlnaHQgPSAxMSAqIDMyICsgMgogICAgYm90dG9tU3BsaXR0ZXI6c2V0TWFyZ2luQm90dG9tKGJvdHRvbVNwbGl0dGVyOmdldE1hcmdpbkJvdHRvbSgpICsgKGdhbWVNYXBQYW5lbDpnZXRIZWlnaHQoKSAtIDMyICogMTEpIC0gMTApCiAgZW5kCmVuZAoKZnVuY3Rpb24gb25Nb3VzZUdyYWJiZXJSZWxlYXNlKHNlbGYsIG1vdXNlUG9zaXRpb24sIG1vdXNlQnV0dG9uKQogIGlmIG1vdXNlQnV0dG9uID09IE1vdXNlVG91Y2ggdGhlbiByZXR1cm4gZW5kCiAgaWYgc2VsZWN0ZWRUaGluZyA9PSBuaWwgdGhlbiByZXR1cm4gZmFsc2UgZW5kCiAgaWYgbW91c2VCdXR0b24gPT0gTW91c2VMZWZ0QnV0dG9uIHRoZW4KICAgIGxvY2FsIGNsaWNrZWRXaWRnZXQgPSBnYW1lUm9vdFBhbmVsOnJlY3Vyc2l2ZUdldENoaWxkQnlQb3MobW91c2VQb3NpdGlvbiwgZmFsc2UpCiAgICBpZiBjbGlja2VkV2lkZ2V0IHRoZW4KICAgICAgaWYgc2VsZWN0ZWRUeXBlID09ICd1c2UnIHRoZW4KICAgICAgICBvblVzZVdpdGgoY2xpY2tlZFdpZGdldCwgbW91c2VQb3NpdGlvbikKICAgICAgZWxzZWlmIHNlbGVjdGVkVHlwZSA9PSAndHJhZGUnIHRoZW4KICAgICAgICBvblRyYWRlV2l0aChjbGlja2VkV2lkZ2V0LCBtb3VzZVBvc2l0aW9uKQogICAgICBlbmQKICAgIGVuZAogIGVuZAoKICBzZWxlY3RlZFRoaW5nID0gbmlsCiAgZ19tb3VzZS5wb3BDdXJzb3IoJ3RhcmdldCcpCiAgc2VsZjp1bmdyYWJNb3VzZSgpCiAgZ2FtZU1hcFBhbmVsOmJsb2NrTmV4dE1vdXNlUmVsZWFzZSh0cnVlKQogIHJldHVybiB0cnVlCmVuZAoKZnVuY3Rpb24gb25Vc2VXaXRoKGNsaWNrZWRXaWRnZXQsIG1vdXNlUG9zaXRpb24pCiAgaWYgY2xpY2tlZFdpZGdldDpnZXRDbGFzc05hbWUoKSA9PSAnVUlHYW1lTWFwJyB0aGVuCiAgICBsb2NhbCB0aWxlID0gY2xpY2tlZFdpZGdldDpnZXRUaWxlKG1vdXNlUG9zaXRpb24pCiAgICBpZiB0aWxlIHRoZW4gICAgICAKICAgICAgaWYgc2VsZWN0ZWRUaGluZzppc0ZsdWlkQ29udGFpbmVyKCkgb3Igc2VsZWN0ZWRUaGluZzppc011bHRpVXNlKCkgdGhlbiAgICAgIAogICAgICAgIGlmIHNlbGVjdGVkVGhpbmc6Z2V0SWQoKSA9PSAzMTgwIG9yIHNlbGVjdGVkVGhpbmc6Z2V0SWQoKSA9PSAzMTU2IHRoZW4KICAgICAgICAgIC0tIHNwZWNpYWwgdmVyc2lvbiBmb3IgbXdhbGwKICAgICAgICAgIGdfZ2FtZS51c2VXaXRoKHNlbGVjdGVkVGhpbmcsIHRpbGU6Z2V0VG9wVXNlVGhpbmcoKSwgc2VsZWN0ZWRTdWJ0eXBlKSAgICAgIAogICAgICAgIGVsc2UKICAgICAgICAgIGdfZ2FtZS51c2VXaXRoKHNlbGVjdGVkVGhpbmcsIHRpbGU6Z2V0VG9wTXVsdGlVc2VUaGluZ0V4KGNsaWNrZWRXaWRnZXQ6Z2V0UG9zaXRpb25PZmZzZXQobW91c2VQb3NpdGlvbikpLCBzZWxlY3RlZFN1YnR5cGUpCiAgICAgICAgZW5kCiAgICAgIGVsc2UKICAgICAgICBnX2dhbWUudXNlV2l0aChzZWxlY3RlZFRoaW5nLCB0aWxlOmdldFRvcFVzZVRoaW5nKCksIHNlbGVjdGVkU3VidHlwZSkKICAgICAgZW5kCiAgICBlbmQKICBlbHNlaWYgY2xpY2tlZFdpZGdldDpnZXRDbGFzc05hbWUoKSA9PSAnVUlJdGVtJyBhbmQgbm90IGNsaWNrZWRXaWRnZXQ6aXNWaXJ0dWFsKCkgdGhlbgogICAgZ19nYW1lLnVzZVdpdGgoc2VsZWN0ZWRUaGluZywgY2xpY2tlZFdpZGdldDpnZXRJdGVtKCksIHNlbGVjdGVkU3VidHlwZSkKICBlbHNlaWYgY2xpY2tlZFdpZGdldDpnZXRDbGFzc05hbWUoKSA9PSAnVUlDcmVhdHVyZUJ1dHRvbicgdGhlbgogICAgbG9jYWwgY3JlYXR1cmUgPSBjbGlja2VkV2lkZ2V0OmdldENyZWF0dXJlKCkKICAgIGlmIGNyZWF0dXJlIHRoZW4KICAgICAgZ19nYW1lLnVzZVdpdGgoc2VsZWN0ZWRUaGluZywgY3JlYXR1cmUsIHNlbGVjdGVkU3VidHlwZSkKICAgIGVuZAogIGVuZAplbmQKCmZ1bmN0aW9uIG9uVHJhZGVXaXRoKGNsaWNrZWRXaWRnZXQsIG1vdXNlUG9zaXRpb24pCiAgaWYgY2xpY2tlZFdpZGdldDpnZXRDbGFzc05hbWUoKSA9PSAnVUlHYW1lTWFwJyB0aGVuCiAgICBsb2NhbCB0aWxlID0gY2xpY2tlZFdpZGdldDpnZXRUaWxlKG1vdXNlUG9zaXRpb24pCiAgICBpZiB0aWxlIHRoZW4KICAgICAgZ19nYW1lLnJlcXVlc3RUcmFkZShzZWxlY3RlZFRoaW5nLCB0aWxlOmdldFRvcENyZWF0dXJlRXgoY2xpY2tlZFdpZGdldDpnZXRQb3NpdGlvbk9mZnNldChtb3VzZVBvc2l0aW9uKSkpCiAgICBlbmQKICBlbHNlaWYgY2xpY2tlZFdpZGdldDpnZXRDbGFzc05hbWUoKSA9PSAnVUlDcmVhdHVyZUJ1dHRvbicgdGhlbgogICAgbG9jYWwgY3JlYXR1cmUgPSBjbGlja2VkV2lkZ2V0OmdldENyZWF0dXJlKCkKICAgIGlmIGNyZWF0dXJlIHRoZW4KICAgICAgZ19nYW1lLnJlcXVlc3RUcmFkZShzZWxlY3RlZFRoaW5nLCBjcmVhdHVyZSkKICAgIGVuZAogIGVuZAplbmQKCmZ1bmN0aW9uIHN0YXJ0VXNlV2l0aCh0aGluZywgc3ViVHlwZSkKICBnYW1lTWFwUGFuZWw6YmxvY2tOZXh0TW91c2VSZWxlYXNlKCkKICBpZiBub3QgdGhpbmcgdGhlbiByZXR1cm4gZW5kCiAgaWYgZ191aS5pc01vdXNlR3JhYmJlZCgpIHRoZW4KICAgIGlmIHNlbGVjdGVkVGhpbmcgdGhlbgogICAgICBzZWxlY3RlZFRoaW5nID0gdGhpbmcKICAgICAgc2VsZWN0ZWRUeXBlID0gJ3VzZScKICAgIGVuZAogICAgcmV0dXJuCiAgZW5kCiAgc2VsZWN0ZWRUeXBlID0gJ3VzZScKICBzZWxlY3RlZFRoaW5nID0gdGhpbmcKICBzZWxlY3RlZFN1YnR5cGUgPSBzdWJUeXBlIG9yIDAKICBtb3VzZUdyYWJiZXJXaWRnZXQ6Z3JhYk1vdXNlKCkKICBnX21vdXNlLnB1c2hDdXJzb3IoJ3RhcmdldCcpCmVuZAoKZnVuY3Rpb24gc3RhcnRUcmFkZVdpdGgodGhpbmcpCiAgaWYgbm90IHRoaW5nIHRoZW4gcmV0dXJuIGVuZAogIGlmIGdfdWkuaXNNb3VzZUdyYWJiZWQoKSB0aGVuCiAgICBpZiBzZWxlY3RlZFRoaW5nIHRoZW4KICAgICAgc2VsZWN0ZWRUaGluZyA9IHRoaW5nCiAgICAgIHNlbGVjdGVkVHlwZSA9ICd0cmFkZScKICAgIGVuZAogICAgcmV0dXJuCiAgZW5kCiAgc2VsZWN0ZWRUeXBlID0gJ3RyYWRlJwogIHNlbGVjdGVkVGhpbmcgPSB0aGluZwogIG1vdXNlR3JhYmJlcldpZGdldDpncmFiTW91c2UoKQogIGdfbW91c2UucHVzaEN1cnNvcigndGFyZ2V0JykKZW5kCgpmdW5jdGlvbiBpc01lbnVIb29rQ2F0ZWdvcnlFbXB0eShjYXRlZ29yeSkKICBpZiBjYXRlZ29yeSB0aGVuCiAgICBmb3IgXyxvcHQgaW4gcGFpcnMoY2F0ZWdvcnkpIGRvCiAgICAgIGlmIG9wdCB0aGVuIHJldHVybiBmYWxzZSBlbmQKICAgIGVuZAogIGVuZAogIHJldHVybiB0cnVlCmVuZAoKZnVuY3Rpb24gYWRkTWVudUhvb2soY2F0ZWdvcnksIG5hbWUsIGNhbGxiYWNrLCBjb25kaXRpb24sIHNob3J0Y3V0KQogIGlmIG5vdCBob29rZWRNZW51T3B0aW9uc1tjYXRlZ29yeV0gdGhlbgogICAgaG9va2VkTWVudU9wdGlvbnNbY2F0ZWdvcnldID0ge30KICBlbmQKICBob29rZWRNZW51T3B0aW9uc1tjYXRlZ29yeV1bbmFtZV0gPSB7CiAgICBjYWxsYmFjayA9IGNhbGxiYWNrLAogICAgY29uZGl0aW9uID0gY29uZGl0aW9uLAogICAgc2hvcnRjdXQgPSBzaG9ydGN1dAogIH0KZW5kCgpmdW5jdGlvbiByZW1vdmVNZW51SG9vayhjYXRlZ29yeSwgbmFtZSkKICBpZiBub3QgbmFtZSB0aGVuCiAgICBob29rZWRNZW51T3B0aW9uc1tjYXRlZ29yeV0gPSB7fQogIGVsc2UKICAgIGhvb2tlZE1lbnVPcHRpb25zW2NhdGVnb3J5XVtuYW1lXSA9IG5pbAogIGVuZAplbmQKCmZ1bmN0aW9uIGNyZWF0ZVRoaW5nTWVudShtZW51UG9zaXRpb24sIGxvb2tUaGluZywgdXNlVGhpbmcsIGNyZWF0dXJlVGhpbmcpCiAgaWYgbm90IGdfZ2FtZS5pc09ubGluZSgpIHRoZW4gcmV0dXJuIGVuZAoKICBsb2NhbCBtZW51ID0gZ191aS5jcmVhdGVXaWRnZXQoJ1BvcHVwTWVudScpCiAgbWVudTpzZXRHYW1lTWVudSh0cnVlKQoKICBsb2NhbCBjbGFzc2ljID0gbW9kdWxlcy5jbGllbnRfb3B0aW9ucy5nZXRPcHRpb24oJ2NsYXNzaWNDb250cm9sJykKICBsb2NhbCBzaG9ydGN1dCA9IG5pbAoKICBpZiBub3QgY2xhc3NpYyBhbmQgbm90IGdfYXBwLmlzTW9iaWxlKCkgdGhlbiBzaG9ydGN1dCA9ICcoU2hpZnQpJyBlbHNlIHNob3J0Y3V0ID0gbmlsIGVuZAogIGlmIGxvb2tUaGluZyB0aGVuCiAgICBtZW51OmFkZE9wdGlvbih0cignTG9vaycpLCBmdW5jdGlvbigpIGdfZ2FtZS5sb29rKGxvb2tUaGluZykgZW5kLCBzaG9ydGN1dCkKICBlbmQKCiAgaWYgbm90IGNsYXNzaWMgYW5kIG5vdCBnX2FwcC5pc01vYmlsZSgpIHRoZW4gc2hvcnRjdXQgPSAnKEN0cmwpJyBlbHNlIHNob3J0Y3V0ID0gbmlsIGVuZAogIGlmIHVzZVRoaW5nIHRoZW4KICAgIGlmIHVzZVRoaW5nOmlzQ29udGFpbmVyKCkgdGhlbgogICAgICBpZiB1c2VUaGluZzpnZXRQYXJlbnRDb250YWluZXIoKSB0aGVuCiAgICAgICAgbWVudTphZGRPcHRpb24odHIoJ09wZW4nKSwgZnVuY3Rpb24oKSBnX2dhbWUub3Blbih1c2VUaGluZywgdXNlVGhpbmc6Z2V0UGFyZW50Q29udGFpbmVyKCkpIGVuZCwgc2hvcnRjdXQpCiAgICAgICAgbWVudTphZGRPcHRpb24odHIoJ09wZW4gaW4gbmV3IHdpbmRvdycpLCBmdW5jdGlvbigpIGdfZ2FtZS5vcGVuKHVzZVRoaW5nKSBlbmQpCiAgICAgIGVsc2UKICAgICAgICBtZW51OmFkZE9wdGlvbih0cignT3BlbicpLCBmdW5jdGlvbigpIGdfZ2FtZS5vcGVuKHVzZVRoaW5nKSBlbmQsIHNob3J0Y3V0KQogICAgICBlbmQKICAgIGVsc2UKICAgICAgaWYgdXNlVGhpbmc6aXNNdWx0aVVzZSgpIHRoZW4KICAgICAgICBtZW51OmFkZE9wdGlvbih0cignVXNlIHdpdGggLi4uJyksIGZ1bmN0aW9uKCkgc3RhcnRVc2VXaXRoKHVzZVRoaW5nKSBlbmQsIHNob3J0Y3V0KQogICAgICBlbHNlCiAgICAgICAgbWVudTphZGRPcHRpb24odHIoJ1VzZScpLCBmdW5jdGlvbigpIGdfZ2FtZS51c2UodXNlVGhpbmcpIGVuZCwgc2hvcnRjdXQpCiAgICAgIGVuZAogICAgZW5kCgogICAgaWYgdXNlVGhpbmc6aXNSb3RhdGVhYmxlKCkgdGhlbgogICAgICBtZW51OmFkZE9wdGlvbih0cignUm90YXRlJyksIGZ1bmN0aW9uKCkgZ19nYW1lLnJvdGF0ZSh1c2VUaGluZykgZW5kKQogICAgZW5kCiAgICBpZiB1c2VUaGluZzppc1dyYXBhYmxlKCkgdGhlbgogICAgICBtZW51OmFkZE9wdGlvbih0cignV3JhcCcpLCBmdW5jdGlvbigpIGdfZ2FtZS53cmFwKHVzZVRoaW5nKSBlbmQpCiAgICBlbmQKICAgIGlmIHVzZVRoaW5nOmlzVW53cmFwYWJsZSgpIHRoZW4KICAgICAgbWVudTphZGRPcHRpb24odHIoJ1Vud3JhcCcpLCBmdW5jdGlvbigpIGdfZ2FtZS53cmFwKHVzZVRoaW5nKSBlbmQpCiAgICBlbmQKCiAgICBpZiBnX2dhbWUuZ2V0RmVhdHVyZShHYW1lQnJvd3NlRmllbGQpIGFuZCB1c2VUaGluZzpnZXRQb3NpdGlvbigpLnggfj0gMHhmZmZmIHRoZW4KICAgICAgbWVudTphZGRPcHRpb24odHIoJ0Jyb3dzZSBGaWVsZCcpLCBmdW5jdGlvbigpIGdfZ2FtZS5icm93c2VGaWVsZCh1c2VUaGluZzpnZXRQb3NpdGlvbigpKSBlbmQpCiAgICBlbmQKICBlbmQKCiAgaWYgbG9va1RoaW5nIGFuZCBub3QgbG9va1RoaW5nOmlzQ3JlYXR1cmUoKSBhbmQgbm90IGxvb2tUaGluZzppc05vdE1vdmVhYmxlKCkgYW5kIGxvb2tUaGluZzppc1BpY2t1cGFibGUoKSB0aGVuCiAgICBtZW51OmFkZFNlcGFyYXRvcigpCiAgICBtZW51OmFkZE9wdGlvbih0cignVHJhZGUgd2l0aCAuLi4nKSwgZnVuY3Rpb24oKSBzdGFydFRyYWRlV2l0aChsb29rVGhpbmcpIGVuZCkKICBlbmQKCiAgaWYgbG9va1RoaW5nIHRoZW4KICAgIGxvY2FsIHBhcmVudENvbnRhaW5lciA9IGxvb2tUaGluZzpnZXRQYXJlbnRDb250YWluZXIoKQogICAgaWYgcGFyZW50Q29udGFpbmVyIGFuZCBwYXJlbnRDb250YWluZXI6aGFzUGFyZW50KCkgdGhlbgogICAgICBtZW51OmFkZE9wdGlvbih0cignTW92ZSB1cCcpLCBmdW5jdGlvbigpIGdfZ2FtZS5tb3ZlVG9QYXJlbnRDb250YWluZXIobG9va1RoaW5nLCBsb29rVGhpbmc6Z2V0Q291bnQoKSkgZW5kKQogICAgZW5kCiAgZW5kCgogIGlmIGNyZWF0dXJlVGhpbmcgdGhlbgogICAgbG9jYWwgbG9jYWxQbGF5ZXIgPSBnX2dhbWUuZ2V0TG9jYWxQbGF5ZXIoKQogICAgbWVudTphZGRTZXBhcmF0b3IoKQoKICAgIGlmIGNyZWF0dXJlVGhpbmc6aXNMb2NhbFBsYXllcigpIHRoZW4KICAgICAgbWVudTphZGRPcHRpb24odHIoJ1NldCBPdXRmaXQnKSwgZnVuY3Rpb24oKSBnX2dhbWUucmVxdWVzdE91dGZpdCgpIGVuZCkKCiAgICAgIGlmIGdfZ2FtZS5nZXRGZWF0dXJlKEdhbWVQbGF5ZXJNb3VudHMpIHRoZW4KICAgICAgICBpZiBub3QgbG9jYWxQbGF5ZXI6aXNNb3VudGVkKCkgdGhlbgogICAgICAgICAgbWVudTphZGRPcHRpb24odHIoJ01vdW50JyksIGZ1bmN0aW9uKCkgbG9jYWxQbGF5ZXI6bW91bnQoKSBlbmQpCiAgICAgICAgZWxzZQogICAgICAgICAgbWVudTphZGRPcHRpb24odHIoJ0Rpc21vdW50JyksIGZ1bmN0aW9uKCkgbG9jYWxQbGF5ZXI6ZGlzbW91bnQoKSBlbmQpCiAgICAgICAgZW5kCiAgICAgIGVuZAogICAgICAKICAgICAgaWYgZ19nYW1lLmdldEZlYXR1cmUoR2FtZVByZXkpIGFuZCBtb2R1bGVzLmdhbWVfcHJleSB0aGVuCiAgICAgICAgbWVudTphZGRPcHRpb24odHIoJ09wZW4gUHJleSBEaWFsb2cnKSwgZnVuY3Rpb24oKSBtb2R1bGVzLmdhbWVfcHJleS5zaG93KCkgZW5kKQogICAgICBlbmQKICAgICAgCiAgICAgIGlmIGNyZWF0dXJlVGhpbmc6aXNQYXJ0eU1lbWJlcigpIHRoZW4KICAgICAgICBpZiBjcmVhdHVyZVRoaW5nOmlzUGFydHlMZWFkZXIoKSB0aGVuCiAgICAgICAgICBpZiBjcmVhdHVyZVRoaW5nOmlzUGFydHlTaGFyZWRFeHBlcmllbmNlQWN0aXZlKCkgdGhlbgogICAgICAgICAgICBtZW51OmFkZE9wdGlvbih0cignRGlzYWJsZSBTaGFyZWQgRXhwZXJpZW5jZScpLCBmdW5jdGlvbigpIGdfZ2FtZS5wYXJ0eVNoYXJlRXhwZXJpZW5jZShmYWxzZSkgZW5kKQogICAgICAgICAgZWxzZQogICAgICAgICAgICBtZW51OmFkZE9wdGlvbih0cignRW5hYmxlIFNoYXJlZCBFeHBlcmllbmNlJyksIGZ1bmN0aW9uKCkgZ19nYW1lLnBhcnR5U2hhcmVFeHBlcmllbmNlKHRydWUpIGVuZCkKICAgICAgICAgIGVuZAogICAgICAgIGVuZAogICAgICAgIG1lbnU6YWRkT3B0aW9uKHRyKCdMZWF2ZSBQYXJ0eScpLCBmdW5jdGlvbigpIGdfZ2FtZS5wYXJ0eUxlYXZlKCkgZW5kKQogICAgICBlbmQKCiAgICBlbHNlCiAgICAgIGxvY2FsIGxvY2FsUG9zaXRpb24gPSBsb2NhbFBsYXllcjpnZXRQb3NpdGlvbigpCiAgICAgIGlmIG5vdCBjbGFzc2ljIGFuZCBub3QgZ19hcHAuaXNNb2JpbGUoKSB0aGVuIHNob3J0Y3V0ID0gJyhBbHQpJyBlbHNlIHNob3J0Y3V0ID0gbmlsIGVuZAogICAgICBpZiBjcmVhdHVyZVRoaW5nOmdldFBvc2l0aW9uKCkueiA9PSBsb2NhbFBvc2l0aW9uLnogdGhlbgogICAgICAgIGlmIGdfZ2FtZS5nZXRBdHRhY2tpbmdDcmVhdHVyZSgpIH49IGNyZWF0dXJlVGhpbmcgdGhlbgogICAgICAgICAgbWVudTphZGRPcHRpb24odHIoJ0F0dGFjaycpLCBmdW5jdGlvbigpIGdfZ2FtZS5hdHRhY2soY3JlYXR1cmVUaGluZykgZW5kLCBzaG9ydGN1dCkKICAgICAgICBlbHNlCiAgICAgICAgICBtZW51OmFkZE9wdGlvbih0cignU3RvcCBBdHRhY2snKSwgZnVuY3Rpb24oKSBnX2dhbWUuY2FuY2VsQXR0YWNrKCkgZW5kLCBzaG9ydGN1dCkKICAgICAgICBlbmQKCiAgICAgICAgaWYgZ19nYW1lLmdldEZvbGxvd2luZ0NyZWF0dXJlKCkgfj0gY3JlYXR1cmVUaGluZyB0aGVuCiAgICAgICAgICBtZW51OmFkZE9wdGlvbih0cignRm9sbG93JyksIGZ1bmN0aW9uKCkgZ19nYW1lLmZvbGxvdyhjcmVhdHVyZVRoaW5nKSBlbmQpCiAgICAgICAgZWxzZQogICAgICAgICAgbWVudTphZGRPcHRpb24odHIoJ1N0b3AgRm9sbG93JyksIGZ1bmN0aW9uKCkgZ19nYW1lLmNhbmNlbEZvbGxvdygpIGVuZCkKICAgICAgICBlbmQKICAgICAgZW5kCgogICAgICBpZiBjcmVhdHVyZVRoaW5nOmlzUGxheWVyKCkgdGhlbgogICAgICAgIG1lbnU6YWRkU2VwYXJhdG9yKCkKICAgICAgICBsb2NhbCBjcmVhdHVyZU5hbWUgPSBjcmVhdHVyZVRoaW5nOmdldE5hbWUoKQogICAgICAgIG1lbnU6YWRkT3B0aW9uKHRyKCdNZXNzYWdlIHRvICVzJywgY3JlYXR1cmVOYW1lKSwgZnVuY3Rpb24oKSBnX2dhbWUub3BlblByaXZhdGVDaGFubmVsKGNyZWF0dXJlTmFtZSkgZW5kKQogICAgICAgIGlmIG1vZHVsZXMuZ2FtZV9jb25zb2xlLmdldE93blByaXZhdGVUYWIoKSB0aGVuCiAgICAgICAgICBtZW51OmFkZE9wdGlvbih0cignSW52aXRlIHRvIHByaXZhdGUgY2hhdCcpLCBmdW5jdGlvbigpIGdfZ2FtZS5pbnZpdGVUb093bkNoYW5uZWwoY3JlYXR1cmVOYW1lKSBlbmQpCiAgICAgICAgICBtZW51OmFkZE9wdGlvbih0cignRXhjbHVkZSBmcm9tIHByaXZhdGUgY2hhdCcpLCBmdW5jdGlvbigpIGdfZ2FtZS5leGNsdWRlRnJvbU93bkNoYW5uZWwoY3JlYXR1cmVOYW1lKSBlbmQpIC0tIFtUT0RPXSBtdXN0IGJlIHJlbW92ZWQgYWZ0ZXIgbWVzc2FnZSdzIHBvcHVwIGxhYmVscyBiZWVuIGltcGxlbWVudGVkCiAgICAgICAgZW5kCiAgICAgICAgaWYgbm90IGxvY2FsUGxheWVyOmhhc1ZpcChjcmVhdHVyZU5hbWUpIHRoZW4KICAgICAgICAgIG1lbnU6YWRkT3B0aW9uKHRyKCdBZGQgdG8gVklQIGxpc3QnKSwgZnVuY3Rpb24oKSBnX2dhbWUuYWRkVmlwKGNyZWF0dXJlTmFtZSkgZW5kKQogICAgICAgIGVuZAoKICAgICAgICBpZiBtb2R1bGVzLmdhbWVfY29uc29sZS5pc0lnbm9yZWQoY3JlYXR1cmVOYW1lKSB0aGVuCiAgICAgICAgICBtZW51OmFkZE9wdGlvbih0cignVW5pZ25vcmUnKSAuLiAnICcgLi4gY3JlYXR1cmVOYW1lLCBmdW5jdGlvbigpIG1vZHVsZXMuZ2FtZV9jb25zb2xlLnJlbW92ZUlnbm9yZWRQbGF5ZXIoY3JlYXR1cmVOYW1lKSBlbmQpCiAgICAgICAgZWxzZQogICAgICAgICAgbWVudTphZGRPcHRpb24odHIoJ0lnbm9yZScpIC4uICcgJyAuLiBjcmVhdHVyZU5hbWUsIGZ1bmN0aW9uKCkgbW9kdWxlcy5nYW1lX2NvbnNvbGUuYWRkSWdub3JlZFBsYXllcihjcmVhdHVyZU5hbWUpIGVuZCkKICAgICAgICBlbmQKCiAgICAgICAgbG9jYWwgbG9jYWxQbGF5ZXJTaGllbGQgPSBsb2NhbFBsYXllcjpnZXRTaGllbGQoKQogICAgICAgIGxvY2FsIGNyZWF0dXJlU2hpZWxkID0gY3JlYXR1cmVUaGluZzpnZXRTaGllbGQoKQoKICAgICAgICBpZiBsb2NhbFBsYXllclNoaWVsZCA9PSBTaGllbGROb25lIG9yIGxvY2FsUGxheWVyU2hpZWxkID09IFNoaWVsZFdoaXRlQmx1ZSB0aGVuCiAgICAgICAgICBpZiBjcmVhdHVyZVNoaWVsZCA9PSBTaGllbGRXaGl0ZVllbGxvdyB0aGVuCiAgICAgICAgICAgIG1lbnU6YWRkT3B0aW9uKHRyKCdKb2luICVzXCdzIFBhcnR5JywgY3JlYXR1cmVUaGluZzpnZXROYW1lKCkpLCBmdW5jdGlvbigpIGdfZ2FtZS5wYXJ0eUpvaW4oY3JlYXR1cmVUaGluZzpnZXRJZCgpKSBlbmQpCiAgICAgICAgICBlbHNlCiAgICAgICAgICAgIG1lbnU6YWRkT3B0aW9uKHRyKCdJbnZpdGUgdG8gUGFydHknKSwgZnVuY3Rpb24oKSBnX2dhbWUucGFydHlJbnZpdGUoY3JlYXR1cmVUaGluZzpnZXRJZCgpKSBlbmQpCiAgICAgICAgICBlbmQKICAgICAgICBlbHNlaWYgbG9jYWxQbGF5ZXJTaGllbGQgPT0gU2hpZWxkV2hpdGVZZWxsb3cgdGhlbgogICAgICAgICAgaWYgY3JlYXR1cmVTaGllbGQgPT0gU2hpZWxkV2hpdGVCbHVlIHRoZW4KICAgICAgICAgICAgbWVudTphZGRPcHRpb24odHIoJ1Jldm9rZSAlc1wncyBJbnZpdGF0aW9uJywgY3JlYXR1cmVUaGluZzpnZXROYW1lKCkpLCBmdW5jdGlvbigpIGdfZ2FtZS5wYXJ0eVJldm9rZUludml0YXRpb24oY3JlYXR1cmVUaGluZzpnZXRJZCgpKSBlbmQpCiAgICAgICAgICBlbmQKICAgICAgICBlbHNlaWYgbG9jYWxQbGF5ZXJTaGllbGQgPT0gU2hpZWxkWWVsbG93IG9yIGxvY2FsUGxheWVyU2hpZWxkID09IFNoaWVsZFllbGxvd1NoYXJlZEV4cCBvciBsb2NhbFBsYXllclNoaWVsZCA9PSBTaGllbGRZZWxsb3dOb1NoYXJlZEV4cEJsaW5rIG9yIGxvY2FsUGxheWVyU2hpZWxkID09IFNoaWVsZFllbGxvd05vU2hhcmVkRXhwIHRoZW4KICAgICAgICAgIGlmIGNyZWF0dXJlU2hpZWxkID09IFNoaWVsZFdoaXRlQmx1ZSB0aGVuCiAgICAgICAgICAgIG1lbnU6YWRkT3B0aW9uKHRyKCdSZXZva2UgJXNcJ3MgSW52aXRhdGlvbicsIGNyZWF0dXJlVGhpbmc6Z2V0TmFtZSgpKSwgZnVuY3Rpb24oKSBnX2dhbWUucGFydHlSZXZva2VJbnZpdGF0aW9uKGNyZWF0dXJlVGhpbmc6Z2V0SWQoKSkgZW5kKQogICAgICAgICAgZWxzZWlmIGNyZWF0dXJlU2hpZWxkID09IFNoaWVsZEJsdWUgb3IgY3JlYXR1cmVTaGllbGQgPT0gU2hpZWxkQmx1ZVNoYXJlZEV4cCBvciBjcmVhdHVyZVNoaWVsZCA9PSBTaGllbGRCbHVlTm9TaGFyZWRFeHBCbGluayBvciBjcmVhdHVyZVNoaWVsZCA9PSBTaGllbGRCbHVlTm9TaGFyZWRFeHAgdGhlbgogICAgICAgICAgICBtZW51OmFkZE9wdGlvbih0cignUGFzcyBMZWFkZXJzaGlwIHRvICVzJywgY3JlYXR1cmVUaGluZzpnZXROYW1lKCkpLCBmdW5jdGlvbigpIGdfZ2FtZS5wYXJ0eVBhc3NMZWFkZXJzaGlwKGNyZWF0dXJlVGhpbmc6Z2V0SWQoKSkgZW5kKQogICAgICAgICAgZWxzZQogICAgICAgICAgICBtZW51OmFkZE9wdGlvbih0cignSW52aXRlIHRvIFBhcnR5JyksIGZ1bmN0aW9uKCkgZ19nYW1lLnBhcnR5SW52aXRlKGNyZWF0dXJlVGhpbmc6Z2V0SWQoKSkgZW5kKQogICAgICAgICAgZW5kCiAgICAgICAgZW5kCiAgICAgIGVuZAogICAgZW5kCgogICAgaWYgbW9kdWxlcy5nYW1lX3J1bGV2aW9sYXRpb24uaGFzV2luZG93QWNjZXNzKCkgYW5kIGNyZWF0dXJlVGhpbmc6aXNQbGF5ZXIoKSB0aGVuCiAgICAgIG1lbnU6YWRkU2VwYXJhdG9yKCkKICAgICAgbWVudTphZGRPcHRpb24odHIoJ1J1bGUgVmlvbGF0aW9uJyksIGZ1bmN0aW9uKCkgbW9kdWxlcy5nYW1lX3J1bGV2aW9sYXRpb24uc2hvdyhjcmVhdHVyZVRoaW5nOmdldE5hbWUoKSkgZW5kKQogICAgZW5kCgogICAgbWVudTphZGRTZXBhcmF0b3IoKQogICAgbWVudTphZGRPcHRpb24odHIoJ0NvcHkgTmFtZScpLCBmdW5jdGlvbigpIGdfd2luZG93LnNldENsaXBib2FyZFRleHQoY3JlYXR1cmVUaGluZzpnZXROYW1lKCkpIGVuZCkKICBlbmQKCiAgLS0gaG9va2VkIG1lbnUgb3B0aW9ucwogIGZvciBfLGNhdGVnb3J5IGluIHBhaXJzKGhvb2tlZE1lbnVPcHRpb25zKSBkbwogICAgaWYgbm90IGlzTWVudUhvb2tDYXRlZ29yeUVtcHR5KGNhdGVnb3J5KSB0aGVuCiAgICAgIG1lbnU6YWRkU2VwYXJhdG9yKCkKICAgICAgZm9yIG5hbWUsb3B0IGluIHBhaXJzKGNhdGVnb3J5KSBkbwogICAgICAgIGlmIG9wdCBhbmQgb3B0LmNvbmRpdGlvbihtZW51UG9zaXRpb24sIGxvb2tUaGluZywgdXNlVGhpbmcsIGNyZWF0dXJlVGhpbmcpIHRoZW4KICAgICAgICAgIG1lbnU6YWRkT3B0aW9uKG5hbWUsIGZ1bmN0aW9uKCkgb3B0LmNhbGxiYWNrKG1lbnVQb3NpdGlvbiwgCiAgICAgICAgICAgIGxvb2tUaGluZywgdXNlVGhpbmcsIGNyZWF0dXJlVGhpbmcpIGVuZCwgb3B0LnNob3J0Y3V0KQogICAgICAgIGVuZAogICAgICBlbmQKICAgIGVuZAogIGVuZAoKICBpZiBnX2dhbWUuZ2V0RmVhdHVyZShHYW1lQm90KSBhbmQgdXNlVGhpbmcgYW5kIHVzZVRoaW5nOmlzSXRlbSgpIHRoZW4KICAgIG1lbnU6YWRkU2VwYXJhdG9yKCkKICAgIGxvY2FsIHVzZVRoaW5nSWQgPSB1c2VUaGluZzpnZXRJZCgpCiAgICBpZiB1c2VUaGluZzpnZXRTdWJUeXBlKCkgPiAxIHRoZW4KICAgICAgbWVudTphZGRPcHRpb24oIklEOiAiIC4uIHVzZVRoaW5nSWQgLi4gIiBTdWJUeXBlOiAiIC4uIGdfZ2FtZS4uc2V0Q2xpcGJvYXJkVGV4dCh1c2VUaGluZ0lkKSwgZnVuY3Rpb24oKSBlbmQpICAgIAogICAgZWxzZQogICAgICBtZW51OmFkZE9wdGlvbigiSUQ6ICIgLi4gdXNlVGhpbmdJZCwgZnVuY3Rpb24oKSBnX2dhbWUuc2V0Q2xpcGJvYXJkVGV4dCh1c2VUaGluZ0lkKSBlbmQpCiAgICBlbmQKICBlbmQKCiAgbWVudTpkaXNwbGF5KG1lbnVQb3NpdGlvbikKZW5kCgpmdW5jdGlvbiBwcm9jZXNzTW91c2VBY3Rpb24obWVudVBvc2l0aW9uLCBtb3VzZUJ1dHRvbiwgYXV0b1dhbGtQb3MsIGxvb2tUaGluZywgdXNlVGhpbmcsIGNyZWF0dXJlVGhpbmcsIGF0dGFja0NyZWF0dXJlLCBtYXJraW5nKQogIGxvY2FsIGtleWJvYXJkTW9kaWZpZXJzID0gZ19rZXlib2FyZC5nZXRNb2RpZmllcnMoKQoKICBpZiBnX2FwcC5pc01vYmlsZSgpIHRoZW4KICAgIGlmIG1vdXNlQnV0dG9uID09IE1vdXNlUmlnaHRCdXR0b24gdGhlbgogICAgICBjcmVhdGVUaGluZ01lbnUobWVudVBvc2l0aW9uLCBsb29rVGhpbmcsIHVzZVRoaW5nLCBjcmVhdHVyZVRoaW5nKQogICAgICByZXR1cm4gdHJ1ZSAgICAgIAogICAgZW5kCiAgICBpZiBtb3VzZUJ1dHRvbiB+PSBNb3VzZUxlZnRCdXR0b24gYW5kIG1vdXNlQnV0dG9uIH49IE1vdXNlVG91Y2gyIGFuZCBtb3VzZUJ1dHRvbiB+PSBNb3VzZVRvdWNoMyB0aGVuCiAgICAgIHJldHVybiBmYWxzZQogICAgZW5kCiAgICBsb2NhbCBhY3Rpb24gPSBnZXRMZWZ0QWN0aW9uKCkKICAgIGlmIGFjdGlvbiA9PSAibG9vayIgdGhlbgogICAgICBpZiBsb29rVGhpbmcgdGhlbgogICAgICAgIHJlc2V0TGVmdEFjdGlvbnMoKQogICAgICAgIGdfZ2FtZS5sb29rKGxvb2tUaGluZykKICAgICAgICByZXR1cm4gdHJ1ZSAgICAKICAgICAgZW5kCiAgICAgIHJldHVybiB0cnVlICAgIAogICAgZWxzZWlmIGFjdGlvbiA9PSAidXNlIiB0aGVuCiAgICAgIGlmIHVzZVRoaW5nIHRoZW4KICAgICAgICByZXNldExlZnRBY3Rpb25zKCkKICAgICAgICBpZiB1c2VUaGluZzppc0NvbnRhaW5lcigpIHRoZW4KICAgICAgICAgIGlmIHVzZVRoaW5nOmdldFBhcmVudENvbnRhaW5lcigpIHRoZW4KICAgICAgICAgICAgZ19nYW1lLm9wZW4odXNlVGhpbmcsIHVzZVRoaW5nOmdldFBhcmVudENvbnRhaW5lcigpKQogICAgICAgICAgZWxzZQogICAgICAgICAgICBnX2dhbWUub3Blbih1c2VUaGluZykKICAgICAgICAgIGVuZAogICAgICAgICAgcmV0dXJuIHRydWUKICAgICAgICBlbHNlaWYgdXNlVGhpbmc6aXNNdWx0aVVzZSgpIHRoZW4KICAgICAgICAgIHN0YXJ0VXNlV2l0aCh1c2VUaGluZykKICAgICAgICAgIHJldHVybiB0cnVlCiAgICAgICAgZWxzZQogICAgICAgICAgZ19nYW1lLnVzZSh1c2VUaGluZykKICAgICAgICAgIHJldHVybiB0cnVlCiAgICAgICAgZW5kCiAgICAgIGVuZAogICAgICByZXR1cm4gdHJ1ZQogICAgZWxzZWlmIGFjdGlvbiA9PSAiYXR0YWNrIiB0aGVuCiAgICAgIGlmIGF0dGFja0NyZWF0dXJlIGFuZCBhdHRhY2tDcmVhdHVyZSB+PSBwbGF5ZXIgdGhlbgogICAgICAgIHJlc2V0TGVmdEFjdGlvbnMoKQogICAgICAgIGdfZ2FtZS5hdHRhY2soYXR0YWNrQ3JlYXR1cmUpCiAgICAgICAgcmV0dXJuIHRydWUKICAgICAgZWxzZWlmIGNyZWF0dXJlVGhpbmcgYW5kIGNyZWF0dXJlVGhpbmcgfj0gcGxheWVyIGFuZCBjcmVhdHVyZVRoaW5nOmdldFBvc2l0aW9uKCkueiA9PSBhdXRvV2Fsa1Bvcy56IHRoZW4KICAgICAgICByZXNldExlZnRBY3Rpb25zKCkKICAgICAgICBnX2dhbWUuYXR0YWNrKGNyZWF0dXJlVGhpbmcpCiAgICAgICAgcmV0dXJuIHRydWUKICAgICAgZW5kCiAgICAgIHJldHVybiB0cnVlCiAgICBlbHNlaWYgYWN0aW9uID09ICJmb2xsb3ciIHRoZW4KICAgICAgaWYgYXR0YWNrQ3JlYXR1cmUgYW5kIGF0dGFja0NyZWF0dXJlIH49IHBsYXllciB0aGVuCiAgICAgICAgcmVzZXRMZWZ0QWN0aW9ucygpCiAgICAgICAgZ19nYW1lLmZvbGxvdyhhdHRhY2tDcmVhdHVyZSkKICAgICAgICByZXR1cm4gdHJ1ZQogICAgICBlbHNlaWYgY3JlYXR1cmVUaGluZyBhbmQgY3JlYXR1cmVUaGluZyB+PSBwbGF5ZXIgYW5kIGNyZWF0dXJlVGhpbmc6Z2V0UG9zaXRpb24oKS56ID09IGF1dG9XYWxrUG9zLnogdGhlbgogICAgICAgIHJlc2V0TGVmdEFjdGlvbnMoKQogICAgICAgIGdfZ2FtZS5mb2xsb3coY3JlYXR1cmVUaGluZykKICAgICAgICByZXR1cm4gdHJ1ZQogICAgICBlbmQKICAgICAgcmV0dXJuIHRydWUKICAgIGVsc2VpZiBub3QgYXV0b1dhbGtQb3MgYW5kIHVzZVRoaW5nIHRoZW4KICAgICAgY3JlYXRlVGhpbmdNZW51KG1lbnVQb3NpdGlvbiwgbG9va1RoaW5nLCB1c2VUaGluZywgY3JlYXR1cmVUaGluZykgICAgICAKICAgICAgcmV0dXJuIHRydWUKICAgIGVuZAogIGVsc2VpZiBub3QgbW9kdWxlcy5jbGllbnRfb3B0aW9ucy5nZXRPcHRpb24oJ2NsYXNzaWNDb250cm9sJykgdGhlbgogICAgaWYga2V5Ym9hcmRNb2RpZmllcnMgPT0gS2V5Ym9hcmROb01vZGlmaWVyIGFuZCBtb3VzZUJ1dHRvbiA9PSBNb3VzZVJpZ2h0QnV0dG9uIHRoZW4KICAgICAgY3JlYXRlVGhpbmdNZW51KG1lbnVQb3NpdGlvbiwgbG9va1RoaW5nLCB1c2VUaGluZywgY3JlYXR1cmVUaGluZykKICAgICAgcmV0dXJuIHRydWUKICAgIGVsc2VpZiBsb29rVGhpbmcgYW5kIGtleWJvYXJkTW9kaWZpZXJzID09IEtleWJvYXJkU2hpZnRNb2RpZmllciBhbmQgKG1vdXNlQnV0dG9uID09IE1vdXNlTGVmdEJ1dHRvbiBvciBtb3VzZUJ1dHRvbiA9PSBNb3VzZVJpZ2h0QnV0dG9uKSB0aGVuCiAgICAgIGdfZ2FtZS5sb29rKGxvb2tUaGluZykKICAgICAgcmV0dXJuIHRydWUKICAgIGVsc2VpZiB1c2VUaGluZyBhbmQga2V5Ym9hcmRNb2RpZmllcnMgPT0gS2V5Ym9hcmRDdHJsTW9kaWZpZXIgYW5kIChtb3VzZUJ1dHRvbiA9PSBNb3VzZUxlZnRCdXR0b24gb3IgbW91c2VCdXR0b24gPT0gTW91c2VSaWdodEJ1dHRvbikgdGhlbgogICAgICBpZiB1c2VUaGluZzppc0NvbnRhaW5lcigpIHRoZW4KICAgICAgICBpZiB1c2VUaGluZzpnZXRQYXJlbnRDb250YWluZXIoKSB0aGVuCiAgICAgICAgICBnX2dhbWUub3Blbih1c2VUaGluZywgdXNlVGhpbmc6Z2V0UGFyZW50Q29udGFpbmVyKCkpCiAgICAgICAgZWxzZQogICAgICAgICAgZ19nYW1lLm9wZW4odXNlVGhpbmcpCiAgICAgICAgZW5kCiAgICAgICAgcmV0dXJuIHRydWUKICAgICAgZWxzZWlmIHVzZVRoaW5nOmlzTXVsdGlVc2UoKSB0aGVuCiAgICAgICAgc3RhcnRVc2VXaXRoKHVzZVRoaW5nKQogICAgICAgIHJldHVybiB0cnVlCiAgICAgIGVsc2UKICAgICAgICBnX2dhbWUudXNlKHVzZVRoaW5nKQogICAgICAgIHJldHVybiB0cnVlCiAgICAgIGVuZAogICAgICByZXR1cm4gdHJ1ZQogICAgZWxzZWlmIGF0dGFja0NyZWF0dXJlIGFuZCBnX2tleWJvYXJkLmlzQWx0UHJlc3NlZCgpIGFuZCAobW91c2VCdXR0b24gPT0gTW91c2VMZWZ0QnV0dG9uIG9yIG1vdXNlQnV0dG9uID09IE1vdXNlUmlnaHRCdXR0b24pIHRoZW4KICAgICAgZ19nYW1lLmF0dGFjayhhdHRhY2tDcmVhdHVyZSkKICAgICAgcmV0dXJuIHRydWUKICAgIGVsc2VpZiBjcmVhdHVyZVRoaW5nIGFuZCBjcmVhdHVyZVRoaW5nOmdldFBvc2l0aW9uKCkueiA9PSBhdXRvV2Fsa1Bvcy56IGFuZCBnX2tleWJvYXJkLmlzQWx0UHJlc3NlZCgpIGFuZCAobW91c2VCdXR0b24gPT0gTW91c2VMZWZ0QnV0dG9uIG9yIG1vdXNlQnV0dG9uID09IE1vdXNlUmlnaHRCdXR0b24pIHRoZW4KICAgICAgZ19nYW1lLmF0dGFjayhjcmVhdHVyZVRoaW5nKQogICAgICByZXR1cm4gdHJ1ZQogICAgZW5kCiAgZWxzZSAtLSBjbGFzc2ljIGNvbnRyb2wKICAgIGlmIHVzZVRoaW5nIGFuZCBrZXlib2FyZE1vZGlmaWVycyA9PSBLZXlib2FyZE5vTW9kaWZpZXIgYW5kIG1vdXNlQnV0dG9uID09IE1vdXNlUmlnaHRCdXR0b24gYW5kIG5vdCBnX21vdXNlLmlzUHJlc3NlZChNb3VzZUxlZnRCdXR0b24pIHRoZW4KICAgICAgbG9jYWwgcGxheWVyID0gZ19nYW1lLmdldExvY2FsUGxheWVyKCkKICAgICAgaWYgYXR0YWNrQ3JlYXR1cmUgYW5kIGF0dGFja0NyZWF0dXJlIH49IHBsYXllciB0aGVuCiAgICAgICAgZ19nYW1lLmF0dGFjayhhdHRhY2tDcmVhdHVyZSkKICAgICAgICByZXR1cm4gdHJ1ZQogICAgICBlbHNlaWYgY3JlYXR1cmVUaGluZyBhbmQgY3JlYXR1cmVUaGluZyB+PSBwbGF5ZXIgYW5kIGNyZWF0dXJlVGhpbmc6Z2V0UG9zaXRpb24oKS56ID09IGF1dG9XYWxrUG9zLnogdGhlbgogICAgICAgIGdfZ2FtZS5hdHRhY2soY3JlYXR1cmVUaGluZykKICAgICAgICByZXR1cm4gdHJ1ZQogICAgICBlbHNlaWYgdXNlVGhpbmc6aXNDb250YWluZXIoKSB0aGVuCiAgICAgICAgaWYgdXNlVGhpbmc6Z2V0UGFyZW50Q29udGFpbmVyKCkgdGhlbgogICAgICAgICAgZ19nYW1lLm9wZW4odXNlVGhpbmcsIHVzZVRoaW5nOmdldFBhcmVudENvbnRhaW5lcigpKQogICAgICAgICAgcmV0dXJuIHRydWUKICAgICAgICBlbHNlCiAgICAgICAgICBnX2dhbWUub3Blbih1c2VUaGluZykKICAgICAgICAgIHJldHVybiB0cnVlCiAgICAgICAgZW5kCiAgICAgIGVsc2VpZiB1c2VUaGluZzppc011bHRpVXNlKCkgdGhlbgogICAgICAgIHN0YXJ0VXNlV2l0aCh1c2VUaGluZykKICAgICAgICByZXR1cm4gdHJ1ZQogICAgICBlbHNlCiAgICAgICAgZ19nYW1lLnVzZSh1c2VUaGluZykKICAgICAgICByZXR1cm4gdHJ1ZQogICAgICBlbmQKICAgICAgcmV0dXJuIHRydWUKICAgIGVsc2VpZiBsb29rVGhpbmcgYW5kIGtleWJvYXJkTW9kaWZpZXJzID09IEtleWJvYXJkU2hpZnRNb2RpZmllciBhbmQgKG1vdXNlQnV0dG9uID09IE1vdXNlTGVmdEJ1dHRvbiBvciBtb3VzZUJ1dHRvbiA9PSBNb3VzZVJpZ2h0QnV0dG9uKSB0aGVuCiAgICAgIGdfZ2FtZS5sb29rKGxvb2tUaGluZykKICAgICAgcmV0dXJuIHRydWUKICAgIGVsc2VpZiBsb29rVGhpbmcgYW5kICgoZ19tb3VzZS5pc1ByZXNzZWQoTW91c2VMZWZ0QnV0dG9uKSBhbmQgbW91c2VCdXR0b24gPT0gTW91c2VSaWdodEJ1dHRvbikgb3IgKGdfbW91c2UuaXNQcmVzc2VkKE1vdXNlUmlnaHRCdXR0b24pIGFuZCBtb3VzZUJ1dHRvbiA9PSBNb3VzZUxlZnRCdXR0b24pKSB0aGVuCiAgICAgIGdfZ2FtZS5sb29rKGxvb2tUaGluZykKICAgICAgcmV0dXJuIHRydWUKICAgIGVsc2VpZiB1c2VUaGluZyBhbmQga2V5Ym9hcmRNb2RpZmllcnMgPT0gS2V5Ym9hcmRDdHJsTW9kaWZpZXIgYW5kIChtb3VzZUJ1dHRvbiA9PSBNb3VzZUxlZnRCdXR0b24gb3IgbW91c2VCdXR0b24gPT0gTW91c2VSaWdodEJ1dHRvbikgdGhlbgogICAgICBjcmVhdGVUaGluZ01lbnUobWVudVBvc2l0aW9uLCBsb29rVGhpbmcsIHVzZVRoaW5nLCBjcmVhdHVyZVRoaW5nKQogICAgICByZXR1cm4gdHJ1ZQogICAgZWxzZWlmIGF0dGFja0NyZWF0dXJlIGFuZCBnX2tleWJvYXJkLmlzQWx0UHJlc3NlZCgpIGFuZCAobW91c2VCdXR0b24gPT0gTW91c2VMZWZ0QnV0dG9uIG9yIG1vdXNlQnV0dG9uID09IE1vdXNlUmlnaHRCdXR0b24pIHRoZW4KICAgICAgZ19nYW1lLmF0dGFjayhhdHRhY2tDcmVhdHVyZSkKICAgICAgcmV0dXJuIHRydWUKICAgIGVsc2VpZiBjcmVhdHVyZVRoaW5nIGFuZCBjcmVhdHVyZVRoaW5nOmdldFBvc2l0aW9uKCkueiA9PSBhdXRvV2Fsa1Bvcy56IGFuZCBnX2tleWJvYXJkLmlzQWx0UHJlc3NlZCgpIGFuZCAobW91c2VCdXR0b24gPT0gTW91c2VMZWZ0QnV0dG9uIG9yIG1vdXNlQnV0dG9uID09IE1vdXNlUmlnaHRCdXR0b24pIHRoZW4KICAgICAgZ19nYW1lLmF0dGFjayhjcmVhdHVyZVRoaW5nKQogICAgICByZXR1cm4gdHJ1ZQogICAgZW5kCiAgZW5kCgogIGxvY2FsIHBsYXllciA9IGdfZ2FtZS5nZXRMb2NhbFBsYXllcigpCiAgcGxheWVyOnN0b3BBdXRvV2FsaygpICAKCiAgaWYgYXV0b1dhbGtQb3MgYW5kIGtleWJvYXJkTW9kaWZpZXJzID09IEtleWJvYXJkTm9Nb2RpZmllciBhbmQgKG1vdXNlQnV0dG9uID09IE1vdXNlTGVmdEJ1dHRvbiBvciBtb3VzZUJ1dHRvbiA9PSBNb3VzZVRvdWNoMiBvciBtb3VzZUJ1dHRvbiA9PSBNb3VzZVRvdWNoMykgdGhlbgogICAgbG9jYWwgYXV0b1dhbGtUaWxlID0gZ19tYXAuZ2V0VGlsZShhdXRvV2Fsa1BvcykKICAgIGlmIGF1dG9XYWxrVGlsZSBhbmQgbm90IGF1dG9XYWxrVGlsZTppc1dhbGthYmxlKHRydWUpIHRoZW4KICAgICAgbW9kdWxlcy5nYW1lX3RleHRtZXNzYWdlLmRpc3BsYXlGYWlsdXJlTWVzc2FnZSh0cignU29ycnksIG5vdCBwb3NzaWJsZS4nKSkKICAgICAgcmV0dXJuIGZhbHNlCiAgICBlbmQKICAgIHBsYXllcjphdXRvV2FsayhhdXRvV2Fsa1BvcykKICAgIHJldHVybiB0cnVlCiAgZW5kCgogIHJldHVybiBmYWxzZQplbmQKCmZ1bmN0aW9uIG1vdmVTdGFja2FibGVJdGVtKGl0ZW0sIHRvUG9zKQogIGlmIGNvdW50V2luZG93IHRoZW4KICAgIHJldHVybgogIGVuZAogIGlmIGdfa2V5Ym9hcmQuaXNDdHJsUHJlc3NlZCgpIHRoZW4KICAgIGdfZ2FtZS5tb3ZlKGl0ZW0sIHRvUG9zLCBpdGVtOmdldENvdW50KCkpCiAgICByZXR1cm4KICBlbHNlaWYgZ19rZXlib2FyZC5pc1NoaWZ0UHJlc3NlZCgpIHRoZW4KICAgIGdfZ2FtZS5tb3ZlKGl0ZW0sIHRvUG9zLCAxKQogICAgcmV0dXJuCiAgZW5kCiAgbG9jYWwgY291bnQgPSBpdGVtOmdldENvdW50KCkKCiAgY291bnRXaW5kb3cgPSBnX3VpLmNyZWF0ZVdpZGdldCgnQ291bnRXaW5kb3cnLCByb290V2lkZ2V0KQogIGxvY2FsIGl0ZW1ib3ggPSBjb3VudFdpbmRvdzpnZXRDaGlsZEJ5SWQoJ2l0ZW0nKQogIGxvY2FsIHNjcm9sbGJhciA9IGNvdW50V2luZG93OmdldENoaWxkQnlJZCgnY291bnRTY3JvbGxCYXInKQogIGl0ZW1ib3g6c2V0SXRlbUlkKGl0ZW06Z2V0SWQoKSkKICBpdGVtYm94OnNldEl0ZW1Db3VudChjb3VudCkKICBzY3JvbGxiYXI6c2V0TWF4aW11bShjb3VudCkKICBzY3JvbGxiYXI6c2V0TWluaW11bSgxKQogIHNjcm9sbGJhcjpzZXRWYWx1ZShjb3VudCkKCiAgbG9jYWwgc3BpbmJveCA9IGNvdW50V2luZG93OmdldENoaWxkQnlJZCgnc3BpbkJveCcpCiAgc3BpbmJveDpzZXRNYXhpbXVtKGNvdW50KQogIHNwaW5ib3g6c2V0TWluaW11bSgwKQogIHNwaW5ib3g6c2V0VmFsdWUoMCkKICBzcGluYm94OmhpZGVCdXR0b25zKCkKICBzcGluYm94OmZvY3VzKCkKICBzcGluYm94LmZpcnN0RWRpdCA9IHRydWUKCiAgbG9jYWwgc3BpbkJveFZhbHVlQ2hhbmdlID0gZnVuY3Rpb24oc2VsZiwgdmFsdWUpCiAgICBzcGluYm94LmZpcnN0RWRpdCA9IGZhbHNlCiAgICBzY3JvbGxiYXI6c2V0VmFsdWUodmFsdWUpCiAgZW5kCiAgc3BpbmJveC5vblZhbHVlQ2hhbmdlID0gc3BpbkJveFZhbHVlQ2hhbmdlCgogIGxvY2FsIGNoZWNrID0gZnVuY3Rpb24oKQogICAgaWYgc3BpbmJveC5maXJzdEVkaXQgdGhlbgogICAgICBzcGluYm94OnNldFZhbHVlKHNwaW5ib3g6Z2V0TWF4aW11bSgpKQogICAgICBzcGluYm94LmZpcnN0RWRpdCA9IGZhbHNlCiAgICBlbmQKICBlbmQKICBsb2NhbCBva0J1dHRvbiA9IGNvdW50V2luZG93OmdldENoaWxkQnlJZCgnYnV0dG9uT2snKQogIGxvY2FsIG1vdmVGdW5jID0gZnVuY3Rpb24oKQogICAgZ19nYW1lLm1vdmUoaXRlbSwgdG9Qb3MsIGl0ZW1ib3g6Z2V0SXRlbUNvdW50KCkpCiAgICBva0J1dHRvbjpnZXRQYXJlbnQoKTpkZXN0cm95KCkKICAgIGNvdW50V2luZG93ID0gbmlsCiAgZW5kCiAgbG9jYWwgY2FuY2VsQnV0dG9uID0gY291bnRXaW5kb3c6Z2V0Q2hpbGRCeUlkKCdidXR0b25DYW5jZWwnKQogIGxvY2FsIGNhbmNlbEZ1bmMgPSBmdW5jdGlvbigpCiAgICBjYW5jZWxCdXR0b246Z2V0UGFyZW50KCk6ZGVzdHJveSgpCiAgICBjb3VudFdpbmRvdyA9IG5pbAogIGVuZAoKICAKICBnX2tleWJvYXJkLmJpbmRLZXlQcmVzcygiVXAiLCBmdW5jdGlvbigpIGNoZWNrKCkgc3BpbmJveDp1cCgpIGVuZCwgc3BpbmJveCkKICBnX2tleWJvYXJkLmJpbmRLZXlQcmVzcygiRG93biIsIGZ1bmN0aW9uKCkgY2hlY2soKSBzcGluYm94OmRvd24oKSBlbmQsIHNwaW5ib3gpCiAgZ19rZXlib2FyZC5iaW5kS2V5UHJlc3MoIlJpZ2h0IiwgZnVuY3Rpb24oKSBjaGVjaygpIHNwaW5ib3g6dXAoKSBlbmQsIHNwaW5ib3gpCiAgZ19rZXlib2FyZC5iaW5kS2V5UHJlc3MoIkxlZnQiLCBmdW5jdGlvbigpIGNoZWNrKCkgc3BpbmJveDpkb3duKCkgZW5kLCBzcGluYm94KQogIGdfa2V5Ym9hcmQuYmluZEtleVByZXNzKCJQYWdlVXAiLCBmdW5jdGlvbigpIGNoZWNrKCkgc3BpbmJveDpzZXRWYWx1ZShzcGluYm94OmdldFZhbHVlKCkrMTApIGVuZCwgc3BpbmJveCkKICBnX2tleWJvYXJkLmJpbmRLZXlQcmVzcygiUGFnZURvd24iLCBmdW5jdGlvbigpIGNoZWNrKCkgc3BpbmJveDpzZXRWYWx1ZShzcGluYm94OmdldFZhbHVlKCktMTApIGVuZCwgc3BpbmJveCkKICBnX2tleWJvYXJkLmJpbmRLZXlQcmVzcygiRW50ZXIiLCBmdW5jdGlvbigpIG1vdmVGdW5jKCkgZW5kLCBzcGluYm94KQoKICBzY3JvbGxiYXIub25WYWx1ZUNoYW5nZSA9IGZ1bmN0aW9uKHNlbGYsIHZhbHVlKQogICAgaXRlbWJveDpzZXRJdGVtQ291bnQodmFsdWUpCiAgICBzcGluYm94Lm9uVmFsdWVDaGFuZ2UgPSBuaWwKICAgIHNwaW5ib3g6c2V0VmFsdWUodmFsdWUpCiAgICBzcGluYm94Lm9uVmFsdWVDaGFuZ2UgPSBzcGluQm94VmFsdWVDaGFuZ2UKICBlbmQKICBjb3VudFdpbmRvdy5vbkVudGVyID0gbW92ZUZ1bmMKICBjb3VudFdpbmRvdy5vbkVzY2FwZSA9IGNhbmNlbEZ1bmMKCiAgb2tCdXR0b24ub25DbGljayA9IG1vdmVGdW5jCiAgY2FuY2VsQnV0dG9uLm9uQ2xpY2sgPSBjYW5jZWxGdW5jCmVuZAoKZnVuY3Rpb24gZ2V0Um9vdFBhbmVsKCkKICByZXR1cm4gZ2FtZVJvb3RQYW5lbAplbmQKCmZ1bmN0aW9uIGdldE1hcFBhbmVsKCkKICByZXR1cm4gZ2FtZU1hcFBhbmVsCmVuZAoKZnVuY3Rpb24gZ2V0UmlnaHRQYW5lbCgpCiAgaWYgZ2FtZVJpZ2h0UGFuZWxzOmdldENoaWxkQ291bnQoKSA9PSAwIHRoZW4KICAgIGFkZFJpZ2h0UGFuZWwoKQogIGVuZAogIHJldHVybiBnYW1lUmlnaHRQYW5lbHM6Z2V0Q2hpbGRCeUluZGV4KC0xKQplbmQKCmZ1bmN0aW9uIGdldExlZnRQYW5lbCgpCiAgaWYgZ2FtZUxlZnRQYW5lbHM6Z2V0Q2hpbGRDb3VudCgpID49IDEgdGhlbgogICAgcmV0dXJuIGdhbWVMZWZ0UGFuZWxzOmdldENoaWxkQnlJbmRleCgtMSkKICBlbmQKICByZXR1cm4gZ2V0UmlnaHRQYW5lbCgpCmVuZAoKZnVuY3Rpb24gZ2V0Q29udGFpbmVyUGFuZWwoKQogIGxvY2FsIGNvbnRhaW5lclBhbmVsID0gZ19zZXR0aW5ncy5nZXROdW1iZXIoImNvbnRhaW5lclBhbmVsIikKICBpZiBjb250YWluZXJQYW5lbCA+PSA1IHRoZW4KICAgIGNvbnRhaW5lclBhbmVsID0gY29udGFpbmVyUGFuZWwgLSA0CiAgICByZXR1cm4gZ2FtZVJpZ2h0UGFuZWxzOmdldENoaWxkQnlJbmRleChtYXRoLm1pbihjb250YWluZXJQYW5lbCwgZ2FtZVJpZ2h0UGFuZWxzOmdldENoaWxkQ291bnQoKSkpCiAgZW5kCiAgaWYgZ2FtZUxlZnRQYW5lbHM6Z2V0Q2hpbGRDb3VudCgpID09IDAgdGhlbgogICAgcmV0dXJuIGdldFJpZ2h0UGFuZWwoKQogIGVuZAogIHJldHVybiBnYW1lTGVmdFBhbmVsczpnZXRDaGlsZEJ5SW5kZXgobWF0aC5taW4oY29udGFpbmVyUGFuZWwsIGdhbWVMZWZ0UGFuZWxzOmdldENoaWxkQ291bnQoKSkpCmVuZAoKbG9jYWwgZnVuY3Rpb24gYWRkUmlnaHRQYW5lbCgpCiAgaWYgZ2FtZVJpZ2h0UGFuZWxzOmdldENoaWxkQ291bnQoKSA+PSA0IHRoZW4KICAgIHJldHVybgogIGVuZAogIGxvY2FsIHBhbmVsID0gZ191aS5jcmVhdGVXaWRnZXQoJ0dhbWVTaWRlUGFuZWwnKQogIHBhbmVsOnNldElkKCJyaWdodFBhbmVsIiAuLiAoZ2FtZVJpZ2h0UGFuZWxzOmdldENoaWxkQ291bnQoKSArIDEpKQogIGdhbWVSaWdodFBhbmVsczppbnNlcnRDaGlsZCgxLCBwYW5lbCkKZW5kCgpsb2NhbCBmdW5jdGlvbiBhZGRMZWZ0UGFuZWwoKQogIGlmIGdhbWVMZWZ0UGFuZWxzOmdldENoaWxkQ291bnQoKSA+PSA0IHRoZW4KICAgIHJldHVybgogIGVuZAogIGxvY2FsIHBhbmVsID0gZ191aS5jcmVhdGVXaWRnZXQoJ0dhbWVTaWRlUGFuZWwnKQogIHBhbmVsOnNldElkKCJsZWZ0UGFuZWwiIC4uIChnYW1lTGVmdFBhbmVsczpnZXRDaGlsZENvdW50KCkgKyAxKSkKICBnYW1lTGVmdFBhbmVsczphZGRDaGlsZChwYW5lbCkKZW5kCgpsb2NhbCBmdW5jdGlvbiByZW1vdmVSaWdodFBhbmVsKCkKICBpZiBnYW1lUmlnaHRQYW5lbHM6Z2V0Q2hpbGRDb3VudCgpIDw9IDEgdGhlbgogICAgcmV0dXJuCiAgZW5kCiAgbG9jYWwgcGFuZWwgPSBnYW1lUmlnaHRQYW5lbHM6Z2V0Q2hpbGRCeUluZGV4KDEpCiAgcGFuZWw6bW92ZVRvKGdhbWVSaWdodFBhbmVsczpnZXRDaGlsZEJ5SW5kZXgoMikpCiAgZ2FtZVJpZ2h0UGFuZWxzOnJlbW92ZUNoaWxkKHBhbmVsKQplbmQKCmxvY2FsIGZ1bmN0aW9uIHJlbW92ZUxlZnRQYW5lbCgpCiAgaWYgZ2FtZUxlZnRQYW5lbHM6Z2V0Q2hpbGRDb3VudCgpID09IDAgdGhlbgogICAgcmV0dXJuCiAgZW5kCiAgbG9jYWwgcGFuZWwgPSBnYW1lTGVmdFBhbmVsczpnZXRDaGlsZEJ5SW5kZXgoLTEpCiAgaWYgZ2FtZUxlZnRQYW5lbHM6Z2V0Q2hpbGRDb3VudCgpID49IDIgdGhlbgogICAgcGFuZWw6bW92ZVRvKGdhbWVMZWZ0UGFuZWxzOmdldENoaWxkQnlJbmRleCgtMikpCiAgZWxzZQogICAgcGFuZWw6bW92ZVRvKGdhbWVSaWdodFBhbmVsczpnZXRDaGlsZEJ5SW5kZXgoMSkpCiAgZW5kCiAgZ2FtZUxlZnRQYW5lbHM6cmVtb3ZlQ2hpbGQocGFuZWwpCmVuZAoKZnVuY3Rpb24gZ2V0Qm90dG9tUGFuZWwoKQogIHJldHVybiBnYW1lQm90dG9tUGFuZWwKZW5kCgpmdW5jdGlvbiBnZXRCb3R0b21BY3Rpb25QYW5lbCgpCiAgcmV0dXJuIGdhbWVCb3R0b21BY3Rpb25QYW5lbAplbmQKCmZ1bmN0aW9uIGdldExlZnRBY3Rpb25QYW5lbCgpCiAgcmV0dXJuIGdhbWVMZWZ0QWN0aW9uUGFuZWwKZW5kCgpmdW5jdGlvbiBnZXRSaWdodEFjdGlvblBhbmVsKCkKICByZXR1cm4gZ2FtZVJpZ2h0QWN0aW9uUGFuZWwKZW5kCgpmdW5jdGlvbiBnZXRUb3BCYXIoKQogIHJldHVybiBnYW1lVG9wQmFyCmVuZAoKZnVuY3Rpb24gcmVmcmVzaFZpZXdNb2RlKCkgIAogIGxvY2FsIGNsYXNzaWMgPSBnX3NldHRpbmdzLmdldEJvb2xlYW4oImNsYXNzaWNWaWV3IikgYW5kIG5vdCBnX2FwcC5pc01vYmlsZSgpCiAgbG9jYWwgcmlnaHRQYW5lbHMgPSBnX3NldHRpbmdzLmdldE51bWJlcigicmlnaHRQYW5lbHMiKSAtIGdhbWVSaWdodFBhbmVsczpnZXRDaGlsZENvdW50KCkKICBsb2NhbCBsZWZ0UGFuZWxzID0gZ19zZXR0aW5ncy5nZXROdW1iZXIoImxlZnRQYW5lbHMiKSAtIDEgLSBnYW1lTGVmdFBhbmVsczpnZXRDaGlsZENvdW50KCkKCiAgd2hpbGUgcmlnaHRQYW5lbHMgfj0gMCBkbwogICAgaWYgcmlnaHRQYW5lbHMgPiAwIHRoZW4KICAgICAgYWRkUmlnaHRQYW5lbCgpCiAgICAgIHJpZ2h0UGFuZWxzID0gcmlnaHRQYW5lbHMgLSAxCiAgICBlbHNlCiAgICAgIHJlbW92ZVJpZ2h0UGFuZWwoKQogICAgICByaWdodFBhbmVscyA9IHJpZ2h0UGFuZWxzICsgMQogICAgZW5kCiAgZW5kCiAgd2hpbGUgbGVmdFBhbmVscyB+PSAwIGRvCiAgICBpZiBsZWZ0UGFuZWxzID4gMCB0aGVuCiAgICAgIGFkZExlZnRQYW5lbCgpCiAgICAgIGxlZnRQYW5lbHMgPSBsZWZ0UGFuZWxzIC0gMQogICAgZWxzZQogICAgICByZW1vdmVMZWZ0UGFuZWwoKQogICAgICBsZWZ0UGFuZWxzID0gbGVmdFBhbmVscyArIDEKICAgIGVuZAogIGVuZAogIAogIGlmIG5vdCBnX2dhbWUuaXNPbmxpbmUoKSB0aGVuCiAgICByZXR1cm4KICBlbmQKCiAgbG9jYWwgbWluaW11bVdpZHRoID0gKGdfc2V0dGluZ3MuZ2V0TnVtYmVyKCJyaWdodFBhbmVscyIpICsgZ19zZXR0aW5ncy5nZXROdW1iZXIoImxlZnRQYW5lbHMiKSAtIDEpICogMjAwICsgMjAwCiAgbWluaW11bVdpZHRoID0gbWF0aC5tYXgobWluaW11bVdpZHRoLCBnX3Jlc291cmNlcy5nZXRMYXlvdXQoKSA9PSAibW9iaWxlIiBhbmQgNjQwIG9yIDgwMCkKICBnX3dpbmRvdy5zZXRNaW5pbXVtU2l6ZSh7IHdpZHRoID0gbWluaW11bVdpZHRoLCBoZWlnaHQgPSAoZ19yZXNvdXJjZXMuZ2V0TGF5b3V0KCkgPT0gIm1vYmlsZSIgYW5kIDM2MCBvciA2MDApfSkKICBpZiBnX3dpbmRvdy5nZXRXaWR0aCgpIDwgbWluaW11bVdpZHRoIHRoZW4KICAgIGxvY2FsIG9sZFBvcyA9IGdfd2luZG93LmdldFBvc2l0aW9uKCkKICAgIGxvY2FsIHNpemUgPSB7IHdpZHRoID0gbWluaW11bVdpZHRoLCBoZWlnaHQgPSBnX3dpbmRvdy5nZXRIZWlnaHQoKSB9CiAgICBnX3dpbmRvdy5yZXNpemUoc2l6ZSkKICAgIGdfd2luZG93Lm1vdmUob2xkUG9zKQogIGVuZAoKICBmb3IgaT0xLGdhbWVSaWdodFBhbmVsczpnZXRDaGlsZENvdW50KCkrZ2FtZUxlZnRQYW5lbHM6Z2V0Q2hpbGRDb3VudCgpIGRvCiAgICBsb2NhbCBwYW5lbAogICAgaWYgaSA+IGdhbWVSaWdodFBhbmVsczpnZXRDaGlsZENvdW50KCkgdGhlbgogICAgICBwYW5lbCA9IGdhbWVMZWZ0UGFuZWxzOmdldENoaWxkQnlJbmRleChpIC0gZ2FtZVJpZ2h0UGFuZWxzOmdldENoaWxkQ291bnQoKSkKICAgIGVsc2UKICAgICAgcGFuZWwgPSBnYW1lUmlnaHRQYW5lbHM6Z2V0Q2hpbGRCeUluZGV4KGkpCiAgICBlbmQKICAgIGlmIGNsYXNzaWMgdGhlbgogICAgICBwYW5lbDpzZXRJbWFnZUNvbG9yKCd3aGl0ZScpCiAgICBlbHNlCiAgICAgIHBhbmVsOnNldEltYWdlQ29sb3IoJ2FscGhhJykKICAgIGVuZAogIGVuZAogIAogIGlmIGNsYXNzaWMgdGhlbgogICAgZ2FtZVJpZ2h0UGFuZWxzOnNldE1hcmdpblRvcCgwKQogICAgZ2FtZUxlZnRQYW5lbHM6c2V0TWFyZ2luVG9wKDApCiAgICBnYW1lTWFwUGFuZWw6c2V0TWFyZ2luTGVmdCgwKQogICAgZ2FtZU1hcFBhbmVsOnNldE1hcmdpblJpZ2h0KDApCiAgICBnYW1lTWFwUGFuZWw6c2V0TWFyZ2luVG9wKDApCiAgZW5kCgogIGdhbWVNYXBQYW5lbDpzZXRWaXNpYmxlRGltZW5zaW9uKHsgd2lkdGggPSAxNSwgaGVpZ2h0ID0gMTEgfSkKICAKICBpZiBjbGFzc2ljIHRoZW4gIAogICAgZ19nYW1lLmNoYW5nZU1hcEF3YXJlUmFuZ2UoMTksIDE1KQogICAgZ2FtZU1hcFBhbmVsOmFkZEFuY2hvcihBbmNob3JMZWZ0LCAnZ2FtZUxlZnRBY3Rpb25QYW5lbCcsIEFuY2hvclJpZ2h0KQogICAgZ2FtZU1hcFBhbmVsOmFkZEFuY2hvcihBbmNob3JSaWdodCwgJ2dhbWVSaWdodEFjdGlvblBhbmVsJywgQW5jaG9yTGVmdCkKICAgIGdhbWVNYXBQYW5lbDphZGRBbmNob3IoQW5jaG9yQm90dG9tLCAnZ2FtZUJvdHRvbUFjdGlvblBhbmVsJywgQW5jaG9yVG9wKQogICAgZ2FtZU1hcFBhbmVsOmFkZEFuY2hvcihBbmNob3JUb3AsICdnYW1lVG9wQmFyJywgQW5jaG9yQm90dG9tKQogICAgZ2FtZU1hcFBhbmVsOnNldEtlZXBBc3BlY3RSYXRpbyh0cnVlKQogICAgZ2FtZU1hcFBhbmVsOnNldExpbWl0VmlzaWJsZVJhbmdlKGZhbHNlKQogICAgZ2FtZU1hcFBhbmVsOnNldFpvb20oMTEpCiAgICBnYW1lTWFwUGFuZWw6c2V0T24oZmFsc2UpIC0tIGZyYW1lCgogICAgbW9kdWxlcy5jbGllbnRfdG9wbWVudS5nZXRUb3BNZW51KCk6c2V0SW1hZ2VDb2xvcignd2hpdGUnKQogIAogICAgaWYgbW9kdWxlcy5nYW1lX2NvbnNvbGUgdGhlbgogICAgICBtb2R1bGVzLmdhbWVfY29uc29sZS5zd2l0Y2hNb2RlKGZhbHNlKQogICAgZW5kCiAgZWxzZQogICAgZ19nYW1lLmNoYW5nZU1hcEF3YXJlUmFuZ2UoMzEsIDIxKQogICAgZ2FtZU1hcFBhbmVsOmZpbGwoJ3BhcmVudCcpCiAgICBnYW1lTWFwUGFuZWw6c2V0S2VlcEFzcGVjdFJhdGlvKGZhbHNlKQogICAgZ2FtZU1hcFBhbmVsOnNldExpbWl0VmlzaWJsZVJhbmdlKGZhbHNlKQogICAgZ2FtZU1hcFBhbmVsOnNldE9uKHRydWUpCiAgICBpZiBnX2FwcC5pc01vYmlsZSgpIHRoZW4KICAgICAgZ2FtZU1hcFBhbmVsOnNldFpvb20oMTEpCiAgICBlbHNlCiAgICAgIGdhbWVNYXBQYW5lbDpzZXRab29tKDE1KQogICAgZW5kCiAgICAgICAgICAgICAgIAogICAgbW9kdWxlcy5jbGllbnRfdG9wbWVudS5nZXRUb3BNZW51KCk6c2V0SW1hZ2VDb2xvcignI2ZmZmZmZjY2JykgIAogICAgaWYgZ19hcHAuaXNNb2JpbGUoKSB0aGVuCiAgICAgIGdhbWVNYXBQYW5lbDpzZXRNYXJnaW5Ub3AoLTMyKSAgIAogICAgZW5kCiAgICBpZiBtb2R1bGVzLmdhbWVfY29uc29sZSB0aGVuCiAgICAgIG1vZHVsZXMuZ2FtZV9jb25zb2xlLnN3aXRjaE1vZGUodHJ1ZSkKICAgIGVuZAogIGVuZAotLSAgaWYgbW9kdWxlcy5nYW1lX2FjdGlvbmJhciB0aGVuCi0tICAgIG1vZHVsZXMuZ2FtZV9hY3Rpb25iYXIuc3dpdGNoTW9kZShub3QgY2xhc3NpYykgICAgCi0tICBlbmQKICAKICBpZiBnX3NldHRpbmdzLmdldEJvb2xlYW4oImNhY2hlTWFwIikgdGhlbgogICAgZ19nYW1lLmVuYWJsZUZlYXR1cmUoR2FtZUJpZ2dlck1hcENhY2hlKQogIGVuZAogIAogIHVwZGF0ZVNpemUoKQplbmQKCmZ1bmN0aW9uIGxpbWl0Wm9vbSgpCiAgbGltaXRlZFpvb20gPSB0cnVlCmVuZAoKZnVuY3Rpb24gdXBkYXRlU2l6ZSgpCiAgaWYgZ19hcHAuaXNNb2JpbGUoKSB0aGVuIHJldHVybiBlbmQKCiAgbG9jYWwgY2xhc3NpYyA9IGdfc2V0dGluZ3MuZ2V0Qm9vbGVhbigiY2xhc3NpY1ZpZXciKQogIGxvY2FsIGhlaWdodCA9IGdhbWVNYXBQYW5lbDpnZXRIZWlnaHQoKQogIGxvY2FsIHdpZHRoID0gZ2FtZU1hcFBhbmVsOmdldFdpZHRoKCkKICAgICAKICBpZiBub3QgY2xhc3NpYyB0aGVuCiAgICBsb2NhbCByaGVpZ2h0ID0gZ2FtZVJvb3RQYW5lbDpnZXRIZWlnaHQoKQogICAgbG9jYWwgcndpZHRoID0gZ2FtZVJvb3RQYW5lbDpnZXRXaWR0aCgpCgogICAgbG9jYWwgZGltZW5zdGlvbiA9IGdhbWVNYXBQYW5lbDpnZXRWaXNpYmxlRGltZW5zaW9uKCkgIAogICAgbG9jYWwgem9vbSA9IGdhbWVNYXBQYW5lbDpnZXRab29tKCkgIAogICAgbG9jYWwgYXdhcmVSYW5nZSA9IGdfbWFwLmdldEF3YXJlUmFuZ2UoKQogICAgbG9jYWwgZGhlaWdodCA9IGRpbWVuc3Rpb24uaGVpZ2h0CiAgICBsb2NhbCBkd2lkdGggPSBkaW1lbnN0aW9uLndpZHRoCiAgICBsb2NhbCB0aWxlU2l6ZSA9IHJoZWlnaHQgLyBkaGVpZ2h0CiAgICBsb2NhbCBtYXhXaWR0aCA9IHRpbGVTaXplICogKGF3YXJlUmFuZ2Uud2lkdGggKyAxKQogICAgaWYgZ19nYW1lLmdldEZlYXR1cmUoR2FtZUNoYW5nZU1hcEF3YXJlUmFuZ2UpIGFuZCBnX2dhbWUuZ2V0RmVhdHVyZShHYW1lTmV3V2Fsa2luZykgdGhlbgogICAgICBtYXhXaWR0aCA9IHRpbGVTaXplICogKGF3YXJlUmFuZ2Uud2lkdGggLSAxKQogICAgZW5kCiAgICBnYW1lTWFwUGFuZWw6c2V0TWFyZ2luVG9wKC10aWxlU2l6ZSkKICAgIGlmIG1vZHVsZXMuZ2FtZV9zdGF0cyB0aGVuCiAgICAgIG1vZHVsZXMuZ2FtZV9zdGF0cy51aTpzZXRNYXJnaW5Ub3AodGlsZVNpemUpCiAgICBlbmQKICAgIGlmIGdfc2V0dGluZ3MuZ2V0Qm9vbGVhbigiY2FjaGVNYXAiKSB0aGVuCiAgICAgIGdhbWVNYXBQYW5lbDpzZXRNYXJnaW5MZWZ0KDApCiAgICAgIGdhbWVNYXBQYW5lbDpzZXRNYXJnaW5SaWdodCgwKSAgICAKICAgIGVsc2UKICAgICAgbG9jYWwgbWFyZ2luID0gbWF0aC5tYXgoMCwgbWF0aC5mbG9vcigocndpZHRoIC0gbWF4V2lkdGgpIC8gMikpCiAgICAgIGdhbWVNYXBQYW5lbDpzZXRNYXJnaW5MZWZ0KG1hcmdpbikKICAgICAgZ2FtZU1hcFBhbmVsOnNldE1hcmdpblJpZ2h0KG1hcmdpbikKICAgIGVuZAogICAgICAKICAgIGlmIG1vZHVsZXMuZ2FtZV9ib3QgdGhlbgogICAgICBmb3IgaSwgY2hpbGQgaW4gaXBhaXJzKGdhbWVNYXBQYW5lbDpnZXRDaGlsZHJlbigpKSBkbwogICAgICAgIGlmIGNoaWxkLmJvdEljb24gYW5kIGNoaWxkLm9uR2VvbWV0cnlDaGFuZ2UgdGhlbgogICAgICAgICAgY2hpbGQub25HZW9tZXRyeUNoYW5nZShjaGlsZCkKICAgICAgICBlbmQKICAgICAgZW5kCiAgICBlbmQKICBlbHNlCiAgICBpZiBtb2R1bGVzLmdhbWVfc3RhdHMgdGhlbgogICAgICBtb2R1bGVzLmdhbWVfc3RhdHMudWk6c2V0TWFyZ2luVG9wKDApCiAgICBlbmQgIAogIGVuZAogIAogICAgLS1bWwogIGxvY2FsIG1heFdpZHRoID0gbWF0aC5mbG9vcihoZWlnaHQgKiAyKQogIGxvY2FsIGV4dHJhTWFyZ2luID0gMAogIGlmIHdpZHRoID49IG1heFdpZHRoIHRoZW4KICAgIGV4dHJhTWFyZ2luID0gbWF0aC5jZWlsKCh3aWR0aCAtIG1heFdpZHRoKSAvIDIpCiAgZW5kCiAgbG9jYWwgYm90dG9tTWF4V2lkdGggPSAxMjAwICAtLSBzb21ldGhpbmcgYnJva2VuLCBpdCdzIG5vdCBwaXhlbHMKICBsb2NhbCBib3R0b21NYXJnaW4gPSAwCiAgaWYgd2lkdGggPiBib3R0b21NYXhXaWR0aCB0aGVuCiAgICBib3R0b21NYXJnaW4gPSBtYXRoLmNlaWwoKHdpZHRoIC0gYm90dG9tTWF4V2lkdGgpIC8gMikKICBlbmQKICBnYW1lTWFwUGFuZWw6c2V0TWFyZ2luTGVmdChleHRyYU1hcmdpbikKICBnYW1lTWFwUGFuZWw6c2V0TWFyZ2luUmlnaHQoZXh0cmFNYXJnaW4pIF1dCmVuZAoKZnVuY3Rpb24gc2V0dXBMZWZ0QWN0aW9ucygpCiAgaWYgbm90IGdfYXBwLmlzTW9iaWxlKCkgdGhlbiByZXR1cm4gZW5kCiAgZm9yIF8sIHdpZGdldCBpbiBpcGFpcnMoZ2FtZUxlZnRBY3Rpb25zOmdldENoaWxkcmVuKCkpIGRvCiAgICB3aWRnZXQuaW1hZ2U6c2V0Q2hlY2tlZChmYWxzZSkKICAgIHdpZGdldC5sYXN0Q2xpY2tlZCA9IDAKICAgIHdpZGdldC5vbkNsaWNrID0gZnVuY3Rpb24oKQogICAgICBpZiB3aWRnZXQuaW1hZ2U6aXNDaGVja2VkKCkgdGhlbgogICAgICAgIHdpZGdldC5pbWFnZTpzZXRDaGVja2VkKGZhbHNlKQogICAgICAgIGlmIHdpZGdldC5kb3VibGVDbGlja0FjdGlvbiBhbmQgd2lkZ2V0Lmxhc3RDbGlja2VkICsgMjAwID4gZ19jbG9jay5taWxsaXMoKSB0aGVuCiAgICAgICAgICB3aWRnZXQuZG91YmxlQ2xpY2tBY3Rpb24oKQogICAgICAgIGVuZAogICAgICAgIHJldHVybgogICAgICBlbmQKICAgICAgcmVzZXRMZWZ0QWN0aW9ucygpCiAgICAgIHdpZGdldC5pbWFnZTpzZXRDaGVja2VkKHRydWUpCiAgICAgIHdpZGdldC5sYXN0Q2xpY2tlZCA9IGdfY2xvY2subWlsbGlzKCkKICAgIGVuZAogIGVuZAogIGlmIGdhbWVMZWZ0QWN0aW9ucy51c2UgdGhlbgogICAgZ2FtZUxlZnRBY3Rpb25zLnVzZS5kb3VibGVDbGlja0FjdGlvbiA9IGZ1bmN0aW9uKCkKICAgICAgbG9jYWwgcGxheWVyID0gZ19nYW1lLmdldExvY2FsUGxheWVyKCkKICAgICAgbG9jYWwgZGlyID0gcGxheWVyOmdldERpcmVjdGlvbigpCiAgICAgIGxvY2FsIHVzZVBvcyA9IHBsYXllcjpnZXRQcmV3YWxraW5nUG9zaXRpb24odHJ1ZSkKICAgICAgaWYgZGlyID09IE5vcnRoIHRoZW4KICAgICAgICB1c2VQb3MueSA9IHVzZVBvcy55IC0gMQogICAgICBlbHNlaWYgZGlyID09IEVhc3QgdGhlbgogICAgICAgIHVzZVBvcy54ID0gdXNlUG9zLnggKyAxCiAgICAgIGVsc2VpZiBkaXIgPT0gU291dGggdGhlbgogICAgICAgIHVzZVBvcy55ID0gdXNlUG9zLnkgKyAxCiAgICAgIGVsc2VpZiBkaXIgPT0gV2VzdCB0aGVuCiAgICAgICAgdXNlUG9zLnggPSB1c2VQb3MueCAtIDEKICAgICAgZW5kCiAgICAgIGxvY2FsIHRpbGUgPSBnX21hcC5nZXRUaWxlKHVzZVBvcykKICAgICAgaWYgbm90IHRpbGUgdGhlbiByZXR1cm4gZW5kCiAgICAgIGxvY2FsIHRoaW5nID0gdGlsZTpnZXRUb3BVc2VUaGluZygpCiAgICAgIGlmIHRoaW5nIHRoZW4KICAgICAgICBnX2dhbWUudXNlKHRoaW5nKQogICAgICBlbmQKICAgIGVuZAogIGVuZAogIGlmIGdhbWVMZWZ0QWN0aW9ucy5hdHRhY2sgdGhlbgogICAgZ2FtZUxlZnRBY3Rpb25zLmF0dGFjay5kb3VibGVDbGlja0FjdGlvbiA9IGZ1bmN0aW9uKCkKICAgICAgbG9jYWwgYmF0dGxlUGFuZWwgPSBtb2R1bGVzLmdhbWVfYmF0dGxlLmJhdHRsZVBhbmVsCiAgICAgIGxvY2FsIGF0dGFja2VkQ3JlYXR1cmUgPSBnX2dhbWUuZ2V0QXR0YWNraW5nQ3JlYXR1cmUoKQogICAgICBsb2NhbCBjaGlsZCA9IGJhdHRsZVBhbmVsOmdldEZpcnN0Q2hpbGQoKQogICAgICBpZiBjaGlsZCBhbmQgKG5vdCBjaGlsZC5jcmVhdHVyZSBvciBub3QgY2hpbGQ6aXNPbigpKSB0aGVuCiAgICAgICAgY2hpbGQgPSBuaWwKICAgICAgZW5kCiAgICAgIGlmIGNoaWxkIHRoZW4KICAgICAgICBnX2dhbWUuYXR0YWNrKGNoaWxkLmNyZWF0dXJlKQogICAgICBlbHNlCiAgICAgICAgZ19nYW1lLmF0dGFjayhuaWwpCiAgICAgIGVuZAogICAgZW5kCiAgZW5kCiAgaWYgZ2FtZUxlZnRBY3Rpb25zLmZvbGxvdyB0aGVuCiAgICBnYW1lTGVmdEFjdGlvbnMuZm9sbG93LmRvdWJsZUNsaWNrQWN0aW9uID0gZnVuY3Rpb24oKQogICAgICBsb2NhbCBiYXR0bGVQYW5lbCA9IG1vZHVsZXMuZ2FtZV9iYXR0bGUuYmF0dGxlUGFuZWwKICAgICAgbG9jYWwgYXR0YWNrZWRDcmVhdHVyZSA9IGdfZ2FtZS5nZXRBdHRhY2tpbmdDcmVhdHVyZSgpCiAgICAgIGxvY2FsIGNoaWxkID0gYmF0dGxlUGFuZWw6Z2V0Rmlyc3RDaGlsZCgpCiAgICAgIGlmIGNoaWxkIGFuZCAobm90IGNoaWxkLmNyZWF0dXJlIG9yIG5vdCBjaGlsZDppc09uKCkpIHRoZW4KICAgICAgICBjaGlsZCA9IG5pbAogICAgICBlbmQKICAgICAgaWYgY2hpbGQgdGhlbgogICAgICAgIGdfZ2FtZS5mb2xsb3coY2hpbGQuY3JlYXR1cmUpCiAgICAgIGVsc2UKICAgICAgICBnX2dhbWUuZm9sbG93KG5pbCkKICAgICAgZW5kCiAgICBlbmQKICBlbmQKICBpZiBnYW1lTGVmdEFjdGlvbnMubG9vayB0aGVuCiAgICBnYW1lTGVmdEFjdGlvbnMubG9vay5kb3VibGVDbGlja0FjdGlvbiA9IGZ1bmN0aW9uKCkKICAgICAgbG9jYWwgYmF0dGxlUGFuZWwgPSBtb2R1bGVzLmdhbWVfYmF0dGxlLmJhdHRsZVBhbmVsCiAgICAgIGxvY2FsIGF0dGFja2VkQ3JlYXR1cmUgPSBnX2dhbWUuZ2V0QXR0YWNraW5nQ3JlYXR1cmUoKQogICAgICBsb2NhbCBjaGlsZCA9IGJhdHRsZVBhbmVsOmdldEZpcnN0Q2hpbGQoKQogICAgICBpZiBjaGlsZCBhbmQgKG5vdCBjaGlsZC5jcmVhdHVyZSBvciBjaGlsZDppc0hpZGRlbigpKSB0aGVuCiAgICAgICAgY2hpbGQgPSBuaWwKICAgICAgZW5kCiAgICAgIGlmIGNoaWxkIHRoZW4KICAgICAgICBnX2dhbWUubG9vayhjaGlsZC5jcmVhdHVyZSkKICAgICAgZW5kCiAgICBlbmQKICBlbmQgIAogIGlmIG5vdCBnYW1lTGVmdEFjdGlvbnMuY2hhdCB0aGVuIHJldHVybiBlbmQKICBnYW1lTGVmdEFjdGlvbnMuY2hhdC5vbkNsaWNrID0gZnVuY3Rpb24oKQogICAgaWYgZ2FtZUJvdHRvbVBhbmVsOmdldEhlaWdodCgpIDw9IDUgdGhlbgogICAgICBnYW1lQm90dG9tUGFuZWw6c2V0SGVpZ2h0KDkwKQogICAgZWxzZQogICAgICBnYW1lQm90dG9tUGFuZWw6c2V0SGVpZ2h0KDApICAgIAogICAgZW5kCiAgZW5kCmVuZAoKZnVuY3Rpb24gcmVzZXRMZWZ0QWN0aW9ucygpCiAgZm9yIF8sIHdpZGdldCBpbiBpcGFpcnMoZ2FtZUxlZnRBY3Rpb25zOmdldENoaWxkcmVuKCkpIGRvCiAgICB3aWRnZXQuaW1hZ2U6c2V0Q2hlY2tlZChmYWxzZSkKICAgIHdpZGdldC5sYXN0Q2xpY2tlZCA9IDAKICBlbmQKZW5kCgpmdW5jdGlvbiBnZXRMZWZ0QWN0aW9uKCkKICBmb3IgXywgd2lkZ2V0IGluIGlwYWlycyhnYW1lTGVmdEFjdGlvbnM6Z2V0Q2hpbGRyZW4oKSkgZG8KICAgIGlmIHdpZGdldC5pbWFnZTppc0NoZWNrZWQoKSB0aGVuCiAgICAgIHJldHVybiB3aWRnZXQ6Z2V0SWQoKQogICAgZW5kCiAgZW5kCiAgcmV0dXJuICIiCmVuZAoKZnVuY3Rpb24gaXNDaGF0VmlzaWJsZSgpCiAgcmV0dXJuIGdhbWVCb3R0b21QYW5lbDpnZXRIZWlnaHQoKSA+PSA1CmVuZA=="
+    },
+    "OTClient/modules/gamelib/creature.lua": {
+      "sha256": "0338cb2a341fe19b5b4a92736505ac11ec0f77e3681ec1a77e7fc590bf921d79",
+      "rawBase64": "LS0gQGRvY2NsYXNzIENyZWF0dXJlCgotLSBAZG9jY29uc3RzIEB7CgpTa3VsbE5vbmUgPSAwClNrdWxsWWVsbG93ID0gMQpTa3VsbEdyZWVuID0gMgpTa3VsbFdoaXRlID0gMwpTa3VsbFJlZCA9IDQKU2t1bGxCbGFjayA9IDUKU2t1bGxPcmFuZ2UgPSA2CgpTaGllbGROb25lID0gMApTaGllbGRXaGl0ZVllbGxvdyA9IDEKU2hpZWxkV2hpdGVCbHVlID0gMgpTaGllbGRCbHVlID0gMwpTaGllbGRZZWxsb3cgPSA0ClNoaWVsZEJsdWVTaGFyZWRFeHAgPSA1ClNoaWVsZFllbGxvd1NoYXJlZEV4cCA9IDYKU2hpZWxkQmx1ZU5vU2hhcmVkRXhwQmxpbmsgPSA3ClNoaWVsZFllbGxvd05vU2hhcmVkRXhwQmxpbmsgPSA4ClNoaWVsZEJsdWVOb1NoYXJlZEV4cCA9IDkKU2hpZWxkWWVsbG93Tm9TaGFyZWRFeHAgPSAxMAoKRW1ibGVtTm9uZSA9IDAKRW1ibGVtR3JlZW4gPSAxCkVtYmxlbVJlZCA9IDIKRW1ibGVtQmx1ZSA9IDMKCk5wY0ljb25Ob25lID0gMApOcGNJY29uQ2hhdCA9IDEKTnBjSWNvblRyYWRlID0gMgpOcGNJY29uUXVlc3QgPSAzCk5wY0ljb25UcmFkZVF1ZXN0ID0gNAoKQ3JlYXR1cmVUeXBlUGxheWVyID0gMApDcmVhdHVyZVR5cGVNb25zdGVyID0gMQpDcmVhdHVyZVR5cGVOcGMgPSAyCkNyZWF0dXJlVHlwZVN1bW1vbk93biA9IDMKQ3JlYXR1cmVUeXBlU3VtbW9uT3RoZXIgPSA0CgotLSBAfQoKZnVuY3Rpb24gZ2V0TmV4dFNrdWxsSWQoc2t1bGxJZCkKICBpZiBza3VsbElkID09IFNrdWxsUmVkIG9yIHNrdWxsSWQgPT0gU2t1bGxCbGFjayB0aGVuCiAgICByZXR1cm4gU2t1bGxCbGFjawogIGVuZAogIHJldHVybiBTa3VsbFJlZAplbmQKCmZ1bmN0aW9uIGdldFNrdWxsSW1hZ2VQYXRoKHNrdWxsSWQpCiAgbG9jYWwgcGF0aAogIGlmIHNrdWxsSWQgPT0gU2t1bGxZZWxsb3cgdGhlbgogICAgcGF0aCA9ICcvaW1hZ2VzL2dhbWUvc2t1bGxzL3NrdWxsX3llbGxvdycKICBlbHNlaWYgc2t1bGxJZCA9PSBTa3VsbEdyZWVuIHRoZW4KICAgIHBhdGggPSAnL2ltYWdlcy9nYW1lL3NrdWxscy9za3VsbF9ncmVlbicKICBlbHNlaWYgc2t1bGxJZCA9PSBTa3VsbFdoaXRlIHRoZW4KICAgIHBhdGggPSAnL2ltYWdlcy9nYW1lL3NrdWxscy9za3VsbF93aGl0ZScKICBlbHNlaWYgc2t1bGxJZCA9PSBTa3VsbFJlZCB0aGVuCiAgICBwYXRoID0gJy9pbWFnZXMvZ2FtZS9za3VsbHMvc2t1bGxfcmVkJwogIGVsc2VpZiBza3VsbElkID09IFNrdWxsQmxhY2sgdGhlbgogICAgcGF0aCA9ICcvaW1hZ2VzL2dhbWUvc2t1bGxzL3NrdWxsX2JsYWNrJwogIGVsc2VpZiBza3VsbElkID09IFNrdWxsT3JhbmdlIHRoZW4KICAgIHBhdGggPSAnL2ltYWdlcy9nYW1lL3NrdWxscy9za3VsbF9vcmFuZ2UnCiAgZW5kCiAgcmV0dXJuIHBhdGgKZW5kCgpmdW5jdGlvbiBnZXRTaGllbGRJbWFnZVBhdGhBbmRCbGluayhzaGllbGRJZCkKICBsb2NhbCBwYXRoLCBibGluawogIGlmIHNoaWVsZElkID09IFNoaWVsZFdoaXRlWWVsbG93IHRoZW4KICAgIHBhdGgsIGJsaW5rID0gJy9pbWFnZXMvZ2FtZS9zaGllbGRzL3NoaWVsZF95ZWxsb3dfd2hpdGUnLCBmYWxzZQogIGVsc2VpZiBzaGllbGRJZCA9PSBTaGllbGRXaGl0ZUJsdWUgdGhlbgogICAgcGF0aCwgYmxpbmsgPSAnL2ltYWdlcy9nYW1lL3NoaWVsZHMvc2hpZWxkX2JsdWVfd2hpdGUnLCBmYWxzZQogIGVsc2VpZiBzaGllbGRJZCA9PSBTaGllbGRCbHVlIHRoZW4KICAgIHBhdGgsIGJsaW5rID0gJy9pbWFnZXMvZ2FtZS9zaGllbGRzL3NoaWVsZF9ibHVlJywgZmFsc2UKICBlbHNlaWYgc2hpZWxkSWQgPT0gU2hpZWxkWWVsbG93IHRoZW4KICAgIHBhdGgsIGJsaW5rID0gJy9pbWFnZXMvZ2FtZS9zaGllbGRzL3NoaWVsZF95ZWxsb3cnLCBmYWxzZQogIGVsc2VpZiBzaGllbGRJZCA9PSBTaGllbGRCbHVlU2hhcmVkRXhwIHRoZW4KICAgIHBhdGgsIGJsaW5rID0gJy9pbWFnZXMvZ2FtZS9zaGllbGRzL3NoaWVsZF9ibHVlX3NoYXJlZCcsIGZhbHNlCiAgZWxzZWlmIHNoaWVsZElkID09IFNoaWVsZFllbGxvd1NoYXJlZEV4cCB0aGVuCiAgICBwYXRoLCBibGluayA9ICcvaW1hZ2VzL2dhbWUvc2hpZWxkcy9zaGllbGRfeWVsbG93X3NoYXJlZCcsIGZhbHNlCiAgZWxzZWlmIHNoaWVsZElkID09IFNoaWVsZEJsdWVOb1NoYXJlZEV4cEJsaW5rIHRoZW4KICAgIHBhdGgsIGJsaW5rID0gJy9pbWFnZXMvZ2FtZS9zaGllbGRzL3NoaWVsZF9ibHVlX25vdF9zaGFyZWQnLCB0cnVlCiAgZWxzZWlmIHNoaWVsZElkID09IFNoaWVsZFllbGxvd05vU2hhcmVkRXhwQmxpbmsgdGhlbgogICAgcGF0aCwgYmxpbmsgPSAnL2ltYWdlcy9nYW1lL3NoaWVsZHMvc2hpZWxkX3llbGxvd19ub3Rfc2hhcmVkJywgdHJ1ZQogIGVsc2VpZiBzaGllbGRJZCA9PSBTaGllbGRCbHVlTm9TaGFyZWRFeHAgdGhlbgogICAgcGF0aCwgYmxpbmsgPSAnL2ltYWdlcy9nYW1lL3NoaWVsZHMvc2hpZWxkX2JsdWVfbm90X3NoYXJlZCcsIGZhbHNlCiAgZWxzZWlmIHNoaWVsZElkID09IFNoaWVsZFllbGxvd05vU2hhcmVkRXhwIHRoZW4KICAgIHBhdGgsIGJsaW5rID0gJy9pbWFnZXMvZ2FtZS9zaGllbGRzL3NoaWVsZF95ZWxsb3dfbm90X3NoYXJlZCcsIGZhbHNlCiAgZWxzZWlmIHNoaWVsZElkID09IFNoaWVsZEdyYXkgdGhlbgogICAgcGF0aCwgYmxpbmsgPSAnL2ltYWdlcy9nYW1lL3NoaWVsZHMvc2hpZWxkX2dyYXknLCBmYWxzZQogIGVuZAogIHJldHVybiBwYXRoLCBibGluawplbmQKCmZ1bmN0aW9uIGdldEVtYmxlbUltYWdlUGF0aChlbWJsZW1JZCkKICBsb2NhbCBwYXRoCiAgaWYgZW1ibGVtSWQgPT0gRW1ibGVtR3JlZW4gdGhlbgogICAgcGF0aCA9ICcvaW1hZ2VzL2dhbWUvZW1ibGVtcy9lbWJsZW1fZ3JlZW4nCiAgZWxzZWlmIGVtYmxlbUlkID09IEVtYmxlbVJlZCB0aGVuCiAgICBwYXRoID0gJy9pbWFnZXMvZ2FtZS9lbWJsZW1zL2VtYmxlbV9yZWQnCiAgZWxzZWlmIGVtYmxlbUlkID09IEVtYmxlbUJsdWUgdGhlbgogICAgcGF0aCA9ICcvaW1hZ2VzL2dhbWUvZW1ibGVtcy9lbWJsZW1fYmx1ZScKICBlbHNlaWYgZW1ibGVtSWQgPT0gRW1ibGVtTWVtYmVyIHRoZW4KICAgIHBhdGggPSAnL2ltYWdlcy9nYW1lL2VtYmxlbXMvZW1ibGVtX21lbWJlcicKICBlbHNlaWYgZW1ibGVtSWQgPT0gRW1ibGVtT3RoZXIgdGhlbgogICAgcGF0aCA9ICcvaW1hZ2VzL2dhbWUvZW1ibGVtcy9lbWJsZW1fb3RoZXInCiAgZW5kCiAgcmV0dXJuIHBhdGgKZW5kCgpmdW5jdGlvbiBnZXRUeXBlSW1hZ2VQYXRoKGNyZWF0dXJlVHlwZSkKICBsb2NhbCBwYXRoCiAgaWYgY3JlYXR1cmVUeXBlID09IENyZWF0dXJlVHlwZVN1bW1vbk93biB0aGVuCiAgICBwYXRoID0gJy9pbWFnZXMvZ2FtZS9jcmVhdHVyZXR5cGUvc3VtbW9uX293bicKICBlbHNlaWYgY3JlYXR1cmVUeXBlID09IENyZWF0dXJlVHlwZVN1bW1vbk90aGVyIHRoZW4KICAgIHBhdGggPSAnL2ltYWdlcy9nYW1lL2NyZWF0dXJldHlwZS9zdW1tb25fb3RoZXInCiAgZW5kCiAgcmV0dXJuIHBhdGgKZW5kCgpmdW5jdGlvbiBnZXRJY29uSW1hZ2VQYXRoKGljb25JZCkKICBsb2NhbCBwYXRoCiAgaWYgaWNvbklkID09IE5wY0ljb25DaGF0IHRoZW4KICAgIHBhdGggPSAnL2ltYWdlcy9nYW1lL25wY2ljb25zL2ljb25fY2hhdCcKICBlbHNlaWYgaWNvbklkID09IE5wY0ljb25UcmFkZSB0aGVuCiAgICBwYXRoID0gJy9pbWFnZXMvZ2FtZS9ucGNpY29ucy9pY29uX3RyYWRlJwogIGVsc2VpZiBpY29uSWQgPT0gTnBjSWNvblF1ZXN0IHRoZW4KICAgIHBhdGggPSAnL2ltYWdlcy9nYW1lL25wY2ljb25zL2ljb25fcXVlc3QnCiAgZWxzZWlmIGljb25JZCA9PSBOcGNJY29uVHJhZGVRdWVzdCB0aGVuCiAgICBwYXRoID0gJy9pbWFnZXMvZ2FtZS9ucGNpY29ucy9pY29uX3RyYWRlcXVlc3QnCiAgZW5kCiAgcmV0dXJuIHBhdGgKZW5kCgpmdW5jdGlvbiBDcmVhdHVyZTpvblNrdWxsQ2hhbmdlKHNrdWxsSWQpCiAgbG9jYWwgaW1hZ2VQYXRoID0gZ2V0U2t1bGxJbWFnZVBhdGgoc2t1bGxJZCkKICBpZiBpbWFnZVBhdGggdGhlbgogICAgc2VsZjpzZXRTa3VsbFRleHR1cmUoaW1hZ2VQYXRoKQogIGVuZAplbmQKCmZ1bmN0aW9uIENyZWF0dXJlOm9uU2hpZWxkQ2hhbmdlKHNoaWVsZElkKQogIGxvY2FsIGltYWdlUGF0aCwgYmxpbmsgPSBnZXRTaGllbGRJbWFnZVBhdGhBbmRCbGluayhzaGllbGRJZCkKICBpZiBpbWFnZVBhdGggdGhlbgogICAgc2VsZjpzZXRTaGllbGRUZXh0dXJlKGltYWdlUGF0aCwgYmxpbmspCiAgZW5kCmVuZAoKZnVuY3Rpb24gQ3JlYXR1cmU6b25FbWJsZW1DaGFuZ2UoZW1ibGVtSWQpCiAgbG9jYWwgaW1hZ2VQYXRoID0gZ2V0RW1ibGVtSW1hZ2VQYXRoKGVtYmxlbUlkKQogIGlmIGltYWdlUGF0aCB0aGVuCiAgICBzZWxmOnNldEVtYmxlbVRleHR1cmUoaW1hZ2VQYXRoKQogIGVuZAplbmQKCmZ1bmN0aW9uIENyZWF0dXJlOm9uVHlwZUNoYW5nZSh0eXBlSWQpCiAgbG9jYWwgaW1hZ2VQYXRoID0gZ2V0VHlwZUltYWdlUGF0aCh0eXBlSWQpCiAgaWYgaW1hZ2VQYXRoIHRoZW4KICAgIHNlbGY6c2V0VHlwZVRleHR1cmUoaW1hZ2VQYXRoKQogIGVuZAplbmQKCmZ1bmN0aW9uIENyZWF0dXJlOm9uSWNvbkNoYW5nZShpY29uSWQpCiAgbG9jYWwgaW1hZ2VQYXRoID0gZ2V0SWNvbkltYWdlUGF0aChpY29uSWQpCiAgaWYgaW1hZ2VQYXRoIHRoZW4KICAgIHNlbGY6c2V0SWNvblRleHR1cmUoaW1hZ2VQYXRoKQogIGVuZAplbmQKCmZ1bmN0aW9uIENyZWF0dXJlOnNldE91dGZpdFNoYWRlcihzaGFkZXIpCiAgbG9jYWwgb3V0Zml0ID0gc2VsZjpnZXRPdXRmaXQoKQogIG91dGZpdC5zaGFkZXIgPSBzaGFkZXIKICBzZWxmOnNldE91dGZpdChvdXRmaXQpCmVuZAo="
+    },
+    "data/globalevents/globalevents.xml": {
+      "sha256": "2cc03a4a758de4209dc6951e9682c4dcbc02770d2d8c42292d6aa9c0e6196449",
+      "rawBase64": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPGdsb2JhbGV2ZW50cz4KCTxnbG9iYWxldmVudCBuYW1lPSJzYXZlIiBpbnRlcnZhbD0iNDAiIGV2ZW50PSJzY3JpcHQiIHZhbHVlPSJzYXZlLmx1YSIvPgoJPGdsb2JhbGV2ZW50IG5hbWU9ImNsZWFuIiBpbnRlcnZhbD0iNzIwMCIgZXZlbnQ9InNjcmlwdCIgdmFsdWU9ImNsZWFuLmx1YSIvPgoKCTxnbG9iYWxldmVudCBuYW1lPSJzZXJ2ZXJzdGFydCIgdHlwZT0ic3RhcnQiIGV2ZW50PSJzY3JpcHQiIHZhbHVlPSJzdGFydC5sdWEiLz4KCTxnbG9iYWxldmVudCBuYW1lPSJwbGF5ZXJzcmVjb3JkIiB0eXBlPSJyZWNvcmQiIGV2ZW50PSJzY3JpcHQiIHZhbHVlPSJyZWNvcmQubHVhIi8+CjwhLS0gU2VydmVyIC0tPgoJPGdsb2JhbGV2ZW50IG5hbWU9ImNvbGlzZXVtb2Z0aW1lIiBpbnRlcnZhbD0iNjAiIGV2ZW50PSJzY3JpcHQiIHZhbHVlPSJjb2xpc2V1bSBvZiB0aW1lLmx1YSIvPgoJPGdsb2JhbGV2ZW50IG5hbWU9InNlcnZlcm1zZyIgaW50ZXJ2YWw9IjMwMCIgZXZlbnQ9InNjcmlwdCIgdmFsdWU9InNlcnZlciBtc2cubHVhIi8+Cgk8Z2xvYmFsZXZlbnQgbmFtZT0icG9rZWJhbGwiIHR5cGU9InN0YXJ0IiBldmVudD0ic2NyaXB0IiB2YWx1ZT0icG9rZWJhbGwubHVhIi8+Cgk8Z2xvYmFsZXZlbnQgbmFtZT0icG9rZWJhbGwiIGludGVydmFsPSIzNjAwIiBldmVudD0ic2NyaXB0IiB2YWx1ZT0icG9rZWJhbGwubHVhIi8+CjwvZ2xvYmFsZXZlbnRzPg=="
+    },
+    "data/globalevents/lib/globalevents.lua": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "rawBase64": ""
+    },
+    "data/globalevents/scripts/clean.lua": {
+      "sha256": "2a7d8b3ef2a1533ba5f3952b323855e915368e7b4e214e47b941b47727c850f2",
+      "rawBase64": "ZnVuY3Rpb24gZXhlY3V0ZUNsZWFuKCkKCWRvQ2xlYW5NYXAoKQoJZG9Ccm9hZGNhc3RNZXNzYWdlKCJCtm4gruUgc88gdPkgZORuIGTRcCBzYXUgMiBnaeoga9UgdGnVcC4iKQoJcmV0dXJuIHRydWUKZW5kCgpmdW5jdGlvbiBvblRoaW5rKGludGVydmFsLCBsYXN0RXhlY3V0aW9uLCB0aGlua0ludGVydmFsKQoJZG9Ccm9hZGNhc3RNZXNzYWdlKCJCtm4gruUgc88gdPkgZORuIGTRcCBzYXUgMzAgZ2mpeSwgaLd5IG5oxnQgdst0IHBoyG0gY/FhIGK5biBsqm4hIikKCWFkZEV2ZW50KGV4ZWN1dGVDbGVhbiwgMzAwMDApCglyZXR1cm4gdHJ1ZQplbmQ="
+    },
+    "data/globalevents/scripts/coliseum of time.lua": {
+      "sha256": "758262990684f3dd87280e480acef70e5d2820cd48b27f2d55179187c872c183",
+      "rawBase64": "bG9jYWwgcG9zID0ge3ggPSAxMTY4LCB5ID0gMjkyLCB6ID0gMTN9CmxvY2FsIGFyZWEgPSBnZXRBcmVhWFkoMTgsIDIwLCAzKQoKZnVuY3Rpb24gZG9TdGFydEV2ZW50KHR1cm4pCglsb2NhbCBwbGF5ZXJzID0ge30KCWZvciBfLCBwaWQgaW4gaXBhaXJzKGdldFBsYXllcnNPbmxpbmUoKSkgZG8KCQlpZiBnZXRQbGF5ZXJTdG9yYWdlVmFsdWUocGlkLCA2MDAwOSkgfj0gLTEgdGhlbgoJCQl0YWJsZS5pbnNlcnQocGxheWVycywgcGlkKQoJCWVuZAoJZW5kCglsb2NhbCBpdGVtID0gZ2V0VGlsZUl0ZW1CeUlkKHBvcywgMTI5MzIpLnVpZAoJZG9JdGVtU2V0QXR0cmlidXRlKGl0ZW0sICJjb3Rwb2tlIiwgMCkKCWZvciBzID0gMSwgMTAgKyAjcGxheWVycyo0IGRvCgkJbG9jYWwgcG9zaXRpb24gPSB7eCA9IHBvcy54ICsgbWF0aC5yYW5kb20oLTE3LDE3KSwgeSA9IHBvcy55ICsgbWF0aC5yYW5kb20oLTE5LDE5KSwgeiA9IHBvcy56fQoJCWlmIGlzV2Fsa2FibGUocG9zaXRpb24sIHRydWUsIGZhbHNlKSB0aGVuCgkJCWxvY2FsIHBva2UgPSBkb0NyZWF0ZVBva2Vtb24oZ2V0UG9rZU5hbWVCeUlEKGdldENvdFBva2VJRCgpKSwgdHVybioxMCArIG1hdGgucmFuZG9tKC01LCA1KSwgcG9zaXRpb24pCgkJCWlmIGlzQ3JlYXR1cmUocG9rZSkgdGhlbgoJCQkJcmVnaXN0ZXJDcmVhdHVyZUV2ZW50KHBva2UsICJldmVudENvbGlzZXVtQSIpLS0gcmVtb3ZlCgkJCQlyZWdpc3RlckNyZWF0dXJlRXZlbnQocG9rZSwgImV2ZW50Q29saXNldW1CIikKCQkJCWRvSXRlbVNldEF0dHJpYnV0ZShpdGVtLCAiY290cG9rZSIsIGdldEl0ZW1BdHRyaWJ1dGUoaXRlbSwgImNvdHBva2UiKSsxKQoJCQllbmQKCQllbmQKCWVuZAoJZG9JdGVtU2V0QXR0cmlidXRlKGl0ZW0sICJjb3R0dXJuIiwgdHVybikKCWZvciBfLCBwaWQgaW4gaXBhaXJzKHBsYXllcnMpIGRvCgkJZG9QbGF5ZXJTZW5kVGV4dE1lc3NhZ2UocGlkLCAyMCwgIqfudCB0ym4gY6tuZyB0aPggIi4udHVybi4uIi4iKQoJCWRvUGxheWVyU2VuZFRleHRNZXNzYWdlKHBpZCwgTUVTU0FHRV9JTkZPX0RFU0NSLCAnp+50IHRo+CAnLi50dXJuLi4nLCBj324gbLlpICcuLmdldEl0ZW1BdHRyaWJ1dGUoaXRlbSwgImNvdHBva2UiKS4uJyBwb2tlbW9uLicpCgllbmQKZW5kCgpmdW5jdGlvbiBkb0ZpbmFsRXZlbnQoKQoJbG9jYWwgaXRlbSA9IGdldFRpbGVJdGVtQnlJZChwb3MsIDEyOTMyKS51aWQKCWRvSXRlbVNldEF0dHJpYnV0ZShpdGVtLCAiY290dHVybiIsIDApCglkb0l0ZW1TZXRBdHRyaWJ1dGUoaXRlbSwgImNvdHBva2UiLCAwKQoJZm9yIF8sIHBpZCBpbiBpcGFpcnMoZ2V0Q3JlYXR1cmVJbkFyZWEocG9zLCBhcmVhLCAzKSkgZG8KCQlpZiAjZ2V0Q3JlYXR1cmVTdW1tb25zKHBpZCkgPiAwIHRoZW4KCQkJZG9UZWxlcG9ydFRoaW5nKGdldENyZWF0dXJlU3VtbW9ucyhwaWQpWzFdLCBnZXRUb3duVGVtcGxlUG9zaXRpb24oZ2V0UGxheWVyVG93bihwaWQpKSkKCQllbmQKCQlkb1RlbGVwb3J0VGhpbmcocGlkLCBnZXRUb3duVGVtcGxlUG9zaXRpb24oZ2V0UGxheWVyVG93bihwaWQpKSkKCWVuZAoJZm9yIF8sIHBpZCBpbiBpcGFpcnMoZ2V0UGxheWVyc09ubGluZSgpKSBkbwoJCXNldFBsYXllclN0b3JhZ2VWYWx1ZShwaWQsIDYwMDA5LCAtMSkKCWVuZAoJaWYgI2dldENyZWF0dXJlSW5BcmVhKHBvcywgYXJlYSwgMykgPiAwIHRoZW4KCQlkb0ZpbmFsRXZlbnQoKQoJZW5kCmVuZAoKZnVuY3Rpb24gb25UaGluayhpbnRlcnZhbCwgbGFzdEV4ZWN1dGlvbikKbG9jYWwgaG91cnMgPSB7MCwgMiwgNCwgNiwgOCwgMTAsIDEyLCAxNCwgMTYsIDE4LCAyMCwgMjJ9CmxvY2FsIGhvdXIgPSB0b251bWJlcihvcy5kYXRlKCclSCcpKQpsb2NhbCBtaW51dGUgPSB0b251bWJlcihvcy5kYXRlKCclTScpKQoKaWYgaXNJbkFycmF5KGhvdXJzLCBob3VyKSB0aGVuCglpZiBtaW51dGUgPj0gNTAgdGhlbgoJCWRvQnJvYWRjYXN0TWVzc2FnZSgnp8p1IHRyrepuZyB0aOppIGdpYW4gc88gYr50IK7HdSBzYXUgJy4uKDYwIC0gbWludXRlKS4uJyBwaPN0LCBuZ63qaSBjaKxpIHT1IGPKcCAzMCB0cusgbKpuIK7SdSBj4yB0aNMgdGhhbSBnaWEsIGi3eSBjaHXIbiBi3iCu0yB0aGFtIGdpYSEnKQoJZW5kCmVsc2UKCWlmIG1pbnV0ZSA9PSAwIHRoZW4KCQlkb1N0YXJ0RXZlbnQoMSkKCQlmb3IgaSA9IDExNjYsIDExNzAgZG8KCQkJbG9jYWwgaXRlbXBvcyA9IHt4PWkseT0zMDksej0xM30KCQkJZG9SZW1vdmVJdGVtKGdldFRpbGVJdGVtQnlJZChpdGVtcG9zLCAxNTQ3KS51aWQpCgkJZW5kCgllbHNlaWYgbWludXRlID09IDI1IHRoZW4KCQlkb0ZpbmFsRXZlbnQoKQoJCWZvciBpID0gMTE2NiwgMTE3MCBkbwoJCQlsb2NhbCBpdGVtcG9zID0ge3g9aSx5PTMwOSx6PTEzfQoJCQlkb0NyZWF0ZUl0ZW0oMTU0NywgMSwgaXRlbXBvcykKCQllbmQKCQlkb0Jyb2FkY2FzdE1lc3NhZ2UoJ6fKdSB0cq3qbmcgdGjqaSBnaWFuIK63IGvVdCB0aPNjIScpCgllbmQKZW5kCnJldHVybiB0cnVlCmVuZA=="
+    },
+    "data/globalevents/scripts/pokeball.lua": {
+      "sha256": "9f786eb91a951204729d4fa94c2ff26a8dbda04876e8ca72c90b398c635eca54",
+      "rawBase64": "ZnVuY3Rpb24gb25UaGluayhpbnRlcnZhbCwgbGFzdEV4ZWN1dGlvbiwgdGhpbmtJbnRlcnZhbCkKbG9jYWwgYnVsYmEgPSBnZXRUaWxlSXRlbUJ5SWQoe3ggPSAxMDIxLCB5ID0gMTAyMSwgeiA9IDd9LCAyMTQ3KS51aWQKbG9jYWwgc3F1aXIgPSBnZXRUaWxlSXRlbUJ5SWQoe3ggPSAxMDIwLCB5ID0gMTAyMSwgeiA9IDd9LCAyMTQ3KS51aWQKbG9jYWwgY2hhciA9IGdldFRpbGVJdGVtQnlJZCh7eCA9IDEwMTksIHkgPSAxMDIxLCB6ID0gN30sIDIxNDcpLnVpZApkb0l0ZW1TZXRBdHRyaWJ1dGUoYnVsYmEsICJuYW1lIiwgJ1Bva2UgYmFsbCcpCmRvSXRlbVNldEF0dHJpYnV0ZShzcXVpciwgIm5hbWUiLCAnUG9rZSBiYWxsJykKZG9JdGVtU2V0QXR0cmlidXRlKGNoYXIsICJuYW1lIiwgJ1Bva2UgYmFsbCcpCmRvSXRlbVNldEF0dHJpYnV0ZShidWxiYSwgImRlc2NyaXB0aW9uIiwgJ0KqbiB0cm9uZyBstSBCdWxiYXNhdXIuXG5O4yB0aHXpYyB20iBnabhvIHOtIE9hay4nKQpkb0l0ZW1TZXRBdHRyaWJ1dGUoc3F1aXIsICJkZXNjcmlwdGlvbiIsICdCqm4gdHJvbmcgbLUgU3F1aXJ0bGUuXG5O4yB0aHXpYyB20iBnabhvIHOtIE9hay4nKQpkb0l0ZW1TZXRBdHRyaWJ1dGUoY2hhciwgImRlc2NyaXB0aW9uIiwgJ0KqbiB0cm9uZyBstSBDaGFybWFuZGVyLlxuTuMgdGh16WMgdtIgZ2m4byBzrSBPYWsuJykKcmV0dXJuIHRydWUKZW5kCgpmdW5jdGlvbiBvblN0YXJ0dXAoKQpsb2NhbCBidWxiYSA9IGdldFRpbGVJdGVtQnlJZCh7eCA9IDEwMjEsIHkgPSAxMDIxLCB6ID0gN30sIDIxNDcpLnVpZApsb2NhbCBzcXVpciA9IGdldFRpbGVJdGVtQnlJZCh7eCA9IDEwMjAsIHkgPSAxMDIxLCB6ID0gN30sIDIxNDcpLnVpZApsb2NhbCBjaGFyID0gZ2V0VGlsZUl0ZW1CeUlkKHt4ID0gMTAxOSwgeSA9IDEwMjEsIHogPSA3fSwgMjE0NykudWlkCmRvSXRlbVNldEF0dHJpYnV0ZShidWxiYSwgIm5hbWUiLCAnUG9rZSBiYWxsJykKZG9JdGVtU2V0QXR0cmlidXRlKHNxdWlyLCAibmFtZSIsICdQb2tlIGJhbGwnKQpkb0l0ZW1TZXRBdHRyaWJ1dGUoY2hhciwgIm5hbWUiLCAnUG9rZSBiYWxsJykKZG9JdGVtU2V0QXR0cmlidXRlKGJ1bGJhLCAiZGVzY3JpcHRpb24iLCAnQqpuIHRyb25nIGy1IEJ1bGJhc2F1ci5cbk7jIHRodeljIHbSIGdpuG8gc60gT2FrLicpCmRvSXRlbVNldEF0dHJpYnV0ZShzcXVpciwgImRlc2NyaXB0aW9uIiwgJ0KqbiB0cm9uZyBstSBTcXVpcnRsZS5cbk7jIHRodeljIHbSIGdpuG8gc60gT2FrLicpCmRvSXRlbVNldEF0dHJpYnV0ZShjaGFyLCAiZGVzY3JpcHRpb24iLCAnQqpuIHRyb25nIGy1IENoYXJtYW5kZXIuXG5O4yB0aHXpYyB20iBnabhvIHOtIE9hay4nKQpyZXR1cm4gdHJ1ZQplbmQ="
+    },
+    "data/globalevents/scripts/record.lua": {
+      "sha256": "e5bd451913aea36738012a33bf3db687380559e301bcf866c18c7db52fc7700d",
+      "rawBase64": "ZnVuY3Rpb24gb25SZWNvcmQoY3VycmVudCwgb2xkLCBjaWQpDQoJZGIuZXhlY3V0ZVF1ZXJ5KCJJTlNFUlQgSU5UTyBgc2VydmVyX3JlY29yZGAgKGByZWNvcmRgLCBgd29ybGRfaWRgLCBgdGltZXN0YW1wYCkgVkFMVUVTICgiIC4uIGN1cnJlbnQgLi4gIiwgIiAuLiBnZXRDb25maWdWYWx1ZSgnd29ybGRJZCcpIC4uICIsICIgLi4gb3MudGltZSgpIC4uICIpOyIpDQoJYWRkRXZlbnQoZG9Ccm9hZGNhc3RNZXNzYWdlLCAxNTAsICJL+yBs9GMgbe1pOiBoadZuIK5hbmcgY+MgIi4uKDUwICsgY3VycmVudCkuLiIgbmet6mkgb25saW5lLiIsIE1FU1NBR0VfU1RBVFVTX0RFRkFVTFQpDQplbmQ="
+    },
+    "data/globalevents/scripts/save.lua": {
+      "sha256": "8fd4244f2f2b08574cd9efd186b88d0c52efcf4869c5098c1b8afdc8530f9491",
+      "rawBase64": "ZnVuY3Rpb24gb25UaGluayhpbnRlcnZhbCwgbGFzdEV4ZWN1dGlvbiwgdGhpbmtJbnRlcnZhbCkKZG9TYXZlU2VydmVyKG5vKQpyZXR1cm4gdHJ1ZQplbmQK"
+    },
+    "data/globalevents/scripts/server msg.lua": {
+      "sha256": "e29526f9823cef942ed25d3817e111b981b83286867d2f059815dc600327548a",
+      "rawBase64": "bG9jYWwgdGV4dCA9IHsKWzFdID0gJ1Zp1mMgrsZ0IHSqbiBbUG9rZW1vbiAtIE1vdmUgLSBEYW5oIGhp1nUgLSBOaKluIHbLdF0gdHK4aSB27WkgdGh1x24gcGhvbmcgbfwgdPRjLCB0qm4gZGFuaCBuaKluLCBwaLZuIK7pbmcgrtJ1IGPjIHRo0yBi3iBwaLl0IGO2bmggY7hvLlxuQ7hjIHSqbiBuaKluIHbLdCB2aSBwaLltIGPjIHRo0yBsaapuIGjWIHbtaSBHTSB0cqpuIGZvcnVtIK7TIGNo2G5oIHP2YS4nLApbMl0gPSAnSLtuZyBuZ7V5IHa1byBjuGMgZ2nqIDEvMy81LzcvOS8xMSAoc7huZy9jaGnSdSkgYrluIGPjIHRo0yB0aGFtIGdpYSB2tW8grsp1IHRyrepuZyB0aOppIGdpYW4grtMgdGh1IHRoy3Aga2hvIGK4dSEnLApbM10gPSAnQ+MgdGjTIHRodaogdrUgZ2lhIGi5biB0aOppIGdpYW4gdGh1qiBQb2tlbW9uIHS5aSBSb25ueSEnLAp9CgpmdW5jdGlvbiBvblRoaW5rKGludGVydmFsLCBsYXN0RXhlY3V0aW9uLCB0aGlua0ludGVydmFsKQppZiBtYXRoLnJhbmRvbSgxLCAzKSA+IDEgdGhlbgoJZG9Ccm9hZGNhc3RNZXNzYWdlKHRleHRbbWF0aC5yYW5kb20oMSwgMyldKQplbmQKcmV0dXJuIHRydWUKZW5k"
+    },
+    "data/globalevents/scripts/start.lua": {
+      "sha256": "db4bb4c7734ec92886743f5adba4d9d8866619f4d63291a6f9f7182bd4d53998",
+      "rawBase64": "ZnVuY3Rpb24gb25TdGFydHVwKCkKCWRiLmV4ZWN1dGVRdWVyeSgiVVBEQVRFIGBwbGF5ZXJzYCBTRVQgYG9ubGluZWAgPSAwIFdIRVJFIGB3b3JsZF9pZGAgPSAiIC4uIGdldENvbmZpZ1ZhbHVlKCd3b3JsZElkJykgLi4gIjsiKQoJcmV0dXJuIHRydWUKZW5kCg=="
+    }
+  },
+  "sourceUnchanged": true
+}

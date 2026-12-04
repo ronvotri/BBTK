@@ -3,8 +3,10 @@ const dir=path.resolve(__dirname,'../assets/native-v1'),manifest=JSON.parse(fs.r
 const data={stable:'original',images:{kept:true}};N.install(data,{items:read('items'),outfits:read('outfits')},policy);assert.equal(data.stable,'original');assert.deepEqual(data.images,{kept:true});
 const tank=data.nativeWorld.items[10129];assert.equal(tank.meta.frames,13);assert.equal(tank.meta.w,64);assert.equal(tank.meta.h,64);
 const frames=new Set();for(let i=0;i<13;i++){const d=N.art(data,'0:10129:0:0',i*500,1027,1020,7);assert.equal(d.cell.frame,i);frames.add(d.cell.sx);assert.equal(d.cell.sy,0);}assert.equal(frames.size,13);assert.equal(N.art(data,'0:10129:0:0',6500).cell.frame,0);assert.equal(N.art(data,'0:10129:0:0',499).cell.frame,0);assert.equal(N.art(data,'0:10129:0:0',500).cell.frame,1);assert.equal(N.art(data,'0:106:0:0',500),null);assert.equal(N.art(data,null,500),null);
-// Native furniture uses the same original item namespace and spatial pattern selection.
-assert.equal(N.art(data,'native:10129',1000).cell.frame,2);const m={w:32,h:64,frames:3,patterns:[4,2,2]};assert.deepEqual(N.rect(m,2,5,3,3),{sx:288,sy:192,w:32,h:64,frame:2,x:1,y:1,z:1});
+// Actual aquarium: server13092 maps to DAT10129. Unknown SIDs must not alias DAT IDs.
+data.content={images:{13092:{clientId:10129}}};
+assert.equal(N.art(data,'native:13092',1000).cell.frame,2);assert.equal(N.art(data,'native:13092',1000).serverId,13092);assert.equal(N.art(data,'native:10129',1000),null);
+const m={w:32,h:64,frames:3,patterns:[4,2,2]};assert.deepEqual(N.rect(m,2,5,3,3),{sx:288,sy:192,w:32,h:64,frame:2,x:1,y:1,z:1});
 assert.equal(N.creatureFrame(data,177,1,{},false,900),0,'Oak has no fabricated idle animation');assert.equal(N.creatureFrame(data,159,3,{},false,900),0,'walk-only standing trainer stays still');assert.equal(N.creatureFrame(data,159,3,{},true,125),2);assert.equal(N.creatureFrame(data,256,2,{},false,500),1,'Mr Mime genuine always-idle');assert.equal(N.creatureFrame(data,258,8,{fainted:true},false,500),0);assert.equal(N.creatureFrame(data,258,8,{},false,1000),0);
 const cache=new N.Cache(2,12);cache.set('a',1,4);cache.set('b',2,4);assert.equal(cache.get('a'),1);cache.set('c',3,4);assert.equal(cache.get('b'),null);assert.equal(cache.bytes,8);cache.set('d',4,12);assert.equal(cache.entries.size,1);assert.equal(cache.bytes,12);assert(!cache.set('too big',5,13));cache.delete('d');assert.equal(cache.bytes,0);
 console.log('PASS native 13-frame aquarium cycle, exact item patterns, immutable base data, real idle flags, static/walk/fainted guards and decoded RGBA LRU bounds');

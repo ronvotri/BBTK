@@ -1,0 +1,516 @@
+{
+  "schema": 1,
+  "date": "2026-12-03",
+  "repository": "https://github.com/ronvotri/BBTK",
+  "publicWeb": "https://bbtk-web.pages.dev/",
+  "released": {
+    "version": "0.1.35",
+    "branch": "main",
+    "sha": "2ab650959c1e6edeb63ba98b60c2fede20f3d839"
+  },
+  "candidate": {
+    "version": "0.1.36-unreleased",
+    "branch": "feature/quest-chest-town-return-036",
+    "pr": 15,
+    "saveVersion": 1,
+    "storageKey": "pokebbtk-standalone-v001",
+    "latestFlashParent": "767138e8094ad4ade4b8b67e1d214b60e1f94b1b",
+    "ci": "Runtime9af2062 passed full local logic/browser and CI131; owner next session is Cloud, read CODEX-TO-CLOUD-036.md/.json."
+  },
+  "verified": {
+    "full": {
+      "sha": "be736b9d5b7ea03179d0ca085a201e71ca80d8a8",
+      "ci": 111,
+      "runId": 46942198735,
+      "result": "success",
+      "deploy": "skipped"
+    },
+    "endurance": {
+      "sha": "345c2302233e6e18d10078ebb2fbcb119d81bcaf",
+      "runId": 46847673773,
+      "artifactId": 15589057967,
+      "result": "success",
+      "metrics": {
+        "actualRealMs": 1800003,
+        "gameClockMs": 1796711.2999999998,
+        "frames": 99535,
+        "moves": 177,
+        "casts": 40,
+        "damage": 1340,
+        "visited": 15,
+        "samples": 359,
+        "reload": true,
+        "loggedSamples": 60,
+        "loggedPeakChunks": 96,
+        "loggedPeakCacheBytes": {
+          "atlasCrops": 3411968,
+          "nativeSheets": 7393280,
+          "nativeCells": 1888256
+        },
+        "loggedPeakFrameGapMs": 116.8,
+        "loggedChunkErrors": 0
+      },
+      "limits": "headless mobile viewport, controlled relocation/combat, logged peaks only"
+    },
+    "handoff": {
+      "sha": "53521f09dde4329081b7296fb3419a602dcf29cf",
+      "ci": 97,
+      "runId": 46868134825,
+      "result": "success"
+    },
+    "localSource": {
+      "sha": "9cb1e7fb604c72f417d12c2755d70675763dc116",
+      "ci": 98,
+      "runId": 46871174384,
+      "result": "success",
+      "deploy": "skipped"
+    },
+    "cloudFull": {
+      "sha": "be0bf933c5bd213e8e68a67a00f54fb062956083",
+      "ci": 96,
+      "runId": 46838705617,
+      "result": "success"
+    },
+    "movementEnduranceLocal": {
+      "result": "pass",
+      "actualRealMs": 1800005,
+      "samples": 359,
+      "frames": 281745,
+      "visited": 15,
+      "moves": 179,
+      "casts": 40,
+      "reload": true,
+      "report": "docs/generated/endurance-movements-036.json",
+      "sha256": "fafa54030e2e08aafc0acb54f085c547980e731c638213dd46d246f6e55622b4",
+      "maxMovementTiles": 0,
+      "maxMovementActors": 12,
+      "maxProjectiles": 72,
+      "maxMagic": 36,
+      "separate650StepBudget": true,
+      "runtimeCommit": "c021635890a5ae9c71cf17a00d011829e24842b7"
+    }
+  },
+  "blockers": [
+    "Venom UID/AID55003 absent in original OTBM, not only export",
+    "24 quest wardrobe legitimate unlock routes unverified",
+    "remaining source NPC/monster/form/coordinate gaps; Hitmontop outside Kanto scope",
+    "original C++ world-time/light engine and shader entitlement unavailable; client registration recovered",
+    "physical-device verification and this follow-up own CI pending"
+  ],
+  "release": {
+    "merge": false,
+    "deploy": false,
+    "ownerApprovalRequired": true
+  },
+  "localFollowup": {
+    "sourceDocument": "docs/LOCAL-SOURCE-036.md",
+    "mapEvidence": "assets/local-source-036/evidence.json",
+    "originalMapVenomUidAid55003": false,
+    "shaderProgramsRegistered": [
+      "map_default",
+      "map_rainbow",
+      "outfit_default",
+      "outfit_rainbow"
+    ],
+    "originalEngineSourceFound": false,
+    "physicalDeviceTested": false,
+    "releaseAuthorized": false,
+    "verification": {
+      "npmCi": "pass",
+      "npmTest": "pass",
+      "browser": "pass, headless Edge",
+      "sourceEvolutionBranches": {
+        "level": 52,
+        "stone": 13
+      },
+      "historicalSave": "0.1.30 synthetic JSON import/reload + optional local SW update passed on candidate (package remains0.1.35)",
+      "enduranceSmoke": {
+        "actualRealMs": 60005,
+        "gameClockMs": 55455.1,
+        "frames": 12460,
+        "moves": 6,
+        "casts": 3,
+        "damage": 122,
+        "regions": 3,
+        "samples": 12,
+        "reload": true
+      },
+      "ci": "pending after push"
+    }
+  },
+  "npcFollowup": {
+    "document": "docs/NPC-TRANSACTIONS-036.md",
+    "scope": [
+      "Snowy exact-balance prices",
+      "original NPC distance/floor validity",
+      "Helix stale-member quote and Master Ball typo",
+      "obsolete journal warning"
+    ],
+    "releaseAuthorized": false,
+    "status": "verified CI99, PR15 draft",
+    "verification": {
+      "npmTest": "pass",
+      "browser": "pass, headless Edge",
+      "transactionAssertions": 61,
+      "preflightActorIdentity": "pass, five remote refusals",
+      "historicalSave": "controlled0.1.30 JSON/reload and optional local SW upgrade passed",
+      "ci": {
+        "run": 99,
+        "runId": 46876007987,
+        "head": "401cb749e66193f913b9546852e92b95c780932b",
+        "result": "success",
+        "deploy": "skipped"
+      },
+      "physicalDevice": false
+    }
+  },
+  "npcGiftFollowup": {
+    "document": "docs/NPC-GIFTS-036.md",
+    "scope": [
+      "source default level5 for new NPC gifts",
+      "item/member UID gender targeting",
+      "explicit gift gender and party/PC delivery"
+    ],
+    "originalSourceChanged": false,
+    "saveSchema": 1,
+    "randomStatBonusesRestored": false,
+    "status": "verified CI100, PR15 draft",
+    "releaseAuthorized": false,
+    "verification": {
+      "npmTest": "pass",
+      "browser": "pass, headless Edge",
+      "newRewardAssertions": 74,
+      "priorTransactionAssertions": 61,
+      "historicalSave": "controlled0.1.30 JSON/save/SW upgrade and reload passed",
+      "ci": {
+        "run": 100,
+        "runId": 46879681511,
+        "head": "0969f7fda63f9fcc9cd18e5cbc5a28d10c4ffbd7",
+        "result": "success",
+        "deploy": "skipped"
+      },
+      "physicalDevice": false
+    }
+  },
+  "nativeHelperFollowup": {
+    "document": "docs/SOURCE-HELPERS-036.md",
+    "sourceAssetBranch": "feature/npc-action-assets-036",
+    "sourceAssetCommit": "61db33f",
+    "nativeNurseLook": 958,
+    "sourceDurationMs": 400,
+    "inventedFrames": false,
+    "sourcePersonalRolls": true,
+    "legacyMembersRerolled": false,
+    "resistanceCombatConsumer": "not verified; metadata preserved only",
+    "saveSchema": 1,
+    "releaseAuthorized": false,
+    "status": "verified CI101, PR15 draft",
+    "verification": {
+      "npmTest": "pass",
+      "browser": "pass, headless Edge",
+      "npcActionAssertions": 16,
+      "personalRollAssertions": 29,
+      "originalLuaOracleCases": 16,
+      "priorGiftAssertions": 74,
+      "priorTransactionAssertions": 61,
+      "historicalSave": "controlled0.1.30 JSON/save/SW upgrade and reload passed",
+      "ci": {
+        "run": 101,
+        "runId": 46887263355,
+        "head": "788bf459cef8afc697cb9bdb63b8c443ce222ce2",
+        "result": "success",
+        "deploy": "skipped"
+      },
+      "physicalDevice": false,
+      "enduranceSmoke": {
+        "wallMs": 60001,
+        "gameClockMs": 55421.8,
+        "frames": 12861,
+        "steps": 6,
+        "casts": 3,
+        "damage": 122,
+        "regions": 3,
+        "samples": 12,
+        "reload": true
+      }
+    }
+  },
+  "chestFollowup": {
+    "document": "docs/CHESTS-036.md",
+    "sourceAssetBranch": "feature/source-chests-036",
+    "sourceAssetCommit": "4857fcbd3c72a6379a533d7c5df89d31b3fe059c",
+    "rootContainersAudited": 1812,
+    "chests": 9,
+    "questUidBindings": 7,
+    "placedQuestUids": 5,
+    "absentQuestUids": [
+      1000,
+      55003
+    ],
+    "newEmptyInspections": 7,
+    "inventedRewards": false,
+    "originalSourceChanged": false,
+    "status": "verified CI103 after canonical-LF correction; PR15 draft",
+    "releaseAuthorized": false,
+    "verification": {
+      "npmTest": "pass",
+      "browser": "pass, headless Edge",
+      "emptyInspections": 7,
+      "existingBoostPriorities": 10,
+      "sideQuestGates": [
+        "50004 level/capacity/reward/reload",
+        "50013 prerequisite/state/reload"
+      ],
+      "priorRealQuestGates": [
+        55000,
+        55001,
+        55002
+      ],
+      "strictBinaryParser": "pass, Python3 standard library",
+      "actualCanvasClick": "pass",
+      "historicalSave": "controlled0.1.30 JSON/save/SW upgrade and reload passed",
+      "ci": {
+        "run": 103,
+        "runId": 46893894363,
+        "head": "c0e54be9fe7b860624b6b6d37e48663d3afce694",
+        "result": "success",
+        "deploy": "skipped"
+      },
+      "physicalDevice": false,
+      "previousCi": {
+        "run": 102,
+        "runId": 46892573668,
+        "head": "8fb663e69ba9df9c137d45736a215fd422d13603",
+        "result": "failure",
+        "reason": "reference inventory CRLF/LF SHA mismatch; exact assertion retained; canonical LF exporter and Git policy added",
+        "browser": "not reached",
+        "deploy": "skipped"
+      }
+    },
+    "sourceInitialImportCommit": "d2943a9"
+  },
+  "ownedInfoMapFollowup": {
+    "document": "docs/INFO-MAP-036.md",
+    "sourceAssetBranch": "feature/source-map-labels-036",
+    "sourceAssetCommit": "7e416e144befee9bb18822b8b457425955e3f275",
+    "townAnchors": 9,
+    "townLabelAlpha": 0.7,
+    "terrainAlpha": 0.6,
+    "serviceIcons": [
+      "shop",
+      "heal"
+    ],
+    "boxedLabels": false,
+    "canonicalCityMapping": "generic source City1-4 retained; no guessed Pallet/Cerulean placement",
+    "uniqueIconsDecoded": 236,
+    "walkingFrames": "actual native/PMD Walk sheets; UI clock only; source-static stays static",
+    "saveSchema": 1,
+    "status": "full local npm test/browser and controlled old-save verification passed; verify exact-head CI via PR15 before release",
+    "physicalDevice": false,
+    "releaseAuthorized": false,
+    "teleportTownAliases": 8,
+    "boatLandingAnchors": 5,
+    "gtoRegionAnchors": 11,
+    "verification": {
+      "npmTest": "pass",
+      "browser": "pass, headless Edge, portrait390x844/landscape844x390",
+      "historicalSave": "controlled0.1.30 JSON/save/SW upgrade and reload passed",
+      "uniqueIconsDecoded": 236,
+      "physicalDevice": false,
+      "ci": {
+        "run": 105,
+        "runId": 46900260182,
+        "head": "bf0a9696ded1af83acaaeda69a5f5e9b26c2fc44",
+        "result": "success",
+        "deploy": "skipped"
+      },
+      "ci104": "running at documentation authoring; check latest PR exact-head CI"
+    },
+    "gameplayCommit": "bb507865363d9e36ad28f6697e3305c42e1f5577"
+  },
+  "casinoClockFollowup": {
+    "documents": [
+      "docs/CASINO-036.md",
+      "docs/MAP-CLOCK-036.md"
+    ],
+    "originalMachineCount": 18,
+    "fullLuaOracleBoards": 72,
+    "casinoBrowserChecks": 115,
+    "sourceStake": 10000,
+    "sourceTimesMs": [
+      500,
+      1000,
+      1500,
+      1700
+    ],
+    "pendingWagerSave": "optional save1 board/remaining/stage; one payout; overflow escrow",
+    "floorLabels": "presentation only: z7 ground, lower numeric z upper floors, higher numeric z basements",
+    "hudClock": "persisted existing offline reference cycle; original server schedule still unverified",
+    "saveSchema": 1,
+    "status": "full local npm test/browser and controlled0.1.30 save/SW upgrade passed; check own exact-head CI after push",
+    "physicalDevice": false,
+    "releaseAuthorized": false,
+    "verification": {
+      "npmTest": "pass",
+      "browser": "pass, headless Edge",
+      "casinoChecks": 115,
+      "originalLuaBoards": 72,
+      "clockStateChecks": 14,
+      "actualMachineCanvasClick": "pass",
+      "actualClockPageReload": "pass",
+      "historicalSave": "controlled0.1.30 JSON/save/SW update/reload pass",
+      "physicalDevice": false,
+      "ci": {
+        "run": 106,
+        "runId": 46907975041,
+        "head": "d28911aca92cf970a59f0fcf9c0b29b7aad4b4c7",
+        "result": "success",
+        "deploy": "skipped"
+      }
+    }
+  },
+  "itemActionFollowup": {
+    "document": "docs/ITEM-ACTIONS-036.md",
+    "sourceAssetBranch": "feature/source-item-actions-036",
+    "sourceAssetCommit": "b6ac2120521ef1a9488de82b22335a08e16a5c54",
+    "registeredBindings": 210,
+    "uniqueScripts": 53,
+    "nestedScripts": 27,
+    "missingReferencedFiles": 0,
+    "referenceArchiveInBrowser": false,
+    "compactRuntimeBytes": 1271,
+    "proBoxTypes": 15,
+    "proBoxLevel": 30,
+    "oracleCases": 56,
+    "targetedAssertions": 285,
+    "sourceCaseAdapter": "canonical lowercase fixed-gender keys retained from NPC compatibility",
+    "status": "full local npm test/browser and historical save/SW verification passed; own exact-head CI required after push",
+    "saveSchema": 1,
+    "releaseAuthorized": false,
+    "physicalDevice": false,
+    "verification": {
+      "npmTest": "pass",
+      "browser": "pass, headless Edge",
+      "assertions": 285,
+      "actualLuaOracleCases": 56,
+      "typedPartyPcScenarios": 30,
+      "actualBagTapAndReload": "pass",
+      "historicalSave": "controlled0.1.30 JSON/save/SW update/reload pass",
+      "physicalDevice": false
+    }
+  },
+  "localMovementContinuation": {
+    "docs": [
+      "docs/MOVEMENTS-036.md",
+      "docs/RESTORATION-FINISH-036.md",
+      "docs/generated/registered-action-status-036.json"
+    ],
+    "sourceBranch": "feature/source-movements-036",
+    "sourceItems": 16,
+    "targetedBrowserChecks": 554,
+    "fullLuaOracleCases": 181,
+    "sourceMovementPlacements": "assets/source-movements-036/placements.json",
+    "localLogic": "passed",
+    "localBrowser": "passed",
+    "endurance": "pass: 1800005 real ms, save/reload and runtime bounds verified",
+    "sourceMismatch": "City2 repaired through exact original NPC/machine/temple evidence; unmapped Coliseum is not assigned a guessed town.",
+    "ci": "Runtimec021635 CI108 success; check PR15 for exact documentation/test head",
+    "release": "not authorized",
+    "validation": "docs/generated/movement-validation-036.json",
+    "snowBudgetSteps": 650
+  },
+  "onlineTest": {
+    "ownerAuthorized": true,
+    "url": "https://bbtk-web.pages.dev/",
+    "initialDeploymentId": "6224d4de",
+    "initialSourceCommit": "be736b9d5b7ea03179d0ca085a201e71ca80d8a8",
+    "initialPublicHashesChecked": 23,
+    "latestVerification": "See PR15 deployment record",
+    "docs": "docs/ONLINE-RECOVERY-036.md",
+    "gitMainMerged": false,
+    "versionBumped": false,
+    "deployment": "841753bd",
+    "runtimeCommit": "5cb13fdfd8c4a93d27f3569f02c84f3a56b6e463",
+    "ci": {
+      "number": 122,
+      "run": 46973645583,
+      "conclusion": "success",
+      "url": "https://github.com/ronvotri/BBTK/actions/runs/46973645583"
+    },
+    "liveOfflineReload": "passed",
+    "validation": "docs/generated/npc-rewards-validation-036.json",
+    "liveFocusedChecks": 235
+  },
+  "onlineRecoveryFollowup": {
+    "logic": "passed locally",
+    "oldSaveUpgrade": "passed locally0.1.30 SW/JSON",
+    "newHealerChecks": 54,
+    "originalLuaTownHealers": 9,
+    "sourceAssetBranch": "feature/source-movements-036",
+    "sourceAssetCommit": "bbea0e8",
+    "runtimeCity2Repair": "exact alias, no NPC relocation or machine art",
+    "numericBridge": "int32 integrals as integers; fractions/larger values remain floats",
+    "offlineRegression": "canonical308 redirect reproduced failure before fix; passed after fix",
+    "deployAuthorization": "Original URL authorized for current tested-candidate scope; no Git main merge/tag/version bump"
+  },
+  "travelOtherGuards": {
+    "runtimeCommit": "c5ec8a289094cbe418f9bb6a651949f6759ab858",
+    "sourceEvidence": "docs/generated/travel-guards-source-036.json",
+    "validation": "docs/generated/travel-guards-validation-036.json",
+    "checks": 179,
+    "fullLuaCases": 28,
+    "sourceUnchanged": true
+  },
+  "npcTimers": {
+    "runtimeCommit": "9f423567277aef74a12874720ae91f3c10857d9d",
+    "evidence": "docs/generated/npc-events-source-036.json",
+    "validation": "docs/generated/npc-events-validation-036.json",
+    "checks": 32,
+    "sourceUnchanged": true,
+    "queueCap": 100,
+    "perTickCap": 10
+  },
+  "npcRewards": {
+    "runtimeCommit": "5cb13fdfd8c4a93d27f3569f02c84f3a56b6e463",
+    "assetBranch": {
+      "name": "feature/source-npc-rewards-036",
+      "commit": "5697e59"
+    },
+    "validation": "docs/generated/npc-rewards-validation-036.json",
+    "checks": 235,
+    "bags": 23,
+    "rikandoOffers": 22,
+    "hughOffers": 24
+  },
+  "npcBranches": {
+    "runtimeCommit": "9580e85e3705bf241a2fd849587d30731a96017f",
+    "validation": "docs/generated/npc-branches-validation-036.json",
+    "sourceLedger": "docs/generated/npc-source-coverage-036.json",
+    "sourceScripts": 31,
+    "checks": 307,
+    "ci": 126,
+    "runId": 46982828435,
+    "deployment": "6fb46085",
+    "sourceUnchanged": true
+  },
+  "sourceOwnership": {
+    "runtimeCommit": "502afac709de8dec32323cc4495f19eeac1215c3",
+    "evidence": "docs/generated/source-ownership-036.json",
+    "validation": "docs/generated/source-ownership-validation-036.json",
+    "checks": 91,
+    "championConversions": 9,
+    "ci": 129,
+    "runId": 47004935229,
+    "deployment": "2f0c182a",
+    "legacyUntaggedSavesUnchanged": true
+  },
+  "latestCloudHandoff": "docs/CODEX-TO-CLOUD-036.md",
+  "reviveIsolation": {
+    "sha": "9af2062ae5fe768085ffdccdc813190e8df13031",
+    "ci": 131,
+    "runId": 47007888688,
+    "url": "https://bbtk-web.pages.dev/",
+    "deployment": "47829d4e",
+    "proof": "docs/generated/revive-cooldowns-validation-036.json"
+  }
+}

@@ -1,7 +1,9 @@
-const fs=require('fs'),path=require('path'),http=require('http'),assert=require('assert'),{createHash}=require('crypto'),{chromium}=require('playwright');
+const fs=require('fs'),path=require('path'),http=require('http'),assert=require('assert'),{createHash}=require('crypto'),{chromium}=require('./gameplay-browser.cjs');
 (async()=>{
  const dir=path.resolve(__dirname,'../dist');
  const server=http.createServer((req,res)=>{
+  // Cloudflare Pages redirects index.html to /. Keep this real-host behavior in QA.
+  if(new URL(req.url,'http://localhost').pathname==='/index.html'){res.writeHead(308,{Location:'/'});res.end();return;}
   const file=path.resolve(dir,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));
   if(file!==dir&&!file.startsWith(dir+path.sep)){res.writeHead(403);res.end();return;}
   const target=file===dir?path.join(dir,'index.html'):file;
@@ -36,9 +38,10 @@ const fs=require('fs'),path=require('path'),http=require('http'),assert=require(
   await page.setViewportSize({width:1280,height:720});
   console.log('PASS first-load owner artwork, preload, full viewport, contain portrait/landscape, no baked or UI progress bar, removal after ready');
   await page.locator('#menuButton').click();await page.locator('[data-tab=settings]').click();await page.locator('#offlineButton').click();await page.waitForFunction(()=>document.getElementById('offlineStatus').textContent.startsWith('Đã sẵn sàng'),null,{timeout:30000});
+  await page.evaluate(()=>checkGameUpdate());assert((await page.locator('#updateStatus').textContent()).includes('v'+require('../package.json').version),'Update status must use the current app version');
   assert(await page.evaluate(async name=>{const response=await caches.match('./'+name);return !!response&&response.ok&&(await response.arrayBuffer()).byteLength===352656;},splashName),'Loading artwork missing from offline cache');
   await page.evaluate(()=>{world.coins=37;save();});await context.setOffline(true);await page.reload();await page.waitForFunction(()=>document.body.dataset.ready==='true');assert.equal(await page.evaluate(()=>world.coins),37);assert.equal(await page.locator('#skills .skill').count(),6);assert.equal(errors.length,0,errors.join('\n'));assert.equal(await page.locator('#loading').count(),0);
-  const nativeOffline=await page.evaluate(async()=>{const cached=(await caches.keys()).length,entry=D.nativeWorld.items[10129],im=worldNativeSheet('items','10129',entry,0);await im.decode();const a=worldNativeCell('items','10129',entry,BBTKNativeWorld.rect(entry.meta,0)).toDataURL(),b=worldNativeCell('items','10129',entry,BBTKNativeWorld.rect(entry.meta,1)).toDataURL();return {items:Object.keys(D.nativeWorld.items).length,cached,changed:a!==b};});assert.equal(nativeOffline.items,262);assert(nativeOffline.cached>0&&nativeOffline.changed,'Native animation failed after offline reload');
+  const nativeOffline=await page.evaluate(async()=>{const cached=(await caches.keys()).length,entry=D.nativeWorld.items[10129],im=worldNativeSheet('items','10129',entry,0);await im.decode();const a=worldNativeCell('items','10129',entry,BBTKNativeWorld.rect(entry.meta,0)).toDataURL(),b=worldNativeCell('items','10129',entry,BBTKNativeWorld.rect(entry.meta,1)).toDataURL();return {items:Object.keys(D.nativeWorld.items).length,cached,changed:a!==b};});assert.equal(nativeOffline.items,278);assert(nativeOffline.cached>0&&nativeOffline.changed,'Native animation failed after offline reload');
   // Missing art must not prevent the game from loading; retain legible fallback.
   const fallbackContext=await browser.newContext({viewport:{width:390,height:844}}),fallback=await fallbackContext.newPage();
   let fallbackRelease;const fallbackGate=new Promise(resolve=>fallbackRelease=resolve);

@@ -47,7 +47,6 @@
  const actionPose=W.prototype.beginActorAction;W.prototype.beginActorAction=function(caster,move,duration,target){this.applySourcePoseRule(move,caster);return actionPose.call(this,caster,move,duration,target);};
  const passive=W.prototype.passiveStats;W.prototype.passiveStats=function(){const p=passive.call(this),bonus=this.sourceBuffValue?.('passiveChance')||0;return bonus?{...p,damage:Math.min(.18,p.damage*1.5),guard:Math.min(.225,p.guard*1.5),pressure:Math.min(.225,p.pressure*1.5)}:p;};
  W.prototype.sourceActorInvisible=function(actor){return actor===this.pet&&this.sourceBuffValue('invisible')>0||(this._sourceInvisible?.get(actor)||0)>this.clock;};
- const applyArea=W.prototype.applySourceStatusArea;W.prototype.applySourceStatusArea=function(move,primary){const result=applyArea.call(this,move,primary),s=spec(move);if(result&&s?.statusEffect)for(const actor of this.wild){const state=this.actorStatuses(actor)[s.statusOnly];if(state&&state.remaining>0&&B.sourceAreaCells(move,this.pet,primary)?.some(p=>p.x===actor.x&&p.y===actor.y&&p.z===actor.z)){state.sourceFx=s.statusEffect;this._sourceStatusOrigins=this._sourceStatusOrigins||new WeakMap();this._sourceStatusOrigins.set(state,this.pet);this.sequenceEffect(s.statusEffect,actor);}}return result;};
  // Retain the original one-companion adaptation for Healarea: heal once, never once per nearby NPC.
 
  W.prototype.executeSourcePlan=function(move,caster,target,plan){
@@ -86,7 +85,7 @@
   }
   if(s.special==='charm'){if(own)this.setSourceBuffs({supportSeconds:10,supportBuffs:this.random()<.5?{attack:.30}:{defense:.30},caster:149,supportRepeat:true});this.sequenceEffect(149,caster);return true;}
   if(s.special==='mirror'){this._sourceMirrors=this._sourceMirrors||new Map();this._sourceMirrors.set(caster,{context:this.sourceContext(caster),until:this.clock+6000});this.sequenceEffect(126,caster);return true;}
-  if(s.special==='selfdestruction'){this.executeSourcePlan(move,caster,target,{area:s.area,sourceElement:'normal'});const exceptional=['mew','mewtwo','celebi'].includes(norm(this.sourceCasterName(caster)));if(own){this.team[this.active].hp=Math.max(0,this.team[this.active].hp-(exceptional?100/3:100));if(!this.team[this.active].hp){this.summoned=false;this.cancelTarget();}}else this.damage(caster,(caster.maxHp||caster.hp)/(exceptional?3:1),'normal');return true;}
+  if(s.special==='selfdestruction'){this.executeSourcePlan(move,caster,target,{area:s.area,sourceElement:'normal'});const exceptional=['mew','mewtwo','celebi'].includes(norm(this.sourceCasterName(caster)));if(own){this.team[this.active].hp=Math.max(0,this.team[this.active].hp-(exceptional?100/3:100));if(!this.team[this.active].hp){this.summoned=false;this.cancelTarget();}}else (this.damageHealthCost||this.damage).call(this,caster,(caster.maxHp||caster.hp)/(exceptional?3:1),'normal');return true;}
   if(s.special==='wall')return this.sourceWalls(move,caster,target);
   if(s.special==='clones')return this.sourceClones(move,caster,target);
   if(s.special==='metronome'){this.sequenceEffect(192,caster);const branch=roll(this,14);return this.sourceJob(caster,200,()=>this.sourceMetronome(move,caster,target,branch),target);}

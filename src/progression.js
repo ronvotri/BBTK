@@ -14,34 +14,35 @@
   if(index===this.active){this.transform=null;this._combatBanks=undefined;this.cooldowns=this.combatBank();this.cancelTarget();this.placePet();this.nativeEffect(32,this.pet);}
   this.message(before+' đã tiến hóa thành '+this.catalog[member.key].name+'!');return true;
  };
- W.prototype.boostMember=function(index=this.active){const member=this.team[index];if(!member||this.gymBattle||this.travelState?.()||this.storageValue(50005)!==5){this.message('Hoàn thành nghiên cứu của Eltie trước khi dùng máy Boost.');return false;}if((member.boost||0)>=50||this.itemCount(2361)<1){this.message('Cần Boost Stone; mức Boost tối đa là 50.');return false;}this.removeItem(2361,1);member.boost=(member.boost||0)+1;this.nativeEffect(29,this.player);this.message(this.catalog[member.key].name+' · Boost +'+member.boost);return true;};
+ W.prototype.boostMember=function(index=this.active){const member=this.team[index];if(!member||this.gymBattle||this.travelState?.()||this.storageValue(50005)!==5){this.message('Hoàn thành nghiên cứu của Eltie trước khi dùng máy Boost.');return false;}if((member.boost||0)>=50||this.itemCount(2361)<1){this.message('Cần Boost Stone; mức Boost tối đa là 50.');return false;}if(!this.removeItem(2361,1))return false;member.boost=(member.boost||0)+1;this.nativeEffect(29,this.player);this.message(this.catalog[member.key].name+' · Boost +'+member.boost);return true;};
  const use=W.prototype.useBagItem;
  W.prototype.useBagItem=function(id,index=this.active){
   id=Number(id);const member=this.team[index],item=this.data.itemCatalog?.[id];if(!member||this.itemCount(id)<1)return false;
   if(item?.kind==='currency'){const rate=({2148:.01,2152:1,2160:100})[id],stock=this.itemCount(id),count=Math.min(stock,Math.floor((999999-this.coins)/rate));if(!rate||count<1)return false;const cents=Math.round(count*rate*100)+(this.storyState().walletCents||0);this.removeItem(id,count);this.coins+=Math.floor(cents/100);this.storyState().walletCents=cents%100;this.message('Đã đổi tiền vào ví.');return true;}
   if(item?.kind==='evolution')return this.evolveMember(id,index);
   if(item?.kind==='medicine'){
-   if(this.gymBattle)return false;const statuses=member.statuses||{};if(!Object.keys(statuses).length){this.message('Pokémon không có trạng thái bất lợi.');return false;}this.removeItem(id,1);this.clearMemberStatuses(member);this.nativeEffect(25,index===this.active?this.pet:this.player);this.message('Đã chữa trạng thái cho '+this.catalog[member.key].name+'.');return true;
+   if(this.gymBattle)return false;const statuses=member.statuses||{};if(!Object.keys(statuses).length){this.message('Pokémon không có trạng thái bất lợi.');return false;}this.removeItem(id,1);this.clearMemberStatuses(member);this.nativeEffect(25,index===this.active&&this.summoned&&member.hp>0?this.pet:this.player);this.message('Đã chữa trạng thái cho '+this.catalog[member.key].name+'.');return true;
   }
   if(item?.kind==='revive'){
-   if(this.gymBattle||member.hp>0){this.message('Revive dùng cho Pokémon đã xỉu, ngoài trận gym.');return false;}this.removeItem(id,1);member.hp=100;member.recharge={};this.clearMemberStatuses(member);if(index===this.active){this._combatBanks=undefined;this.cooldowns=this.combatBank();this.nativeEffect(25,this.pet);}this.message('Đã hồi sinh '+this.catalog[member.key].name+'.');return true;
+   if(this.gymBattle||member.hp>0){this.message('Revive dùng cho Pokémon đã xỉu, ngoài trận gym.');return false;}this.removeItem(id,1);member.hp=100;this.resetMemberCooldowns(index);this.clearMemberStatuses(member);this.nativeEffect(25,this.player);this.message('Đã hồi sinh '+this.catalog[member.key].name+'.');return true;
   }
   if(item?.kind==='candy'){
    if(this.gymBattle||member.level>=100||member.hp<=0)return false;this.removeItem(id,1);member.level++;member.xp=0;this.nativeEffect(27,this.player);this.message(this.catalog[member.key].name+' lên cấp '+member.level+'!');return true;
   }
-  if(item?.kind==='bag'){this.storyState().bagCapacity=Math.max(this.storyState().bagCapacity||30,item.capacity||30);this.message('Đã trang bị '+item.name+'.');return true;}
+  if(item?.kind==='bag')return this.equipBag(id);
   if(item?.kind==='rope'){this.ropeArmed=true;this.message('Chọn điểm dây thừng ở cửa hang.');return true;}
   if(item?.kind==='bike')return this.toggleBike?.()||false;
   if(item?.kind==='rod'){this.fishingRod=id;this.message('Chọn ô nước để câu bằng '+item.name+'.');return true;}
-  if(item?.kind==='box'){
-   if(this.gymBattle)return false;const boxes=this.storyState().proBoxes||(this.storyState().proBoxes=[]),type=boxes[0]||'normal',list=(this.data.content.boxPools[type]||[]).filter(k=>this.catalog[k]);if(!list.length)return false;const chosen=list[Math.min(list.length-1,Math.floor(this.random()*list.length))];this.removeItem(id,1);if(boxes.length)boxes.shift();this.givePokemon(chosen,30);this.nativeEffect(27,this.player);return true;
-  }
   if(item?.kind==='boost'){this.message('Dùng Boost Stone tại máy Boost sau nhiệm vụ Eltie.');return false;}
   if(index!==this.active&&item?.kind==='potion'){
    this.itemsState();if(this.gymBattle||member.hp<=0||member.hp>=100||this.potionReadyAt>this.clock)return false;this.removeItem(id,1);member.hp=Math.min(100,member.hp+item.heal);this.potionReadyAt=this.clock+8000;this.message(item.name+' · '+this.catalog[member.key].name+' HP '+Math.ceil(member.hp)+'%.');return true;
   }
   if(item?.kind==='potion'&&member.hp<=0){this.message('Pokémon đã xỉu. Hãy dùng Revive hoặc đến nơi hồi phục.');return false;}
-  return use.call(this,id);
+  const ok=use.call(this,id);
+  // Source potion.lua emits native magic 23 at the real receiving creature.
+  // Reserve-member healing is an offline adapter; never emit FX at a different pet.
+  if(ok&&item?.kind==='potion')this.nativeEffect(23,this.pet);
+  return ok;
  };
  const save=W.prototype.save;
  W.prototype.save=function(){const state=save.call(this);for(let i=0;i<state.team.length;i++)Object.assign(state.team[i],{boost:cap(Number(this.team[i].boost)||0,0,50),nickname:String(this.team[i].nickname||'').slice(0,32),gender:this.team[i].gender||'none',locked:!!this.team[i].locked,statuses:JSON.parse(JSON.stringify(this.team[i].statuses||{})),ballStyle:Number(this.team[i].ballStyle)||0,moveNames:this.team[i].moveNames||{},lockUntil:this.team[i].lockUntil||0});return state;};

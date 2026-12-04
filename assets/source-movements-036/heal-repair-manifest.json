@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "kind": "EXPLICIT_OFFLINE_SOURCE_BUG_REPAIR",
+  "source": {
+    "data/npc/scripts/heal.lua": {
+      "bytes": 8945,
+      "sha256": "6258228f8d715c8e5021310fd716d8fa930dce19d8e5b20be26f4f95fa7ab051"
+    },
+    "data/world/spawn.xml": {
+      "bytes": 378045,
+      "sha256": "b5160566d78c2289b582bb18f0ff27e8a1801a94713fffe49a60272670917d37"
+    },
+    "data/world/poke.otbm": {
+      "bytes": 11126956,
+      "sha256": "dbb51b8fd94ee19023af3ab997d7fe6e369eef158f226c3c476d5cd1c8ccd25c"
+    },
+    "data/npc/Nurse.xml": {
+      "bytes": 225,
+      "sha256": "8126402443d9b741799e5ff587c5c4d123116b34142596ee731251f66a7a407e"
+    }
+  },
+  "payload": {
+    "file": "heal-repair.json",
+    "bytes": 166,
+    "sha256": "add1fca9b3185213acff12f20e3e8d5d318d24b1f584ab0a2e507631899fd176"
+  },
+  "evidence": {
+    "sourceTableKeyEqualsTownTemple": true,
+    "machineImmediatelyWestOfActualHealer": true,
+    "uniqueSourceHealNpcAtMachine": true,
+    "sourceNpcDefinition": "data/npc/Nurse.xml"
+  },
+  "limits": [
+    "Only the exact original Nurse Joy/script/actual position is aliased to the existing source Town4 row.",
+    "No nearest-town inference, changed NPC placement, new town or fabricated machine sprite.",
+    "Unmapped Coliseum healer has no registered source town and remains unmatched."
+  ],
+  "sourceUnchanged": true
+}

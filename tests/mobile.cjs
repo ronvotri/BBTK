@@ -1,4 +1,4 @@
-const {chromium}=require('playwright');
+const {chromium}=require('./gameplay-browser.cjs');
 const path=require('path'),fs=require('fs'),assert=require('assert'),{pathToFileURL}=require('url');
 const OUT=path.resolve(__dirname,'../dist'),REPORTS=path.resolve(__dirname,'../test-results');fs.mkdirSync(REPORTS,{recursive:true});
 (async()=>{

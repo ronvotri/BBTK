@@ -1,0 +1,264 @@
+{
+  "schema": 1,
+  "source": {
+    "path": "data/world/poke.otbm",
+    "sha256": "dbb51b8fd94ee19023af3ab997d7fe6e369eef158f226c3c476d5cd1c8ccd25c",
+    "bytes": 11126956
+  },
+  "payload": {
+    "file": "places.json",
+    "bytes": 1931,
+    "sha256": "f2d9f6818659a4ee17a19c81b9f37c9b13b10ee6d485ad6a36ec561634bcb37d"
+  },
+  "townNodes": [
+    {
+      "id": 1,
+      "rawHex": "0d010000000a00466972737420546f776eee03f60307"
+    },
+    {
+      "id": 2,
+      "rawHex": "0d020000000d00546861702058696e6820446570f003b00304"
+    },
+    {
+      "id": 3,
+      "rawHex": "0d03000000060043697479203139049d0303"
+    },
+    {
+      "id": 4,
+      "rawHex": "0d040000000600436974792032a7042b0307"
+    },
+    {
+      "id": 5,
+      "rawHex": "0d050000000600436974792033d203200307"
+    },
+    {
+      "id": 6,
+      "rawHex": "0d060000001100546869207472616e206c696e6820686f6e6f04ce0207"
+    },
+    {
+      "id": 7,
+      "rawHex": "0d070000000600436974792034bb04900205"
+    },
+    {
+      "id": 8,
+      "rawHex": "0d0800000007004d742e4d6f6f6e34056c0307"
+    },
+    {
+      "id": 9,
+      "rawHex": "0d0900000010005468616e682070686f20646f206e61744705e90207"
+    }
+  ],
+  "teleportSourceFiles": {
+    "data/talkactions/talkactions.xml": {
+      "sha256": "9937ffb45a002ac0d6a48b39fa062d2d6de231406b0ecd109720a83810bcf614",
+      "bytes": 5973
+    },
+    "data/talkactions/scripts/teleport.lua": {
+      "sha256": "fb273fb4a0fd5b5dcda4861ba274e23e29d39349bbbdf02719fd12c493785afc",
+      "bytes": 1621
+    },
+    "data/talkactions/scripts/teleporttown.lua": {
+      "sha256": "4cd922b4d3b3bb4dd5706f05bb30e1ab1dff2389d98290cef4336c80a7a0a96c",
+      "bytes": 1372
+    },
+    "data/talkactions/scripts/add.lua": {
+      "sha256": "5b2dba705114a69e7dec0107eba50b62893db4039ac970a8e793725e97fd0125",
+      "bytes": 1710
+    },
+    "data/npc/scripts/roa.lua": {
+      "sha256": "60a0d5e6e4eaeb8f6c0842f8bf5dfea0d96ad9b9c8207c8a1ed040768387362b",
+      "bytes": 1435
+    }
+  },
+  "teleport": {
+    "command": "!tp",
+    "townAliases": [
+      "city 1",
+      "city 2",
+      "city 3",
+      "city 4",
+      "mt.moon",
+      "first town",
+      "thi tran linh hon",
+      "thanh pho do nat"
+    ],
+    "townIds": [
+      3,
+      4,
+      5,
+      7,
+      8,
+      1,
+      6,
+      9
+    ],
+    "resolver": "getTownTemplePosition(getTownId(param))",
+    "townCommand": "/town",
+    "boatAnchors": [
+      {
+        "townId": 3,
+        "sourceName": "city 1",
+        "pos": [
+          1072,
+          946,
+          5
+        ]
+      },
+      {
+        "townId": 4,
+        "sourceName": "city 2",
+        "pos": [
+          1142,
+          824,
+          7
+        ]
+      },
+      {
+        "townId": 5,
+        "sourceName": "city 3",
+        "pos": [
+          965,
+          827,
+          7
+        ]
+      },
+      {
+        "townId": 7,
+        "sourceName": "city 4",
+        "pos": [
+          1195,
+          637,
+          7
+        ]
+      },
+      {
+        "townId": 6,
+        "sourceName": "soul town",
+        "pos": [
+          1141,
+          744,
+          7
+        ]
+      }
+    ],
+    "gtoRegions": [
+      {
+        "id": "bike",
+        "sourceName": "bike",
+        "name": "Khu xe đạp",
+        "pos": [
+          847,
+          173,
+          13
+        ]
+      },
+      {
+        "id": "valley",
+        "sourceName": "valley",
+        "name": "Thung lũng",
+        "pos": [
+          936,
+          587,
+          3
+        ]
+      },
+      {
+        "id": "saffari",
+        "sourceName": "saffari",
+        "name": "Khu Safari",
+        "pos": [
+          976,
+          769,
+          7
+        ]
+      },
+      {
+        "id": "flying",
+        "sourceName": "flying",
+        "name": "Khu hệ Bay",
+        "pos": [
+          1249,
+          1057,
+          7
+        ]
+      },
+      {
+        "id": "electric",
+        "sourceName": "electric",
+        "name": "Khu hệ Điện",
+        "pos": [
+          910,
+          1105,
+          1
+        ]
+      },
+      {
+        "id": "poison",
+        "sourceName": "poison",
+        "name": "Khu hệ Độc",
+        "pos": [
+          1167,
+          968,
+          7
+        ]
+      },
+      {
+        "id": "ice",
+        "sourceName": "ice",
+        "name": "Khu hệ Băng",
+        "pos": [
+          983,
+          1229,
+          7
+        ]
+      },
+      {
+        "id": "fossil",
+        "sourceName": "fossil",
+        "name": "Khu hóa thạch",
+        "pos": [
+          1424,
+          673,
+          5
+        ]
+      },
+      {
+        "id": "water",
+        "sourceName": "water",
+        "name": "Khu hệ Nước",
+        "pos": [
+          1224,
+          767,
+          7
+        ]
+      },
+      {
+        "id": "grass",
+        "sourceName": "grass",
+        "name": "Khu hệ Cỏ",
+        "pos": [
+          1127,
+          1101,
+          7
+        ]
+      },
+      {
+        "id": "rock",
+        "sourceName": "rock",
+        "name": "Khu hệ Đá",
+        "pos": [
+          1380,
+          869,
+          3
+        ]
+      }
+    ]
+  },
+  "sourceUnchanged": true,
+  "limits": [
+    "Town positions are actual temple anchors; boat landing anchors provide alternate verified floors. No city boundaries inferred.",
+    "Source !tp and /town resolve these OTBM names, not Pallet/Cerulean aliases. Generic City1-4 stay generic.",
+    "Original /gto region names are translated descriptive labels, not canonical city aliases. No command/teleport feature is added.",
+    "Labels must respect floor, exploration and viewport."
+  ]
+}

@@ -150,3 +150,12 @@ Fengari Web 0.1.4, MIT license, https://github.com/fengari-lua/fengari-web. Brow
 ## Native appearance restoration
 
 Original BBTK DAT/SPR outfit bases and color masks remain credited to the source game. Native shader channel semantics come from the owner's OTClient outfit_default_fragment.frag. The 19×7 outfit palette is adapted from OTClient Outfit::getColor, Copyright (c) 2010-2020 OTClient, MIT: https://github.com/edubart/otclient/blob/master/src/client/outfit.cpp. Full notice is in vendor/otclient/LICENSE and the offline bundle's OTCLIENT-LICENSE.txt. This restores existing art; no addon frames are generated.
+
+
+Native lighting metadata: original BBTK DAT attribute values, decoded using the compatible 7.80–8.54 OTClient attribute mapping; local-light palette, radius and falloff helpers adapted from OTClient ThingType, LightView and Color, Copyright (c) 2010-2020 OTClient, MIT. https://github.com/edubart/otclient ; full notice in vendor/otclient/LICENSE and the offline bundle. These helpers do not activate lighting or reproduce the custom server clock.
+
+
+Shader preview: exact owner-supplied OTClient/data/shaders map/outfit default and Rainbow GLSL pairs and OTClient/data/images/shaders/rainbow.png are restored from the original reference archive. WebGL2 syntax translation and preview uniform bindings are offline compatibility adapters, not evidence of original client shader registration. Other four decorative PNGs remain reference-only; no invented unlocks.
+
+
+Pokemon canonical Kanto height/weight facts: PokeAPI pokemon.csv (https://github.com/PokeAPI/pokeapi/blob/master/data/v2/csv/pokemon.csv), snapshotted with SHA256 in assets/pokemon-sizes.json. Official Dragonite height cross-check: https://ph.portal-pokemon.com/pokedex/0149/. Pokemon names/art remain credited to their respective owners. Individual size/stat tradeoffs and a1.7m trainer reference are the project owner's offline design, not an original BBTK server mechanic.

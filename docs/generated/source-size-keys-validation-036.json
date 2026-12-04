@@ -1,0 +1,59 @@
+{
+  "date": "2026-12-04",
+  "runtimeCommit": "90828d14ee12b0e9f8d213ce4e69d6a29c9942c2",
+  "branch": "feature/quest-chest-town-return-036",
+  "mainUnmerged": "2ab650959c1e6edeb63ba98b60c2fede20f3d839",
+  "version": "0.1.35",
+  "ci": {
+    "number": 175,
+    "conclusion": "success",
+    "url": "https://github.com/ronvotri/BBTK/actions/runs/47247421484",
+    "headSha": "90828d14ee12b0e9f8d213ce4e69d6a29c9942c2"
+  },
+  "local": {
+    "npmTest": "PASS",
+    "browserSuites": 60,
+    "browserResult": "PASS",
+    "frozenLogs": [
+      "owner-frozen-logic.log",
+      "owner-frozen-browser.log"
+    ],
+    "realTimeSmoke": {
+      "milliseconds": 180005,
+      "frames": 28285,
+      "moves": 18,
+      "casts": 4,
+      "regions": 3,
+      "samples": 36,
+      "reload": true,
+      "scope": "candidate before final text/key-alias fixes; QA relocation fixtures, not 30-minute or physical-phone certification"
+    }
+  },
+  "publication": {
+    "url": "https://bbtk-web.pages.dev/",
+    "deployment": "c7fb3711",
+    "deploymentUrl": "https://c7fb3711.bbtk-web.pages.dev/",
+    "verifiedPublicFileHashes": 23,
+    "actualHostChecks": [
+      "pokemon-size",
+      "bag-map",
+      "keyboard-gm",
+      "movement-dex"
+    ],
+    "result": "PASS",
+    "privateSaveUploaded": false
+  },
+  "sourcePixelReference": {
+    "trainer": 32,
+    "dragonite": 61,
+    "dragonair": 47,
+    "dratini": 22,
+    "direction": "south neutral"
+  },
+  "individualSizeRange": [
+    0.9,
+    1.1
+  ],
+  "physicalPhoneTested": false,
+  "fullOriginalParityCertified": false
+}

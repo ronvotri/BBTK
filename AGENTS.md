@@ -7,12 +7,13 @@
 - Run `npm test` for logic changes. Run mobile browser checks for touch/layout changes; distinguish emulation from physical-phone verification.
 - Preserve asset credits. Do not add credentials, original user databases, saves or private signing material.
 - Use headless browser testing; do not control the user's mouse/keyboard or foreground apps.
+- For quest, NPC dialogue or journey-journal work, read [the quest guide](docs/QUESTS.md) before editing. It maps the current runtime and tests to relevant upstream game-development skills.
 
 - Preserve the owner's KO-first capture flow: wild Pokémon remain visibly fainted on the map and can only be caught after defeat. Never silently restore catching living Pokémon.
 - Default trainer walks without a mount; use the original default trainer art rather than outfit 128 (Arcanine rider).
 - Upper floors show loaded lower floors with a light gray tint; avoid restoring a solid black backdrop outside the current room.
 - Keep six translucent circular quick-item slots separate from six combat skills; use the same real bag counts and persist assignments in save v1.
-- Living and fainted Pokémon share the same ground shadow. Preserve integer output tile pixels and snapped camera projection on mobile.
+- Owner correction2026-12-04: living Pokemon have ground shadows; fainted Pokemon have none. Keep the selected pale-red target ring for manual capture. Preserve integer output tile pixels and snapped camera projection on mobile.
 - Minimap opens the local full terrain map. Fullscreen is an explicit Settings action; never force it at startup or reload mid-combat for updates.
 - Bag, party and owned-Pokémon information are independent windows. Keep compact icon shortcuts and icon-only square skills; do not restore the permanent four-action button block.
 - Capture UI requires an assigned ball slot and an explicit manual tap on a fainted Pokémon or the Throw button (selected KO first, otherwise nearest visible eligible KO). Never auto-throw. One ball type is active at a time; repeated manual throws keep it active until empty/cancelled or a different mode is selected. Preserve original success/failure animations and reject living targets without consuming balls or starting combat.
@@ -22,7 +23,7 @@
 - Preserve eight-direction movement/pathfinding, corner collision guards, diagonal speed normalization and continuous movement interpolation.
 
 - Current move budget: at most six active plus four passive, ten total. Extra original moves are reference data, never hidden passive bonuses. Keep the sixth quick slot and migrate old five-slot saves without losing assignments.
-- Walking pace is 250 ms per cardinal tile, diagonal multiplied by sqrt(2); do not restore the fast 145 ms pace.
+- Owner update2026-12-04 supersedes the old pace: walking is375 ms per cardinal tile (two thirds of the former250ms speed), diagonal multiplied by sqrt(2); do not restore the fast145ms pace. Pokemon traversal uses canonical Pokedex Speed relative to60 at the human pace, times individual size speed factor.
 - Full map opens closer at the player,60% terrain opacity, revealing only explored per-floor areas persisted in save1, with rounded transparent terrain, floating controls and gameplay HUD hidden while open. Bag uses independent category tabs, an item grid and selected details; no aggregate Pokéball count in its header. Hide evolution triggers/stones from the bag grid; eligible owned-info actions perform evolution with real item/level gates.
 
 - Current UI uses neutral white/gray surfaces and dark text; keep semantic HP/status colors. Never restore the dark blue theme without an owner request.
@@ -58,11 +59,27 @@
 
 - Owner target-lock requirement: Other tap/7/hold-menu, valid point or environmental order and Blink must not erase the existing valid combat/capture target. Stop auto and pending combat independently; field hold supersedes movement/attack until intentional cast/retarget/auto, preserve invalid-target/floor/KO/travel/explicit cancel guards. Do not auto-reselect a different target merely to hide this bug.
 
-- Character information is an icon in the upper shortcuts. Wardrobe and rope belong to the character window as icons. Owner correction: Pokébag upgrade items return to the bag, showing capacity/equip; preserve their real inventory and existing saves.
+- Character information is an icon in the upper shortcuts. Wardrobe and rope belong to the character window as icons. Owner correction: unworn Pokébags remain in the bag. The worn bag is a character equipment slot; equip consumes exactly one inventory copy and replacement does not return the old one. Preserve other items and migrate legacy worn/inventory duplication only once.
 - Map recovery/shop shortcuts find the nearest reachable service using real collision and stairs, with manual cancellation. Mark lower floors sell items; upper floors host Heather (original look160, buy pkm.lua) buying Pokémon from the player, never selling Magikarp/Eevee. Require explicit confirmation, quoted-price agreement, identity/proximity/lock/wallet checks and retain at least one party member. New source-map overlays stay web-local and must not alter original game files.
 
-- Preserve source wild level ranges/respawn RNG, quote-aware mspawn peace-list parsing and first-tick passive classification. Source catch uses discrete ball.lua rolls/exclusions, retaining the documented active-companion level adapter and offline combat budgets. Keep source179-cell block additions and four verified original gym badges; do not invent eight.
+- Preserve source wild level ranges/respawn RNG, quote-aware mspawn peace-list parsing and first-tick passive classification. Source catch uses discrete ball.lua rolls/exclusions, retaining the documented active-companion level adapter and offline combat budgets. Keep source179-cell block additions. The available local revision currently verifies four Gym reward/state pairs; the owner reports a fuller server set. Audit actual reward/NPC registrations instead of treating the fixed Web count as complete history; do not invent unverified badges.
 
 - Owner correction: selected target is a flattened ground ellipse under the Pokémon, thin pale-red translucent outline (17×6 world radius, 1px world stroke), not the former upright yellow circle. Draw it before the creature art.
 
 - Native wardrobe uses source XML ownership gates and four original mask channels. Do not grant quest-only outfits for free or invent addon frames; all88 wardrobe looks in this DAT have one Y pattern. Keep the large original-library/source-spells reference archives out of the browser payload/precache. Preserve original default trainer159 until an explicit outfit/sex choice.
+
+- Owner update2026-12-03: existing Poison cave chest1273,964,9/SID1748 was explicitly confirmed as Venom by screenshot. Keep the fingerprint/native-art guarded web binding and original55003 reward gates; do not edit source OTBM. Outfit132 unlocks with all current verified sourceRules.badges (four currently), preserves legacy save1 and never auto-equips. This is an owner rule, not a discovered source writer. Other23 pending outfit gates stay unchanged.
+
+- Owner update2026-12-03: character selection must preserve the existing save1 as an independent profile. Full exploration granted to the privately converted owner character must never become a global map unlock. Red SID2589 terminals are item depots, separate from Pokemon PCs; preserve range/collision, stack counts and bound-ball ownership. Private character conversion was explicitly authorized; never bundle the database, account/login fields or private character saves in Git/Web/CI artifacts. The owner authorized publishing this tested batch to the existing URL, while Git main remains unmerged.
+
+- Keep rope/evolution items out of both bag and depot item grids. Do not delete counts. Reject new deposits; legacy depot holdings need an explicit guarded recovery path so character tools/evolution remain usable after old-save import.
+
+- Owner update2026-12-04: use canonical Pokemon dimensions against a1.7m trainer, preserve art aspect/feet and logical source collision. Captured individuals retain sizeScale0.85–1.15 through PC/evolution/save1; legacy owned Pokemon default1.0. HP multiplier=sizeScale, movement speed=2-sizeScale; no damage/cooldown bonus. Dragonite Hyper Beam active/Sky Storm passive/Twister unchanged. While mounted hide combat/item dock; Fly shows up/down/landing and Surf/Ride shows dismount only. Owned skill rows open accessible details.
+
+- Owner update2026-12-04: Lick/Bite/Crunch need adjacent contact. Sleep-inducing moves occupy active slot6 with other moves shifted forward; Snorlax Rest is slot6/Sleep Talk passive. Depot removes instructional paragraphs and keeps useful grid height in landscape. Pokedex has independent scrolling landscape panes and portrait list/detail navigation.
+
+- Owner update2026-12-04: player has a ground shadow. Startup character cards preview each profile's own saved native outfit and mask colors, without mutating any character or granting wardrobe ownership.
+
+- Owner correction2026-12-04: use original native DAT/SPR Pokemon pixel dimensions as the world-art reference, scaled only by individual0.85–1.15. This supersedes Dex-metre rendering, doubling and coiled-body estimates. Preserve actual Dex numbers for information and all size/stat/save values. Fly travels3x the Pokemon's normal movement; latest owner correction hides flight shadows completely. Full-map player marker shows actual XY on every viewed floor without revealing unexplored terrain.
+
+- Latest owner range correction2026-12-04: sizeScale is0.90–1.10, with corresponding ±10% HP/speed. Generate900..1100/1000; clamp valid legacy0.85–1.15 individuals to the new boundaries without rerolling. This supersedes earlier ±15% entries.

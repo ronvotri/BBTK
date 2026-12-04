@@ -1,5 +1,46 @@
 # Bửu Bối Thần Kỳ — Web offline 0.1.35
 
+Current tested web candidate: **90828d1 / CI175 PASS / Production c7fb3711** at [the existing URL](https://bbtk-web.pages.dev/). World Pokemon sizes now match original DAT/SPR pixel heights, with persistent90–110% individuals and corresponding HP/speed. Fly is3x normal Pokemon movement; flight/KO shadows are hidden. Player map marker appears on every viewed floor without revealing fog. Configurable F-key/item/context controls and explicitly private-save-only GM are included. Local `npm test`, all60 browser suites, exact-head CI,23 public hashes and four actual-host focused checks PASS. [Scope and proof](docs/SOURCE-SIZE-KEYS-036.md), [fresh quest/source audit](docs/QUEST-SOURCE-RECHECK-036.md), [Vietnamese Cloud prompt](docs/CLOUD-PARALLEL-036.md). **Main remains unmerged at0.1.35.** Full original parity and physical phones remain unverified.
+
+Older checkpoint notes below retain their publication state at that time.
+
+Previous owner-authorized web candidate: **9d0aba0 / CI160 PASS / Production00ec0692** at [the existing URL](https://bbtk-web.pages.dev/). Character equipment now uses four equal52x52 icons and a real Pokebag slot: equip consumes one inventory bag, replacement discards the old bag and legacy saves migrate once. Rope/evolution cards are hidden from both bag/depot, with guarded recovery for old depot holdings. Local/full CI and actual-host portrait/landscape equipment plus Mark/Heather checks passed;23 public hashes match. [Validation and remaining scope](docs/HANDOFF.md). Seven-tier bag rebalance remains deferred to Cloud. **Git main stays unmerged at0.1.35.** Older checkpoint notes below describe their publication state at that time.
+
+Owner-confirmed continuation restores Venom on the existing Poison cave chest1273,964,9, retaining original reward/home/save guards. Outfit132 now unlocks with all current verified Gym badges under the owner's new rule. Wedding/other gendered wardrobe labels follow the selected female/male preview. [Scope, route proof and remaining quest leads](docs/OWNER-QUEST-RESTORATION-036.md). Final tests/CI are checked on PR15; no merge/deploy.
+
+Source research distinguishes18 clan-named locked outfit pairs from6 other costumes; Bill's17 elemental promotions do not establish their unlock chain. Public same-name Venom scripts differ from BBTK. [Evidence and chest recheck](docs/CLAN-CHEST-RESEARCH-036.md). No gameplay grant, map placement or deployment added.
+
+Local-only QA on PR15 covers the whole ship chest round trip through51 blocking Pokemon, Athena's six battles and Mark/bag/Heather with save1 import/reload. Route/commerce checkpoint4de0251 passed CI146; the ship extension passes final local npm test and the full browser suite. Check PR15 for its exact-head CI. [Evidence and fixture boundaries](docs/LOCAL-GAMEPLAY-QA-036.md). **This batch is not deployed; no main merge, tag or version bump.**
+
+Latest online candidate: runtime9af2062, CI131 PASS, production47829d4e at [the old URL](https://bbtk-web.pages.dev/). Full local suites and79 actual-host Revive checks passed; [Cloud handoff](docs/CODEX-TO-CLOUD-036.md), [validation](docs/REVIVE-COOLDOWNS-036.md). Main stays0.1.35, no merge/release bump.
+
+Latest tested candidate at [the existing web URL](https://bbtk-web.pages.dev/): runtime502afac/CI129. Source-earned Master Ball ownership now survives capture, PC and save1; marked Pokémon cannot be sold, while old untagged saves remain unchanged. Full local suites and91 actual-host focused checks passed; [scope and evidence](docs/SOURCE-OWNERSHIP-036.md). No main merge or release bump.
+
+Latest tested candidate at [the existing web URL](https://bbtk-web.pages.dev/): runtime9580e85, CI126, full local suites and307 actual-host NPC checks passed. Source mastery/locks/coin/nickname,20 furniture offers and9 stone trades verified; [checkpoint and limits](docs/NPC-BRANCHES-036.md). Git main stays0.1.35, no merge.
+
+Candidate NPC branch completion: source mastery/lock/nickname/coin paths,20 furniture offers and9 stone buybacks; [scope, checks and genuine source limits](docs/NPC-BRANCHES-036.md). All31 source NPC scripts have an explicit coverage status. Validation is in progress on the feature branch; no main merge.
+
+Owner-authorized candidate testing now uses the existing https://bbtk-web.pages.dev/ URL. The follow-up repairs real-host offline reload and source healer registration; see [ONLINE-RECOVERY-036](docs/ONLINE-RECOVERY-036.md). Git main is not merged or version-bumped.
+
+Unreleased continuation repairs furniture animation IDs and source snow/plate/Valley/door behavior, recovery town registration, Other HM Teleport and original fishing rules. [Implementation/validation](docs/MOVEMENTS-036.md), [completion ledger and source limits](docs/RESTORATION-FINISH-036.md). Main stays0.1.35; no merge/deployment.
+
+Unreleased candidate restores Pro Box source selection/gift helpers with one-time party/PC delivery and recovers all registered action/movement Lua as a separate reference archive. [Scope and validation](docs/ITEM-ACTIONS-036.md); archive is excluded from Web.
+
+Unreleased candidate adds source Casino machines with reload-safe wagers, map-only ground/upper/basement names and a persistent minimap clock. [Casino scope](docs/CASINO-036.md), [map/clock behavior](docs/MAP-CLOCK-036.md). Main stays0.1.35; no deployment.
+
+Unreleased candidate: walking owned-Pokémon previews, original active/passive icons and unobtrusive translucent town names/shop-heal icons. Source names stay evidence-based; see [INFO-MAP-036](docs/INFO-MAP-036.md). No main merge or deployment.
+
+Local continuation for unreleased0.1.36: original OTBM Venom absence confirmed, original client shader registration recovered and validated by build,65 Kanto evolution boundaries tested. See [LOCAL-SOURCE-036](docs/LOCAL-SOURCE-036.md). Main remains0.1.35; no release/merge/deploy without owner approval.
+
+
+NPC follow-up for the same unreleased candidate fixes exact-balance Snowy styles, invalid remote transactions, Helix stale confirmations/Master Ball support and the obsolete campaign warning. Original prices and save1 retained; see [NPC-TRANSACTIONS-036](docs/NPC-TRANSACTIONS-036.md).
+
+Source reward initialization follow-up: NPC gifts use the original default level5 and retain the newly granted Pokémon’s gender without modifying the active companion; party/PC save1 preserved. See [NPC-GIFTS-036](docs/NPC-GIFTS-036.md).
+
+Unreleased candidate follow-up restores Nurse Joy’s original healing pose and source personal rolls for newly granted/captured Pokémon, with save1/PC preservation and legacy members unchanged. See [SOURCE-HELPERS-036](docs/SOURCE-HELPERS-036.md) for verified scope and local testing.
+
+Chest follow-up audits all1,812 original map containers and all7 UID quest registrations, enables inspection of7 source-empty chest/box objects and fixes Charizard Heart rewards at full inventory. See [CHESTS-036](docs/CHESTS-036.md) for positions, original rewards and unplaced source gaps.
+
 ## Bản 0.1.35 — trang phục và nguồn chiêu còn thiếu
 
 Khôi phục đủ danh mục 44 bộ nam/nữ, lớp đổi màu tóc/áo/quần/giày lưu trong save, 50 native look còn thiếu và ba chiêu Silver Wind, Bone Rush, Team Slice từ thư mục spells gốc. Giữ khóa nhiệm vụ, không thêm addon/frame giả. Lưu tư liệu đủ 61.977 sprite gốc, toàn bộ chỉ mục DAT, 283 script chiêu và 130 file nguồn gameplay/shader bổ sung để tiếp tục trên Cloud; đây không phải thực thi toàn bộ Lua máy chủ. Phạm vi và các phần còn thiếu: [RESTORATION-035](docs/RESTORATION-035.md).
@@ -320,3 +361,22 @@ Nguồn và phạm vi: [CREDITS.md](CREDITS.md), [bàn giao](docs/HANDOFF.md), [
 
 
 Native extraction checkpoint: [authentic DAT/SPR inventory and limits](docs/NATIVE-ASSETS-V1.md); item/outfit packs are loaded by 0.1.25; projectile runtime is restored for3 reviewed rules; the remaining source timelines are pending.
+
+Online test: runtime `ca0c802` / CI113 PASS is deployed at https://bbtk-web.pages.dev/ (Production8986fb96). Real-host save/offline reload and23 asset hashes passed. See `docs/ONLINE-RECOVERY-036.md`; main/package remain0.1.35 with no release merge.
+
+Original travel/Other gate restoration and its source/testing boundaries: `docs/TRAVEL-GUARDS-036.md`.
+
+Latest online test: `c5ec8a2`, CI115 PASS, Productiond7e6c4fa. Original travel/Other guards passed179 focused checks (28 full-Lua oracle cases), full local/browser tests and actual-host offline/save checks. Main stays unmerged.
+
+Original NPC callback/Gym AFK restoration and offline adapter limits: `docs/NPC-EVENTS-036.md`.
+
+Latest online test: `9f42356`, CI117 PASS, Productionfc86f83b. NPC callback/Gym AFK restoration passed32 focused checks, complete local/browser tests and actual-host offline/save checks. Main remains unmerged.
+
+Source NPC reward art/service continuation: `docs/NPC-REWARDS-036.md`; original185-file registry inventory: `docs/generated/unregistered-monster-files-036.json`.
+
+Latest online test: `5cb13fd`, CI122 PASS, Production841753bd. Native Mew reward/Rikando/Hugh integration passed235 focused checks, full group/CI browser tests and real-host offline/save/mobile visual checks. Git main stays unmerged.
+
+
+Character selection preserves independent offline save1 profiles. Import JSON from the startup chooser or Settings; each character retains their own explored map, Pokemon PC and item depot. Red original depot terminals store items; nearby computers remain Pokemon PC. See [character/depot notes](docs/CHARACTERS-DEPOT-036.md).
+
+Mark uses visible item category tabs and search; Heather supports global party/PC search, price/level sorting and explicit individual sale quotes. See [commerce UI notes](docs/COMMERCE-TABS-036.md).

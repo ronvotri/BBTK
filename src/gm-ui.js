@@ -1,0 +1,12 @@
+const gmButton=document.createElement('button');gmButton.id='gmButton';gmButton.hidden=true;gmButton.textContent='GM';gmButton.setAttribute('aria-label','Mở công cụ GM');$('hudShortcuts').append(gmButton);
+const gmDialog=document.createElement('dialog');gmDialog.id='gmDialog';gmDialog.setAttribute('aria-labelledby','gmTitle');gmDialog.innerHTML='<header><h2 id="gmTitle">Công cụ GM</h2><button id="closeGM" aria-label="Đóng GM">✕</button></header><p>Chỉ dành cho nhân vật thử nghiệm này.</p><label for="gmPokemonName">Tên hoặc số Pokédex</label><input id="gmPokemonName" list="gmPokemonNames" placeholder="Dragonite hoặc 149" autocomplete="off"><datalist id="gmPokemonNames"></datalist><label for="gmPokemonLevel">Cấp Pokémon · 1–100</label><input id="gmPokemonLevel" type="number" min="1" max="100" step="1" value="50"><div class="gmActions"><button id="gmSpawnPokemon">Gọi ra bản đồ</button><button id="gmGivePokemon">Nhận vào đội / PC</button></div><p id="gmStatus" role="status"></p>';document.body.append(gmDialog);
+for(const s of D.species){const o=document.createElement('option');o.value=s.key;o.label='#'+s.id+' · '+s.name;$('gmPokemonNames').append(o);}
+function closeGM(){gmDialog.close();syncOverlayPause();}
+function openGM(){if(!world.canUseGM())return false;closeOwnedWindows();closeMobileMenu();$('gmStatus').textContent='Pokémon nhận mới có kích thước ngẫu nhiên 90–110%.';gmDialog.showModal();syncOverlayPause();return true;}
+gmButton.onclick=openGM;$('closeGM').onclick=closeGM;gmDialog.addEventListener('cancel',e=>{e.preventDefault();closeGM();});
+function runGM(mode){const result=world.gmPokemon($('gmPokemonName').value,Number($('gmPokemonLevel').value),mode);$('gmStatus').textContent=result.text;if(result.ok){save();teamSignature='';renderUI();}}
+$('gmSpawnPokemon').onclick=()=>runGM('spawn');$('gmGivePokemon').onclick=()=>runGM('give');
+document.addEventListener('keydown',e=>{if(gmDialog.open&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();closeGM();}},true);
+const pauseBeforeGM=syncOverlayPause;syncOverlayPause=function(){pauseBeforeGM();if(gmDialog.open)paused=true;if(paused){keys.clear();resetTouch();}};
+const closeBeforeGM=closeOwnedWindows;closeOwnedWindows=function(){if(gmDialog.open)closeGM();closeBeforeGM();};
+const hudBeforeGM=renderCompactHUD;renderCompactHUD=function(){hudBeforeGM();gmButton.hidden=!world.canUseGM();document.body.classList.toggle('gm-enabled',world.canUseGM());};

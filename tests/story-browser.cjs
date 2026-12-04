@@ -1,4 +1,4 @@
-const {chromium}=require('playwright'),path=require('path'),assert=require('assert'),{pathToFileURL}=require('url');
+const {chromium}=require('./gameplay-browser.cjs'),path=require('path'),assert=require('assert'),{pathToFileURL}=require('url');
 (async()=>{
  const browser=await chromium.launch({headless:true,...(process.env.BBTK_BROWSER?{executablePath:process.env.BBTK_BROWSER}:{})});
  try{
@@ -23,7 +23,7 @@ const {chromium}=require('playwright'),path=require('path'),assert=require('asse
     for(const [name,count]of Object.entries(goals))for(let i=0;i<count;i++)world.damage({name,hp:100,alive:true,x:world.player.x+1,y:world.player.y,z:world.player.z},1000);
     check(world.storageValue(50010)===stage+1,'Shiko hunt complete');await session.say('help');reply=await session.say('yes');check(reply.ok,reply.error);check(world.storageValue(50010)===stage+2,'Shiko claim');
    }}finally{Math.random=previousRandom;}
-   check(world.storageValue(50010)===8&&world.storageValue(60001)===19,'Elite Trainer completion');check(world.itemCount(8866)>0,'custom Lua loot imported');const afterReward=world.coins;await session.say('help');await session.say('yes');check(world.coins===afterReward,'no duplicate story reward');
+   check(world.storageValue(50010)===8&&world.storageValue(60001)===19,'Elite Trainer completion');check(world.storageValue(102)===1&&world.ownsOutfit(world.wardrobeEntries().find(v=>v.id===102)),'Shiko original Rapper outfit reward');check(world.itemCount(8866)>0,'custom Lua loot imported');const afterReward=world.coins;await session.say('help');await session.say('yes');check(world.coins===afterReward,'no duplicate story reward');
    return {greeting,eltieStages:5,shikoStages:8,customLoot:true,rollback:true,brockBadge:world.itemCount(13504),memory:performance.memory?.usedJSHeapSize};
   });assert.equal(errors.length,0,errors.join('\n'));console.log('PASS original Lua Eltie/Shiko chains, real loot/gates/rewards, save/rollback and Brock lineup/badge:',JSON.stringify(result));
  }finally{await browser.close();}

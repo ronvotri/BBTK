@@ -1,4 +1,4 @@
-const fs=require('fs'),path=require('path'),zlib=require('zlib'),assert=require('assert'),{chromium}=require('playwright');
+const fs=require('fs'),path=require('path'),zlib=require('zlib'),assert=require('assert'),{chromium}=require('./gameplay-browser.cjs');
 (async()=>{const browser=await chromium.launch({headless:true,...(process.env.BBTK_BROWSER?{executablePath:process.env.BBTK_BROWSER}:{})});try{
  const page=await browser.newPage(),root=path.resolve(__dirname,'../assets/native-v1'),manifest=JSON.parse(fs.readFileSync(path.join(root,'manifest.json')));let count=0,nonempty=0;
  for(const pack of Object.values(manifest.packs)){

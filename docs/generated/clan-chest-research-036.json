@@ -1,0 +1,321 @@
+{
+  "schema": 1,
+  "date": "2026-12-03",
+  "classification": {
+    "clanNamedPairs": [
+      {
+        "name": "Seavell",
+        "storages": [
+          111,
+          112
+        ],
+        "sourceIds": [
+          14,
+          15
+        ],
+        "awardRoute": "UNVERIFIED",
+        "classification": "CLAN_NAMED_PAIR_NOT_PROVEN_BBTK_TASK"
+      },
+      {
+        "name": "Naturia",
+        "storages": [
+          113,
+          114
+        ],
+        "sourceIds": [
+          16,
+          17
+        ],
+        "awardRoute": "UNVERIFIED",
+        "classification": "CLAN_NAMED_PAIR_NOT_PROVEN_BBTK_TASK"
+      },
+      {
+        "name": "Orebound",
+        "storages": [
+          115,
+          116
+        ],
+        "sourceIds": [
+          18,
+          19
+        ],
+        "awardRoute": "UNVERIFIED",
+        "classification": "CLAN_NAMED_PAIR_NOT_PROVEN_BBTK_TASK"
+      },
+      {
+        "name": "Raibolt",
+        "storages": [
+          117,
+          118
+        ],
+        "sourceIds": [
+          20,
+          21
+        ],
+        "awardRoute": "UNVERIFIED",
+        "classification": "CLAN_NAMED_PAIR_NOT_PROVEN_BBTK_TASK"
+      },
+      {
+        "name": "Psycraft",
+        "storages": [
+          119,
+          120
+        ],
+        "sourceIds": [
+          22,
+          23
+        ],
+        "awardRoute": "UNVERIFIED",
+        "classification": "CLAN_NAMED_PAIR_NOT_PROVEN_BBTK_TASK"
+      },
+      {
+        "name": "Wingeon",
+        "storages": [
+          121,
+          122
+        ],
+        "sourceIds": [
+          24,
+          25
+        ],
+        "awardRoute": "UNVERIFIED",
+        "classification": "CLAN_NAMED_PAIR_NOT_PROVEN_BBTK_TASK"
+      },
+      {
+        "name": "Malefic",
+        "storages": [
+          123,
+          124
+        ],
+        "sourceIds": [
+          26,
+          27
+        ],
+        "awardRoute": "UNVERIFIED",
+        "classification": "CLAN_NAMED_PAIR_NOT_PROVEN_BBTK_TASK"
+      },
+      {
+        "name": "Gardestrike",
+        "storages": [
+          125,
+          126
+        ],
+        "sourceIds": [
+          28,
+          29
+        ],
+        "awardRoute": "UNVERIFIED",
+        "classification": "CLAN_NAMED_PAIR_NOT_PROVEN_BBTK_TASK"
+      },
+      {
+        "name": "Volcanic",
+        "storages": [
+          127,
+          128
+        ],
+        "sourceIds": [
+          30,
+          31
+        ],
+        "awardRoute": "UNVERIFIED",
+        "classification": "CLAN_NAMED_PAIR_NOT_PROVEN_BBTK_TASK"
+      }
+    ],
+    "otherPendingStorages": [
+      110,
+      129,
+      130,
+      131,
+      132,
+      137
+    ],
+    "bill": {
+      "promotionTypes": [
+        {
+          "type": "rock",
+          "vocation": 2
+        },
+        {
+          "type": "water",
+          "vocation": 3
+        },
+        {
+          "type": "electric",
+          "vocation": 4
+        },
+        {
+          "type": "ghost",
+          "vocation": 5
+        },
+        {
+          "type": "grass",
+          "vocation": 6
+        },
+        {
+          "type": "leaf",
+          "vocation": 6
+        },
+        {
+          "type": "poison",
+          "vocation": 7
+        },
+        {
+          "type": "psychic",
+          "vocation": 8
+        },
+        {
+          "type": "fighting",
+          "vocation": 9
+        },
+        {
+          "type": "fire",
+          "vocation": 10
+        },
+        {
+          "type": "ground",
+          "vocation": 11
+        },
+        {
+          "type": "normal",
+          "vocation": 12
+        },
+        {
+          "type": "dragon",
+          "vocation": 13
+        },
+        {
+          "type": "bug",
+          "vocation": 14
+        },
+        {
+          "type": "ice",
+          "vocation": 15
+        },
+        {
+          "type": "flying",
+          "vocation": 16
+        },
+        {
+          "type": "steel",
+          "vocation": 17
+        },
+        {
+          "type": "dark",
+          "vocation": 18
+        }
+      ],
+      "distinctVocations": 17,
+      "scope": "No grant found in this actual Bill script; not proof about unavailable engine callbacks.",
+      "directOutfitOrGateGrantFound": false
+    },
+    "scope": "Names and XML gates only. External clan rank systems are not an entitlement for BBTK."
+  },
+  "sources": {
+    "data/XML/outfits.xml": {
+      "sha256": "887a760c5c2c2d0723714154b70109a5cd04efe81c18a0eb31dbd6f8881e378b",
+      "bytes": 6743
+    },
+    "data/XML/vocations.xml": {
+      "sha256": "71872a381e1d73d55c0d774fe47e22c0464feb2175d7f0d7d5d78ae491650fad",
+      "bytes": 10852
+    },
+    "data/XML/quests.xml": {
+      "sha256": "ed9f62f0ef2fc1851268cb2f33ab2e4010081925d38b9acd5d446d5632212936",
+      "bytes": 3728
+    },
+    "data/npc/scripts/bill.lua": {
+      "sha256": "6094ace2fda2bb62ca29e668fae2b697a101e05dcded97c52a5c059477ad4775",
+      "bytes": 3007
+    },
+    "data/lib/vocation.lua": {
+      "sha256": "563a8897f6f37fa81bdeed982dc9e6f6dfb6b7eade2685c6fbcc14c279c4d792",
+      "bytes": 1447
+    },
+    "data/actions/actions.xml": {
+      "sha256": "b69b9e70f36791cb3aeabb87346e78da5e82e8e4e8a74754e1240389623a6c6b",
+      "bytes": 3607
+    },
+    "data/actions/scripts/quest/venom.lua": {
+      "sha256": "0fa78c2c8f82b247bf1180d364d8e0522d39e36fdc51d610e9cf32e9adccc044",
+      "bytes": 686
+    },
+    "data/actions/scripts/quest/000.lua": {
+      "sha256": "86663311a537e054301938d7ea04985b7ebb5450d6b00b3925cdec5737d2c39b",
+      "bytes": 368
+    },
+    "data/globalevents/globalevents.xml": {
+      "sha256": "2cc03a4a758de4209dc6951e9682c4dcbc02770d2d8c42292d6aa9c0e6196449",
+      "bytes": 751
+    },
+    "data/globalevents/scripts/start.lua": {
+      "sha256": "db4bb4c7734ec92886743f5adba4d9d8866619f4d63291a6f9f7182bd4d53998",
+      "bytes": 148
+    },
+    "data/globalevents/scripts/pokeball.lua": {
+      "sha256": "9f786eb91a951204729d4fa94c2ff26a8dbda04876e8ca72c90b398c635eca54",
+      "bytes": 1364
+    }
+  },
+  "map": {
+    "sha256": "dbb51b8fd94ee19023af3ab997d7fe6e369eef158f226c3c476d5cd1c8ccd25c",
+    "itemNodesParsed": 282892,
+    "scope": "Every item node including nested, strict attribute decoding; no map export/edit.",
+    "uids": [
+      50004,
+      50013,
+      55000,
+      55001,
+      55002,
+      60003,
+      60004
+    ],
+    "aids": [
+      2020,
+      10110,
+      10110,
+      10110,
+      10110,
+      10110,
+      10110,
+      10110,
+      10110,
+      10110,
+      10110,
+      10110
+    ],
+    "searchedIds": [
+      1000,
+      3551,
+      55003
+    ],
+    "hits": []
+  },
+  "sourceArchive": {
+    "path": "forgottenserver.rar",
+    "scope": "Listed archive names only; no extraction or database read.",
+    "containsEngineOrMap": false,
+    "containsOnlyDatabase": true
+  },
+  "publicComparisons": [
+    {
+      "url": "https://github.com/amoxicilinaaa/server/blob/a820bc93e5e29cb371c9dedb256605c4c96360ef/datapack/lib/clan%20system.lua",
+      "finding": "Nine matching clan names; separate 181612..181629 outfit storage/rank system. No local BBTK grant chain proven.",
+      "adopted": false
+    },
+    {
+      "url": "https://github.com/amoxicilinaaa/server/blob/a820bc93e5e29cb371c9dedb256605c4c96360ef/data/actions/scripts/quest/venom.lua",
+      "finding": "UID3551, stones/coins/box and8000XP; does not match BBTK UID55003/30x2160/20000XP/home teleport.",
+      "adopted": false
+    }
+  ],
+  "privateDataRead": false,
+  "originalSourceChanged": false,
+  "gameplayChanged": false,
+  "entitlementsGranted": false,
+  "chestPlacementsInvented": false,
+  "limits": [
+    "No proof of arbitrary dynamic Lua or unavailable engine callbacks.",
+    "One supplied OTBM; no matching alternative map file found under original folder.",
+    "Public similarly named quests are not proof of original BBTK placement."
+  ]
+}

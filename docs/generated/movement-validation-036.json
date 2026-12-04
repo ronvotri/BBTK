@@ -1,0 +1,221 @@
+{
+  "schema": 1,
+  "date": "2026-12-03",
+  "scope": "Headless Edge, real wall time and isolated combat/QA map relocation; not physical-phone or full original-engine certification.",
+  "runtimeCommit": "c021635890a5ae9c71cf17a00d011829e24842b7",
+  "runtimeCI": {
+    "number": 108,
+    "runId": 46936470050,
+    "result": "success",
+    "deploy": "skipped"
+  },
+  "localChecks": {
+    "npmTest": "pass",
+    "npmRunTestBrowser": "pass",
+    "newSourceChecks": 554,
+    "fullLuaOracleCases": 181,
+    "newSnowStateBudget": {
+      "steps": 650,
+      "stats": {
+        "tiles": 512,
+        "actors": 1,
+        "maxTiles": 512,
+        "maxActors": 512
+      },
+      "oldFootprintReleased": true,
+      "latestFootprintPresent": true,
+      "sourceMapUnchanged": true,
+      "saveSchema": 1
+    },
+    "hmTouchLayouts": [
+      {
+        "width": 390,
+        "height": 844,
+        "count": 8,
+        "dialog": {
+          "x": 12,
+          "y": 211,
+          "width": 366,
+          "height": 422
+        },
+        "last": {
+          "x": 28,
+          "y": 587,
+          "width": 334,
+          "height": 44
+        },
+        "overflow": false
+      },
+      {
+        "width": 844,
+        "height": 390,
+        "count": 8,
+        "dialog": {
+          "x": 172,
+          "y": 97.5,
+          "width": 500,
+          "height": 195
+        },
+        "last": {
+          "x": 188,
+          "y": 246.5,
+          "width": 468,
+          "height": 44
+        },
+        "overflow": false
+      }
+    ]
+  },
+  "endurance": {
+    "result": "pass",
+    "actualRealMs": 1800005,
+    "samples": 359,
+    "frames": 281745,
+    "visited": 15,
+    "moves": 179,
+    "casts": 40,
+    "reload": true,
+    "report": "docs/generated/endurance-movements-036.json",
+    "sha256": "fafa54030e2e08aafc0acb54f085c547980e731c638213dd46d246f6e55622b4",
+    "maxMovementTiles": 0,
+    "maxMovementActors": 12,
+    "maxProjectiles": 72,
+    "maxMagic": 36,
+    "separate650StepBudget": true
+  },
+  "artifact": {
+    "head": "f9d52d7d1b40a2c5b3423953af82802bc33cf1a6",
+    "sha256": "79e69c08a901e72c6a20bec1f55ecae4e81fe73169940d06e7c79af66e58d43a",
+    "bytes": 38001351,
+    "filesVerified": 24
+  },
+  "artifactFile": "BBTK-0.1.36-candidate-f9d52d7-source-restoration-offline.zip",
+  "artifactSmoke": {
+    "networkBlocked": true,
+    "sourceChecks": 554,
+    "filesByteVerified": 24
+  },
+  "distFiles": [
+    {
+      "file": "_headers",
+      "sha256": "0ed03a73057f6b5df0c43c9f4f5eaa509e62fe3f1e22964f7df9272db4e311de",
+      "bytes": 297
+    },
+    {
+      "file": "app-icon-v012-180.png",
+      "sha256": "fe2065e51e241eba0ce8d671a1357434a3b7a35055e6e7c4af3f88c33f7de88d",
+      "bytes": 43980
+    },
+    {
+      "file": "app-icon-v012-192.png",
+      "sha256": "8c2714e549b18cc69a077d0868c496dba640a61618acfebb27f8738882b2c223",
+      "bytes": 49045
+    },
+    {
+      "file": "app-icon-v012-512.png",
+      "sha256": "2cce194cfbb40fee15dfc09dcbfa0c73f735940a9265067d7f744f7332a32a01",
+      "bytes": 278873
+    },
+    {
+      "file": "app-icon-v012-64.png",
+      "sha256": "2242daaeddc3514f5ebf62253cba944210ddf2c8971d32f2bd94be34d2a94e2b",
+      "bytes": 7555
+    },
+    {
+      "file": "app-icon.png",
+      "sha256": "8c2714e549b18cc69a077d0868c496dba640a61618acfebb27f8738882b2c223",
+      "bytes": 49045
+    },
+    {
+      "file": "app.webmanifest",
+      "sha256": "549489b9f175eef25e344717b328e97079697aa9b7b075460c1fe9f850f7c402",
+      "bytes": 387
+    },
+    {
+      "file": "content.748aee33c50f.js",
+      "sha256": "9f1c232e9eb84c4706b234a6ab4999554633bafe045486a968412266250a3e1c",
+      "bytes": 15469399
+    },
+    {
+      "file": "CREDITS.md",
+      "sha256": "dd7d842947f73a2632a51659c12f473582d5b261aa016d498cbfe134eed0b637",
+      "bytes": 18765
+    },
+    {
+      "file": "data.b2d618ac1925.js",
+      "sha256": "b2d618ac192518e9963687ad99d9de6d85432a890fc4d54713404dc269e27e72",
+      "bytes": 13640402
+    },
+    {
+      "file": "FENGARI-LICENSE.txt",
+      "sha256": "01c92545c6d57747e4d385f8c4f10633b74a3c84378cd2381db2209d4c024466",
+      "bytes": 1131
+    },
+    {
+      "file": "fengari-web.0.1.4.js",
+      "sha256": "2f5ac2303f4d1e81c01c4cd2ea6ace831187131001d869a6345a854180aec6d4",
+      "bytes": 219639
+    },
+    {
+      "file": "index.html",
+      "sha256": "30ec6223b7fbcadbb523cbfdab25f7ea5db1cc733a7dd374c427d74c0ac14c28",
+      "bytes": 806567
+    },
+    {
+      "file": "loading.a7e062bdbcfe.webp",
+      "sha256": "a7e062bdbcfe84d4d8441b212398ee0790e7064e3405b58639c0c80765d1b791",
+      "bytes": 352656
+    },
+    {
+      "file": "native-appearance.76ead0497c46.js",
+      "sha256": "abaf84dc37b6718a03f0bf588dd8f067ff01e0d4df088d8217f23fbf434a4f30",
+      "bytes": 2666308
+    },
+    {
+      "file": "native-ground.2e7094fa181a.js",
+      "sha256": "e9c00e35108b1dc0905f97d9a6bafc7b6512f4eb27bfd3fd9eaf7e7fcd6f1c15",
+      "bytes": 87718
+    },
+    {
+      "file": "native-items.96d1a2d7a795.js",
+      "sha256": "7758e255c8c25cc13accd553630912cc5f42739446f654fd925d71e69d8013e8",
+      "bytes": 2058811
+    },
+    {
+      "file": "native-npc-actions.cf4b7bd956ee.js",
+      "sha256": "d3c0fcd2fd92e9c5d10ccae4ff9768b71c177911f8f577cf5b96e76472283cc8",
+      "bytes": 4241
+    },
+    {
+      "file": "native-outfits.5247c0250037.js",
+      "sha256": "25e3c6686824df6e1808162d0832df010d512fe54aa04d316854369970c570d4",
+      "bytes": 1766349
+    },
+    {
+      "file": "native-projectiles.a83b88580923.js",
+      "sha256": "5c0007adc70d5ca1d8fa9fffaead1a843414dd62d55838d38a88032756961fdd",
+      "bytes": 233465
+    },
+    {
+      "file": "NOTICE-PKMSVV.txt",
+      "sha256": "aa368bb7190bdd8d06d7a4b94a17ad572e721bf5d7ff2fc1b42e6da3d323799b",
+      "bytes": 1380
+    },
+    {
+      "file": "OTCLIENT-LICENSE.txt",
+      "sha256": "809387556bf11813d30b4e04fe63a13be3c2101d7b31460ffe1915b2bffb375f",
+      "bytes": 1114
+    },
+    {
+      "file": "sw.js",
+      "sha256": "e1d57d5b428c946265aa72320a8d7e242f8bfca0cbf9e99c00241f3beaabb7d6",
+      "bytes": 1291
+    },
+    {
+      "file": "world.e5a6fdef2ec3.js",
+      "sha256": "0fb8ba97da094ef9a16df5af05dca66813ce6828bdfaaf1113e647aa6170c8bd",
+      "bytes": 14575533
+    }
+  ],
+  "release": "Main/package0.1.35 unchanged, PR15 draft, no merge/version/tag/deploy."
+}

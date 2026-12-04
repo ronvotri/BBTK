@@ -1,0 +1,13 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
+async function scenario({root=true,redirected=false}={}){
+ const events={},calls={open:[],deleted:[],skip:0,fetch:0},make=()=>{const r=new Response('<main>current-build</main>',{headers:{'Content-Type':'text/html','Content-Encoding':'br','Content-Length':'100'}});if(redirected)Object.defineProperty(r,'redirected',{value:true});return r;},cache={match:async key=>key==='./'?(root?make():undefined):key==='./index.html'?make():key.url?.endsWith('data.js')?new Response('current-data'):undefined,addAll:async files=>{calls.files=files;}};
+ const context={CACHE:'bbtk-current',FILES:['./','./index.html','./data.js'],URL,Headers,Response,caches:{open:async name=>{calls.open.push(name);return cache;},match:()=>{throw Error('Cross-build cache lookup');},keys:async()=>['bbtk-current','bbtk-old','other-game'],delete:async name=>calls.deleted.push(name)},fetch:async request=>{calls.fetch++;if(request.mode==='navigate')throw Error('offline');return new Response('network');},self:{location:{origin:'https://game.test'},addEventListener:(name,fn)=>events[name]=fn,skipWaiting:()=>calls.skip++}};
+ vm.runInNewContext(fs.readFileSync('src/service-worker.js','utf8'),context);
+ let task;events.install({waitUntil:p=>task=p});await task;assert.deepEqual(calls.files,context.FILES);assert.equal(calls.skip,0);
+ events.activate({waitUntil:p=>task=p});await task;assert.deepEqual(calls.deleted,['bbtk-old']);
+ const navigation={method:'GET',url:'https://game.test/',mode:'navigate'};events.fetch({request:navigation,respondWith:p=>task=p});const response=await task;assert.equal(await response.text(),'<main>current-build</main>');assert(!response.redirected);if(redirected){assert.equal(response.headers.get('Content-Encoding'),null);assert.equal(response.headers.get('Content-Length'),null);}
+ events.fetch({request:{method:'GET',url:'https://game.test/data.js',mode:'cors'},respondWith:p=>task=p});assert.equal(await (await task).text(),'current-data');assert(calls.open.every(name=>name==='bbtk-current'));
+ let intercepted=false;events.fetch({request:{method:'GET',url:'https://other.test/',mode:'navigate'},respondWith:()=>intercepted=true});assert(!intercepted);
+ events.message({data:{type:'OTHER'}});assert.equal(calls.skip,0);events.message({data:{type:'SKIP_WAITING'}});assert.equal(calls.skip,1);
+}
+(async()=>{await scenario();await scenario({root:false,redirected:true});console.log('PASS canonical Pages redirect offline fallback, legacy redirected HTML normalization, build-isolated caches and explicit update activation');})().catch(e=>{console.error(e);process.exitCode=1;});

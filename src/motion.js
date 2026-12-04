@@ -1,5 +1,5 @@
 (function(root){
-  const STEP_MS=root.BBTKCore?.STEP_MS||250;
+  const STEP_MS=root.BBTKCore?.STEP_MS||375;
   function frameAt(meta,ms,loop=true){
     const durations=meta.d,total=durations.reduce((a,b)=>a+b,0);if(!(total>0))return 0;
     let t=Math.max(0,ms)*.06;if(!loop&&t>=total)return durations.length-1;if(loop)t%=total;

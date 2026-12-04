@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "sources": {
+    "data/world/poke.otbm": {
+      "sha256": "dbb51b8fd94ee19023af3ab997d7fe6e369eef158f226c3c476d5cd1c8ccd25c",
+      "bytes": 11126956
+    },
+    "data/items/items.otb": {
+      "sha256": "3758c25cb1519ece91e7c60337c48e5673e84f697a492f26eb04e752f6a91459",
+      "bytes": 528390
+    },
+    "data/items/items.xml": {
+      "sha256": "0fb12eacc2e05392abbda51b76e3de048465855ca839c89cfec9270b8b2916e4",
+      "bytes": 671078
+    },
+    "data/actions/actions.xml": {
+      "sha256": "b69b9e70f36791cb3aeabb87346e78da5e82e8e4e8a74754e1240389623a6c6b",
+      "bytes": 3607
+    },
+    "data/actions/scripts/quest/000.lua": {
+      "sha256": "86663311a537e054301938d7ea04985b7ebb5450d6b00b3925cdec5737d2c39b",
+      "bytes": 368
+    },
+    "data/actions/scripts/quest/pewter.lua": {
+      "sha256": "2ad16da5db6515ffb5db75a9bd7643c623ffa36b999d1f42cf3f0d1943e74380",
+      "bytes": 734
+    },
+    "data/actions/scripts/quest/desert.lua": {
+      "sha256": "f2bbe7cfc7c12a0bfa344b096d85c503b13777b17e09d3ee49888231b8537cef",
+      "bytes": 736
+    },
+    "data/actions/scripts/quest/ice.lua": {
+      "sha256": "e4c43d26594137cf14395723bf94196d6a312dc1e3aa1f823aabcf13e876d8ed",
+      "bytes": 274
+    },
+    "data/actions/scripts/quest/venom.lua": {
+      "sha256": "0fa78c2c8f82b247bf1180d364d8e0522d39e36fdc51d610e9cf32e9adccc044",
+      "bytes": 686
+    },
+    "data/actions/scripts/quest/valley.lua": {
+      "sha256": "c7c3ceba766021bf22cf9a87a2791aa2f44907ef489448cc7f707cdd3fab2f67",
+      "bytes": 424
+    },
+    "data/actions/scripts/quest/dive.lua": {
+      "sha256": "5d3eb567e0bb915bde9871c593d0c2e4bf2cbcb0ee2ff9f6a15b1f2b57c1b363",
+      "bytes": 321
+    }
+  },
+  "payload": {
+    "file": "chests.json",
+    "bytes": 4617,
+    "sha256": "b08089dc42e0de257a664422f371f29bd839032fa5fe8fcb16705cf378dd9e19"
+  },
+  "inventory": {
+    "file": "container-inventory.json",
+    "sha256": "3454e922d113286b11c050d6397387e5a32df9e50d8fe01df60cfb7adedeafd4"
+  },
+  "scan": {
+    "nodes": 1484333,
+    "itemNodes": 282892,
+    "rootContainers": 1812,
+    "containersWithContents": 0,
+    "attributeTags": {
+      "4": 12,
+      "15": 274,
+      "10": 4,
+      "5": 7,
+      "6": 37,
+      "14": 72,
+      "22": 6
+    },
+    "unknownAttributes": [],
+    "topLevelUids": 7,
+    "chests": 9,
+    "boxes": 11,
+    "unboundEmpty": 7
+  },
+  "sourceUnchanged": true,
+  "limits": [
+    "Empty unbound containers have no invented reward or per-player quest storage.",
+    "UID1000 and55003 absent in original map. No placement or complete quest000 reward invented.",
+    "Upstream OTBM field widths are format evidence, not BBTK engine behavior certification."
+  ]
+}

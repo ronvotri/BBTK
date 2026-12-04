@@ -1,4 +1,4 @@
-const {chromium}=require('playwright'),assert=require('assert'),path=require('path'),fs=require('fs'),{pathToFileURL}=require('url');
+const {chromium}=require('./gameplay-browser.cjs'),assert=require('assert'),path=require('path'),fs=require('fs'),{pathToFileURL}=require('url');
 (async()=>{const browser=await chromium.launch({headless:true,...(process.env.BBTK_BROWSER?{executablePath:process.env.BBTK_BROWSER}:{})});try{
  const context=await browser.newContext({viewport:{width:960,height:432},hasTouch:true,isMobile:true,deviceScaleFactor:3}),page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(pathToFileURL(path.resolve(__dirname,'../dist/index.html')).href);await page.waitForFunction(()=>document.body.dataset.ready==='true');
  const manifest=JSON.parse(fs.readFileSync(path.resolve(__dirname,'../dist/app.webmanifest'),'utf8'));assert.equal(manifest.name,'Bửu Bối Thần Kỳ');assert.equal(manifest.short_name,manifest.name);assert.equal(manifest.icons.length,2);assert.equal(await page.title(),manifest.name);

@@ -31,7 +31,7 @@
     },
     {
       "group": "timing/graphics",
-      "status": "Source 8.54 DAT lacks per-frame duration metadata. Compatibility frame timings retained. Lighting and nondefault shaders are not ported."
+      "status": "Source 8.54 DAT lacks per-frame duration metadata. Compatibility frame timings retained. Source-light metadata and optional clock/shader previews exist; exact original engine schedule and four-layer behavior remain unverified."
     },
     {
       "group": "audio",
@@ -42,6 +42,59 @@
       "status": "Headless browser coverage is not physical-phone verification."
     }
   ],
+  "itemActionSources": {
+    "registeredBindings": 210,
+    "uniqueScripts": 53,
+    "nestedScripts": 27,
+    "missing": 0,
+    "referenceArchiveInBrowser": false,
+    "proBoxTypes": 15,
+    "scope": "Registered source coverage; does not certify every action/movement behavior."
+  },
+  "movementRestoration": {
+    "sourceItems": 16,
+    "packSha256": "2e7094fa181a03998acad3fb0e8dc6a1b922930590ff2ef85479de9c1b8d6b48",
+    "mapSha256": "dbb51b8fd94ee19023af3ab997d7fe6e369eef158f226c3c476d5cd1c8ccd25c",
+    "sourceSnow670": 6185,
+    "valleyEntries": 2,
+    "healRules": 9,
+    "matchedHealPlacements": 8,
+    "sourceHealCoordinateMismatchTown": 4,
+    "explicitHealRepair": {
+      "town": 4,
+      "proof": "assets/source-movements-036/heal-repair-manifest.json",
+      "actualNpc": [
+        1191,
+        807,
+        7
+      ],
+      "originalTemple": [
+        1191,
+        811,
+        7
+      ]
+    },
+    "effectiveTownHealers": 9,
+    "teleportTowns": [
+      3,
+      4,
+      5,
+      7,
+      8,
+      1,
+      6,
+      9
+    ],
+    "transientTileCap": 512,
+    "transientActorCap": 512,
+    "templeCollisionAdapter": "Exact temple or at most one clear cardinal neighbor; otherwise atomic refusal"
+  },
+  "registeredActionLedger": {
+    "files": 53,
+    "bindings": 210,
+    "path": "docs/generated/registered-action-status-036.json",
+    "scope": "Explicit implementation/evidence ledger. Status is not a percentage of original-server equivalence."
+  },
   "referenceLibrary": {
     "sprites": 61977,
     "atlases": 61,

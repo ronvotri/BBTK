@@ -1,47 +1,43 @@
-CHECKPOINT 0.1.35: read docs/HANDOFF.md, CODEX-NEXT.md and RESTORATION-035.md first. Prior text/counts below are historical. Full original sprites and extra gameplay sources are archived in assets/original-library; full spell Lua is in assets/source-spells. Decode the hashed base64/gzip packs using their manifests and verify SHA256; do not treat archived source as already executed gameplay. Check current main/CI/deploy before changes.
+Tiếp tục phát triển dự án Bửu Bối Thần Kỳ (BBTK).
 
-Bạn tiếp tục phát triển Bửu Bối Thần Kỳ từ repo https://github.com/ronvotri/BBTK, branch main. Đọc AGENTS.md, README.md, docs/HANDOFF.md, docs/SOURCE-PORT.md và docs/COMBAT-6-ACTIVE.md trước khi sửa. Kiểm tra commit hiện hành, không dựa vào mô tả cũ để kết luận tính năng còn thiếu.
+Repository: https://github.com/ronvotri/BBTK
+Nhánh đang phát triển: feature/quest-chest-town-return-036
+PR15 (draft): https://github.com/ronvotri/BBTK/pull/15
+Web chính: https://bbtk-web.pages.dev/
+Main/package vẫn là0.1.35. Candidate0.1.36 CHƯA PHÁT HÀNH.
 
-Game là web chơi đơn hoàn toàn local. KHÔNG đưa lại server nền, account, đăng nhập hay database. Cloudflare Pages https://bbtk-web.pages.dev/ tự triển khai sau khi push main và CI xanh. Chủ repo đã cho phép cập nhật source/assets công khai và deploy; không in/ghi/lấy token từ secrets và không force-push.
+Đồng bộ an toàn: kiểm tra status/remote/nhánh, fetch, đối chiếu head PR và tài liệu mới nhất. Giữ toàn bộ thay đổi local; không reset hard, force push hay quay về checkpoint lịch sử. Không sửa dist trực tiếp. Chủ dự án đã yêu cầu đưa bản test vào đúng https://bbtk-web.pages.dev/. Có thể tiếp tục deploy những sửa chữa đã kiểm thử trong phạm vi bản test này; không tự merge main, tăng version hay tạo release tag.
 
-Repo đã có source web, toàn bộ map đã chuyển (1.153.893 ô/16 tầng), assets/sprites và nội dung native nén, local Lua/Fengari, exporter, test. Build KHÔNG cần ổ D: hay E: của máy chủ dự án. npm ci; npm test sẽ unpack assets và build dist. Browser: npx playwright install --with-deps chromium rồi npm run test:browser. Không sửa dist trực tiếp. Nếu cần sửa dữ liệu sinh ra assets/data.js, chạy npm run pack:assets và commit các data-parts/manifest; chỉ sửa data.js bị Git ignore sẽ không lên Cloud. Bộ server TFS/OTClient nguyên thư mục và DAT/SPR gốc không nằm trọn trong repo; chỉ cần chúng nếu muốn nhập lại asset nguồn mới, không cần để sửa gameplay/UI/build hiện có.
+Đọc theo thứ tự:
+1. AGENTS.md
+2. docs/CODEX-NEXT.md và docs/HANDOFF.md
+3. docs/CLOUD-TO-CODEX-036.md/.json, ưu tiên phần tiếp tục mới nhất ở đầu
+4. docs/RESTORATION-FINISH-036.md
+5. docs/MOVEMENTS-036.md và docs/generated/registered-action-status-036.json
+6. docs/ONLINE-RECOVERY-036.md
+7. docs/SOURCE-PORT.md, docs/COMBAT-6-ACTIVE.md, docs/ENDURANCE-036.md
 
-Các quyết định phải giữ: save schema1, localStorage pokebbtk-standalone-v001, JSON cũ; 6 active + tối đa4 passive/tổng10, 6 ô quick items; walking250ms/ô cardinal, diagonal sqrt2, joystick8hướng; đánh xỉu trước mới bắt, cửa sổ45s/một lần ném, đội quá6 gửi PC; Pokédex mở sau hạ loài; auto opt-in không bật lại từ save và dừng trước hit khi thấy shiny. Hiện chưa có tỷ lệ sinh shiny tự nhiên, mới có native variants và guard; không tự tuyên bố đã có roll.
+Không làm lại các phần đã qua kiểm chứng. Những con số42/32 skill còn thiếu trong lịch sử đã lỗi thời: audit hiện có265/265 binding được mapping, projectilePending0/helperPending0; ba active ngoài moves.lua và Transform có adapter riêng. Đây không phải chứng nhận100% mọi hành vi engine/quest gốc.
 
-UI: trắng/xám chữ tối, màu nhấn theo hệ, tiêu đề đậm và viền màu. Bag/party/Pokémon info riêng. Icon skill vuông không tên, icon auto ngay trên Other, hamburger nằm ngoài dưới minimap. Mapopacity70%. Nút Đang đồng hành ở header cạnh tiêu đề thông tin Pokémon, không chiếm phần nội dung dưới. Các cửa sổ có nội dung cuộn hợp lý, không cắt controls trên mobile ngang/dọc/zoom/safe-area.
+Đợt tiếp tục mới đã xử lý namespace SID→CID cho đồ vật đặt trên map, hoạt ảnh hồ cá thật13 frame, ground patterns/layers gốc, dấu chân tuyết/decay, pressure plate/actor gates, hai cổng Valley, phân loại expertise/sealed-door và StepOut đóng cửa, đăng ký town/temple khi hồi phục, tám HM Teleport trong Other và bốn pool/công thức cấp câu cá.554 kiểm tra mới có181 trường hợp chạy trực tiếp Lua gốc; đọc chi tiết giới hạn/adapter trong MOVEMENTS-036.md. Giữ cả công việc trước đó: giao dịch/quà NPC, Pro Box, Casino, rương, owned-info walking/icon, map labels/fog/clock, wardrobe và light/shader preview. Kiểm tra commit/CI/endurance thực tế qua PR và HANDOFF, không coi kết quả của checkpoint cũ là của code mới.
 
-Combat 0.1.1: bấm skill khi đích đã KO/không có đích sẽ ưu tiên quái đang tấn công mình/pet rồi mới quái gần; nếu đã chọn đích sống thì giữ đích đó. Nút đổi mục tiêu xuất hiện khi có nhiều mục tiêu hợp lệ, Tab cycle; không reset CD, không tự ném bóng, không chọn shiny, không mở auto ngầm. Giới tính theo lib/game rate.lua được giữ qua save/PC/catch. Có status badges/FX. Cài đặt có tủ đồ xem trước nam/nữ, mặc đồ sở hữu, mua đúng NPC/giá/xu hoặc kim cương; bảng huấn luyện viên hiển thị huy hiệu thực nhận.
+Nguồn portable đã có trong Git:
+- assets/original-library:61977 SPR slots/61 atlas, toàn bộ DAT và nguồn gameplay bổ sung.
+- assets/source-spells: toàn bộ283 Lua skill đăng ký.
+- assets/source-item-actions-036:210 binding/53 Lua chính xác, gồm27 file lồng nhau.
+- assets/source-movements-036, map-chests-036, map-places-036 và local-source-036: runtime rules/art cùng bằng chứng/hash/placement.
+Giải mã theo manifest, kiểm tra SHA256. Thư viện nguồn thô/atlas tham khảo không được đưa vào dist/precache. Build/test không cần ổ D: hay E:. Thư mục D:/3rd bbtk lvl chỉ được đọc nếu còn truy cập local; không chạy hoặc sửa client/server online, không nhập account/database/private config.
 
-Lỗi hình: đã gặp đường nứt thực tế mà test nền một màu trước đây bỏ sót. Giữ art crop cache, tileScreen mép thô/mép làm tròn chung và ground edge coverage. tests/playability-browser.cjs kiểm tra map farm thật quanh1011,995,7, camera lẻ và năm mức zoom; cùng kiểm tra giới tính, native-effect pixels, retaliation/cycle, header, wardrobe và huy hiệu. Không che lỗi bằng mảng màu phẳng hoặc bỏ kiểm tra. Vẫn phân biệt QA headless với điện thoại thật, không cam kết tuyệt đối hết mọi lỗi.
+Giữ các thiết kế đã chốt:
+- Offline hoàn toàn; save schema1/localStorage pokebbtk-standalone-v001 và JSON cũ.
+-6 active+4 passive/tổng10,6 quick items; walk250ms cardinal, diagonal sqrt2, joystick8 hướng và vừa đi vừa dùng skill.
+- Chỉ bắt Pokémon đã xỉu, ném tay, một loại ball kích hoạt; quá6 vào PC; Pokédex mở sau đánh bại.
+- Other/7/menu/lệnh hợp lệ/Blink không xóa target hợp lệ; không tự đánh Shiny ngoài mục tiêu, không auto ngầm.
+- UI trắng/xám/chữ tối/nhấn theo hệ; map fog theo tầng, opacity60%, tên thành phố chữ mờ và shop/heal bằng icon. Map-only Mặt đất/Lầu/Hầm; minimap HH:mm dùng chu kỳ tham chiếu đã ghi rõ.
+- Giữ collision/map/source art, original loading, kỹ năng nhiều hit một ngân sách sát thương/một thưởng KO; không tự đổi cân bằng, mật độ quái hoặc bịa sprite/frame/quest.
 
-Công việc tiếp theo của tôi: [ĐIỀN YÊU CẦU MỚI Ở ĐÂY].
+Các giới hạn phải giữ trung thực: UID55003/1000 vắng trong OTBM; reward1000 thiếu định nghĩa;24 outfit quest chưa có đường mở khóa xác minh; City2 đã có adapter sửa lỗi tọa độ được đối chiếu source (đọc ONLINE-RECOVERY-036); Coliseum vẫn không có town row; thiếu engine C++ ánh sáng/giờ/shader binding behavior và bộ âm thanh chiến đấu;34/38 Surf vốn chỉ có1 frame; không có addon Y frames trong88 wardrobe looks. Không cấp miễn phí, bịa vị trí, biến admin command thành gameplay hay gọi adapter offline là hành vi nguyên bản. Kanto là phạm vi hiện tại.
 
-Hãy thực hiện đến cùng, giữ các quyết định trước, chạy kiểm tra phù hợp, sửa lỗi tìm thấy, cập nhật tài liệu khi hành vi đổi. Kiểm tra remote trước commit/push, giữ thay đổi của người khác. Nếu cập nhật main thì theo dõi cả CI và deploy, xác minh URL/version hoạt động rồi báo kết quả và giới hạn kiểm tra. Không báo hoàn thành khi mới build local hoặc chỉ vừa push. Không thêm chức năng còn dang dở rồi bỏ giữa chừng.
+Triển khai công việc mới đến cùng qua nhiều nhóm liên tiếp, không chỉ đưa kế hoạch hoặc dừng sau từng commit nhỏ. Chạy npm ci nếu cần, npm test, npm run test:browser; Chromium headless dùng Playwright. Giữ assertion đúng, sửa nguyên nhân thay vì nới kiểm tra. Nếu runtime/queue/cache thay đổi đáng kể, dùng bài endurance thời gian thực phù hợp và ghi rõ phạm vi, không thay thế bằng đồng hồ giả. Cập nhật HANDOFF/CODEX-NEXT/ledger, commit/push nhánh và xác nhận exact-head CI. Phân biệt headless với điện thoại thật. Cập nhật online trong phạm vi bản test đã được chủ dự án yêu cầu; vẫn chưa tự merge main/tạo bản phát hành.
 
-Checkpoint 0.1.2: farm radius5 + viewport, vòng đổi mục tiêu ổn định và đảo chiều; giữ các luật chọn tay và Shiny. Hiệu ứng native có nhịp frame riêng, không chồng FX chung khi ảnh thật đã tải. NPC sheet có sẵn quay mặt khi đến gần. Đọc docs/ANIMATION-AUDIT.md để tiếp tục kiểm kê/port từng skill và nhập frame từ DAT/SPR; chưa đủ animation, không báo parity.
-
-Checkpoint 0.1.3: giữ capture-only FX guard từ ballRules/catch exporter và ID21 bị báo lẫn khi mở cửa, cả ở queue và renderer. Không dùng 12 làm fallback support/Flash. Cửa thường không phát magic effect. Kiểm thử Absorb và capture thật cả bảy loại, không bỏ guard khi port timeline từng move.
-
-Checkpoint 0.1.4: strict grid collision includes NPC/wild on diagonal shoulders; only manual input uses bounded wall slide/single-cell sidestep, no accidental doors/stairs/terrain/actions. World-clock step cadence uses actual movement, fast retry 60ms/180ms and direction-change bypass; joystick dead zone and 8deg sector hysteresis. Preserve 250ms cardinal/sqrt2 diagonal and no corner cutting. See HANDOFF and assistance/mobile tests.
-
-Checkpoint 0.1.5: actor-local action/hurt timestamps, immediate facing, one-shot PMD animation and warm current companion effects. Keep gameplay cooldown/damage untouched. npm run audit:source-moves extracts traceable original Lua blocks into CI artifacts for manual port. Do not confuse lexical delay/area markers with parity. Loading image pending from owner, no static loading bar baked in.
-
-Checkpoint 0.1.6: read docs/ANIMATION-AUDIT.md; sourceVisualPlan covers 12 reviewed starter moves. Magic IDs vs projectile IDs are distinct. Absorb caster139, exact Vine Whip/Water Gun offsets, Gust odd-tile visual timing and cancellation, direct target scope. Area/timed damage and actual projectile art not yet ported. Do not regress capture guard or claim parity. Thumbnail still pending.
-
-Checkpoint 0.1.7: batch recognize strict straight-line explicit source visuals across all 264 original rules. Manual reviewedFX wins, unknown/control-flow/area/delayed stays pending, no guessed ID or arbitrary Lua execution. Read CI MOVE_VISUAL_COVERAGE and artifact test-results/move-visual-coverage.json; count active vs learnset vs raw rule separately, never call explicit visuals full parity. Source area helpers/matrices logged for next phase.
-
-Checkpoint 0.1.8: literal caster-centered area matrix plans, source helper rotations, path goal and cast guard, exact tile scope under offline range/LOS/safe/cap8 and shiny/encounter restrictions; no claim full Lua damage/status/timing parity. CI coverage reports strict-area count. Codex local asset work separate branch, see docs/CODEX-ASSET-HANDOFF.md.
-
-Checkpoint 0.1.9: sourceTimedPlan/startTimedMove/advanceTimedMoves handle Gust actual 7-cell 200ms sweep, odd-cell171, fixed origin, live occupancy, same offline hit formula, max8/one hit per actor, cancellation and Shiny/safe/LOS/encounter safeguards. Queue runtime-only. Read SOURCE_DELAYED_INDEX and SOURCE_TIMED_SAMPLE from CI and source-delayed-moves.txt artifact for next reviewed timelines; do not count all 95 as ported. Codex asset task unchanged.
-
-Checkpoint 0.1.10: owner final loading image delivered, assets/bbtk-loading.webp is optimized official art. Keep early preload, object-fit contain, dark letterbox, no extra loading bar or artificial delay, removal after first map draw, readable error fallback, hashed dist asset and SW precache. Do not treat previous notes "thumbnail pending" as current. Codex local assets task unchanged.
-
-Checkpoint 0.1.11: owner's second startup artwork replaces earlier image at assets/bbtk-loading.webp; 1440x810, 352656 bytes, SHA256 a7e062bdbcfe84d4d8441b212398ee0790e7064e3405b58639c0c80765d1b791. Keep loading behavior unchanged; old artwork is superseded. No gameplay changes.
-
-Checkpoint 0.1.12: 15 reviewed target sequences added to balance.js. Hits use same target object at due world clock, revalidate range/LOS/safe/floor/identity, split original balanced per-cast budget by Lua weights (passive rounding per hit); flash-only events use source position snapshot and cannot deal damage. Status roll once; one cooldown; no save changes. Existing Gust fixed-cell sweep unchanged. Read CI MOVE_VISUAL_COVERAGE, timedDamage/timedVisual counts and tests before claiming complete. Remaining source helpers and projectile art pending; splash 0.1.11 untouched.
-
-Checkpoint 0.1.13: 18 fixed-origin timed area source rules added. See ANIMATION-AUDIT for literal schedule; cache relative event plans, ignore flash-only positions for targeting. Fixed origin + live occupancy, one hit/target/max8, bounded runtime, separate helper impacts, no exact status parity. Source-delayed-moves.txt in CI browser artifact contains all 95 delayed blocks for next batch. Read actual CI MOVE_VISUAL_COVERAGE and tests; do not infer deploy or full parity. Splash and local Codex task unchanged.
-
-Checkpoint 0.1.14: 12 new moving/conditional/fixed source rules. Moving phases re-read caster position; only source live-facing blades update direction; others preserve launch direction. Repeated damage split per-target/per-type budget using source phase weights. Earthquake/Poison Gas bounded 17–19 pulses, interruptible by sleep/freeze/fear/root. Blastoise/Shiny twin Hydro Cannon and Big Onix larger Earthquake. Reviewed matrices max64 cells only; default strict parser max40 and cache isolated. Native FX cap40 still. See ANIMATION-AUDIT; check CI coverage and test results before claiming deploy. No changes to loading art, save, active/passive or local Codex asset scope.
-
-Checkpoint 0.1.15: owner Other must retain selected target. Do not call ordinary setAutoAttack(false) or cancelTarget when arming/issuing Other; prepareOtherOrder stops auto and pending cast independently, accepted order/Blink cancels companion timeline only. Hold point until intentional combat command; preserve invalid-target and travel/KO/explicit cancel guards. Use shared arm/disarm UI and test touch/menu/7 plus map command. Continue ranged source skill work after hotfix; no asset/save change.
+Công việc tiếp theo của tôi: [ĐIỀN YÊU CẦU MỚI].

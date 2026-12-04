@@ -1,0 +1,64 @@
+{
+  "checks": 27,
+  "walked": 111,
+  "casts": 17,
+  "defeated": 11,
+  "recalls": 0,
+  "legs": [
+    {
+      "id": "qa-venom",
+      "steps": 110,
+      "stairs": [
+        {
+          "from": [
+            1164,
+            966,
+            7
+          ],
+          "to": [
+            1164,
+            966,
+            8
+          ],
+          "onUse": true
+        },
+        {
+          "from": [
+            1189,
+            968,
+            8
+          ],
+          "to": [
+            1189,
+            968,
+            9
+          ],
+          "onUse": false
+        }
+      ]
+    }
+  ],
+  "initialPoisonAreaFixture": true,
+  "levelAndSuppliesFixture": true,
+  "geometryIgnoresMonstersButMovementDoesNot": true,
+  "manualStairsAreSourceOnUseActions": true,
+  "forcedDamage": false,
+  "forcedEndpointRelocation": false,
+  "acceleratedClock": true,
+  "castCounterOnlyImmediateSuccesses": true,
+  "physicalPhone": false,
+  "pageErrors": [],
+  "ownerConfirmedChest": {
+    "pos": [
+      1273,
+      964,
+      9
+    ],
+    "sid": 1748,
+    "uid": 55003,
+    "confirmation": "Đúng rương này",
+    "sourceUidPresent": false,
+    "webBindingOnly": true,
+    "originalMapEdited": false
+  }
+}

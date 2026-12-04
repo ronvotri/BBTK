@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "sourceReadOnly": true,
+  "scope": "Explicit unique ownership preservation, not online GUID/account ownership or full inventory engine",
+  "source": {
+    "data/lib/bbtk function.lua": "a9d81db5089eb8195bfc20b20c37631f8e676c27289f2fe49e90aa1b61055cb7",
+    "data/actions/scripts/item/ball.lua": "45586f9c0c884978795e32863da28078d43c04cbfdff809459603d967c177e0c",
+    "data/npc/scripts/time maker.lua": "1cb8bcc7746671374566b450fbf72e624232cc786da9ba9f4dd0e0b7d0b60d2a",
+    "data/npc/scripts/buy pkm.lua": "e1a259fdf701c040b4c0868f88b3586ab1f0c36ee4803c6e2022fcdba638f09f",
+    "data/npc/scripts/pokemon start.lua": "81cc43b861ba580b30c9ede9f7ee4bfdac62f2f9eddbe8b72a775f41d5972a39"
+  },
+  "limits": [
+    "Owner startup override retained; no retroactive unique tags on existing saves",
+    "Tagged and ordinary balls share the existing item stack UI; tagged charges are spent first on manual throws",
+    "Source-only unique protection does not add accounts, multiplayer ownership or a new save schema"
+  ]
+}

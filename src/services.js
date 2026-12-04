@@ -1,13 +1,30 @@
 /* Local loot receipts, Mark's transactions and the upstairs Oak PC. */
 (function(root){
  const W=root.BBTKCore.World,addItem=W.prototype.addItem;
+ const stockByBadge=[
+  [2147,2274,2275,1994,13088],
+  [2642,2273,1997,13089],
+  [2645,2272,2269,13090],
+  [2146,2271,1999,13156],
+  [2270,2003,13091]
+ ];
+ W.prototype.shopPrice=function(side,id){
+  id=Number(id);
+  const item=this.data.itemCatalog?.[id],price=this.data.services?.shop?.[side]?.[id];
+  if(!item||!price||!['buy','sell'].includes(side))return null;
+  if(side==='sell'||!this.data.content)return price;
+  if(item.unlockStorage&&Number(this.storageValue(item.unlockStorage))<item.unlockValue)return null;
+  if(id===2361)return price;
+  const badgeCount=[13504,13505,13506,13507].filter(badge=>this.itemCount(badge)>0).length;
+  return stockByBadge.slice(0,badgeCount+1).some(tier=>tier.includes(id))?price:null;
+ };
  W.prototype.addItem=function(id,count=1,reason){const before=this.itemCount(id),result=addItem.call(this,id,count),received=this.itemCount(id)-before;if(reason&&received>0){const s=this.storyState(),entry={id:Number(id),count:received,at:Date.now(),reason};s.lootLog=s.lootLog||[];s.lootLog.push(entry);if(s.lootLog.length>60)s.lootLog.shift();this.lootToasts=(this.lootToasts||[]).filter(e=>e.until>this.clock);const prior=this.lootToasts.length>=3?this.lootToasts[this.lootToasts.length-3]:null,startAt=Math.max(this.clock,prior?.until||0);this.lootToasts.push({...entry,startAt,until:startAt+4500});if(this.lootToasts.length>60)this.lootToasts.shift();}return result;};
  W.prototype.canShop=function(id='mark'){const n=this.npcs.find(n=>n.id===id);return !!n&&(n.role==='shop'||n.name==='Mark')&&this.canTalk(id)&&!this.gymBattle;};
  W.prototype.shopTrade=function(side,id,count,npcId='mark'){
   const fail=text=>{this.message(text);return false;};id=Number(id);
   if(!this.canShop(npcId))return fail('Hãy đến gần Mark để giao dịch.');
   if(!Number.isSafeInteger(count)||count<1||count>999999)return fail('Số lượng không hợp lệ.');
-  const price=this.data.services?.shop?.[side]?.[id],item=this.data.itemCatalog?.[id];if(!item||!price||!['buy','sell'].includes(side))return fail('Mark không giao dịch vật phẩm này.');
+  const price=this.shopPrice(side,id),item=this.data.itemCatalog?.[id];if(price===null)return fail('Mark chưa giao dịch vật phẩm này.');
   const total=price*count;if(!Number.isSafeInteger(total))return fail('Số lượng không hợp lệ.');
   if(side==='buy'){
    if(count>99||this.coins<total)return fail('Không đủ xu hoặc vượt 99 món mỗi lần mua.');

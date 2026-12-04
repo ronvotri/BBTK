@@ -1,0 +1,20 @@
+# Ronny and Shirye — 0.1.36 candidate
+
+CI #80 (46797124706), head 57ca8936f73f3d016fc00b37c65ddaa7eebaeceb, completed successfully: npm test and browser passed; deployment skipped. 
+
+CI #81 (46798617445), head 46f2cac, passed npm test and the earlier browser suites but stopped in tests/npc-content-browser.cjs at `Shirye requires at least one supported conversion`. Ronny's deep assertions executed before that failure. The candidate test checked only D.species, whereas World constructs its catalog from D.species and D.extraSpecies (source-derived forms installed by src/content.js). Follow-up checks the actual World catalog and reports missing keys per conversion, preserving the requirement for at least one supported conversion and all cost, boost, lock, stale-quote, rollback and save assertions. This is a test-discovery correction only, not a new Pokémon or gameplay change. The new CI must confirm the actual conversion count and full browser result; do not mark Shirye verified or deploy yet.
+
+CI #82 (46799503705), head 960c0e9, completed successfully: npm test and full browser suite including the deep NPC transaction test passed; deploy skipped. At least one Champion conversion was actually exercised; inspect npc-content-audit.json for exact supported/missing pairs. This does not certify every source form. Main remains 0.1.35.
+
+## Original evidence
+- Archived data/npc/scripts/ronny.lua, SHA256 b8ba5351d98808fe3ae1d865b42056520c0b9748c848c089feb3c771593be869, lines 4–6, 16–17, 27–74: Mega Ball 12645 costs one diamond 2145, quantity 1–100; trainer sex change advertises five diamonds. Rental is explicitly under development. Source bugs: purchase state local to one invocation, exact balance refused, nonnumeric/fractional quantity unsafe, sex fee never deducted.
+- Archived data/npc/scripts/champion booster.lua, SHA256 1a0feb3fc6819c138f3587c7db583b83990715c272f4a62d702136507e1e9ffc, lines 4–15, 30–39, 50–75: ten conversions at boost >=20. Numeric cost 800 * 100000 in source raw money = 800000 local xu; speech's 200000 contradicts executable price. Preserve the actual numeric price. Source accepted ball-name list spells 'pokeball'; add packed local 'poke ball' alias.
+
+## Offline adaptation
+Use immutable packed Lua with minimal runtime substitutions; keep the original archives unchanged. Ronny changes trainer sex, remaps an owned outfit to its paired look (free pair fallback for legacy/unmapped appearance), preserves colors and Pokémon, charges exactly five diamonds atomically. Existing wardrobe's explicit free Nam/Nữ selection is intentionally unchanged; this is a restored paid Ronny service, not a new global paywall. Reject invalid quantities and rollback on inventory overflow. No online cash shop or rental content invented. Shirye uses the original conversion table, existing in-place member conversion and rollback (preserves level, boost, HP, XP, gender, nickname, ball); reject changed member/key after quote and retain exact wallet/boost/lock gates. No claim of new native species assets; missing catalog entries are recorded and not manufactured. Both services remain local and save schema 1.
+
+UI gives explicit Vietnamese action labels, Ronny accepts up to 100 balls, and Shirye does not show arbitrary species names as dialogue commands. Original Lua speech is otherwise retained. Tests exercise actual placed NPC sessions, transactions, invalid quantity, exact prices, inventory limits, cancellation, locked member, stale quote, and reload; each of ten champion conversions is checked where the catalog has both forms. New CI must confirm scope and counts. No physical phone test, merge, deployment, or version bump. Venom map UID and 24 outfit unlock routes remain unresolved.
+
+## Local transaction follow-up
+
+See NPC-TRANSACTIONS-036.md for Snowy source-price boundaries, per-turn original NPC range/floor validation and Helix quote/Master Ball fixes. No source numeric prices or reward balance changed. Parent CI98 passed; follow-up CI required.

@@ -1,7 +1,8 @@
 const fs=require('fs'),path=require('path'),zlib=require('zlib'),vm=require('vm'),assert=require('assert');
 const {World,key}=require('../src/core.js');for(const f of ['combat','world','story','items','collection','automation','services','field','content','progression','expedition','map-actions','npc-api','balance','campaign','encounters','housing'])require('../src/'+f+'.js');
 const content=JSON.parse(zlib.gunzipSync(Buffer.from(fs.readFileSync(path.resolve(__dirname,'../assets/content.json.gz.b64'),'utf8'),'base64'))),scope={};vm.createContext(scope);vm.runInContext(fs.readFileSync(path.resolve(__dirname,'../assets/data.js'),'utf8')+';this.data=GAME_DATA',scope);const species=scope.data.species;
-function fixture(keyName='pikachu',saved){const tiles={};for(let x=0;x<24;x++)for(let y=0;y<24;y++)tiles[key(x,y,7)]={walk:true,art:['0:106:0:0']};const D={tiles,species:JSON.parse(JSON.stringify(species)),start:[10,10,7],spawns:[{x:13,y:10,z:7,name:'pidgey',sourceName:'Pidgey 5-10'}],itemCatalog:JSON.parse(JSON.stringify(require('../assets/items.json'))),services:JSON.parse(JSON.stringify(require('../assets/services.json'))),fieldActions:require('../assets/field-actions.json'),images:{},world:{pack:{loot:{},transitions:{},gymTeams:{}},around:async()=>{}},npcs:[]};BBTKContent.install(D,content);const w=new World(D,saved);w.team[0].key=keyName;return w;}
+const movementRules=JSON.parse(zlib.gunzipSync(Buffer.from(fs.readFileSync(path.resolve(__dirname,'../assets/source-movements-036/movement.json.gz.b64'),'utf8'),'base64'))).rules;
+function fixture(keyName='pikachu',saved){const tiles={};for(let x=0;x<24;x++)for(let y=0;y<24;y++)tiles[key(x,y,7)]={walk:true,art:['0:106:0:0']};const D={sourceMovements:movementRules,tiles,species:JSON.parse(JSON.stringify(species)),start:[10,10,7],spawns:[{x:13,y:10,z:7,name:'pidgey',sourceName:'Pidgey 5-10'}],itemCatalog:JSON.parse(JSON.stringify(require('../assets/items.json'))),services:JSON.parse(JSON.stringify(require('../assets/services.json'))),fieldActions:require('../assets/field-actions.json'),images:{},world:{pack:{loot:{},transitions:{},gymTeams:{}},around:async()=>{}},npcs:[]};BBTKContent.install(D,content);const w=new World(D,saved);w.team[0].key=keyName;return w;}
 assert.equal(Object.keys(content.monsterDefinitions).length,378);assert.equal(Object.keys(content.effects).length,203);assert.equal(Object.keys(content.monsterArchive).length,564);assert(content.outfits[627]);assert(content.moves['thunder shock'].effects.includes(125));
 for(const s of fixture().data.species){const p=BBTKCombat.profile(s);assert(p.active.length<=6&&p.passive.length<=4&&p.active.length+p.passive.length<=10);for(const m of p.active){assert(Number.isFinite(m.cd)&&m.cd>=5&&m.cd<=28,m.move);if(m.balance){assert(m.balance.power>=4&&m.balance.power<=18);assert(Number.isFinite(m.balance.chance));}}}
 let w=fixture();w.addItem(2279,1);assert(w.evolveMember(2279));assert.equal(w.team[0].key,'raichu');assert.equal(w.itemCount(2279),0);assert(!w.evolveMember(2279));w=fixture('bulbasaur');w.addItem(13097,1);assert(!w.evolveMember(13097));w.team[0].level=16;assert(w.evolveMember(13097));assert.equal(w.team[0].key,'ivysaur');assert.equal(w.itemCount(13097),1);
@@ -919,19 +920,172 @@ const out=path.resolve(__dirname,'../dist'),ctx={};vm.createContext(ctx);vm.runI
  try{const door=doorWorld.mapActionAt(11,10,7),balls=doorWorld.itemCount(2147);assert(door);assert(await doorWorld.useMapAction(door));assert.equal(doorWorld.storyState().mapEdits[doorKey].to,opened);assert(await doorWorld.useMapAction(door));assert.equal(doorWorld.storyState().mapEdits[doorKey].to,reclosed);assert(await doorWorld.useMapAction(door));assert.equal(doorWorld.storyState().mapEdits[doorKey].to,opened);assert.equal(doorWorld.itemCount(2147),balls);assert(!(doorWorld.nativeEffects||[]).length);assert(!(doorWorld.captureEffects||[]).length);}finally{if(oldDoor)content.mapItems[doorKey]=oldDoor;else delete content.mapItems[doorKey];}
  console.log('PASS isolated capture FX for all seven balls, Oddish Absorb and ordinary door open/close');
  let gated=fixture();const gateKey=key(10,10,7),oldObjects=content.mapItems[gateKey];content.mapItems[gateKey]=[{sid:416,aid:1030}];const gatedSave=gated.save();gatedSave.team[0].level=40;const gateReload=new World(gated.data,gatedSave);assert.equal(gateReload.player.x,10);assert.equal(gateReload.team[0].level,40);if(oldObjects)content.mapItems[gateKey]=oldObjects;else delete content.mapItems[gateKey];
- let travel=fixture('squirtle');travel.data.tiles[key(10,10,7)]={walk:false,art:['0:'+content.terrain.water[0]+':0:0']};travel.data.tiles[key(10,10,8)]={walk:true,art:['0:'+content.terrain.underwater[0]+':0:0']};assert(travel.beginTravel('surf'));assert(!await travel.dive(1));travel.storyState().storage[50013]=4;assert(await travel.dive(1));assert.equal(travel.player.z,8);assert(travel.storyState().underwater);const diveSave=new World(travel.data,JSON.parse(JSON.stringify(travel.save())));assert.equal(diveSave.player.z,8);assert(await travel.dive(-1));assert.equal(travel.player.z,7);assert.equal(travel.travelState().mode,'surf');
+ const setupDive=()=>{
+  const w=fixture('squirtle');
+  for(const x of [10,11]){
+   w.data.tiles[key(x,10,7)]={walk:false,art:['0:'+content.terrain.water[0]+':0:0']};
+   w.data.tiles[key(x,10,8)]={walk:true,art:['0:'+content.terrain.underwater[0]+':0:0']};
+  }
+  assert(w.beginTravel('surf'));return w;
+ };
+ let travel=setupDive();
+ assert(!await travel.dive(1));assert.equal(travel.player.z,7);
+ travel.storyState().storage[50013]=4;
+ let releaseDive,loads=0;
+ travel.data.world.around=async()=>{loads++;await new Promise(resolve=>{releaseDive=resolve;});};
+ const pendingDive=travel.dive(1),secondDive=travel.dive(1);
+ assert.equal(loads,1,'Concurrent dive requests must use one destination load');
+ assert(!travel.move(1,0),'Movement cannot shift the pending dive column');
+ assert(!await secondDive);
+ releaseDive();
+ assert(await pendingDive);
+ assert.equal(travel.player.x,10);assert.equal(travel.player.z,8);assert(travel.storyState().underwater);
+ const diveSave=new World(travel.data,JSON.parse(JSON.stringify(travel.save())));
+ assert.equal(diveSave.player.z,8);assert(diveSave.storyState().underwater);
+ travel.data.world.around=async()=>{throw Error('missing dive chunk');};
+ assert(!await travel.dive(-1),'A failed surface load leaves the trainer underwater');
+ assert.equal(travel.player.z,8);assert(travel.storyState().underwater);assert.equal(travel.travelState(),null);
+ travel.data.world.around=async()=>{};
+ travel.data.tiles[key(10,10,7)].solid=true;
+ assert(!await travel.dive(-1),'Blocked surface does not switch the saved travel mode');
+ assert.equal(travel.player.z,8);assert(travel.storyState().underwater);assert.equal(travel.travelState(),null);
+ travel.data.tiles[key(10,10,7)].solid=false;
+ assert(await travel.dive(-1));assert.equal(travel.player.z,7);assert.equal(travel.travelState().mode,'surf');
  travel=fixture('alakazam');travel.team[0].level=80;assert(travel.blink({x:15,y:10,z:7}));assert.equal(travel.player.x,10);assert.equal(travel.pet.x,15);assert(!travel.blink({x:14,y:10,z:7}));const controlled=travel.wild[0];travel.storyState().blinkCooldown=0;controlled.level=5;assert(travel.controlMind(controlled));assert.equal(travel.storyState().controlCooldown,80000);assert(!controlled.alive);travel.releaseControl();assert(controlled.alive&&!travel.transform);
  travel=fixture();travel.addItem(13088,1);travel.data.tiles[key(11,10,7)]={walk:false,art:['0:'+content.terrain.fishingWater[0]+':0:0']};assert(travel.useBagItem(13088));assert(travel.fishAt(11,10,7));assert(!travel.fishAt(11,10,7));assert(travel.nativeEffects.some(e=>e.id===166));
  BBTKContent.install(D,content);await BBTKWorld.prepare(D,encoded);await BBTKCampaign.prepare(D);assert.equal(D.npcs.filter(n=>n.role==='campaign').length,12);assert(D.extraSpecies.some(s=>s.key==='crystal onix'));assert(D.extraSpecies.some(s=>s.key==='tyrogue'));await D.world.around(...D.start);w=new World(D);w.team[0].level=80;
  const go=async name=>{const npc=w.npcs.find(n=>n.name===name);await D.world.around(npc.x,npc.y,npc.z);const p=[[0,1],[1,0],[-1,0],[0,-1]].map(([dx,dy])=>({x:npc.x+dx,y:npc.y+dy,z:npc.z})).find(p=>w.canWalk(p.x,p.y,p.z)&&!w.occupiedNpc(p.x,p.y,p.z));assert(p,'NPC approach '+name+' '+JSON.stringify({npc,tiles:[[0,1],[1,0],[-1,0],[0,-1]].map(([dx,dy])=>({x:npc.x+dx,y:npc.y+dy,tile:D.tiles[key(npc.x+dx,npc.y+dy,npc.z)],walk:w.canWalk(npc.x+dx,npc.y+dy,npc.z),terrain:w.terrainAt(npc.x+dx,npc.y+dy,npc.z)}))}));Object.assign(w.player,p);w.placePet();return npc;};
- let npc=await go('Lance');assert(!w.campaignAction(npc.id,'lance-start'));w.storyState().defeated={dragonite:true};assert(w.campaignAction(npc.id,'lance-start'));const chest={x:907,y:589,z:5};await D.world.around(chest.x,chest.y,chest.z);Object.assign(w.player,{x:907,y:590,z:5});const ref=w.mapActionAt(907,589,5);assert(ref&&ref.item.uid===50004);assert(w.questChest(ref));assert(!w.questChest(ref));npc=await go('Lance');assert(w.campaignAction(npc.id,'lance-reward'));assert.equal(w.storageValue(50004),3);assert(!w.campaignAction(npc.id,'lance-reward'));
- npc=await go('Bruno');w.givePokemon('onix',30);assert(w.campaignAction(npc.id,'bruno-start'));assert(w.campaignAction(npc.id,'bruno-battle'));w.damage(w.target,999);w.tick(1);assert.equal(w.storageValue(50007),2);assert(!w.gymBattle);assert(w.campaignAction(npc.id,'bruno-reward'));assert.equal(w.itemCount(2142),1);
- npc=await go('Lorelei');assert(w.campaignAction(npc.id,'lorelei-start'));npc=await go('Captain Jimmy');assert(w.campaignAction(npc.id,'jimmy-start'));await D.world.around(1316,911,10);Object.assign(w.player,{x:1316,y:912,z:10});assert(w.questChest(w.mapActionAt(1316,911,10)));npc=await go('Captain Jimmy');assert(w.campaignAction(npc.id,'jimmy-report'));npc=await go('Lorelei');assert(w.campaignAction(npc.id,'lorelei-reward'));assert.equal(w.storageValue(50013),4);
- npc=await go('Athena');assert(w.campaignAction(npc.id,'athena-start'));for(const [name]of BBTKCampaign.tower){npc=await go(name);assert(w.campaignAction(npc.id,'tower-battle'));while(w.gymBattle){w.damage(w.target,999);w.tick(1);}}npc=await go('Athena');assert(w.campaignAction(npc.id,'athena-reward'));assert([...w.team,...w.storyState().box].some(m=>m.key==='tyrogue'));assert.equal(w.storageValue(50012),8);assert(!w.campaignAction(npc.id,'athena-reward'));
+ let npc=await go('Lance');
+ assert(!w.campaignAction(npc.id,'lance-start'));
+ assert.equal(w.storageValue(51000),-1,'Refused entry preserves campaign completion storage');
+ w.storyState().defeated={dragonite:true};
+ assert(w.campaignAction(npc.id,'lance-start'));
+ const chest={x:907,y:589,z:5};
+ await D.world.around(chest.x,chest.y,chest.z);Object.assign(w.player,{x:907,y:590,z:5});
+ const ref=w.mapActionAt(907,589,5);
+ assert(ref&&ref.item.uid===50004);assert(w.questChest(ref));assert(!w.questChest(ref));
+ npc=await go('Lance');
+ const lanceXp=w.storyState().trainerXp;
+ w.addItem(2285,999999);
+ assert(!w.campaignAction(npc.id,'lance-reward'),'Full bag must leave the Crystal Stone claim available');
+ assert.equal(w.storageValue(50004),2);assert.equal(w.itemCount(2353),1);assert.equal(w.storyState().trainerXp,lanceXp);
+ w=new World(D,JSON.parse(JSON.stringify(w.save())));npc=await go('Lance');
+ assert(w.removeItem(2285,1));assert(w.campaignAction(npc.id,'lance-reward'));
+ assert.equal(w.itemCount(2353),0);assert.equal(w.itemCount(2285),999999);
+ assert.equal(w.storageValue(50004),3);assert.equal(w.storyState().trainerXp,lanceXp+100000);
+ assert(!w.campaignAction(npc.id,'lance-reward'));assert.equal(w.storyState().trainerXp,lanceXp+100000);
+ npc=await go('Bruno');
+ const brunoGuide=()=>BBTKCampaign.objectives(w).find(quest=>quest.key==='bruno');
+ assert.equal(brunoGuide().npc,null);
+ assert(!w.campaignAction(npc.id,'bruno-start'));
+ w.storyState().box.push({key:'onix',level:30,hp:100,xp:0});
+ assert.equal(brunoGuide().npc.id,npc.id,'The guide and battle gate both accept an Onix in PC');
+ assert(w.campaignAction(npc.id,'bruno-start'));
+ assert(w.campaignAction(npc.id,'bruno-battle'));
+ w.damage(w.target,999);w.tick(1);
+ assert.equal(w.storageValue(50007),2);assert(!w.gymBattle);
+ const brunoXp=w.storyState().trainerXp;
+ w.addItem(2142,999999);
+ assert(!w.campaignAction(npc.id,'bruno-reward'),'Full bag must leave Crystal Onix reward claimable');
+ assert.equal(w.storageValue(50007),2);assert.equal(w.storyState().trainerXp,brunoXp);
+ assert(w.removeItem(2142,999999));
+ assert(w.campaignAction(npc.id,'bruno-reward'));assert.equal(w.itemCount(2142),1);
+ assert.equal(w.storyState().trainerXp,brunoXp+50000);
+ assert(!w.campaignAction(npc.id,'bruno-reward'));
+ npc=await go('Lorelei');
+ assert(w.campaignAction(npc.id,'lorelei-start'));assert.equal(w.storageValue(50013),0);
+ npc=await go('Captain Jimmy');
+ assert(w.campaignAction(npc.id,'jimmy-start'));
+ assert.match(w.campaignOffer(npc.id).text,/rương trên tàu đắm/);
+ assert(!w.campaignAction(npc.id,'jimmy-report'));
+ await D.world.around(1316,911,10);
+ Object.assign(w.player,{x:1316,y:912,z:10});
+ const ship=w.mapActionAt(1316,911,10);
+ assert(await w.useMapAction(ship));
+ assert(!await w.useMapAction(ship));assert.match(w.events.at(-1),/Đã kiểm tra rương/);
+ w=new World(D,JSON.parse(JSON.stringify(w.save())));
+ assert.equal(w.storageValue(50013),2);
+ npc=await go('Captain Jimmy');assert(w.campaignAction(npc.id,'jimmy-report'));
+ assert.match(w.campaignOffer(npc.id).text,/về gặp Lorelei để nhận đồ lặn/);
+ npc=await go('Lorelei');
+ const loreleiXp=w.storyState().trainerXp;
+ assert(w.campaignAction(npc.id,'lorelei-reward'));assert.equal(w.storageValue(50013),4);
+ assert.equal(w.storyState().trainerXp,loreleiXp+80000);
+ assert(!w.campaignAction(npc.id,'lorelei-reward'));
+ assert.equal(w.storyState().trainerXp,loreleiXp+80000);
+ npc=await go('Athena');
+ assert(w.campaignAction(npc.id,'athena-start'));
+ npc=await go('Aaron');
+ assert(!w.campaignAction(npc.id,'tower-battle'),'Cannot skip Nicholas');
+ npc=await go('Nicholas');
+ assert(w.campaignAction(npc.id,'tower-battle'));
+ w.damage(w.target,999);
+ const partial=JSON.parse(JSON.stringify(w.save()));
+ const enemiesBeforeExit=w.wild.length;
+ w.player.z++;
+ w.tick(1);
+ assert(!w.gymBattle&&!w.target?.gym);
+ assert(!w.wild.slice(enemiesBeforeExit).some(enemy=>enemy.gym),'Leaving between opponents must not spawn the next wave on another floor');
+ assert.equal(w.storageValue(50012),1);
+ w=new World(D,partial);
+ assert.equal(w.storageValue(50012),1,'Reloading a partial fight keeps Nicholas as the opponent');
+ for(const [index,[name,team]]of BBTKCampaign.tower.entries()){
+  npc=await go(name);
+  assert(w.campaignAction(npc.id,'tower-battle'));
+  for(let i=0;i<team.length;i++){
+   w.damage(w.target,999);
+   if(i<team.length-1)w.tick(1);
+  }
+  assert.equal(w.storageValue(50012),index+2,'The last KO records tower progress before the next tick');
+  if(index===0){
+   w.tick(1);
+   assert(!w.events.some(message=>message.includes('Đã nhận huy hiệu')),'Tower victory gives no gym badge notice');
+  }
+  w=new World(D,JSON.parse(JSON.stringify(w.save())));
+  assert.equal(w.storageValue(50012),index+2,'Completed tower fight survives save and reload');
+ }
+ while(w.team.length<6)assert(w.givePokemon('rattata',5));
+ const beforeParty=JSON.stringify(w.team),beforeBox=w.storyState().box.length;
+ npc=await go('Athena');
+ assert(w.campaignAction(npc.id,'athena-reward'));
+ assert.equal(JSON.stringify(w.team),beforeParty,'The full party stays intact');
+ assert.equal(w.storyState().box.length,beforeBox+1);
+ assert.equal(w.storyState().box.at(-1).key,'tyrogue');assert.equal(w.storyState().box.at(-1).level,20);
+ assert.match(w.events.at(-1),/Tyrogue.*PC/);
+ assert.equal(w.storageValue(50012),8);assert(!w.campaignAction(npc.id,'athena-reward'));
+ assert.equal(w.storyState().box.length,beforeBox+1,'Athena grants Tyrogue once');
 
  npc=await go('Agatha');assert(w.campaignAction(npc.id,'agatha-start'));
- for(let i=0;i<34;i++){assert(w.campaignAction(npc.id,'agatha-battle'));while(w.gymBattle){w.damage(w.target,999);w.tick(1);}}
- assert.equal(w.storageValue(50009),100);assert(w.campaignAction(npc.id,'agatha-reward'));assert.equal(w.storageValue(51000),1);assert(!w.campaignAction(npc.id,'agatha-reward'));
+ for(let i=0;i<33;i++){assert(w.campaignAction(npc.id,'agatha-battle'));while(w.gymBattle){w.damage(w.target,999);w.tick(1);}}
+ assert.equal(w.storageValue(50009),99);
+ w=new World(D,JSON.parse(JSON.stringify(w.save())));npc=await go('Agatha');
+ w.summoned=false;
+ assert(!w.campaignAction(npc.id,'agatha-battle'));assert(!w.gymBattle);
+ w.summoned=true;w.placePet();
+ assert(w.campaignAction(npc.id,'agatha-battle'));
+ assert.equal(w.gymBattle.team.length,1,'The final wave contains only the remaining Dark Abra');
+ assert.equal(D.world.pack.gymTeams.Agatha.length,3,'The shared lineup remains available for other saves');
+ w.damage(w.target,999);w.tick(1);
+ assert(!w.gymBattle);assert.equal(w.storageValue(50009),100);assert.equal(w.storageValue(50008),2);
+ const agathaXp=w.storyState().trainerXp,stones=w.itemCount(2361);
+ w.addItem(2361,999999);
+ assert(!w.campaignAction(npc.id,'agatha-reward'),'Full bag must leave Dark Abra reward claimable');
+ assert.equal(w.storageValue(50008),2);assert.equal(w.storyState().trainerXp,agathaXp);
+ assert(w.removeItem(2361,999999-stones));
+ assert(w.campaignAction(npc.id,'agatha-reward'));assert.equal(w.itemCount(2361),stones+1);
+ assert.equal(w.storyState().trainerXp,agathaXp+250000);
+ assert.equal(w.storageValue(51000),1);assert(!w.campaignAction(npc.id,'agatha-reward'));
+ const hunt=fixture();
+ hunt.storyState().storage[50010]=3;
+ hunt.storyState().huntCounts={charizard:60,venusaur:44,blastoise:30};
+ for(const name of ['rattata','charizard','venusaur']){
+  const enemy=hunt.spawnLocal(name,20,{x:12,y:11,z:7},{peaceful:true});
+  assert(enemy);
+  hunt.damage(enemy,999);
+  if(name!=='venusaur')assert.equal(hunt.storageValue(50010),3);
+ }
+ assert.deepEqual(hunt.storyState().huntCounts,{charizard:60,venusaur:45,blastoise:30});
+ assert.equal(hunt.storageValue(50010),4);
  // Reversible furniture, metadata/save and home restrictions.
  await D.world.around(1004,1015,7);let placement=null;
  for(let y=1010;y<=1020&&!placement;y++)for(let x=999;x<=1009&&!placement;x++){const p={x,y,z:7};if(!w.canWalk(x,y,7)||w.occupiedNpc(x,y,7)||D.world.pack.transitions[key(x,y,7)]||content.mapItems[key(x,y,7)])continue;const standing=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>({x:x+dx,y:y+dy,z:7})).find(q=>w.canWalk(q.x,q.y,7)&&!w.occupiedNpc(q.x,q.y,7));if(standing)placement={p,standing};}
@@ -980,3 +1134,14 @@ const out=path.resolve(__dirname,'../dist'),ctx={};vm.createContext(ctx);vm.runI
   }
   console.log('PASS ranged batch: source Solar Beam, Hydropump, Focus Blast, beam geometry and two-hit projectile logic');
  }
+// All source Kanto level/stone boundaries, not only the starter examples.
+{
+ let levelCount=0,stoneCount=0;
+ for(const [key,rule] of Object.entries(content.evolution.level)){
+  const w=fixture(key);assert(w.catalog[key]&&w.catalog[key].id<=151);assert(w.catalog[rule.evolution]&&w.catalog[rule.evolution].id<=151);w.team[0].level=rule.level-1;w.addItem(13097,1);assert(!w.evolveMember(13097),key+' below source level');assert.equal(w.team[0].key,key);assert.equal(w.itemCount(13097),1);w.team[0].level=rule.level;assert(w.evolveMember(13097),key+' at exact source level');assert.equal(w.team[0].key,rule.evolution);assert.equal(w.itemCount(13097),1,'Source evolution book is reusable');const restored=fixture(rule.evolution,JSON.parse(JSON.stringify(w.save())));assert.equal(restored.team[0].key,rule.evolution);levelCount++;
+ }
+ for(const [key,rule] of Object.entries(content.evolution.stone)){
+  const w=fixture(key);assert(w.catalog[key]&&w.catalog[key].id<=151);assert(w.catalog[rule.evolution]&&w.catalog[rule.evolution].id<=151);assert(!w.evolveMember(rule.item1),key+' missing source stone');assert.equal(w.team[0].key,key);const items=[[rule.item1,rule.count],[rule.item2,rule.count2]].filter(([id,n])=>id>0&&n>0);for(const [id,n] of items)w.addItem(id,n);assert(w.evolveMember(rule.item1),key+' exact source stone count');assert.equal(w.team[0].key,rule.evolution);for(const [id] of items)assert.equal(w.itemCount(id),0,'Consume exact source cost');stoneCount++;
+ }
+ console.log('PASS exhaustive source Kanto evolution level/stone gates, unchanged costs and level-save reload '+JSON.stringify({levelCount,stoneCount}));
+}

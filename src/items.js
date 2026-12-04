@@ -1,8 +1,18 @@
 /* Local Pokébag. Inventory uses the original server item IDs and save v1 storage. */
 (function(root){
  const W=root.BBTKCore.World,previousSave=W.prototype.save;
+ W.prototype.isInventoryGridItem=function(id){return ![13156,2120].includes(Number(id))&&!['evolution','rope'].includes(this.data.itemCatalog?.[id]?.kind);};
+ W.prototype.bagEquipment=function(){const s=this.storyState(),bag=this.data.itemCatalog?.[s.equippedBag];if(s.bagEquipmentVersion==null||s.bagEquipmentVersion===0){if(bag?.kind==='bag'&&this.itemCount(s.equippedBag)>0)this.removeItem(Number(s.equippedBag),1);s.bagEquipmentVersion=1;}return bag?.kind==='bag'?bag:null;};
+ W.prototype.equipBag=function(id){
+  id=Number(id);this.bagEquipment();const item=this.data.itemCatalog?.[id],s=this.storyState();
+  if(this.gymBattle||this.travelState?.()||this.travelling){this.message('Kết thúc chiến đấu hoặc di chuyển đặc biệt trước khi thay túi.');return false;}
+  if(item?.kind!=='bag'||!Number.isInteger(item.capacity)||item.capacity<1||this.itemCount(id)<1)return false;
+  if(Number(s.equippedBag)===id){this.message('Bạn đang trang bị loại túi này.');return false;}
+  if(!this.removeItem(id,1))return false;s.equippedBag=id;s.bagCapacity=item.capacity;s.bagEquipmentVersion=1;this.message('Đã trang bị '+item.name+' · '+item.capacity+' ô. Túi đã chuyển vào ô trang bị.');return true;
+ };
  W.prototype.itemsState=function(){
   const s=this.storyState();if(!this._itemsLoaded){this._itemsLoaded=true;this.potionReadyAt=this.clock+Math.max(0,Math.min(8000,Number(s.potionCooldown)||0));}
+  this.bagEquipment();
   if(!Array.isArray(s.quickSlots))s.quickSlots=Array(root.BBTKCore.QUICK_SLOTS).fill(null);
   s.quickSlots=Array.from({length:root.BBTKCore.QUICK_SLOTS},(_,i)=>{const id=Number(s.quickSlots[i]);return ['ball','potion','revive','medicine'].includes(this.data.itemCatalog?.[id]?.kind)?id:null;});return s;
  };
@@ -21,6 +31,6 @@
   this.popups.push({x:this.pet.x,y:this.pet.y,z:this.pet.z,text:'+'+Math.round(member.hp-before),color:'#a5edb7',born:this.clock,until:this.clock+1000});this.message(item.name+' · hồi '+Math.round(member.hp-before)+'% HP cho '+this.form().name+'.');return true;
  };
  W.prototype.useQuickItem=function(slot){const id=this.itemsState().quickSlots[slot];return id?this.useBagItem(id):false;};
- W.prototype.buySupply=function(id,count=1,npcId='mark'){const npc=this.npcs.find(n=>n.id===npcId),item=this.data.itemCatalog?.[id];if(!npc||!(npc.role==='shop'||npc.name==='Mark')||!this.canTalk(npcId)||!item?.price||!Number.isInteger(count)||count<1||count>99||this.coins<item.price*count)return false;this.coins-=item.price*count;this.addItem(id,count);this.message('Đã mua '+count+' '+item.name+'.');return true;};
+ W.prototype.buySupply=function(id,count=1,npcId='mark'){if(this.data.content&&this.data.services?.shop?.buy?.[id])return this.shopTrade('buy',id,count,npcId);const npc=this.npcs.find(n=>n.id===npcId),item=this.data.itemCatalog?.[id];if(!npc||!(npc.role==='shop'||npc.name==='Mark')||!this.canTalk(npcId)||!item?.price||!Number.isInteger(count)||count<1||count>99||this.coins<item.price*count)return false;this.coins-=item.price*count;this.addItem(id,count);this.message('Đã mua '+count+' '+item.name+'.');return true;};
  W.prototype.save=function(){this.itemsState();const s=previousSave.call(this);s.story.potionCooldown=Math.max(0,this.potionReadyAt-this.clock);return s;};
 })(typeof globalThis!=='undefined'?globalThis:this);

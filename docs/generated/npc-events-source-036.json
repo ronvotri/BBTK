@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "sourceUnchanged": true,
+  "scope": "Actual NPC addEvent users and offline callback ownership",
+  "sources": [
+    {
+      "path": "data/npc/scripts/gym.lua",
+      "bytes": 3740,
+      "sha256": "096a4bac0e8c188809ff2c6dd6017a7bb2a43ee8497f2beef50c0f4b0f67fecd"
+    },
+    {
+      "path": "data/npc/scripts/helix.lua",
+      "bytes": 4563,
+      "sha256": "13056eb13943b5f148eca6a2d8a51380a57dddbad31d4b1a9ad0af475276f1d4"
+    },
+    {
+      "path": "data/npc/scripts/shiko.lua",
+      "bytes": 6046,
+      "sha256": "cbd04e03e0cf1791277c8d8e64a30e78dcb9deefaf216a9b8df571f6a9601e46"
+    }
+  ],
+  "limits": [
+    "Battle-lifetime callback cancellation is a bounded offline adapter, not a claim that the original Gym script cancels its infinite loop",
+    "Actual full-source battle test currently covers Brock/gym.lua; Helix/Shiko are identified source users",
+    "No new assets or raw NPC library is imported into the browser"
+  ]
+}

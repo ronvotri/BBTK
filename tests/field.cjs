@@ -24,5 +24,22 @@ for(const automatic of [false,true]){
 {const w=fixture(),target=lockedTarget(w);target.alive=false;target.fainted=true;target.faintUntil=w.clock+45000;target.respawn=w.clock+60000;assert(w.orderPet(8,7));w.tick(250);assert.strictEqual(w.target,target);target.faintUntil=w.clock;w.tick(250);assert.equal(w.target,null);assert(w.petOrder);}
 {const w=fixture(),target=lockedTarget(w);assert(w.orderPet(8,7));w.cancelTarget();assert.equal(w.target,null);assert.equal(w.petOrder,null);}
 console.log('PASS Other preserves selected enemy through point/field orders and auto stop; keeps fainted target, expires invalid lock, explicit cancel unchanged');
+// Exact source light, no timer or save entitlement, bound to actual actor.
+{
+ const w=fixture(),target=lockedTarget(w);
+ assert(w.toggleFlash());assert.deepEqual(w.flashLight(),[8,215]);assert.strictEqual(w.target,target);
+ w.clock+=3600000;w.pet.x++;assert.deepEqual(w.flashLight(),[8,215]);
+ assert(w.toggleFlash());assert.equal(w.flashLight(),null);assert.strictEqual(w.target,target);
+ assert(w.toggleFlash());const saved=w.save();assert(!saved.story?.flash);assert(!Object.hasOwn(saved,'_fieldFlash'));
+ assert.equal(fixture({...saved,story:{...saved.story,flash:true}}).flashLight(),null);
+ w.toggleSummon();assert.equal(w.flashLight(),null);assert(!w.toggleFlash());w.toggleSummon();assert.equal(w.flashLight(),null);
+ assert(w.toggleFlash());w.team.push({key:'bellsprout',level:10,hp:100,xp:0});assert(w.choose(1));assert.equal(w.flashLight(),null);assert(!w.toggleFlash());
+}
+{
+ const w=fixture();assert(w.toggleFlash());w.team[0].hp=0;assert.equal(w.flashLight(),null);w.team[0].hp=100;assert.equal(w.flashLight(),null);
+ assert(w.toggleFlash());w.placePet();assert.equal(w.flashLight(),null);
+ assert(w.toggleFlash());w.pet.z++;assert.equal(w.flashLight(),null);w.pet.z=w.player.z;assert.equal(w.flashLight(),null);
+}
+console.log('PASS source Flash [8,215], no expiry timer, local toggle, actor/swap/KO/floor/reload isolation, target lock');
 const out=path.resolve(__dirname,'../dist'),ctx={};vm.createContext(ctx);vm.runInContext(fs.readFileSync(path.join(out,fs.readdirSync(out).find(f=>/^data\./.test(f))),'utf8')+';this.data=GAME_DATA',ctx);const D=ctx.data,encoded=JSON.parse(fs.readFileSync(path.join(out,fs.readdirSync(out).find(f=>/^world\./.test(f))),'utf8').replace(/^const WORLD_PACK_GZIP=/,'').replace(/;$/,''));
 (async()=>{await BBTKWorld.prepare(D,encoded,{x:1008,y:1013,z:7});w=new World(D,{player:{x:1008,y:1013,z:7,hp:100}});assert(w.move(0,-1));await new Promise(r=>setTimeout(r,60));assert.deepEqual([w.player.x,w.player.y,w.player.z],[1008,1013,6]);assert(w.move(0,-1));await new Promise(r=>setTimeout(r,60));assert.equal(w.player.z,7);await D.world.around(1002,1015,6);Object.assign(w.player,{x:1002,y:1016,z:6});assert(w.canUsePc(),'Actual home terminal inaccessible');console.log('PASS Other species abilities, approach/clear/regrow/save, go-point/hold/lure, original home stairs both ways and home PC');})().catch(e=>{console.error(e);process.exitCode=1});

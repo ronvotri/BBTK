@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "scope": "Source-backed NPC mastery/lock/nickname paths, no combat rebalance or missing reward invention",
+  "sourceUnchanged": true,
+  "source": {
+    "data/npc/scripts/bill.lua": {
+      "bytes": 3007,
+      "sha256": "6094ace2fda2bb62ca29e668fae2b697a101e05dcded97c52a5c059477ad4775"
+    },
+    "data/npc/scripts/lock ball.lua": {
+      "bytes": 2352,
+      "sha256": "ba0baf5b85fb6e653956e27ea6a6eca1a0e7410bbc6c8df3cdde5f80d45810e8"
+    },
+    "data/npc/scripts/suny.lua": {
+      "bytes": 2298,
+      "sha256": "7256ed42c75c27fcc3f468d482c9ad79ff6a7fc4d9c4dccdb60cef2a4339072c"
+    },
+    "data/npc/scripts/bike.lua": {
+      "bytes": 1849,
+      "sha256": "d411548ec440668764e2c2d7797d2b803a39ee55a135a862f4b40c289b0f4f25"
+    },
+    "data/lib/bbtk function.lua": {
+      "bytes": 27221,
+      "sha256": "a9d81db5089eb8195bfc20b20c37631f8e676c27289f2fe49e90aa1b61055cb7"
+    },
+    "data/XML/vocations.xml": {
+      "bytes": 10852,
+      "sha256": "71872a381e1d73d55c0d774fe47e22c0464feb2175d7f0d7d5d78ae491650fad"
+    }
+  },
+  "limits": [
+    "Bill steel/dark original reward pools absent; current Kanto scope retained",
+    "Legacy boolean-only locks remain protected without fabricating a calendar expiry",
+    "Mastery display/reward restored; original server combat bonuses are not imported as an unreviewed balance change"
+  ]
+}

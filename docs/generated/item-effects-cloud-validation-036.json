@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "date": "2026-12-03",
+  "baseline": "1008bd99a7555564442c29f227624e5de390a133",
+  "baselineCI": {
+    "number": 132,
+    "runId": 47009227949,
+    "conclusion": "success",
+    "npmTest": "success",
+    "npmBrowser": "success",
+    "deploy": "skipped"
+  },
+  "focused": {
+    "fixture": "exact fetched gameplay modules; synthetic world and effect metadata; actual potion catalog",
+    "baseline": {
+      "checks": 52,
+      "errors": [
+        "source effect 2270",
+        "source effect 2271",
+        "source effect 2272",
+        "source effect 2273",
+        "source effect 2274",
+        "medicine correct visible anchor 0/false/50",
+        "medicine correct visible anchor 0/true/0"
+      ]
+    },
+    "candidate": {
+      "checks": 52,
+      "errors": []
+    }
+  },
+  "source": {
+    "archive": "assets/source-item-actions-036/registered-source.json.gz.b64",
+    "potion": {
+      "sha256": "8d9006b499d3c0f4e037ea600738fa5a9475d0bc22deae7785044167c68c8ce6",
+      "effect": 23
+    },
+    "medicine": {
+      "sha256": "8daa9115f8b3001d1bdc92532dcbaed8e17c5a488821298552812a1fe48c8bdc",
+      "effect": 25
+    }
+  },
+  "fullNewHeadCI": {
+    "runtime": "2f3194b4e41c05b0396e07b62f2d464706050f38",
+    "number": 133,
+    "runId": 47023369154,
+    "conclusion": "success",
+    "npmTest": "success",
+    "npmBrowser": "success",
+    "deploy": "skipped"
+  },
+  "liveDeploy": "not performed",
+  "lastVerifiedRuntime": "9af2062ae5fe768085ffdccdc813190e8df13031",
+  "releaseChanged": false
+}

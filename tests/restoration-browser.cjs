@@ -1,4 +1,4 @@
-const {chromium}=require('playwright'),path=require('path'),{pathToFileURL}=require('url'),assert=require('assert');
+const {chromium}=require('./gameplay-browser.cjs'),path=require('path'),{pathToFileURL}=require('url'),assert=require('assert');
 (async()=>{const b=await chromium.launch({headless:true,...(process.env.BBTK_BROWSER?{executablePath:process.env.BBTK_BROWSER}:{})});try{
  const p=await b.newPage({viewport:{width:844,height:390},hasTouch:true,isMobile:true}),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(pathToFileURL(path.resolve(__dirname,'../dist/index.html')).href);await p.waitForFunction(()=>document.body.dataset.ready==='true');
  await p.evaluate(()=>{world.storyState().storage[100]=1;openWardrobe();});assert.equal(await p.locator('#wardrobeGrid .outfitCard').count(),44);assert(await p.locator('[data-outfit="110"] button').isDisabled());await p.locator('#wardrobeMale').tap();await p.locator('[data-outfit="100"] button').tap();await p.waitForFunction(()=>world.trainerOutfit()===163);

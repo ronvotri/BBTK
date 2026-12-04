@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "checkpoint": "commerce-tabs-036",
+  "date": "2026-12-04",
+  "saveSchema": 1,
+  "local": {
+    "npmTest": "PASS",
+    "npmRunTestBrowser": "PASS",
+    "finalRailLayoutFocused": "PASS",
+    "existingBuyerAndServiceRegression": "PASS"
+  },
+  "verified": [
+    "Visible Mark stock-counted categories for buy and sell",
+    "Accent-insensitive item name/ID and global Pokemon nickname/dex search",
+    "96-member PC filtering before pagination",
+    "Price/level/name sorting does not reorder saved Pokemon",
+    "Explicit cancellable individual sale confirmation",
+    "Original quote/proximity/wallet/ownership/lock/last-member guards",
+    "Landscape three-column Mark and Heather left source rail",
+    "Portrait and844x390/568x320 layouts with visible actions",
+    "Actual buy/material-sale/PC-sale and save1 reload"
+  ],
+  "physicalPhone": false,
+  "npcApproaches": "Legal source NPC approach fixtures; not whole-route certification in the new focused test. Existing route tests also passed.",
+  "bagMechanicsChanged": false,
+  "approvedCloudBagTiers": {
+    "Pokebag": 10,
+    "Great": 20,
+    "Super": 30,
+    "Ultra": 40,
+    "Scyther": 60,
+    "Dragonite": 80,
+    "Mew": 100
+  },
+  "publication": {
+    "deployment": "d65621a8",
+    "url": "https://bbtk-web.pages.dev/",
+    "immutableUrl": "https://d65621a8.bbtk-web.pages.dev/",
+    "publicHashesVerified": 23,
+    "actualHostFocusedCommerce": "PASS",
+    "pageErrors": 0,
+    "mainUnmerged": true,
+    "versionUnchanged": "0.1.35"
+  },
+  "runtimeCommit": "460e4740c60ce71fd7458638cb67b14bf7c4d0cd",
+  "ci": {
+    "number": 153,
+    "run": 47160454867,
+    "conclusion": "success",
+    "url": "https://github.com/ronvotri/BBTK/actions/runs/47160454867"
+  }
+}

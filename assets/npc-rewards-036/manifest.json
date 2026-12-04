@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "sourceUnchanged": true,
+  "source": {
+    "OTClient/data/things/854/tibia.dat": {
+      "bytes": 308956,
+      "sha256": "0126481ad8e7365e5810e7d5aba6f3b02145d9c2ef1849cedcab1527eec71e4e"
+    },
+    "OTClient/data/things/854/tibia.spr": {
+      "bytes": 63812270,
+      "sha256": "302b69d0e28c1dcc9a4220943092f8694cca345eadc8c9f15f35744065c72064"
+    },
+    "data/items/items.otb": {
+      "bytes": 528390,
+      "sha256": "3758c25cb1519ece91e7c60337c48e5673e84f697a492f26eb04e752f6a91459"
+    },
+    "data/items/items.xml": {
+      "bytes": 671078,
+      "sha256": "0fb12eacc2e05392abbda51b76e3de048465855ca839c89cfec9270b8b2916e4"
+    },
+    "data/npc/scripts/rikando.lua": {
+      "bytes": 4004,
+      "sha256": "050e552a835621dd6923033ffafdd4b007d3299c0a23e1a5bd94512561be7548"
+    },
+    "data/npc/scripts/time maker.lua": {
+      "bytes": 9989,
+      "sha256": "1cb8bcc7746671374566b450fbf72e624232cc786da9ba9f4dd0e0b7d0b60d2a"
+    },
+    "data/npc/scripts/hugh.lua": {
+      "bytes": 3489,
+      "sha256": "9e537b7808adb75094f416fbadd51d03b8e32feac456a4ac31fded03a6f6fd01"
+    }
+  },
+  "payload": {
+    "file": "rewards.json",
+    "bytes": 3445,
+    "sha256": "16c8b8f2b5fde21f3751be34a463c3c0996de66ce85648472ca04de400e7c442"
+  },
+  "sprite": {
+    "serverId": 13106,
+    "clientId": 10143,
+    "category": 0,
+    "frames": 1,
+    "layers": 1,
+    "spriteIds": [
+      57288
+    ],
+    "pngSha256": "551c6def7fce7a99f334c3f85dbd761efebb3c4ae12f4ba6dd00b7706aeb2013",
+    "preview": "mew-bag-preview.png"
+  },
+  "limits": [
+    "Original single-frame art, no invented animation",
+    "Only source-backed bag capacities; legacy bag balance is unchanged",
+    "No raw source library/database/client binary in runtime payload"
+  ]
+}

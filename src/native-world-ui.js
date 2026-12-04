@@ -19,7 +19,7 @@ function worldNativeCell(kind,id,entry,cell){
 function drawAnimatedWorldArt(key,x,y,tileX=0,tileY=0,tileZ=world.player.z){
  const d=BBTKNativeWorld.art(D,key,world.clock,tileX,tileY,tileZ);if(!d)return false;
  const im=worldNativeCell('items',d.id,d.entry,d.cell);if(!im)return false;
- const original=key.startsWith('native:')?D.content?.images[d.id]:D.images[key],m=d.entry.meta,[dx,dy]=m.displacement;
+ const original=key.startsWith('native:')?D.content?.images[d.serverId]:D.images[key],m=d.entry.meta,[dx,dy]=m.displacement;
  ctx.save();ctx.setTransform(1,0,0,1,0,0);const left=(x+32-m.w-dx)*zoom,top=(y+32-m.h-dy)*zoom,a=Math.round(left),b=Math.round(top),w=Math.round(left+m.w*zoom)-a,h=Math.round(top+m.h*zoom)-b;
  ctx.drawImage(im,a,b,w+(original?.ground?1:0),h+(original?.ground?1:0));ctx.restore();return true;
 }
@@ -36,9 +36,11 @@ drawNativeCreature=function(look,x,y,position,moving){
 function drawSourceProjectiles(){
  for(const e of world._sourceProjectiles||[]){
   if(world.clock<e.born||world.clock>=e.until||e.to.z!==world.player.z||!world.timedMoveValid(e.context))continue;
-  const entry=D.nativeWorld?.projectiles[e.id];if(!entry)continue;const [px,py]=BBTKProjectiles.pattern(e.from,e.to),cell=BBTKNativeWorld.rect(entry.meta,0,px,py),im=worldNativeCell('projectiles',String(e.id),entry,cell);if(!im)continue;
+  const entry=D.nativeWorld?.projectiles[e.id];if(!entry)continue;
   const t=(world.clock-e.born)/(e.until-e.born),[x,y]=screen(e.from.x+(e.to.x-e.from.x)*t,e.from.y+(e.to.y-e.from.y)*t,e.from.z),m=entry.meta,[dx,dy]=m.displacement;
-  ctx.drawImage(im,x+32-m.w-dx,y+32-m.h-dy,m.w,m.h);
+  if(!renderEffectVisible('projectile',e.id,x,y,e.from.z,m.w,m.h,dx,dy))continue;
+  const [px,py]=BBTKProjectiles.pattern(e.from,e.to),cell=BBTKNativeWorld.rect(m,0,px,py),im=worldNativeCell('projectiles',String(e.id),entry,cell);if(!im)continue;
+  ctx.drawImage(im,x+32-m.w-dx,y+32-m.h-dy,m.w,m.h);lightingAt('projectile',e.id,x,y,e.from.z);
  }
 }
 const nativeProjectilesAfterEffects=drawCaptureEffects;drawCaptureEffects=function(){nativeProjectilesAfterEffects();drawSourceProjectiles();};

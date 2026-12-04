@@ -11,6 +11,29 @@ const names=['Pin Missile','Dark Void','Night Daze','Discharge','Elemental Hands
 assert.equal(names.length,33);for(const name of names){const {w,target}=arena(),m=move(name),s=BBTKBalance.sourceSpec(m);assert(s,name+' mapping');let ok;if(s.special)ok=w.performSourceSpecial(m,w.pet,target);else if(s.heal)ok=w.sourceHeal(m);else if(s.supportBuffs){w.setSourceBuffs(s);w.playMoveEffect(m,w.pet);ok=true;}else if(s.sourceStatusSeconds&&!s.timed)ok=w.applySourceStatusArea(m,target);else ok=w.executeSourcePlan(m,w.pet,target,s);assert(ok,name+' execution');for(let i=0;i<32;i++)w.tick(250);assert.equal(w.save().version,1);assert.doesNotThrow(()=>JSON.stringify(w.save()),name+' no runtime identity in save');assert(!w.captureEffects?.length,name+' no capture FX');}
 for(let branch=0;branch<14;branch++){const {w,target}=arena();target.name='mew';assert(w.sourceMetronome(move('Metronome'),w.pet,target,branch));for(let i=0;i<32;i++)w.tick(250);assert(target.hp<1000,'Metronome branch '+branch+' actually hits');assert(1000-target.hp<=84,'Bounded direct+DOT budget '+branch);}
 {const {w,target}=arena(),m=move('Elemental Hands');w.team[0].key='hitmonchan';for(const look of [775,778,777,776,38]){assert(w.performSourceSpecial(m,w.pet,target));assert.equal(w.sourceVisualOutfit(w.pet),look);}const key=w.team[0].key;w.toggleSummon();assert(!w.sourceVisualOutfit(w.pet));assert.equal(w.team[0].key,key);}
+{
+ const {w,target}=arena(),roar=move('Roar');
+ const shiny=w.spawnLocal('rattata',5,{x:12,y:9,z:7},{shiny:true});
+ assert(shiny);
+ assert(w.applyStatus(shiny,'fear',3000));
+ const previous=w.actorStatuses(shiny).fear;
+ assert(w.applySourceStatusArea(roar,target));
+ const fear=w.actorStatuses(target).fear;
+ assert.equal(fear.remaining,7000);
+ assert.equal(fear.sourceFx,191);
+ assert.equal(w._sourceStatusOrigins.get(fear),w.pet);
+ assert.equal(previous.sourceFx,undefined,'Roar must not touch an unselected Shiny with preexisting fear');
+ assert(!w._sourceStatusOrigins.has(previous));
+ assert.equal(w.nativeEffects.filter(e=>e.id===191).length,1);
+ w.tick(250);
+ const remaining=fear.remaining;
+ const visibleEffects=w.nativeEffects.filter(e=>e.id===191).length;
+ assert(w.applySourceStatusArea(roar,target));
+ assert.equal(w.actorStatuses(target).fear,fear,'Roar must not refresh existing fear');
+ assert.equal(fear.remaining,remaining);
+ assert.equal(w.nativeEffects.filter(e=>e.id===191).length,visibleEffects);
+ assert.equal(target.hp,1000);
+}
 for(const name of ['Moss Wall','Mimic Wall']){const {w,target}=arena(),before=JSON.stringify(w.data.tiles);assert(w.performSourceSpecial(move(name),w.pet,target));assert(w._sourceWalls.length>0);for(const p of w._sourceWalls){assert(!w.canWalk(p.x,p.y,p.z));assert(w.data.nativeWorld.items[p.cid]);}for(let i=0;i<20;i++)w.tick(250);assert.equal(w._sourceWalls.length,0);assert.equal(JSON.stringify(w.data.tiles),before);}
 {const {w,target}=arena();assert(w.performSourceSpecial(move('Shredder Team'),w.pet,target));assert.equal(w._sourceClones.clones.length,2);const members=w.team.length;for(let i=0;i<48;i++)w.tick(250);assert(!w._sourceClones);assert.equal(w.team.length,members);assert(!JSON.stringify(w.save()).includes('_sourceClones'));}
 {const {w,target}=arena();assert(w.performSourceSpecial(move('Mirror Coat'),w.pet,target));const hp=target.hp;w.beginActorAction(target,move('Tackle'),650,w.pet);assert(!w._sourceMirrors.has(w.pet));w.tick(1);assert(target.hp<hp);const hp2=target.hp;w.beginActorAction(target,move('Tackle'),650,w.pet);w.tick(1);assert.equal(target.hp,hp2,'Reflect consumed once');}

@@ -192,6 +192,7 @@
  }
  function sourceVisualForRule(rule){return rule&&visualRuleCache.get(rule)||null;}
  function install(data,content){
+  for(const [id,image]of Object.entries(data.sourceNpcRewards?.images||{}))if(!content.images[id])content.images[id]=image;
   const peaceTable=content.scripts['creaturescripts/scripts/mspawn.lua']?.match(/local\s+peace\s*=\s*\{([^}]+)\}/)?.[1];if(peaceTable)content.peace=Array.from(peaceTable.matchAll(/(['"])(.*?)\1/g),m=>m[2]);
   data.content=content;captureEffectIds(content);compileSourceVisuals(content);
   const species=Object.fromEntries(data.species.map(s=>[s.key,s]));
@@ -204,6 +205,7 @@
   for(const [id,kind,name]of [[2269,'revive','Revive'],[2275,'medicine','Medicine'],[13097,'evolution','Sách tiến hóa'],[2361,'boost','Boost Stone'],[6569,'candy','Rare Candy'],[2331,'box','Hộp Pokémon'],[805,'bike','Xe đạp'],[803,'bike','Xe đạp'],[2120,'rope','Dây thừng'],[2148,'currency','Tiền lẻ'],[2152,'currency','Tiền xu'],[2160,'currency','Tiền trăm'],[13156,'evolution','Trade Item'],[13088,'rod','Old Rod'],[13089,'rod','Good Rod'],[13090,'rod','Super Rod'],[13091,'rod','Master Rod']])add(id,kind,name);
   const stones=new Set(Object.values(content.evolution.stone).flatMap(r=>[r.item1,r.item2]).filter(n=>n>0));for(const id of stones)add(id,'evolution');
   for(const id of [1994,1997,1999,2003])add(id,'bag',({1994:'Pokébag',1997:'Great Bag',1999:'Super Bag',2003:'Ultra Bag'})[id],{capacity:({1994:40,1997:60,1999:90,2003:120})[id]});
+  for(const [id,bag]of Object.entries(data.sourceNpcRewards?.bags||{}))add(id,'bag','Túi '+String(content.itemMetadata[id]?.name||id).split(/\s+/).slice(1).join(' '),{capacity:bag.capacity});
   for(const [id,meta]of Object.entries(content.images))if(!data.itemCatalog[id])add(id,'material');for(const id of content.furnitureIds||[])add(id,'furniture');for(const id of [3924,3925,3926])add(id,'package','Kiện nội thất');
   for(const [id,cost]of Object.entries(content.shopBuy||{}))if(data.itemCatalog[id])data.services.shop.buy[id]=cost;
   data.services.shop.buy[13156]=12000;data.services.shop.buy[2361]=25000;Object.assign(data.itemCatalog[2361],{unlockStorage:50005,unlockValue:5});for(const [id,price]of [[13088,1000],[13089,5000],[13090,12000],[13091,50000]])data.services.shop.buy[id]=price;

@@ -522,6 +522,7 @@
     "OTClient/data/things/854/tibia.dat": "0126481ad8e7365e5810e7d5aba6f3b02145d9c2ef1849cedcab1527eec71e4e",
     "OTClient/data/things/854/tibia.spr": "302b69d0e28c1dcc9a4220943092f8694cca345eadc8c9f15f35744065c72064",
     "data/npc/scripts/gym.lua": "096a4bac0e8c188809ff2c6dd6017a7bb2a43ee8497f2beef50c0f4b0f67fecd",
+    "data/creaturescripts/scripts/gym.lua": "b3f8346b56282e844914e564fa587d9830b97108ccc21aedd9f4178e7b5f4016",
     "data/actions/scripts/item/ball.lua": "45586f9c0c884978795e32863da28078d43c04cbfdff809459603d967c177e0c",
     "data/lib/bbtk function.lua": "a9d81db5089eb8195bfc20b20c37631f8e676c27289f2fe49e90aa1b61055cb7",
     "data/lib/game rate.lua": "d62d278b5266b5c078b6ebd740f16ead522163723c7dfc5d15251eaebde30a9a"
