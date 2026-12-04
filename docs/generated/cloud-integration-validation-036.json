@@ -1,0 +1,51 @@
+{
+  "verifiedOn": "2026-12-05",
+  "runtimeCommit": "0127a1d0bf002e20c6a73b0e4d39089e097acaec",
+  "runtimeTree": "b3e903a0c7a6e56bf60c7faa084bac867e5ee155",
+  "branch": "integration/cloud-gameplay-036-20261204",
+  "local": {
+    "npmTest": "PASS",
+    "browserSuites": 67,
+    "browser": "PASS",
+    "atomicQuotaBothWrites": "PASS",
+    "sourceLevelTemplateAI": "PASS",
+    "privateUltraCopy": "PASS, isolated local only"
+  },
+  "ci": {
+    "run": 47384907608,
+    "workflowRunNumber": 3,
+    "conclusion": "success",
+    "commit": "0127a1d0bf002e20c6a73b0e4d39089e097acaec",
+    "url": "https://github.com/ronvotri/BBTK/actions/runs/47384907608",
+    "duration": "10m17s",
+    "verifiedVia": "GitHub public run summary, Status Success; connector unavailable after upload"
+  },
+  "endurance": {
+    "realMs": 180009,
+    "frames": 29718,
+    "moves": 18,
+    "casts": 4,
+    "regions": 3,
+    "samples": 36,
+    "reload": true,
+    "scope": "3-minute live RAF, QA relocation/isolated casts, not30-minute or physical-device certification"
+  },
+  "source": {
+    "registered": 378,
+    "localMatched": 378,
+    "missing": 0,
+    "decodedTextDrift": 0,
+    "reviewedAllowlistedLocalFiles": 11,
+    "legacyItemIcons": 15
+  },
+  "deployment": {
+    "performed": false,
+    "mainMerged": false,
+    "versionChanged": false,
+    "tagCreated": false,
+    "existingWebRuntime": "90828d14ee12b0e9f8d213ce4e69d6a29c9942c2"
+  },
+  "physicalPhoneTested": false,
+  "completeOriginalAIParity": false,
+  "privateDataBundled": false
+}

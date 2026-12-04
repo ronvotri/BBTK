@@ -1,5 +1,7 @@
 # Bửu Bối Thần Kỳ — Web offline 0.1.35
 
+Unreleased Cloud integration is on `integration/cloud-gameplay-036-20261204`: **0127a1d**, local npm test/all67 browser suites and [exact-head CI3 PASS](https://github.com/ronvotri/BBTK/actions/runs/47384907608). Target/joystick, source-specific wild AI, approved bag tiers/portrait Dex and original legacy-item art are integrated. [Scope, source boundaries and validation](docs/CLOUD-INTEGRATION-20261204.md). **Not deployed; main/version/tag unchanged.**
+
 Current tested web candidate: **90828d1 / CI175 PASS / Production c7fb3711** at [the existing URL](https://bbtk-web.pages.dev/). World Pokemon sizes now match original DAT/SPR pixel heights, with persistent90–110% individuals and corresponding HP/speed. Fly is3x normal Pokemon movement; flight/KO shadows are hidden. Player map marker appears on every viewed floor without revealing fog. Configurable F-key/item/context controls and explicitly private-save-only GM are included. Local `npm test`, all60 browser suites, exact-head CI,23 public hashes and four actual-host focused checks PASS. [Scope and proof](docs/SOURCE-SIZE-KEYS-036.md), [fresh quest/source audit](docs/QUEST-SOURCE-RECHECK-036.md), [Vietnamese Cloud prompt](docs/CLOUD-PARALLEL-036.md). **Main remains unmerged at0.1.35.** Full original parity and physical phones remain unverified.
 
 Older checkpoint notes below retain their publication state at that time.

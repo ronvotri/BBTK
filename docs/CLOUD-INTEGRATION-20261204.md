@@ -98,7 +98,7 @@ Rope/evolution remain hidden from bag/depot grids and usable through their
 existing actions. Original source was not modified. The public asset pack has
 no character/database data; its JSON has pinned LF checksum bytes.
 
-Owner requested a separate Ultra Bag40 copy for private Baby/hunghot. It is
+Owner requested a separate Ultra Bag40 copy for private owner character. It is
 outside repository/dist/CI, preserving original JSON, inventory/team/PC/depot,
 full-map exploration and explicit GM capability. No automatic name/account grant. The existing private GM also offers one direct Ultra Bag40 equip, preserving current played progress and inventory; ordinary profiles are denied and larger bags are never downgraded.
 The supplied old private snapshot's depot is empty; it cannot establish the
@@ -121,3 +121,7 @@ real depot transfers/save reload. Private Ultra copy is checked locally only.
 Full local npm test, all67 browser suites and exact-head no-deploy CI are required
 on the final checkpoint. Results pending until the verification addendum is saved.
 Live web stays at the previously authorized90828d1/c7fb3711. No merge/deploy/tag.
+
+## Final verification
+
+Verified2026-12-05: runtime0127a1d0bf002e20c6a73b0e4d39089e097acaec / treeb3e903a0c7a6e56bf60c7faa084bac867e5ee155 passes npm test and all67 browser suites locally, and exact-head no-deploy CI3 (https://github.com/ronvotri/BBTK/actions/runs/47384907608) is Success,10m17s. Atomic quota checks now test both registry-write and active-save-write failures in one browser turn, preserving both storage keys and in-memory registry; earlier CI2 failed a live-autosave race across separate snapshots. Three-minute live-RAF smoke PASS180009ms/29718frames/18moves/4casts/3regions/36samples/reload. Actual source-template Abra40–50 resolves base AI while preserving original40–50 level range. Source-map ship route2414 steps and Venom111 steps pass with explicit approach/level/supplies/accelerated-clock fixtures. Fifteen legacy icons decode and real depot transfers/save1 conserve counts. Private Ultra Bag40 JSON stays outside Git/Web/CI; scoped GM one-time equip preserves a current played save and refuses ordinary profiles/larger bags. No real phone or full-original-parity claim. Main/version/tag/shared Web remain unchanged. See generated/cloud-integration-validation-036.json. Git transport was unavailable; the GitHub connector uploaded an identical verified tree and local pre-upload history remains at local/cloud-gameplay-before-api-sync-036-20261204. Later documentation-only commits do not change this tested runtime.
