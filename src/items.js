@@ -1,8 +1,29 @@
 /* Local Pokébag. Inventory uses the original server item IDs and save v1 storage. */
 (function(root){
  const W=root.BBTKCore.World,previousSave=W.prototype.save;
+ // Owner-approved offline progression; raw source containerSize is unchanged.
+ const bagTiers=Object.freeze({1994:10,1997:20,1999:30,2003:40,13103:60,12898:80,13106:100});
+ const tierEntries=Object.entries(bagTiers);
+ root.BBTKBagTiers=bagTiers;
+ function applyBagTiers(data){
+  if(!data.content)return;
+  for(const [id,capacity] of tierEntries){const item=data.itemCatalog?.[id];if(item?.kind==='bag'&&item.capacity!==capacity)item.capacity=capacity;}
+ }
  W.prototype.isInventoryGridItem=function(id){return ![13156,2120].includes(Number(id))&&!['evolution','rope'].includes(this.data.itemCatalog?.[id]?.kind);};
- W.prototype.bagEquipment=function(){const s=this.storyState(),bag=this.data.itemCatalog?.[s.equippedBag];if(s.bagEquipmentVersion==null||s.bagEquipmentVersion===0){if(bag?.kind==='bag'&&this.itemCount(s.equippedBag)>0)this.removeItem(Number(s.equippedBag),1);s.bagEquipmentVersion=1;}return bag?.kind==='bag'?bag:null;};
+ W.prototype.bagEquipment=function(){
+  applyBagTiers(this.data);
+  const s=this.storyState(),bag=this.data.itemCatalog?.[s.equippedBag],equipped=bag?.kind==='bag'?bag:null;
+  if(s.bagEquipmentVersion==null||s.bagEquipmentVersion===0){if(equipped&&this.itemCount(s.equippedBag)>0)this.removeItem(Number(s.equippedBag),1);s.bagEquipmentVersion=1;}
+  // Recompute display capacity without deleting items or granting imported characters new gear.
+  if(this.data.content&&this.data.itemCatalog?.[1994]?.kind==='bag')s.bagCapacity=equipped?.capacity||bagTiers[1994];
+  return equipped;
+ };
+ W.prototype.bagCapacityState=function(){
+  this.bagEquipment();const s=this.storyState(),capacity=Number.isSafeInteger(s.bagCapacity)&&s.bagCapacity>0?s.bagCapacity:30;
+  const ids=new Set([2147,...Object.keys(s.inventory).map(Number)]);
+  const used=[...ids].filter(id=>Number.isSafeInteger(id)&&id>0&&this.isInventoryGridItem(id)&&this.itemCount(id)>0).length;
+  return {capacity,used,free:Math.max(0,capacity-used),overflow:Math.max(0,used-capacity)};
+ };
  W.prototype.equipBag=function(id){
   id=Number(id);this.bagEquipment();const item=this.data.itemCatalog?.[id],s=this.storyState();
   if(this.gymBattle||this.travelState?.()||this.travelling){this.message('Kết thúc chiến đấu hoặc di chuyển đặc biệt trước khi thay túi.');return false;}

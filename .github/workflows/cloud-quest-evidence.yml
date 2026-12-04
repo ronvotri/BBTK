@@ -20,6 +20,7 @@ jobs:
       - run: npm ci
       - run: node tools/audit-cloud-quest-ledger.cjs
       - run: npm test
+      - run: node tests/bag-tiers.cjs
       - run: npx playwright install --with-deps chromium
       - name: Focused quest and NPC browser checks
         run: |
@@ -31,6 +32,7 @@ jobs:
           node tests/ship-route-browser.cjs
           node tests/venom-route-browser.cjs
       - run: node tests/dex-portrait-browser.cjs
+      - run: node tests/bag-tiers-browser.cjs
       - run: npm run test:browser
       - uses: actions/upload-artifact@v4
         if: always()

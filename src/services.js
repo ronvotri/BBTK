@@ -1,6 +1,9 @@
 /* Local loot receipts, Mark's transactions and the upstairs Oak PC. */
 (function(root){
  const W=root.BBTKCore.World,addItem=W.prototype.addItem;
+ const markBagIds=new Set([1994,1997,1999,2003]);
+ W.prototype.markBagSinglePurchase=function(id){return !!this.data.content&&markBagIds.has(Number(id))&&this.data.itemCatalog?.[id]?.kind==='bag';};
+ W.prototype.markBagPurchased=function(id){return this.markBagSinglePurchase(id)&&this.storyState().bagPurchases?.[Number(id)]===true;};
  const stockByBadge=[
   [2147,2274,2275,1994,13088],
   [2642,2273,1997,13089],
@@ -13,6 +16,7 @@
   const item=this.data.itemCatalog?.[id],price=this.data.services?.shop?.[side]?.[id];
   if(!item||!price||!['buy','sell'].includes(side))return null;
   if(side==='sell'||!this.data.content)return price;
+  if(this.markBagPurchased(id))return null;
   if(item.unlockStorage&&Number(this.storageValue(item.unlockStorage))<item.unlockValue)return null;
   if(id===2361)return price;
   const badgeCount=[13504,13505,13506,13507].filter(badge=>this.itemCount(badge)>0).length;
@@ -27,9 +31,12 @@
   const price=this.shopPrice(side,id),item=this.data.itemCatalog?.[id];if(price===null)return fail('Mark chưa giao dịch vật phẩm này.');
   const total=price*count;if(!Number.isSafeInteger(total))return fail('Số lượng không hợp lệ.');
   if(side==='buy'){
+   const singleBag=this.markBagSinglePurchase(id);
+   if(singleBag&&count!==1)return fail('Mỗi nhân vật chỉ mua một túi mỗi loại.');
    if(count>99||this.coins<total)return fail('Không đủ xu hoặc vượt 99 món mỗi lần mua.');
    if(this.itemCount(id)+count>(id===2147?9999:999999))return fail('Số lượng trong túi đã đạt giới hạn.');
    this.coins-=total;this.addItem(id,count);
+   if(singleBag){const s=this.storyState();if(!s.bagPurchases||typeof s.bagPurchases!=='object'||Array.isArray(s.bagPurchases))s.bagPurchases={};s.bagPurchases[id]=true;}
   }else{
    if(this.itemCount(id)<count)return fail('Không đủ vật phẩm để bán.');if(this.coins+total>999999)return fail('Ví xu đã đạt giới hạn.');
    if(!this.removeItem(id,count))return false;this.coins+=total;
