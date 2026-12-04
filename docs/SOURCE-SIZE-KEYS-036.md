@@ -1,6 +1,6 @@
 # Owner corrections — source sprite sizes, controls and private GM
 
-Latest owner decisions2026-12-04 supersede the earlier Dex-metre display, x2 preview, ±15% band and altitude-shadow experiments. Implementation is being validated; do not call it live until publication proof is appended.
+Latest owner decisions2026-12-04 supersede the earlier Dex-metre display, x2 preview, ±15% band and altitude-shadow experiments. Publication proof is recorded below.
 
 ## Final behavior
 
@@ -15,6 +15,10 @@ Latest owner decisions2026-12-04 supersede the earlier Dex-metre display, x2 pre
 
 ## Checks
 
-Actual canvas-pixel probes verify source body heights/feet across eight directions;151 source references; legacy range clamp and persistence; keyboard and touch flight without shadows; KO shadow removal; marker/fog guards; real item/skill/Other/context actions; remap/conflict/release/reload; scoped GM give/spawn/PC/invalid-input guards. Full local suites/exact-head CI and actual-host proof follow before publication. No physical-phone certification.
+Actual canvas-pixel probes verify source body heights/feet across eight directions;151 source references; legacy range clamp and persistence; keyboard and touch flight without shadows; KO shadow removal; marker/fog guards; real item/skill/Other/context actions; remap/conflict/release/reload; scoped GM give/spawn/PC/invalid-input guards. Full local suites/exact-head CI and actual-host checks have passed; see proof below. No physical-phone certification.
 
 Quest-source recheck: QUEST-SOURCE-RECHECK-036.md. No invented quest/wardrobe rewards. Main/version/tag remain unchanged. Cloud parallel work must use its own branch; see CLOUD-PARALLEL-036.md.
+
+## Publication proof
+
+Runtime **90828d14ee12b0e9f8d213ce4e69d6a29c9942c2** passed frozen local `npm test`, all **60 browser suites**, and exact-head [CI175](https://github.com/ronvotri/BBTK/actions/runs/47247421484). Published to https://bbtk-web.pages.dev/ as **c7fb3711** (https://c7fb3711.bbtk-web.pages.dev/). All23 public file hashes match dist; actual-host source-size/Fly/no-shadow, cross-floor map, keyboard/remap/manual capture/private-capability GM, movement/skill/mobile Dex/depot checks PASS with zero page errors. Public GM checks use synthetic capability fixtures, never the private owner JSON. The updated private save is outside Git/Web/CI and requires explicit import; no name-based grant or existing-profile overwrite. A3-minute real-RAF smoke on the candidate before final text/alias fixes passed180005ms/28285frames/18moves/4casts/3regions/36samples/reload. No physical-phone or full-original-parity certification. Git main remains2ab650959c1e6edeb63ba98b60c2fede20f3d839/v0.1.35, PR15 draft/unmerged; no version/tag. See generated/source-size-keys-validation-036.json. Later documentation-only commits do not change this tested runtime.
