@@ -21,6 +21,7 @@ jobs:
       - run: npm test
       - run: npx playwright install --with-deps chromium
       - run: node tests/target-usability-browser.cjs
+      - run: node tests/combat-response-browser.cjs
       - run: node tests/playability-browser.cjs
       - run: node tests/hud-browser.cjs
       - run: node tests/trainer-capture-services-browser.cjs

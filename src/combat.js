@@ -33,6 +33,11 @@
  }
  W.prototype.combatProfile=function(){return profile(this.form());};
  W.prototype.activeMoves=function(){return this.combatProfile().active;};
+ // The approach goal and actual attack must use the exact same range.
+ W.prototype.combatMoveRange=function(move){
+  if(!move)return 1;
+  return /^(lick|bite|crunch)$/.test(norm(move.move||''))?1:move.kind==='transform'?6:move.kind==='control'?Math.max(4,move.distance||1):move.target===false?4:move.distance||1;
+ };
  W.prototype.passiveStats=function(){
   const unlocked=this.combatProfile().passive.filter(m=>m.lvl<=this.team[this.active].level);
   const count=effect=>unlocked.filter(m=>m.effect===effect).length;
@@ -65,7 +70,7 @@
   const move=this.activeMoves().find(m=>m.index===index),member=this.team[this.active];if(!move||!target?.alive)return false;
   this.cooldowns=this.combatBank();
   if(!this.summoned||member.level<move.lvl||(this.cooldowns[index]||0)>this.clock||this.safe(this.pet)||this.safe(this.player)||this.safe(target))return false;
-  const range=/^(lick|bite|crunch)$/.test(norm(move.move))?1:move.kind==='transform'?6:move.kind==='control'?Math.max(4,move.distance||1):move.target===false?4:move.distance||1;
+  const range=this.combatMoveRange(move);
   if(this.distance(this.pet,target)>range||!this.lineOfSight(this.pet,target))return false;
   this.pendingCast=null;this.cooldowns[index]=this.clock+(move.cd||12)*1000;this.beginActorAction(this.pet,move,650,target);
   if(move.kind==='transform'){

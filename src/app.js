@@ -152,6 +152,22 @@ function draw(){
   lightingFinish();
   for(const popup of world.popups||[]){if(popup.z!==p.z)continue;const [x,y]=screen(popup.x,popup.y),t=(world.clock-popup.born)/(popup.until-popup.born);ctx.globalAlpha=1-t;ctx.font='bold 13px "Segoe UI"';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#06101c';ctx.strokeText(popup.text,x+16,y-15-t*23);ctx.fillStyle=popup.color;ctx.fillText(popup.text,x+16,y-15-t*23);ctx.globalAlpha=1;}
 }
+// Manual input feedback only. Do not buffer or auto-repeat attacks, and
+// never report a queued approach as a rejected cast.
+let skillPressNotice=null;
+function requestCombatSkill(slot){
+ const move=world.activeMoves()[slot],member=world.team[world.active],before=world.events.at(-1),count=world.events.length;
+ const result=world.cast(slot);
+ if(result||!move||(world.pendingCast?.index===move.index&&world.pendingCast?.targetId===world.target?.id))return result;
+ const left=world.cooldownLeft(slot);
+ let reason=!world.summoned?'Hãy gọi Pokémon ra trước.':member.hp<=0?'Pokémon đã xỉu.':member.level<move.lvl?'Cần cấp '+move.lvl+'.':left>0?'Đang hồi chiêu: '+Math.ceil(left/1000)+'s.':(world.swapUntil||0)>world.clock?'Đang đổi Pokémon.':world.statusBlocked?.(world.pet)?'Pokémon đang bị khống chế.':(world.castReadyAt||0)>world.clock?'Đang thi triển chiêu trước.':null;
+ // Preserve precise messages from the existing cast pipeline.
+ if(reason&&world.events.at(-1)===before&&world.events.length===count){
+  const message=move.move+' · '+reason;
+  if(skillPressNotice?.world!==world||skillPressNotice.message!==message||performance.now()-skillPressNotice.at>700){skillPressNotice={world,message,at:performance.now()};world.message(message);}
+ }
+ return result;
+}
 function makeSkills(){
   const species=world.form(),member=world.team[world.active];$('skills').innerHTML='';
   const moves=world.activeMoves();
@@ -160,9 +176,9 @@ function makeSkills(){
   if(species.sourceLook)nativeImage('outfits',species.sourceLook);
   for(const move of moves)if(member.level>=move.lvl)for(const fx of world.moveEffectIds?.(move)||[])nativeImage('effects',fx);
   for(let i=0;i<Math.min(BBTKCore.ACTIVE_SLOTS,moves.length);i++){
-    const move=moves[i],b=document.createElement('button');b.className='skill';b.style.borderBottomColor=COLOR[move.type]||'#8799ac';b.disabled=member.level<move.lvl;b.setAttribute('aria-label',move.move);b.title=`${move.move}\nCấp ${move.lvl} · Hồi ${move.cd||0}s · Tầm ${move.distance||1} ô`;
-    b.innerHTML=`<span class="key">${i+1}</span>${move.icon?`<img src="${image(move.icon)}" alt="">`:'<span style="font-size:22px">↻</span>'}<small>${escape(move.move)}</small><span class="cd" id="cd${i}" hidden></span>`;
-    b.onclick=()=>{armedBallSlot=null;disarmOtherOrder();world.cast(i);renderUI();};$('skills').append(b);
+    const move=moves[i],b=document.createElement('button');b.className='skill';b.style.borderBottomColor=COLOR[move.type]||'#8799ac';b.disabled=member.level<move.lvl;b.setAttribute('aria-label',move.move);b.title=`${move.move}\nCấp ${move.lvl} · Hồi ${move.cd||0}s · Tầm ${world.combatMoveRange(move)} ô`;
+    b.innerHTML=`<span class="key">${i+1}</span>${move.icon?`<img src="${image(move.icon)}" alt="">`:'<span style="font-size:22px">↻</span>'}<small>${escape(move.move)}</small><span class="cd" id="cd${i}" hidden></span><span class="skillQueued" hidden aria-hidden="true">CHỜ</span>`;
+    b.onclick=()=>{armedBallSlot=null;disarmOtherOrder();requestCombatSkill(i);renderUI();};$('skills').append(b);
   }
   $('dockTitle').textContent=`${species.name.toUpperCase()} · CẤP ${member.level} · ${world.summoned?'F1–F6 / BẤM ĐỂ DÙNG CHIÊU':'SPACE ĐỂ GỌI POKÉMON'}`;
 }
@@ -171,12 +187,14 @@ function renderUI(){
   world.manualViewportContains=manualViewportContains;
   const member=world.team[world.active],species=world.form(),sig=species.key+':'+member.level+':'+world.summoned;
   if(sig!==skillSignature){skillSignature=sig;makeSkills();}
-  for(let i=0;i<BBTKCore.ACTIVE_SLOTS;i++){const cd=$('cd'+i);if(cd){const left=world.cooldownLeft(i);cd.hidden=left<=0;cd.style.display=left>0?'flex':'none';cd.textContent=Math.ceil(left/1000);cd.parentElement.classList.toggle('pending',world.pendingCast?.index===world.activeMoves()[i]?.index);}}
+  for(let i=0;i<BBTKCore.ACTIVE_SLOTS;i++){const cd=$('cd'+i);if(cd){const left=world.cooldownLeft(i);cd.hidden=left<=0;cd.style.display=left>0?'flex':'none';cd.textContent=Math.ceil(left/1000);const button=cd.parentElement,move=world.activeMoves()[i],queued=!!(world.target?.alive&&world.pendingCast&&world.pendingCast.index===move?.index&&world.pendingCast.targetId===world.target.id);button.classList.toggle('pending',queued);button.querySelector('.skillQueued').hidden=!queued;button.setAttribute('aria-label',move.move+(queued?' · Đang chờ tiếp cận':left>0?' · Hồi '+Math.ceil(left/1000)+' giây':''));}}
   const teamSig=JSON.stringify(world.team)+world.active;
   if(teamSig!==teamSignature){teamSignature=teamSig;$('team').innerHTML='';world.team.forEach((t,i)=>{const s=world.catalog[t.key],b=document.createElement('button');b.className='member'+(i===world.active?' active':'');b.innerHTML=`<img class="portrait" src="${portrait(s)}" alt=""><div style="flex:1">${escape(s.name)}<small style="display:block;color:#9db5c8">Cấp ${t.level} · HP ${Math.round(t.hp)}%</small><div class="hp"><i style="width:${t.hp}%"></i></div></div>`;b.onclick=()=>{world.choose(i);motion.entries.delete('pet');renderUI();};$('team').append(b);});}
   $('playerInfo').textContent=`HP ${Math.round(world.player.hp)}% · ${world.balls} Pokéball · ${world.coins} xu`;
   $('coords').textContent=`BBTK · ${world.player.x}, ${world.player.y} · Tầng ${world.player.z}${world.tile()?.safe?' · Khu an toàn':''}`;
   const t=world.target;$('target').innerHTML=t&&(t.alive||world.isCatchable(t))?`<span style="color:#91afc9;font-size:11px">MỤC TIÊU</span><div style="margin-top:6px">${escape(world.catalog[t.name].name)} · ${world.isCatchable(t)?'Đã xỉu · dùng Pokéball':world.hpPercent(t)+'% HP'}</div><div class="hp"><i style="width:${world.hpPercent(t)}%;background:#cf8878"></i></div>`:'<span style="color:#9ab0c6">Tab hoặc bấm vào Pokémon hoang dã để chọn mục tiêu.</span>';
+  const pending=world.pendingCast,waiting=t?.alive&&pending?.targetId===t.id&&world.activeMoves().find(m=>m.index===pending.index);
+  if(waiting){const line=document.createElement('div');line.className='targetCastStatus';line.textContent=(world.statusBlocked?.(world.pet)?'Đang bị khống chế':world._blockedCast===pending?'Đang tìm lối đi':'Đang chờ thi triển')+' · '+waiting.move;$('target').append(line);}
   renderJourney();
   renderTouchControls();
   renderCompactHUD();

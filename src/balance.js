@@ -1019,7 +1019,7 @@
  };
  W.prototype.performCast=function(index,target){
   if(!this.data.content)return perform.call(this,index,target);let move=this.activeMoves().find(m=>m.index===index);const member=this.team[this.active];if(!move||!target?.alive||(this.castReadyAt||0)>this.clock||this.statusBlocked(this.pet)||member.hp<=0)return false;
-  this.cooldowns=this.combatBank();const range=/^(lick|bite|crunch)$/.test(norm(move.move))?1:move.kind==='transform'?6:move.kind==='control'?Math.max(4,move.distance||1):move.target===false?4:move.distance||1;
+  this.cooldowns=this.combatBank();const range=this.combatMoveRange(move);
   if(!this.summoned||member.level<move.lvl||(this.cooldowns[index]||0)>this.clock||this.safe(this.pet)||this.safe(this.player)||this.safe(target)||this.distance(this.pet,target)>range||!this.lineOfSight(this.pet,target)||!this.sourceCastPosition(move,this.pet,target))return false;
   this.pendingCast=null;this.castReadyAt=this.clock+450;this.cooldowns[index]=this.clock+(this.sourceCooldownMs?.(move.cd||10)??(move.cd||10)*1000);this.beginActorAction(this.pet,move,650,target);
   if(move.kind==='transform'){this.transform=target.name;this.cooldowns=this.combatBank();this.nativeEffect(199,this.pet);this.message('Ditto biến hình thành '+this.form().name+'.');return true;}
