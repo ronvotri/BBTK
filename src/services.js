@@ -22,7 +22,7 @@
   const badgeCount=[13504,13505,13506,13507].filter(badge=>this.itemCount(badge)>0).length;
   return stockByBadge.slice(0,badgeCount+1).some(tier=>tier.includes(id))?price:null;
  };
- W.prototype.addItem=function(id,count=1,reason){const before=this.itemCount(id),result=addItem.call(this,id,count),received=this.itemCount(id)-before;if(reason&&received>0){const s=this.storyState(),entry={id:Number(id),count:received,at:Date.now(),reason};s.lootLog=s.lootLog||[];s.lootLog.push(entry);if(s.lootLog.length>60)s.lootLog.shift();this.lootToasts=(this.lootToasts||[]).filter(e=>e.until>this.clock);const prior=this.lootToasts.length>=3?this.lootToasts[this.lootToasts.length-3]:null,startAt=Math.max(this.clock,prior?.until||0);this.lootToasts.push({...entry,startAt,until:startAt+4500});if(this.lootToasts.length>60)this.lootToasts.shift();}return result;};
+ W.prototype.addItem=function(id,count=1,reason){const protectedOverflow=!!reason&&!this.canReceiveBagStack(id),before=this.itemCount(id),result=addItem.call(this,id,count),received=this.itemCount(id)-before;if(reason&&received>0){const s=this.storyState(),entry={id:Number(id),count:received,at:Date.now(),reason,...(protectedOverflow?{protectedOverflow:true}:{})};s.lootLog=s.lootLog||[];s.lootLog.push(entry);if(s.lootLog.length>60)s.lootLog.shift();this.lootToasts=(this.lootToasts||[]).filter(e=>e.until>this.clock);const prior=this.lootToasts.length>=3?this.lootToasts[this.lootToasts.length-3]:null,startAt=Math.max(this.clock,prior?.until||0);this.lootToasts.push({...entry,startAt,until:startAt+4500});if(this.lootToasts.length>60)this.lootToasts.shift();}return result;};
  W.prototype.canShop=function(id='mark'){const n=this.npcs.find(n=>n.id===id);return !!n&&(n.role==='shop'||n.name==='Mark')&&this.canTalk(id)&&!this.gymBattle;};
  W.prototype.shopTrade=function(side,id,count,npcId='mark'){
   const fail=text=>{this.message(text);return false;};id=Number(id);
@@ -34,6 +34,7 @@
    const singleBag=this.markBagSinglePurchase(id);
    if(singleBag&&count!==1)return fail('Mỗi nhân vật chỉ mua một túi mỗi loại.');
    if(count>99||this.coins<total)return fail('Không đủ xu hoặc vượt 99 món mỗi lần mua.');
+   if(!this.canReceiveBagStack(id,{allowUpgrade:count===1&&singleBag}))return fail(this.bagFullMessage());
    if(this.itemCount(id)+count>(id===2147?9999:999999))return fail('Số lượng trong túi đã đạt giới hạn.');
    this.coins-=total;this.addItem(id,count);
    if(singleBag){const s=this.storyState();if(!s.bagPurchases||typeof s.bagPurchases!=='object'||Array.isArray(s.bagPurchases))s.bagPurchases={};s.bagPurchases[id]=true;}

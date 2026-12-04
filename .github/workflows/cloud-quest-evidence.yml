@@ -33,6 +33,7 @@ jobs:
           node tests/venom-route-browser.cjs
       - run: node tests/dex-portrait-browser.cjs
       - run: node tests/bag-tiers-browser.cjs
+      - run: node tests/trainer-capture-services-browser.cjs
       - run: npm run test:browser
       - uses: actions/upload-artifact@v4
         if: always()

@@ -2,7 +2,7 @@ let depotSide='deposit',depotSelected=null,pendingDepot=null;
 function closeDepot(){pendingDepot=null;if($('depotDialog')?.open)$('depotDialog').close();syncOverlayPause();}
 function selectDepotItem(side,id){
  depotSide=side;depotSelected=id;for(const b of $('depotDialog').querySelectorAll('[data-item]'))b.setAttribute('aria-pressed',String(b.dataset.side===side&&Number(b.dataset.item)===id));
- $('depotDeposit').setAttribute('aria-pressed',String(side==='deposit'));$('depotWithdraw').setAttribute('aria-pressed',String(side==='withdraw'));$('depotConfirm').textContent=side==='deposit'?'Gửi vào kho':'Rút về túi';$('depotConfirm').disabled=id===null||!world.canUseDepot();$('depotQuantity').max=id===null?'1':String(side==='deposit'?world.itemCount(id):world.depotItemCount(id));
+ $('depotDeposit').setAttribute('aria-pressed',String(side==='deposit'));$('depotWithdraw').setAttribute('aria-pressed',String(side==='withdraw'));$('depotConfirm').textContent=side==='deposit'?'Gửi vào kho':'Rút về túi';$('depotConfirm').disabled=id===null||!world.canUseDepot();$('depotConfirm').title=side==='withdraw'&&id!==null&&!world.canReceiveBagStack(id,{allowUpgrade:true})?world.bagFullMessage():'';$('depotQuantity').max=id===null?'1':String(side==='deposit'?world.itemCount(id):world.depotItemCount(id));
 }
 function renderDepot(){
  const ids={deposit:world.bagEntries().map(i=>i.id).filter(id=>world.itemCount(id)>0&&world.isInventoryGridItem(id)),withdraw:Object.keys(world.itemDepotState().inventory).map(Number).filter(id=>world.depotItemCount(id)>0&&world.isInventoryGridItem(id))};

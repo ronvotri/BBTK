@@ -17,8 +17,10 @@
   if(!this.canUseDepot())return fail('Đến gần bục đỏ để gửi/rút vật phẩm.');
   if(!['deposit','withdraw'].includes(side)||!Number.isSafeInteger(id)||id<1||id>65535||!Number.isSafeInteger(count)||count<1||count>999999)return fail('Số lượng không hợp lệ.');
   if(side==='deposit'&&!this.isInventoryGridItem(id))return fail('Dùng công cụ trong nhân vật và tiến hóa trong thông tin Pokémon.');
+  this.bagEquipment();
   const s=this.storyState(),d=this.itemDepotState(),put=side==='deposit',owned=this.itemCount(id),stored=this.depotItemCount(id),available=put?owned:stored,limit=put?999999:id===2147?9999:999999;
   if(count>available||(put?stored:owned)+count>limit)return fail('Không đủ vật phẩm hoặc chồng đồ đã đầy.');
+  if(!put&&!this.canReceiveBagStack(id,{allowUpgrade:count===1}))return fail(this.bagFullMessage());
   if(put&&s.bagEquipmentVersion!==1&&Number(s.equippedBag)===id&&owned-count<1)return fail('Tháo túi đang trang bị trước khi gửi.');
   const vaultBound=d.boundBalls[id],validBound=vaultBound&&Number.isSafeInteger(vaultBound.count)&&vaultBound.count>0&&vaultBound.count<=stored&&typeof vaultBound.owner==='string'&&vaultBound.owner.length>0&&vaultBound.owner.length<=64?vaultBound:null;
   const sourceBound=put?this.boundBall(id):validBound,destBound=put?validBound:this.boundBall(id),movedBound=sourceBound?Math.min(count,sourceBound.count):0;

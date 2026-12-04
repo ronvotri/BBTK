@@ -24,6 +24,18 @@
   const used=[...ids].filter(id=>Number.isSafeInteger(id)&&id>0&&this.isInventoryGridItem(id)&&this.itemCount(id)>0).length;
   return {capacity,used,free:Math.max(0,capacity-used),overflow:Math.max(0,used-capacity)};
  };
+ // A slot represents one distinct visible item ID, not one unit.
+ // Voluntary acquisitions cannot add a new stack at capacity; existing
+ // stacks and hidden tools remain usable. One genuine capacity upgrade
+ // may be acquired even when full, so the player can resolve overflow.
+ W.prototype.canReceiveBagStack=function(id,{allowUpgrade=false}={}){
+  if(!this.data.content||this.data.itemCatalog?.[1994]?.kind!=='bag')return true;
+  id=Number(id);if(!Number.isSafeInteger(id)||id<1||id>65535)return false;
+  const space=this.bagCapacityState(),item=this.data.itemCatalog?.[id];
+  if(!this.isInventoryGridItem(id)||this.itemCount(id)>0||space.free>0)return true;
+  return allowUpgrade&&item?.kind==='bag'&&Number.isInteger(item.capacity)&&item.capacity>space.capacity;
+ };
+ W.prototype.bagFullMessage=function(){return 'Túi đã đầy. Hãy gửi bớt đồ vào kho, bán đồ hoặc nâng cấp túi.';};
  // Called only by the trusted new-character startup, not by save migration.
  W.prototype.grantStarterBag=function(){
   this.bagEquipment();
@@ -67,6 +79,6 @@
   this.popups.push({x:this.pet.x,y:this.pet.y,z:this.pet.z,text:'+'+Math.round(member.hp-before),color:'#a5edb7',born:this.clock,until:this.clock+1000});this.message(item.name+' · hồi '+Math.round(member.hp-before)+'% HP cho '+this.form().name+'.');return true;
  };
  W.prototype.useQuickItem=function(slot){const id=this.itemsState().quickSlots[slot];return id?this.useBagItem(id):false;};
- W.prototype.buySupply=function(id,count=1,npcId='mark'){if(this.data.content&&this.data.services?.shop?.buy?.[id])return this.shopTrade('buy',id,count,npcId);const npc=this.npcs.find(n=>n.id===npcId),item=this.data.itemCatalog?.[id];if(!npc||!(npc.role==='shop'||npc.name==='Mark')||!this.canTalk(npcId)||!item?.price||!Number.isInteger(count)||count<1||count>99||this.coins<item.price*count)return false;this.coins-=item.price*count;this.addItem(id,count);this.message('Đã mua '+count+' '+item.name+'.');return true;};
+ W.prototype.buySupply=function(id,count=1,npcId='mark'){if(this.data.content&&this.data.services?.shop?.buy?.[id])return this.shopTrade('buy',id,count,npcId);const npc=this.npcs.find(n=>n.id===npcId),item=this.data.itemCatalog?.[id];if(!npc||!(npc.role==='shop'||npc.name==='Mark')||!this.canTalk(npcId)||!item?.price||!Number.isInteger(count)||count<1||count>99||this.coins<item.price*count)return false;if(!this.canReceiveBagStack(id,{allowUpgrade:count===1})){this.message(this.bagFullMessage());return false;}this.coins-=item.price*count;this.addItem(id,count);this.message('Đã mua '+count+' '+item.name+'.');return true;};
  W.prototype.save=function(){this.itemsState();const s=previousSave.call(this);s.story.potionCooldown=Math.max(0,this.potionReadyAt-this.clock);return s;};
 })(typeof globalThis!=='undefined'?globalThis:this);

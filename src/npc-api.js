@@ -61,6 +61,10 @@
    doPlayerRemoveItem:(_,id,n=1)=>{if(!Number.isSafeInteger(Number(n))||Number(n)<1||world.itemCount(id)<Number(n))throw Error('Không đủ vật phẩm.');return world.removeItem(id,Number(n));},
    doPlayerAddItem:(_,id,n=1)=>{
     if(!Number.isSafeInteger(Number(n))||Number(n)<1||world.itemCount(id)+Number(n)>(Number(id)===2147?9999:999999))throw Error('Túi đã đạt giới hạn.');
+    // These reviewed NPCs grant purchased items, not mandatory quest rewards.
+    // Check after payment so a fully consumed payment stack can free a slot.
+    // Session.say rolls back currency, inventory and progress on rejection.
+    if(['ronny.lua','casino.lua','rikando.lua'].includes(session.npc.script)&&!world.canReceiveBagStack(id,{allowUpgrade:session.npc.script==='rikando.lua'&&Number(n)===1}))throw Error(world.bagFullMessage());
     // The original Rikando Lua charges diamonds before granting a bag. This
     // ledger is part of Session.say's story snapshot, so any failure rolls back both.
     if(session.npc.script==='rikando.lua'){
