@@ -1,0 +1,39 @@
+name: BBTK Cloud quest evidence (no deploy)
+on:
+  push:
+    branches: [cloud/quests-parallel-036]
+permissions:
+  contents: read
+concurrency:
+  group: bbtk-cloud-quest-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  quest-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: node tools/audit-cloud-quest-ledger.cjs
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - name: Focused quest and NPC browser checks
+        run: |
+          node tests/story-browser.cjs
+          node tests/quest-guide-browser.cjs
+          node tests/npc-transactions-browser.cjs
+          node tests/npc-rewards-browser.cjs
+          node tests/map-chests-browser.cjs
+          node tests/ship-route-browser.cjs
+          node tests/venom-route-browser.cjs
+      - run: npm run test:browser
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BBTK-cloud-quest-evidence
+          path: test-results/
+          if-no-files-found: ignore
