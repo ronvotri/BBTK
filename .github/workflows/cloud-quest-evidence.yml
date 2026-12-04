@@ -30,6 +30,7 @@ jobs:
           node tests/map-chests-browser.cjs
           node tests/ship-route-browser.cjs
           node tests/venom-route-browser.cjs
+      - run: node tests/dex-portrait-browser.cjs
       - run: npm run test:browser
       - uses: actions/upload-artifact@v4
         if: always()
