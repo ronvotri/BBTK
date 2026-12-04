@@ -1,24 +1,62 @@
 let mobileMenuOpen=false;
 const touchState={dx:0,dy:0,ax:0,ay:0,index:-1,pointerId:null};
-function touchMovement(){return paused?{dx:0,dy:0}:touchState;}
-function resetTouch(){touchState.dx=touchState.dy=touchState.ax=touchState.ay=0;touchState.index=-1;touchState.pointerId=null;$('moveKnob').style.transform='translate(0px,0px)';}
+let joystickPress=null,shortJoystickTap=null;
+function joystickGeometry(){
+ const r=$('movePad').getBoundingClientRect();
+ return {x:r.left+r.width/2,y:r.top+r.height/2,radius:r.width*.28,width:r.width,height:r.height};
+}
+function touchMovement(){
+ if(paused){shortJoystickTap=null;return {dx:0,dy:0};}
+ if(joystickPress&&joystickPress.world!==world)resetTouch();
+ if(joystickPress){joystickPress.polled=true;shortJoystickTap=null;return touchState;}
+ // A complete directional touch between two animation frames otherwise
+ // disappears. Consume at most one ready step; never defer it into the next
+ // movement interval, onto another floor or through a modal.
+ const tap=shortJoystickTap;shortJoystickTap=null;
+ if(tap&&tap.world===world&&tap.floor===world.player.z&&performance.now()<=tap.until&&!keys.size&&!world.path.length&&!world.travelling&&world.clock>=walkAt)return tap.direction;
+ return touchState;
+}
+function resetTouch(){
+ const id=touchState.pointerId;
+ joystickPress=null;shortJoystickTap=null;
+ touchState.dx=touchState.dy=touchState.ax=touchState.ay=0;touchState.index=-1;touchState.pointerId=null;$('moveKnob').style.transform='translate(0px,0px)';
+ // Clear ownership first, so lostpointercapture cannot reset a new press.
+ try{if(id!==null&&$('movePad').hasPointerCapture(id))$('movePad').releasePointerCapture(id);}catch{}
+}
+function finishJoystick(event,allowShortTap){
+ if(event.pointerId!==touchState.pointerId)return;
+ const press=joystickPress,dir={dx:touchState.dx,dy:touchState.dy,ax:touchState.ax,ay:touchState.ay};
+ const tap=allowShortTap&&press&&!press.polled&&press.world===world&&press.floor===world.player.z&&!paused&&!world.travelling&&!keys.size&&!world.path.length&&(dir.dx||dir.dy)&&world.clock>=walkAt&&performance.now()-press.at<=180?{world,floor:world.player.z,direction:dir,until:performance.now()+120}:null;
+ resetTouch();shortJoystickTap=tap;
+}
 function syncOverlayPause(){paused=!!$('skillInfoDialog')?.open||!!$('bagEquipDialog')?.open||!!$('depotDialog')?.open||!!$('characterDialog')?.open||!!$('trainerDialog')?.open||!!$('wardrobeDialog')?.open||!!$('fieldDialog')?.open||!!$('donateDialog')?.open||$('dex').open||$('npcDialog').open||$('itemPicker').open||$('worldMap').open||$('bagDialog').open||$('partyDialog').open||$('pokemonInfo').open||$('shopDialog').open||$('pcDialog').open||mobileMenuOpen;keys.clear();resetTouch();}
 function closeMobileMenu(){mobileMenuOpen=false;document.body.classList.remove('menu-open');$('menuButton').setAttribute('aria-expanded','false');syncOverlayPause();}
 function toggleMobileMenu(){mobileMenuOpen=!mobileMenuOpen;document.body.classList.toggle('menu-open',mobileMenuOpen);$('menuButton').setAttribute('aria-expanded',String(mobileMenuOpen));syncOverlayPause();}
 function updateJoystick(clientX,clientY){
-  const rect=$('movePad').getBoundingClientRect(),dx=clientX-(rect.left+rect.width/2),dy=clientY-(rect.top+rect.height/2),distance=Math.hypot(dx,dy),radius=rect.width*.28;
+  const g=joystickPress?.geometry;if(!g)return;
+  const dx=clientX-g.x,dy=clientY-g.y,distance=Math.hypot(dx,dy),radius=g.radius;
   Object.assign(touchState,BBTKMotion.stickDirection(dx,dy,radius,touchState.index));
   if(touchState.dx||touchState.dy){world.path=[];pendingTalk=null;pendingPc=null;pendingMapAction=null;}
-  const scale=distance?Math.min(radius,distance)/distance:0;$('moveKnob').style.transform=`translate(${dx*scale}px,${dy*scale}px)`;
+  const scale=distance&&touchState.index>=0?Math.min(radius,distance)/distance:0;$('moveKnob').style.transform=`translate(${dx*scale}px,${dy*scale}px)`;
 }
 $('movePad').addEventListener('pointerdown',e=>{
-  if(paused||touchState.pointerId!==null)return;e.preventDefault();touchState.pointerId=e.pointerId;
+  if(paused||touchState.pointerId!==null||e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();
+  shortJoystickTap=null;touchState.pointerId=e.pointerId;
+  joystickPress={world,floor:world.player.z,at:performance.now(),geometry:joystickGeometry(),polled:false};
   try{$('movePad').setPointerCapture(e.pointerId);}catch{}
   updateJoystick(e.clientX,e.clientY);
 });
 $('movePad').addEventListener('pointermove',e=>{if(e.pointerId===touchState.pointerId){e.preventDefault();updateJoystick(e.clientX,e.clientY);}});
-for(const name of ['pointerup','pointercancel','lostpointercapture'])$('movePad').addEventListener(name,e=>{if(e.pointerId===touchState.pointerId)resetTouch();});
+// Document release fallback also covers failed capture and release outside pad.
+document.addEventListener('pointerup',e=>finishJoystick(e,true),true);
+document.addEventListener('pointercancel',e=>finishJoystick(e,false),true);
+$('movePad').addEventListener('lostpointercapture',e=>finishJoystick(e,false));
 window.addEventListener('blur',resetTouch);document.addEventListener('visibilitychange',()=>{if(document.hidden)resetTouch();});
+window.addEventListener('resize',()=>{
+ const old=joystickPress?.geometry,next=joystickGeometry();
+ if(old&&(Math.hypot(old.x-next.x,old.y-next.y)>8||Math.abs(old.width-next.width)>2||Math.abs(old.height-next.height)>2))resetTouch();
+ shortJoystickTap=null;mapTouchStarts.clear();
+});
 $('menuButton').onclick=toggleMobileMenu;$('drawerShade').onclick=closeMobileMenu;
 $('touchTalk').onclick=()=>{if(paused)return;const npc=world.nearestNpc();if(npc)openNpc(npc.id);};
 $('mobileSave').onclick=()=>{closeMobileMenu();save(true);renderUI();};
@@ -37,21 +75,48 @@ const mobileMedia=window.matchMedia('(max-width:900px)');
 mobileMedia.addEventListener('change',()=>{resetTouch();closeMobileMenu();resize();});
 // Browsers often synthesize click only for the primary touch. Convert a short
 // secondary-finger tap to click too, while suppressing its later ghost click.
-const tapCandidates=new Map(),recentTouchClicks=new WeakMap();let blockGhostClickUntil=0;
+const tapCandidates=new Map();let touchGhosts=[],realMousePress=null;
+function rememberTouchGhost(event){
+ const now=performance.now();touchGhosts=touchGhosts.filter(g=>now-g.at<700);
+ touchGhosts.push({x:event.clientX,y:event.clientY,at:now,id:event.pointerId});
+ if(touchGhosts.length>8)touchGhosts.shift();
+}
+function forgetTouchInputs(){tapCandidates.clear();touchGhosts=[];realMousePress=null;}
+window.addEventListener('blur',forgetTouchInputs);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)forgetTouchInputs();});
+window.addEventListener('resize',()=>tapCandidates.clear());
 document.addEventListener('pointerdown',event=>{
-  blockGhostClickUntil=0;
-  if(event.pointerType!=='touch')return;const button=event.target.closest('button');
-  if(button&&!button.disabled)tapCandidates.set(event.pointerId,{button,x:event.clientX,y:event.clientY});
+ if(event.pointerType!=='touch'){
+  // A real mouse/pen press at the same point is not a touch ghost.
+  realMousePress={x:event.clientX,y:event.clientY,at:performance.now()};
+  return;
+ }
+ realMousePress=null;
+ const button=event.target.closest?.('button');
+ if(button&&!button.disabled)tapCandidates.set(event.pointerId,{button,x:event.clientX,y:event.clientY,world,paused,dragged:false});
+},true);
+document.addEventListener('pointermove',event=>{
+ const tap=tapCandidates.get(event.pointerId);
+ if(tap&&Math.hypot(event.clientX-tap.x,event.clientY-tap.y)>12)tap.dragged=true;
 },true);
 document.addEventListener('pointerup',event=>{
-  const tap=tapCandidates.get(event.pointerId);if(!tap)return;tapCandidates.delete(event.pointerId);
-  recentTouchClicks.set(tap.button,performance.now());blockGhostClickUntil=performance.now()+700;const rect=tap.button.getBoundingClientRect();
-  if(!tap.button.disabled&&Math.hypot(event.clientX-tap.x,event.clientY-tap.y)<=12&&event.clientX>=rect.left&&event.clientX<=rect.right&&event.clientY>=rect.top&&event.clientY<=rect.bottom){
-    event.preventDefault();tap.button.click();
-  }
+ const tap=tapCandidates.get(event.pointerId);if(!tap)return;tapCandidates.delete(event.pointerId);
+ rememberTouchGhost(event);
+ const rect=tap.button.getBoundingClientRect();
+ if(tap.world===world&&tap.paused===paused&&tap.button.isConnected&&!tap.button.disabled&&!tap.dragged&&Math.hypot(event.clientX-tap.x,event.clientY-tap.y)<=12&&event.clientX>=rect.left&&event.clientX<=rect.right&&event.clientY>=rect.top&&event.clientY<=rect.bottom&&document.elementFromPoint(event.clientX,event.clientY)?.closest('button')===tap.button){
+  event.preventDefault();tap.button.click();
+ }
 },true);
-document.addEventListener('pointercancel',event=>{const tap=tapCandidates.get(event.pointerId);if(tap)recentTouchClicks.set(tap.button,performance.now());tapCandidates.delete(event.pointerId);},true);
+for(const type of ['pointercancel','lostpointercapture'])document.addEventListener(type,event=>{if(tapCandidates.has(event.pointerId)){rememberTouchGhost(event);tapCandidates.delete(event.pointerId);}},true);
 document.addEventListener('click',event=>{
-  const button=event.target.closest('button');
-  if(event.isTrusted&&(performance.now()<blockGhostClickUntil||(button&&performance.now()-(recentTouchClicks.get(button)??-Infinity)<700))){event.preventDefault();event.stopImmediatePropagation();blockGhostClickUntil=0;}
+ if(!event.isTrusted||event.detail===0)return; // programmatic/keyboard activation
+ const now=performance.now(),distance=g=>Math.hypot(event.clientX-g.x,event.clientY-g.y);
+ touchGhosts=touchGhosts.filter(g=>now-g.at<700);
+ const fromTouch=event.pointerType==='touch'||event.sourceCapabilities?.firesTouchEvents===true;
+ const realMouse=!fromTouch&&realMousePress&&now-realMousePress.at<1500&&distance(realMousePress)<=16;
+ if(realMouse){realMousePress=null;return;}
+ // Match the actual released contact, including a click retargeted onto the
+ // map when a dialog closes. Never block an unrelated click for 700ms.
+ const i=touchGhosts.findIndex(g=>distance(g)<=16&&(event.pointerType!=='touch'||!event.pointerId||event.pointerId===g.id));
+ if(i>=0){touchGhosts.splice(i,1);event.preventDefault();event.stopImmediatePropagation();}
 },true);
