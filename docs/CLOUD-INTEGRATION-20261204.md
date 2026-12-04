@@ -40,13 +40,18 @@ Great Bag20 upgrade. Original capture/evolution/routing/ownership assertions sta
 `python tools/audit-wild-ai-source.py --local-source 'D:/3rd bbtk lvl'` reads only
 allowlisted gameplay files, not DB/accounts/config/saves/executables.378/378
 registered XML match archived decoded text, zero missing/drift after using the
-exporter's actual legacy-font decoder. Eight original event/spell files reviewed.
+exporter's actual legacy-font decoder. Eleven original event/spell/helper files reviewed.
 WildDir/WildCast/WildAttack/WildTarget register wild rechange.lua; peaceful casts
 require CONDITION_INFIGHT. WildAttack2 redirects a trainer attack to its summon.
 Existing peace-list/retaliation behavior stays, including43 source peace names.
 
 Runtime reads each registered XML's own attacks once and caches the result,
-case-insensitively matching archived paths. No guessed variant inheritance.
+case-insensitively matching archived paths. Original mspawn/doAddWildLevel removes
+level templates and recreates getPokeName(outfit) using doCreateMonster(base).
+For registered level templates only, exact canonical-name and outfit matches
+therefore use the base attack definition. Original template legs/feet still
+supply level ranges; unknown forms do not inherit a different species' attacks.
+The built browser uses actual sourceName Abra40–50, not just a direct base spawn.
 Natural wildlife alone uses verified targetdistance and basic atk/range interval:
 Abra3/1940ms, Gastly3/2160ms, Rattata1/2330ms, Snorlax1/3260ms, etc.
 Range basic uses its original psychic element and native projectile31; atk uses
@@ -68,8 +73,10 @@ not silently cast on the player's companion. Original listed chances drive one
 bounded selection pass; a failed chance pass cannot retry every350ms. Geometry
 failures may retry350ms. Existing6s successful named cadence and bounded per-move
 cooldowns are deliberate offline adapters; missing native scheduler semantics,
-source internal chance/getChanceCast multipliers and unlisted interval defaults
-are not inferred. Catalog unlock levels and normalized damage/status/healing
+source internal chance multipliers and unlisted interval defaults are not
+silently assumed. vocation.lua establishes getChanceCast for natural wilds as
+0.3+level/200 (status/clone gates also apply); its combination with each Lua
+spell's own chance and native attack scheduling is not ported by this batch. Catalog unlock levels and normalized damage/status/healing
 budgets remain offline adaptations. Zero-damage controls apply bounded statuses;
 source healing affects the wild caster. AI timers/caches are runtime-only and
 clear on respawn, never save1 fields.

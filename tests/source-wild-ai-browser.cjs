@@ -13,7 +13,8 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
   }
   if(!lane)throw Error('No actual source ranged test lane');
   Object.assign(world.player,{x:lane.x,y:lane.y,z:7});Object.assign(world.pet,{x:lane.x+lane.dx,y:lane.y+lane.dy,z:7});
-  const a=world.spawnLocal('abra',100,{x:lane.x+4*lane.dx,y:lane.y+4*lane.dy,z:7});Object.assign(a,{attackAt:1,stepAt:Infinity,nextSkillAt:Infinity});world.clock=1;
+  const a=world.spawnLocal('abra',100,{x:lane.x+4*lane.dx,y:lane.y+4*lane.dy,z:7},{sourceName:'Abra 40-50'});Object.assign(a,{attackAt:1,stepAt:Infinity,nextSkillAt:Infinity});world.clock=1;
+  if(world.sourceWildRange(a).join(',')!=='40,50'||world.sourceWildProfile(a).source!=='pokemon/psychic/abra.xml')throw Error('Level template was not recreated as source base species');
   tick(0);if(world.team[0].hp>=100||a.attackAt!==1941)throw Error('Original ranged interval/hit missing');
   const shots=(world._sourceProjectiles||[]).filter(s=>s.id===31);if(shots.length!==1)throw Error('Original range projectile31 missing');
   a.x=world.pet.x+lane.dx;a.y=world.pet.y+lane.dy;a.attackAt=Infinity;a.stepAt=0;

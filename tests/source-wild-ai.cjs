@@ -54,3 +54,9 @@ console.log('PASS original XML pools beyond six, cadence, ranged obstacle retrea
 {
  const w=fixture();w.clock=100;for(let i=0;i<8;i++)assert(w.takeWildPathBudget());const a=w.spawnLocal('pidgey',10,{x:20,y:10,z:7});a.homeX=10;a.homeY=10;a.wanderAt=0;assert(w.returnWildHome(a));assert.equal(a.wanderAt,w.clock,'Budget-deferred home actor remains due next frame');w.clock+=100;assert(w.returnWildHome(a));assert(a.x<20,'Deferred actor gets a legal step before700ms');
 }
+
+{
+ const w=fixture(),a=w.spawnLocal('abra',45,{x:16,y:12,z:7},{sourceName:'Abra 40-50'});assert.equal(w.sourceDefinition(a).source,'level/abra 40-50.xml');assert.equal(w.sourceWildProfile(a).source,'pokemon/psychic/abra.xml');assert.equal(w.naturalWildBasic(a).interval,1940);assert(w.naturalWildMoves(a).some(m=>m.move==='Recover'));
+ const script=content.scripts['lib/bbtk function.lua'];assert(script.includes('local rlname = getPokeName(cid)'));assert(script.includes('doCreatePokemon(rlname, math.random(min, max), pos)'));assert(script.includes('doCreateMonster(poke, respawn_place)'));
+ const names=content.scripts['lib/poke name.lua'];assert(names.includes('pokemon[getCreatureOutfit(cid).lookType]'));
+}

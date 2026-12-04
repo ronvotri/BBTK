@@ -30,9 +30,12 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),ass
   assert.equal(await page.evaluate(()=>world.isMapExplored(1120,1120,7)),false,'Full map never leaks into legacy character');assert.notEqual(await page.evaluate(()=>world.coins),456);
   assert.equal(await page.locator('.characterCard').count(),2);await page.locator('.characterCard[data-active=true]').tap();
   // Registry storage failure must leave both the active save and profile archive intact.
-  const before=await page.evaluate(()=>[localStorage.getItem(STORAGE),localStorage.getItem(CHARACTER_STORAGE)]);
-  const rejected=await page.evaluate(()=>{const set=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k===CHARACTER_STORAGE)throw new DOMException('Quota exceeded','QuotaExceededError');return set.call(this,k,v);};try{archiveImportedCharacter(world.save());return false;}catch{return true;}finally{Storage.prototype.setItem=set;}});
-  assert(rejected);assert.deepEqual(await page.evaluate(()=>[localStorage.getItem(STORAGE),localStorage.getItem(CHARACTER_STORAGE)]),before);
+  // Snapshot, fail and compare in one turn. The live five-second autosave
+  // may legitimately run between separate evaluate calls after entering play.
+  for(const fault of ['registry','activeSave']){
+   const result=await page.evaluate(fault=>{const before=[localStorage.getItem(STORAGE),localStorage.getItem(CHARACTER_STORAGE)],memory=JSON.stringify(characterRegistry),set=Storage.prototype.setItem,key=fault==='registry'?CHARACTER_STORAGE:STORAGE;let failed=false,rejected=false;Storage.prototype.setItem=function(k,v){if(k===key&&!failed){failed=true;throw new DOMException('Quota exceeded','QuotaExceededError');}return set.call(this,k,v);};try{archiveImportedCharacter(world.save());}catch{rejected=true;}finally{Storage.prototype.setItem=set;}return {before,after:[localStorage.getItem(STORAGE),localStorage.getItem(CHARACTER_STORAGE)],memoryBefore:memory,memoryAfter:JSON.stringify(characterRegistry),rejected,failed};},fault);
+   assert(result.rejected&&result.failed,fault+' quota injection reached the actual write');assert.deepEqual(result.after,result.before,fault+' preserves both stored keys');assert.equal(result.memoryAfter,result.memoryBefore,fault+' preserves registry identity/content');
+  }
   await page.evaluate(()=>openCharacters());await Promise.all([page.waitForNavigation({waitUntil:'load'}),page.locator('[data-character="'+activeId+'"]').tap()]);await page.waitForFunction(()=>document.body.dataset.ready==='true');assert.equal(await page.evaluate(()=>world.team[0].key),'dragonite');
   await page.locator('.characterCard[data-active=true]').tap();assert.equal(await page.evaluate(()=>world.coins),456);assert.equal(await page.evaluate(()=>world.isMapExplored(1120,1120,7)),true);assert.equal(await page.evaluate(()=>world.save().version),1);
   const fresh=await context.newPage();await fresh.goto(pathToFileURL(path.resolve('dist/index.html')).href);await fresh.waitForFunction(()=>document.body.dataset.ready==='true');assert.equal(await fresh.locator('.characterCard').count(),2);

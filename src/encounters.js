@@ -34,7 +34,14 @@
  const wildNorm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
  function xmlAttrs(text){return Object.fromEntries([...text.matchAll(/([a-zA-Z][\w]*)\s*=\s*(["'])(.*?)\2/g)].map(m=>[m[1].toLowerCase(),m[3]]));}
  W.prototype.sourceWildProfile=function(w){
-  const content=this.data.content,definition=this.sourceDefinition(w);if(!content||!definition)return null;
+  const content=this.data.content,spawnDefinition=this.sourceDefinition(w);if(!content||!spawnDefinition)return null;
+  let definition=spawnDefinition;
+  // mspawn -> doAddWildLevel -> getPokeName(outfit) -> doCreatePokemon(base).
+  // Only registered level templates with the exact base outfit are recreated;
+  // unknown forms never borrow another species' attacks. Keep sourceDefinition
+  // itself unchanged so look.legs/feet still supply the original level range.
+  const base=content.monsterDefinitions[w.name];
+  if(/^level\//i.test(spawnDefinition.source)&&base&&spawnDefinition.name.toLowerCase().replace(/\s+\d+(?:-\d+)?$/,'')===w.name&&spawnDefinition.look.type===base.look.type)definition=base;
   let cache=wildXmlCache.get(content);if(!cache){cache=new Map();wildXmlCache.set(content,cache);}
   const source=definition.source;if(cache.has(source))return cache.get(source);
   let archive=wildArchiveCache.get(content);if(!archive){archive=new Map(Object.entries(content.monsterArchive||{}).map(([path,raw])=>[path.toLowerCase().replace(/\\/g,'/'),raw]));wildArchiveCache.set(content,archive);}

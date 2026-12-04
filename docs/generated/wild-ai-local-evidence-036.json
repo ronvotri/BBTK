@@ -173,6 +173,24 @@
           "text": "doDamageElementArea(cid, area, getThingPos(cid), 'normal', 'none', 10)"
         }
       ]
+    },
+    "data/lib/bbtk function.lua": {
+      "sha256": "a9d81db5089eb8195bfc20b20c37631f8e676c27289f2fe49e90aa1b61055cb7",
+      "bytes": 27221,
+      "lines": 967,
+      "calls": []
+    },
+    "data/lib/poke name.lua": {
+      "sha256": "653a6ad38b6d3bbb57785aee8979677019994ea14bc9985fa6cafaab7db44ed3",
+      "bytes": 7832,
+      "lines": 353,
+      "calls": []
+    },
+    "data/lib/vocation.lua": {
+      "sha256": "563a8897f6f37fa81bdeed982dc9e6f6dfb6b7eade2685c6fbcc14c279c4d792",
+      "bytes": 1447,
+      "lines": 69,
+      "calls": []
     }
   },
   "scope": "Read-only allowlisted source files; native scheduler absent, no external engine defaults inferred."

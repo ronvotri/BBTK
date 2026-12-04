@@ -67,7 +67,7 @@ import argparse
 parser=argparse.ArgumentParser();parser.add_argument('--local-source',type=pathlib.Path);args=parser.parse_args()
 if args.local_source:
     game=args.local_source.resolve()
-    source_files=['data/creaturescripts/creaturescripts.xml','data/creaturescripts/scripts/mspawn.lua','data/creaturescripts/scripts/wild rechange.lua','data/spells/spells.xml','data/spells/scripts/passive/atk.lua','data/spells/scripts/passive/range.lua','data/spells/scripts/passive/hp.lua','data/spells/scripts/passive/snore.lua']
+    source_files=['data/creaturescripts/creaturescripts.xml','data/creaturescripts/scripts/mspawn.lua','data/creaturescripts/scripts/wild rechange.lua','data/spells/spells.xml','data/spells/scripts/passive/atk.lua','data/spells/scripts/passive/range.lua','data/spells/scripts/passive/hp.lua','data/spells/scripts/passive/snore.lua','data/lib/bbtk function.lua','data/lib/poke name.lua','data/lib/vocation.lua']
     evidence={}
     for rel in source_files:
         file=game/rel
