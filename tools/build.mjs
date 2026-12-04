@@ -25,6 +25,11 @@ const proBoxManifest=JSON.parse(read('assets/source-item-actions-036/manifest.js
 if(hash(proBoxBytes)!==proBoxManifest.runtime.sha256)throw Error('Source Pro Box checksum mismatch');browserData.sourceProBox=JSON.parse(proBoxBytes);
 const npcRewardsManifest=JSON.parse(read('assets/npc-rewards-036/manifest.json')),npcRewardsBytes=fs.readFileSync(path.join(root,'assets/npc-rewards-036',npcRewardsManifest.payload.file));
 if(hash(npcRewardsBytes)!==npcRewardsManifest.payload.sha256)throw Error('NPC reward checksum mismatch');browserData.sourceNpcRewards=JSON.parse(npcRewardsBytes);
+const legacyItemManifest=JSON.parse(read('assets/legacy-item-ui-036/manifest.json'));
+const legacyItemBytes=fs.readFileSync(path.join(root,'assets/legacy-item-ui-036',legacyItemManifest.payload.file));
+if(hash(legacyItemBytes)!==legacyItemManifest.payload.sha256)throw Error('Legacy original item icon checksum mismatch');
+const legacyItems=JSON.parse(legacyItemBytes).items;
+for(const [id,item]of Object.entries(legacyItems)){const existing=browserData.itemCatalog[id];browserData.itemCatalog[id]={...item,...existing,src:existing?.src||item.src,legacyClientItem:!['rope','evolution'].includes(existing?.kind)};}
 browserData.pokemonSizes=JSON.parse(read('assets/pokemon-sizes.json'));
 browserData.appVersion=JSON.parse(read('package.json')).version;
 const healRepairManifest=JSON.parse(read('assets/source-movements-036/heal-repair-manifest.json')),healRepairBytes=fs.readFileSync(path.join(root,'assets/source-movements-036',healRepairManifest.payload.file));

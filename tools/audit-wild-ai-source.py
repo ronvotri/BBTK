@@ -60,3 +60,29 @@ for species in ('rattata', 'pidgey', 'gastly', 'abra', 'onix', 'charizard', 'sno
 for i, line in enumerate(spawn.splitlines(), 1):
     if re.search(r'peace|setMonster|setCreature|attack|target|addEvent|registerCreature|doAddWild', line, re.I):
         print('MSPAWN', i, line[:300])
+
+# Optional local evidence. Explicit gameplay-only whitelist; never inspect DB,
+# accounts, configuration, saves or executable files.
+import argparse
+parser=argparse.ArgumentParser();parser.add_argument('--local-source',type=pathlib.Path);args=parser.parse_args()
+if args.local_source:
+    game=args.local_source.resolve()
+    source_files=['data/creaturescripts/creaturescripts.xml','data/creaturescripts/scripts/mspawn.lua','data/creaturescripts/scripts/wild rechange.lua','data/spells/spells.xml','data/spells/scripts/passive/atk.lua','data/spells/scripts/passive/range.lua','data/spells/scripts/passive/hp.lua','data/spells/scripts/passive/snore.lua']
+    evidence={}
+    for rel in source_files:
+        file=game/rel
+        if not file.is_file():evidence[rel]={'missing':True};continue
+        raw=file.read_bytes();text=raw.decode('utf-8-sig',errors='replace')
+        evidence[rel]={'sha256':hashlib.sha256(raw).hexdigest(),'bytes':len(raw),'lines':len(text.splitlines()),'calls':[{'line':i,'text':line.strip()} for i,line in enumerate(text.splitlines(),1) if re.search(r'Wild(Dir|Cast|Attack|Target)|CONDITION_INFIGHT|onAttack|onCast|onDirection|onTarget|doDamageElement|doSendDistanceShoot|local life',line)]}
+    local_missing=[];local_drift=[]
+    for name,row in records.items():
+        file=game/'data'/row['path']
+        if not file.is_file():local_missing.append(name);continue
+        blob=file.read_bytes()
+        try:text=blob.decode('utf-8')
+        except UnicodeDecodeError:
+            legacy=json.loads((root/'assets/legacy-font-map.json').read_text(encoding='utf-8'));text=''.join(legacy.get(str(c),chr(c)) for c in blob)
+        if hashlib.sha256(text.encode()).hexdigest()!=row['sha256_utf8']:local_drift.append(name)
+    local={'registeredChecked':len(records),'missing':local_missing,'utf8TextDrift':local_drift,'handlers':evidence,'scope':'Read-only allowlisted source files; native scheduler absent, no external engine defaults inferred.'}
+    (out/'wild-ai-local-evidence.json').write_text(json.dumps(local,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+    print('WILD_AI_LOCAL',json.dumps({'registeredChecked':len(records),'missing':len(local_missing),'textDrift':len(local_drift),'handlerFiles':len(evidence)}))

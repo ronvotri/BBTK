@@ -1,0 +1,30 @@
+name: BBTK integrated Cloud gameplay (no deploy)
+on:
+  push:
+    branches: ['integration/cloud-gameplay-036-*']
+permissions:
+  contents: read
+concurrency:
+  group: bbtk-integrated-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: python3 tools/audit-wild-ai-source.py
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BBTK-integrated-gameplay-evidence
+          path: test-results/
+          if-no-files-found: ignore

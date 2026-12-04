@@ -248,7 +248,7 @@
       this.tickPet();
       for(const w of this.wild){
         if(w.fainted&&this.clock>=w.faintUntil){w.fainted=false;if(this.target===w)this.cancelTarget();}
-        if(!w.alive&&this.clock>=w.respawn){w.alive=true;w.fainted=false;w.statuses={};w.statusImmuneUntil=0;if(this.sourceWildRange?.(w))w.level=this.rollSourceWildLevel(w);this.rerollPokemonSize?.(w);w.hp=w.maxHp||100;w.x=w.homeX;w.y=w.homeY;w.attackAt=0;w.hurtUntil=0;w.wanderAt=this.clock+1000;if(this.data.content&&this.isNaturalWild?.(w)){w.nextSkillAt=0;w.nextHealAt=0;}}
+        if(!w.alive&&this.clock>=w.respawn){w.alive=true;w.fainted=false;w.statuses={};w.statusImmuneUntil=0;if(this.sourceWildRange?.(w))w.level=this.rollSourceWildLevel(w);this.rerollPokemonSize?.(w);w.hp=w.maxHp||100;w.x=w.homeX;w.y=w.homeY;w.attackAt=0;w.hurtUntil=0;w.wanderAt=this.clock+1000;if(this.data.content&&this.isNaturalWild?.(w)){w.nextSkillAt=0;w.nextHealAt=0;w.wildMoveReady={};}}
         if(w.alive&&!w.gym&&!w.attackAt&&(w.z===this.player.z||(this.player.z<7&&w.z>this.player.z&&w.z<=7))&&Math.max(Math.abs(w.x-this.player.x),Math.abs(w.y-this.player.y))<=18&&this.clock>=w.wanderAt){
           if(this.data.content&&this.returnWildHome?.(w))continue;
           w.wanderAt=this.clock+1200+Math.floor(this.random()*1400);const start=Math.floor(this.random()*4);
@@ -260,14 +260,15 @@
         if(!w.alive||!w.attackAt||this.distance(this.player,w)>14)continue;
         const victim=this.summoned?this.pet:this.player;
         if(this.safe(this.player)||this.safe(victim)){w.attackAt=0;continue;}
-        if(this.clock>=w.stepAt&&this.distance(w,victim)>1&&this.distance(w,victim)<=8){
+        const wildBasic=this.data.content?this.naturalWildBasic?.(w):null;
+        if(this.clock>=w.stepAt&&this.distance(w,victim)<=8&&!(this.data.content&&this.approachNaturalWild?.(w,victim))&&this.distance(w,victim)>1){
           w.stepAt=this.clock+350;w.stepDuration=350;
           const path=this.findPathFrom(w,victim.x,victim.y,w.z,500,(x,y)=>this.distance({x,y,z:w.z},victim)<=1&&!this.safe({x,y,z:w.z})&&Math.max(Math.abs(x-w.homeX),Math.abs(y-w.homeY))<=10);
           this.stepActor(w,path);
         }
-        if(this.clock>=w.attackAt&&this.distance(w,victim)<=1&&this.lineOfSight(w,victim)){
-          w.attackAt=this.clock+2200;this.beginActorAction(w,{target:true,distance:1},500,victim);
-          const ally=this.team[this.active],rawHit=w.level?clamp(Math.round(6+w.level*.2-ally.level*.1),4,18):8,hit=this.data.content&&this.incomingDamage?this.incomingDamage(rawHit,false,'normal'):rawHit;if(this.summoned){if(this.data.content&&this.receiveSourceHit)this.receiveSourceHit(hit,w);else{ally.hp=Math.max(0,ally.hp-hit);this.markHurt(this.pet);}}else this.player.hp=Math.max(0,this.player.hp-6);
+        if(this.clock>=w.attackAt&&!this.statusBlocked?.(w)&&this.distance(w,victim)<=(wildBasic?.range||1)&&this.lineOfSight(w,victim)){
+          w.attackAt=this.clock+(wildBasic?.interval||2200);this.beginActorAction(w,{target:true,distance:wildBasic?.range||1},500,victim);if(wildBasic)this.playNaturalBasic?.(w,victim,wildBasic);
+          const ally=this.team[this.active],rawHit=w.level?clamp(Math.round(6+w.level*.2-ally.level*.1),4,18):8,hit=this.data.content&&this.incomingDamage?this.incomingDamage(rawHit,wildBasic?.kind==='range',wildBasic?.type||'normal'):rawHit;if(this.summoned){if(this.data.content&&this.receiveSourceHit)this.receiveSourceHit(hit,w);else{ally.hp=Math.max(0,ally.hp-hit);this.markHurt(this.pet);}}else this.player.hp=Math.max(0,this.player.hp-6);
           this.popups.push({x:victim.x,y:victim.y,z:victim.z,text:this.summoned?'-'+hit:'-6',born:this.clock,until:this.clock+900,color:'#ff8e8e'});
           if(ally.hp===0&&this.data.content&&this.player.hp>0){this.summoned=false;this.cancelTarget();w.attackAt=0;this.message(this.form().name+' đã xỉu. Đổi Pokémon hoặc dùng Revive.');}
           else if(this.player.hp===0&&this.data.content&&this.blackout){this.blackout();}

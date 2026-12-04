@@ -39,10 +39,12 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
  await p.evaluate(()=>{walkAt=world.clock;window.__joyCasts=0;const cast=world.cast.bind(world);world.cast=slot=>{window.__joyCasts++;return cast(slot);};});
  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[joy]});
  await p.waitForFunction(n=>world.steps>n,busy);
- const held=await p.evaluate(()=>world.steps);
+ const held=await p.evaluate(()=>world.steps),owner=await p.evaluate(()=>touchState.pointerId);
  const sb=await skill.boundingBox(),second={id:2,x:sb.x+sb.width/2,y:sb.y+sb.height/2};
  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[joy,second]});
- await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[joy]});
+ // CDP touchEnd lists the contacts to release, not the contacts to retain.
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[second]});
+ assert.equal(await p.evaluate(()=>touchState.pointerId),owner,'Releasing the skill finger retains the exact joystick pointer');
  assert(await p.evaluate(()=>__joyCasts===1&&touchState.pointerId!==null),'Skill tap must not release joystick');
  await p.waitForFunction(n=>world.steps>n,held);
  // Return to neutral while still holding, then reverse. Actual terrain stays

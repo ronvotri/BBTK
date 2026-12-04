@@ -6,6 +6,7 @@ function openGM(){if(!world.canUseGM())return false;closeOwnedWindows();closeMob
 gmButton.onclick=openGM;$('closeGM').onclick=closeGM;gmDialog.addEventListener('cancel',e=>{e.preventDefault();closeGM();});
 function runGM(mode){const result=world.gmPokemon($('gmPokemonName').value,Number($('gmPokemonLevel').value),mode);$('gmStatus').textContent=result.text;if(result.ok){save();teamSignature='';renderUI();}}
 $('gmSpawnPokemon').onclick=()=>runGM('spawn');$('gmGivePokemon').onclick=()=>runGM('give');
+const gmUltraBag=document.createElement('button');gmUltraBag.id='gmUltraBag';gmUltraBag.type='button';gmUltraBag.textContent='Gắn Ultra Bag 40 ô · một lần';$('gmStatus').before(gmUltraBag);gmUltraBag.onclick=()=>{const result=world.gmEquipUltraBag();$('gmStatus').textContent=result.text;if(result.ok){save();bagSignature='';renderUI();}};
 document.addEventListener('keydown',e=>{if(gmDialog.open&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();closeGM();}},true);
 const pauseBeforeGM=syncOverlayPause;syncOverlayPause=function(){pauseBeforeGM();if(gmDialog.open)paused=true;if(paused){keys.clear();resetTouch();}};
 const closeBeforeGM=closeOwnedWindows;closeOwnedWindows=function(){if(gmDialog.open)closeGM();closeBeforeGM();};

@@ -28,9 +28,9 @@ function fixture(){
  a.id=choice.illegal;a.attackAt=10000;a.stepAt=a.wanderAt=Infinity;a.nextSkillAt=0;
  const selected=w.chooseNaturalWildSkill(a,w.pet,BBTKCombat.profile(choice.s).active);assert(choice.valid.some(m=>m.move===selected.move),'Skip illegal rotation candidate');
  const sight=w.sourceCastPosition;w.sourceCastPosition=()=>false;w.tick(0);assert.equal(a.nextSkillAt,350,'Invalid position should not waste a six-second turn');assert.equal(w.team[0].hp,100);
- w.sourceCastPosition=sight;w.clock=350;w.tick(0);
+ w.sourceCastPosition=sight;w.random=()=>0;w.clock=350;w.tick(0);
  assert(a.nextSkillAt>=w.clock+6000,'Successful skill retains existing global cadence');
- assert.equal(a.actionMove?.move,selected.move);console.log('PASS natural legal source move selection:',choice.s.name,selected.move,'distance',choice.d);
+ assert(w.naturalWildMoves(a).some(m=>m.move===a.actionMove?.move&&w.distance(a,w.pet)<=w.combatMoveRange(m)),'Successful runtime cast comes from the actual XML pool and legal range');console.log('PASS natural legal source move selection:',choice.s.name,selected.move,'distance',choice.d);
 }
 {
  const w=fixture(),a=w.spawnLocal('pidgey',10,{x:7,y:12,z:7},{peaceful:true});

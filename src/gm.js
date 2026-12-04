@@ -2,6 +2,15 @@
 (function(root){
  const W=root.BBTKCore.World;
  W.prototype.canUseGM=function(){const t=this.story?.testTools;return t?.version===1&&t.gm===true;};
+ W.prototype.gmEquipUltraBag=function(){
+  if(!this.canUseGM())return{ok:false,text:'Nhân vật này không có quyền thử nghiệm GM.'};
+  if(this.gymBattle||this.travelState?.()||this.travelling)return{ok:false,text:'Kết thúc trận đấu hoặc di chuyển đặc biệt trước khi thay túi.'};
+  const s=this.storyState(),current=this.bagEquipment(),item=this.data.itemCatalog?.[2003];
+  if(s.testTools.ultraBagGranted||current?.capacity>=40)return{ok:false,text:'Đã nhận túi thử nghiệm hoặc đang dùng túi từ 40 ô trở lên.'};
+  if(item?.kind!=='bag'||item.capacity!==40)return{ok:false,text:'Chưa có dữ liệu Ultra Bag 40 ô.'};
+  s.equippedBag=2003;s.bagCapacity=40;s.bagEquipmentVersion=1;s.testTools.ultraBagGranted=true;
+  return{ok:true,text:'Đã gắn Ultra Bag 40 ô. Giữ nguyên Pokémon, đồ trong túi và kho.'};
+ };
  W.prototype.gmSpecies=function(raw){
   const value=String(raw??'').trim(),id=/^#?\d+$/.test(value)?Number(value.replace('#','')):null;
   if(id!==null){const base=this.data.species.find(s=>s.id===id);return(base&&this.catalog[base.key])||Object.values(this.catalog).find(s=>s.id===id&&(!s.dexBase||s.dexBase===s.key))||null;}

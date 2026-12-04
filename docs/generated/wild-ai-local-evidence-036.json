@@ -1,0 +1,179 @@
+{
+  "registeredChecked": 378,
+  "missing": [],
+  "utf8TextDrift": [],
+  "handlers": {
+    "data/creaturescripts/creaturescripts.xml": {
+      "sha256": "95e228aabe5a3d59e5fc6b371c2d181e8d6d85c4257b247ea2fb4bacaabe6f12",
+      "bytes": 2726,
+      "lines": 42,
+      "calls": [
+        {
+          "line": 19,
+          "text": "<event type=\"cast\" name=\"WildCast\" event=\"script\" value=\"wild rechange.lua\"/>"
+        },
+        {
+          "line": 20,
+          "text": "<event type=\"target\" name=\"WildTarget\" event=\"script\" value=\"wild rechange.lua\"/>"
+        },
+        {
+          "line": 21,
+          "text": "<event type=\"attack\" name=\"WildAttack\" event=\"script\" value=\"wild rechange.lua\"/>"
+        },
+        {
+          "line": 22,
+          "text": "<event type=\"direction\" name=\"WildDir\" event=\"script\" value=\"wild rechange.lua\"/>"
+        },
+        {
+          "line": 27,
+          "text": "<event type=\"attack\" name=\"WildAttack2\" event=\"script\" value=\"mspawn.lua\"/>"
+        }
+      ]
+    },
+    "data/creaturescripts/scripts/mspawn.lua": {
+      "sha256": "0e61746942656faabc7cfc71570cc239106ee2665736c450d160f39905d44e90",
+      "bytes": 2133,
+      "lines": 53,
+      "calls": [
+        {
+          "line": 15,
+          "text": "registerCreatureEvent(cid, \"WildDir\")"
+        },
+        {
+          "line": 16,
+          "text": "registerCreatureEvent(cid, \"WildCast\")"
+        },
+        {
+          "line": 17,
+          "text": "registerCreatureEvent(cid, \"WildAttack\")"
+        },
+        {
+          "line": 18,
+          "text": "registerCreatureEvent(cid, \"WildTarget\")"
+        },
+        {
+          "line": 20,
+          "text": "registerCreatureEvent(cid, \"WildAttack2\")"
+        },
+        {
+          "line": 48,
+          "text": "function onAttack(cid, target)"
+        }
+      ]
+    },
+    "data/creaturescripts/scripts/wild rechange.lua": {
+      "sha256": "e1a47af56e7f506c19e9b1c9de3098fdbf7e475e73cbd5d7d30a2bf6d2063809",
+      "bytes": 2403,
+      "lines": 92,
+      "calls": [
+        {
+          "line": 1,
+          "text": "function onAttack(cid, target)"
+        },
+        {
+          "line": 8,
+          "text": "if getCreatureCondition(cid, CONDITION_INFIGHT) then"
+        },
+        {
+          "line": 44,
+          "text": "function onCast(cid)"
+        },
+        {
+          "line": 45,
+          "text": "if not getCreatureCondition(cid, CONDITION_INFIGHT) then"
+        },
+        {
+          "line": 52,
+          "text": "function onDirection(cid)"
+        },
+        {
+          "line": 59,
+          "text": "if not getCreatureCondition(cid, CONDITION_INFIGHT) then"
+        },
+        {
+          "line": 77,
+          "text": "if getCreatureCondition(getCreatureMaster(cid), CONDITION_INFIGHT) then"
+        },
+        {
+          "line": 87,
+          "text": "function onTarget(cid, target)"
+        },
+        {
+          "line": 88,
+          "text": "if getCreatureCondition(cid, CONDITION_INFIGHT) then"
+        }
+      ]
+    },
+    "data/spells/spells.xml": {
+      "sha256": "8aa443ff2fbfab98cbcd4270f87f93331a1f47584ccb108f11fa2bb3eac51528",
+      "bytes": 33200,
+      "lines": 305,
+      "calls": []
+    },
+    "data/spells/scripts/passive/atk.lua": {
+      "sha256": "5835fb40dc6da7664241d181d6c8a342bde9e256bb7af550d8d80af04cd759cd",
+      "bytes": 538,
+      "lines": 19,
+      "calls": [
+        {
+          "line": 1,
+          "text": "function onCastSpell(cid, var)"
+        },
+        {
+          "line": 18,
+          "text": "doDamageElementTarget(cid, getCreatureTarget(cid), 'normal', 22, 1)"
+        }
+      ]
+    },
+    "data/spells/scripts/passive/range.lua": {
+      "sha256": "8340ef981a6375e03aa676304e61b249cad294337229261ba486200f6c13dbf0",
+      "bytes": 679,
+      "lines": 20,
+      "calls": [
+        {
+          "line": 1,
+          "text": "function onCastSpell(cid, var)"
+        },
+        {
+          "line": 18,
+          "text": "doSendDistanceShoot(getThingPos(cid), getThingPos(getCreatureTarget(cid)), 31)"
+        },
+        {
+          "line": 19,
+          "text": "doDamageElementTarget(cid, getCreatureTarget(cid), 'psychic', 'none', 1, getPokeLevel(cid)+getPokeLevel(getCreatureTarget(cid)))"
+        }
+      ]
+    },
+    "data/spells/scripts/passive/hp.lua": {
+      "sha256": "c09d8be6907bc4021a88c09c4034c2cb4cc636e4dcf586ed0aeaf794af6192db",
+      "bytes": 179,
+      "lines": 7,
+      "calls": [
+        {
+          "line": 1,
+          "text": "function onCastSpell(cid, var)"
+        },
+        {
+          "line": 5,
+          "text": "local life = (getCreatureMaxHealth(cid)/3000)*(math.random(1,3)) + 1"
+        }
+      ]
+    },
+    "data/spells/scripts/passive/snore.lua": {
+      "sha256": "2929c623bd6b06246ffcc547f7ad09a6d06d19b95310548864d5422e224d9855",
+      "bytes": 534,
+      "lines": 17,
+      "calls": [
+        {
+          "line": 1,
+          "text": "function onCastSpell(cid, var)"
+        },
+        {
+          "line": 15,
+          "text": "doDamageElementArea(cid, area, getThingPos(cid), 'normal', 'none', 10)"
+        }
+      ]
+    }
+  },
+  "scope": "Read-only allowlisted source files; native scheduler absent, no external engine defaults inferred."
+}

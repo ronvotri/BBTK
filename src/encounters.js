@@ -28,6 +28,70 @@
  // Natural wildlife only. Scripted opponents keep their authored scheduler
  // until the original monster attack registrations have been reviewed.
  W.prototype.isNaturalWild=function(w){return !!w&&!w.gym&&!w.arena&&!w.campaign;};
+ // XML is a source inventory, not an executable server scheduler. Parse once
+ // per registered definition; absent variant attacks never inherit another form.
+ const wildXmlCache=new WeakMap(),wildArchiveCache=new WeakMap(),wildMoveCache=new WeakMap(),wildPoolCache=new WeakMap();
+ const wildNorm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+ function xmlAttrs(text){return Object.fromEntries([...text.matchAll(/([a-zA-Z][\w]*)\s*=\s*(["'])(.*?)\2/g)].map(m=>[m[1].toLowerCase(),m[3]]));}
+ W.prototype.sourceWildProfile=function(w){
+  const content=this.data.content,definition=this.sourceDefinition(w);if(!content||!definition)return null;
+  let cache=wildXmlCache.get(content);if(!cache){cache=new Map();wildXmlCache.set(content,cache);}
+  const source=definition.source;if(cache.has(source))return cache.get(source);
+  let archive=wildArchiveCache.get(content);if(!archive){archive=new Map(Object.entries(content.monsterArchive||{}).map(([path,raw])=>[path.toLowerCase().replace(/\\/g,'/'),raw]));wildArchiveCache.set(content,archive);}
+  const path='monster/'+source.replace(/^monster\//i,''),raw=archive.get(path.toLowerCase());
+  const block=raw?.match(/<attacks\b[^>]*>([\s\S]*?)<\/attacks>/i)?.[1];
+  const attacks=block?[...block.matchAll(/<attack\b([^>]*?)(?:\/?>)/gi)].map(m=>xmlAttrs(m[1])):[];
+  const basic=attacks.find(a=>['atk','range'].includes(a.name?.toLowerCase())&&Number(a.interval)>0);
+  const result={source,attacks,preferredDistance:Math.max(1,Math.min(8,Number(definition.flags.targetdistance)||1)),basic:basic?{kind:basic.name.toLowerCase(),interval:Number(basic.interval),range:basic.name.toLowerCase()==='range'?6:1,type:basic.name.toLowerCase()==='range'?'psychic':'normal'}:null};
+  cache.set(source,result);return result;
+ };
+ W.prototype.naturalWildBasic=function(w){return this.isNaturalWild(w)?this.sourceWildProfile(w)?.basic:null;};
+ W.prototype.naturalWildMoves=function(w){
+  const source=this.sourceWildProfile(w),species=this.catalog[w.name];if(!source?.attacks.length||!species)return null;
+  let pools=wildPoolCache.get(species);if(!pools){pools=new Map();wildPoolCache.set(species,pools);}if(pools.has(source.source))return pools.get(source.source);
+  let cached=wildMoveCache.get(species);
+  if(!cached){const profile=root.BBTKCombat.profile(species);cached=new Map([...profile.active,...profile.passive,...profile.reserve].map(m=>[wildNorm(m.move),m]));wildMoveCache.set(species,cached);}
+  const aliases={hide:'invisible',sleeppower:'sleeppowder',rocknroll:'rocknrock'},rows=[];
+  for(const attack of source.attacks){const key=wildNorm(attack.name),move=cached.get(key)||cached.get(aliases[key]);if(!move?.originalRule)continue;
+   const spec=root.BBTKBalance.sourceSpec(move),kind=spec?.forceKind||(spec?.supportBuffs?'support':move.kind);
+   // Unimplemented self/team helpers cannot be applied to the owned companion.
+   if(kind==='support'&&!spec?.heal)continue;
+   rows.push({...move,kind,cd:Math.round(Math.max(kind==='control'?12:kind==='support'?15:5,Math.min(kind==='support'?28:26,(species.moves.find(m=>wildNorm(m.move)===wildNorm(move.move))?.cd||12)*.55))),sourceAttack:attack.name,sourceChance:Number(attack.chance)||0});
+  }
+  pools.set(source.source,rows);return rows;
+ };
+ W.prototype.chooseSourceWildSkill=function(w,victim,moves){
+  const ready=moves.filter(m=>m.lvl<=(w.level||1)&&(w.wildMoveReady?.[wildNorm(m.move)]||0)<=this.clock&&!root.BBTKBalance.sourceSpec(m)?.heal&&this.distance(w,victim)<=this.combatMoveRange(m)&&this.sourceCastPosition(m,w,victim));
+  if(!ready.length)return {move:null,attempted:false};
+  const start=(w.id+Math.floor(this.clock/6000))%ready.length;
+  for(let i=0;i<ready.length;i++){const m=ready[(start+i)%ready.length];if(this.random()*100<m.sourceChance)return {move:m,attempted:true};}
+  return {move:null,attempted:true};
+ };
+ // Offline frame budget, not a source engine constant. Due actors keep their
+ // deadline when deferred, while serviced actors advance theirs: no fixed-ID starvation.
+ W.prototype.takeWildPathBudget=function(){if(this._wildPathClock!==this.clock){this._wildPathClock=this.clock;this._wildPathsThisClock=0;}if(this._wildPathsThisClock>=8)return false;this._wildPathsThisClock++;return true;};
+ W.prototype.approachNaturalWild=function(w,victim){
+  const profile=this.isNaturalWild(w)&&this.sourceWildProfile(w);if(!profile?.basic)return false;
+  if(this.clock<(w.stepAt||0)||this.statusBlocked(w,'move'))return true;
+  const wanted=Math.min(profile.preferredDistance,profile.basic.range),distance=this.distance(w,victim);
+  if(distance===wanted&&this.lineOfSight(w,victim))return true;
+  // Retry at the existing AI movement cadence; stepActor still applies actual
+  // species Speed/size, diagonals and strict collision. Never teleport/flee by HP.
+  if(!this.takeWildPathBudget())return true;
+  w.stepAt=this.clock+350;w.stepDuration=350;
+  const legal=(x,y)=>{const p={x,y,z:w.z};return this.distance(p,victim)===wanted&&!this.safe(p)&&this.lineOfSight(p,victim)&&Math.max(Math.abs(x-w.homeX),Math.abs(y-w.homeY))<=10&&this.distance(p,this.player)>0&&this.distance(p,this.pet)>0;};
+  const path=this.findPathFrom(w,victim.x,victim.y,w.z,500,legal),next=path[0];
+  if(next){const p={x:next[0],y:next[1],z:w.z},k=root.BBTKCore.key(p.x,p.y,p.z);if(this.distance(p,this.player)>0&&this.distance(p,this.pet)>0&&!this.safe(p)&&!this.data.world?.pack.transitions[k]&&!this.data.fieldActions?.stairs?.[k])this.stepActor(w,path);}
+  return true;
+ };
+ W.prototype.playNaturalBasic=function(w,victim,basic){
+  if(!basic)return;
+  if(basic.kind==='atk'){this.nativeEffect(22,victim);return;}
+  if(!this.summoned)return; // existing projectile lifecycle requires a live companion
+  const context={caster:w,primary:victim,companion:false,pet:this.pet,member:this.team[this.active],form:this.form().key,origin:{x:w.x,y:w.y,z:w.z},gym:this.gymBattle,arena:!!this.storyState().arena?.active,range:basic.range,born:this.clock};
+  this.nativeProjectile?.(31,w,victim,context);
+ };
+ W.prototype.markWildSkill=function(w,move){w.wildMoveReady=w.wildMoveReady||{};w.wildMoveReady[wildNorm(move.move)]=this.clock+Math.max(15000,move.cd*1000);};
  W.prototype.wildSkillCandidates=function(w,victim,profile){
   const distance=this.distance(w,victim);
   return profile.filter(m=>m.kind==='damage'&&m.lvl<=(w.level||1)&&distance<=(/^(lick|bite|crunch)$/i.test(m.move)?1:m.distance||1)&&this.sourceCastPosition(m,w,victim));
@@ -48,6 +112,7 @@
   w.wanderAt=this.clock+700;
   if(this.clock<(w.stepAt||0)||this.statusBlocked(w,'move'))return true;
   const goal=(x,y)=>Math.max(Math.abs(x-w.homeX),Math.abs(y-w.homeY))<=3&&!this.safe({x,y,z:w.z});
+  if(!this.takeWildPathBudget())return true;
   const path=this.findPathFrom(w,w.homeX,w.homeY,w.z,500,goal);
   const next=path[0];
   if(next){
@@ -74,14 +139,17 @@
    if(safePlayer||safeVictim||pd>10)continue;
    if(!w.peaceful&&!w.attackAt&&this.distance(w,victim)<=3&&!this.safe(w)&&this.lineOfSight(w,victim))w.attackAt=this.clock+1500;
    if(!w.attackAt||!this.summoned||this.safe(w)||this.distance(w,this.pet)>6||!this.lineOfSight(w,this.pet)||this.statusBlocked(w)||(w.nextSkillAt||0)>this.clock)continue;
-   const available=root.BBTKCombat.profile(this.catalog[w.name]).active.filter(m=>m.lvl<=(w.level||1));
+   const sourceMoves=natural?this.naturalWildMoves(w):null;
+   const available=(sourceMoves||root.BBTKCombat.profile(this.catalog[w.name]).active).filter(m=>m.lvl<=(w.level||1));
    const healing=available.find(m=>root.BBTKBalance.sourceSpec(m)?.heal);
-   if(healing&&w.hp/(w.maxHp||100)<=.4&&(w.nextHealAt||0)<=this.clock){w.nextHealAt=this.clock+Math.max(15000,healing.cd*1000);w.nextSkillAt=this.clock+6000;this.beginActorAction(w,healing,650);this.sourceHeal(healing,w);continue;}
-   const moves=available.filter(m=>m.kind==='damage');
-   const move=natural?this.chooseNaturalWildSkill(w,this.pet,moves):moves[(w.id+Math.floor(this.clock/6000))%Math.max(1,moves.length)];
-   const legal=move&&this.distance(w,this.pet)<=(/^(lick|bite|crunch)$/i.test(move.move)?1:move.distance||1)&&this.sourceCastPosition(move,w,this.pet);
-   if(!legal){w.nextSkillAt=this.clock+(natural&&moves.length?350:6000+(w.id%3)*500);continue;}
+   if(healing&&w.hp/(w.maxHp||100)<=.4&&(w.nextHealAt||0)<=this.clock&&(!sourceMoves||this.random()*100<healing.sourceChance)){w.nextHealAt=this.clock+Math.max(15000,healing.cd*1000);w.nextSkillAt=this.clock+6000;this.beginActorAction(w,healing,650);this.sourceHeal(healing,w);continue;}
+   const moves=available.filter(m=>m.kind!=='support'),decision=sourceMoves?this.chooseSourceWildSkill(w,this.pet,moves):null;
+   const move=decision?decision.move:natural?this.chooseNaturalWildSkill(w,this.pet,moves):moves[(w.id+Math.floor(this.clock/6000))%Math.max(1,moves.length)];
+   const legal=move&&this.distance(w,this.pet)<=this.combatMoveRange(move)&&this.sourceCastPosition(move,w,this.pet);
+   if(!legal){w.nextSkillAt=this.clock+(natural&&moves.length&&!decision?.attempted?350:6000+(w.id%3)*500);continue;}
    w.nextSkillAt=this.clock+6000+(w.id%3)*500;
+   if(sourceMoves)this.markWildSkill(w,move);
+   if(sourceMoves&&move.kind==='control'){this.beginActorAction(w,move,650,this.pet);this.playMoveEffect(move,this.pet,w);const status=root.BBTKBalance.sourceSpec(move)?.statusOnly||root.BBTKBalance.recipe(move).status;if(status&&root.BBTKBalance.effectiveness(move.type,this.form())!==0)this.applyStatus(this.pet,status,2500);continue;}
    if(root.BBTKBalance.sourceSpec(move)?.timed||root.BBTKBalance.sourceSpec(move)?.sequence){
     this.beginActorAction(w,move,650,this.pet);const started=this.startTimedMove(move,w,this.pet);
     if(natural&&!started)w.nextSkillAt=this.clock+350;continue;

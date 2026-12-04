@@ -38,7 +38,9 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
  const cdp=await p.context().newCDPSession(p),pad=await p.locator('#movePad').boundingBox(),joystick={id:1,x:pad.x+pad.width/2+20,y:pad.y+pad.height/2};
  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[joystick]});
  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[joystick,{id:2,...point}]});
- await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[joystick]});
+ // CDP touchEnd identifies the released contact. Keep joystick held.
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[{id:2,...point}]});
+ assert(await p.evaluate(()=>touchState.pointerId!==null),'Target tap preserves held joystick');
  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
  assert(await p.evaluate(()=>world.target===__targetActor),'Second-finger canvas tap while joystick held');
  // A short tap on a moving creature locks the actor seen at finger-down,
