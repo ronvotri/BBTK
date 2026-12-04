@@ -8,6 +8,12 @@
  const healing=/recover|rest|softboiled|synthesis|roost|healarea/;
  const preferred={pikachu:['thundershock','quickattack','thunderwave','irontail','thunder'],raichu:['thundershock','quickattack','thunderwave','irontail','thunder']};
  const power={thundershock:5,quickattack:8,irontail:8,volttackle:12,thunder:14,thunderwave:3};
+ function isAreaMove(move){
+  const s=root.BBTKBalance?.sourceSpec(move);if(!s||s.single)return false;
+  if(s.supportAreaEffect!==undefined||s.sourceFollow)return true;
+  if(s.area?.matrix)return s.area.matrix.flat().filter(n=>n===1||n===3).length>1;
+  return !!s.timed;
+ }
  function profile(species){
   if(species.key==='ditto')return {active:[{move:'Transform',lvl:1,cd:12,type:'normal',distance:6,index:0,kind:'transform'}],passive:[],reserve:[]};
   const moves=species.moves.map((m,index)=>({...m,index,kind:support.test(norm(m.move))?'support':control.test(norm(m.move))?'control':'damage'}));
@@ -21,10 +27,11 @@
   for(const candidate of [...moves].sort((a,b)=>a.lvl-b.lvl||a.index-b.index))if(selected.length<ACTIVE&&!selected.includes(candidate))selected.push(candidate);
   const dragonite=(species.dexBase||species.key)==='dragonite',sky=dragonite&&moves.find(m=>norm(m.move)==='skystorm'),beam=dragonite&&moves.find(m=>norm(m.move)==='hyperbeam');
   if(dragonite&&sky&&beam){selected=selected.filter(m=>m!==sky);if(!selected.includes(beam)){if(selected.length>=ACTIVE)selected[ACTIVE-1]=beam;else selected.push(beam);}}
-  const snorlax=(species.dexBase||species.key)==='snorlax',sleepTalk=snorlax&&moves.find(m=>norm(m.move)==='sleeptalk'),sleep=snorlax?moves.find(m=>norm(m.move)==='rest'):moves.find(m=>/^(sleep|sleeppowder|sleeppower|hypnosis|sing|lovelykiss|spore|darkvoid|grasswhistle|yawn)$/.test(norm(m.move)));
+  const snorlax=(species.dexBase||species.key)==='snorlax',sleepTalk=snorlax&&moves.find(m=>norm(m.move)==='sleeptalk'),rest=moves.find(m=>norm(m.move)==='rest'),sleep=rest||moves.find(m=>/^(sleep|sleeppowder|sleeppower|hypnosis|sing|lovelykiss|spore|darkvoid|grasswhistle|yawn)$/.test(norm(m.move)));
   if(sleep){selected=selected.filter(m=>m!==sleep&&m!==sleepTalk);for(const m of moves)if(selected.length<ACTIVE-1&&m!==sleep&&m!==sleepTalk&&!selected.includes(m))selected.push(m);selected=selected.slice(0,ACTIVE-1);selected.push(sleep);}
   if(sleepTalk)selected=selected.filter(m=>m!==sleepTalk);
-  const active=selected.slice(0,ACTIVE),indexes=new Set(active.map(m=>m.index));
+  // Visual ordering does not change the original cooldown/save indexes.
+  const ordered=selected.filter(m=>m!==rest),active=[...ordered.filter(m=>!isAreaMove(m)),...ordered.filter(isAreaMove),...(rest?[rest]:[])].slice(0,ACTIVE),indexes=new Set(active.map(m=>m.index));
   const remaining=moves.filter(m=>!indexes.has(m.index)).sort((a,b)=>a.lvl-b.lvl||a.index-b.index),passive=[];
   for(const candidate of [remaining.find(m=>m.kind==='support'),remaining.find(m=>m.kind==='control'),remaining.find(m=>m.kind==='damage'),...remaining])if(candidate&&!passive.includes(candidate)&&passive.length<TOTAL-ACTIVE)passive.push(candidate);
   if(sky&&!passive.includes(sky)){if(passive.length>=TOTAL-ACTIVE)passive[passive.length-1]=sky;else passive.push(sky);}
@@ -103,5 +110,5 @@
  W.prototype.resetMemberCooldowns=function(index=this.active){if(!Number.isInteger(index)||!this.team[index])return false;this.combatBank();this.team[index].recharge={};this._combatBanks[index]={};if(index===this.active)this.cooldowns=this.combatBank();return true;};
  W.prototype.healCooldowns=function(){this._combatBanks=this.team.map(()=>({}));this.cooldowns=this.combatBank();};
  const originalHeal=W.prototype.healAt;W.prototype.healAt=function(id){const ok=originalHeal.call(this,id);if(ok)this.healCooldowns();return ok;};
- root.BBTKCombat={profile,norm};if(typeof module!=='undefined')module.exports=root.BBTKCombat;
+ root.BBTKCombat={profile,norm,isAreaMove};if(typeof module!=='undefined')module.exports=root.BBTKCombat;
 })(typeof globalThis!=='undefined'?globalThis:this);

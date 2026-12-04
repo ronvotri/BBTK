@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-05",
+  "branch": "integration/cloud-gameplay-036-20261204",
+  "base": "def9ac9b9fa40b9a858857d785ac6c9a25b0a9e7",
+  "local": {
+    "npmTest": "PASS",
+    "browser": "PASS",
+    "browserSuites": 68,
+    "catalogProfiles": 220,
+    "restSlot6": 9,
+    "aoeTails": 199,
+    "rawRelayBindings": 265,
+    "targetBindings": 110,
+    "areaBindings": 155,
+    "shipRouteSteps": 2414,
+    "venomSteps": 111
+  },
+  "nativeReference": {
+    "localPEVersion": "0.3.6",
+    "upstreamCommit": "cd2fdc0c4d6d4fd06037daedf2b284f5567d8f49",
+    "binaryEquivalence": false
+  },
+  "independentCreationReplaysNotSupported": [
+    "followme",
+    "shredderteam"
+  ],
+  "physicalPhone": false,
+  "deployed": false,
+  "mergedMain": false,
+  "versionBump": false,
+  "sha256": {
+    "assets/source-relays.json": "576a7cc78e48563d40e30c50c1b38bb530afb4b83305a9b932ed0d0c5f5e4924",
+    "src/balance.js": "210eb616ed66a4eab8ef616bc1e3a1561dd4d77d3d10aac71c2c4b33a33dcf24",
+    "src/combat.js": "aadb985372e88b15f23ffdb6b13eae15754aaa7d972f28aadb935960908e11ee",
+    "src/core.js": "2593e13a1403e3a7518245059f8ed973bfffdb393d76ac063ac29708fbe8026d",
+    "src/encounters.js": "88c57a6be81456900c2e7afd9c912324b33d2958d648c7ae4004db02382e4e3a",
+    "src/source-parity.js": "601b09ecc821f4be9aa190b7dab2b243451c56ccdd2845e603b77af52fc6a863",
+    "src/source-relays.js": "8ed96acf425c10c0077a5aad55d3bb5716dd010fb4bd285ca90199f07dac21b5",
+    "tools/build.mjs": "e4be1d48ebb4cfc2e5c9da9b8c4a0100f363ac366b4a7eec345c148ce83ce636",
+    "tests/source-relays.cjs": "4b5fcf8dde64b15b7d8a58a579a289686d13d2395a06d10ecad66e0acfd29df5",
+    "tests/skill-order.cjs": "80bba5734a2d3b64d4e9c572c3f433b80adb6763b6e8d1a572b8fcd3f79ec6d4",
+    "tests/source-relays-browser.cjs": "b5b35413b396ac7d2a5dc7823f9dd89cdf2585d82a88a93fb661e721234e687a",
+    "tests/movement-dex-browser.cjs": "0f1bd22068b26a083becf8f68ad5e713f59bc2a9c73544dc0267b9a3cb79a63f"
+  }
+}

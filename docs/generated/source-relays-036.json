@@ -1,0 +1,2134 @@
+{
+  "rules": [
+    {
+      "name": "bugbite",
+      "source": "spells/scripts/Bug/bug bite.lua",
+      "line": 12,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "13b60951982decacb610cccba489a2fe088dad26c9ac14a20a7170e14d42f886"
+    },
+    {
+      "name": "furycutter",
+      "source": "spells/scripts/Bug/fury cutter.lua",
+      "line": 41,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "8f098a15be6e6d435913411fe4639eb573c862e43256bc6fdcd58956181165a6"
+    },
+    {
+      "name": "megahorn",
+      "source": "spells/scripts/Bug/mega horn.lua",
+      "line": 23,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "5d9b9552f8ed93c5acb051742e6eafeac11adc235d0eb8b4176e0032adb0263b"
+    },
+    {
+      "name": "pinmissile",
+      "source": "spells/scripts/Bug/pin missile.lua",
+      "line": 23,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "9d1b7fce0216be8c2e64e6f03188b95ac95e9578233ada092842c988b32f271f"
+    },
+    {
+      "name": "redfury",
+      "source": "spells/scripts/Bug/red fury.lua",
+      "line": 41,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "e36d745bbc1f253de94aff28573f75be01d43146834ade870d3f123bb57f1b97"
+    },
+    {
+      "name": "signalbeam",
+      "source": "spells/scripts/Bug/signal beam.lua",
+      "line": 42,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "eb10124916f5a96068240f10798249bdfaceb3d06fda2fd0782ca7840f954cd8"
+    },
+    {
+      "name": "silverwind",
+      "source": "spells/scripts/Bug/silver wind.lua",
+      "line": 32,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "7094bfe9e544b112ce2851d3ecea678054afe7c3afe75aef96e5b705bb59d3c1"
+    },
+    {
+      "name": "stringshot",
+      "source": "spells/scripts/Bug/string shot.lua",
+      "line": 13,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "de41d2f4080e609a43b42d35ad5b702e930d390e18a2de36d5f52e00e25ab123"
+    },
+    {
+      "name": "teamslice",
+      "source": "spells/scripts/Bug/team slice.lua",
+      "line": 25,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "09f5a5c6cb0acb27d1b2d29052608811593765237e9ece23f7d3d708d3fe5bfb"
+    },
+    {
+      "name": "xscissor",
+      "source": "spells/scripts/Bug/x-scissor.lua",
+      "line": 34,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "c0efe3a27edec82c56714bedba86347585477044b9425ec21d2f1962239131c2"
+    },
+    {
+      "name": "bite",
+      "source": "spells/scripts/Dark/bite.lua",
+      "line": 12,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "0aaaa8b93a7c1cc1764efb403b9c6bf45b4804e989a3887bbbbe2d51380ff5a7"
+    },
+    {
+      "name": "crunch",
+      "source": "spells/scripts/Dark/crunch.lua",
+      "line": 29,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "f59be6cb6cc0edbdc21a8bf3ab6a0a02cc42fe9dd4383dea9d9f844b1e7d3702"
+    },
+    {
+      "name": "darkpulse",
+      "source": "spells/scripts/Dark/dark pulse.lua",
+      "line": 34,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "22bed4c9b6752c45beb66a0f8e611cf8d4d37473076a2d7f608426ea7ba54eae"
+    },
+    {
+      "name": "darkvoid",
+      "source": "spells/scripts/Dark/dark void.lua",
+      "line": 33,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "c76a6c8cdf0414f2fc747c6c78a86e4ee847a7e1d3b76d7a37c3218209c03ca3"
+    },
+    {
+      "name": "darkwheel",
+      "source": "spells/scripts/Dark/dark wheel.lua",
+      "line": 25,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "e3c202135750e9aea382a6305c3735e8a4ee9aee50292a31d4a1bfb73f3cec0c"
+    },
+    {
+      "name": "nightdaze",
+      "source": "spells/scripts/Dark/night daze.lua",
+      "line": 24,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "ee62d34aeca295d61017403e57e84768111ac86fd85e1ed1dae69f123946bc4e"
+    },
+    {
+      "name": "nightslash",
+      "source": "spells/scripts/Dark/night slash.lua",
+      "line": 27,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "57e7efad7bbfa90285b256ccd67639eb435ab32a056b781af05255bf6c78c517"
+    },
+    {
+      "name": "taunt",
+      "source": "spells/scripts/Dark/taunt.lua",
+      "line": 23,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "828cf90ad55189b2a177b10470e632738e14414f70fde4e3f975bf429e6ee345"
+    },
+    {
+      "name": "dragonbreath",
+      "source": "spells/scripts/Dragon/dragon breath.lua",
+      "line": 20,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "dec6a31f78584ad88098c368d5403b870783ee3f05044fbc09858240798860ba"
+    },
+    {
+      "name": "dragonclaw",
+      "source": "spells/scripts/Dragon/dragon claw.lua",
+      "line": 12,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "ddff9ba484c8c2d4053f409de96f4b225fd38d432cf73d7190f40fdf1a5bd278"
+    },
+    {
+      "name": "rage",
+      "source": "spells/scripts/Dragon/rage.lua",
+      "line": 12,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "075808588499276074d37d670abc7d8919d5b0f397e2adfc5108afaf48568bf3"
+    },
+    {
+      "name": "skystorm",
+      "source": "spells/scripts/Dragon/sky storm.lua",
+      "line": 36,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "7befbf70c870e40b05299d353cf5029a287882dfee147917ef12737dba599a9d"
+    },
+    {
+      "name": "twister",
+      "source": "spells/scripts/Dragon/twister.lua",
+      "line": 35,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "1b3691e5a242baabc09f8a70cf38597959323b02891ec65b6bb21c2596b299e8"
+    },
+    {
+      "name": "chargebeam",
+      "source": "spells/scripts/Electric/charge beam.lua",
+      "line": 23,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "67c3b08cd37cbca5453358a9df2b5f0a35261ec96af8edf8c924b5f88161e1a1"
+    },
+    {
+      "name": "discharge",
+      "source": "spells/scripts/Electric/discharge.lua",
+      "line": 23,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "0560a1e735fe215f7b31c088e65f2dcec52a52fc9c5490be17d942cdd3019b46"
+    },
+    {
+      "name": "electricstorm",
+      "source": "spells/scripts/Electric/electric storm.lua",
+      "line": 41,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "5df8a9c6abbf399482b6c56e0a3479fb6d2cff1c510f060517ad456c2538ff87"
+    },
+    {
+      "name": "electroball",
+      "source": "spells/scripts/Electric/electro ball.lua",
+      "line": 19,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "75b029a22da8ef2cd44048ed510f25aaf340480494039c91651737808efc589f"
+    },
+    {
+      "name": "spark",
+      "source": "spells/scripts/Electric/spark.lua",
+      "line": 13,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "b562f4cef688f23cabfd299342461e52c5d76b429360695fa81fd801565d490b"
+    },
+    {
+      "name": "thunderbolt",
+      "source": "spells/scripts/Electric/thunder bolt.lua",
+      "line": 22,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "9cd12834dbe7effb591c6fa10ba0255bb779b7a67c8127e551b7b341f1254c52"
+    },
+    {
+      "name": "thunderfang",
+      "source": "spells/scripts/Electric/thunder fang.lua",
+      "line": 14,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "02da1308596365b34c6371adeb8458d442326b1016e03b48c147c336abb87a40"
+    },
+    {
+      "name": "thunderpunch",
+      "source": "spells/scripts/Electric/thunder punch.lua",
+      "line": 14,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "a955325a61797355b6247e008fdf1aa22c4a2b6df1ff8b6bfce52de76971f705"
+    },
+    {
+      "name": "thundershock",
+      "source": "spells/scripts/Electric/thunder shock.lua",
+      "line": 13,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "0b7a0ad55182e3601e4627ebf8742c2629d697f735639bf33bf68dc246f39fb7"
+    },
+    {
+      "name": "thunderwave",
+      "source": "spells/scripts/Electric/thunder wave.lua",
+      "line": 21,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "142cc09d587fb631e984e7b995464141bee636ed20f80627a3745d6ac8642b0f"
+    },
+    {
+      "name": "thunder",
+      "source": "spells/scripts/Electric/thunder.lua",
+      "line": 23,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "2ebe10c02c66277f1e1c91dc5921dd5fbe7ac865270d0a7546ba733f3b69a286"
+    },
+    {
+      "name": "volttackle",
+      "source": "spells/scripts/Electric/volt tackle.lua",
+      "line": 15,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "ce67c60b99ba8a290a579a4ed1e6dc216b92a1ae0c09004ea938315a1a77d684"
+    },
+    {
+      "name": "zapcannon",
+      "source": "spells/scripts/Electric/zap cannon.lua",
+      "line": 33,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "34df86f95bf8b2dbba6476d33daf73ec61bc3aae4dc2849816d66ae6d6b00235"
+    },
+    {
+      "name": "aurasphere",
+      "source": "spells/scripts/Fight/aura sphere.lua",
+      "line": 14,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "ba03af46d947bd2f294086eb01b3a70ce9dd126e8b27d760a1edd182c18603aa"
+    },
+    {
+      "name": "crosschop",
+      "source": "spells/scripts/Fight/cross chop.lua",
+      "line": 17,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "2479f7e3b7892e3e3038b8cbaa99d6615e88752e32a577c8faf412712d70a162"
+    },
+    {
+      "name": "dynamicpunch",
+      "source": "spells/scripts/Fight/dynamic punch.lua",
+      "line": 14,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "89e6be9c5596179da91e9e06a6efae25ec2ff6d459c3d5ab64c1c38f77302d79"
+    },
+    {
+      "name": "fighterspirit",
+      "source": "spells/scripts/Fight/fighter spirit.lua",
+      "line": 14,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "8031afffdb8b24cdec0862fb3c8cea52fea6220d0540c8bf2fd0108713ce4f0a"
+    },
+    {
+      "name": "focusblast",
+      "source": "spells/scripts/Fight/focus blast.lua",
+      "line": 31,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "40a6672ad857299a77bc42ecb4f50557fd3277b30676435427882f759e16fd2b"
+    },
+    {
+      "name": "focuspunch",
+      "source": "spells/scripts/Fight/focus punch.lua",
+      "line": 19,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "307537d80d7da7ed7e5b3126dc1e7163ad937eed1deeae6d97a15795e9309608"
+    },
+    {
+      "name": "furiouslegs",
+      "source": "spells/scripts/Fight/furious legs.lua",
+      "line": 13,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "0ba5aecfac869a318944d026e58602811f61f2dca2cc7117403637e5d8f99fab"
+    },
+    {
+      "name": "hijumpkick",
+      "source": "spells/scripts/Fight/hi jump kick.lua",
+      "line": 21,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "a031dff08e31f4e2b1831b046813b20aa9904995f96348216971cbea6fb8664e"
+    },
+    {
+      "name": "jumpkick",
+      "source": "spells/scripts/Fight/jump kick.lua",
+      "line": 19,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "3ce1b571a5263ced1d05add276b513101041a40e839efd8a4d9a11b90da035a4"
+    },
+    {
+      "name": "karatechop",
+      "source": "spells/scripts/Fight/karate chop.lua",
+      "line": 12,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "c04ae65b76c2a1127aeaa197b6280eee828e52f2a331f2c1043d4ff8b6ebcf69"
+    },
+    {
+      "name": "megakick",
+      "source": "spells/scripts/Fight/mega kick.lua",
+      "line": 12,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "2f688573749812f5fb297e0ccdc887d88a3d1f3cb9f4c4db7d16c0f6c934b4b3"
+    },
+    {
+      "name": "megapunch",
+      "source": "spells/scripts/Fight/mega punch.lua",
+      "line": 12,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "ca7cd507cbb7314a411ae929c5078c19c9c267a192bb0f170ed2a65e7973ca4e"
+    },
+    {
+      "name": "multikick",
+      "source": "spells/scripts/Fight/multi kick.lua",
+      "line": 23,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "67ce0fdb3fd0897fe45131d11f1a34fa82c9f7bbc1e4bf96180db8d49393d1e0"
+    },
+    {
+      "name": "multipunch",
+      "source": "spells/scripts/Fight/multi punch.lua",
+      "line": 23,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "3f245b535b7dabacb6e8c456459ecf64ba366b8fd4e80e69dd583e34ad6a5a2e"
+    },
+    {
+      "name": "rollingkick",
+      "source": "spells/scripts/Fight/rolling kick.lua",
+      "line": 24,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "83d0552ad8f50f30749a89d45f2d123e71a24f79f7117171be9fcd358a0811f2"
+    },
+    {
+      "name": "skyuppercut",
+      "source": "spells/scripts/Fight/sky uppercut.lua",
+      "line": 15,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "a8e47288d322516c4fde09a5e1f3154553247fe0eb218ba12eb4a09b5b7a3f35"
+    },
+    {
+      "name": "superpower",
+      "source": "spells/scripts/Fight/superpower.lua",
+      "line": 12,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "6b8eea8b60acdf7b8588c864af9ac9b9d5ac19f9dbcbf3af52bcdecd5c209195"
+    },
+    {
+      "name": "triplekick",
+      "source": "spells/scripts/Fight/triple kick.lua",
+      "line": 14,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "4007196f5bb07eea5af8f30dd98eff6af749f858ac31a34e33a600b549d85509"
+    },
+    {
+      "name": "triplepunch",
+      "source": "spells/scripts/Fight/triple punch.lua",
+      "line": 14,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "0790741cc9185aaccba694c04d6c5f8a9dd0dc2af516c9b08bc21b081826a5ef"
+    },
+    {
+      "name": "ultimatechampion",
+      "source": "spells/scripts/Fight/ultimate champion.lua",
+      "line": 13,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "f2450008869f28e64302538707e893754cb3c1a2d2ce83a8dc4848f56eba6a80"
+    },
+    {
+      "name": "vitalthrow",
+      "source": "spells/scripts/Fight/vital throw.lua",
+      "line": 23,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "5e2543f7cb545d1780d383de2e8c7d1f7f3b767d5c4d2a2b87902ffba64edcc5"
+    },
+    {
+      "name": "wakeupslap",
+      "source": "spells/scripts/Fight/wake up slap.lua",
+      "line": 17,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "f41261e75810a3a570a1286526b9f8e075d0e73898d0c0a6a3ec2e40981a77d7"
+    },
+    {
+      "name": "blazekick",
+      "source": "spells/scripts/Fire/blaze kick.lua",
+      "line": 29,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "c7c1022d4132d4f7041f2d35506b81fb8654beaa7bb4aa2afd23b18c4cdfc28c"
+    },
+    {
+      "name": "ember",
+      "source": "spells/scripts/Fire/ember.lua",
+      "line": 14,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "e4e7a146f246235036ef69cab596a108d7700bf3f7f59a393da8f18f3a019b20"
+    },
+    {
+      "name": "eruption",
+      "source": "spells/scripts/Fire/eruption.lua",
+      "line": 30,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "af1a3d0a09bf3ccb80c0363e89efa8def0f45cf104e237676cbbc589e5985c9a"
+    },
+    {
+      "name": "fireblast",
+      "source": "spells/scripts/Fire/fire blast.lua",
+      "line": 31,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "498f7d8eab6eddf41e80719aa8191e5b56ca06a9fb58cf32ac214766a85a8eb9"
+    },
+    {
+      "name": "firefang",
+      "source": "spells/scripts/Fire/fire fang.lua",
+      "line": 14,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "7e27cf4b227ee93f0fabbbd91ca61ea7047d0e5fe766e44f7c6ee592e56d44fd"
+    },
+    {
+      "name": "firepunch",
+      "source": "spells/scripts/Fire/fire punch.lua",
+      "line": 14,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "67fbbcb74c4e064e189814ceeb9dcbcde4a112b24bf9ec6c0ace1ccb3859e64f"
+    },
+    {
+      "name": "firetornado",
+      "source": "spells/scripts/Fire/fire tornado.lua",
+      "line": 42,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "e30eb486cdc02f385dcfa5318c044d1b5af8ebae1d6738bc3ce7c6e4a8d6442e"
+    },
+    {
+      "name": "fireball",
+      "source": "spells/scripts/Fire/fireball.lua",
+      "line": 22,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "a3fb2ca31b511aa63c5063c2da37e443ede8c6a7f0eb552b3dea55238adfc971"
+    },
+    {
+      "name": "flameburst",
+      "source": "spells/scripts/Fire/flame burst.lua",
+      "line": 24,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "2d52f8bff31a3f9bc51b853fda52de33ff478c4e5481a79d67939ce272be18d8"
+    },
+    {
+      "name": "flamewheel",
+      "source": "spells/scripts/Fire/flame wheel.lua",
+      "line": 26,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "d7d6eb98197655886d43739c758b38666c710aef25236127fa1afd041c39ac21"
+    },
+    {
+      "name": "flamethrower",
+      "source": "spells/scripts/Fire/flamethrower.lua",
+      "line": 41,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "a51d984a05b14eaebff4bc74432a1869f4a149aee8c872d767f6385821b57fa1"
+    },
+    {
+      "name": "inferno",
+      "source": "spells/scripts/Fire/inferno.lua",
+      "line": 25,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "1ec342a0ffaf32e49a22ed70a9fb19bbebff1eae572f47e77316ec49c1e952e8"
+    },
+    {
+      "name": "magmastorm",
+      "source": "spells/scripts/Fire/magma storm.lua",
+      "line": 51,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "c29cef75f35bdb5006c89490fb7285ac7fcdfea8e49d0591604dafedb9d8f652"
+    },
+    {
+      "name": "overheat",
+      "source": "spells/scripts/Fire/overheat.lua",
+      "line": 32,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "b9974d57ad97504ddc11555f9787490e3e56421242e75609a99f6afa3eebb1d8"
+    },
+    {
+      "name": "sacredfire",
+      "source": "spells/scripts/Fire/sacred fire.lua",
+      "line": 22,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "62ba2aab5f5812fbf49cbe0975c3fb17d63871b46b28b2b159ebc39133b0ec03"
+    },
+    {
+      "name": "sunnyday",
+      "source": "spells/scripts/Fire/sunny day.lua",
+      "line": 23,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "09a4c64840f11400adf5d619649147e144edf64be085fb2d487fcace8695cb44"
+    },
+    {
+      "name": "triflames",
+      "source": "spells/scripts/Fire/tri flames.lua",
+      "line": 23,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "5fe381eff9dcd6c61f5e1a528e2cf68c6205d6f9015807c6310f78b13aba801c"
+    },
+    {
+      "name": "aeroblast",
+      "source": "spells/scripts/Fly/aeroblast.lua",
+      "line": 24,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "c4dcdc373b6ed2ed8c947d44f5227174372eac31d4efede3c9025ad8eb58c6ae"
+    },
+    {
+      "name": "agility",
+      "source": "spells/scripts/Fly/agility.lua",
+      "line": 13,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "d64c1b3fabee6f29b531c25282cc1533d4c07071241bb699931fcd60febd42d1"
+    },
+    {
+      "name": "aircutter",
+      "source": "spells/scripts/Fly/air cutter.lua",
+      "line": 30,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "db55a05cc72f05adc56f985f904aae596570417e6cb2c8d6a7fbb28469dc2f72"
+    },
+    {
+      "name": "airslash",
+      "source": "spells/scripts/Fly/air slash.lua",
+      "line": 25,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "fc9dae936b88dd09b745f83d02efe29c4f443dbfaa53cef3e76506284be4ddf2"
+    },
+    {
+      "name": "drillpeck",
+      "source": "spells/scripts/Fly/drill peck.lua",
+      "line": 12,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "66382aef22830a4c8129f0c4029c4cc80904b4efcf0eadc1e3cdf1edcf0fbe65"
+    },
+    {
+      "name": "gust",
+      "source": "spells/scripts/Fly/gust.lua",
+      "line": 31,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "adfbfce53fb06d0cce5982ba59871f74245f46c47c61a8d00ecee3a39a7c1608"
+    },
+    {
+      "name": "hurricane",
+      "source": "spells/scripts/Fly/hurricane.lua",
+      "line": 35,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "fbbc008892cced8d938a80e8188bc7ce08e634f0cffc80c4f56aa8745f89ee03"
+    },
+    {
+      "name": "pluck",
+      "source": "spells/scripts/Fly/pluck.lua",
+      "line": 12,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "dff23691a92e8239dc3235bb9e1a46a302cec7ec1dc9d0322c8c8a8dd6114529"
+    },
+    {
+      "name": "roost",
+      "source": "spells/scripts/Fly/roost.lua",
+      "line": 25,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "6ca0868be5975066e2b47ec2b6952dcbe4e166fbfb2b73328084a0f7d189fd63"
+    },
+    {
+      "name": "stickthrow",
+      "source": "spells/scripts/Fly/stick throw.lua",
+      "line": 13,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "7ffa81452d7593a384efce2c30816aa2314614f83f9d257b8c83745712faa9ca"
+    },
+    {
+      "name": "stickmerang",
+      "source": "spells/scripts/Fly/stickmerang.lua",
+      "line": 31,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "8684829ff7e1a14fb641eae9c03ca457836bc6a34284728ff2cf399a64726960"
+    },
+    {
+      "name": "whirlwind",
+      "source": "spells/scripts/Fly/whirlwind.lua",
+      "line": 20,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "3aa1ccb9b8cc0c96d846bf304ccabeb971b00afa0445f5f086556f275eed3e50"
+    },
+    {
+      "name": "wingattack",
+      "source": "spells/scripts/Fly/wing attack.lua",
+      "line": 35,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "21ef606ba9beba60eeabd5a6dd114480cfb52a1d53d4f2f9c89d5048324dc6f6"
+    },
+    {
+      "name": "confuseray",
+      "source": "spells/scripts/Ghost/confuse ray.lua",
+      "line": 14,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "3118a4f761965e5a892a792b1b47a1a6bffede2cab2587bb7a4e6f5641a864ea"
+    },
+    {
+      "name": "darkaccurate",
+      "source": "spells/scripts/Ghost/dark accurate.lua",
+      "line": 13,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "b192c9bf211d364ee34d403b3427d96c4585709b9587edd315be01e13371ecbf"
+    },
+    {
+      "name": "invisible",
+      "source": "spells/scripts/Ghost/invisible.lua",
+      "line": 20,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "d9730ec0b21d29d5c75dfd8cb4cd1e62087fb913471e30744f3a95f35746c8ad"
+    },
+    {
+      "name": "nightshade",
+      "source": "spells/scripts/Ghost/night shade.lua",
+      "line": 24,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "c9c15cb7a2590c30236a19e690c9d2ac0253b0287a552a4ea802a643df8b1c09"
+    },
+    {
+      "name": "nightmare",
+      "source": "spells/scripts/Ghost/nightmare.lua",
+      "line": 25,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "e067f7ebc6f4a1123bc645a7859f2bfc4b13edf3f6fa95986353ef4999d88cc7"
+    },
+    {
+      "name": "shadowball",
+      "source": "spells/scripts/Ghost/shadow ball.lua",
+      "line": 13,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "e0ad6443e91369cc21b0ab87f289179cae0f8046973e75a619ef8a44f495fd53"
+    },
+    {
+      "name": "shadowclaw",
+      "source": "spells/scripts/Ghost/shadow claw.lua",
+      "line": 13,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "a0c29a9bf04199de0af88b35e3e8f4a68000404e8a82abc4cfcccf2d66110752"
+    },
+    {
+      "name": "shadowpunch",
+      "source": "spells/scripts/Ghost/shadow punch.lua",
+      "line": 13,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "ea7c7d680d1ed27cbf1a8971bd1b49698ca1584fbab119dd4b9c649840346949"
+    },
+    {
+      "name": "shadowstorm",
+      "source": "spells/scripts/Ghost/shadow storm.lua",
+      "line": 40,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "57176d4f98b9ee29aa305efe03869f9245eb2a4b483c7a1adf57fe51be5366c4"
+    },
+    {
+      "name": "absorb",
+      "source": "spells/scripts/Grass/absorb.lua",
+      "line": 20,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "72f24dc247823999e03ec5ff81eeb59b341c6ae90ecced1e3f5d7937da7c8ddd"
+    },
+    {
+      "name": "bulletseed",
+      "source": "spells/scripts/Grass/bullet seed.lua",
+      "line": 23,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "94db54ba19805f9a0d658cd240d74703cae6b7132618e569e03fcf0251843f22"
+    },
+    {
+      "name": "energyball",
+      "source": "spells/scripts/Grass/energy ball.lua",
+      "line": 31,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "7f7817883054f203811e449412b3653480b2ce7d0e90f7add3f11d667cd4a9db"
+    },
+    {
+      "name": "gigadrain",
+      "source": "spells/scripts/Grass/giga drain.lua",
+      "line": 21,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "d944ecddc94c6d0a0796b5dc81308495aa7ad13a0013b20728407e6be5887948"
+    },
+    {
+      "name": "leafblade",
+      "source": "spells/scripts/Grass/leaf blade.lua",
+      "line": 17,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "2170fe67e756a7f9675d36586131e57207c6b3fa24c9810c71d563d561ee3e42"
+    },
+    {
+      "name": "leafstorm",
+      "source": "spells/scripts/Grass/leaf storm.lua",
+      "line": 24,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "94c9081d37918a09f3a5f62bf6e7e62bded84f7a7a3c33b34b4c468f68fb2736"
+    },
+    {
+      "name": "leechseed",
+      "source": "spells/scripts/Grass/leech seed.lua",
+      "line": 13,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "58523c77a4e679962dec49c3645c0f0e8854d3cf1df8b89ae2a4c928f39f1dbc"
+    },
+    {
+      "name": "magicalleaf",
+      "source": "spells/scripts/Grass/magical leaf.lua",
+      "line": 20,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "2a3232ff0b86744ac670f6c1cc6cc0a181337d6d49565a642d520944f17e678f"
+    },
+    {
+      "name": "mosswall",
+      "source": "spells/scripts/Grass/moss wall.lua",
+      "line": 35,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "063536dbefa0cf85e526cca36d2866629e2fd4c6869137b59e2b8cf2e4d11505"
+    },
+    {
+      "name": "petaldance",
+      "source": "spells/scripts/Grass/petal dance.lua",
+      "line": 23,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "098bf6d2182f5875f91280c051efe74513ef5676877adbb5bb862c97768cba71"
+    },
+    {
+      "name": "razorleaf",
+      "source": "spells/scripts/Grass/razor leaf.lua",
+      "line": 19,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "a7e6d14e01ab4da92b233b472df6735ff1592b1c6ee7eec8046da5aae7d5311e"
+    },
+    {
+      "name": "resurrection",
+      "source": "spells/scripts/Grass/resurrection.lua",
+      "line": 78,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "ea6922b903eb268538d446ee3a7d25dd9226adff9507c748b3945a24f408bf8f"
+    },
+    {
+      "name": "seedbomb",
+      "source": "spells/scripts/Grass/seed bomb.lua",
+      "line": 43,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "4c2d74155e0e93c25b418c83b6a17de2e5cec6070e5afbcde926d11a24ddee9e"
+    },
+    {
+      "name": "sleeppowder",
+      "source": "spells/scripts/Grass/sleep powder.lua",
+      "line": 21,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "324be5ca0d10e8de8412e6728c73fb5230791f11f734cfa513775bf6a3e71699"
+    },
+    {
+      "name": "solarbeam",
+      "source": "spells/scripts/Grass/solar beam.lua",
+      "line": 35,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "397cd5cae104567d322dc308e01bc10f9346a2b9b5eacb2f2c3c61eb29d4d323"
+    },
+    {
+      "name": "stunspore",
+      "source": "spells/scripts/Grass/stun spore.lua",
+      "line": 21,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "ad3aabfbd4791874cb65216184c1fae84cd79f1a2f2c98ef13b7ad943cce16b1"
+    },
+    {
+      "name": "supervines",
+      "source": "spells/scripts/Grass/super vines.lua",
+      "line": 25,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "2c7b08538f0f28cb1477be00ba6ee5f91bb64f5246d1afe17cae1119d89a51d3"
+    },
+    {
+      "name": "vinewhip",
+      "source": "spells/scripts/Grass/vine whip.lua",
+      "line": 37,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "401434e22349b2b45b6ac7d495b71934d96affe822e53da13d338376905e196c"
+    },
+    {
+      "name": "boneclub",
+      "source": "spells/scripts/Ground/bone club.lua",
+      "line": 12,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "1aafe9aca19bd92ffa52cf7efbbdd749753025719bca68ee2f333e792dbab3f2"
+    },
+    {
+      "name": "bonerush",
+      "source": "spells/scripts/Ground/bone rush.lua",
+      "line": 20,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "5dac751916701e034edaeb652f4e1255f008b1ef1feef3c8031aad2bf1c37303"
+    },
+    {
+      "name": "boneslash",
+      "source": "spells/scripts/Ground/bone slash.lua",
+      "line": 25,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "4c8b898ed4d2bee22344d913e37de440fd18688e884426172d54578f707b5126"
+    },
+    {
+      "name": "bonemerang",
+      "source": "spells/scripts/Ground/bonemerang.lua",
+      "line": 19,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "04f1c26960901ee9f6fbd34bd91b6d12c53fc000b6b8b1c9e49fcb0220c367a9"
+    },
+    {
+      "name": "bulldoze",
+      "source": "spells/scripts/Ground/bulldoze.lua",
+      "line": 30,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "de7dd12ff5876ca43dafcfa9543537c43991af8de80de302c609387b48aba455"
+    },
+    {
+      "name": "crusherstomp",
+      "source": "spells/scripts/Ground/crusher stomp.lua",
+      "line": 41,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "174b72dfe10194227e5c284a0d06847f8c26425db146fe353993fe13fcd68e18"
+    },
+    {
+      "name": "drillrun",
+      "source": "spells/scripts/Ground/drill run.lua",
+      "line": 33,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "5bf59918c34ce4f455f0164e971bc1f635a4d11c36f125f05e12d106b3edb988"
+    },
+    {
+      "name": "earthpower",
+      "source": "spells/scripts/Ground/earth power.lua",
+      "line": 22,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "b66c9ff87a5093d190261a4701ea7d190513f1fd09cfb94a359987e6b22fc008"
+    },
+    {
+      "name": "earthquake",
+      "source": "spells/scripts/Ground/earthquake.lua",
+      "line": 48,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "1630a58221ab681c7fd24e148ed6c9117447cd89558decb55cbb86dc678e15ef"
+    },
+    {
+      "name": "epicenter",
+      "source": "spells/scripts/Ground/epicenter.lua",
+      "line": 24,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "fff10b408b94cfa26f27a28db7ffcc531b45f6dbbb34a2b3e896e245259b4b97"
+    },
+    {
+      "name": "fissure",
+      "source": "spells/scripts/Ground/fissure.lua",
+      "line": 25,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "c0220b6186a54197f45696d045417ab1bdf80c939131a9aa87941cb79fbe8ab1"
+    },
+    {
+      "name": "mudbomb",
+      "source": "spells/scripts/Ground/mud bomb.lua",
+      "line": 20,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "4ef846d70fe513364511e3a16eb6c603e4328eb68276f2364119fd3676ab3447"
+    },
+    {
+      "name": "mudshot",
+      "source": "spells/scripts/Ground/mud shot.lua",
+      "line": 14,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "3a01b8a5b296b66d71429a28c011c4a17fd76ee8fcd90469769b8025c6c056bd"
+    },
+    {
+      "name": "mudslap",
+      "source": "spells/scripts/Ground/mud slap.lua",
+      "line": 13,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "12af5fd099d8445974ef7a46216675cd7eaf12617a24dc252777c6b528e0ad2b"
+    },
+    {
+      "name": "sandattack",
+      "source": "spells/scripts/Ground/sand attack.lua",
+      "line": 31,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "0ad1c6e24722a2f7b68c43d01363567769eb15436506fa6e142989b780d92e21"
+    },
+    {
+      "name": "smokescreen",
+      "source": "spells/scripts/Ground/smoke screen.lua",
+      "line": 28,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "e84fb94cbf2baad13ee55676385fe6efebf705d4d7597f6e4d5e12de928be3fa"
+    },
+    {
+      "name": "stomp",
+      "source": "spells/scripts/Ground/stomp.lua",
+      "line": 21,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "9b567431ef44c545dda8496b0c40ba6508ddfb75afe04e22ce19b23c4cd16301"
+    },
+    {
+      "name": "aurorabeam",
+      "source": "spells/scripts/Ice/aurora beam.lua",
+      "line": 33,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "a2ea7f308b9cec245e08e2b1283d6521a6fb1377f6ebe95ebdb5af97002a4516"
+    },
+    {
+      "name": "blizzard",
+      "source": "spells/scripts/Ice/blizzard.lua",
+      "line": 41,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "5e5defd633152152cc439d3b9e2998293a185a7676c6730549ff1b458ce54278"
+    },
+    {
+      "name": "frostbreath",
+      "source": "spells/scripts/Ice/frost breath.lua",
+      "line": 21,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "0b05f1f66824a6ab72c570c50f6108c0dbe9f17b8a6f82a15b367f1fabed9ab9"
+    },
+    {
+      "name": "icebeam",
+      "source": "spells/scripts/Ice/ice beam.lua",
+      "line": 23,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "cd25b86638c30fe90364ec175683219b44c38931dbadb2f333d029a540090d41"
+    },
+    {
+      "name": "icefang",
+      "source": "spells/scripts/Ice/ice fang.lua",
+      "line": 14,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "a4f0a305248591312819511de02d8d3dfcca6df1fee99c46e8a37b4a07e4c083"
+    },
+    {
+      "name": "icepunch",
+      "source": "spells/scripts/Ice/ice punch.lua",
+      "line": 14,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "fe38d8bcf59d79f9c70844d68cc627905f69219844aa8a975c1d9a67a87e87c5"
+    },
+    {
+      "name": "iceshards",
+      "source": "spells/scripts/Ice/ice shards.lua",
+      "line": 14,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "7b613bd002b579040948fdf2ffa13ba00d7b67d3ef3db56c0dddb4633338095b"
+    },
+    {
+      "name": "iciclespear",
+      "source": "spells/scripts/Ice/icicle spear.lua",
+      "line": 19,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "4a0ebde1214ed062b3ae73e90b74aca6157f42f39944be52f247f419dd8e8a0e"
+    },
+    {
+      "name": "icywind",
+      "source": "spells/scripts/Ice/icy wind.lua",
+      "line": 21,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "23a7921befc0f7d00ca6f80a9ce80482f2aad7603cc853b674f8cd8d79da6050"
+    },
+    {
+      "name": "elementalabsorb",
+      "source": "spells/scripts/Multi/elemental absorb.lua",
+      "line": 9,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "8a534f70c82dd54b1b81d1eb295133eaf4a396af62940282b6599bfeafa2bcae"
+    },
+    {
+      "name": "elementalpunch",
+      "source": "spells/scripts/Multi/elemental punch.lua",
+      "line": 36,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "af729443fd714ff840d1a4aeb5711c07bc6b63bd7717ccf4f5e42fa959a62af8"
+    },
+    {
+      "name": "metronome",
+      "source": "spells/scripts/Multi/metronome.lua",
+      "line": 293,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "3f167156be6ea03048c0d0660937c22114b40c986f04691362332d47cf8dc164"
+    },
+    {
+      "name": "ancientfury",
+      "source": "spells/scripts/Normal/ancient fury.lua",
+      "line": 18,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "ae18b0d8fb072ae2058f950c1d64e6be3e66b6d8f910f3d956be31e9ed3fbee6"
+    },
+    {
+      "name": "bind",
+      "source": "spells/scripts/Normal/bind.lua",
+      "line": 20,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "0843bb3fc63ffa886f407976ccd547bc2a80198032881d472887a586f27675c0"
+    },
+    {
+      "name": "bodyslam",
+      "source": "spells/scripts/Normal/body slam.lua",
+      "line": 13,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "0a9397d681977c297319c5372cc4fe1640685ebe35b981a87cb76f7aeb424c94"
+    },
+    {
+      "name": "charm",
+      "source": "spells/scripts/Normal/charm.lua",
+      "line": 16,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "8523b682d681294f36f09a18fc61657d5893723713726a145c8783c7cc1d2bbe"
+    },
+    {
+      "name": "defensecurl",
+      "source": "spells/scripts/Normal/defense curl.lua",
+      "line": 12,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "8036683adfdc1af7fb3c5496f965409641eb985dfbe8f01663e707e9b1186f6d"
+    },
+    {
+      "name": "dizzypunch",
+      "source": "spells/scripts/Normal/dizzy punch.lua",
+      "line": 15,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "4cde5dbf120f2b2bf197167888eb3a073f59fff6cefd94a02c992cac29ca225a"
+    },
+    {
+      "name": "doubleslap",
+      "source": "spells/scripts/Normal/doubleslap.lua",
+      "line": 13,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "60378f9d852968bdc2db6b19a669f24210c565e1262e07064dde5df23bfa6a75"
+    },
+    {
+      "name": "eggbomb",
+      "source": "spells/scripts/Normal/egg bomb.lua",
+      "line": 19,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "1a5fd55c0b30c77d0bbe135092a383f042ed3b145a2d5e0739ba197d26abf74e"
+    },
+    {
+      "name": "eggrain",
+      "source": "spells/scripts/Normal/egg rain.lua",
+      "line": 40,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "38f9332513b575add70b3eeaba0c6d2ffa06a0028339930171f5bccfed0eeacd"
+    },
+    {
+      "name": "emergencycall",
+      "source": "spells/scripts/Normal/emergency call.lua",
+      "line": 28,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "4173ac4f6dd0e156467c839345476cc34ffc8e3451b4c80a32440dfde9ccf1ae"
+    },
+    {
+      "name": "extremespeed",
+      "source": "spells/scripts/Normal/extreme speed.lua",
+      "line": 23,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "672a176e843566a65059823f1560329b62e2dc15929b545b00f4c095eea1f6d3"
+    },
+    {
+      "name": "focus",
+      "source": "spells/scripts/Normal/focus.lua",
+      "line": 13,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "cc7623392c61228f62008a277281af1263ab3da8575ece476bd84c58a5fa3d6e"
+    },
+    {
+      "name": "followme",
+      "source": "spells/scripts/Normal/follow me.lua",
+      "line": 12,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "beforeSelf",
+      "sha256": "8606310353d32472d8bd102f1f451eec44bf38a6e736a1c0fdedb9d963a4605d"
+    },
+    {
+      "name": "furyattack",
+      "source": "spells/scripts/Normal/fury attack.lua",
+      "line": 32,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "ab1ef2c40f855f5e713dd5cea7a6ebd1ecc39d5578b1964ea6ffc544ec0698c5"
+    },
+    {
+      "name": "furyswipes",
+      "source": "spells/scripts/Normal/fury swipes.lua",
+      "line": 18,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "c44d2859db5220d2963b64dc3bdfbc306b8eb9e5b87d11b395a0cb0c960ec3ab"
+    },
+    {
+      "name": "greatlove",
+      "source": "spells/scripts/Normal/great love.lua",
+      "line": 25,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "c97b7ed090d8c183acc5250aab511fb93726444682aa35634786cede0fc72b71"
+    },
+    {
+      "name": "guillotine",
+      "source": "spells/scripts/Normal/guillotine.lua",
+      "line": 12,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "ef2ae3d4e4a277ea732a9417f8d90cf115eb4f00512444403374aeba0c768947"
+    },
+    {
+      "name": "harden",
+      "source": "spells/scripts/Normal/harden.lua",
+      "line": 12,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "0d75489f1e0efdb42ed6103141fc5ca182e35d4be77effd1308dc66793af478e"
+    },
+    {
+      "name": "headbutt",
+      "source": "spells/scripts/Normal/headbutt.lua",
+      "line": 12,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "dee07f92bcc8fdc1bf74b55887a971be1818f59f0f0679d4c9067bca88a21491"
+    },
+    {
+      "name": "healarea",
+      "source": "spells/scripts/Normal/healarea.lua",
+      "line": 40,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "89e775ada6ed0fbf0d920c28e9461765a6bdf713036448d8a8b76e76837374ec"
+    },
+    {
+      "name": "hornattack",
+      "source": "spells/scripts/Normal/horn attack.lua",
+      "line": 13,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "e6b0f80c48ae0bc2cd0275418fcf58c5a7b5840e1b08067c22c12bd4ee1d43cb"
+    },
+    {
+      "name": "horndrill",
+      "source": "spells/scripts/Normal/horn drill.lua",
+      "line": 13,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "4ac606bfd1a286a7393f1dbf3cddbd3ee22d92ad5893846f88a40f255804afae"
+    },
+    {
+      "name": "hyperbeam",
+      "source": "spells/scripts/Normal/hyper beam.lua",
+      "line": 32,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "9ddcb56e500464cd0e39b03625d6e07e47e02d5c1c0f57fd48f2e3cfdf1fd2d5"
+    },
+    {
+      "name": "hyperfang",
+      "source": "spells/scripts/Normal/hyper fang.lua",
+      "line": 12,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "b961fecde817235ad9748f4be20e2679a440d1c3405dd02624ccde518e389e0e"
+    },
+    {
+      "name": "hypervoice",
+      "source": "spells/scripts/Normal/hyper voice.lua",
+      "line": 21,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "626ad5dde6295a701f020f6b0199a84dce3a3d78a2a522490bb8ae528f3982ef"
+    },
+    {
+      "name": "lick",
+      "source": "spells/scripts/Normal/lick.lua",
+      "line": 13,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "5ea5caa1f55ac9dc549d30d5696fcbaa1d9131f8b7c534a08766aee2d2a088f6"
+    },
+    {
+      "name": "lovelykiss",
+      "source": "spells/scripts/Normal/lovely kiss.lua",
+      "line": 19,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "4410315832cea4a3055c838533e13dfaa7aafa9535a39ba4ca38139b56e05abb"
+    },
+    {
+      "name": "meanlook",
+      "source": "spells/scripts/Normal/mean look.lua",
+      "line": 22,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "29b2956e778655d14d5b4c99b84e8048c727304f39fb73ab711862f5aa23ad5d"
+    },
+    {
+      "name": "multislap",
+      "source": "spells/scripts/Normal/multi slap.lua",
+      "line": 18,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "807d0185fc62bdf8de49f425546cd1373d8378e99b9c4391fb7093bd405e3a58"
+    },
+    {
+      "name": "payday",
+      "source": "spells/scripts/Normal/pay day.lua",
+      "line": 13,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "b86aff8295bf0083ee268ad5a57c51140effb1c58806a74d9481d0a30353caee"
+    },
+    {
+      "name": "protect",
+      "source": "spells/scripts/Normal/protect.lua",
+      "line": 13,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "7005330f8052b2da363addccba56dc9fbd6a2c80bc85af95887e92851b51a2b7"
+    },
+    {
+      "name": "protection",
+      "source": "spells/scripts/Normal/protection.lua",
+      "line": 29,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "14583ea81aebda5aae70b8903b5cf63724545865465fda36ca9722eccb575aae"
+    },
+    {
+      "name": "quickattack",
+      "source": "spells/scripts/Normal/quick attack.lua",
+      "line": 12,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "1edc349ded25f7c3e405531e219f010e770535f13e8574ab83454c09457e9a1d"
+    },
+    {
+      "name": "recover",
+      "source": "spells/scripts/Normal/recover.lua",
+      "line": 28,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "f0e999098f86b742d5a887f70e310a6312e5f5eef1f417d05aeba5fa115e9798"
+    },
+    {
+      "name": "rest",
+      "source": "spells/scripts/Normal/rest.lua",
+      "line": 35,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "762728781377f2be31eb8804d2af314aa138b3f6c7b6253dd5603371daf906b2"
+    },
+    {
+      "name": "roar",
+      "source": "spells/scripts/Normal/roar.lua",
+      "line": 22,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "9067d2f139f4a494d5152682678f5420791cd251ec3ee0d7af738ece09de5e01"
+    },
+    {
+      "name": "rocknroll",
+      "source": "spells/scripts/Normal/rock n roll.lua",
+      "line": 73,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "e22d0d6ede159f9a26aa962b5e1a78ed779bab6811e730f6e84913c6fe924ae9"
+    },
+    {
+      "name": "round",
+      "source": "spells/scripts/Normal/round.lua",
+      "line": 22,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "e10148545a076355b7ff16b5aaa9a5ab7615eeef6122fcd3ddc636cac2e6b54c"
+    },
+    {
+      "name": "scratch",
+      "source": "spells/scripts/Normal/scratch.lua",
+      "line": 12,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "393a79f593b8de264ccdd472684acf0d66297989b2d7f521fa3ca8f6e55dd088"
+    },
+    {
+      "name": "selfdestruction",
+      "source": "spells/scripts/Normal/selfdestruction.lua",
+      "line": 27,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "fe890786e2f511dca3f131067b3d47dd7b299e2ef7869dbacef4edc7b8266e73"
+    },
+    {
+      "name": "shredderteam",
+      "source": "spells/scripts/Normal/shredder team.lua",
+      "line": 58,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "beforeSelf",
+      "sha256": "a26bc1a980446193f2496dc8535d309fca70b1eaf346eae62e47b643697a68a7"
+    },
+    {
+      "name": "sing",
+      "source": "spells/scripts/Normal/sing.lua",
+      "line": 29,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "cfdb35fd1865f4c07bbe2140a44e6a7a2e2c38ba1592d88a87345b707c81e389"
+    },
+    {
+      "name": "skullbash",
+      "source": "spells/scripts/Normal/skull bash.lua",
+      "line": 34,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "6706a24a3e307ae60371676e9079e14fbee3c439d23b1f4d9417b18d43cd7473"
+    },
+    {
+      "name": "slam",
+      "source": "spells/scripts/Normal/slam.lua",
+      "line": 12,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "147d9f615f93529968875bc38dd2930deebc77c18e45f87a7e3b9999ea29e8bb"
+    },
+    {
+      "name": "slash",
+      "source": "spells/scripts/Normal/slash.lua",
+      "line": 12,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "4681cd5be108d59bfb20423094aa0c910f277bd26e093e1979ab0ff148501b92"
+    },
+    {
+      "name": "sleeptalk",
+      "source": "spells/scripts/Normal/sleep talk.lua",
+      "line": 31,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "af39b6986c7fd8d52bf0d601b989b7fd911de6e71e7c7f6e2c022aa8da6cd2bb"
+    },
+    {
+      "name": "softboiled",
+      "source": "spells/scripts/Normal/softboiled.lua",
+      "line": 25,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "a79871a2e4406c3c020537d16d494bceb9a82b9033d6ee67eb36f228f32bf4f6"
+    },
+    {
+      "name": "sonicboom",
+      "source": "spells/scripts/Normal/sonicboom.lua",
+      "line": 13,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "762987f6b82b1b7b5afecf3d87223136a4adb10c82877bb4e20139ade162525a"
+    },
+    {
+      "name": "spikecannon",
+      "source": "spells/scripts/Normal/spike cannon.lua",
+      "line": 23,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "a382dd99dac545594b40428e72f7a620c98203e169305a285c1d9100d0f43c07"
+    },
+    {
+      "name": "squishylicking",
+      "source": "spells/scripts/Normal/squishy licking.lua",
+      "line": 21,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "456fc7b96a8b6aa7e440db920690aaf6dcf95e6e841908a3511bd07ef2f56a98"
+    },
+    {
+      "name": "strafe",
+      "source": "spells/scripts/Normal/strafe.lua",
+      "line": 12,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "314fd6c67a712c972466ee8311c5437dee35a45bed3a7d3dc618c4d26867c645"
+    },
+    {
+      "name": "substitute",
+      "source": "spells/scripts/Normal/substitute.lua",
+      "line": 25,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "f180a6013bd2cd8b0fa06bf5a63a51511d007011e6cf1672a45d14d747d90341"
+    },
+    {
+      "name": "superfang",
+      "source": "spells/scripts/Normal/super fang.lua",
+      "line": 14,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "3925b33832c243c2a5fd2e3abaf97af4f50f9ee7903e5f86dfac268109fc267c"
+    },
+    {
+      "name": "supersonic",
+      "source": "spells/scripts/Normal/super sonic.lua",
+      "line": 19,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "271eb904b60bf6f3d3c7b50a21e1441349f601c3849f39e67a4df6ddafe50de0"
+    },
+    {
+      "name": "swift",
+      "source": "spells/scripts/Normal/swift.lua",
+      "line": 19,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "183d198f29c038f98b8b63b229d9eed3a56fa0407b0c999d81fbb2396417bb63"
+    },
+    {
+      "name": "tackle",
+      "source": "spells/scripts/Normal/tackle.lua",
+      "line": 12,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "0e83f5f43d179e15d368af6ffca36773386125b52ae62256dd184164626715b4"
+    },
+    {
+      "name": "takedown",
+      "source": "spells/scripts/Normal/take down.lua",
+      "line": 31,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "533519bd2b8aa9c3e37543c9f43f0590e6d016777f9d9e6e1673bd4ad569c63f"
+    },
+    {
+      "name": "thrash",
+      "source": "spells/scripts/Normal/thrash.lua",
+      "line": 23,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "daa9558f6862ad3127014fa2107e27b6105fad61d1a3b2ee4c2fa63c4b7c30f4"
+    },
+    {
+      "name": "triattack",
+      "source": "spells/scripts/Normal/tri attack.lua",
+      "line": 32,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "892f91bf1cb5a8e67a3a0c0af1b42cc61bb435aa762611f3b91e4098385b39a5"
+    },
+    {
+      "name": "wardog",
+      "source": "spells/scripts/Normal/war dog.lua",
+      "line": 13,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "9e8d9ab8918407b200c4fb1b94e1fb381b7f045ee911745f9aa25c6399e66705"
+    },
+    {
+      "name": "wrap",
+      "source": "spells/scripts/Normal/wrap.lua",
+      "line": 20,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "c9aa2e9fe46f06448181c5bd40ec6396910a47f3245dea8a18dd10774ebb0242"
+    },
+    {
+      "name": "acidarmor",
+      "source": "spells/scripts/Poison/acid armor.lua",
+      "line": 16,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "5857898999dcd054a2cca72cf3041eb788bd44604451ca2da250f96b6ee56148"
+    },
+    {
+      "name": "acid",
+      "source": "spells/scripts/Poison/acid.lua",
+      "line": 14,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "aa07bf77de52c69002706166a09d480fb25fe87c9a1a35c89f086fc606357b9e"
+    },
+    {
+      "name": "crosspoison",
+      "source": "spells/scripts/Poison/cross poison.lua",
+      "line": 23,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "06af1ca71e0bb1473b3788f09a249d29ea487efffd0e7ce31ea1f12ddbab9c6b"
+    },
+    {
+      "name": "gunkshot",
+      "source": "spells/scripts/Poison/gunk shot.lua",
+      "line": 14,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "f3a5c3cb8d023cd82915683b1bf28c721052f2167c1cc16ea911de0f38a5a5a9"
+    },
+    {
+      "name": "mortalgas",
+      "source": "spells/scripts/Poison/mortal gas.lua",
+      "line": 26,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "cb62c731b943b918ded6cc4d28e29c3cd8096a9b021d649f25c367bc5d482575"
+    },
+    {
+      "name": "poisonfang",
+      "source": "spells/scripts/Poison/poison fang.lua",
+      "line": 13,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "2a85e9bc4b7f6df7cb4e2fa328d62a565866e651e4d78ed0509ac053dd8b0ba3"
+    },
+    {
+      "name": "poisongas",
+      "source": "spells/scripts/Poison/poison gas.lua",
+      "line": 36,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "3f5e33cd1645b23164aca2131184dd84a9aa78aae036edbbf6939c9549e974d9"
+    },
+    {
+      "name": "poisonpowder",
+      "source": "spells/scripts/Poison/poison powder.lua",
+      "line": 21,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "b3ccde2ff0ead3038659405cca7f6da697786a2850bab422f5e68a264805b008"
+    },
+    {
+      "name": "poisonsting",
+      "source": "spells/scripts/Poison/poison sting.lua",
+      "line": 14,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "29acdec85a924d3abd3e1fc8b059d1b6658d514e7f05754fcf0e0b9d3d3c24a7"
+    },
+    {
+      "name": "sludgebomb",
+      "source": "spells/scripts/Poison/sludge bomb.lua",
+      "line": 20,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "a0d11e84cb57ac90c0560eea948b9c52e606cc076fc0266128fc73b12f43286e"
+    },
+    {
+      "name": "sludgewave",
+      "source": "spells/scripts/Poison/sludge wave.lua",
+      "line": 30,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "511911d913ccafe35047a88170ce0a478779d53bf7936aaf71ed10e017317568"
+    },
+    {
+      "name": "sludge",
+      "source": "spells/scripts/Poison/sludge.lua",
+      "line": 18,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "6e4170ed645f7e91e5a49b569766dfce453232db3e126f6c9f7152639d8f5601"
+    },
+    {
+      "name": "toxicspikes",
+      "source": "spells/scripts/Poison/toxic spikes.lua",
+      "line": 14,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "48a18fd62325e0296e7fccfdc78c46507c9b2e8e3b3aa02e9baef1b3c841542b"
+    },
+    {
+      "name": "toxic",
+      "source": "spells/scripts/Poison/toxic.lua",
+      "line": 29,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "f716948a27c1b7bcf5eb793b61c4826607ef8f4f4d94c322d6ec2a252cfd7f48"
+    },
+    {
+      "name": "venomgale",
+      "source": "spells/scripts/Poison/venom gale.lua",
+      "line": 29,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "54460ddb58c1fb15bdb4e2832c83162b299b638eb16b49a1824f77fe5ca239bb"
+    },
+    {
+      "name": "venoshock",
+      "source": "spells/scripts/Poison/venoshock.lua",
+      "line": 42,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "83d37e665d3030a37354e8ca2aa0013d3e3077438c76a607f98244b26279e9e8"
+    },
+    {
+      "name": "calmmind",
+      "source": "spells/scripts/Psychic/calm mind.lua",
+      "line": 12,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "2117a246412661364227a4ad5ddda858acc10811d5682c0a016cdf6f273c491b"
+    },
+    {
+      "name": "confusion",
+      "source": "spells/scripts/Psychic/confusion.lua",
+      "line": 23,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "c0d68dc0aae99b3bd6078affef8a6a6ec476cc68b4d43be2e594dbceeb869418"
+    },
+    {
+      "name": "dreameater",
+      "source": "spells/scripts/Psychic/dream eater.lua",
+      "line": 25,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "31dcafbc91e77598922f51ca950cd8f08f444749a707409d8fba6a510934b786"
+    },
+    {
+      "name": "hypnosis",
+      "source": "spells/scripts/Psychic/hypnosis.lua",
+      "line": 20,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "f65d4c3f5a2f9f2edbee27d032075dc207872acb61b49504ea636a7a06bce7b7"
+    },
+    {
+      "name": "mimicwall",
+      "source": "spells/scripts/Psychic/mimic wall.lua",
+      "line": 35,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "bb9313606d5a29be098ba361ba1f3982c3961f459f0457f285f3f37f26586ba9"
+    },
+    {
+      "name": "miracleeye",
+      "source": "spells/scripts/Psychic/miracle eye.lua",
+      "line": 13,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "df93d83a9bbf3a2e0ae54e43584a3b9639ec204fe50d64da19d982e717c21c21"
+    },
+    {
+      "name": "psypulse",
+      "source": "spells/scripts/Psychic/psy pulse.lua",
+      "line": 19,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "db6fbddb901a769581b89b4364802021501e7bc7e36c7ada18805e991940b0d4"
+    },
+    {
+      "name": "psybeam",
+      "source": "spells/scripts/Psychic/psybeam.lua",
+      "line": 15,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "20f98157035d241df9c03f7994e9882b9e5805eeb3078b115e0e5e6bddfd57c3"
+    },
+    {
+      "name": "psychiccut",
+      "source": "spells/scripts/Psychic/psychic cut.lua",
+      "line": 20,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "804b03c478a853636929f3c98286ad6a602c59040a4ce0f0eada1b3a01c7da8f"
+    },
+    {
+      "name": "psychic",
+      "source": "spells/scripts/Psychic/psychic.lua",
+      "line": 22,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "e0ab078456982afe1b956b7a96cad112df8ed51ca918d8111bca92cd61ebf6ff"
+    },
+    {
+      "name": "psyshock",
+      "source": "spells/scripts/Psychic/psyshock.lua",
+      "line": 28,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "55d9d09afb010298f86dc30adb0fe6808bf7fd3178c46bb6291addbe7b4af7e5"
+    },
+    {
+      "name": "psystrike",
+      "source": "spells/scripts/Psychic/psystrike.lua",
+      "line": 27,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "c6aff50d595c1c6d7f2411b2b720b13ca218253fa1f2b3b8144aba304fd4bf14"
+    },
+    {
+      "name": "psyusion",
+      "source": "spells/scripts/Psychic/psyusion.lua",
+      "line": 63,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "6634e936d9404f5126c36db631142ae5f6d16a962b958f5924c4c992f1404965"
+    },
+    {
+      "name": "psywave",
+      "source": "spells/scripts/Psychic/psywave.lua",
+      "line": 20,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "b6cf7445da8e41437971fc081cdcc7aee320edf6df2d8e7a83c1bf8146a19b93"
+    },
+    {
+      "name": "synchronoise",
+      "source": "spells/scripts/Psychic/synchronoise.lua",
+      "line": 58,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "69426b930ebdcc1716e7df09dffc22173a536f3ecc566288a0a9c85b7094f0c2"
+    },
+    {
+      "name": "ancientpower",
+      "source": "spells/scripts/Rock/ancient power.lua",
+      "line": 30,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "1f6206b715cae7d1f92c6482c77a2e609854ea7d55e042173a8477bf7ca468af"
+    },
+    {
+      "name": "powergem",
+      "source": "spells/scripts/Rock/power gem.lua",
+      "line": 29,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "874998a065216398d942e5a7de9ae42b0bd391946e276aee6140c1ef9b328e2c"
+    },
+    {
+      "name": "rockblast",
+      "source": "spells/scripts/Rock/rock blast.lua",
+      "line": 22,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "37d5dd0559a6ef9ee98cc0fa1ac6073a9195b9a9efa1620a56fb08fef2adacfc"
+    },
+    {
+      "name": "rockslide",
+      "source": "spells/scripts/Rock/rock slide.lua",
+      "line": 22,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "dc0545b46b4c925ceca0d581e4dbd178e97c0a5d4107dd68e1aef15adecb5417"
+    },
+    {
+      "name": "rockthrow",
+      "source": "spells/scripts/Rock/rock throw.lua",
+      "line": 13,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "917850a4b22d4806623d00515e6b8633648e1da0dd1701eff492a451f77624c8"
+    },
+    {
+      "name": "rocktomb",
+      "source": "spells/scripts/Rock/rock tomb.lua",
+      "line": 40,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "bd366182efc12315192f817c03348a3ae9632250f6991b876283ac0861afd8b7"
+    },
+    {
+      "name": "rollout",
+      "source": "spells/scripts/Rock/rollout.lua",
+      "line": 56,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "f7f458a372a451846688ee486a0b533a6385089fd4a8abe25cd76d456697e697"
+    },
+    {
+      "name": "stoneedge",
+      "source": "spells/scripts/Rock/stone edge.lua",
+      "line": 13,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "d79c00184dbec2db5cd70839bb9a0dce3d7adabae08cefb9599b3c6dd749744b"
+    },
+    {
+      "name": "bulletpunch",
+      "source": "spells/scripts/Steel/bullet punch.lua",
+      "line": 34,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "ae60355103d0288a8e4fa2f2819b5b2c0594bd49ce53633d2f206585033054d5"
+    },
+    {
+      "name": "irondefenses",
+      "source": "spells/scripts/Steel/iron defenses.lua",
+      "line": 15,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "8dc130dffeb8d55ad3ae28ec9752392df66c5821a41a2f55bd5e54c178944b27"
+    },
+    {
+      "name": "ironhead",
+      "source": "spells/scripts/Steel/iron head.lua",
+      "line": 12,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "23d727549711df31a78e2a705279e5586f50df7d1186e572dadf83dde8f225ad"
+    },
+    {
+      "name": "irontail",
+      "source": "spells/scripts/Steel/iron tail.lua",
+      "line": 12,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "849293bd9cfa83daa5b1d68d4d554877d368ec1f142fbeed70abce9bbc570894"
+    },
+    {
+      "name": "magnetbomb",
+      "source": "spells/scripts/Steel/magnet bomb.lua",
+      "line": 19,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "f93a6d4cf796f833582da4eb388c44d4214824dd3fcec57fcc39a87084db5d19"
+    },
+    {
+      "name": "metalclaw",
+      "source": "spells/scripts/Steel/metal claw.lua",
+      "line": 16,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "618dde20292e66c903826e66eb8b1a599d6bffcee5adc7da9e07548e9785eb09"
+    },
+    {
+      "name": "meteormash",
+      "source": "spells/scripts/Steel/meteor mash.lua",
+      "line": 14,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "e3ce11fa2d9742b87d05ab2d3c6ea9addee20755408bccb576d29830399af920"
+    },
+    {
+      "name": "aquatail",
+      "source": "spells/scripts/Water/aqua tail.lua",
+      "line": 13,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "8f8309fa387bc8cdc3f4ec6facf4dfd7c0baa1d903d91f490a66a292dc88153d"
+    },
+    {
+      "name": "brine",
+      "source": "spells/scripts/Water/brine.lua",
+      "line": 23,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "78dbfab263d49c8a2ebe9cd05815615e072f63972461e9a2c2c0fad48f878871"
+    },
+    {
+      "name": "bubblebeam",
+      "source": "spells/scripts/Water/bubblebeam.lua",
+      "line": 19,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "ae8f715aa4a43b629e49846799ed294a0d2b87145c746495fe45f4b30fd0b504"
+    },
+    {
+      "name": "bubbles",
+      "source": "spells/scripts/Water/bubbles.lua",
+      "line": 13,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "91a650ac8adf203d767a57552fd08ac42ee6bec600ac0502d341a62d02388a65"
+    },
+    {
+      "name": "clamp",
+      "source": "spells/scripts/Water/clamp.lua",
+      "line": 13,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "1c8b339dd89118f179fce6c3fe9fd0453f9b0c2e460a24d776c32973f23dc24a"
+    },
+    {
+      "name": "crabhammer",
+      "source": "spells/scripts/Water/crabhammer.lua",
+      "line": 12,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "b889e3c8def49d9402fb2515223da279e7123a006d84c494b516195d28318edf"
+    },
+    {
+      "name": "hydrocannon",
+      "source": "spells/scripts/Water/hydro cannon.lua",
+      "line": 43,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "21d9050a1a87a87001d990454492fefa77cff1e4b8da8eb39637ca95cd663e53"
+    },
+    {
+      "name": "hydropump",
+      "source": "spells/scripts/Water/hydropump.lua",
+      "line": 40,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "0df0eb66dd084bb13a914ff0c11a7ea33b0ec510ad1c714e235c29500d3ca4ca"
+    },
+    {
+      "name": "muddywater",
+      "source": "spells/scripts/Water/muddy water.lua",
+      "line": 31,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "f3c28b9c91d9e8c31dd83561b0ef8132c7bcbdb782c214c536b2d5df13cc79aa"
+    },
+    {
+      "name": "raindance",
+      "source": "spells/scripts/Water/rain dance.lua",
+      "line": 39,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "6727f295074ea0bd5ffd5d477f88c171d2462df45576b334cbe24cf0cb931ed0"
+    },
+    {
+      "name": "watergun",
+      "source": "spells/scripts/Water/water gun.lua",
+      "line": 22,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "6eeb66a15eb01e371d1492cce41a54d5c84cc800001ced93a339262277f3fca3"
+    },
+    {
+      "name": "waterpulse",
+      "source": "spells/scripts/Water/water pulse.lua",
+      "line": 34,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "7dd8679cd47a2785844a5e42ca8ef7709c34b77d8537a2209041072e88cc7a6c"
+    },
+    {
+      "name": "watersport",
+      "source": "spells/scripts/Water/water sport.lua",
+      "line": 32,
+      "call": "doReflect(cid, getThingPos(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "1c8f83e7070a3c1a1d1b7107c965351dd9ef3c1edd43143705784e30c806d50e"
+    },
+    {
+      "name": "waterball",
+      "source": "spells/scripts/Water/waterball.lua",
+      "line": 21,
+      "call": "doReflectTarget(cid, getCreatureTarget(cid), castspell)",
+      "phase": "afterSelf",
+      "sha256": "2a6c68f1392b8b252be0251da571355badbd4d5379db33a38d15d07ce4bb65fe"
+    }
+  ],
+  "engineReference": {
+    "name": "The Forgotten Server",
+    "version": "0.3.6",
+    "upstreamCommit": "cd2fdc0c4d6d4fd06037daedf2b284f5567d8f49",
+    "minimumTimerMs": 50,
+    "defaultSpellIntervalMs": 2000,
+    "binaryEquivalence": false
+  },
+  "localBinaryVersion": "0.3.6",
+  "scope": "Official historical source reference matches local PE version family, not proof of custom binary equivalence"
+}

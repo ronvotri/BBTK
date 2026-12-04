@@ -1,0 +1,506 @@
+{
+  "localBinary": {
+    "file": "Run.exe",
+    "sha256": "8bcbf3280d05de79b164f7079738e724294de74615c73e40a01567397cedf935",
+    "fileVersion": "0.3.6",
+    "product": "The Forgotten Server",
+    "executed": false
+  },
+  "upstream": {
+    "repository": "otland/tfs-old-svn",
+    "commit": "cd2fdc0c4d6d4fd06037daedf2b284f5567d8f49",
+    "classification": "Historical0.3.6 family reference; custom BBTK binary equivalence is not proven",
+    "files": {
+      "scheduler.h": {
+        "sha256": "f932c61de2e1b3d2a1981f6e24ef1a8754560b08aff20171a09ba476fac3e325",
+        "url": "https://github.com/otland/tfs-old-svn/blob/cd2fdc0c4d6d4fd06037daedf2b284f5567d8f49/scheduler.h",
+        "lines": [
+          {
+            "line": 23,
+            "text": "#define SCHEDULER_MINTICKS 50"
+          },
+          {
+            "line": 47,
+            "text": "if(delay < SCHEDULER_MINTICKS)"
+          },
+          {
+            "line": 48,
+            "text": "delay = SCHEDULER_MINTICKS;"
+          }
+        ]
+      },
+      "monsters.cpp": {
+        "sha256": "25f7d327353b9db0c55b5cab0d0c21bb1555c594163a5500861618690e00eb1e",
+        "url": "https://github.com/otland/tfs-old-svn/blob/cd2fdc0c4d6d4fd06037daedf2b284f5567d8f49/monsters.cpp",
+        "lines": [
+          {
+            "line": 264,
+            "text": "sb.chance = 100;"
+          },
+          {
+            "line": 265,
+            "text": "sb.speed = 2000;"
+          },
+          {
+            "line": 279,
+            "text": "sb.speed = std::max(1, intValue);"
+          },
+          {
+            "line": 286,
+            "text": "sb.chance = intValue;"
+          },
+          {
+            "line": 1413,
+            "text": "sb.chance = chance;"
+          }
+        ]
+      },
+      "monster.cpp": {
+        "sha256": "d3aef984e3c2d2c96bf83e6ef0e24ac42baaa61c4d5e40650748629b0fcf09cf",
+        "url": "https://github.com/otland/tfs-old-svn/blob/cd2fdc0c4d6d4fd06037daedf2b284f5567d8f49/monster.cpp",
+        "lines": [
+          {
+            "line": 84,
+            "text": "defenseTicks = 0;"
+          },
+          {
+            "line": 754,
+            "text": "defenseTicks += interval;"
+          },
+          {
+            "line": 757,
+            "text": "if(it->speed > defenseTicks)"
+          },
+          {
+            "line": 765,
+            "text": "if(defenseTicks % it->speed >= interval) //already used this spell for this round"
+          },
+          {
+            "line": 785,
+            "text": "if(it->interval > defenseTicks)"
+          },
+          {
+            "line": 793,
+            "text": "if(defenseTicks % it->interval >= interval)"
+          },
+          {
+            "line": 823,
+            "text": "defenseTicks = 0;"
+          },
+          {
+            "line": 984,
+            "text": "else if(mType->staticAttackChance < (uint32_t)random_range(1, 100))"
+          }
+        ]
+      },
+      "luascript.cpp": {
+        "sha256": "335b5929a5dfdb15ea2388db7c516c348e9d522fa1bb2dd7847f7e5ca3dfeeaf",
+        "url": "https://github.com/otland/tfs-old-svn/blob/cd2fdc0c4d6d4fd06037daedf2b284f5567d8f49/luascript.cpp",
+        "lines": [
+          {
+            "line": 8195,
+            "text": "uint32_t delay = std::max((int64_t)SCHEDULER_MINTICKS, popNumber(L));"
+          },
+          {
+            "line": 9124,
+            "text": "Scheduler::getInstance().addEvent(createSchedulerTask(SCHEDULER_MINTICKS,"
+          }
+        ]
+      }
+    }
+  },
+  "registeredXML": {
+    "attackExplicitInterval": 150,
+    "attackDefaultInterval": 1235,
+    "defenseExplicitInterval": 148,
+    "defenseDefaultInterval": 2
+  },
+  "staticattack": {
+    "90": 378
+  },
+  "targetchangeChance": {
+    "0": 378
+  },
+  "runtimeAdapters": {
+    "namedGlobalCadenceMs": 6000,
+    "namedMinimumCooldownMs": 15000,
+    "defenseDamageWindowMs": 6000,
+    "defenseDamageWindowBudget": 20,
+    "maxRelayRecipients": 8,
+    "rootRelayIncomingBudget": 20,
+    "stableEqualDeadlineOrder": true,
+    "sharedWebDeploy": false
+  },
+  "localPassiveHelpers": {
+    "spells/scripts/Passive/demon puncher.lua": {
+      "sha256": "71baaec9421994feb4f7d808f86184b7b4cabcd20a0cf4e20a29808f26ec2e58",
+      "bytes": 1004,
+      "calls": [
+        {
+          "line": 7,
+          "text": "if math.random(1,100) <=70*getChanceCast(cid, 'none') then"
+        },
+        {
+          "line": 9,
+          "text": "addEvent(doSendMagicEffect, 100, getThingPos(target), 152)"
+        },
+        {
+          "line": 12,
+          "text": "doDamageElementTarget(cid, target, 'fire', 145, math.random(4,8))"
+        },
+        {
+          "line": 14,
+          "text": "doDamageElementTarget(cid, target, 'ghost', 127, math.random(5,9))"
+        },
+        {
+          "line": 16,
+          "text": "doDamageElementTarget(cid, target, 'electric', 125, math.random(4,8))"
+        },
+        {
+          "line": 19,
+          "text": "doDamageElementTarget(cid, target, 'ice', 169, math.random(4,8))"
+        },
+        {
+          "line": 22,
+          "text": "doDamageElementTarget(cid, target, 'fighting', 153, math.random(5,9))"
+        }
+      ]
+    },
+    "spells/scripts/Passive/demon kicker.lua": {
+      "sha256": "a50d171e7b233ebfedb62e6f2fe8c20e1e9a9725a84876dcc937788320e5ab29",
+      "bytes": 565,
+      "calls": [
+        {
+          "line": 7,
+          "text": "if math.random(1,100) <=80*getChanceCast(cid, 'none') then"
+        },
+        {
+          "line": 14,
+          "text": "doDamageElementArea(cid, getAreaForDir(area_1_dir, getCreatureLookDir(cid)), getThingPos(cid), 'fighting', 'none', math.random(2,5))"
+        },
+        {
+          "line": 17,
+          "text": "addEvent(doDamage, 300*i - 300, cid)"
+        }
+      ]
+    },
+    "spells/scripts/Passive/evasion.lua": {
+      "sha256": "cd091218a2255ea08051c5a7ad15bb3a2105a956e0918e70952f49f557d16e3a",
+      "bytes": 342,
+      "calls": [
+        {
+          "line": 2,
+          "text": "if (math.random(1,100) <=80*getChanceCast(cid, 'none')) then"
+        },
+        {
+          "line": 7,
+          "text": "doTeleportThing(cid, pos, false)"
+        }
+      ]
+    },
+    "spells/scripts/Passive/foresight.lua": {
+      "sha256": "c246372e2c460a4c0736efc52ca74d505b24e7883850059d43643bc1c9e42fac",
+      "bytes": 458,
+      "calls": [
+        {
+          "line": 2,
+          "text": "if (math.random(1,100) <=90*getChanceCast(cid, 'none')) then"
+        },
+        {
+          "line": 6,
+          "text": "doDamageElementTarget(cid, getCreatureTarget(cid), 'fighting', 22, 1, damage*math.random(1, 3))"
+        }
+      ]
+    },
+    "lib/doDamageElement.lua": {
+      "sha256": "d1a965ae7238ff19bdfed6f0de6c485fb739e85b519591e6295495acee2d5d1d",
+      "bytes": 19642,
+      "calls": [
+        {
+          "line": 34,
+          "text": "function doDamageElementTarget(cid, target, element, effect, base, real)"
+        },
+        {
+          "line": 102,
+          "text": "if real ~= nil then"
+        },
+        {
+          "line": 103,
+          "text": "damage = real"
+        },
+        {
+          "line": 166,
+          "text": "function doDamageElementArea(cid, area, pos, element, effect, base, real)"
+        },
+        {
+          "line": 178,
+          "text": "doDamageElementTarget(cid, target, element, efftype[element], base, real)"
+        },
+        {
+          "line": 180,
+          "text": "doDamageElementTarget(cid, target, element, 'none', base, real)"
+        },
+        {
+          "line": 185,
+          "text": "function doDamageElementShootArea(cid, frompos, area, element, shoot, effect, effect2, speed, base, real)"
+        },
+        {
+          "line": 208,
+          "text": "addEvent(doSendMagicEffect, time, topos , effect)"
+        },
+        {
+          "line": 211,
+          "text": "addEvent(doSendDistanceShoot, time, frompos, topos, shoot)"
+        },
+        {
+          "line": 214,
+          "text": "addEvent(doDamageElementTarget, time, cid, target, element, effect2, base)"
+        },
+        {
+          "line": 219,
+          "text": "addEvent(doTakeDamage, time+math.random(100,250), cid, target, frompos, topos)"
+        },
+        {
+          "line": 291,
+          "text": "doDamageElementArea(cid, {{3}}, pos, 'flying', 157, math.random(10, 16))"
+        },
+        {
+          "line": 294,
+          "text": "addEvent(doStickslash, 0, cid, {x = position.x+1, y = position.y, z = position.z})"
+        },
+        {
+          "line": 295,
+          "text": "addEvent(doStickslash, 50, cid, {x = position.x+1, y = position.y+1, z = position.z})"
+        },
+        {
+          "line": 296,
+          "text": "addEvent(doStickslash, 100, cid, {x = position.x, y = position.y+1, z = position.z})"
+        },
+        {
+          "line": 297,
+          "text": "addEvent(doStickslash, 150, cid, {x = position.x-1, y = position.y+1, z = position.z})"
+        },
+        {
+          "line": 298,
+          "text": "addEvent(doStickslash, 225, cid, {x = position.x-1, y = position.y, z = position.z})"
+        },
+        {
+          "line": 299,
+          "text": "addEvent(doStickslash, 275, cid, {x = position.x-1, y = position.y-1, z = position.z})"
+        },
+        {
+          "line": 300,
+          "text": "addEvent(doStickslash, 325, cid, {x = position.x, y = position.y-1, z = position.z})"
+        },
+        {
+          "line": 301,
+          "text": "addEvent(doStickslash, 400, cid, {x = position.x+1, y = position.y-1, z = position.z})"
+        },
+        {
+          "line": 310,
+          "text": "doDamageElementArea(cid, {{3}}, pos, 'fire', 167, math.random(8,15))"
+        },
+        {
+          "line": 315,
+          "text": "addEvent(doNuclear_Counter, 0, cid, {x = position.x+1, y = position.y, z = position.z})"
+        },
+        {
+          "line": 316,
+          "text": "addEvent(doNuclear_Counter, 50, cid, {x = position.x+1, y = position.y+1, z = position.z})"
+        },
+        {
+          "line": 317,
+          "text": "addEvent(doNuclear_Counter, 100, cid, {x = position.x, y = position.y+1, z = position.z})"
+        },
+        {
+          "line": 318,
+          "text": "addEvent(doNuclear_Counter, 150, cid, {x = position.x-1, y = position.y+1, z = position.z})"
+        },
+        {
+          "line": 319,
+          "text": "addEvent(doNuclear_Counter, 225, cid, {x = position.x-1, y = position.y, z = position.z})"
+        },
+        {
+          "line": 320,
+          "text": "addEvent(doNuclear_Counter, 275, cid, {x = position.x-1, y = position.y-1, z = position.z})"
+        },
+        {
+          "line": 321,
+          "text": "addEvent(doNuclear_Counter, 325, cid, {x = position.x, y = position.y-1, z = position.z})"
+        },
+        {
+          "line": 322,
+          "text": "addEvent(doNuclear_Counter, 400, cid, {x = position.x+1, y = position.y-1, z = position.z})"
+        },
+        {
+          "line": 332,
+          "text": "doDamageElementTarget(cid, getCreatureTarget(cid), 'grass', 'none', 1, life)"
+        },
+        {
+          "line": 348,
+          "text": "doDamageElementArea(cid, {{3}}, pos, 'fire', 165, math.random(10,14))"
+        },
+        {
+          "line": 352,
+          "text": "addEvent(doLava_Counter, 0, cid, {x = position.x+1, y = position.y, z = position.z})"
+        },
+        {
+          "line": 353,
+          "text": "addEvent(doLava_Counter, 50, cid, {x = position.x+1, y = position.y+1, z = position.z})"
+        },
+        {
+          "line": 354,
+          "text": "addEvent(doLava_Counter, 100, cid, {x = position.x, y = position.y+1, z = position.z})"
+        },
+        {
+          "line": 355,
+          "text": "addEvent(doLava_Counter, 150, cid, {x = position.x-1, y = position.y+1, z = position.z})"
+        },
+        {
+          "line": 356,
+          "text": "addEvent(doLava_Counter, 225, cid, {x = position.x-1, y = position.y, z = position.z})"
+        },
+        {
+          "line": 357,
+          "text": "addEvent(doLava_Counter, 275, cid, {x = position.x-1, y = position.y-1, z = position.z})"
+        },
+        {
+          "line": 358,
+          "text": "addEvent(doLava_Counter, 325, cid, {x = position.x, y = position.y-1, z = position.z})"
+        },
+        {
+          "line": 359,
+          "text": "addEvent(doLava_Counter, 400, cid, {x = position.x+1, y = position.y-1, z = position.z})"
+        },
+        {
+          "line": 366,
+          "text": "doDamageElementArea(cid, area_1x1, getThingPos(cid), 'normal', 'none', math.random(6, 10))"
+        },
+        {
+          "line": 370,
+          "text": "addEvent(doDamage, 600*i-600, cid, position)"
+        },
+        {
+          "line": 381,
+          "text": "doDamageElementArea(cid, {{3}}, pos, 'electric', 112, math.random(10,14))"
+        },
+        {
+          "line": 389,
+          "text": "addEvent(doElectricity, 0, cid, {x = position.x+1, y = position.y, z = position.z})"
+        },
+        {
+          "line": 390,
+          "text": "addEvent(doElectricity, 50, cid, {x = position.x+1, y = position.y+1, z = position.z})"
+        },
+        {
+          "line": 391,
+          "text": "addEvent(doElectricity, 100, cid, {x = position.x, y = position.y+1, z = position.z})"
+        },
+        {
+          "line": 392,
+          "text": "addEvent(doElectricity, 150, cid, {x = position.x-1, y = position.y+1, z = position.z})"
+        },
+        {
+          "line": 393,
+          "text": "addEvent(doElectricity, 225, cid, {x = position.x-1, y = position.y, z = position.z})"
+        },
+        {
+          "line": 394,
+          "text": "addEvent(doElectricity, 275, cid, {x = position.x-1, y = position.y-1, z = position.z})"
+        },
+        {
+          "line": 395,
+          "text": "addEvent(doElectricity, 325, cid, {x = position.x, y = position.y-1, z = position.z})"
+        },
+        {
+          "line": 396,
+          "text": "addEvent(doElectricity, 400, cid, {x = position.x+1, y = position.y-1, z = position.z})"
+        },
+        {
+          "line": 413,
+          "text": "doDamageElementTarget(cid, target, 'fighting', 22, nil, (getPokeLevel(cid)*(math.random(2, 3))))"
+        },
+        {
+          "line": 425,
+          "text": "doDamageElementArea(cid, area_1x1, getThingPos(cid), 'fighting', 'none', math.random(3, 6))"
+        },
+        {
+          "line": 432,
+          "text": "addEvent(doDamage, 100, cid)"
+        },
+        {
+          "line": 433,
+          "text": "addEvent(doDamage, 700, cid)"
+        },
+        {
+          "line": 447,
+          "text": "doDamageElementArea(cid, area_1x1, getThingPos(cid), 'bug', 'none', math.random(4, 8))"
+        },
+        {
+          "line": 454,
+          "text": "addEvent(doDamage, 100, cid)"
+        },
+        {
+          "line": 455,
+          "text": "addEvent(doDamage, 800, cid)"
+        },
+        {
+          "line": 462,
+          "text": "doDamageElementArea(cid, area_1x1, getThingPos(cid), 'bug', 'none', math.random(6, 10))"
+        },
+        {
+          "line": 469,
+          "text": "addEvent(doDamage, 100, cid)"
+        },
+        {
+          "line": 470,
+          "text": "addEvent(doDamage, 800, cid)"
+        },
+        {
+          "line": 476,
+          "text": "doDamageElementArea(cid, area_2x2, getThingPos(cid), 'psychic', 135, math.random(4, 7))"
+        },
+        {
+          "line": 480,
+          "text": "addEvent(doDamage, 400*i-400, cid)"
+        },
+        {
+          "line": 487,
+          "text": "doDamageElementArea(cid, {{3}}, pos, 'water', 168, math.random(8,16))"
+        },
+        {
+          "line": 491,
+          "text": "addEvent(doBubble_Ring, 0, cid, {x = position.x+1, y = position.y, z = position.z})"
+        },
+        {
+          "line": 492,
+          "text": "addEvent(doBubble_Ring, 50, cid, {x = position.x+1, y = position.y+1, z = position.z})"
+        },
+        {
+          "line": 493,
+          "text": "addEvent(doBubble_Ring, 100, cid, {x = position.x, y = position.y+1, z = position.z})"
+        },
+        {
+          "line": 494,
+          "text": "addEvent(doBubble_Ring, 150, cid, {x = position.x-1, y = position.y+1, z = position.z})"
+        },
+        {
+          "line": 495,
+          "text": "addEvent(doBubble_Ring, 225, cid, {x = position.x-1, y = position.y, z = position.z})"
+        },
+        {
+          "line": 496,
+          "text": "addEvent(doBubble_Ring, 275, cid, {x = position.x-1, y = position.y-1, z = position.z})"
+        },
+        {
+          "line": 497,
+          "text": "addEvent(doBubble_Ring, 325, cid, {x = position.x, y = position.y-1, z = position.z})"
+        },
+        {
+          "line": 498,
+          "text": "addEvent(doBubble_Ring, 400, cid, {x = position.x+1, y = position.y-1, z = position.z})"
+        }
+      ]
+    }
+  }
+}

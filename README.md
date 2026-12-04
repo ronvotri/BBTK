@@ -1,5 +1,8 @@
 # Bửu Bối Thần Kỳ — Web offline 0.1.35
 
+Nhánh tích hợp chưa phát hành bổ sung timer/relay theo source và sắp Rest ở ô6, các AOE về cuối. Xem [phạm vi phục dựng và kiểm thử](docs/NATIVE-RELAYS-SKILL-ORDER-036.md). Web dùng chung/main chưa cập nhật.
+
+
 Nhánh thử nghiệm chưa phát hành bổ sung AI phòng thủ/hỗ trợ theo Lua/XML và sửa thông tin kích thước thành90–110% (100% là chuẩn). Xem [ghi chú kỹ thuật](docs/WILD-HELPERS-DEFENSE-036.md). Chưa cập nhật web dùng chung hoặc merge main.
 
 

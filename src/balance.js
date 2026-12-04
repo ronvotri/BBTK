@@ -595,7 +595,7 @@
    if(rollStatus&&recipe(e.move).recoil)e.member.hp=Math.max(1,e.member.hp-Math.max(2,inflicted*.15));
   }else{
    const amount=p.amount;
-   const landed=this.receiveSourceHit(amount,e.caster);if(rootEach&&landed>0)this.applyStatus(this.pet,'root',1000);
+   const landed=this.receiveSourceHit(amount,e.caster,e.move);if(rootEach&&landed>0)this.applyStatus(this.pet,'root',1000);
    const rule=move.balance||recipe(move);if(rollStatus&&(sourceSpec(move)?.hitStatus||sourceSpec(move)?.hitStatuses)&&this.sourceStatuses)this.sourceStatuses(move,this.pet,e.caster);else if(rollStatus&&rule.status&&this.random()<.15)this.applyStatus(this.pet,rule.status,2500);
   }
  };
@@ -640,7 +640,7 @@
    const part=this.movingDamagePart(e,p,this.pet,move),statuses=this.actorStatuses(e.caster),weak=['weaken','blind','confusion'].some(k=>statuses[k]?.remaining>0)?.75:1;
    const amount=part??this.incomingDamage((4+(e.caster.level||1)*.065)*weak,(move.distance||1)>1,move.type,e.caster);
    if(p.impact!==p.effect)this.sequenceEffect(p.impact,this.pet);
-   this.receiveSourceHit(amount,e.caster);
+   this.receiveSourceHit(amount,e.caster,e.move);
    const rule=recipe(move);if(!e.statusActors.has(this.pet)){e.statusActors.add(this.pet);if((sourceSpec(move)?.hitStatus||sourceSpec(move)?.hitStatuses)&&this.sourceStatuses)this.sourceStatuses(move,this.pet,e.caster);else if(effectiveness(move.type,this.form())!==0&&rule.status&&this.random()<.15)this.applyStatus(this.pet,rule.status,2500);}
   }
  };
@@ -779,14 +779,14 @@
    return;
   }
   if(p.kind!=='stormHit'||!this.stormTargetValid(e,p.target,p.origin))return;
-  if(spec.mode==='seed'){const roll=randInt(()=>this.random(),1,2),amount=Math.round(p.amount*roll/2),landed=e.companion?this.hitBalancedMove(move,p.target,p.target===e.primary,amount,false):this.receiveSourceHit(amount,e.caster);if(landed>0&&e.seedTargets){const max=e.companion?100:e.caster.maxHp||100,remaining=Math.max(0,max*.20-(e.seedHealed||0)),wanted=max*.10*roll/e.seedTargets,allowed=Math.floor((Math.min(remaining,wanted)+1e-8)*1000)/1000;e.seedHealed=Math.round(((e.seedHealed||0)+this.healSourceActor(e.caster,allowed/max))*1000)/1000;}return;}
+  if(spec.mode==='seed'){const roll=randInt(()=>this.random(),1,2),amount=Math.round(p.amount*roll/2),landed=e.companion?this.hitBalancedMove(move,p.target,p.target===e.primary,amount,false):this.receiveSourceHit(amount,e.caster,e.move);if(landed>0&&e.seedTargets){const max=e.companion?100:e.caster.maxHp||100,remaining=Math.max(0,max*.20-(e.seedHealed||0)),wanted=max*.10*roll/e.seedTargets,allowed=Math.floor((Math.min(remaining,wanted)+1e-8)*1000)/1000;e.seedHealed=Math.round(((e.seedHealed||0)+this.healSourceActor(e.caster,allowed/max))*1000)/1000;}return;}
   const t=p.target,fx=this.sequenceEffect(p.impact===undefined?spec.impact:p.impact,t);
   if(e.companion){
    const previous=this.effects.length;
    this.hitBalancedMove(move,t,t===e.primary,p.amount,p.rollStatus);
    if(fx!==null)for(const effect of this.effects.slice(previous))effect.nativeId=fx;
   }else{
-   this.receiveSourceHit(p.amount,e.caster);
+   this.receiveSourceHit(p.amount,e.caster,e.move);
    const rule=move.balance||recipe(move);if(p.rollStatus){if((sourceSpec(move)?.hitStatus||sourceSpec(move)?.hitStatuses)&&this.sourceStatuses)this.sourceStatuses(move,this.pet,e.caster);else if(rule.status&&this.random()<.15)this.applyStatus(this.pet,rule.status,2500);}
   }
  };
@@ -813,7 +813,7 @@
   }else if(!e.hit.has(this.pet)&&this.pet.x===p.x&&this.pet.y===p.y&&this.pet.z===p.z){
    e.hit.add(this.pet);if(sourceSpec(move)?.statusOnly){this.applyReviewedHitStatus(move,this.pet);return;}if(p.impact!==undefined&&p.impact!==fx)this.sequenceEffect(p.impact,this.pet);const statuses=this.actorStatuses(e.caster),weak=['weaken','blind','confusion'].some(k=>statuses[k]?.remaining>0)?.75:1;
    const hit=this.incomingDamage((4+(e.caster.level||1)*.065)*weak,(move.distance||1)>1,move.type,e.caster);
-   this.receiveSourceHit(hit,e.caster);
+   this.receiveSourceHit(hit,e.caster,e.move);
    const rule=recipe(move);if((sourceSpec(move)?.hitStatus||sourceSpec(move)?.hitStatuses)&&this.sourceStatuses)this.sourceStatuses(move,this.pet,e.caster);else if(rule.status&&this.random()<.15)this.applyStatus(this.pet,rule.status,2500);
   }
  };
@@ -893,7 +893,7 @@
   for(const [k,v]of Object.entries(b.values))if(v.until<=this.clock)delete b.values[k];
   for(const [id,v]of Object.entries(b.visuals)){
    if(v.until<=this.clock||v.kinds&&!v.kinds.some(k=>this.sourceBuffValue(k)>0))delete b.visuals[id];
-   else if(v.next<=this.clock){this.sequenceEffect(Number(id),this.pet);v.next+=1000;}
+   else if(v.next<=this.clock){this.sequenceEffect(Number(id),this.pet);v.next=this.clock+1000;}
   }
   if(!Object.keys(b.values).length)this._sourceBuffs=null;
  };
@@ -960,7 +960,7 @@
   if(!this.summoned||this.pet!==state.pet||this.team[this.active]!==state.member||state.member.hp<=0||this.form().key!==state.form||actor.z!==state.z||this.player.z!==state.z||this.travelState()||!this.actorStatuses(actor).sleep?.remaining||actor!==this.pet&&(!actor.alive||!this.wild.includes(actor))){this._sourceRests.delete(actor);return null;}return state;
  };
  W.prototype.sourceVisualOutfit=function(actor){const state=this.sourceRestState(actor);return state?.look&&this.clock<state.outfitUntil&&this.data.content.outfits[state.look]?state.look:null;};
- W.prototype.tickSourceRests=function(){if(!this._sourceRests)return;for(const actor of this._sourceRests.keys()){const state=this.sourceRestState(actor);if(state&&state.next<=this.clock&&this.clock<state.until){this.sequenceEffect(146,actor);state.next+=1000;}}};
+ W.prototype.tickSourceRests=function(){if(!this._sourceRests)return;for(const actor of this._sourceRests.keys()){const state=this.sourceRestState(actor);if(state&&state.next<=this.clock&&this.clock<state.until){this.sequenceEffect(146,actor);state.next=this.clock+1000;}}};
  W.prototype.sourceSleepStrike=function(move,caster,target){
   const spec=sourceSpec(move),own=caster===this.pet,rule=spec?.sleepStrike;if(!rule)return null;
   if(!this.summoned||this.team[this.active].hp<=0||caster.z!==target.z||this.safe(this.player)||this.safe(caster)||this.safe(target)||!this.lineOfSight(caster,target)||this.distance(caster,target)>(move.distance||1)||(own?(!target.alive||!this.wild.includes(target)):(!caster.alive||!this.wild.includes(caster)||target!==this.pet)))return 0;
@@ -970,7 +970,7 @@
   move={...move,type:spec.sourceElement,balance:{...(move.balance||recipe(move)),power:rule.power,status:null,drain:false}};
   let landed=0;
   if(own)landed=this.hitBalancedMove(move,target,true,null,false);
-  else if(effectiveness(move.type,this.form())!==0)landed=this.receiveSourceHit(this.incomingDamage(4+(caster.level||1)*.065,true,move.type,caster),caster);
+  else if(effectiveness(move.type,this.form())!==0)landed=this.receiveSourceHit(this.incomingDamage(4+(caster.level||1)*.065,true,move.type,caster),caster,move);
   // Nightmare only displays '+' in Lua; it never calls doCreatureAddHealth.
   if(landed>0&&rule.heal)this.healSourceActor(caster,focused?rule.focusHeal:rule.heal);
   return landed;
@@ -994,7 +994,7 @@
   const e=this._sourceFollow;if(!e)return;
   const valid=this.summoned&&this.pet===e.pet&&this.team[this.active]===e.member&&e.member.hp>0&&this.form().key===e.form&&this.pet.z===e.z&&this.player.z===e.z&&!this.travelState()&&e.until>this.clock;
   if(!valid){for(const r of e.chosen){const statuses=this.actorStatuses(r.actor);if(statuses.silence===r.status)delete statuses.silence;}this._sourceFollow=null;return;}
-  if(this.clock<e.visualUntil&&this.clock>=e.next){this.sequenceEffect(192,this.pet);e.next+=1000;}
+  if(this.clock<e.visualUntil&&this.clock>=e.next){this.sequenceEffect(192,this.pet);e.next=this.clock+1000;}
  };
  const cast=W.prototype.cast,perform=W.prototype.performCast;
  W.prototype.cast=function(slot){
