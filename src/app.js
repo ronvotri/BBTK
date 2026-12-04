@@ -55,6 +55,26 @@ function portrait(species){
   const scale=Math.min(1.8,54/Math.max(meta.ay,24));g.drawImage(im,0,0,meta.w,meta.h,32-meta.ax*scale,57-meta.ay*scale,meta.w*scale,meta.h*scale);
   return portraitCache[key]=c.toDataURL('image/png');
 }
+// Hit regions are read-only geometry from the same last-drawn frame, not
+// logical destination tiles. Never change sprite scale or collision geometry.
+let renderedWildHits=[],renderedWildWorld=null;
+function rememberWildHit(actor,species,id,x,y,nameY,label){
+ if(!id.startsWith('wild:')||actor.z!==world.player.z)return;
+ const g=creatureSizeGeometry(actor,species,id);
+ const rotated=actor.fainted&&!g?.look,w=Math.max(24,rotated?(g?.height||32):(g?.width||32)),h=Math.max(24,rotated?(g?.width||32):(g?.height||32));
+ const bottom=rotated?y+22+h/2:y+32,cx=x+16;
+ ctx.font='9px "Segoe UI"';const nameWidth=Math.max(32,Math.min(120,ctx.measureText(actor.fainted?'Đã xỉu':label).width+14));
+ const body={left:cx-w/2,right:cx+w/2,top:bottom-h,bottom},name={left:cx-nameWidth/2,right:cx+nameWidth/2,top:nameY-9,bottom:nameY+6};
+ if(body.right<0||body.left>width/zoom||body.bottom<0||body.top>height/zoom)return;
+ renderedWildHits.push({actor,body,name,cx,cy:y+16});
+}
+function pickRenderedWild(px,py,padding=0){
+ if(renderedWildWorld!==world)return null;
+ const contains=(r,n=0)=>px>=r.left-n&&px<=r.right+n&&py>=r.top-n&&py<=r.bottom+n;
+ const hits=renderedWildHits.filter(h=>h.actor.z===world.player.z&&world.wild.includes(h.actor)&&(h.actor.alive||world.isCatchable(h.actor))&&world.distance(world.player,h.actor)<=12&&!world.safe(h.actor)).map((h,i)=>({h,i,rank:contains(h.body)?0:contains(h.name)?1:padding&&contains(h.body,padding)?2:99,distance:Math.hypot(px-h.cx,py-h.cy)})).filter(x=>x.rank<99);
+ hits.sort((a,b)=>a.rank-b.rank||a.distance-b.distance||b.i-a.i);
+ return hits[0]?.h.actor||null;
+}
 function drawCreature(position,species,label,hp,color,selected=false,id='player',muted=false){
   const smooth=position.fainted?position:id==='player'?viewPlayer:motion.sample(id,position,world.clock);
   const [x,y]=screen(smooth.x,smooth.y,position.z),key=species?.outfit?.[position.dir??2];
@@ -81,6 +101,7 @@ function drawCreature(position,species,label,hp,color,selected=false,id='player'
   ctx.restore();
   if(muted)return;
   const nameY=creatureNameY(position,species,id,y);
+  rememberWildHit(position,species,id,x,y,nameY,label);
   ctx.font='9px "Segoe UI"';ctx.textAlign='center';ctx.lineWidth=2;ctx.strokeStyle='#06101c';ctx.strokeText(position.fainted?'Đã xỉu':label,x+16,nameY);ctx.fillStyle=position.fainted?'#f1d395':color;ctx.fillText(position.fainted?'Đã xỉu':label,x+16,nameY);if(position.fainted)return;
   ctx.fillStyle='#172536';ctx.fillRect(x,nameY+3,32,3);ctx.fillStyle=color;ctx.fillRect(x,nameY+3,32*Math.max(0,hp)/100,3);
 }
@@ -88,7 +109,9 @@ function resize(){const r=canvas.getBoundingClientRect();width=canvas.width=Math
 function farmViewportContains(actor){if(!width||!height)return true;const center=viewPlayer.z===world.player.z&&world.distance(viewPlayer,world.player)<=1?viewPlayer:world.player;const x=(actor.x-center.x)*32+centerX,y=(actor.y-center.y)*32+centerY;return x>=0&&y>=0&&x+32<=width/zoom&&y+32<=height/zoom;}
 function draw(){
   lightingBegin();
+  renderedWildHits=[];renderedWildWorld=world;
   world.farmViewportContains=farmViewportContains;
+  world.manualViewportContains=actor=>renderedWildWorld===world&&renderedWildHits.some(h=>h.actor===actor);
   viewPlayer=motion.sample('player',world.player,world.clock);
   // One shared pixel phase for the whole world, including animated water and
   // overhanging sprites. Do not accumulate independent fractional camera offsets.
@@ -209,19 +232,40 @@ document.addEventListener('keydown',e=>{
   handleGameKeyboard(e);
 });
 window.addEventListener('blur',()=>keys.clear());window.addEventListener('beforeunload',()=>save());window.addEventListener('resize',resize);
-canvas.addEventListener('click',e=>{
-  if(paused)return;cancelServiceNavigation();const r=canvas.getBoundingClientRect(),x=Math.floor((((e.clientX-r.left)*canvas.width/r.width)/zoom-centerX)/32+viewPlayer.x),y=Math.floor((((e.clientY-r.top)*canvas.height/r.height)/zoom-centerY)/32+viewPlayer.y);
+function handleMapTap(clientX,clientY,touch=false){
+  if(paused)return;cancelServiceNavigation();
+  const r=canvas.getBoundingClientRect(),px=(clientX-r.left)*canvas.width/r.width/zoom,py=(clientY-r.top)*canvas.height/r.height/zoom;
+  const x=Math.floor((px-centerX)/32+viewPlayer.x),y=Math.floor((py-centerY)/32+viewPlayer.y);
+  const exact=pickRenderedWild(px,py),near=()=>pickRenderedWild(px,py,touch?9:4);
+  const selectWild=target=>{if(!target)return false;if(world.selectTarget(target.id)){world.path=[];pendingTalk=null;pendingPc=null;pendingDepot=null;pendingMapAction=null;renderUI();return true;}return false;};
   if(otherArmed){executeOther(x,y);disarmOtherOrder();save();renderUI();return;}
   if(world.placingFurniture){world.placeFurniture(world.placingFurniture,{x,y,z:world.player.z});save();renderUI();return;}
   if(world.ropeArmed){world.ropeArmed=false;world.useRope({x,y,z:world.player.z});renderUI();return;}
   if(world.fishingRod){world.fishAt(x,y);save();renderUI();return;}
-  if(armedBallSlot!==null){const at=w=>w.x===x&&w.y===y&&w.z===world.player.z,target=world.wild.find(w=>at(w)&&world.isCatchable(w))||world.wild.find(w=>at(w)&&w.alive);throwArmedBall(target||null);return;}
+  if(armedBallSlot!==null){const at=w=>w.x===x&&w.y===y&&w.z===world.player.z,target=exact||world.wild.find(w=>at(w)&&world.isCatchable(w))||world.wild.find(w=>at(w)&&w.alive)||near();throwArmedBall(target||null);return;}
+  if(exact&&selectWild(exact))return;
   const action=world.mapActionAt(x,y);if(action&&action.binding.value!=='computer.lua'){navigateMapAction(action);return;}
   if(world.useStairAt(x,y)){return;}
   if(world.summoned&&x===world.pet.x&&y===world.pet.y){openPokemonInfo();return;}
   pendingTalk=null;pendingPc=null;pendingDepot=null;const depot=world.depotAt(x,y,world.player.z);if(depot){navigateDepot(depot);return;}const pc=world.pcAt(x,y,world.player.z);if(pc){navigatePC(pc);return;}const npc=world.npcs.find(n=>n.x===x&&n.y===y&&n.z===world.player.z);if(npc){navigateNpc(npc.id);return;}
   const target=world.wild.find(w=>(w.alive||world.isCatchable(w))&&w.x===x&&w.y===y&&w.z===world.player.z);
-  if(target)world.selectTarget(target.id);else{world.path=world.findPath(x,y);if(!world.path.length)world.message('Không tìm được lối đi tới ô đó.');}renderUI();
+  if(selectWild(target||near()))return;
+  world.path=world.findPath(x,y);if(!world.path.length)world.message('Không tìm được lối đi tới ô đó.');renderUI();
+}
+// Secondary touches (while the joystick finger is down) often never emit a
+// native click. Commit a short canvas tap on pointerup and suppress its ghost.
+const mapTouchStarts=new Map();let lastMapTouch=null;
+canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!paused)mapTouchStarts.set(e.pointerId,{x:e.clientX,y:e.clientY,at:performance.now()});});
+canvas.addEventListener('pointercancel',e=>mapTouchStarts.delete(e.pointerId));
+canvas.addEventListener('pointerup',e=>{
+ const start=mapTouchStarts.get(e.pointerId);mapTouchStarts.delete(e.pointerId);if(!start||paused)return;
+ if(performance.now()-start.at>700||Math.hypot(e.clientX-start.x,e.clientY-start.y)>12)return;
+ e.preventDefault();lastMapTouch={x:e.clientX,y:e.clientY,at:performance.now()};handleMapTap(e.clientX,e.clientY,true);
+});
+canvas.addEventListener('click',e=>{
+ const touch=e.pointerType==='touch'||e.sourceCapabilities?.firesTouchEvents;
+ if(lastMapTouch&&touch&&performance.now()-lastMapTouch.at<700&&Math.hypot(e.clientX-lastMapTouch.x,e.clientY-lastMapTouch.y)<=12){lastMapTouch=null;return;}
+ handleMapTap(e.clientX,e.clientY,!!touch);
 });
 $('dexButton').onclick=openDex;$('closeDex').onclick=closeDex;$('dex').addEventListener('cancel',e=>{e.preventDefault();closeDex();});
 $('dexSearch').oninput=dexList;$('dexType').onchange=dexList;
