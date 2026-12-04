@@ -1,8 +1,56 @@
 /* Local Pokébag. Inventory uses the original server item IDs and save v1 storage. */
 (function(root){
  const W=root.BBTKCore.World,previousSave=W.prototype.save;
+ // Owner-approved offline progression; raw source containerSize is unchanged.
+ const bagTiers=Object.freeze({1994:10,1997:20,1999:30,2003:40,13103:60,12898:80,13106:100});
+ const tierEntries=Object.entries(bagTiers);
+ root.BBTKBagTiers=bagTiers;
+ function applyBagTiers(data){
+  if(!data.content)return;
+  for(const [id,capacity] of tierEntries){const item=data.itemCatalog?.[id];if(item?.kind==='bag'&&item.capacity!==capacity)item.capacity=capacity;}
+ }
  W.prototype.isInventoryGridItem=function(id){return ![13156,2120].includes(Number(id))&&!['evolution','rope'].includes(this.data.itemCatalog?.[id]?.kind);};
- W.prototype.bagEquipment=function(){const s=this.storyState(),bag=this.data.itemCatalog?.[s.equippedBag];if(s.bagEquipmentVersion==null||s.bagEquipmentVersion===0){if(bag?.kind==='bag'&&this.itemCount(s.equippedBag)>0)this.removeItem(Number(s.equippedBag),1);s.bagEquipmentVersion=1;}return bag?.kind==='bag'?bag:null;};
+ W.prototype.bagEquipment=function(){
+  applyBagTiers(this.data);
+  const s=this.storyState(),bag=this.data.itemCatalog?.[s.equippedBag],equipped=bag?.kind==='bag'?bag:null;
+  if(s.bagEquipmentVersion==null||s.bagEquipmentVersion===0){if(equipped&&this.itemCount(s.equippedBag)>0)this.removeItem(Number(s.equippedBag),1);s.bagEquipmentVersion=1;}
+  // Recompute display capacity without deleting items or granting imported characters new gear.
+  if(this.data.content&&this.data.itemCatalog?.[1994]?.kind==='bag')s.bagCapacity=equipped?.capacity||bagTiers[1994];
+  return equipped;
+ };
+ W.prototype.bagCapacityState=function(){
+  this.bagEquipment();const s=this.storyState(),capacity=Number.isSafeInteger(s.bagCapacity)&&s.bagCapacity>0?s.bagCapacity:30;
+  const ids=new Set([2147,...Object.keys(s.inventory).map(Number)]);
+  const used=[...ids].filter(id=>Number.isSafeInteger(id)&&id>0&&this.isInventoryGridItem(id)&&this.itemCount(id)>0).length;
+  return {capacity,used,free:Math.max(0,capacity-used),overflow:Math.max(0,used-capacity)};
+ };
+ // A slot represents one distinct visible item ID, not one unit.
+ // Voluntary acquisitions cannot add a new stack at capacity; existing
+ // stacks and hidden tools remain usable. One genuine capacity upgrade
+ // may be acquired even when full, so the player can resolve overflow.
+ W.prototype.canReceiveBagStack=function(id,{allowUpgrade=false}={}){
+  if(!this.data.content||this.data.itemCatalog?.[1994]?.kind!=='bag')return true;
+  id=Number(id);if(!Number.isSafeInteger(id)||id<1||id>65535)return false;
+  const space=this.bagCapacityState(),item=this.data.itemCatalog?.[id];
+  if(!this.isInventoryGridItem(id)||this.itemCount(id)>0||space.free>0)return true;
+  return allowUpgrade&&item?.kind==='bag'&&Number.isInteger(item.capacity)&&item.capacity>space.capacity;
+ };
+ W.prototype.bagFullMessage=function(){return 'Túi đã đầy. Hãy gửi bớt đồ vào kho, bán đồ hoặc nâng cấp túi.';};
+ // Called only by the trusted new-character startup, not by save migration.
+ W.prototype.grantStarterBag=function(){
+  this.bagEquipment();
+  const s=this.storyState(),bag=this.data.itemCatalog?.[1994];
+  if(!this.data.content||bag?.kind!=='bag'||s.bagInitialized||s.equippedBag||s.starterBagGranted)return false;
+  s.equippedBag=1994;s.bagCapacity=bagTiers[1994];s.bagEquipmentVersion=1;s.starterBagGranted=true;
+  return true;
+ };
+ W.prototype.isRikandoBag=function(id){return !!this.data.content&&!!this.data.sourceNpcRewards?.rikandoIds?.includes(Number(id))&&this.data.itemCatalog?.[id]?.kind==='bag';};
+ W.prototype.rikandoBagPurchased=function(id){return this.isRikandoBag(id)&&this.storyState().bagPurchases?.[Number(id)]===true;};
+ W.prototype.recordRikandoBagPurchase=function(id){
+  if(!this.isRikandoBag(id)||this.rikandoBagPurchased(id))throw Error('Túi này chỉ được mua một lần trên mỗi nhân vật.');
+  const s=this.storyState();if(!s.bagPurchases||typeof s.bagPurchases!=='object'||Array.isArray(s.bagPurchases))s.bagPurchases={};
+  s.bagPurchases[Number(id)]=true;
+ };
  W.prototype.equipBag=function(id){
   id=Number(id);this.bagEquipment();const item=this.data.itemCatalog?.[id],s=this.storyState();
   if(this.gymBattle||this.travelState?.()||this.travelling){this.message('Kết thúc chiến đấu hoặc di chuyển đặc biệt trước khi thay túi.');return false;}
@@ -31,6 +79,6 @@
   this.popups.push({x:this.pet.x,y:this.pet.y,z:this.pet.z,text:'+'+Math.round(member.hp-before),color:'#a5edb7',born:this.clock,until:this.clock+1000});this.message(item.name+' · hồi '+Math.round(member.hp-before)+'% HP cho '+this.form().name+'.');return true;
  };
  W.prototype.useQuickItem=function(slot){const id=this.itemsState().quickSlots[slot];return id?this.useBagItem(id):false;};
- W.prototype.buySupply=function(id,count=1,npcId='mark'){if(this.data.content&&this.data.services?.shop?.buy?.[id])return this.shopTrade('buy',id,count,npcId);const npc=this.npcs.find(n=>n.id===npcId),item=this.data.itemCatalog?.[id];if(!npc||!(npc.role==='shop'||npc.name==='Mark')||!this.canTalk(npcId)||!item?.price||!Number.isInteger(count)||count<1||count>99||this.coins<item.price*count)return false;this.coins-=item.price*count;this.addItem(id,count);this.message('Đã mua '+count+' '+item.name+'.');return true;};
+ W.prototype.buySupply=function(id,count=1,npcId='mark'){if(this.data.content&&this.data.services?.shop?.buy?.[id])return this.shopTrade('buy',id,count,npcId);const npc=this.npcs.find(n=>n.id===npcId),item=this.data.itemCatalog?.[id];if(!npc||!(npc.role==='shop'||npc.name==='Mark')||!this.canTalk(npcId)||!item?.price||!Number.isInteger(count)||count<1||count>99||this.coins<item.price*count)return false;if(!this.canReceiveBagStack(id,{allowUpgrade:count===1})){this.message(this.bagFullMessage());return false;}this.coins-=item.price*count;this.addItem(id,count);this.message('Đã mua '+count+' '+item.name+'.');return true;};
  W.prototype.save=function(){this.itemsState();const s=previousSave.call(this);s.story.potionCooldown=Math.max(0,this.potionReadyAt-this.clock);return s;};
 })(typeof globalThis!=='undefined'?globalThis:this);

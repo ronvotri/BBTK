@@ -1,4 +1,7 @@
 let pickerSlot=0,selectedBagItem=2147,bagSignature='';
+ // Do not infer fresh character status from missing fields in imported save1.
+ let freshBagWorld=null;
+ try{if(saved===null&&localStorage.getItem(STORAGE)===null)freshBagWorld=world;}catch{}
 function itemIcon(item){return item.src?`<img src="${item.src}" alt="">`:'<span class="itemFallback">◆</span>';}
 function closeItemPicker(){$('itemPicker').close();syncOverlayPause();}
 function openItemPicker(slot){
@@ -33,14 +36,17 @@ function renderBagDetail(){
 $('bagFilter').onchange=()=>{bagSignature='';renderBagWidgets();};
 for(const button of document.querySelectorAll('[data-bag-filter]'))button.onclick=()=>{$('bagFilter').value=button.dataset.bagFilter;bagSignature='';renderBagWidgets();};
 function renderBagWidgets(){
- if(world.initializeBag())save();const state=world.itemsState(),story=world.storyState(),bag=world.bagEquipment();$('bagInfo').textContent=(bag?.kind==='bag'?bag.name:'Hành trang')+' · '+(story.bagCapacity||30)+' ô hiển thị';$('bagCurrency').innerHTML='<span aria-hidden="true">◉</span> '+world.coins.toLocaleString('vi-VN')+' xu';
+ const starterGranted=freshBagWorld===world&&world.grantStarterBag();
+ if(freshBagWorld===world)freshBagWorld=null;
+ if(world.initializeBag()||starterGranted)save();const state=world.itemsState(),bag=world.bagEquipment();$('bagCurrency').innerHTML='<span aria-hidden="true">◉</span> '+world.coins.toLocaleString('vi-VN')+' xu';
  quickButtons.forEach((b,i)=>{const id=state.quickSlots[i],item=D.itemCatalog[id],icon=b.querySelector('.quickIcon');if(b.dataset.item!==String(id)){icon.innerHTML=item?itemIcon(item):'+';b.dataset.item=String(id);}const count=id?world.itemCount(id):0;b.querySelector('.quickCount').textContent=id?count:'';b.classList.toggle('depleted',!!id&&!count);b.title=item?item.name+' · giữ để đổi':'Gán vật phẩm';const cd=item?.kind==='potion'?Math.max(0,world.potionReadyAt-world.clock):0,overlay=b.querySelector('.quickCooldown');overlay.hidden=cd<=0;overlay.textContent=Math.ceil(cd/1000);});
  if(!$('bagDialog').open)return;
+ const space=world.bagCapacityState();$('bagInfo').textContent=(bag?.kind==='bag'?bag.name:'Hành trang')+' · '+space.used+'/'+space.capacity+' ô'+(space.overflow?' · vượt '+space.overflow+' ô':space.free===0?' · Đầy':'');$('bagInfo').title=space.overflow?'Đồ vượt sức chứa vẫn được giữ. Hãy gửi kho, bán đồ hoặc nâng cấp túi.':space.free===0?world.bagFullMessage():'';
  const filter=$('bagFilter').value,entries=world.bagEntries().filter(i=>world.isInventoryGridItem(i.id)&&i.count>0&&(filter==='all'||i.kind===filter||filter==='potion'&&['revive','medicine'].includes(i.kind)));if(!entries.some(i=>i.id===selectedBagItem))selectedBagItem=entries[0]?.id??null;
- const sig=JSON.stringify(entries.map(i=>[i.id,i.count]))+JSON.stringify(state.quickSlots)+filter+selectedBagItem;if(sig===bagSignature)return;bagSignature=sig;
+ const sig=JSON.stringify(entries.map(i=>[i.id,i.count]))+JSON.stringify(state.quickSlots)+filter+selectedBagItem+':'+space.capacity+':'+space.used;if(sig===bagSignature)return;bagSignature=sig;
  for(const button of document.querySelectorAll('[data-bag-filter]'))button.setAttribute('aria-pressed',String(button.dataset.bagFilter===filter));
  $('bagGrid').replaceChildren();for(const item of entries){const b=document.createElement('button');b.className='bagItem';b.classList.toggle('selected',item.id===selectedBagItem);b.dataset.item=item.id;b.title=item.name;b.setAttribute('aria-label',item.name+' × '+item.count);b.innerHTML=itemIcon(item)+`<strong>${item.count}</strong>`;b.onclick=()=>{selectedBagItem=item.id;bagSignature='';renderBagWidgets();};$('bagGrid').append(b);}
- for(let i=entries.length;i<Math.max(world.storyState().bagCapacity||30,Math.ceil(entries.length/10)*10);i++){const empty=document.createElement('span');empty.className='emptyBagSlot';empty.setAttribute('aria-hidden','true');$('bagGrid').append(empty);}renderBagDetail();
+ for(let i=0;i<(filter==='all'?space.free:0);i++){const empty=document.createElement('span');empty.className='emptyBagSlot';empty.setAttribute('aria-hidden','true');$('bagGrid').append(empty);}renderBagDetail();
 }
 const bagHUD=renderCompactHUD;renderCompactHUD=function(){bagHUD();renderBagWidgets();};
 const supplyOpenNpc=openNpc;openNpc=function(id){const ok=supplyOpenNpc(id),npc=world.npcs.find(n=>n.id===id);if(ok&&npc?.role==='shop'){const b=document.createElement('button');b.textContent='Mua Potion — 5 xu';b.disabled=world.coins<5;b.onclick=()=>{world.buySupply(2274,1,id);save();renderUI();openNpc(id);};$('npcActions').append(b);}return ok;};

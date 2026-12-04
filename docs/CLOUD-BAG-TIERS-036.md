@@ -1,0 +1,9 @@
+# Cloud bag tiers — batch 1 (2026-12-04)
+
+Base: 86a0b1833b07aeae284c57d432d40547c4f32742. Owner-approved BAG-DESIGN-036.md capacities: 1994=10,1997=20,1999=30,2003=40,13103=60,12898=80,13106=100. Offline redesign, not source containerSize. Native art, raw source reward metadata, Mew stage7/level210, existing prices and all27 designs unchanged. 20 other designs retain their old capacities pending retirement guidance.
+
+Runtime normalizes the seven display capacities during itemsState/bagEquipment. Unequipped characters use a 10-slot baseline without a new item grant. Existing bagEquipmentVersion migration still removes exactly one legacy duplicated worn bag. Other inventory, balls, depot holdings and overflow remain untouched. Display usage counts distinct positive visible item IDs (existing hidden rope/evolution tools excluded); this reflects the current stack grid, not original per-item containers. Header shows used/capacity/overflow; empty slots are shown only in All.
+
+Mark: existing prices/badge gates, one purchase per character/type after update, quantity1, hide sold stock, persist story.bagPurchases in save1. Old ownership does not prove a past purchase, so no retroactive inference. Rikando and other source bag offers remain unchanged. No hard capacity enforcement yet: do not block reward/loot/NPC/depot transactions before auditing atomicity and deciding overflow handling. True new-character starter provisioning, Rikando purchase limits, retirement/pricing and hard capacity are remaining work.
+
+New logic test and built headless browser test use synthetic save/legal Mark approach. Existing capacity assertions updated only for owner-approved offline tiers; original source evidence untouched. Cloud-only CI runs new checks and standard suites; results pending. No physical phone, no new route claim. No renderer/movement/GM/key change, main merge, tag, version or deploy. 3DS port deferred until main game is complete.
