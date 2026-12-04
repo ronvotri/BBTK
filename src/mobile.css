@@ -33,11 +33,16 @@ button{touch-action:manipulation}canvas{touch-action:none}body{overscroll-behavi
   dialog{padding:14px;width:calc(100vw - 14px);max-width:calc(100vw - 14px);max-height:calc(100dvh - 20px - var(--safe-bottom));height:min(700px,calc(100dvh - 20px - var(--safe-bottom)))}
   .modalhead{gap:6px;margin-bottom:12px}.modalhead h2{font-size:16px;letter-spacing:1px}.modalhead button{min-width:70px;min-height:44px}#dexCount{font-size:11px}
   .filters{gap:7px;margin-bottom:10px}.filters input{font-size:16px;min-width:0;padding:8px;width:1px}.filters select{width:108px;min-width:0;font-size:13px;padding:7px}
-  #dexBody{display:flex;flex-direction:column;gap:12px;height:calc(100% - 114px)}
-  #dexList{display:flex;gap:6px;height:76px;min-height:76px;overflow:auto;overscroll-behavior:contain}
-  #dexList button{width:124px;min-width:124px;height:68px;margin:0;padding:5px;gap:5px;font-size:11px}#dexList .portrait{width:32px;height:32px}
+  /* The later pokemon-size.css owns the Dex list/detail layout. Do not
+     constrain its portrait grid to the obsolete horizontal strip. */
+  #dexBody{display:flex;flex-direction:column;gap:12px;height:auto}
+  #dexList{display:flex;gap:6px;min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain}
+  #dexList button{width:100%;min-width:0;margin:0;padding:5px;gap:5px;font-size:11px}
   #dexDetail{flex:1;min-height:0;font-size:13px;overflow:auto;overscroll-behavior:contain}#dexDetail img{width:66px;height:66px}#dexDetail h2{font-size:18px}#dexDetail table{font-size:11px}#dexDetail td,#dexDetail th{padding:5px 3px}
   #npcDialog{height:fit-content;min-height:0;max-height:calc(100dvh - 20px);width:min(590px,calc(100vw - 16px));overflow:auto}#npcText{font-size:14px}#npcPortrait{width:65px;height:65px}#npcActions button{min-height:46px;flex:1;min-width:150px}
+}
+@media(max-width:600px) and (orientation:portrait){
+  #dex #dexList{flex:1 1 0;align-content:start;overflow-x:hidden;overflow-y:auto;touch-action:pan-y}
 }
 @media(max-width:900px) and (orientation:landscape){
   :root{--top-height:44px}.top{padding-top:0}.top button{min-height:36px}#playerInfo{max-width:none}
