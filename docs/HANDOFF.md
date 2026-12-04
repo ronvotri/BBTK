@@ -1,5 +1,10 @@
 # BBTK web — checkpoint 0.1.35
 
+## Wild helpers/defenses and absolute size percentages —2026-12-05 (unreleased)
+
+Continue on integration/cloud-gameplay-036-20261204. See WILD-HELPERS-DEFENSE-036.md and generated/wild-helper-local-evidence-036.json:41 allowlisted original files read only; XML hp/Snore/Splash defenses, sleeping Sleep Talk, actor-local support banks, Hide, bounded self/team defense/healing, source integer helper chances and actual-caster immunity handling. Owned info now shows absolute90/100/110% size/HP and inverse speed rather than signed deltas/0%. Save1/native art/owned6+4/private capability and existing balance are preserved. Native scheduler defaults and every cross-actor relay combination remain unverified; do not claim100% engine parity. Final npm test and all67 browser suites PASS locally, including the actual source-map ship/Poison routes, new helper/defense cases and90/100/110% owned-info assertions. Portrait/landscape preview checked; source inventory378/378 has0 missing/drift. See generated/wild-helper-validation-036.json. The integration-only workflow runs on push; verify its exact commit before any later publication. No main merge, deployment, version or tag change.
+
+
 
 ## Cloud integration —2026-12-05 (verified; not deployed)
 

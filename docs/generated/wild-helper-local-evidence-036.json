@@ -1,0 +1,1052 @@
+{
+  "scope": "Allowlisted original files read only; no engine scheduler defaults inferred.",
+  "files": [
+    {
+      "path": "spells/scripts/Dragon/rage.lua",
+      "bytes": 386,
+      "sha256": "075808588499276074d37d670abc7d8919d5b0f397e2adfc5108afaf48568bf3",
+      "calls": [
+        {
+          "line": 2,
+          "text": "if (math.random(1,100) <=25*getChanceCast(cid, 'dragon')) then"
+        },
+        {
+          "line": 9,
+          "text": "doIncreasesATK(cid, 10, 1, 24)"
+        },
+        {
+          "line": 12,
+          "text": "doReflect(cid, getThingPos(cid), castspell)"
+        }
+      ]
+    },
+    {
+      "path": "spells/scripts/Fight/fighter spirit.lua",
+      "bytes": 468,
+      "sha256": "8031afffdb8b24cdec0862fb3c8cea52fea6220d0540c8bf2fd0108713ce4f0a",
+      "calls": [
+        {
+          "line": 2,
+          "text": "if (math.random(1,100) <=25*getChanceCast(cid, 'fighting')) then"
+        },
+        {
+          "line": 9,
+          "text": "doIncreasesATK(cid, 7, 0.75, 25)"
+        },
+        {
+          "line": 10,
+          "text": "doIncreasesDEF(cid, 7, 0.75)"
+        },
+        {
+          "line": 14,
+          "text": "doReflect(cid, getThingPos(cid), castspell)"
+        }
+      ]
+    },
+    {
+      "path": "spells/scripts/Fight/furious legs.lua",
+      "bytes": 433,
+      "sha256": "0ba5aecfac869a318944d026e58602811f61f2dca2cc7117403637e5d8f99fab",
+      "calls": [
+        {
+          "line": 2,
+          "text": "if (math.random(1,100) <=25*getChanceCast(cid, 'fighting')) then"
+        },
+        {
+          "line": 9,
+          "text": "doIncreasesATK(cid, 7, 1.5, 24)"
+        },
+        {
+          "line": 13,
+          "text": "doReflect(cid, getThingPos(cid), castspell)"
+        }
+      ]
+    },
+    {
+      "path": "spells/scripts/Fight/ultimate champion.lua",
+      "bytes": 443,
+      "sha256": "f2450008869f28e64302538707e893754cb3c1a2d2ce83a8dc4848f56eba6a80",
+      "calls": [
+        {
+          "line": 2,
+          "text": "if (math.random(1,100) <=25*getChanceCast(cid, 'fighting')) then"
+        },
+        {
+          "line": 9,
+          "text": "doIncreasesDEF(cid, 7, 1.5, 23)"
+        },
+        {
+          "line": 13,
+          "text": "doReflect(cid, getThingPos(cid), castspell)"
+        }
+      ]
+    },
+    {
+      "path": "spells/scripts/Fly/agility.lua",
+      "bytes": 483,
+      "sha256": "d64c1b3fabee6f29b531c25282cc1533d4c07071241bb699931fcd60febd42d1",
+      "calls": [
+        {
+          "line": 2,
+          "text": "if (math.random(1,100) <=40*getChanceCast(cid, 'flying')) then"
+        },
+        {
+          "line": 10,
+          "text": "doIncreasesDEF(cid, 10, 1, 25)"
+        },
+        {
+          "line": 13,
+          "text": "doReflect(cid, getThingPos(cid), castspell)"
+        }
+      ]
+    },
+    {
+      "path": "spells/scripts/Fly/roost.lua",
+      "bytes": 883,
+      "sha256": "6ca0868be5975066e2b47ec2b6952dcbe4e166fbfb2b73328084a0f7d189fd63",
+      "calls": [
+        {
+          "line": 2,
+          "text": "if (math.random(1,100) <=20*getChanceCast(cid, 'flying')) then"
+        },
+        {
+          "line": 16,
+          "text": "doCreatureAddHealth(cid, life)"
+        },
+        {
+          "line": 25,
+          "text": "doReflect(cid, getThingPos(cid), castspell)"
+        }
+      ]
+    },
+    {
+      "path": "spells/scripts/Ghost/dark accurate.lua",
+      "bytes": 437,
+      "sha256": "b192c9bf211d364ee34d403b3427d96c4585709b9587edd315be01e13371ecbf",
+      "calls": [
+        {
+          "line": 2,
+          "text": "if (math.random(1,100) <=35*getChanceCast(cid, 'ghost')) then"
+        },
+        {
+          "line": 13,
+          "text": "doReflect(cid, getThingPos(cid), castspell)"
+        }
+      ]
+    },
+    {
+      "path": "spells/scripts/Ghost/invisible.lua",
+      "bytes": 733,
+      "sha256": "d9730ec0b21d29d5c75dfd8cb4cd1e62087fb913471e30744f3a95f35746c8ad",
+      "calls": [
+        {
+          "line": 5,
+          "text": "if (math.random(1,100) <=35*getChanceCast(cid, 'ghost')) then"
+        },
+        {
+          "line": 20,
+          "text": "doReflect(cid, getThingPos(cid), castspell)"
+        }
+      ]
+    },
+    {
+      "path": "spells/scripts/Normal/charm.lua",
+      "bytes": 452,
+      "sha256": "8523b682d681294f36f09a18fc61657d5893723713726a145c8783c7cc1d2bbe",
+      "calls": [
+        {
+          "line": 2,
+          "text": "if (math.random(1,100) <=40*getChanceCast(cid, 'normal')) then"
+        },
+        {
+          "line": 9,
+          "text": "if math.random(1, 2) == 1 then"
+        },
+        {
+          "line": 10,
+          "text": "doIncreasesATK(cid, 10, 1.5, 149)"
+        },
+        {
+          "line": 12,
+          "text": "doIncreasesDEF(cid, 10, 1.5, 149)"
+        },
+        {
+          "line": 16,
+          "text": "doReflect(cid, getThingPos(cid), castspell)"
+        }
+      ]
+    },
+    {
+      "path": "spells/scripts/Normal/defense curl.lua",
+      "bytes": 389,
+      "sha256": "8036683adfdc1af7fb3c5496f965409641eb985dfbe8f01663e707e9b1186f6d",
+      "calls": [
+        {
+          "line": 2,
+          "text": "if (math.random(1,100) <=30*getChanceCast(cid, 'normal')) then"
+        },
+        {
+          "line": 9,
+          "text": "doIncreasesDEF(cid, 7, 1, 180)"
+        },
+        {
+          "line": 12,
+          "text": "doReflect(cid, getThingPos(cid), castspell)"
+        }
+      ]
+    },
+    {
+      "path": "spells/scripts/Normal/emergency call.lua",
+      "bytes": 794,
+      "sha256": "4173ac4f6dd0e156467c839345476cc34ffc8e3451b4c80a32440dfde9ccf1ae",
+      "calls": [
+        {
+          "line": 12,
+          "text": "if (math.random(1,100) <=40*getChanceCast(cid, 'normal')) then"
+        },
+        {
+          "line": 22,
+          "text": "doRemoveEffect(pid)"
+        },
+        {
+          "line": 28,
+          "text": "doReflect(cid, getThingPos(cid), castspell)"
+        }
+      ]
+    },
+    {
+      "path": "spells/scripts/Normal/focus.lua",
+      "bytes": 415,
+      "sha256": "cc7623392c61228f62008a277281af1263ab3da8575ece476bd84c58a5fa3d6e",
+      "calls": [
+        {
+          "line": 2,
+          "text": "if (math.random(1,100) <=35*getChanceCast(cid, 'normal')) then"
+        },
+        {
+          "line": 13,
+          "text": "doReflect(cid, getThingPos(cid), castspell)"
+        }
+      ]
+    },
+    {
+      "path": "spells/scripts/Normal/follow me.lua",
+      "bytes": 414,
+      "sha256": "8606310353d32472d8bd102f1f451eec44bf38a6e736a1c0fdedb9d963a4605d",
+      "calls": [
+        {
+          "line": 2,
+          "text": "if (math.random(1,100) <=35*getChanceCast(cid, 'normal')) then"
+        },
+        {
+          "line": 9,
+          "text": "doFollowMe(cid, 5)"
+        },
+        {
+          "line": 12,
+          "text": "doReflect(cid, getThingPos(cid), castspell)"
+        }
+      ]
+    },
+    {
+      "path": "spells/scripts/Normal/harden.lua",
+      "bytes": 378,
+      "sha256": "0d75489f1e0efdb42ed6103141fc5ca182e35d4be77effd1308dc66793af478e",
+      "calls": [
+        {
+          "line": 2,
+          "text": "if (math.random(1,100) <=30*getChanceCast(cid, 'normal')) then"
+        },
+        {
+          "line": 9,
+          "text": "doIncreasesDEF(cid, 10, 1, 179)"
+        },
+        {
+          "line": 12,
+          "text": "doReflect(cid, getThingPos(cid), castspell)"
+        }
+      ]
+    },
+    {
+      "path": "spells/scripts/Normal/healarea.lua",
+      "bytes": 1244,
+      "sha256": "89e775ada6ed0fbf0d920c28e9461765a6bdf713036448d8a8b76e76837374ec",
+      "calls": [
+        {
+          "line": 12,
+          "text": "if (math.random(1,100) <=25*getChanceCast(cid, 'normal')) then"
+        },
+        {
+          "line": 30,
+          "text": "doCreatureAddHealth(pid, life)"
+        },
+        {
+          "line": 33,
+          "text": "doCreatureAddHealth(pid, life)"
+        },
+        {
+          "line": 40,
+          "text": "doReflect(cid, getThingPos(cid), castspell)"
+        }
+      ]
+    },
+    {
+      "path": "spells/scripts/Normal/protect.lua",
+      "bytes": 407,
+      "sha256": "7005330f8052b2da363addccba56dc9fbd6a2c80bc85af95887e92851b51a2b7",
+      "calls": [
+        {
+          "line": 2,
+          "text": "if (math.random(1,100) <=40*getChanceCast(cid, 'normal')) then"
+        },
+        {
+          "line": 9,
+          "text": "doProtect(cid, 6)"
+        },
+        {
+          "line": 13,
+          "text": "doReflect(cid, getThingPos(cid), castspell)"
+        }
+      ]
+    },
+    {
+      "path": "spells/scripts/Normal/protection.lua",
+      "bytes": 849,
+      "sha256": "14583ea81aebda5aae70b8903b5cf63724545865465fda36ca9722eccb575aae",
+      "calls": [
+        {
+          "line": 12,
+          "text": "if (math.random(1,100) <=35*getChanceCast(cid, 'normal')) then"
+        },
+        {
+          "line": 21,
+          "text": "doIncreasesDEFArea(cid, getThingPos(cid), area_3x3_, 15, 1, 180)"
+        },
+        {
+          "line": 25,
+          "text": "doIncreasesDEFArea(cid, getThingPos(cid), area_3x3_, 7, 1, 180)"
+        },
+        {
+          "line": 29,
+          "text": "doReflect(cid, getThingPos(cid), castspell)"
+        }
+      ]
+    },
+    {
+      "path": "spells/scripts/Normal/recover.lua",
+      "bytes": 1012,
+      "sha256": "f0e999098f86b742d5a887f70e310a6312e5f5eef1f417d05aeba5fa115e9798",
+      "calls": [
+        {
+          "line": 2,
+          "text": "if (math.random(1,100) <=35*getChanceCast(cid, 'normal')) then"
+        },
+        {
+          "line": 19,
+          "text": "doCreatureAddHealth(cid, life)"
+        },
+        {
+          "line": 28,
+          "text": "doReflect(cid, getThingPos(cid), castspell)"
+        }
+      ]
+    },
+    {
+      "path": "spells/scripts/Normal/rest.lua",
+      "bytes": 1148,
+      "sha256": "762728781377f2be31eb8804d2af314aa138b3f6c7b6253dd5603371daf906b2",
+      "calls": [
+        {
+          "line": 2,
+          "text": "if (math.random(1,100) <=20*getChanceCast(cid, 'normal')) then"
+        },
+        {
+          "line": 9,
+          "text": "doCreatureAddHealth(cid, getCreatureMaxHealth(cid))"
+        },
+        {
+          "line": 35,
+          "text": "doReflect(cid, getThingPos(cid), castspell)"
+        }
+      ]
+    },
+    {
+      "path": "spells/scripts/Normal/sleep talk.lua",
+      "bytes": 1165,
+      "sha256": "af39b6986c7fd8d52bf0d601b989b7fd911de6e71e7c7f6e2c022aa8da6cd2bb",
+      "calls": [
+        {
+          "line": 5,
+          "text": "if math.random(1,100) <= 50 and isSleep(cid) and (not (isFreeze(cid) or isSilence(cid))) then"
+        },
+        {
+          "line": 12,
+          "text": "local random_move = math.random(1, 6)"
+        },
+        {
+          "line": 14,
+          "text": "doDamageElementTarget(cid, target, 'dark', 132, 6)"
+        },
+        {
+          "line": 16,
+          "text": "doDamageElementTarget(cid, target, 'fighting', 152, 9.5)"
+        },
+        {
+          "line": 18,
+          "text": "doDamageElementTarget(cid, target, 'normal', 154, 6)"
+        },
+        {
+          "line": 20,
+          "text": "doDamageElementTarget(cid, target, 'normal', 154, 15)"
+        },
+        {
+          "line": 22,
+          "text": "doDamageElementTarget(cid, target, 'normal', 122, 5)"
+        },
+        {
+          "line": 24,
+          "text": "if math.random(1,10) <= 4 then"
+        },
+        {
+          "line": 27,
+          "text": "doDamageElementTarget(cid, target, 'normal', 152, 10)"
+        },
+        {
+          "line": 31,
+          "text": "doReflectTarget(cid, getCreatureTarget(cid), castspell)"
+        }
+      ]
+    },
+    {
+      "path": "spells/scripts/Normal/softboiled.lua",
+      "bytes": 871,
+      "sha256": "a79871a2e4406c3c020537d16d494bceb9a82b9033d6ee67eb36f228f32bf4f6",
+      "calls": [
+        {
+          "line": 2,
+          "text": "if (math.random(1,100) <=40*getChanceCast(cid, 'normal')) then"
+        },
+        {
+          "line": 16,
+          "text": "doCreatureAddHealth(cid, life)"
+        },
+        {
+          "line": 25,
+          "text": "doReflect(cid, getThingPos(cid), castspell)"
+        }
+      ]
+    },
+    {
+      "path": "spells/scripts/Normal/strafe.lua",
+      "bytes": 390,
+      "sha256": "314fd6c67a712c972466ee8311c5437dee35a45bed3a7d3dc618c4d26867c645",
+      "calls": [
+        {
+          "line": 2,
+          "text": "if (math.random(1,100) <=25*getChanceCast(cid, 'normal')) then"
+        },
+        {
+          "line": 9,
+          "text": "doIncreasesDEF(cid, 10, 1, 23)"
+        },
+        {
+          "line": 12,
+          "text": "doReflect(cid, getThingPos(cid), castspell)"
+        }
+      ]
+    },
+    {
+      "path": "spells/scripts/Normal/war dog.lua",
+      "bytes": 420,
+      "sha256": "9e8d9ab8918407b200c4fb1b94e1fb381b7f045ee911745f9aa25c6399e66705",
+      "calls": [
+        {
+          "line": 2,
+          "text": "if (math.random(1,100) <=25*getChanceCast(cid, 'normal')) then"
+        },
+        {
+          "line": 9,
+          "text": "doIncreasesATK(cid, 7, 1, 30)"
+        },
+        {
+          "line": 10,
+          "text": "doIncreasesDEF(cid, 7, 0.5)"
+        },
+        {
+          "line": 13,
+          "text": "doReflect(cid, getThingPos(cid), castspell)"
+        }
+      ]
+    },
+    {
+      "path": "spells/scripts/Passive/hp.lua",
+      "bytes": 179,
+      "sha256": "c09d8be6907bc4021a88c09c4034c2cb4cc636e4dcf586ed0aeaf794af6192db",
+      "calls": [
+        {
+          "line": 5,
+          "text": "local life = (getCreatureMaxHealth(cid)/3000)*(math.random(1,3)) + 1"
+        },
+        {
+          "line": 6,
+          "text": "doCreatureAddHealth(cid, life)"
+        }
+      ]
+    },
+    {
+      "path": "spells/scripts/Passive/snore.lua",
+      "bytes": 534,
+      "sha256": "2929c623bd6b06246ffcc547f7ad09a6d06d19b95310548864d5422e224d9855",
+      "calls": [
+        {
+          "line": 5,
+          "text": "if math.random(1,100) <= 70 and isSleep(cid) == true then"
+        },
+        {
+          "line": 6,
+          "text": "local value = math.random(1,3)"
+        },
+        {
+          "line": 11,
+          "text": "if math.random(1, 5) <= 2 then"
+        },
+        {
+          "line": 12,
+          "text": "doSendAnimatedText(pos, \"zZZz\", math.random(1,255))"
+        },
+        {
+          "line": 15,
+          "text": "doDamageElementArea(cid, area, getThingPos(cid), 'normal', 'none', 10)"
+        }
+      ]
+    },
+    {
+      "path": "spells/scripts/Passive/splash.lua",
+      "bytes": 328,
+      "sha256": "e9345da2a81acf9077d980fcde6beb7dde6da8ac730fac8b1b10717cbeaa280c",
+      "calls": [
+        {
+          "line": 8,
+          "text": "if (math.random(1,100) <=55*getChanceCast(cid, 'water')) then"
+        },
+        {
+          "line": 11,
+          "text": "doDamageElementArea(cid, area_1x1, getThingPos(cid), 'water', 'none', 5)"
+        }
+      ]
+    },
+    {
+      "path": "spells/scripts/Poison/acid armor.lua",
+      "bytes": 558,
+      "sha256": "5857898999dcd054a2cca72cf3041eb788bd44604451ca2da250f96b6ee56148",
+      "calls": [
+        {
+          "line": 2,
+          "text": "if (math.random(1,100) <=40*getChanceCast(cid, 'poison')) then"
+        },
+        {
+          "line": 13,
+          "text": "doProtect(cid, 5)"
+        },
+        {
+          "line": 16,
+          "text": "doReflect(cid, getThingPos(cid), castspell)"
+        }
+      ]
+    },
+    {
+      "path": "spells/scripts/Psychic/calm mind.lua",
+      "bytes": 397,
+      "sha256": "2117a246412661364227a4ad5ddda858acc10811d5682c0a016cdf6f273c491b",
+      "calls": [
+        {
+          "line": 2,
+          "text": "if (math.random(1,100) <=25*getChanceCast(cid, 'psychic')) then"
+        },
+        {
+          "line": 9,
+          "text": "doIncreasesATK(cid, 7, 2, 136)"
+        },
+        {
+          "line": 12,
+          "text": "doReflect(cid, getThingPos(cid), castspell)"
+        }
+      ]
+    },
+    {
+      "path": "spells/scripts/Psychic/magic coat.lua",
+      "bytes": 330,
+      "sha256": "84343dd006d8d68850a8edd7a180e21f57a2afb3c36709cb48adff5de3deac22",
+      "calls": [
+        {
+          "line": 2,
+          "text": "if math.random(1,100) <=40*getChanceCast(cid, 'psychic') then"
+        }
+      ]
+    },
+    {
+      "path": "spells/scripts/Psychic/miracle eye.lua",
+      "bytes": 435,
+      "sha256": "df93d83a9bbf3a2e0ae54e43584a3b9639ec204fe50d64da19d982e717c21c21",
+      "calls": [
+        {
+          "line": 2,
+          "text": "if (math.random(1,100) <=35*getChanceCast(cid, 'psychic')) then"
+        },
+        {
+          "line": 13,
+          "text": "doReflect(cid, getThingPos(cid), castspell)"
+        }
+      ]
+    },
+    {
+      "path": "spells/scripts/Psychic/reflect.lua",
+      "bytes": 324,
+      "sha256": "a05bb9061b47ee586d45f3a41a311713d86a2b78fc4034f06a5d02597934cf4d",
+      "calls": [
+        {
+          "line": 2,
+          "text": "if math.random(1,100) <=50*getChanceCast(cid, 'psychic') then"
+        }
+      ]
+    },
+    {
+      "path": "spells/scripts/Steel/iron defenses.lua",
+      "bytes": 485,
+      "sha256": "8dc130dffeb8d55ad3ae28ec9752392df66c5821a41a2f55bd5e54c178944b27",
+      "calls": [
+        {
+          "line": 2,
+          "text": "if (math.random(1,100) <=45*getChanceCast(cid, 'normal')) then"
+        },
+        {
+          "line": 12,
+          "text": "doIncreasesDEF(cid, 5, 2, 180)"
+        },
+        {
+          "line": 15,
+          "text": "doReflect(cid, getThingPos(cid), castspell)"
+        }
+      ]
+    },
+    {
+      "path": "lib/vocation.lua",
+      "bytes": 1447,
+      "sha256": "563a8897f6f37fa81bdeed982dc9e6f6dfb6b7eade2685c6fbcc14c279c4d792",
+      "calls": [
+        {
+          "line": 21,
+          "text": "function getChanceCast(cid, elemental)"
+        },
+        {
+          "line": 26,
+          "text": "if isSleep(cid) or isFreeze(cid) or isSilence(cid) then"
+        },
+        {
+          "line": 41,
+          "text": "elseif isParalyze(cid) and math.random(1,100) <= 30 then"
+        }
+      ]
+    },
+    {
+      "path": "lib/move effect.lua",
+      "bytes": 16399,
+      "sha256": "b57bbac8ab8b4bc7dc357310c22d80719130330f6101182bc2d36167ff09dcfa",
+      "calls": [
+        {
+          "line": 29,
+          "text": "function doRemoveEffect(cid)"
+        },
+        {
+          "line": 60,
+          "text": "if not (isSleep(cid) or isFreeze(cid)) then"
+        },
+        {
+          "line": 128,
+          "text": "if isFreeze(cid) or isSleep(cid) then"
+        },
+        {
+          "line": 170,
+          "text": "if math.random(1, 100) <= 33 then"
+        },
+        {
+          "line": 172,
+          "text": "doMovePokeTo(cid, getPosByDir(getThingPos(cid), math.random(0, 3)))"
+        },
+        {
+          "line": 264,
+          "text": "doDamageElementTarget(cid, target, type, effect[type], 0, value)"
+        },
+        {
+          "line": 269,
+          "text": "doCreatureAddHealth(target, -value)"
+        },
+        {
+          "line": 283,
+          "text": "if math.random(1, 100) <= 20 then"
+        },
+        {
+          "line": 383,
+          "text": "if not isSilence(cid) then"
+        },
+        {
+          "line": 389,
+          "text": "if isSilence(cid) then"
+        },
+        {
+          "line": 409,
+          "text": "function isSilence(cid)"
+        },
+        {
+          "line": 423,
+          "text": "function isSleep(cid)"
+        },
+        {
+          "line": 430,
+          "text": "function isFreeze(cid)"
+        },
+        {
+          "line": 480,
+          "text": "function doIncreasesATK(cid, time, value, effect)"
+        },
+        {
+          "line": 485,
+          "text": "local function doIncreases(cid, time, value, effect)"
+        },
+        {
+          "line": 495,
+          "text": "addEvent(doIncreases, 1000, cid, time, value, effect)"
+        },
+        {
+          "line": 498,
+          "text": "doIncreases(cid, time, value, effect)"
+        },
+        {
+          "line": 505,
+          "text": "function doIncreasesDEF(cid, time, value, effect)"
+        },
+        {
+          "line": 510,
+          "text": "local function doIncreases(cid, time, value, effect)"
+        },
+        {
+          "line": 520,
+          "text": "addEvent(doIncreases, 1000, cid, time, value, effect)"
+        },
+        {
+          "line": 523,
+          "text": "doIncreases(cid, time, value, effect)"
+        },
+        {
+          "line": 530,
+          "text": "function doIncreasesATKArea(cid, pos, area, time, value, effect)"
+        },
+        {
+          "line": 536,
+          "text": "doIncreasesATK(pid, time, value, effect)"
+        },
+        {
+          "line": 541,
+          "text": "function doIncreasesDEFArea(cid, pos, area, time, value, effect)"
+        },
+        {
+          "line": 547,
+          "text": "doIncreasesDEF(pid, time, value, effect)"
+        },
+        {
+          "line": 553,
+          "text": "function doReflect(cid, pos, func)"
+        },
+        {
+          "line": 572,
+          "text": "function doReflectTarget(cid, target, func)"
+        },
+        {
+          "line": 599,
+          "text": "function doFollowMe(cid, time)"
+        },
+        {
+          "line": 625,
+          "text": "function doProtect(cid, time)"
+        }
+      ]
+    },
+    {
+      "path": "lib/area function.lua",
+      "bytes": 4940,
+      "sha256": "8da2f8aa630d82f3b501c6addb6f27b93911bf7d002e7b875a6656a4bf822a02",
+      "calls": [
+        {
+          "line": 156,
+          "text": "return position[math.random(1, #position)]"
+        },
+        {
+          "line": 176,
+          "text": "if math.random(1, chance) == 1 then"
+        },
+        {
+          "line": 196,
+          "text": "local time = speed*(math.random(0,x)+math.random(0,y)+1)/2*math.random(1,5)"
+        }
+      ]
+    },
+    {
+      "path": "lib/bbtk function.lua",
+      "bytes": 27221,
+      "sha256": "a9d81db5089eb8195bfc20b20c37631f8e676c27289f2fe49e90aa1b61055cb7",
+      "calls": [
+        {
+          "line": 10,
+          "text": "local spawn = doCreatePokemon(rlname, math.random(min, max), pos)"
+        },
+        {
+          "line": 19,
+          "text": "local maxhealth = level*(info.hp)*2"
+        },
+        {
+          "line": 20,
+          "text": "setCreatureMaxHealth(pokemon, maxhealth)"
+        },
+        {
+          "line": 21,
+          "text": "doCreatureAddHealth(pokemon, maxhealth - getCreatureHealth(pokemon))"
+        },
+        {
+          "line": 34,
+          "text": "local maxhealth = level*(info.hp)*2"
+        },
+        {
+          "line": 35,
+          "text": "setCreatureMaxHealth(pokemon, maxhealth)"
+        },
+        {
+          "line": 36,
+          "text": "doCreatureAddHealth(pokemon, maxhealth - getCreatureHealth(pokemon))"
+        },
+        {
+          "line": 62,
+          "text": "local maxhealth = (getPokeInfo(getPokeName(poke)).hp*(level+getBallInfo(item.uid).boost)*2)*(getBallInfo(item.uid).bonus_hp+100)/100"
+        },
+        {
+          "line": 63,
+          "text": "setCreatureMaxHealth(poke, maxhealth)"
+        },
+        {
+          "line": 64,
+          "text": "doCreatureAddHealth(poke, getCreatureMaxHealth(poke)*percent-getCreatureHealth(poke))"
+        },
+        {
+          "line": 141,
+          "text": "local ranatk = math.random(1, 10)"
+        },
+        {
+          "line": 142,
+          "text": "local randef = math.random(1, 5)"
+        },
+        {
+          "line": 143,
+          "text": "local ranhp = math.random(1, 15)"
+        },
+        {
+          "line": 144,
+          "text": "local rancd = math.random(1, 5)"
+        },
+        {
+          "line": 146,
+          "text": "ranatk = math.random(1, 25)"
+        },
+        {
+          "line": 147,
+          "text": "randef = math.random(1, 15)"
+        },
+        {
+          "line": 148,
+          "text": "ranhp = math.random(1, 35)"
+        },
+        {
+          "line": 149,
+          "text": "rancd = math.random(1, 10)"
+        },
+        {
+          "line": 151,
+          "text": "local res_point = math.random(1, 5)"
+        },
+        {
+          "line": 172,
+          "text": "if math.random(1,100) <= 33 then"
+        },
+        {
+          "line": 173,
+          "text": "doItemSetAttribute(item, \"restype\", type[math.random(1,18)])"
+        },
+        {
+          "line": 178,
+          "text": "doItemSetAttribute(item, \"respoint\", math.random(5,10))"
+        },
+        {
+          "line": 246,
+          "text": "if math.random(1,2) == 1 then"
+        },
+        {
+          "line": 376,
+          "text": "return math.random(4, 5)"
+        },
+        {
+          "line": 520,
+          "text": "local effect = math.random(112, 115)"
+        },
+        {
+          "line": 528,
+          "text": "local effect = math.random(112, 115)"
+        },
+        {
+          "line": 550,
+          "text": "addEvent(doSendAnimatedText, 100*i, pos, text[i], math.random(1, 254))"
+        },
+        {
+          "line": 803,
+          "text": "if isSleep(cid) or isFreeze(cid) then"
+        },
+        {
+          "line": 819,
+          "text": "if math.random(1, 2) == 1 then"
+        },
+        {
+          "line": 831,
+          "text": "dir = math.random(2, 3)"
+        },
+        {
+          "line": 839,
+          "text": "dir = math.random(1, 2)"
+        },
+        {
+          "line": 847,
+          "text": "dir = math.random(0, 1)"
+        },
+        {
+          "line": 854,
+          "text": "if math.random(1, 2) == 1 then"
+        },
+        {
+          "line": 876,
+          "text": "if math.random(1, 2) == 1 then"
+        },
+        {
+          "line": 898,
+          "text": "if math.random(1, 2) == 1 then"
+        },
+        {
+          "line": 920,
+          "text": "if math.random(1, 2) == 1 then"
+        }
+      ]
+    },
+    {
+      "path": "lib/poke info.lua",
+      "bytes": 22413,
+      "sha256": "c7cb872b63bc6ede9288bfc31364a4067bc7e5a2572d1e6b81003a86e067ad52",
+      "calls": [
+        {
+          "line": 175,
+          "text": "local id = math.random(1, 151)"
+        }
+      ]
+    },
+    {
+      "path": "spells/spells.xml",
+      "bytes": 33200,
+      "sha256": "8aa443ff2fbfab98cbcd4270f87f93331a1f47584ccb108f11fa2bb3eac51528",
+      "calls": [
+        {
+          "line": 172,
+          "text": "<instant name=\"hide\" words=\"cast hide\" selftarget=\"1\" event=\"script\" value=\"ghost/invisible.lua\"/>"
+        }
+      ]
+    },
+    {
+      "path": "creaturescripts/scripts/wild rechange.lua",
+      "bytes": 2403,
+      "sha256": "e1a47af56e7f506c19e9b1c9de3098fdbf7e475e73cbd5d7d30a2bf6d2063809",
+      "calls": [
+        {
+          "line": 5,
+          "text": "if isSleep(cid) or isFreeze(cid) then"
+        },
+        {
+          "line": 18,
+          "text": "if math.random(1, 5) <= 1 then"
+        },
+        {
+          "line": 21,
+          "text": "newdir = math.random(1, 3)"
+        },
+        {
+          "line": 23,
+          "text": "newdir = math.random(0, 2)"
+        },
+        {
+          "line": 25,
+          "text": "newdir = math.random(1, 3)"
+        },
+        {
+          "line": 30,
+          "text": "newdir = math.random(1, 3)"
+        },
+        {
+          "line": 53,
+          "text": "if isSleep(cid) or isFreeze(cid) then"
+        },
+        {
+          "line": 62,
+          "text": "if isSleep(cid) or isFreeze(cid) then"
+        }
+      ]
+    },
+    {
+      "path": "monster/pokemon/normal/snorlax.xml",
+      "bytes": 1306,
+      "sha256": "cf5aa2b8e2d23615d936c0637bb4f34de86b7c752e0474e94c614f8d9fee5d94",
+      "calls": [
+        {
+          "line": 3,
+          "text": "<health now=\"10000\" max=\"10000\"/>"
+        },
+        {
+          "line": 32,
+          "text": "<defenses armor=\"0\" defense=\"0\">"
+        },
+        {
+          "line": 33,
+          "text": "<defense name=\"hp\" interval=\"2000\"/>"
+        },
+        {
+          "line": 34,
+          "text": "<defense name=\"snore\" chance=\"70\"/>"
+        }
+      ]
+    },
+    {
+      "path": "monster/pokemon/water/magikarp.xml",
+      "bytes": 925,
+      "sha256": "5e559aa6a2a7c4c9de69a3b0a5f123c43c0c09b11db5122257e9dfc757d9019e",
+      "calls": [
+        {
+          "line": 3,
+          "text": "<health now=\"10000\" max=\"10000\"/>"
+        },
+        {
+          "line": 23,
+          "text": "<defenses armor=\"0\" defense=\"0\">"
+        },
+        {
+          "line": 24,
+          "text": "<defense name=\"hp\" interval=\"2000\"/>"
+        },
+        {
+          "line": 25,
+          "text": "<defense name=\"splash\" chance=\"70\"/>"
+        }
+      ]
+    }
+  ]
+}

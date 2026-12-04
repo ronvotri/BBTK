@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-05",
+  "branch": "integration/cloud-gameplay-036-20261204",
+  "base": "a1712664b8eef5f9cba73e2b70064afbbc66ca90",
+  "local": {
+    "npmTest": "PASS",
+    "npmRunTestBrowser": "PASS",
+    "browserSuites": 67,
+    "sourceRegistered": 378,
+    "sourceMissing": 0,
+    "sourceDrift": 0,
+    "helperEvidenceFiles": 41,
+    "portrait": [
+      390,
+      844
+    ],
+    "landscape": [
+      844,
+      390
+    ]
+  },
+  "physicalPhone": false,
+  "deployed": false,
+  "mergedMain": false,
+  "versionBump": false,
+  "filesSha256": {
+    "src/balance.js": "ea90ef797825ebc071de3c6f893c19017bc9de0157417b1cffe225228874bd4d",
+    "src/core.js": "6768256bea7715ab22604971bc0bf40fbc1ab3c519610cc28b6de0378b20ab10",
+    "src/encounters.js": "702c6a433046d8a8756944454b024346147778a48d32acf3782b0197ea9c5f3e",
+    "src/pokemon-size-ui.js": "59331f90ca7d19f79e1ec52d7482c562729052d6f665256dcd618343bd182ff6",
+    "src/source-parity.js": "9663c4faf3d630a9766cefbc60743feedfcdd534b36177af2d4704baff609c34",
+    "tests/pokemon-size-browser.cjs": "0d2fb2082ade0c62fe46dfa1143091b6778cde249d3f1ad53890adae7da8cc80",
+    "tests/source-wild-ai-browser.cjs": "ccb2edcbcdc38b5810bf5d4287347ab4d858d1789b0796581cee73e18605e0e1",
+    "tests/source-wild-ai.cjs": "968bd69e139cd3a0f979c8525087ca71002fd15142745c1b1eae2b951bb0533d",
+    "tests/wild-ai.cjs": "6ca854a1be8be770f9f2fde512571fe67d7767566fb085bda28316e2b0f5ae7d"
+  },
+  "limits": [
+    "Native scheduler defaults not inferred",
+    "Offline balance/cadence retained",
+    "Not every cross-actor relay combination is certified"
+  ]
+}

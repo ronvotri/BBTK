@@ -60,3 +60,45 @@ console.log('PASS original XML pools beyond six, cadence, ranged obstacle retrea
  const script=content.scripts['lib/bbtk function.lua'];assert(script.includes('local rlname = getPokeName(cid)'));assert(script.includes('doCreatePokemon(rlname, math.random(min, max), pos)'));assert(script.includes('doCreateMonster(poke, respawn_place)'));
  const names=content.scripts['lib/poke name.lua'];assert(names.includes('pokemon[getCreatureOutfit(cid).lookType]'));
 }
+
+// Reviewed helper/defense behavior on real registered species, not fabricated pools.
+{
+ const w=fixture(),sn=w.spawnLocal('snorlax',100,{x:14,y:12,z:7});sn.attackAt=sn.stepAt=Infinity;sn.nextSkillAt=Infinity;w.random=()=>0;
+ const p=w.sourceWildProfile(sn);assert.equal(p.sourceMaxHp,10000);assert.equal(p.defenses.find(r=>r.name==='hp').interval,'2000');assert(p.defenses.some(r=>r.name==='snore'));
+ sn.hp=20;const popupCount=w.popups.length;w.tickWildDefenses(sn);w.clock=1999;w.tickWildDefenses(sn);assert.equal(sn.hp,20);w.clock=2000;w.tickWildDefenses(sn);assert.equal(sn.hp,Math.round((20+sn.maxHp*(1/3000+1/10000))*1000)/1000,'Source passive regen normalized without rounding to a minimum full HP');
+ assert.equal(w.popups.length,popupCount,'Original passive hp emits no fake +0 popup');
+ sn.statuses.sleep={remaining:10000};const before=w.team[0].hp;w.clock=6000;w.tickWildDefenses(sn);assert(w.team[0].hp<before,'Sleeping Snorlax uses registered Snore defense');
+ const sleepTalk=w.naturalWildMoves(sn).find(m=>m.move==='Sleep Talk');assert(w.wildMoveCondition(sn,sleepTalk));sn.statuses.freeze={remaining:5000};assert(!w.wildMoveCondition(sn,sleepTalk));delete sn.statuses.freeze;
+ sn.nextSkillAt=0;const hp=w.team[0].hp;w.chooseSourceWildSkill=()=>({move:sleepTalk,attempted:true});w.tick(0);assert(w.team[0].hp<hp,'Sleep Talk damage is allowed during sleep');assert(sn.statuses.sleep.remaining>0);delete sn.statuses.sleep;assert(!w.wildMoveCondition(sn,sleepTalk),'No Sleep Talk while awake');
+}
+{
+ const w=fixture(),g=w.spawnLocal('gastly',100,{x:14,y:12,z:7});g.attackAt=g.stepAt=Infinity;w.random=()=>0;
+ const hide=w.naturalWildMoves(g).find(m=>m.move==='Invisible');assert(hide);assert(w.castWildSupport(g,hide));const hp=g.hp;w.damage(g,10);assert.equal(g.hp,hp);assert(!w.applyStatus(g,'sleep',1000));assert(w.sourceActorInvisible(g));w.clock=2900;assert(!w.sourceActorInvisible(g));w.damage(g,10);assert(g.hp<hp);
+ g.alive=false;assert.equal(w.wildBuffValue(g,'invisible'),0);g.alive=true;g.respawn=60000;assert.equal(w.wildBuffValue(g,'invisible'),0,'Respawn invalidates old actor bank');
+}
+{
+ const w=fixture(),shell=w.spawnLocal('omanyte',100,{x:14,y:12,z:7});w.random=()=>0;const protect=w.naturalWildMoves(shell).find(m=>m.move==='Protect');assert(w.castWildSupport(shell,protect));const hp=shell.hp;w.damage(shell,10);assert.equal(hp-shell.hp,5,'Protect reduces actual incoming damage');w.castWildSupport(shell,protect);assert.equal(w.wildBuffBank(shell).values.protect.until,12000);w.castWildSupport(shell,protect);assert.equal(w.wildBuffBank(shell).values.protect.until,15000,'Original protect duration caps at15 seconds');
+ w.clock=15000;const before=shell.hp;w.damage(shell,10);assert.equal(before-shell.hp,Math.round(10*(1+w.passiveStats().damage)),'Expired defense cannot remain active');
+ const playerHp=w.team[0].hp,reflector=w.spawnLocal('kadabra',100,{x:15,y:12,z:7}),reflect=w.naturalWildMoves(reflector).find(m=>m.move==='Reflect');assert(w.castWildSupport(reflector,reflect));w.damage(reflector,10);assert(w.team[0].hp<playerHp,'Bounded reflection uses actual wild defender');assert(playerHp-w.team[0].hp<=8);
+ const save=JSON.stringify(w.save());assert(!save.includes('defenseAt'));assert(!save.includes('visuals'));assert(!save.includes('wildBuff'));
+}
+{
+ const w=fixture(),c=w.spawnLocal('chansey',100,{x:15,y:12,z:7}),ally=w.spawnLocal('rattata',100,{x:16,y:12,z:7}),other=w.spawnLocal('rattata',100,{x:15,y:13,z:7},{gym:true});w.random=()=>0;const protection=w.naturalWildMoves(c).find(m=>m.move==='Protection'),emergency=w.naturalWildMoves(c).find(m=>m.move==='Emergency Call');assert(protection&&emergency);w.castWildSupport(c,protection);assert(w.wildBuffValue(ally,'defense')>0);assert.equal(w.wildBuffValue(other,'defense'),0);assert.equal(w.sourceBuffValue('defense'),0,'Enemy support never buffs owned Pokemon');ally.statuses={freeze:{remaining:5000},silence:{remaining:5000}};w.castWildSupport(c,emergency);assert.deepEqual(ally.statuses,{});
+ const heal=w.naturalWildMoves(c).find(m=>m.move==='Healarea');ally.hp=10;assert.equal(w.chooseWildHealing(c,w.naturalWildMoves(c)).move,'Healarea','Full-health healer can choose source ally-area healing');c.hp=10;w.sourceHeal(heal,c);assert(ally.hp>10&&c.hp>10);assert.equal(w.team[0].hp,100);
+ const g=w.spawnLocal('gastly',100,{x:14,y:13,z:7}),accuracy=w.naturalWildMoves(g).find(m=>m.move==='Dark Accurate');w.team[0].key='rattata';assert.equal(w.incomingDamage(10,true,'ghost',g),0);w.castWildSupport(g,accuracy);assert(w.incomingDamage(10,true,'ghost',g)>0);w.clock=5000;assert.equal(w.incomingDamage(10,true,'ghost',g),0);
+}
+{
+ const w=fixture(),g=w.spawnLocal('gastly',100,{x:14,y:12,z:7}),hide=w.naturalWildMoves(g).find(m=>m.move==='Invisible');w.random=()=>.99;assert(!w.castWildSupport(g,hide));assert.equal(w.wildBuffValue(g,'invisible'),0,'Source internal helper chance is separate from XML chance');
+ const f=w.spawnLocal('clefable',100,{x:14,y:13,z:7}),focus=w.naturalWildMoves(f).find(m=>m.move==='Focus');w.random=()=>0;w.castWildSupport(f,focus);const fake={...w.naturalWildMoves(g)[0],move:'Recover',originalRule:content.moves.recover};f.hp=10;w.sourceHeal(fake,f);assert.equal(w.wildBuffValue(f,'focus'),0,'Healing consumes the caster own focus bank');
+}
+console.log('PASS source HP/Snore/Sleep Talk gates, Hide, actor-local defense/expiry/respawn, ally scope, healing, immunity break, helper chance and save isolation');
+
+{
+ const w=fixture(),a=w.spawnLocal('charmander',100,{x:14,y:12,z:7}),rage=w.naturalWildMoves(a).find(m=>m.move==='Rage');w.random=()=>0;assert(w.castWildSupport(a,rage));assert(w.incomingDamage(10,false,'normal',a)>=w.incomingDamage(10,false,'normal'));assert(w.incomingDamage(100,false,'normal',a)<=20,'Attack buff is applied before a single bounded multi-hit budget is split');
+ const g=w.spawnLocal('gastly',1,{x:15,y:12,z:7}),hide=w.naturalWildMoves(g).find(m=>m.move==='Invisible');w.random=()=>.1;assert(!w.wildHelperRoll(g,hide),'Original integer roll11 fails threshold10.675');w.random=()=>.09;assert(w.wildHelperRoll(g,hide),'Original integer roll10 succeeds');
+ const bee=w.spawnLocal('beedrill',100,{x:16,y:12,z:7}),agility=w.naturalWildMoves(bee).find(m=>m.move==='Agility');w.random=()=>0;assert(w.castWildSupport(bee,agility));assert(w.stepActor(bee,[[17,12]]));assert(bee.stepDuration<420,'Wild speed helper affects actual traversal');
+}
+
+{
+ const w=fixture(),sn=w.spawnLocal('snorlax',87,{x:14,y:12,z:7},{sourceName:'Snorlax 85-90'});w.random=()=>0;const profile=w.sourceWildProfile(sn);assert.equal(w.sourceDefinition(sn).source,'level/snorlax 85-90.xml');assert.equal(profile.sourceMaxHp,10000);assert.equal(w.sourceWildMaximumHealth(sn),87*160*2,'Recreated map actor uses original doCreatePokemon max-health formula');sn.hp=20;w.tickWildDefenses(sn);w.clock=2000;w.tickWildDefenses(sn);assert.equal(sn.hp,Math.round((20+sn.maxHp*(1/3000+1/(87*160*2)))*1000)/1000);
+}

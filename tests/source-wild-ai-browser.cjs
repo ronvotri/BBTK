@@ -22,6 +22,14 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
   if(world.distance(a,world.pet)!==3||!walked)throw Error('Ranged retreat did not settle at XML distance');
   const dragon=world.catalog.dragonite,pool=world.naturalWildMoves({name:'dragonite'});if(pool.length<=6||!pool.some(m=>m.move==='Sky Storm')||BBTKCombat.profile(dragon).active.length>6)throw Error('Wild and owned pools conflated');
   const transient=JSON.stringify(world.save());if(transient.includes('wildMoveReady'))throw Error('Transient AI leaked into save');
+  // Real source-map helper actors; clock is held explicitly for deterministic gates.
+  const q={x:world.pet.x+lane.dx,y:world.pet.y+lane.dy,z:7};world.wild=[];
+  const ghost=world.spawnLocal('gastly',100,q),hide=world.naturalWildMoves(ghost).find(m=>m.move==='Invisible');world.random=()=>0;
+  if(!world.castWildSupport(ghost,hide)||!world.sourceActorInvisible(ghost))throw Error('Source Hide missing');const ghp=ghost.hp;world.damage(ghost,10);if(ghost.hp!==ghp)throw Error('Hidden wild takes normal damage');world.clock+=2900;if(world.sourceActorInvisible(ghost))throw Error('Hide did not expire');
+  world.wild=[];const sn=world.spawnLocal('snorlax',100,q);sn.attackAt=sn.stepAt=Infinity;sn.nextSkillAt=Infinity;world.actorStatuses(sn).sleep={remaining:10000};world.tickWildDefenses(sn);world.clock+=6000;const beforeSnore=world.team[0].hp;world.tickWildDefenses(sn);if(world.team[0].hp>=beforeSnore)throw Error('Sleeping Snore defense missing');
+  const talk=world.naturalWildMoves(sn).find(m=>m.move==='Sleep Talk');sn.nextSkillAt=0;const select=world.chooseSourceWildSkill;world.chooseSourceWildSkill=()=>({move:talk,attempted:true});const beforeTalk=world.team[0].hp;tick(0);world.chooseSourceWildSkill=select;if(world.team[0].hp>=beforeTalk)throw Error('Sleeping Sleep Talk blocked');
+  if(JSON.stringify(world.save()).includes('defenseAt'))throw Error('Wild defense timer saved');
+  world.wild=[];world.team[0].hp=100;
   // Dense simulation uses actual map cells/actors, but refills companion HP
   // between samples to isolate costs rather than certify combat balance.
   world.wild=[];const species=['rattata','gastly','abra','pidgey'];let count=0;

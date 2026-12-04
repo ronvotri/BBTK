@@ -12,7 +12,7 @@
  const profile=root.BBTKCombat.profile;
  function balancedProfile(species){const result=profile(species);if(!species.moves.some(m=>m.originalRule))return result;return {...result,active:result.active.map(m=>{const reviewed=sourceSpec(m),kind=reviewed?.forceKind||(reviewed?.supportBuffs?'support':m.kind);const move={...m,kind};return {...move,cd:Math.round(clamp((m.cd||12)*.55,kind==='control'?12:kind==='support'?15:5,kind==='support'?28:26)),balance:recipe(move)};})};}
  root.BBTKCombat.profile=balancedProfile;W.prototype.combatProfile=function(){return balancedProfile(this.form());};
- W.prototype.incomingDamage=function(amount,special=false,type='normal'){const species=this.form(),def=special?species.spdef||species.def:species.def,mult=effectiveness(type,species);if(mult===0)return 0;const bulk=clamp(85/(55+(species.hp||45))*100/(70+(def||40)*(1+(this.sourceTraitValue?.('bonus_def')||0)/100))/(1+(this.sourceTraitValue?.('bonus_hp')||0)/100),.35,1.4),guard=Math.min(.55,Math.min(.30,this.passiveStats().guard+(this.guardUntil>this.clock&&this.guardMember===this.active? .20 : 0))+(this.sourceBuffValue('defense')||0));return clamp(Math.round(amount*bulk*Math.min(3,mult)*(1-guard)/(1+(this.team[this.active].boost||0)*.002)),2,20);};
+ W.prototype.incomingDamage=function(amount,special=false,type='normal',attacker=null){amount*=1+(this.wildBuffValue?.(attacker,'attack')||0);const species=this.form(),def=special?species.spdef||species.def:species.def,rawMult=effectiveness(type,species),mult=rawMult===0&&this.wildBuffValue?.(attacker,'immuneBreak')>0?1:rawMult;if(mult===0)return 0;const bulk=clamp(85/(55+(species.hp||45))*100/(70+(def||40)*(1+(this.sourceTraitValue?.('bonus_def')||0)/100))/(1+(this.sourceTraitValue?.('bonus_hp')||0)/100),.35,1.4),guard=Math.min(.55,Math.min(.30,this.passiveStats().guard+(this.guardUntil>this.clock&&this.guardMember===this.active? .20 : 0))+(this.sourceBuffValue('defense')||0));return clamp(Math.round(amount*bulk*Math.min(3,mult)*(1-guard)/(1+(this.team[this.active].boost||0)*.002)),2,20);};
  W.prototype.actorStatuses=function(actor){return actor===this.pet?(this.team[this.active].statuses||(this.team[this.active].statuses={})):actor.statuses||(actor.statuses={});};
  W.prototype.statusBlocked=function(actor,action='act'){const statuses=this.actorStatuses(actor);return ['sleep','freeze','paralyze','fear',...(action==='move'?['root']:['silence'])].some(k=>statuses[k]?.remaining>0);};
  W.prototype.applyStatus=function(actor,status,duration=3000){if(!actor?.alive&&actor!==this.pet)return false;if(actor===this.pet&&this.sourceBuffValue('invisible'))return false;const s=actor===this.pet?this.form():this.catalog[actor.name];if(status==='poison'&&[s.type1,s.type2].some(t=>['poison','steel'].includes(t))||status==='burn'&&s.type1==='fire'||status==='freeze'&&s.type1==='ice')return false;const statuses=this.actorStatuses(actor);if((actor.statusImmuneUntil||0)>this.clock&&['sleep','freeze','paralyze'].includes(status))return false;statuses[status]={remaining:duration,tick:1000};actor.statusImmuneUntil=this.clock+duration+5000;return true;};
@@ -607,7 +607,7 @@
   let budgets=e.budgets.get(actor);if(!budgets){budgets=new Map();e.budgets.set(actor,budgets);}
   if(!budgets.has(move.type)){
    const statuses=this.actorStatuses(e.caster),weak=['weaken','blind','confusion'].some(k=>statuses[k]?.remaining>0)?.75:1;
-   const amount=e.companion?this.balancedMoveAmount(move,actor,actor===e.primary):this.incomingDamage((4+(e.caster.level||1)*.065)*weak,(move.distance||1)>1,move.type);
+   const amount=e.companion?this.balancedMoveAmount(move,actor,actor===e.primary):this.incomingDamage((4+(e.caster.level||1)*.065)*weak,(move.distance||1)>1,move.type,e.caster);
    budgets.set(move.type,splitDamageBudget(amount,e.weights));
   }
   return budgets.get(move.type)[p.index];
@@ -638,7 +638,7 @@
    e.hit.add(this.pet);
    if(t.statusOnly){if(this.sourceStatuses&&sourceSpec(move)?.hitStatuses)this.sourceStatuses(move,this.pet,e.caster);else this.applyStatus(this.pet,t.statusOnly,2500);return;}
    const part=this.movingDamagePart(e,p,this.pet,move),statuses=this.actorStatuses(e.caster),weak=['weaken','blind','confusion'].some(k=>statuses[k]?.remaining>0)?.75:1;
-   const amount=part??this.incomingDamage((4+(e.caster.level||1)*.065)*weak,(move.distance||1)>1,move.type);
+   const amount=part??this.incomingDamage((4+(e.caster.level||1)*.065)*weak,(move.distance||1)>1,move.type,e.caster);
    if(p.impact!==p.effect)this.sequenceEffect(p.impact,this.pet);
    this.receiveSourceHit(amount,e.caster);
    const rule=recipe(move);if(!e.statusActors.has(this.pet)){e.statusActors.add(this.pet);if((sourceSpec(move)?.hitStatus||sourceSpec(move)?.hitStatuses)&&this.sourceStatuses)this.sourceStatuses(move,this.pet,e.caster);else if(effectiveness(move.type,this.form())!==0&&rule.status&&this.random()<.15)this.applyStatus(this.pet,rule.status,2500);}
@@ -683,7 +683,7 @@
    if(art1)events.push({...pos,kind:'stormFlash',delay:first,effect:spec.art});
    if(repeat&&spec.art!==null&&randInt(random,1,2)===1)events.push({...pos,kind:'stormFlash',delay:second,effect:spec.art});
    const t=byCell.get(dx+','+dy);if(!chosen.has(t))continue;
-   const delays=repeat?[first,second]:[first],budget=e.companion?this.balancedMoveAmount(move,t,t===e.primary):this.incomingDamage((4+(e.caster.level||1)*.065)*weak,(move.distance||1)>1,move.type);
+   const delays=repeat?[first,second]:[first],budget=e.companion?this.balancedMoveAmount(move,t,t===e.primary):this.incomingDamage((4+(e.caster.level||1)*.065)*weak,(move.distance||1)>1,move.type,e.caster);
    const amounts=splitDamageBudget(budget,delays.map(()=>1));
    delays.forEach((delay,i)=>events.push({kind:'stormHit',target:t,origin,delay,amount:amounts[i],rollStatus:i===0}));
   }
@@ -720,7 +720,7 @@
    list.sort((a,b)=>a.delay-b.delay);const weights=list.map(p=>p.weight),budgets=new Map();
    list.forEach((p,i)=>{
     const move={...e.move,type:p.element};
-    if(!budgets.has(p.element))budgets.set(p.element,splitDamageBudget(e.companion?this.balancedMoveAmount(move,actor,actor===e.primary):this.incomingDamage((4+(e.caster.level||1)*.065)*weak,(move.distance||1)>1,p.element),weights));
+    if(!budgets.has(p.element))budgets.set(p.element,splitDamageBudget(e.companion?this.balancedMoveAmount(move,actor,actor===e.primary):this.incomingDamage((4+(e.caster.level||1)*.065)*weak,(move.distance||1)>1,p.element,e.caster),weights));
     p.amount=budgets.get(p.element)[i];p.rollStatus=i===0;events.push(p);
    });
   }
@@ -743,7 +743,7 @@
    }
   }
   const statuses=this.actorStatuses(e.caster),weak=['weaken','blind','confusion'].some(k=>statuses[k]?.remaining>0)?.75:1;
-  for(const target of chosen){const budget=e.companion?this.balancedMoveAmount(move,target,target===e.primary):this.incomingDamage((4+(e.caster.level||1)*.065)*weak,true,move.type);events.push({kind:'stormHit',target,origin,delay:spec.mode==='seed'?400:250,amount:budget,rollStatus:false});}
+  for(const target of chosen){const budget=e.companion?this.balancedMoveAmount(move,target,target===e.primary):this.incomingDamage((4+(e.caster.level||1)*.065)*weak,true,move.type,e.caster);events.push({kind:'stormHit',target,origin,delay:spec.mode==='seed'?400:250,amount:budget,rollStatus:false});}
   const rest=e.pulses.slice(e.next).concat(events).sort((a,b)=>a.delay-b.delay);e.pulses.splice(e.next,e.pulses.length-e.next,...rest);
  };
  W.prototype.runStormPulse=function(e,p){
@@ -770,7 +770,7 @@
     const repeat=randInt(random,1,4)===1,delays=[Math.round(400+time)];
     if(repeat)delays.push(Math.round(400+2*time+randInt(random,100,250)));
     const statuses=this.actorStatuses(e.caster),weak=['weaken','blind','confusion'].some(k=>statuses[k]?.remaining>0)?.75:1;
-    const budget=e.companion?this.balancedMoveAmount(move,t,t===e.primary):this.incomingDamage((4+(e.caster.level||1)*.065)*weak,(move.distance||1)>1,move.type);
+    const budget=e.companion?this.balancedMoveAmount(move,t,t===e.primary):this.incomingDamage((4+(e.caster.level||1)*.065)*weak,(move.distance||1)>1,move.type,e.caster);
     const amounts=splitDamageBudget(budget,delays.map(()=>1));
     delays.forEach((delay,i)=>hits.push({kind:'stormHit',target:t,origin,delay,amount:amounts[i],rollStatus:i===0}));
    }
@@ -812,7 +812,7 @@
    }
   }else if(!e.hit.has(this.pet)&&this.pet.x===p.x&&this.pet.y===p.y&&this.pet.z===p.z){
    e.hit.add(this.pet);if(sourceSpec(move)?.statusOnly){this.applyReviewedHitStatus(move,this.pet);return;}if(p.impact!==undefined&&p.impact!==fx)this.sequenceEffect(p.impact,this.pet);const statuses=this.actorStatuses(e.caster),weak=['weaken','blind','confusion'].some(k=>statuses[k]?.remaining>0)?.75:1;
-   const hit=this.incomingDamage((4+(e.caster.level||1)*.065)*weak,(move.distance||1)>1,move.type);
+   const hit=this.incomingDamage((4+(e.caster.level||1)*.065)*weak,(move.distance||1)>1,move.type,e.caster);
    this.receiveSourceHit(hit,e.caster);
    const rule=recipe(move);if((sourceSpec(move)?.hitStatus||sourceSpec(move)?.hitStatuses)&&this.sourceStatuses)this.sourceStatuses(move,this.pet,e.caster);else if(rule.status&&this.random()<.15)this.applyStatus(this.pet,rule.status,2500);
   }
@@ -849,7 +849,7 @@
    e.sequence=true;e.range=companion?(move.kind==='control'?Math.max(4,move.distance||1):move.target===false?4:move.distance||1):move.distance||1;
    if(!this.targetSequenceValid(e))return false;
    const statuses=this.actorStatuses(caster),weak=['weaken','blind','confusion'].some(k=>statuses[k]?.remaining>0)?.75:1;
-   const budget=companion?this.balancedMoveAmount(move,primary):this.incomingDamage((4+(caster.level||1)*.065)*weak,(move.distance||1)>1,move.type);
+   const budget=companion?this.balancedMoveAmount(move,primary):this.incomingDamage((4+(caster.level||1)*.065)*weak,(move.distance||1)>1,move.type,caster);
    const impacts=pulses.filter(p=>p.kind==='hit');
    if(spec.typedSequence){
     // Independent source branch/weight draws are made once at cast, not on
@@ -859,7 +859,7 @@
     impacts.forEach((p,i)=>{
      if(!byType.has(p.type)){
       const typed={...move,type:p.type};
-      const total=companion?this.balancedMoveAmount(typed,primary):this.incomingDamage((4+(caster.level||1)*.065)*weak,(move.distance||1)>1,p.type);
+      const total=companion?this.balancedMoveAmount(typed,primary):this.incomingDamage((4+(caster.level||1)*.065)*weak,(move.distance||1)>1,p.type,caster);
       byType.set(p.type,splitDamageBudget(total,weights));
      }
      p.amount=byType.get(p.type)[i];
@@ -933,19 +933,19 @@
 
  // Source healing is separate from generic support/guard. HP is normalized
  // for the companion and uses actual maxHp for wild; no transient visual state is saved.
- W.prototype.healSourceActor=function(actor,fraction){
+ W.prototype.healSourceActor=function(actor,fraction,showPopup=true){
   const own=actor===this.pet,member=this.team[this.active];if(own?(!this.summoned||member.hp<=0):(!actor?.alive||!this.wild.includes(actor)))return 0;
   const max=own?100:actor.maxHp||100,before=own?member.hp:actor.hp,next=Math.min(max,Math.round((before+max*fraction)*1000)/1000);
   if(own)member.hp=next;else actor.hp=next;
-  const amount=next-before;if(amount>0)this.popups.push({x:actor.x,y:actor.y,z:actor.z,text:'+'+Math.round(amount),born:this.clock,until:this.clock+900,color:'#56b786'});return amount;
+  const amount=next-before;if(amount>0&&showPopup)this.popups.push({x:actor.x,y:actor.y,z:actor.z,text:'+'+Math.round(amount),born:this.clock,until:this.clock+900,color:'#56b786'});return amount;
  };
  W.prototype.sourceHeal=function(move,caster=this.pet){
   const rule=sourceSpec(move)?.heal;if(!rule)return false;
   const own=caster===this.pet,name=norm(this.sourceCasterName(caster)),species=own?this.form():this.catalog[caster.name];
   if(own?(!this.summoned||this.team[this.active].hp<=0):(!caster.alive||!this.wild.includes(caster)))return false;
-  const primary=rule.primaryTypes?.includes(species.type1),focused=own&&rule.focus&&this.sourceBuffValue('focus')>0;
+  const primary=rule.primaryTypes?.includes(species.type1),focused=own&&rule.focus&&this.sourceBuffValue('focus')>0||!own&&rule.focus&&this.wildBuffValue?.(caster,'focus')>0;
   const fraction=(primary?rule.balancedPrimary:rule.balanced)*(focused?rule.focus:1);
-  if(focused)delete this.sourceBuffBank().values.focus;
+  if(focused){if(own)delete this.sourceBuffBank().values.focus;else delete this.wildBuffBank(caster).values.focus;}
   this.healSourceActor(caster,fraction);this.playMoveEffect(move,caster,caster);
   if(rule.selfSleep){
    const variant=rule.variants[name],seconds=variant?.seconds||rule.selfSleep;
@@ -970,7 +970,7 @@
   move={...move,type:spec.sourceElement,balance:{...(move.balance||recipe(move)),power:rule.power,status:null,drain:false}};
   let landed=0;
   if(own)landed=this.hitBalancedMove(move,target,true,null,false);
-  else if(effectiveness(move.type,this.form())!==0)landed=this.receiveSourceHit(this.incomingDamage(4+(caster.level||1)*.065,true,move.type),caster);
+  else if(effectiveness(move.type,this.form())!==0)landed=this.receiveSourceHit(this.incomingDamage(4+(caster.level||1)*.065,true,move.type,caster),caster);
   // Nightmare only displays '+' in Lua; it never calls doCreatureAddHealth.
   if(landed>0&&rule.heal)this.healSourceActor(caster,focused?rule.focusHeal:rule.heal);
   return landed;
