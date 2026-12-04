@@ -3,6 +3,9 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
 (async()=>{const b=await chromium.launch({headless:true,...(process.env.BBTK_BROWSER?{executablePath:process.env.BBTK_BROWSER}:{})});try{
  const p=await b.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true}),errors=[];p.on('pageerror',e=>errors.push(e.message));
  await p.goto(pathToFileURL(path.resolve('dist/index.html')).href);await p.waitForFunction(()=>document.body.dataset.ready==='true'&&!document.querySelector('#characterDialog')?.open);
+ assert.deepEqual(await p.evaluate(()=>[world.bagEquipment()?.id,world.itemCount(1994),world.bagCapacityState().capacity,world.storyState().starterBagGranted]),[1994,0,10,true]);
+ await p.reload();await p.waitForFunction(()=>document.body.dataset.ready==='true'&&!document.querySelector('#characterDialog')?.open);
+ assert.deepEqual(await p.evaluate(()=>[world.bagEquipment()?.id,world.itemCount(1994),world.itemCount(2274)]),[1994,0,3]);
  await p.evaluate(async()=>{
   const npc=world.npcs.find(n=>n.name==='Mark'||n.id==='mark');if(!npc)throw Error('Source Mark missing');
   await D.world.around(npc.x,npc.y,npc.z);

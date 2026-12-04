@@ -24,6 +24,21 @@
   const used=[...ids].filter(id=>Number.isSafeInteger(id)&&id>0&&this.isInventoryGridItem(id)&&this.itemCount(id)>0).length;
   return {capacity,used,free:Math.max(0,capacity-used),overflow:Math.max(0,used-capacity)};
  };
+ // Called only by the trusted new-character startup, not by save migration.
+ W.prototype.grantStarterBag=function(){
+  this.bagEquipment();
+  const s=this.storyState(),bag=this.data.itemCatalog?.[1994];
+  if(!this.data.content||bag?.kind!=='bag'||s.bagInitialized||s.equippedBag||s.starterBagGranted)return false;
+  s.equippedBag=1994;s.bagCapacity=bagTiers[1994];s.bagEquipmentVersion=1;s.starterBagGranted=true;
+  return true;
+ };
+ W.prototype.isRikandoBag=function(id){return !!this.data.content&&!!this.data.sourceNpcRewards?.rikandoIds?.includes(Number(id))&&this.data.itemCatalog?.[id]?.kind==='bag';};
+ W.prototype.rikandoBagPurchased=function(id){return this.isRikandoBag(id)&&this.storyState().bagPurchases?.[Number(id)]===true;};
+ W.prototype.recordRikandoBagPurchase=function(id){
+  if(!this.isRikandoBag(id)||this.rikandoBagPurchased(id))throw Error('Túi này chỉ được mua một lần trên mỗi nhân vật.');
+  const s=this.storyState();if(!s.bagPurchases||typeof s.bagPurchases!=='object'||Array.isArray(s.bagPurchases))s.bagPurchases={};
+  s.bagPurchases[Number(id)]=true;
+ };
  W.prototype.equipBag=function(id){
   id=Number(id);this.bagEquipment();const item=this.data.itemCatalog?.[id],s=this.storyState();
   if(this.gymBattle||this.travelState?.()||this.travelling){this.message('Kết thúc chiến đấu hoặc di chuyển đặc biệt trước khi thay túi.');return false;}

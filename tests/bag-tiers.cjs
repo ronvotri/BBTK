@@ -9,7 +9,7 @@ function fixture(saved){
  const itemCatalog={2147:{id:2147,kind:'ball',name:'Pokeball'},2120:{id:2120,kind:'rope'},13156:{id:13156,kind:'evolution'},2274:{id:2274,kind:'potion'}};
  for(const [id,capacity] of Object.entries(sourceCommon))itemCatalog[id]={id:+id,kind:'bag',name:'Bag '+id,capacity};
  for(const [id,b] of Object.entries(raw.bags))itemCatalog[id]={id:+id,kind:'bag',name:'Bag '+id,capacity:b.capacity};
- return new World({tiles,start:[7,7,7],content:{peace:[]},itemCatalog,services:{shop:{buy:{1994:40,1997:200,1999:1000,2003:5000,2147:5},sell:{}}},species:[{key:'pikachu',id:25,name:'Pikachu',atk:55,def:40,hp:35,moves:[]}],spawns:[],npcs:[{id:'mark',name:'Mark',role:'shop',x:8,y:7,z:7}]},saved);
+ return new World({tiles,start:[7,7,7],content:{peace:[]},sourceNpcRewards:raw,itemCatalog,services:{shop:{buy:{1994:40,1997:200,1999:1000,2003:5000,2147:5},sell:{}}},species:[{key:'pikachu',id:25,name:'Pikachu',atk:55,def:40,hp:35,moves:[]}],spawns:[],npcs:[{id:'mark',name:'Mark',role:'shop',x:8,y:7,z:7}]},saved);
 }
 let w=fixture();assert.equal(w.bagCapacityState().capacity,10);assert.equal(w.bagEquipment(),null);assert.equal(w.itemCount(1994),0);
 assert.equal(Object.values(w.data.itemCatalog).filter(i=>i.kind==='bag').length,27);
@@ -31,4 +31,7 @@ assert(w.shopTrade('buy',1994,1));assert.equal(w.coins,9960);assert.equal(w.item
 w=fixture(w.save());assert.equal(w.shopPrice('buy',1994),null);assert.equal(w.itemCount(1994),1);
 w.addItem(13504);w.coins=0;assert(!w.shopTrade('buy',1997,1));assert(!w.markBagPurchased(1997));w.coins=1000;assert(w.shopTrade('buy',1997,1));assert.equal(w.shopPrice('buy',1997),null);
 const other=fixture();other.coins=100;assert.equal(other.shopPrice('buy',1994),40);assert(other.shopTrade('buy',1994,1));assert(other.shopTrade('buy',2147,2));
+const fresh=fixture();assert(fresh.grantStarterBag());assert.equal(fresh.bagEquipment().id,1994);assert.equal(fresh.itemCount(1994),0);assert(!fresh.grantStarterBag());assert(fresh.initializeBag());assert.equal(fresh.itemCount(2274),3);assert.equal(fixture(fresh.save()).bagEquipment().id,1994);
+const imported=fixture({version:1,story:{bagInitialized:true,inventory:{},storage:{}}});assert(!imported.grantStarterBag());assert.equal(imported.bagEquipment(),null);
+const ledger=fixture();assert(ledger.isRikandoBag(13103));assert(ledger.isRikandoBag(12898));assert(!ledger.isRikandoBag(13106));ledger.recordRikandoBagPurchase(13103);assert(ledger.rikandoBagPurchased(13103));assert.throws(()=>ledger.recordRikandoBagPurchase(13103));assert(!fixture().rikandoBagPurchased(13103));assert(fixture(ledger.save()).rikandoBagPurchased(13103));
 console.log('PASS seven display tiers,27 source designs retained,legacy overflow/reload,one-time Mark purchases and character isolation; no hard capacity claim.');

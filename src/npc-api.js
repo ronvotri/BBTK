@@ -59,7 +59,16 @@
    doMakePokeBall:(_,name,stats,sex)=>give(name,stats,sex),doRemoveItem:remove,isDropableItem:uid=>!locked(resolve(uid))&&attributes(uid).unique==null,isUniqueItem:uid=>attributes(uid).unique!=null,isLockItem:uid=>locked(resolve(uid)),
    doPlayerAddItemEx:(_,uid)=>{const it=item(uid),a=it.attributes||{};if(a.pkname)return give(a.pkname,a);if(a.item_id){const packages=world.storyState().packages||(world.storyState().packages={});(packages[it.itemid]||(packages[it.itemid]=[])).push({itemId:Number(a.item_id)});}if(it.itemid===2331){const s=world.storyState();s.proBoxes=s.proBoxes||[];s.proBoxes.push(session.npc.script==='bill.lua'&&a.type==='leaf'?'grass':a.type||'normal');}functions.doPlayerAddItem(1,it.itemid,1);return true;},
    doPlayerRemoveItem:(_,id,n=1)=>{if(!Number.isSafeInteger(Number(n))||Number(n)<1||world.itemCount(id)<Number(n))throw Error('Không đủ vật phẩm.');return world.removeItem(id,Number(n));},
-   doPlayerAddItem:(_,id,n=1)=>{if(!Number.isSafeInteger(Number(n))||Number(n)<1||world.itemCount(id)+Number(n)>(Number(id)===2147?9999:999999))throw Error('Túi đã đạt giới hạn.');const result=world.addItem(Number(id),Number(n));session.lastItemGrant={id:Number(id),count:Number(n)};return result;},
+   doPlayerAddItem:(_,id,n=1)=>{
+    if(!Number.isSafeInteger(Number(n))||Number(n)<1||world.itemCount(id)+Number(n)>(Number(id)===2147?9999:999999))throw Error('Túi đã đạt giới hạn.');
+    // The original Rikando Lua charges diamonds before granting a bag. This
+    // ledger is part of Session.say's story snapshot, so any failure rolls back both.
+    if(session.npc.script==='rikando.lua'){
+     if(Number(n)!==1||!world.isRikandoBag(id))throw Error('Giao dịch túi không hợp lệ.');
+     world.recordRikandoBagPurchase(id);
+    }
+    const result=world.addItem(Number(id),Number(n));session.lastItemGrant={id:Number(id),count:Number(n)};return result;
+   },
    doPlayerRemoveMoney:(_,raw)=>{const amount=Math.round(Number(raw)/100);if(!Number.isSafeInteger(amount)||amount<0||world.coins<amount)throw Error('Không đủ tiền.');world.coins-=amount;return true;},
    doPlayerAddMoney:(_,raw)=>{const n=Math.round(Number(raw)/100);if(!Number.isFinite(n)||n<0||world.coins+n>999999)throw Error('Ví đã đạt giới hạn hoặc tiền thưởng không hợp lệ.');world.coins+=n;return true;},
    doSetCreatureOutfit:(id,outfit,duration)=>{if(id===2){const npc=world.npcs.find(n=>n.id===session.npc.id);if(!world.setNpcOutfit(npc,Number(outfit?.lookType),Number(duration)))throw Error('Tư thế NPC chưa có dữ liệu gốc.');return true;}if(id!==1)return true;if(Number(duration)>0)world.previewOutfit={id:Number(outfit?.lookType)||159,until:Date.now()+Number(duration)};else world.storyState().outfit=Number(outfit?.lookType)||null;return true;},getCreatureOutfit:()=>({lookType:world.trainerOutfit()||159}),
