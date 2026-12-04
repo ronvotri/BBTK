@@ -57,7 +57,7 @@ function portrait(species){
 }
 // Hit regions are read-only geometry from the same last-drawn frame, not
 // logical destination tiles. Never change sprite scale or collision geometry.
-let renderedWildHits=[],renderedWildWorld=null;
+let renderedWildHits=[],renderedWildActors=new Set(),renderedWildWorld=null;
 function rememberWildHit(actor,species,id,x,y,nameY,label){
  if(!id.startsWith('wild:')||actor.z!==world.player.z)return;
  const g=creatureSizeGeometry(actor,species,id);
@@ -66,12 +66,13 @@ function rememberWildHit(actor,species,id,x,y,nameY,label){
  ctx.font='9px "Segoe UI"';const nameWidth=Math.max(32,Math.min(120,ctx.measureText(actor.fainted?'Đã xỉu':label).width+14));
  const body={left:cx-w/2,right:cx+w/2,top:bottom-h,bottom},name={left:cx-nameWidth/2,right:cx+nameWidth/2,top:nameY-9,bottom:nameY+6};
  if(body.right<0||body.left>width/zoom||body.bottom<0||body.top>height/zoom)return;
- renderedWildHits.push({actor,body,name,cx,cy:y+16});
+ renderedWildHits.push({actor,body,name,cx,cy:y+16});renderedWildActors.add(actor);
 }
+function canPickWild(w){return !!(w&&w.z===world.player.z&&world.wild.includes(w)&&(w.alive||world.isCatchable(w))&&world.distance(world.player,w)<=12&&!world.safe(w));}
 function pickRenderedWild(px,py,padding=0){
  if(renderedWildWorld!==world)return null;
  const contains=(r,n=0)=>px>=r.left-n&&px<=r.right+n&&py>=r.top-n&&py<=r.bottom+n;
- const hits=renderedWildHits.filter(h=>h.actor.z===world.player.z&&world.wild.includes(h.actor)&&(h.actor.alive||world.isCatchable(h.actor))&&world.distance(world.player,h.actor)<=12&&!world.safe(h.actor)).map((h,i)=>({h,i,rank:contains(h.body)?0:contains(h.name)?1:padding&&contains(h.body,padding)?2:99,distance:Math.hypot(px-h.cx,py-h.cy)})).filter(x=>x.rank<99);
+ const hits=renderedWildHits.filter(h=>canPickWild(h.actor)).map((h,i)=>({h,i,rank:contains(h.body)?0:contains(h.name)?1:padding&&contains(h.body,padding)?2:99,distance:Math.hypot(px-h.cx,py-h.cy)})).filter(x=>x.rank<99);
  hits.sort((a,b)=>a.rank-b.rank||a.distance-b.distance||b.i-a.i);
  return hits[0]?.h.actor||null;
 }
@@ -107,11 +108,23 @@ function drawCreature(position,species,label,hp,color,selected=false,id='player'
 }
 function resize(){const r=canvas.getBoundingClientRect();width=canvas.width=Math.floor(r.width);height=canvas.height=Math.floor(r.height);zoom=(matchMedia('(pointer:coarse)').matches||width<=900)?(width<520||innerHeight<520?1.25:1.5):2;centerX=width/zoom/2-16;centerY=height/zoom/2-35;ctx.imageSmoothingEnabled=false;}
 function farmViewportContains(actor){if(!width||!height)return true;const center=viewPlayer.z===world.player.z&&world.distance(viewPlayer,world.player)<=1?viewPlayer:world.player;const x=(actor.x-center.x)*32+centerX,y=(actor.y-center.y)*32+centerY;return x>=0&&y>=0&&x+32<=width/zoom&&y+32<=height/zoom;}
+// Manual candidate acquisition must work immediately after a spawn, a
+// character import or a viewport change, before a new render has completed.
+// Prefer the real drawn body when available; an intersecting current tile
+// supplies a bounded fallback. Direct sprite taps still use last-drawn hits.
+function manualViewportContains(actor){
+ if(actor.z!==world.player.z)return false;
+ if(renderedWildWorld===world&&renderedWildActors.has(actor))return true;
+ if(!width||!height)return false;
+ const center=viewPlayer.z===world.player.z&&world.distance(viewPlayer,world.player)<=1?viewPlayer:world.player;
+ const x=(actor.x-center.x)*32+centerX,y=(actor.y-center.y)*32+centerY;
+ return x<width/zoom&&x+32>0&&y<height/zoom&&y+32>0;
+}
 function draw(){
   lightingBegin();
-  renderedWildHits=[];renderedWildWorld=world;
+  renderedWildHits=[];renderedWildActors.clear();renderedWildWorld=world;
   world.farmViewportContains=farmViewportContains;
-  world.manualViewportContains=actor=>renderedWildWorld===world&&renderedWildHits.some(h=>h.actor===actor);
+  world.manualViewportContains=manualViewportContains;
   viewPlayer=motion.sample('player',world.player,world.clock);
   // One shared pixel phase for the whole world, including animated water and
   // overhanging sprites. Do not accumulate independent fractional camera offsets.
@@ -155,6 +168,7 @@ function makeSkills(){
 }
 let skillSignature='',teamSignature='';
 function renderUI(){
+  world.manualViewportContains=manualViewportContains;
   const member=world.team[world.active],species=world.form(),sig=species.key+':'+member.level+':'+world.summoned;
   if(sig!==skillSignature){skillSignature=sig;makeSkills();}
   for(let i=0;i<BBTKCore.ACTIVE_SLOTS;i++){const cd=$('cd'+i);if(cd){const left=world.cooldownLeft(i);cd.hidden=left<=0;cd.style.display=left>0?'flex':'none';cd.textContent=Math.ceil(left/1000);cd.parentElement.classList.toggle('pending',world.pendingCast?.index===world.activeMoves()[i]?.index);}}
@@ -232,35 +246,49 @@ document.addEventListener('keydown',e=>{
   handleGameKeyboard(e);
 });
 window.addEventListener('blur',()=>keys.clear());window.addEventListener('beforeunload',()=>save());window.addEventListener('resize',resize);
-function handleMapTap(clientX,clientY,touch=false){
+function handleMapTap(clientX,clientY,touch=false,pressedActor=null){
   if(paused)return;cancelServiceNavigation();
   const r=canvas.getBoundingClientRect(),px=(clientX-r.left)*canvas.width/r.width/zoom,py=(clientY-r.top)*canvas.height/r.height/zoom;
   const x=Math.floor((px-centerX)/32+viewPlayer.x),y=Math.floor((py-centerY)/32+viewPlayer.y);
   const exact=pickRenderedWild(px,py),near=()=>pickRenderedWild(px,py,touch?9:4);
-  const selectWild=target=>{if(!target)return false;if(world.selectTarget(target.id)){world.path=[];pendingTalk=null;pendingPc=null;pendingDepot=null;pendingMapAction=null;renderUI();return true;}return false;};
+  const selectWild=target=>{if(!canPickWild(target))return false;if(world.selectTarget(target.id)){world.path=[];pendingTalk=null;pendingPc=null;pendingDepot=null;pendingMapAction=null;renderUI();return true;}return false;};
   if(otherArmed){executeOther(x,y);disarmOtherOrder();save();renderUI();return;}
   if(world.placingFurniture){world.placeFurniture(world.placingFurniture,{x,y,z:world.player.z});save();renderUI();return;}
   if(world.ropeArmed){world.ropeArmed=false;world.useRope({x,y,z:world.player.z});renderUI();return;}
   if(world.fishingRod){world.fishAt(x,y);save();renderUI();return;}
-  if(armedBallSlot!==null){const at=w=>w.x===x&&w.y===y&&w.z===world.player.z,target=exact||world.wild.find(w=>at(w)&&world.isCatchable(w))||world.wild.find(w=>at(w)&&w.alive)||near();throwArmedBall(target||null);return;}
+  if(armedBallSlot!==null){const at=w=>canPickWild(w)&&w.x===x&&w.y===y,target=exact||world.wild.find(w=>at(w)&&world.isCatchable(w))||world.wild.find(w=>at(w)&&w.alive)||near();throwArmedBall(target||null);return;}
+  if(pressedActor){selectWild(pressedActor);return;}
   if(exact&&selectWild(exact))return;
   const action=world.mapActionAt(x,y);if(action&&action.binding.value!=='computer.lua'){navigateMapAction(action);return;}
   if(world.useStairAt(x,y)){return;}
   if(world.summoned&&x===world.pet.x&&y===world.pet.y){openPokemonInfo();return;}
   pendingTalk=null;pendingPc=null;pendingDepot=null;const depot=world.depotAt(x,y,world.player.z);if(depot){navigateDepot(depot);return;}const pc=world.pcAt(x,y,world.player.z);if(pc){navigatePC(pc);return;}const npc=world.npcs.find(n=>n.x===x&&n.y===y&&n.z===world.player.z);if(npc){navigateNpc(npc.id);return;}
-  const target=world.wild.find(w=>(w.alive||world.isCatchable(w))&&w.x===x&&w.y===y&&w.z===world.player.z);
+  const target=world.wild.find(w=>w.x===x&&w.y===y&&canPickWild(w));
   if(selectWild(target||near()))return;
   world.path=world.findPath(x,y);if(!world.path.length)world.message('Không tìm được lối đi tới ô đó.');renderUI();
 }
 // Secondary touches (while the joystick finger is down) often never emit a
 // native click. Commit a short canvas tap on pointerup and suppress its ghost.
 const mapTouchStarts=new Map();let lastMapTouch=null;
-canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!paused)mapTouchStarts.set(e.pointerId,{x:e.clientX,y:e.clientY,at:performance.now()});});
-canvas.addEventListener('pointercancel',e=>mapTouchStarts.delete(e.pointerId));
+function mapTapMode(){return otherArmed?'other':world.placingFurniture?'furniture:'+world.placingFurniture:world.ropeArmed?'rope':world.fishingRod?'fish:'+world.fishingRod:armedBallSlot!==null?'ball:'+armedBallSlot:'select';}
+canvas.addEventListener('pointerdown',e=>{
+ if(e.pointerType!=='touch'||paused)return;
+ const mode=mapTapMode(),r=canvas.getBoundingClientRect();
+ const px=(e.clientX-r.left)*canvas.width/r.width/zoom,py=(e.clientY-r.top)*canvas.height/r.height/zoom;
+ // The actor may walk to another tile between finger-down and finger-up.
+ // Freeze a precise selection only, never a speculative padded hit or a ball throw.
+ const actor=mode==='select'?pickRenderedWild(px,py):null;
+ mapTouchStarts.set(e.pointerId,{x:e.clientX,y:e.clientY,at:performance.now(),world,floor:world.player.z,mode,actor,dragged:false});
+});
+canvas.addEventListener('pointermove',e=>{const s=mapTouchStarts.get(e.pointerId);if(s&&Math.hypot(e.clientX-s.x,e.clientY-s.y)>12)s.dragged=true;});
+for(const event of ['pointercancel','lostpointercapture'])canvas.addEventListener(event,e=>mapTouchStarts.delete(e.pointerId));
+window.addEventListener('blur',()=>mapTouchStarts.clear());
 canvas.addEventListener('pointerup',e=>{
- const start=mapTouchStarts.get(e.pointerId);mapTouchStarts.delete(e.pointerId);if(!start||paused)return;
- if(performance.now()-start.at>700||Math.hypot(e.clientX-start.x,e.clientY-start.y)>12)return;
- e.preventDefault();lastMapTouch={x:e.clientX,y:e.clientY,at:performance.now()};handleMapTap(e.clientX,e.clientY,true);
+ const start=mapTouchStarts.get(e.pointerId);mapTouchStarts.delete(e.pointerId);if(!start)return;
+ // Suppress the synthetic click even when a drag or outdated tap is rejected.
+ e.preventDefault();lastMapTouch={x:e.clientX,y:e.clientY,at:performance.now()};
+ if(paused||start.world!==world||start.floor!==world.player.z||start.mode!==mapTapMode()||start.dragged||performance.now()-start.at>700||Math.hypot(e.clientX-start.x,e.clientY-start.y)>12)return;
+ handleMapTap(e.clientX,e.clientY,true,start.actor);
 });
 canvas.addEventListener('click',e=>{
  const touch=e.pointerType==='touch'||e.sourceCapabilities?.firesTouchEvents;

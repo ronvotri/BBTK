@@ -15,7 +15,10 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
   }
   const pair=points.map(a=>[a,points.find(b=>b.y===a.y&&b.x===a.x+1)]).find(p=>p[1]&&p[0].y<=world.player.y);
   if(!pair)throw Error('No legal adjacent target fixture');
-  window.__targetPair=pair;window.__targetActor=world.spawnLocal('rattata',10,pair[0],{peaceful:true});world.cancelTarget();draw();renderUI();
+  window.__targetPair=pair;draw();window.__targetActor=world.spawnLocal('rattata',10,pair[0],{peaceful:true});world.cancelTarget();renderUI();
+  // No intervening draw: HUD must use the current visible tile rather than stale sprite cache.
+  if(renderedWildActors.has(__targetActor)||$('cycleTarget').hidden||!world.manualTargets().includes(__targetActor))throw Error('Newly spawned visible actor unavailable before next frame');
+  draw();
  });
  assert(await p.locator('#cycleTarget').isVisible(),'one visible enemy must expose selector');
  await p.locator('#cycleTarget').tap();assert(await p.evaluate(()=>world.target===__targetActor));
@@ -38,6 +41,24 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[joystick]});
  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
  assert(await p.evaluate(()=>world.target===__targetActor),'Second-finger canvas tap while joystick held');
+ // A short tap on a moving creature locks the actor seen at finger-down,
+ // not the ground left behind. No world tick runs in this fixture.
+ await p.evaluate(()=>{world.cancelTarget();Object.assign(__targetActor,__targetPair[0]);motion.clear();draw();renderUI();});
+ const press=await p.evaluate(()=>{const h=renderedWildHits.find(h=>h.actor===__targetActor),r=canvas.getBoundingClientRect();return{x:r.left+h.cx*zoom*r.width/canvas.width,y:r.top+(h.body.top+h.body.bottom)/2*zoom*r.height/canvas.height};});
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{id:3,...press}]});
+ await p.evaluate(()=>{Object.assign(__targetActor,__targetPair[1]);motion.entries.delete('wild:'+__targetActor.id);draw();});
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ assert(await p.evaluate(()=>world.target===__targetActor),'Actor moved between pointerdown and pointerup');
+ // A finger that drags away and back is not a tap, even if it ends at
+ // the original point. Neither the pointerup nor its ghost may select.
+ await p.evaluate(()=>{world.cancelTarget();Object.assign(__targetActor,__targetPair[0]);motion.clear();draw();renderUI();});
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{id:4,...press}]});
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{id:4,x:press.x+24,y:press.y}]});
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{id:4,...press}]});
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ assert(await p.evaluate(()=>world.target===null),'Drag-return must not trigger selection');
+ await p.touchscreen.tap(press.x,press.y);
+ assert(await p.evaluate(()=>world.target===__targetActor),'A fresh touch after drag remains responsive');
  const retention=await p.evaluate(()=>{
   const a=__targetActor,old={...a},oldSight=world.lineOfSight,oldView=world.farmViewportContains;
   world.nextBasic=world.nextPetStep=Infinity;world.pendingCast=null;
@@ -51,5 +72,5 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
  await p.setViewportSize({width:844,height:390});await p.evaluate(()=>{draw();renderUI();});assert(await p.locator('#cycleTarget').isVisible());
  await p.keyboard.press('Tab');assert(await p.evaluate(()=>world.target===__targetActor),'Keyboard still selects singleton');
  await p.screenshot({path:'test-results/target-usability-landscape.png'});assert.deepEqual(errors,[]);
- console.log(JSON.stringify({singleTargetButton:true,interpolatedSpriteTap:true,joystickSecondaryTouch:true,temporaryOcclusionRetention:true,floorRelease:true,keyboard:true,physicalPhone:false,fixture:'Source map approach; isolated actor motion/input'}));
+ console.log(JSON.stringify({singleTargetButton:true,spawnBeforeNextDraw:true,interpolatedSpriteTap:true,joystickSecondaryTouch:true,actorMovedDuringTap:true,dragReturnRejected:true,temporaryOcclusionRetention:true,floorRelease:true,keyboard:true,physicalPhone:false,fixture:'Source map approach; isolated actor motion/input'}));
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
