@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "scope": "Original client items: display/reference only, not new gameplay rewards or functionality. No private character data.",
+  "source": {
+    "data/items/items.xml": "0fb12eacc2e05392abbda51b76e3de048465855ca839c89cfec9270b8b2916e4",
+    "data/items/items.otb": "3758c25cb1519ece91e7c60337c48e5673e84f697a492f26eb04e752f6a91459",
+    "OTClient/data/things/854/tibia.dat": "0126481ad8e7365e5810e7d5aba6f3b02145d9c2ef1849cedcab1527eec71e4e",
+    "OTClient/data/things/854/tibia.spr": "302b69d0e28c1dcc9a4220943092f8694cca345eadc8c9f15f35744065c72064"
+  },
+  "sourceUnchanged": true,
+  "payload": {
+    "file": "items.json",
+    "bytes": 32174,
+    "sha256": "3a1b6ba9b32cb109d9097a2df09315ca452a4495da8f343cd73f72dc7d13895c"
+  },
+  "preview": "preview.png",
+  "count": 15
+}

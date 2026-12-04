@@ -11,7 +11,10 @@ paths=['data/items/items.xml','data/items/items.otb','OTClient/data/things/854/t
 raw={p:(G/p).read_bytes() for p in paths}
 reader=R/'tools/export-world.py';ns={'__file__':str(reader),'__name__':'legacy_item_reader'}
 sys.argv=[str(reader),str(G)];exec(compile(reader.read_text(encoding='utf-8').split('\nconstants=')[0],str(reader),'exec'),ns)
-items={int(i.get('id')):i for i in ET.fromstring(raw[paths[0]]) if i.get('id')}
+items={}
+for item in ET.fromstring(raw[paths[0]]):
+    first=int(item.get('id',item.get('fromid','0')));last=int(item.get('toid',str(first)))
+    for sid in range(first,last+1):items[sid]=item
 font=json.loads((R/'assets/legacy-font-map.json').read_text(encoding='utf-8'))
 names={1987:'Túi cũ',1988:'Hộp chiêu thức cũ',2376:'Pokédex cũ',2525:'Khung Pokémon cũ',2529:'Ô trang bị trống (client cũ)',2550:'Lệnh Pokémon cũ',13093:'Hộp huy hiệu cũ',13094:'Pokédex cũ',13095:'Bản đồ Kanto cũ',13097:'Sách tiến hóa',13099:'Auto Loot cũ',13508:'Huy hiệu City1 — chưa nhận',13509:'Huy hiệu City2 — chưa nhận',13510:'Huy hiệu City3 — chưa nhận',13511:'Huy hiệu City4 — chưa nhận'}
 rows={};preview=Image.new('RGBA',(5*144,3*100),'#eef4f0');draw=ImageDraw.Draw(preview)
