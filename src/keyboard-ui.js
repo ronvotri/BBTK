@@ -71,8 +71,8 @@ document.addEventListener('keydown',e=>{
 const syncBeforeKeybinds=syncOverlayPause;syncOverlayPause=function(){syncBeforeKeybinds();if(keybindDialog.open)paused=true;if(paused){pressedKeyMoves.clear();keys.clear();}};
 const settings=document.querySelector('[data-panel="settings"]'),keyHeading=document.createElement('h3'),keyButton=document.createElement('button');keyHeading.textContent='BÀN PHÍM';keyButton.id='keybindButton';keyButton.textContent='Cài đặt phím';keyButton.onclick=openKeybinds;const anchor=settings.querySelector('h3');anchor.before(keyHeading,keyButton);
 function renderKeyboardHints(){
- const bindings=gameKeyBindings(),hint=(b,id)=>{if(!b)return;b.setAttribute('aria-keyshortcuts',keyLabel(bindings[id]));let k=b.querySelector('.keyHint');if(!k){k=document.createElement('kbd');k.className='keyHint';k.setAttribute('aria-hidden','true');b.append(k);}k.textContent=keyLabel(bindings[id]);};
+ const bindings=gameKeyBindings(),hint=(b,id)=>{if(!b)return;b.setAttribute('aria-keyshortcuts',keyLabel(bindings[id]));b.dataset.keyHint=keyLabel(bindings[id]);};
  [...$('skills').children].forEach((b,i)=>{const key=b.querySelector('.key');if(key)key.textContent=keyLabel(bindings['skill'+i]);});quickButtons.forEach((b,i)=>hint(b,'item'+i));hint($('otherButton'),'other');hint($('flyUp'),'flyUp');hint($('flyDown'),'flyDown');hint($('travelLand'),'travelLand');
- for(const b of $('contextActions').children){b.querySelector('.keyHint')?.remove();b.removeAttribute('aria-keyshortcuts');}visibleContextButtons().slice(0,3).forEach((b,i)=>hint(b,'context'+i));
+ for(const b of $('contextActions').children){delete b.dataset.keyHint;b.removeAttribute('aria-keyshortcuts');}visibleContextButtons().slice(0,3).forEach((b,i)=>hint(b,'context'+i));
 }
 const hudBeforeKeyboard=renderCompactHUD;renderCompactHUD=function(){hudBeforeKeyboard();renderKeyboardHints();};
