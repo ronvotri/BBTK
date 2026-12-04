@@ -1,5 +1,10 @@
 # BBTK web — checkpoint 0.1.35
 
+## Latest owner corrections —2026-12-04 (validation in progress)
+
+Use SOURCE-SIZE-KEYS-036.md for final decisions: original native sprite pixel sizes,90–110% individuals,3x Fly, no flight/KO shadows, player marker on every map floor, configurable F-key/item/context controls and private-save-only GM. Earlier metre-based rendering/x2/±15%/altitude-shadow notes are superseded. QUEST-SOURCE-RECHECK-036.md records the fresh415-file/1146-inventory/7-mission crosswalk and11 focused quest-browser PASS results. CLOUD-PARALLEL-036.md isolates concurrent Cloud work. Local/full CI and actual-host publication are pending for this batch; do not call it live yet. Main stays unmerged0.1.35.
+
+
 ## Owner physique, speed, skill and mobile UI batch —2026-12-04
 
 Owner-directed batch completed: canonical151 dimensions/Speed against a1.7m trainer; persistent0.85–1.15 size/HP/speed tradeoff;375ms walking; Dragonite Hyper Beam active/Sky Storm passive/Twister unchanged; sleep-inducing moves slot6, Snorlax Rest6/Sleep Talk passive; contact-only Lick/Bite/Crunch. Mounted HUD exposes only traversal actions. Depot landscape and mobile Pokedex are redesigned; owned/Dex skill rows open details. Player ground shadow and per-profile native outfit/color previews are included. Bicycle body size is independent of the companion; wild Selfdestruction retains original health costs regardless of defensive size. Save1/source collision/KO-first capture and inventory ownership remain. See POKEMON-PHYSIQUE-036.md and generated/pokemon-physique-validation-036.json.

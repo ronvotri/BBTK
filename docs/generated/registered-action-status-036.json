@@ -156,7 +156,7 @@
         "tests/content.cjs",
         "tests/travel-guards-browser.cjs"
       ],
-      "limits": "Source looks/ownership and exact PvP0/1 entry gate; owner250ms walk and explicit travel controls."
+      "limits": "Source looks/ownership and exact PvP0/1 entry gate; owner375ms walk and explicit travel controls."
     },
     {
       "path": "data/actions/scripts/item/evolution.lua",

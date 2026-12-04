@@ -48,3 +48,5 @@ These are optional references for BBTK's existing JavaScript and Lua implementat
 | [Level Design](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/93d39af1870675611f2542b4aa417cd42b2314a0/skills/disciplines/level-design/SKILL.md) | Check map gates, return routes and progression that could leave a player stuck. |
 
 Owner follow-up: [Venom location confirmation, full-Gym outfit132 and other provisional quest leads](OWNER-QUEST-RESTORATION-036.md). This supersedes earlier runtime missing-Venom/locked132 statements; original source inventories remain historical evidence.
+
+Latest read-only source recheck: [415 archived hashes,1146-file inventory,7 mission crosswalk and current source gaps](QUEST-SOURCE-RECHECK-036.md). Canonical quest stages remain unchanged by the current sprite/keyboard/GM batch.

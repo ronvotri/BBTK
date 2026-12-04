@@ -13,7 +13,7 @@
 - Default trainer walks without a mount; use the original default trainer art rather than outfit 128 (Arcanine rider).
 - Upper floors show loaded lower floors with a light gray tint; avoid restoring a solid black backdrop outside the current room.
 - Keep six translucent circular quick-item slots separate from six combat skills; use the same real bag counts and persist assignments in save v1.
-- Living and fainted Pokémon share the same ground shadow. Preserve integer output tile pixels and snapped camera projection on mobile.
+- Owner correction2026-12-04: living Pokemon have ground shadows; fainted Pokemon have none. Keep the selected pale-red target ring for manual capture. Preserve integer output tile pixels and snapped camera projection on mobile.
 - Minimap opens the local full terrain map. Fullscreen is an explicit Settings action; never force it at startup or reload mid-combat for updates.
 - Bag, party and owned-Pokémon information are independent windows. Keep compact icon shortcuts and icon-only square skills; do not restore the permanent four-action button block.
 - Capture UI requires an assigned ball slot and an explicit manual tap on a fainted Pokémon or the Throw button (selected KO first, otherwise nearest visible eligible KO). Never auto-throw. One ball type is active at a time; repeated manual throws keep it active until empty/cancelled or a different mode is selected. Preserve original success/failure animations and reject living targets without consuming balls or starting combat.
@@ -79,3 +79,7 @@
 - Owner update2026-12-04: Lick/Bite/Crunch need adjacent contact. Sleep-inducing moves occupy active slot6 with other moves shifted forward; Snorlax Rest is slot6/Sleep Talk passive. Depot removes instructional paragraphs and keeps useful grid height in landscape. Pokedex has independent scrolling landscape panes and portrait list/detail navigation.
 
 - Owner update2026-12-04: player has a ground shadow. Startup character cards preview each profile's own saved native outfit and mask colors, without mutating any character or granting wardrobe ownership.
+
+- Owner correction2026-12-04: use original native DAT/SPR Pokemon pixel dimensions as the world-art reference, scaled only by individual0.85–1.15. This supersedes Dex-metre rendering, doubling and coiled-body estimates. Preserve actual Dex numbers for information and all size/stat/save values. Fly travels3x the Pokemon's normal movement; latest owner correction hides flight shadows completely. Full-map player marker shows actual XY on every viewed floor without revealing unexplored terrain.
+
+- Latest owner range correction2026-12-04: sizeScale is0.90–1.10, with corresponding ±10% HP/speed. Generate900..1100/1000; clamp valid legacy0.85–1.15 individuals to the new boundaries without rerolling. This supersedes earlier ±15% entries.

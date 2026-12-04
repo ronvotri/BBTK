@@ -9,7 +9,7 @@ The owner requested consecutive completion work rather than ending after each sm
 | Group | Current evidence / result |
 | --- | --- |
 | Original art inventory | All61977 SPR slots archived losslessly in61 PNG atlases; complete DAT indices:10171 items,1078 looks,203 magic effects,37 distance projectiles. Raw reference is excluded from Web. |
-| Move bindings | Current audit265/265 mapped, projectilePending0/helperPending0;208/212 active names in that inventory, plus three separately archived external active adapters and the custom Transform adapter. These are different denominators, not a percentage of all gameplay or exact server equivalence. |
+| Move bindings | Current audit265/265 mapped, projectilePending0/helperPending0;206/210 active names under the current owner slot rules in that inventory, plus three separately archived external active adapters and the custom Transform adapter. These are different denominators, not a percentage of all gameplay or exact server equivalence. |
 | Art in gameplay | Original native effect/projectile/outfit adapters, action-local timing, source look changes, collisions, one balanced multi-hit budget and one KO reward. See existing source-parity, healing/sleep, support, beam, area and restoration tests. |
 | Furniture/NPC movement | Real aquarium13-frame cycle; placed native SID→CID lookup repaired.278 runtime item entries decode/draw, source-configured NPC walking/idle rules and cache bounds retained. |
 | Registered action source |210 bindings/53 exact Lua scripts,27 nested, no missing registrations. Runtime adapters and source exceptions are listed in registered-action-status-036.json. Source availability alone is not complete action parity. |
@@ -25,8 +25,8 @@ The owner requested consecutive completion work rather than ending after each sm
 
 | Remaining item | Why it is not silently marked complete |
 | --- | --- |
-| Venom UID55003 / UID1000 placement | Absent in the complete supplied OTBM. UID1000's script also lacks a complete Pokémon reward definition. Existing source logic/evidence remains; no replacement coordinate/reward invented. |
-|18 clan-named +6 other wardrobe pairs | Original XML storage gates exist but no direct numeric unlock writers found in the audited Lua/XML roots. Generic storage/admin commands are not a legitimate mission chain. Keep locked. |
+| Venom UID55003 / UID1000 placement | Both UIDs are absent in the original OTBM. Venom now works through the owner-confirmed web binding at1273,964,9; UID1000 remains unplaced and lacks complete Pokemon reward attributes. No Hitmonlee/Hitmonchan prize is invented. |
+|18 clan-named +6 other wardrobe pairs |24 original award writers remain unverified. Outfit132 follows the owner-approved full-current-Gym adapter; the other23 stay locked. Generic storage/admin commands are not a legitimate mission chain. |
 |City2/Coliseum heal table | City2 is now repaired by an exact source NPC/machine/temple alias; see ONLINE-RECOVERY-036.md. Coliseum still has no source town row and is not given a guessed entitlement. |
 |Source engine | C++ lightview/mapview/day-night/condition/Lua-binding source is absent. GLSL/Lua assets do not establish exact engine timing or four-layer shader semantics. No engine behavior is invented and called original. |
 |Audio | Only eight bot/chat alarm OGG files were found; no combat soundtrack/cry collection. Alarms are not substituted for game audio. |

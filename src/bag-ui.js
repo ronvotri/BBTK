@@ -11,11 +11,12 @@ function openItemPicker(slot){
 }
 $('closeItemPicker').onclick=closeItemPicker;$('itemPicker').addEventListener('cancel',e=>{e.preventDefault();closeItemPicker();});
 $('clearQuickItem').onclick=()=>{world.assignQuickItem(pickerSlot,null);save();closeItemPicker();renderBagWidgets();};
+function activateQuickSlot(slot){if(paused)return;const id=world.itemsState().quickSlots[slot];if(!id)openItemPicker(slot);else if(D.itemCatalog[id]?.kind==='ball')armBall(slot);else{world.useQuickItem(slot);save();renderUI();}}
 const quickButtons=[];
 for(let slot=0;slot<BBTKCore.QUICK_SLOTS;slot++){
  const b=document.createElement('button');b.className='quickItem';b.dataset.slot=slot;b.setAttribute('aria-label','Ô vật phẩm '+(slot+1));b.innerHTML='<span class="quickIcon">+</span><small class="quickCount"></small><span class="quickCooldown" hidden></span>';
  let timer=null,held=false;b.addEventListener('pointerdown',()=>{held=false;timer=setTimeout(()=>{held=true;openItemPicker(slot);},550);});for(const event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,()=>clearTimeout(timer));
- b.addEventListener('contextmenu',e=>{e.preventDefault();openItemPicker(slot);});b.onclick=()=>{if(held){held=false;return;}if(paused)return;const id=world.itemsState().quickSlots[slot];if(!id)openItemPicker(slot);else if(D.itemCatalog[id]?.kind==='ball'){armBall(slot);}else{world.useQuickItem(slot);save();renderUI();}};$('quickItems').append(b);quickButtons.push(b);
+ b.addEventListener('contextmenu',e=>{e.preventDefault();openItemPicker(slot);});b.onclick=()=>{if(held){held=false;return;}activateQuickSlot(slot);};$('quickItems').append(b);quickButtons.push(b);
 }
 function renderBagDetail(){
  const item=world.bagEntries().find(i=>i.id===selectedBagItem),box=$('bagDetail');box.replaceChildren();if(!item){box.innerHTML='<div class="bagEmptyDetail"><span>◇</span><p>Chọn một vật phẩm trong túi</p></div>';return;}

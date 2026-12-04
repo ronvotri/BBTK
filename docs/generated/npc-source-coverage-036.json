@@ -365,7 +365,7 @@
         "tests/local-source-036.cjs",
         "tests/restoration-browser.cjs"
       ],
-      "limits": "Original shop ownership/prices and native masks;24 quest-only unlock writers remain unverified/absent and are not granted."
+      "limits": "Original shop ownership/prices and native masks;24 original quest-only unlock writers remain unverified/absent; owner-approved full-Gym adapter grants132 only, while the other23 remain locked."
     },
     {
       "path": "data/npc/scripts/clothes vip.lua",
@@ -380,7 +380,7 @@
         "tests/local-source-036.cjs",
         "tests/restoration-browser.cjs"
       ],
-      "limits": "Original shop ownership/prices and native masks;24 quest-only unlock writers remain unverified/absent and are not granted."
+      "limits": "Original shop ownership/prices and native masks;24 original quest-only unlock writers remain unverified/absent; owner-approved full-Gym adapter grants132 only, while the other23 remain locked."
     },
     {
       "path": "data/npc/scripts/color ball.lua",

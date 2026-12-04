@@ -17,7 +17,7 @@ function closeWorldMap(){$('worldMap').close();questMapPoint=null;document.body.
 async function buildOverview(floor){
  if(mapBitmaps.has(floor))return mapBitmaps.get(floor);
  $('mapStatus').dataset.loading='true';const token=++mapBuildToken,pack=D.world.pack,selected=Object.keys(pack.chunks).filter(k=>Number(k.split(',')[2])===floor);
- if(!selected.length){$('mapStatus').textContent='Tầng này chưa có địa hình.';return null;}
+ if(!selected.length){const base=document.createElement('canvas');base.width=base.height=128;base.worldBounds={x:world.player.x-64,y:world.player.y-64,w:128,h:128};base.backgroundColor='#142334';base.emptyFloor=true;mapBitmaps.set(floor,base);return base;}
  const xs=selected.map(k=>Number(k.split(',')[0])),ys=selected.map(k=>Number(k.split(',')[1]));
  const bounds={x:Math.min(...xs)*32,y:Math.min(...ys)*32,w:(Math.max(...xs)-Math.min(...xs)+1)*32,h:(Math.max(...ys)-Math.min(...ys)+1)*32};
  const base=document.createElement('canvas');base.width=bounds.w;base.height=bounds.h;base.worldBounds=bounds;
@@ -31,7 +31,7 @@ async function buildOverview(floor){
  }
  g.putImageData(data,0,0);base.backgroundColor=floor===7?'rgb('+[...colorCounts.entries()].sort((a,b)=>b[1]-a[1])[0][0]+')':'#142330';mapBitmaps.set(floor,base);while(mapBitmaps.size>2)mapBitmaps.delete(mapBitmaps.keys().next().value);return base;
 }
-function fitOverview(){const base=mapBitmaps.get(Number($('mapFloor').value));if(!base)return;const box=$('mapViewport');mapScale=Math.min(box.clientWidth/base.width,box.clientHeight/base.height)*.94;mapOffsetX=(box.clientWidth-base.width*mapScale)/2;mapOffsetY=(box.clientHeight-base.height*mapScale)/2;paintOverview();}
+function fitOverview(){const base=mapBitmaps.get(Number($('mapFloor').value));if(!base)return;const box=$('mapViewport'),b=base.worldBounds,left=Math.min(b.x,world.player.x-8),top=Math.min(b.y,world.player.y-8),w=Math.max(b.x+base.width,world.player.x+8)-left,h=Math.max(b.y+base.height,world.player.y+8)-top;mapScale=Math.min(box.clientWidth/w,box.clientHeight/h)*.94;mapOffsetX=(box.clientWidth-w*mapScale)/2+(b.x-left)*mapScale;mapOffsetY=(box.clientHeight-h*mapScale)/2+(b.y-top)*mapScale;paintOverview();}
 function paintMapPlaceNames(g,floor){
  const c=$('fullMap'),cr=c.getBoundingClientRect(),obstacles=[...$('worldMap').querySelectorAll('button,select')].map(el=>el.getBoundingClientRect()).filter(r=>r.width&&r.height).map(r=>({x:r.left-cr.left,y:r.top-cr.top,w:r.width,h:r.height}));
  const overlap=(a,b)=>a.x<b.x+b.w+4&&a.x+a.w+4>b.x&&a.y<b.y+b.h+4&&a.y+a.h+4>b.y;
@@ -48,11 +48,12 @@ function paintOverview(){
  const floor=Number($('mapFloor').value),base=mapBitmaps.get(floor);if(!base)return;mapBounds=base.worldBounds;
  const c=$('fullMap'),box=$('mapViewport');c.width=box.clientWidth;c.height=box.clientHeight;mapScene.width=c.width;mapScene.height=c.height;const scene=mapScene.getContext('2d');scene.imageSmoothingEnabled=false;scene.fillStyle=base.backgroundColor;scene.fillRect(0,0,c.width,c.height);scene.drawImage(base,mapOffsetX,mapOffsetY,base.width*mapScale,base.height*mapScale);mapFog.width=c.width;mapFog.height=c.height;const mask=mapFog.getContext('2d');mask.fillStyle='#fff';for(const area of world.exploredMapChunks(floor)){for(let row=0;row<16;row++)for(let col=0;col<16;col++){const i=row*16+col;if(!(area.bits[i>>3]&(1<<(i%8))))continue;const x=mapOffsetX+(area.x+col-mapBounds.x)*mapScale,y=mapOffsetY+(area.y+row-mapBounds.y)*mapScale;mask.fillRect(Math.floor(x),Math.floor(y),Math.ceil(x+mapScale)-Math.floor(x),Math.ceil(y+mapScale)-Math.floor(y));}}scene.globalCompositeOperation='destination-in';scene.drawImage(mapFog,0,0);scene.globalCompositeOperation='source-over';const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.clearRect(0,0,c.width,c.height);g.globalAlpha=.60;g.drawImage(mapScene,0,0);g.globalAlpha=1;delete $('mapStatus').dataset.loading;
  const dot=(x,y,color,r=3)=>{g.fillStyle=color;g.strokeStyle='#162d3c';g.lineWidth=1.5;g.beginPath();g.arc(mapOffsetX+(x-mapBounds.x)*mapScale,mapOffsetY+(y-mapBounds.y)*mapScale,r,0,Math.PI*2);g.fill();g.stroke();};
- for(const npc of world.npcs)if(npc.z===floor&&world.isMapExplored(npc.x,npc.y,npc.z))dot(npc.x,npc.y,'#f4d194',2.5);if(world.player.z===floor)dot(world.player.x,world.player.y,'#7df7f0',5);
+ for(const npc of world.npcs)if(npc.z===floor&&world.isMapExplored(npc.x,npc.y,npc.z))dot(npc.x,npc.y,'#f4d194',2.5);
  paintMapPlaceNames(g,floor);
  const objective=questMapPoint?.z===floor?questMapPoint:null;
  if(objective)dot(objective.x+.5,objective.y+.5,'#ffd06c',6);
- $('mapStatus').textContent=BBTKGameClock.floorLabel(floor)+' · '+(objective?objective.name+' · '+objective.x+', '+objective.y:world.player.z===floor?'Vị trí của bạn: '+world.player.x+', '+world.player.y:'Bạn đang ở '+BBTKGameClock.floorLabel(world.player.z).toLowerCase());
+ dot(world.player.x,world.player.y,'#7df7f0',5);c.dataset.playerFloor=world.player.z;c.dataset.viewFloor=floor;
+ $('mapStatus').textContent=BBTKGameClock.floorLabel(floor)+' · '+(objective?objective.name+' · '+objective.x+', '+objective.y:'Vị trí của bạn: '+world.player.x+', '+world.player.y+' · '+BBTKGameClock.floorLabel(world.player.z));
 }
 function focusPlayer(base,zoomOut=false){if(zoomOut)mapScale=Math.max(1.5,Math.min(6,$('mapViewport').clientWidth/320));mapOffsetX=$('mapViewport').clientWidth/2-(world.player.x-base.worldBounds.x)*mapScale;mapOffsetY=$('mapViewport').clientHeight/2-(world.player.y-base.worldBounds.y)*mapScale;paintOverview();}
 async function showMapFloor(){
