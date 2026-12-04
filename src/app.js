@@ -226,7 +226,10 @@ function frame(now){
     const clock=world.clock;
     if(walkWorld!==world||walkFloor!==world.player.z){walkWorld=world;walkFloor=world.player.z;walkAt=clock;walkRetry=false;walkIntent='';pathBlockedAt=null;}
     let dx=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0),dy=(keys.has('s')||keys.has('arrowdown')?1:0)-(keys.has('w')||keys.has('arrowup')?1:0),ax=dx,ay=dy;
-    if(!dx&&!dy){const touch=touchMovement();dx=touch.dx;dy=touch.dy;ax=touch.ax??dx;ay=touch.ay??dy;}
+    // Always poll touch once so a pending short tap cannot be delayed while
+    // a keyboard direction takes priority.
+    const touch=touchMovement();
+    if(!dx&&!dy){dx=touch.dx;dy=touch.dy;ax=touch.ax??dx;ay=touch.ay??dy;}
     const manual=!!(dx||dy),intent=manual?dx+','+dy:'';
     if(manual){cancelServiceNavigation();world.path=[];pendingTalk=null;pendingPc=null;pendingMapAction=null;pathBlockedAt=null;}
     if(!manual&&!world.path.length){if(walkRetry||clock>=walkAt){walkAt=clock;walkRetry=false;walkIntent='';}world._manualAssist=null;}
