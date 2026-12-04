@@ -19,8 +19,8 @@ const {chromium}=require('./gameplay-browser.cjs'),path=require('path'),assert=r
   await page.setViewportSize({width,height});await prepareLock();
   await page.locator('#otherButton').tap();assert(await assertLock(),'tap lost target');assert.equal(await page.locator('#otherButton').getAttribute('aria-pressed'),'true');
   await page.locator('#otherButton').tap();assert(await assertLock(),'disarm lost target');
-  await page.keyboard.press('7');assert(await assertLock(),'keyboard Other lost target');assert.equal(await page.locator('#otherButton').getAttribute('aria-pressed'),'true');
-  await page.keyboard.press('7');assert(await assertLock());
+  await page.keyboard.press('F7');assert(await assertLock(),'keyboard Other lost target');assert.equal(await page.locator('#otherButton').getAttribute('aria-pressed'),'true');
+  await page.keyboard.press('F7');assert(await assertLock());
   await page.locator('#otherButton').dispatchEvent('pointerdown',{pointerId:1,pointerType:'touch'});await page.waitForTimeout(650);await page.locator('#otherButton').dispatchEvent('pointerup',{pointerId:1,pointerType:'touch'});
   assert(await page.locator('#fieldDialog').isVisible());assert(await assertLock(),'long press lost target');
   await page.locator('#fieldCommands button').filter({hasText:'Ra lệnh đến điểm'}).tap();assert(await assertLock(),'menu lost target');
