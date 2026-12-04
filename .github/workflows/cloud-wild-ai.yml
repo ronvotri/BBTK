@@ -1,0 +1,31 @@
+name: BBTK Cloud wildlife AI (no deploy)
+on:
+  push:
+    branches: [cloud/wild-ai-036]
+permissions:
+  contents: read
+jobs:
+  wild-ai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: python3 tools/audit-wild-ai-source.py
+      - run: npm ci
+      - run: npm test
+      - run: node tests/wild-ai.cjs
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/target-usability-browser.cjs
+      - run: node tests/combat-response-browser.cjs
+      - run: node tests/wildlife-browser.cjs
+      - run: npm run test:browser
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BBTK-wild-ai-evidence
+          path: test-results/
+          if-no-files-found: ignore

@@ -248,8 +248,9 @@
       this.tickPet();
       for(const w of this.wild){
         if(w.fainted&&this.clock>=w.faintUntil){w.fainted=false;if(this.target===w)this.cancelTarget();}
-        if(!w.alive&&this.clock>=w.respawn){w.alive=true;w.fainted=false;w.statuses={};w.statusImmuneUntil=0;if(this.sourceWildRange?.(w))w.level=this.rollSourceWildLevel(w);this.rerollPokemonSize?.(w);w.hp=w.maxHp||100;w.x=w.homeX;w.y=w.homeY;w.attackAt=0;w.hurtUntil=0;w.wanderAt=this.clock+1000;}
+        if(!w.alive&&this.clock>=w.respawn){w.alive=true;w.fainted=false;w.statuses={};w.statusImmuneUntil=0;if(this.sourceWildRange?.(w))w.level=this.rollSourceWildLevel(w);this.rerollPokemonSize?.(w);w.hp=w.maxHp||100;w.x=w.homeX;w.y=w.homeY;w.attackAt=0;w.hurtUntil=0;w.wanderAt=this.clock+1000;if(this.data.content&&this.isNaturalWild?.(w)){w.nextSkillAt=0;w.nextHealAt=0;}}
         if(w.alive&&!w.gym&&!w.attackAt&&(w.z===this.player.z||(this.player.z<7&&w.z>this.player.z&&w.z<=7))&&Math.max(Math.abs(w.x-this.player.x),Math.abs(w.y-this.player.y))<=18&&this.clock>=w.wanderAt){
+          if(this.data.content&&this.returnWildHome?.(w))continue;
           w.wanderAt=this.clock+1200+Math.floor(this.random()*1400);const start=Math.floor(this.random()*4);
           for(let i=0;i<4;i++){const [dx,dy]=DIRS[(start+i)%4],x=w.x+dx,y=w.y+dy;
             if(Math.max(Math.abs(x-w.homeX),Math.abs(y-w.homeY))>3||!this.canWalk(x,y,w.z,w)||this.safe({x,y,z:w.z})||this.occupiedNpc(x,y,w.z)||this.data.world?.pack.transitions[key(x,y,w.z)]||this.wild.some(other=>other!==w&&other.alive&&other.x===x&&other.y===y&&other.z===w.z)||(this.player.x===x&&this.player.y===y&&this.player.z===w.z)||(this.summoned&&this.pet.x===x&&this.pet.y===y&&this.pet.z===w.z))continue;
