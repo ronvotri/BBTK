@@ -25,21 +25,69 @@
  };
  const caught=W.prototype.catchTarget;W.prototype.catchTarget=function(random,id){if(this.storyState().arena?.active){this.message('Không bắt Pokémon trong đấu trường thời gian.');return false;}if(Number(this.storageValue(60003))>0&&Number(id)!==2644){this.message('Khu Safari chỉ dùng Safari Ball.');return false;}const result=caught.call(this,random,id);if(Number(this.storageValue(60003))>0&&this.itemCount(2644)===0)this.safariExitAt=this.clock+4600;return result;};
  const save=W.prototype.save;W.prototype.save=function(){const s=save.call(this),arena=s.story.arena;if(arena?.active)arena.enemies=this.wild.filter(w=>w.arena&&w.alive).map(w=>({name:w.name,x:w.x,y:w.y,z:w.z,level:w.level,hp:w.hp,maxHp:w.maxHp}));return s;};
+ // Natural wildlife only. Scripted opponents keep their authored scheduler
+ // until the original monster attack registrations have been reviewed.
+ W.prototype.isNaturalWild=function(w){return !!w&&!w.gym&&!w.arena&&!w.campaign;};
+ W.prototype.wildSkillCandidates=function(w,victim,profile){
+  const distance=this.distance(w,victim);
+  return profile.filter(m=>m.kind==='damage'&&m.lvl<=(w.level||1)&&distance<=(/^(lick|bite|crunch)$/i.test(m.move)?1:m.distance||1)&&this.sourceCastPosition(m,w,victim));
+ };
+ W.prototype.chooseNaturalWildSkill=function(w,victim,profile){
+  // Preserve the previous rotation seed, but skip attacks that cannot land.
+  // This is not a new spell pool or a port of the missing TFS scheduler.
+  const moves=profile.filter(m=>m.kind==='damage'&&m.lvl<=(w.level||1));
+  if(!moves.length)return null;
+  const allowed=new Set(this.wildSkillCandidates(w,victim,moves));
+  const start=(w.id+Math.floor(this.clock/6000))%moves.length;
+  for(let i=0;i<moves.length;i++){const m=moves[(start+i)%moves.length];if(allowed.has(m))return m;}
+  return null;
+ };
+ W.prototype.returnWildHome=function(w){
+  if(!this.isNaturalWild(w)||!Number.isFinite(w.homeX)||!Number.isFinite(w.homeY)||Math.max(Math.abs(w.x-w.homeX),Math.abs(w.y-w.homeY))<=3)return false;
+  // Use existing pathfinder and strict step guards. No teleport or free heal.
+  w.wanderAt=this.clock+700;
+  if(this.clock<(w.stepAt||0)||this.statusBlocked(w,'move'))return true;
+  const goal=(x,y)=>Math.max(Math.abs(x-w.homeX),Math.abs(y-w.homeY))<=3&&!this.safe({x,y,z:w.z});
+  const path=this.findPathFrom(w,w.homeX,w.homeY,w.z,500,goal);
+  const next=path[0];
+  if(next){
+   const p={x:next[0],y:next[1],z:w.z},k=root.BBTKCore.key(p.x,p.y,p.z);
+   if(!this.safe(p)&&!this.data.world?.pack?.transitions?.[k]&&!this.data.fieldActions?.stairs?.[k]&&this.distance(this.player,p)>0&&(!this.summoned||this.distance(this.pet,p)>0)){
+    w.stepDuration=350;this.stepActor(w,path);
+   }
+  }
+  return true;
+ };
  const tick=W.prototype.tick;
  W.prototype.tick=function(ms){
   const dt=Math.max(0,Math.min(250,ms)),s=this.storyState();for(const k of ['blinkCooldown','controlCooldown'])if(s[k]>0)s[k]=Math.max(0,s[k]-dt);
   if(this.controlledWild){this.controlledWild.remaining-=dt;if(this.controlledWild.remaining<=0||!this.summoned||this.distance(this.player,this.pet)>12)this.releaseControl();}
   if(!this._arenaRestored&&s.arena?.active){this._arenaRestored=true;for(const e of s.arena.enemies||[]){const w=this.spawnLocal(e.name,e.level,e,{arena:true});if(w){w.hp=Math.max(1,Math.min(w.maxHp,e.hp));w.attackAt=this.clock+1500;}}}
-  if(this.data.content&&!this.safe(this.player)){for(const w of this.wild)if(w.alive&&this.distance(this.player,w)<=10){
-   const victim=this.summoned?this.pet:this.player;if(!w.peaceful&&!w.attackAt&&this.distance(w,victim)<=3&&!this.safe(w)&&this.lineOfSight(w,victim))w.attackAt=this.clock+1500;
-   if(!w.attackAt||!this.summoned||this.distance(w,this.pet)>6||!this.lineOfSight(w,this.pet)||this.statusBlocked(w)||(w.nextSkillAt||0)>this.clock)continue;
+  if(this.data.content){for(const w of this.wild)if(w.alive){
+   const victim=this.summoned?this.pet:this.player,pd=this.distance(this.player,w),natural=this.isNaturalWild(w),safePlayer=this.safe(this.player),safeVictim=this.safe(victim);
+   // The old core skipped far/floor-mismatched threats without ever
+   // clearing attackAt, leaving normal wildlife permanently stranded.
+   if(natural&&w.attackAt&&Number.isFinite(w.attackAt)&&(pd>14||this.distance(w,victim)>8||safePlayer||safeVictim||this.safe(w))){
+    w.attackAt=0;
+    if(Number.isFinite(w.wanderAt))w.wanderAt=Math.min(w.wanderAt,this.clock);
+   }
+   if(safePlayer||safeVictim||pd>10)continue;
+   if(!w.peaceful&&!w.attackAt&&this.distance(w,victim)<=3&&!this.safe(w)&&this.lineOfSight(w,victim))w.attackAt=this.clock+1500;
+   if(!w.attackAt||!this.summoned||this.safe(w)||this.distance(w,this.pet)>6||!this.lineOfSight(w,this.pet)||this.statusBlocked(w)||(w.nextSkillAt||0)>this.clock)continue;
    const available=root.BBTKCombat.profile(this.catalog[w.name]).active.filter(m=>m.lvl<=(w.level||1));
    const healing=available.find(m=>root.BBTKBalance.sourceSpec(m)?.heal);
    if(healing&&w.hp/(w.maxHp||100)<=.4&&(w.nextHealAt||0)<=this.clock){w.nextHealAt=this.clock+Math.max(15000,healing.cd*1000);w.nextSkillAt=this.clock+6000;this.beginActorAction(w,healing,650);this.sourceHeal(healing,w);continue;}
-   w.nextSkillAt=this.clock+6000+(w.id%3)*500;const species=this.catalog[w.name],moves=root.BBTKCombat.profile(species).active.filter(m=>m.lvl<=(w.level||1)&&m.kind==='damage'),move=moves[(w.id+Math.floor(this.clock/6000))%Math.max(1,moves.length)];if(!move||this.distance(w,this.pet)>(/^(lick|bite|crunch)$/i.test(move.move)?1:move.distance||1)||!this.sourceCastPosition(move,w,this.pet))continue;
-   if(root.BBTKBalance.sourceSpec(move)?.timed||root.BBTKBalance.sourceSpec(move)?.sequence){this.beginActorAction(w,move,650,this.pet);this.startTimedMove(move,w,this.pet);continue;}
+   const moves=available.filter(m=>m.kind==='damage');
+   const move=natural?this.chooseNaturalWildSkill(w,this.pet,moves):moves[(w.id+Math.floor(this.clock/6000))%Math.max(1,moves.length)];
+   const legal=move&&this.distance(w,this.pet)<=(/^(lick|bite|crunch)$/i.test(move.move)?1:move.distance||1)&&this.sourceCastPosition(move,w,this.pet);
+   if(!legal){w.nextSkillAt=this.clock+(natural&&moves.length?350:6000+(w.id%3)*500);continue;}
+   w.nextSkillAt=this.clock+6000+(w.id%3)*500;
+   if(root.BBTKBalance.sourceSpec(move)?.timed||root.BBTKBalance.sourceSpec(move)?.sequence){
+    this.beginActorAction(w,move,650,this.pet);const started=this.startTimedMove(move,w,this.pet);
+    if(natural&&!started)w.nextSkillAt=this.clock+350;continue;
+   }
    const reviewed=root.BBTKBalance.sourceSpec(move);
-   if(reviewed?.special&&this.performSourceSpecial){this.beginActorAction(w,move,650,this.pet);this.performSourceSpecial(move,w,this.pet);continue;}
+   if(reviewed?.special&&this.performSourceSpecial){this.beginActorAction(w,move,650,this.pet);const started=this.performSourceSpecial(move,w,this.pet);if(natural&&!started)w.nextSkillAt=this.clock+350;continue;}
    if(reviewed?.statusOnly){this.beginActorAction(w,move,650,this.pet);this.playMoveEffect(move,this.pet,w);if(root.BBTKBalance.effectiveness(move.type,this.form())!==0&&this.random()<.15)this.applyStatus(this.pet,reviewed.statusOnly,2500);continue;}
    if(reviewed?.sleepStrike){this.beginActorAction(w,move,650,this.pet);this.sourceSleepStrike(move,w,this.pet);continue;}
    const enemyStatus=this.actorStatuses(w),weak=['weaken','blind','confusion'].some(k=>enemyStatus[k]?.remaining>0)?.75:1,wake=reviewed?.wakeSleep&&this.actorStatuses(this.pet).sleep?.remaining>0;const hit=this.incomingDamage((4+(w.level||1)*.065)*weak*(wake?2:1),(move.distance||1)>1,reviewed?.sourceElement||move.type);const landed=this.receiveSourceHit(hit,w);if(landed>0&&reviewed?.sourceDrain)this.healSourceActor(w,.1*(this.random()<.5?1:2)*Math.min(2,root.BBTKBalance.effectiveness('grass',this.form())));if(wake&&landed>0)delete this.actorStatuses(this.pet).sleep;this.beginActorAction(w,move,650,this.pet);this.playMoveEffect(move,this.pet,w);const area=root.BBTKBalance.sourceSpec(move)?.area;if(area?.impact!==null&&area?.impact!==undefined&&area.impact!==area.effect){const meta=this.data.content.effects[area.impact];if(meta)this.nativeEffect(area.impact,this.pet,Math.max(150,Math.min(4000,meta.frames*75)));}const recipe=root.BBTKBalance.recipe(move);if(reviewed?.hitStatus||reviewed?.hitStatuses){if(this.sourceStatuses)this.sourceStatuses(move,this.pet,w);else if(landed>0)this.applyReviewedHitStatus(move,this.pet);}else if(recipe.status&&this.random()<.15)this.applyStatus(this.pet,recipe.status,2500);

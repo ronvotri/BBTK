@@ -42,7 +42,7 @@ function handleGameKeyboard(e){
  const temporary=visibleContextButtons();
  if(code==='Space'&&temporary[0]&&['touchQuest','touchShop','touchPC','touchTalk'].includes(temporary[0].id)){if(!temporary[0].disabled)temporary[0].click();return true;}
  const action=mapped.find(d=>d.group!=='fly');if(!action)return true;
- if(action.group==='skill'){disarmOtherOrder();armedBallSlot=null;world.cast(Number(action.id.slice(5)));}
+ if(action.group==='skill'){disarmOtherOrder();armedBallSlot=null;requestCombatSkill(Number(action.id.slice(5)));}
  else if(action.group==='item')activateQuickSlot(Number(action.id.slice(4)));
  else if(action.group==='context'){const b=temporary[Number(action.id.slice(7))];if(b&&!b.disabled)b.click();}
  else if(action.id==='other')toggleOtherOrder();

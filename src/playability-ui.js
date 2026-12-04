@@ -2,8 +2,16 @@
 const genderSymbol=g=>({male:'♂',female:'♀',none:'—'})[g]||'—';
 function appendGender(node,gender){if(!['male','female'].includes(gender))return;const span=document.createElement('span');span.className='genderSymbol';span.dataset.gender=gender;span.textContent=' '+genderSymbol(gender);node.append(span);}
 const conditionNames={...statusLabels,guard:'Bảo vệ',attack:'Tăng công',reflect:'Phản đòn',sun:'Nắng',rain:'Mưa'};
-const hudPlay=renderCompactHUD;renderCompactHUD=function(){hudPlay();world.initializeGenders();const candidates=world.farmTargets();$('cycleTarget').hidden=paused||armedBallSlot!==null||!!world.gymBattle||!world.summoned||candidates.length<2;$('cycleTarget').title='Chuyển mục tiêu · '+candidates.length+' Pokémon · Tab / Shift+Tab · giữ để quay lại';$('allyName').textContent=world.form().name;appendGender($('allyName'),world.team[world.active].gender);};
-$('cycleTarget').innerHTML=svgIcon('M3 7h14m-4-4 4 4-4 4M21 17H7m4-4-4 4 4 4');
+const hudPlay=renderCompactHUD;renderCompactHUD=function(){
+ hudPlay();world.initializeGenders();
+ const candidates=world.manualTargets(),button=$('cycleTarget'),hasTarget=!!world.target?.alive;
+ button.hidden=paused||armedBallSlot!==null||!candidates.length;
+ button.setAttribute('aria-label',hasTarget?'Chuyển mục tiêu':'Chọn mục tiêu gần');
+ button.title=(hasTarget?'Chuyển mục tiêu':'Chọn mục tiêu gần')+' · '+candidates.length+' Pokémon · Tab / Shift+Tab · giữ để quay lại';
+ const label=button.querySelector('span');if(label)label.textContent=hasTarget?'Đổi đích':'Chọn đích';
+ $('allyName').textContent=world.form().name;appendGender($('allyName'),world.team[world.active].gender);
+};
+$('cycleTarget').innerHTML=svgIcon('M12 2v4m0 12v4M2 12h4m12 0h4M12 6a6 6 0 1 0 0 12 6 6 0 1 0 0-12')+' <span>Chọn đích</span>';
 function switchFarmTarget(direction){if(!paused&&armedBallSlot===null&&world.cycleTarget(direction)){disarmOtherOrder();renderUI();}}
 let cycleHold=null,cycleHeld=false;const cycleButton=$('cycleTarget');cycleButton.addEventListener('pointerdown',()=>{cycleHeld=false;clearTimeout(cycleHold);cycleHold=setTimeout(()=>{cycleHeld=true;switchFarmTarget(-1);},500);});for(const event of ['pointerup','pointercancel','lostpointercapture','pointerleave'])cycleButton.addEventListener(event,()=>clearTimeout(cycleHold));cycleButton.addEventListener('contextmenu',e=>e.preventDefault());cycleButton.onclick=()=>{if(cycleHeld){cycleHeld=false;return;}switchFarmTarget(1);};
 const infoPlay=renderPokemonInfo;renderPokemonInfo=function(){infoPlay();const m=world.team[inspectedMember];world.ensureGender(m,inspectedMember+1);if(m.gender==='none')$('infoName').textContent+=' · Không giới tính';else appendGender($('infoName'),m.gender);const list=document.createElement('div');list.className='conditionBadges';list.setAttribute('aria-label','Trạng thái Pokémon');const states=Object.entries(m.statuses||{}).filter(([,v])=>v.remaining>0).map(([k,v])=>[k,v.remaining]);if(inspectedMember===world.active&&world.supportBuff?.remaining>0&&world.supportBuff.index===world.active)states.push([world.supportBuff.kind,world.supportBuff.remaining]);for(const [kind,left]of states){const badge=document.createElement('span');badge.dataset.condition=kind;badge.textContent=(conditionNames[kind]||kind)+' · '+Math.ceil(left/1000)+'s';list.append(badge);}if(!states.length)list.textContent=m.hp<=0?'Đã xỉu':'Trạng thái: Khỏe mạnh';$('infoTypes').after(list);};

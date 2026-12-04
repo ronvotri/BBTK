@@ -1,0 +1,13 @@
+# Wildlife AI — owner feedback, batch 1 (2026-12-04)
+
+Independent branch from 0a7744c8ad6d1d31755f3f7f150a8deb1e3e776d (target CI3 PASS, including full browser). Target CI4 47306935175 failed at joystick focused test "Skill tap must not release joystick"; its change is not included in this branch and no joystick fix claimed. Do not merge shared main, deploy, or change version. Bag branch remains separate.
+
+## Source boundaries
+
+The original archived content has 378 registered monster definitions and 564 XML files. The exporter (tools/export-content.py) preserves flags, look, health, loot and voices in the runtime metadata, plus raw monsterArchive and creaturescripts/scripts/mspawn.lua. The source peace list already distinguishes passive from aggressive species. The existing natural AI is an offline adapter (src/core.js + src/encounters.js): detection radius3, ordinary skill attempt within6, skill scan within10, chase within8, trainer leash14, spawn movement leash10 and idle roaming3; it uses the player's curated six-slot damage repertoire and a global6s + id stagger, not the registered XML attack scheduler. No native TFS C++ scheduler has been established. Do not interpret every XML field as a verified runtime feature. Run audit-wild-ai-source.py on actual archived data and retain per-definition raw attributes/checksums, attack/defense and target-change statistics, mspawn source; use that evidence for subsequent source-based expansion. This audit does not execute XML attacks or Lua.
+
+## Concrete fixes
+
+Natural wild actors now select a legal unlocked existing damage move from the rotation rather than burning a full six-second turn on an impossible move. If all unlocked damage moves are outside legal range/geometry, retry after350ms, retaining the old successful-cast interval/damage/skill list; timed/special launch failure also retries. Healing cadence, source status behavior, exact move geometry and KO-first catch remain. Clear stale natural aggro beyond the existing player14/victim8 pursuit limits, different floor or safe area. When idle outside3 home radius, use existing collision-safe bounded path search to approach the normal roaming area (700ms retry, no teleport/free heal), rather than freezing. Real respawn clears stale skill/heal timers. Scripted gym/arena/campaign opponents retain old skill rotation and disengagement, except shared safe-recipient guard. No invented retreat-HP threshold, new spell pool, faster attack damage, level or drop changes; no claim of exact original AI.
+
+Tests use archived catalog moves and controlled tile/actor fixtures; existing browser gameplay suite also runs. Physical-phone FPS and observed resemblance to original client remain unverified. CI1 pending.

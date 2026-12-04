@@ -153,7 +153,11 @@
       if(this.safe(this.player)||this.safe(target)){this.message('Không chiến đấu trong khu an toàn.');return false;}
       if(this.distance(this.player,target)>12){this.message('Mục tiêu quá xa người huấn luyện.');return false;}
       const result=this.performCast(index,target);
-      if(!result){this.pendingCast={index,targetId:target.id};this.message('Pokémon đang tìm vị trí thi triển chiêu.');}
+      if(!result){
+        // Repeating an accepted order must not restart its approach state.
+        if(this.pendingCast?.index!==index||this.pendingCast?.targetId!==target.id)this.pendingCast={index,targetId:target.id};
+        this.message('Pokémon đang tìm vị trí thi triển chiêu.');
+      }
       return result;
     }
     performCast(index,target){
@@ -195,12 +199,19 @@
       if(this.clock>=this.nextPetStep){
         this.nextPetStep=this.clock+STEP_MS;
         if(combat){
-          const pending=this.pendingCast,move=pending&&this.form().moves[pending.index],range=pending?(/^(lick|bite|crunch)$/i.test(move?.move||'')?1:this.form().key==='ditto'?6:(move?.distance||1)):1;
-          const goal=(x,y)=>!(x===target.x&&y===target.y)&&!(x===this.player.x&&y===this.player.y)&&this.distance({x,y,z:this.pet.z},target)<=range&&this.lineOfSight({x,y,z:this.pet.z},target)&&!this.safe({x,y,z:this.pet.z})&&(!pending||!this.sourceCastPosition||this.sourceCastPosition(move,{x,y,z:this.pet.z},target));
-          if(!goal(this.pet.x,this.pet.y)){
+          const pending=this.pendingCast?.targetId===target.id?this.pendingCast:null;
+          // Resolve the active profile (including Transform/control/area rules),
+          // not just the raw learnset row. Older core-only fixtures keep their
+          // original raw-range fallback.
+          const move=pending&&(this.activeMoves?.().find(m=>m.index===pending.index)||this.form().moves[pending.index]);
+          const range=pending?(this.combatMoveRange?this.combatMoveRange(move):/^(lick|bite|crunch)$/i.test(move?.move||'')?1:this.form().key==='ditto'?6:(move?.distance||1)):1;
+          const attackPosition=(x,y)=>{const p={x,y,z:this.pet.z};return !(x===target.x&&y===target.y)&&this.distance(p,target)<=range&&this.lineOfSight(p,target)&&!this.safe(p)&&(!pending||!this.sourceCastPosition||this.sourceCastPosition(move,p,target));};
+          const goal=(x,y)=>!(x===this.player.x&&y===this.player.y)&&attackPosition(x,y);
+          if(!attackPosition(this.pet.x,this.pet.y)||(!pending&&!goal(this.pet.x,this.pet.y))){
             const path=this.findPathFrom(this.pet,target.x,target.y,this.pet.z,1500,goal);
-            if(path[0]&&!(path[0][0]===this.player.x&&path[0][1]===this.player.y))this.stepActor(this.pet,path);
-          }
+            const stepped=!!(path[0]&&!(path[0][0]===this.player.x&&path[0][1]===this.player.y)&&this.stepActor(this.pet,path));
+            this._blockedCast=pending&&!stepped?pending:null;
+          }else this._blockedCast=null;
           face(this.pet,target.x-this.pet.x,target.y-this.pet.y);
         }else if(this.distance(this.pet,this.player)===0){
           for(const [dx,dy]of DIRS){const path=[[this.pet.x+dx,this.pet.y+dy]];if(this.stepActor(this.pet,path))break;}
@@ -237,8 +248,9 @@
       this.tickPet();
       for(const w of this.wild){
         if(w.fainted&&this.clock>=w.faintUntil){w.fainted=false;if(this.target===w)this.cancelTarget();}
-        if(!w.alive&&this.clock>=w.respawn){w.alive=true;w.fainted=false;w.statuses={};w.statusImmuneUntil=0;if(this.sourceWildRange?.(w))w.level=this.rollSourceWildLevel(w);this.rerollPokemonSize?.(w);w.hp=w.maxHp||100;w.x=w.homeX;w.y=w.homeY;w.attackAt=0;w.hurtUntil=0;w.wanderAt=this.clock+1000;}
+        if(!w.alive&&this.clock>=w.respawn){w.alive=true;w.fainted=false;w.statuses={};w.statusImmuneUntil=0;if(this.sourceWildRange?.(w))w.level=this.rollSourceWildLevel(w);this.rerollPokemonSize?.(w);w.hp=w.maxHp||100;w.x=w.homeX;w.y=w.homeY;w.attackAt=0;w.hurtUntil=0;w.wanderAt=this.clock+1000;if(this.data.content&&this.isNaturalWild?.(w)){w.nextSkillAt=0;w.nextHealAt=0;}}
         if(w.alive&&!w.gym&&!w.attackAt&&(w.z===this.player.z||(this.player.z<7&&w.z>this.player.z&&w.z<=7))&&Math.max(Math.abs(w.x-this.player.x),Math.abs(w.y-this.player.y))<=18&&this.clock>=w.wanderAt){
+          if(this.data.content&&this.returnWildHome?.(w))continue;
           w.wanderAt=this.clock+1200+Math.floor(this.random()*1400);const start=Math.floor(this.random()*4);
           for(let i=0;i<4;i++){const [dx,dy]=DIRS[(start+i)%4],x=w.x+dx,y=w.y+dy;
             if(Math.max(Math.abs(x-w.homeX),Math.abs(y-w.homeY))>3||!this.canWalk(x,y,w.z,w)||this.safe({x,y,z:w.z})||this.occupiedNpc(x,y,w.z)||this.data.world?.pack.transitions[key(x,y,w.z)]||this.wild.some(other=>other!==w&&other.alive&&other.x===x&&other.y===y&&other.z===w.z)||(this.player.x===x&&this.player.y===y&&this.player.z===w.z)||(this.summoned&&this.pet.x===x&&this.pet.y===y&&this.pet.z===w.z))continue;

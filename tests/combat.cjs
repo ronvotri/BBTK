@@ -28,3 +28,41 @@ w=fixture();assert(!w.move(1,1)||w.canWalk(w.player.x,w.player.y,7));w.player.x=
 console.log('PASS recall, safe-zone cancellation, trainer leash, diagonal corner collision and pending-command cleanup');
 const m=new Motion();m.sample('p',{x:0,y:0,z:7},0);m.sample('p',{x:1,y:1,z:7},100);const sample=m.sample('p',{x:1,y:1,z:7},100+STEP_MS*Math.SQRT2/2);assert(Math.abs(sample.x-.5)<.0001&&Math.abs(sample.y-.5)<.0001);
 console.log('PASS diagonal movement interpolates at the same world speed as cardinal steps');
+
+// Actual six-slot combat module: the queued chase uses the reviewed range,
+// not raw learnset distance. Separate fixtures preserve core-only coverage.
+require('../src/combat.js');
+function approachFixture(move){
+ const tiles={};for(let x=0;x<25;x++)for(let y=0;y<20;y++)tiles[key(x,y,7)]={walk:true,solid:false,safe:false};
+ const species=[{key:'pikachu',id:25,name:'Pikachu',atk:10,def:30,moves:[{lvl:1,cd:10,type:'electric',...move}]},{key:'bulbasaur',id:1,name:'Bulbasaur',atk:10,def:30,moves:[]}];
+ const a=new World({tiles,species,start:[5,5,7],spawns:[{x:12,y:5,z:7,name:'bulbasaur'}]});
+ a.wild[0].wanderAt=Infinity;a.wild[0].hp=a.wild[0].maxHp=1000;a.nextBasic=Infinity;a.selectTarget(0);return a;
+}
+{
+ const a=approachFixture({move:'Thunder Wave',distance:1,target:true}),t=a.target;
+ assert.equal(a.combatMoveRange(a.activeMoves()[0]),4);assert(!a.cast(0));const pending=a.pendingCast;
+ assert(!a.cast(0));assert.strictEqual(a.pendingCast,pending,'Repeat order preserves queue identity');
+ t.x=a.pet.x+4;t.y=a.pet.y;
+ const pos=[a.pet.x,a.pet.y];a.tickPet();
+ assert.deepEqual([a.pet.x,a.pet.y],pos,'Control in range must not take an unnecessary step');
+ assert(a.cooldownLeft(0)>0&&!a.pendingCast);
+}
+{
+ const a=approachFixture({move:'Test Area',distance:8,target:false}),t=a.target;
+ assert.equal(a.combatMoveRange(a.activeMoves()[0]),4);
+ t.x=a.pet.x+7;t.y=a.pet.y;
+ assert(!a.cast(0));let steps=0;
+ for(let i=0;i<40&&a.pendingCast;i++){const before=[a.pet.x,a.pet.y];a.tick(100);if(before[0]!==a.pet.x||before[1]!==a.pet.y)steps++;}
+ assert(steps>0&&a.cooldownLeft(0)>0&&!a.pendingCast,'Area approach cannot stop outside its actual cast range');
+ assert(a.distance(a.pet,t)<=4);
+}
+{
+ const a=approachFixture({move:'Lick',distance:5,target:true}),t=a.target;
+ assert.equal(a.combatMoveRange(a.activeMoves()[0]),1);assert(!a.cast(0));const pending=a.pendingCast;
+ for(let y=0;y<20;y++)a.data.tiles[key(8,y,7)]={walk:false,solid:true,safe:false};
+ a.tickPet();assert.strictEqual(a._blockedCast,pending);assert.strictEqual(a.target,t);assert.equal(a.cooldownLeft(0),0);
+ a.data.tiles[key(8,5,7)]={walk:true,solid:false,safe:false};
+ for(let i=0;i<100&&a.pendingCast;i++)a.tick(100);
+ assert(a.cooldownLeft(0)>0&&!a.pendingCast,'Path reopening resumes queued melee without target loss');
+}
+console.log('PASS queued control/area/melee use actual range, preserve repeated order, wait at obstruction and resume without cooldown loss');
