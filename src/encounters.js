@@ -112,7 +112,7 @@
   w.wanderAt=this.clock+700;
   if(this.clock<(w.stepAt||0)||this.statusBlocked(w,'move'))return true;
   const goal=(x,y)=>Math.max(Math.abs(x-w.homeX),Math.abs(y-w.homeY))<=3&&!this.safe({x,y,z:w.z});
-  if(!this.takeWildPathBudget())return true;
+  if(!this.takeWildPathBudget()){w.wanderAt=this.clock;return true;}
   const path=this.findPathFrom(w,w.homeX,w.homeY,w.z,500,goal);
   const next=path[0];
   if(next){

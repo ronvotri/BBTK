@@ -50,3 +50,7 @@ function fixture(){
 console.log('PASS original XML pools beyond six, cadence, ranged obstacle retreat/settling, control zero damage, healing, peaceful gate, chance schedule and transient save isolation');
 
 {const w=fixture();for(let i=0;i<8;i++)assert(w.takeWildPathBudget());assert.equal(w.takeWildPathBudget(),false);w.clock++;assert(w.takeWildPathBudget());}
+
+{
+ const w=fixture();w.clock=100;for(let i=0;i<8;i++)assert(w.takeWildPathBudget());const a=w.spawnLocal('pidgey',10,{x:20,y:10,z:7});a.homeX=10;a.homeY=10;a.wanderAt=0;assert(w.returnWildHome(a));assert.equal(a.wanderAt,w.clock,'Budget-deferred home actor remains due next frame');w.clock+=100;assert(w.returnWildHome(a));assert(a.x<20,'Deferred actor gets a legal step before700ms');
+}
