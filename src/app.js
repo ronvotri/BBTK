@@ -208,7 +208,6 @@ document.addEventListener('keydown',e=>{
   if(paused){if(e.key==='Escape'){e.preventDefault();if($('skillInfoDialog')?.open)closeSkillInfo();else if($('bagEquipDialog')?.open)closeBagEquipment();else if($('depotDialog')?.open)closeDepot();else if($('npcDialog').open)closeNpc();else if($('shopDialog').open)closeShop();else if($('pcDialog').open)closePC();else if($('dex').open)closeDex();else if($('partyDialog').open)closeParty();else if($('pokemonInfo').open)closePokemonInfo();else if($('bagDialog').open)closeBag();else if($('itemPicker').open)closeItemPicker();else if($('worldMap').open)closeWorldMap();else closeMobileMenu();}return;}
   handleGameKeyboard(e);
 });
-document.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 window.addEventListener('blur',()=>keys.clear());window.addEventListener('beforeunload',()=>save());window.addEventListener('resize',resize);
 canvas.addEventListener('click',e=>{
   if(paused)return;cancelServiceNavigation();const r=canvas.getBoundingClientRect(),x=Math.floor((((e.clientX-r.left)*canvas.width/r.width)/zoom-centerX)/32+viewPlayer.x),y=Math.floor((((e.clientY-r.top)*canvas.height/r.height)/zoom-centerY)/32+viewPlayer.y);
