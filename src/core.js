@@ -29,7 +29,7 @@
       this.random=Math.random;
       this.wild=data.spawns.filter(s=>this.catalog[s.name]).map((s,i)=>{const c=this.catalog[s.name],maxHp=clamp(Math.round((c.hp||45)*.72+(c.def||40)*.12+12),30,140);return {...s,peaceful:data.content?data.content.peace.includes(s.name):undefined,homeX:s.x,homeY:s.y,id:i,maxHp,hp:maxHp,alive:true,fainted:false,respawn:0,attackAt:0,stepAt:0,wanderAt:1000+(i%7)*230,dir:2};});
       this.initializePokemonSizes?.();
-      this.message('Đánh xỉu rồi dùng ô Pokéball để bắt · 1–6 dùng chiêu.');
+      this.message('Đánh xỉu rồi dùng Pokéball để bắt · F1–F6 dùng chiêu · 1–6 dùng vật phẩm.');
       if(shore)this.message('Đã đưa bạn về bờ gần nhất từ vị trí nước trong bản lưu cũ.');
       root.BBTKOwnership?.restore(this);
     }

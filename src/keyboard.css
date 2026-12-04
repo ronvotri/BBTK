@@ -6,3 +6,5 @@
 #gmButton[hidden]{display:none!important}#gmDialog{box-sizing:border-box;width:min(480px,calc(var(--ui-width,100vw) - 24px));max-height:calc(var(--ui-height,100dvh) - 24px);overflow:auto;padding:18px;border:2px solid #8cb7a5;border-radius:20px;background:#f9fcfa;color:#244b3b}#gmDialog header{display:flex;justify-content:space-between;align-items:center;gap:12px}#gmDialog h2{margin:0;color:#285c47;font-size:22px}#gmDialog label{display:block;margin:12px 0 5px;font-weight:600;font-size:13px}#gmDialog input{width:100%;box-sizing:border-box;min-height:42px}#gmDialog p{font-size:13px;line-height:1.5}#closeGM{width:40px;height:40px;min-height:40px;padding:0}.gmActions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.gmActions button{flex:1;min-height:42px}
 
 body.gm-enabled.narrow-ui #allyHUD{width:112px}body.gm-enabled.narrow-ui #allyName{max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+@media(pointer:fine){#skills .skill .key{display:block;position:absolute;top:2px;left:2px;z-index:1;font:600 9px/1.2 system-ui;padding:1px 2px;border-radius:3px;color:#304b3a;background:rgba(255,255,255,.85);pointer-events:none}}
