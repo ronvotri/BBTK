@@ -54,3 +54,5 @@ Kết quả full local/CI và Web đúng runtime được cập nhật sau khi k
 - Chỉnh phím/nút là bản nháp. **Lưu** mới áp dụng/lưu cùng nhân vật; **Hủy thay đổi** nạp lại cấu hình cũ; **Mặc định** chỉ đổi bản nháp đến khi Lưu. Hai loại input độc lập. Cần trái/trỏ phải và D-pad điều hướng menu vẫn cố định để giữ khả năng thao tác.
 
 CI15 của checkpoint trước thất bại ở assertion lịch sử bắt tuyến tàu đắm phải dài hơn2000 bước. Quy tắc đường chéo mới tạo đường hợp lệ ngắn hơn. Kiểm thay thế không ép vòng đường để đủ số: xác minh đúng4 chặng Jimmy/rương/Jimmy/Lorelei, tổng bước thực bằng tổng mọi bước route và tiếp cận rương, endpoint của từng chặng, đổi tầng source và toàn bộ điều kiện chiến đấu/quest/phần thưởng một lần vẫn giữ. Không bỏ bài test hoặc nới ngưỡng thời gian/sát thương để vượt CI.
+
+Cò item và click con trỏ là một cặp giữ/chạm chung, hiển thị khóa liên kết trong editor; đổi cò item cập nhật luôn nút chạm. Bất kỳ tổ hợp nút nào khi đang giữ cò (kể cả Ném/Hủy ném ở D-pad) đều hủy click lúc thả. Ca hồi quy kiểm riêng điều này để không ném hai bóng do một tổ hợp ngắn.

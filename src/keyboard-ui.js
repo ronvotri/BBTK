@@ -7,7 +7,7 @@ const keyDefinitions=[
  {id:'other',group:'general',label:'Other',code:'F7'},
  ...Array.from({length:3},(_,i)=>({id:'context'+i,group:'context',label:'Nút ngữ cảnh '+(i+1),code:'F'+(i+8)})),
  ...[['flyUp','Bay lên','F1'],['flyDown','Bay xuống','F2'],['travelLand','Hạ cánh','F3']].map(([id,label,code])=>({id,group:'fly',label,code})),
- ...[['interact','Tương tác','KeyE'],['summon','Gọi / thu Pokémon','Space'],['dex','Pokédex','KeyP'],['target','Chuyển mục tiêu','Tab'],['ball','Chọn Pokéball','KeyC']].map(([id,label,code])=>({id,group:'general',label,code}))
+ ...[['interact','Tương tác','KeyE'],['summon','Gọi / thu Pokémon','Space'],['dex','Pokédex','KeyP'],['target','Chuyển mục tiêu','Tab'],['ball','Chọn Pokéball','KeyC']].map(([id,label,code])=>({id,group:id==='dex'?'windows':'general',label,code}))
 ];
 keyDefinitions.push(...[['bag','Túi vật phẩm','KeyB'],['party','Đội Pokémon','KeyT'],['map','Bản đồ','KeyM'],['trainer','Nhân vật','KeyH'],['journal','Nhiệm vụ','KeyJ'],['info','Thông tin Pokémon','KeyI']].map(([id,label,code])=>({id,label,code,group:'windows'})));
 const defaultKeyBindings=Object.fromEntries(keyDefinitions.map(d=>[d.id,d.code]));
