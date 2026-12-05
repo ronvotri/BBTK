@@ -1,5 +1,9 @@
 # BBTK web — checkpoint 0.1.35
 
+## Tay cầm và lỗi tiếp cận/di chuyển —2026-12-05 (candidate)
+
+Thêm Gamepad standard cho Switch/Xbox/PS: cần trái di chuyển, cần phải trỏ chuột/R3 Other,6 nút skill và cò trái chuyển6 item; cursor click/menu/target/travel controls, deadzone/bộ ký hiệu lưu theo nhân vật. Sửa Nurse Joy theo range4 Lua gốc, chuyển tap trợ tá không script sang healer thật, và dùng chung predicate dẫn đường/tương tác cho Nurse/Heather. Cắt crop atlas ngoài màn hình để tránh LRU thrash phòng tầng3, giữ pixel/tầng/cache. Hai ô trống nối chéo giữa hai vật cản tĩnh nay đi được bằng mouse/keys/actor, vẫn kiểm ô đích, actor, gate, nước, tầng. Xem [CONTROLLER-CLINICS-036.md](CONTROLLER-CLINICS-036.md) để biết bố cục, fixture và giới hạn thiết bị thật. Full local/CI/publication đang xác minh; chưa đổi Web chỉ dựa vào test riêng.
+
 ## Clan Kanto đã kiểm chứng và cập nhật Web —2026-12-05
 
 Runtime **79b310296a7c986a6131cd6eed88bf638a81d728** đã PASS `npm test`, toàn bộ **71 bộ browser** và [CI12 đúng commit](https://github.com/ronvotri/BBTK/actions/runs/47501859668). Link thử hiện có https://bbtk-web.pages.dev/ phục vụ deployment **54cbca98** (https://54cbca98.bbtk-web.pages.dev/); cả23 file public khớp build. Preview f3fd909d và host thật đều PASS luồng clan qua thao tác UI, phí thật, bắt KO-first, rank2/save1/journal và ba kích thước mobile mô phỏng. Preview cũng PASS hồi quy Coliseum/NPC practice và chạy RAF3 phút (180007ms,29656frames,18 bước,4 lần skill,3 vùng,36 mẫu,save/reload).

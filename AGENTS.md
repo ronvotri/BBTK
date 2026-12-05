@@ -20,7 +20,7 @@
 - Pokédex entries unlock only after defeating that species, persisted in save v1/story; selection/ownership alone must not unlock them.
 - Party button on the left opens only owned party portraits in circles (up to six), with level and HP percentage, no name rows. Avatar/facing-pet action opens owned Pokémon information; browsing another member does not switch the active member.
 - Auto combat is opt-in and never resumes from a save; check nearby shiny before any automatic cast/basic/pending hit and cancel on detection.
-- Preserve eight-direction movement/pathfinding, corner collision guards, diagonal speed normalization and continuous movement interpolation.
+- Preserve eight-direction movement/pathfinding, corner collision guards (owner update: allow two valid dry endpoints to meet diagonally between two static blocked tiles; keep actor/gate/water/floor guards), diagonal speed normalization and continuous movement interpolation.
 
 - Current move budget: at most six active plus four passive, ten total. Extra original moves are reference data, never hidden passive bonuses. Keep the sixth quick slot and migrate old five-slot saves without losing assignments.
 - Owner update2026-12-04 supersedes the old pace: walking is375 ms per cardinal tile (two thirds of the former250ms speed), diagonal multiplied by sqrt(2); do not restore the fast145ms pace. Pokemon traversal uses canonical Pokedex Speed relative to60 at the human pace, times individual size speed factor.
@@ -37,7 +37,7 @@
 
 - Reserve original capture effects for actual capture events only. Use ballRules oncatch/onfail, known exported capture IDs and matching sheets; quarantine ID21 reported at doors. Reject these IDs in generic nativeEffect/rendering and skip them in move candidates. Normal door open/close must not enqueue magic/capture FX. Never use a capture effect as a placeholder for an unknown skill.
 
-- Manual input may slide along a free intended axis and sidestep one isolated obstacle only with clear forward cells. Never bypass walkability, corner blockers, NPCs, live wild, gates, special actions, water or floor transitions; no assist on auto-path. Step timing follows actual step distance and world.clock, never full diagonal delay after a failed collision. Preserve simultaneous touch skill input and use bounded retry/dead-zone hysteresis.
+- Manual input may slide along a free intended axis and sidestep one isolated obstacle only with clear forward cells. Never bypass destination walkability, dynamic corner blockers, NPCs, live wild, gates, special actions, water or floor transitions; the owner-requested two-static-blocked-side diagonal passage uses the shared diagonalClear rule for manual/path/actor movement; no assist on auto-path. Step timing follows actual step distance and world.clock, never full diagonal delay after a failed collision. Preserve simultaneous touch skill input and use bounded retry/dead-zone hysteresis.
 
 - Keep animation time local to each actor action/hit, begin one-shot sprite at frame0 and face intended target; preserve fainted pose and save-v1 isolation. Do not claim lexical source audit is a complete Lua timeline. No baked loading bar in artwork; wait for owner's official thumbnail before integrating.
 

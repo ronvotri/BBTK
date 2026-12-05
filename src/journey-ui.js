@@ -39,10 +39,10 @@ function openNpc(id){
 }
 function navigateNpc(id){
   closeMobileMenu();closeNpc();if($('dex').open)closeDex();
-  const npc=world.npcs.find(n=>n.id===id);if(!npc)return false;
+  const npc=world.resolveNpcInteraction(id);if(!npc)return false;id=npc.id;
   world.cancelTarget();
   if(world.canTalk(id))return openNpc(id);
-  const path=world.findPathFrom(world.player,npc.x,npc.y,npc.z,50000,(x,y)=>Math.max(Math.abs(x-npc.x),Math.abs(y-npc.y))<=1&&world.lineOfSight({x,y,z:npc.z},npc));
+  const path=world.findPathFrom(world.player,npc.x,npc.y,npc.z,50000,(x,y)=>world.canTalkFrom(id,{x,y,z:npc.z}));
   if(path.length){world.path=path;pendingTalk=id;world.message('Đang đi tới '+npc.name+'. WASD để hủy tự đi.');}
   else{pendingTalk=null;world.message('Chưa tìm được đường tới '+npc.name+'.');}
   renderUI();

@@ -52,10 +52,21 @@
     playerTileClear(x,y,z){
       return this.canWalk(x,y,z,this.player)&&!this.occupiedNpc(x,y,z)&&!this.wild?.some(w=>w.alive&&w.x===x&&w.y===y&&w.z===z);
     }
+    diagonalClear(from,dx,dy,actor=from,occupiedCells=null){
+      if(!dx||!dy)return true;
+      const {x,y,z}=from,sides=[{x:x+dx,y,z},{x,y:y+dy,z}],occupied=p=>occupiedCells?occupiedCells.has(key(p.x,p.y,z)):this.occupiedNpc(p.x,p.y,z)||this.wild?.some(w=>w!==actor&&w.alive&&w.x===p.x&&w.y===p.y&&w.z===z)||(actor!==this.player&&this.player.x===p.x&&this.player.y===p.y&&this.player.z===z);
+      if(sides.some(occupied))return false;
+      if(sides.every(p=>this.canWalk(p.x,p.y,z,actor)))return true;
+      // Owner-requested narrow diagonal passages: two dry walkable endpoints
+      // may meet between two static blocked tiles. Keep single-wall slides,
+      // dynamic actor corners and all gates/water/floor actions guarded.
+      const to={x:x+dx,y:y+dy,z};
+      return sides.every(p=>this.tileAt(p.x,p.y,z)&&!this.canWalk(p.x,p.y,z,actor)&&!this.manualSpecial(p.x,p.y,z))&&[from,to].every(p=>this.canWalk(p.x,p.y,z,actor)&&!this.manualSpecial(p.x,p.y,z));
+    }
     canPlayerStep(dx,dy,from=this.player){
       if(!Number.isInteger(dx)||!Number.isInteger(dy)||Math.max(Math.abs(dx),Math.abs(dy))!==1)return false;
       const {x,y,z}=from;
-      return this.playerTileClear(x+dx,y+dy,z)&&(!(dx&&dy)||(this.playerTileClear(x+dx,y,z)&&this.playerTileClear(x,y+dy,z)));
+      return this.playerTileClear(x+dx,y+dy,z)&&this.diagonalClear(from,dx,dy,this.player);
     }
     beginActorAction(actor,move,duration=650,target=null){
       if(target&&target.z===actor.z)face(actor,target.x-actor.x,target.y-actor.y);
@@ -82,7 +93,7 @@
       const p=this.player,{x,y,z}=p,intent=dx+','+dy;
       if(this._manualAssist?.intent!==intent||this._manualAssist?.z!==z)this._manualAssist={intent,z,sideUsed:false,axis:null};
       const a=this._manualAssist,special=this.manualSpecial(x+dx,y+dy,z);
-      const corners=!(dx&&dy)||(this.playerTileClear(x+dx,y,z)&&this.playerTileClear(x,y+dy,z));
+      const corners=this.diagonalClear(p,dx,dy,p);
       if(corners&&(this.canPlayerStep(dx,dy)||special)){
         const ok=this.move(dx,dy);
         if(ok&&(p.x!==x||p.y!==y||p.z!==z||this.travelling)){a.sideUsed=false;a.axis=null;return true;}
@@ -129,7 +140,7 @@
       for(let head=0;head<queue.length&&head<limit;head++){
         const [cx,cy]=queue[head],current=key(cx,cy,z);
         if(goalTest?goalTest(cx,cy):cx===x&&cy===y){const result=[];let at=current;while(parents.get(at)){const [px,py]=at.split(',').map(Number);result.push([px,py]);at=parents.get(at);}return result.reverse();}
-        for(const [dx,dy]of DIRS){const nx=cx+dx,ny=cy+dy,k=key(nx,ny,z);if(dx&&dy&&(!this.canWalk(cx+dx,cy,z,from)||!this.canWalk(cx,cy+dy,z,from)||occupied.has(key(cx+dx,cy,z))||occupied.has(key(cx,cy+dy,z))))continue;if(!parents.has(k)&&!occupied.has(k)&&this.canWalk(nx,ny,z,from)&&(from.homeX===undefined||Math.max(Math.abs(nx-from.homeX),Math.abs(ny-from.homeY))<=10)){parents.set(k,current);queue.push([nx,ny]);}}
+        for(const [dx,dy]of DIRS){const nx=cx+dx,ny=cy+dy,k=key(nx,ny,z);if(!this.diagonalClear({x:cx,y:cy,z},dx,dy,from,occupied))continue;if(!parents.has(k)&&!occupied.has(k)&&this.canWalk(nx,ny,z,from)&&(from.homeX===undefined||Math.max(Math.abs(nx-from.homeX),Math.abs(ny-from.homeY))<=10)){parents.set(k,current);queue.push([nx,ny]);}}
       }
       return [];
     }
@@ -186,7 +197,7 @@
     stepActor(actor,path){
       if(!path.length)return false;const [x,y]=path[0];
       const dx=x-actor.x,dy=y-actor.y;
-      if(!this.canWalk(x,y,actor.z,actor)||this.occupiedNpc(x,y,actor.z)||Math.max(Math.abs(dx),Math.abs(dy))!==1||(dx&&dy&&(!this.canWalk(actor.x+dx,actor.y,actor.z,actor)||!this.canWalk(actor.x,actor.y+dy,actor.z,actor)||this.occupiedNpc(actor.x+dx,actor.y,actor.z)||this.occupiedNpc(actor.x,actor.y+dy,actor.z))))return false;
+      if(!this.canWalk(x,y,actor.z,actor)||this.occupiedNpc(x,y,actor.z)||Math.max(Math.abs(dx),Math.abs(dy))!==1||!this.diagonalClear(actor,dx,dy,actor))return false;
       actor.stepDuration=(actor===this.pet?STEP_MS:actor.stepDuration||STEP_MS)*Math.hypot(dx,dy);
       if(actor===this.pet)this.nextPetStep=this.clock+actor.stepDuration;else actor.stepAt=Math.max(actor.stepAt||0,this.clock+actor.stepDuration);
       face(actor,dx,dy);actor.x=x;actor.y=y;return true;
@@ -216,7 +227,7 @@
         }else if(this.distance(this.pet,this.player)===0){
           for(const [dx,dy]of DIRS){const path=[[this.pet.x+dx,this.pet.y+dy]];if(this.stepActor(this.pet,path))break;}
         }else if(this.distance(this.pet,this.player)>1){
-          const path=this.findPathFrom(this.pet,this.player.x,this.player.y,this.pet.z,3000,(x,y)=>Math.max(Math.abs(x-this.player.x),Math.abs(y-this.player.y))<=1&&this.lineOfSight({x,y,z:this.pet.z},this.player));
+          const path=this.findPathFrom(this.pet,this.player.x,this.player.y,this.pet.z,3000,(x,y)=>Math.max(Math.abs(x-this.player.x),Math.abs(y-this.player.y))<=1&&(this.lineOfSight({x,y,z:this.pet.z},this.player)||this.diagonalClear({x,y,z:this.pet.z},this.player.x-x,this.player.y-y,this.pet)));
           this.stepActor(this.pet,path);
         }
       }

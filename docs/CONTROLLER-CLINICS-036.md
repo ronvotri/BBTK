@@ -1,0 +1,44 @@
+# Tay cầm, quầy dịch vụ và lối chéo —0.1.36 candidate
+
+## Các lỗi đã sửa
+
+- Phòng Nurse trong ảnh là City1, Nurse Joy1085,924,3. Quầy1085,926,3 không đi được nhưng không chặn tầm nhìn; người chơi đứng1085,927,3. Lua `data/npc/scripts/heal.lua` chấp nhận `hi` trong4 ô, còn Web chỉ cho2. Web nay dùng4 ô cho đúng script, vẫn kiểm cùng tầng/tầm nhìn và các điều kiện hồi phục hiện có. Không mở collision của quầy.
+- Chansey/Blissey hỗ trợ trong source không có script. Bấm các NPC này chỉ chuyển việc dẫn đường sang **một Nurse Joy có heal.lua duy nhất**, cùng tầng, trong8 ô và thông tầm nhìn; không biến trợ tá thành điểm hồi phục hoặc suy thêm town mới.
+- Dẫn đường NPC trước đây buộc đến cách1 ô, trong khi Heather/Mark giao dịch qua quầy3 ô. Nay đường đi và điều kiện tương tác dùng cùng một predicate. Không cho giao dịch từ xa/xuyên tường, không dời NPC hoặc mở quầy để đi qua.
+- Tầng3 phải vẽ cả các tầng thấp hơn. Trong phòng này có419 mã art trên vùng duyệt, vượt cache384; khoảng311 mã thực sự thấy trên canvas. Không tạo crop atlas hoàn toàn ngoài màn hình nữa, nhưng vẫn ghi nguồn sáng ngoài màn hình. Không tăng cache8MiB/384, giảm chất lượng ảnh, bỏ tầng dưới hoặc thay tốc độ375ms.
+- Theo yêu cầu chủ dự án, hai ô đất hợp lệ nối chéo giữa **hai ô tĩnh đều bị chặn** nay được nối trong cùng quy tắc dùng cho đi tay, tìm đường bằng chuột và bước của actor. Vẫn chặn ô đích không đi được, ô thiếu, NPC/quái sống ở góc, cửa/gate/action, nước và đổi tầng; trường hợp chỉ một cạnh bị chặn vẫn giữ trượt theo trục an toàn. Không sửa tile/map để mở lối. Companion tìm được điểm đứng chéo liền kề khi đi theo; tầm nhìn và va chạm đòn đánh không được nới.
+
+## Bố cục tay cầm
+
+Dùng [Gamepad API và standard mapping](https://developer.mozilla.org/en-US/docs/Web/API/Gamepad_API/Using_the_Gamepad_API), hoàn toàn local. Kết nối qua hệ điều hành, bấm rồi thả một nút để trình duyệt nhận. Nếu thiết bị không báo mapping standard thì không đoán chỉ số nút; Cài đặt hiện yêu cầu chọn chế độ chuẩn của thiết bị/driver. Không khẳng định mọi model/driver đã được kiểm trên phần cứng thật.
+
+| Chức năng | Xbox | PlayStation | Switch |
+| --- | --- | --- | --- |
+| Di chuyển8 hướng | Cần trái | Cần trái | Cần trái |
+| Con trỏ ảo, ban đầu giữa màn hình | Cần phải | Cần phải | Cần phải |
+| Other | Nhấn cần phải/R3 | R3 | R3 |
+| Bấm tại con trỏ | RT | R2 | ZR |
+| Chiêu1–6 | A,B,X,Y,LB,RB | ×,○,□,△,L1,R1 | B,A,Y,X,L,R |
+| Item nhanh1–6 | Giữ LT +6 nút trên | Giữ L2 +6 nút trên | Giữ ZL +6 nút trên |
+| Bảng khả năng Other | LT+R3 | L2+R3 | ZL+R3 |
+| Đổi mục tiêu trước/sau | D-pad trái/phải | D-pad trái/phải | D-pad trái/phải |
+| Nút ngữ cảnh1/2 | D-pad lên/xuống | D-pad lên/xuống | D-pad lên/xuống |
+| Gọi/thu Pokémon | L3 | L3 | L3 |
+| Bản đồ / Menu | View / Menu | Share / Options | − / + |
+| Bay lên / xuống / hạ cánh | A / B / X | × / ○ / □ | B / A / Y |
+| Xuống Pokémon khi cưỡi/bơi | X | □ | Y |
+
+Bố cục theo **vị trí vật lý chuẩn**: nút dưới là A trên Xbox nhưng B trên Switch. Cài đặt → Tay cầm cho bật/tắt, chọn lại bộ ký hiệu khi nhận diện tên thiết bị chưa đúng và vùng chết15–40%. Lưu riêng theo nhân vật trong save1; không thay gán bàn phím. Sáu item dùng cùng API như chạm; chọn bóng chỉ kích hoạt loại bóng, không tự ném. D-pad lên/xuống khi đang chọn bóng tương ứng Ném/Hủy ném. Không giữ nút để tự lặp skill/item.
+
+Trong cửa sổ, D-pad/cần trái đổi ô chọn; nút dưới xác nhận, nút phải quay lại. Con trỏ và RT vẫn bấm được các nút thật. Khi bay, combat/item bị thay bằng ba hành động bay; cưỡi/bơi chỉ còn xuống Pokémon. Sau kết nối/đổi nhân vật/mở-đóng cửa sổ/mất focus phải thả cần/nút về trung tính trước khi nhận lượt mới. Rút tay cầm dừng input ngay; không ghi trạng thái giữ nút vào save hay key set.
+
+## Kiểm thử và giới hạn
+
+- Logic4 hướng đường chéo, bước theo đường đã tìm, bước actor/companion, thời gian chéo375×sqrt(2), ô đích/NPC/quái/nước/gate/cầu thang/ô thiếu.
+- Browser tại phòng Nurse thật dùng UI hồi phục rồi chạy Lua gốc đăng ký Town3; kiểm điều kiện tiếp cận10 healer và6 quầy Heather. Vị trí đầu ca là fixture, không tuyên bố đã đi toàn tuyến từ nơi spawn.
+- So renderer cùng clock/camera trên canvas1393×741: ảnh nhìn thấy phải **giống từng pixel**, vẫn đủ tầng;12 khung warm cũ tạo3147 crop, bản sửa0 crop. Đo thời gian chỉ là headless trên máy này, không chứng nhận FPS điện thoại.
+- Browser giả lập Gamepad API chuẩn của Xbox/Switch/PS, bấm6 skill không lặp khi giữ, chạy đồng thời dùng chiêu, chọn bóng không tự ném, cần phải/R3, menu, save/reload, rút thiết bị, Fly lên/xuống/hạ cánh. Các lần kiểm mapping skill dùng spy tại API dispatch, không coi đó là kiểm sát thương mới.
+- Một cạnh chéo có thật tại1032,1003,7→1033,1004,7 được đi bằng click canvas, hai sự kiện phím trong cùng lượt và cần trái. Chỉ đặt vị trí đầu ca; không thay các tile hoặc bỏ collision. Đây là ca đại diện cơ chế chung, không khẳng định nhận diện đúng tọa độ ảnh chủ dự án.
+- Chưa kiểm tay cầm vật lý, Bluetooth, điện thoại thật hoặc mọi driver không chuẩn. Không thêm tài khoản/máy chủ/mạng bắt buộc. Chưa merge main/tăng version/tag.
+
+Kết quả full local/CI và Web đúng runtime được cập nhật sau khi kiểm xong, không suy từ bản clan trước.

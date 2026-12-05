@@ -24,7 +24,18 @@
   }
  }
  const tile=W.prototype.tileAt;W.prototype.tileAt=function(x,y,z){const base=tile.call(this,x,y,z),id=this.data.serviceTiles?.[K(x,y,z)];return base&&id?{...base,art:[...base.art,'native:'+id]}:base;};
- const canTalk=W.prototype.canTalk;W.prototype.canTalk=function(id){const n=this.npcs.find(n=>n.id===id);return n&&(n.role==='shop'||n.role==='pokemonBuyer'||n.script==='buy pkm.lua'||n.name==='Mark')?this.distance(this.player,n)<=3&&this.lineOfSight(this.player,n):canTalk.call(this,id);};
+ W.prototype.npcTalkRange=function(n){return n?.script==='heal.lua'?4:n&&(n.role==='shop'||n.role==='pokemonBuyer'||n.script==='buy pkm.lua'||n.name==='Mark')?3:2;};
+ W.prototype.resolveNpcInteraction=function(id){
+  const n=this.npcs.find(n=>n.id===id);if(!n)return null;
+  // The source clinic assistants have no dialogue script. A tap is a shortcut
+  // to the one actual healer in that room, never a new healing NPC/placement.
+  if(!n.script&&/^Nurse (Chansey|Blissey)$/.test(n.name)){
+   const healers=this.npcs.filter(h=>h.script==='heal.lua'&&h.z===n.z&&this.distance(h,n)<=8&&this.lineOfSight(n,h));
+   return healers.length===1?healers[0]:null;
+  }return n;
+ };
+ W.prototype.canTalkFrom=function(id,from){const n=this.npcs.find(n=>n.id===id);return !!n&&!(!n.script&&/^Nurse (Chansey|Blissey)$/.test(n.name))&&this.distance(from,n)<=this.npcTalkRange(n)&&this.lineOfSight(from,n);};
+ W.prototype.canTalk=function(id){return this.canTalkFrom(id,this.player);};
  const canShop=W.prototype.canShop;W.prototype.canShop=function(id='mark'){return !this.isPokemonBuyer(id)&&canShop.call(this,id);};
  W.prototype.isPokemonBuyer=function(id){return this.npcs.find(n=>n.id===id)?.role==='pokemonBuyer';};
  W.prototype.canPokemonShop=function(id){return this.isPokemonBuyer(id)&&this.canTalk(id)&&!this.gymBattle&&!this.travelling&&!this.travelState?.();};
@@ -63,7 +74,7 @@
   heap.push({...start,cost:0});let visited=0;
   while(heap.q.length&&visited<limit){
    if(cancelled())return null;const p=heap.pop(),key=K(p.x,p.y,p.z);if(p.cost!==costs.get(key))continue;visited++;
-   let npc=null;const candidates=npcs.filter(n=>n.z===p.z&&Math.max(Math.abs(n.x-p.x),Math.abs(n.y-p.y))<=(n.name==='Mark'||['shop','pokemonBuyer'].includes(n.role)?3:2)).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));
+   let npc=null;const candidates=npcs.filter(n=>n.z===p.z&&Math.max(Math.abs(n.x-p.x),Math.abs(n.y-p.y))<=this.npcTalkRange(n)).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));
    for(const n of candidates){for(let cy=Math.floor(Math.min(p.y,n.y)/32);cy<=Math.floor(Math.max(p.y,n.y)/32);cy++)for(let cx=Math.floor(Math.min(p.x,n.x)/32);cx<=Math.floor(Math.max(p.x,n.x)/32);cx++)await load(cx*32,cy*32,p.z);if(this.lineOfSight(p,n)){npc=n;break;}}
    if(npc){const steps=[];let at=key;while(parents.has(at)){const e=parents.get(at);steps.push(e.step);at=e.from;}return {npcId:npc.id,distance:p.cost,steps:steps.reverse(),visited};}
    if(visited%512===0)await new Promise(resolve=>setTimeout(resolve,0));
