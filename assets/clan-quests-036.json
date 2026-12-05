@@ -1,0 +1,1271 @@
+{
+  "schema": 1,
+  "kind": "offline-reference-adapter",
+  "joinMinimumLevel": 80,
+  "clans": [
+    {
+      "id": "seavell",
+      "name": "Seavell",
+      "types": [
+        "water",
+        "ice"
+      ],
+      "outfits": {
+        "rank1": 111,
+        "rank5": 112
+      },
+      "tasks": [
+        {
+          "fromRank": 1,
+          "minimumLevel": 90,
+          "referenceMinimumLevel": 90,
+          "fees": [
+            {
+              "id": 6528,
+              "count": 4000
+            },
+            {
+              "id": 12977,
+              "count": 10
+            }
+          ],
+          "capture": "dewgong",
+          "hunts": [
+            {
+              "type": "fire",
+              "count": 100
+            },
+            {
+              "type": "ground",
+              "count": 100
+            }
+          ],
+          "minimumWildLevel": 50,
+          "trials": 2,
+          "trialLevel": 90,
+          "trialDurationMs": 1200000
+        },
+        {
+          "fromRank": 2,
+          "minimumLevel": 100,
+          "referenceMinimumLevel": 100,
+          "fees": [
+            {
+              "id": 6528,
+              "count": 5000
+            },
+            {
+              "id": 12977,
+              "count": 15
+            }
+          ],
+          "capture": "jynx",
+          "hunts": [
+            {
+              "type": "fire",
+              "count": 110
+            },
+            {
+              "type": "ground",
+              "count": 110
+            }
+          ],
+          "minimumWildLevel": 60,
+          "trials": 2,
+          "trialLevel": 100,
+          "trialDurationMs": 1200000
+        },
+        {
+          "fromRank": 3,
+          "minimumLevel": 100,
+          "referenceMinimumLevel": 110,
+          "fees": [
+            {
+              "id": 6528,
+              "count": 6000
+            },
+            {
+              "id": 12977,
+              "count": 20
+            }
+          ],
+          "capture": "lapras",
+          "hunts": [
+            {
+              "type": "fire",
+              "count": 120
+            },
+            {
+              "type": "ground",
+              "count": 120
+            }
+          ],
+          "minimumWildLevel": 80,
+          "trials": 2,
+          "trialLevel": 100,
+          "trialDurationMs": 1200000
+        },
+        {
+          "fromRank": 4,
+          "minimumLevel": 100,
+          "referenceMinimumLevel": 120,
+          "fees": [
+            {
+              "id": 6528,
+              "count": 7500
+            },
+            {
+              "id": 12977,
+              "count": 35
+            }
+          ],
+          "capture": "blastoise",
+          "hunts": [
+            {
+              "type": "fire",
+              "count": 150
+            },
+            {
+              "type": "ground",
+              "count": 150
+            }
+          ],
+          "minimumWildLevel": 90,
+          "trials": 2,
+          "trialLevel": 100,
+          "trialDurationMs": 1200000
+        }
+      ]
+    },
+    {
+      "id": "naturia",
+      "name": "Naturia",
+      "types": [
+        "grass",
+        "bug"
+      ],
+      "outfits": {
+        "rank1": 113,
+        "rank5": 114
+      },
+      "tasks": [
+        {
+          "fromRank": 1,
+          "minimumLevel": 90,
+          "referenceMinimumLevel": 90,
+          "fees": [
+            {
+              "id": 8850,
+              "count": 4000
+            },
+            {
+              "id": 12983,
+              "count": 10
+            }
+          ],
+          "capture": "tangela",
+          "hunts": [
+            {
+              "type": "water",
+              "count": 100
+            },
+            {
+              "type": "rock",
+              "count": 100
+            }
+          ],
+          "minimumWildLevel": 50,
+          "trials": 2,
+          "trialLevel": 90,
+          "trialDurationMs": 1200000
+        },
+        {
+          "fromRank": 2,
+          "minimumLevel": 100,
+          "referenceMinimumLevel": 100,
+          "fees": [
+            {
+              "id": 8850,
+              "count": 5000
+            },
+            {
+              "id": 12983,
+              "count": 15
+            }
+          ],
+          "capture": "pinsir",
+          "hunts": [
+            {
+              "type": "water",
+              "count": 110
+            },
+            {
+              "type": "rock",
+              "count": 110
+            }
+          ],
+          "minimumWildLevel": 60,
+          "trials": 2,
+          "trialLevel": 100,
+          "trialDurationMs": 1200000
+        },
+        {
+          "fromRank": 3,
+          "minimumLevel": 100,
+          "referenceMinimumLevel": 110,
+          "fees": [
+            {
+              "id": 8850,
+              "count": 6000
+            },
+            {
+              "id": 12983,
+              "count": 20
+            }
+          ],
+          "capture": "scyther",
+          "hunts": [
+            {
+              "type": "water",
+              "count": 120
+            },
+            {
+              "type": "rock",
+              "count": 120
+            }
+          ],
+          "minimumWildLevel": 80,
+          "trials": 2,
+          "trialLevel": 100,
+          "trialDurationMs": 1200000
+        },
+        {
+          "fromRank": 4,
+          "minimumLevel": 100,
+          "referenceMinimumLevel": 120,
+          "fees": [
+            {
+              "id": 8850,
+              "count": 7500
+            },
+            {
+              "id": 12983,
+              "count": 35
+            }
+          ],
+          "capture": "venusaur",
+          "hunts": [
+            {
+              "type": "water",
+              "count": 150
+            },
+            {
+              "type": "rock",
+              "count": 150
+            }
+          ],
+          "minimumWildLevel": 90,
+          "trials": 2,
+          "trialLevel": 100,
+          "trialDurationMs": 1200000
+        }
+      ]
+    },
+    {
+      "id": "orebound",
+      "name": "Orebound",
+      "types": [
+        "rock",
+        "ground"
+      ],
+      "outfits": {
+        "rank1": 115,
+        "rank5": 116
+      },
+      "tasks": [
+        {
+          "fromRank": 1,
+          "minimumLevel": 90,
+          "referenceMinimumLevel": 90,
+          "fees": [
+            {
+              "id": 1294,
+              "count": 2000
+            },
+            {
+              "id": 8864,
+              "count": 2000
+            },
+            {
+              "id": 12975,
+              "count": 10
+            }
+          ],
+          "capture": "marowak",
+          "hunts": [
+            {
+              "type": "electric",
+              "count": 100
+            },
+            {
+              "type": "fire",
+              "count": 100
+            }
+          ],
+          "minimumWildLevel": 50,
+          "trials": 2,
+          "trialLevel": 90,
+          "trialDurationMs": 1200000
+        },
+        {
+          "fromRank": 2,
+          "minimumLevel": 100,
+          "referenceMinimumLevel": 100,
+          "fees": [
+            {
+              "id": 1294,
+              "count": 2500
+            },
+            {
+              "id": 8864,
+              "count": 2500
+            },
+            {
+              "id": 12975,
+              "count": 15
+            }
+          ],
+          "capture": "onix",
+          "hunts": [
+            {
+              "type": "electric",
+              "count": 110
+            },
+            {
+              "type": "fire",
+              "count": 110
+            }
+          ],
+          "minimumWildLevel": 60,
+          "trials": 2,
+          "trialLevel": 100,
+          "trialDurationMs": 1200000
+        },
+        {
+          "fromRank": 3,
+          "minimumLevel": 100,
+          "referenceMinimumLevel": 110,
+          "fees": [
+            {
+              "id": 1294,
+              "count": 3000
+            },
+            {
+              "id": 8864,
+              "count": 3000
+            },
+            {
+              "id": 12975,
+              "count": 20
+            }
+          ],
+          "capture": "sandslash",
+          "hunts": [
+            {
+              "type": "electric",
+              "count": 120
+            },
+            {
+              "type": "fire",
+              "count": 120
+            }
+          ],
+          "minimumWildLevel": 80,
+          "trials": 2,
+          "trialLevel": 100,
+          "trialDurationMs": 1200000
+        },
+        {
+          "fromRank": 4,
+          "minimumLevel": 100,
+          "referenceMinimumLevel": 120,
+          "fees": [
+            {
+              "id": 1294,
+              "count": 3800
+            },
+            {
+              "id": 8864,
+              "count": 3800
+            },
+            {
+              "id": 12975,
+              "count": 35
+            }
+          ],
+          "capture": "rhydon",
+          "hunts": [
+            {
+              "type": "electric",
+              "count": 150
+            },
+            {
+              "type": "fire",
+              "count": 150
+            }
+          ],
+          "minimumWildLevel": 90,
+          "trials": 2,
+          "trialLevel": 100,
+          "trialDurationMs": 1200000
+        }
+      ]
+    },
+    {
+      "id": "raibolt",
+      "name": "Raibolt",
+      "types": [
+        "electric"
+      ],
+      "outfits": {
+        "rank1": 117,
+        "rank5": 118
+      },
+      "tasks": [
+        {
+          "fromRank": 1,
+          "minimumLevel": 90,
+          "referenceMinimumLevel": 90,
+          "fees": [
+            {
+              "id": 8861,
+              "count": 4000
+            },
+            {
+              "id": 8863,
+              "count": 10
+            }
+          ],
+          "capture": "electrode",
+          "hunts": [
+            {
+              "type": "water",
+              "count": 100
+            },
+            {
+              "type": "flying",
+              "count": 100
+            }
+          ],
+          "minimumWildLevel": 50,
+          "trials": 2,
+          "trialLevel": 90,
+          "trialDurationMs": 1200000
+        },
+        {
+          "fromRank": 2,
+          "minimumLevel": 100,
+          "referenceMinimumLevel": 100,
+          "fees": [
+            {
+              "id": 8861,
+              "count": 5000
+            },
+            {
+              "id": 8863,
+              "count": 15
+            }
+          ],
+          "capture": "magneton",
+          "hunts": [
+            {
+              "type": "water",
+              "count": 110
+            },
+            {
+              "type": "flying",
+              "count": 110
+            }
+          ],
+          "minimumWildLevel": 60,
+          "trials": 2,
+          "trialLevel": 100,
+          "trialDurationMs": 1200000
+        },
+        {
+          "fromRank": 3,
+          "minimumLevel": 100,
+          "referenceMinimumLevel": 110,
+          "fees": [
+            {
+              "id": 8861,
+              "count": 6000
+            },
+            {
+              "id": 8863,
+              "count": 20
+            }
+          ],
+          "capture": "raichu",
+          "hunts": [
+            {
+              "type": "water",
+              "count": 120
+            },
+            {
+              "type": "flying",
+              "count": 120
+            }
+          ],
+          "minimumWildLevel": 80,
+          "trials": 2,
+          "trialLevel": 100,
+          "trialDurationMs": 1200000
+        },
+        {
+          "fromRank": 4,
+          "minimumLevel": 100,
+          "referenceMinimumLevel": 120,
+          "fees": [
+            {
+              "id": 8861,
+              "count": 7500
+            },
+            {
+              "id": 8863,
+              "count": 35
+            }
+          ],
+          "capture": "electabuzz",
+          "hunts": [
+            {
+              "type": "water",
+              "count": 150
+            },
+            {
+              "type": "flying",
+              "count": 150
+            }
+          ],
+          "minimumWildLevel": 90,
+          "trials": 2,
+          "trialLevel": 100,
+          "trialDurationMs": 1200000
+        }
+      ]
+    },
+    {
+      "id": "psycraft",
+      "name": "Psycraft",
+      "types": [
+        "psychic"
+      ],
+      "outfits": {
+        "rank1": 119,
+        "rank5": 120
+      },
+      "tasks": [
+        {
+          "fromRank": 1,
+          "minimumLevel": 90,
+          "referenceMinimumLevel": 90,
+          "fees": [
+            {
+              "id": 8869,
+              "count": 4000
+            },
+            {
+              "id": 8870,
+              "count": 10
+            }
+          ],
+          "capture": "kadabra",
+          "hunts": [
+            {
+              "type": "fighting",
+              "count": 100
+            },
+            {
+              "type": "poison",
+              "count": 100
+            }
+          ],
+          "minimumWildLevel": 50,
+          "trials": 2,
+          "trialLevel": 90,
+          "trialDurationMs": 1200000
+        },
+        {
+          "fromRank": 2,
+          "minimumLevel": 100,
+          "referenceMinimumLevel": 100,
+          "fees": [
+            {
+              "id": 8869,
+              "count": 5000
+            },
+            {
+              "id": 8870,
+              "count": 15
+            }
+          ],
+          "capture": "hypno",
+          "hunts": [
+            {
+              "type": "fighting",
+              "count": 110
+            },
+            {
+              "type": "poison",
+              "count": 110
+            }
+          ],
+          "minimumWildLevel": 60,
+          "trials": 2,
+          "trialLevel": 100,
+          "trialDurationMs": 1200000
+        },
+        {
+          "fromRank": 3,
+          "minimumLevel": 100,
+          "referenceMinimumLevel": 110,
+          "fees": [
+            {
+              "id": 8869,
+              "count": 6000
+            },
+            {
+              "id": 8870,
+              "count": 20
+            }
+          ],
+          "capture": "mr.mime",
+          "hunts": [
+            {
+              "type": "fighting",
+              "count": 120
+            },
+            {
+              "type": "poison",
+              "count": 120
+            }
+          ],
+          "minimumWildLevel": 80,
+          "trials": 2,
+          "trialLevel": 100,
+          "trialDurationMs": 1200000
+        },
+        {
+          "fromRank": 4,
+          "minimumLevel": 100,
+          "referenceMinimumLevel": 120,
+          "fees": [
+            {
+              "id": 8869,
+              "count": 7500
+            },
+            {
+              "id": 8870,
+              "count": 35
+            }
+          ],
+          "capture": "alakazam",
+          "hunts": [
+            {
+              "type": "fighting",
+              "count": 150
+            },
+            {
+              "type": "poison",
+              "count": 150
+            }
+          ],
+          "minimumWildLevel": 90,
+          "trials": 2,
+          "trialLevel": 100,
+          "trialDurationMs": 1200000
+        }
+      ]
+    },
+    {
+      "id": "wingeon",
+      "name": "Wingeon",
+      "types": [
+        "flying",
+        "dragon"
+      ],
+      "outfits": {
+        "rank1": 121,
+        "rank5": 122
+      },
+      "tasks": [
+        {
+          "fromRank": 1,
+          "minimumLevel": 90,
+          "referenceMinimumLevel": 90,
+          "fees": [
+            {
+              "id": 2694,
+              "count": 4000
+            },
+            {
+              "id": 12957,
+              "count": 10
+            }
+          ],
+          "capture": "farfetch'd",
+          "hunts": [
+            {
+              "type": "grass",
+              "count": 100
+            },
+            {
+              "type": "bug",
+              "count": 100
+            }
+          ],
+          "minimumWildLevel": 50,
+          "trials": 2,
+          "trialLevel": 90,
+          "trialDurationMs": 1200000
+        },
+        {
+          "fromRank": 2,
+          "minimumLevel": 100,
+          "referenceMinimumLevel": 100,
+          "fees": [
+            {
+              "id": 2694,
+              "count": 5000
+            },
+            {
+              "id": 12957,
+              "count": 15
+            }
+          ],
+          "capture": "fearow",
+          "hunts": [
+            {
+              "type": "grass",
+              "count": 110
+            },
+            {
+              "type": "bug",
+              "count": 110
+            }
+          ],
+          "minimumWildLevel": 60,
+          "trials": 2,
+          "trialLevel": 100,
+          "trialDurationMs": 1200000
+        },
+        {
+          "fromRank": 3,
+          "minimumLevel": 100,
+          "referenceMinimumLevel": 110,
+          "fees": [
+            {
+              "id": 2694,
+              "count": 6000
+            },
+            {
+              "id": 12957,
+              "count": 20
+            }
+          ],
+          "capture": "pidgeot",
+          "hunts": [
+            {
+              "type": "grass",
+              "count": 120
+            },
+            {
+              "type": "bug",
+              "count": 120
+            }
+          ],
+          "minimumWildLevel": 80,
+          "trials": 2,
+          "trialLevel": 100,
+          "trialDurationMs": 1200000
+        },
+        {
+          "fromRank": 4,
+          "minimumLevel": 100,
+          "referenceMinimumLevel": 120,
+          "fees": [
+            {
+              "id": 2694,
+              "count": 7500
+            },
+            {
+              "id": 12957,
+              "count": 35
+            }
+          ],
+          "capture": "dragonite",
+          "hunts": [
+            {
+              "type": "grass",
+              "count": 150
+            },
+            {
+              "type": "bug",
+              "count": 150
+            }
+          ],
+          "minimumWildLevel": 90,
+          "trials": 2,
+          "trialLevel": 100,
+          "trialDurationMs": 1200000
+        }
+      ]
+    },
+    {
+      "id": "malefic",
+      "name": "Malefic",
+      "types": [
+        "poison",
+        "ghost"
+      ],
+      "outfits": {
+        "rank1": 123,
+        "rank5": 124
+      },
+      "tasks": [
+        {
+          "fromRank": 1,
+          "minimumLevel": 90,
+          "referenceMinimumLevel": 90,
+          "fees": [
+            {
+              "id": 8856,
+              "count": 2000
+            },
+            {
+              "id": 8869,
+              "count": 2000
+            },
+            {
+              "id": 12974,
+              "count": 10
+            }
+          ],
+          "capture": "weezing",
+          "hunts": [
+            {
+              "type": "psychic",
+              "count": 100
+            },
+            {
+              "type": "grass",
+              "count": 100
+            }
+          ],
+          "minimumWildLevel": 50,
+          "trials": 2,
+          "trialLevel": 90,
+          "trialDurationMs": 1200000
+        },
+        {
+          "fromRank": 2,
+          "minimumLevel": 100,
+          "referenceMinimumLevel": 100,
+          "fees": [
+            {
+              "id": 8856,
+              "count": 2500
+            },
+            {
+              "id": 8869,
+              "count": 2500
+            },
+            {
+              "id": 12974,
+              "count": 15
+            }
+          ],
+          "capture": "haunter",
+          "hunts": [
+            {
+              "type": "psychic",
+              "count": 110
+            },
+            {
+              "type": "grass",
+              "count": 110
+            }
+          ],
+          "minimumWildLevel": 60,
+          "trials": 2,
+          "trialLevel": 100,
+          "trialDurationMs": 1200000
+        },
+        {
+          "fromRank": 3,
+          "minimumLevel": 100,
+          "referenceMinimumLevel": 110,
+          "fees": [
+            {
+              "id": 8856,
+              "count": 3000
+            },
+            {
+              "id": 8869,
+              "count": 3000
+            },
+            {
+              "id": 12974,
+              "count": 20
+            }
+          ],
+          "capture": "nidoking",
+          "hunts": [
+            {
+              "type": "psychic",
+              "count": 120
+            },
+            {
+              "type": "grass",
+              "count": 120
+            }
+          ],
+          "minimumWildLevel": 80,
+          "trials": 2,
+          "trialLevel": 100,
+          "trialDurationMs": 1200000
+        },
+        {
+          "fromRank": 4,
+          "minimumLevel": 100,
+          "referenceMinimumLevel": 120,
+          "fees": [
+            {
+              "id": 8856,
+              "count": 3800
+            },
+            {
+              "id": 8869,
+              "count": 3800
+            },
+            {
+              "id": 12974,
+              "count": 35
+            }
+          ],
+          "capture": "gengar",
+          "hunts": [
+            {
+              "type": "psychic",
+              "count": 150
+            },
+            {
+              "type": "grass",
+              "count": 150
+            }
+          ],
+          "minimumWildLevel": 90,
+          "trials": 2,
+          "trialLevel": 100,
+          "trialDurationMs": 1200000
+        }
+      ]
+    },
+    {
+      "id": "gardestrike",
+      "name": "Gardestrike",
+      "types": [
+        "fighting",
+        "normal"
+      ],
+      "outfits": {
+        "rank1": 125,
+        "rank5": 126
+      },
+      "tasks": [
+        {
+          "fromRank": 1,
+          "minimumLevel": 90,
+          "referenceMinimumLevel": 90,
+          "fees": [
+            {
+              "id": 1294,
+              "count": 4000
+            },
+            {
+              "id": 8849,
+              "count": 10
+            }
+          ],
+          "capture": "primeape",
+          "hunts": [
+            {
+              "type": "rock",
+              "count": 100
+            },
+            {
+              "type": "ice",
+              "count": 100
+            }
+          ],
+          "minimumWildLevel": 50,
+          "trials": 2,
+          "trialLevel": 90,
+          "trialDurationMs": 1200000
+        },
+        {
+          "fromRank": 2,
+          "minimumLevel": 100,
+          "referenceMinimumLevel": 100,
+          "fees": [
+            {
+              "id": 1294,
+              "count": 5000
+            },
+            {
+              "id": 8849,
+              "count": 15
+            }
+          ],
+          "capture": "clefairy",
+          "hunts": [
+            {
+              "type": "rock",
+              "count": 110
+            },
+            {
+              "type": "ice",
+              "count": 110
+            }
+          ],
+          "minimumWildLevel": 60,
+          "trials": 2,
+          "trialLevel": 100,
+          "trialDurationMs": 1200000,
+          "referenceCapture": "clefable",
+          "huntWith": "clefable"
+        },
+        {
+          "fromRank": 3,
+          "minimumLevel": 100,
+          "referenceMinimumLevel": 110,
+          "fees": [
+            {
+              "id": 1294,
+              "count": 6000
+            },
+            {
+              "id": 8849,
+              "count": 20
+            }
+          ],
+          "capture": "machamp",
+          "hunts": [
+            {
+              "type": "rock",
+              "count": 120
+            },
+            {
+              "type": "ice",
+              "count": 120
+            }
+          ],
+          "minimumWildLevel": 80,
+          "trials": 2,
+          "trialLevel": 100,
+          "trialDurationMs": 1200000
+        },
+        {
+          "fromRank": 4,
+          "minimumLevel": 100,
+          "referenceMinimumLevel": 120,
+          "fees": [
+            {
+              "id": 1294,
+              "count": 7500
+            },
+            {
+              "id": 8849,
+              "count": 35
+            }
+          ],
+          "capture": "snorlax",
+          "hunts": [
+            {
+              "type": "rock",
+              "count": 150
+            },
+            {
+              "type": "ice",
+              "count": 150
+            }
+          ],
+          "minimumWildLevel": 90,
+          "trials": 2,
+          "trialLevel": 100,
+          "trialDurationMs": 1200000
+        }
+      ]
+    },
+    {
+      "id": "volcanic",
+      "name": "Volcanic",
+      "types": [
+        "fire"
+      ],
+      "outfits": {
+        "rank1": 127,
+        "rank5": 128
+      },
+      "tasks": [
+        {
+          "fromRank": 1,
+          "minimumLevel": 90,
+          "referenceMinimumLevel": 90,
+          "fees": [
+            {
+              "id": 8866,
+              "count": 4000
+            },
+            {
+              "id": 12959,
+              "count": 10
+            }
+          ],
+          "capture": "ninetales",
+          "hunts": [
+            {
+              "type": "grass",
+              "count": 100
+            },
+            {
+              "type": "bug",
+              "count": 100
+            }
+          ],
+          "minimumWildLevel": 50,
+          "trials": 2,
+          "trialLevel": 90,
+          "trialDurationMs": 1200000
+        },
+        {
+          "fromRank": 2,
+          "minimumLevel": 100,
+          "referenceMinimumLevel": 100,
+          "fees": [
+            {
+              "id": 8866,
+              "count": 5000
+            },
+            {
+              "id": 12959,
+              "count": 15
+            }
+          ],
+          "capture": "arcanine",
+          "hunts": [
+            {
+              "type": "grass",
+              "count": 110
+            },
+            {
+              "type": "bug",
+              "count": 110
+            }
+          ],
+          "minimumWildLevel": 60,
+          "trials": 2,
+          "trialLevel": 100,
+          "trialDurationMs": 1200000
+        },
+        {
+          "fromRank": 3,
+          "minimumLevel": 100,
+          "referenceMinimumLevel": 110,
+          "fees": [
+            {
+              "id": 8866,
+              "count": 6000
+            },
+            {
+              "id": 12959,
+              "count": 20
+            }
+          ],
+          "capture": "charizard",
+          "hunts": [
+            {
+              "type": "grass",
+              "count": 120
+            },
+            {
+              "type": "bug",
+              "count": 120
+            }
+          ],
+          "minimumWildLevel": 80,
+          "trials": 2,
+          "trialLevel": 100,
+          "trialDurationMs": 1200000
+        },
+        {
+          "fromRank": 4,
+          "minimumLevel": 100,
+          "referenceMinimumLevel": 120,
+          "fees": [
+            {
+              "id": 8866,
+              "count": 7500
+            },
+            {
+              "id": 12959,
+              "count": 35
+            }
+          ],
+          "capture": "magmar",
+          "hunts": [
+            {
+              "type": "grass",
+              "count": 150
+            },
+            {
+              "type": "bug",
+              "count": 150
+            }
+          ],
+          "minimumWildLevel": 90,
+          "trials": 2,
+          "trialLevel": 100,
+          "trialDurationMs": 1200000
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "url": "https://wiki.pokexgames.com/index.php/Cl%C3%A3s",
+      "kind": "official/current",
+      "used": "Level80 entry, five ranks, rank1/rank5 outfits and phased tasks."
+    },
+    {
+      "url": "https://pokexgames.wikidot.com/tasks",
+      "kind": "historical/community",
+      "used": "Kanto capture sequence except missing Wingeon final capture; collection scale. Not BBTK-native quest code."
+    },
+    {
+      "url": "https://wiki.pokexgames.com/index.php/Wingeon_Tasks",
+      "kind": "official/current",
+      "used": "Typed hunts, level gates, two different timed trials and use of another owned member of the requested species."
+    }
+  ],
+  "adapters": [
+    "No original BBTK clan quest writer was found. This is new offline quest content, not a claim of native parity.",
+    "Entry uses companion level80. Gates above the owned level100 cap are clamped to100.",
+    "Collection IDs are verified existing BBTK loot; costs are a Kanto adaptation rather than exact missing BBTK fees.",
+    "Two typed hunt quotas replace historical species lists; one KO counts once. New catches still require manual KO-first balls.",
+    "Wingeon final Dragonite capture is an explicit Kanto choice, not a recovered historical requirement.",
+    "Two scaled original Gym lineups replace unavailable online Danger Rooms; no fake NPC/map placement.",
+    "Rank1/rank5 unlock the original outfits; no guessed attack/defense buffs or existing balance changes.",
+    "Clefable has no natural placement in this map: rank3 Gardestrike catches Clefairy, then hunts with Clefable through existing evolution. No fake Clefable spawn."
+  ]
+}

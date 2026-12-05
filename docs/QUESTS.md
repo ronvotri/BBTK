@@ -54,3 +54,7 @@ Latest read-only source recheck: [415 archived hashes,1146-file inventory,7 miss
 ## Source Coliseum continuation,2026-12-05
 
 [15-wave source rules and personal25-minute offline sessions](COLISEUM-036.md) replace new10-wave adapter runs; old saved runs keep their contract. [Fresh1146-file source inventory](generated/feature-source-recheck-036.json) does not find missing Gym/clan quest writers. PXG reference is authorized, but NPC practice is available with4 verified Gym lineups using isolated copied progress; additional Gym/League, clan rank1–5 and actual LAN PvP are still unfinished.
+
+## Clan Kanto offline-reference candidate,2026-12-05
+
+[Clan quest adapter](CLAN-QUESTS-OFFLINE-036.md) adds9 paths/36 promotions, explicit recruitment, genuine-source outfit rewards, actual-loot fees, manual KO-first fresh capture hooks, typed hunts and isolated timed trials. Native clan quest writers/placements remain unverified; this does not relabel the old18 outfit gates as recovered source. Existing story quests remain unchanged; a joined clan appears as the ninth journal entry with normal tracking. [Owner map backlog](MAP-EDITOR-BACKLOG.md) records Cinnabar and other editor work without fabricating placements.

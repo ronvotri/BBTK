@@ -1,5 +1,10 @@
 # BBTK — Codex continuation plan (owner handoff, 2026-12-01)
 
+## Kanto clan quest adapter —2026-12-05 (candidate)
+
+Nine offline-reference clan paths/36 promotions are implemented in clans.js/clan-quests-036.json with explicit join confirmation, earned rank1/rank5 source styles, atomic actual-loot payments, fresh KO-first captures/PC handling, required-owned-species typed/level hunts, guarded two-team timed sandbox trials and save1/journal pinning. This is new PXG-inspired Kanto content, not recovered BBTK-native Lua or invented native NPC placements. Source availability checks cover every capture/fee/hunt tier; Clefable lacks natural placement, so Gardestrike catches Clefairy and uses existing Clefable evolution. Above100 gates clamp to the owned cap; Wingeon's final Dragonite, converted costs/quotas and scaled native Gym trials are declared adapters. No guessed combat buffs, Bill vocation edits, native sprite size changes or extra skills. See CLAN-QUESTS-OFFLINE-036.md for exact source/adaptation/test boundaries. Full final local/CI/publication results are recorded after validation, not inferred from previous Web publication. Cinnabar and remaining map/placement gaps stay in MAP-EDITOR-BACKLOG.md for the owner's later editor work.
+
+
 ## Owner map-edit backlog —2026-12-05
 
 Owner will edit missing map content later. Record actionable gaps in [MAP-EDITOR-BACKLOG.md](MAP-EDITOR-BACKLOG.md); do not fabricate towns/NPCs/chests or edit the original server. Cinnabar is owner-reported missing; current nine town nodes and teleport aliases do not name it, but generic City1–4 names do not establish terrain absence. No coordinate or replacement island has been invented. Preserve existing coordinates/town IDs/UIDs/save1; re-export/verify source fingerprints, especially Venom, after a future map edit. Clan implementation continues separately.
