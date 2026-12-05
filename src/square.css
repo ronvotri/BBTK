@@ -16,7 +16,7 @@ body.square-ui #allyHUD,body.square-ui.narrow-ui #allyHUD{box-sizing:border-box;
 body.square-ui #allyPortrait,body.square-ui.narrow-ui #allyPortrait{width:min(42px,calc(var(--ui-width)*.065625));height:min(42px,calc(var(--ui-width)*.065625));flex:none}
 body.square-ui #allyName,body.square-ui.narrow-ui #allyName{font-size:clamp(9px,calc(var(--ui-width)*.0203125),13px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.square-ui #allyStatus,body.square-ui.narrow-ui #allyStatus{font-size:clamp(7px,calc(var(--ui-width)*.015625),10px);white-space:nowrap}
-body.square-ui #allyName{line-height:1.15}body.square-ui #allyStatus{line-height:1.1;margin-top:1px}body.square-ui #allyHUD .hp{height:3px;margin-top:2px}
+body.square-ui #allyName{display:block;line-height:1.15}body.square-ui #allyStatus{display:block;line-height:1.1;margin-top:1px}body.square-ui #allyHUD .hp{height:3px;margin-top:2px}
 body.square-ui #hudShortcuts{gap:3px}body.square-ui #hudShortcuts button,body.square-ui.narrow-ui #hudShortcuts button{width:var(--slot-size);min-width:var(--slot-size);height:var(--slot-size);min-height:var(--slot-size);padding:4px}body.square-ui #hudShortcuts svg{width:100%;height:100%}
 body.square-ui #mapHub,body.square-ui.narrow-ui #mapHub{width:min(72px,calc(var(--ui-width)*.1125));height:min(72px,calc(var(--ui-width)*.1125));flex:none}body.square-ui #miniFloor{font-size:8px;bottom:5px}
 body.square-ui #mapHub #menuButton{width:24px;height:24px;min-height:24px;font-size:14px;min-width:0}
