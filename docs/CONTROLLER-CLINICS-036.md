@@ -6,7 +6,7 @@
 - Chansey/Blissey hỗ trợ trong source không có script. Bấm các NPC này chỉ chuyển việc dẫn đường sang **một Nurse Joy có heal.lua duy nhất**, cùng tầng, trong8 ô và thông tầm nhìn; không biến trợ tá thành điểm hồi phục hoặc suy thêm town mới.
 - Dẫn đường NPC trước đây buộc đến cách1 ô, trong khi Heather/Mark giao dịch qua quầy3 ô. Nay đường đi và điều kiện tương tác dùng cùng một predicate. Không cho giao dịch từ xa/xuyên tường, không dời NPC hoặc mở quầy để đi qua.
 - Tầng3 phải vẽ cả các tầng thấp hơn. Trong phòng này có419 mã art trên vùng duyệt, vượt cache384; khoảng311 mã thực sự thấy trên canvas. Không tạo crop atlas hoàn toàn ngoài màn hình nữa, nhưng vẫn ghi nguồn sáng ngoài màn hình. Không tăng cache8MiB/384, giảm chất lượng ảnh, bỏ tầng dưới hoặc thay tốc độ375ms.
-- Theo yêu cầu chủ dự án, hai ô đất hợp lệ nối chéo giữa **hai ô tĩnh đều bị chặn** nay được nối trong cùng quy tắc dùng cho đi tay, tìm đường bằng chuột và bước của actor. Vẫn chặn ô đích không đi được, ô thiếu, NPC/quái sống ở góc, cửa/gate/action, nước và đổi tầng; trường hợp chỉ một cạnh bị chặn vẫn giữ trượt theo trục an toàn. Không sửa tile/map để mở lối. Companion tìm được điểm đứng chéo liền kề khi đi theo; tầm nhìn và va chạm đòn đánh không được nới.
+- Theo yêu cầu chủ dự án, hai ô đất hợp lệ nối chéo giữa **hai ô tĩnh đều bị chặn** nay được nối trong cùng quy tắc dùng cho đi tay, tìm đường bằng chuột, dẫn đường dịch vụ qua tầng và bước của actor. Vẫn chặn ô đích không đi được, ô thiếu, NPC/quái sống ở góc, cửa/gate/action, nước và đổi tầng; trường hợp chỉ một cạnh bị chặn vẫn giữ trượt theo trục an toàn. Không sửa tile/map để mở lối. Companion tìm được điểm đứng chéo liền kề khi đi theo; tầm nhìn và va chạm đòn đánh không được nới.
 
 ## Bố cục tay cầm
 

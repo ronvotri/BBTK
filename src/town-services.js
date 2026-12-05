@@ -81,7 +81,7 @@
    for(const [dx,dy]of [[0,-1],[1,0],[0,1],[-1,0],[1,-1],[1,1],[-1,1],[-1,-1]]){
     const x=p.x+dx,y=p.y+dy,z=p.z;if(x<1||y<1||x>=4096||y>=4096)continue;await load(x,y,z);
     const destination=this.data.fieldActions?.stairs?.[K(x,y,z)]?.destination||this.data.world.pack.transitions[K(x,y,z)],portal=destination&&(!dx||!dy);
-    if(dx&&dy&&(destination||!await clear(p.x+dx,p.y,z)||!await clear(p.x,p.y+dy,z)))continue;
+    if(dx&&dy){await load(p.x+dx,p.y,z);await load(p.x,p.y+dy,z);if(destination||!this.diagonalClear(p,dx,dy,this.player,occupied))continue;}
     let end={x,y,z};if(portal){if(occupied.has(K(x,y,z))||!await clear(...destination))continue;end={x:destination[0],y:destination[1],z:destination[2]};}else if(!await clear(x,y,z))continue;
     const next=K(end.x,end.y,end.z),cost=p.cost+Math.hypot(dx,dy);if(cost>=(costs.get(next)??Infinity))continue;costs.set(next,cost);parents.set(next,{from:key,step:{x,y,z,...(portal?{destination:[...destination]}:{})}});heap.push({...end,cost});
    }

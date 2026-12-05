@@ -32,7 +32,7 @@ function pollGamepad(now){
  const cursorHost=dialog||document.body;if(padCursor.parentElement!==cursorHost)cursorHost.append(padCursor);
  padState.layer=down[6];document.body.classList.add('gamepad-active');padCursor.hidden=false;
  if(Math.hypot(rx,ry)>c.deadzone){const scale=dt*.65;padState.cursor.x+=rx*scale;padState.cursor.y+=ry*scale;}
- padState.cursor.x=Math.max(2,Math.min(innerWidth-2,padState.cursor.x));padState.cursor.y=Math.max(2,Math.min(innerHeight-2,padState.cursor.y));padCursor.style.transform='translate('+padState.cursor.x+'px,'+padState.cursor.y+'px)';
+ padState.cursor.x=Math.max(2,Math.min(innerWidth-2,padState.cursor.x));padState.cursor.y=Math.max(2,Math.min(innerHeight-2,padState.cursor.y));padCursor.style.transform='translate('+(padState.cursor.x-3)+'px,'+(padState.cursor.y-2)+'px)';
  padStatus(padState.family.toUpperCase()+' · '+(padState.blocked?'Thả cần và nút để tiếp tục.':padState.layer?'Vật phẩm1–6':'Chiêu1–6'));
  if(padState.blocked){padState.previous=down;if(neutral)padState.blocked=false;return;}
  padState.move={dx:0,dy:0};
