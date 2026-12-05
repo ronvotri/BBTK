@@ -50,3 +50,7 @@ These are optional references for BBTK's existing JavaScript and Lua implementat
 Owner follow-up: [Venom location confirmation, full-Gym outfit132 and other provisional quest leads](OWNER-QUEST-RESTORATION-036.md). This supersedes earlier runtime missing-Venom/locked132 statements; original source inventories remain historical evidence.
 
 Latest read-only source recheck: [415 archived hashes,1146-file inventory,7 mission crosswalk and current source gaps](QUEST-SOURCE-RECHECK-036.md). Canonical quest stages remain unchanged by the current sprite/keyboard/GM batch.
+
+## Source Coliseum continuation,2026-12-05
+
+[15-wave source rules and personal25-minute offline sessions](COLISEUM-036.md) replace new10-wave adapter runs; old saved runs keep their contract. [Fresh1146-file source inventory](generated/feature-source-recheck-036.json) does not find missing Gym/clan quest writers. PXG reference is authorized, but NPC practice is available with4 verified Gym lineups using isolated copied progress; additional Gym/League, clan rank1–5 and actual LAN PvP are still unfinished.

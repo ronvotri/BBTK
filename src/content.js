@@ -192,6 +192,7 @@
  }
  function sourceVisualForRule(rule){return rule&&visualRuleCache.get(rule)||null;}
  function install(data,content){
+  Object.assign(data.itemCatalog,data.coliseumItems||{});
   for(const [id,image]of Object.entries(data.sourceNpcRewards?.images||{}))if(!content.images[id])content.images[id]=image;
   const peaceTable=content.scripts['creaturescripts/scripts/mspawn.lua']?.match(/local\s+peace\s*=\s*\{([^}]+)\}/)?.[1];if(peaceTable)content.peace=Array.from(peaceTable.matchAll(/(['"])(.*?)\1/g),m=>m[2]);
   data.content=content;captureEffectIds(content);compileSourceVisuals(content);

@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "source": {
+    "actions/scripts/video game.lua": "063ca3ef0e6d59a9507c0aeceae668510c19b3338df324113f0c3adc9937b74c",
+    "globalevents/scripts/coliseum of time.lua": "758262990684f3dd87280e480acef70e5d2820cd48b27f2d55179187c872c183",
+    "creaturescripts/scripts/coliseum.lua": "b996034c02ba9a84167e55b1f176966d8acbd937e9b1d57d80b14140c5f7d1a4",
+    "lib/poke info.lua": "c7cb872b63bc6ede9288bfc31364a4067bc7e5a2572d1e6b81003a86e067ad52"
+  },
+  "center": [
+    1168,
+    292,
+    13
+  ],
+  "lobby": [
+    1168,
+    322,
+    13
+  ],
+  "radius": [
+    17,
+    19
+  ],
+  "rounds": 15,
+  "spawnAttempts": 14,
+  "waveLevelStep": 10,
+  "waveLevelSpread": 5,
+  "durationMs": 1500000,
+  "excludedDex": [
+    144,
+    145,
+    146,
+    150,
+    151
+  ],
+  "minimumLevel": 30,
+  "skillCap": 250,
+  "skillRoll": 3000,
+  "loot": [
+    {
+      "id": 2145,
+      "chance": 1,
+      "outOf": 100
+    },
+    {
+      "ids": [
+        13077,
+        13078
+      ],
+      "chance": 1,
+      "outOf": 1000
+    },
+    {
+      "id": 2145,
+      "chance": 1,
+      "outOf": 2000
+    }
+  ],
+  "originalCalendar": {
+    "startHours": [
+      1,
+      3,
+      5,
+      7,
+      9,
+      11,
+      13,
+      15,
+      17,
+      19,
+      21,
+      23
+    ],
+    "lobbyMinutes": 10,
+    "endMinute": 25
+  },
+  "offlineAdapter": "Personal 25-minute simulation-time session; pause/save retains time, no server wall-clock wait. One player gives14 source spawn attempts. No invented per-wave reward.",
+  "gate": {
+    "serverId": 1547,
+    "clientId": 2185,
+    "x": [
+      1166,
+      1170
+    ],
+    "y": 309,
+    "z": 13,
+    "otbSha256": "3758c25cb1519ece91e7c60337c48e5673e84f697a492f26eb04e752f6a91459"
+  }
+}
