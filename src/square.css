@@ -1,8 +1,26 @@
-/* Square handheld: preserve the original six-wide item/skill rows and scale.
- * Override only portrait's raised dock; keep the same safe-area edge inset. */
-body.square-ui #dock,body.square-ui.touch-layout.narrow-ui #dock{left:auto;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));transform:none}
-/* On small CSS viewports two original-size rows occupy the full width.
- * Place touch movement just above them rather than covering item/skill taps. */
-@media(max-width:459px){body.square-ui.touch-layout #movePad{bottom:calc(2 * var(--slot-size) + 32px + env(safe-area-inset-bottom))}}
-@media(max-width:349px){body.square-ui.touch-layout #movePad{width:72px;height:72px}body.square-ui #moveKnob{left:13px;top:13px}}
-@media(max-height:329px){body.square-ui #questTracker{top:70px;left:110px;max-width:calc(var(--ui-width) - 180px)}}
+/* Preserve the proportions in the owner's RG Cube reference (640 CSS px),
+ * even when Chrome exposes a high-DPR screen as320/360 CSS px. Two six-wide
+ * rows stay bottom-right; movement stays bottom-left. No desktop changes. */
+body.square-ui{--slot-size:min(44px,calc(var(--ui-width)*.06875));--slot-gap:min(6px,calc(var(--ui-width)*.009375))}
+body.square-ui #dock,body.square-ui.touch-layout.narrow-ui #dock{left:auto;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));transform:none;width:max-content;max-width:calc(100% - 24px)}
+body.square-ui #skills,body.square-ui #quickItems{display:flex;flex-wrap:nowrap;gap:var(--slot-gap)}
+body.square-ui #skillRow,body.square-ui #itemRow{gap:var(--slot-gap)}
+body.square-ui #skills .skill,body.square-ui #quickItems .quickItem,body.square-ui #otherButton,body.square-ui #itemRow #autoAttackButton{width:var(--slot-size);min-width:var(--slot-size);height:var(--slot-size);min-height:var(--slot-size);flex-basis:var(--slot-size);box-sizing:border-box}
+body.square-ui #itemRow{margin-bottom:5px}body.square-ui #otherButton,body.square-ui #autoAttackButton{padding:4px}body.square-ui #otherButton svg,body.square-ui #autoAttackButton svg{width:100%;height:100%}
+body.square-ui .quickIcon img{width:calc(var(--slot-size) - 7px);height:calc(var(--slot-size) - 7px)}body.square-ui .quickCount{font-size:8px}
+body.square-ui #contextActions{min-height:0;margin-bottom:5px;gap:4px}body.square-ui #contextActions button{font-size:10px;min-height:28px;padding:3px 8px;max-width:100%}
+body.square-ui.touch-layout #movePad{width:min(110px,calc(var(--ui-width)*.171875));height:min(110px,calc(var(--ui-width)*.171875));left:max(12px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom))}
+body.square-ui #moveKnob{width:min(44px,calc(var(--ui-width)*.06875));height:min(44px,calc(var(--ui-width)*.06875));left:min(32px,calc(var(--ui-width)*.05));top:min(32px,calc(var(--ui-width)*.05))}
+body.square-ui .top{height:62px;padding:8px;gap:4px}
+body.square-ui #allyHUD,body.square-ui.narrow-ui #allyHUD{box-sizing:border-box;width:min(166px,calc(var(--ui-width)*.259375));min-width:0;height:min(58px,calc(var(--ui-width)*.090625));min-height:0;max-height:min(58px,calc(var(--ui-width)*.090625));padding:3px;gap:4px;overflow:hidden}
+body.square-ui #allyPortrait,body.square-ui.narrow-ui #allyPortrait{width:min(42px,calc(var(--ui-width)*.065625));height:min(42px,calc(var(--ui-width)*.065625));flex:none}
+body.square-ui #allyName,body.square-ui.narrow-ui #allyName{font-size:clamp(9px,calc(var(--ui-width)*.0203125),13px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.square-ui #allyStatus,body.square-ui.narrow-ui #allyStatus{font-size:clamp(7px,calc(var(--ui-width)*.015625),10px);white-space:nowrap}
+body.square-ui #allyName{line-height:1.15}body.square-ui #allyStatus{line-height:1.1;margin-top:1px}body.square-ui #allyHUD .hp{height:3px;margin-top:2px}
+body.square-ui #hudShortcuts{gap:3px}body.square-ui #hudShortcuts button,body.square-ui.narrow-ui #hudShortcuts button{width:var(--slot-size);min-width:var(--slot-size);height:var(--slot-size);min-height:var(--slot-size);padding:4px}body.square-ui #hudShortcuts svg{width:100%;height:100%}
+body.square-ui #mapHub,body.square-ui.narrow-ui #mapHub{width:min(72px,calc(var(--ui-width)*.1125));height:min(72px,calc(var(--ui-width)*.1125));flex:none}body.square-ui #miniFloor{font-size:8px;bottom:5px}
+body.square-ui #mapHub #menuButton{width:24px;height:24px;min-height:24px;font-size:14px;min-width:0}
+body.square-ui #partyButton{width:var(--slot-size);height:var(--slot-size);min-height:var(--slot-size);top:calc(min(58px,calc(var(--ui-width)*.090625)) + 12px);left:9px;padding:3px}body.square-ui #partyButton img{width:100%;height:100%}
+body.square-ui #questTracker{top:calc(min(58px,calc(var(--ui-width)*.090625)) + var(--slot-size) + 16px);max-width:min(245px,calc(var(--ui-width)*.36));left:9px}
+body.square-ui #questTracker summary{font-size:10px;min-height:24px;padding:4px 7px}
+body.square-ui #mobileToast:not([hidden]){top:calc(min(58px,calc(var(--ui-width)*.090625)) + var(--slot-size) + 48px);max-width:min(210px,calc(var(--ui-width)*.4));left:9px;font-size:9px;padding:5px 7px}
