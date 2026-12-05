@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "namespace": "item serverID -> DAT clientID; not projectile/magic effect",
+  "sourceUnchanged": true,
+  "source": {
+    "data/items/items.otb": "3758c25cb1519ece91e7c60337c48e5673e84f697a492f26eb04e752f6a91459",
+    "OTClient/data/things/854/tibia.dat": "0126481ad8e7365e5810e7d5aba6f3b02145d9c2ef1849cedcab1527eec71e4e",
+    "OTClient/data/things/854/tibia.spr": "302b69d0e28c1dcc9a4220943092f8694cca345eadc8c9f15f35744065c72064"
+  },
+  "payload": {
+    "file": "items.json",
+    "sha256": "3a205b049ba4b40a30cfbb2c287678d146c9303b2932e76d5d490a885ffc529a"
+  },
+  "count": 2,
+  "scope": "Two original rare Coliseum loot sprites, frame0 only; no invented frames or private save data."
+}
