@@ -46,7 +46,7 @@
   bind(channel){
    if(channel.label!==LABEL||channel.ordered!==true){channel.close();this.close('invalid-channel');return;}
    this.channel=channel;
-   channel.onopen=()=>{if(this.closed)return;this.state='handshake';this.send('hello',{rules:this.rules,roster:this.local});this.timer(()=>{if(this.state==='handshake')this.close('handshake-timeout');},this.timeoutMs);};
+   channel.onopen=()=>{if(this.closed)return;this.state='handshake';try{this.send('hello',{rules:this.rules,roster:this.local});}catch{return;}this.timer(()=>{if(this.state==='handshake')this.close('handshake-timeout');},this.timeoutMs);};
    channel.onmessage=e=>this.receive(e.data);
    channel.onclose=()=>this.close('peer-closed');channel.onerror=()=>this.close('channel-error');
   }
@@ -78,7 +78,7 @@
    this.guard();if(this.channel?.readyState!=='open')throw fail('channel-not-open');
    const raw=JSON.stringify({v:VERSION,room:this.room,seq:this.seq+1,type,payload});
    if(raw.length>MAX_PACKET||this.channel.bufferedAmount>32768){this.close('send-overflow');throw fail('send-overflow');}
-   this.channel.send(raw);this.seq++;
+   try{this.channel.send(raw);}catch{this.close('send-failed');throw fail('send-failed');}this.seq++;
   }
   receive(raw){
    if(this.closed)return;
