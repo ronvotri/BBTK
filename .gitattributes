@@ -18,3 +18,5 @@ docs/generated/movement-validation-036.json text eol=lf
 
 assets/npc-rewards-036/rewards.json text eol=lf
 assets/legacy-item-ui-036/*.json text eol=lf
+
+assets/coliseum-native-036/*.json text eol=lf
