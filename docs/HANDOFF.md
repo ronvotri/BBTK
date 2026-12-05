@@ -1,5 +1,10 @@
 # BBTK web — checkpoint 0.1.35
 
+## Owner map-edit backlog —2026-12-05
+
+Owner will edit missing map content later. Record actionable gaps in [MAP-EDITOR-BACKLOG.md](MAP-EDITOR-BACKLOG.md); do not fabricate towns/NPCs/chests or edit the original server. Cinnabar is owner-reported missing; current nine town nodes and teleport aliases do not name it, but generic City1–4 names do not establish terrain absence. No coordinate or replacement island has been invented. Preserve existing coordinates/town IDs/UIDs/save1; re-export/verify source fingerprints, especially Venom, after a future map edit. Clan implementation continues separately.
+
+
 ## Verified Coliseum and practice Web publication —2026-12-05
 
 Runtime9195448ff2c7c67cfe909aa0e6ee7f2198948482 passed local npm test/all70 browser suites and exact-head CI9: https://github.com/ronvotri/BBTK/actions/runs/47490422224. Owner-authorized existing URL https://bbtk-web.pages.dev/ now serves deploymente75ef415 (https://e75ef415.bbtk-web.pages.dev/), with all23 public file hashes matching the frozen build. Initial Cloudflare internal publish failurec84f3a7d retained the old site; identical-build retry succeeded. Actual-host source gate/31-step route, native wild XML AI, KO capture rejection, session save1 restore/exit and NPC practice F1/touch, win/loss/quit/real-save/registry/reload isolation PASS. Route/completion fixtures and physical-device limits are disclosed in COLISEUM-036.md and generated/challenges-validation-036.json. Three-minute actual-preview live-RAF smoke PASS180013ms/29729frames/18moves/4casts/3regions/36samples/reload. An isolated old-production offline cache/save1 upgrades and reloads with network disabled: coins43210/Pikachu33 unchanged; rawHP87 is preserved, later normal safe-zone regeneration is distinguished. No private save was used. Git main remains2ab650959c1e6edeb63ba98b60c2fede20f3d839/v0.1.35, unmerged, no tag. Following documentation-only commits do not alter this runtime.
