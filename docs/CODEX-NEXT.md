@@ -1,5 +1,9 @@
 # BBTK — Codex continuation plan (owner handoff, 2026-12-01)
 
+## Điều khiển trực quan và ba lớp tay cầm —2026-12-05 (candidate)
+
+Theo phản hồi mới: giữ ZR/R2/RT dùng6 item; chạm nhanh cùng cò để click, sau dùng item không phát click thừa. Giữ ZL/L2/LT hiện6 phím tắt Túi/Đội/Dex/Map/Nhân vật/Quest. Giữ L3 chọn nhanh Pokémon thật; thả để gọi khi đã chọn, cancel/disconnect không đổi đội. Thêm phím B/T/P/M/H/J/I cho các cửa sổ, giữ remap cũ. Cài đặt chung học workflow tab/Lưu/Hủy/Mặc định của Pokémon Chuyển Sinh qua source read-only, có sơ đồ nút chuẩn3 family, capture nút thật, gán riêng từng hành động và chặn xung đột. Source và asset PKMSVV không nhập vào BBTK. Kiểm editor qua4 viewport đã PASS; full local/CI mới đang chờ xác minh. Xem CONTROLLER-CLINICS-036.md. Bản shared chưa thay từ checkpoint clan54cbca98; không merge main/version/tag.
+
 ## Tay cầm và lỗi tiếp cận/di chuyển —2026-12-05 (candidate)
 
 Thêm Gamepad standard cho Switch/Xbox/PS: cần trái di chuyển, cần phải trỏ chuột/R3 Other,6 nút skill và cò trái chuyển6 item; cursor click/menu/target/travel controls, deadzone/bộ ký hiệu lưu theo nhân vật. Sửa Nurse Joy theo range4 Lua gốc, chuyển tap trợ tá không script sang healer thật, và dùng chung predicate dẫn đường/tương tác cho Nurse/Heather. Cắt crop atlas ngoài màn hình để tránh LRU thrash phòng tầng3, giữ pixel/tầng/cache. Hai ô trống nối chéo giữa hai vật cản tĩnh nay đi được bằng mouse/keys/actor, vẫn kiểm ô đích, actor, gate, nước, tầng. Xem [CONTROLLER-CLINICS-036.md](CONTROLLER-CLINICS-036.md) để biết bố cục, fixture và giới hạn thiết bị thật. Full local/CI/publication đang xác minh; chưa đổi Web chỉ dựa vào test riêng.

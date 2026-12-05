@@ -1,5 +1,5 @@
 /* Per-character save1 key configuration. Context actions always use the visible guarded buttons. */
-const keyGroups={move:'Di chuyển',skill:'Chiêu thức',item:'Vật phẩm',context:'Nút ngữ cảnh',fly:'Khi bay',general:'Chức năng'};
+const keyGroups={move:'Di chuyển',skill:'Chiêu thức',item:'Vật phẩm',context:'Nút ngữ cảnh',fly:'Khi bay',general:'Chức năng',windows:'Cửa sổ'};
 const keyDefinitions=[
  ...[['up','Lên','KeyW'],['left','Trái','KeyA'],['down','Xuống','KeyS'],['right','Phải','KeyD']].map(([id,label,code])=>({id,group:'move',label,code})),
  ...Array.from({length:6},(_,i)=>({id:'skill'+i,group:'skill',label:'Chiêu '+(i+1),code:'F'+(i+1)})),
@@ -9,6 +9,7 @@ const keyDefinitions=[
  ...[['flyUp','Bay lên','F1'],['flyDown','Bay xuống','F2'],['travelLand','Hạ cánh','F3']].map(([id,label,code])=>({id,group:'fly',label,code})),
  ...[['interact','Tương tác','KeyE'],['summon','Gọi / thu Pokémon','Space'],['dex','Pokédex','KeyP'],['target','Chuyển mục tiêu','Tab'],['ball','Chọn Pokéball','KeyC']].map(([id,label,code])=>({id,group:'general',label,code}))
 ];
+keyDefinitions.push(...[['bag','Túi vật phẩm','KeyB'],['party','Đội Pokémon','KeyT'],['map','Bản đồ','KeyM'],['trainer','Nhân vật','KeyH'],['journal','Nhiệm vụ','KeyJ'],['info','Thông tin Pokémon','KeyI']].map(([id,label,code])=>({id,label,code,group:'windows'})));
 const defaultKeyBindings=Object.fromEntries(keyDefinitions.map(d=>[d.id,d.code]));
 const pressedKeyMoves=new Map();let pendingKeyBinding=null;
 function allowedKeyCode(code){return /^(Key[A-Z]|Digit[0-9]|Numpad[0-9]|F(?:[1-9]|1[0-2])|Space|Enter|Tab|Backspace|Home|End|PageUp|PageDown)$/.test(code);}
@@ -22,7 +23,7 @@ function keyConflict(bindings){
   return b;
  }return null;
 }
-function gameKeyBindings(){const raw=world.storyState().keyBindings,next={...defaultKeyBindings};for(const d of keyDefinitions)if(allowedKeyCode(raw?.[d.id]||''))next[d.id]=raw[d.id];return keyConflict(next)?{...defaultKeyBindings}:next;}
+function gameKeyBindings(){const raw=world.storyState().keyBindings,next={...defaultKeyBindings};for(const d of keyDefinitions)if(allowedKeyCode(raw?.[d.id]||''))next[d.id]=raw[d.id];for(const d of keyDefinitions.filter(d=>d.group==='windows'&&!allowedKeyCode(raw?.[d.id]||''))){if(keyDefinitions.some(other=>other.id!==d.id&&next[other.id]===next[d.id])){for(const code of ['KeyO','KeyU','KeyL','KeyN','KeyV','KeyK','KeyR','KeyG','KeyZ','KeyX','F11','F12'])if(!Object.values(next).includes(code)){next[d.id]=code;break;}}}return keyConflict(next)?{...defaultKeyBindings}:next;}
 function visibleContextButtons(){
  const ids=armedBallSlot!==null?['throwBall','cancelBall']:['touchQuest','touchShop','touchPC','touchTalk','inspectPet','cycleTarget'];
  return ids.map($).filter(b=>b&&!b.hidden&&b.getClientRects().length&&getComputedStyle(b).visibility!=='hidden');
@@ -45,6 +46,7 @@ function handleGameKeyboard(e){
  if(action.group==='skill'){disarmOtherOrder();armedBallSlot=null;requestCombatSkill(Number(action.id.slice(5)));}
  else if(action.group==='item')activateQuickSlot(Number(action.id.slice(4)));
  else if(action.group==='context'){const b=temporary[Number(action.id.slice(7))];if(b&&!b.disabled)b.click();}
+ else if(action.group==='windows')performGameShortcut(action.id);
  else if(action.id==='other')toggleOtherOrder();
  else if(action.id==='interact')interactContext();
  else if(action.id==='summon')world.toggleSummon();

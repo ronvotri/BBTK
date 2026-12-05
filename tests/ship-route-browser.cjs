@@ -272,6 +272,7 @@ const { chromium } = require("playwright"),
         legs.push({
           id,
           steps: route.steps.length,
+          reached: [w.player.x,w.player.y,w.player.z],
           stairs: route.steps
             .filter((s) => s.destination)
             .map((s) => ({
@@ -344,6 +345,7 @@ const { chromium } = require("playwright"),
         defeated,
         recalls,
         legs,
+        chestApproachSteps: tail.length,
         initialApproachFixture: true,
         levelAndSuppliesFixture: true,
         geometryIgnoresMonstersButMovementDoesNot: true,
@@ -356,7 +358,10 @@ const { chromium } = require("playwright"),
       };
     });
     assert(result.defeated > 0);
-    assert(result.walked > 2000);
+    assert.deepEqual(result.legs.map(l=>l.id),['campaign-jimmy','qa-ship','campaign-jimmy','campaign-lorelei']);
+    assert.equal(result.walked,result.legs.reduce((n,l)=>n+l.steps,0)+result.chestApproachSteps,'Every planned route/chest step was actually walked');
+    assert(result.legs.every(l=>Array.isArray(l.reached)&&l.reached.length===3),'Each full route has a real reached endpoint');
+    assert(result.legs.some(l=>l.stairs.length>0),'Actual source floor transitions were traversed');
     assert.deepEqual(pageErrors, []);
     result.pageErrors = pageErrors;
     fs.writeFileSync(

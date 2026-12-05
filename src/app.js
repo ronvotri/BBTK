@@ -269,7 +269,7 @@ document.addEventListener('keydown',e=>{
   if($('keybindDialog')?.open)return;
   if((e.target.isContentEditable||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))&&e.key!=='Escape')return;
   if(paused&&/^F[0-9]+$/.test(e.key))e.preventDefault();
-  if(paused){if(e.key==='Escape'){e.preventDefault();if($('skillInfoDialog')?.open)closeSkillInfo();else if($('bagEquipDialog')?.open)closeBagEquipment();else if($('depotDialog')?.open)closeDepot();else if($('npcDialog').open)closeNpc();else if($('shopDialog').open)closeShop();else if($('pcDialog').open)closePC();else if($('dex').open)closeDex();else if($('partyDialog').open)closeParty();else if($('pokemonInfo').open)closePokemonInfo();else if($('bagDialog').open)closeBag();else if($('itemPicker').open)closeItemPicker();else if($('worldMap').open)closeWorldMap();else closeMobileMenu();}return;}
+  if(paused){if(e.key==='Escape'){e.preventDefault();const dialog=[...document.querySelectorAll('dialog[open]')].at(-1);if(dialog){const cancel=new Event('cancel',{cancelable:true});if(dialog.dispatchEvent(cancel)){dialog.close();syncOverlayPause();}}else closeMobileMenu();}return;}
   handleGameKeyboard(e);
 });
 window.addEventListener('blur',()=>keys.clear());window.addEventListener('beforeunload',()=>save());window.addEventListener('resize',resize);

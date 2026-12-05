@@ -17,13 +17,14 @@ Dùng [Gamepad API và standard mapping](https://developer.mozilla.org/en-US/doc
 | Di chuyển8 hướng | Cần trái | Cần trái | Cần trái |
 | Con trỏ ảo, ban đầu giữa màn hình | Cần phải | Cần phải | Cần phải |
 | Other | Nhấn cần phải/R3 | R3 | R3 |
-| Bấm tại con trỏ | RT | R2 | ZR |
+| Bấm tại con trỏ | Chạm RT | Chạm R2 | Chạm ZR |
 | Chiêu1–6 | A,B,X,Y,LB,RB | ×,○,□,△,L1,R1 | B,A,Y,X,L,R |
-| Item nhanh1–6 | Giữ LT +6 nút trên | Giữ L2 +6 nút trên | Giữ ZL +6 nút trên |
+| Item nhanh1–6 | Giữ RT +6 nút trên | Giữ R2 +6 nút trên | Giữ ZR +6 nút trên |
+| Sáu phím tắt cửa sổ | Giữ LT +6 nút trên | Giữ L2 +6 nút trên | Giữ ZL +6 nút trên |
 | Bảng khả năng Other | LT+R3 | L2+R3 | ZL+R3 |
 | Đổi mục tiêu trước/sau | D-pad trái/phải | D-pad trái/phải | D-pad trái/phải |
 | Nút ngữ cảnh1/2 | D-pad lên/xuống | D-pad lên/xuống | D-pad lên/xuống |
-| Gọi/thu Pokémon | L3 | L3 | L3 |
+| Gọi/thu; giữ để chọn nhanh Pokémon trong đội | L3 | L3 | L3 |
 | Bản đồ / Menu | View / Menu | Share / Options | − / + |
 | Bay lên / xuống / hạ cánh | A / B / X | × / ○ / □ | B / A / Y |
 | Xuống Pokémon khi cưỡi/bơi | X | □ | Y |
@@ -42,3 +43,14 @@ Trong cửa sổ, D-pad/cần trái đổi ô chọn; nút dưới xác nhận, 
 - Chưa kiểm tay cầm vật lý, Bluetooth, điện thoại thật hoặc mọi driver không chuẩn. Không thêm tài khoản/máy chủ/mạng bắt buộc. Chưa merge main/tăng version/tag.
 
 Kết quả full local/CI và Web đúng runtime được cập nhật sau khi kiểm xong, không suy từ bản clan trước.
+
+## Màn hình gán nút trực quan và cập nhật yêu cầu của chủ dự án
+
+Đã đọc read-only `PKM SVV/PKMSVV/src/v14/pad-orb-map.js` của Pokémon Chuyển Sinh để học cách tách tab và Lưu/Hủy/Mặc định. Không nhập code, runtime, ảnh, save hoặc vật liệu riêng của dự án đó. BBTK tự vẽ sơ đồ bằng SVG/CSS và dùng icon skill/item đang có. Màn hình chung Cài đặt điều khiển có tab Bàn phím/Tay cầm; nhóm Chiêu, Vật phẩm, Phím tắt, Chức năng, Bay và Trong menu. Có thể chọn nút trong danh sách, bấm trên hình rồi nhấn nút vật lý. Cấu hình xung đột không được Lưu; cho phép sửa tiếp cả hai ô khi muốn hoán đổi nút.
+
+- Giữ **ZR/R2/RT** đổi6 nút sang item; chạm nhanh cò này để click con trỏ. Giữ lâu hoặc đã bấm dùng item thì khi thả không click. Giữ **ZL/L2/LT** đổi6 nút thành Túi vật phẩm/Đội Pokémon/Pokédex/Map/Nhân vật/Nhiệm vụ, có thanh icon hiện trong game.
+- Giữ **L3** mở đội Pokémon thật, chọn bằng cần trái/D-pad/con trỏ rồi thả để gọi qua `summonMember`. Không chọn rồi thả chỉ đóng; ngắt kết nối/mất focus không tự đổi Pokémon. Không cho thay đồng hành khi đang cưỡi/bơi/bay. Nhấn nhanh L3 vẫn gọi/thu như cũ; không tự cấp hoặc hồi máu.
+- Phím cửa sổ mặc định: **B** túi vật phẩm, **T** đội, **P** Pokédex, **M** map, **H** nhân vật, **J** nhiệm vụ, **I** thông tin Pokémon. Gán phím cũ được giữ; phím tắt mới tự tránh phím tùy chỉnh cũ nếu xung đột. Esc chỉ đóng cửa sổ trên cùng và gọi đúng callback cancel.
+- Chỉnh phím/nút là bản nháp. **Lưu** mới áp dụng/lưu cùng nhân vật; **Hủy thay đổi** nạp lại cấu hình cũ; **Mặc định** chỉ đổi bản nháp đến khi Lưu. Hai loại input độc lập. Cần trái/trỏ phải và D-pad điều hướng menu vẫn cố định để giữ khả năng thao tác.
+
+CI15 của checkpoint trước thất bại ở assertion lịch sử bắt tuyến tàu đắm phải dài hơn2000 bước. Quy tắc đường chéo mới tạo đường hợp lệ ngắn hơn. Kiểm thay thế không ép vòng đường để đủ số: xác minh đúng4 chặng Jimmy/rương/Jimmy/Lorelei, tổng bước thực bằng tổng mọi bước route và tiếp cận rương, endpoint của từng chặng, đổi tầng source và toàn bộ điều kiện chiến đấu/quest/phần thưởng một lần vẫn giữ. Không bỏ bài test hoặc nới ngưỡng thời gian/sát thương để vượt CI.
