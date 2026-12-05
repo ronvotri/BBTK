@@ -1,5 +1,15 @@
 # BBTK — Codex continuation plan (owner handoff, 2026-12-01)
 
+## Clan Kanto đã kiểm chứng và cập nhật Web —2026-12-05
+
+Runtime **79b310296a7c986a6131cd6eed88bf638a81d728** đã PASS `npm test`, toàn bộ **71 bộ browser** và [CI12 đúng commit](https://github.com/ronvotri/BBTK/actions/runs/47501859668). Link thử hiện có https://bbtk-web.pages.dev/ phục vụ deployment **54cbca98** (https://54cbca98.bbtk-web.pages.dev/); cả23 file public khớp build. Preview f3fd909d và host thật đều PASS luồng clan qua thao tác UI, phí thật, bắt KO-first, rank2/save1/journal và ba kích thước mobile mô phỏng. Preview cũng PASS hồi quy Coliseum/NPC practice và chạy RAF3 phút (180007ms,29656frames,18 bước,4 lần skill,3 vùng,36 mẫu,save/reload).
+
+Save/cache offline bản cũ đã kiểm trên profile tổng hợp cách ly: giữ43210 xu/Pikachu33/schema1 và rawHP87; HP sau vào vùng an toàn tăng theo hồi phục bình thường. Cập nhật worker rõ ràng và reload khi ngắt mạng PASS. Không dùng save riêng của người chơi.
+
+Mở **Nhân vật → Clan nguyên tố**. Có9 clan, rank1–5/36 lần thăng hạng và18 trang phục gốc nhận theo tiến độ. Đây là **nội dung offline tham khảo PXG**, không phải Lua clan BBTK được tìm lại; phí chuyển đổi, quota săn và thử thách bản sao Gym được khai báo trong [CLAN-QUESTS-OFFLINE-036.md](CLAN-QUESTS-OFFLINE-036.md). Các ca hoàn tất dùng fixture vật tư/quota gần xong/KO, không chứng nhận chơi tự nhiên đủ mọi lượt farm hoặc điện thoại thật. Không thêm bonus chiến đấu hay placement NPC giả.
+
+[MAP-EDITOR-BACKLOG.md](MAP-EDITOR-BACKLOG.md) giữ Cinnabar và các phần cần chủ dự án chỉnh map; hai item gốc12911/13143 thiếu tên có ảnh đối chiếu, không xóa/chuyển đồ trong save. Việc tiếp theo: Gym/League còn thiếu và LAN PvP hai người; không gọi toàn bộ game đã phục dựng100%. Git main vẫn2ab650959c1e6edeb63ba98b60c2fede20f3d839/v0.1.35, không merge/tăng version/tag. Các commit tài liệu tiếp theo không thay runtime đã phát hành.
+
 ## Kanto clan quest adapter —2026-12-05 (candidate)
 
 Nine offline-reference clan paths/36 promotions are implemented in clans.js/clan-quests-036.json with explicit join confirmation, earned rank1/rank5 source styles, atomic actual-loot payments, fresh KO-first captures/PC handling, required-owned-species typed/level hunts, guarded two-team timed sandbox trials and save1/journal pinning. This is new PXG-inspired Kanto content, not recovered BBTK-native Lua or invented native NPC placements. Source availability checks cover every capture/fee/hunt tier; Clefable lacks natural placement, so Gardestrike catches Clefairy and uses existing Clefable evolution. Above100 gates clamp to the owned cap; Wingeon's final Dragonite, converted costs/quotas and scaled native Gym trials are declared adapters. No guessed combat buffs, Bill vocation edits, native sprite size changes or extra skills. See CLAN-QUESTS-OFFLINE-036.md for exact source/adaptation/test boundaries. Full final local/CI/publication results are recorded after validation, not inferred from previous Web publication. Cinnabar and remaining map/placement gaps stay in MAP-EDITOR-BACKLOG.md for the owner's later editor work.

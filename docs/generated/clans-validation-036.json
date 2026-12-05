@@ -1,0 +1,162 @@
+{
+  "schema": 1,
+  "date": "2026-12-05",
+  "runtimeCommit": "79b310296a7c986a6131cd6eed88bf638a81d728",
+  "branch": "integration/cloud-gameplay-036-20261204",
+  "ci": {
+    "number": 12,
+    "run": 47501859668,
+    "result": "success",
+    "url": "https://github.com/ronvotri/BBTK/actions/runs/47501859668"
+  },
+  "local": {
+    "npmTest": "PASS",
+    "browserSuites": 71,
+    "result": "PASS"
+  },
+  "publication": {
+    "url": "https://bbtk-web.pages.dev/",
+    "deployment": "54cbca98",
+    "immutableUrl": "https://54cbca98.bbtk-web.pages.dev/",
+    "preview": "https://f3fd909d.bbtk-web.pages.dev/",
+    "publicHashes": {
+      "app-icon-v012-180.png": "fe2065e51e241eba0ce8d671a1357434a3b7a35055e6e7c4af3f88c33f7de88d",
+      "app-icon-v012-192.png": "8c2714e549b18cc69a077d0868c496dba640a61618acfebb27f8738882b2c223",
+      "app-icon-v012-512.png": "2cce194cfbb40fee15dfc09dcbfa0c73f735940a9265067d7f744f7332a32a01",
+      "app-icon-v012-64.png": "2242daaeddc3514f5ebf62253cba944210ddf2c8971d32f2bd94be34d2a94e2b",
+      "app-icon.png": "8c2714e549b18cc69a077d0868c496dba640a61618acfebb27f8738882b2c223",
+      "app.webmanifest": "549489b9f175eef25e344717b328e97079697aa9b7b075460c1fe9f850f7c402",
+      "content.748aee33c50f.js": "9f1c232e9eb84c4706b234a6ab4999554633bafe045486a968412266250a3e1c",
+      "CREDITS.md": "12638baba4dd63915dffc460130cd6a0f401b9715d37bdab71d9144669dc344a",
+      "data.9b602f7b0229.js": "9b602f7b022974444a893e485b92407fb83ef4ccf28d79a81f1e8dc1e0dcdd7a",
+      "FENGARI-LICENSE.txt": "01c92545c6d57747e4d385f8c4f10633b74a3c84378cd2381db2209d4c024466",
+      "fengari-web.0.1.4.js": "2f5ac2303f4d1e81c01c4cd2ea6ace831187131001d869a6345a854180aec6d4",
+      "index.html": "7702ac412c2ff84fd4a43629adcf6cd913064a065d7b692425b651f20123e45b",
+      "loading.a7e062bdbcfe.webp": "a7e062bdbcfe84d4d8441b212398ee0790e7064e3405b58639c0c80765d1b791",
+      "native-appearance.76ead0497c46.js": "abaf84dc37b6718a03f0bf588dd8f067ff01e0d4df088d8217f23fbf434a4f30",
+      "native-ground.2e7094fa181a.js": "e9c00e35108b1dc0905f97d9a6bafc7b6512f4eb27bfd3fd9eaf7e7fcd6f1c15",
+      "native-items.96d1a2d7a795.js": "7758e255c8c25cc13accd553630912cc5f42739446f654fd925d71e69d8013e8",
+      "native-npc-actions.cf4b7bd956ee.js": "d3c0fcd2fd92e9c5d10ccae4ff9768b71c177911f8f577cf5b96e76472283cc8",
+      "native-outfits.5247c0250037.js": "25e3c6686824df6e1808162d0832df010d512fe54aa04d316854369970c570d4",
+      "native-projectiles.a83b88580923.js": "5c0007adc70d5ca1d8fa9fffaead1a843414dd62d55838d38a88032756961fdd",
+      "NOTICE-PKMSVV.txt": "aa368bb7190bdd8d06d7a4b94a17ad572e721bf5d7ff2fc1b42e6da3d323799b",
+      "OTCLIENT-LICENSE.txt": "809387556bf11813d30b4e04fe63a13be3c2101d7b31460ffe1915b2bffb375f",
+      "sw.js": "bcdd59d0f3dfd1783d74914c442f787d350f9b40f15e70d3108064c3a0ee3e89",
+      "world.e5a6fdef2ec3.js": "0fb8ba97da094ef9a16df5af05dca66813ce6828bdfaaf1113e647aa6170c8bd"
+    }
+  },
+  "clans": {
+    "paths": 9,
+    "promotions": 36,
+    "sourceOutfits": 18,
+    "nativeQuestParity": false,
+    "kind": "new PXG-reference Kanto offline adapter",
+    "atomicActualLootFees": true,
+    "freshManualKOCaptureAndPC": true,
+    "typedLevelHunts": true,
+    "ordinaryPracticeGivesNoClanCredit": true,
+    "twoDistinctTimedIsolatedTrials": true,
+    "journalTrackingAndSave1": true,
+    "viewports": [
+      [
+        390,
+        844
+      ],
+      [
+        844,
+        390
+      ],
+      [
+        568,
+        320
+      ]
+    ],
+    "naturalFullFarmPlaythrough": false,
+    "completionFixtures": true,
+    "physicalPhone": false,
+    "dotAttribution": "current active owned species at KO per existing offline engine; native caster provenance unverified"
+  },
+  "previewLiveRaf": {
+    "result": "pass",
+    "mode": "real wall time, live game RAF, isolated combat fixtures and QA relocation onto original map; not continuous end-to-end walking",
+    "realMs": 180007,
+    "gameClockMs": 176376.4,
+    "frames": 29656,
+    "moves": 18,
+    "casts": 4,
+    "regions": 3,
+    "samples": 36,
+    "saveReload": {
+      "saved": {
+        "position": [
+          1019,
+          1024,
+          7
+        ],
+        "team": [
+          "lapras"
+        ],
+        "active": 0,
+        "coins": 20,
+        "captures": 0,
+        "version": 1
+      },
+      "restored": {
+        "position": [
+          1019,
+          1024,
+          7
+        ],
+        "team": [
+          "lapras"
+        ],
+        "active": 0,
+        "coins": 20,
+        "captures": 0,
+        "version": 1
+      }
+    },
+    "errors": []
+  },
+  "previewRegressions": {
+    "npcPractice": "PASS",
+    "coliseumSourceRoute": "PASS;31 steps with frozen-combat fixture"
+  },
+  "offlineUpgrade": {
+    "actual": {
+      "coins": 43210,
+      "level": 33,
+      "hp": 88.166,
+      "key": "pikachu",
+      "schema": 1,
+      "safe": true,
+      "rawSaved": {
+        "coins": 43210,
+        "level": 33,
+        "hp": 87,
+        "key": "pikachu",
+        "schema": 1
+      },
+      "newClans": true
+    },
+    "offline": {
+      "coins": 43210,
+      "level": 33,
+      "key": "pikachu",
+      "schema": 1,
+      "newClans": true
+    },
+    "result": "PASS",
+    "privateSaveUsed": false,
+    "hpNote": "Raw saved HP87 preserved; normal safe-zone regeneration after loading increased runtime HP to88.166."
+  },
+  "mapBacklog": "docs/MAP-EDITOR-BACKLOG.md",
+  "remaining": [
+    "Additional Gym/League placement and full gameplay",
+    "Two-person LAN PvP",
+    "Owner map editing including Cinnabar"
+  ],
+  "gitMainMerged": false,
+  "versionBumped": false,
+  "tagCreated": false
+}

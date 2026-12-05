@@ -39,15 +39,30 @@ Các mục sau **không phải yêu cầu tự thêm vào map**:
 | --- | --- | --- |
 | 1 | First Town |1006,1014,7|
 | 2 | Thap Xinh Dep |1008,944,4|
-| 3 | City1 |1081,925,3|
-| 4 | City2 |1191,811,7|
-| 5 | City3 |978,800,7|
+| 3 | City 1 |1081,925,3|
+| 4 | City 2 |1191,811,7|
+| 5 | City 3 |978,800,7|
 | 6 | Thi tran linh hon |1135,718,7|
-| 7 | City4 |1211,656,5|
+| 7 | City 4 |1211,656,5|
 | 8 | Mt.Moon |1332,876,7|
 | 9 | Thanh pho do nat |1351,745,7|
 
 Nguồn: [town/temple/teleport đã xuất](../assets/map-places-036/places.json), [manifest OTBM](../assets/map-places-036/manifest.json), [giới hạn tên map](INFO-MAP-036.md), [quest và Venom đã xác nhận](OWNER-QUEST-RESTORATION-036.md).
+
+## Dữ liệu đồ rơi cần đối chiếu ngoài map editor
+
+Hai ID đang được Lua gốc `creaturescripts/scripts/addoption.lua` thả nhưng không có tên/định nghĩa tương ứng trong `items.xml`; `itemsExport.xml` có node tên trống:
+
+| Item-ID | Nơi source đang thả | Cần xử lý |
+| --- | --- | --- |
+|12911|Squirtle/Wartortle/Blastoise, dòng43/48/54|Xác nhận vật phẩm dự định và tên thật. Không tự đổi thành12991 chỉ vì nghi là mai rùa.|
+|13143|Arbok/Zubat/Golbat, dòng111/194/199|Đối chiếu icon/ý đồ loot và bổ sung định nghĩa đúng nếu cần.|
+
+![Icon đang có của hai item chưa có tên, phóng to để đối chiếu](previews/source-unnamed-loot-036.png)
+
+Web đang giữ ID/count cũ với nhãn `Vật phẩm <ID>`; không xóa đồ trong túi/kho hoặc âm thầm thay thành món khác. Các phí clan mới không yêu cầu hai ID này. Đây là dữ liệu Lua/XML, không thể sửa đủ chỉ bằng đặt tile trong OTBM.
+
+Đã so SHA256 read-only: `Client/bbtk.dat` và `Client/tibia.dat` đều khớp DAT đang dùng từ OTClient (`0126481a…71e4e`); hai SPR tương ứng cũng khớp (`302b69d0…2064`). Chưa tìm được bộ sprite khác trong `2.5 tile`. Không có căn cứ cho rằng đổi sang bản Client này sẽ tự sửa hai icon/tên trên.
 
 ## Khi nhận bản map đã chỉnh
 

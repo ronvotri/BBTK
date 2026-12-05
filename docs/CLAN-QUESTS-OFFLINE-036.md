@@ -10,7 +10,7 @@ Gia nhập mở bộ rank1 tương ứng. Bốn lần thăng hạng tiếp theo 
 
 1. Nhận nhiệm vụ khi đủ cấp đồng hành. Nộp đủ các vật phẩm thật; kiểm tra cả nhóm trước khi trừ, lỗi giữa chừng hoàn trả đúng trạng thái trước lượt nộp.
 2. Bắt mới loài yêu cầu bằng luật KO-first và bóng thủ công hiện có. Pokémon có sẵn trước bước này không thay thế lần bắt mới. Đội đầy gửi về PC bình thường; không mất Pokémon, không gắn quyền sở hữu giả.
-3. Dùng loài yêu cầu hạ đủ hai nhóm hệ, ở cấp quái tối thiểu được hiển thị. Có thể dùng một cá thể khác cùng loài, như quy tắc PXG hiện hành. Một KO chỉ tăng một mục; quái dưới cấp, loài đồng hành sai, Gym/campaign/arena/practice và chi phí tự mất HP không tính. Hit lặp không cộng lại.
+3. Dùng loài yêu cầu hạ đủ hai nhóm hệ, ở cấp quái tối thiểu được hiển thị. Có thể dùng một cá thể khác cùng loài, như quy tắc PXG hiện hành. Một KO chỉ tăng một mục; quái dưới cấp, loài đồng hành sai, Gym/campaign/arena/practice và chi phí tự mất HP không tính. Hit lặp không cộng lại. Credit xét loài đồng hành thật đang active ở thời điểm KO, không nhận hình tạm của Ditto hoặc Control Mind. Attribution DOT qua lần đổi đồng hành vẫn theo engine offline hiện có, chưa phải xác minh từng caster native.
 4. Vượt hai đội thử thách khác nhau trong20 phút thời gian chơi mỗi trận. Chỉ nút thử thách từ bảng clan cấp quyền ghi tiến độ; đấu tập thông thường không có quyền này.
 5. Nhận thăng hạng một lần. Sau rank5 mở bộ bậc thầy cùng clan, không tự thay trang phục đang mặc.
 
@@ -44,3 +44,7 @@ Trận thử thách dùng cơ chế World cách ly của [đấu tập](COLISEUM
 [Browser](../tests/clans-browser.cjs) kiểm preview nguyên bản, xác nhận gia nhập, phí thật, API bắt có KO và trừ đúng bóng, quota gần hoàn tất/KO lặp, hai trial có fixture hạ đối thủ, rank2, save1 và **bấm ghim/mở clan thật từ danh sách Nhiệm vụ**. Kiểm390×844/844×390/568×320 và ảnh preview. Không khẳng định đã chơi tự nhiên toàn bộ hàng nghìn lượt farm, đi toàn tuyến của36 bước hoặc test điện thoại thật.
 
 Chạy `npm test` và toàn bộ browser/CI đúng runtime trước khi công bố. Công việc map thiếu do chủ dự án sẽ bổ sung sau được ghi ở [MAP-EDITOR-BACKLOG.md](MAP-EDITOR-BACKLOG.md), gồm Cinnabar; không gán một đảo hiện có thành Cinnabar để làm đủ nhãn.
+
+## Checkpoint đã phát hành để test
+
+Runtime79b310296a7c986a6131cd6eed88bf638a81d728: npm test và71 bộ browser local PASS; [CI12 PASS đúng commit](https://github.com/ronvotri/BBTK/actions/runs/47501859668). [Link thử hiện có](https://bbtk-web.pages.dev/) đã cập nhật deployment54cbca98;23 public hash khớp build. Luồng clan trên host thật, hồi quy preview/RAF3 phút và nâng cấp cache/save1 cũ rồi chạy offline đều PASS. [Bằng chứng tổng hợp](generated/clans-validation-036.json). Chưa merge main/tăng version/tag; giới hạn fixture và điện thoại thật vẫn giữ như trên.
