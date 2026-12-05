@@ -1,5 +1,9 @@
 # BBTK web — checkpoint 0.1.35
 
+## LAN PvP transport continuation —2026-12-05
+
+New `src/lan-session.js` implements direct ordered WebRTC pairing, no STUN/TURN/signaling service, strict minimal roster/rules/room/sequence validation, independent readiness and bounded cleanup. It is **not bundled in production**: no public PvP button or playable remote combat yet. `npm run test:lan` PASS locally with real ICE/data channels between two independent headless Edge contexts; protocol fault tests and full `npm test` PASS. Test contexts share one machine; no physical two-device Wi-Fi claim. Integration CI now runs `test:lan` before the existing full gameplay browser regression. See [LAN-PVP-036.md](LAN-PVP-036.md) for API/source evidence, tested boundaries and the remaining authoritative symmetric combat work. Exact pushed checkpoint/CI will be appended after verification. Existing Web runtime9dbf67d/26049f48 remains unchanged; no deploy/main merge/version/tag.
+
 ## Điều khiển trực quan và lỗi di chuyển đã lên Web —2026-12-05
 
 Runtime **9dbf67dda2d1c5faceee6296d958fd738c0381d4** PASS `npm test`, toàn bộ **74 bộ browser local trên bản đã chốt**, và [CI18 đúng commit](https://github.com/ronvotri/BBTK/actions/runs/47513043204). Link thử https://bbtk-web.pages.dev/ đã cập nhật deployment **26049f48** (https://26049f48.bbtk-web.pages.dev/);23 file public khớp build. Các luồng Nurse/quầy mua Pokémon, tay cầm và editor trên host thật đều PASS. Save/cache bản trước trên profile tổng hợp cách ly giữ43210 xu/Pikachu33/schema1/rawHP87, cập nhật worker và reload khi ngắt mạng PASS; HP sau vào vùng an toàn tăng theo hồi phục bình thường. Không dùng save riêng của người chơi.

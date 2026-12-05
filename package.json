@@ -17,6 +17,7 @@
     "audit:graphics-source": "node tools/audit-graphics-source.cjs",
     "audit:world-clock": "node tools/audit-world-clock.cjs",
     "test:endurance": "node tests/endurance-browser.cjs",
+    "test:lan": "node tests/lan-session.cjs && node tests/lan-session-browser.cjs",
     "audit:registered-actions": "node tools/audit-registered-actions.cjs"
   },
   "engines": {

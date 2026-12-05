@@ -1,5 +1,9 @@
 # BBTK — Codex continuation plan (owner handoff, 2026-12-01)
 
+## LAN PvP continuation —2026-12-05
+
+Continue from the new `lan-session.js` foundation, not an AI battle presented as multiplayer. Local `npm test` and `npm run test:lan` PASS; actual two-context headless Edge data channels/ICE, allowlisted roster, explicit two-sided readiness and peer close are verified. The module is intentionally excluded from production, so shared Web remains runtime9dbf67d/deployment26049f48. [LAN-PVP-036.md](LAN-PVP-036.md) documents the contract and remaining work: compute combat fingerprint; lock consented battle snapshots; build one authoritative symmetric copied simulation with validated remote intents; synchronize actual arena/control/status/KO; verify no real-save/economy/clan effects and two physical Wi-Fi devices. Do not temporarily swap roles in a live World or reuse ordinary-wild balance as player PvP. Source `pvp.lua` engine-dependent team/return behavior is evidence, not a ready browser simulator. Exact GitHub/CI result will be recorded after push. No main merge/version/tag/deploy.
+
 ## Điều khiển trực quan và lỗi di chuyển đã lên Web —2026-12-05
 
 Runtime **9dbf67dda2d1c5faceee6296d958fd738c0381d4** PASS `npm test`, toàn bộ **74 bộ browser local trên bản đã chốt**, và [CI18 đúng commit](https://github.com/ronvotri/BBTK/actions/runs/47513043204). Link thử https://bbtk-web.pages.dev/ đã cập nhật deployment **26049f48** (https://26049f48.bbtk-web.pages.dev/);23 file public khớp build. Các luồng Nurse/quầy mua Pokémon, tay cầm và editor trên host thật đều PASS. Save/cache bản trước trên profile tổng hợp cách ly giữ43210 xu/Pikachu33/schema1/rawHP87, cập nhật worker và reload khi ngắt mạng PASS; HP sau vào vùng an toàn tăng theo hồi phục bình thường. Không dùng save riêng của người chơi.
