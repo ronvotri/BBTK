@@ -7,7 +7,7 @@ Mở **Nhân vật → Đấu trường thời gian**. Pokémon đồng hành c�
 - Trung tâm1168,292,13, sảnh1168,322,13;15 đợt, một người cho14 lần thử tạo Pokémon mỗi đợt. Ô chặn/đã có người hoặc Pokémon không tạo thêm quái.
 - Cấp mỗi quái bằng `đợt ×10 + random(-5,5)`. Chọn Kanto1–151, trừ Articuno/Zapdos/Moltres/Mewtwo/Mew.
 - Mỗi KO nhận điểm đúng bằng cấp quái, một lần duy nhất. Không cộng điểm/xu/kẹo hoàn thành đợt do adapter10-wave cũ từng tự thêm. EXP và sát thương vẫn dùng ngân sách combat offline hiện có.
-- Drop2145:1/100;13077 hoặc13078:1/1000; nhánh thông báo “Rare Candy” trong Lua thực sự cấp2145 ở tỷ lệ1/2000 nên giữ đúng vật phẩm code cấp. Thành tích tăng1 khi roll1..3000 không vượt cấp quái, tối đa250; lời thông báo gốc ghi5 không khớp code.
+- Drop2145:1/100;13077 hoặc13078:1/1000; nhánh thông báo “Rare Candy” trong Lua thực sự cấp2145 ở tỷ lệ1/2000 nên giữ đúng vật phẩm code cấp. Lua cấp1 skill try khi roll1..3000 không vượt cấp quái, với điều kiện skill level dưới250; lời thông báo gốc ghi5 không khớp code. Web tiếp tục bộ đếm thành tích đơn giản của adapter offline, tăng1 cho lần trúng này, không khẳng định đã phục dựng ngưỡng skill-try→skill-level của engine native.
 - Quái của phiên mới dùng pool XML và helper/defense của AI wild đã phục dựng, gồm chiêu ngoài sáu active của Pokémon sở hữu. Các trận Gym/campaign và lượt arena cũ giữ cơ chế riêng.
 - Chỉ mở đúng năm rào SID1547/CID2185 tại X1166–1170,Y309,Z13 trong phiên đang hoạt động. Không ghi thay đổi vào OTBM hay dùng hiệu ứng bắt bóng cho cửa.
 - Hai sprite kim cương hiếm13077/13078 được trích ở nhánh asset riêng từ OTB/DAT/SPR gốc, có manifest/checksum/preview. Dùng frame0 thực có; không bịa frame.
@@ -39,3 +39,7 @@ Kiểm thử so sánh nguyên save1 trước/trong/sau trận và registry đang
 PokeXGames được chủ dự án cho phép dùng làm tham khảo khi BBTK thật sự thiếu: [wiki clan chính thức](https://wiki.pokexgames.com/index.php/Cl%C3%A3s) xác nhận nhiệm vụ rank và trang phục, nhưng [Naturia hiện hành](https://wiki.pokexgames.com/index.php/Naturia_Tasks) dùng cả Pokémon ngoài Kanto/Danger Room. [League hiện hành](https://wiki.pokexgames.com/index.php/Pok%C3%A9mon_League) có đội hình và Gym thứ tám khác; không thể ghi chúng là dữ liệu BBTK gốc. [Danh sách nhiệm vụ cộng đồng thời Kanto](https://pokexgames.wikidot.com/tasks) là tham khảo lịch sử, chưa xác minh item-ID/điều kiện với BBTK.
 
 **Chưa hoàn thành:** chuỗi nhiệm vụ chín clan rank1–5, bốn Gym bổ sung/League Champion và kết nối PvP LAN hai người. Không có lý do coi luật thưởng/đội hình chưa tồn tại trong local là đã phục dựng. UID1000 vẫn thiếu placement/phần thưởng đầy đủ. Giữ những phạm vi này trong công việc tiếp theo, tách source đã xác minh khỏi nội dung tham khảo mới.
+
+## Checkpoint đã công bố
+
+Runtime9195448, npm test/70 bộ browser và [CI9 PASS](https://github.com/ronvotri/BBTK/actions/runs/47490422224). Đã đưa lên [link cũ](https://bbtk-web.pages.dev/) bằng deploymente75ef415;23 file khớp build, kiểm tra actual-host và save/cache cũ/offline PASS. [Phạm vi và bằng chứng chi tiết](generated/challenges-validation-036.json). Main vẫn chưa merge ở v0.1.35.
