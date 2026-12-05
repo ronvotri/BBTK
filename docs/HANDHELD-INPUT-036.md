@@ -17,4 +17,6 @@ Owner report: square handheld UI raised/misaligned, and RG Cube's built-in contr
 
 Controller and editor regression suites additionally retain six skills/items, R3/Other, ZL/ZR layers, L3 party selection, cursor, flight, manual capture, key remaps and cancellation. These are headless browser/API fixtures. **The physical RG Cube and its actual Chrome descriptor have not been inspected**, so this is not hardware certification or proof that every firmware/browser input mode works.
 
-Frozen full local/CI, preview/public deployment and cache/save-upgrade results are recorded in HANDOFF/CODEX-NEXT and the validation JSON after completion. Do not infer publication solely from a local build. Git main/version/tags remain unchanged.
+Runtime88b147198022d864a167168488bb8e3fd6d476c3 passed npm test/all75 local Chrome browser suites and [CI25](https://github.com/ronvotri/BBTK/actions/runs/47546723081). Preview2d0ae904 and productionec61f419 pass actual-host layout/controller/editor checks;23 public file hashes match the build. An isolated synthetic old cached save1 keeps43210 coins/Pikachu33/rawHP87, explicit worker update and offline reload pass; live HP88.209 is ordinary safe-zone regeneration. [Validation](generated/handheld-input-validation-036.json). No private player save, main merge/version/tag change. Later documentation commits do not change this runtime.
+
+![Headless Chrome CSS360×360 / DPR2; not a physical device capture](previews/handheld-square-036.png)
