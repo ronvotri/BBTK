@@ -17,7 +17,22 @@
   "gitMainMerged": false,
   "versionChanged": false,
   "webUpdateAuthorized": true,
-  "publication": "pending exact-head CI",
+  "publication": {
+    "url": "https://bbtk-web.pages.dev/",
+    "deployment": "https://a28f4b7d.bbtk-web.pages.dev/",
+    "previous": "https://c7fb3711.bbtk-web.pages.dev/",
+    "exactPublicFileHashes": 23,
+    "sourceMapGroupRendering": "PASS",
+    "restKeyboardTouch": "PASS",
+    "cachedOldSaveOfflineUpgrade": "PASS",
+    "syntheticSaveFields": {
+      "coins": 43210,
+      "level": 33,
+      "pokemon": "pikachu",
+      "schema": 1
+    },
+    "hpNote": "Safe-zone regeneration advances HP after character selection; raw pre-start stable fields and no-HP-loss are checked. No runtime assertion or gameplay behavior changed for this QA timing issue."
+  },
   "sha256": {
     "src/source-relays.js": "f31c793cec434ccd7261cfee7dbd1025c78fe44524c113df6c87243642d99d0d",
     "src/source-parity.js": "e510365710766135a6a18ba6cc4dd63d0c35667344278738f02d445fdc9b538e",
@@ -27,5 +42,23 @@
     "tools/export-source-relays.py": "ba103b06c74db2da6f5d5867ec026a82329af566b1bfadf71c60de9ac01e2b2f",
     "tests/source-relays.cjs": "1d1bb2f449f3f62883aa08098fa38f1d4fd6e7841749dfd4015a7a7c946ec64c",
     "tests/source-relays-browser.cjs": "b3737eab7c73d4ea248f61f692a6e13e796f7290d4fbd695090b817833f94d96"
+  },
+  "runtimeCommit": "5a517310e9c03f8adbfdf53bd49c95d374727a97",
+  "ci": {
+    "run": 47466323618,
+    "url": "https://github.com/ronvotri/BBTK/actions/runs/47466323618",
+    "head": "5a517310e9c03f8adbfdf53bd49c95d374727a97",
+    "conclusion": "success"
+  },
+  "realTimePreview": {
+    "durationMs": 180011,
+    "frames": 30425,
+    "moves": 18,
+    "casts": 4,
+    "regions": 3,
+    "samples": 36,
+    "reload": true,
+    "physicalPhone": false,
+    "fixture": "Actual-host live RAF, isolated combat and QA relocation; not continuous full playthrough"
   }
 }

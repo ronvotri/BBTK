@@ -1,5 +1,7 @@
 # Bửu Bối Thần Kỳ — Web offline 0.1.35
 
+Bản web thử nghiệm hiện tại: [bbtk-web.pages.dev](https://bbtk-web.pages.dev/) — runtime **5a51731**, [CI PASS](https://github.com/ronvotri/BBTK/actions/runs/47466323618), deployment **a28f4b7d**. Đã tích hợp gameplay Cloud, hoàn thiện hai nhánh tạo nhóm relay Follow Me/Shredder Team độc lập, Rest ô6 và AOE cuối. `npm test` +68 bộ browser PASS;23 file public khớp build và save cũ/cache offline đã kiểm trên host thật. [Phạm vi/bằng chứng](docs/INDEPENDENT-RELAYS-WEB-036.md). **Chưa merge Git main, tăng version hay tạo tag.** Các ghi chú “chưa deploy” bên dưới thuộc checkpoint cũ.
+
 Bản tích hợp mới đã hoàn thiện hai nhánh relay tạo nhóm Follow Me/Shredder Team độc lập, giữ Rest ô6 và AOE cuối. Chủ dự án đã cho phép cập nhật link web cũ sau kiểm thử; Git main vẫn chưa merge. Xem [phạm vi và kiểm thử](docs/INDEPENDENT-RELAYS-WEB-036.md). Các ghi chú “chưa deploy” phía dưới thuộc checkpoint cũ.
 
 Nhánh tích hợp chưa phát hành bổ sung timer/relay theo source và sắp Rest ở ô6, các AOE về cuối. Xem [phạm vi phục dựng và kiểm thử](docs/NATIVE-RELAYS-SKILL-ORDER-036.md). Web dùng chung/main chưa cập nhật.

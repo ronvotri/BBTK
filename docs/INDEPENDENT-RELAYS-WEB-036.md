@@ -49,3 +49,20 @@ simultaneous groups, checks occupied cells and targeted cleanup, then verifies
 before-self Follow ownership. Full local/CI and publication evidence is recorded
 in generated/independent-relays-validation-036.json and delivery manifests.
 Headless portrait/landscape emulation is not a physical-phone test.
+
+## Published verification
+
+Runtime5a51731 passed exact-head CI7:
+https://github.com/ronvotri/BBTK/actions/runs/47466323618.
+The owner-authorized direct upload is live at https://bbtk-web.pages.dev/
+(deployment https://a28f4b7d.bbtk-web.pages.dev/), with23 exact public file hashes.
+Git main/version/tag are unchanged. Local npm test and all68 browser suites PASS;
+actual production source-map clone rendering/ownership and keyboard/touch Rest
+PASS. Preview live-RAF smoke passed180011ms/30425frames/18moves/4casts/3regions/
+36samples/reload. An isolated cached old-production save1 retains coins43210,
+Pikachu level33 and schema1 through the new runtime and offline reload. HP rises
+normally after entering the character in a safe zone (core tick regeneration);
+QA checks raw saved fields and no HP loss rather than freezing that live stat.
+No application assertion was relaxed and no private save was touched.
+See generated/independent-relays-validation-036.json. The publication record is
+a documentation-only follow-up to the tested/deployed runtime commit.
