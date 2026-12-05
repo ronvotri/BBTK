@@ -1,5 +1,7 @@
 # Bửu Bối Thần Kỳ — Web offline 0.1.35
 
+Bản tích hợp mới đã hoàn thiện hai nhánh relay tạo nhóm Follow Me/Shredder Team độc lập, giữ Rest ô6 và AOE cuối. Chủ dự án đã cho phép cập nhật link web cũ sau kiểm thử; Git main vẫn chưa merge. Xem [phạm vi và kiểm thử](docs/INDEPENDENT-RELAYS-WEB-036.md). Các ghi chú “chưa deploy” phía dưới thuộc checkpoint cũ.
+
 Nhánh tích hợp chưa phát hành bổ sung timer/relay theo source và sắp Rest ở ô6, các AOE về cuối. Xem [phạm vi phục dựng và kiểm thử](docs/NATIVE-RELAYS-SKILL-ORDER-036.md). Web dùng chung/main chưa cập nhật.
 
 

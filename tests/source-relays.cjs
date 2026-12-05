@@ -48,7 +48,7 @@ function actor(w,name='pidgey',x=14,y=12){const a=w.spawnLocal(name,100,{x,y,z:7
 {
  const w=fixture(),a=actor(w);w.selectTarget(a.id);w.setWildBuffs(a,BBTKBalance.reviewedFX.reflect);a.shiny=true;w.cancelTarget();w.beginActorAction(w.pet,rule(w,'Bite'),650,a);w.tick(0);assert(w._sourceMirrors.has(a),'Unselected shiny never becomes an implicit relay target');
 }
-assert.deepEqual(require('../assets/source-relays.json').unsupportedIndependentReplay,['followme','shredderteam']);
+assert.deepEqual(require('../assets/source-relays.json').unsupportedIndependentReplay,[]);assert.deepEqual(require('../assets/source-relays.json').beforeSelf,['followme','shredderteam']);
 console.log('PASS literal native target/area routing, one-shot reflect/helper types, Follow Me scope/expiry, clone support/HP, chronological bounded jobs and identity/Shiny/save guards');
 
 {
@@ -79,7 +79,7 @@ console.log('PASS literal native target/area routing, one-shot reflect/helper ty
 }
 
 {
- const w=fixture(),a=actor(w);w.selectTarget(a.id);w.setWildBuffs(a,BBTKBalance.reviewedFX.reflect);w.beginActorAction(w.pet,rule(w,'Follow Me'),650,w.pet);w.tick(0);assert(w._sourceMirrors.has(a),'Unsupported independent Follow Me network cannot silently consume a Reflect entitlement');
+ const w=fixture(),a=actor(w);w.selectTarget(a.id);w.setWildBuffs(a,BBTKBalance.reviewedFX.reflect);w.sourceFollowMe(BBTKBalance.reviewedFX.followme);w.beginActorAction(w.pet,rule(w,'Follow Me'),650,w.pet);w.tick(0);assert(!w._sourceMirrors.has(a),'Native before-self callback consumes Reflect exactly once');assert(w._sourceFollowGroups.has(a));assert.equal(w.sourceFollowOwner(w.pet),a,'Reflected Follow Me owns its independent network before primary cast');
 }
 
 {
@@ -106,4 +106,33 @@ console.log('PASS native Follow Me faction redirection, follower-centred AOE, sh
 {
  const w=fixture(),a=actor(w);w.selectTarget(a.id);w.sourceFollowMe(BBTKBalance.reviewedFX.followme);w.replaySourceRelay(rule(w,'Earthquake'),a,w.pet,'area');
  const e=w._timedMoves.find(e=>e.caster===a);assert(e&&w.timedMoveValid(e));w._sourceFollow.until=w.clock;assert(!w.timedMoveValid(e),'Expired owner link cancels queued allegiance copy');
+}
+
+{
+ const w=fixture(),a=actor(w,'scyther');w.catalog.scizor={...w.catalog.scyther,name:'Scizor'};a.name='scizor';w.selectTarget(a.id);w.team[0].key='scyther';const m=rule(w,'Shredder Team');w.setWildBuffs(a,BBTKBalance.reviewedFX.reflect);
+ assert(w.sourceClones(m,w.pet,a));const primary=w._sourceClones,enemy=w.sourceCloneGroup(a);
+ assert(primary&&enemy&&primary!==enemy,'Reflected Shredder Team creates two independent owner groups');assert.equal(primary.clones.length,2);assert.equal(enemy.clones.length,3,'Scizor source branch creates three images');
+ assert(!w._sourceMirrors.has(a));const all=w.sourceCloneGroups().flatMap(g=>g.clones);assert.equal(new Set(all.map(c=>c.x+','+c.y+','+c.z)).size,all.length,'Independent groups never overlap');assert.equal(new Set(all.map(c=>c.visualId)).size,all.length);
+ assert(all.every(c=>!w.canWalk(c.x,c.y,c.z)),'All groups participate in native collision');assert(!w.sourceClones(m,enemy.clones[0],w.pet),'Native isImage guard prevents image-owned groups');
+ const ownedCount=w.team.length,enemyHp=a.hp,decoy=enemy.clones.find(c=>w.distance(c,w.pet)<=3);assert(decoy);const decoyHp=decoy.hp;w.damage(a,10,'normal');assert.equal(a.hp,enemyHp);assert(decoy.hp<decoyHp,'Wild-owned images absorb real incoming damage without owner KO/rewards');
+ w.beginActorAction(a,rule(w,'Harden'),650,w.pet);w.tick(0);assert(enemy.clones.every(c=>c.relayBuffs?.defense?.value===.2),'Independent wild images receive original owner helper callback');assert.equal(w._sourceClones,primary,'Wild helper cannot replace primary group');
+ a.alive=false;w.tick(0);assert(!w.sourceCloneGroup(a));assert.equal(w._sourceClones,primary,'Enemy owner death removes only its images');assert.equal(w.team.length,ownedCount);assert(!JSON.stringify(w.save()).includes('_sourceRelayCloneGroups'));assert(!JSON.stringify(w.save()).includes('_sourceFollowGroups'));
+ w.clock=12001;w.tick(0);assert.equal(w.sourceCloneGroups().length,0,'All images expire at source twelve-second lifetime');
+}
+{
+ const w=fixture(),a=actor(w);w.selectTarget(a.id);w.setWildBuffs(a,BBTKBalance.reviewedFX.reflect);w.sourceFollowMe(BBTKBalance.reviewedFX.followme);
+ const own=w._sourceFollow,enemy=w._sourceFollowGroups.get(a);assert(own&&enemy&&own!==enemy);assert.equal(own.chosen.length,0,'Reflected before-self network reserves link before primary callback');assert.equal(w.sourceFollowOwner(w.pet),a);assert.equal(w.sourceFollowOwner(a),null,'Caster exhaustion prevents self link and cycles');
+ const petHp=w.team[0].hp,enemyHp=a.hp;w.replaySourceRelay(rule(w,'Bite'),w.pet,a,'target');assert.equal(a.hp,enemyHp,'Wild-owned follower cannot target its owner');
+ w.replaySourceRelay({...rule(w,'Stomp'),_sourceRelayBudget:{remaining:20}},w.pet,a,'area');assert(w.team[0].hp<petHp,'Reverse faction matrix-origin3 can hit the owned side');const beforeTimed=w.team[0].hp;w.replaySourceRelay({...rule(w,'Earthquake'),_sourceRelayBudget:{remaining:20}},w.pet,a,'area');assert(w._timedMoves.some(e=>e.caster===w.pet&&!e.companion),'Reverse faction timed context keeps real pet caster and wild allegiance');for(let i=0;i<10;i++)w.tick(100);assert.equal(w.team[0].hp,beforeTimed,'Earthquake origin2 is visual only and cannot hit caster tile');assert.equal(a.hp,enemyHp);
+ w.replaySourceRelay(rule(w,'Protection'),w.pet,a,'area');assert(w.wildBuffValue(a,'defense')>0,'Reverse faction area support heals/buffs wild side');assert.equal(w.sourceBuffValue('defense'),0);
+ w.clock=5001;w.tick(0);assert.equal(w.sourceFollowOwner(w.pet),null);assert.equal(w._sourceFollowGroups.size,0);assert(!w.actorStatuses(w.pet).silence,'Each network cleans its own adapter silence on expiry');
+}
+{
+ const w=fixture(),a=actor(w);w.selectTarget(a.id);const oldForm=w.form().key;w.sourceClones(rule(w,'Shredder Team'),a,w.pet);assert(w.sourceCloneGroup(a));w.sourceFollowMe(BBTKBalance.reviewedFX.followme,a);assert.equal(w.sourceFollowOwner(w.pet),a);w.pet={...w.pet};w.tick(0);assert.equal(w.sourceCloneGroups().length,0);assert.equal(w.sourceFollowOwner(w.pet),null,'Recall invalidates every independent owner context');assert.equal(w.form().key,oldForm);
+}
+console.log('PASS independent before-self Follow/Shredder groups, reverse faction, Scizor image branch, collision/HP/helper/expiry, no clone recursion or save/party contamination');
+
+
+{
+ const w=fixture(),a=actor(w);w.selectTarget(a.id);w.sourceFollowMe(BBTKBalance.reviewedFX.followme);w.clock=1000;const b=actor(w,'rattata',15,13);w.sourceFollowMe(BBTKBalance.reviewedFX.followme);assert.equal(w.sourceFollowOwner(a),w.pet,'Recast keeps earlier source storage link');assert.equal(w.sourceFollowOwner(b),a,'Existing follower receives before-self callback and owns the newly linked foe');w.clock=5001;w.tick(0);assert.equal(w.sourceFollowOwner(a),null,'Recast never extends earlier follower deadline');assert.equal(w.sourceFollowOwner(b),a,'New independent links retain their own later deadline');
 }

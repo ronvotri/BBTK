@@ -25,5 +25,20 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
   const save=JSON.stringify(world.save());if(save.includes('_sourceJobs')||save.includes('_sourceMirrors'))throw Error('Runtime relay leaked into save');
   return{rules:Object.keys(D.sourceRelays.rules).length,helperCopied:true,targetCopiedOnce:true,manualTargetKept:world.target===a,physicalPhone:false};
  });
+ const creation=await p.evaluate(async()=>{
+  paused=true;world=new BBTKCore.World(D);world.wild=[];world._sourceMonsters=true;Object.assign(world.player,{x:1011,y:995,z:7});world.team[0].key='scyther';world.team[0].level=100;world.placePet();world.nextBasic=world.nextPetStep=Infinity;world.random=()=>0;
+  const q=[[1,0],[-1,0],[0,1],[0,-1]].map(([x,y])=>({x:world.pet.x+x,y:world.pet.y+y,z:7})).find(p=>world.playerTileClear(p.x,p.y,p.z)&&world.distance(p,world.player)>0&&!world.safe(p)&&world.lineOfSight(world.pet,p));if(!q)throw Error('No source map group tile');
+  const a=world.spawnLocal('pidgey',100,q);Object.assign(a,{hp:1000,maxHp:1000,attackAt:Infinity,nextSkillAt:Infinity,stepAt:Infinity,wanderAt:Infinity});world.selectTarget(a.id);
+  const m={move:'Shredder Team',kind:'support',originalRule:D.content.moves['shredder team']};world.setWildBuffs(a,BBTKBalance.reviewedFX.reflect);if(!world.sourceClones(m,world.pet,a))throw Error('Root clone group failed');
+  const groups=world.sourceCloneGroups(),primary=world._sourceClones,enemy=world.sourceCloneGroup(a);if(groups.length!==2||!primary||!enemy||primary===enemy||world._sourceMirrors.has(a))throw Error('Independent reflected groups missing');
+  const clones=groups.flatMap(g=>g.clones);if(clones.length!==4||new Set(clones.map(c=>c.x+','+c.y+','+c.z)).size!==4||clones.some(c=>world.canWalk(c.x,c.y,c.z)))throw Error('Group occupancy mismatch');
+  await Promise.all(clones.map(async c=>{const entry=D.nativeWorld.outfits[c.sourceLook];if(entry)await worldNativeSheet('outfits',String(c.sourceLook),entry,0).decode();else{if(!D.content.outfits[c.sourceLook])throw Error('Missing original clone look '+c.sourceLook);await nativeImage('outfits',c.sourceLook).decode();}}));
+  const native=drawNativeCreature,drawn=new Set();drawNativeCreature=function(look,x,y,actor,...args){const ok=native(look,x,y,actor,...args);if(clones.includes(actor)&&ok!==false)drawn.add(actor.visualId);return ok;};try{drawCaptureEffects();}finally{drawNativeCreature=native;}
+  if(drawn.size!==4)throw Error('Not all independent clone groups rendered');a.alive=false;world.tick(0);if(world.sourceCloneGroups().length!==1||world._sourceClones!==primary)throw Error('Owner death removed wrong clone group');
+  a.alive=true;world.setWildBuffs(a,BBTKBalance.reviewedFX.reflect);world.sourceFollowMe(BBTKBalance.reviewedFX.followme);if(world.sourceFollowOwner(world.pet)!==a||!world._sourceFollowGroups.has(a)||world._sourceFollow.chosen.length)throw Error('Before-self Follow Me ownership/order failed');
+  world.pet={...world.pet};world.tick(0);if(world.sourceCloneGroups().length||world.sourceFollowOwner(world.pet))throw Error('Recall leaked independent group');
+  const save=JSON.stringify(world.save());if(save.includes('_sourceFollowGroups')||save.includes('_sourceRelayCloneGroups'))throw Error('Independent group saved');return{groups:2,clonesDrawn:drawn.size,beforeSelf:true,recallCleanup:true,sourceMap:true,physicalPhone:false};
+ });
+ console.log('PASS source-map independent clone groups/native rendering and before-self Follow Me ownership',JSON.stringify(creation));
  assert.equal(order.rest,9);assert(order.area>150);assert.equal(relay.rules,265);assert(relay.manualTargetKept);assert.deepEqual(errors,[]);console.log('PASS real keyboard F6 and touch Rest, all owned AOE/Rest slots, source-map helper/target relay and save guards',JSON.stringify({order,relay}));
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1});

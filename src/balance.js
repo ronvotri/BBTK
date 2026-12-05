@@ -536,12 +536,13 @@
  // A timeline is transient and owns a snapshot of its launch position, not a
  // target coordinate that can follow an enemy. No browser timers or save fields.
  W.prototype.timedMoveValid=function(e){
+  if((e.relayOwner||e.move?._sourceRelayOwner)&&this.sourceFollowOwner?.(e.caster)!==(e.relayOwner||e.move._sourceRelayOwner))return false;
   if((e.relayAlly||e.move?._sourceRelayAlly)&&!this.sourceFollowOwner?.(e.caster))return false;
   if(!this.summoned||this.pet!==e.pet||this.team[this.active]!==e.member||e.member.hp<=0||this.form().key!==e.form||this.player.hp<=0||this.player.z!==e.origin.z||e.caster.z!==e.origin.z||this.pet.z!==e.origin.z||this.safe(this.player)||this.safe(this.pet)||this.safe(e.caster)||this.travelState()||this.distance(this.player,e.caster)>14)return false;
   if(this.gymBattle!==e.gym||!!this.storyState().arena?.active!==e.arena)return false;
   if(e.moving?.timed.interrupt&&['sleep','freeze','fear','root'].some(k=>this.actorStatuses(e.caster)[k]?.remaining>0))return false;
   if(e.companion)return (e.caster===this.pet||e.caster.alive&&this.wild.includes(e.caster))&&(!e.auto||this.autoAttack&&!this.detectShiny());
-  return e.caster.alive&&this.wild.includes(e.caster);
+  return e.caster===this.pet||e.caster.alive&&this.wild.includes(e.caster);
  };
  W.prototype.targetSequenceValid=function(e){
   const t=e.primary;
@@ -837,7 +838,7 @@
   const min=moving?.timed.recurMin||17;
   const count=moving?.timed.rain?randInt(()=>this.random(),6,9):moving?.timed.statusOnly?randInt(()=>this.random(),min,min+2):moving?.timed.recur?(min+(this.random()<1/3?0:this.random()<2/3?1:2)):min+2;
   const pulses=targetPulses||(storm?(storm.timed.pattern!=='storm'?[{kind:'stormAcquire',delay:0}]:[...stormArtPlan(caster,storm,()=>this.random()),{kind:'stormAcquire',delay:400}].sort((a,b)=>a.delay-b.delay)):moving?movingPhases(moving,timedVariant(moving,name),count).map((p,index)=>({...p,index})):sourceTimedPlan(move,caster,null,name));if(!pulses?.length)return false;
-  const companion=caster===this.pet||!!move._sourceRelayAlly;
+  const companion=move._sourceRelaySide??(caster===this.pet||!!move._sourceRelayAlly);
   this._timedMoves=(this._timedMoves||[]).filter(e=>e.caster!==caster&&this.timedMoveValid(e));
   // Reserve one of the 64 slots for the player. One active sequence per actor.
   if(!companion&&this._timedMoves.length>=63)return false;

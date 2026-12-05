@@ -27,8 +27,8 @@ for file in sorted((source / 'spells/scripts').rglob('*.lua')):
     evidence.append({'name': name, 'source': file.relative_to(source).as_posix(),
                      'line': line, 'call': call, 'phase': phase, 'sha256': hashlib.sha256(raw).hexdigest()})
 engine = {'name':'The Forgotten Server','version':'0.3.6','upstreamCommit':'cd2fdc0c4d6d4fd06037daedf2b284f5567d8f49','minimumTimerMs':50,'defaultSpellIntervalMs':2000,'binaryEquivalence':False}
-unsupported=[r['name'] for r in evidence if r['phase']=='beforeSelf']
-payload = {'schema': 1, 'engineReference':engine, 'rules': rules, 'unsupportedIndependentReplay':unsupported}
+before_self=[r['name'] for r in evidence if r['phase']=='beforeSelf']
+payload = {'schema': 1, 'engineReference':engine, 'rules': rules, 'beforeSelf':before_self, 'unsupportedIndependentReplay':[]}
 (repo / 'assets/source-relays.json').write_text(json.dumps(payload, separators=(',', ':')) + '\n', encoding='utf-8')
 (repo / 'docs/generated/source-relays-036.json').write_text(json.dumps({'rules': evidence, 'engineReference':engine, 'localBinaryVersion':'0.3.6', 'scope':'Official historical source reference matches local PE version family, not proof of custom binary equivalence'}, indent=2) + '\n', encoding='utf-8')
 print(json.dumps({'literalRules': len(rules), 'target': list(rules.values()).count('target'), 'area': list(rules.values()).count('area')}))
