@@ -1,4 +1,4 @@
-# Tay cầm, quầy dịch vụ và lối chéo —0.1.36 candidate
+# Tay cầm, quầy dịch vụ và lối chéo —checkpoint9dbf67d
 
 ## Các lỗi đã sửa
 
@@ -29,7 +29,7 @@ Dùng [Gamepad API và standard mapping](https://developer.mozilla.org/en-US/doc
 | Bay lên / xuống / hạ cánh | A / B / X | × / ○ / □ | B / A / Y |
 | Xuống Pokémon khi cưỡi/bơi | X | □ | Y |
 
-Bố cục theo **vị trí vật lý chuẩn**: nút dưới là A trên Xbox nhưng B trên Switch. Cài đặt → Tay cầm cho bật/tắt, chọn lại bộ ký hiệu khi nhận diện tên thiết bị chưa đúng và vùng chết15–40%. Lưu riêng theo nhân vật trong save1; không thay gán bàn phím. Sáu item dùng cùng API như chạm; chọn bóng chỉ kích hoạt loại bóng, không tự ném. D-pad lên/xuống khi đang chọn bóng tương ứng Ném/Hủy ném. Không giữ nút để tự lặp skill/item.
+Bố cục theo **vị trí vật lý chuẩn**: nút dưới là A trên Xbox nhưng B trên Switch. Cài đặt → Cài đặt điều khiển → Tay cầm cho bật/tắt, chọn lại bộ ký hiệu khi nhận diện tên thiết bị chưa đúng và vùng chết15–40%. Lưu riêng theo nhân vật trong save1; không thay gán bàn phím. Sáu item dùng cùng API như chạm; chọn bóng chỉ kích hoạt loại bóng, không tự ném. D-pad lên/xuống khi đang chọn bóng tương ứng Ném/Hủy ném. Không giữ nút để tự lặp skill/item.
 
 Trong cửa sổ, D-pad/cần trái đổi ô chọn; nút dưới xác nhận, nút phải quay lại. Con trỏ và RT vẫn bấm được các nút thật. Khi bay, combat/item bị thay bằng ba hành động bay; cưỡi/bơi chỉ còn xuống Pokémon. Sau kết nối/đổi nhân vật/mở-đóng cửa sổ/mất focus phải thả cần/nút về trung tính trước khi nhận lượt mới. Rút tay cầm dừng input ngay; không ghi trạng thái giữ nút vào save hay key set.
 
@@ -42,7 +42,7 @@ Trong cửa sổ, D-pad/cần trái đổi ô chọn; nút dưới xác nhận, 
 - Một cạnh chéo có thật tại1032,1003,7→1033,1004,7 được đi bằng click canvas, hai sự kiện phím trong cùng lượt và cần trái. Chỉ đặt vị trí đầu ca; không thay các tile hoặc bỏ collision. Đây là ca đại diện cơ chế chung, không khẳng định nhận diện đúng tọa độ ảnh chủ dự án.
 - Chưa kiểm tay cầm vật lý, Bluetooth, điện thoại thật hoặc mọi driver không chuẩn. Không thêm tài khoản/máy chủ/mạng bắt buộc. Chưa merge main/tăng version/tag.
 
-Kết quả full local/CI và Web đúng runtime được cập nhật sau khi kiểm xong, không suy từ bản clan trước.
+Kết quả đúng runtime được ghi trong phần checkpoint cuối tài liệu; không suy từ bản clan trước.
 
 ## Màn hình gán nút trực quan và cập nhật yêu cầu của chủ dự án
 
@@ -56,3 +56,11 @@ Kết quả full local/CI và Web đúng runtime được cập nhật sau khi k
 CI15 của checkpoint trước thất bại ở assertion lịch sử bắt tuyến tàu đắm phải dài hơn2000 bước. Quy tắc đường chéo mới tạo đường hợp lệ ngắn hơn. Kiểm thay thế không ép vòng đường để đủ số: xác minh đúng4 chặng Jimmy/rương/Jimmy/Lorelei, tổng bước thực bằng tổng mọi bước route và tiếp cận rương, endpoint của từng chặng, đổi tầng source và toàn bộ điều kiện chiến đấu/quest/phần thưởng một lần vẫn giữ. Không bỏ bài test hoặc nới ngưỡng thời gian/sát thương để vượt CI.
 
 Cò item và click con trỏ là một cặp giữ/chạm chung, hiển thị khóa liên kết trong editor; đổi cò item cập nhật luôn nút chạm. Bất kỳ tổ hợp nút nào khi đang giữ cò (kể cả Ném/Hủy ném ở D-pad) đều hủy click lúc thả. Ca hồi quy kiểm riêng điều này để không ném hai bóng do một tổ hợp ngắn.
+
+## Checkpoint kiểm chứng và link test
+
+Runtime **9dbf67dda2d1c5faceee6296d958fd738c0381d4**: npm test và74 bộ browser local trên cùng bản đã chốt PASS; [CI18 PASS](https://github.com/ronvotri/BBTK/actions/runs/47513043204). [Link cũ](https://bbtk-web.pages.dev/) phục vụ deployment26049f48, cả23 public hash khớp build. Actual-host clinic/controller/editor và nâng cấp cache/save1 cũ rồi nạp khi offline PASS. [Bằng chứng](generated/controller-clinics-validation-036.json). RawHP87 giữ nguyên; thay đổi HP khi vào vùng an toàn là hồi phục bình thường. Cả các ca source route lẫn giới hạn fixture/thiết bị ở trên vẫn áp dụng.
+
+![Editor tay cầm ở màn hình ngang](previews/controller-controls-landscape-036.png)
+
+[Ảnh editor dọc](previews/controller-controls-portrait-036.png). Số nhỏ trên nút chỉ ô chiêu/item; danh sách bên cạnh hiện tên chiêu và nút được gán. Đây là ảnh nhân vật thử tổng hợp, không phải save riêng của người chơi. Muốn kiểm từ trình duyệt đang giữ bản cũ: Cài đặt → Kiểm tra cập nhật → Lưu và cập nhật. Không tự reload giữa combat.
