@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "checkpoint": "03828df5589cd07979cc700b8a2696ace1aba65c",
+  "sourceReadOnly": true,
+  "originalIsEnemyOracle": {
+    "result": "PASS",
+    "cases": 7,
+    "fixture": "original Lua isEnemy with controlled creature/master/storage APIs",
+    "differentPlayerOwnedPokemonRejectedWithPvpFlags": true,
+    "notProofOfEveryPvpDamagePath": true
+  },
+  "nativePvpFilesMatchArchivedInventory": [
+    "data/movements/scripts/pvp.lua",
+    "data/talkactions/scripts/pvp.lua",
+    "data/creaturescripts/scripts/pvp.lua"
+  ],
+  "local": {
+    "npmTest": "PASS",
+    "npmRunTestLan": "PASS",
+    "browser": "headless Edge on Windows; two independent contexts on one machine",
+    "realWebRtc": true,
+    "mockedBrowserIceOrChannel": false,
+    "directHostCandidatesOnly": true,
+    "configuredIceServers": [],
+    "externalHttpRequests": 0,
+    "readyUnreadyAndPeerClose": "PASS",
+    "storageSentinelsUnchanged": true,
+    "protocolFaultsAndCancellation": "PASS",
+    "pairingCodesPersisted": false,
+    "productionBuildMatchesPreviousFrozenPackageFiles": 24,
+    "previousRuntime": "9dbf67dda2d1c5faceee6296d958fd738c0381d4"
+  },
+  "ci": {
+    "number": 21,
+    "runId": 47523938948,
+    "url": "https://github.com/ronvotri/BBTK/actions/runs/47523938948",
+    "sourceAudit": "PASS",
+    "npmTest": "PASS",
+    "npmRunTestLan": "PASS",
+    "browser": "headless Chromium on Ubuntu; two independent contexts on one machine",
+    "fullGameplayBrowser": "PASS",
+    "conclusion": "PASS",
+    "supersededRun20": "cancelled after the send-failure fix, not recorded as passing",
+    "fullGameplayBrowserSuites": 74
+  },
+  "notImplemented": [
+    "playable two-person battle",
+    "production LAN UI",
+    "complete combat fingerprint and accepted battle snapshot",
+    "authoritative symmetric combat simulation and remote intent protocol",
+    "physical two-device Wi-Fi certification"
+  ],
+  "saveSchema": 1,
+  "privateSavesOrDatabaseRead": false,
+  "mainMerged": false,
+  "versionChanged": false,
+  "deployed": false,
+  "sharedWebUnchanged": "https://bbtk-web.pages.dev/ — deployment26049f48"
+}

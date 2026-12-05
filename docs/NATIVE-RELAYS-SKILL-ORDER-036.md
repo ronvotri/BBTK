@@ -1,5 +1,7 @@
 # Native scheduling, relays and owned skill order —2026-12-05
 
+Current-status correction: commit `5a51731` already replaced the single-group limit described in the historical “Remaining limits” section below. `source-relays.js` now maintains independent `_sourceFollowGroups` and `_sourceRelayCloneGroups`; `tests/source-relays.cjs` covers before-self creation, reverse allegiance, clone collisions/HP/helper callbacks, expiry/recall and save isolation. Do not implement those two creation replays again or count them as remaining work. Native instruction-by-instruction/binary parity and actual multiplayer remain unverified. This note corrects the ledger; it does not claim a new runtime change in the LAN transport batch.
+
 Unreleased integration branch `integration/cloud-gameplay-036-20261204`.
 No merge to main, release/version/tag change, or shared Web deployment.
 

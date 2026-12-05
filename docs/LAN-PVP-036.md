@@ -18,7 +18,7 @@ The caller supplies the catalog and a 64-hex rules fingerprint. This layer compa
 
 Both browser contexts run on one machine using a temporary loopback test page. That proves actual local transport and protocol behavior, **not physical two-device Wi-Fi, firewall, AP/client isolation, Bluetooth or controller support over LAN**. No media permissions or camera/microphone are requested. This is direct networking, not Internet matchmaking; some network/browser configurations may prevent direct peers.
 
-Validation results and exact GitHub checkpoint are recorded in HANDOFF/CODEX-NEXT after execution. Existing 74 gameplay browser suites remain the CI regression gate; this transport has its own test command.
+Checkpoint **03828df5589cd07979cc700b8a2696ace1aba65c** passed local npm test/test:lan on headless Edge/Windows and [CI21](https://github.com/ronvotri/BBTK/actions/runs/47523938948) on Ubuntu: source audit, all logic, real Chromium LAN and all74 gameplay browser suites. [Machine-readable evidence](generated/lan-session-validation-036.json). All24 packaged production files remain byte-identical to the previous frozen9dbf67d package. No deployment was made; later documentation-only commits do not change tested code.
 
 ## Native evidence and remaining work
 
@@ -29,6 +29,8 @@ Read-only source:
 - `data/creaturescripts/scripts/pvp.lua`: restore HP/clear team and broadcast defeat; source exit1,1,1 is unverified/unsafe and must not be copied into offline return behavior.
 
 Those scripts depend on the native multiplayer engine; they do not define a symmetric browser PvP simulator. Do not execute account/database/server processes or equate an AI Gym battle with a remote player's battle.
+
+Additional source gate check: `data/lib/bbtk function.lua:isEnemy` (starting line556) resolves Follow Me ownership, then permits wild↔player or NPC-Pokémon branches. It does not read PvP team storage60008. Seven controlled Lua-oracle cases passed locally: owned↔wild, owned→NPC Pokémon, rejection of NPC actors/safe areas, Follow Me faction, and rejection of two different player-owned Pokémon even with red/blue owner flags. The unmodified source function ran through bundled Fengari with controlled creature/master/storage APIs (`test-results/pvp-source-gate-oracle.cjs`, ignored local probe). This proves this helper's behavior, **not absence of every possible PvP damage path or engine modification**. The original damage helper calls this gate; an offline symmetric PvP adapter needs an explicit reviewed enemy rule.
 
 Still required before a playable LAN UI/publication:
 
