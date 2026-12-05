@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict'),{read,pick}=require('../src/gamepad-input.js');
+const pad=(extra={})=>({index:0,id:'Android Gamepad',mapping:'',connected:true,axes:[0,0,0,0],buttons:Array(17).fill(0),...extra});
+const p=pad();assert(read(p).usable);assert(!read(p).standard);p.axes=[1,-1,.5,-.5];p.buttons[0]=1;assert.deepEqual(read(p).axes,p.axes);assert(read(p).buttons[0],'Legacy numeric button');
+const android=pad({axes:[.5,0,-1,.4,-.3,-1]});assert.deepEqual(read(android,'android6').axes,[.5,0,.4,-.3]);assert(!read(android,'android6').buttons[6]);android.axes[5]=1;assert(read(android,'android6').buttons[7],'Analog trigger on Android six-axis profile');
+const inferred=pad({id:'Android six-axis fixture',axes:[0,0,-1,0,0,-1]});assert.equal(read(inferred).profile,'android6');inferred.axes=[0,0,1,.4,.2,1];assert.deepEqual(read(inferred).axes,[0,0,.4,.2],'Auto detection survives trigger press and fresh Gamepad snapshots');assert.deepEqual(read(inferred,'direct').axes,[0,0,1,.4],'Explicit direct profile overrides inferred axes');
+assert.deepEqual(read(pad({axes:[0,0,.6,0,0,-.4]}),'android25').axes,[0,0,.6,-.4]);
+const hats=pad({axes:[0,0,0,0,0,0,1,-1]});assert(read(hats).buttons[12]);assert(read(hats).buttons[15]);assert(!read(hats).buttons[13]);
+const standard=pad({mapping:'standard',axes:[0,0,.5,.2,1,1,1,1]});assert.deepEqual(read(standard,'android6').axes,[0,0,.5,.2]);assert(!read(standard,'android6').buttons[7],'Standard devices never reinterpret stick axes as triggers');assert(!read(standard).buttons[12],'Standard D-pad does not read raw hat axes');
+assert.deepEqual(read(pad({axes:[NaN,Infinity,2,-2]})).axes,[0,0,1,-1]);assert(!read(pad({connected:false})).usable);assert(!read({}).usable);assert(read(pad({connected:undefined})).usable);
+const idle=pad({id:'Idle virtual pad'}),active=pad({index:1,id:'RG Cube',axes:[1,0,0,0]});assert.equal(pick([null,idle,active],0,'auto',.22),active,'An idle first/virtual controller cannot monopolize input');idle.buttons[0]=1;assert.equal(pick([idle,active],0,'auto',.22),idle,'Keep actively used current controller');assert.equal(pick([null,pad({connected:false})],0,'auto',.22),null);
+console.log('PASS standard and mapping-empty Android pads, numeric buttons, selectable right sticks/analog triggers, hat D-pad, finite axes and active device selection');

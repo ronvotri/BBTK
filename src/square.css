@@ -1,0 +1,8 @@
+/* Square handheld: preserve the original six-wide item/skill rows and scale.
+ * Override only portrait's raised dock; keep the same safe-area edge inset. */
+body.square-ui #dock,body.square-ui.touch-layout.narrow-ui #dock{left:auto;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));transform:none}
+/* On small CSS viewports two original-size rows occupy the full width.
+ * Place touch movement just above them rather than covering item/skill taps. */
+@media(max-width:459px){body.square-ui.touch-layout #movePad{bottom:calc(2 * var(--slot-size) + 32px + env(safe-area-inset-bottom))}}
+@media(max-width:349px){body.square-ui.touch-layout #movePad{width:72px;height:72px}body.square-ui #moveKnob{left:13px;top:13px}}
+@media(max-height:329px){body.square-ui #questTracker{top:70px;left:110px;max-width:calc(var(--ui-width) - 180px)}}

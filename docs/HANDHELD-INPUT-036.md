@@ -1,0 +1,20 @@
+# RG Cube square viewport and Chrome controller compatibility —2026-12-06
+
+Owner report: square handheld UI raised/misaligned, and RG Cube's built-in controller not working in Chrome although Pokémon Chuyển Sinh accepts it. Latest correction: **keep the original icon scale and two six-wide rows**, only bring the dock down near the edge. Do not replace those rows with a three-column grid or enlarge the icons.
+
+## Changes
+
+- Square/near-square visual viewports (.8–1.25 aspect, up to900 CSS pixels) override the portrait132px raised dock with the original12px/safe-area bottom inset. Six skills and six item slots keep their previous dimensions, ordering and separate horizontal rows. A small CSS viewport places the touch stick above those rows to prevent overlapping taps; the smallest viewports keep the quest line separate.
+- Removed the hard `mapping !== 'standard'` rejection. The Gamepad API may return usable buttons/axes with an empty mapping; this is a layout hint, not disconnection. Standard Xbox/Switch/PS paths keep their original indexes and labels.
+- New bounded input reader handles raw/numeric button formats, optional Android hat axes, non-finite inputs, and active-device selection when an idle first virtual controller would otherwise monopolize input.
+- Auto recognizes the common six-axis layout when both trigger axes are observed resting at-1 and retains that interpretation while they are pressed. Alternate right-stick axis profiles can be explicitly chosen in **Settings → Controls → Controller**, with the existing Save/Cancel draft workflow and save1. Standard mappings are never reinterpreted as raw analog triggers.
+- Removed the continuous `document.hasFocus()` gate: some visible mobile Chrome pages report it unreliably. Actual window blur/hidden/focus events still reset movement and require neutral input; background controls remain stopped.
+- Controller settings show the API-reported device name, mapping and button/axis counts. This information is displayed as text and is not imported from or written into a player database.
+
+## Verification scope
+
+`tests/gamepad-input.cjs` covers raw and standard layouts, numeric buttons, common-six-axis inference/held-trigger stability, manual overrides, D-pad hats and active-device choice. `tests/handheld-browser.cjs` checks320×320,360×360,393×360,480×480,720×720 and360×300: all12 slots/header within the viewport, unchanged icon sizes, six slots per row, dock near bottom, and joystick separation. It exercises a simulated mapping-empty Android pad as the second device, real source-map movement/skill input, unreliable hasFocus, actual blur/focus, axis draft/save/reload and diagnostic text.
+
+Controller and editor regression suites additionally retain six skills/items, R3/Other, ZL/ZR layers, L3 party selection, cursor, flight, manual capture, key remaps and cancellation. These are headless browser/API fixtures. **The physical RG Cube and its actual Chrome descriptor have not been inspected**, so this is not hardware certification or proof that every firmware/browser input mode works.
+
+Frozen full local/CI, preview/public deployment and cache/save-upgrade results are recorded in HANDOFF/CODEX-NEXT and the validation JSON after completion. Do not infer publication solely from a local build. Git main/version/tags remain unchanged.
