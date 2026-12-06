@@ -41,8 +41,42 @@ def check_bindings(previous, current, repository, limit=2000):
         new_manifest = json.loads(new.execute('SELECT payload FROM manifest').fetchone()[0])
         if old_manifest.get('normalization') != 2 or new_manifest.get('normalization') != 2:
             raise ValueError('Rebuild semantic inventories before checking runtime bindings')
-        before = old_manifest['files']['map']['sha256']
-        after = new_manifest['files']['map']['sha256']
+        # Declared source proofs also live in manifests such as heal-repair;
+        # checking only the three direct runtime tables misses these guards.
+        targets = {'data/world/poke.otbm': 'map', 'data/world/spawn.xml': 'spawn', 'data/world/house.xml': 'house'}
+        seen_proofs = set()
+
+        def fingerprints(value, relative):
+            if isinstance(value, dict):
+                declared = []
+                for name, entry in value.items():
+                    kind = targets.get(name.replace('\\', '/'))
+                    digest = entry.get('sha256') if isinstance(entry, dict) else entry
+                    if kind and isinstance(digest, str):
+                        declared.append((kind, digest))
+                declared_path = value.get('path')
+                if isinstance(declared_path, str) and declared_path in targets and isinstance(value.get('sha256'), str):
+                    declared.append((targets[declared_path], value['sha256']))
+                if isinstance(value.get('sourceMapSha256'), str):
+                    declared.append(('map', value['sourceMapSha256']))
+                for kind, expected in declared:
+                    token = relative, kind, expected
+                    if token in seen_proofs:
+                        continue
+                    seen_proofs.add(token)
+                    baseline_hash = old_manifest['files'].get(kind, {}).get('sha256')
+                    candidate_hash = new_manifest['files'].get(kind, {}).get('sha256')
+                    if expected != baseline_hash:
+                        report('BLOCKED', 'BINDING_BASELINE_HASH_MISMATCH', relative,
+                               sourceKind=kind, expected=expected, baseline=baseline_hash)
+                    elif baseline_hash != candidate_hash:
+                        report('WARNING', 'BINDING_REBASE_REQUIRED', relative,
+                               sourceKind=kind, baseline=baseline_hash, candidate=candidate_hash)
+                for child in value.values():
+                    fingerprints(child, relative)
+            elif isinstance(value, list):
+                for child in value:
+                    fingerprints(child, relative)
         for relative, field in [('assets/source-rules.json', 'tiles'),
                                 ('assets/depot-places-036.json', 'depots'),
                                 ('assets/map-chests-036/chests.json', 'containers')]:
@@ -51,12 +85,7 @@ def check_bindings(previous, current, repository, limit=2000):
                 continue
             if not isinstance(value.get(field), dict if field == 'tiles' else list):
                 raise ValueError('Invalid runtime binding entries: ' + relative)
-            expected = value.get('sourceMapSha256') or value.get('source', {}).get('data/world/poke.otbm')
-            if expected != before:
-                report('BLOCKED', 'BINDING_BASELINE_HASH_MISMATCH', relative,
-                       expected=expected, baseline=before)
-            elif before != after:
-                report('WARNING', 'BINDING_REBASE_REQUIRED', relative, baseline=before, candidate=after)
+            fingerprints(value, relative)
             if field == 'tiles':
                 for key in value[field]:
                     point(relative, list(map(int, key.split(','))), key)
@@ -73,6 +102,13 @@ def check_bindings(previous, current, repository, limit=2000):
                 if not isinstance(row, dict) or any(k not in row for k in ('id', 'x', 'y', 'z')):
                     raise ValueError('Invalid PC binding')
                 point('assets/services.json', [row[k] for k in ('x', 'y', 'z')], row['id'])
+        for path in sorted((repository / 'assets').rglob('*.json')):
+            if path.resolve() in proofs or not any(word in path.name.lower() for word in ('manifest', 'evidence', 'placements')):
+                continue
+            relative = path.relative_to(repository).as_posix()
+            value = read(relative)
+            if value is not None:
+                fingerprints(value, relative)
         for source, identifier, identity in anchors:
             old_tile = old.execute("SELECT digest FROM objects WHERE kind='tile' AND identity=?", (identity,)).fetchone()
             new_tile = new.execute("SELECT digest FROM objects WHERE kind='tile' AND identity=?", (identity,)).fetchone()
@@ -86,6 +122,7 @@ def check_bindings(previous, current, repository, limit=2000):
                 raise ValueError('Runtime binding data changed during analysis')
         return dict(status='BLOCKED' if counts['BLOCKED'] else 'WARNING' if counts['WARNING'] else 'PASS',
                     counts=dict(counts), findings=findings, checkedAnchors=len(anchors),
+                    checkedSourceProofs=len(seen_proofs),
                     detailTruncated=sum(counts.values()) > limit,
                     files={p.relative_to(repository).as_posix(): h for p, h in proofs.items()},
                     runtimeWritten=False, reconciled=False,

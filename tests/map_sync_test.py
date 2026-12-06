@@ -206,6 +206,24 @@ class MapSyncInventoryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'coordinate'):
             check_bindings(before, before, repository)
 
+    def test_runtime_binding_finds_healer_manifest_map_and_spawn_proofs(self):
+        before, manifest = self.snapshot('healer-binding')
+        repository = self.make_runtime_bindings(manifest['files']['map']['sha256'])
+        folder = repository / 'assets/source-movements-036'
+        folder.mkdir()
+        value = {'source': {'data/world/poke.otbm': {'sha256': manifest['files']['map']['sha256']},
+                            'data/world/spawn.xml': {'sha256': manifest['files']['spawn']['sha256']}}}
+        (folder / 'heal-repair-manifest.json').write_text(json.dumps(value), encoding='utf8')
+        self.assertEqual(check_bindings(before, before, repository)['status'], 'PASS')
+        self.make_spawns(respawn=120)
+        after, _ = self.snapshot('healer-binding-after')
+        result = check_bindings(before, after, repository)
+        rows = [row for row in result['findings'] if row['source'].endswith('heal-repair-manifest.json')]
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]['sourceKind'], 'spawn')
+        self.assertEqual(rows[0]['code'], 'BINDING_REBASE_REQUIRED')
+        self.assertEqual(result['checkedSourceProofs'], 5)
+
     def test_export_preserves_spawn_owner_and_explicit_fields(self):
         rows = list(spawn_records(self.world / 'creatures-v2.xml'))
         kind, row = rows[0]
