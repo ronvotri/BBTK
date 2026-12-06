@@ -1,3 +1,4 @@
+# Historical draft only. Current reviewed workflow: .github/workflows/native-packages.yml
 # REVIEW DRAFT ONLY — not an enabled workflow; owner approval required.
 name: BBTK native package candidates (no deploy)
 on: workflow_dispatch

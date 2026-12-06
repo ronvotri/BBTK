@@ -10,3 +10,23 @@ function openNativePadDiagnostics(){
  }
  dialog.showModal();syncOverlayPause();const render=()=>{if(!dialog.open)return;const s=BBTKNativePad.snapshot();$('bbtkNativePadLive').textContent=s?JSON.stringify(s,null,2):'Chưa nhận sự kiện native. Bấm một nút trên tay cầm. Dữ liệu chưa được xác nhận trên RG Cube thật.';setTimeout(render,200);};render();
 }
+
+/* Whole-package updates; Web service workers remain separate. */
+window.BBTKNativeUpdateSave=function(){try{
+ if(!window.BBTK_NATIVE_CONTAINER||characterSwitching||characterReloadPending||world.travelling||world.travelState()||world.path.length||world.autoAttack||world.pendingCast||world.gymBattle||world._practice||world.storyState().arena?.active||world.storyState().arena?.pendingReturn)return false;
+ if(world.target?.alive||world.wild.some(w=>w.alive&&w.attackAt&&w.z===world.player.z&&world.distance(world.player,w)<=14))return false;
+ const state=world.save(),value=JSON.stringify(state);persistCharacterSave(state);localStorage.setItem(STORAGE,value);return localStorage.getItem(STORAGE)===value;
+}catch{return false;}};
+window.BBTKNativeImportSave=text=>{if(window.BBTK_NATIVE_CONTAINER!=='android'||typeof text!=='string'||text.length>4000000)return Promise.resolve(false);return $('saveFile').onchange({target:{files:[new File([text],'PokeBBTK-save.json',{type:'application/json'})],value:''}});};
+if(window.BBTK_NATIVE_CONTAINER){
+ const android=window.BBTK_NATIVE_CONTAINER==='android',api=window.BBTKNativeDesktop;
+ const section=document.createElement('section');section.id='nativeUpdates';section.innerHTML='<h3>CẬP NHẬT ỨNG DỤNG</h3><p id="nativeUpdateStatus" role="status"></p><button id="nativeCheck">Kiểm tra bản ứng dụng</button><button id="nativeDownload" hidden>Tải bản đã xác minh</button><button id="nativeApply" hidden>Lưu và cài bản mới</button><label><input id="nativeAuto" type="checkbox"> Tự tải khi có bản mới</label>';
+ document.querySelector('[data-panel="settings"]').append(section);
+ const invoke=async(command,arg)=>{if(android){if(command==='status')return JSON.parse(BBTKNativeHost.updateStatus());BBTKNativeHost.update(command,JSON.stringify(arg??null));return JSON.parse(BBTKNativeHost.updateStatus());}if(!api)throw Error('Native updater unavailable');return command==='auto'?api.setAuto(arg):api[command]();};
+ const drawNative=s=>{const messages={disabled:'Bản candidate · kênh cập nhật chưa được bật.',idle:'Sẵn sàng kiểm tra.',checking:'Đang kiểm tra chữ ký bản mới…',available:'Có bản ứng dụng mới: build '+s.latestBuild,downloading:'Đang tải '+Math.round(s.bytes/1048576)+' / '+Math.round(s.total/1048576)+' MB',ready:'Bản mới đã xác minh. Kết thúc chiến đấu rồi lưu và cài.',current:'Đang dùng bản ứng dụng hiện tại.',error:'Chưa cập nhật được: '+s.error};$('nativeUpdateStatus').textContent='BBTK v0.1.35 · build '+s.build+' · '+(messages[s.phase]||s.phase)+(s.error&&s.phase!=='error'?' · '+s.error:'');$('nativeAuto').checked=s.auto;$('nativeAuto').disabled=!s.enabled;$('nativeDownload').hidden=s.phase!=='available';$('nativeApply').hidden=!s.ready;$('nativeCheck').disabled=s.phase==='checking'||s.phase==='downloading';};
+ async function command(name,arg){try{if(name==='apply'&&!BBTKNativeUpdateSave())throw Error('Hãy kết thúc chiến đấu/di chuyển và kiểm tra dung lượng lưu trước khi cập nhật.');drawNative(await invoke(name,arg));}catch(e){$('nativeUpdateStatus').textContent=e.message;}}
+ $('nativeCheck').onclick=()=>command('check');$('nativeDownload').onclick=()=>command('download');$('nativeApply').onclick=()=>command('apply');$('nativeAuto').onchange=()=>command('auto',$('nativeAuto').checked);
+ $('updateButton').onclick=()=>command('check');checkGameUpdate=()=>command('check');$('offlineButton').textContent='Dữ liệu offline đã có trong ứng dụng';$('offlineButton').onclick=()=>{$('offlineStatus').textContent='Không cần tải lại dữ liệu. Xuất/nhập JSON để chuyển save giữa Chrome và ứng dụng.';};
+ if(android)$('fullscreenButton').onclick=()=>BBTKNativeHost.toggleFullscreen();else if(api?.toggleFullscreen)$('fullscreenButton').onclick=()=>api.toggleFullscreen();
+ const refresh=()=>command('status');refresh();setInterval(()=>{if(mobileMenuOpen&&!document.querySelector('[data-panel="settings"]').hidden)refresh();},700);
+}

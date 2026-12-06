@@ -22,3 +22,6 @@ native/android/app/src/main/assets/native-config.json
 *.p12
 *.jks
 *.keystore
+
+native/desktop/update-protocol.cjs
+native/android/app/src/androidTest/assets/

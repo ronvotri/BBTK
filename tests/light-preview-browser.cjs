@@ -8,7 +8,7 @@ const fs=require('fs'),path=require('path'),assert=require('node:assert/strict')
   await page.waitForFunction(()=>document.body.dataset.ready==='true');
   const result=await page.evaluate(()=>{
    const check=(v,m)=>{if(!v)throw Error(m);};
-   check(!lightingEnabled&&lightingBuffer===null,'default off, no buffer');
+   check(lightingEnabled&&$('lightPreviewAmbient').value==='reference','official lighting defaults on with explicit reference clock');$('lightPreviewToggle').click();check(!lightingEnabled&&lightingBuffer===null,'off releases buffer');
    $('lightPreviewToggle').click();check(lightingEnabled,'settings enable');$('lightPreviewAmbient').value='25';
    const key=Object.keys(D.world.pack.images).find(k=>BBTKLighting.profile(BBTKLighting.item(D,k)));
    check(key,'original mapped DAT light art');
@@ -167,6 +167,6 @@ const fs=require('fs'),path=require('path'),assert=require('node:assert/strict')
   assert.deepEqual(errors,[]);
   fs.mkdirSync(path.resolve(__dirname,'../test-results'),{recursive:true});
   fs.writeFileSync(path.resolve(__dirname,'../test-results/native-light-preview.json'),JSON.stringify(result,null,2));
-  console.log('PASS opt-in native light compositor, real map hook, source pixel, floor isolation, release, portrait/landscape/desktop bounds',JSON.stringify(result));
+  console.log('PASS official native light compositor, real map hook, source pixel, floor isolation, release, portrait/landscape/desktop bounds',JSON.stringify(result));
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -1,14 +1,21 @@
-/* Opt-in Canvas 2D lighting preview. Source color/radius from DAT; ambient
+/* Official Canvas 2D lighting. Source color/radius from DAT; ambient
  * is manual or an explicitly optional historical engine reference, not original BBTK time. */
-let lightingEnabled=false,lightingFrame=null,lightingBuffer=null,lightingFlashComposed=false,lightingUnavailable=false;
+let lightingEnabled=true,lightingFrame=null,lightingBuffer=null,lightingFlashComposed=false,lightingUnavailable=false;
 const lightingBubbles=new Map();
 // Retain one completed source frame. Still composite the game canvas each draw.
 let lightingPreviousFrame=null,lightingPreviousAmbient=null;
 const lightingStats={rebuilds:0,reuses:0,bubbleDraws:0};
-let lightingStatusSample=null,lightingStatusCave=null;
+let lightingStatusSample=null,lightingStatusCave=null,lightingOwner=null;
+function lightingLoadPreferences(){
+ if(lightingOwner===world)return;lightingOwner=world;const pref=world.storyState().lightingSettings;
+ lightingEnabled=pref?.enabled!==false;lightingUnavailable=false;$('lightPreviewAmbient').value=['25','50','75','reference'].includes(pref?.ambient)?pref.ambient:'reference';lightingRelease();
+}
+function lightingSavePreferences(){world.storyState().lightingSettings={enabled:lightingEnabled,ambient:$('lightPreviewAmbient').value};save();}
+
 function lightingSync(){
+ lightingLoadPreferences();
  $('lightPreviewToggle').setAttribute('aria-pressed',String(lightingEnabled));
- $('lightPreviewToggle').textContent=lightingEnabled?'Tắt ánh sáng thử nghiệm':'Bật ánh sáng thử nghiệm';
+ $('lightPreviewToggle').textContent=lightingEnabled?'Tắt ánh sáng':'Bật ánh sáng';
  $('lightPreviewAmbient').disabled=!lightingEnabled;
  lightingClockStatus();
 }
@@ -29,10 +36,11 @@ function lightingRelease(){
  if(lightingBuffer){lightingBuffer.width=lightingBuffer.height=0;lightingBuffer=null;}
  for(const bubble of lightingBubbles.values()){bubble.width=bubble.height=0;}lightingBubbles.clear();
 }
-$('lightPreviewToggle').onclick=()=>{lightingEnabled=!lightingEnabled;if(lightingEnabled)lightingUnavailable=false;if(!lightingEnabled)lightingRelease();lightingSync();};
-$('lightPreviewAmbient').onchange=lightingClockStatus;
+$('lightPreviewToggle').onclick=()=>{lightingEnabled=!lightingEnabled;if(lightingEnabled)lightingUnavailable=false;if(!lightingEnabled)lightingRelease();lightingSavePreferences();lightingSync();};
+$('lightPreviewAmbient').onchange=()=>{lightingSavePreferences();lightingClockStatus();};
 lightingSync();
 function lightingBegin(){
+ if(lightingOwner!==world)lightingSync();
  if(lightingEnabled&&$('lightPreviewAmbient').value==='reference')lightingClockStatus();
  lightingFlashComposed=false;
  // Flash gameplay is independent of the optional DAT-light preview.

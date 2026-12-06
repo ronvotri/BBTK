@@ -1,3 +1,14 @@
+## Continuation2026-12-06 — build3 candidate
+
+The implementation below has progressed: signed update managers/UI/providers,
+package policy/protocol/real Windows helper tests, native workflow and packaged
+smoke tests are now present. Feed stays explicitly disabled; no permanent key
+was changed, no release/tag/feed/Web publication is authorized by this checkpoint.
+Lighting is now an official default-on per-character preference at the owner's
+request. SDK compilation, signed APK verification and portable/emulator install-over
+results are still pending until Actions completes. Historical WIP inventory below
+must not be read as the current list of missing files. HANDOFF records final evidence.
+
 # BBTK native package preparation — 2026-12-06
 
 Owner requested an RG Cube APK, Windows package and in-app updates. Work remains

@@ -26,9 +26,12 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('assert'),path
   const seam=await page.evaluate(()=>{
    paused=true;const im=document.createElement('canvas');im.width=im.height=32;const g=im.getContext('2d');g.fillStyle='#47b367';g.fillRect(0,0,32,32);const at=atlases.push(im)-1;D.images.__seam={atlas:at,x:0,y:0,w:32,h:32,dx:0,dy:0,ground:true};
    D.tiles={};for(let y=world.player.y-30;y<=world.player.y+30;y++)for(let x=world.player.x-30;x<=world.player.x+30;x++)D.tiles[BBTKCore.key(x,y,world.player.z)]={walk:true,art:['__seam']};
-   world.wild=[];world.npcs=[];world.summoned=false;motion.sample=()=>({...world.player,x:world.player.x+.347,y:world.player.y+.193,moving:true});draw();
-   let gaps=0;for(let x=5;x<canvas.width-5;x++){const p=ctx.getImageData(x,Math.floor(canvas.height*.35),1,1).data;if(p[0]!==71||p[1]!==179||p[2]!==103)gaps++;}return {gaps,tilePixels:32*zoom,sample:Array.from(ctx.getImageData(10,Math.floor(canvas.height*.35),1,1).data),floor:world.player.z};
-  });assert.equal(seam.gaps,0,'Fractional camera left terrain seams');assert(Number.isInteger(seam.tilePixels));assert.deepEqual(errors,[]);
+   world.wild=[];world.npcs=[];world.summoned=false;const enabled=lightingEnabled,mode=$('lightPreviewAmbient').value;lightingEnabled=false;lightingRelease();motion.sample=()=>({...world.player,x:world.player.x+.347,y:world.player.y+.193,moving:true});draw();
+   let gaps=0;for(let x=5;x<canvas.width-5;x++){const p=ctx.getImageData(x,Math.floor(canvas.height*.35),1,1).data;if(p[0]!==71||p[1]!==179||p[2]!==103)gaps++;}const sample=Array.from(ctx.getImageData(10,Math.floor(canvas.height*.35),1,1).data);
+   // Official lighting intentionally changes RGB. Retain the strict unlit seam
+   // assertion and independently require a uniform, correctly multiplied lit row.
+   lightingEnabled=true;$('lightPreviewAmbient').value='75';draw();const expected=[71,179,103].map(v=>Math.round(v*191/255));let litGaps=0;for(let x=5;x<canvas.width-5;x++){const p=ctx.getImageData(x,Math.floor(canvas.height*.35),1,1).data;if(expected.some((v,i)=>Math.abs(p[i]-v)>1))litGaps++;}lightingEnabled=enabled;$('lightPreviewAmbient').value=mode;lightingRelease();return {gaps,litGaps,tilePixels:32*zoom,sample,floor:world.player.z};
+  });assert.equal(seam.gaps,0,'Fractional camera left terrain seams');assert.equal(seam.litGaps,0,'Lighting left terrain seams or wrong uniform ambient');assert(Number.isInteger(seam.tilePixels));assert.deepEqual(errors,[]);
   console.log('PASS mobile Pokébag/picker/quick-use persistence, fullscreen or supported fallback, full-map floors/zoom/center/pause and seam-free fractional camera:',JSON.stringify(seam));
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

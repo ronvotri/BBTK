@@ -1,6 +1,6 @@
 'use strict';
-const {app,BrowserWindow,protocol,session}=require('electron'),path=require('node:path'),fs=require('node:fs');
-app.setPath('userData',path.join(app.getPath('appData'),'BBTK-Offline'));
+const {app,BrowserWindow,protocol,session,ipcMain}=require('electron'),path=require('node:path'),fs=require('node:fs');
+app.setPath('userData',process.env.BBTK_NATIVE_QA_REPORT&&process.env.BBTK_NATIVE_QA_DATA?path.resolve(process.env.BBTK_NATIVE_QA_DATA):path.join(app.getPath('appData'),'BBTK-Offline'));
 const ORIGIN='https://bbtk-web.pages.dev';let window;
 function ownPage(url){try{const u=new URL(url);return u.origin===ORIGIN&&['/','/index.html'].includes(u.pathname);}catch{return false;}}
 app.whenReady().then(()=>{
@@ -15,7 +15,9 @@ app.whenReady().then(()=>{
  window.webContents.setWindowOpenHandler(()=>({action:'deny'}));
  window.webContents.on('will-navigate',(event,url)=>{if(!ownPage(url))event.preventDefault();});
  window.webContents.on('will-redirect',(event,url)=>{if(!ownPage(url))event.preventDefault();});
+ ipcMain.handle('bbtk-native-fullscreen',event=>{if(event.sender!==window.webContents||event.senderFrame!==window.webContents.mainFrame||!ownPage(event.senderFrame.url))throw Error('Invalid fullscreen caller');window.setFullScreen(!window.isFullScreen());return window.isFullScreen();});
  require('./update-client.cjs').install(window,require('./native-config.json'));
+ if(process.env.BBTK_NATIVE_QA_REPORT)require('./qa.cjs').install(window,app,process.env.BBTK_NATIVE_QA_REPORT);
  window.once('ready-to-show',()=>window.show());window.loadURL(ORIGIN+'/');
 });
 app.on('window-all-closed',()=>app.quit());

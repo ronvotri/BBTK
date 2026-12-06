@@ -39,7 +39,7 @@ browserData.nativeShaders=packShaders(root);
 const browserBytes=Buffer.from('const GAME_DATA='+JSON.stringify(browserData)+';');
 fs.writeFileSync(path.join(root,'assets/data.js'),data.bytes);
 const output=path.join(root,'dist');fs.mkdirSync(output,{recursive:true});
-for(const file of fs.readdirSync(output))if(/^native-(items|outfits|projectiles|appearance|ground)\.[a-f0-9]+\.js$/.test(file)||/^(data|world|content)\.[a-f0-9]+\.js$/.test(file)||/^loading\.[a-f0-9]+\.webp$/.test(file)||/\.png$/.test(file)||file==='mobile-browser-tests.json'||file==='qa.html')fs.unlinkSync(path.join(output,file));
+for(const file of fs.readdirSync(output))if(/^native-(items|outfits|projectiles|appearance|ground)\.[a-f0-9]+\.js$/.test(file)||/^(data|world|content)\.[a-f0-9]+\.js$/.test(file)||/^loading\.[a-f0-9]+\.webp$/.test(file)||/\.png$/.test(file)||file==='mobile-browser-tests.json'||file==='qa.html'||file==='controller-check.html')fs.unlinkSync(path.join(output,file));
 const splash=fs.readFileSync(path.join(root,'assets/bbtk-loading.webp'));
 if(splash.subarray(0,4).toString()!=='RIFF'||splash.subarray(8,12).toString()!=='WEBP'||splash.length>400000)throw Error('Invalid or oversized loading artwork');
 const splashName='loading.'+hash(splash).slice(0,12)+'.webp';

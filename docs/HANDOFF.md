@@ -1,3 +1,13 @@
+## Native build3 và ánh sáng chính thức — candidate đang kiểm —2026-12-06
+
+Tiếp tục từ05d16b1, giữ permanent signer/public pins và game0.1.35. Internal build3; updater feed vẫn disabled, chưa upload release assets/feed/tag hoặc deploy Web. Có workflow native mới theo nhánh, đầy đủ verify logic/browser/native policy trước jobs Windows/Android. Chưa ghi APK/EXE PASS cho đến khi runner thực sự compile, verify và smoke.
+
+Updater thêm guarded save-before-apply, UI native riêng/SW Web riêng, signed envelope/bounds/hash/rollback/equivocation checks, loại cached-ready cũ khi có candidate mới, tải nguyên gói và giữ binary Windows trước. Android verify APK hash/package/version/certificate trước content URI/trình cài đặt hệ thống; feed chưa kích hoạt vì chưa duyệt durable delivery. Candidate packages dùng Actions artifacts trước, không đổi tag v0.1.35 hiện có.
+
+Ánh sáng đã đưa vào mã chính thức theo yêu cầu mới: bật mặc định (ngày/đêm vẫn ghi rõ OpenTibia tham chiếu, chưa gọi BBTK gốc), toggle/ambient nhớ riêng từng nhân vật qua story save1. Giữ Flash độc lập, giới hạn128 lights/cache512px và fallback. Local compositor/settings/handheld và native-shell browser tests PASS; full82 browser run và native CI đang chờ. Không coi baseline3084d89 là chứng nhận native mới.
+
+Local npm test/test:native và helper Windows thật với file fixture đã PASS ở candidate trước chốt; helper kiểm replace/backup/corrupt/rollback, không chạy binary fixture. Chưa đo RG Cube vật lý; native chỉ merge KeyEvent104/105 cùng thiết bị, trục vẫn diagnostics. Không đổi mapping theo phỏng đoán Chrome.
+
 ## WIP APK/PC + updater — chuyển sang chat BBTK — 2026-12-06
 
 Chủ dự án đã yêu cầu DỪNG ở chat PKMSVV và lưu để tiếp tục trong chat BBTK.

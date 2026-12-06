@@ -1,18 +1,37 @@
 {
- "name":"bbtk-native-desktop",
- "version":"0.1.35",
- "private":true,
- "description":"Bửu Bối Thần Kỳ — offline native package candidate",
- "author":"Ronvotri",
- "main":"main.cjs",
- "scripts":{"package":"electron-builder --win portable --x64 --publish never"},
- "devDependencies":{"electron":"45.6.1","electron-builder":"26.18.0"},
- "build":{
-  "appId":"com.ronvotri.bbtk",
-  "productName":"BBTK",
-  "directories":{"output":"output"},
-  "files":["main.cjs","preload.cjs","package.json","www/**/*","update-*.cjs","update-*.ps1","native-config.json"],
-  "win":{"target":"portable","signAndEditExecutable":false},
-  "artifactName":"BBTK-PC-b${env.BBTK_NATIVE_BUILD}-${arch}.${ext}"
- }
+  "name": "bbtk-native-desktop",
+  "version": "0.1.35",
+  "private": true,
+  "description": "Bửu Bối Thần Kỳ — offline native package candidate",
+  "author": "Ronvotri",
+  "main": "main.cjs",
+  "scripts": {
+    "package": "electron-builder --win portable --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.ronvotri.bbtk",
+    "productName": "BBTK",
+    "directories": {
+      "output": "output"
+    },
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "package.json",
+      "www/**/*",
+      "update-*.cjs",
+      "update-*.ps1",
+      "native-config.json",
+      "qa.cjs"
+    ],
+    "win": {
+      "target": "portable",
+      "signAndEditExecutable": false
+    },
+    "artifactName": "BBTK-PC-b${env.BBTK_NATIVE_BUILD}-${env.BBTK_NATIVE_COMMIT12}.${ext}"
+  }
 }
