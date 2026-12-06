@@ -1,4 +1,7 @@
 
+Release workflow syntax correction: first one-shot run 47681797314 failed before starting any jobs (YAML plain-scalar colon). Folded conditional, updated exact-parent/message guard, and retained all QA dependencies and signing checks. No package/feed was published by the invalid run.
+
+
 ## Owner-approved Build 8 release — 2026-12-07
 
 Owner explicitly requested publication after fixes, to exercise in-app Android update from live build7. Exact fixed candidate parent: cde90543b87b1439a5ce3be853b506fad58f2c12. Release branch: integration/cloud-gameplay-036-build8-approved-20261207. Existing native workflow runs all verification, Windows, and Android jobs; metadata/publication depends on all succeeding. A one-shot push authorization is restricted to the exact branch, parent, and release commit message, leaving ordinary manual approval unchanged. Signed existing feed and permanent APK certificate are retained; public assets are only appended via the existing digest-checked publisher, never replaced. Game remains0.1.35. No main/tag/Web deployment, Map Sync changes, or private signing material. Full exact-head CI and live feed8 are pending, not claimed as passed/published. Once the public feed reads build8, owner can check in app, download, safe-save, and install over build7 without uninstalling. Physical RG Cube update still requires owner testing.

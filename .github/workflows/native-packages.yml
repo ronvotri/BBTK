@@ -168,7 +168,9 @@ jobs:
       # One-shot push gate: exact release branch, exact parent, exact commit message.
       # Future pushes still require the normal manual publish=true input.
       - name: Publish approved native feed
-        if: (github.event_name == 'workflow_dispatch' && inputs.publish && startsWith(github.ref, 'refs/heads/integration/cloud-gameplay-036-')) || (github.event_name == 'push' && github.ref == 'refs/heads/integration/cloud-gameplay-036-build8-approved-20261207' && github.event.before == 'cde90543b87b1439a5ce3be853b506fad58f2c12' && github.event.head_commit.message == 'release(native): owner-approved build 8 after QA')
+        if: >-
+          (github.event_name == 'workflow_dispatch' && inputs.publish && startsWith(github.ref, 'refs/heads/integration/cloud-gameplay-036-')) ||
+          (github.event_name == 'push' && github.ref == 'refs/heads/integration/cloud-gameplay-036-build8-approved-20261207' && github.event.before == 'd77f033752e606500a77d3fd71ec195de3831858' && github.event.head_commit.message == 'release native build 8 approved after QA')
         run: node tools/publish-native-candidate.cjs test-results/native-candidates --publish
         env:
           GITHUB_TOKEN: ${{ github.token }}
