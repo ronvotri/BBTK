@@ -77,6 +77,7 @@ if(process.argv.includes('--qa'))fs.writeFileSync(path.join(output,'qa.html'),pa
 for(const name of ['CREDITS.md','NOTICE-PKMSVV.txt'])fs.copyFileSync(path.join(root,name),path.join(output,name));
 fs.copyFileSync(path.join(root,'vendor/fengari/LICENSE'),path.join(output,'FENGARI-LICENSE.txt'));
 fs.copyFileSync(path.join(root,'vendor/otclient/LICENSE'),path.join(output,'OTCLIENT-LICENSE.txt'));
+fs.copyFileSync(path.join(root,'src/controller-check.html'),path.join(output,'controller-check.html'));
 fs.copyFileSync(path.join(root,'assets/app-icon.png'),path.join(output,'app-icon.png'));
 const iconNames=[192,512,180,64].map(size=>'app-icon-v012-'+size+'.png');for(const name of iconNames)fs.copyFileSync(path.join(root,'assets',name),path.join(output,name));
 fs.writeFileSync(path.join(output,'app.webmanifest'),JSON.stringify({id:'./',name:'Bửu Bối Thần Kỳ',short_name:'Bửu Bối Thần Kỳ',start_url:'./',scope:'./',display:'fullscreen',background_color:'#edf6f0',theme_color:'#edf6f0',icons:[{src:iconNames[0],sizes:'192x192',type:'image/png',purpose:'any maskable'},{src:iconNames[1],sizes:'512x512',type:'image/png',purpose:'any maskable'}]}));

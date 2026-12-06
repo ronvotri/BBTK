@@ -42,7 +42,7 @@ function pollGamepad(now){
  const [ax,ay,rx,ry]=input.axes,neutral=!down.some(Boolean)&&Math.hypot(ax,ay)<=c.deadzone&&Math.hypot(rx,ry)<=c.deadzone;
  if(typeof renderPadLiveInput==='function')renderPadLiveInput(down);
  const dialog=[...document.querySelectorAll('dialog[open]')].at(-1)||null,modal=dialog||mobileMenuOpen;
- if(padState.dialog!==modal){padState.dialog=modal;padState.blocked=true;padState.move={dx:0,dy:0};padState.triggerPress=null;padState.menuPointer=false;padState.menuRepeat=null;padState.menuScope=null;}
+ if(padState.dialog!==modal){padState.dialog=modal;padState.blocked=true;padState.move={dx:0,dy:0};padState.triggerPress=null;padState.menuPointer=false;padState.menuRepeat=null;padState.menuScope=null;const scope=dialog||(mobileMenuOpen?$('sidePanel'):null);if(scope){padState.menuScope=scope;padState.menuKey=null;padMenuFocus(padMenuDefault(scope));}}
  if(document.hidden||!padState.focus){padReset();return;}
  const cursorHost=dialog||document.body;if(padCursor.parentElement!==cursorHost)cursorHost.append(padCursor);
  padState.layer=down[bindings.modifier]?'shortcuts':down[bindings.itemModifier]?'items':'skills';if(typeof setPadLayer==='function')setPadLayer(modal?'skills':padState.layer);document.body.classList.add('gamepad-active');padCursor.hidden=!!modal&&!padState.menuPointer;
