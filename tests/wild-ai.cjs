@@ -65,7 +65,7 @@ console.log('PASS source peace list, retaliation, floor release, respawn and scr
   w._sourceMonsters=true;w.clock=1000;
   const distant=Array.from({length:3097},(_,i)=>({...far,id:i+10,x:100+i,y:100,z:i%2?7:6,homeX:100+i,homeY:100,attackAt:i%5===0?2000:0,wanderAt:5000,statuses:{}}));
   // Keep real near aggression and scripted/infinite threat semantics.
-  far.x=30;far.homeX=30;
+  far.x=31;far.homeX=31;
   const scripted={...distant[0],id:9000,gym:true,attackAt:2000},infinite={...distant[1],id:9001,attackAt:Infinity};
   w.wild=[near,far,...distant,scripted,infinite];
   const safe=w.safe.bind(w);let probes=0;w.safe=a=>{probes++;return safe(a);};w.tick(0);

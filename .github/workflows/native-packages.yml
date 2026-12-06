@@ -2,7 +2,7 @@ name: BBTK native build and approved updates
 on:
   push:
     branches: ['integration/cloud-gameplay-036-*', 'cloud/basic-hit-feedback-036']
-    paths: ['native/**', 'src/native-*.js', 'src/page.html', 'src/world.js', 'src/core.js', 'src/app.js', 'src/field.js', 'src/automation.js', 'src/hud-ui.js', 'assets/restored-npcs.json', 'tests/clinic-access-browser.cjs', 'tests/story-browser.cjs', 'tools/*native*', 'tests/*native*', 'src/gamepad*', 'src/controls*', 'src/square.css', 'tests/pad-quick-items-browser.cjs', 'tests/control-editor-browser.cjs', 'tests/handheld-browser.cjs', 'tests/lighting-settings-browser.cjs', 'package*.json', '.github/workflows/native-packages.yml']
+    paths: ['native/**', 'src/native-*.js', 'src/page.html', 'src/world.js', 'src/core.js', 'src/app.js', 'src/field.js', 'src/automation.js', 'src/encounters.js', 'tests/wild-ai.cjs', 'src/hud-ui.js', 'assets/restored-npcs.json', 'tests/clinic-access-browser.cjs', 'tests/story-browser.cjs', 'tools/*native*', 'tests/*native*', 'src/gamepad*', 'src/controls*', 'src/square.css', 'tests/pad-quick-items-browser.cjs', 'tests/control-editor-browser.cjs', 'tests/handheld-browser.cjs', 'tests/lighting-settings-browser.cjs', 'package*.json', '.github/workflows/native-packages.yml']
   workflow_dispatch:
     inputs:
       publish:
