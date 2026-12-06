@@ -1,3 +1,15 @@
+## Native icons + public Android naming —2026-12-06
+
+Runtime3593afc1cc2a/internal7 passed all jobs and published: https://github.com/ronvotri/BBTK/actions/runs/47643984508 (83 browser commands; Android offline/install-over7→8 and launcher-resource assertion; Windows actual portable smoke; signed metadata/publication).
+
+Android manifest now uses the existing192px Pokeball launcher/round icon. Windows EXE resource editing embeds the multi-size ICO; runtime window icon also uses original app art. No Windows Authenticode signing identity was created. Readback of the actual EXE associated icon32×32 matches the source ICO pixels exactly.
+
+User-facing Android download: https://github.com/ronvotri/BBTK/releases/download/v0.1.35/BBTK-Android-b7-3593afc1cc2a.apk
+PC: https://github.com/ronvotri/BBTK/releases/download/v0.1.35/BBTK-PC-b7-3593afc1cc2a.exe
+The identical RGCube-named artifact remains in signed feed URLs for compatibility with build5's strict URL validator. It is not a device-specific APK. New installs use Android links. Owner on build5 can receive7 through the existing updater without downloading manually.
+
+Anonymous public-feed check simulated an installed build5: actual Windows update download/hash/cached-ready restart PASS; Android alias actual download matches signed APK bytes/hash. Binaries copied to C:/Users/win/Downloads/BBTK-build7-icons. Evidence generated/native-icons-validation-036.json. No local installation was performed. Permanent signer/game0.1.35/save1/origin preserved; no main/tag/Web changes.
+
 ## Automatic native updates LIVE —2026-12-06
 
 Owner explicitly approved enabling the signed native update channel and confirmed Android controller operation on their device. Runtime7de0f18ae68ff8a2d339fafac96f0c12cd9c823b/internal build5/game0.1.35 passed all CI jobs: https://github.com/ronvotri/BBTK/actions/runs/47640631041 (logic,9 native tests,83 browser commands,LAN,Windows portable,Android offline/reload/protocol/install-over5→6,metadata/publication).
