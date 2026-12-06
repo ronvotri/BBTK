@@ -1,5 +1,8 @@
 # Android trigger chords and Settings navigation —2026-12-06
 
+> **Đính chính 2026-12-06 (đo trên RG Cube):** nguyên nhân thật là Chrome Android không báo L2/R2 (16 nút/8 trục, trục 2–7 = 0, không phím), Firefox thì báo. Các giả định layout cò analog bên dưới **không khớp RG Cube**. Xem HANDOFF.md.
+
+
 Owner reports desktop chords work but RG Cube/Chrome still casts ordinary skills while L2/R2 is held; no raw device trace was supplied. Do not call PC simulation a physical RG Cube certification.
 
 Code-reviewed defects and fixes:

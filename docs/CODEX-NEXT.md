@@ -1,3 +1,29 @@
+## RG Cube: nguyên nhân thật của L2/R2 và việc cần làm tiếp —2026-12-06 (bàn giao)
+
+**Kết luận từ dữ liệu thật trên RG Cube (chủ dự án tự đo bằng công cụ chẩn đoán trong game):** Chrome Android **không chuyển L2/R2 cho trang web**. Đây không phải lỗi mapping/ngưỡng của game, và mọi giả định layout cò analog ở candidate `11d3447` đều **không khớp máy này**.
+
+Bằng chứng đã có:
+- Thiết bị: `retrogame_joypad (Vendor: 484b Product: 1101)`, `mapping:""`, **16 nút / 8 trục**, UA `Android 10; K` Chrome/158.
+- Chrome báo L1 = nút **4**, R1 = nút **5**; ABXY và cần trái hoạt động. Các trục 2–7 luôn bằng 0 khi nghỉ và khi giữ cò, không có nút 6/7 nào lên, không có `keydown` nào. Giữ L2/R2, L2+A, R2+A: không có thay đổi gì ở Gamepad API hay bàn phím.
+- Chủ dự án thử **Firefox Android: L2/R2 và tổ hợp hoạt động đúng**, nhưng Firefox lag nhiều, không dùng được lâu dài. Vì thế chủ dự án muốn **chơi trên Cube bằng APK**.
+- L1/R1 chuyển được tab Điều khiển ngay trên Cube (điều hướng vai trong menu đã hoạt động ở phần cứng). Chưa có thông tin Select/Start/L3/R3/D-pad trên Cube (số nút chưa đo).
+
+Chưa biết: L2/R2 đến Android bằng KeyEvent (`KEYCODE_BUTTON_L2/R2` 104/105) hay trục (`AXIS_LTRIGGER/RTRIGGER/BRAKE/GAS`); Chrome bỏ qua chúng. Cần đo ở tầng native.
+
+### Đã làm trong phiên này (nhánh `integration/cloud-gameplay-036-20261204`)
+- `893f847`: đặt focus menu ngay khi mở cửa sổ (tái hiện và sửa lỗi CI34 `dataset.tab` undefined; local PASS, **chưa có CI**).
+- `fb843c7`, `31d730d`, `d0901e5`: công cụ chẩn đoán nằm trong game ở **Cài đặt → Cài đặt điều khiển → Tay cầm → Chẩn đoán tay cầm** (mặc định thu gọn): dòng thiết bị hiện nút/trục gốc đang giữ; **Ghi 20 giây** (JSON `bbtk-pad-record-2`: mẫu nền + chỉ các thay đổi + phím) kèm **Sao chép kết quả**; **Xem nút gốc 40 giây** ghi nhật ký `↓nút5 ↑nút5 trục3+` và tạm khóa điều hướng menu. Không đọc/ghi save, không gửi mạng. Test hồi quy mới: `tests/pad-recorder-browser.cjs` (tay cầm giả; đã thêm vào `test:browser`). Trang `controller-check.html` riêng đã bỏ khỏi source (bản deploy cũ có thể còn cache ở `/controller-check`, vô hại).
+- Local PASS (tay cầm giả): gamepad-input, pad-recorder, pad-menus, handheld, control-editor, gamepad, pad-quick-items. **Chưa chạy `npm test` đầy đủ, chưa có CI cho `d0901e5`.**
+
+### Trạng thái public — CẢNH BÁO
+Link chính https://bbtk-web.pages.dev/ hiện chạy **bản build của `d0901e5`** (candidate Android `11d3447` + sửa focus + công cụ chẩn đoán), không còn là checkpoint CI32 `1e7ccbe`. Bản này chưa qua full CI. Nếu cần quay lại, build từ `1e7ccbe` và `wrangler pages deploy dist --project-name bbtk-web --branch main`. `main` vẫn `2ab650959c1e6edeb63ba98b60c2fede20f3d839` (0.1.35), chưa merge. Save schema 1/localStorage không đổi.
+
+### Việc tiếp theo (theo thứ tự)
+1. Chạy CI cho `d0901e5` (npm test + browser suites); sửa nếu đỏ. Không nới assertion. Trên máy này cần `npx playwright install chromium` mới chạy được test trình duyệt.
+2. **APK cho RG Cube** (chưa bắt đầu; máy dev này chưa có Java/Gradle/Android SDK). Hướng đề xuất: vỏ Kotlin mỏng với WebView, bắt `dispatchKeyEvent`/`dispatchGenericMotionEvent` ở native để lấy L2/R2 rồi đẩy vào trang (ví dụ `window.BBTKNativePad`), và để `BBTKPadInput.read` gộp thành nút 6/7. Bản APK đầu tiên nên có chế độ chẩn đoán native để biết L2/R2 đến bằng key hay axis. **Giả định chưa kiểm chứng:** Android System WebView dùng cùng lõi Chromium nên có thể cũng không thấy L2/R2 qua Gamepad API; vì vậy phải lấy từ native. Build có thể dùng GitHub Actions (APK debug) hoặc cài SDK local. Lưu ý lưu trữ WebView tách khỏi Chrome: dùng xuất/nhập JSON save hiện có để chuyển; giữ save schema 1 và localStorage key `pokebbtk-standalone-v001`; không đưa khóa ký hay save lên Git.
+3. Phương án không cần APK (nếu cần tạm thời): gán lại hai nút giữ (Controls đã cho remap) sang nút Chrome thật sự báo. Cần đo Select/Start/L3/R3 bằng "Xem nút gốc"; lưu ý ràng buộc `click === itemModifier` và R3 đang là Other.
+4. Cập nhật [ANDROID-TRIGGERS-036.md](ANDROID-TRIGGERS-036.md) khi có kết quả APK. Đừng ghi RG Cube "đã hỗ trợ" trước khi chủ dự án thử trên máy.
+
 ## Android trigger / Settings candidate —2026-12-06
 
 Current local candidate addresses the owner follow-up: RG Cube/Chrome L2/R2 chords fall through to normal skills, and Settings tabs cannot be switched by controller. [Code-reviewed causes, tests and limits](ANDROID-TRIGGERS-036.md). Local npm test and targeted quick-items/menus/gamepad/editor/handheld PASS; full CI/publication still pending. Previous public runtime1e7ccbe/CI32 remains the deployed checkpoint below until replaced. No physical RG Cube result yet; do not claim Android hardware support is certified.
