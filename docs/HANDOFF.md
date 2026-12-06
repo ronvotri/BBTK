@@ -1,10 +1,12 @@
-## Gym/NPC và R3 —2026-12-06, candidate đang kiểm thử
+## Gym/NPC và R3 đã lên Web —2026-12-06
 
-R3 dùng Other ngay tại con trỏ trong một lần nhấn và bấm được control trong menu/L3-party; giữ không lặp. Giữ LT+R3 field menu và RT quick-click/items. Đã PASS gamepad-browser với kiểm tra mới.
+Runtime **b9c31687dfdd012d5414052b58c6fabb4fb62765** đã public lên https://bbtk-web.pages.dev/ (deployment **00a3be54**, https://00a3be54.bbtk-web.pages.dev/). [CI28 PASS](https://github.com/ronvotri/BBTK/actions/runs/47595933723) trên đúng commit: npm ci, rà source, logic, LAN và **77 browser suites**. Local npm test PASS;77 browser PASS ở dec2d9c, sau sửa nhỏ giữ field mode thì các suite controller/editor/handheld/Gym/portrait trên build cuối và host thật PASS. CI27 của candidate cũ đã hủy, không tính làPASS.
 
-Bổ sung phần thưởng hoàn thành bốn Gym có source (coins/trainerEXP/badge), claim retry an toàn, reset battle flag khi reload, journal Gym; sửa26 portrait NPC theo native masks, giữ73 portrait vốn đúng. Xem [GYM-NPC-RESTORATION-036.md](GYM-NPC-RESTORATION-036.md). Không thêm Gym/placement/outfit gate thiếu nguồn. `npm test` PASS; LAN Chrome/Windows PASS (hai context cùng máy). Full77 browser/CI/publication đang chờ kết quả; không gọi candidate là bản đã public. Web hiện vẫn88b1471/ec61f419. Chưa kiểm RG Cube vật lý. Main/version/tag giữ nguyên.
+R3 dùng Other ngay tại con trỏ trong một lần nhấn, giữ Blink/dây thừng đã chọn, giữ nút không lặp; trong menu/L3-party bấm được control dưới con trỏ. Giữ LT+R3 field menu, RT quick-click/items, bàn phím và target guards. Bốn Gym có source nay trả đúng tiền/EXP huấn luyện viên/huy hiệu một lần, giữ thưởng khi ví đầy, phục hồi battle flag sau reload và có mục tiến độ Gym. Sửa26 portrait NPC theo native mask/màu gốc, giữ73 portrait vốn đúng; không thêm sprite/frame hoặc Gym chưa có source. [Chi tiết phục dựng](GYM-NPC-RESTORATION-036.md), [bằng chứng](generated/gym-npc-validation-036.json).
 
-# BBTK web — checkpoint 0.1.35
+Cả23 file public khớp dist;5 suite liên quan PASS trên link thật. Save1 giả lập trên cache Web cũ giữ43210 xu/Pikachu33/rawHP87 sau cập nhật và tải offline. HP live88.25 là hồi phục safe-zone bình thường. Không dùng dữ liệu/save riêng của chủ dự án. Headless Windows/Linux và giả lập touch/Gamepad API; chưa chứng nhận RG Cube/tay cầm/điện thoại vật lý. Gym dùng approach/level100/controlled-KO fixtures, chưa chứng minh độ khó tiến trình tự nhiên.
+
+Tiếp tục từ **integration/cloud-gameplay-036-20261204**, không từ head cũ của PR15. PR15 vẫn draft trên feature/quest-chest-town-return-036/74e83d0; không đổi nhánh Cloud đang dùng chung. Git main vẫn2ab650959c1e6edeb63ba98b60c2fede20f3d839/v0.1.35; không merge/tăng version/tag. Commit tài liệu sau đây không đổi runtime đã kiểm. Phần thiếu nguồn vẫn còn: Gym/League bổ sung, helper/team Helix gốc,5 outfit gates, UID1000, C++/audio/frame và Cinnabar/map cần chủ dự án chỉnh. Không ghi là100% game gốc; LAN transport chưa phải PvP combat hai người hoàn chỉnh.
 
 ## RG Cube / Chrome đã sửa và cập nhật Web —2026-12-06
 

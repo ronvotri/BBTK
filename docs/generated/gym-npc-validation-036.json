@@ -1,0 +1,114 @@
+{
+  "date": "2026-12-06",
+  "codeCommit": "b9c31687dfdd012d5414052b58c6fabb4fb62765",
+  "branch": "integration/cloud-gameplay-036-20261204",
+  "ci": {
+    "run": 47595933723,
+    "number": 28,
+    "status": "PASS",
+    "url": "https://github.com/ronvotri/BBTK/actions/runs/47595933723",
+    "sourceAudit": "PASS",
+    "npmCi": "PASS",
+    "npmTest": "PASS",
+    "lan": "PASS",
+    "browserSuites": 77,
+    "browserResult": "PASS"
+  },
+  "local": {
+    "npmTest": "PASS on final code",
+    "lan": "PASS Chrome/Windows, two independent contexts on one machine",
+    "browserSuites": 77,
+    "fullBrowserResult": "PASS on dec2d9c; final delta preserves prearmed field mode and passed targeted tests",
+    "finalTargeted": [
+      "gamepad-browser",
+      "control-editor-browser",
+      "handheld-browser",
+      "gym-source-browser",
+      "npc-portrait-browser"
+    ]
+  },
+  "preview": {
+    "url": "https://d8084c15.bbtk-web.pages.dev/",
+    "exactAssetHashes": 23,
+    "targetedSuites": "PASS"
+  },
+  "public": {
+    "status": "PASS",
+    "url": "https://bbtk-web.pages.dev/",
+    "deployment": "00a3be54",
+    "immutable": "https://00a3be54.bbtk-web.pages.dev/",
+    "exactAssetHashes": 23,
+    "targetedSuites": [
+      "gamepad-browser",
+      "control-editor-browser",
+      "handheld-browser",
+      "gym-source-browser",
+      "npc-portrait-browser"
+    ],
+    "saveUpgrade": {
+      "actual": {
+        "coins": 43210,
+        "level": 33,
+        "hp": 88.25,
+        "key": "pikachu",
+        "schema": 1,
+        "safe": true,
+        "rawSaved": {
+          "coins": 43210,
+          "level": 33,
+          "hp": 87,
+          "key": "pikachu",
+          "schema": 1
+        },
+        "newGym": true
+      },
+      "offline": {
+        "coins": 43210,
+        "level": 33,
+        "key": "pikachu",
+        "schema": 1,
+        "newGym": true
+      }
+    },
+    "saveUpgradeScope": "Isolated synthetic old-production cache/save1, new runtime, explicit worker update and network-disabled reload. Raw HP87 preserved; live88.25 is normal safe-zone regeneration."
+  },
+  "implemented": {
+    "nativeGyms": 4,
+    "gymBrowserChecks": 78,
+    "sourceOpponents": 13,
+    "portraitPlacements": 99,
+    "tintedPortraitsCorrected": 26,
+    "unchangedNativePortraits": 73,
+    "R3": [
+      "same-press Other at virtual cursor",
+      "UI left click including L3 party",
+      "held suppression",
+      "preserve prearmed Blink/rope",
+      "retain LT+R3 and RT click/item chord"
+    ]
+  },
+  "limits": [
+    "No physical RG Cube/phone/controller test",
+    "Gym completion uses level100/approach/controlled-KO fixtures, not natural progression certification",
+    "Native four source teams only; no invented additional Gym/League placements",
+    "Five costume gates and UID1000 source reward/placement remain unavailable",
+    "Cinnabar map gaps remain owner editing work",
+    "No claim of original engine parity or full native source completion"
+  ],
+  "superseded": [
+    {
+      "commit": "dec2d9cf50faa4fa39db0cb8ba305505de84ac36",
+      "ci": 47595136237,
+      "status": "cancelled after preserving prearmed field mode; not a CI pass",
+      "local77Browser": "PASS"
+    }
+  ],
+  "environmentNotes": [
+    "Initial LAN launch used absent bundled Chromium; rerun with installed Chrome passed without changing assertions"
+  ],
+  "main": "2ab650959c1e6edeb63ba98b60c2fede20f3d839",
+  "version": "0.1.35",
+  "merge": false,
+  "newTag": false,
+  "pr15": "Still draft, feature/quest-chest-town-return-036 at74e83d0. This batch is on the integration branch; no shared Cloud branch rewrite."
+}
