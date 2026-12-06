@@ -32,7 +32,7 @@ tính lạ vẫn được giữ. Không suy đoán đối tượng giống nhau 
 
 ## Kiểm chứng ban đầu
 
-17 bài unit synthetic bao gồm sidecar tên riêng, thay level/respawn/radius,
+18 bài unit synthetic bao gồm sidecar tên riêng, thay level/respawn/radius,
 thêm tile, no-op, ground compact/expanded, opaque attrs, tile order, map hỏng,
 XML thiếu, atomic replacement. Trên bản sao map thật:1153893 tile,2159 nhóm
 spawn,3097 monster,83 NPC,71 house. So bản gốc với bản DME đã lưu lại: chỉ một
@@ -89,3 +89,13 @@ vật giống nhau là một đối tượng di chuyển. runtimeReady luôn fal
 các kiểm tra gameplay/overlay/save được nối. Restore-copy chỉ phục hồi map vào
 thư mục mới, không tự chuyển runtime. Editor BBTK đã có service/menu gọi CLI này;
 phải dùng nhánh feature/map-sync-pipeline tương ứng và Python3 cài trên máy.
+
+## ID NPC ổn định trong exporter staging
+
+Đối chiếu exact tên đã giải từ XML definition + tọa độ với world pack runtime
+đã kiểm SHA256. Giữ ID cũ cho NPC không đổi, kể cả khi XML sắp xếp lại. sourceName
+nguyên bản vẫn được giữ riêng (ví dụ alias Nurse và tên định nghĩa Nurse Chansey).
+NPC mới nhận ID theo nội dung ổn định; đổi tên/di chuyển được báo thêm/xóa,
+không suy đoán là cùng một NPC. Report có retained/new/removed và không suy luận
+movement. Đảo thứ tự toàn bộ83NPC thật và export staging lại: retained83,
+new0, removed0. Đây chưa chứng nhận các NPC mới có gameplay/quest handler.

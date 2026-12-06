@@ -1,47 +1,40 @@
-## Map Sync menu / real-map QA checkpoint —2026-12-07
+## Map Editor / Map Sync — trạng thái hiện tại,2026-12-07
 
-Game CLI now has explicit analyze and restore-copy.17Python tests PASS local,
-including subprocess CLI response, immutable backup, semantic diff, corrupt/traversal
-restore rejection and no source mutation. Real backup restored into a NEW directory;
-map/spawn/house hashes all match. npm test PASS after exporter changes; exact
-ab611ee CI PASS including full browser suite:
-https://github.com/ronvotri/BBTK/actions/runs/47681313140 . Subsequent Python-only
-checkpoint must have its own CI checked; no runtime assets were replaced.
+Hai worktree tách biệt: game feature/map-sync-pipeline (PR#17), fork editor
+ronvotri/DewralMapEditor feature/bbtk-editor (PR#1). Gameplay integration giữ
+nguyên5f9f184; không sửa nguồn gốc, thay editor cũ, merge/tag/version/deploy.
 
-Editor daed4dd PASS Windows build/portable and native selection/query/ownership/
-definition guards:
-https://github.com/ronvotri/DewralMapEditor/actions/runs/47681555401 . GUI now
-observed successfully on a separate copy: typed dropdown switches to Spawn+Pokémon;
-Ctrl+S preserves OTBM bytes and semantic actors/groups. Diff exposed71house sizes
-rewritten without edits (98→172 etc). Fix6e979b3 is pending native/real-map retest;
-do not ignore these diffs or call the editor fully safe yet.
+Map Sync:18Python tests PASS local, gồm CLI subprocess, inventory/diff, immutable
+backup, restore-copy chống hỏng/traversal/ghi đè và stable NPC IDs. Analyze tự
+backup đúng sidecar rồi so baseline với bản đóng băng, xuất JSON/text; runtimeReady
+vẫn false. Thử lệnh Analyze trên map thật chỉ khác một metadata root, không đổi
+terrain/spawn/NPC/house. Restore backup thật đủ3file/hash, chỉ vào thư mục mới.
 
-Next editor batch adds BBTK→Sync Map with guarded Save/Backup/Analyze and local
-report. Python process uses exact argv, no shell; config stays in isolated settings.
-Sync/runtime Build/rollback/watcher remain unavailable until overlay/save validation.
-No source map, existing editor, integration worktree, public Web or native feed changed.
+Exporter staging: nhận --map/--output-root riêng, đúng tên XML tham chiếu, sửa
+attribute widths, giữ nativeAttributes, parent/radius/respawn/childZ. Xuất map thật
+1153893tile/1990chunk/3097monster/83NPC, không unknown attrs. Readback SHA pack
+PASS. Stable NPC IDs giữ83/83 khi đảo thứ tự/XML alias và export lại; không tự đoán
+NPC đã di chuyển. Không thay assets/runtime. Các số này là evidence, không giới hạn.
 
-## Map Editor / Map Sync — nhánh riêng,2026-12-07
+Editor6e979b3 PASS Windows build/portable và7native tests:
+https://github.com/ronvotri/DewralMapEditor/actions/runs/47682802647 . Có typed
+selection/group ownership/clipboard/undo, search mọi tầng, bảo vệ definition đang
+dùng trong mọi map mở. GUI đã kiểm dropdown và Ctrl+S trên bản sao thật; OTBM và
+actors giữ nguyên nhưng phát hiện71house size tự đổi98→172 etc. Fix đã PASS native
+(size/metadata/geometry/undo/recovery), còn phải lặp GUI trên build mới để chứng nhận.
 
-Dự án mới theo đặc tả chủ dự án; gameplay integration vẫn nguyên HEAD5f9f184.
-Game worktree feature/map-sync-pipeline, PR#17; fork editor ronvotri/DewralMapEditor,
-feature/bbtk-editor, PR#1. Không merge/tag/version/deploy hoặc thay editor đang dùng.
+Editor8902f7f đang build menu BBTK→Sync Map: Save Map bảo vệ Original Source,
+Backup/Analyze chạy Python bằng exact argv, local report, config settings riêng;
+smoke dialog, source-save guard và subprocess được thêm vào CI. Chưa tính PASS.
+Game d171b19 safety CI PASS; full browser đợt mới đang chạy. Mốc ab611ee đã PASS
+npm test/full browser: https://github.com/ronvotri/BBTK/actions/runs/47681313140 .
+Các commit sau đó phải đối chiếu CI riêng; không gán PASS cũ cho code mới.
 
-Editor018ad1c đã PASS Windows build/portable/startup và6native regressions:
-https://github.com/ronvotri/DewralMapEditor/actions/runs/47679428671 . Bao gồm
-ownership XML sparse, typed selection/group move/clipboard/undo và save/reload
-Spawn chồng lấn. Sửa numbered-zone label upstream, giữ nguyên assertion. Tìm
-Pokémon/NPC/Spawn đang kiểm native riêng, chưa tính PASS. Terrain lock,
-manager/bulk, full context actions và menu Sync còn thiếu.
-
-Map Sync có13unit synthetic PASS local, inventory/diff/immutable backup và exporter
-staging nhận map/sidecar/output tách biệt. Map thật xuất local thành công1153893tile,
-3097monster,83NPC; hash pack readback PASS, native attrs không còn unknown, đủ
-parent/radius/respawn/childZ. Chưa nối runtime radius/respawn, overlay/fingerprint
-reconcile, safe landing/save1, build/rollback/watcher/menu. Không coi staging là
-bản game chơi được. Xem docs/MAP-SYNC.md. Private maps/clients/inventories/logs
-ở ngoài Git; bản gốc chỉ đọc. Editor thật nạp bản sao và first_complete_frame
-trong8.9s; capture GUI trả nền cửa sổ khác nên chưa chứng nhận thao tác GUI.
+Còn thiếu: terrain lock, sprite hit-test/bulk preview/manager đầy đủ, ownership
+placement mới; runtime dùng radius/respawn; overlay/fingerprint reconcile và ID
+NPC mới/đã di chuyển; validation definitions/collision/quest/portals; save1 safe
+landing; Build Test/open/rollback runtime/watcher và GUI QA đầy đủ. Không gọi công
+cụ hoàn thiện hoặc cho Sync ghi runtime trước các kiểm tra đó. Xem docs/MAP-SYNC.md.
 
 ## Native icons + public Android naming —2026-12-06
 

@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 from map_sync.inventory import inventory, diff
 from map_sync.otbm import records, sidecars
 from map_sync.backup import backup, restore_copy
-from map_sync.export_support import runtime_attributes, spawn_records, prepare_staging
+from map_sync.export_support import runtime_attributes, spawn_records, prepare_staging, StableNpcIds
 from map_sync.analyze import analyze
 
 
@@ -169,6 +169,29 @@ class MapSyncInventoryTests(unittest.TestCase):
         self.assertEqual(payload['summary'], {})
         self.assertFalse(payload['runtimeReady'])
         self.assertTrue(Path(payload['report']).is_file())
+
+    def test_npc_ids_survive_reorder_and_ambiguous_moves_are_not_guessed(self):
+        prior = [{'id':'original-4','name':'Mark','x':100,'y':200,'z':7},
+                 {'id':'original-9','name':'Mark','x':120,'y':220,'z':7}]
+        ids = StableNpcIds(prior)
+        self.assertEqual(ids.assign(dict(prior[1],sourceName='mArK')), 'original-9')
+        self.assertEqual(ids.assign(dict(prior[0],sourceName='Mark')), 'original-4')
+        new = {'sourceName':'Mark','x':130,'y':230,'z':7}
+        assigned = ids.assign(new)
+        self.assertTrue(assigned.startswith('mapnpc-'))
+        self.assertEqual(StableNpcIds(prior).assign(new), assigned)
+        self.assertEqual(ids.report()['retained'], 2)
+        self.assertEqual(ids.report()['removedCount'], 0)
+        self.assertFalse(ids.report()['movementInferred'])
+        moved = StableNpcIds(prior)
+        self.assertNotIn(moved.assign(dict(new,x=101,y=200)), {'original-4','original-9'})
+        self.assertEqual(moved.report()['removedCount'], 2)
+        with self.assertRaises(ValueError):
+            ids.assign(new)
+        with self.assertRaises(ValueError):
+            StableNpcIds(prior + [prior[0]])
+        aliases = StableNpcIds([{'id':'nurse-1','name':'Nurse Chansey','x':1,'y':2,'z':7}])
+        self.assertEqual(aliases.assign({'name':'Nurse Chansey','sourceName':'Nurse','x':1,'y':2,'z':7}), 'nurse-1')
 
     def test_custom_sidecar_and_semantic_noop(self):
         before = hashlib.sha256(self.map.read_bytes()).hexdigest()

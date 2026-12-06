@@ -1,6 +1,10 @@
 """Shared exporter adapters; no source writes or invented creature definitions."""
 from pathlib import Path
 import re
+import json
+import hashlib
+import base64
+import gzip
 from .inventory import xml
 from .otbm import attributes, normalized_attributes
 
@@ -70,3 +74,72 @@ def prepare_staging(output, source, map_path, repository):
     output.mkdir(parents=True, exist_ok=False)
     (output / 'INCOMPLETE.txt').write_text('Exporter in progress. Not a validated runtime/build.\n', encoding='utf-8')
     return output
+
+
+def reference_world(repository):
+    folder = Path(repository) / 'assets/world-parts'
+    manifest = json.loads((folder.parent / 'world-parts.json').read_text(encoding='utf-8'))
+    names = manifest.get('parts')
+    if not isinstance(names, list) or not names:
+        raise ValueError('Runtime world reference has no parts')
+    chunks = []
+    for name in names:
+        if not isinstance(name, str) or '/' in name or '\\' in name or name in ('.', '..'):
+            raise ValueError('Unsafe runtime world part name')
+        file = (folder / name).resolve()
+        if not file.is_relative_to(folder.resolve()):
+            raise ValueError('Runtime world reference escapes its directory')
+        chunks.append(file.read_text(encoding='ascii').strip())
+    raw = gzip.decompress(base64.b64decode(''.join(chunks), validate=True))
+    if hashlib.sha256(raw).hexdigest() != manifest.get('sha256'):
+        raise ValueError('Runtime world reference hash mismatch')
+    return json.loads(raw)
+
+
+class StableNpcIds:
+    """Reuse only exact name/position matches; never infer a moved NPC."""
+    def __init__(self, previous):
+        self.previous = {}
+        self.ids = set()
+        self.used = set()
+        self.created = []
+        for npc in previous:
+            key = self.key(npc)
+            identifier = npc.get('id')
+            if not isinstance(identifier, str) or not identifier or identifier in self.ids or key in self.previous:
+                raise ValueError('Ambiguous NPC identity in runtime reference')
+            self.previous[key] = identifier
+            self.ids.add(identifier)
+
+    @staticmethod
+    def key(npc):
+        # Baseline packs stored the XML definition's display name, whereas
+        # spawn files may use a registered file alias (Nurse -> Nurse Chansey).
+        # Use the caller's resolved definition name, not a fuzzy alias guess.
+        name = npc.get('name') or npc.get('sourceName')
+        if not isinstance(name, str) or not name.strip() or not all(type(npc.get(k)) is int for k in ('x', 'y', 'z')):
+            raise ValueError('Invalid NPC reference name or coordinates')
+        return (name.strip().casefold(), npc['x'], npc['y'], npc['z'])
+
+    def assign(self, npc):
+        key = self.key(npc)
+        identifier = self.previous.get(key)
+        created = identifier is None
+        if created:
+            identifier = 'mapnpc-' + hashlib.sha256(json.dumps(key, ensure_ascii=False).encode()).hexdigest()[:20]
+            if identifier in self.ids:
+                raise ValueError('New NPC identity collides with an existing runtime ID')
+        if identifier in self.used:
+            raise ValueError('Duplicate NPC placement identity')
+        if created:
+            self.created.append({'id': identifier, 'sourceName': npc.get('sourceName') or npc['name'],
+                                 'x': npc['x'], 'y': npc['y'], 'z': npc['z']})
+        self.used.add(identifier)
+        return identifier
+
+    def report(self):
+        removed = sorted(self.ids - self.used)
+        return {'retained': len(self.used & self.ids), 'newCount': len(self.created),
+                'removedCount': len(removed), 'new': self.created[:2000], 'removed': removed[:2000],
+                'detailTruncated': len(self.created) > 2000 or len(removed) > 2000,
+                'movementInferred': False}

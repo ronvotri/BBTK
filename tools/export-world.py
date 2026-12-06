@@ -77,7 +77,7 @@ def art(cid,x=0,y=0,cat=0):
     return key
 
 from map_sync.otbm import sidecars, resolve_sidecar
-from map_sync.export_support import runtime_attributes, spawn_records, prepare_staging
+from map_sync.export_support import runtime_attributes, spawn_records, prepare_staging, reference_world, StableNpcIds
 MAP=(args.map or GAME/'data/world/poke.otbm').resolve()
 if args.map and not args.output_root:
     raise ValueError('--map requires a separate --output-root')
@@ -180,12 +180,14 @@ for p in sorted((GAME/'data/npc').glob('*.xml')):
     definitions[name]=npc
     definitions.setdefault(p.stem,npc)
 spawns=[];npcs=[];unsupported=collections.Counter()
+npc_ids=StableNpcIds(reference_world(ROOT).get('npcs',[])) if args.output_root else None
 for creature_kind,placement in (spawn_records(source_paths['spawn']) if 'spawn' in source_paths else []):
     name=placement['sourceName'];x,y,z=placement['x'],placement['y'],placement['z']
     if creature_kind=='monster':spawns.append(dict(placement,name=re.sub(r'\s+\d.*','',name).lower()))
     else:
         if name not in definitions:missing.append('npc/'+name+'.xml');continue
-        npc=dict(definitions[name],**placement,id='original-'+str(len(npcs)),role='original')
+        npc=dict(definitions[name],**placement,role='original')
+        npc['id']=npc_ids.assign(npc) if npc_ids else 'original-'+str(len(npcs))
         t=things[1].get(npc['look'])
         if t:
             w,h=t['w'],t['h'];im=Image.new('RGBA',(w*32,h*32))
@@ -215,6 +217,7 @@ for line in (GAME/'data/lib/gym lib.lua').read_bytes().decode('latin1').splitlin
     team=[dict(name=n.lower(),level=int(l)) for n,l in re.findall(r"name\s*=\s*'([^']+)'.*?level\s*=\s*(\d+)",line)]
     if match and team:gym_teams[match[1]]=team
 report=dict(tiles=sum(floors.values()),walkable=walk_count,floors=dict(floors),chunks=len(chunks),palettes=len(palette),art=len(images),atlases=len(atlases),spawns=len(spawns),npc_placements=len(npcs),npc_definitions=len(set(id(v) for v in definitions.values())),npc_scripts=len(scripts),quest_chains=len(quests),missions=sum(len(q['missions']) for q in quests),missing_files=sorted(set(missing)),unknown_attributes=dict(unknown),journal_without_npc=['Elite Four: Lance, Bruno, Agatha, Lorelei','Athena: Fighter\'s Tower'],source_sha256={'data/world/poke.otbm':source_hashes['map'],**({'data/world/spawn.xml':source_hashes['spawn']} if 'spawn' in source_hashes else {}),'data/XML/quests.xml':hashlib.sha256((GAME/'data/XML/quests.xml').read_bytes()).hexdigest()})
+if npc_ids:report['npcIdentityChanges']=npc_ids.report()
 packed={k:base64.b64encode(gzip.compress(compact(v).encode(),mtime=0)).decode() for k,v in chunks.items()}
 payload=dict(chunkSize=32,chunks=packed,palette=palette,images=images,atlases=atlases,transitions=transitions,specials=specials,npcs=npcs,spawns=spawns,quests=quests,scripts=scripts,itemNames=item_names,loot=loot,gymTeams=gym_teams,report=report)
 encoded=base64.b64encode(gzip.compress(compact(payload).encode(),mtime=0)).decode();parts=[];out=OUTPUT/'assets/world-parts';out.mkdir(parents=True,exist_ok=True)
