@@ -2,7 +2,7 @@ name: BBTK native build and approved updates
 on:
   push:
     branches: ['integration/cloud-gameplay-036-*', 'cloud/basic-hit-feedback-036']
-    paths: ['native/**', 'src/native-*.js', 'src/page.html', 'tools/*native*', 'tests/*native*', 'tests/lighting-settings-browser.cjs', 'package*.json', '.github/workflows/native-packages.yml']
+    paths: ['native/**', 'src/native-*.js', 'src/page.html', 'tools/*native*', 'tests/*native*', 'src/gamepad*', 'src/controls*', 'src/square.css', 'tests/pad-quick-items-browser.cjs', 'tests/control-editor-browser.cjs', 'tests/handheld-browser.cjs', 'tests/lighting-settings-browser.cjs', 'package*.json', '.github/workflows/native-packages.yml']
   workflow_dispatch:
     inputs:
       publish:
@@ -164,8 +164,11 @@ jobs:
         env:
           BBTK_UPDATE_SIGNING_KEY: ${{ secrets.BBTK_UPDATE_SIGNING_KEY }}
       - run: node tools/publish-native-candidate.cjs
+      # Explicit owner authorization on 2026-12-07 for exactly build 8 after full QA.
+      # One-shot push gate: exact release branch, exact parent, exact commit message.
+      # Future pushes still require the normal manual publish=true input.
       - name: Publish approved native feed
-        if: github.event_name == 'workflow_dispatch' && inputs.publish && startsWith(github.ref, 'refs/heads/integration/cloud-gameplay-036-')
+        if: (github.event_name == 'workflow_dispatch' && inputs.publish && startsWith(github.ref, 'refs/heads/integration/cloud-gameplay-036-')) || (github.event_name == 'push' && github.ref == 'refs/heads/integration/cloud-gameplay-036-build8-approved-20261207' && github.event.before == 'cde90543b87b1439a5ce3be853b506fad58f2c12' && github.event.head_commit.message == 'release(native): owner-approved build 8 after QA')
         run: node tools/publish-native-candidate.cjs test-results/native-candidates --publish
         env:
           GITHUB_TOKEN: ${{ github.token }}

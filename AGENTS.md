@@ -14,7 +14,7 @@
 - Upper floors show loaded lower floors with a light gray tint; avoid restoring a solid black backdrop outside the current room.
 - Keep six translucent circular quick-item slots separate from six combat skills; use the same real bag counts and persist assignments in save v1.
 - Owner correction2026-12-04: living Pokemon have ground shadows; fainted Pokemon have none. Keep the selected pale-red target ring for manual capture. Preserve integer output tile pixels and snapped camera projection on mobile.
-- Minimap opens the local full terrain map. Fullscreen is an explicit Settings action; never force it at startup or reload mid-combat for updates.
+- Minimap opens the local full terrain map. Web/Windows fullscreen is an explicit Settings action. Owner correction 2026-12-06: Android APK starts immersive by default and restores immersive state on resume/focus, while retaining explicit exit in Settings. Never reload mid-combat for updates.
 - Bag, party and owned-Pokémon information are independent windows. Keep compact icon shortcuts and icon-only square skills; do not restore the permanent four-action button block.
 - Capture UI requires an assigned ball slot and an explicit manual tap on a fainted Pokémon or the Throw button (selected KO first, otherwise nearest visible eligible KO). Never auto-throw. One ball type is active at a time; repeated manual throws keep it active until empty/cancelled or a different mode is selected. Preserve original success/failure animations and reject living targets without consuming balls or starting combat.
 - Pokédex entries unlock only after defeating that species, persisted in save v1/story; selection/ownership alone must not unlock them.
