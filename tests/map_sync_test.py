@@ -2,6 +2,7 @@ import hashlib
 import json
 from pathlib import Path
 import sqlite3
+import subprocess
 import struct
 import sys
 import tempfile
@@ -11,8 +12,9 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 from map_sync.inventory import inventory, diff
 from map_sync.otbm import records, sidecars
-from map_sync.backup import backup
+from map_sync.backup import backup, restore_copy
 from map_sync.export_support import runtime_attributes, spawn_records, prepare_staging
+from map_sync.analyze import analyze
 
 
 def node(raw, children=()):
@@ -100,6 +102,73 @@ class MapSyncInventoryTests(unittest.TestCase):
         self.assertTrue((stage / 'INCOMPLETE.txt').is_file())
         with self.assertRaises(FileExistsError):
             prepare_staging(stage, source, self.map, repo)
+
+    def test_restore_only_to_new_copy_and_verify_backup(self):
+        original = self.root / 'original'
+        original.mkdir()
+        result = backup(self.map, self.root / 'backups', original)
+        folder = Path(result['backup'])
+        destination = self.root / 'restored'
+        restored = restore_copy(folder, destination, original)
+        self.assertFalse(restored['runtimeWritten'])
+        self.assertEqual((destination / self.map.name).read_bytes(), self.map.read_bytes())
+        self.assertEqual((destination / 'creatures-v2.xml').read_bytes(), (self.world / 'creatures-v2.xml').read_bytes())
+        for target in [destination, original / 'new', folder / 'new']:
+            with self.assertRaises(ValueError):
+                restore_copy(folder, target, original)
+        (folder / 'creatures-v2.xml').write_text('damaged')
+        with self.assertRaisesRegex(ValueError, 'damaged backup'):
+            restore_copy(folder, self.root / 'damaged-result', original)
+        self.assertFalse((self.root / 'damaged-result').exists())
+
+    def test_restore_rejects_manifest_traversal(self):
+        original = self.root / 'original'
+        original.mkdir()
+        result = backup(self.map, self.root / 'backups', original)
+        folder = Path(result['backup'])
+        manifest = json.loads((folder / 'backup.json').read_text())
+        manifest['files']['../../escape'] = '0' * 64
+        (folder / 'backup.json').write_text(json.dumps(manifest))
+        with self.assertRaises(ValueError):
+            restore_copy(folder, self.root / 'unsafe-result', original)
+        self.assertFalse((self.root / 'unsafe-result').exists())
+
+    def test_one_action_analyze_uses_immutable_copy(self):
+        original = self.root / 'original'
+        original.mkdir()
+        baseline = original / 'example.otbm'
+        baseline.write_bytes(self.map.read_bytes())
+        (original / 'creatures-v2.xml').write_bytes((self.world / 'creatures-v2.xml').read_bytes())
+        self.make_spawns(respawn=120)
+        source_hash = hashlib.sha256(self.map.read_bytes()).hexdigest()
+        output = self.root / 'analysis'
+        result = analyze(self.map, baseline, output, self.root / 'backups', original)
+        self.assertEqual(result['summary'], {'monster:modified': 1})
+        self.assertFalse(result['runtimeWritten'])
+        self.assertFalse(result['runtimeReady'])
+        self.assertTrue((output / 'changes.json').is_file())
+        self.assertTrue((output / 'changes.txt').is_file())
+        self.assertFalse((output / 'INCOMPLETE.txt').exists())
+        self.assertEqual(hashlib.sha256(self.map.read_bytes()).hexdigest(), source_hash)
+        self.assertTrue(Path(result['backup']).is_dir())
+        with self.assertRaises(FileExistsError):
+            analyze(self.map, baseline, output, self.root / 'backups', original)
+
+    def test_analyze_cli_structured_result(self):
+        original = self.root / 'original'
+        original.mkdir()
+        baseline = original / 'example.otbm'
+        baseline.write_bytes(self.map.read_bytes())
+        (original / 'creatures-v2.xml').write_bytes((self.world / 'creatures-v2.xml').read_bytes())
+        result = subprocess.run([sys.executable, str(Path(__file__).resolve().parents[1] / 'tools/map-sync.py'),
+            'analyze', '--map', str(self.map), '--baseline', str(baseline),
+            '--output-directory', str(self.root / 'analysis cli'), '--backup-directory', str(self.root / 'backups'),
+            '--original-source', str(original)], capture_output=True, text=True, encoding='utf8', timeout=20)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        payload = json.loads(result.stdout)
+        self.assertEqual(payload['summary'], {})
+        self.assertFalse(payload['runtimeReady'])
+        self.assertTrue(Path(payload['report']).is_file())
 
     def test_custom_sidecar_and_semantic_noop(self):
         before = hashlib.sha256(self.map.read_bytes()).hexdigest()

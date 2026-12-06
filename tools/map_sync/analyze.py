@@ -1,0 +1,42 @@
+"""One explicit Analyze action: immutable backup, two inventories, semantic report."""
+from pathlib import Path
+import json
+from .backup import backup
+from .inventory import inventory, diff
+
+
+def analyze(map_path, baseline, output, backups, original_source):
+    map_path, baseline, output, original = [Path(p).resolve() for p in (map_path, baseline, output, original_source)]
+    if (output.is_relative_to(original) or output.is_relative_to(Path(__file__).resolve().parents[2])
+            or output.is_relative_to(map_path.parent)
+            or output.is_relative_to(baseline.parent)):
+        raise ValueError('Analysis output must be separate from original/editable/baseline maps')
+    # Never adopt a half-written previous run or replace an existing report.
+    output.mkdir(parents=True, exist_ok=False)
+    marker = output / 'INCOMPLETE.txt'
+    marker.write_text('Analysis in progress; not a runtime/build.\n', encoding='utf-8')
+    saved = backup(map_path, backups, original)
+    frozen_map = Path(saved['backup']) / saved['map']
+    current = inventory(frozen_map, output / 'edited.sqlite')
+    for value in current['files'].values():
+        # Sidecars may be nested: inventory name is a display label only, so
+        # compare exact file digests against the complete backup manifest.
+        if value['sha256'] not in saved['files'].values():
+            raise ValueError('Immutable backup changed before analysis')
+    inventory(baseline, output / 'baseline.sqlite')
+    result = diff(output / 'baseline.sqlite', output / 'edited.sqlite')
+    result.update(status='WARNING', runtimeWritten=False, runtimeReady=False,
+                  backup=saved['backup'],
+                  pending=['Overlay/fingerprint reconciliation', 'Gameplay definitions/collision validation',
+                           'Runtime radius/respawn adapter', 'Old-save safe landing', 'Build Test and runtime rollback'])
+    report = output / 'changes.json'
+    report.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding='utf-8')
+    lines = ['BBTK MAP SYNC — ANALYZE ONLY', 'Runtime chưa được đồng bộ hoặc kiểm chứng.', '', 'Thay đổi semantic:']
+    lines += [f'{kind}: {count}' for kind, count in result['summary'].items()]
+    if not result['summary']:
+        lines.append('Không có thay đổi semantic.')
+    lines += ['', result['movementInference'], '', 'Còn phải kiểm tra:'] + result['pending']
+    (output / 'changes.txt').write_text('\n'.join(lines) + '\n', encoding='utf-8')
+    marker.unlink()
+    return {'status': result['status'], 'summary': result['summary'], 'report': str(report),
+            'backup': saved['backup'], 'runtimeWritten': False, 'runtimeReady': False}

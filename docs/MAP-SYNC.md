@@ -32,7 +32,7 @@ tính lạ vẫn được giữ. Không suy đoán đối tượng giống nhau 
 
 ## Kiểm chứng ban đầu
 
-13 bài unit synthetic bao gồm sidecar tên riêng, thay level/respawn/radius,
+17 bài unit synthetic bao gồm sidecar tên riêng, thay level/respawn/radius,
 thêm tile, no-op, ground compact/expanded, opaque attrs, tile order, map hỏng,
 XML thiếu, atomic replacement. Trên bản sao map thật:1153893 tile,2159 nhóm
 spawn,3097 monster,83 NPC,71 house. So bản gốc với bản DME đã lưu lại: chỉ một
@@ -43,10 +43,14 @@ round-trip audit; chưa phải chứng nhận import/runtime hoặc GUI mới.
 
 ```
 python tools/map-sync.py backup path/to/map.otbm --directory path/backups --original-source path/server
+python tools/map-sync.py restore-copy path/backups/checkpoint --destination path/new-restored-world --original-source path/server
 python tools/export-world.py path/server --map path/editable/map.otbm --output-root path/new-candidate
 ```
 
 Backup sao chép đúng sidecar được tham chiếu, kiểm hash trước/sau và không ghi đè.
+Restore-copy kiểm manifest/hash và phục hồi vào thư mục mới; từ chối đường dẫn
+thoát ra ngoài, bản sao hỏng hoặc đích đã tồn tại. Đã thử phục hồi backup thật
+đủ3file/hash. Đây chưa phải Rollback chuyển phiên bản runtime đang chơi.
 Exporter nhận map riêng và đầu ra mới, ngoài source/map/repository; thư mục đã tồn
 tại bị từ chối. Candidate dở có INCOMPLETE.txt. Unknown attribute sẽ BLOCKED;
 không bỏ byte lạ để ép export. Parser sửa độ rộng count/decay/writer/duration và
@@ -72,3 +76,16 @@ Các số chỉ là bằng chứng map này, không phải giới hạn import.
 
 Nguồn hướng dẫn editor: docs/BBTK-HANDOFF.md trên fork. Giữ LICENSE/NOTICE AGPL
 và cung cấp mã nguồn tương ứng với gói editor; không gói DAT/SPR/OTB riêng tư.
+
+## Một lần Analyze Changes
+
+```
+python tools/map-sync.py analyze --map path/editable/map.otbm --baseline path/original/map.otbm --output-directory path/new-analysis --backup-directory path/backups --original-source path/server
+```
+
+Lệnh tạo backup bất biến, đọc inventory của baseline và đúng bản backup vừa tạo,
+rồi xuất changes.json/changes.txt. Không ghi vào map/runtime, không tự nhận diện
+vật giống nhau là một đối tượng di chuyển. runtimeReady luôn false cho đến khi
+các kiểm tra gameplay/overlay/save được nối. Restore-copy chỉ phục hồi map vào
+thư mục mới, không tự chuyển runtime. Editor BBTK đã có service/menu gọi CLI này;
+phải dùng nhánh feature/map-sync-pipeline tương ứng và Python3 cài trên máy.

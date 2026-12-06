@@ -1,5 +1,5 @@
 """Immutable editable-world backups; never write to Original Source."""
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import datetime
 import hashlib
 import json
@@ -11,11 +11,13 @@ from .otbm import sidecars, resolve_sidecar
 
 def backup(map_path, backup_root, original_source):
     map_path, root, original = [Path(p).resolve() for p in (map_path, backup_root, original_source)]
-    if map_path.is_relative_to(original) or root.is_relative_to(original) or root.is_relative_to(map_path.parent):
+    repository = Path(__file__).resolve().parents[2]
+    if (map_path.is_relative_to(original) or root.is_relative_to(original)
+            or root.is_relative_to(map_path.parent) or root.is_relative_to(repository)):
         raise ValueError('Backup requires a separate editable world and backup directory')
     initial_map_hash = hashlib.sha256(map_path.read_bytes()).hexdigest()
     paths = [map_path] + [resolve_sidecar(map_path, name) for name in sidecars(map_path).values()]
-    before = {str(p.relative_to(map_path.parent)): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
+    before = {p.relative_to(map_path.parent).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
     if before[map_path.name] != initial_map_hash:
         raise ValueError('Map changed while discovering sidecars; retry after Save completes')
     root.mkdir(parents=True, exist_ok=True)
@@ -26,7 +28,7 @@ def backup(map_path, backup_root, original_source):
         target = temporary / source.relative_to(map_path.parent)
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, target)
-    after = {str(p.relative_to(map_path.parent)): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
+    after = {p.relative_to(map_path.parent).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
     copied = {name: hashlib.sha256((temporary / name).read_bytes()).hexdigest() for name in before}
     if before != after or before != copied:
         (temporary / 'ABORTED.txt').write_text('Source changed while copying. This is not a valid backup. Retry after Save completes.', encoding='utf-8')
@@ -35,3 +37,55 @@ def backup(map_path, backup_root, original_source):
     (temporary / 'backup.json').write_text(json.dumps(manifest, indent=2), encoding='utf-8')
     os.replace(temporary, final)
     return {'backup': str(final), **manifest}
+
+
+def restore_copy(backup_path, destination, original_source):
+    """Restore only into a NEW separate directory; never replace an open world."""
+    backup_path, destination, original = [Path(p).resolve() for p in (backup_path, destination, original_source)]
+    if (destination.is_relative_to(original) or destination.is_relative_to(Path(__file__).resolve().parents[2])
+            or destination.is_relative_to(backup_path)
+            or backup_path.is_relative_to(destination) or destination.exists()):
+        raise ValueError('Restore requires a new directory outside Original Source and backup')
+    manifest = json.loads((backup_path / 'backup.json').read_text(encoding='utf-8'))
+    if not isinstance(manifest, dict) or manifest.get('schema') != 1 or not isinstance(manifest.get('files'), dict) or not manifest['files']:
+        raise ValueError('Invalid backup manifest')
+    files = {}
+    for name, expected in manifest['files'].items():
+        if not isinstance(name, str) or (PureWindowsPath(name).drive or PureWindowsPath(name).root):
+            raise ValueError('Invalid backup relative file name')
+        normalized = name.replace('\\', '/')
+        if any(part in ('', '.', '..') for part in normalized.split('/')) or normalized in files:
+            raise ValueError('Ambiguous backup relative file name')
+        files[normalized] = expected
+    if not isinstance(manifest.get('map'), str) or manifest['map'] not in files:
+        raise ValueError('Backup map is absent from manifest')
+    for name, expected in files.items():
+        if not isinstance(name, str) or not isinstance(expected, str) or name == 'INCOMPLETE.txt':
+            raise ValueError('Invalid backup file entry')
+        target = (backup_path / name).resolve()
+        if (not target.is_relative_to(backup_path)
+                or Path(name).is_absolute() or not target.is_file() or len(expected) != 64
+                or hashlib.sha256(target.read_bytes()).hexdigest() != expected):
+            raise ValueError('Unsafe or damaged backup file: ' + str(name))
+    # Confirm all sidecars referenced by the saved OTBM are actually covered by
+    # the manifest. Do not load a stray file that was never backed up.
+    restored_map = backup_path / manifest['map']
+    for name in sidecars(restored_map).values():
+        source = resolve_sidecar(restored_map, name)
+        if source.relative_to(backup_path).as_posix() not in files:
+            raise ValueError('Referenced sidecar missing from backup manifest')
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    # Atomic directory reservation refuses an existing destination on every OS.
+    # A failed copy remains explicitly incomplete; no active world is replaced.
+    destination.mkdir(exist_ok=False)
+    marker = destination / 'INCOMPLETE.txt'
+    marker.write_text('Restoring backup. Do not open/build until complete.\n', encoding='utf-8')
+    for name, expected in files.items():
+        target = destination / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(backup_path / name, target)
+        if hashlib.sha256(target.read_bytes()).hexdigest() != expected:
+            raise ValueError('Backup changed during restore; incomplete copy retained')
+    marker.unlink()
+    return {'status': 'PASS', 'restoredCopy': str(destination), 'map': manifest['map'],
+            'files': files, 'activeWorldReplaced': False, 'runtimeWritten': False}

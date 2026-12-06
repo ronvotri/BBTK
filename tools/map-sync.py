@@ -6,7 +6,8 @@ import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from map_sync.inventory import inventory, diff
-from map_sync.backup import backup
+from map_sync.backup import backup, restore_copy
+from map_sync.analyze import analyze
 
 
 def main():
@@ -23,9 +24,23 @@ def main():
     p.add_argument('map', type=Path)
     p.add_argument('--directory', type=Path, required=True)
     p.add_argument('--original-source', type=Path, required=True)
+    p = sub.add_parser('restore-copy')
+    p.add_argument('backup', type=Path)
+    p.add_argument('--destination', type=Path, required=True)
+    p.add_argument('--original-source', type=Path, required=True)
+    p = sub.add_parser('analyze')
+    p.add_argument('--map', type=Path, required=True)
+    p.add_argument('--baseline', type=Path, required=True)
+    p.add_argument('--output-directory', type=Path, required=True)
+    p.add_argument('--backup-directory', type=Path, required=True)
+    p.add_argument('--original-source', type=Path, required=True)
     args = parser.parse_args()
-    if args.command == 'inventory':
+    if args.command == 'analyze':
+        result = analyze(args.map, args.baseline, args.output_directory, args.backup_directory, args.original_source)
+    elif args.command == 'inventory':
         result = inventory(args.map, args.output)
+    elif args.command == 'restore-copy':
+        result = restore_copy(args.backup, args.destination, args.original_source)
     elif args.command == 'backup':
         result = backup(args.map, args.directory, args.original_source)
     else:

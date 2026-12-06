@@ -1,3 +1,26 @@
+## Map Sync menu / real-map QA checkpoint —2026-12-07
+
+Game CLI now has explicit analyze and restore-copy.17Python tests PASS local,
+including subprocess CLI response, immutable backup, semantic diff, corrupt/traversal
+restore rejection and no source mutation. Real backup restored into a NEW directory;
+map/spawn/house hashes all match. npm test PASS after exporter changes; exact
+ab611ee CI PASS including full browser suite:
+https://github.com/ronvotri/BBTK/actions/runs/47681313140 . Subsequent Python-only
+checkpoint must have its own CI checked; no runtime assets were replaced.
+
+Editor daed4dd PASS Windows build/portable and native selection/query/ownership/
+definition guards:
+https://github.com/ronvotri/DewralMapEditor/actions/runs/47681555401 . GUI now
+observed successfully on a separate copy: typed dropdown switches to Spawn+Pokémon;
+Ctrl+S preserves OTBM bytes and semantic actors/groups. Diff exposed71house sizes
+rewritten without edits (98→172 etc). Fix6e979b3 is pending native/real-map retest;
+do not ignore these diffs or call the editor fully safe yet.
+
+Next editor batch adds BBTK→Sync Map with guarded Save/Backup/Analyze and local
+report. Python process uses exact argv, no shell; config stays in isolated settings.
+Sync/runtime Build/rollback/watcher remain unavailable until overlay/save validation.
+No source map, existing editor, integration worktree, public Web or native feed changed.
+
 ## Map Editor / Map Sync — nhánh riêng,2026-12-07
 
 Dự án mới theo đặc tả chủ dự án; gameplay integration vẫn nguyên HEAD5f9f184.
