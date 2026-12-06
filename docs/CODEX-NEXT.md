@@ -1,3 +1,7 @@
+## Android trigger / Settings candidate —2026-12-06
+
+Current local candidate addresses the owner follow-up: RG Cube/Chrome L2/R2 chords fall through to normal skills, and Settings tabs cannot be switched by controller. [Code-reviewed causes, tests and limits](ANDROID-TRIGGERS-036.md). Local npm test and targeted quick-items/menus/gamepad/editor/handheld PASS; full CI/publication still pending. Previous public runtime1e7ccbe/CI32 remains the deployed checkpoint below until replaced. No physical RG Cube result yet; do not claim Android hardware support is certified.
+
 ## Controller menus và lưới nhỏ đã lên Web —2026-12-06
 
 Runtime **1e7ccbe82ff926b6d32879445330de594a7058cd** đã public lên https://bbtk-web.pages.dev/ (deployment **20428f20**, https://20428f20.bbtk-web.pages.dev/). [CI32 PASS](https://github.com/ronvotri/BBTK/actions/runs/47608109804) trên đúng commit: npm ci, source audit, npm test, LAN và **79 browser suites**. CI31 cũng PASS bản điều hướng trước khi chủ dự án yêu cầu thu ô/bỏ chú thích. [Thiết kế/phạm vi](CONTROLLER-MENUS-036.md), [bằng chứng](generated/controller-menus-validation-036.json).

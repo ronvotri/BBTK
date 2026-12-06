@@ -3,7 +3,7 @@
 function padMenuKey(el){
  if(!el)return null;if(el.id)return '#'+el.id;
  const parent=el.parentElement?.id;if(!parent)return null;
- for(const key of ['item','member','party','box','category','filter','bagFilter','dexid'])if(el.dataset[key]!==undefined)return '#'+parent+' [data-'+key.replace(/[A-Z]/g,c=>'-'+c.toLowerCase())+'="'+el.dataset[key]+'"]';
+ for(const key of ['item','member','party','box','category','filter','bagFilter','dexid','tab','controlTab','controlCategory','padBinding','binding'])if(el.dataset[key]!==undefined)return '#'+parent+' [data-'+key.replace(/[A-Z]/g,c=>'-'+c.toLowerCase())+'="'+el.dataset[key]+'"]';
  return null;
 }
 function padMenuFocus(el){
@@ -11,6 +11,8 @@ function padMenuFocus(el){
  if(!el)return;el.classList.add('padMenuFocus');el.focus({preventScroll:true});el.scrollIntoView({block:'nearest',inline:'nearest'});padState.menuKey=padMenuKey(el);padState.menuPointer=false;padCursor.hidden=true;
 }
 function padMenuDefault(scope){
+ if(scope.id==='sidePanel')return scope.querySelector('#menuTabs [aria-pressed=true]')||padButtons(scope)[0];
+ if(scope.id==='keybindDialog')return scope.querySelector('#controlTabs [aria-selected=true]')||padButtons(scope)[0];
  return padButtons(scope).find(el=>el.matches('#bagGrid .selected,#shopGrid .selected,#depotGrid [aria-pressed=true],#depotVaultGrid [aria-pressed=true],#pcParty .selected'))||padButtons(scope).find(el=>!el.closest('.modalhead')&&el.type!=='search')||padButtons(scope)[0];
 }
 function padMenuActivate(el){
@@ -19,10 +21,12 @@ function padMenuActivate(el){
 }
 function padMenuCycle(nodes,delta){
  const list=[...nodes].filter(el=>!el.disabled&&!el.closest('[hidden]')&&el.getClientRects().length);if(!list.length)return;
- const at=list.findIndex(el=>el.getAttribute('aria-pressed')==='true'||el.classList.contains('selected'));
+ const at=list.findIndex(el=>el.getAttribute('aria-pressed')==='true'||el.getAttribute('aria-selected')==='true'||el.classList.contains('selected'));
  padMenuActivate(list[(at+delta+list.length)%list.length]);
 }
 function padMenuShoulder(scope,direction,trigger){
+ if(scope.id==='sidePanel'){padMenuCycle(scope.querySelectorAll('#menuTabs button'),direction);return true;}
+ if(scope.id==='keybindDialog'){padMenuCycle(scope.querySelectorAll(trigger?'#controlCategories button':'#controlTabs button'),direction);return true;}
  if(scope.id==='shopDialog'){
   if(trigger&&!world.isPokemonBuyer(shopNpcId))padMenuCycle(scope.querySelectorAll('#shopCategories button'),direction);
   else if(trigger&&world.isPokemonBuyer(shopNpcId)&&shopSide==='sell')padMenuActivate($(direction<0?'shopBoxPrev':'shopBoxNext'));

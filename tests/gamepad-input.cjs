@@ -9,3 +9,16 @@ const standard=pad({mapping:'standard',axes:[0,0,.5,.2,1,1,1,1]});assert.deepEqu
 assert.deepEqual(read(pad({axes:[NaN,Infinity,2,-2]})).axes,[0,0,1,-1]);assert(!read(pad({connected:false})).usable);assert(!read({}).usable);assert(read(pad({connected:undefined})).usable);
 const idle=pad({id:'Idle virtual pad'}),active=pad({index:1,id:'RG Cube',axes:[1,0,0,0]});assert.equal(pick([null,idle,active],0,'auto',.22),active,'An idle first/virtual controller cannot monopolize input');idle.buttons[0]=1;assert.equal(pick([idle,active],0,'auto',.22),idle,'Keep actively used current controller');assert.equal(pick([null,pad({connected:false})],0,'auto',.22),null);
 console.log('PASS standard and mapping-empty Android pads, numeric buttons, selectable right sticks/analog triggers, hat D-pad, finite axes and active device selection');
+
+for(const [id,rest,lt,rt,mode]of [
+ ['raw6',[0,0,-1,0,0,-1],2,5,'android6'],
+ ['raw8',[0,0,-1,0,0,-1,0,0],2,5,'android6'],
+ ['raw25six',[0,0,0,-1,-1,0],3,4,'android25'],
+ ['raw25eight',[0,0,0,-1,-1,0,0,0],3,4,'android25']]){
+ const device=pad({id,axes:rest.slice()});assert.equal(read(device).profile,mode);assert(!read(device).buttons[6]&&!read(device).buttons[7],'Rest must not arm a layer');
+ device.axes[lt]=-.6;device.axes[rt]=-.6;assert(read(device).buttons[6]&&read(device).buttons[7],'20% bipolar triggers must arm both layers '+id);assert.deepEqual(read(device).axes,[0,0,0,0],'Triggers cannot move either stick '+id);
+ device.axes[lt]=-.84;assert(read(device).buttons[6],'Hold hysteresis at8%');device.axes[lt]=-.94;assert(!read(device).buttons[6],'Release at3%');device.axes[lt]=-.84;assert(!read(device).buttons[6],'Noise at8% cannot start a new press');device.axes=rest.slice();for(const index of mode==='android6'?[3,4]:[2,5])device.axes[index]=-1;assert.equal(read(device).profile,mode,'Moving the right stick cannot change a learned trigger layout');
+}
+const shallow=pad({id:'standard shallow triggers',mapping:'standard'});shallow.buttons[6]={pressed:false,value:.2};shallow.buttons[7]={pressed:false,value:.2};assert(read(shallow).buttons[6]&&read(shallow).buttons[7]);shallow.buttons[0]={pressed:false,value:.2};assert(!read(shallow).buttons[0],'Face-button threshold remains unchanged');
+const zero=pad({id:'explicit zero-rest',axes:[0,0,0,0,0,0]});assert(!read(zero,'android6').buttons[6]);zero.axes[2]=.2;assert(read(zero,'android6').buttons[6],'Explicit zero-rest trigger');assert.deepEqual(read(zero,'android6').axes,[0,0,0,0]);
+console.log('PASS shallow/hysteretic button triggers, six/eight-axis Android2/5 and3/4 bipolar triggers, zero-rest explicit profile and independent sticks');
