@@ -185,7 +185,7 @@ jobs:
       - name: Publish approved native feed
         if: >-
           (github.event_name == 'workflow_dispatch' && inputs.publish && startsWith(github.ref, 'refs/heads/integration/cloud-gameplay-036-')) ||
-          (github.event_name == 'push' && github.ref == 'refs/heads/integration/cloud-gameplay-036-build9-fast-20261207' && github.event.before == 'd38c8cb8316f18e37615d76fe8aa9e50c6fbce4d' && github.event.head_commit.message == 'fix fast start exe launcher and retry native build 9')
+          (github.event_name == 'push' && github.ref == 'refs/heads/integration/cloud-gameplay-036-build9-fast-20261207' && github.event.before == '3296be23dc05a25c634c792390bfd3523a094335' && github.event.head_commit.message == 'fix electron asar filesystem identity for build 9 fast update')
         run: node tools/publish-native-candidate.cjs test-results/native-candidates --publish
         env:
           GITHUB_TOKEN: ${{ github.token }}
