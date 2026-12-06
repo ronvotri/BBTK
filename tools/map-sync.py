@@ -1,6 +1,9 @@
 """Read-only Analyze Changes entry point; Sync/Build require subsequent validation."""
 import argparse
 import json
+import sqlite3
+import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from map_sync.inventory import inventory, diff
 from map_sync.backup import backup
@@ -45,4 +48,9 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    try:
+        main()
+    except (OSError, ValueError, sqlite3.Error, ET.ParseError) as error:
+        print(json.dumps({'status': 'BLOCKED', 'error': str(error),
+                          'runtimeWritten': False}, ensure_ascii=False), file=sys.stderr)
+        raise SystemExit(2)

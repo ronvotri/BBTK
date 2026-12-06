@@ -13,8 +13,11 @@ def backup(map_path, backup_root, original_source):
     map_path, root, original = [Path(p).resolve() for p in (map_path, backup_root, original_source)]
     if map_path.is_relative_to(original) or root.is_relative_to(original) or root.is_relative_to(map_path.parent):
         raise ValueError('Backup requires a separate editable world and backup directory')
+    initial_map_hash = hashlib.sha256(map_path.read_bytes()).hexdigest()
     paths = [map_path] + [resolve_sidecar(map_path, name) for name in sidecars(map_path).values()]
     before = {str(p.relative_to(map_path.parent)): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
+    if before[map_path.name] != initial_map_hash:
+        raise ValueError('Map changed while discovering sidecars; retry after Save completes')
     root.mkdir(parents=True, exist_ok=True)
     identifier = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ-') + uuid.uuid4().hex[:12]
     temporary, final = root / (identifier + '.pending'), root / identifier

@@ -22,17 +22,22 @@ def xml(path):
 
 
 def xml_value(element):
+    text, tail = element.text or '', element.tail or ''
     return {'tag': element.tag, 'attributes': dict(element.attrib),
-            'text': (element.text or '').strip(), 'children': [xml_value(c) for c in element]}
+            'text': text if text.strip() else '', 'tail': tail if tail.strip() else '',
+            'children': [xml_value(c) for c in element]}
 
 
 def inventory(map_path, destination):
     map_path, destination = Path(map_path).resolve(), Path(destination).resolve()
-    if destination.is_relative_to(map_path.parent):
+    if destination.suffix != '.sqlite' or destination.is_relative_to(map_path.parent):
         raise ValueError('Inventory output must be outside the map directory')
+    initial_map_hash = hashlib.sha256(map_path.read_bytes()).hexdigest()
     refs = sidecars(map_path)
     files = {'map': map_path, **{k: resolve_sidecar(map_path, v) for k, v in refs.items()}}
     before = {k: hashlib.sha256(p.read_bytes()).hexdigest() for k, p in files.items()}
+    if before['map'] != initial_map_hash:
+        raise ValueError('Map changed while discovering sidecars; retry after Save completes')
     destination.parent.mkdir(parents=True, exist_ok=True)
     temp = destination.with_name(destination.name + '.' + uuid.uuid4().hex + '.tmp')
     db = sqlite3.connect(temp)
@@ -85,7 +90,7 @@ def inventory(map_path, destination):
         after = {k: hashlib.sha256(p.read_bytes()).hexdigest() for k, p in files.items()}
         if before != after:
             raise ValueError('Map or sidecar changed while reading; retry after Save completes')
-        manifest = {'schema': 1, 'files': {k: {'name': p.name, 'sha256': before[k]} for k, p in files.items()},
+        manifest = {'schema': 1, 'normalization': 2, 'files': {k: {'name': p.name, 'sha256': before[k]} for k, p in files.items()},
                     'counts': dict(counts), 'limits': ['Read-only inventory, NOT runtime synchronization.',
                     'No inferred movement identity for duplicate/look-alike creatures.',
                     'Opaque OTBM attributes retained; support and overlay checks must precede runtime import.']}
@@ -103,6 +108,10 @@ def diff(previous, current, limit=2000):
     db = sqlite3.connect(f'file:{Path(current).resolve().as_posix()}?mode=ro', uri=True)
     try:
         db.execute('ATTACH DATABASE ? AS previous', (f'file:{Path(previous).resolve().as_posix()}?mode=ro',))
+        current_meta = json.loads(db.execute('SELECT payload FROM manifest').fetchone()[0])
+        previous_meta = json.loads(db.execute('SELECT payload FROM previous.manifest').fetchone()[0])
+        if current_meta.get('normalization') != previous_meta.get('normalization') or current_meta.get('normalization') != 2:
+            raise ValueError('Inventory normalization changed; rebuild both inventories before comparison')
         summary, rows = collections.Counter(), []
         for change, query in [
             ('added', 'SELECT n.kind,n.identity,NULL,n.payload FROM objects n LEFT JOIN previous.objects p USING(kind,identity) WHERE p.identity IS NULL'),

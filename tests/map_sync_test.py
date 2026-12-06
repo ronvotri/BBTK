@@ -6,6 +6,7 @@ import struct
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 from map_sync.inventory import inventory, diff
@@ -139,6 +140,28 @@ class MapSyncInventoryTests(unittest.TestCase):
         b, _ = self.snapshot('b')
         changes = diff(a, b)
         self.assertEqual(changes['summary'], {'town:modified': 1, 'waypoint:modified': 1})
+
+    def test_save_race_during_sidecar_discovery_is_blocked(self):
+        from map_sync import inventory as module
+        original = module.sidecars
+        def changing(path):
+            refs = original(path)
+            self.make_map((0, 1))
+            return refs
+        with patch.object(module, 'sidecars', changing):
+            with self.assertRaisesRegex(ValueError, 'Map changed'):
+                self.snapshot('raced')
+        self.assertFalse((self.root / 'raced.sqlite').exists())
+
+    def test_normalization_revision_cannot_fake_game_changes(self):
+        a, _ = self.snapshot('a')
+        b, _ = self.snapshot('b')
+        with sqlite3.connect(a) as db:
+            metadata = json.loads(db.execute('SELECT payload FROM manifest').fetchone()[0])
+            metadata['normalization'] = 1
+            db.execute('UPDATE manifest SET payload=?', (json.dumps(metadata),))
+        with self.assertRaisesRegex(ValueError, 'rebuild both inventories'):
+            diff(a, b)
 
 
 if __name__ == '__main__':
