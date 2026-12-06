@@ -9,3 +9,7 @@ Owner device feedback, independent gameplay branch. No map data, save schema, ga
 - LT/L2 positional second shortcut now opens active Pokémon information. L3 remains quick party selection, keyboard T still opens party. Six LT tiles have SVG icons, including standalone map/info icons. Configuration labels match dispatch.
 
 Validation: all changed JS files and test files parsed in isolation; browser/Android instrumented tests added/updated. Full CI and device visual verification pending. APK not yet built or published.
+
+## Candidate build
+
+Internal candidate build8 (game remains0.1.35) is separate from live build7. Native CI now accepts pushes on the independent feedback branch, retains the permanent signer and tests install-over8→9. Publication remains explicit and is restricted to the integration branch. No public update feed changes or release assets on this candidate branch.
