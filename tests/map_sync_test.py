@@ -165,6 +165,8 @@ class MapSyncInventoryTests(unittest.TestCase):
             '--output-directory', str(self.root / 'analysis cli'), '--backup-directory', str(self.root / 'backups'),
             '--original-source', str(original)], capture_output=True, text=True, encoding='utf8', timeout=20)
         self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('Reading every tile', result.stderr)
+        self.assertIn('Runtime has not been changed', result.stderr)
         payload = json.loads(result.stdout)
         self.assertEqual(payload['summary'], {})
         self.assertFalse(payload['runtimeReady'])

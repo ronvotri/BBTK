@@ -36,7 +36,8 @@ def main():
     p.add_argument('--original-source', type=Path, required=True)
     args = parser.parse_args()
     if args.command == 'analyze':
-        result = analyze(args.map, args.baseline, args.output_directory, args.backup_directory, args.original_source)
+        result = analyze(args.map, args.baseline, args.output_directory, args.backup_directory, args.original_source,
+                         progress=lambda message: print(message, file=sys.stderr, flush=True))
     elif args.command == 'inventory':
         result = inventory(args.map, args.output)
     elif args.command == 'restore-copy':

@@ -99,3 +99,8 @@ NPC mới nhận ID theo nội dung ổn định; đổi tên/di chuyển đư�
 không suy đoán là cùng một NPC. Report có retained/new/removed và không suy luận
 movement. Đảo thứ tự toàn bộ83NPC thật và export staging lại: retained83,
 new0, removed0. Đây chưa chứng nhận các NPC mới có gameplay/quest handler.
+
+Analyze CLI phát tiến trình theo từng bước qua stderr (backup, đọc edited/baseline,
+so sánh, report ready), giữ stdout là một JSON chuẩn để editor đọc được. Không
+hiện phần trăm giả trong lúc quét map lớn. GUI Ctrl+S với bản sửa house đã được
+đối chiếu lại: không còn khác biệt semantic trên map thật, kể cả71house sizes.

@@ -21,11 +21,13 @@ https://github.com/ronvotri/DewralMapEditor/actions/runs/47682802647 . Có typed
 selection/group ownership/clipboard/undo, search mọi tầng, bảo vệ definition đang
 dùng trong mọi map mở. GUI đã kiểm dropdown và Ctrl+S trên bản sao thật; OTBM và
 actors giữ nguyên nhưng phát hiện71house size tự đổi98→172 etc. Fix đã PASS native
-(size/metadata/geometry/undo/recovery), còn phải lặp GUI trên build mới để chứng nhận.
+(size/metadata/geometry/undo/recovery) và lặp GUI Ctrl+S trên bản sao mới: ZERO semantic
+diff toàn bộ OTBM/Spawn/NPC/House/Town; đã xác minh sửa lỗi trên map thật.
 
-Editor8902f7f đang build menu BBTK→Sync Map: Save Map bảo vệ Original Source,
+Editor8902f7f PASS build/native/dialog/subprocess; đã có BBTK→Sync Map: Save Map bảo vệ Original Source,
 Backup/Analyze chạy Python bằng exact argv, local report, config settings riêng;
-smoke dialog, source-save guard và subprocess được thêm vào CI. Chưa tính PASS.
+smoke dialog, source-save guard và subprocess PASS. Bản mới hơn đang kiểm thêm
+QML Enter-search trước giới hạn10000, hit-test sprite và parent của standalone paste.
 Game d171b19 safety CI PASS; full browser đợt mới đang chạy. Mốc ab611ee đã PASS
 npm test/full browser: https://github.com/ronvotri/BBTK/actions/runs/47681313140 .
 Các commit sau đó phải đối chiếu CI riêng; không gán PASS cũ cho code mới.
