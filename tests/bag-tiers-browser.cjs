@@ -55,7 +55,7 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
  assert.equal(await p.evaluate(()=>world.itemCount(2274)),4);
  const freeId=await p.evaluate(()=>__bagCapacityFill[0]);
  await p.locator('#depotGrid [data-item="'+freeId+'"]').tap();await p.locator('#depotConfirm').tap();
- await p.locator('#depotVaultGrid [data-item="2642"]').tap();await p.locator('#depotQuantity').fill('4');await p.locator('#depotConfirm').tap();
+ await p.locator('#depotVaultGrid [data-item="2642"]').tap();await p.locator('#depotQuantity').tap();await p.locator('#quantityKeypad [data-quantity-key="4"]').tap();await p.locator('#quantityKeypad [data-quantity-key="ok"]').tap();await p.locator('#depotConfirm').tap();
  assert.deepEqual(await p.evaluate(()=>[world.itemCount(2642),world.depotItemCount(2642),world.boundBall(2642).count,world.bagCapacityState().used]),[4,0,3,10]);
  await p.evaluate(()=>{closeDepot();save();});await p.reload();await p.waitForFunction(()=>document.body.dataset.ready==='true'&&!document.querySelector('#characterDialog')?.open);
  assert.deepEqual(await p.evaluate(()=>[world.itemCount(2642),world.boundBall(2642).count,world.bagCapacityState().used]),[4,3,10]);assert.deepEqual(errors,[]);

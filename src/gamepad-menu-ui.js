@@ -1,3 +1,69 @@
+
+/* Explicit in-game numeric entry: focusing the readonly field never invokes an IME.
+ * Nested modal owns input until OK/Cancel; applying a quantity never trades. */
+const quantityKeypad=document.createElement('dialog');
+quantityKeypad.id='quantityKeypad';
+quantityKeypad.setAttribute('aria-labelledby','quantityKeypadTitle');
+quantityKeypad.innerHTML='<h2 id="quantityKeypadTitle">Số lượng</h2><output id="quantityKeypadValue" aria-live="polite"></output><p id="quantityKeypadRange"></p><div id="quantityKeypadGrid"></div><p id="quantityKeypadError" role="status"></p>';
+document.body.append(quantityKeypad);
+let quantityDraft=null,quantityReturnFocus=null;
+const quantityActions=['1','2','3','4','5','6','7','8','9','clear','0','delete','cancel','max','ok'];
+const quantityLabels={clear:'Xóa hết',delete:'⌫',cancel:'Hủy',max:'Tối đa',ok:'OK'};
+for(const action of quantityActions){
+ const button=document.createElement('button');button.type='button';button.dataset.quantityKey=action;
+ button.textContent=quantityLabels[action]||action;if(action==='delete')button.setAttribute('aria-label','Xóa chữ số cuối');
+ button.onclick=()=>quantityKeyAction(action);$('quantityKeypadGrid').append(button);
+}
+function isQuantityField(el){return !!el?.matches('#shopQuantity,#depotQuantity');}
+function quantityBounds(el){const min=Number(el.min||1),max=Number(el.max||999999);return {min,max:Math.max(min,max)};}
+function renderQuantityDraft(){
+ const d=quantityDraft;if(!d)return;
+ $('quantityKeypadValue').textContent=d.value||'0';
+ const {min,max}=quantityBounds(d.field);$('quantityKeypadRange').textContent='Từ '+min.toLocaleString('vi-VN')+' đến '+max.toLocaleString('vi-VN');
+ $('quantityKeypadError').textContent='';
+}
+function openQuantityKeypad(field){
+ if(!isQuantityField(field)||!field.isConnected||!field.closest('dialog[open]')||quantityKeypad.open)return false;
+ quantityReturnFocus=null;quantityDraft={field,world,scope:field.closest('dialog'),value:String(field.value||''),replace:true};
+ renderQuantityDraft();quantityKeypad.showModal();
+ $('quantityKeypadGrid').firstElementChild.focus({preventScroll:true});return true;
+}
+function closeQuantityKeypad(apply){
+ const d=quantityDraft;if(!d)return;
+ if(apply){
+  if(d.world!==world||!d.field.isConnected||!d.scope.open){closeQuantityKeypad(false);return;}
+  const {min,max}=quantityBounds(d.field),n=Number(d.value);
+  if(!d.value||!Number.isSafeInteger(n)||n<min||n>max){$('quantityKeypadError').textContent='Số lượng không hợp lệ.';return;}
+  d.field.value=String(n);d.field.dispatchEvent(new Event('input',{bubbles:true}));d.field.dispatchEvent(new Event('change',{bubbles:true}));
+ }
+ quantityDraft=null;quantityKeypad.close();
+ const confirm=apply&&$(d.field.id==='shopQuantity'?'shopConfirm':'depotConfirm');
+ const next=confirm&&!confirm.disabled?confirm:d.field;
+ if(next.isConnected&&d.scope.open){quantityReturnFocus=next;next.focus({preventScroll:true});}
+}
+function quantityKeyAction(action){
+ const d=quantityDraft;if(!d)return;
+ if(action==='ok'){closeQuantityKeypad(true);return;}
+ if(action==='cancel'){closeQuantityKeypad(false);return;}
+ if(action==='max')d.value=String(quantityBounds(d.field).max);
+ else if(action==='clear')d.value='';
+ else if(action==='delete')d.value=d.value.slice(0,-1);
+ else if(/^\d$/.test(action)){const next=(d.replace?'':d.value)+action;d.value=next.replace(/^0+(?=\d)/,'').slice(0,6);}
+ d.replace=false;renderQuantityDraft();
+}
+quantityKeypad.addEventListener('cancel',e=>{e.preventDefault();closeQuantityKeypad(false);});
+quantityKeypad.addEventListener('keydown',e=>{
+ if(/^\d$/.test(e.key)||e.key==='Backspace'||e.key==='Delete'){
+  e.preventDefault();e.stopPropagation();quantityKeyAction(e.key==='Backspace'?'delete':e.key==='Delete'?'clear':e.key);
+ }
+});
+document.addEventListener('click',e=>{if(isQuantityField(e.target))openQuantityKeypad(e.target);});
+document.addEventListener('keydown',e=>{if(isQuantityField(e.target)&&['Enter',' '].includes(e.key)){e.preventDefault();e.stopPropagation();if(!e.repeat)openQuantityKeypad(e.target);}},true);
+function quantityPadDirection(dx,dy){
+ const list=[...$('quantityKeypadGrid').children],at=Math.max(0,list.indexOf(document.activeElement));
+ const row=Math.floor(at/3),col=at%3;
+ padMenuFocus(list[dy?((row+dy+5)%5)*3+col:row*3+(col+dx+3)%3]);
+}
 /* Menu navigation never synthesizes a double click or a held transaction.
  * Cards select; confirmation remains an explicit, separate button press. */
 function padMenuKey(el){
@@ -18,6 +84,8 @@ function padMenuFocus(el){
  padState.menuKey=padMenuKey(el);padState.menuPointer=false;padCursor.hidden=true;return true;
 }
 function padMenuDefault(scope){
+ if(scope===quantityKeypad)return $('quantityKeypadGrid').firstElementChild;
+ if(quantityReturnFocus&&scope.contains(quantityReturnFocus)){const el=quantityReturnFocus;quantityReturnFocus=null;if(padIsFocusable(el,scope))return el;}
  if(scope.id==='sidePanel')return scope.querySelector('#menuTabs [aria-pressed=true]')||padButtons(scope)[0];
  if(scope.id==='keybindDialog')return scope.querySelector('#controlTabs [aria-selected=true]')||padButtons(scope)[0];
  return padButtons(scope).find(el=>el.matches('#bagGrid .selected,#shopGrid .selected,#depotGrid [aria-pressed=true],#depotVaultGrid [aria-pressed=true],#pcParty .selected'))||padButtons(scope).find(el=>!el.closest('.modalhead')&&el.type!=='search')||padButtons(scope)[0];
@@ -57,7 +125,7 @@ function padMenuConfirm(scope){
  if(el.matches('#bagGrid .bagItem')){padMenuActivate(el);padMenuFocus(padButtons($('bagDetail'))[0]||document.querySelector('#bagGrid .selected'));return;}
  if(el.matches('#depotGrid button,#depotVaultGrid button')){padMenuActivate(el);padMenuFocus($('depotQuantity'));return;}
  if(el.matches('#pcParty .pcMember,#pcGrid .pcMember')){padMenuActivate(el);padMenuFocus($(el.dataset.party!==undefined?'pcDeposit':'pcWithdraw'));return;}
- if(el.type==='number'&&['shopDialog','depotDialog'].includes(scope.id)){padMenuFocus($(scope.id==='shopDialog'?'shopConfirm':'depotConfirm'));return;}
+ if(isQuantityField(el)){openQuantityKeypad(el);return;}
  if(el.tagName==='SELECT'){padChangeValue(el,1);return;}
  padMenuActivate(el);
 }
@@ -81,7 +149,8 @@ function padNavigateModal(scope,dialog,down,edge,ax,ay,b,now){
  if(!dx&&!dy){padState.menuRepeat=null;return;}
  const repeat=padState.menuRepeat,key=dx+','+dy;if(repeat?.key===key&&now<repeat.next)return;
  padState.menuRepeat={key,next:now+(repeat?.key===key?140:360)};
+ if(scope===quantityKeypad){quantityPadDirection(dx,dy);return;}
  const current=document.activeElement;
- if(current?.type==='number'&&dx){const min=Number(current.min||0),max=current.max?Number(current.max):999999;current.value=Math.max(min,Math.min(max,Number(current.value||min)+dx*Number(current.step||1)));current.dispatchEvent(new Event('input',{bubbles:true}));current.dispatchEvent(new Event('change',{bubbles:true}));padMenuFocus(current);return;}
+ if(current?.type==='number'&&!isQuantityField(current)&&dx){const min=Number(current.min||0),max=current.max?Number(current.max):999999;current.value=Math.max(min,Math.min(max,Number(current.value||min)+dx*Number(current.step||1)));current.dispatchEvent(new Event('input',{bubbles:true}));current.dispatchEvent(new Event('change',{bubbles:true}));padMenuFocus(current);return;}
  padMenuDirection(scope,dx,dy);
 }
