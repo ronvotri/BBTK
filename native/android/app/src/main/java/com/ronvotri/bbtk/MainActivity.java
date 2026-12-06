@@ -14,15 +14,16 @@ import java.util.*;
 
 public class MainActivity extends Activity implements InputManager.InputDeviceListener {
  private static final String HOST="bbtk-web.pages.dev";
- private NativeUpdater updater;private boolean immersive=false;private WebView web; private final Handler ui=new Handler(Looper.getMainLooper());
+ private NativeUpdater updater;private volatile boolean immersive=true;private WebView web; private final Handler ui=new Handler(Looper.getMainLooper());
  private final Set<Integer> keys=new HashSet<>();private final TreeMap<Integer,Float> axes=new TreeMap<>();
  private final Map<String,String> allowed=new HashMap<>();private InputDevice device;private long sequence=0;
  private boolean focused=false,loaded=false;private android.webkit.ValueCallback<Uri[]> chooser;
  private String pendingExport;private final Runnable heartbeat=new Runnable(){public void run(){emit();ui.postDelayed(this,200);}};
  @Override public void onCreate(Bundle state){super.onCreate(state);
+  if(Build.VERSION.SDK_INT>=30)getWindow().setDecorFitsSystemWindows(false);
   try{ByteArrayOutputStream bytes=new ByteArrayOutputStream();try(InputStream in=getAssets().open("www/native-files.json")){byte[] b=new byte[4096];int n;while((n=in.read(b))!=-1){bytes.write(b,0,n);if(bytes.size()>180000)throw new IOException("Manifest too large");}}JSONObject manifest=new JSONObject(new String(bytes.toByteArray(),StandardCharsets.UTF_8));JSONObject files=manifest.getJSONObject("files");for(Iterator<String> it=files.keys();it.hasNext();){String f=it.next();allowed.put(f,files.getJSONObject(f).getString("mime"));}}catch(Exception e){new AlertDialog.Builder(this).setMessage("Gói BBTK thiếu manifest đã kiểm chứng.").setPositiveButton("Đóng",(d,w)->finish()).show();return;}
   try{updater=new NativeUpdater(this);}catch(Exception e){throw new IllegalStateException("Native update configuration invalid",e);}
-  web=new WebView(this);android.widget.FrameLayout shell=new android.widget.FrameLayout(this);shell.addView(web,new android.widget.FrameLayout.LayoutParams(-1,-1));shell.setOnApplyWindowInsetsListener((v,insets)->{if(Build.VERSION.SDK_INT>=30){android.graphics.Insets edges=insets.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout());v.setPadding(edges.left,edges.top,edges.right,edges.bottom);}else v.setPadding(insets.getSystemWindowInsetLeft(),insets.getSystemWindowInsetTop(),insets.getSystemWindowInsetRight(),insets.getSystemWindowInsetBottom());return insets;});setContentView(shell);web.setBackgroundColor(0xffeeeeee);
+  web=new WebView(this);android.widget.FrameLayout shell=new android.widget.FrameLayout(this);shell.addView(web,new android.widget.FrameLayout.LayoutParams(-1,-1));shell.setOnApplyWindowInsetsListener((v,insets)->{if(Build.VERSION.SDK_INT>=30){android.graphics.Insets edges=insets.getInsets(WindowInsets.Type.displayCutout()|(immersive?0:WindowInsets.Type.systemBars()));v.setPadding(edges.left,edges.top,edges.right,edges.bottom);}else if(immersive){if(Build.VERSION.SDK_INT>=28){DisplayCutout cutout=insets.getDisplayCutout();v.setPadding(cutout==null?0:cutout.getSafeInsetLeft(),cutout==null?0:cutout.getSafeInsetTop(),cutout==null?0:cutout.getSafeInsetRight(),cutout==null?0:cutout.getSafeInsetBottom());}else v.setPadding(0,0,0,0);}else v.setPadding(insets.getSystemWindowInsetLeft(),insets.getSystemWindowInsetTop(),insets.getSystemWindowInsetRight(),insets.getSystemWindowInsetBottom());return insets;});setContentView(shell);applyFullscreen();web.setBackgroundColor(0xffeeeeee);
   web.getSettings().setJavaScriptEnabled(true);web.getSettings().setDomStorageEnabled(true);
   web.getSettings().setAllowFileAccess(false);web.getSettings().setAllowContentAccess(false);web.getSettings().setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
   web.getSettings().setMediaPlaybackRequiresUserGesture(true);WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG);
@@ -51,9 +52,16 @@ public class MainActivity extends Activity implements InputManager.InputDeviceLi
  private void select(InputDevice d){if(device==null||device.getId()!=d.getId()){keys.clear();axes.clear();device=d;}}
  private JSONObject snapshot(){JSONObject s=new JSONObject();try{s.put("schema",1);s.put("sequence",++sequence);s.put("deviceId",device==null?-1:device.getId());s.put("name",device==null?"":device.getName());s.put("connected",device!=null&&InputDevice.getDevice(device.getId())!=null);s.put("focused",focused);s.put("keys",new JSONArray(new TreeSet<>(keys)));JSONObject a=new JSONObject();for(var entry:axes.entrySet())a.put(String.valueOf(entry.getKey()),entry.getValue());s.put("axes",a);}catch(Exception ignored){}return s;}
  private void emit(){if(loaded&&web!=null){String json=snapshot().toString();web.evaluateJavascript("window.BBTKNativePad&&window.BBTKNativePad.receive("+json+")",null);}}
- @Override public void onWindowFocusChanged(boolean hasFocus){super.onWindowFocusChanged(hasFocus);focused=hasFocus;if(!hasFocus){keys.clear();axes.clear();}emit();}
+ // Native fullscreen only; preserve explicit exit until next Activity launch.
+ private void applyFullscreen(){
+  View decor=getWindow().getDecorView();
+  if(Build.VERSION.SDK_INT>=30){WindowInsetsController controller=getWindow().getInsetsController();if(controller!=null){controller.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);if(immersive)controller.hide(WindowInsets.Type.systemBars());else controller.show(WindowInsets.Type.systemBars());}}
+  else{int layout=View.SYSTEM_UI_FLAG_LAYOUT_STABLE|View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN|View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION;decor.setSystemUiVisibility(layout|(immersive?View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY|View.SYSTEM_UI_FLAG_FULLSCREEN|View.SYSTEM_UI_FLAG_HIDE_NAVIGATION:0));}
+  decor.requestApplyInsets();
+ }
+ @Override public void onWindowFocusChanged(boolean hasFocus){super.onWindowFocusChanged(hasFocus);focused=hasFocus;if(hasFocus)applyFullscreen();if(!hasFocus){keys.clear();axes.clear();}emit();}
  @Override protected void onPause(){focused=false;keys.clear();axes.clear();emit();super.onPause();if(web!=null)web.onPause();}
- @Override protected void onResume(){super.onResume();if(web!=null)web.onResume();}
+ @Override protected void onResume(){super.onResume();applyFullscreen();if(web!=null)web.onResume();}
  @Override public void onInputDeviceRemoved(int id){if(device!=null&&device.getId()==id){keys.clear();axes.clear();device=null;emit();}}
  @Override public void onInputDeviceAdded(int id){} @Override public void onInputDeviceChanged(int id){onInputDeviceRemoved(id);}
  @Override protected void onDestroy(){if(updater!=null)updater.close();ui.removeCallbacks(heartbeat);((InputManager)getSystemService(INPUT_SERVICE)).unregisterInputDeviceListener(this);if(web!=null){web.removeJavascriptInterface("BBTKNativeHost");web.destroy();}super.onDestroy();}
@@ -62,7 +70,8 @@ public class MainActivity extends Activity implements InputManager.InputDeviceLi
   @JavascriptInterface public String platform(){return "android";}
   @JavascriptInterface public String updateStatus(){return updater==null?"{}":updater.status();}
   @JavascriptInterface public void update(String command,String argument){if(command==null||argument==null||argument.length()>100||!Arrays.asList("check","download","auto","apply").contains(command))return;ui.post(()->{if(web==null||!owned(Uri.parse(web.getUrl())))return;if(command.equals("apply"))web.evaluateJavascript("typeof BBTKNativeUpdateSave==='function'&&BBTKNativeUpdateSave()",value->{if("true".equals(value))updater.command(command,argument);});else updater.command(command,argument);});}
-  @JavascriptInterface public void toggleFullscreen(){ui.post(()->{if(web==null||!owned(Uri.parse(web.getUrl())))return;immersive=!immersive;getWindow().getDecorView().setSystemUiVisibility(immersive?View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY|View.SYSTEM_UI_FLAG_FULLSCREEN|View.SYSTEM_UI_FLAG_HIDE_NAVIGATION:View.SYSTEM_UI_FLAG_VISIBLE);web.evaluateJavascript("window.dispatchEvent(new CustomEvent('bbtk-native-fullscreen',{detail:{enabled:"+immersive+"}}))",null);});}
+  @JavascriptInterface public boolean isFullscreen(){return immersive;}
+  @JavascriptInterface public void toggleFullscreen(){ui.post(()->{if(web==null||!owned(Uri.parse(web.getUrl())))return;immersive=!immersive;applyFullscreen();web.evaluateJavascript("window.dispatchEvent(new CustomEvent('bbtk-native-fullscreen',{detail:{enabled:"+immersive+"}}))",null);});}
   @JavascriptInterface public void exportSave(String text){if(text==null||text.length()>4000000||pendingExport!=null)return;try{new JSONObject(text);}catch(Exception e){return;}ui.post(()->{if(web==null||pendingExport!=null||!owned(Uri.parse(web.getUrl())))return;pendingExport=text;Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT);i.addCategory(Intent.CATEGORY_OPENABLE);i.setType("application/json");i.putExtra(Intent.EXTRA_TITLE,"PokeBBTK-save.json");try{startActivityForResult(i,42);}catch(Exception e){pendingExport=null;}});}
  }
 }
