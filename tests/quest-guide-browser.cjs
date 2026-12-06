@@ -23,7 +23,8 @@ const {pathToFileURL}=require('node:url');
 
   await icon.tap();
   const list=page.locator('#questList');
-  assert.equal(await list.locator('details').count(),8);
+  assert.equal(await list.locator('details').count(),9);
+  assert(await list.locator('details[data-quest="gym"]').count()===1);
   assert.equal(await icon.evaluate(el=>el.previousElementSibling.id),'bagButton');
   assert(await tracker.isHidden());
   assert.match(await list.locator('details[data-quest="agatha"] summary').textContent(),/Chưa nhận/);
@@ -112,9 +113,11 @@ const {pathToFileURL}=require('node:url');
   assert.match(remaining.lorelei,/Báo lại Lorelei/);
   assert.match(remaining.tower,/Anthony/);
   assert.equal(remaining.fallback,'Tháp võ sĩ · 3/6');
-  assert(await tracker.isHidden());
+  assert(!(await tracker.isHidden()));
+  assert.match(await trackerLine.textContent(),/Gym/);
   await icon.tap();
   assert.equal(await list.getByText('Hoàn thành',{exact:true}).count(),8);
+  assert.match(await list.locator('details[data-quest="gym"] summary').textContent(),/Đang theo dõi/);
   assert(await lorelei.locator('.questTrack').isHidden());
   await page.locator('#closeMenu').tap();
 

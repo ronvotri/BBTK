@@ -24,7 +24,7 @@
   }
  }
  const tile=W.prototype.tileAt;W.prototype.tileAt=function(x,y,z){const base=tile.call(this,x,y,z),id=this.data.serviceTiles?.[K(x,y,z)];return base&&id?{...base,art:[...base.art,'native:'+id]}:base;};
- W.prototype.npcTalkRange=function(n){return n?.script==='heal.lua'?4:n&&(n.role==='shop'||n.role==='pokemonBuyer'||n.script==='buy pkm.lua'||n.name==='Mark')?3:2;};
+ W.prototype.npcTalkRange=function(n){return n?.script==='heal.lua'?4:n?.script==='gym.lua'?3:n&&(n.role==='shop'||n.role==='pokemonBuyer'||n.script==='buy pkm.lua'||n.name==='Mark')?3:2;};
  W.prototype.resolveNpcInteraction=function(id){
   const n=this.npcs.find(n=>n.id===id);if(!n)return null;
   // The source clinic assistants have no dialogue script. A tap is a shortcut

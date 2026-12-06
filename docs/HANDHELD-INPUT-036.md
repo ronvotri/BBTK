@@ -20,3 +20,7 @@ Controller and editor regression suites additionally retain six skills/items, R3
 Runtime88b147198022d864a167168488bb8e3fd6d476c3 passed npm test/all75 local Chrome browser suites and [CI25](https://github.com/ronvotri/BBTK/actions/runs/47546723081). Preview2d0ae904 and productionec61f419 pass actual-host layout/controller/editor checks;23 public file hashes match the build. An isolated synthetic old cached save1 keeps43210 coins/Pikachu33/rawHP87, explicit worker update and offline reload pass; live HP88.209 is ordinary safe-zone regeneration. [Validation](generated/handheld-input-validation-036.json). No private player save, main merge/version/tag change. Later documentation commits do not change this runtime.
 
 ![Headless Chrome CSS360×360 / DPR2; not a physical device capture](previews/handheld-square-036.png)
+
+## R3 follow-up —2026-12-06
+
+R3 now arms Other and executes at the current virtual-cursor map position on the same edge-triggered press. It does not merely toggle the mode. Inside menus/dialogues (including L3 quick-party), R3 clicks the control under the cursor without arming Other. Holding does not repeat; left-trigger+R3 retains the field-command menu, and right-trigger quick-click/item chords remain available. The browser regression checks same-press execution, held suppression and a real modal button click. Physical RG Cube verification remains pending.

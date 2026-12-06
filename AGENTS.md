@@ -85,3 +85,5 @@
 - Latest owner range correction2026-12-04: sizeScale is0.90–1.10, with corresponding ±10% HP/speed. Generate900..1100/1000; clamp valid legacy0.85–1.15 individuals to the new boundaries without rerolling. This supersedes earlier ±15% entries.
 
 - Owner controller update2026-12-05: left stick moves; right stick is a virtual cursor, R3 Other. Hold right trigger (ZR/R2/RT) for six items, quick tap for cursor click with no click on item-chord release. Hold left trigger (ZL/L2/LT) for six window shortcuts. Hold L3 for owned-party quick selection; cancel/focus loss/disconnect never commits a choice. Standard positional mapping supports Xbox/Switch/PS labels. Controls editor has independent keyboard/pad drafts and explicit Save/Cancel/Defaults; never apply an unsaved remap or reset an unrelated legacy binding.
+
+- Owner clarification2026-12-06: R3 performs Other and a left click at the virtual cursor in one press. On the game canvas arm Other then consume that same map tap; in menus click the pointed control without arming a field order. Held R3 does not repeat. Keep right-trigger quick-click/items and left-trigger+R3 field menu.

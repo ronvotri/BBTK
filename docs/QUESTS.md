@@ -58,3 +58,7 @@ Latest read-only source recheck: [415 archived hashes,1146-file inventory,7 miss
 ## Clan Kanto offline-reference candidate,2026-12-05
 
 [Clan quest adapter](CLAN-QUESTS-OFFLINE-036.md) adds9 paths/36 promotions, explicit recruitment, genuine-source outfit rewards, actual-loot fees, manual KO-first fresh capture hooks, typed hunts and isolated timed trials. Native clan quest writers/placements remain unverified; this does not relabel the old18 outfit gates as recovered source. Existing story quests remain unchanged; a joined clan appears as the ninth journal entry with normal tracking. [Owner map backlog](MAP-EDITOR-BACKLOG.md) records Cinnabar and other editor work without fabricating placements.
+
+## Source Gym and NPC follow-up —2026-12-06
+
+[Verified-source Gym completion and portrait batch](GYM-NPC-RESTORATION-036.md) adds the missing four native Gym money/trainer-EXP grants, guarded pending claims, native login battle-state reset and a ninth journal entry (tenth with a joined clan). Existing eight story chapters remain unchanged. It also connects26 source NPC palette placements and preserves73 existing native base portraits. Full validation/publication is recorded after testing; additional Gym/League teams and original outfit writers remain source-limited.

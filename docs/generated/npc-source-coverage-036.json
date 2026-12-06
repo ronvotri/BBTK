@@ -282,13 +282,17 @@
       "status": "source-lua-with-offline-adapters",
       "implementation": [
         "src/story.js",
-        "src/npc-api.js"
+        "src/npc-api.js",
+        "src/gym-progress.js",
+        "src/gym-progress-ui.js"
       ],
       "verification": [
         "tests/story-browser.cjs",
-        "tests/npc-events-browser.cjs"
+        "tests/npc-events-browser.cjs",
+        "tests/gym-progress.cjs",
+        "tests/gym-source-browser.cjs"
       ],
-      "limits": "Original four lineups/fees/badges and real Brock AFK flow; bounded local arena/scheduler replaces server creature events."
+      "limits": "Original four lineups/fees and completion money/trainer EXP/badges, login battle reset and real Brock AFK flow. Idempotent pending reward receipts/claim retry and bounded arena are explicit offline adapters; no missing team invented."
     },
     {
       "path": "data/npc/scripts/helix.lua",
@@ -365,7 +369,7 @@
         "tests/local-source-036.cjs",
         "tests/restoration-browser.cjs"
       ],
-      "limits": "Original shop ownership/prices and native masks;24 original quest-only unlock writers remain unverified/absent; owner-approved full-Gym adapter grants132 only, while the other23 remain locked."
+      "limits": "Original shop ownership/prices and native masks;24 original quest-only unlock writers remain unverified/absent; runtime18 clan styles use the documented PXG-reference adapter and132 uses the owner full-Gym rule; the other5 gates remain unverified/locked."
     },
     {
       "path": "data/npc/scripts/clothes vip.lua",
@@ -380,7 +384,7 @@
         "tests/local-source-036.cjs",
         "tests/restoration-browser.cjs"
       ],
-      "limits": "Original shop ownership/prices and native masks;24 original quest-only unlock writers remain unverified/absent; owner-approved full-Gym adapter grants132 only, while the other23 remain locked."
+      "limits": "Original shop ownership/prices and native masks;24 original quest-only unlock writers remain unverified/absent; runtime18 clan styles use the documented PXG-reference adapter and132 uses the owner full-Gym rule; the other5 gates remain unverified/locked."
     },
     {
       "path": "data/npc/scripts/color ball.lua",

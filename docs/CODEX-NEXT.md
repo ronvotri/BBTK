@@ -1,3 +1,9 @@
+## Gym/NPC và R3 —2026-12-06, candidate đang kiểm thử
+
+R3 dùng Other ngay tại con trỏ trong một lần nhấn và bấm được control trong menu/L3-party; giữ không lặp. Giữ LT+R3 field menu và RT quick-click/items. Đã PASS gamepad-browser với kiểm tra mới.
+
+Bổ sung phần thưởng hoàn thành bốn Gym có source (coins/trainerEXP/badge), claim retry an toàn, reset battle flag khi reload, journal Gym; sửa26 portrait NPC theo native masks, giữ73 portrait vốn đúng. Xem [GYM-NPC-RESTORATION-036.md](GYM-NPC-RESTORATION-036.md). Không thêm Gym/placement/outfit gate thiếu nguồn. `npm test` PASS; LAN Chrome/Windows PASS (hai context cùng máy). Full77 browser/CI/publication đang chờ kết quả; không gọi candidate là bản đã public. Web hiện vẫn88b1471/ec61f419. Chưa kiểm RG Cube vật lý. Main/version/tag giữ nguyên.
+
 # BBTK — Codex continuation plan (owner handoff, 2026-12-01)
 
 ## RG Cube / Chrome đã sửa và cập nhật Web —2026-12-06
