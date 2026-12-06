@@ -1,7 +1,7 @@
 'use strict';
 // Separate explicit publication step. No default network writes and no tag changes.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),{verify}=require('../native/shared/update-protocol.cjs');
-function plan(directory,cfg){const envelope=JSON.parse(fs.readFileSync(path.join(directory,'candidate.json'))),m=verify(envelope,cfg),assets=Object.values(m.packages).map(p=>{const name=new URL(p.url).pathname.split('/').pop(),file=path.join(directory,name),data=fs.readFileSync(file);if(data.length!==p.bytes||crypto.createHash('sha256').update(data).digest('hex')!==p.sha256)throw Error('Candidate artifact mismatch '+name);return{name,file,sha256:p.sha256,bytes:p.bytes};});return{envelope,manifest:m,assets};}
+function plan(directory,cfg){const envelope=JSON.parse(fs.readFileSync(path.join(directory,'candidate.json'))),m=verify(envelope,cfg),assets=Object.values(m.packages).map(p=>{const name=new URL(p.url).pathname.split('/').pop(),file=path.join(directory,name),data=fs.readFileSync(file);if(data.length!==p.bytes||crypto.createHash('sha256').update(data).digest('hex')!==p.sha256)throw Error('Candidate artifact mismatch '+name);return{name,file,sha256:p.sha256,bytes:p.bytes};});const android=assets.find(a=>a.name.startsWith("BBTK-RGCube-"));assets.push({...android,name:android.name.replace("BBTK-RGCube-","BBTK-Android-")});return{envelope,manifest:m,assets};}
 async function publish(p,{api,upload,cfg=require('../native/channel.json')}){
  const release=await api('GET','/releases/tags/v0.1.35');if(release.tag_name!=='v0.1.35')throw Error('Wrong existing release');
  let old;try{old=await api('GET','/contents/candidate.json?ref=native-updates');}catch(e){if(e.status!==404)throw e;}

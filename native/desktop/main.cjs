@@ -11,7 +11,7 @@ app.whenReady().then(()=>{
   }catch{return new Response('Not packaged',{status:404});}
  });
  session.defaultSession.setPermissionRequestHandler((contents,permission,callback)=>callback(false));
- window=new BrowserWindow({width:1100,height:800,minWidth:320,minHeight:320,show:false,backgroundColor:'#eeeeee',webPreferences:{preload:path.join(__dirname,'preload.cjs'),nodeIntegration:false,contextIsolation:true,sandbox:true,webSecurity:true}});
+ window=new BrowserWindow({width:1100,height:800,minWidth:320,minHeight:320,show:false,icon:path.join(__dirname,'www/app-icon-v012-192.png'),backgroundColor:'#eeeeee',webPreferences:{preload:path.join(__dirname,'preload.cjs'),nodeIntegration:false,contextIsolation:true,sandbox:true,webSecurity:true}});
  window.webContents.setWindowOpenHandler(()=>({action:'deny'}));
  window.webContents.on('will-navigate',(event,url)=>{if(!ownPage(url))event.preventDefault();});
  window.webContents.on('will-redirect',(event,url)=>{if(!ownPage(url))event.preventDefault();});

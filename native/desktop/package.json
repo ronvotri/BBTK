@@ -2,7 +2,7 @@
   "name": "bbtk-native-desktop",
   "version": "0.1.35",
   "private": true,
-  "description": "Bửu Bối Thần Kỳ — offline native package candidate",
+  "description": "B\u1eedu B\u1ed1i Th\u1ea7n K\u1ef3 \u2014 offline native package candidate",
   "author": "Ronvotri",
   "main": "main.cjs",
   "scripts": {
@@ -30,7 +30,9 @@
     ],
     "win": {
       "target": "portable",
-      "signAndEditExecutable": false
+      "signAndEditExecutable": true,
+      "icon": "build/icon.ico",
+      "signExecutable": false
     },
     "artifactName": "BBTK-PC-b${env.BBTK_NATIVE_BUILD}-${env.BBTK_NATIVE_COMMIT12}.${ext}"
   }
