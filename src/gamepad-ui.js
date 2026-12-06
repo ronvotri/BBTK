@@ -15,11 +15,37 @@ const padCursor=document.createElement('div');padCursor.id='gamepadCursor';padCu
 const padPanel=document.createElement('section');padPanel.id='gamepadSettings';padPanel.innerHTML='<p id="gamepadStatus" role="status"></p>';document.querySelector('[data-panel="settings"]').append(padPanel);
 function padStatus(text){const n=$('gamepadStatus');if(n.textContent!==text)n.textContent=text;}
 function renderGamepadSettings(){}
-function padButtons(scope){return [...scope.querySelectorAll('button,input,select,summary,a[href],[tabindex="0"]')].filter(b=>!b.disabled&&!b.closest('[hidden]')&&b.getClientRects().length&&getComputedStyle(b).visibility!=='hidden');}
+const padFocusableSelector='button,input:not([type=hidden]),select,textarea,summary,a[href],[contenteditable=true],[tabindex],[role=button],[role=tab]';
+function padIsFocusable(el,scope=null){
+ if(!el?.isConnected||scope&&!scope.contains(el)||!el.matches(padFocusableSelector)||el.matches(':disabled,[aria-disabled=true]')||el.closest('[hidden],[inert]')||el.hasAttribute('tabindex')&&el.tabIndex<0)return false;
+ const closed=el.closest('details:not([open])');if(closed&&el!==closed.querySelector(':scope > summary')&&!closed.querySelector(':scope > summary')?.contains(el))return false;
+ return !!el.getClientRects().length&&getComputedStyle(el).visibility==='visible';
+}
+function padButtons(scope){return [...scope.querySelectorAll(padFocusableSelector)].filter(el=>padIsFocusable(el,scope));}
 function padBack(dialog){if(dialog){const event=new Event('cancel',{cancelable:true});if(dialog.dispatchEvent(event)){dialog.close();syncOverlayPause();}}else closeMobileMenu();}
-function padMenuDirection(scope,dx,dy){const list=padButtons(scope);if(!list.length)return;const current=list.includes(document.activeElement)?document.activeElement:null;if(current?.tagName==='SELECT'&&dx){const opts=[...current.options].filter(o=>!o.disabled),i=opts.indexOf(current.selectedOptions[0]);current.value=opts[(i+dx+opts.length)%opts.length].value;current.dispatchEvent(new Event('change',{bubbles:true}));return;}if(current?.type==='range'&&dx){current.value=Number(current.value)+dx*Number(current.step||1);current.dispatchEvent(new Event('input',{bubbles:true}));current.dispatchEvent(new Event('change',{bubbles:true}));return;}
- let next=list[0];if(current){const a=current.getBoundingClientRect(),x=a.x+a.width/2,y=a.y+a.height/2;const candidates=list.filter(b=>b!==current).map(b=>{const r=b.getBoundingClientRect(),vx=r.x+r.width/2-x,vy=r.y+r.height/2-y;return{b,forward:vx*dx+vy*dy,score:Math.hypot(vx,vy)+Math.abs(vx*dy-vy*dx)*2};}).filter(c=>c.forward>2).sort((a,b)=>a.score-b.score);next=candidates[0]?.b||list[(list.indexOf(current)+(dx+dy>0?1:-1)+list.length)%list.length];}next.focus();next.scrollIntoView({block:'nearest',inline:'nearest'});}
-function padClick(other=false){const {x,y}=padState.cursor,hit=document.elementFromPoint(x,y);if(!hit)return;if(hit===canvas){if(!paused){if(other&&!otherArmed)armOtherOrder();handleMapTap(x,y);}return;}const button=hit.closest('button,input,select,summary,[role="button"]');if(button&&!button.disabled&&!button.closest('[hidden]')){button.focus();button.click();}}
+// Vertical navigation always traverses the complete visible control order.
+ // Horizontal navigation retains spatial movement and value adjustment.
+function padChangeValue(el,delta){
+ const key=padMenuKey(el);
+ if(el.tagName==='SELECT'){
+  const opts=[...el.options].filter(o=>!o.disabled),i=opts.indexOf(el.selectedOptions[0]);if(!opts.length)return false;
+  el.value=opts[(i+delta+opts.length)%opts.length].value;
+ }else if(el.type==='range'){el.value=Number(el.value)+delta*Number(el.step||1);el.dispatchEvent(new Event('input',{bubbles:true}));}
+ else return false;
+ el.dispatchEvent(new Event('change',{bubbles:true}));
+ const replacement=key?document.querySelector(key):el;if(padIsFocusable(replacement))padMenuFocus(replacement);return true;
+}
+function padMenuDirection(scope,dx,dy){
+ const list=padButtons(scope);if(!list.length)return;const current=list.includes(document.activeElement)?document.activeElement:null;
+ if(current&&dx&&!dy&&padChangeValue(current,dx))return;
+ let next=list[0];if(current){
+  const index=list.indexOf(current);if(dy){next=list[(index+dy+list.length)%list.length];}
+  else{const a=current.getBoundingClientRect(),x=a.x+a.width/2,y=a.y+a.height/2;
+   const candidates=list.filter(b=>b!==current).map(b=>{const r=b.getBoundingClientRect(),vx=r.x+r.width/2-x,vy=r.y+r.height/2-y;return{b,forward:vx*dx,score:Math.hypot(vx,vy)+Math.abs(vy)*2};}).filter(c=>c.forward>2).sort((a,b)=>a.score-b.score);
+   next=candidates[0]?.b||list[(index+dx+list.length)%list.length];}
+ }padMenuFocus(next);
+}
+function padClick(other=false){const {x,y}=padState.cursor,hit=document.elementFromPoint(x,y);if(!hit)return;if(hit===canvas){if(!paused){if(other&&!otherArmed)armOtherOrder();handleMapTap(x,y);}return;}const button=hit.closest(padFocusableSelector);if(button&&!button.disabled&&!button.closest('[hidden]')){button.focus();button.click();}}
 // A controller item chord is an explicit one-shot use, including a manual ball
 // throw. Touch/keyboard quick-slot selection keeps its existing aiming behavior.
 function activatePadQuickSlot(slot){
@@ -33,11 +59,11 @@ function padReset(){padState.move={dx:0,dy:0};padState.blocked=true;padState.pre
 window.addEventListener('blur',()=>{padState.focus=false;padReset();});window.addEventListener('focus',()=>{padState.focus=true;padReset();});document.addEventListener('visibilitychange',()=>{padState.focus=!document.hidden;padReset();});window.addEventListener('pointerdown',()=>{if(!document.hidden)padState.focus=true;});window.addEventListener('gamepaddisconnected',e=>{if(e.gamepad.index===padState.index){padState.index=null;padReset();document.body.classList.remove('gamepad-active');renderKeyboardHints();}});
 function pollGamepad(now){
  const dt=padState.last?Math.min(40,Math.max(0,now-padState.last)):16;padState.last=now;let pads=[];try{pads=typeof navigator.getGamepads==='function'?[...navigator.getGamepads()]:[];}catch{}
- const c=padConfig(),pad=c.enabled&&BBTKPadInput.pick(pads,padState.index,c.profile,c.deadzone);
+ const c=padConfig(),sample=c.enabled&&BBTKPadInput.pickSample(pads,padState.index,c.profile,c.deadzone),pad=sample?.pad;
  if(!pad){if(padState.index!==null){padState.index=null;padReset();document.body.classList.remove('gamepad-active');renderKeyboardHints();}padStatus(c.enabled?'Kết nối tay cầm, bấm một nút rồi thả để bắt đầu.':'Đã tắt tay cầm.');return;}
  const fresh=padState.index!==pad.index||padState.id!==pad.id||padState.world!==world;
  if(fresh){padReset();padState.index=pad.index;padState.id=pad.id;padState.family=padFamily(pad.id);padState.world=world;padState.cursor={x:innerWidth/2,y:innerHeight/2};renderGamepadSettings();}
- const bindings=padBindings(),input=BBTKPadInput.read(pad,c.profile);padState.deviceInfo={id:pad.id,mapping:pad.mapping||'Android / raw',buttons:pad.buttons.length,axes:pad.axes.length,profile:input.profile,triggerValues:input.triggerValues,rawAxes:Array.from(pad.axes||[]),rawButtons:Array.from(pad.buttons||[],b=>typeof b==='number'?b:Number(b?.value||0))};
+ const bindings=c.bindings,input=sample.input;
  const down=input.buttons,edge=i=>down[i]&&!padState.previous[i];
  const [ax,ay,rx,ry]=input.axes,neutral=!down.some(Boolean)&&Math.hypot(ax,ay)<=c.deadzone&&Math.hypot(rx,ry)<=c.deadzone;
  if(typeof renderPadLiveInput==='function')renderPadLiveInput(down);
@@ -47,13 +73,13 @@ function pollGamepad(now){
  const cursorHost=dialog||document.body;if(padCursor.parentElement!==cursorHost)cursorHost.append(padCursor);
  padState.layer=down[bindings.modifier]?'shortcuts':down[bindings.itemModifier]?'items':'skills';if(typeof setPadLayer==='function')setPadLayer(modal?'skills':padState.layer);document.body.classList.add('gamepad-active');padCursor.hidden=!!modal&&!padState.menuPointer;
  if(Math.hypot(rx,ry)>c.deadzone){padState.menuPointer=true;padCursor.hidden=false;const scale=dt*.65;padState.cursor.x+=rx*scale;padState.cursor.y+=ry*scale;}
- padState.cursor.x=Math.max(2,Math.min(innerWidth-2,padState.cursor.x));padState.cursor.y=Math.max(2,Math.min(innerHeight-2,padState.cursor.y));padCursor.style.transform='translate('+(padState.cursor.x-3)+'px,'+(padState.cursor.y-2)+'px)';
+ padState.cursor.x=Math.max(2,Math.min(innerWidth-2,padState.cursor.x));padState.cursor.y=Math.max(2,Math.min(innerHeight-2,padState.cursor.y));const cursorTransform='translate('+(padState.cursor.x-3)+'px,'+(padState.cursor.y-2)+'px)';if(padCursor.style.transform!==cursorTransform)padCursor.style.transform=cursorTransform;
  padStatus(padState.family.toUpperCase()+' · '+(padState.blocked?'Thả cần và nút để tiếp tục.':padState.layer==='shortcuts'?'Phím tắt':padState.layer==='items'?'Vật phẩm1–6':'Chiêu1–6'));
  if(typeof handleOpenPadParty==='function'&&handleOpenPadParty(down,edge,ax,ay,bindings)){padState.previous=down;return;}
  if(padState.blocked){padState.previous=down;if(neutral)padState.blocked=false;return;}
  padState.move={dx:0,dy:0};
  if(typeof capturePadBinding==='function'&&capturePadBinding(down,padState.previous)){padState.move={dx:0,dy:0};padState.previous=down;return;}
- if(modal||paused){if(!(typeof padRawWatching==='function'&&padRawWatching()))padNavigateModal(dialog||$('sidePanel'),dialog,down,edge,ax,ay,bindings,now);}
+ if(modal||paused){padNavigateModal(dialog||$('sidePanel'),dialog,down,edge,ax,ay,bindings,now);}
  else{
   const stick=BBTKMotion.stickDirection(ax*100,ay*100,100*c.deadzone/.22,padState.stickIndex??-1);padState.stickIndex=stick.index;padState.move=Math.hypot(ax,ay)>c.deadzone?{dx:stick.dx,dy:stick.dy,ax,ay}:{dx:0,dy:0};
   if(edge(bindings.itemModifier)&&bindings.click===bindings.itemModifier)padState.triggerPress={at:now,used:false,world};

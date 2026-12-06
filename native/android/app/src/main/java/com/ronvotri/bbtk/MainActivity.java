@@ -15,7 +15,7 @@ import java.util.*;
 public class MainActivity extends Activity implements InputManager.InputDeviceListener {
  private static final String HOST="bbtk-web.pages.dev";
  private NativeUpdater updater;private volatile boolean immersive=true;private WebView web; private final Handler ui=new Handler(Looper.getMainLooper());
- private final Set<Integer> keys=new HashSet<>();private final TreeMap<Integer,Float> axes=new TreeMap<>();
+ private final Set<Integer> keys=new HashSet<>();
  private final Map<String,String> allowed=new HashMap<>();private InputDevice device;private long sequence=0;
  private boolean focused=false,loaded=false;private android.webkit.ValueCallback<Uri[]> chooser;
  private String pendingExport;private final Runnable heartbeat=new Runnable(){public void run(){emit();ui.postDelayed(this,200);}};
@@ -45,12 +45,15 @@ public class MainActivity extends Activity implements InputManager.InputDeviceLi
  }
  private boolean controller(InputDevice d,int source){return d!=null&&((source&InputDevice.SOURCE_GAMEPAD)==InputDevice.SOURCE_GAMEPAD||(source&InputDevice.SOURCE_JOYSTICK)==InputDevice.SOURCE_JOYSTICK||(d.getSources()&InputDevice.SOURCE_GAMEPAD)==InputDevice.SOURCE_GAMEPAD||(d.getSources()&InputDevice.SOURCE_JOYSTICK)==InputDevice.SOURCE_JOYSTICK);}
  @Override public boolean dispatchKeyEvent(KeyEvent e){InputDevice d=e.getDevice();int k=e.getKeyCode();
-  if(controller(d,e.getSource())&&((k>=96&&k<=110)||(k>=19&&k<=23))){select(d);if(e.getAction()==KeyEvent.ACTION_UP)keys.remove(k);else if(e.getAction()==KeyEvent.ACTION_DOWN)keys.add(k);emit();if(k==104||k==105)return true;}
+  if(controller(d,e.getSource())&&((k>=96&&k<=110)||(k>=19&&k<=23))){boolean changed=select(d);if(e.getAction()==KeyEvent.ACTION_UP)changed=keys.remove(k)||changed;else if(e.getAction()==KeyEvent.ACTION_DOWN)changed=keys.add(k)||changed;if(changed)emit();if(k==104||k==105)return true;}
   return super.dispatchKeyEvent(e);
  }
- @Override public boolean dispatchGenericMotionEvent(MotionEvent e){InputDevice d=e.getDevice();if(controller(d,e.getSource())){select(d);axes.clear();for(InputDevice.MotionRange range:d.getMotionRanges()){int axis=range.getAxis();float value=e.getAxisValue(axis);if(axis<=63&&Float.isFinite(value)&&Math.abs(value)<=2)axes.put(axis,value);}emit();}return super.dispatchGenericMotionEvent(e);}
- private void select(InputDevice d){if(device==null||device.getId()!=d.getId()){keys.clear();axes.clear();device=d;}}
- private JSONObject snapshot(){JSONObject s=new JSONObject();try{s.put("schema",1);s.put("sequence",++sequence);s.put("deviceId",device==null?-1:device.getId());s.put("name",device==null?"":device.getName());s.put("connected",device!=null&&InputDevice.getDevice(device.getId())!=null);s.put("focused",focused);s.put("keys",new JSONArray(new TreeSet<>(keys)));JSONObject a=new JSONObject();for(var entry:axes.entrySet())a.put(String.valueOf(entry.getKey()),entry.getValue());s.put("axes",a);}catch(Exception ignored){}return s;}
+ // Analog motion already reaches WebView's Gamepad API through super.
+ // Native fallback uses key trigger edges only; do not serialize and inject
+ // every high-frequency joystick sample into the renderer.
+ @Override public boolean dispatchGenericMotionEvent(MotionEvent e){InputDevice d=e.getDevice();if(controller(d,e.getSource())&&select(d))emit();return super.dispatchGenericMotionEvent(e);}
+ private boolean select(InputDevice d){if(device==null||device.getId()!=d.getId()){keys.clear();device=d;return true;}return false;}
+ private JSONObject snapshot(){JSONObject s=new JSONObject();try{s.put("schema",1);s.put("sequence",++sequence);s.put("deviceId",device==null?-1:device.getId());s.put("name",device==null?"":device.getName());s.put("connected",device!=null&&InputDevice.getDevice(device.getId())!=null);s.put("focused",focused);s.put("keys",new JSONArray(new TreeSet<>(keys)));s.put("axes",new JSONObject());}catch(Exception ignored){}return s;}
  private void emit(){if(loaded&&web!=null){String json=snapshot().toString();web.evaluateJavascript("window.BBTKNativePad&&window.BBTKNativePad.receive("+json+")",null);}}
  // Native fullscreen only; preserve explicit exit until next Activity launch.
  private void applyFullscreen(){
@@ -59,10 +62,10 @@ public class MainActivity extends Activity implements InputManager.InputDeviceLi
   else{int layout=View.SYSTEM_UI_FLAG_LAYOUT_STABLE|View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN|View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION;decor.setSystemUiVisibility(layout|(immersive?View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY|View.SYSTEM_UI_FLAG_FULLSCREEN|View.SYSTEM_UI_FLAG_HIDE_NAVIGATION:0));}
   decor.requestApplyInsets();
  }
- @Override public void onWindowFocusChanged(boolean hasFocus){super.onWindowFocusChanged(hasFocus);focused=hasFocus;if(hasFocus)applyFullscreen();if(!hasFocus){keys.clear();axes.clear();}emit();}
- @Override protected void onPause(){focused=false;keys.clear();axes.clear();emit();super.onPause();if(web!=null)web.onPause();}
+ @Override public void onWindowFocusChanged(boolean hasFocus){super.onWindowFocusChanged(hasFocus);focused=hasFocus;if(hasFocus)applyFullscreen();if(!hasFocus){keys.clear();}emit();}
+ @Override protected void onPause(){focused=false;keys.clear();emit();super.onPause();if(web!=null)web.onPause();}
  @Override protected void onResume(){super.onResume();applyFullscreen();if(web!=null)web.onResume();}
- @Override public void onInputDeviceRemoved(int id){if(device!=null&&device.getId()==id){keys.clear();axes.clear();device=null;emit();}}
+ @Override public void onInputDeviceRemoved(int id){if(device!=null&&device.getId()==id){keys.clear();device=null;emit();}}
  @Override public void onInputDeviceAdded(int id){} @Override public void onInputDeviceChanged(int id){onInputDeviceRemoved(id);}
  @Override protected void onDestroy(){if(updater!=null)updater.close();ui.removeCallbacks(heartbeat);((InputManager)getSystemService(INPUT_SERVICE)).unregisterInputDeviceListener(this);if(web!=null){web.removeJavascriptInterface("BBTKNativeHost");web.destroy();}super.onDestroy();}
  @Override protected void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);if(request==41&&chooser!=null){chooser.onReceiveValue(null);chooser=null;if(result==RESULT_OK&&data!=null&&data.getData()!=null&&"content".equals(data.getData().getScheme()))try(InputStream in=getContentResolver().openInputStream(data.getData());ByteArrayOutputStream out=new ByteArrayOutputStream()){byte[] b=new byte[8192];int n;while((n=in.read(b))!=-1){out.write(b,0,n);if(out.size()>4000000)throw new IOException("Save too large");}String text=new String(out.toByteArray(),StandardCharsets.UTF_8);new JSONObject(text);web.evaluateJavascript("window.BBTKNativeImportSave&&window.BBTKNativeImportSave("+JSONObject.quote(text)+")",null);}catch(Exception e){new AlertDialog.Builder(this).setMessage("Không đọc được JSON đã chọn. Bản lưu hiện tại vẫn được giữ.").setPositiveButton("Đóng",null).show();}}if(request==42){String text=pendingExport;pendingExport=null;if(result==RESULT_OK&&data!=null&&text!=null)try(OutputStream out=getContentResolver().openOutputStream(data.getData())){out.write(text.getBytes(StandardCharsets.UTF_8));}catch(Exception e){new AlertDialog.Builder(this).setMessage("Không xuất được save. Bản lưu trong ứng dụng vẫn còn.").setPositiveButton("Đóng",null).show();}}}

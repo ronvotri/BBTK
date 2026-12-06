@@ -1,14 +1,21 @@
 /* Menu navigation never synthesizes a double click or a held transaction.
  * Cards select; confirmation remains an explicit, separate button press. */
 function padMenuKey(el){
- if(!el)return null;if(el.id)return '#'+el.id;
- const parent=el.parentElement?.id;if(!parent)return null;
- for(const key of ['item','member','party','box','category','filter','bagFilter','dexid','tab','controlTab','controlCategory','padBinding','binding'])if(el.dataset[key]!==undefined)return '#'+parent+' [data-'+key.replace(/[A-Z]/g,c=>'-'+c.toLowerCase())+'="'+el.dataset[key]+'"]';
- return null;
+ if(!el)return null;if(el.id)return '#'+CSS.escape(el.id);
+ const anchor=el.parentElement?.closest('[id]');if(!anchor)return null;
+ for(const name of ['data-item','data-member','data-party','data-box','data-category','data-filter','data-bag-filter','data-dexid','data-tab','data-control-tab','data-control-category','data-pad-binding','data-pad-capture','data-pad-button','data-binding','data-direction','data-quick-member']){
+  if(el.hasAttribute(name))return '#'+CSS.escape(anchor.id)+' ['+name+'="'+CSS.escape(el.getAttribute(name))+'"]';
+ }
+ // Rows without IDs (including quest summaries) can be rebuilt on refresh.
+ const parts=[];for(let n=el;n&&n!==anchor;n=n.parentElement)parts.unshift(n.tagName.toLowerCase()+':nth-child('+(Array.prototype.indexOf.call(n.parentElement.children,n)+1)+')');
+ return '#'+CSS.escape(anchor.id)+' > '+parts.join(' > ');
 }
 function padMenuFocus(el){
- document.querySelectorAll('.padMenuFocus').forEach(n=>n.classList.remove('padMenuFocus'));
- if(!el)return;el.classList.add('padMenuFocus');el.focus({preventScroll:true});el.scrollIntoView({block:'nearest',inline:'nearest'});padState.menuKey=padMenuKey(el);padState.menuPointer=false;padCursor.hidden=true;
+ if(!padIsFocusable(el))return false;
+ if(padState.menuFocused!==el){padState.menuFocused?.classList.remove('padMenuFocus');padState.menuFocused=el;el.classList.add('padMenuFocus');}
+ if(el.tabIndex<0)el.tabIndex=0;
+ el.focus({preventScroll:true});el.scrollIntoView({block:'nearest',inline:'nearest'});
+ padState.menuKey=padMenuKey(el);padState.menuPointer=false;padCursor.hidden=true;return true;
 }
 function padMenuDefault(scope){
  if(scope.id==='sidePanel')return scope.querySelector('#menuTabs [aria-pressed=true]')||padButtons(scope)[0];
@@ -17,7 +24,7 @@ function padMenuDefault(scope){
 }
 function padMenuActivate(el){
  if(!el||el.disabled)return;const key=padMenuKey(el);el.click();
- if(key){const next=document.querySelector(key);if(next&&!next.disabled&&next.getClientRects().length)padMenuFocus(next);}
+ if(key){const next=document.querySelector(key);if(padIsFocusable(next))padMenuFocus(next);}
 }
 function padMenuCycle(nodes,delta){
  const list=[...nodes].filter(el=>!el.disabled&&!el.closest('[hidden]')&&el.getClientRects().length);if(!list.length)return;
@@ -43,23 +50,21 @@ function padMenuShoulder(scope,direction,trigger){
  const tabs=scope.querySelectorAll('[role=tab],[data-bag-filter],.dexTabs button');if(tabs.length){padMenuCycle(tabs,direction);return true;}return false;
 }
 function padMenuConfirm(scope){
- const el=padButtons(scope).includes(document.activeElement)?document.activeElement:padMenuDefault(scope);if(!el)return;
+ const el=padIsFocusable(document.activeElement,scope)?document.activeElement:padMenuDefault(scope);if(!el)return;
  if(el.matches('#shopGrid .shopItem')){padMenuActivate(el);padMenuFocus($('shopQuantity')||$('shopPokemonConfirm')||padMenuDefault(scope));return;}
  if(el.matches('#dexList button')){padMenuActivate(el);padMenuFocus($('dexDetail').querySelector('button'));return;}
  if(el.matches('#bagGrid .bagItem')){padMenuActivate(el);padMenuFocus(padButtons($('bagDetail'))[0]||document.querySelector('#bagGrid .selected'));return;}
  if(el.matches('#depotGrid button,#depotVaultGrid button')){padMenuActivate(el);padMenuFocus($('depotQuantity'));return;}
  if(el.matches('#pcParty .pcMember,#pcGrid .pcMember')){padMenuActivate(el);padMenuFocus($(el.dataset.party!==undefined?'pcDeposit':'pcWithdraw'));return;}
  if(el.type==='number'&&['shopDialog','depotDialog'].includes(scope.id)){padMenuFocus($(scope.id==='shopDialog'?'shopConfirm':'depotConfirm'));return;}
- if(el.tagName==='SELECT'){
-  const opts=[...el.options].filter(o=>!o.disabled),i=opts.indexOf(el.selectedOptions[0]);if(opts.length){el.value=opts[(i+1)%opts.length].value;el.dispatchEvent(new Event('change',{bubbles:true}));}return;
- }
+ if(el.tagName==='SELECT'){padChangeValue(el,1);return;}
  padMenuActivate(el);
 }
 function padNavigateModal(scope,dialog,down,edge,ax,ay,b,now){
  if(!scope)return;
  if(padState.menuScope!==scope){padState.menuScope=scope;padState.menuKey=null;padMenuFocus(padMenuDefault(scope));}
  const shop=scope.id==='shopDialog';
- if(!padButtons(scope).includes(document.activeElement))padMenuFocus((padState.menuKey&&scope.querySelector(padState.menuKey))||padMenuDefault(scope));
+ if(!padState.menuPointer&&!padIsFocusable(document.activeElement,scope)){const saved=padState.menuKey&&scope.querySelector(padState.menuKey);padMenuFocus(padIsFocusable(saved,scope)?saved:padMenuDefault(scope));}
  if(edge(b.back)||edge(b.menu)){
   if(shop&&$('shopPokemonCancel')&&!$('shopPokemonCancel').hidden){padMenuActivate($('shopPokemonCancel'));padMenuFocus($('shopPokemonConfirm'));}
   else if(scope.id==='dex'&&dexShowDetail){dexShowDetail=false;syncDexLayout();padMenuFocus(scope.querySelector('#dexList [aria-pressed=true]'));}
@@ -77,5 +82,5 @@ function padNavigateModal(scope,dialog,down,edge,ax,ay,b,now){
  padState.menuRepeat={key,next:now+(repeat?.key===key?140:360)};
  const current=document.activeElement;
  if(current?.type==='number'&&dx){const min=Number(current.min||0),max=current.max?Number(current.max):999999;current.value=Math.max(min,Math.min(max,Number(current.value||min)+dx*Number(current.step||1)));current.dispatchEvent(new Event('input',{bubbles:true}));current.dispatchEvent(new Event('change',{bubbles:true}));padMenuFocus(current);return;}
- padMenuDirection(scope,dx,dy);padMenuFocus(document.activeElement);
+ padMenuDirection(scope,dx,dy);
 }
