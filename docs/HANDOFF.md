@@ -1,4 +1,7 @@
 
+## Build10 CI scope correction
+Run 47698015960: Android and Windows jobs SUCCESS (including actual released Fast upgrade). Browser passed active-only quest/marker tests, clan rank flow, full-quality pixel equivalence, handheld and editor tests. Gym browser test failed only because its unscoped `details[data-quest="gym"]` selector matched both the independent HUD tracker and the real journal row. Scope to #questList and assert both distinct elements exist exactly once; preserve real pin, reward, reload and save assertions. No production gameplay code change. Exact approved gate refreshed for correction. Feed stays Build9 until complete QA. Physical RP Mini remains unverified.
+
 ## CI correction — Build 10
 Run 47697617114: full logic/native unit tests passed; browser/mobile and original Eltie quest passed, Eltie actual upstairs placement (1022,1025,6) reachable by 9-step route. The new Android comment accidentally swallowed the closing brace of dispatchKeyEvent, causing javac failure. Moved brace before comment, preserving pass-through behavior. Quest browser regression opened a details row before the asynchronous toggle callback filled its contents; initialize all visible journal rows even while collapsed and verify both initialized text and visible expanded content. These are source fixes, not skipped tests. Windows real previous-release upgrade QA still unverified at this checkpoint. Exact approval gate moved to this correction. Feed remains Build 9 until all new jobs pass. Physical RP Mini FPS and triggers still unverified.
 
