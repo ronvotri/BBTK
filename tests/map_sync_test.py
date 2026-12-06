@@ -156,10 +156,14 @@ class MapSyncInventoryTests(unittest.TestCase):
     def test_normalization_revision_cannot_fake_game_changes(self):
         a, _ = self.snapshot('a')
         b, _ = self.snapshot('b')
-        with sqlite3.connect(a) as db:
+        db = sqlite3.connect(a)
+        try:
             metadata = json.loads(db.execute('SELECT payload FROM manifest').fetchone()[0])
             metadata['normalization'] = 1
             db.execute('UPDATE manifest SET payload=?', (json.dumps(metadata),))
+            db.commit()
+        finally:
+            db.close()
         with self.assertRaisesRegex(ValueError, 'rebuild both inventories'):
             diff(a, b)
 
