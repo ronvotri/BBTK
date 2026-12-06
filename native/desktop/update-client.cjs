@@ -3,9 +3,11 @@ const {ipcMain,app}=require('electron'),fs=require('node:fs'),path=require('node
 const {manager,hashFile,atomic}=require('./update-protocol.cjs');
 const {resolveFastInstallation,makeFastPlan}=require('./update-fast.cjs');
 function install(window,cfg){
- const portable=process.platform==='win32'&&app.isPackaged&&!!process.env.PORTABLE_EXECUTABLE_FILE;
- const detected=!portable&&process.platform==='win32'&&app.isPackaged?resolveFastInstallation(process.execPath,cfg.build):null;
- const fast=detected?.commit===cfg.commit?detected:null;
+ const packagedWindows=process.platform==='win32'&&app.isPackaged;
+ // A valid marked Fast installation takes priority over any inherited portable environment.
+ const detected=packagedWindows?resolveFastInstallation(app.getPath('exe'),cfg.build):null;
+ const fast=detected&&detected.commit===cfg.commit?detected:null;
+ const portable=packagedWindows&&!fast&&!!process.env.PORTABLE_EXECUTABLE_FILE;
  const folder=path.join(app.getPath('userData'),fast?'native-updates-fast':'native-updates'),updates=manager({...cfg,updatesEnabled:cfg.updatesEnabled&&(portable||!!fast)},folder,{kind:fast?'windowsFast':'windows'});
  const trusted=event=>event.sender===window.webContents&&event.senderFrame===window.webContents.mainFrame&&new URL(event.senderFrame.url).origin===cfg.origin;
  const ready=updates.init();

@@ -48,7 +48,7 @@ test('Fast Start rejects tampering, traversal and keeps current version; explici
  assert.equal(fs.readFileSync(path.join(root,'app-1','BBTK.exe'),'utf8'),'old exe');
  assert.equal(fs.existsSync(path.join(root,result.folder,'BBTK.exe')),true);
  assert.equal(fs.readFileSync(path.join(root,'previous.txt'),'utf8').trim(),'app-1');
- fs.copyFileSync('native/desktop/start-fast.ps1',path.join(root,'start-fast.ps1'));ps(['-File',path.join(root,'start-fast.ps1')]);
+ fs.copyFileSync('test-results/native-fast-root/BBTK.exe',path.join(root,'BBTK.exe'));const started=require('node:child_process').spawnSync(path.join(root,'BBTK.exe'),[],{windowsHide:true,stdio:'pipe',timeout:30000});assert.equal(started.status,0,'GUI launcher follows current pointer');
 });
 
 
@@ -72,8 +72,9 @@ test('Actual signed Fast archive installs into a new folder and launches with Po
  const inventory=(d,base=d)=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?inventory(path.join(d,e.name),base):[path.relative(base,path.join(d,e.name))]).sort();
  const names=inventory(source);assert.deepEqual(inventory(path.dirname(newExe)),names);for(const n of names)assert.equal(await shaFile(path.join(path.dirname(newExe),n)),await shaFile(path.join(source,n)),'Fast installed bytes mismatch '+n);
  const smoke=path.resolve('test-results/native-fast-smoke.json'),data=path.resolve('test-results/native-desktop-profile');
- const {spawn}=require('node:child_process'),child=spawn(newExe,[],{windowsHide:true,stdio:'ignore',cwd:path.dirname(newExe),env:{...process.env,PORTABLE_EXECUTABLE_FILE:'',BBTK_NATIVE_QA_REPORT:smoke,BBTK_NATIVE_QA_DATA:data,BBTK_NATIVE_QA_EXPECT_COINS:'43210'}});
- const timer=setTimeout(()=>child.kill(),120000);let code;try{code=await new Promise((resolve,reject)=>{child.once('error',reject);child.once('exit',resolve);});}finally{clearTimeout(timer);}assert.equal(code,0,'Installed Fast executable startup');const s=parse(smoke);assert(s.ok&&s.packaged&&s.reloadCoins===43210&&s.updateKind==='windowsFast');
- fs.writeFileSync('test-results/native-fast-validation.json',JSON.stringify({build,commit,actualArchive:true,signedFixture:true,verifiedInstalledFiles:names.length,previousRetained:true,portableSharedSave:true,fastUpdaterKind:s.updateKind,smoke:s},null,2));
+ const launcher=path.join(root,'BBTK.exe');fs.copyFileSync('test-results/native-fast-root/BBTK.exe',launcher);assert(fs.statSync(launcher).size<1024*1024);assert(!fs.existsSync(path.join(root,'START-BBTK.cmd')));
+ const {spawn}=require('node:child_process'),child=spawn(launcher,[],{windowsHide:true,stdio:'ignore',cwd:root,env:{...process.env,PORTABLE_EXECUTABLE_FILE:'',BBTK_NATIVE_QA_REPORT:smoke,BBTK_NATIVE_QA_DATA:data,BBTK_NATIVE_QA_EXPECT_COINS:'43210'}});
+ const timer=setTimeout(()=>child.kill(),120000);let code;try{code=await new Promise((resolve,reject)=>{child.once('error',reject);child.once('exit',resolve);});}finally{clearTimeout(timer);}assert.equal(code,0,'Installed Fast executable startup');const s=parse(smoke);assert(s.ok&&s.packaged&&s.reloadCoins===43210&&s.updateKind==='windowsFast'&&s.packageIdentity?.build===build&&s.packageIdentity?.commit===commit,'Actual launcher smoke: '+JSON.stringify(s));
+ fs.writeFileSync('test-results/native-fast-validation.json',JSON.stringify({build,commit,actualArchive:true,rootExeLauncher:true,signedFixture:true,verifiedInstalledFiles:names.length,previousRetained:true,portableSharedSave:true,fastUpdaterKind:s.updateKind,smoke:s},null,2));
  console.log('PASS real Fast archive signed-download fixture, safe extraction, old folder retained, identical installed bytes, actual unpacked Electron startup and portable save retained');
 });

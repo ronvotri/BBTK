@@ -12,16 +12,22 @@ plain(source);for(const rel of ['BBTK.exe','resources/app.asar','resources.pak',
 fs.mkdirSync(root,{recursive:true});fs.cpSync(source,app,{recursive:true,errorOnExist:true,force:false});
 fs.writeFileSync(path.join(app,'BBTK-FAST-APP.json'),JSON.stringify({format:'BBTK-FAST-1',build,commit})+'\n');
 fs.writeFileSync(path.join(root,'BBTK-FAST.txt'),'BBTK-FAST-1\n');fs.writeFileSync(path.join(root,'current.txt'),name+'\n');
-for(const n of ['START-BBTK.cmd','start-fast.ps1'])fs.copyFileSync(path.join('native/desktop',n),path.join(root,n));
+// Windows ships .NET Framework 4.x; compile a tiny native GUI-entry PE with the existing icon.
+const csc=path.join(process.env.WINDIR,'Microsoft.NET','Framework64','v4.0.30319','csc.exe'),launcher=path.join(root,'BBTK.exe');
+assert(fs.existsSync(csc),'Windows .NET Framework compiler missing');
+execFileSync(csc,['/nologo','/target:winexe','/optimize+','/platform:anycpu','/reference:System.Web.Extensions.dll','/reference:System.Windows.Forms.dll','/win32icon:'+path.resolve('native/desktop/build/icon.ico'),'/out:'+launcher,path.resolve('native/desktop/FastLauncher.cs')],{stdio:'inherit',timeout:60000});
+assert(fs.statSync(launcher).size<1024*1024,'Launcher must not contain the packaged game');
 fs.writeFileSync(path.join(root,'README-FAST-START.txt'),[
  'BUU BOI THAN KY - WINDOWS FAST START',
- 'Giai nen toan bo ZIP vao thu muc rieng co quyen ghi. Mo START-BBTK.cmd.',
+ 'Giai nen toan bo ZIP vao thu muc rieng co quyen ghi. Mo BBTK.exe o thu muc ngoai.',
+ 'BBTK.exe o thu muc ngoai la launcher nho, mo thang game da giai nen, khong chay CMD.',
  'Khong tach rieng EXE khoi thu muc. Launcher luon mo phien ban trong current.txt.',
  'Update tu tai ZIP co chu ky, Luu va cai ban moi se giai nen mot lan sang thu muc moi.',
  'Save dung chung voi Portable tai %APPDATA%\\BBTK-Offline. Khong xoa AppData.',
  'Ban cu duoc giu lai. Neu can khoi phuc: dong game, copy previous.txt thanh current.txt.',
  'Build '+build+' | Commit '+commit].join('\r\n')+'\r\n');
 execFileSync('powershell.exe',['-NoProfile','-NonInteractive','-Command','Add-Type -AssemblyName System.IO.Compression.FileSystem; [IO.Compression.ZipFile]::CreateFromDirectory($env:FAST_ROOT,$env:FAST_ZIP,[IO.Compression.CompressionLevel]::Optimal,$false)'],{env:{...process.env,FAST_ROOT:root,FAST_ZIP:zip},stdio:'inherit',timeout:360000});
+assert(!fs.existsSync(path.join(root,'START-BBTK.cmd'))&&!fs.existsSync(path.join(root,'start-fast.ps1')));
 const bytes=fs.statSync(zip).size;assert(bytes>1000000&&bytes<=500000000);const sha256=crypto.createHash('sha256').update(fs.readFileSync(zip)).digest('hex');
 fs.writeFileSync('test-results/native-fast-package.json',JSON.stringify({format:'fast-start-v1',name:path.basename(zip),build,commit,bytes,sha256},null,2));
 console.log('BBTK_FAST_PACKAGE='+JSON.stringify({build,commit,bytes,sha256}));

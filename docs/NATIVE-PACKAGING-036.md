@@ -1,3 +1,8 @@
+
+## EXE launcher correction — 2026-12-07
+
+Owner explicitly requests double-click BBTK.exe, not CMD. Root BBTK.exe is now a small compiled Windows GUI launcher with the existing BBTK ICO; it reads the version pointer and launches the already-unpacked app-N/BBTK.exe directly. No extraction, CMD or PowerShell startup. It uses Windows .NET Framework 4.x, releases the update lock before waiting for the game, and preserves the immutable root launcher when updating app-N. Removed CMD/PS1 launchers from the distribution; PowerShell remains only for verified ZIP installation. Windows packaging now explicitly prepares the current commit's native files, prioritizes verified Fast installation identity, tests launching through the root EXE and reports actual runtime build/commit/update kind. Old CI 47684931691: verify PASS, Windows safe-extraction fixture PASS but real package updateKind assertion FAIL; Android Maven HTTP429 blocked compilation. Added bounded rate-limit-only retry, not a lint/QA bypass. Exact cause of Windows runtime mismatch not yet independently confirmed; new QA emits detailed identity. No build9 publication yet. Same signer, save, game version and map branch. New CI required before release.
+
 # Windows Fast Start / Build 9 — 2026-12-07
 
 Owner requests full-quality handheld performance and Windows Fast Start equivalent to Pokémon Chuyển Sinh, not a self-extracting single EXE. Source reference: votrivalley/PKMSVV tag pkmsvv-beta-3000006-f77beab9654c, docs/LAN_FAST_START_WINDOWS.md, scripts/package-fast-start.cjs and desktop fast-update/start-fast helpers. Adapted to BBTK exact native layout, signed feed, and AppData BBTK-Offline. No LAN code or private data imported.

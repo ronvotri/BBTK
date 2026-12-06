@@ -53,6 +53,7 @@ jobs:
       - run: npm run build
       - run: npm run test:native
       - run: node tests/native-update-helper.cjs
+      - run: node tools/prepare-native-packages.cjs windows
       - run: npm ci --prefix native/desktop
       - shell: pwsh
         run: |
@@ -103,7 +104,16 @@ jobs:
       - run: npm run build
       - run: node tools/prepare-native-packages.cjs android
       - run: node tools/configure-native-signing.cjs
-      - run: gradle -p native/android --no-daemon assembleRelease lintRelease
+      - name: Assemble signed APK and lint (retry only dependency rate limits)
+        shell: bash
+        run: |
+          set -o pipefail
+          for attempt in 1 2 3; do
+            if gradle -p native/android --no-daemon assembleRelease lintRelease 2>&1 | tee /tmp/bbtk-gradle.log; then exit 0; fi
+            if ! grep -qE '429|Too Many Requests' /tmp/bbtk-gradle.log || [ "$attempt" = 3 ]; then exit 1; fi
+            sleep $((attempt * 30))
+          done
+          exit 1
       - run: node tools/verify-native-apk.cjs
       - run: node tools/native-update-fixtures.cjs
       - run: gradle -p native/android --no-daemon assembleReleaseAndroidTest
@@ -175,7 +185,7 @@ jobs:
       - name: Publish approved native feed
         if: >-
           (github.event_name == 'workflow_dispatch' && inputs.publish && startsWith(github.ref, 'refs/heads/integration/cloud-gameplay-036-')) ||
-          (github.event_name == 'push' && github.ref == 'refs/heads/integration/cloud-gameplay-036-build9-fast-20261207' && github.event.before == 'dc15aa24b7867899a4d12c8b91d15af2ab6a976d' && github.event.head_commit.message == 'release native build 9 fast start approved after QA')
+          (github.event_name == 'push' && github.ref == 'refs/heads/integration/cloud-gameplay-036-build9-fast-20261207' && github.event.before == 'd38c8cb8316f18e37615d76fe8aa9e50c6fbce4d' && github.event.head_commit.message == 'fix fast start exe launcher and retry native build 9')
         run: node tools/publish-native-candidate.cjs test-results/native-candidates --publish
         env:
           GITHUB_TOKEN: ${{ github.token }}

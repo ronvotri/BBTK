@@ -75,7 +75,7 @@ try {
   $total+=$entry.Length;if($total -gt 1610612736){throw 'Expanded ZIP exceeds limit'}
   if($parts.Length -eq 1){
    if($parts[0] -ceq $archiveRoot -and $isDir){continue}
-   if($isDir -or $parts[0] -cnotin @('BBTK-FAST.txt','current.txt','START-BBTK.cmd','start-fast.ps1','README-FAST-START.txt')){throw 'Unexpected ZIP root entry'}
+   if($isDir -or $parts[0] -cnotin @('BBTK-FAST.txt','current.txt','BBTK.exe','README-FAST-START.txt')){throw 'Unexpected ZIP root entry'}
    continue
   }
   if($parts[0] -cne $archiveRoot){throw 'Unexpected ZIP app directory'}
