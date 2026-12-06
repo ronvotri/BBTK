@@ -10,15 +10,21 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  ctx.setTransform=(...args)=>{calls++;return original(...args);};
  try{
   const sample=()=>{calls=0;draw();return{calls,pixels:ctx.getImageData(0,0,width,height).data.slice()};};
-  withPixelArtBatch=run=>run();const before=sample();withPixelArtBatch=batch;const after=sample();
-  let different=0;for(let i=0;i<before.pixels.length;i++)if(before.pixels[i]!==after.pixels[i])different++;
-  if(different)throw Error('Ground batching changed visible pixels: '+different);
-  if(after.calls>=before.calls)throw Error('Ground batching failed to reduce Canvas state changes: '+before.calls+' → '+after.calls);
-  if(!lightingEnabled)throw Error('Performance regression must run with lighting enabled');
+  if(!lightingEnabled)throw Error('Performance regression must start with lighting enabled');
+  const cases=[];
+  for(const enabled of [true,false]){
+   lightingEnabled=enabled;withPixelArtBatch=batch;draw();draw();
+   withPixelArtBatch=run=>run();const before=sample();withPixelArtBatch=batch;const after=sample();
+   let different=0;for(let i=0;i<before.pixels.length;i++)if(before.pixels[i]!==after.pixels[i])different++;
+   if(different)throw Error('Artwork batching changed visible pixels (lighting '+enabled+'): '+different);
+   if(after.calls>=before.calls)throw Error('Artwork batching failed to reduce Canvas state changes: '+before.calls+' → '+after.calls);
+   cases.push({lighting:enabled,beforeTransforms:before.calls,afterTransforms:after.calls,visiblePixelsIdentical:true});
+  }
+  lightingEnabled=true;draw();
   const nodes=['target','activeSummary','passiveSummary'];renderUI();const first=nodes.map(id=>$(id).firstChild);renderUI();
   if(!nodes.every((id,i)=>$(id).firstChild===first[i]))throw Error('Unchanged HUD markup replaced');
   const stats=gameplayPerformanceSnapshot();if(stats.samples>180||stats.lighting!==true)throw Error('Invalid bounded performance snapshot');
-  return{beforeTransforms:before.calls,afterTransforms:after.calls,visiblePixelsIdentical:true,lightingEnabled:true,unchangedHudNodesRetained:true,sampleCapacity:180,physicalHardware:false};
- }finally{withPixelArtBatch=batch;ctx.setTransform=original;}
+  return{cases,visiblePixelsIdentical:true,lightingEnabled:true,unchangedHudNodesRetained:true,sampleCapacity:180,physicalHardware:false};
+ }finally{lightingEnabled=true;withPixelArtBatch=batch;ctx.setTransform=original;}
 });
  assert.deepEqual(errors,[]);fs.writeFileSync('test-results/clinic-access-browser.json',JSON.stringify({clinic,access,perf,batching,errors},null,2));console.log('PASS actual upper clinic source Lua healing across blocked counter, decorative-assistant forwarding, all healer/buyer access predicates, floor/range guards and pixel-identical bounded-cache performance',JSON.stringify({clinic,access,perf,batching}));}finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
