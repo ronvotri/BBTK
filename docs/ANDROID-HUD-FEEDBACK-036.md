@@ -13,3 +13,7 @@ Validation: all changed JS files and test files parsed in isolation; browser/And
 ## Candidate build
 
 Internal candidate build8 (game remains0.1.35) is separate from live build7. Native CI now accepts pushes on the independent feedback branch, retains the permanent signer and tests install-over8→9. Publication remains explicit and is restricted to the integration branch. No public update feed changes or release assets on this candidate branch.
+
+## 2026-12-07 CI follow-up
+
+Build8 native workflow 47649823018: Windows and Android jobs PASS, including native Android instrumentation; verify job failed on the new held-RT pseudo-element assertion after preceding handheld layout and shortcut tests passed. Chromium blockifies absolutely positioned inline-flex pseudo-elements to computed display:flex. Reproduced isolated CSS behavior on Chromium: skills none → items flex (RT+A content and positive width/height) → skills none. The regression now accepts both computed flex forms while requiring all six labels, exact assigned content, positive pseudo-element geometry and visible parent width. Idle and release hiding checks remain. Production runtime is unchanged in this follow-up; full exact-head CI must pass before publication. No public feed or release assets updated.
