@@ -263,7 +263,7 @@ function recordGameplayFrame(interval,drawMs,active,inputMs=0,logicMs=0,uiMs=0){
 function gameplayPerformanceSnapshot(){
  const intervals=[],draws=[],inputs=[],logic=[],ui=[];for(let i=0;i<gameplayFrameCount;i++){const at=i*5;intervals.push(gameplayFrameSamples[at]);draws.push(gameplayFrameSamples[at+1]);inputs.push(gameplayFrameSamples[at+2]);logic.push(gameplayFrameSamples[at+3]);ui.push(gameplayFrameSamples[at+4]);}
  const p95=a=>a.length?Math.round(a.sort((x,y)=>x-y)[Math.ceil(a.length*.95)-1]*10)/10:null;
- return {samples:intervals.length,fps:intervals.length?Math.round(1000*intervals.length/intervals.reduce((a,b)=>a+b,0)):null,frameP95Ms:p95(intervals),drawSubmitP95Ms:p95(draws),inputP95Ms:p95(inputs),logicAndSaveP95Ms:p95(logic),uiRefreshP95Ms:p95(ui.filter(v=>v>0)),viewport:[innerWidth,innerHeight],canvas:[width,height],dpr:devicePixelRatio,zoom,lighting:typeof lightingEnabled==='boolean'?lightingEnabled:null,platform:window.BBTK_NATIVE_CONTAINER||'web',browser:navigator.userAgent};
+ return {samples:intervals.length,fps:intervals.length?Math.round(1000*intervals.length/intervals.reduce((a,b)=>a+b,0)):null,frameP95Ms:p95(intervals),drawSubmitP95Ms:p95(draws),inputP95Ms:p95(inputs),logicAndSaveP95Ms:p95(logic),uiRefreshP95Ms:p95(ui.filter(v=>v>0)),viewport:[innerWidth,innerHeight],canvas:[width,height],dpr:devicePixelRatio,zoom,lighting:typeof lightingEnabled==='boolean'?lightingEnabled:null,platform:window.BBTK_NATIVE_CONTAINER||'web',browser:navigator.userAgent,webView:(()=>{try{return window.BBTK_NATIVE_CONTAINER==='android'&&window.BBTKNativeHost?.rendererInfo?JSON.parse(BBTKNativeHost.rendererInfo()):null;}catch{return null;}})()};
 }
 function frame(now){
   const interval=last?now-last:0;

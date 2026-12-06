@@ -17,7 +17,7 @@ public class MainActivity extends Activity implements InputManager.InputDeviceLi
  private NativeUpdater updater;private volatile boolean immersive=true;private WebView web; private final Handler ui=new Handler(Looper.getMainLooper());
  private final Set<Integer> keys=new HashSet<>();
  private final Map<String,String> allowed=new HashMap<>();private InputDevice device;private long sequence=0;
- private boolean focused=false,loaded=false;private android.webkit.ValueCallback<Uri[]> chooser;
+ private volatile String rendererIdentity="{}";private boolean focused=false,loaded=false;private android.webkit.ValueCallback<Uri[]> chooser;
  private String pendingExport;private final Runnable heartbeat=new Runnable(){public void run(){emit();ui.postDelayed(this,200);}};
  @Override public void onCreate(Bundle state){super.onCreate(state);
   if(Build.VERSION.SDK_INT>=30)getWindow().setDecorFitsSystemWindows(false);
@@ -31,7 +31,7 @@ public class MainActivity extends Activity implements InputManager.InputDeviceLi
   web.setWebViewClient(new WebViewClient(){
    @Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){return resource(r.getUrl());}
    @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){Uri u=r.getUrl();return !owned(u)||!(u.getPath().equals("/")||u.getPath().equals("/index.html"));}
-   @Override public void onPageFinished(WebView v,String url){loaded=owned(Uri.parse(url));emit();}
+   @Override public void onPageFinished(WebView v,String url){loaded=owned(Uri.parse(url));try{android.content.pm.PackageInfo info=WebView.getCurrentWebViewPackage();JSONObject data=new JSONObject();data.put("package",info==null?"unknown":info.packageName);data.put("version",info==null?"unknown":info.versionName);data.put("hardwareAccelerated",v.isHardwareAccelerated());rendererIdentity=data.toString();}catch(Exception ignored){}emit();}
   });
   web.setWebChromeClient(new WebChromeClient(){@Override public boolean onShowFileChooser(WebView view,ValueCallback<Uri[]> callback,FileChooserParams params){if(chooser!=null)chooser.onReceiveValue(null);chooser=callback;Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.addCategory(Intent.CATEGORY_OPENABLE);i.setType("application/json");try{startActivityForResult(i,41);}catch(Exception e){chooser.onReceiveValue(null);chooser=null;}return true;}});
   ((InputManager)getSystemService(INPUT_SERVICE)).registerInputDeviceListener(this,ui);
@@ -71,6 +71,7 @@ public class MainActivity extends Activity implements InputManager.InputDeviceLi
  @Override protected void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);if(request==41&&chooser!=null){chooser.onReceiveValue(null);chooser=null;if(result==RESULT_OK&&data!=null&&data.getData()!=null&&"content".equals(data.getData().getScheme()))try(InputStream in=getContentResolver().openInputStream(data.getData());ByteArrayOutputStream out=new ByteArrayOutputStream()){byte[] b=new byte[8192];int n;while((n=in.read(b))!=-1){out.write(b,0,n);if(out.size()>4000000)throw new IOException("Save too large");}String text=new String(out.toByteArray(),StandardCharsets.UTF_8);new JSONObject(text);web.evaluateJavascript("window.BBTKNativeImportSave&&window.BBTKNativeImportSave("+JSONObject.quote(text)+")",null);}catch(Exception e){new AlertDialog.Builder(this).setMessage("Không đọc được JSON đã chọn. Bản lưu hiện tại vẫn được giữ.").setPositiveButton("Đóng",null).show();}}if(request==42){String text=pendingExport;pendingExport=null;if(result==RESULT_OK&&data!=null&&text!=null)try(OutputStream out=getContentResolver().openOutputStream(data.getData())){out.write(text.getBytes(StandardCharsets.UTF_8));}catch(Exception e){new AlertDialog.Builder(this).setMessage("Không xuất được save. Bản lưu trong ứng dụng vẫn còn.").setPositiveButton("Đóng",null).show();}}}
  private class HostBridge {
   @JavascriptInterface public String platform(){return "android";}
+  @JavascriptInterface public String rendererInfo(){return rendererIdentity;}
   @JavascriptInterface public String updateStatus(){return updater==null?"{}":updater.status();}
   @JavascriptInterface public void update(String command,String argument){if(command==null||argument==null||argument.length()>100||!Arrays.asList("check","download","auto","apply").contains(command))return;ui.post(()->{if(web==null||!owned(Uri.parse(web.getUrl())))return;if(command.equals("apply"))web.evaluateJavascript("typeof BBTKNativeUpdateSave==='function'&&BBTKNativeUpdateSave()",value->{if("true".equals(value))updater.command(command,argument);});else updater.command(command,argument);});}
   @JavascriptInterface public boolean isFullscreen(){return immersive;}

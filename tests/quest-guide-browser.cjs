@@ -55,7 +55,7 @@ const {pathToFileURL}=require('node:url');
    return result;
   });
   assert.equal(markers.eltieFloor,6);assert.deepEqual(markers.drawn,[0,3,7,10,15]);
-  await page.evaluate(()=>{world.quest.state='active';world.quest.startWins=world.wins||0;renderJourney();});
+  await page.evaluate(()=>{world.quest.state='active';world.quest.baselineWins=world.wins||0;renderJourney();});
   assert.match(await trackerLine.textContent(),/Khảo sát/);
   assert(await tracker.locator('.questProgress').isHidden());
   assert(await tracker.evaluate(panel=>panel.getBoundingClientRect().top===106&&getComputedStyle(panel).backgroundColor.includes('0.84')));
