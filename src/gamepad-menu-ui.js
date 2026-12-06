@@ -54,10 +54,7 @@ function padMenuConfirm(scope){
 function padNavigateModal(scope,dialog,down,edge,ax,ay,b,now){
  if(!scope)return;
  if(padState.menuScope!==scope){padState.menuScope=scope;padState.menuKey=null;padMenuFocus(padMenuDefault(scope));}
- if(!scope.querySelector('.padMenuHelp')){const help=document.createElement('p');help.className='padMenuHelp';scope.append(help);}
- const shop=scope.id==='shopDialog',storage=['pcDialog','depotDialog'].includes(scope.id),name=k=>padButtonName(b[k]);
- const helpText='Cần / D-pad: chọn · '+name('confirm')+': xác nhận · '+name('back')+': về'+(shop?'\n'+padButtonName(4)+'/'+padButtonName(5)+': '+(world.isPokemonBuyer(shopNpcId)?'đội / PC':'mua / bán')+' · '+padButtonName(6)+'/'+padButtonName(7)+': '+(world.isPokemonBuyer(shopNpcId)?'trang PC':'loại hàng'):storage?'\n'+padButtonName(4)+'/'+padButtonName(5)+': túi / kho · ←/→: số lượng':'');
- const help=scope.querySelector('.padMenuHelp');if(help.textContent!==helpText)help.textContent=helpText;
+ const shop=scope.id==='shopDialog';
  if(!padButtons(scope).includes(document.activeElement))padMenuFocus((padState.menuKey&&scope.querySelector(padState.menuKey))||padMenuDefault(scope));
  if(edge(b.back)||edge(b.menu)){
   if(shop&&$('shopPokemonCancel')&&!$('shopPokemonCancel').hidden){padMenuActivate($('shopPokemonCancel'));padMenuFocus($('shopPokemonConfirm'));}
