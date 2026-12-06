@@ -69,7 +69,7 @@
   const rows=objectives(w);if(!w.data.content||w._practice)return rows;
   const all=Object.keys(rules).map(n=>w.nativeGymInfo(n));if(!all.some(i=>i.npc))return rows;
   const count=all.filter(i=>i.done).length,active=w.gymBattle&&ruleFor(w.gymBattle.name),pending=all.find(i=>i.pending),target=pending||all.find(i=>!i.done&&i.npc);
-  const row={key:'gym',title:'Thử thách Hội quán',short:'Gym · '+count+'/'+all.length+' huy hiệu',status:count===all.length&&!pending?'done':active||pending||count?'active':'new'};
+  const row={key:'gym',title:'Thử thách Hội quán',short:'Gym · '+count+'/'+all.length+' huy hiệu',status:count===all.length&&!pending?'done':active||pending||count?'active':'new',givers:all.filter(i=>i.npc&&!i.done&&!i.pending).map(i=>i.npc)};
   if(active)row.text='Đang đấu '+active.name+' · đã vượt '+w.gymBattle.index+'/'+w.gymBattle.team.length+' Pokémon.';
   else if(pending){row.npc=pending.npc;row.text='Đã thắng '+pending.name+'. Trở lại nhận huy hiệu, '+pending.coins+' xu và '+pending.xp+' EXP huấn luyện viên.';}
   else if(target){row.npc=target.npc;row.text='Thách đấu '+target.name+' · phí '+target.fee+' xu. Đội hình: '+target.team.map(p=>(w.catalog[p.name]?.name||p.name)+' Lv.'+p.level).join(', ')+'.';}

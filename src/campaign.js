@@ -88,7 +88,7 @@
  }
  function objectives(world){
   const oak=world.npcs.find(n=>n.id==='oak'),oakState=world.quest.state,progress=world.questProgress();
-  const survey={key:'oak',title:'Chuyến khảo sát đầu tiên',status:oakState==='claimed'?'done':oakState==='active'?'active':'new'};
+  const survey={key:'oak',title:'Chuyến khảo sát đầu tiên',giver:oak,status:oakState==='claimed'?'done':oakState==='active'?'active':'new'};
   if(survey.status==='done')survey.text='Đã nhận thưởng từ Giáo sư Oak.';
   else if(oakState==='new'||progress.ready){
    survey.npc=oak;
@@ -103,10 +103,10 @@
   for(const chapter of chapters){
    const npc=world.npcs.find(n=>n.name===chapter.name);
    if(!npc)continue;
-   const stage=Math.floor(Number(world.storageValue(chapter.storage))||0);
+   const value=Number(world.storageValue(chapter.storage)),stage=Number.isFinite(value)?Math.floor(value):-1;
    const status=stage>=chapter.done?'done':stage>=(chapter.start??1)?'active':'new';
    const view=status==='done'?{title:chapter.title,text:'Đã hoàn thành nhiệm vụ.'}:objectiveFor(world,{...chapter,stage,npc});
-   rows.push({key:chapter.key,status,...view});
+   rows.push({key:chapter.key,status,giver:npc,...view});
   }
   return rows;
  }

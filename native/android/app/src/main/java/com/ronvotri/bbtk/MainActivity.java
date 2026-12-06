@@ -45,7 +45,7 @@ public class MainActivity extends Activity implements InputManager.InputDeviceLi
  }
  private boolean controller(InputDevice d,int source){return d!=null&&((source&InputDevice.SOURCE_GAMEPAD)==InputDevice.SOURCE_GAMEPAD||(source&InputDevice.SOURCE_JOYSTICK)==InputDevice.SOURCE_JOYSTICK||(d.getSources()&InputDevice.SOURCE_GAMEPAD)==InputDevice.SOURCE_GAMEPAD||(d.getSources()&InputDevice.SOURCE_JOYSTICK)==InputDevice.SOURCE_JOYSTICK);}
  @Override public boolean dispatchKeyEvent(KeyEvent e){InputDevice d=e.getDevice();int k=e.getKeyCode();
-  if(controller(d,e.getSource())&&((k>=96&&k<=110)||(k>=19&&k<=23))){boolean changed=select(d);if(e.getAction()==KeyEvent.ACTION_UP)changed=keys.remove(k)||changed;else if(e.getAction()==KeyEvent.ACTION_DOWN)changed=keys.add(k)||changed;if(changed)emit();if(k==104||k==105)return true;}
+  if(controller(d,e.getSource())&&(k==KeyEvent.KEYCODE_BUTTON_L2||k==KeyEvent.KEYCODE_BUTTON_R2)){boolean changed=select(d);if(e.getAction()==KeyEvent.ACTION_UP)changed=keys.remove(k)||changed;else if(e.getAction()==KeyEvent.ACTION_DOWN)changed=keys.add(k)||changed;if(changed)emit(); // Observe, never consume L2/R2; Chromium receives the original event.}
   return super.dispatchKeyEvent(e);
  }
  // Analog motion already reaches WebView's Gamepad API through super.

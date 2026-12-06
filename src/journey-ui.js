@@ -68,9 +68,10 @@ function renderQuestDetail(entry,stage){
   button.onclick=button.hidden?null:()=>guideQuest(stage);
 }
 function renderJourney(){
-  const quests=BBTKCampaign.objectives(world),survey=quests[0];
-  const pinned=quests.find(quest=>quest.key===world.storyState().trackedQuest&&quest.status!=='done');
-  const current=pinned||(survey.status!=='done'?survey:quests.find(quest=>quest.status==='active')||quests.find(quest=>quest.status==='new'));
+  const all=BBTKCampaign.objectives(world),quests=all.filter(quest=>quest.status==='active');
+  refreshQuestMarkers(all);
+  const pinned=quests.find(quest=>quest.key===world.storyState().trackedQuest);
+  const current=pinned||quests[0];
   const tracker=$('questTracker');
   if(tracker.dataset.quest!==current?.key){tracker.open=false;tracker.dataset.quest=current?.key||'';}
   tracker.hidden=!current;
@@ -80,6 +81,7 @@ function renderJourney(){
   }
   if(mobileMenuOpen&&currentPanel==='journey'){
     const list=$('questList'),keys=quests.map(quest=>quest.key).join(',');
+    $('questEmpty').hidden=quests.length>0;
     if(list.dataset.keys!==keys){
       list.dataset.keys=keys;
       list.replaceChildren(...quests.map(quest=>{
@@ -93,13 +95,13 @@ function renderJourney(){
     for(const [index,quest]of quests.entries()){
       const entry=list.children[index],summary=entry.querySelector('summary'),tracked=quest===current;
       entry.querySelector('.questEntryTitle').textContent=quest.title;
-      entry.querySelector('.questEntryStatus').textContent=tracked?'Đang theo dõi':{new:'Chưa nhận',active:'Đang làm',done:'Hoàn thành'}[quest.status];
+      entry.querySelector('.questEntryStatus').textContent=tracked?'Đang theo dõi':'Đang làm';
       if(tracked)summary.setAttribute('aria-current','true');
       else summary.removeAttribute('aria-current');
       if(entry.open){
         renderQuestDetail(entry,quest);
         const button=entry.querySelector('.questTrack');
-        button.hidden=quest.status==='done'||(tracked&&pinned!==quest);
+        button.hidden=tracked&&pinned!==quest;
         button.textContent=pinned===quest?'Theo dõi tự động':'Theo dõi nhiệm vụ này';
         button.onclick=()=>{
           const state=world.storyState();
@@ -123,10 +125,41 @@ function drawTownNpcs(depth,floor=world.player.z,muted=false){
       const nativeOutfitAction=world.npcOutfitAction(npc),look=nativeOutfitAction?.look||npc.look;
       const drawn=look&&drawNativeCreature(look,x,y,{...npc,dir,nativeOutfitAction},smooth.moving);if(!drawn&&image){ctx.drawImage(image,x+32-npc.w,y+32-npc.h,npc.w,npc.h);lightingActor(npc.look,x,y,npc);}
       if(muted)return;
-      if(typeof npcHasQuest==='function'&&npcHasQuest(npc)){ctx.font='bold 16px "Segoe UI"';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#34322a';ctx.strokeText('!',x+16,y-28);ctx.fillStyle='#f5d869';ctx.fillText('!',x+16,y-28);}
       ctx.font='9px "Segoe UI"';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#06101c';ctx.strokeText(npc.name,x+16,y-12);ctx.fillStyle='#a6dced';ctx.fillText(npc.name,x+16,y-12);
     }});
   }
 }
 $('closeNpc').onclick=closeNpc;$('npcDialog').addEventListener('cancel',e=>{e.preventDefault();closeNpc();});
 $('healNavigate').onclick=()=>navigateNpc('delia');$('shopNavigate').onclick=()=>navigateNpc('mark');
+
+// Only the known, registered quest givers, not every Lua script that
+// happens to write storage (shops/outfits also do that). Rebuild on the
+// normal UI refresh, never evaluate quest logic once per draw command.
+let questMarkersWorld=null,questMarkers=[];
+function refreshQuestMarkers(rows=BBTKCampaign.objectives(world)){
+ const givers=new Map();
+ for(const q of rows){
+  if(q.status!=='new'&&!q.givers)continue;
+  for(const npc of q.givers||[q.giver||q.npc])if(npc&&npc.id)givers.set(npc.id,npc);
+ }
+ // References follow real NPC movement without duplicating quest records.
+ questMarkersWorld=world;questMarkers=[...givers.values()];return questMarkers;
+}
+function availableQuestMarkers(){return questMarkersWorld===world?questMarkers:refreshQuestMarkers();}
+function drawQuestMarker(g,x,y,size=16){
+ g.font='bold '+size+'px "Segoe UI",sans-serif';g.textAlign='center';g.textBaseline='middle';
+ g.lineWidth=Math.max(2,size/5);g.strokeStyle='#292321';g.fillStyle='#ffe064';g.lineJoin='round';
+ g.strokeText('!',x,y);g.fillText('!',x,y);
+}
+// Overlay after the world and light composition, not in a floor's depth
+// list. Project the NPC's actual x/y onto the player's plane on other
+// floors; no off-screen labels, no false physical NPC hit targets.
+function visibleQuestMarkerPoints(){
+ const p=world.player,points=[];
+ for(const npc of availableQuestMarkers()){
+  if(Math.max(Math.abs(npc.x-p.x),Math.abs(npc.y-p.y))>32)continue;
+  const pos=motion.sample('npc:'+npc.id,npc,world.clock),[x,y]=screen(pos.x,pos.y,p.z),px=x+16,py=y-28;
+  if(px>=8&&py>=8&&px<=width/zoom-8&&py<=height/zoom-8)points.push({npc,x:px,y:py});
+ }return points;
+}
+function drawQuestMarkers(){const points=visibleQuestMarkerPoints();if(!points.length)return;ctx.save();for(const p of points)drawQuestMarker(ctx,p.x,p.y);ctx.restore();}
