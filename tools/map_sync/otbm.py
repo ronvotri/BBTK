@@ -52,6 +52,23 @@ def records(path):
             elif kind == 4 and parent and parent.raw[0] == 2:
                 if node.children:
                     yield 'metadata', 'area-extra:' + bytes(node.raw).hex(), node.children
+            elif kind in (13, 16) and parent and parent.raw[0] == (12 if kind == 13 else 15):
+                start = 5 if kind == 13 else 1
+                if len(node.raw) < start + 2:
+                    raise ValueError('Truncated town/waypoint name')
+                size = int.from_bytes(node.raw[start:start + 2], 'little')
+                end = start + 2 + size
+                if end + 5 > len(node.raw):
+                    raise ValueError('Truncated town/waypoint position')
+                name = bytes(node.raw[start + 2:end])
+                x, y, z = struct.unpack_from('<HHB', node.raw, end)
+                if z > 15:
+                    raise ValueError('Town/waypoint floor outside bounds')
+                value = {'nameBytes': name.hex(), 'name': name.decode('utf-8', errors='backslashreplace'),
+                         'x': x, 'y': y, 'z': z,
+                         'extra': bytes(node.raw[end + 5:]).hex(), 'children': node.children}
+                identity = str(int.from_bytes(node.raw[1:5], 'little')) if kind == 13 else name.hex()
+                yield 'town' if kind == 13 else 'waypoint', identity, value
             elif parent:
                 parent.children.append(node.opaque())
             else:

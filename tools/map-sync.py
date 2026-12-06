@@ -3,6 +3,7 @@ import argparse
 import json
 from pathlib import Path
 from map_sync.inventory import inventory, diff
+from map_sync.backup import backup
 
 
 def main():
@@ -15,14 +16,32 @@ def main():
     p.add_argument('previous', type=Path)
     p.add_argument('current', type=Path)
     p.add_argument('--report', type=Path, required=True)
+    p = sub.add_parser('backup')
+    p.add_argument('map', type=Path)
+    p.add_argument('--directory', type=Path, required=True)
+    p.add_argument('--original-source', type=Path, required=True)
     args = parser.parse_args()
     if args.command == 'inventory':
         result = inventory(args.map, args.output)
+    elif args.command == 'backup':
+        result = backup(args.map, args.directory, args.original_source)
     else:
         result = diff(args.previous, args.current)
         args.report.parent.mkdir(parents=True, exist_ok=True)
         args.report.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding='utf-8')
-    print(json.dumps(result if args.command == 'inventory' else result['summary'], ensure_ascii=False))
+        lines = ['BBTK MAP SYNC — ANALYZE ONLY',
+                 'Chua dong bo/build runtime. Phai kiem tra overlay va gameplay truoc Sync.', '', 'Tong thay doi:']
+        lines += [f'  {kind}: {count}' for kind, count in result['summary'].items()]
+        if not result['summary']:
+            lines.append('  Khong co thay doi semantic.')
+        lines += ['', 'Chi tiet (toi da2000):']
+        for row in result['changes']:
+            value = row['after'] or row['before']
+            name = value.get('attributes', {}).get('name', '') if isinstance(value, dict) else ''
+            lines.append(f"  {row['change']} {row['kind']} {row['identity']} {name}")
+        lines += ['', result['movementInference']]
+        args.report.with_suffix('.txt').write_text('\n'.join(lines) + '\n', encoding='utf-8')
+    print(json.dumps(result if args.command != 'diff' else result['summary'], ensure_ascii=False))
 
 
 if __name__ == '__main__':

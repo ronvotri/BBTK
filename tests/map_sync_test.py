@@ -10,6 +10,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 from map_sync.inventory import inventory, diff
 from map_sync.otbm import records, sidecars
+from map_sync.backup import backup
 
 
 def node(raw, children=()):
@@ -108,6 +109,36 @@ class MapSyncInventoryTests(unittest.TestCase):
         self.map.write_bytes(b'\0\0\0\0' + node(bytes([0]) + struct.pack('<IHHII', 2, 2048, 2048, 3, 854), [metadata]))
         b, _ = self.snapshot('b')
         self.assertEqual(diff(a, b)['summary'], {})
+
+    def test_immutable_backup_and_original_source_guard(self):
+        original = self.root / 'original-source'
+        original.mkdir()
+        first = backup(self.map, self.root / 'backups', original)
+        second = backup(self.map, self.root / 'backups', original)
+        self.assertNotEqual(first['backup'], second['backup'])
+        self.assertEqual((Path(first['backup']) / self.map.name).read_bytes(), self.map.read_bytes())
+        self.assertIn('creatures-v2.xml', first['files'])
+        with self.assertRaises(ValueError):
+            backup(self.map, original / 'backups', original)
+        with self.assertRaises(ValueError):
+            backup(self.map, self.world / 'backups', original)
+        with self.assertRaises(ValueError):
+            backup(self.map, self.root / 'backups', self.world)
+
+    def test_town_and_waypoint_changes_have_their_own_identity(self):
+        def write(x):
+            town = node(bytes([13]) + struct.pack('<I', 1) + struct.pack('<H', 4) + b'Town' + struct.pack('<HHB', x, 200, 7))
+            waypoint = node(bytes([16]) + struct.pack('<H', 4) + b'Gate' + struct.pack('<HHB', x, 200, 7))
+            area = node(bytes([4]) + struct.pack('<HHB', 100, 200, 7), [node(bytes([5, 0, 0, 9]) + struct.pack('<H', 1000))])
+            metadata = node(bytes([2]) + string_attr(11, 'creatures-v2.xml'), [area, node(bytes([12]), [town]), node(bytes([15]), [waypoint])])
+            self.map.write_bytes(b'\0\0\0\0' + node(bytes([0]) + struct.pack('<IHHII', 2, 2048, 2048, 3, 854), [metadata]))
+        write(100)
+        a, report = self.snapshot('a')
+        self.assertEqual(report['counts']['town'], 1)
+        write(101)
+        b, _ = self.snapshot('b')
+        changes = diff(a, b)
+        self.assertEqual(changes['summary'], {'town:modified': 1, 'waypoint:modified': 1})
 
 
 if __name__ == '__main__':
