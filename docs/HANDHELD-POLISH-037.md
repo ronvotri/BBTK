@@ -1,0 +1,11 @@
+# Build 10 candidate: handheld polish
+
+Owner report: RP Mini remains low FPS even with lighting disabled. This is a separate candidate, not a released update. Keep full graphics quality and gameplay rules.
+
+- Remove player-facing raw axis diagnostics, recorder, and native diagnostics. Keep actual remapping, deadzone, family, live buttons and legacy saved mappings; auto-detect axes by default.
+- Forward Android joystick motion normally without serializing every motion sample into JavaScript; preserve native trigger key events and heartbeat.
+- Complete visible menu focus traversal, retain focus across rerenders, reduce idle polling and duplicate normalization.
+- Use numerical tile lookup and bounded art identity cache; batch adjacent depth artwork without reordering; avoid unnecessary canvas resets and HUD computations. Measure input, logic/save, drawing and UI separately using existing local FPS diagnostic.
+- Eltie stays on floor 6 in the Oak lab PC room, chosen from existing walkable stair-connected tiles, avoiding PC/depot access and corridor bottlenecks. Preserve quest/script and NPC identity. Stationary placement avoids blocking access. No source-map edit.
+
+QA: updated existing browser/logic regression tests and native candidate packaging for build 10, upgrade smoke 10 -> 11. Real RP Mini FPS and exact upstairs placement require verification. Save schema and signing identity remain unchanged. Build 9 stays published pending separate approval.
