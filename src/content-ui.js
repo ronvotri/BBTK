@@ -2,7 +2,7 @@
 const nativeImages=new Map();
 const magicSheets=new BBTKNativeWorld.Cache(32,32*1024*1024),magicFrames=new BBTKNativeWorld.Cache(384,12*1024*1024);
 magicFrames.onDelete=c=>{c.width=c.height=0;};
-const magicWarm=new Set(),magicQueue=new Map(),magicStats={sheetLoads:0,frameCrops:0,frameHits:0,sheetDraws:0};
+const magicWarm=new Set(),magicQueue=new Map(),magicPriority=new Set(),magicStats={sheetLoads:0,frameCrops:0,frameHits:0,sheetDraws:0};
 let magicIdle=false,magicLarge=null;
 function magicSheet(id){
  const key=String(id),m=D.content?.effects?.[key];if(!m?.src)return null;
@@ -16,8 +16,8 @@ function magicSheet(id){
 function scheduleMagicCrop(){
  if(magicIdle||!magicQueue.size)return;magicIdle=true;
  const run=()=>{
-  magicIdle=false;const key=magicQueue.keys().next().value;if(key===undefined)return;
-  const job=magicQueue.get(key);magicQueue.delete(key);
+  magicIdle=false;const key=(magicPriority.size?magicPriority:magicQueue).keys().next().value;if(key===undefined)return;
+  const job=magicQueue.get(key);magicQueue.delete(key);magicPriority.delete(key);
   const {id,frame}=job,m=D.content?.effects?.[id];
   if(m&&!magicFrames.entries.has(key)){
    // Do not reload an evicted off-screen sheet just to prewarm it.
@@ -34,11 +34,11 @@ function scheduleMagicCrop(){
 }
 function queueMagicFrame(id,frame,urgent=false){
  id=String(id);const key=id+':'+frame;if(magicFrames.entries.has(key))return;
- if(magicQueue.has(key)){if(!urgent)return;magicQueue.delete(key);}
- if(magicQueue.size>=128){if(!urgent)return;magicQueue.delete(magicQueue.keys().next().value);}
- // A visible frame takes priority over speculative prewarm.
- if(urgent){const later=[...magicQueue];magicQueue.clear();magicQueue.set(key,{id,frame});for(const [k,v]of later)magicQueue.set(k,v);}
- else magicQueue.set(key,{id,frame});
+ if(magicQueue.has(key)){if(urgent)magicPriority.add(key);return;}
+ if(magicQueue.size>=128){if(!urgent)return;const first=magicQueue.keys().next().value;magicQueue.delete(first);magicPriority.delete(first);}
+ // Keep urgent membership separate: repeated area draws must not copy
+ // or reorder the whole pending queue on every render.
+ magicQueue.set(key,{id,frame});if(urgent)magicPriority.add(key);
  scheduleMagicCrop();
 }
 function queueMagicWarm(id,m){for(let frame=0;frame<m.frames;frame++)queueMagicFrame(id,frame);}
@@ -49,11 +49,10 @@ function warmMagicEffect(id){
 }
 function drawMagicFrame(id,frame,x,y){
  const m=D.content?.effects?.[id];if(!m)return false;
- const im=nativeImage('effects',id);if(!im?.complete||!im.naturalWidth)return false;
  const cell=magicFrames.get(String(id)+':'+frame);
- if(cell){magicStats.frameHits++;ctx.drawImage(cell,x+32-m.w,y+32-m.h,m.w,m.h);}
- else{magicStats.sheetDraws++;ctx.drawImage(im,frame*m.w,0,m.w,m.h,x+32-m.w,y+32-m.h,m.w,m.h);queueMagicFrame(id,frame,true);}
- return true;
+ if(cell){magicStats.frameHits++;ctx.drawImage(cell,x+32-m.w,y+32-m.h,m.w,m.h);return true;}
+ const im=nativeImage('effects',id);if(!im?.complete||!im.naturalWidth)return false;
+ magicStats.sheetDraws++;ctx.drawImage(im,frame*m.w,0,m.w,m.h,x+32-m.w,y+32-m.h,m.w,m.h);queueMagicFrame(id,frame,true);return true;
 }
 function nativeImage(kind,id){
  if(kind==='effects')return magicSheet(id);

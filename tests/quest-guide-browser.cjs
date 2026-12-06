@@ -27,21 +27,21 @@ const {pathToFileURL}=require('node:url');
    if(!available.includes(oak.id)||!available.includes(eltie.id)||!available.includes('campaign-lance')||!available.includes('campaign-lorelei'))throw Error('Missing actual unaccepted quest givers');
    const original={...world.player},camera=viewPlayer,drawMarker=drawQuestMarker;
    const result={available,eltieFloor:eltie.z,drawn:[],mini:[],full:[]};
-   // Simulate flying over Oak's lab and confirm the actual overlay draws
-   // a marker for a quest on floor6, not an interactable NPC on this floor.
+   // Gameplay and minimap show only the actual current-floor NPC;
+   // the big map alone projects the location across all floors.
    try{
-    for(const floor of [0,3,7,10,15]){
-     Object.assign(world.player,{x:eltie.x,y:eltie.y,z:floor});
-     viewPlayer={...world.player};
-     const points=visibleQuestMarkerPoints();
-     if(!points.some(p=>p.npc.id===eltie.id))throw Error('Missing marker through floor '+floor);
-     if(world.canTalk(eltie.id))throw Error('Marker allowed cross-floor dialogue');
-     let drawn=0;drawQuestMarker=()=>drawn++;drawQuestMarkers();if(drawn!==points.length||!drawn)throw Error('Overlay not drawn');
-     result.drawn.push(floor);
+    for(const floor of [0,3,6,7,10,15]){
+     Object.assign(world.player,{x:eltie.x,y:eltie.y,z:floor});viewPlayer={...world.player};
+     const points=visibleQuestMarkerPoints(),same=floor===eltie.z;
+     if(points.some(p=>p.npc.id===eltie.id)!==same)throw Error('Wrong quest marker floor '+floor);
+     if(points.some(p=>p.npc.z!==floor))throw Error('Ghost quest NPC marker');
+     if(!same&&world.canTalk(eltie.id))throw Error('Cross-floor dialogue');
+     let drawn=0;drawQuestMarker=()=>drawn++;drawQuestMarkers();if(drawn!==points.length)throw Error('Overlay draw mismatch');
+     if(same){if(!drawn)throw Error('Missing same-floor marker');result.drawn.push(floor);}
+     const local=[];drawQuestMarker=(g,x,y)=>local.push([x,y]);miniAt=0;renderMiniMap();
+     if(local.some(([x,y])=>x===56&&y===51)!==same)throw Error('Wrong minimap floor '+floor);
+     result.mini.push({floor,same,count:local.length});
     }
-    Object.assign(world.player,{x:eltie.x,y:eltie.y,z:7});viewPlayer={...world.player};
-    drawQuestMarker=(g,x,y)=>result.mini.push([x,y]);miniAt=0;renderMiniMap();
-    if(!result.mini.some(([x,y])=>x===56&&y===51))throw Error('Minimap missing other-floor Eltie marker');
     // Full map paints marker after fog, even on a floor with no NPC.
     const priorBase=mapBitmaps.get(0),priorFloor=$('mapFloor').value,ox=mapOffsetX,oy=mapOffsetY,scale=mapScale,bounds=mapBounds;
     try{
@@ -54,7 +54,7 @@ const {pathToFileURL}=require('node:url');
    if(world.quest.state!=='new'||world.storageValue(50005)>=1)throw Error('Markers must not accept quests');
    return result;
   });
-  assert.equal(markers.eltieFloor,6);assert.deepEqual(markers.drawn,[0,3,7,10,15]);
+  assert.equal(markers.eltieFloor,6);assert.deepEqual(markers.drawn,[6]);
   await page.evaluate(()=>{world.quest.state='active';world.quest.baselineWins=world.wins||0;renderJourney();});
   assert.match(await trackerLine.textContent(),/Khảo sát/);
   assert(await tracker.locator('.questProgress').isHidden());
@@ -217,7 +217,7 @@ const {pathToFileURL}=require('node:url');
   assert(await page.evaluate(()=>world.storageValue(50013)===4&&world.story.trainerXp===loreleiXp+80000));
   assert.equal(await diveReward.count(),0);
   assert.deepEqual(errors,[]);
-  console.log('PASS active-only quest list and tracker, ! markers on world/minimap/overview across floors, Agatha, ship marker, Lance retry, Athena PC reward and Lorelei dive unlock',JSON.stringify(markers));
+  console.log('PASS active-only journal, same-floor NPC/minimap ! and cross-floor big map, Agatha, ship marker, Lance retry, Athena PC reward and Lorelei dive unlock',JSON.stringify(markers));
  }finally{
   await browser.close();
  }
