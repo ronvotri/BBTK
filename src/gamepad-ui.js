@@ -20,6 +20,15 @@ function padBack(dialog){if(dialog){const event=new Event('cancel',{cancelable:t
 function padMenuDirection(scope,dx,dy){const list=padButtons(scope);if(!list.length)return;const current=list.includes(document.activeElement)?document.activeElement:null;if(current?.tagName==='SELECT'&&dx){const opts=[...current.options].filter(o=>!o.disabled),i=opts.indexOf(current.selectedOptions[0]);current.value=opts[(i+dx+opts.length)%opts.length].value;current.dispatchEvent(new Event('change',{bubbles:true}));return;}if(current?.type==='range'&&dx){current.value=Number(current.value)+dx*Number(current.step||1);current.dispatchEvent(new Event('input',{bubbles:true}));current.dispatchEvent(new Event('change',{bubbles:true}));return;}
  let next=list[0];if(current){const a=current.getBoundingClientRect(),x=a.x+a.width/2,y=a.y+a.height/2;const candidates=list.filter(b=>b!==current).map(b=>{const r=b.getBoundingClientRect(),vx=r.x+r.width/2-x,vy=r.y+r.height/2-y;return{b,forward:vx*dx+vy*dy,score:Math.hypot(vx,vy)+Math.abs(vx*dy-vy*dx)*2};}).filter(c=>c.forward>2).sort((a,b)=>a.score-b.score);next=candidates[0]?.b||list[(list.indexOf(current)+(dx+dy>0?1:-1)+list.length)%list.length];}next.focus();next.scrollIntoView({block:'nearest',inline:'nearest'});}
 function padClick(other=false){const {x,y}=padState.cursor,hit=document.elementFromPoint(x,y);if(!hit)return;if(hit===canvas){if(!paused){if(other&&!otherArmed)armOtherOrder();handleMapTap(x,y);}return;}const button=hit.closest('button,input,select,summary,[role="button"]');if(button&&!button.disabled&&!button.closest('[hidden]')){button.focus();button.click();}}
+// A controller item chord is an explicit one-shot use, including a manual ball
+// throw. Touch/keyboard quick-slot selection keeps its existing aiming behavior.
+function activatePadQuickSlot(slot){
+ if(paused||world.travelState())return;
+ const id=world.itemsState().quickSlots[slot];
+ if(D.itemCatalog[id]?.kind!=='ball')return activateQuickSlot(slot);
+ if(armedBallSlot!==slot)armBall(slot);
+ if(armedBallSlot===slot)return throwArmedBall();
+}
 function padReset(){padState.move={dx:0,dy:0};padState.blocked=true;padState.previous=[];padState.last=0;padState.layer='skills';padState.triggerPress=null;padState.partyHold=null;if(document.getElementById('padQuickParty')?.open)closePadQuickParty(false);if(typeof setPadLayer==='function')setPadLayer('skills');padState.priorAx=padState.priorAy=0;padState.stickIndex=-1;padCursor.hidden=true;}
 window.addEventListener('blur',()=>{padState.focus=false;padReset();});window.addEventListener('focus',()=>{padState.focus=true;padReset();});document.addEventListener('visibilitychange',()=>{padState.focus=!document.hidden;padReset();});window.addEventListener('pointerdown',()=>{if(!document.hidden)padState.focus=true;});window.addEventListener('gamepaddisconnected',e=>{if(e.gamepad.index===padState.index){padState.index=null;padReset();document.body.classList.remove('gamepad-active');renderKeyboardHints();}});
 function pollGamepad(now){
@@ -54,7 +63,7 @@ function pollGamepad(now){
   if(edge(bindings.menu))toggleMobileMenu();else if(edge(bindings.map))openWorldMap();else if(bindings.click!==bindings.itemModifier&&edge(bindings.click))padClick();else if(edge(bindings.other)){if(down[bindings.modifier])openFieldCommands();else padClick(true);}
   else if(down[bindings.modifier]){for(let i=0;i<6;i++)if(edge(bindings['shortcut'+i]))performGameShortcut(['bag','party','dex','map','trainer','journal'][i]);}
   else if(world.travelState()){const mode=world.travelState().mode;if(mode==='fly'){if(edge(bindings.flyUp))$('flyUp').click();else if(edge(bindings.flyDown))$('flyDown').click();else if(edge(bindings.land))$('travelLand').click();}else if(edge(bindings.land))$('travelLand').click();}
-  else{for(let i=0;i<6;i++)if(edge(bindings['skill'+i])){if(down[bindings.itemModifier]){if(trigger)trigger.used=true;activateQuickSlot(i);}else{disarmOtherOrder();armedBallSlot=null;requestCombatSkill(i);}}if(edge(bindings.targetPrev))world.cycleTarget(-1);if(edge(bindings.targetNext))world.cycleTarget(1);const context=visibleContextButtons();if(edge(bindings.context0)&&context[0]&&!context[0].disabled)context[0].click();if(edge(bindings.context1)&&context[1]&&!context[1].disabled)context[1].click();}
+  else{for(let i=0;i<6;i++)if(edge(bindings['skill'+i])){if(down[bindings.itemModifier]){if(trigger)trigger.used=true;activatePadQuickSlot(i);}else{disarmOtherOrder();armedBallSlot=null;requestCombatSkill(i);}}if(edge(bindings.targetPrev))world.cycleTarget(-1);if(edge(bindings.targetNext))world.cycleTarget(1);const context=visibleContextButtons();if(edge(bindings.context0)&&context[0]&&!context[0].disabled)context[0].click();if(edge(bindings.context1)&&context[1]&&!context[1].disabled)context[1].click();}
 
  }
  padState.priorAx=ax;padState.priorAy=ay;padState.previous=down;
