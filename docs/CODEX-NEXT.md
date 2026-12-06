@@ -1,12 +1,18 @@
-## Controller menus / square commerce candidate —2026-12-06
+## Controller menus và lưới nhỏ đã lên Web —2026-12-06
 
-Continue on integration/cloud-gameplay-036-20261204. Current candidate adds controller-first shop/depot/PC/bag/dex navigation and square transaction layouts. [Design and validation scope](CONTROLLER-MENUS-036.md). Targeted new regression, existing gamepad/editor/commerce/parallel-storage and npm test PASS locally; full79-suite browser/CI and publication still need the exact candidate validation. Do not call this candidate public yet.
+Runtime **1e7ccbe82ff926b6d32879445330de594a7058cd** đã public lên https://bbtk-web.pages.dev/ (deployment **20428f20**, https://20428f20.bbtk-web.pages.dev/). [CI32 PASS](https://github.com/ronvotri/BBTK/actions/runs/47608109804) trên đúng commit: npm ci, source audit, npm test, LAN và **79 browser suites**. CI31 cũng PASS bản điều hướng trước khi chủ dự án yêu cầu thu ô/bỏ chú thích. [Thiết kế/phạm vi](CONTROLLER-MENUS-036.md), [bằng chứng](generated/controller-menus-validation-036.json).
 
-Previous quick-use runtime **04cec28fbaea2ba15aed8c2429eefa46c0bc1309**, [CI30 PASS](https://github.com/ronvotri/BBTK/actions/runs/47603007926), was deployed to existing Web as **2845a5fd**; live six-slot quick-use test PASS. Offline cached upgrade verification is being retried after a browser-profile/reload failure; do not report it passed without results. Shoulder/trigger mapping was already correct; the fix makes a deliberate item chord issue one guarded manual KO-only ball throw.
+Shop/kho/PC dùng cần trái hoặc D-pad và khung focus; giữ hướng có lặp, giữ xác nhận không giao dịch lặp. L1/R1 chuyển Mua–Bán hoặc Túi–Kho; L2/R2 chuyển loại Mark/trang PC. Chọn món → số lượng → giao dịch; Heather giữ bước xác nhận giá riêng và Back hủy quote. Bag chuyển nhóm bằng vai; Pokédex vào chi tiết/Back về danh sách. Con trỏ không tự bật khi mở menu; cần phải chủ động bật pointer fallback. Giữ nguyên gameplay Other, L3, LT shortcuts/RT items và remap/save1.
 
-DME setup is finished separately: [details](DME-SETUP-036.md), [validation](generated/dme-setup-validation-036.json). Actual GUI opens/saves/reopens a copy; native NPC/Pokemon pictures are resolved.0 semantic tile changes; original world hashes unchanged. DME reassigns overlapping spawn group membership and recomputes71 house sizes, so Working retains original XML sidecars. Same-session Close/reopen can stall at0%; fresh app reopen passed. No map edits deployed.
+Theo phản hồi cuối: màn vuông có hai cột trong từng pane, ô shop44px, kho/PC48px, icon20px, preview22px; kiểm bốn Pokémon và bốn vật phẩm hiện đồng thời ở mỗi bên tại360 vuông. Bỏ chú thích thao tác trong cửa sổ; hướng dẫn giữ ở Cài đặt phím. Thông tin món/cấp và kết quả giao dịch thật vẫn giữ. Dock gameplay không đổi kích thước.
 
-Git main remains2ab6509/v0.1.35; no merge/version/tag. PR15 still points to the older Cloud feature branch; use this integration branch for current work. No claim of full source-game parity or physical controller verification.
+Local npm test, LAN và các suite controller/editor/commerce/parallel-storage/depot/tools/dex PASS. Trên preview và link public cuối,23 file khớp dist và3 suite menus/handheld/quick-items PASS. Save1 giả lập từ cache Web cũ giữ43210 xu/Pikachu33/rawHP87 qua cập nhật có chủ ý và reload offline; HP live88.167 chỉ hồi safe-zone. Hai lượt full-browser Windows trước dừng ở assertion bắt chim và timeout content-ready; các suite đó chạy riêng PASS, không bỏ/nới assertion. Không ghi hai lượt local đó là full PASS; bằng chứng full79 là CI Linux trên commit cuối.
+
+Quick-use **04cec28**/CI30/2845a5fd đã được thay bởi runtime này; cached-upgrade của quick-use cũng đã PASS khi dùng đúng Edge profile. Chưa kiểm RG Cube/tay cầm/điện thoại vật lý; Gamepad API và các vị trí NPC/PC/kho trong bài test là fixtures, không chứng minh đi tuyến tự nhiên.
+
+DME đã setup và kiểm copy riêng: [chi tiết](DME-SETUP-036.md). Native NPC/Pokémon hiện hình;0 semantic tile changes, original world hashes unchanged. Working giữ XML gốc vì DME đổi nhóm spawn chồng lấp và tính lại71 house sizes; same-session reopen có thể kẹt0%, fresh reopen PASS. Không có map edit nào được deploy.
+
+Tiếp tục từ **integration/cloud-gameplay-036-20261204**. Git main vẫn **2ab650959c1e6edeb63ba98b60c2fede20f3d839**/v0.1.35; không merge/version/tag. PR15 vẫn draft trên nhánh Cloud cũ74e83d0, không tự đổi head. Commit tài liệu sau checkpoint không đổi runtime đã kiểm. Các phần thiếu source/gameplay nêu ở các checkpoint dưới vẫn chưa được gọi là hoàn tất100%.
 
 ## Gym/NPC và R3 đã lên Web —2026-12-06
 

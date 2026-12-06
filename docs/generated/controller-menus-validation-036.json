@@ -1,0 +1,108 @@
+{
+  "runtimeCommit": "1e7ccbe82ff926b6d32879445330de594a7058cd",
+  "branch": "integration/cloud-gameplay-036-20261204",
+  "ci": {
+    "run": 32,
+    "id": 47608109804,
+    "url": "https://github.com/ronvotri/BBTK/actions/runs/47608109804",
+    "conclusion": "success",
+    "browserSuites": 79,
+    "npmCi": true,
+    "sourceAudit": true,
+    "npmTest": true,
+    "lan": true
+  },
+  "preview": "https://f21e04a1.bbtk-web.pages.dev/",
+  "public": "https://bbtk-web.pages.dev/",
+  "deployment": "20428f20",
+  "publicAssetHashesMatched": 23,
+  "liveBrowserSuites": [
+    "pad-menus-browser",
+    "handheld-browser",
+    "pad-quick-items-browser"
+  ],
+  "controllerMenuResults": {
+    "layouts": [
+      {
+        "width": 320,
+        "height": 320
+      },
+      {
+        "width": 360,
+        "height": 360
+      },
+      {
+        "width": 480,
+        "height": 480
+      },
+      {
+        "width": 640,
+        "height": 640
+      },
+      {
+        "width": 393,
+        "height": 360
+      }
+    ],
+    "controllerPurchase": true,
+    "quoteCancelSale": true,
+    "depotTransfer": true,
+    "pcTransfer": true,
+    "bagTabs": true,
+    "dexListDetail": true,
+    "heldDirectionRepeat": true,
+    "heldConfirmNoRepeat": true,
+    "pointerOptIn": true,
+    "physicalController": false,
+    "errors": []
+  },
+  "fourVisibleMembersPerPane": true,
+  "fourVisibleItemsPerPane": true,
+  "densityViewport": [
+    360,
+    360
+  ],
+  "instructionFootersRemoved": true,
+  "offlineUpgrade": {
+    "actual": {
+      "coins": 43210,
+      "level": 33,
+      "hp": 88.167,
+      "key": "pikachu",
+      "schema": 1,
+      "safe": true,
+      "rawSaved": {
+        "coins": 43210,
+        "level": 33,
+        "hp": 87,
+        "key": "pikachu",
+        "schema": 1
+      },
+      "newMenuNav": true
+    },
+    "offline": {
+      "coins": 43210,
+      "level": 33,
+      "key": "pikachu",
+      "schema": 1,
+      "newMenuNav": true
+    }
+  },
+  "localFullBrowserAttempts": [
+    {
+      "result": "failed",
+      "test": "services-browser",
+      "detail": "Capture assertion failed once; standalone and later local rerun passed."
+    },
+    {
+      "result": "failed",
+      "test": "content-browser",
+      "detail": "Content-ready timeout; standalone passed. No assertions removed or weakened."
+    }
+  ],
+  "physicalHardwareTested": false,
+  "originalMapEdited": false,
+  "gitMain": "2ab650959c1e6edeb63ba98b60c2fede20f3d839",
+  "mergedMain": false,
+  "releaseVersionChanged": false
+}

@@ -6,4 +6,4 @@ The owner confirmed the shoulder/trigger mapping was already correct. The report
 
 The new browser regression simulates standard Xbox/Switch/PS plus mapping-empty Android: all6 item slots including L1/R1, all6 left-trigger shortcuts, ordinary shoulder skill slots,7 actual manual KO-first throws, selected-KO priority, held suppression, no ball spent on a living target and unchanged touch aiming. Source terrain/controlled spawns and deterministic capture rolls are explicit fixtures; physical controller testing remains pending.
 
-Final commit/CI/Web evidence will be recorded after validation in HANDOFF/CODEX-NEXT. DME setup and map round-trip work is separate from gameplay; no edited map is included in this runtime.
+Commit04cec28 / CI30 PASS / deployment2845a5fd was verified on the live site. An old cached synthetic save1 survived the explicit worker update and offline reload using its original Edge profile. The later controller-menu runtime1e7ccbe / CI32 supersedes this deployment; HANDOFF/CODEX-NEXT records the current public evidence. DME setup and map round-trip work is separate from gameplay; no edited map is included in this runtime.
