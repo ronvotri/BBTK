@@ -279,11 +279,16 @@
         }
         if(this.clock>=w.attackAt&&!this.statusBlocked?.(w)&&this.distance(w,victim)<=(wildBasic?.range||1)&&this.lineOfSight(w,victim)){
           w.attackAt=this.clock+(wildBasic?.interval||2200);this.beginActorAction(w,{target:true,distance:wildBasic?.range||1},500,victim);if(wildBasic)this.playNaturalBasic?.(w,victim,wildBasic);
-          const ally=this.team[this.active],rawHit=w.level?clamp(Math.round(6+w.level*.2-ally.level*.1),4,18):8,hit=this.data.content&&this.incomingDamage?this.incomingDamage(rawHit,wildBasic?.kind==='range',wildBasic?.type||'normal',w):rawHit;if(this.summoned){if(this.data.content&&this.receiveSourceHit)this.receiveSourceHit(hit,w);else{ally.hp=Math.max(0,ally.hp-hit);this.markHurt(this.pet);}}else this.player.hp=Math.max(0,this.player.hp-6);
-          this.popups.push({x:victim.x,y:victim.y,z:victim.z,text:this.summoned?'-'+hit:'-6',born:this.clock,until:this.clock+900,color:'#ff8e8e'});
-          if(ally.hp===0&&this.data.content&&this.player.hp>0){this.summoned=false;this.cancelTarget();w.attackAt=0;this.message(this.form().name+' đã xỉu. Đổi Pokémon hoặc dùng Revive.');}
+          const wasSummoned=this.summoned,ally=this.team[this.active],before=wasSummoned?ally.hp:this.player.hp;
+          const rawHit=w.level?clamp(Math.round(6+w.level*.2-ally.level*.1),4,18):8,hit=this.data.content&&this.incomingDamage?this.incomingDamage(rawHit,wildBasic?.kind==='range',wildBasic?.type||'normal',w):rawHit;
+          if(wasSummoned){if(this.data.content&&this.receiveSourceHit)this.receiveSourceHit(hit,w);else{ally.hp=Math.max(0,ally.hp-hit);this.markHurt(this.pet);}}else this.player.hp=Math.max(0,this.player.hp-6);
+          // Display the real recipient's HP loss, after Protect, size, decoys,
+          // invisibility and remaining HP. Never report a blocked hit as damage.
+          const loss=Math.round(Math.max(0,before-(wasSummoned?ally.hp:this.player.hp))*100)/100;
+          if(loss>0)this.popups.push({x:victim.x,y:victim.y,z:victim.z,text:'-'+loss,born:this.clock,until:this.clock+900,color:'#ff8e8e'});
+          if(wasSummoned&&ally.hp===0&&this.data.content&&this.player.hp>0){this.summoned=false;this.cancelTarget();w.attackAt=0;this.message(this.form().name+' đã xỉu. Đổi Pokémon hoặc dùng Revive.');}
           else if(this.player.hp===0&&this.data.content&&this.blackout){this.blackout();}
-          else if(ally.hp===0||this.player.hp===0){this.player.x=this.data.start[0];this.player.y=this.data.start[1];this.player.z=this.data.start[2];this.player.hp=100;ally.hp=100;this.placePet();this.path=[];this.cancelTarget();w.attackAt=0;this.message('Trở lại điểm xuất phát để hồi phục.');}
+          else if((wasSummoned&&ally.hp===0)||this.player.hp===0){this.player.x=this.data.start[0];this.player.y=this.data.start[1];this.player.z=this.data.start[2];this.player.hp=100;ally.hp=100;this.placePet();this.path=[];this.cancelTarget();w.attackAt=0;this.message('Trở lại điểm xuất phát để hồi phục.');}
         }
       }
     }

@@ -39,3 +39,23 @@ for(const species of data.species){
 console.log('PASS 151 PKMSVV species, animation timing/anchors, smooth half-step interpolation and teleport reset');
 const browserData=JSON.parse(fs.readFileSync(path.resolve(__dirname,'../dist',scripts.find(n=>n.startsWith('data.'))),'utf8').replace(/^const GAME_DATA=/,'').replace(/;$/,''));assert(browserData.trainerSheet.lookType===159&&browserData.trainerSheet.n===3&&browserData.trainerSheet.w===32);
 console.log('PASS original unmounted default trainer 159 with three frames in four directions');
+
+
+/* Isolate the real World.tick basic-attack path; model the already-reviewed
+ * damage recipient API (Protect/size, invisibility or a clone intercept). */
+{
+ const fixture=(loss,summoned=true,hp=100,playerHp=100)=>{
+  const w=Object.create(World.prototype),a={x:2,y:1,z:7,alive:true,level:10,attackAt:1,stepAt:Infinity};
+  Object.assign(w,{data:{content:{},start:[0,0,7]},clock:1,team:[{key:'pikachu',level:10,hp}],active:0,summoned,player:{x:1,y:0,z:7,hp:playerHp},pet:{x:1,y:1,z:7},wild:[a],events:[],popups:[],effects:[],target:a,blackouts:0});
+  w.safe=()=>false;w.lineOfSight=()=>true;w.tickPet=()=>{};w.beginActorAction=()=>{};w.incomingDamage=()=>12;w.form=()=>({name:'Pikachu'});w.cancelTarget=()=>{w.target=null;};w.blackout=()=>{w.blackouts++;};
+  w.receiveSourceHit=()=>{const member=w.team[0],before=member.hp;member.hp=Math.max(0,before-loss);return before-member.hp;};
+  return {w,a};
+ };
+ const red=w=>w.popups.filter(p=>p.color==='#ff8e8e').map(p=>p.text);
+ const reduced=fixture(3.25).w;reduced.tick(0);assert.equal(reduced.team[0].hp,96.75);assert.deepEqual(red(reduced),['-3.25'],'Reduced hit must show actual HP loss');
+ const blocked=fixture(0).w;blocked.tick(0);assert.equal(blocked.team[0].hp,100);assert.deepEqual(red(blocked),[],'Blocked/redirected hit must not show damage on companion');
+ const ko=fixture(12,true,2);ko.w.tick(0);assert.deepEqual(red(ko.w),['-2'],'Fatal hit shows remaining HP only');assert.equal(ko.w.summoned,false);assert.equal(ko.w.team[0].hp,0);assert.equal(ko.w.events.length,1);
+ ko.a.attackAt=ko.w.clock;ko.w.tick(0);assert.equal(ko.w.player.hp,94);assert.equal(ko.w.team[0].hp,0);assert.equal(ko.w.events.length,1,'Already fainted companion must not announce another KO');assert.deepEqual(red(ko.w),['-2','-6']);
+ const trainer=fixture(0,false,0,4).w;trainer.tick(0);assert.equal(trainer.player.hp,0);assert.deepEqual(red(trainer),['-4']);assert.equal(trainer.blackouts,1,'Trainer KO still invokes blackout');
+ console.log('PASS basic attack actual HP feedback, blocked hits, one KO notification and trainer blackout');
+}
