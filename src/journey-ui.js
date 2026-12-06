@@ -101,7 +101,7 @@ function renderJourney(){
       if(entry.open){
         renderQuestDetail(entry,quest);
         const button=entry.querySelector('.questTrack');
-        button.hidden=tracked&&pinned!==quest;
+        button.hidden=false;
         button.textContent=pinned===quest?'Theo dõi tự động':'Theo dõi nhiệm vụ này';
         button.onclick=()=>{
           const state=world.storyState();

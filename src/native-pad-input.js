@@ -23,7 +23,7 @@
   return name.length>2&&(id===name||id.startsWith(name+' ('));
  }
  function merge(p,input){
-  if(root.BBTK_NATIVE_CONTAINER!=='android'||!p?.connected&&p?.connected!==undefined)return input;
+  if(root.BBTK_NATIVE_CONTAINER!=='android'||!p||p.connected===false)return input;
   // Prefer the browser as soon as it has actually exposed a trigger.
   // A native key edge can arrive a frame earlier; it is a fallback only.
   // In particular a stale held native key cannot mask a browser release.
