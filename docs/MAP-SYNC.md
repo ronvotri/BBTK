@@ -32,12 +32,32 @@ tính lạ vẫn được giữ. Không suy đoán đối tượng giống nhau 
 
 ## Kiểm chứng ban đầu
 
-Sáu bài unit synthetic bao gồm sidecar tên riêng, thay level/respawn/radius,
+13 bài unit synthetic bao gồm sidecar tên riêng, thay level/respawn/radius,
 thêm tile, no-op, ground compact/expanded, opaque attrs, tile order, map hỏng,
 XML thiếu, atomic replacement. Trên bản sao map thật:1153893 tile,2159 nhóm
 spawn,3097 monster,83 NPC,71 house. So bản gốc với bản DME đã lưu lại: chỉ một
 metadata root khác, không khác tile/monster/NPC/house/spawn. Đây là read-only
 round-trip audit; chưa phải chứng nhận import/runtime hoặc GUI mới.
+
+## Backup và exporter staging
+
+```
+python tools/map-sync.py backup path/to/map.otbm --directory path/backups --original-source path/server
+python tools/export-world.py path/server --map path/editable/map.otbm --output-root path/new-candidate
+```
+
+Backup sao chép đúng sidecar được tham chiếu, kiểm hash trước/sau và không ghi đè.
+Exporter nhận map riêng và đầu ra mới, ngoài source/map/repository; thư mục đã tồn
+tại bị từ chối. Candidate dở có INCOMPLETE.txt. Unknown attribute sẽ BLOCKED;
+không bỏ byte lạ để ép export. Parser sửa độ rộng count/decay/writer/duration và
+bảo toàn nativeAttributes. SourceName, parent, radius, respawn và child-Z được
+xuất trực tiếp, không suy ra từ hình học vùng chồng lấn. Mới là exporter staging,
+chưa phải runtime đã reconcile hoặc Build Test hoàn chỉnh.
+
+Thử local trên Working/poke.otbm:1153893tile,3097monster,83NPC,1990chunk,
+unknown_attributes rỗng; giải nén kiểm hash pack và đủ các trường Spawn cho3097
+bản ghi. Respawn nguồn60–1024giây, radius1–5. Không thay assets/runtime hiện tại.
+Các số chỉ là bằng chứng map này, không phải giới hạn import.
 
 ## Còn phải làm trước khi cho Sync ghi runtime
 

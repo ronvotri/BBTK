@@ -1,3 +1,25 @@
+## Map Editor / Map Sync — nhánh riêng,2026-12-07
+
+Dự án mới theo đặc tả chủ dự án; gameplay integration vẫn nguyên HEAD5f9f184.
+Game worktree feature/map-sync-pipeline, PR#17; fork editor ronvotri/DewralMapEditor,
+feature/bbtk-editor, PR#1. Không merge/tag/version/deploy hoặc thay editor đang dùng.
+
+Editor018ad1c đã PASS Windows build/portable/startup và6native regressions:
+https://github.com/ronvotri/DewralMapEditor/actions/runs/47679428671 . Bao gồm
+ownership XML sparse, typed selection/group move/clipboard/undo và save/reload
+Spawn chồng lấn. Sửa numbered-zone label upstream, giữ nguyên assertion. Tìm
+Pokémon/NPC/Spawn đang kiểm native riêng, chưa tính PASS. Terrain lock,
+manager/bulk, full context actions và menu Sync còn thiếu.
+
+Map Sync có13unit synthetic PASS local, inventory/diff/immutable backup và exporter
+staging nhận map/sidecar/output tách biệt. Map thật xuất local thành công1153893tile,
+3097monster,83NPC; hash pack readback PASS, native attrs không còn unknown, đủ
+parent/radius/respawn/childZ. Chưa nối runtime radius/respawn, overlay/fingerprint
+reconcile, safe landing/save1, build/rollback/watcher/menu. Không coi staging là
+bản game chơi được. Xem docs/MAP-SYNC.md. Private maps/clients/inventories/logs
+ở ngoài Git; bản gốc chỉ đọc. Editor thật nạp bản sao và first_complete_frame
+trong8.9s; capture GUI trả nền cửa sổ khác nên chưa chứng nhận thao tác GUI.
+
 ## Native icons + public Android naming —2026-12-06
 
 Runtime3593afc1cc2a/internal7 passed all jobs and published: https://github.com/ronvotri/BBTK/actions/runs/47643984508 (83 browser commands; Android offline/install-over7→8 and launcher-resource assertion; Windows actual portable smoke; signed metadata/publication).

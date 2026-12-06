@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 from map_sync.inventory import inventory, diff
 from map_sync.otbm import records, sidecars
 from map_sync.backup import backup
+from map_sync.export_support import runtime_attributes, spawn_records, prepare_staging
 
 
 def node(raw, children=()):
@@ -50,6 +51,55 @@ class MapSyncInventoryTests(unittest.TestCase):
     def snapshot(self, name):
         path = self.root / (name + '.sqlite')
         return path, inventory(self.map, path)
+
+    def test_export_preserves_spawn_owner_and_explicit_fields(self):
+        rows = list(spawn_records(self.world / 'creatures-v2.xml'))
+        kind, row = rows[0]
+        self.assertEqual(kind, 'monster')
+        self.assertEqual(row['sourceName'], 'Abra 40-50')
+        self.assertEqual(row['sourceLevelRange'], [40, 50])
+        self.assertEqual(row['spawnTimeSeconds'], 45)
+        self.assertEqual(row['spawnCenter'], [100, 200, 7])
+        self.assertEqual(row['spawnRadius'], 3)
+        self.assertEqual(row['sourceAttributes']['custom'], 'keep')
+        path = self.world / 'creatures-v2.xml'
+        path.write_text('<spawns><spawn centerx="100" centery="200" centerz="7" radius="4"><monster name="Abra" x="1" y="2" z="8" spawntime="0"/></spawn></spawns>')
+        row = list(spawn_records(path))[0][1]
+        self.assertEqual((row['x'], row['y'], row['z']), (101, 202, 8))
+        self.assertNotIn('sourceLevelRange', row)
+        self.assertEqual(row['spawnTimeSeconds'], 0)
+        # Duplicate placement is never silently merged, even under another owner.
+        text = path.read_text().replace('</spawns>', '<spawn centerx="101" centery="202" centerz="8" radius="1"><monster name="Abra" x="0" y="0"/></spawn></spawns>')
+        path.write_text(text)
+        with self.assertRaisesRegex(ValueError, 'Multiple creature'):
+            list(spawn_records(path))
+
+    def test_export_attribute_widths_and_raw_evidence(self):
+        raw = bytes([10]) + struct.pack('<H', 600) + bytes([14, 4, 15, 2, 16]) + struct.pack('<I', 65537)
+        raw += string_attr(19, 'writer') + bytes([21]) + struct.pack('<I', 70000)
+        raw += bytes([5]) + struct.pack('<H', 55003)
+        result = runtime_attributes(raw)
+        self.assertEqual(result['uid'], 55003)
+        self.assertEqual(result['nativeAttributes']['10'], struct.pack('<H', 600).hex())
+        self.assertEqual(result['nativeAttributes']['19'], b'writer'.hex())
+        self.assertEqual(result['nativeAttributes']['21'], struct.pack('<I', 70000).hex())
+        with self.assertRaises(ValueError):
+            runtime_attributes(bytes([99, 1, 2, 3]))
+        with self.assertRaises(ValueError):
+            runtime_attributes(bytes([16, 1]))
+
+    def test_staged_export_cannot_reuse_source_or_runtime(self):
+        source, repo = self.root / 'source', self.root / 'repo'
+        source.mkdir(); repo.mkdir()
+        for destination in [source / 'candidate', self.world / 'candidate', repo, repo / 'assets' / 'new']:
+            with self.assertRaises(ValueError):
+                prepare_staging(destination, source, self.map, repo)
+            self.assertFalse(destination.exists() and destination.name == 'candidate')
+        stage = self.root / 'candidate'
+        prepare_staging(stage, source, self.map, repo)
+        self.assertTrue((stage / 'INCOMPLETE.txt').is_file())
+        with self.assertRaises(FileExistsError):
+            prepare_staging(stage, source, self.map, repo)
 
     def test_custom_sidecar_and_semantic_noop(self):
         before = hashlib.sha256(self.map.read_bytes()).hexdigest()
