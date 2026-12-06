@@ -251,8 +251,8 @@
       if(sourcePlan?this.rollSourceCatch(sourcePlan,random):random()<chance){const member={key:t.name,...(this.data.pokemonSizes?{sizeScale:root.BBTKSize?.clean(t.sizeScale)??1}:{}),level:t.level||sourcePlan?.level||5,xp:0,hp:100,caughtBall:ballId},boxed=this.team.length>=6;if(boxed){this.story=this.story||{};(this.story.box||(this.story.box=[])).push(member);}else this.team.push(member);this.captures++;this.seen.add(t.name);this.message('Đã bắt được '+species.name+(boxed?' · Đã gửi về PC trên lầu nhà Oak.':'!'));return true;}
       this.message('Bắt thất bại. Pokémon đã biến mất; hãy tìm một Pokémon khác.');return false;
     }
-    toggleSummon(){this.summoned=!this.summoned;this.transform=null;this.cancelTarget();this.placePet();this.message(this.summoned?'Đã gọi '+this.species().name+'.':'Đã thu Pokémon về Pokéball.');}
-    choose(index){if(!this.team[index])return;this.active=index;this.transform=null;this.cooldowns={};this.cancelTarget();this.placePet();this.summoned=true;}
+    toggleSummon(){const member=this.team[this.active];if(this.summoned&&member.hp>0)this.playBallVisual?.(member,this.pet,'recall');this.summoned=!this.summoned;this.transform=null;this.cancelTarget();this.placePet();if(this.summoned&&member.hp>0)this.playBallVisual?.(member,this.pet,'release');this.message(this.summoned?'Đã gọi '+this.species().name+'.':'Đã thu Pokémon về Pokéball.');}
+    choose(index){if(!this.team[index])return;const old=this.team[this.active];if(index!==this.active&&this.summoned&&old.hp>0)this.playBallVisual?.(old,this.pet,'recall');this.active=index;this.transform=null;this.cooldowns={};this.cancelTarget();this.placePet();this.summoned=true;if(this.team[index].hp>0)this.playBallVisual?.(this.team[index],this.pet,'release');}
     tick(ms){
       const dt=clamp(ms,0,250);this.clock+=dt;this.popups=this.popups.filter(p=>p.until>this.clock);this.effects=this.effects.filter(e=>e.until>this.clock);
       if(this.safe(this.player)){this.player.hp=Math.min(100,this.player.hp+dt*.006);this.team[this.active].hp=Math.min(100,this.team[this.active].hp+dt*.01);}

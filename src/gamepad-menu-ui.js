@@ -32,6 +32,7 @@ function padMenuCycle(nodes,delta){
  padMenuActivate(list[(at+delta+list.length)%list.length]);
 }
 function padMenuShoulder(scope,direction,trigger){
+ if(trigger&&scope.id==='pokemonInfo'){if(world.team.length>1)padMenuActivate($(direction<0?'infoPrevious':'infoNext'));return true;}
  if(scope.id==='sidePanel'){padMenuCycle(scope.querySelectorAll('#menuTabs button'),direction);return true;}
  if(scope.id==='keybindDialog'){padMenuCycle(scope.querySelectorAll(trigger?'#controlCategories button':'#controlTabs button'),direction);return true;}
  if(scope.id==='shopDialog'){

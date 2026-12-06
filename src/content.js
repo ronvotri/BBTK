@@ -233,6 +233,26 @@
   const l=Math.max(1,Math.min(100,Math.floor(level))),maxHp=Math.max(30,Math.min(280,Math.round((species.hp||45)*.72+(species.def||40)*.12+12)*(1+Math.max(0,l-10)*.012)));
   const w={...position,name:species.key,peaceful:this.data.content.peace.includes(species.key),_sourceReady:true,id:this.wild.reduce((m,w)=>Math.max(m,w.id),0)+1,level:l,maxHp,hp:maxHp,alive:true,fainted:false,homeX:position.x,homeY:position.y,respawn:Infinity,attackAt:0,stepAt:0,wanderAt:this.clock+1500,dir:2,...options};this.wild.push(w);return w;
  };
+ // Archived data/actions/scripts/goback.lua, SHA256
+ // 40a1442aeca014af08c03173575450f905dc5b5e10c5f589a3e9ad5625292e6d
+ // Source uses the named ball's same magic effect at recall and release.
+ const ballVisualByStyle=Object.freeze({2222:5,2655:8,2651:17,2653:11,2220:14,11624:21,11621:19,11618:18,11627:20,12647:2,12650:2});
+ const ballVisualByCapture=Object.freeze({2147:5,2644:8,2642:17,2645:11,2146:14,12645:2,12646:2});
+ W.prototype.ballVisualId=function(member=this.team[this.active]){
+  if(!member)return 5;
+  return ballVisualByStyle[member.ballStyle]??ballVisualByCapture[member.caughtBall]??5;
+ };
+ W.prototype.playBallVisual=function(member,pos,mode){
+  if(!this.data.content||!pos||pos.z!==this.player.z||!['recall','release'].includes(mode))return false;
+  const id=this.ballVisualId(member),meta=this.data.content.effects[id];if(!meta)return false;
+  const born=this.clock,until=born+Math.max(150,Math.min(4000,meta.frames*75));
+  // Dedicated ephemeral queue: do not allow release art to leak into
+  // combat/catch dispatch, save data or the capped combat effect timeline.
+  this.ballVisuals=(this.ballVisuals||[]).filter(e=>e.until>born);
+  this.ballVisuals.push({id,x:pos.x,y:pos.y,z:pos.z,born,until,mode});
+  if(this.ballVisuals.length>8)this.ballVisuals.splice(0,this.ballVisuals.length-8);
+  return true;
+ };
  W.prototype.isCaptureEffect=function(id){return !!this.data.content&&captureEffectIds(this.data.content).has(Number(id));};
  W.prototype.nativeEffect=function(id,p=this.pet,duration=700,delay=0,caster=null){
   if(!this.data.content?.effects?.[id]||this.isCaptureEffect(id))return false;
@@ -253,7 +273,7 @@
    this._sourceMonsters=true;const peace=new Set(this.data.content.peace);
    for(const w of this.wild){if(w._sourceReady)continue;w._sourceReady=true;const def=this.sourceDefinition(w),look=def?.look,low=Math.max(1,Number(look?.legs)||1),high=Math.max(low,Number(look?.feet)||low);w.level=w.level||this.rollSourceWildLevel?.(w)||low+((w.x*31+w.y*17+w.z)%Math.max(1,high-low+1));w.peaceful=peace.has(w.name);w.sourceLook=Number(look?.type)||null;w.maxHp=Math.max(30,Math.min(280,Math.round(w.maxHp*(1+Math.max(0,w.level-10)*.012))));w.hp=w.maxHp;}
   }
-  tick.call(this,ms);if(this.nativeEffects)this.nativeEffects=this.nativeEffects.filter(e=>{
+  tick.call(this,ms);if(this.ballVisuals?.length)this.ballVisuals=this.ballVisuals.filter(e=>e.until>this.clock);if(this.nativeEffects)this.nativeEffects=this.nativeEffects.filter(e=>{
    if(e.until<=this.clock)return false;
    if(e.caster&&!this.nativeEffectCasterValid(e))return false;
    if(e.caster&&e.born<=this.clock){delete e.caster;delete e.companion;}

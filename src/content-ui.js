@@ -1,6 +1,62 @@
 /* Lazy native images avoid decoding hundreds of unused sheets at startup. */
 const nativeImages=new Map();
+const magicSheets=new BBTKNativeWorld.Cache(32,32*1024*1024),magicFrames=new BBTKNativeWorld.Cache(384,12*1024*1024);
+magicFrames.onDelete=c=>{c.width=c.height=0;};
+const magicWarm=new Set(),magicQueue=new Map(),magicStats={sheetLoads:0,frameCrops:0,frameHits:0,sheetDraws:0};
+let magicIdle=false,magicLarge=null;
+function magicSheet(id){
+ const key=String(id),m=D.content?.effects?.[key];if(!m?.src)return null;
+ const old=magicSheets.get(key)||(magicLarge?.key===key?magicLarge.im:null);if(old)return old;
+ const im=new Image(),bytes=m.w*m.h*m.frames*4;magicStats.sheetLoads++;
+ if(bytes>magicSheets.maxBytes){magicLarge={key,im};}else magicSheets.set(key,im,bytes);
+ im.onload=()=>{if(magicWarm.delete(key))queueMagicWarm(key,m);};
+ im.onerror=()=>{if(magicSheets.entries.get(key)?.value===im)magicSheets.delete(key);if(magicLarge?.im===im)magicLarge=null;magicWarm.delete(key);};
+ im.src=m.src;return im;
+}
+function scheduleMagicCrop(){
+ if(magicIdle||!magicQueue.size)return;magicIdle=true;
+ const run=()=>{
+  magicIdle=false;const key=magicQueue.keys().next().value;if(key===undefined)return;
+  const job=magicQueue.get(key);magicQueue.delete(key);
+  const {id,frame}=job,m=D.content?.effects?.[id];
+  if(m&&!magicFrames.entries.has(key)){
+   // Do not reload an evicted off-screen sheet just to prewarm it.
+   const im=magicSheets.get(id)||(magicLarge?.key===id?magicLarge.im:null);
+   if(im?.complete&&im.naturalWidth){
+    const c=document.createElement('canvas');c.width=m.w;c.height=m.h;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
+    g.drawImage(im,frame*m.w,0,m.w,m.h,0,0,m.w,m.h);
+    if(magicFrames.set(key,c,m.w*m.h*4))magicStats.frameCrops++;
+   }
+  }
+  scheduleMagicCrop();
+ };
+ if(typeof requestIdleCallback==='function')requestIdleCallback(run,{timeout:350});else setTimeout(run,32);
+}
+function queueMagicFrame(id,frame,urgent=false){
+ id=String(id);const key=id+':'+frame;if(magicFrames.entries.has(key))return;
+ if(magicQueue.has(key)){if(!urgent)return;magicQueue.delete(key);}
+ if(magicQueue.size>=128){if(!urgent)return;magicQueue.delete(magicQueue.keys().next().value);}
+ // A visible frame takes priority over speculative prewarm.
+ if(urgent){const later=[...magicQueue];magicQueue.clear();magicQueue.set(key,{id,frame});for(const [k,v]of later)magicQueue.set(k,v);}
+ else magicQueue.set(key,{id,frame});
+ scheduleMagicCrop();
+}
+function queueMagicWarm(id,m){for(let frame=0;frame<m.frames;frame++)queueMagicFrame(id,frame);}
+function warmMagicEffect(id){
+ const key=String(id),m=D.content?.effects?.[key];if(!m)return;
+ const im=magicSheet(key);if(im?.complete&&im.naturalWidth)queueMagicWarm(key,m);
+ else{if(magicWarm.size>=32)magicWarm.delete(magicWarm.values().next().value);magicWarm.add(key);}
+}
+function drawMagicFrame(id,frame,x,y){
+ const m=D.content?.effects?.[id];if(!m)return false;
+ const im=nativeImage('effects',id);if(!im?.complete||!im.naturalWidth)return false;
+ const cell=magicFrames.get(String(id)+':'+frame);
+ if(cell){magicStats.frameHits++;ctx.drawImage(cell,x+32-m.w,y+32-m.h,m.w,m.h);}
+ else{magicStats.sheetDraws++;ctx.drawImage(im,frame*m.w,0,m.w,m.h,x+32-m.w,y+32-m.h,m.w,m.h);queueMagicFrame(id,frame,true);}
+ return true;
+}
 function nativeImage(kind,id){
+ if(kind==='effects')return magicSheet(id);
  const key=kind+':'+id;
  if(nativeImages.has(key)){const im=nativeImages.get(key);nativeImages.delete(key);nativeImages.set(key,im);return im;}
  const meta=D.content?.[kind]?.[id];if(!meta?.src)return null;
@@ -13,7 +69,16 @@ function nativeImage(kind,id){
 function drawNativeArt(id,x,y){const meta=D.content?.images[id],im=nativeImage('images',id);if(!meta||!im?.complete||!im.naturalWidth)return;drawPixelArt(im,Math.round((x+32-meta.w-meta.dx)*zoom),Math.round((y+32-meta.h-meta.dy)*zoom),Math.round((x+32-meta.dx)*zoom)-Math.round((x+32-meta.w-meta.dx)*zoom),Math.round((y+32-meta.dy)*zoom)-Math.round((y+32-meta.h-meta.dy)*zoom));return true;}
 function drawNativeCreature(look,x,y,position,moving){const m=D.content?.outfits[look],im=nativeImage('outfits',look);if(!m||!im?.complete||!im.naturalWidth)return false;const frame=moving&&m.n>1?1+Math.floor(world.clock/125)%(m.n-1):0;ctx.drawImage(im,frame*m.w,(position.dir??2)*m.h,m.w,m.h,x+32-m.w,y+32-m.h,m.w,m.h);return true;}
 const basePortrait=portrait;portrait=function(species){if(!species.sourceLook)return basePortrait(species);const meta=D.content.outfits[species.sourceLook],im=nativeImage('outfits',species.sourceLook);if(!meta||!im?.complete||!im.naturalWidth)return basePortrait({...species,sourceLook:null});const key='native-portrait:'+species.key;if(portraitCache[key])return portraitCache[key];const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.imageSmoothingEnabled=false;const size=Math.min(58/meta.w,58/meta.h);g.drawImage(im,0,2*meta.h,meta.w,meta.h,32-meta.w*size/2,64-meta.h*size,meta.w*size,meta.h*size);return portraitCache[key]=c.toDataURL();};
-const fieldEffects=drawCaptureEffects;drawCaptureEffects=function(){fieldEffects();for(const e of world.nativeEffects||[]){if(e.z!==world.player.z||e.born>world.clock||e.until<=world.clock||!world.nativeEffectCasterValid(e)||world.isCaptureEffect(e.id))continue;const m=D.content.effects[e.id];if(!m)continue;const [x,y]=screen(e.x,e.y,e.z);if(!renderEffectVisible('magic',e.id,x,y,e.z,m.w,m.h))continue;const im=nativeImage('effects',e.id);if(!im?.complete||!im.naturalWidth)continue;const frame=Math.min(m.frames-1,Math.floor((world.clock-e.born)/(e.until-e.born)*m.frames));ctx.drawImage(im,frame*m.w,0,m.w,m.h,x+32-m.w,y+32-m.h,m.w,m.h);lightingAt('magic',e.id,x,y,e.z);}};
+function drawMagicTimeline(e){
+ const m=D.content?.effects?.[e.id];if(!m||e.z!==world.player.z||e.born>world.clock||e.until<=world.clock)return;
+ const [x,y]=screen(e.x,e.y,e.z);if(!renderEffectVisible('magic',e.id,x,y,e.z,m.w,m.h))return;
+ const frame=Math.min(m.frames-1,Math.max(0,Math.floor((world.clock-e.born)/(e.until-e.born)*m.frames)));
+ if(drawMagicFrame(e.id,frame,x,y))lightingAt('magic',e.id,x,y,e.z);
+}
+const fieldEffects=drawCaptureEffects;drawCaptureEffects=function(){fieldEffects();
+ for(const e of world.ballVisuals||[])drawMagicTimeline(e);
+ for(const e of world.nativeEffects||[]){if(e.z!==world.player.z||e.born>world.clock||e.until<=world.clock||!world.nativeEffectCasterValid(e)||world.isCaptureEffect(e.id))continue;drawMagicTimeline(e);}
+};
 function closeFieldCommands(){if($('fieldDialog').open)$('fieldDialog').close();syncOverlayPause();}
 function openFieldCommands(){closeOwnedWindows();const box=$('fieldCommands');box.replaceChildren();const add=(text,run,enabled=true)=>{const b=document.createElement('button');b.textContent=text;b.disabled=!enabled;b.onclick=async()=>{closeFieldCommands();await run();save();motion.clear();renderUI();};box.append(b);};
  add('Ra lệnh đến điểm / cắt cây / phá đá / đào / rung cây',()=>armOtherOrder());

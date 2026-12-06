@@ -153,13 +153,12 @@ function drawQuestMarker(g,x,y,size=16){
  g.lineWidth=Math.max(2,size/5);g.strokeStyle='#292321';g.fillStyle='#ffe064';g.lineJoin='round';
  g.strokeText('!',x,y);g.fillText('!',x,y);
 }
-// Overlay after the world and light composition, not in a floor's depth
-// list. Project the NPC's actual x/y onto the player's plane on other
-// floors; no off-screen labels, no false physical NPC hit targets.
+// Only the big overview projects quest locations across floors. In the
+// actual scene a ! belongs to its visible NPC on the current floor.
 function visibleQuestMarkerPoints(){
  const p=world.player,points=[];
  for(const npc of availableQuestMarkers()){
-  if(Math.max(Math.abs(npc.x-p.x),Math.abs(npc.y-p.y))>32)continue;
+  if(npc.z!==p.z||Math.max(Math.abs(npc.x-p.x),Math.abs(npc.y-p.y))>24)continue;
   const pos=motion.sample('npc:'+npc.id,npc,world.clock),[x,y]=screen(pos.x,pos.y,p.z),px=x+16,py=y-28;
   if(px>=8&&py>=8&&px<=width/zoom-8&&py<=height/zoom-8)points.push({npc,x:px,y:py});
  }return points;

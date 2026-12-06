@@ -10,7 +10,7 @@ function renderMiniMap(){
  if(performance.now()<miniAt)return;miniAt=performance.now()+700;const c=$('miniMap'),g=c.getContext('2d'),p=world.player,step=2.5,radius=22;g.fillStyle='#142334';g.fillRect(0,0,c.width,c.height);
  for(let dy=-radius;dy<=radius;dy++)for(let dx=-radius;dx<=radius;dx++){const tile=D.tiles[BBTKCore.key(p.x+dx,p.y+dy,p.z)];if(!tile||!world.isMapExplored(p.x+dx,p.y+dy,p.z))continue;g.fillStyle='rgb('+mapColor(tile.art,tile.walk).join(',')+')';g.fillRect(56+dx*step,56+dy*step,step+.25,step+.25);}
  for(const npc of world.npcs)if(npc.z===p.z&&world.isMapExplored(npc.x,npc.y,npc.z)&&Math.max(Math.abs(npc.x-p.x),Math.abs(npc.y-p.y))<=radius){g.fillStyle='#f4d194';g.fillRect(55+(npc.x-p.x)*step,55+(npc.y-p.y)*step,3,3);}
- g.save();for(const npc of availableQuestMarkers())if(Math.max(Math.abs(npc.x-p.x),Math.abs(npc.y-p.y))<=radius)drawQuestMarker(g,56+(npc.x-p.x)*step,56+(npc.y-p.y)*step-5,12);g.restore();
+ g.save();for(const npc of availableQuestMarkers())if(npc.z===p.z&&Math.max(Math.abs(npc.x-p.x),Math.abs(npc.y-p.y))<=radius)drawQuestMarker(g,56+(npc.x-p.x)*step,56+(npc.y-p.y)*step-5,12);g.restore();
  g.fillStyle='#8bf2ef';g.beginPath();g.moveTo(56,50);g.lineTo(52,60);g.lineTo(60,60);g.closePath();g.fill();$('miniFloor').textContent=BBTKGameClock.text(world);$('miniFloor').title='Giờ trong game';
 }
 let mapOffsetX=0,mapOffsetY=0,questMapPoint=null;const mapScene=document.createElement('canvas'),mapFog=document.createElement('canvas');

@@ -511,7 +511,7 @@
  W.prototype.moveEffectId=function(move){return this.moveEffectIds(move)[0]??null;};
  W.prototype.playMoveEffect=function(move,position,caster=this.pet){
   const reviewed=sourceVisualPlan(move,caster,position,this.sourceCasterName(caster));
-  const fx=this.moveEffectId(move),plan=reviewed??(fx===null?[]:[{id:fx,x:position.x,y:position.y,z:position.z,delay:0}]);
+  const fx=reviewed===null?this.moveEffectId(move):null,plan=reviewed??(fx===null?[]:[{id:fx,x:position.x,y:position.y,z:position.z,delay:0}]);
   let first=null;
   for(const e of plan){if(e.chance&&this.random()>=1/e.chance)continue;const meta=this.data.content?.effects?.[e.id];if(meta&&this.nativeEffect(e.id,e,clamp(meta.frames*75,150,4000),e.delay,e.delay?caster:null)&&first===null)first=Number(e.id);}
   return first;
