@@ -189,7 +189,7 @@ jobs:
       - name: Publish approved native feed
         if: >-
           (github.event_name == 'workflow_dispatch' && inputs.publish && startsWith(github.ref, 'refs/heads/integration/cloud-gameplay-036-')) ||
-          (github.event_name == 'push' && github.ref == 'refs/heads/integration/cloud-gameplay-036-build10-handheld-20261207' && github.event.before == 'c9b00b33ba9106749df8ff06724db5822a641b16' && github.event.head_commit.message == 'release build 10 approved quest markers WebView and Fast compatibility')
+          (github.event_name == 'push' && github.ref == 'refs/heads/integration/cloud-gameplay-036-build10-handheld-20261207' && github.event.before == 'e7548dcd2ec6b2106844324c9cbb33f72f231387' && github.event.head_commit.message == 'fix build 10 android compile and initialize quest details before expansion')
         run: node tools/publish-native-candidate.cjs test-results/native-candidates --publish
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -204,7 +204,7 @@ jobs:
   web:
     # Same tested dist as the native packages. No merge/tag/version change.
     if: >-
-      (github.event_name == 'push' && github.ref == 'refs/heads/integration/cloud-gameplay-036-build10-handheld-20261207' && github.event.before == 'c9b00b33ba9106749df8ff06724db5822a641b16' && github.event.head_commit.message == 'release build 10 approved quest markers WebView and Fast compatibility')
+      (github.event_name == 'push' && github.ref == 'refs/heads/integration/cloud-gameplay-036-build10-handheld-20261207' && github.event.before == 'e7548dcd2ec6b2106844324c9cbb33f72f231387' && github.event.head_commit.message == 'fix build 10 android compile and initialize quest details before expansion')
     needs: [verify, metadata]
     runs-on: ubuntu-latest
     permissions:

@@ -98,7 +98,9 @@ function renderJourney(){
       entry.querySelector('.questEntryStatus').textContent=tracked?'Đang theo dõi':'Đang làm';
       if(tracked)summary.setAttribute('aria-current','true');
       else summary.removeAttribute('aria-current');
-      if(entry.open){
+      // Populate collapsed rows too: opening a details element fires an
+      // asynchronous toggle event. Never show an empty detail until the next refresh.
+      {
         renderQuestDetail(entry,quest);
         const button=entry.querySelector('.questTrack');
         button.hidden=false;
