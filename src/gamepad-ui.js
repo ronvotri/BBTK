@@ -42,18 +42,18 @@ function pollGamepad(now){
  const [ax,ay,rx,ry]=input.axes,neutral=!down.some(Boolean)&&Math.hypot(ax,ay)<=c.deadzone&&Math.hypot(rx,ry)<=c.deadzone;
  if(typeof renderPadLiveInput==='function')renderPadLiveInput(down);
  const dialog=[...document.querySelectorAll('dialog[open]')].at(-1)||null,modal=dialog||mobileMenuOpen;
- if(padState.dialog!==modal){padState.dialog=modal;padState.blocked=true;padState.move={dx:0,dy:0};padState.triggerPress=null;}
+ if(padState.dialog!==modal){padState.dialog=modal;padState.blocked=true;padState.move={dx:0,dy:0};padState.triggerPress=null;padState.menuPointer=false;padState.menuRepeat=null;padState.menuScope=null;}
  if(document.hidden||!padState.focus){padReset();return;}
  const cursorHost=dialog||document.body;if(padCursor.parentElement!==cursorHost)cursorHost.append(padCursor);
- padState.layer=down[bindings.modifier]?'shortcuts':down[bindings.itemModifier]?'items':'skills';if(typeof setPadLayer==='function')setPadLayer(modal?'skills':padState.layer);document.body.classList.add('gamepad-active');padCursor.hidden=false;
- if(Math.hypot(rx,ry)>c.deadzone){const scale=dt*.65;padState.cursor.x+=rx*scale;padState.cursor.y+=ry*scale;}
+ padState.layer=down[bindings.modifier]?'shortcuts':down[bindings.itemModifier]?'items':'skills';if(typeof setPadLayer==='function')setPadLayer(modal?'skills':padState.layer);document.body.classList.add('gamepad-active');padCursor.hidden=!!modal&&!padState.menuPointer;
+ if(Math.hypot(rx,ry)>c.deadzone){padState.menuPointer=true;padCursor.hidden=false;const scale=dt*.65;padState.cursor.x+=rx*scale;padState.cursor.y+=ry*scale;}
  padState.cursor.x=Math.max(2,Math.min(innerWidth-2,padState.cursor.x));padState.cursor.y=Math.max(2,Math.min(innerHeight-2,padState.cursor.y));padCursor.style.transform='translate('+(padState.cursor.x-3)+'px,'+(padState.cursor.y-2)+'px)';
  padStatus(padState.family.toUpperCase()+' · '+(padState.blocked?'Thả cần và nút để tiếp tục.':padState.layer==='shortcuts'?'Phím tắt':padState.layer==='items'?'Vật phẩm1–6':'Chiêu1–6'));
  if(typeof handleOpenPadParty==='function'&&handleOpenPadParty(down,edge,ax,ay,bindings)){padState.previous=down;return;}
  if(padState.blocked){padState.previous=down;if(neutral)padState.blocked=false;return;}
  padState.move={dx:0,dy:0};
  if(typeof capturePadBinding==='function'&&capturePadBinding(down,padState.previous)){padState.move={dx:0,dy:0};padState.previous=down;return;}
- if(modal||paused){const scope=dialog||$('sidePanel');if(edge(bindings.back)||edge(bindings.menu))padBack(dialog);else if(edge(bindings.click)||edge(bindings.other))padClick();else if(edge(bindings.confirm)){const focused=padButtons(scope).includes(document.activeElement)?document.activeElement:padButtons(scope)[0];focused?.focus();focused?.click();}else{const dx=edge(15)?1:edge(14)?-1:0,dy=edge(13)?1:edge(12)?-1:0;const stickX=Math.abs(ax)>.6&&Math.abs(padState.priorAx||0)<=.6?Math.sign(ax):0,stickY=Math.abs(ay)>.6&&Math.abs(padState.priorAy||0)<=.6?Math.sign(ay):0;if(dx||dy||stickX||stickY)padMenuDirection(scope,dx||stickX,dy||stickY);}}
+ if(modal||paused){padNavigateModal(dialog||$('sidePanel'),dialog,down,edge,ax,ay,bindings,now);}
  else{
   const stick=BBTKMotion.stickDirection(ax*100,ay*100,100*c.deadzone/.22,padState.stickIndex??-1);padState.stickIndex=stick.index;padState.move=Math.hypot(ax,ay)>c.deadzone?{dx:stick.dx,dy:stick.dy,ax,ay}:{dx:0,dy:0};
   if(edge(bindings.itemModifier)&&bindings.click===bindings.itemModifier)padState.triggerPress={at:now,used:false,world};

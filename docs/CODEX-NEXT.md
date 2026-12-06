@@ -1,3 +1,13 @@
+## Controller menus / square commerce candidate —2026-12-06
+
+Continue on integration/cloud-gameplay-036-20261204. Current candidate adds controller-first shop/depot/PC/bag/dex navigation and square transaction layouts. [Design and validation scope](CONTROLLER-MENUS-036.md). Targeted new regression, existing gamepad/editor/commerce/parallel-storage and npm test PASS locally; full79-suite browser/CI and publication still need the exact candidate validation. Do not call this candidate public yet.
+
+Previous quick-use runtime **04cec28fbaea2ba15aed8c2429eefa46c0bc1309**, [CI30 PASS](https://github.com/ronvotri/BBTK/actions/runs/47603007926), was deployed to existing Web as **2845a5fd**; live six-slot quick-use test PASS. Offline cached upgrade verification is being retried after a browser-profile/reload failure; do not report it passed without results. Shoulder/trigger mapping was already correct; the fix makes a deliberate item chord issue one guarded manual KO-only ball throw.
+
+DME setup is finished separately: [details](DME-SETUP-036.md), [validation](generated/dme-setup-validation-036.json). Actual GUI opens/saves/reopens a copy; native NPC/Pokemon pictures are resolved.0 semantic tile changes; original world hashes unchanged. DME reassigns overlapping spawn group membership and recomputes71 house sizes, so Working retains original XML sidecars. Same-session Close/reopen can stall at0%; fresh app reopen passed. No map edits deployed.
+
+Git main remains2ab6509/v0.1.35; no merge/version/tag. PR15 still points to the older Cloud feature branch; use this integration branch for current work. No claim of full source-game parity or physical controller verification.
+
 ## Gym/NPC và R3 đã lên Web —2026-12-06
 
 Runtime **b9c31687dfdd012d5414052b58c6fabb4fb62765** đã public lên https://bbtk-web.pages.dev/ (deployment **00a3be54**, https://00a3be54.bbtk-web.pages.dev/). [CI28 PASS](https://github.com/ronvotri/BBTK/actions/runs/47595933723) trên đúng commit: npm ci, rà source, logic, LAN và **77 browser suites**. Local npm test PASS;77 browser PASS ở dec2d9c, sau sửa nhỏ giữ field mode thì các suite controller/editor/handheld/Gym/portrait trên build cuối và host thật PASS. CI27 của candidate cũ đã hủy, không tính làPASS.

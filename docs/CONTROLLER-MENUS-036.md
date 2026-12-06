@@ -1,0 +1,15 @@
+# Controller menus and square commerce —2026-12-06
+
+Owner report: shop/storage required a mouse cursor, lacked useful controller navigation and did not fit square RG Cube screens. The runtime now uses a visible focus ring and left stick/D-pad navigation with a360ms initial hold delay and140ms directional repeats. Confirm/back remain edge-triggered. Opening a modal resets the neutral gate and hides the virtual cursor; intentional right-stick movement enables optional pointer use. Directional focus hides it again. Existing gameplay RT item/LT shortcut layers, Other and L3 party controls remain separate.
+
+- Mark: L1/R1 switch buy/sell, L2/R2 cycle visible categories. Confirm a card to enter quantity; left/right changes the bounded quantity; confirm moves to the transaction button. Buying/selling requires another explicit press. No held-confirm repeat.
+- Heather: L1/R1 switch party/PC; L2/R2 change PC pages. Confirm a member, then request the existing quote and separately confirm it. Back cancels the pending quote. Original ownership, last-member, proximity, quote and wallet guards remain authoritative.
+- Depot: shoulders/triggers select bag/vault, confirm a cell then adjust quantity and explicitly execute. No synthetic double clicks or whole-stack shortcut. Original guarded transfers retain ownership/counts/save1.
+- PC: shoulders select party/box, triggers page the box. Confirm selects a member and focuses its deposit/withdraw action; swap remains a separate visible action. The last party member cannot be deposited.
+- Bag: shoulders cycle categories and confirm opens selected-item actions. Pokédex confirms list/detail and Back returns to the list. Other dialogs use the shared spatial focus navigator, bounded number/range editing and select-option cycling; no claim of on-screen text entry through the controller.
+
+Names follow Xbox/Switch/PS positional labels. Settings → Controls → Controller → In menus explains this workflow. Square commerce keeps the goods list and transaction action side by side, independent scrolling details, compact tabs/categories/search and persistent quantity/trade controls. Square depot/PC reserve the body for both panes and keep actions in view. The gameplay HUD/dock scale is unchanged.
+
+`tests/pad-menus-browser.cjs` performs actual guarded Mark purchases, Heather quote/cancel/sale, depot deposits/withdrawals and PC transfers via simulated Gamepad API input. It verifies square320/360/480/640 and393×360 bounds, held directional repeat, held-confirm suppression, optional cursor, bag tabs and Pokédex list/detail. NPC/depot/PC approaches and sample inventories are explicit fixtures, not proof of full walking routes. Existing commerce, transfer, editor and gameplay controller regressions also apply. Screenshots/results are under ignored `test-results`; physical RG Cube/Chrome testing is pending.
+
+Final commit, CI and publication evidence belongs in HANDOFF/CODEX-NEXT after validation. No original maps, accounts, saves or source client files are part of this change.
