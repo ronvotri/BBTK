@@ -1,0 +1,21 @@
+name: BBTK Map Sync safety checks
+on:
+  push:
+    branches: [feature/map-sync-pipeline]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python tests/map_sync_test.py
+      - run: npm ci
+      - run: npm test
