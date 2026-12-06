@@ -1,0 +1,69 @@
+# REVIEW DRAFT ONLY — not an enabled workflow; owner approval required.
+name: BBTK native package candidates (no deploy)
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
+      - run: npm run test:lan
+      - run: node --test tests/native-pad-input.test.cjs tests/native-package-policy.test.cjs
+  windows:
+    needs: verify
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run build
+      - run: node tools/prepare-native-packages.cjs windows
+      - run: npm ci --prefix native/desktop
+      - run: npm run package --prefix native/desktop
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BBTK-Windows-CANDIDATE
+          path: native/desktop/output/
+  android:
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: npm ci
+      - run: npm run build
+      - run: node tools/prepare-native-packages.cjs android
+      # Permanent BBTK signer must be enrolled/verified before release build.
+      # No per-run generated debug key, no PKMSVV key, no public key material.
+      - run: node tools/configure-native-signing.cjs
+        env:
+          BBTK_ANDROID_KEYSTORE_BASE64: ${{ secrets.BBTK_ANDROID_KEYSTORE_BASE64 }}
+          BBTK_ANDROID_STORE_PASSWORD: ${{ secrets.BBTK_ANDROID_STORE_PASSWORD }}
+          BBTK_ANDROID_KEY_ALIAS: ${{ secrets.BBTK_ANDROID_KEY_ALIAS }}
+          BBTK_ANDROID_KEY_PASSWORD: ${{ secrets.BBTK_ANDROID_KEY_PASSWORD }}
+      - run: gradle -p native/android --no-daemon assembleRelease
+      - run: node tools/verify-native-apk.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BBTK-RGCube-APK-CANDIDATE
+          path: native/android/app/build/outputs/apk/release/*.apk

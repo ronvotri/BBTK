@@ -1,0 +1,14 @@
+plugins { id 'com.android.application' }
+def revision = Integer.parseInt(System.getenv('BBTK_NATIVE_BUILD') ?: '1')
+android {
+ namespace 'com.ronvotri.bbtk'
+ compileSdk 35
+ defaultConfig { applicationId 'com.ronvotri.bbtk'; minSdk 26; targetSdk 35; versionCode revision; versionName '0.1.35' }
+ signingConfigs { permanent {
+  def store = System.getenv('BBTK_NATIVE_KEYSTORE_FILE')
+  if(store) { storeFile file(store); storeType 'PKCS12'; storePassword System.getenv('BBTK_ANDROID_STORE_PASSWORD'); keyAlias System.getenv('BBTK_ANDROID_KEY_ALIAS'); keyPassword System.getenv('BBTK_ANDROID_KEY_PASSWORD') }
+ } }
+ buildTypes { release { signingConfig signingConfigs.permanent; minifyEnabled false } }
+ compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+ buildFeatures { buildConfig true }
+}

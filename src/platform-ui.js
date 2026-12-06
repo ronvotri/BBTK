@@ -23,4 +23,4 @@ async function checkGameUpdate(){
 }
 $('updateButton').onclick=async()=>{if(updateRegistration?.waiting){save();reloadingUpdate=true;updateRegistration.waiting.postMessage({type:'SKIP_WAITING'});}else await checkGameUpdate();};
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloadingUpdate)location.reload();});
-if(location.protocol==='https:')checkGameUpdate();
+if(location.protocol==='https:'&&!window.BBTK_NATIVE_CONTAINER)checkGameUpdate();

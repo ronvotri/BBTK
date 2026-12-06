@@ -1,3 +1,22 @@
+## WIP APK/PC + updater — chuyển sang chat BBTK — 2026-12-06
+
+Chủ dự án đã yêu cầu DỪNG ở chat PKMSVV và lưu để tiếp tục trong chat BBTK.
+Đọc docs/NATIVE-PACKAGING-036.md trước khi nối việc; tài liệu ghi đầy đủ file đã
+chuẩn bị, phần thiếu và giới hạn kiểm chứng. Đây là WIP, CHƯA có APK/EXE build,
+CHƯA có native CI, CHƯA kích hoạt updater hoặc deploy Web mới.
+
+Đã chốt: được thêm workflow GitHub Actions và tải SDK/runtime trên runner; giữ
+version game0.1.35, chỉ tăng mã build nội bộ. KHÔNG hỏi lại hai chốt này.
+Signer riêng BBTK và public pins đã tạo; năm Actions Secrets BBTK_* đã nạp.
+Giữ nguyên các khóa/pins, không tạo lại hoặc dùng khóa PKMSVV.
+
+Baseline3084d89: npm test + npm run test:browser đầy đủ PASS cục bộ bằng Chrome
+đã cài. Chúng chạy với dist baseline trước chỉnh sửa, không phải bằng chứng WIP
+native đã hoàn thiện. Ba unit native-pad mới + gamepad-input cũ/syntax PASS.
+APK/PC cần hoàn thiện updater, tests, workflow còn là bản nháp và native build/
+cài đè QA. Chưa xác nhận L2/R2 trên RG Cube thật. Web public vẫn trạng thái cũ.
+Không merge main, không tăng version game, không tạo tag/force-push.
+
 ## RG Cube: nguyên nhân thật của L2/R2 và việc cần làm tiếp —2026-12-06 (bàn giao)
 
 **Kết luận từ dữ liệu thật trên RG Cube (chủ dự án tự đo bằng công cụ chẩn đoán trong game):** Chrome Android **không chuyển L2/R2 cho trang web**. Đây không phải lỗi mapping/ngưỡng của game, và mọi giả định layout cò analog ở candidate `11d3447` đều **không khớp máy này**.

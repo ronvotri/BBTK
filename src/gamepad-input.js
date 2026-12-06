@@ -33,7 +33,8 @@
    buttons[index]=value>(state.held[j] ? .05 : .12);state.held[j]=buttons[index];return value;
   });
   const axes=[raw[0]||0,raw[1]||0,raw[right[0]]||0,raw[right[1]]||0];
-  return {buttons,axes,triggerValues,standard,profile:mode,usable:p&&p.connected!==false&&(p.axes?.length>=2||p.buttons?.length>=4)};
+  const result={buttons,axes,triggerValues,standard,profile:mode,usable:p&&p.connected!==false&&(p.axes?.length>=2||p.buttons?.length>=4)};
+  return root.BBTKNativePad?.merge?.(p,result)||result;
  }
  function pick(pads,current,profile,deadzone){
   const usable=Array.from(pads||[]).filter(p=>read(p,profile).usable),prior=usable.find(p=>p.index===current);

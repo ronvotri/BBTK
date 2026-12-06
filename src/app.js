@@ -207,7 +207,8 @@ function save(download=false){
   if(characterReloadPending)return;
   const state=world.save(),value=JSON.stringify(state);let stored=false;
   try{persistCharacterSave(state);localStorage.setItem(STORAGE,value);stored=true;}catch{}
-  if(download){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([value],{type:'application/json'}));a.download='PokeBBTK-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);world.message('Đã xuất bản lưu PokeBBTK-save.json.');}
+  if(download&&window.BBTK_NATIVE_CONTAINER==='android'&&window.BBTKNativeHost?.exportSave){BBTKNativeHost.exportSave(value);world.message('Chọn nơi lưu bản sao JSON trên Android.');}
+  else if(download){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([value],{type:'application/json'}));a.download='PokeBBTK-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);world.message('Đã xuất bản lưu PokeBBTK-save.json.');}
   else if(!stored)world.message('Trình duyệt không cho lưu tự động. Dùng nút Lưu game để xuất file.');
 }
 function dexList(){

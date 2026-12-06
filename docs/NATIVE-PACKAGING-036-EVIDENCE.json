@@ -1,0 +1,19 @@
+{
+  "baselineCommit": "3084d89cb1a0ecf19ba7b1d941edf495c1927ac3",
+  "baselineNpmTestPassed": true,
+  "baselineFullBrowserPassed": true,
+  "baselineBrowserCommands": 80,
+  "browser": "preinstalled desktop Chrome via BBTK_BROWSER",
+  "baselineDistBuiltBeforeWipEdits": true,
+  "nativePadUnitCasesPassed": 3,
+  "existingGamepadInputTestsPassed": true,
+  "nativeApkBuilt": false,
+  "nativeExeBuilt": false,
+  "newSourceFullRegressionPassed": false,
+  "nativeWorkflowEnabled": false,
+  "publicFeedActivated": false,
+  "physicalRGCubeVerified": false,
+  "ownerApprovedGitHubActions": true,
+  "ownerApprovedInternalBuildOnly": true,
+  "stoppedForMoveToBbtKChat": true
+}

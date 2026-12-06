@@ -1,0 +1,107 @@
+# BBTK native package preparation — 2026-12-06
+
+Owner requested an RG Cube APK, Windows package and in-app updates. Work remains
+on integration/cloud-gameplay-036-20261204; game version stays 0.1.35. Do not
+merge main, force-push, create/move tags or change the public Web origin.
+
+## Approved scope and paused checkpoint
+
+The owner explicitly approved GitHub Actions packaging and runner toolchain/runtime
+downloads, keeping displayed game version 0.1.35 while increasing ONLY internal
+native package build IDs. Do not ask these questions again. The owner then stopped
+implementation in the PKMSVV chat to resume in the BBTK chat. This is unfinished
+source, NOT an APK/EXE release. No native workflow has been enabled or run yet.
+
+- Build the same tested offline dist into an Android Activity/WebView shell and
+  isolated Electron Windows shell. No mandatory server or online gameplay.
+- Android identity proposal: com.ronvotri.bbtk; Windows data directory BBTK-Offline.
+  Native shells retain https://bbtk-web.pages.dev/ as their document origin while
+  serving packaged files locally. Native app storage is still separate from
+  Chrome: use the existing JSON export/import, never scrape browser profiles.
+- Native Android diagnostics record controller KeyEvent and MotionEvent metadata,
+  declared axes and raw values. Known Chrome RG Cube non-events are established;
+  do not guess axes 2–7 again or call a synthetic test hardware verification.
+- Keep a narrowly scoped native pad bridge; no script/file/network execution API.
+  Merge only verified device-matched trigger events and preserve standard pads,
+  release/disconnect/focus guards, remap drafts and save-v1 isolation.
+- Full-package update design: signed immutable metadata, exact package hash/size,
+  fixed app/signing identities, previous working executable backup on Windows,
+  Android system installer confirmation, and explicit save-before-apply. Never
+  reload a live battle to update. Incomplete downloads never replace installed apps.
+
+The above approval covers adding/extending a native build workflow and downloading
+toolchains on disposable runners. No Android SDK/browser/runtime was downloaded
+locally. It does NOT authorize changing game version, creating tags or merging main.
+
+No public feed/release upload is enabled yet. The repository currently has the
+existing v0.1.35 release; do not silently create a new tag or overwrite its Web ZIP.
+Select an approved durable package-delivery route before activating auto-update.
+Until signing, actual package build/install and feed delivery are verified, mark
+these packages as candidates, not finished auto-updating releases.
+
+## Baseline evidence
+
+Source checkpoint 3084d89: local npm test AND npm run test:browser both passed in
+full on 2026-12-06, using already installed desktop Chrome through BBTK_BROWSER.
+The browser run used the unchanged baseline dist built before source edits. These
+results do NOT certify the new native source or physical Android/RG Cube behavior.
+The new native-pad-input test (3 cases), existing gamepad-input tests and selected
+JS syntax checks pass. Full npm/build/browser/CI must run again after completing
+the WIP; do not describe baseline results as post-change acceptance.
+
+## Files prepared; exact missing work
+
+- native/android/: Java Activity/WebView shell (no Kotlin runtime dependency),
+  packaged same-origin asset response, KeyEvent/MotionEvent raw collection and
+  heartbeat, focus/disconnect clearing, JSON import picker/export SAF. It has NOT
+  compiled; Android10 API compatibility and all native lifecycle paths need QA.
+- src/native-pad-input.js: bounded in-memory native recorder and device-name-matched
+  KeyEvent104/105 merge into buttons6/7. Analog axes are RAW DIAGNOSTICS ONLY until
+  RG Cube measurement. No guessed axis mapping. Tests are synthetic, not hardware.
+- src/native-shell-ui.js and Controls: native diagnostic dialog/JSON copy entry.
+  Native JSON export hook and no automatic service-worker registration in shells.
+  Manual native Update button routing and fullscreen behavior still need completion.
+- native/desktop/: Electron45.6.1 + electron-builder26.18.0 shell/package-lock,
+  sandboxed preload, same-origin packaged HTTPS handler, separate BBTK-Offline data.
+  Windows runtime/binary has NOT downloaded or run locally. No EXE built.
+- native/shared/update-protocol.cjs and desktop/update-client.cjs/update-apply.ps1:
+  WIP signed-envelope/download/atomic replacement skeleton. NOT tested/release-ready.
+  BBTKNativeUpdateSave is referenced but NOT IMPLEMENTED; UI/API integration is absent.
+  Add protocol, stale/corrupt/interrupt/concurrency and real Windows helper tests.
+  Review pending manager handling when a newer candidate replaces a cached ready
+  candidate, preference validation and serialized writes before enabling updates.
+- Android signed updater/install provider is NOT implemented. Add download/hash/
+  package/version/certificate verification, private content URI and system installer,
+  explicit saved safe apply, permission/offline/failure handling and install-over QA.
+- tools/prepare-native-packages.cjs: whitelist flat dist resources and credits,
+  exclude stale controller-check.html, inject platform flag, generate file manifest
+  and copy public config/shared protocol. Earlier preparer test copied baseline
+  payload, not rebuilt native-enabled source. Cleanly rebuild before packaging.
+- docs/build-drafts/native-packages.yml is a REVIEW DRAFT, not enabled workflow.
+  It references MISSING tests/native-package-policy.test.cjs and
+  tools/verify-native-apk.cjs. Finish/review before moving into .github/workflows/.
+  Propagate build config and secret env correctly to Gradle; add actual packaged
+  PC and Android emulator/save/install checks. Do not force a green build by skipping.
+- Full update publisher/feed activation/durable delivery is NOT implemented.
+  Existing release v0.1.35 has the original Web ZIP. A possible no-new-tag route is
+  appending uniquely named native candidate assets to that existing tag, preserving
+  every old asset; review this explicitly before using. No upload/feed was performed.
+
+## Permanent identities already created — do not regenerate
+
+native/channel.json contains PUBLIC pins only. Internal build2, product BBTK-NATIVE,
+channel candidate, Android appId com.ronvotri.bbtk, certificate SHA256
+fb2f7fc442a7670cf549eb018572878abc43c274cd742ae0ff8af227939a0695.
+The independent update verification key is also permanent. Five BBTK_* Actions
+Secrets were successfully enrolled in ronvotri/BBTK (four APK signer values plus
+BBTK_UPDATE_SIGNING_KEY). They are distinct from PKMSVV; no PKMSVV source/art/key
+was imported. Local private backup is in the protected sibling directory
+../.bbtk-native-signing/ OUTSIDE Git, restricted to owner/SYSTEM. Never print/read
+its values into chat/logs or commit it. Cloud builds use Actions Secrets directly.
+Do not run bootstrap-native-identities.py again on a fresh directory to replace
+these pins. No signed APK exists yet; actual certificate must still be checked.
+
+Do not publish this WIP to the live Web or enable the proposed native feed. Keep
+save schema1/key pokebbtk-standalone-v001, all controller/KO-first capture rules,
+current sprite sizes and compact white/gray UI. Follow the original corrected
+RG Cube findings in HANDOFF.md; hardware confirmation remains the owner's step.
