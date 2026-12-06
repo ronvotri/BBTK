@@ -16,6 +16,7 @@ from map_sync.backup import backup, restore_copy
 from map_sync.export_support import runtime_attributes, spawn_records, prepare_staging, StableNpcIds
 from map_sync.analyze import analyze
 from map_sync.validate import validate
+from map_sync.definitions import SourceDefinitions
 
 
 def node(raw, children=()):
@@ -106,6 +107,59 @@ class MapSyncInventoryTests(unittest.TestCase):
         attrs['8'] = struct.pack('<HHB', 100, 200, 7).hex()
         edited_tile()
         self.assertEqual(validate(before, before)['status'], 'PASS')
+
+    def make_definition_source(self):
+        source = self.root / 'original-definitions'
+        (source / 'data/monster/level').mkdir(parents=True)
+        (source / 'data/npc').mkdir()
+        (source / 'data/monster/monsters.xml').write_text('<monsters><monster name="Abra 40-50" file="level/abra.xml"/></monsters>', encoding='utf8')
+        (source / 'data/monster/level/abra.xml').write_text('<monster name="Abra"><look type="123"/></monster>', encoding='utf8')
+        (source / 'data/npc/Nurse.xml').write_text('<npc name="Nurse Joy"><look type="957"/></npc>', encoding='utf8')
+        return source
+
+    def test_source_definitions_use_exact_registry_and_npc_filename_alias(self):
+        source = self.make_definition_source()
+        before, _ = self.snapshot('definitions-before')
+        result = validate(before, before, original_source=source)
+        self.assertEqual(result['status'], 'PASS')
+        self.assertEqual(result['sourceDefinitions']['checkedNames'], 1)
+        self.assertIn('data/monster/level/abra.xml', result['sourceDefinitions']['files'])
+        catalog = SourceDefinitions(source)
+        self.assertIsNone(catalog.check('npc', 'nUrSe'))
+        self.assertIsNone(catalog.check('npc', 'Nurse Joy'))
+        self.assertEqual(catalog.check('monster', 'Abra'), 'SOURCE_MONSTER_NOT_REGISTERED')
+        self.make_spawns(name='Missing Monster 20-30')
+        after, _ = self.snapshot('definitions-after')
+        introduced = validate(before, after, original_source=source)
+        self.assertEqual(introduced['status'], 'BLOCKED')
+        self.assertEqual(introduced['findings'][0]['sourceName'], 'Missing Monster 20-30')
+        self.assertEqual(validate(after, after, original_source=source)['findings'][0]['provenance'], 'baseline')
+
+    def test_source_definition_files_root_paths_and_read_only_hashes(self):
+        source = self.make_definition_source()
+        before, _ = self.snapshot('source-defects')
+        definition = source / 'data/monster/level/abra.xml'
+        definition.write_text('<npc name="Wrong type"/>', encoding='utf8')
+        result = validate(before, before, original_source=source)
+        self.assertEqual(result['findings'][0]['code'], 'SOURCE_DEFINITION_WRONG_ROOT')
+        definition.unlink()
+        self.assertEqual(validate(before, before, original_source=source)['findings'][0]['code'], 'SOURCE_DEFINITION_FILE_MISSING')
+        registry = source / 'data/monster/monsters.xml'
+        registry.write_text('<monsters><monster name="Abra 40-50" file="../../../outside.xml"/></monsters>', encoding='utf8')
+        original_hash = hashlib.sha256(registry.read_bytes()).hexdigest()
+        self.assertEqual(validate(before, before, original_source=source)['findings'][0]['code'], 'SOURCE_DEFINITION_UNSAFE_PATH')
+        self.assertEqual(hashlib.sha256(registry.read_bytes()).hexdigest(), original_hash)
+        unavailable = validate(before, before, original_source=self.root / 'no-source')
+        self.assertEqual(unavailable['findings'][0]['provenance'], 'not-checked')
+        self.assertFalse(unavailable['sourceDefinitions']['available'])
+
+    def test_source_definition_race_is_blocked(self):
+        source = self.make_definition_source()
+        catalog = SourceDefinitions(source)
+        self.assertIsNone(catalog.check('monster', 'Abra 40-50'))
+        (source / 'data/monster/level/abra.xml').write_text('<monster name="changed"/>', encoding='utf8')
+        with self.assertRaisesRegex(ValueError, 'changed during validation'):
+            catalog.verify()
 
     def test_export_preserves_spawn_owner_and_explicit_fields(self):
         rows = list(spawn_records(self.world / 'creatures-v2.xml'))

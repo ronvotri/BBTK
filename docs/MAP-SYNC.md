@@ -110,3 +110,9 @@ hiện phần trăm giả trong lúc quét map lớn. GUI Ctrl+S với bản s�
 Analyze now scans both complete semantic snapshots for duplicate UID, removed UID, missing teleport destination, actor on a missing tile, actor outside its recorded parent, and opaque unsupported tile/item payloads. New failures are BLOCKED with exact coordinates; identical baseline defects are WARNING and resolved baseline defects are counted. Any removed UID requires review rather than guessing its quest purpose. Reports retain full severity counts with bounded detail.
 
 This does not prove walkability, definitions/sprites, stairs, quest reachability, overlay reconciliation or save compatibility. runtimeReady remains false; no Sync/Build/Deploy or source writes were enabled. Actual read-only validation of the map copies (1,153,893 tiles) returned PASS with no structural findings in 8.69 seconds; this is not a performance benchmark. 21 synthetic tests and npm test passed locally. Previous c1638ee also passed full GitHub browser CI.
+
+## Exact source-definition validation (2026-12-07)
+
+Analyze checks monster names against monsters.xml registrations and the referenced XML files. NPCs resolve by exact XML filename alias first, then unambiguous display name. Missing/malformed/wrong-root definitions and unsafe paths are findings, never guessed aliases. Newly introduced failures are BLOCKED; inherited failures remain WARNING. A missing source catalogue is explicitly not-checked. Source hashes are checked during/after validation; no source writes.
+
+On the actual map copies:270 distinct used names,276 XML source files read, PASS with no structural/source-definition findings. This validates source XML references only, not availability of a new species in the offline runtime, DAT/SPR appearance or NPC quest-handler parity.24 Python tests pass locally. Runtime Sync/Build/rollback/save migration remain unfinished and disabled.

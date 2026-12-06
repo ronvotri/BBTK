@@ -9,7 +9,7 @@ import json
 import sqlite3
 
 
-def scan(path):
+def scan(path, definitions=None):
     db = sqlite3.connect(f'file:{Path(path).resolve().as_posix()}?mode=ro', uri=True)
     findings, uids = {}, collections.defaultdict(list)
 
@@ -48,6 +48,11 @@ def scan(path):
                 item(value, identity, str(index))
         for kind, identity, payload in db.execute("SELECT kind,identity,payload FROM objects WHERE kind IN ('monster','npc')"):
             actor = json.loads(payload)
+            if definitions is not None and definitions.available:
+                name = actor.get('attributes', {}).get('name', '')
+                problem = definitions.check(kind, name)
+                if problem:
+                    issue(problem, identity, actorType=kind, sourceName=name)
             position = [actor[k] for k in ('x', 'y', 'z')]
             if not tile_exists(position):
                 issue('ACTOR_TILE_MISSING', identity, actorType=kind, position=position)
@@ -64,9 +69,13 @@ def scan(path):
         db.close()
 
 
-def validate(previous, current, limit=2000):
-    old, old_uids = scan(previous)
-    new, new_uids = scan(current)
+def validate(previous, current, limit=2000, original_source=None):
+    from .definitions import SourceDefinitions
+    definitions = SourceDefinitions(original_source) if original_source is not None else None
+    old, old_uids = scan(previous, definitions)
+    new, new_uids = scan(current, definitions)
+    if definitions is not None:
+        definitions.verify()
     rows, counts = [], collections.Counter()
 
     def append(row):
@@ -81,9 +90,12 @@ def validate(previous, current, limit=2000):
     for uid in sorted(old_uids.keys() - new_uids.keys()):
         append(dict(code='UID_REMOVED_REQUIRES_REVIEW', identity=str(uid), severity='BLOCKED',
                     provenance='introduced', previousPlacements=old_uids[uid]))
+    if definitions is not None and not definitions.available:
+        append(dict(code='SOURCE_DEFINITION_CATALOG_UNAVAILABLE', identity='source', severity='WARNING', provenance='not-checked'))
     return dict(status='BLOCKED' if counts['BLOCKED'] else 'WARNING' if counts['WARNING'] else 'PASS',
                 counts=dict(counts), findings=rows, detailTruncated=sum(counts.values()) > limit,
                 resolvedBaselineFindings=len(old.keys() - new.keys()),
+                sourceDefinitions=definitions.evidence() if definitions is not None else {'available': False, 'scope': 'not requested'},
                 limitations=['Tile existence does not prove walkability or quest reachability.',
                              'Spawn containment is structural; native engine scheduling is not certified.',
                              'Gameplay definitions, sprites, stairs, overlays and save migration still require validation.',

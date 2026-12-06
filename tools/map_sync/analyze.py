@@ -33,8 +33,8 @@ def analyze(map_path, baseline, output, backups, original_source, progress=None)
     inventory(baseline, output / 'baseline.sqlite')
     stage('Comparing semantic objects and writing the change report...')
     result = diff(output / 'baseline.sqlite', output / 'edited.sqlite')
-    stage('Checking UID preservation, teleport destinations and spawn structure...')
-    validation = validate(output / 'baseline.sqlite', output / 'edited.sqlite')
+    stage('Checking UID preservation, teleport destinations, spawn structure and source XML definitions...')
+    validation = validate(output / 'baseline.sqlite', output / 'edited.sqlite', original_source=original)
     result.update(status='BLOCKED' if validation['status'] == 'BLOCKED' else 'WARNING', validation=validation,
                   runtimeWritten=False, runtimeReady=False,
                   backup=saved['backup'],
