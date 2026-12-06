@@ -1,0 +1,114 @@
+import hashlib
+import json
+from pathlib import Path
+import sqlite3
+import struct
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
+from map_sync.inventory import inventory, diff
+from map_sync.otbm import records, sidecars
+
+
+def node(raw, children=()):
+    return b'\xfe' + b''.join(b'\xfd' + bytes([b]) if b >= 253 else bytes([b]) for b in raw) + b''.join(children) + b'\xff'
+
+
+def string_attr(tag, text):
+    data = text.encode()
+    return bytes([tag]) + struct.pack('<H', len(data)) + data
+
+
+class MapSyncInventoryTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        self.world = self.root / 'world'
+        self.world.mkdir()
+        self.map = self.world / 'example.otbm'
+        self.make_map()
+        self.make_spawns()
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def make_map(self, tiles=(0,), opaque=b''):
+        tile_nodes = [node(bytes([5, x, 0, 9]) + struct.pack('<H', 1000) + opaque,
+                           [node(bytes([6]) + struct.pack('<H', 1001) + bytes([5]) + struct.pack('<H', 55003))]) for x in tiles]
+        area = node(bytes([4]) + struct.pack('<HHB', 100, 200, 7), tile_nodes)
+        metadata = node(bytes([2]) + string_attr(1, 'Saved with RME') + string_attr(1, 'BBTK map')
+                        + string_attr(11, 'creatures-v2.xml'), [area])
+        self.map.write_bytes(b'\0\0\0\0' + node(bytes([0]) + struct.pack('<IHHII', 2, 2048, 2048, 3, 854), [metadata]))
+
+    def make_spawns(self, name='Abra 40-50', respawn=45, radius=3):
+        (self.world / 'creatures-v2.xml').write_text(f'<spawns><spawn centerx="100" centery="200" centerz="7" radius="{radius}"><monster name="{name}" x="0" y="0" z="7" spawntime="{respawn}" custom="keep"/></spawn></spawns>')
+
+    def snapshot(self, name):
+        path = self.root / (name + '.sqlite')
+        return path, inventory(self.map, path)
+
+    def test_custom_sidecar_and_semantic_noop(self):
+        before = hashlib.sha256(self.map.read_bytes()).hexdigest()
+        a, report = self.snapshot('a')
+        self.assertEqual(sidecars(self.map), {'spawn': 'creatures-v2.xml'})
+        self.assertEqual(report['counts']['monster'], 1)
+        self.make_spawns()
+        b, _ = self.snapshot('b')
+        self.assertEqual(diff(a, b)['summary'], {})
+        self.assertEqual(hashlib.sha256(self.map.read_bytes()).hexdigest(), before)
+
+    def test_level_respawn_radius_and_expansion(self):
+        a, _ = self.snapshot('a')
+        self.make_map((0, 1))
+        self.make_spawns('Abra 60-65', 120, 6)
+        b, _ = self.snapshot('b')
+        changes = diff(a, b)
+        self.assertEqual(changes['summary'], {'tile:added': 1, 'monster:modified': 1, 'spawn:modified': 1})
+        monster = next(r['after'] for r in changes['changes'] if r['kind'] == 'monster')
+        self.assertEqual(monster['attributes']['name'], 'Abra 60-65')
+        self.assertEqual(monster['attributes']['custom'], 'keep')
+        self.assertEqual(monster['respawn'], 120)
+
+    def test_tile_order_is_not_a_change_and_opaque_attrs_survive(self):
+        self.make_map((0, 1), b'\x80\xfd\xfe\xff')
+        a, _ = self.snapshot('a')
+        self.make_map((1, 0), b'\x80\xfd\xfe\xff')
+        b, _ = self.snapshot('b')
+        self.assertEqual(diff(a, b)['summary'], {})
+        rows = list(records(self.map))
+        self.assertEqual(len([r for r in rows if r[0] == 'tile']), 2)
+
+    def test_unsafe_sidecar_and_partial_write_fail_closed(self):
+        self.map.write_bytes(self.map.read_bytes()[:-1])
+        with self.assertRaises(ValueError):
+            self.snapshot('bad')
+        self.assertFalse((self.root / 'bad.sqlite').exists())
+        self.make_map()
+        (self.world / 'creatures-v2.xml').unlink()
+        with self.assertRaises(ValueError):
+            self.snapshot('missing')
+
+    def test_duplicate_tiles_do_not_replace_previous_snapshot(self):
+        path, _ = self.snapshot('a')
+        before = path.read_bytes()
+        self.make_map((0, 0))
+        with self.assertRaisesRegex(ValueError, 'Duplicate tile'):
+            inventory(self.map, path)
+        self.assertEqual(path.read_bytes(), before)
+
+    def test_inline_ground_and_expanded_item_are_semantically_equal(self):
+        a, _ = self.snapshot('a')
+        ground = node(bytes([6]) + struct.pack('<H', 1000))
+        item = node(bytes([6]) + struct.pack('<H', 1001) + bytes([5]) + struct.pack('<H', 55003))
+        area = node(bytes([4]) + struct.pack('<HHB', 100, 200, 7), [node(bytes([5, 0, 0]), [ground, item])])
+        metadata = node(bytes([2]) + string_attr(1, 'Saved with RME') + string_attr(1, 'BBTK map')
+                        + string_attr(11, 'creatures-v2.xml'), [area])
+        self.map.write_bytes(b'\0\0\0\0' + node(bytes([0]) + struct.pack('<IHHII', 2, 2048, 2048, 3, 854), [metadata]))
+        b, _ = self.snapshot('b')
+        self.assertEqual(diff(a, b)['summary'], {})
+
+
+if __name__ == '__main__':
+    unittest.main()
