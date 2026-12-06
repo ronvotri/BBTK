@@ -265,10 +265,22 @@
   if(this.controlledWild){this.controlledWild.remaining-=dt;if(this.controlledWild.remaining<=0||!this.summoned||this.distance(this.player,this.pet)>12)this.releaseControl();}
   if(!this._arenaRestored&&s.arena?.active){this._arenaRestored=true;for(const e of s.arena.enemies||[]){const w=this.spawnLocal(e.name,e.level,e,{arena:true});if(w){w.hp=Math.max(1,Math.min(w.maxHp,e.hp));w.attackAt=this.clock+1500;}}}
   if(this.data.content){for(const w of this.wild)if(w.alive){
-   const victim=this.summoned?this.pet:this.player,pd=this.distance(this.player,w),natural=this.isNaturalWild(w),safePlayer=this.safe(this.player),safeVictim=this.safe(victim);
-   // The old core skipped far/floor-mismatched threats without ever
-   // clearing attackAt, leaving normal wildlife permanently stranded.
-   if(natural&&w.attackAt&&Number.isFinite(w.attackAt)&&(pd>14||this.distance(w,victim)>8||safePlayer||safeVictim||this.safe(w))){
+   const victim=this.summoned?this.pet:this.player,pd=this.distance(this.player,w),natural=this.isNaturalWild(w);
+   const disengage=natural&&w.attackAt&&Number.isFinite(w.attackAt);
+   // Check distant/inactive actors before any layered map tile lookup.
+   // Finite natural threats still reset on distance/floor change, even
+   // outside the active radius. Scripted and infinite clocks stay intact.
+   if(pd>10&&!disengage)continue;
+   if(disengage&&(pd>14||this.distance(w,victim)>8)){
+    w.attackAt=0;
+    if(Number.isFinite(w.wanderAt))w.wanderAt=Math.min(w.wanderAt,this.clock);
+    if(pd>10)continue;
+   }
+   // Read these per relevant actor, not once per frame: an earlier skill
+   // may change the victim, position, protection or map state.
+   if(pd>10&&!w.attackAt)continue;
+   const safePlayer=this.safe(this.player),safeVictim=this.safe(victim);
+   if(disengage&&w.attackAt&&(safePlayer||safeVictim||this.safe(w))){
     w.attackAt=0;
     if(Number.isFinite(w.wanderAt))w.wanderAt=Math.min(w.wanderAt,this.clock);
    }

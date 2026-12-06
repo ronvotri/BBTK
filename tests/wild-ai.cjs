@@ -56,3 +56,23 @@ function fixture(){
  assert(!w.isNaturalWild({gym:true})&&!w.isNaturalWild({campaign:true})&&!w.isNaturalWild({arena:true}));
 }
 console.log('PASS source peace list, retaliation, floor release, respawn and scripted scope');
+
+ // Full world tick with the original spawn count represented by synthetic
+ // distant actors. Count map safety reads rather than machine-specific FPS.
+ {
+  const w=fixture(),near=w.spawnLocal('rattata',10,{x:14,y:12,z:7}),far=w.spawnLocal('pidgey',10,{x:7,y:12,z:7});
+  near.nextSkillAt=Infinity;far.attackAt=2000;far.wanderAt=5000;
+  w._sourceMonsters=true;w.clock=1000;
+  const distant=Array.from({length:3097},(_,i)=>({...far,id:i+10,x:100+i,y:100,z:i%2?7:6,homeX:100+i,homeY:100,attackAt:i%5===0?2000:0,wanderAt:5000,statuses:{}}));
+  // Keep real near aggression and scripted/infinite threat semantics.
+  far.x=30;far.homeX=30;
+  const scripted={...distant[0],id:9000,gym:true,attackAt:2000},infinite={...distant[1],id:9001,attackAt:Infinity};
+  w.wild=[near,far,...distant,scripted,infinite];
+  const safe=w.safe.bind(w);let probes=0;w.safe=a=>{probes++;return safe(a);};w.tick(0);
+  assert(probes<100,'Distant actors cause redundant map safety reads: '+probes);
+  assert.equal(far.attackAt,0);assert.equal(far.wanderAt,w.clock);
+  assert(distant.every(a=>a.attackAt===0),'Far/floor threat still clears');
+  assert.equal(scripted.attackAt,2000);assert.equal(infinite.attackAt,Infinity);
+  assert(near.attackAt>0,'Nearby hostile still acquires the companion');
+  console.log('PASS world-sized idle AI: 3097 distant actors, bounded terrain probes='+probes+', nearby aggro and finite/infinite/scripted threat rules preserved');
+ }
