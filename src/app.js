@@ -48,7 +48,20 @@ function artSprite(key){const meta=D.images[key];if(!meta)return null;if(meta.sr
 // otherwise cycle more than384 distinct crops through the same bounded LRU
 // every frame. Offscreen emitters still participate in lighting below.
 function atlasArtOutside(m,x,y){return (x+32-m.dx)*zoom<-2||(y+32-m.dy)*zoom<-2||(x+32-m.w-m.dx)*zoom>width+2||(y+32-m.h-m.dy)*zoom>height+2;}
-function art(key,x,y,tileX=0,tileY=0,tileZ=world.player.z){if(drawAnimatedWorldArt(key,x,y,tileX,tileY,tileZ)){lightingAt('item',key,x,y,tileZ);return true;}if(key?.startsWith('native:')){const drawn=drawNativeArt(key.split(':')[1],x,y);if(drawn)lightingAt('item',key,x,y,tileZ);return drawn;}const m=D.images[key];if(!m)return;if(atlasArtOutside(m,x,y)){lightingAt('item',key,x,y,tileZ);return true;}const im=artSprite(key);if(!im)return;ctx.save();ctx.setTransform(1,0,0,1,0,0);const left=(x+32-m.w-m.dx)*zoom,top=(y+32-m.h-m.dy)*zoom,dx=Math.round(left),dy=Math.round(top),w=Math.round(left+m.w*zoom)-dx,h=Math.round(top+m.h*zoom)-dy;ctx.drawImage(im,dx,dy,w+(m.ground?1:0),h+(m.ground?1:0));ctx.restore();lightingAt('item',key,x,y,tileZ);return true;}
+// Ground artwork already uses integer canvas-pixel destinations. Share the
+// identity transform for this ground-only pass; mixed depth/actors retain
+// their own transform and the exact original ordering and lighting calls.
+let pixelArtBatch=false;
+function withPixelArtBatch(run){
+ if(pixelArtBatch)return run();
+ ctx.save();pixelArtBatch=true;
+ try{ctx.setTransform(1,0,0,1,0,0);return run();}finally{pixelArtBatch=false;ctx.restore();}
+}
+function drawPixelArt(im,x,y,w,h){
+ if(pixelArtBatch){ctx.drawImage(im,x,y,w,h);return;}
+ ctx.save();try{ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(im,x,y,w,h);}finally{ctx.restore();}
+}
+function art(key,x,y,tileX=0,tileY=0,tileZ=world.player.z){if(drawAnimatedWorldArt(key,x,y,tileX,tileY,tileZ)){lightingAt('item',key,x,y,tileZ);return true;}if(key?.startsWith('native:')){const drawn=drawNativeArt(key.split(':')[1],x,y);if(drawn)lightingAt('item',key,x,y,tileZ);return drawn;}const m=D.images[key];if(!m)return;if(atlasArtOutside(m,x,y)){lightingAt('item',key,x,y,tileZ);return true;}const im=artSprite(key);if(!im)return;const left=(x+32-m.w-m.dx)*zoom,top=(y+32-m.h-m.dy)*zoom,dx=Math.round(left),dy=Math.round(top),w=Math.round(left+m.w*zoom)-dx,h=Math.round(top+m.h*zoom)-dy;drawPixelArt(im,dx,dy,w+(m.ground?1:0),h+(m.ground?1:0));lightingAt('item',key,x,y,tileZ);return true;}
 function tileScreen(x,y,z=world.player.z){const offset=z-world.player.z;return [(x+offset-viewPlayer.x)*32+centerX,(y+offset-viewPlayer.y)*32+centerY];}
 function screen(x,y,z=world.player.z){const offset=z-world.player.z;return [Math.round(((x+offset-viewPlayer.x)*32+centerX)*zoom)/zoom,Math.round(((y+offset-viewPlayer.y)*32+centerY)*zoom)/zoom];}
 function portrait(species){
@@ -138,10 +151,10 @@ function draw(){
   const floors=BBTKWorld.visibleFloors(p.z);
   const drawFloor=(floor,muted=false)=>{
     const offset=floor-p.z,depth=[];
-    for(let y=p.y-offset-ry;y<=p.y-offset+ry;y++)for(let x=p.x-offset-rx;x<=p.x-offset+rx;x++){
+    withPixelArtBatch(()=>{for(let y=p.y-offset-ry;y<=p.y-offset+ry;y++)for(let x=p.x-offset-rx;x<=p.x-offset+rx;x++){
       const tile=world.tileAt(x,y,floor);if(!tile)continue;const [sx,sy]=tileScreen(x,y,floor);
       tile.art.forEach((key,index)=>{if(!D.images[key]&&!key.startsWith('native:'))return;if(D.images[key]?.ground||key.startsWith('native:')&&D.content?.images[key.split(':')[1]]?.ground)art(key,sx,sy,x,y,floor);else depth.push({y:y*32+31,x,order:index,draw:()=>art(key,sx,sy,x,y,floor)});});
-    }
+    }});
     const addCreature=(actor,species,label,hp,color,selected,id)=>{const pos=actor.fainted?actor:id==='player'?viewPlayer:motion.sample(id,actor,world.clock);depth.push({y:pos.y*32+31,x:pos.x,order:100,draw:()=>drawCreature(actor,species,label,hp,color,selected,id,muted)});};
     for(const c of world.wild)if((c.alive||world.isCatchable(c))&&c.z===floor&&Math.abs(c.x+offset-p.x)<=rx+6&&Math.abs(c.y+offset-p.y)<=ry+6)addCreature(c,world.catalog[c.name],world.catalog[c.name].name,world.hpPercent(c),'#d58b80',!muted&&world.target===c,'wild:'+c.id);
     if(!muted){if(world.summoned)addCreature(world.pet,world.form(),world.form().name,world.team[world.active].hp,'#84c3a0',false,'pet');addCreature(p,null,'Bạn',p.hp,'#b3d7f3',false,'player');}
@@ -186,6 +199,10 @@ function makeSkills(){
   }
   $('dockTitle').textContent=`${species.name.toUpperCase()} · CẤP ${member.level} · ${world.summoned?'F1–F6 / BẤM ĐỂ DÙNG CHIÊU':'SPACE ĐỂ GỌI POKÉMON'}`;
 }
+// These three generated panels have a single owner. Avoid replacing identical
+// markup (including its descendants) on every 100ms UI refresh.
+const stablePanelHTML=new WeakMap();
+function updateStablePanel(id,html){const node=$(id);if(stablePanelHTML.get(node)===html)return false;node.innerHTML=html;stablePanelHTML.set(node,html);return true;}
 let skillSignature='',teamSignature='';
 function renderUI(){
   world.manualViewportContains=manualViewportContains;
@@ -196,9 +213,10 @@ function renderUI(){
   if(teamSig!==teamSignature){teamSignature=teamSig;$('team').innerHTML='';world.team.forEach((t,i)=>{const s=world.catalog[t.key],b=document.createElement('button');b.className='member'+(i===world.active?' active':'');b.innerHTML=`<img class="portrait" src="${portrait(s)}" alt=""><div style="flex:1">${escape(s.name)}<small style="display:block;color:#9db5c8">Cấp ${t.level} · HP ${Math.round(t.hp)}%</small><div class="hp"><i style="width:${t.hp}%"></i></div></div>`;b.onclick=()=>{world.choose(i);motion.entries.delete('pet');renderUI();};$('team').append(b);});}
   $('playerInfo').textContent=`HP ${Math.round(world.player.hp)}% · ${world.balls} Pokéball · ${world.coins} xu`;
   $('coords').textContent=`BBTK · ${world.player.x}, ${world.player.y} · Tầng ${world.player.z}${world.tile()?.safe?' · Khu an toàn':''}`;
-  const t=world.target;$('target').innerHTML=t&&(t.alive||world.isCatchable(t))?`<span style="color:#91afc9;font-size:11px">MỤC TIÊU</span><div style="margin-top:6px">${escape(world.catalog[t.name].name)} · ${world.isCatchable(t)?'Đã xỉu · dùng Pokéball':world.hpPercent(t)+'% HP'}</div><div class="hp"><i style="width:${world.hpPercent(t)}%;background:#cf8878"></i></div>`:'<span style="color:#9ab0c6">Tab hoặc bấm vào Pokémon hoang dã để chọn mục tiêu.</span>';
+  const t=world.target;let targetHTML=t&&(t.alive||world.isCatchable(t))?`<span style="color:#91afc9;font-size:11px">MỤC TIÊU</span><div style="margin-top:6px">${escape(world.catalog[t.name].name)} · ${world.isCatchable(t)?'Đã xỉu · dùng Pokéball':world.hpPercent(t)+'% HP'}</div><div class="hp"><i style="width:${world.hpPercent(t)}%;background:#cf8878"></i></div>`:'<span style="color:#9ab0c6">Tab hoặc bấm vào Pokémon hoang dã để chọn mục tiêu.</span>';
   const pending=world.pendingCast,waiting=t?.alive&&pending?.targetId===t.id&&world.activeMoves().find(m=>m.index===pending.index);
-  if(waiting){const line=document.createElement('div');line.className='targetCastStatus';line.textContent=(world.statusBlocked?.(world.pet)?'Đang bị khống chế':world._blockedCast===pending?'Đang tìm lối đi':'Đang chờ thi triển')+' · '+waiting.move;$('target').append(line);}
+  if(waiting)targetHTML+='<div class="targetCastStatus">'+escape((world.statusBlocked?.(world.pet)?'Đang bị khống chế':world._blockedCast===pending?'Đang tìm lối đi':'Đang chờ thi triển')+' · '+waiting.move)+'</div>';
+  updateStablePanel('target',targetHTML);
   renderJourney();
   renderTouchControls();
   renderCompactHUD();
@@ -224,7 +242,23 @@ function dexDetail(key){
 }
 function openDex(){closeParty();closePokemonInfo();closeBag();closeMobileMenu();if($('npcDialog').open)closeNpc();keys.clear();paused=true;resetTouch();dexList();$('dex').showModal();}
 function closeDex(){$('dex').close();syncOverlayPause();}
+// Bounded, local-only gameplay measurements. Frame intervals measure delivery
+// cadence, draw duration is synchronous JS/Canvas submission time, not GPU time.
+const gameplayFrameSamples=new Float64Array(180*2);let gameplayFrameIndex=0,gameplayFrameCount=0,gameplayWasActive=false;
+function recordGameplayFrame(interval,drawMs,active){
+ if(active&&gameplayWasActive&&interval>0&&interval<1000&&Number.isFinite(drawMs)){
+  gameplayFrameSamples[gameplayFrameIndex*2]=interval;gameplayFrameSamples[gameplayFrameIndex*2+1]=drawMs;
+  gameplayFrameIndex=(gameplayFrameIndex+1)%180;gameplayFrameCount=Math.min(180,gameplayFrameCount+1);
+ }
+ gameplayWasActive=active;
+}
+function gameplayPerformanceSnapshot(){
+ const intervals=[],draws=[];for(let i=0;i<gameplayFrameCount;i++){intervals.push(gameplayFrameSamples[i*2]);draws.push(gameplayFrameSamples[i*2+1]);}
+ const p95=a=>a.length?Math.round(a.sort((x,y)=>x-y)[Math.ceil(a.length*.95)-1]*10)/10:null;
+ return {samples:intervals.length,fps:intervals.length?Math.round(1000*intervals.length/intervals.reduce((a,b)=>a+b,0)):null,frameP95Ms:p95(intervals),drawSubmitP95Ms:p95(draws),viewport:[innerWidth,innerHeight],canvas:[width,height],dpr:devicePixelRatio,zoom,lighting:typeof lightingEnabled==='boolean'?lightingEnabled:null,platform:window.BBTK_NATIVE_CONTAINER||'web',browser:navigator.userAgent};
+}
 function frame(now){
+  const interval=last?now-last:0;
   pollGamepad(now);
   const dt=last?Math.min(100,now-last):16;last=now;
   if(!paused){
@@ -264,7 +298,7 @@ function frame(now){
     finishTownNavigation();finishPcNavigation();
     if(now>saveAt){saveAt=now+5000;save();}
   }
-  pruneSprites();draw();if(now>uiAt){uiAt=now+100;renderUI();}requestAnimationFrame(frame);
+  pruneSprites();const drawStart=performance.now();draw();recordGameplayFrame(interval,performance.now()-drawStart,!paused&&!document.hidden);if(now>uiAt){uiAt=now+100;renderUI();}requestAnimationFrame(frame);
 }
 document.addEventListener('keydown',e=>{
   if($('keybindDialog')?.open)return;
