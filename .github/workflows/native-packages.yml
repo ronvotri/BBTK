@@ -34,7 +34,6 @@ jobs:
           name: BBTK-native-verification
           path: test-results/
   windows:
-    needs: verify
     runs-on: windows-latest
     timeout-minutes: 35
     steps:
@@ -63,7 +62,6 @@ jobs:
             test-results/native-desktop*.json
             test-results/native-helper*.json
   android:
-    needs: verify
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
@@ -128,3 +126,33 @@ jobs:
             test-results/native-android-upgrade.txt
             test-results/native-android-protocol.txt
             native/android/app/build/reports/lint-results-release.html
+
+  metadata:
+    needs: [verify, windows, android]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: BBTK-*-build3-CANDIDATE
+          merge-multiple: true
+          path: test-results/native-downloads
+      - name: Stage immutable candidate packages
+        run: |
+          mkdir -p test-results/native-candidates
+          find test-results/native-downloads -type f \( -name 'BBTK-PC-b3-*.exe' -o -name 'BBTK-RGCube-b3-*.apk' \) -exec cp {} test-results/native-candidates/ \;
+          echo "BBTK_NATIVE_COMMIT=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+      - run: node tools/native-candidate-manifest.cjs
+        env:
+          BBTK_UPDATE_SIGNING_KEY: ${{ secrets.BBTK_UPDATE_SIGNING_KEY }}
+      - run: node tools/publish-native-candidate.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BBTK-build3-SIGNED-METADATA-NOT-PUBLISHED
+          path: |
+            test-results/native-candidates/candidate.json
+            test-results/native-candidates/PUBLICATION-NOT-ACTIVATED.txt

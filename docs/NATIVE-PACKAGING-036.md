@@ -1,3 +1,16 @@
+## Candidate delivery tooling (not activated)
+
+The native workflow now builds and smoke-tests platforms while full gameplay QA
+runs independently; signed candidate metadata is produced ONLY after all three jobs
+pass. No publish step runs. The metadata job uses the existing Actions update key,
+checks its public pin, and uploads an envelope as an artifact. The reviewed durable
+route proposal is appending uniquely named APK/EXE assets to the EXISTING v0.1.35
+release without replacing the old Web ZIP, then publishing candidate.json on the
+native-updates branch. tools/publish-native-candidate.cjs defaults to a read-only
+local plan, requires --publish plus an explicit approval environment for writes,
+refuses asset conflicts/feed rollback, and never changes main/tags. Owner approval
+for that route is still required before invoking it; updatesEnabled remains false.
+
 ## Continuation2026-12-06 — build3 candidate
 
 The implementation below has progressed: signed update managers/UI/providers,

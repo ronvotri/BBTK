@@ -27,6 +27,7 @@ if(window.BBTK_NATIVE_CONTAINER){
  async function command(name,arg){try{if(name==='apply'&&!BBTKNativeUpdateSave())throw Error('Hãy kết thúc chiến đấu/di chuyển và kiểm tra dung lượng lưu trước khi cập nhật.');drawNative(await invoke(name,arg));}catch(e){$('nativeUpdateStatus').textContent=e.message;}}
  $('nativeCheck').onclick=()=>command('check');$('nativeDownload').onclick=()=>command('download');$('nativeApply').onclick=()=>command('apply');$('nativeAuto').onchange=()=>command('auto',$('nativeAuto').checked);
  $('updateButton').onclick=()=>command('check');checkGameUpdate=()=>command('check');$('offlineButton').textContent='Dữ liệu offline đã có trong ứng dụng';$('offlineButton').onclick=()=>{$('offlineStatus').textContent='Không cần tải lại dữ liệu. Xuất/nhập JSON để chuyển save giữa Chrome và ứng dụng.';};
- if(android)$('fullscreenButton').onclick=()=>BBTKNativeHost.toggleFullscreen();else if(api?.toggleFullscreen)$('fullscreenButton').onclick=()=>api.toggleFullscreen();
+ const fullscreenLabel=enabled=>{$('fullscreenButton').textContent=enabled?'Thoát toàn màn hình':'Bật toàn màn hình';};
+ if(android){$('fullscreenButton').onclick=()=>BBTKNativeHost.toggleFullscreen();window.addEventListener('bbtk-native-fullscreen',e=>fullscreenLabel(e.detail?.enabled===true));}else if(api?.toggleFullscreen)$('fullscreenButton').onclick=async()=>fullscreenLabel(await api.toggleFullscreen());
  const refresh=()=>command('status');refresh();setInterval(()=>{if(mobileMenuOpen&&!document.querySelector('[data-panel="settings"]').hidden)refresh();},700);
 }
