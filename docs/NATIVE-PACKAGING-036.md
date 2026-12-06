@@ -1,3 +1,12 @@
+## Checkpoint native/ánh sáng —2026-12-06
+
+Ánh sáng đã chính thức bật mặc định, lưu bật/tắt và ambient theo từng nhân vật trong save1. Chu kỳ OpenTibia vẫn được ghi rõ là tham chiếu, không phải dữ liệu ngày/đêm BBTK đã xác minh. Giữ Flash ưu tiên, giới hạn128 nguồn/512px và fallback.
+
+Bằng chứng đóng gói: commit aff2ec082912929cbd150e789e88f2b3000a53fe, native CI6/run47633639876 đã PASS verify (npm test,9 native tests,82 browser commands,LAN), Windows portable smoke và Android emulator. Android PASS offline startup/reload, signed metadata vectors/APK identity, build3→4 cài đè giữ43210coins/save1. Android APK build3 SHA256:5d89de91ff08752ac079a8d248f7af96e82b58b66a75b0120536759af7c67875; permanent certificate không đổi. Đây là fixture, không phải kiểm tra RG Cube vật lý.
+
+CI6 tổng thể vẫn FAILURE vì tên EXE còn literal macro nên metadata không tìm thấy file. Đã sửa đặt tên bằng PowerShell trước builder ở234bb68; Windows job tiếp theo PASS. Android lượt đó hết heap khi lint; e12f385 thêm heap2GiB/workers2, không tắt lint/assertion. Lượt chốt native CI8: https://github.com/ronvotri/BBTK/actions/runs/47636652954 trên e12f385 đang chạy; phải kiểm kết quả và lấy artifacts đúng commit trước khi công bố toàn pipeline PASS.
+
+Chưa merge main, tạo tag, deploy Web, upload release assets hoặc kích hoạt feed. Game0.1.35/internal build3; updater disabled. L2/R2 chỉ được chứng nhận sau khi chủ dự án thử APK trên RG Cube thật. Các ghi chú WIP cũ bên dưới là lịch sử, không phải trạng thái file hiện tại.
 ## Candidate delivery tooling (not activated)
 
 The native workflow now builds and smoke-tests platforms while full gameplay QA
