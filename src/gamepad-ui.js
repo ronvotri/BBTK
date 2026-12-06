@@ -53,7 +53,7 @@ function pollGamepad(now){
  if(padState.blocked){padState.previous=down;if(neutral)padState.blocked=false;return;}
  padState.move={dx:0,dy:0};
  if(typeof capturePadBinding==='function'&&capturePadBinding(down,padState.previous)){padState.move={dx:0,dy:0};padState.previous=down;return;}
- if(modal||paused){padNavigateModal(dialog||$('sidePanel'),dialog,down,edge,ax,ay,bindings,now);}
+ if(modal||paused){if(!(typeof padRawWatching==='function'&&padRawWatching()))padNavigateModal(dialog||$('sidePanel'),dialog,down,edge,ax,ay,bindings,now);}
  else{
   const stick=BBTKMotion.stickDirection(ax*100,ay*100,100*c.deadzone/.22,padState.stickIndex??-1);padState.stickIndex=stick.index;padState.move=Math.hypot(ax,ay)>c.deadzone?{dx:stick.dx,dy:stick.dy,ax,ay}:{dx:0,dy:0};
   if(edge(bindings.itemModifier)&&bindings.click===bindings.itemModifier)padState.triggerPress={at:now,used:false,world};

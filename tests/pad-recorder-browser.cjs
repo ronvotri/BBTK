@@ -4,7 +4,7 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
  await p.addInitScript(()=>{globalThis.qaPads=[{index:0,id:'Synthetic Android pad',mapping:'',connected:true,axes:[0,0,-1,0,0,-1],buttons:Array.from({length:17},()=>({value:0,pressed:false}))}];Object.defineProperty(navigator,'getGamepads',{value:()=>qaPads,configurable:true});});
  await p.goto(process.env.BBTK_TEST_URL||pathToFileURL(path.resolve('dist/index.html')).href);await p.waitForFunction(()=>document.body.dataset.ready==='true');
  const before=await p.evaluate(()=>JSON.stringify(world.storyState().gamepad||null));
- await p.evaluate(()=>openControls('pad'));await p.waitForSelector('#padRecorderStart');await p.selectOption('#gamepadProfile','android6');
+ await p.evaluate(()=>openControls('pad'));await p.waitForSelector('#padRecorder');assert.equal(await p.locator('#padRecorderStart').isVisible(),false,'Diagnostics start collapsed so the editor keeps its space');await p.click('#padRecorder summary');await p.selectOption('#gamepadProfile','android6');
  await p.click('#padRecorderStart');await p.waitForTimeout(100);
  await p.evaluate(()=>{qaPads[0].buttons[6]={value:.3,pressed:false};});await p.waitForTimeout(100);await p.evaluate(()=>{qaPads[0].buttons[0]={value:1,pressed:true};});await p.keyboard.press('KeyA');await p.waitForTimeout(100);
  await p.evaluate(()=>{qaPads[0].buttons[0]={value:0,pressed:false};qaPads[0].buttons[6]={value:0,pressed:false};padRecorder.until=performance.now()+50;});
@@ -14,5 +14,7 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
  assert(!await p.locator('#padRecorderCopy').isDisabled());
  assert.equal(await p.inputValue('#gamepadProfile'),'android6','Draft survives recording');
  assert.equal(await p.evaluate(()=>JSON.stringify(world.storyState().gamepad||null)),before,'Recorder does not touch the save');
+ await p.click('#padWatchStart');await p.evaluate(()=>{qaPads[0].buttons[5]={value:1,pressed:true};});await p.waitForFunction(()=>$('padWatchLog').textContent.includes('↓nút5'));await p.evaluate(()=>{qaPads[0].buttons[5]={value:0,pressed:false};qaPads[0].axes[3]=1;});await p.waitForFunction(()=>$('padWatchLog').textContent.includes('↑nút5')&&$('padWatchLog').textContent.includes('trục3+'));
+ assert.equal(await p.evaluate(()=>controlTab),'pad','Shoulder press while watching must not switch tabs');await p.click('#padWatchStart');assert.equal(await p.evaluate(()=>padRawWatching()),false);
  assert.deepEqual(errors,[]);console.log('PASS pad raw-input recorder: samples, key events, copy, draft and save untouched (synthetic pad; no hardware claim).');
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
