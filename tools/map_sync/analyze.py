@@ -4,9 +4,10 @@ import json
 from .backup import backup
 from .inventory import inventory, diff
 from .validate import validate
+from .bindings import check_bindings
 
 
-def analyze(map_path, baseline, output, backups, original_source, progress=None):
+def analyze(map_path, baseline, output, backups, original_source, progress=None, repository=None):
     map_path, baseline, output, original = [Path(p).resolve() for p in (map_path, baseline, output, original_source)]
     if (output.is_relative_to(original) or output.is_relative_to(Path(__file__).resolve().parents[2])
             or output.is_relative_to(map_path.parent)
@@ -35,7 +36,12 @@ def analyze(map_path, baseline, output, backups, original_source, progress=None)
     result = diff(output / 'baseline.sqlite', output / 'edited.sqlite')
     stage('Checking UID preservation, teleport destinations, spawn structure and source XML definitions...')
     validation = validate(output / 'baseline.sqlite', output / 'edited.sqlite', original_source=original)
-    result.update(status='BLOCKED' if validation['status'] == 'BLOCKED' else 'WARNING', validation=validation,
+    bindings = None
+    if repository is not None:
+        stage('Checking structured runtime bindings without changing fingerprints or overlays...')
+        bindings = check_bindings(output / 'baseline.sqlite', output / 'edited.sqlite', repository)
+    blocked = validation['status'] == 'BLOCKED' or (bindings is not None and bindings['status'] == 'BLOCKED')
+    result.update(status='BLOCKED' if blocked else 'WARNING', validation=validation, bindings=bindings,
                   runtimeWritten=False, runtimeReady=False,
                   backup=saved['backup'],
                   pending=['Overlay/fingerprint reconciliation', 'Gameplay definitions/collision validation',
@@ -50,6 +56,10 @@ def analyze(map_path, baseline, output, backups, original_source, progress=None)
     lines += ['', 'Kiểm tra cấu trúc: ' + validation['status']]
     for finding in validation['findings']:
         lines.append(f"{finding['severity']} {finding['code']} {finding['identity']} ({finding['provenance']})")
+    if bindings is not None:
+        lines += ['', 'Liên kết runtime: ' + bindings['status']]
+        for finding in bindings['findings']:
+            lines.append(f"{finding['severity']} {finding['code']} {finding['source']} {finding.get('position', '')}")
     (output / 'changes.txt').write_text('\n'.join(lines) + '\n', encoding='utf-8')
     marker.unlink()
     stage('Analysis report ready. Runtime has not been changed.')

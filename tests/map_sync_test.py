@@ -17,6 +17,7 @@ from map_sync.export_support import runtime_attributes, spawn_records, prepare_s
 from map_sync.analyze import analyze
 from map_sync.validate import validate
 from map_sync.definitions import SourceDefinitions
+from map_sync.bindings import check_bindings
 
 
 def node(raw, children=()):
@@ -50,7 +51,7 @@ class MapSyncInventoryTests(unittest.TestCase):
         self.map.write_bytes(b'\0\0\0\0' + node(bytes([0]) + struct.pack('<IHHII', 2, 2048, 2048, 3, 854), [metadata]))
 
     def make_spawns(self, name='Abra 40-50', respawn=45, radius=3):
-        (self.world / 'creatures-v2.xml').write_text(f'<spawns><spawn centerx="100" centery="200" centerz="7" radius="{radius}"><monster name="{name}" x="0" y="0" z="7" spawntime="{respawn}" custom="keep"/></spawn></spawns>')
+        (self.world / 'creatures-v2.xml').write_text(f'<spawns><spawn centerx="100" centery="200" centerz="7" radius="{radius}"><monster name="{name}" x="0" y="0" z="7" spawntime="{respawn}" custom="keep"/></spawn></spawns>', encoding='utf8')
 
     def snapshot(self, name):
         path = self.root / (name + '.sqlite')
@@ -161,6 +162,50 @@ class MapSyncInventoryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'changed during validation'):
             catalog.verify()
 
+    def make_runtime_bindings(self, fingerprint):
+        repository = self.root / 'binding-repo'
+        (repository / 'assets/map-chests-036').mkdir(parents=True)
+        values = {'source-rules.json': {'source': {'data/world/poke.otbm': fingerprint}, 'tiles': {'100,200,7': 0}},
+                  'depot-places-036.json': {'sourceMapSha256': fingerprint, 'depots': [{'pos': [100,200,7], 'sid': 2589}]},
+                  'map-chests-036/chests.json': {'sourceMapSha256': fingerprint, 'containers': [{'pos': [100,200,7], 'sid': 1001}]},
+                  'services.json': {'pcs': [{'id': 'pc-1', 'x':100, 'y':200, 'z':7}]}}
+        for name, value in values.items():
+            (repository / 'assets' / name).write_text(json.dumps(value), encoding='utf8')
+        return repository
+
+    def test_runtime_binding_guards_noop_rebase_and_protected_edits(self):
+        before, manifest = self.snapshot('bindings-before')
+        repository = self.make_runtime_bindings(manifest['files']['map']['sha256'])
+        proof = {str(p): p.read_bytes() for p in repository.rglob('*.json')}
+        self.assertEqual(check_bindings(before, before, repository)['status'], 'PASS')
+        # Expanding elsewhere changes the file hash but preserves every bound
+        # tile. Guards still need rebase; they are never removed or rewritten.
+        self.make_map(tiles=(0, 1))
+        expanded, _ = self.snapshot('bindings-expanded')
+        result = check_bindings(before, expanded, repository)
+        self.assertEqual(result['status'], 'WARNING')
+        self.assertEqual(result['checkedAnchors'], 4)
+        self.assertEqual({f['code'] for f in result['findings']}, {'BINDING_REBASE_REQUIRED'})
+        self.make_map(tiles=(1,))
+        removed, _ = self.snapshot('bindings-removed')
+        result = check_bindings(before, removed, repository, limit=2)
+        self.assertEqual(result['status'], 'BLOCKED')
+        self.assertEqual(result['counts']['BLOCKED'], 4)
+        self.assertTrue(result['detailTruncated'])
+        self.assertFalse(result['runtimeWritten'])
+        self.assertFalse(result['reconciled'])
+        self.assertEqual({str(p): p.read_bytes() for p in repository.rglob('*.json')}, proof)
+
+    def test_runtime_binding_stale_baseline_and_invalid_coordinates(self):
+        before, _ = self.snapshot('stale-binding')
+        repository = self.make_runtime_bindings('0' * 64)
+        result = check_bindings(before, before, repository)
+        self.assertEqual(result['status'], 'BLOCKED')
+        self.assertEqual(result['counts']['BLOCKED'], 3)
+        (repository / 'assets/services.json').write_text('{"pcs":[{"id":"pc-1","x":1,"y":2,"z":16}]}', encoding='utf8')
+        with self.assertRaisesRegex(ValueError, 'coordinate'):
+            check_bindings(before, before, repository)
+
     def test_export_preserves_spawn_owner_and_explicit_fields(self):
         rows = list(spawn_records(self.world / 'creatures-v2.xml'))
         kind, row = rows[0]
@@ -171,6 +216,10 @@ class MapSyncInventoryTests(unittest.TestCase):
         self.assertEqual(row['spawnCenter'], [100, 200, 7])
         self.assertEqual(row['spawnRadius'], 3)
         self.assertEqual(row['sourceAttributes']['custom'], 'keep')
+        self.make_spawns(name='Abra 40\u201350')
+        unicode_range = list(spawn_records(self.world / 'creatures-v2.xml'))[0][1]
+        self.assertEqual(unicode_range['sourceLevelRange'], [40, 50])
+        self.assertEqual(unicode_range['sourceName'], 'Abra 40\u201350')
         path = self.world / 'creatures-v2.xml'
         path.write_text('<spawns><spawn centerx="100" centery="200" centerz="7" radius="4"><monster name="Abra" x="1" y="2" z="8" spawntime="0"/></spawn></spawns>')
         row = list(spawn_records(path))[0][1]
@@ -270,7 +319,7 @@ class MapSyncInventoryTests(unittest.TestCase):
         result = subprocess.run([sys.executable, str(Path(__file__).resolve().parents[1] / 'tools/map-sync.py'),
             'analyze', '--map', str(self.map), '--baseline', str(baseline),
             '--output-directory', str(self.root / 'analysis cli'), '--backup-directory', str(self.root / 'backups'),
-            '--original-source', str(original)], capture_output=True, text=True, encoding='utf8', timeout=20)
+            '--original-source', str(original), '--repository', str(self.root / 'missing-runtime')], capture_output=True, text=True, encoding='utf8', timeout=20)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn('Reading every tile', result.stderr)
         self.assertIn('Runtime has not been changed', result.stderr)

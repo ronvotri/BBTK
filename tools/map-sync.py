@@ -34,10 +34,11 @@ def main():
     p.add_argument('--output-directory', type=Path, required=True)
     p.add_argument('--backup-directory', type=Path, required=True)
     p.add_argument('--original-source', type=Path, required=True)
+    p.add_argument('--repository', type=Path, default=Path(__file__).resolve().parents[1])
     args = parser.parse_args()
     if args.command == 'analyze':
         result = analyze(args.map, args.baseline, args.output_directory, args.backup_directory, args.original_source,
-                         progress=lambda message: print(message, file=sys.stderr, flush=True))
+                         progress=lambda message: print(message, file=sys.stderr, flush=True), repository=args.repository)
     elif args.command == 'inventory':
         result = inventory(args.map, args.output)
     elif args.command == 'restore-copy':

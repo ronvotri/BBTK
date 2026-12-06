@@ -56,7 +56,7 @@ def spawn_records(path):
                        sourceAttributes=dict(child.attrib))
             # Exact sourceName remains authoritative; only explicit suffixes
             # describe levels. Never infer ranges from species/default stats.
-            match = re.search(r'\s+(\d+)(?:\s*[-â€“]\s*(\d+))?$', name)
+            match = re.search(r'\s+(\d+)(?:\s*[-\u2013]\s*(\d+))?$', name)
             if match:
                 row['sourceLevelRange'] = [int(match[1]), int(match[2] or match[1])]
                 if row['sourceLevelRange'][0] > row['sourceLevelRange'][1]:
