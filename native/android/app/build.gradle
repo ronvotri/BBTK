@@ -3,6 +3,11 @@ def revision = Integer.parseInt(System.getenv('BBTK_NATIVE_BUILD') ?: '3')
 android {
  namespace 'com.ronvotri.bbtk'
  compileSdk 35
+ // SDK28+ splits legacy instrumentation APIs out of android.jar.
+ // Optional platform libraries, never packaged as game runtime dependencies.
+ useLibrary 'android.test.runner', false
+ useLibrary 'android.test.base', false
+ useLibrary 'android.test.mock', false
  defaultConfig { applicationId 'com.ronvotri.bbtk'; minSdk 26; targetSdk 35; versionCode revision; versionName '0.1.35'; testInstrumentationRunner 'android.test.InstrumentationTestRunner' }
  signingConfigs { permanent {
   def store = System.getenv('BBTK_NATIVE_KEYSTORE_FILE')
