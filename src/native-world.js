@@ -8,14 +8,26 @@
  function rect(meta,frame,x=0,y=0,z=0){
   const [px,py,pz]=meta.patterns;return {sx:(mod(frame,meta.frames)*px+mod(x,px))*meta.w,sy:(mod(z,pz)*py+mod(y,py))*meta.h,w:meta.w,h:meta.h,frame:mod(frame,meta.frames),x:mod(x,px),y:mod(y,py),z:mod(z,pz)};
  }
+ const artIdentities=new WeakMap();
+ function artIdentity(data,key){
+  if(typeof key!=='string'||!data.nativeWorld)return null;
+  let cache=artIdentities.get(data);
+  if(!cache||cache.native!==data.nativeWorld||cache.images!==data.content?.images){cache={native:data.nativeWorld,images:data.content?.images,keys:new Map()};artIdentities.set(data,cache);}
+  if(cache.keys.has(key))return cache.keys.get(key);
+  const match=key.match(/^0:(\d+):(\d+):(\d+)$/)||key.match(/^native:(\d+)$/);let value=null;
+  if(match){
+   const serverId=key.startsWith('native:')?Number(match[1]):null,id=serverId===null?match[1]:data.content?.images?.[serverId]?.clientId;
+   const entry=id===undefined?null:data.nativeWorld.items[id];
+   if(entry&&(entry.meta.frames>=2||entry.movementGround))value={id:String(id),serverId,entry,px:match[2]===undefined?null:Number(match[2]),py:match[3]===undefined?null:Number(match[3])};
+  }
+  // IDs and pattern metadata are immutable in the installed original pack.
+  // Bound negative/positive descriptors; no decoded images retained here.
+  if(cache.keys.size>=8192)cache.keys.clear();cache.keys.set(key,value);return value;
+ }
  function art(data,key,clock,tileX=0,tileY=0,tileZ=0){
-  if(typeof key!=='string')return null;const match=key.match(/^0:(\d+):(\d+):(\d+)$/)||key.match(/^native:(\d+)$/);if(!match)return null;
-  // Map atlas keys contain DAT client IDs; placed native items contain server IDs.
-  // Resolve through the verified OTB mapping instead of aliasing the namespaces.
-  const serverId=key.startsWith('native:')?Number(match[1]):null,id=serverId===null?match[1]:data.content?.images?.[serverId]?.clientId;
-  if(id===undefined)return null;const entry=data.nativeWorld?.items[id];if(!entry||entry.meta.frames<2&&!entry.movementGround)return null;
-  const m=entry.meta,frame=Math.floor(Math.max(0,clock)/(data.nativeWorld.policy?.timing.itemFrameMs||500));
-  return {id:String(id),serverId,entry,cell:rect(m,frame,match[2]===undefined?tileX:Number(match[2]),match[3]===undefined?tileY:Number(match[3]),tileZ)};
+  const d=artIdentity(data,key);if(!d)return null;
+  const m=d.entry.meta,frame=Math.floor(Math.max(0,clock)/(data.nativeWorld.policy?.timing.itemFrameMs||500));
+  return {id:d.id,serverId:d.serverId,entry:d.entry,cell:rect(m,frame,d.px??tileX,d.py??tileY,tileZ)};
  }
  function creatureFrame(data,look,frames,actor,moving,clock){
   if(actor?.fainted||frames<2)return 0;
@@ -34,7 +46,7 @@
   if(!world.data.nativeWorld||world.gymBattle||world.travelling||world.path?.length)return;
   const policy=world.data.nativeWorld.policy,states=world._nativeNpcMotion||(world._nativeNpcMotion=new Map());
   for(const npc of world.npcs||[]){
-   if(npc.z!==world.player.z||world.distance(world.player,npc)>14)continue;
+   if(npc.ownerFixedPlacement||npc.z!==world.player.z||world.distance(world.player,npc)>14)continue;
    const source=policy.npcs[npc.name],speed=Number(source?.speed||0),interval=Number(source?.walkinterval||0);if(!(speed>0&&interval>0))continue;
    let state=states.get(npc);if(!state){state={x:npc.x,y:npc.y,z:npc.z,next:world.clock+interval,seed:0,turn:0};for(const c of String(npc.id))state.seed=(state.seed*31+c.charCodeAt(0))>>>0;states.set(npc,state);if(states.size>128)states.delete(states.keys().next().value);}
    // Hold for interaction/approach. No RNG is consumed from combat or source dialogue.

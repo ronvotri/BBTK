@@ -33,7 +33,7 @@
       if(shore)this.message('Đã đưa bạn về bờ gần nhất từ vị trí nước trong bản lưu cũ.');
       root.BBTKOwnership?.restore(this);
     }
-    tileAt(x,y,z){return this.data.tiles[key(x,y,z)];}
+    tileAt(x,y,z){return this.data.world?.tileAt?this.data.world.tileAt(x,y,z):this.data.tiles[key(x,y,z)];}
     canWalk(x,y,z){return !!this.tileAt(x,y,z)?.walk;}
     occupiedNpc(x,y,z){return this.npcs?.some(n=>n.x===x&&n.y===y&&n.z===z)||false;}
     safe(actor){return !!this.tileAt(actor.x,actor.y,actor.z)?.safe;}
@@ -145,7 +145,7 @@
       return [];
     }
     findPath(x,y,z=this.player.z){return this.findPathFrom(this.player,x,y,z);}
-    nearest(){return this.wild.filter(w=>w.alive&&!this.safe(w)&&this.distance(this.player,w)<=12).sort((a,b)=>this.distance(this.player,a)-this.distance(this.player,b))[0]||null;}
+    nearest(){return this.wild.filter(w=>w.alive&&this.distance(this.player,w)<=12&&!this.safe(w)).sort((a,b)=>this.distance(this.player,a)-this.distance(this.player,b))[0]||null;}
     selectTarget(id){
       const target=this.wild.find(w=>w.id===id&&(w.alive||this.isCatchable(w)));
       if(target&&target.z===this.player.z){this.target=target;this.pendingCast=null;this.seen.add(target.name);return true;}return false;

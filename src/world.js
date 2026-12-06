@@ -8,6 +8,42 @@
   if(typeof DecompressionStream==='undefined')throw Error('Cần Chrome/Edge/Firefox/Safari mới để đọc map nén.');
   return JSON.parse(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
  }
+ // Keep restored Eltie in Oak's upstairs room without blocking access to
+ // the original stairs, computers, depot or another walkable cell.
+ function oakUpperPlacement(data,npc){
+  const pcs=(data.services?.pcs||[]).filter(p=>p.id.startsWith('oak-pc-')&&p.z===npc.z);
+  if(!pcs.length)return null;
+  const z=npc.z,dist=(x,y,p)=>Math.max(Math.abs(x-p.x),Math.abs(y-p.y)),near=(x,y)=>pcs.some(p=>dist(x,y,p)<=7);
+  const portals={...data.world.pack.transitions};for(const [k,v]of Object.entries(data.fieldActions?.stairs||{}))if(v.destination)portals[k]=v.destination;
+  const occupied=new Set(data.npcs.map(n=>key(n.x,n.y,n.z))),reserved=new Set(pcs.map(p=>key(p.x,p.y,p.z)));
+  // The two original red depots and the verified approach remain free.
+  for(const [x,y]of [[1022,1021],[1022,1023],[1023,1022]])reserved.add(key(x,y,z));
+  const entrances=[];for(const [k,to]of Object.entries(portals)){
+   const [x,y,floor]=k.split(',').map(Number);if(floor===z&&near(x,y))reserved.add(k);
+   if(to[2]===z&&near(to[0],to[1])){const end=key(...to);reserved.add(end);if(floor===z+1&&near(x,y))entrances.push({x:to[0],y:to[1]});}
+  }
+  const dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+  const pass=(x,y)=>near(x,y)&&!!data.tiles[key(x,y,z)]?.walk&&!occupied.has(key(x,y,z));
+  const flood=(seed,blocked='')=>{
+   const seen=new Map(),queue=[seed];if(!pass(seed.x,seed.y)||key(seed.x,seed.y,z)===blocked)return seen;
+   seen.set(key(seed.x,seed.y,z),seed);
+   for(let i=0;i<queue.length;i++){const p=queue[i];for(const [dx,dy]of dirs){
+    const x=p.x+dx,y=p.y+dy,k=key(x,y,z);
+    if(seen.has(k)||k===blocked||!pass(x,y)||portals[k])continue;
+    const next={x,y};seen.set(k,next);queue.push(next);
+   }}return seen;
+  };
+  const rooms=entrances.map(seed=>({seed,cells:flood(seed)})).filter(r=>pcs.some(p=>dirs.some(([dx,dy])=>r.cells.has(key(p.x+dx,p.y+dy,z)))));
+  const options=new Map();for(const {cells}of rooms)for(const [k,p]of cells){
+   if(reserved.has(k)||data.tiles[k]?.solid||pcs.every(pc=>dist(p.x,p.y,pc)>5))continue;
+   // Need a clear talk approach and preserve every previously reachable tile.
+   if(dirs.filter(([dx,dy])=>cells.has(key(p.x+dx,p.y+dy,z))).length<2)continue;
+   options.set(k,p);
+  }
+  const ordered=[...options.entries()].sort((a,b)=>dist(a[1].x,a[1].y,npc)-dist(b[1].x,b[1].y,npc)||a[1].y-b[1].y||a[1].x-b[1].x);
+  for(const [k,p]of ordered)if(rooms.every(r=>!r.cells.has(k)||flood(r.seed,k).size===r.cells.size-1))return p;
+  return null;
+ }
  async function prepare(data,encoded,position){
   if(!data.world){
    const pack=await unzip(encoded),original=data.tiles,loaded=new Map(),loading=new Map(),size=32;
@@ -25,22 +61,28 @@
     loading.set(ck,promise);return promise;
    };
    let tileCache=new Map();
-   data.tiles=new Proxy(original,{get(target,k){
-    if(typeof k!=='string'||!/^\d+,\d+,\d+$/.test(k))return target[k];
-    const [x,y,z]=k.split(',').map(Number),cells=loaded.get(chunkKey(x,y,z));
-    if(!cells)return target[k];
+   function lookupTile(x,y,z,k=key(x,y,z)){
+    const cells=loaded.get(chunkKey(x,y,z));if(!cells)return original[k];
     const index=cells.get((y%size)*size+x%size);if(index===undefined)return undefined;
     if(tileCache.has(k))return tileCache.get(k);
     const [art,flags]=pack.palette[index],tile={art,sourceBlocked:data.sourceRules?.tiles?.[k]===0,walk:data.sourceRules?.tiles?.[k]===0?false:!!(flags&1),safe:!!(flags&2),solid:!!(flags&4)};
     tileCache.set(k,tile);if(tileCache.size>18000)tileCache.clear();return tile;
-   }});
+   }
+   const tileProxy=new Proxy(original,{get(target,k){
+    if(typeof k!=='string'||!/^\d+,\d+,\d+$/.test(k))return target[k];
+    const [x,y,z]=k.split(',').map(Number);return lookupTile(x,y,z,k);
+   }});data.tiles=tileProxy;
    const offset=data.atlases.length;data.atlases.push(...pack.atlases);
    for(const [k,m]of Object.entries(pack.images))data.images[k]={...m,atlas:m.atlas+offset};
    const roles={'Professor Oak':['oak','quest'],'Delia Ketchum':['delia','heal'],'Mark':['mark','shop']};
    data.npcs=pack.npcs.map(n=>{const role=roles[n.name];return role&&Math.max(Math.abs(n.x-data.start[0]),Math.abs(n.y-data.start[1]))<30?{...n,id:role[0],role:role[1]}:{...n};});
    const catalog=new Set(data.species.map(s=>s.key));data.spawns=pack.spawns.filter(s=>catalog.has(s.name));
    data.originalQuests=pack.quests;data.originalScripts=pack.scripts;
-   data.world={pack,loaded,load,loading,stats,async around(x,y,z){
+   data.world={pack,loaded,load,loading,stats,tileAt(x,y,z){
+    // Runtime hot path: coordinates are already numbers, so skip regex,
+    // string splitting and conversion in the compatibility Proxy.
+    return data.tiles===tileProxy&&Number.isInteger(x)&&x>=0&&Number.isInteger(y)&&y>=0&&Number.isInteger(z)&&z>=0?lookupTile(x,y,z):data.tiles[key(x,y,z)];
+   },async around(x,y,z){
     stats.regionRequests++;
     const cx=Math.floor(x/size),cy=Math.floor(y/size),jobs=[];
     const floors=visibleFloors(z);
@@ -58,7 +100,10 @@
   await data.world.around(p.x,p.y,p.z);
   if(typeof RESTORED_NPCS!=='undefined'&&!data._restoredNpcs){
    await data.world.around(data.start[0],data.start[1],data.start[2]);
-   for(const npc of RESTORED_NPCS){let spot=null;for(let radius=0;radius<=4&&!spot;radius++)for(let dy=-radius;dy<=radius&&!spot;dy++)for(let dx=-radius;dx<=radius;dx++)if(data.tiles[key(npc.x+dx,npc.y+dy,npc.z)]?.walk&&!data.npcs.some(n=>n.x===npc.x+dx&&n.y===npc.y+dy&&n.z===npc.z)){spot={x:npc.x+dx,y:npc.y+dy};break;}if(spot)data.npcs.push({...npc,...spot});}
+   for(const npc of RESTORED_NPCS){
+    await data.world.around(npc.x,npc.y,npc.z);
+    if(npc.id==='restored-eltie'&&npc.ownerFixedPlacement){const spot=oakUpperPlacement(data,npc);if(!spot)throw Error('Không tìm được vị trí Eltie trên lầu Oak có đường đi an toàn');data.npcs.push({...npc,...spot});continue;}
+    let spot=null;for(let radius=0;radius<=4&&!spot;radius++)for(let dy=-radius;dy<=radius&&!spot;dy++)for(let dx=-radius;dx<=radius;dx++)if(data.tiles[key(npc.x+dx,npc.y+dy,npc.z)]?.walk&&!data.npcs.some(n=>n.x===npc.x+dx&&n.y===npc.y+dy&&n.z===npc.z)){spot={x:npc.x+dx,y:npc.y+dy};break;}if(spot)data.npcs.push({...npc,...spot});}
    data._restoredNpcs=true;
   }
   return data.world;

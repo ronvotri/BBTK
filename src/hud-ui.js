@@ -38,7 +38,7 @@ $('summonButton').onclick=()=>{if(world.autoAttack)world.setAutoAttack(false);wo
 const contextualNpc=openNpc;openNpc=function(id){if(world.autoAttack)world.setAutoAttack(false);armedBallSlot=null;return contextualNpc(id);};
 const cleanHUD=renderCompactHUD;renderCompactHUD=function(){
  cleanHUD();armedBallItem();$('autoAttackButton').setAttribute('aria-pressed',String(!!world.autoAttack));$('autoAttackButton').title=world.autoAttack?'Tắt tự đánh':'Bật tự đánh';
- $('cancelBall').hidden=armedBallSlot===null;$('throwBall').hidden=armedBallSlot===null;$('throwBall').disabled=!captureButtonTarget()||world.safe(world.player);$('autoAttackButton').hidden=armedBallSlot!==null;canvas.classList.toggle('aiming',armedBallSlot!==null);if(armedBallSlot!==null)$('touchTalk').hidden=true;
+ $('cancelBall').hidden=armedBallSlot===null;$('throwBall').hidden=armedBallSlot===null;$('throwBall').disabled=armedBallSlot===null||world.safe(world.player)||!captureButtonTarget();$('autoAttackButton').hidden=armedBallSlot!==null;canvas.classList.toggle('aiming',armedBallSlot!==null);if(armedBallSlot!==null)$('touchTalk').hidden=true;
  quickButtons.forEach((b,i)=>{b.classList.toggle('armed',i===armedBallSlot);b.setAttribute('aria-pressed',String(i===armedBallSlot));});$('summonButton').textContent=world.summoned?'Thu Pokémon về':'Gọi Pokémon ra';
 };
 function drawCaptureEffects(){

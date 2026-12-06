@@ -123,7 +123,7 @@ function drawCreature(position,species,label,hp,color,selected=false,id='player'
   ctx.font='9px "Segoe UI"';ctx.textAlign='center';ctx.lineWidth=2;ctx.strokeStyle='#06101c';ctx.strokeText(position.fainted?'Đã xỉu':label,x+16,nameY);ctx.fillStyle=position.fainted?'#f1d395':color;ctx.fillText(position.fainted?'Đã xỉu':label,x+16,nameY);if(position.fainted)return;
   ctx.fillStyle='#172536';ctx.fillRect(x,nameY+3,32,3);ctx.fillStyle=color;ctx.fillRect(x,nameY+3,32*Math.max(0,hp)/100,3);
 }
-function resize(){const r=canvas.getBoundingClientRect();width=canvas.width=Math.floor(r.width);height=canvas.height=Math.floor(r.height);zoom=(matchMedia('(pointer:coarse)').matches||width<=900)?(width<520||innerHeight<520?1.25:1.5):2;centerX=width/zoom/2-16;centerY=height/zoom/2-35;ctx.imageSmoothingEnabled=false;}
+function resize(){const r=canvas.getBoundingClientRect();width=Math.floor(r.width);height=Math.floor(r.height);if(canvas.width!==width)canvas.width=width;if(canvas.height!==height)canvas.height=height;zoom=(matchMedia('(pointer:coarse)').matches||width<=900)?(width<520||innerHeight<520?1.25:1.5):2;centerX=width/zoom/2-16;centerY=height/zoom/2-35;ctx.imageSmoothingEnabled=false;}
 function farmViewportContains(actor){if(!width||!height)return true;const center=viewPlayer.z===world.player.z&&world.distance(viewPlayer,world.player)<=1?viewPlayer:world.player;const x=(actor.x-center.x)*32+centerX,y=(actor.y-center.y)*32+centerY;return x>=0&&y>=0&&x+32<=width/zoom&&y+32<=height/zoom;}
 // Manual candidate acquisition must work immediately after a spawn, a
 // character import or a viewport change, before a new render has completed.
@@ -153,12 +153,18 @@ function draw(){
     const offset=floor-p.z,depth=[];
     withPixelArtBatch(()=>{for(let y=p.y-offset-ry;y<=p.y-offset+ry;y++)for(let x=p.x-offset-rx;x<=p.x-offset+rx;x++){
       const tile=world.tileAt(x,y,floor);if(!tile)continue;const [sx,sy]=tileScreen(x,y,floor);
-      tile.art.forEach((key,index)=>{if(!D.images[key]&&!key.startsWith('native:'))return;if(D.images[key]?.ground||key.startsWith('native:')&&D.content?.images[key.split(':')[1]]?.ground)art(key,sx,sy,x,y,floor);else depth.push({y:y*32+31,x,order:index,draw:()=>art(key,sx,sy,x,y,floor)});});
+      tile.art.forEach((key,index)=>{if(!D.images[key]&&!key.startsWith('native:'))return;if(D.images[key]?.ground||key.startsWith('native:')&&D.content?.images[key.split(':')[1]]?.ground)art(key,sx,sy,x,y,floor);else depth.push({y:y*32+31,x,order:index,pixelArt:true,draw:()=>art(key,sx,sy,x,y,floor)});});
     }});
     const addCreature=(actor,species,label,hp,color,selected,id)=>{const pos=actor.fainted?actor:id==='player'?viewPlayer:motion.sample(id,actor,world.clock);depth.push({y:pos.y*32+31,x:pos.x,order:100,draw:()=>drawCreature(actor,species,label,hp,color,selected,id,muted)});};
     for(const c of world.wild)if((c.alive||world.isCatchable(c))&&c.z===floor&&Math.abs(c.x+offset-p.x)<=rx+6&&Math.abs(c.y+offset-p.y)<=ry+6)addCreature(c,world.catalog[c.name],world.catalog[c.name].name,world.hpPercent(c),'#d58b80',!muted&&world.target===c,'wild:'+c.id);
     if(!muted){if(world.summoned)addCreature(world.pet,world.form(),world.form().name,world.team[world.active].hp,'#84c3a0',false,'pet');addCreature(p,null,'Bạn',p.hp,'#b3d7f3',false,'player');}
-    drawTownNpcs(depth,floor,muted);depth.sort((a,b)=>a.y-b.y||a.x-b.x||a.order-b.order);for(const command of depth)command.draw();
+    drawTownNpcs(depth,floor,muted);depth.sort((a,b)=>a.y-b.y||a.x-b.x||a.order-b.order);
+    // Keep the exact sorted draw order. Only adjacent pixel-art commands
+    // share the transform; restore it before every actor/label/shader.
+    for(let i=0;i<depth.length;){
+      if(!depth[i].pixelArt){depth[i++].draw();continue;}
+      withPixelArtBatch(()=>{while(i<depth.length&&depth[i].pixelArt)depth[i++].draw();});
+    }
   };
   for(const floor of floors)if(floor!==p.z)drawFloor(floor,true);
   if(floors.length>1){ctx.fillStyle='rgba(125,132,143,.22)';ctx.fillRect(0,0,width/zoom,height/zoom);}
@@ -208,13 +214,14 @@ function renderUI(){
   world.manualViewportContains=manualViewportContains;
   const member=world.team[world.active],species=world.form(),sig=species.key+':'+member.level+':'+world.summoned;
   if(sig!==skillSignature){skillSignature=sig;makeSkills();}
-  for(let i=0;i<BBTKCore.ACTIVE_SLOTS;i++){const cd=$('cd'+i);if(cd){const left=world.cooldownLeft(i);cd.hidden=left<=0;cd.style.display=left>0?'flex':'none';cd.textContent=Math.ceil(left/1000);const button=cd.parentElement,move=world.activeMoves()[i],queued=!!(world.target?.alive&&world.pendingCast&&world.pendingCast.index===move?.index&&world.pendingCast.targetId===world.target.id);button.classList.toggle('pending',queued);button.querySelector('.skillQueued').hidden=!queued;button.setAttribute('aria-label',move.move+(queued?' · Đang chờ tiếp cận':left>0?' · Hồi '+Math.ceil(left/1000)+' giây':''));}}
+  const activeMoves=world.activeMoves();
+  for(let i=0;i<BBTKCore.ACTIVE_SLOTS;i++){const cd=$('cd'+i);if(cd){const left=world.cooldownLeft(i);cd.hidden=left<=0;cd.style.display=left>0?'flex':'none';cd.textContent=Math.ceil(left/1000);const button=cd.parentElement,move=activeMoves[i],queued=!!(world.target?.alive&&world.pendingCast&&world.pendingCast.index===move?.index&&world.pendingCast.targetId===world.target.id);button.classList.toggle('pending',queued);button.querySelector('.skillQueued').hidden=!queued;button.setAttribute('aria-label',move.move+(queued?' · Đang chờ tiếp cận':left>0?' · Hồi '+Math.ceil(left/1000)+' giây':''));}}
   const teamSig=JSON.stringify(world.team)+world.active;
-  if(teamSig!==teamSignature){teamSignature=teamSig;$('team').innerHTML='';world.team.forEach((t,i)=>{const s=world.catalog[t.key],b=document.createElement('button');b.className='member'+(i===world.active?' active':'');b.innerHTML=`<img class="portrait" src="${portrait(s)}" alt=""><div style="flex:1">${escape(s.name)}<small style="display:block;color:#9db5c8">Cấp ${t.level} · HP ${Math.round(t.hp)}%</small><div class="hp"><i style="width:${t.hp}%"></i></div></div>`;b.onclick=()=>{world.choose(i);motion.entries.delete('pet');renderUI();};$('team').append(b);});}
+  if(teamSig!==teamSignature){teamSignature=teamSig;$('team').innerHTML='';world.team.forEach((t,i)=>{const s=world.catalog[t.key],b=document.createElement('button');b.className='member'+(i===world.active?' active':'');b.dataset.member=i;b.innerHTML=`<img class="portrait" src="${portrait(s)}" alt=""><div style="flex:1">${escape(s.name)}<small style="display:block;color:#9db5c8">Cấp ${t.level} · HP ${Math.round(t.hp)}%</small><div class="hp"><i style="width:${t.hp}%"></i></div></div>`;b.onclick=()=>{world.choose(i);motion.entries.delete('pet');renderUI();};$('team').append(b);});}
   $('playerInfo').textContent=`HP ${Math.round(world.player.hp)}% · ${world.balls} Pokéball · ${world.coins} xu`;
   $('coords').textContent=`BBTK · ${world.player.x}, ${world.player.y} · Tầng ${world.player.z}${world.tile()?.safe?' · Khu an toàn':''}`;
   const t=world.target;let targetHTML=t&&(t.alive||world.isCatchable(t))?`<span style="color:#91afc9;font-size:11px">MỤC TIÊU</span><div style="margin-top:6px">${escape(world.catalog[t.name].name)} · ${world.isCatchable(t)?'Đã xỉu · dùng Pokéball':world.hpPercent(t)+'% HP'}</div><div class="hp"><i style="width:${world.hpPercent(t)}%;background:#cf8878"></i></div>`:'<span style="color:#9ab0c6">Tab hoặc bấm vào Pokémon hoang dã để chọn mục tiêu.</span>';
-  const pending=world.pendingCast,waiting=t?.alive&&pending?.targetId===t.id&&world.activeMoves().find(m=>m.index===pending.index);
+  const pending=world.pendingCast,waiting=t?.alive&&pending?.targetId===t.id&&activeMoves.find(m=>m.index===pending.index);
   if(waiting)targetHTML+='<div class="targetCastStatus">'+escape((world.statusBlocked?.(world.pet)?'Đang bị khống chế':world._blockedCast===pending?'Đang tìm lối đi':'Đang chờ thi triển')+' · '+waiting.move)+'</div>';
   updateStablePanel('target',targetHTML);
   renderJourney();
@@ -244,22 +251,22 @@ function openDex(){closeParty();closePokemonInfo();closeBag();closeMobileMenu();
 function closeDex(){$('dex').close();syncOverlayPause();}
 // Bounded, local-only gameplay measurements. Frame intervals measure delivery
 // cadence, draw duration is synchronous JS/Canvas submission time, not GPU time.
-const gameplayFrameSamples=new Float64Array(180*2);let gameplayFrameIndex=0,gameplayFrameCount=0,gameplayWasActive=false;
-function recordGameplayFrame(interval,drawMs,active){
+const gameplayFrameSamples=new Float64Array(180*5);let gameplayFrameIndex=0,gameplayFrameCount=0,gameplayWasActive=false;
+function recordGameplayFrame(interval,drawMs,active,inputMs=0,logicMs=0,uiMs=0){
  if(active&&gameplayWasActive&&interval>0&&interval<1000&&Number.isFinite(drawMs)){
-  gameplayFrameSamples[gameplayFrameIndex*2]=interval;gameplayFrameSamples[gameplayFrameIndex*2+1]=drawMs;
+  const at=gameplayFrameIndex*5;gameplayFrameSamples[at]=interval;gameplayFrameSamples[at+1]=drawMs;gameplayFrameSamples[at+2]=inputMs;gameplayFrameSamples[at+3]=logicMs;gameplayFrameSamples[at+4]=uiMs;
   gameplayFrameIndex=(gameplayFrameIndex+1)%180;gameplayFrameCount=Math.min(180,gameplayFrameCount+1);
  }
  gameplayWasActive=active;
 }
 function gameplayPerformanceSnapshot(){
- const intervals=[],draws=[];for(let i=0;i<gameplayFrameCount;i++){intervals.push(gameplayFrameSamples[i*2]);draws.push(gameplayFrameSamples[i*2+1]);}
+ const intervals=[],draws=[],inputs=[],logic=[],ui=[];for(let i=0;i<gameplayFrameCount;i++){const at=i*5;intervals.push(gameplayFrameSamples[at]);draws.push(gameplayFrameSamples[at+1]);inputs.push(gameplayFrameSamples[at+2]);logic.push(gameplayFrameSamples[at+3]);ui.push(gameplayFrameSamples[at+4]);}
  const p95=a=>a.length?Math.round(a.sort((x,y)=>x-y)[Math.ceil(a.length*.95)-1]*10)/10:null;
- return {samples:intervals.length,fps:intervals.length?Math.round(1000*intervals.length/intervals.reduce((a,b)=>a+b,0)):null,frameP95Ms:p95(intervals),drawSubmitP95Ms:p95(draws),viewport:[innerWidth,innerHeight],canvas:[width,height],dpr:devicePixelRatio,zoom,lighting:typeof lightingEnabled==='boolean'?lightingEnabled:null,platform:window.BBTK_NATIVE_CONTAINER||'web',browser:navigator.userAgent};
+ return {samples:intervals.length,fps:intervals.length?Math.round(1000*intervals.length/intervals.reduce((a,b)=>a+b,0)):null,frameP95Ms:p95(intervals),drawSubmitP95Ms:p95(draws),inputP95Ms:p95(inputs),logicAndSaveP95Ms:p95(logic),uiRefreshP95Ms:p95(ui.filter(v=>v>0)),viewport:[innerWidth,innerHeight],canvas:[width,height],dpr:devicePixelRatio,zoom,lighting:typeof lightingEnabled==='boolean'?lightingEnabled:null,platform:window.BBTK_NATIVE_CONTAINER||'web',browser:navigator.userAgent};
 }
 function frame(now){
   const interval=last?now-last:0;
-  pollGamepad(now);
+  const frameStart=performance.now();pollGamepad(now);const inputDone=performance.now();
   const dt=last?Math.min(100,now-last):16;last=now;
   if(!paused){
     world.tick(dt);
@@ -298,7 +305,7 @@ function frame(now){
     finishTownNavigation();finishPcNavigation();
     if(now>saveAt){saveAt=now+5000;save();}
   }
-  pruneSprites();const drawStart=performance.now();draw();recordGameplayFrame(interval,performance.now()-drawStart,!paused&&!document.hidden);if(now>uiAt){uiAt=now+100;renderUI();}requestAnimationFrame(frame);
+  pruneSprites();const drawStart=performance.now();draw();const drawDone=performance.now();let uiMs=0;if(now>uiAt){uiAt=now+100;renderUI();uiMs=performance.now()-drawDone;}recordGameplayFrame(interval,drawDone-drawStart,!paused&&!document.hidden,inputDone-frameStart,drawStart-inputDone,uiMs);requestAnimationFrame(frame);
 }
 document.addEventListener('keydown',e=>{
   if($('keybindDialog')?.open)return;

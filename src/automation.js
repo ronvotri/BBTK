@@ -2,7 +2,7 @@
 (function(root){
  const W=root.BBTKCore.World,tick=W.prototype.tick,catchTarget=W.prototype.catchTarget;
  W.prototype.isShiny=function(actor){return !!actor&&(actor.shiny===true||actor.variant==='shiny'||/^shiny[ _-]/i.test(actor.name)||this.catalog[actor.name]?.shiny===true);};
- W.prototype.detectShiny=function(){return this.wild.find(a=>a.alive&&this.isShiny(a)&&this.distance(this.player,a)<=14)||null;};
+ W.prototype.detectShiny=function(){return this.wild.find(a=>a.alive&&this.distance(this.player,a)<=14&&this.isShiny(a))||null;};
  W.prototype.setAutoAttack=function(enabled,{keepTarget=false}={}){
   this.autoAttack=!!enabled;
   const shiny=this.autoAttack&&this.detectShiny();if(shiny){this.autoAttack=false;this.cancelTarget();this.message('Phát hiện Shiny! Đã dừng tự đánh để bạn xử lý.');return false;}
@@ -19,7 +19,7 @@
     const localFarm=!!(this.data.content&&this.isFarmTarget&&!this.storyState?.().arena?.active&&!this.target?.arena&&!this.target?.campaign);
     if(!this.target?.alive||this.isShiny(this.target)||(this.data.content&&this.canRetainAutoTarget?!this.canRetainAutoTarget(this.target):localFarm&&!this.isFarmTarget(this.target))){
      if(localFarm){const target=this.farmTargets()[0];if(target&&this.selectFarmTarget(target))this._autoPickedTarget=target;else this.cancelTarget();}
-     else{const target=this.wild.filter(a=>a.alive&&!a.gym&&!this.isShiny(a)&&!this.safe(a)&&this.distance(this.player,a)<=8&&this.lineOfSight(this.player,a)).sort((a,b)=>this.distance(this.player,a)-this.distance(this.player,b))[0];if(target&&this.selectTarget(target.id))this._autoPickedTarget=target;else this.cancelTarget();}
+     else{const target=this.wild.filter(a=>a.alive&&!a.gym&&this.distance(this.player,a)<=8&&!this.isShiny(a)&&!this.safe(a)&&this.lineOfSight(this.player,a)).sort((a,b)=>this.distance(this.player,a)-this.distance(this.player,b))[0];if(target&&this.selectTarget(target.id))this._autoPickedTarget=target;else this.cancelTarget();}
     }
     if(this.target?.alive&&!this.pendingCast){const slot=this.activeMoves().findIndex((m,i)=>m.kind!=='transform'&&m.kind!=='support'&&m.lvl<=this.team[this.active].level&&this.cooldownLeft(i)<=0);if(slot>=0)this.cast(slot);}
    }
