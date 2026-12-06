@@ -1,5 +1,5 @@
 plugins { id 'com.android.application' }
-def revision = Integer.parseInt(System.getenv('BBTK_NATIVE_BUILD') ?: '10')
+def revision = Integer.parseInt(System.getenv('BBTK_NATIVE_BUILD') ?: '11')
 android {
  namespace 'com.ronvotri.bbtk'
  compileSdk 35

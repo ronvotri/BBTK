@@ -52,15 +52,15 @@ test('Fast Start rejects tampering, traversal and keeps current version; explici
 });
 
 
-test('Actual published Build9 Fast updater installs signed candidate, preserves original launcher and save',async t=>{
+test('Actual published Build10 Fast updater installs signed candidate, preserves original launcher and save',async t=>{
  const report=JSON.parse(fs.readFileSync('test-results/native-fast-package.json','utf8')),zip=path.resolve('native/desktop/output',report.name),build=report.build,commit=report.commit;
  assert.equal(await shaFile(zip),report.sha256);assert.equal(fs.statSync(zip).size,report.bytes);
  const dir=await fs.promises.mkdtemp(path.join(os.tmpdir(),'bbtk-fast-real-'));t.after(()=>fs.promises.rm(dir,{recursive:true,force:true,maxRetries:12,retryDelay:200}));
- // Reuse immutable, signed Build9 release bytes, rather than constructing
+ // Reuse immutable, signed Build10 release bytes, rather than constructing
  // a dummy old installation. Never use an unsigned archive or modify release assets.
- const released=verify(require('./fixtures/native-build9-released.json'),cfg),oldBuild=released.build,prior=released.packages.windowsFast;
- assert.equal(oldBuild,9);assert(build>oldBuild);
- const oldZip=path.join(dir,'released-build9.zip'),root=path.join(dir,'game folder'),cache=path.join(dir,'update');
+ const released=verify(require('./fixtures/native-build10-released.json'),cfg),oldBuild=released.build,prior=released.packages.windowsFast;
+ assert.equal(oldBuild,10);assert(build>oldBuild);
+ const oldZip=path.join(dir,'released-build10.zip'),root=path.join(dir,'game folder'),cache=path.join(dir,'update');
  const response=await fetchSafe(prior.url,{signal:AbortSignal.timeout(180000)}),output=await fs.promises.open(oldZip,'wx');let total=0;
  try{for await(const chunk of Readable.fromWeb(response.body)){total+=chunk.length;if(total>prior.bytes)throw Error('Released Fast archive too large');await output.writeFile(chunk);}}finally{await output.close();}
  assert.equal(total,prior.bytes);assert.equal(await shaFile(oldZip),prior.sha256);
@@ -79,7 +79,7 @@ test('Actual published Build9 Fast updater installs signed candidate, preserves 
   const child=spawn(launcher,[],{windowsHide:true,stdio:'ignore',cwd:root,env:{...process.env,PORTABLE_EXECUTABLE_FILE:'',BBTK_NATIVE_QA_REPORT:reportFile,BBTK_NATIVE_QA_DATA:data,BBTK_NATIVE_QA_EXPECT_COINS:'43210'}});
   const timer=setTimeout(()=>child.kill(),120000);let code;try{code=await new Promise((resolve,reject)=>{child.once('error',reject);child.once('exit',resolve);});}finally{clearTimeout(timer);}assert.equal(code,0,'Released launcher startup');return parse(reportFile);
  };
- const priorSmoke=await boot(path.resolve('test-results/native-fast-build9-smoke.json'));assert(priorSmoke.ok&&priorSmoke.reloadCoins===43210&&priorSmoke.updateKind==='windowsFast'&&priorSmoke.packageIdentity?.build===oldBuild);
+ const priorSmoke=await boot(path.resolve('test-results/native-fast-build10-smoke.json'));assert(priorSmoke.ok&&priorSmoke.reloadCoins===43210&&priorSmoke.updateKind==='windowsFast'&&priorSmoke.packageIdentity?.build===oldBuild);
  // Ephemeral test signing key supplies the not-yet-published candidate to
  // the original released update protocol; real installed key is untouched.
  const key=crypto.generateKeyPairSync('ec',{namedCurve:'prime256v1'}),config={...oldCfg,publicKeySpki:key.publicKey.export({type:'spki',format:'der'}).toString('base64')};
@@ -99,5 +99,5 @@ test('Actual published Build9 Fast updater installs signed candidate, preserves 
  const smoke=path.resolve('test-results/native-fast-smoke.json');assert(fs.statSync(launcher).size<1024*1024);assert(!fs.existsSync(path.join(root,'START-BBTK.cmd')));
  const s=await boot(smoke);assert(s.ok&&s.packaged&&s.reloadCoins===43210&&s.updateKind==='windowsFast'&&s.packageIdentity?.build===build&&s.packageIdentity?.commit===commit&&s.packageIdentity?.updateEnabled===true&&s.packageIdentity?.archiveDiskFile===true,'Actual launcher smoke: '+JSON.stringify(s));
  fs.writeFileSync('test-results/native-fast-validation.json',JSON.stringify({build,commit,actualArchive:true,rootExeLauncher:true,originalLauncherUnchanged:true,oldBuild,oldCommit:released.commit,releasedArchiveSha256:prior.sha256,oldUpdaterExtracted:true,priorSmoke,signedFixture:true,verifiedInstalledFiles:names.length,previousRetained:true,portableSharedSave:true,fastUpdaterKind:s.updateKind,smoke:s},null,2));
- console.log('PASS released Build9 actual updater and original EXE launcher -> signed candidate ZIP, old folder/launcher retained, exact installed bytes and shared save');
+ console.log('PASS released Build10 actual updater and original EXE launcher -> signed candidate ZIP, old folder/launcher retained, exact installed bytes and shared save');
 });

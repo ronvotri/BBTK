@@ -244,7 +244,7 @@
  };
  W.prototype.playBallVisual=function(member,pos,mode){
   if(!this.data.content||!pos||pos.z!==this.player.z||!['recall','release'].includes(mode))return false;
-  const id=this.ballVisualId(member),meta=this.data.content.effects[id];if(!meta)return false;
+  const id=this.ballVisualId(member),meta=this.data.content?.effects?.[id];if(!meta)return false;
   const born=this.clock,until=born+Math.max(150,Math.min(4000,meta.frames*75));
   // Dedicated ephemeral queue: do not allow release art to leak into
   // combat/catch dispatch, save data or the capped combat effect timeline.

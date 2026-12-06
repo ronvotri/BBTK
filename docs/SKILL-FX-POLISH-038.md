@@ -7,3 +7,5 @@ Build10 is published on Web/Android/PC Fast. User reports approximately 80% less
 - Candidate only until full QA; same save1/signer/origin/Fast launcher. No main/map branch change.
 
 QA adds actual Thunder Wave cast, native sprite pixel equality and operation counts, all original go/back effect mappings, bounded idle queues, expiry and no saved FX, actual L2/R2 input edge in owned-info and corrected floor semantics. Cache hits bypass sheet loading, urgent queue membership is O(1) (no reordering allocations per area cell).
+
+Release QA uses real signed published Build10 APK and Fast ZIP before upgrading to Build11; original release envelope pinned. No synthetic prior package for install-over. Publication and Web deployment gated by all CI jobs and this exact approved push.

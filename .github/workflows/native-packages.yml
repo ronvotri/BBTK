@@ -2,7 +2,7 @@ name: BBTK native build and approved updates
 on:
   push:
     branches: ['integration/cloud-gameplay-036-*', 'cloud/basic-hit-feedback-036']
-    paths: ['native/**', 'src/native-*.js', 'src/page.html', 'src/campaign.js', 'src/journey-ui.js', 'src/map-ui.js', 'src/clans.js', 'src/gym-progress.js', 'tests/quest-guide-browser.cjs', 'tests/gym-source-browser.cjs', 'tests/clans-browser.cjs', 'tests/fixtures/native-build9-released.json', 'src/world.js', 'src/core.js', 'src/app.js', 'src/field.js', 'src/automation.js', 'src/encounters.js', 'tests/wild-ai.cjs', 'src/hud-ui.js', 'assets/restored-npcs.json', 'tests/clinic-access-browser.cjs', 'tests/story-browser.cjs', 'tools/*native*', 'tests/*native*', 'src/gamepad*', 'src/controls*', 'src/square.css', 'tests/pad-quick-items-browser.cjs', 'tests/control-editor-browser.cjs', 'tests/handheld-browser.cjs', 'tests/lighting-settings-browser.cjs', 'package*.json', '.github/workflows/native-packages.yml']
+    paths: ['native/**', 'src/native-*.js', 'src/page.html', 'src/campaign.js', 'src/journey-ui.js', 'src/map-ui.js', 'src/clans.js', 'src/gym-progress.js', 'tests/quest-guide-browser.cjs', 'tests/gym-source-browser.cjs', 'tests/clans-browser.cjs', 'tests/fixtures/native-build9-released.json', 'tests/fixtures/native-build11-released.json', 'src/content.js', 'src/content-ui.js', 'src/balance.js', 'tests/skill-fx-polish-browser.cjs', 'tests/gamepad-browser.cjs', 'tools/fetch-released-android.cjs', 'src/world.js', 'src/core.js', 'src/app.js', 'src/field.js', 'src/automation.js', 'src/encounters.js', 'tests/wild-ai.cjs', 'src/hud-ui.js', 'assets/restored-npcs.json', 'tests/clinic-access-browser.cjs', 'tests/story-browser.cjs', 'tools/*native*', 'tests/*native*', 'src/gamepad*', 'src/controls*', 'src/square.css', 'tests/pad-quick-items-browser.cjs', 'tests/control-editor-browser.cjs', 'tests/handheld-browser.cjs', 'tests/lighting-settings-browser.cjs', 'package*.json', '.github/workflows/native-packages.yml']
   workflow_dispatch:
     inputs:
       publish:
@@ -15,7 +15,7 @@ concurrency:
   group: bbtk-native-${{ github.ref }}
   cancel-in-progress: false
 env:
-  BBTK_NATIVE_BUILD: '10'
+  BBTK_NATIVE_BUILD: '11'
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -35,7 +35,7 @@ jobs:
       - run: npm run test:lan
       - uses: actions/upload-artifact@v4
         with:
-          name: BBTK-web-build10-tested
+          name: BBTK-web-build11-tested
           path: dist/
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
@@ -72,7 +72,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: BBTK-PC-build10-CANDIDATE
+          name: BBTK-PC-build11-CANDIDATE
           path: |
             native/desktop/output/*.exe
             native/desktop/output/BBTK-PC-Fast-*.zip
@@ -119,6 +119,9 @@ jobs:
             sleep $((attempt * 30))
           done
           exit 1
+      - run: node tools/fetch-released-android.cjs
+      - run: BBTK_NATIVE_BUILD=10 node tools/verify-native-apk.cjs test-results/native-android-prior-b10.apk
+      - run: mv test-results/native-apk-verification.json test-results/native-apk-prior-verification.json
       - run: node tools/verify-native-apk.cjs
       - run: node tools/native-update-fixtures.cjs
       - run: gradle -p native/android --no-daemon assembleReleaseAndroidTest
@@ -132,27 +135,30 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
-            adb install -r native/android/app/build/outputs/apk/release/*.apk
+            set -o pipefail
+            adb install -r test-results/native-android-prior-b10.apk
             adb install -r native/android/app/build/outputs/apk/androidTest/release/*.apk
             adb shell svc wifi disable
             adb shell svc data disable
+            adb shell am instrument -w -e class com.ronvotri.bbtk.PackageSmokeTest com.ronvotri.bbtk.test/android.test.InstrumentationTestRunner | tee test-results/native-android-prior-instrumentation.txt
+            grep -q 'OK (1 test)' test-results/native-android-prior-instrumentation.txt
+            adb install -r native/android/app/build/outputs/apk/release/*b11*.apk
+            adb shell am instrument -w -e class com.ronvotri.bbtk.UpgradeSmokeTest com.ronvotri.bbtk.test/android.test.InstrumentationTestRunner | tee test-results/native-android-upgrade.txt
+            grep -q 'OK (1 test)' test-results/native-android-upgrade.txt
             adb shell am instrument -w -e class com.ronvotri.bbtk.PackageSmokeTest com.ronvotri.bbtk.test/android.test.InstrumentationTestRunner | tee test-results/native-android-instrumentation.txt
             grep -q 'OK (1 test)' test-results/native-android-instrumentation.txt
             adb shell am instrument -w -e class com.ronvotri.bbtk.NativeProtocolTest com.ronvotri.bbtk.test/android.test.InstrumentationTestRunner | tee test-results/native-android-protocol.txt
             grep -q 'OK (1 test)' test-results/native-android-protocol.txt
-            cp native/android/app/build/outputs/apk/release/*b10*.apk test-results/
-            BBTK_NATIVE_BUILD=11 node tools/prepare-native-packages.cjs android
-            BBTK_NATIVE_BUILD=11 gradle -p native/android --no-daemon assembleRelease
-            adb install -r native/android/app/build/outputs/apk/release/*b11*.apk
-            adb shell am instrument -w -e class com.ronvotri.bbtk.UpgradeSmokeTest com.ronvotri.bbtk.test/android.test.InstrumentationTestRunner | tee test-results/native-android-upgrade.txt
-            grep -q 'OK (1 test)' test-results/native-android-upgrade.txt
+            cp native/android/app/build/outputs/apk/release/*b11*.apk test-results/
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: BBTK-RGCube-build10-CANDIDATE
+          name: BBTK-RGCube-build11-CANDIDATE
           path: |
-            test-results/BBTK-RGCube-b10*.apk
+            test-results/BBTK-RGCube-b11*.apk
             test-results/native-apk-verification.json
+            test-results/native-apk-prior-verification.json
+            test-results/native-android-prior-instrumentation.txt
             test-results/native-android-instrumentation.txt
             test-results/native-android-upgrade.txt
             test-results/native-android-protocol.txt
@@ -171,13 +177,13 @@ jobs:
           node-version: '22'
       - uses: actions/download-artifact@v4
         with:
-          pattern: BBTK-*-build10-CANDIDATE
+          pattern: BBTK-*-build11-CANDIDATE
           merge-multiple: true
           path: test-results/native-downloads
       - name: Stage immutable candidate packages
         run: |
           mkdir -p test-results/native-candidates
-          find test-results/native-downloads -type f \( -name 'BBTK-PC-b10-*.exe' -o -name 'BBTK-PC-Fast-b10-*.zip' -o -name 'BBTK-RGCube-b10-*.apk' \) -exec cp {} test-results/native-candidates/ \;
+          find test-results/native-downloads -type f \( -name 'BBTK-PC-b11-*.exe' -o -name 'BBTK-PC-Fast-b11-*.zip' -o -name 'BBTK-RGCube-b11-*.apk' \) -exec cp {} test-results/native-candidates/ \;
           echo "BBTK_NATIVE_COMMIT=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
       - run: node tools/native-candidate-manifest.cjs
         env:
@@ -189,14 +195,14 @@ jobs:
       - name: Publish approved native feed
         if: >-
           (github.event_name == 'workflow_dispatch' && inputs.publish && startsWith(github.ref, 'refs/heads/integration/cloud-gameplay-036-')) ||
-          (github.event_name == 'push' && github.ref == 'refs/heads/integration/cloud-gameplay-036-build10-handheld-20261207' && github.event.before == '1242185ddfef840a1fc88a07adb93f5f8747f329' && github.event.head_commit.message == 'qa build 10 scope gym journal selector to actual quest list')
+          (github.event_name == 'push' && github.ref == 'refs/heads/integration/cloud-gameplay-036-build11-fx-20261207' && github.event.before == 'fe1438763cbfcd3c3d36fbef406af2357b17e0bd' && github.event.head_commit.message == 'release build 11 verified skill fx and original ball visuals')
         run: node tools/publish-native-candidate.cjs test-results/native-candidates --publish
         env:
           GITHUB_TOKEN: ${{ github.token }}
           BBTK_NATIVE_PUBLICATION_APPROVED: 'yes'
       - uses: actions/upload-artifact@v4
         with:
-          name: BBTK-build10-SIGNED-METADATA
+          name: BBTK-build11-SIGNED-METADATA
           path: |
             test-results/native-candidates/candidate.json
             test-results/native-candidates/PUBLICATION-NOT-ACTIVATED.txt
@@ -204,7 +210,7 @@ jobs:
   web:
     # Same tested dist as the native packages. No merge/tag/version change.
     if: >-
-      (github.event_name == 'push' && github.ref == 'refs/heads/integration/cloud-gameplay-036-build10-handheld-20261207' && github.event.before == '1242185ddfef840a1fc88a07adb93f5f8747f329' && github.event.head_commit.message == 'qa build 10 scope gym journal selector to actual quest list')
+      (github.event_name == 'push' && github.ref == 'refs/heads/integration/cloud-gameplay-036-build11-fx-20261207' && github.event.before == 'fe1438763cbfcd3c3d36fbef406af2357b17e0bd' && github.event.head_commit.message == 'release build 11 verified skill fx and original ball visuals')
     needs: [verify, metadata]
     runs-on: ubuntu-latest
     permissions:
@@ -213,7 +219,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: BBTK-web-build10-tested
+          name: BBTK-web-build11-tested
           path: dist
       - name: Check existing Cloudflare Pages authorization
         id: auth
