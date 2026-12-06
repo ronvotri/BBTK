@@ -49,13 +49,17 @@ def restore_copy(backup_path, destination, original_source):
     manifest = json.loads((backup_path / 'backup.json').read_text(encoding='utf-8'))
     if not isinstance(manifest, dict) or manifest.get('schema') != 1 or not isinstance(manifest.get('files'), dict) or not manifest['files']:
         raise ValueError('Invalid backup manifest')
-    files = {}
+    files, windows_names = {}, set()
     for name, expected in manifest['files'].items():
         if not isinstance(name, str) or (PureWindowsPath(name).drive or PureWindowsPath(name).root):
             raise ValueError('Invalid backup relative file name')
         normalized = name.replace('\\', '/')
-        if any(part in ('', '.', '..') for part in normalized.split('/')) or normalized in files:
+        # A manifest must also be unambiguous when restored on Windows from
+        # a case-sensitive filesystem; Spawn.xml and spawn.xml are one target.
+        windows_name = normalized.casefold()
+        if any(part in ('', '.', '..') for part in normalized.split('/')) or windows_name in windows_names:
             raise ValueError('Ambiguous backup relative file name')
+        windows_names.add(windows_name)
         files[normalized] = expected
     if not isinstance(manifest.get('map'), str) or manifest['map'] not in files:
         raise ValueError('Backup map is absent from manifest')

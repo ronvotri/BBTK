@@ -307,6 +307,21 @@ class MapSyncInventoryTests(unittest.TestCase):
             restore_copy(folder, self.root / 'unsafe-result', original)
         self.assertFalse((self.root / 'unsafe-result').exists())
 
+    def test_restore_rejects_windows_case_aliases_before_creating_destination(self):
+        original = self.root / 'original'
+        original.mkdir()
+        result = backup(self.map, self.root / 'backups', original)
+        folder = Path(result['backup'])
+        manifest = json.loads((folder / 'backup.json').read_text(encoding='utf8'))
+        lower = 'creatures-v2.xml'
+        (folder / lower.upper()).write_bytes((folder / lower).read_bytes())
+        manifest['files'][lower.upper()] = manifest['files'][lower]
+        (folder / 'backup.json').write_text(json.dumps(manifest), encoding='utf8')
+        destination = self.root / 'ambiguous-result'
+        with self.assertRaisesRegex(ValueError, 'Ambiguous backup'):
+            restore_copy(folder, destination, original)
+        self.assertFalse(destination.exists())
+
     def test_one_action_analyze_uses_immutable_copy(self):
         original = self.root / 'original'
         original.mkdir()

@@ -1,0 +1,80 @@
+# Hướng dẫn bản thử BBTK Map Editor / Map Sync
+
+Đây là công cụ đang phát triển trên hai nhánh riêng. Không thay editor cũ,
+không mở map gốc để chỉnh, không đồng bộ vào bản game đang chơi.
+
+## Chuẩn bị bản sao
+
+Giữ Original Source nguyên trạng. Tạo Editable World ở thư mục khác, gồm OTBM
+và đúng các XML được OTBM tham chiếu. Không tự đổi tên/thiếu file Spawn hoặc House.
+Bản sao thử hiện được tạo từ backup đã kiểm hash; không phải map gốc.
+Client BBTK8.54 cần DAT/SPR/OTB tương ứng và danh sách Creature để hiện hình.
+Các tài nguyên riêng này không nằm trong gói portable công khai.
+
+Chọn Client Profile BBTK tương ứng rồi mở OTBM trong Editable World. Xác minh
+đường dẫn trước khi lưu. Ctrl+S lưu tài liệu đang mở; nút Save Map của Map Sync
+có thêm chốt từ chối Original Source đã cấu hình, nhưng chưa phải khóa ghi toàn
+bộ mọi đường Save/Save As của editor. Vì vậy luôn mở bản sao.
+
+## Chọn và di chuyển đúng đối tượng
+
+Dropdown trên canvas có Normal, Terrain, Item, Pokémon, NPC, Spawn và Spawn+Pokémon.
+
+- Pokémon/NPC Only: chọn sprite hoặc khoanh nhiều con, giữ nguyên gạch dưới chân.
+- Spawn Only: chỉ tâm/vùng Spawn. Nếu di chuyển làm thành viên nằm ngoài bán kính,
+  thao tác bị chặn; dùng Spawn+Pokémon khi muốn chuyển cả nhóm.
+- Spawn+Pokémon: lấy thành viên theo đúng cha XML, không lấy nhầm con thuộc vùng chồng lấn.
+- Normal: hành vi chọn nguyên bản, có thể gồm gạch. Chưa có Lock Terrain toàn cục.
+
+Ctrl+C/Ctrl+V sao chép, Ctrl+X cắt, Delete xóa đối tượng đã chọn, Ctrl+Z hoàn tác,
+Ctrl+Y làm lại. Dán riêng một Pokémon tạo Spawn cha riêng bán kính1. Di chuyển
+ra ngoài Spawn cha cũng tạo tâm riêng; đích có tâm khác sẽ bị chặn. Chuyển cả
+nhóm giữ quan hệ cha/radius. Hành vi chọn cha khi đặt cọ mới trong vùng chồng lấn
+vẫn cần hoàn thiện; không coi cọ vẽ và lựa chọn đối tượng là cùng thao tác.
+
+## Tìm Pokémon/NPC/Spawn
+
+Search → Find Pokémon / NPC / Spawn. Nhập tên rồi Enter để tìm trên toàn map
+trước giới hạn hiển thị. Kết quả giữ tên gốc/biến thể level, tọa độ, tầng,
+respawn và cha Spawn. Bấm đúp kết quả để đến đúng tầng và chọn đối tượng.
+Manager có thể sửa hình/nhập XML và bảo vệ định nghĩa đang dùng trong map mở.
+Thêm định nghĩa vào palette chưa phải thêm đủ Pokémon hoặc quest vào gameplay.
+
+## Backup và Analyze
+
+Mở BBTK → Sync Map hoặc Ctrl+Shift+M. Cấu hình:
+
+- BBTK repository: checkout nhánh feature/map-sync-pipeline.
+- Original Source: thư mục server gốc, chỉ đọc.
+- Backups: thư mục backup riêng, ngoài source/map/repository.
+- Analysis: thư mục báo cáo riêng.
+- Baseline: OTBM đúng phiên bản mà dữ liệu game hiện tại lấy làm nguồn.
+- Python3: chương trình Python đang cài trên máy.
+
+Lưu bản sao, chọn Backup Map hoặc Analyze Changes. Analyze tự tạo backup bất biến,
+đọc baseline và bản đã đóng băng, xuất changes.json/changes.txt. Có log từng bước;
+không báo phần trăm giả. Cancel chỉ dừng job đang chạy, không nhận thư mục dở làm
+candidate hợp lệ. Open Change Report chỉ mở JSON local trong lần phân tích đó.
+
+PASS của một kiểm tra không có nghĩa toàn bộ import đã hoàn tất. BLOCKED cần sửa
+hoặc quyết định có bằng chứng; WARNING có thể là lỗi gốc hoặc fingerprint cần
+reconcile. runtimeReady hiện luôn false. Sync/Build Test/runtime Rollback chưa
+được bật. Restore-copy CLI chỉ khôi phục vào thư mục mới, không thay world đang chơi.
+
+## Đã chứng minh và còn thiếu
+
+No-op Save trên map thật từng làm đổi71diện tích nhà; đã sửa và thử lại trên bản
+sao: không khác semantic. Test native bao phủ chọn sprite lớn, các vùng chồng lấn,
+copy/paste/di chuyển/undo và lưu/mở lại. Hộp Map Sync từng co về0vì lấy kích thước
+loader ẩn; đang kiểm lại bản sửa theo viewport cửa sổ.
+
+Preflight đọc toàn bộ map, kiểm UID/teleport/Spawn/định nghĩa XML và liên kết runtime.
+254điểm hiện không đổi, nhưng9nguồn fingerprint cần reconcile. Bộ browser đầy đủ đã PASS headless trên world pack mới (không phải thiết bị thật).
+Bản runtime thử với world pack mới vẫn FAIL chốt heal-repair, dù build thành công; assertion được
+giữ nguyên. Không dùng candidate đó để thay game/public. Còn thiếu bulk editing,
+khóa terrain toàn cục, palette nhóm/yêu thích, đầy đủ collision/quest reachability,
+runtime radius/respawn, đối chiếu overlay và migration vị trí save cũ.
+
+Phân biệt rõ test native, test GUI thực tế và fixture browser; chưa có xác nhận
+thiết bị thật cho một world import mới. Không merge main, tăng version, tạo tag
+hoặc deploy public trong quy trình này.
