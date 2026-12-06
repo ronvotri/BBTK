@@ -1,3 +1,12 @@
+## FINAL native build3 — CI8 PASS —2026-12-06
+
+Runtime e12f385898d3: https://github.com/ronvotri/BBTK/actions/runs/47636652954 PASS cả verify/windows/android/metadata. Bao gồm npm test,9 native tests,82 browser commands,LAN; portable EXE mở game/save1/reload; Android35 emulator offline startup/new-document reload, protocol/APK certificate/hash và cài đè build3→4 giữ save. Lint không bị tắt. Native heap2GiB/workers2 đã PASS.
+
+Gói đã tải và đối chiếu hash tại C:/Users/win/Downloads/BBTK-build3-test:
+- BBTK-RGCube-b3-e12f385898d3.apk —38170922bytes —SHA256 6fe8f73aac5c59be020af648b9ae13a493830c476daa2ed88b95bf13f4e0a6ac
+- BBTK-PC-b3-e12f385898d3.exe —148955987bytes —SHA256 ba0d7b94b3eb2f9a821073d2bfc5f73c10836e4ae88f70913d356193e7a5aa44
+
+Ánh sáng chính thức mặc định ON, nhớ riêng nhân vật, giữ Flash và save1. Game0.1.35/internal3. APK dùng permanent BBTK signer; EXE chưa Authenticode-signed. Metadata đã ký và kiểm pin nhưng CHƯA publish/activate updater feed. Không merge/tag/deploy Web. Native storage riêng Chrome dù cùng document origin; dùng xuất/nhập JSON. Tiếp theo: chủ dự án thử RG Cube thật, đặc biệt L2/R2/native diagnostics, rồi duyệt durable delivery/feed nếu muốn kích hoạt updater. Chưa chứng nhận cò vật lý hoặc FPS điện thoại. Các status pending/failure phía dưới là lịch sử.
 ## Checkpoint native/ánh sáng —2026-12-06
 
 Ánh sáng đã chính thức bật mặc định, lưu bật/tắt và ambient theo từng nhân vật trong save1. Chu kỳ OpenTibia vẫn được ghi rõ là tham chiếu, không phải dữ liệu ngày/đêm BBTK đã xác minh. Giữ Flash ưu tiên, giới hạn128 nguồn/512px và fallback.
