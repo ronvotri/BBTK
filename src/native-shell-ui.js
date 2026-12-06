@@ -29,5 +29,9 @@ if(window.BBTK_NATIVE_CONTAINER){
  $('updateButton').onclick=()=>command('check');checkGameUpdate=()=>command('check');$('offlineButton').textContent='Dữ liệu offline đã có trong ứng dụng';$('offlineButton').onclick=()=>{$('offlineStatus').textContent='Không cần tải lại dữ liệu. Xuất/nhập JSON để chuyển save giữa Chrome và ứng dụng.';};
  const fullscreenLabel=enabled=>{$('fullscreenButton').textContent=enabled?'Thoát toàn màn hình':'Bật toàn màn hình';};
  if(android){$('fullscreenButton').onclick=()=>BBTKNativeHost.toggleFullscreen();window.addEventListener('bbtk-native-fullscreen',e=>fullscreenLabel(e.detail?.enabled===true));}else if(api?.toggleFullscreen)$('fullscreenButton').onclick=async()=>fullscreenLabel(await api.toggleFullscreen());
- const refresh=()=>command('status');refresh();setInterval(()=>{if(mobileMenuOpen&&!document.querySelector('[data-panel="settings"]').hidden)refresh();},700);
+ // Check/download in the background; applying always remains an explicit safe-save action.
+ const notice=document.createElement('button');notice.id='nativeUpdateNotice';notice.hidden=true;notice.textContent='Bản mới đã tải · Lưu và cài';notice.style.cssText='position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:2000;max-width:85vw';notice.onclick=()=>command('apply');document.body.append(notice);
+ const refresh=async()=>{try{const s=await invoke('status');drawNative(s);notice.hidden=!s.ready;}catch{}};
+ const backgroundCheck=async()=>{if(document.hidden||navigator.onLine===false)return;try{const s=await invoke('status');if(s.enabled&&s.auto&&!['checking','downloading','ready'].includes(s.phase))await invoke('check');}catch{}await refresh();};
+ refresh();setTimeout(backgroundCheck,3000);setInterval(backgroundCheck,15*60*1000);window.addEventListener('online',backgroundCheck);setInterval(refresh,1500);
 }
