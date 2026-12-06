@@ -19,7 +19,7 @@
     "test:endurance": "node tests/endurance-browser.cjs",
     "test:lan": "node tests/lan-session.cjs && node tests/lan-session-browser.cjs",
     "audit:registered-actions": "node tools/audit-registered-actions.cjs",
-    "test:native": "node --test tests/native-pad-input.test.cjs tests/native-update.test.cjs tests/native-package-policy.test.cjs tests/native-publisher.test.cjs"
+    "test:native": "node --test tests/native-pad-input.test.cjs tests/native-update.test.cjs tests/native-package-policy.test.cjs tests/native-publisher.test.cjs tests/native-fast-layout.test.cjs"
   },
   "engines": {
     "node": ">=20"
