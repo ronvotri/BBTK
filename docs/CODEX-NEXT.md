@@ -1,3 +1,13 @@
+## Automatic native updates LIVE —2026-12-06
+
+Owner explicitly approved enabling the signed native update channel and confirmed Android controller operation on their device. Runtime7de0f18ae68ff8a2d339fafac96f0c12cd9c823b/internal build5/game0.1.35 passed all CI jobs: https://github.com/ronvotri/BBTK/actions/runs/47640631041 (logic,9 native tests,83 browser commands,LAN,Windows portable,Android offline/reload/protocol/install-over5→6,metadata/publication).
+
+Public feed https://raw.githubusercontent.com/ronvotri/BBTK/native-updates/candidate.json is now LIVE. Immutable build5 APK/EXE were added to the EXISTING v0.1.35 release, with its original assets/tag preserved; main/Web deployment unchanged. Anonymous public-feed signature and actual package downloads/hash/cache-ready restart passed using the real Windows update manager. Evidence: generated/native-auto-update-validation-036.json. No binary was installed by the local public-download test.
+
+Install build5 over build3 ONCE (never uninstall). Thereafter native apps check at startup/online/every15minutes and auto-download when auto is enabled. A ready notice appears outside Settings. Apply remains explicit, safe-save guarded; Android system installation confirmation/unknown-source permission is required. Offline play stays available. Native storage remains separate from Chrome; preserve signer/schema/origin. Existing candidate signing identities were NOT regenerated.
+
+Windows/Android files are in C:/Users/win/Downloads/BBTK-build5-auto-update and public release URLs in the evidence. The workflow publish input defaults false: future delivery requires a new internal build and workflow_dispatch publish=true after approved code; metadata job waits for every verification job. Historical disabled-feed/build3 notes below are superseded. PUBLICATION-NOT-ACTIVATED.txt in the signing artifact is a pre-publication planning note, not current feed status; publication job and live signed feed establish activation.
+
 ## FINAL native build3 — CI8 PASS —2026-12-06
 
 Runtime e12f385898d3: https://github.com/ronvotri/BBTK/actions/runs/47636652954 PASS cả verify/windows/android/metadata. Bao gồm npm test,9 native tests,82 browser commands,LAN; portable EXE mở game/save1/reload; Android35 emulator offline startup/new-document reload, protocol/APK certificate/hash và cài đè build3→4 giữ save. Lint không bị tắt. Native heap2GiB/workers2 đã PASS.

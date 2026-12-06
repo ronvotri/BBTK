@@ -1,0 +1,24 @@
+{
+  "build": 5,
+  "commit": "7de0f18ae68ff8a2d339fafac96f0c12cd9c823b",
+  "anonymousFeed": true,
+  "pinnedSignature": true,
+  "windowsDownload": true,
+  "readyRestart": true,
+  "androidHash": true,
+  "installationNotPerformed": true,
+  "packages": {
+    "windows": {
+      "url": "https://github.com/ronvotri/BBTK/releases/download/v0.1.35/BBTK-PC-b5-7de0f18ae68f.exe",
+      "bytes": 148961045,
+      "sha256": "59a65d3acc89243c1521aa93b0b396d0735acdfc89f1ec05f6449f9a3640fd5b"
+    },
+    "android": {
+      "url": "https://github.com/ronvotri/BBTK/releases/download/v0.1.35/BBTK-RGCube-b5-7de0f18ae68f.apk",
+      "bytes": 38171174,
+      "sha256": "58dce7368bcd9a3fcadcedbc6d5ed0923bd883739599b330270a949f4016dee2",
+      "appId": "com.ronvotri.bbtk",
+      "certificate": "fb2f7fc442a7670cf549eb018572878abc43c274cd742ae0ff8af227939a0695"
+    }
+  }
+}
