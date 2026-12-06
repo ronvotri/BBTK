@@ -1,6 +1,7 @@
 # Project rules
 
 - Keep gameplay fully local: no server process, accounts, sign-in or mandatory network.
+- Owner performance requirement 2026-12-07: optimize the Android port and full-quality renderer before considering quality tradeoffs. Keep lighting, effects, resolution, gameplay cadence and all current visual features enabled by default. Treat physical RG Cube/Retroid FPS as unverified until measured; diagnostics must be local-only.
 - Preserve save schema version 1, previous JSON imports and localStorage key `pokebbtk-standalone-v001`.
 - Preserve mobile portrait/landscape controls and simultaneous joystick + skill touch.
 - Keep development QA scenarios out of the production HTML. `node tools/build.mjs --qa` creates a separate QA file.

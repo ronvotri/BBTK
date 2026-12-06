@@ -1,0 +1,7 @@
+# Full-quality Android handheld rendering — 2026-12-07
+
+Owner reports RG Cube smooth, Retroid Pocket Mini lower FPS but normal control response; hardware cause not established. Do not disable lighting or force resolution/FPS compromises. Existing APK uses local Canvas 2D in hardware-accelerated Android WebView. This candidate is independent of Build8's approved release and Map Sync.
+
+Changes: batch integer pixel-ground transforms once per floor, reuse existing native/animated/static art coordinates and ordering. Retain original independent transform for depth/actor art. No draw-count or pixel-quality change. Avoid replacing unchanged generated target/active/passive summary markup each UI tick, preserve changed/pending state and escape target labels. Add bounded 180 active-gameplay frame interval/draw-submission samples, local-only Settings diagnostics showing FPS estimate, p95, viewport, actual Canvas dimensions, DPR, lighting and Chromium UA. No quality changes or FPS limit.
+
+Isolated exact helper mock: 100 sprite draws retain all draws, reduce save/setTransform/restore calls from300 to3; JS syntax passed. Existing source clinic browser regression extended with all-pixel baseline vs batch, Canvas transform counts, lighting ON, unchanged HUD node identity and bounded diagnostics. No full CI or physical Retroid/RG Cube results yet. No claimed FPS uplift. Existing Build8 release left intact; do not publish or reuse its internal build number for this new runtime. Future native update must use a fresh build ID and normal QA/approval.
