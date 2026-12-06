@@ -3,6 +3,7 @@ from pathlib import Path
 import json
 from .backup import backup
 from .inventory import inventory, diff
+from .validate import validate
 
 
 def analyze(map_path, baseline, output, backups, original_source, progress=None):
@@ -32,7 +33,10 @@ def analyze(map_path, baseline, output, backups, original_source, progress=None)
     inventory(baseline, output / 'baseline.sqlite')
     stage('Comparing semantic objects and writing the change report...')
     result = diff(output / 'baseline.sqlite', output / 'edited.sqlite')
-    result.update(status='WARNING', runtimeWritten=False, runtimeReady=False,
+    stage('Checking UID preservation, teleport destinations and spawn structure...')
+    validation = validate(output / 'baseline.sqlite', output / 'edited.sqlite')
+    result.update(status='BLOCKED' if validation['status'] == 'BLOCKED' else 'WARNING', validation=validation,
+                  runtimeWritten=False, runtimeReady=False,
                   backup=saved['backup'],
                   pending=['Overlay/fingerprint reconciliation', 'Gameplay definitions/collision validation',
                            'Runtime radius/respawn adapter', 'Old-save safe landing', 'Build Test and runtime rollback'])
@@ -43,8 +47,12 @@ def analyze(map_path, baseline, output, backups, original_source, progress=None)
     if not result['summary']:
         lines.append('Không có thay đổi semantic.')
     lines += ['', result['movementInference'], '', 'Còn phải kiểm tra:'] + result['pending']
+    lines += ['', 'Kiểm tra cấu trúc: ' + validation['status']]
+    for finding in validation['findings']:
+        lines.append(f"{finding['severity']} {finding['code']} {finding['identity']} ({finding['provenance']})")
     (output / 'changes.txt').write_text('\n'.join(lines) + '\n', encoding='utf-8')
     marker.unlink()
     stage('Analysis report ready. Runtime has not been changed.')
     return {'status': result['status'], 'summary': result['summary'], 'report': str(report),
+            'validation': {'status': validation['status'], 'counts': validation['counts']},
             'backup': saved['backup'], 'runtimeWritten': False, 'runtimeReady': False}

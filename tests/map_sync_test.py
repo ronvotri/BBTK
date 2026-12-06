@@ -15,6 +15,7 @@ from map_sync.otbm import records, sidecars
 from map_sync.backup import backup, restore_copy
 from map_sync.export_support import runtime_attributes, spawn_records, prepare_staging, StableNpcIds
 from map_sync.analyze import analyze
+from map_sync.validate import validate
 
 
 def node(raw, children=()):
@@ -53,6 +54,58 @@ class MapSyncInventoryTests(unittest.TestCase):
     def snapshot(self, name):
         path = self.root / (name + '.sqlite')
         return path, inventory(self.map, path)
+
+    def test_validation_distinguishes_inherited_from_new_defects(self):
+        before, _ = self.snapshot('before-validation')
+        # An unchanged legacy defect is visible, not silently forgiven or
+        # incorrectly attributed to the user's edit.
+        self.make_spawns(radius=0)
+        path = self.world / 'creatures-v2.xml'
+        path.write_text(path.read_text().replace('x="0"', 'x="3"'), encoding='utf8')
+        after, _ = self.snapshot('after-validation')
+        result = validate(before, after)
+        self.assertEqual(result['status'], 'BLOCKED')
+        self.assertEqual({r['code'] for r in result['findings']}, {'ACTOR_TILE_MISSING', 'ACTOR_OUTSIDE_PARENT'})
+        same = validate(after, after)
+        self.assertEqual(same['status'], 'WARNING')
+        self.assertTrue(all(r['severity'] == 'WARNING' and r['provenance'] == 'baseline' for r in same['findings']))
+        self.assertEqual(validate(after, before)['status'], 'PASS')
+        self.assertEqual(validate(after, before)['resolvedBaselineFindings'], 2)
+
+    def test_validation_uid_duplicates_removal_and_opaque_attributes(self):
+        before, _ = self.snapshot('before-uid')
+        self.make_map(tiles=(0, 1))
+        duplicate, _ = self.snapshot('duplicate-uid')
+        result = validate(before, duplicate)
+        self.assertEqual(result['counts'], {'BLOCKED': 1})
+        self.assertEqual(result['findings'][0]['code'], 'DUPLICATE_UID')
+        self.assertEqual(len(result['findings'][0]['placements']), 2)
+        self.make_map(tiles=())
+        missing, _ = self.snapshot('missing-uid')
+        self.assertIn('UID_REMOVED_REQUIRES_REVIEW', {r['code'] for r in validate(before, missing)['findings']})
+        self.make_map(opaque=b'\x63\x01')
+        opaque, _ = self.snapshot('opaque-validation')
+        self.assertIn('UNSUPPORTED_TILE_PAYLOAD', {r['code'] for r in validate(before, opaque)['findings']})
+        capped = validate(before, missing, limit=1)
+        self.assertEqual(len(capped['findings']), 1)
+        self.assertTrue(capped['detailTruncated'])
+
+    def test_validation_teleport_destination_and_nested_uid(self):
+        before, _ = self.snapshot('before-teleport')
+        attrs = {'8': struct.pack('<HHB', 101, 200, 7).hex(), '5': struct.pack('<H', 55003).hex()}
+        def edited_tile():
+            db = sqlite3.connect(before)
+            value = ['tile', None, {}, [['item', 1000, {}, []], ['item', 1001, attrs, []]]]
+            db.execute("UPDATE objects SET payload=? WHERE kind='tile'", (json.dumps(value),))
+            db.commit(); db.close()
+        edited_tile()
+        report = validate(before, before)
+        self.assertEqual(report['findings'][0]['code'], 'TELEPORT_DESTINATION_MISSING')
+        self.assertEqual(report['findings'][0]['destination'], [101, 200, 7])
+        self.assertEqual(report['findings'][0]['severity'], 'WARNING')
+        attrs['8'] = struct.pack('<HHB', 100, 200, 7).hex()
+        edited_tile()
+        self.assertEqual(validate(before, before)['status'], 'PASS')
 
     def test_export_preserves_spawn_owner_and_explicit_fields(self):
         rows = list(spawn_records(self.world / 'creatures-v2.xml'))

@@ -104,3 +104,9 @@ Analyze CLI phát tiến trình theo từng bước qua stderr (backup, đọc e
 so sánh, report ready), giữ stdout là một JSON chuẩn để editor đọc được. Không
 hiện phần trăm giả trong lúc quét map lớn. GUI Ctrl+S với bản sửa house đã được
 đối chiếu lại: không còn khác biệt semantic trên map thật, kể cả71house sizes.
+
+## Structural preflight checkpoint (2026-12-07)
+
+Analyze now scans both complete semantic snapshots for duplicate UID, removed UID, missing teleport destination, actor on a missing tile, actor outside its recorded parent, and opaque unsupported tile/item payloads. New failures are BLOCKED with exact coordinates; identical baseline defects are WARNING and resolved baseline defects are counted. Any removed UID requires review rather than guessing its quest purpose. Reports retain full severity counts with bounded detail.
+
+This does not prove walkability, definitions/sprites, stairs, quest reachability, overlay reconciliation or save compatibility. runtimeReady remains false; no Sync/Build/Deploy or source writes were enabled. Actual read-only validation of the map copies (1,153,893 tiles) returned PASS with no structural findings in 8.69 seconds; this is not a performance benchmark. 21 synthetic tests and npm test passed locally. Previous c1638ee also passed full GitHub browser CI.
