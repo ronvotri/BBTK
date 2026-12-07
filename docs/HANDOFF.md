@@ -773,3 +773,8 @@ PR22 CI47749848724 full SUCCESS:108/345; PR23 CI47750635849 full SUCCESS:150/345
 ## 2026-12-07 — Batch 8 regression correction
 
 CI47754359976 failed at tests/content.cjs:89 because the prior active test asserted legacy paralysis for Stun Spore. Source doSlowArea stun 10s and the existing shared slow binding are authoritative. Keep the raw parser compatibility assertion, update resolved active status assertions to exact 10000ms slow/no paralysis, retain zero damage, exact geometry, outside/untargeted Shiny protection and cooldown checks. Align generic recipe with resolved slow. Passive regression still requires actual 10s slow. No coverage gain claimed until corrected CI passes. PR25 and isolated stable donation-removal PR26 full browser/logic SUCCESS (47753106427,47753208794); no publication. Shiny58/151 unchanged.
+
+
+## 2026-12-07 — unresolved Shiny source evidence research
+
+Stack on corrected Batch8 candidate 35d44f4, not stable release. New read-only archived Lua literal research audit scans unresolved species names and reports exact path/line/hash, name-table/explicit-look leads, total references and no-reference counts. Build emits SHINY_UNRESOLVED_SOURCE_RESEARCH and stores test-results/shiny-unresolved-source-evidence.json in QA artifact. Research rows never alter content.shinyLookEvidence or runtime encounters. Tests reject pose/ride guesses and require every unresolved research row to stay outside the verified mapping. No fabricated sprites, no Shiny strength changes, no donation reinstatement, no release/deploy/main merge. Actual lead count pending CI.
