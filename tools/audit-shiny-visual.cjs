@@ -2,7 +2,7 @@
  * All images are composed from original DAT/SPR cells; no generated recolors.
  * This output must never be imported by build.mjs or the runtime. */
 'use strict';
-const fs=require('node:fs'),path=require('node:path'),z=require('node:zlib'),crypto=require('node:crypto'),vm=require('node:vm'),assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path'),z=require('node:zlib'),crypto=require('node:crypto'),assert=require('node:assert/strict');
 const P=require('./pack-shiny-outfits.cjs'),sha=b=>crypto.createHash('sha256').update(b).digest('hex');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const N=24;
@@ -32,6 +32,13 @@ function compare(base,candidate){
  return {look:candidate.id,score:Number(score.toFixed(4)),exactSilhouettes:exact,perDirection:scores.map(v=>Number(v.toFixed(4))),sameColorViews:base.views.filter((v,i)=>v.rgba===candidate.views[i].rgba).length};
 }
 function checkedGzip(dir,entry){const enc=fs.readFileSync(path.join(dir,entry.file));assert.equal(sha(enc),entry.sha256,entry.file);const raw=z.gunzipSync(Buffer.from(enc.toString('ascii'),'base64'));assert.equal(sha(raw),entry.decodedSha256,entry.file+' decoded');return JSON.parse(raw);}
+// Fresh CI checkouts contain compressed, split assets, not generated data.js.
+function readCatalog(root){
+ const dir=path.join(root,'assets'),m=JSON.parse(fs.readFileSync(path.join(dir,'data-parts.json'),'utf8'));
+ const encoded=m.parts.map(p=>fs.readFileSync(path.join(dir,'data-parts',p),'utf8').replace(/\r\n/g,'\n')).join('');
+ const bytes=z.gunzipSync(Buffer.from(encoded,'base64'));assert.equal(sha(bytes),m.sha256,'split catalog checksum');
+ return JSON.parse(bytes.toString('utf8').trim().replace(/^const GAME_DATA=/,'').replace(/;$/,''));
+}
 function lookOf(s,content){return Number(content.monsterDefinitions?.[s.key]?.look?.type||String(s.outfit?.[0]||'').match(/^1:(\d+):/)?.[1]||0);}
 function valid(t){return t&&[t.w,t.h,t.frames,t.px,t.py,t.pz,t.layers].every(n=>Number.isInteger(n)&&n>0)&&t.w*t.h*4096<=4194304&&Array.isArray(t.sprites)&&t.sprites.length>=t.w*t.h*t.frames*t.px*t.py*t.pz*t.layers;}
 function spriteIndices(t,d,frame=0){const result=[];for(let y=0;y<t.h;y++)for(let x=0;x<t.w;x++){const at=(((((frame*t.pz)*t.py)*t.px+d%t.px)*t.layers)*t.h+y)*t.w+x;result.push({id:t.sprites[at],x:t.w-x-1,y:t.h-y-1});}return result;}
@@ -42,8 +49,7 @@ function run(root=path.resolve(__dirname,'..')){
  const dir=path.join(root,'assets/original-library'),out=path.join(root,'test-results/shiny-visual-review');
  fs.mkdirSync(path.join(out,'looks'),{recursive:true});
  const manifest=JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'),'utf8')),things=checkedGzip(dir,manifest.things).categories[1];
- const scope={};vm.createContext(scope);vm.runInContext(fs.readFileSync(path.join(root,'assets/data.js'),'utf8')+';this.catalog=GAME_DATA;',scope);
- const species=scope.catalog.species,content=JSON.parse(z.gunzipSync(Buffer.from(fs.readFileSync(path.join(root,'assets/content.json.gz.b64'),'utf8'),'base64')));
+ const species=readCatalog(root).species,content=JSON.parse(z.gunzipSync(Buffer.from(fs.readFileSync(path.join(root,'assets/content.json.gz.b64'),'utf8'),'base64')));
  const verified=P.pack(root,species,content),normalByLook=new Map(),verifiedByLook=new Map(verified.covered.map(r=>[r.look,r.name||r.key]));
  for(const s of species){const look=lookOf(s,content);if(look){const names=normalByLook.get(look)||[];names.push(s.name);normalByLook.set(look,names);}}
  const names=new Map();
@@ -78,4 +84,4 @@ function run(root=path.resolve(__dirname,'..')){
  console.log('SHINY_VISUAL_TOP_LEADS '+JSON.stringify(unresolved.filter(r=>r.highShapeCount).map(r=>({key:r.key,baseLook:r.baseLook,candidates:r.candidates.filter(c=>c.score>=.9).slice(0,3).map(c=>({look:c.look,score:c.score,exactSilhouettes:c.exactSilhouettes,labels:c.labels}))}))));
  return report;
 }
-module.exports={silhouette,shapeScore,compare,run};if(require.main===module)run();
+module.exports={silhouette,shapeScore,compare,readCatalog,run};if(require.main===module)run();
