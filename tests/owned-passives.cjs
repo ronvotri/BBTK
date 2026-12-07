@@ -64,6 +64,8 @@ fs.writeFileSync(path.join(root,'test-results/owned-passive-all-slots.json'),JSO
 const batchNames=new Set(["furycutter","pinmissile","twister","fireblast","whirlwind","petaldance","solarbeam","earthquake","blizzard","poisongas","rockslide","roar","poisonpowder"]);
 const fourthBatchNames=new Set(["darkpulse","thunderbolt","flameburst","overheat","aeroblast","gust","bulletseed","bulldoze","swift","ancientpower","rockblast","rocktomb","brine","bubblebeam","hydrocannon","waterpulse"]);
 for(const name of fourthBatchNames)batchNames.add(name);
+const fifthBatchNames=new Set(["discharge","focusblast","multipunch","triplekick","triplepunch","vitalthrow","drillrun","sandattack","smokescreen","doubleslap","furyswipes","venoshock","sing","hypnosis","supersonic","lovelykiss"]);
+for(const name of fifthBatchNames)batchNames.add(name);
 const exercised=[];
 for(const c of coverage.filter(c=>batchNames.has(BBTKCombat.norm(c.move)))){
  if(exercised.some(x=>x.move===c.move))continue;
@@ -76,7 +78,9 @@ for(const c of coverage.filter(c=>batchNames.has(BBTKCombat.norm(c.move)))){
  assert(valid,'no legal target for '+c.move);Object.assign(foe,valid);
  for(const other of q.combatProfile().passive)if(other.index!==m.index)q.combatBank()[other.index]=1000000;
  q.clock=1000;q.random=()=>0;assert(!q.tickOwnedSourcePassives(),'initial poll '+c.move);
- q.clock+=r.interval;let rolls=[0,.999];q.random=()=>rolls.shift()??0;assert(!q.tickOwnedSourcePassives(),'Lua failure '+c.move);
+ q.clock+=r.interval;
+ if(r.chance<100){let xmlRolls=[.999,0];q.random=()=>xmlRolls.shift()??0;assert(!q.tickOwnedSourcePassives(),'XML failure '+c.move);assert(!q.tickOwnedSourcePassives(),'XML same-poll reroll '+c.move);q.clock+=r.interval;}
+ let rolls=[0,.999];q.random=()=>rolls.shift()??0;assert(!q.tickOwnedSourcePassives(),'Lua failure '+c.move);
  assert(!q.tickOwnedSourcePassives(),'same-poll reroll '+c.move);
  q.clock+=r.interval;q.random=()=>0;assert(q.tickOwnedSourcePassives(),'dispatch '+c.move);
  assert.equal(q._lastOwnedPassive.index,m.index);assert(q.combatBank()[m.index]>q.clock);assert(!q.passiveStats().unlocked.some(x=>x.index===m.index));
@@ -86,4 +90,7 @@ for(const c of coverage.filter(c=>batchNames.has(BBTKCombat.norm(c.move)))){
 assert(exercised.some(x=>fourthBatchNames.has(BBTKCombat.norm(x.move))),'fourth batch must exercise real eligible passive slots');
 assert(coverage.length>43,'previous verified 43 eligible slots must expand');
 console.log('OWNED_PASSIVE_BATCH4 '+JSON.stringify({reviewed:fourthBatchNames.size,eligible:coverage.filter(x=>fourthBatchNames.has(BBTKCombat.norm(x.move))).length,exercised:exercised.filter(x=>fourthBatchNames.has(BBTKCombat.norm(x.move)))}));
+const fifthEligible=coverage.filter(x=>fifthBatchNames.has(BBTKCombat.norm(x.move)));
+assert(fifthEligible.length>0&&exercised.some(x=>fifthBatchNames.has(BBTKCombat.norm(x.move))),'fifth batch must exercise real eligible passive slots');
+console.log('OWNED_PASSIVE_BATCH5 '+JSON.stringify({reviewed:fifthBatchNames.size,eligible:fifthEligible.length,priorSlots:coverage.length-fifthEligible.length,exercised:exercised.filter(x=>fifthBatchNames.has(BBTKCombat.norm(x.move)))}));
 console.log('OWNED_PASSIVE_ALL_SLOTS '+JSON.stringify({total:auditSlots.length,enabled:auditSlots.filter(x=>x.state==='enabled').length,pending:auditSlots.filter(x=>x.state!=='enabled').length,pendingNames:[...new Set(auditSlots.filter(x=>x.state!=='enabled').map(x=>x.move))],exercised}));
