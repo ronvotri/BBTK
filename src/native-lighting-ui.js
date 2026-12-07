@@ -7,10 +7,13 @@ let lightingPreviousFrame=null,lightingPreviousAmbient=null;
 const lightingStats={rebuilds:0,reuses:0,bubbleDraws:0};
 let lightingStatusSample=null,lightingStatusCave=null,lightingStatusMode=null,lightingOwner=null;
 function lightingLoadPreferences(){
- if(lightingOwner===world)return;lightingOwner=world;const pref=world.storyState().lightingSettings;
- lightingEnabled=pref?.enabled!==false;lightingUnavailable=false;$('lightPreviewAmbient').value=['25','50','75','reference'].includes(pref?.ambient)?pref.ambient:'reference';lightingRelease();
+ if(lightingOwner===world)return;lightingOwner=world;const state=world.storyState(),pref=BBTKLighting.preferences(state.lightingSettings);
+ // Persist normalized preference on the next normal save, without altering
+ // clock phase, save schema, party or progress.
+ state.lightingSettings=pref;
+ lightingEnabled=pref.enabled;lightingUnavailable=false;$('lightPreviewAmbient').value=pref.ambient;lightingRelease();
 }
-function lightingSavePreferences(){world.storyState().lightingSettings={enabled:lightingEnabled,ambient:$('lightPreviewAmbient').value};save();}
+function lightingSavePreferences(){world.storyState().lightingSettings={enabled:lightingEnabled,ambient:$('lightPreviewAmbient').value,revision:2};save();}
 
 function lightingSync(){
  lightingLoadPreferences();
