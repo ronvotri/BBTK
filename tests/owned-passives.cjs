@@ -303,8 +303,25 @@ for(const name of nativeVariantNames){
  assert(exercised.some(c=>BBTKCombat.norm(c.move)===name),'real runtime exercise '+name);
 }
 for(const slot of nativeVariantSlots){const xml=packed.audit.registered.find(row=>row.species===slot.species&&row.canonicalMove===BBTKCombat.norm(slot.move)&&row.chance>0);assert(xml,'real source XML row');assert.equal(slot.chance,xml.chance);assert.equal(slot.interval,xml.interval);}
-assert.equal(nativeVariantSlots.filter(c=>BBTKCombat.norm(c.move)==='hyperbeam').length,3);
-assert.equal(nativeVariantSlots.filter(c=>BBTKCombat.norm(c.move)==='frostbreath').length,1,'do not invent second XML registration');
+// Promotion can move a different reviewed attack into an active slot when
+// new passive evidence becomes available. Derive the expected membership
+// independently from the final profile and positive archived XML, not an
+// old pre-migration count. Keep source-missing species explicitly excluded.
+for(const name of ['hyperbeam','frostbreath','rocknroll','charm']){
+ const expected=[];
+ for(const species of Object.values(skyWorld.catalog)){
+  if(species.dexBase!==species.key)continue;
+  const xml=packed.audit.registered.find(row=>row.species===species.key&&row.canonicalMove===name&&row.chance>0);
+  if(!xml)continue;
+  for(const m of BBTKCombat.profile(species).passive.filter(m=>BBTKCombat.norm(m.move)===name))expected.push(species.key+'/'+m.move);
+ }
+ const actual=nativeVariantSlots.filter(c=>BBTKCombat.norm(c.move)===name).map(c=>c.species+'/'+c.move);
+ assert.deepEqual(actual.sort(),expected.sort(),'every and only XML-backed final passive slot '+name);
+ assert(actual.length>0);
+}
+const unregisteredFrost=auditSlots.filter(c=>BBTKCombat.norm(c.move)==='frostbreath'&&!c.registered.some(x=>x.chance>0));
+assert(unregisteredFrost.length>0,'retain known missing XML evidence');
+assert(unregisteredFrost.every(c=>c.state!=='enabled'),'do not invent Frost Breath registration');
 console.log('OWNED_PASSIVE_NATIVE_VARIANT_WAVE '+JSON.stringify({eligible:nativeVariantSlots,exercised:exercised.filter(c=>nativeVariantNames.has(BBTKCombat.norm(c.move)))}));
 const pendingByName={};for(const slot of auditSlots.filter(x=>x.state!=='enabled')){const n=slot.move,e=pendingByName[n]||(pendingByName[n]={move:n,slots:0,registered:0,states:{}});e.slots++;if(slot.registered.length)e.registered++;e.states[slot.state]=(e.states[slot.state]||0)+1;}
 console.log('OWNED_PASSIVE_PENDING_RANK '+JSON.stringify(Object.values(pendingByName).sort((a,b)=>b.registered-a.registered||b.slots-a.slots||a.move.localeCompare(b.move))));
