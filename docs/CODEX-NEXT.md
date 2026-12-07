@@ -1,3 +1,11 @@
+## Tạm dừng để chủ dự án xây map — checkpoint bàn giao
+
+Chủ dự án yêu cầu dừng phát triển tạm thời để tiết kiệm tín dụng; phiên Cloud tiếp theo chỉ hướng dẫn xây map. Prompt đầy đủ: [CLOUD-MAP-BUILDING-GUIDE-20261207.md](CLOUD-MAP-BUILDING-GUIDE-20261207.md).
+
+Editor branch feature/bbtk-editor đã push checkpoint7bec549; latest portable mới CHƯA được chứng nhận. Run47858847110 dừng ở lỗi trùng tên biến fixture portrait trong test C++; đã đổi tên fixture, chưa chạy lại. Local palette QML44/44 PASS; model/QML focused run47856455640 PASS5 suite. Bản source24a3cde đã PASS đầy đủ13 suite trước các bổ sung mới. Không thay shortcut đang dùng bằng mã mới chưa kiểm đủ.
+
+Giữ shortcut hiện tại (f5ccd98 → Verified-GUI-World); hướng dẫn tạo bản sao riêng để xây. Cửa sổ QA8512f2f có thể đang mở Lock-GUI-World; không đóng/ghi đè mất công việc người dùng. Không có chứng cứ GUI khóa terrain mới vì thao tác bị ngắt khi người dùng tương tác. Build-Test-GUI-Lineage-05 và restore đã PASS trên lossless GUI save; map có chỉnh nội dung vẫn chưa được tự Sync vào game. Không merge, tag, tăng version hay deploy. Không cần gửi email.
+
 ## Import bản lưu GUI đã qua toàn tuyến — 2026-12-07
 
 Code import `2652ac2` đã PASS CI logic + 83 lệnh browser: https://github.com/ronvotri/BBTK/actions/runs/47835735848 . Safety PASS trên Windows/Ubuntu: https://github.com/ronvotri/BBTK/actions/runs/47835723337 . Local 36 bài Python PASS. Test heal-repair bổ sung SHA256 bytes thực đã chạy riêng trên baseline và candidate GUI; không thay source manifests hoặc nới điều kiện Nurse.
