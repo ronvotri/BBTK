@@ -1,0 +1,107 @@
+"""Build and test a NEW runtime copy; never replace the editor's active game."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+from .analyze import analyze
+from .export_support import prepare_staging
+from .reconcile import reconcile
+from . import process_guard
+
+
+def copy_runtime(repository, destination):
+    """Copy tracked public inputs with readback checks, excluding replaced packs.
+
+    Include current tracked modifications, not a stale git archive of HEAD.
+    Credentials, client, local saves and ignored test data are never enumerated.
+    """
+    repository, destination = Path(repository).resolve(), Path(destination).resolve()
+    destination.mkdir(parents=True, exist_ok=False)
+    names = subprocess.check_output(['git', '-C', str(repository), 'ls-files', '-z']).decode('utf8').split('\0')
+    hashes = {}
+    for name in filter(None, names):
+        if name.startswith('assets/world-parts/') or name in ('assets/world-parts.json', 'assets/map-import-lineage.json'):
+            continue
+        unresolved, target = repository / name, destination / name
+        source = unresolved.resolve()
+        if not source.is_relative_to(repository) or unresolved.is_symlink() or not source.is_file():
+            raise ValueError('Unsafe/missing tracked build input: ' + name)
+        raw = source.read_bytes()
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(raw)
+        hashes[name] = hashlib.sha256(raw).hexdigest()
+    for name, expected in hashes.items():
+        if hashlib.sha256((repository / name).read_bytes()).hexdigest() != expected or hashlib.sha256((destination / name).read_bytes()).hexdigest() != expected:
+            raise ValueError('Tracked build input changed during copy: ' + name)
+    return hashes
+
+
+def build_test(map_path, baseline, output, backups, original_source, repository, progress=None):
+    process_guard.install()
+    repository, output, baseline = [Path(p).resolve() for p in (repository, output, baseline)]
+    if output.is_relative_to(baseline.parent):
+        raise ValueError('Build output must be separate from the baseline map')
+    prepare_staging(output, original_source, map_path, repository)
+    stage = progress or (lambda message: None)
+    logs = output / 'logs'
+    logs.mkdir()
+    runs = []
+
+    def run(label, command, cwd, env=None):
+        stage(label + '...')
+        log = logs / (label + '.log')
+        with log.open('wb') as stream:
+            code = process_guard.run(command, cwd, stream, env)
+        runs.append(dict(label=label, command=command, exitCode=code,
+                         log=log.relative_to(output).as_posix(), sha256=hashlib.sha256(log.read_bytes()).hexdigest()))
+        if code:
+            raise ValueError(label + ' failed. Complete output: ' + str(log))
+
+    report = analyze(map_path, baseline, output / 'analysis', backups, original_source, stage, repository)
+    if report['status'] == 'BLOCKED':
+        raise ValueError('Map analysis blocked the build; inspect ' + report['report'])
+    analysis = json.loads(Path(report['report']).read_text(encoding='utf8'))
+    saved = Path(analysis['backup'])
+    backup_manifest = json.loads((saved / 'backup.json').read_text(encoding='utf8'))
+    frozen = saved / backup_manifest['map']
+    run('export-world', [sys.executable, str(repository / 'tools/export-world.py'), str(Path(original_source).resolve()),
+                        '--map', str(frozen), '--output-root', str(output / 'world')], repository)
+    stage('Verifying source lineage and the complete exported runtime payload...')
+    certificate = output / 'world/assets/map-import-lineage.json'
+    reconcile(output / 'analysis/baseline.sqlite', output / 'analysis/edited.sqlite', output / 'world', repository, certificate)
+    stage('Creating a separate runtime from tracked public build inputs...')
+    runtime = output / 'runtime'
+    inputs = copy_runtime(repository, runtime)
+    for name in ('world-parts.json', 'map-import-lineage.json'):
+        shutil.copyfile(output / 'world/assets' / name, runtime / 'assets' / name)
+    shutil.copytree(output / 'world/assets/world-parts', runtime / 'assets/world-parts')
+    npm = shutil.which('npm.cmd' if os.name == 'nt' else 'npm')
+    if npm is None:
+        raise ValueError('npm is required for isolated build tests')
+    run('npm-ci', [npm, 'ci', '--ignore-scripts'], runtime)
+    run('npm-test', [npm, 'test'], runtime)
+    env = dict(os.environ)
+    env.setdefault('PLAYWRIGHT_BROWSERS_PATH', str(output / 'browser-cache'))
+    run('browser-runtime', ['node', 'node_modules/playwright/cli.js', 'install', 'chromium', '--only-shell'], runtime, env)
+    run('npm-test-browser', [npm, 'run', 'test:browser'], runtime, env)
+    run('production-build', [npm, 'run', 'build'], runtime)
+    # The source backup must still be exact after the lengthy export/test run.
+    for name, digest in backup_manifest['files'].items():
+        if hashlib.sha256((saved / name).read_bytes()).hexdigest() != digest:
+            raise ValueError('Immutable map backup changed during build')
+    dist = {p.relative_to(runtime / 'dist').as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+            for p in (runtime / 'dist').rglob('*') if p.is_file()}
+    receipt = dict(schema=1, status='PASS', policy='lossless-editor-save-v1',
+                   runtime=str(runtime), artifact=str(runtime / 'dist'), backup=str(saved),
+                   inputFiles=inputs, artifactFiles=dist, checks=runs,
+                   existingRuntimeWritten=False, originalSourceWritten=False, saveSchemaChanged=False,
+                   limitations=['Lossless editor saves only; terrain/actor/quest edits require an additional reviewed import policy.',
+                                'Headless desktop/mobile browser emulation, not physical device testing.'])
+    (output / 'build-test.json').write_text(json.dumps(receipt, ensure_ascii=False, indent=2), encoding='utf8')
+    (output / 'INCOMPLETE.txt').unlink()
+    stage('Isolated Build Test passed. No active game or original map was replaced.')
+    return dict(status='PASS', report=str(output / 'build-test.json'), artifact=receipt['artifact'],
+                runtimeWritten=False, stagedRuntimeWritten=True, runtimeReady=True)

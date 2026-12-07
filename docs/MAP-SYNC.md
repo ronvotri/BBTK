@@ -1,3 +1,11 @@
+## Đang kiểm chứng import lossless — 2026-12-07
+
+Code mới đối chiếu toàn bộ semantic inventory và runtime export trước khi chứng nhận một lần lưu DME không đổi nội dung. Không thay hash lịch sử trong source manifests. Certificate gắn với SHA256 world pack, hash map/XML thực tế và mọi file binding đã kiểm; build và runtime kiểm lại. Tile, actor, town, house hoặc opaque metadata đổi vẫn bị chặn bởi policy này.
+
+Đã kiểm local: 35 bài Python PASS (gồm hủy worker Windows, giữ source/private save, restore artifact, chống alias/hash lỗi); full `npm test` baseline PASS; runtime xuất mới đã PASS full logic sau sửa dependency Node. Exporter dùng `assets/legacy-font-map.json`, sửa lỗi đường dẫn máy cũ làm hỏng dấu lời thoại. Full pipeline riêng + browser candidate và Windows editor CI đang chạy, chưa coi là checkpoint hoàn tất.
+
+CLI có `build-test` (freeze/backup → Analyze → export → reconcile → copy tracked public inputs → npm ci/test/browser → production build) và `restore-build` (chỉ khôi phục artifact đã kiểm vào thư mục MỚI). Không đổi active runtime, origin hoặc save schema; không merge/deploy. Build Test hiện chỉ hỗ trợ lossless save, không phải nhập mọi thay đổi map.
+
 # BBTK Map Sync — đang triển khai
 
 Nhánh `feature/map-sync-pipeline` dùng worktree riêng; editor ở fork

@@ -159,12 +159,7 @@ for key,meta in sorted(images.items(),key=lambda kv:(-kv[1]['h'],-kv[1]['w'])):
     sheet.alpha_composite(im,(x,y));meta.update(atlas=len(atlases),x=x,y=y);x+=w;row=max(row,h)
 atlases.append(uri(sheet));del slots,sheet
 
-legacy={}
-mapping=ROOT.parents[1]/'outputs/PokeBBTK-PXG-Thu-v001/game/OTClient/modules/gamelib/vn_font_map.lua'
-if mapping.exists():
-    for encoded,num in re.findall(r'\["([\\0-9]+)"\] = string.char\((\d+)\)',mapping.read_text()):
-        char=bytes(int(v) for v in encoded.split('\\') if v).decode('utf8')
-        if ord(char)>255 or ord(char)!=int(num):legacy[int(num)]=char.lower()
+legacy={int(k):v for k,v in json.loads((ROOT/'assets/legacy-font-map.json').read_text(encoding='utf8')).items()}
 def decode(b):
     try:return b.decode('utf8')
     except UnicodeDecodeError:return ''.join(legacy.get(c,chr(c)) for c in b)

@@ -8,6 +8,9 @@ from pathlib import Path
 from map_sync.inventory import inventory, diff
 from map_sync.backup import backup, restore_copy
 from map_sync.analyze import analyze
+from map_sync.reconcile import reconcile
+from map_sync.build_test import build_test
+from map_sync.restore_build import restore_build
 
 
 def main():
@@ -35,8 +38,33 @@ def main():
     p.add_argument('--backup-directory', type=Path, required=True)
     p.add_argument('--original-source', type=Path, required=True)
     p.add_argument('--repository', type=Path, default=Path(__file__).resolve().parents[1])
+    p = sub.add_parser('reconcile')
+    p.add_argument('--previous', type=Path, required=True)
+    p.add_argument('--current', type=Path, required=True)
+    p.add_argument('--staged-world', type=Path, required=True)
+    p.add_argument('--repository', type=Path, default=Path(__file__).resolve().parents[1])
+    p.add_argument('--output', type=Path, required=True)
+    p = sub.add_parser('build-test')
+    p.add_argument('--map', type=Path, required=True)
+    p.add_argument('--baseline', type=Path, required=True)
+    p.add_argument('--output-directory', type=Path, required=True)
+    p.add_argument('--backup-directory', type=Path, required=True)
+    p.add_argument('--original-source', type=Path, required=True)
+    p.add_argument('--repository', type=Path, default=Path(__file__).resolve().parents[1])
+    p = sub.add_parser('restore-build')
+    p.add_argument('build', type=Path)
+    p.add_argument('--destination', type=Path, required=True)
+    p.add_argument('--original-source', type=Path, required=True)
     args = parser.parse_args()
-    if args.command == 'analyze':
+    if args.command == 'restore-build':
+        result = restore_build(args.build, args.destination, args.original_source)
+    elif args.command == 'build-test':
+        result = build_test(args.map, args.baseline, args.output_directory, args.backup_directory,
+                            args.original_source, args.repository,
+                            progress=lambda message: print(message, file=sys.stderr, flush=True))
+    elif args.command == 'reconcile':
+        result = reconcile(args.previous, args.current, args.staged_world, args.repository, args.output)
+    elif args.command == 'analyze':
         result = analyze(args.map, args.baseline, args.output_directory, args.backup_directory, args.original_source,
                          progress=lambda message: print(message, file=sys.stderr, flush=True), repository=args.repository)
     elif args.command == 'inventory':

@@ -1,0 +1,25 @@
+/* Lossless editor-save lineage. Historical source proofs remain immutable. */
+(function(root){
+ 'use strict';
+ const digest=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
+ const keys={map:'data/world/poke.otbm',spawn:'data/world/spawn.xml'};
+ const verified=new WeakMap();
+ function sourceHashes(pack){return Object.fromEntries(Object.entries(pack?.report?.source_sha256||{}).map(([k,v])=>[k.replace(/\\+/g,'/'),v]));}
+ function validate(certificate,pack,worldSha256,proofs){
+  if(!certificate||certificate.schema!==1||certificate.policy!=='lossless-editor-save-v1'||!digest(worldSha256)||certificate.worldSha256!==worldSha256)throw Error('Invalid map import lineage or world checksum');
+  if(!Number.isSafeInteger(certificate.checkedObjects)||certificate.checkedObjects<1||!Number.isSafeInteger(certificate.checkedAnchors)||certificate.checkedAnchors<1||!Number.isSafeInteger(certificate.checkedSourceProofs)||certificate.checkedSourceProofs<1)throw Error('Incomplete map import proof');
+  const hashes=sourceHashes(pack),baseline=certificate.baselineSource,target=certificate.candidateSource;
+  for(const [kind,key]of Object.entries(keys))if(!digest(baseline?.[kind])||!digest(target?.[kind])||hashes[key]!==target[kind])throw Error('Map import source mismatch: '+kind);
+  const files=certificate.proofFiles;
+  if(!files||Object.keys(files).length<1)throw Error('Missing runtime binding proofs');
+  for(const [name,sha]of Object.entries(files))if(!name.startsWith('assets/')||name.includes('..')||name.includes('\\')||!digest(sha)||proofs[name]!==sha)throw Error('Map import binding changed: '+name);
+  verified.set(certificate,JSON.stringify(certificate));return true;
+ }
+ function matches(pack,certificate,kind,expected){
+  if(!keys[kind]||!digest(expected))return false;
+  const actual=sourceHashes(pack)[keys[kind]];
+  return actual===expected||!!(certificate&&verified.get(certificate)===JSON.stringify(certificate)&&certificate.baselineSource?.[kind]===expected&&certificate.candidateSource?.[kind]===actual);
+ }
+ const api={validate,matches,sourceHashes};root.BBTKMapImport=api;
+ if(typeof module!=='undefined')module.exports=api;
+})(typeof globalThis!=='undefined'?globalThis:this);

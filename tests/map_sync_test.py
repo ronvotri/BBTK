@@ -7,6 +7,7 @@ import struct
 import sys
 import tempfile
 import unittest
+import os
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
@@ -18,6 +19,9 @@ from map_sync.analyze import analyze
 from map_sync.validate import validate
 from map_sync.definitions import SourceDefinitions
 from map_sync.bindings import check_bindings
+from map_sync.reconcile import equivalence, metadata, runtime_projection
+from map_sync.build_test import copy_runtime
+from map_sync.restore_build import restore_build
 
 
 def node(raw, children=()):
@@ -56,6 +60,152 @@ class MapSyncInventoryTests(unittest.TestCase):
     def snapshot(self, name):
         path = self.root / (name + '.sqlite')
         return path, inventory(self.map, path)
+
+    def test_lossless_editor_metadata_policy_preserves_every_other_field(self):
+        before, _ = self.snapshot('lossless-before')
+        raw = self.map.read_bytes().replace(string_attr(1, 'Saved with RME'), string_attr(1, 'Saved with DME'))
+        self.map.write_bytes(raw)
+        after, _ = self.snapshot('lossless-after')
+        manifests, count = equivalence(before, after)
+        self.assertGreater(count, 1)
+        self.assertNotEqual(manifests[0]['files']['map'], manifests[1]['files']['map'])
+        self.make_spawns(respawn=44)
+        changed, _ = self.snapshot('lossless-changed-actor')
+        with self.assertRaisesRegex(ValueError, 'Map object changed'):
+            equivalence(before, changed)
+        self.make_spawns()
+        self.make_map(tiles=(0, 1))
+        changed, _ = self.snapshot('lossless-added-tile')
+        with self.assertRaisesRegex(ValueError, 'added/removed'):
+            equivalence(before, changed)
+
+    def test_lossless_policy_rejects_stale_inventory_and_unknown_metadata(self):
+        before, _ = self.snapshot('lossless-stale')
+        with sqlite3.connect(before) as db:
+            db.execute("UPDATE objects SET payload='{}' WHERE kind='monster'")
+        db.close()
+        with self.assertRaisesRegex(ValueError, 'checksum'):
+            equivalence(before, before)
+        import base64
+        enc = lambda raw: base64.b64encode(raw).decode('ascii')
+        root = lambda children: [enc(b'\x00header'), [[enc(b'\x02' + string_attr(1, 'DME') + string_attr(11, 'spawn.xml')), children]]]
+        empty = root([])
+        self.assertEqual(metadata(empty), metadata(root([[enc(b'\x0f'), []], [enc(b'\x0c'), []]])))
+        self.assertNotEqual(metadata(empty), metadata(root([[enc(b'\x0fextra'), []]])))
+        self.assertNotEqual(metadata(empty), metadata(root([[enc(b'\x0f'), [[enc(b'unknown'), []]]]])))
+        changed = [enc(b'\x00different-header'), empty[1]]
+        self.assertNotEqual(metadata(empty), metadata(changed))
+
+    def test_runtime_projection_checks_new_provenance_instead_of_ignoring_it(self):
+        original, _ = self.snapshot('projection')
+        actor = dict(x=100, y=200, z=7, name='abra', sourceName='Abra 40-50', spawnOwner='100,200,7',
+                     spawnCenter=[100, 200, 7], spawnRadius=3, spawnTimeSeconds=45, sourceLevelRange=[40, 50],
+                     sourceAttributes={'name': 'Abra 40-50', 'x': '0', 'y': '0', 'z': '7', 'spawntime': '45', 'custom': 'keep'})
+        pack = dict(npcs=[], spawns=[actor], scripts={'a.lua': 'print("test")\r\r\n'},
+                    specials={'100,200,7': {'items': [{'sid': 1001, 'uid': 55003, 'nativeAttributes': {'5': struct.pack('<H', 55003).hex()}}]}})
+        projected = runtime_projection(pack, original)
+        self.assertEqual(projected['spawns'], [dict(x=100, y=200, z=7, name='abra', sourceName='Abra 40-50')])
+        self.assertEqual(projected['specials']['100,200,7']['items'][0], {'sid': 1001, 'uid': 55003})
+        for key, value in [('spawnOwner', '101,200,7'), ('spawnRadius', 4), ('spawnTimeSeconds', 44), ('sourceLevelRange', [1, 99])]:
+            changed = dict(pack, spawns=[dict(actor, **{key: value})])
+            with self.assertRaisesRegex(ValueError, 'source|map|owner'):
+                runtime_projection(changed, original)
+        pack['specials']['100,200,7']['items'][0]['nativeAttributes'] = {'5': '0000'}
+        with self.assertRaisesRegex(ValueError, 'attributes disagree'):
+            runtime_projection(pack, original)
+
+    def test_build_copy_uses_only_tracked_current_public_inputs(self):
+        repo, destination = self.root / 'repo', self.root / 'isolated'
+        repo.mkdir()
+        subprocess.run(['git', 'init', '-q', str(repo)], check=True)
+        (repo / 'code.js').write_text('old', encoding='utf8')
+        (repo / 'assets/world-parts').mkdir(parents=True)
+        (repo / 'assets/world-parts/part').write_text('old pack', encoding='utf8')
+        subprocess.run(['git', '-C', str(repo), 'add', '.'], check=True)
+        (repo / 'code.js').write_text('current modification', encoding='utf8')
+        (repo / 'private-save.json').write_text('never copy', encoding='utf8')
+        hashes = copy_runtime(repo, destination)
+        self.assertEqual((destination / 'code.js').read_text(encoding='utf8'), 'current modification')
+        self.assertEqual(set(hashes), {'code.js'})
+        self.assertFalse((destination / 'private-save.json').exists())
+        self.assertFalse((destination / 'assets/world-parts').exists())
+        with self.assertRaises(FileExistsError):
+            copy_runtime(repo, destination)
+
+    def build_fixture(self):
+        build = self.root / 'build'
+        artifact = build / 'runtime/dist'
+        artifact.mkdir(parents=True)
+        files = {'index.html': '<html>game</html>', 'sw.js': 'offline'}
+        for name, text in files.items():
+            (artifact / name).write_text(text, encoding='utf8')
+        receipt = dict(schema=1, status='PASS', existingRuntimeWritten=False, originalSourceWritten=False,
+                       checks=[dict(label=label, exitCode=0) for label in ('npm-test', 'npm-test-browser', 'production-build')],
+                       artifactFiles={name: hashlib.sha256(text.encode()).hexdigest() for name, text in files.items()})
+        (build / 'build-test.json').write_text(json.dumps(receipt), encoding='utf8')
+        return build, receipt
+
+    def test_build_recovery_checks_hashes_and_never_replaces_existing_runtime(self):
+        build, receipt = self.build_fixture()
+        destination = self.root / 'recovered'
+        result = restore_build(build, destination, self.root / 'original')
+        self.assertEqual(result['status'], 'PASS')
+        self.assertEqual((destination / 'index.html').read_text(encoding='utf8'), '<html>game</html>')
+        with self.assertRaises(ValueError):
+            restore_build(build, destination, self.root / 'original')
+        (build / 'runtime/dist/index.html').write_text('tampered', encoding='utf8')
+        with self.assertRaisesRegex(ValueError, 'checksum'):
+            restore_build(build, self.root / 'rejected', self.root / 'original')
+        self.assertFalse((self.root / 'rejected').exists())
+
+    def test_build_recovery_rejects_incomplete_failed_and_aliased_receipts(self):
+        build, receipt = self.build_fixture()
+        destination = self.root / 'not-created'
+        marker = build / 'INCOMPLETE.txt'
+        marker.write_text('running', encoding='utf8')
+        with self.assertRaisesRegex(ValueError, 'Incomplete'):
+            restore_build(build, destination, self.root / 'original')
+        marker.unlink()
+        for name in ('../outside', 'C:/outside', 'sub\\file', 'sub//file', './sw.js', 'SW.js'):
+            changed = dict(receipt, artifactFiles={**receipt['artifactFiles'], name: 'a' * 64})
+            (build / 'build-test.json').write_text(json.dumps(changed), encoding='utf8')
+            with self.assertRaisesRegex(ValueError, 'Unsafe'):
+                restore_build(build, destination, self.root / 'original')
+        changed = dict(receipt, checks=[dict(label='npm-test', exitCode=1)])
+        (build / 'build-test.json').write_text(json.dumps(changed), encoding='utf8')
+        with self.assertRaisesRegex(ValueError, 'receipt'):
+            restore_build(build, destination, self.root / 'original')
+        self.assertFalse(destination.exists())
+
+    @unittest.skipUnless(os.name == 'nt', 'Windows worker/job-object cancellation')
+    def test_force_killed_build_worker_does_not_leave_a_browser_child(self):
+        import ctypes
+        from ctypes import wintypes
+        child = "import os,time;print(os.getpid(),flush=True);time.sleep(60)"
+        script = ('import sys;sys.path.insert(0,' + repr(str(Path(__file__).resolve().parents[1] / 'tools')) + ');'
+                  'from map_sync import process_guard;process_guard.install();'
+                  'process_guard.run([sys.executable,"-c",' + repr(child) + '],".",sys.stdout)')
+        worker = subprocess.Popen([sys.executable, '-c', script], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        api = ctypes.WinDLL('kernel32', use_last_error=True)
+        api.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+        api.OpenProcess.restype = wintypes.HANDLE
+        api.WaitForSingleObject.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+        api.CloseHandle.argtypes = [wintypes.HANDLE]
+        handle = None
+        try:
+            line = worker.stdout.readline().strip()
+            self.assertTrue(line.isdigit(), 'Guard worker failed to launch child')
+            handle = api.OpenProcess(0x00100000, False, int(line))
+            self.assertTrue(handle, 'Expected live test child')
+            worker.kill()  # Same force-exit path as QProcess cancellation timeout.
+            worker.communicate(timeout=5)
+            self.assertEqual(api.WaitForSingleObject(handle, 5000), 0, 'Cancelled worker left a running child')
+        finally:
+            if worker.poll() is None:
+                worker.kill()
+            worker.communicate(timeout=5)
+            if handle:
+                api.CloseHandle(handle)
 
     def test_validation_distinguishes_inherited_from_new_defects(self):
         before, _ = self.snapshot('before-validation')
