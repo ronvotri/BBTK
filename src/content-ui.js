@@ -79,7 +79,10 @@ const fieldEffects=drawCaptureEffects;drawCaptureEffects=function(){fieldEffects
  for(const e of world.nativeEffects||[]){if(e.z!==world.player.z||e.born>world.clock||e.until<=world.clock||!world.nativeEffectCasterValid(e)||world.isCaptureEffect(e.id))continue;drawMagicTimeline(e);}
 };
 function closeFieldCommands(){if($('fieldDialog').open)$('fieldDialog').close();syncOverlayPause();}
-function openFieldCommands(){closeOwnedWindows();const box=$('fieldCommands');box.replaceChildren();const add=(text,run,enabled=true)=>{const b=document.createElement('button');b.textContent=text;b.disabled=!enabled;b.onclick=async()=>{closeFieldCommands();await run();save();motion.clear();renderUI();};box.append(b);};
+function hmCooldownLabel(ms){const seconds=Math.ceil(Math.max(0,Number(ms)||0)/1000);return seconds?' · Hồi '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'):'';}
+function appendTownTeleportCommands(add){if(!world.hasHM('Teleport'))return;for(const id of D.sourceMovements.teleport.townIds){const town=D.sourcePlaces.towns.find(t=>t.id===id);if(town)add('Dịch chuyển · '+town.name+hmCooldownLabel(world.storyState().townTeleportCooldown),()=>world.teleportToTown(id),world.canTownTeleport(id));}}
+function openFieldCommands(townOnly=false){closeOwnedWindows();const dialog=$('fieldDialog'),box=$('fieldCommands'),title=townOnly?'Teleport · Chọn thành phố':'Lệnh Pokémon';dialog.querySelector('h2').textContent=title;dialog.setAttribute('aria-label',title);box.replaceChildren();const add=(text,run,enabled=true)=>{const b=document.createElement('button');b.textContent=text;b.disabled=!enabled;b.onclick=async()=>{closeFieldCommands();await run();save();motion.clear();renderUI();};box.append(b);};
+ if(townOnly){appendTownTeleportCommands(add);dialog.showModal();syncOverlayPause();return true;}
  add('Ra lệnh đến điểm / cắt cây / phá đá / đào / rung cây',()=>armOtherOrder());
  if(world.travelState())add('Xuống Pokémon / xuống xe',()=>world.endTravel());else{for(const [mode,name]of [['ride','Cưỡi Pokémon'],['fly','Bay'],['surf','Lướt sóng']])if(D.content.mounts[mode]?.[world.form().key])add(name,()=>world.beginTravel(mode));if(world.itemCount(805)+world.itemCount(803)>0)add('Xe đạp',()=>world.toggleBike());}
  if(world.travelState()?.mode==='fly'){add('Bay lên một tầng',()=>world.changeAltitude(-1));add('Hạ xuống một tầng',()=>world.changeAltitude(1));}
@@ -89,16 +92,18 @@ function openFieldCommands(){closeOwnedWindows();const box=$('fieldCommands');bo
  if(world.nearestPc()&&world.form().key==='porygon')add('Vào không gian ảo',()=>world.enterDigitalRealm());if(world.storyState().digitalRealmOrigin)add('Rời không gian ảo',()=>world.leaveDigitalRealm());
  add('Trang phục mặc định',()=>{world.storyState().outfit=null;return true;});for(const outfit of D.content.clothes||[])if(world.storageValue(outfit.id)>0)add(outfit.name,()=>{world.storyState().outfit=world.storyState().sex===1?outfit.male:outfit.female;return true;});
  if(world.hasHM('Flash'))add(world.flashLight()?'Tắt Flash':'Dùng Flash',()=>world.toggleFlash(),world.canUseFlash());
- const hmCooldown=ms=>{const seconds=Math.ceil(Math.max(0,Number(ms)||0)/1000);return seconds?' · Hồi '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'):'';};
- if(world.hasHM('Blink')){const cd=world.storyState().blinkCooldown||0;add('Blink đến điểm chọn'+hmCooldown(cd),()=>armOtherOrder('blink'),cd<=0);}
- if(world.hasHM('Teleport'))for(const id of D.sourceMovements.teleport.townIds){const town=D.sourcePlaces.towns.find(t=>t.id===id);if(town)add('Dịch chuyển · '+town.name+hmCooldown(world.storyState().townTeleportCooldown),()=>world.teleportToTown(id),world.canTownTeleport(id));}
+ if(world.hasHM('Blink')){const cd=world.storyState().blinkCooldown||0;add('Blink đến điểm chọn'+hmCooldownLabel(cd),()=>armOtherOrder('blink'),cd<=0);}
+ appendTownTeleportCommands(add);
  for(const entry of world.bagEntries().filter(i=>i.kind==='rod'&&i.count>0))add('Câu bằng '+entry.name,()=>world.useBagItem(entry.id));
  if(world.itemCount(2120)>0)add('Dùng dây thừng',()=>armOtherOrder('rope'));
  $('fieldDialog').showModal();syncOverlayPause();
 }
 $('closeField').onclick=closeFieldCommands;$('fieldDialog').addEventListener('cancel',e=>{e.preventDefault();closeFieldCommands();});
-let otherHold=null,otherHeld=false;$('otherButton').addEventListener('pointerdown',()=>{otherHeld=false;otherHold=setTimeout(()=>{otherHeld=true;openFieldCommands();},550);});for(const event of ['pointerup','pointercancel','lostpointercapture'])$('otherButton').addEventListener(event,()=>clearTimeout(otherHold));$('otherButton').addEventListener('contextmenu',e=>{e.preventDefault();openFieldCommands();});const otherClick=$('otherButton').onclick;$('otherButton').onclick=()=>{if(otherHeld){otherHeld=false;return;}otherClick();};$('otherButton').title='Other · Chạm để ra lệnh, giữ để chọn khả năng';
+let otherHold=null,otherHeld=false;$('otherButton').addEventListener('pointerdown',()=>{otherHeld=false;otherHold=setTimeout(()=>{otherHeld=true;openFieldCommands();},550);});for(const event of ['pointerup','pointercancel','lostpointercapture'])$('otherButton').addEventListener(event,()=>clearTimeout(otherHold));$('otherButton').addEventListener('contextmenu',e=>{e.preventDefault();openFieldCommands();});const otherClick=$('otherButton').onclick;$('otherButton').onclick=()=>{if(otherHeld){otherHeld=false;return;}otherClick();};$('otherButton').title='Other · Chạm để ra lệnh, chọn bản thân để Teleport, giữ để chọn khả năng';
 function executeOther(x,y){const p={x,y,z:world.player.z};
+ // Self Order is the town picker, including the R3 auto-Blink route.
+ // A pending rope action and existing riding/flying exit keep their semantics.
+ if(world.distance(world.player,p)===0&&!world.ropeArmed&&!world.travelState()&&world.summoned&&world.team[world.active]?.hp>0&&world.hasHM('Teleport')){world.blinkArmed=false;return openFieldCommands(true);}
  if(world.blinkArmed){world.blinkArmed=false;return world.blink?.(p);}
  if(world.ropeArmed){world.ropeArmed=false;return world.useRope?.(p);}
  const f=world.furnitureAt(x,y,p.z);if(f)return world.pickFurniture(f);
