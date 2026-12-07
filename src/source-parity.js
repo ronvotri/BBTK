@@ -45,7 +45,7 @@
  W.prototype.applySourcePoseRule=function(move,caster){const p=poseRules[norm(move?.move||'')];if(p)this.sourcePose(caster,p.look||p.looks[norm(this.sourceCasterName(caster))],p.seconds);};
  const moving=W.prototype.runMovingPulse;W.prototype.runMovingPulse=function(e,p){this.applySourcePoseRule(e.move,e.caster);return moving.call(this,e,p);};
  const actionPose=W.prototype.beginActorAction;W.prototype.beginActorAction=function(caster,move,duration,target){this.applySourcePoseRule(move,caster);return actionPose.call(this,caster,move,duration,target);};
- const passive=W.prototype.passiveStats;W.prototype.passiveStats=function(){const p=passive.call(this),bonus=this.sourceBuffValue?.('passiveChance')||0;return bonus?{...p,damage:Math.min(.18,p.damage*1.5),guard:Math.min(.225,p.guard*1.5),pressure:Math.min(.225,p.pressure*1.5)}:p;};
+ // doAddChancePassive is a temporary Lua none-gate chance, not a multiplier on legacy damage/guard/pressure stats.
  W.prototype.sourceActorInvisible=function(actor){return actor===this.pet&&this.sourceBuffValue('invisible')>0||this.wildBuffValue?.(actor,'invisible')>0||(this._sourceInvisible?.get(actor)||0)>this.clock;};
  // Retain the original one-companion adaptation for Healarea: heal once, never once per nearby NPC.
 

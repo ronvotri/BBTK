@@ -10,6 +10,8 @@
   const valid=rule.dispatch==='special'?spec.special==='sleepTalk':rule.dispatch==='timed'?!!(spec.timed||spec.sequence):rule.dispatch==='status'?!!(spec.sourceStatusSeconds&&!spec.timed&&!spec.sequence):rule.dispatch==='buff'?!!spec.supportBuffs:rule.dispatch==='heal'?!!spec.heal:rule.dispatch==='direct'?!!((spec.single||spec.area)&&!spec.special&&!spec.timed&&!spec.sequence&&!spec.statusOnly&&!spec.supportBuffs&&!spec.heal&&!spec.sleepStrike&&(!spec.wakeSleep||rule.wakeSleep===true)):false;
   return valid?rule:null;
  };
+ // Lua getChanceCast('none') bypasses the typed gate and only this gate receives the temporary 1.5 multiplier.
+ W.prototype.ownedSourcePassiveInnerChance=function(rule){return Math.min(100,rule.innerChance*(rule.helper==='none'&&this.sourceBuffValue('passiveChance')>0?1.5:1));};
  W.prototype.tickOwnedSourcePassives=function(){
   if(!this.data.sourceOwnedPassives||this.manualTargetHeld?.()||this._ownedPassiveRunning||!this.summoned||this.travelState?.()||this.petOrder||this.pendingCast||this.player.hp<=0||(this.swapUntil||0)>this.clock||(this.castReadyAt||0)>this.clock)return false;
   const target=this.target,member=this.team[this.active],species=this.form();
@@ -32,7 +34,7 @@
    if((poll.get(key)||0)>this.clock)continue;
    poll.set(key,this.clock+rule.interval);
    const roll=()=>1+Math.min(99,Math.max(0,Math.floor(this.random()*100)));
-   if(roll()>rule.chance||roll()>rule.innerChance)continue;
+   if(roll()>rule.chance||roll()>this.ownedSourcePassiveInnerChance(rule))continue;
    if(rule.requiresUnprotected&&this.sourceBuffValue('protect')>0)continue;
    this._ownedPassiveRunning=true;
    try{
