@@ -1,7 +1,7 @@
-name: BBTK endurance (no deploy)
+name: BBTK Build 12 endurance (no deploy)
 on:
   push:
-    branches: [feature/endurance-036]
+    branches: [feature/endurance-036, 'test/build12-endurance-20261208']
   workflow_dispatch:
 permissions:
   contents: read
