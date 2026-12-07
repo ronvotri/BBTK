@@ -141,6 +141,52 @@ class MapSyncInventoryTests(unittest.TestCase):
         changed = [enc(b'\x00different-header'), empty[1]]
         self.assertNotEqual(metadata(empty), metadata(changed))
 
+    def test_monster_placement_policy_preserves_definitions_and_parent(self):
+        before, _ = self.snapshot('placement-before')
+        path = self.world / 'creatures-v2.xml'
+        text = path.read_text(encoding='utf8')
+        path.write_text(text.replace('x="0" y="0"', 'x="1" y="0"'), encoding='utf8')
+        after, _ = self.snapshot('placement-after')
+        with self.assertRaises(ValueError):
+            equivalence(before, after)  # Default policy remains lossless only.
+        self.assertGreater(equivalence(before, after, 'monster-placement-v1')[1], 1)
+        for index, (old, new) in enumerate([
+                ('spawntime="45"', 'spawntime="46"'), ('custom="keep"', 'custom="lost"'),
+                ('Abra 40-50', 'Abra 50-60'), ('radius="3"', 'radius="4"'),
+                ('z="7" spawntime', 'z="6" spawntime'), ('<monster ', '<npc ')]):
+            path.write_text(text.replace(old, new), encoding='utf8')
+            changed, _ = self.snapshot('placement-protected-' + str(index))
+            with self.assertRaises(ValueError):
+                equivalence(before, changed, 'monster-placement-v1')
+        path.write_text(text.replace('x="0" y="0"', 'x="4" y="0"'), encoding='utf8')
+        outside, _ = self.snapshot('placement-outside')
+        with self.assertRaisesRegex(ValueError, 'inside its existing spawn'):
+            equivalence(before, outside, 'monster-placement-v1')
+
+    def test_monster_placement_policy_blocks_terrain_counts_and_unknown_policy(self):
+        before, _ = self.snapshot('placement-count-before')
+        path = self.world / 'creatures-v2.xml'
+        text = path.read_text(encoding='utf8')
+        path.write_text(text.replace('</spawn>', '<monster name="Abra 40-50" x="1" y="0" z="7" spawntime="45" custom="keep"/></spawn>'), encoding='utf8')
+        added, _ = self.snapshot('placement-added')
+        with self.assertRaisesRegex(ValueError, 'counts changed'):
+            equivalence(before, added, 'monster-placement-v1')
+        path.write_text(text, encoding='utf8')
+        self.make_map(tiles=(0, 1))
+        terrain, _ = self.snapshot('placement-terrain')
+        with self.assertRaises(ValueError):
+            equivalence(before, terrain, 'monster-placement-v1')
+        with self.assertRaisesRegex(ValueError, 'Unknown'):
+            equivalence(before, before, 'allow-any-edit')
+
+    def test_monster_placement_policy_does_not_hide_inventory_tampering(self):
+        before, _ = self.snapshot('placement-tamper')
+        with sqlite3.connect(before) as db:
+            db.execute("UPDATE objects SET payload='{}' WHERE kind='monster'")
+        db.close()
+        with self.assertRaisesRegex(ValueError, 'checksum'):
+            equivalence(before, before, 'monster-placement-v1')
+
     def test_runtime_projection_checks_new_provenance_instead_of_ignoring_it(self):
         original, _ = self.snapshot('projection')
         actor = dict(x=100, y=200, z=7, name='abra', sourceName='Abra 40-50', spawnOwner='100,200,7',
@@ -418,6 +464,20 @@ class MapSyncInventoryTests(unittest.TestCase):
         self.assertEqual(rows[0]['sourceKind'], 'spawn')
         self.assertEqual(rows[0]['code'], 'BINDING_REBASE_REQUIRED')
         self.assertEqual(result['checkedSourceProofs'], 5)
+
+    def test_runtime_binding_rejects_new_monster_on_protected_service_tile(self):
+        path = self.world / 'creatures-v2.xml'
+        text = path.read_text(encoding='utf8')
+        path.write_text(text.replace('x="0" y="0"', 'x="1" y="0"'), encoding='utf8')
+        before, manifest = self.snapshot('bound-monster-before')
+        repository = self.make_runtime_bindings(manifest['files']['map']['sha256'])
+        path.write_text(text, encoding='utf8')
+        after, _ = self.snapshot('bound-monster-after')
+        result = check_bindings(before, after, repository)
+        self.assertEqual(result['status'], 'BLOCKED')
+        self.assertEqual(result['counts']['BLOCKED'], 4)
+        self.assertEqual({row['code'] for row in result['findings']}, {'BOUND_TILE_NEW_MONSTER_REQUIRES_REVIEW'})
+        self.assertEqual(check_bindings(after, after, repository)['status'], 'PASS')
 
     def test_export_preserves_spawn_owner_and_explicit_fields(self):
         rows = list(spawn_records(self.world / 'creatures-v2.xml'))

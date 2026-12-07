@@ -8,6 +8,7 @@ import base64
 import hashlib
 import json
 import sqlite3
+import collections
 from pathlib import Path
 from .inventory import canonical
 from .otbm import attributes, normalized_attributes
@@ -37,15 +38,59 @@ def metadata(value):
     return [raw.hex(), children]
 
 
-def equivalence(previous, current):
+POLICIES = ('lossless-editor-save-v1', 'monster-placement-v1')
+
+
+def monster_signature(value, check_bounds=False):
+    """Only relative X/Y may change, inside the same existing spawn/floor.
+
+    Count whole signatures rather than guessing which identical monster moved.
+    Unknown attributes, children, text, owner, radius and timers stay protected.
+    """
+    value = dict(value)
+    attrs = dict(value['attributes'])
+    cx, cy, cz = map(int, value['owner'].split(','))
+    if (value['x'] != cx + int(attrs['x']) or value['y'] != cy + int(attrs['y'])
+            or value['z'] != int(attrs.get('z', cz))):
+        raise ValueError('Monster coordinate provenance mismatch')
+    if check_bounds and (value['z'] != cz or max(abs(value['x'] - cx), abs(value['y'] - cy)) > value['radius']):
+        raise ValueError('Monster placement must remain inside its existing spawn and floor')
+    for key in ('x', 'y'):
+        value.pop(key)
+        attrs.pop(key)
+    value['attributes'] = attrs
+    return canonical(value)
+
+
+def equivalence(previous, current, policy='lossless-editor-save-v1'):
     """Read every row, verify its digest and compare even beyond report caps."""
+    if policy not in POLICIES:
+        raise ValueError('Unknown map import policy')
     connections = [sqlite3.connect(f'file:{Path(p).resolve().as_posix()}?mode=ro', uri=True)
                    for p in (previous, current)]
     try:
         manifests = [json.loads(db.execute('SELECT payload FROM manifest').fetchone()[0]) for db in connections]
         if any(m.get('normalization') != 2 for m in manifests):
             raise ValueError('Rebuild semantic inventories before reconciliation')
-        cursors = [db.execute('SELECT kind,identity,payload,digest FROM objects ORDER BY kind,identity') for db in connections]
+        monster_counts = []
+        if policy == 'monster-placement-v1':
+            for db in connections:
+                counts = collections.Counter()
+                for payload, digest in db.execute("SELECT payload,digest FROM objects WHERE kind='monster'"):
+                    if hashlib.sha256(payload.encode()).hexdigest() != digest:
+                        raise ValueError('Inventory payload checksum mismatch')
+                    counts[monster_signature(json.loads(payload))] += 1
+                monster_counts.append(counts)
+            if monster_counts[0] != monster_counts[1]:
+                raise ValueError('Monster definitions/counts changed; placement policy cannot certify this edit')
+            # Preserve unchanged inherited source defects, but never introduce
+            # a new out-of-radius or cross-floor placement.
+            for identity, payload in connections[1].execute("SELECT identity,payload FROM objects WHERE kind='monster'"):
+                old = connections[0].execute("SELECT payload FROM objects WHERE kind='monster' AND identity=?", (identity,)).fetchone()
+                if old is None or old[0] != payload:
+                    monster_signature(json.loads(payload), check_bounds=True)
+        where = " WHERE kind!='monster'" if monster_counts else ''
+        cursors = [db.execute('SELECT kind,identity,payload,digest FROM objects' + where + ' ORDER BY kind,identity') for db in connections]
         count = 0
         while True:
             rows = [cursor.fetchone() for cursor in cursors]
@@ -62,7 +107,7 @@ def equivalence(previous, current):
             if values[0] != values[1]:
                 raise ValueError('Map object changed; review required: ' + rows[0][0] + '/' + rows[0][1])
             count += 1
-        return manifests, count
+        return manifests, count + (sum(monster_counts[0].values()) if monster_counts else 0)
     finally:
         for db in connections:
             db.close()
@@ -129,19 +174,36 @@ def runtime_projection(pack, inventory_path):
         db.close()
 
 
-def reconcile(previous, current, staged, repository, output):
+def reconcile(previous, current, staged, repository, output, policy='lossless-editor-save-v1'):
     repository, staged, output = [Path(p).resolve() for p in (repository, staged, output)]
     if (staged.is_relative_to(repository) or output != staged / 'assets/map-import-lineage.json'
             or (staged / 'INCOMPLETE.txt').exists()):
         raise ValueError('Certificate requires a completed isolated export and its dedicated assets/map-import-lineage.json')
     if output.exists():
         raise ValueError('Reconciliation certificate already exists; use a new output')
-    manifests, count = equivalence(previous, current)
+    manifests, count = equivalence(previous, current, policy)
     bindings = check_bindings(previous, current, repository)
     if bindings['status'] == 'BLOCKED':
         raise ValueError('Runtime source bindings failed; certificate refused')
     candidate = reference_world(staged)
     baseline = reference_world(repository)
+    if policy == 'monster-placement-v1':
+        from .runtime_validation import validate_runtime
+        raw = (repository / 'assets/data.js').read_text(encoding='utf8').strip()
+        if not raw.startswith('const GAME_DATA='):
+            raise ValueError('Missing public gameplay catalog')
+        data = json.loads(raw[len('const GAME_DATA='):].rstrip(';'))
+        rules = json.loads((repository / 'assets/source-rules.json').read_text(encoding='utf8'))
+        collision = validate_runtime(baseline, candidate, [s['key'] for s in data['species']], rules.get('tiles', {}))
+        if collision['status'] == 'BLOCKED':
+            raise ValueError('Introduced actor collision/species error; placement certificate refused')
+        existing = {(a['sourceName'], a['x'], a['y'], a['z']) for a in baseline['spawns']}
+        for actor in candidate['spawns']:
+            if (actor['sourceName'], actor['x'], actor['y'], actor['z']) in existing:
+                continue
+            position = ','.join(str(actor[k]) for k in ('x', 'y', 'z'))
+            if position in candidate['transitions'] or position in candidate['specials']:
+                raise ValueError('New monster placement on a transition/special tile requires review')
     pack_manifest = json.loads((staged / 'assets/world-parts.json').read_text(encoding='utf8'))
     inputs = json.loads((staged / 'export-inputs.json').read_text(encoding='utf8'))
     target = {k: v['sha256'] for k, v in manifests[1]['files'].items()}
@@ -160,12 +222,21 @@ def reconcile(previous, current, staged, repository, output):
             raise ValueError('World source hash does not match reconciliation: ' + kind)
     # Even a lossless OTBM can be exported incorrectly. Preserve every runtime
     # field except the provenance report; this catches ID churn and lost art.
-    if runtime_projection(baseline, previous) != runtime_projection(candidate, current):
+    old_runtime, new_runtime = runtime_projection(baseline, previous), runtime_projection(candidate, current)
+    if policy == 'monster-placement-v1':
+        # Every exported field remains exact except monster X/Y and list order.
+        # Inventory above independently proves the unchanged parent/attributes.
+        for pack in (old_runtime, new_runtime):
+            pack['spawns'] = sorted(canonical({k: v for k, v in actor.items() if k not in ('x', 'y')})
+                                    for actor in pack['spawns'])
+    if old_runtime != new_runtime:
         raise ValueError('Lossless map export changed runtime payload; certificate refused')
-    certificate = dict(schema=1, policy='lossless-editor-save-v1', worldSha256=pack_manifest['sha256'],
+    certificate = dict(schema=1, policy=policy, worldSha256=pack_manifest['sha256'],
                        baselineSource=source, candidateSource=target, checkedObjects=count,
                        proofFiles=bindings['files'], checkedAnchors=bindings['checkedAnchors'],
                        checkedSourceProofs=bindings['checkedSourceProofs'])
+    if policy == 'monster-placement-v1':
+        certificate['checkedMonsterPlacements'] = len(candidate['spawns'])
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open('x', encoding='utf8') as stream:
         stream.write(canonical(certificate) + '\n')

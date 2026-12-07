@@ -8,7 +8,7 @@ import subprocess
 import sys
 from .analyze import analyze
 from .export_support import prepare_staging
-from .reconcile import reconcile
+from .reconcile import reconcile, POLICIES
 from . import process_guard
 
 
@@ -39,8 +39,11 @@ def copy_runtime(repository, destination):
     return hashes
 
 
-def build_test(map_path, baseline, output, backups, original_source, repository, progress=None):
+def build_test(map_path, baseline, output, backups, original_source, repository, progress=None,
+               policy='lossless-editor-save-v1'):
     process_guard.install()
+    if policy not in POLICIES:
+        raise ValueError('Unknown map import policy')
     repository, output, baseline = [Path(p).resolve() for p in (repository, output, baseline)]
     if output.is_relative_to(baseline.parent):
         raise ValueError('Build output must be separate from the baseline map')
@@ -88,7 +91,7 @@ def build_test(map_path, baseline, output, backups, original_source, repository,
         raise ValueError('New actor collision/species failure; inspect runtime-validation.json')
     stage('Verifying source lineage and the complete exported runtime payload...')
     certificate = output / 'world/assets/map-import-lineage.json'
-    reconcile(output / 'analysis/baseline.sqlite', output / 'analysis/edited.sqlite', output / 'world', repository, certificate)
+    reconcile(output / 'analysis/baseline.sqlite', output / 'analysis/edited.sqlite', output / 'world', repository, certificate, policy)
     stage('Creating a separate runtime from tracked public build inputs...')
     runtime = output / 'runtime'
     inputs = copy_runtime(repository, runtime)
@@ -111,11 +114,11 @@ def build_test(map_path, baseline, output, backups, original_source, repository,
             raise ValueError('Immutable map backup changed during build')
     dist = {p.relative_to(runtime / 'dist').as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
             for p in (runtime / 'dist').rglob('*') if p.is_file()}
-    receipt = dict(schema=1, status='PASS', policy='lossless-editor-save-v1',
+    receipt = dict(schema=1, status='PASS', policy=policy,
                    runtime=str(runtime), artifact=str(runtime / 'dist'), backup=str(saved),
                    inputFiles=inputs, artifactFiles=dist, checks=runs,
                    existingRuntimeWritten=False, originalSourceWritten=False, saveSchemaChanged=False,
-                   limitations=['Lossless editor saves only; terrain/actor/quest edits require an additional reviewed import policy.',
+                   limitations=['Only edits covered by the selected policy; terrain/NPC/quest changes remain blocked.',
                                 'Headless desktop/mobile browser emulation, not physical device testing.'])
     (output / 'build-test.json').write_text(json.dumps(receipt, ensure_ascii=False, indent=2), encoding='utf8')
     (output / 'INCOMPLETE.txt').unlink()

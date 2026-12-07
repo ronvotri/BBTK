@@ -117,6 +117,12 @@ def check_bindings(previous, current, repository, limit=2000):
                        identifier=identifier, position=identity, removed=new_tile is None)
             elif old_tile is None:
                 report('WARNING', 'BINDING_TILE_ABSENT_IN_BASELINE', source, identifier=identifier, position=identity)
+            actors = []
+            for db in (old, new):
+                actors.append(db.execute("SELECT identity,digest FROM objects WHERE kind='monster' AND substr(identity,instr(identity,'/')+1)=? ORDER BY identity", (identity,)).fetchall())
+            if actors[1] and actors[0] != actors[1]:
+                report('BLOCKED', 'BOUND_TILE_NEW_MONSTER_REQUIRES_REVIEW', source,
+                       identifier=identifier, position=identity)
         for path, expected in proofs.items():
             if hashlib.sha256(path.read_bytes()).hexdigest() != expected:
                 raise ValueError('Runtime binding data changed during analysis')

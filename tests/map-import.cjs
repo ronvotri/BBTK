@@ -13,6 +13,10 @@ for(const change of [{worldSha256:h('f')},{policy:'allow-any-edit'},{checkedObje
 assert.throws(()=>M.validate(certificate(),pack,h('e'),{[proof]:h('f')}));
 assert.throws(()=>M.validate(certificate(),pack,h('f'),proofs));
 const p=structuredClone(pack);p.report.source_sha256['data/world/poke.otbm']=h('f');assert.throws(()=>M.validate(certificate(),p,h('e'),proofs));
+const placement={...certificate(),policy:'monster-placement-v1',checkedMonsterPlacements:1};
+const movedPack={...pack,spawns:[{name:'abra',x:101,y:200,z:7}]};
+assert(M.validate(placement,movedPack,h('e'),proofs));
+for(const value of [undefined,0,-1,2,1.5])assert.throws(()=>M.validate({...placement,checkedMonsterPlacements:value},movedPack,h('e'),proofs));
 (async()=>{
  require('../src/core.js');
  const W=require('../src/world.js'),z=require('node:zlib'),crypto=require('node:crypto'),bytes=Buffer.from(JSON.stringify(pack)),encoded=z.gzipSync(bytes).toString('base64');
