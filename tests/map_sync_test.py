@@ -196,6 +196,11 @@ class MapSyncInventoryTests(unittest.TestCase):
                     specials={'100,200,7': {'items': [{'sid': 1001, 'uid': 55003, 'nativeAttributes': {'5': struct.pack('<H', 55003).hex()}}]}})
         projected = runtime_projection(pack, original)
         self.assertEqual(projected['spawns'], [dict(x=100, y=200, z=7, name='abra', sourceName='Abra 40-50')])
+        self.assertEqual(runtime_projection(pack, original, require_provenance=True), projected)
+        with self.assertRaisesRegex(ValueError, 'missing source provenance'):
+            runtime_projection(dict(pack, spawns=projected['spawns']), original, require_provenance=True)
+        with self.assertRaisesRegex(ValueError, 'no source owner'):
+            runtime_projection(dict(pack, spawns=[dict(actor,x=101)]), original, require_provenance=True)
         self.assertEqual(projected['specials']['100,200,7']['items'][0], {'sid': 1001, 'uid': 55003})
         for key, value in [('spawnOwner', '101,200,7'), ('spawnRadius', 4), ('spawnTimeSeconds', 44), ('sourceLevelRange', [1, 99])]:
             changed = dict(pack, spawns=[dict(actor, **{key: value})])
@@ -478,6 +483,22 @@ class MapSyncInventoryTests(unittest.TestCase):
         self.assertEqual(result['counts']['BLOCKED'], 4)
         self.assertEqual({row['code'] for row in result['findings']}, {'BOUND_TILE_NEW_MONSTER_REQUIRES_REVIEW'})
         self.assertEqual(check_bindings(after, after, repository)['status'], 'PASS')
+
+    def test_runtime_binding_protects_restored_npc_fallback_square_and_proof(self):
+        before, manifest = self.snapshot('restored-binding-before')
+        repository = self.make_runtime_bindings(manifest['files']['map']['sha256'])
+        restored = repository / 'assets/restored-npcs.json'
+        restored.write_text('[{"id":"restored-test","x":104,"y":204,"z":7}]', encoding='utf8')
+        result = check_bindings(before, before, repository)
+        self.assertEqual(result['checkedAnchors'], 85)
+        self.assertEqual(result['files']['assets/restored-npcs.json'], hashlib.sha256(restored.read_bytes()).hexdigest())
+        path = self.world / 'creatures-v2.xml'
+        text = path.read_text(encoding='utf8')
+        path.write_text(text.replace('spawntime="45"', 'spawntime="46"'), encoding='utf8')
+        after, _ = self.snapshot('restored-binding-after')
+        findings = check_bindings(before, after, repository)['findings']
+        self.assertTrue(any(r['source']=='assets/restored-npcs.json' and r['position']=='100,200,7'
+                            and r['code']=='BOUND_TILE_NEW_MONSTER_REQUIRES_REVIEW' for r in findings))
 
     def test_export_preserves_spawn_owner_and_explicit_fields(self):
         rows = list(spawn_records(self.world / 'creatures-v2.xml'))

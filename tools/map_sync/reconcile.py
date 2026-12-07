@@ -113,7 +113,7 @@ def equivalence(previous, current, policy='lossless-editor-save-v1'):
             db.close()
 
 
-def runtime_projection(pack, inventory_path):
+def runtime_projection(pack, inventory_path, require_provenance=False):
     """Compare the old export with the new lossless representation.
 
     New provenance/attribute fields must agree with the actual inventory before
@@ -128,6 +128,8 @@ def runtime_projection(pack, inventory_path):
             provenance = {'spawnCenter', 'spawnRadius', 'spawnTimeSeconds', 'spawnOwner', 'sourceAttributes', 'sourceLevelRange'}
             for actor in pack[plural]:
                 value = dict(actor)
+                if require_provenance and not {'spawnOwner', 'spawnCenter', 'spawnRadius', 'spawnTimeSeconds', 'sourceAttributes'}.issubset(value):
+                    raise ValueError('Edited-map actor export is missing source provenance')
                 if 'spawnOwner' in value:
                     position = ','.join(str(value[k]) for k in ('x', 'y', 'z'))
                     row = db.execute('SELECT payload FROM objects WHERE kind=? AND identity=?', (kind, value['spawnOwner'] + '/' + position)).fetchone()
@@ -222,7 +224,8 @@ def reconcile(previous, current, staged, repository, output, policy='lossless-ed
             raise ValueError('World source hash does not match reconciliation: ' + kind)
     # Even a lossless OTBM can be exported incorrectly. Preserve every runtime
     # field except the provenance report; this catches ID churn and lost art.
-    old_runtime, new_runtime = runtime_projection(baseline, previous), runtime_projection(candidate, current)
+    old_runtime = runtime_projection(baseline, previous)
+    new_runtime = runtime_projection(candidate, current, require_provenance=policy == 'monster-placement-v1')
     if policy == 'monster-placement-v1':
         # Every exported field remains exact except monster X/Y and list order.
         # Inventory above independently proves the unchanged parent/attributes.

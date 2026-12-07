@@ -102,6 +102,27 @@ def check_bindings(previous, current, repository, limit=2000):
                 if not isinstance(row, dict) or any(k not in row for k in ('id', 'x', 'y', 'z')):
                     raise ValueError('Invalid PC binding')
                 point('assets/services.json', [row[k] for k in ('x', 'y', 'z')], row['id'])
+        restored_path = repository / 'assets/restored-npcs.json'
+        if restored_path.is_file():
+            raw = restored_path.read_bytes()
+            proofs[restored_path] = hashlib.sha256(raw).hexdigest()
+            restored = json.loads(raw)
+            if not isinstance(restored, list):
+                raise ValueError('Invalid restored NPC list')
+            for index, npc in enumerate(restored):
+                if not isinstance(npc, dict):
+                    raise ValueError('Invalid restored NPC placement')
+                position = [npc.get(k) for k in ('x', 'y', 'z')]
+                identifier = npc.get('id', str(index))
+                point('assets/restored-npcs.json', position, identifier)
+                x, y, z = position
+                # world.prepare searches this exact +/-4 square for a free
+                # restored-NPC landing. Protect all possible landing tiles;
+                # do not guess that the preferred coordinate was used.
+                for dy in range(-4, 5):
+                    for dx in range(-4, 5):
+                        if (dx or dy) and 0 <= x + dx <= 65535 and 0 <= y + dy <= 65535:
+                            point('assets/restored-npcs.json', [x + dx, y + dy, z], identifier)
         for path in sorted((repository / 'assets').rglob('*.json')):
             if path.resolve() in proofs or not any(word in path.name.lower() for word in ('manifest', 'evidence', 'placements')):
                 continue
