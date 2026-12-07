@@ -124,7 +124,6 @@ def runtime_projection(pack, inventory_path):
             if value:
                 specials[position] = value
         result['specials'] = specials
-        result['scripts'] = {k: v.replace('\r', '') for k, v in pack['scripts'].items()}
         return result
     finally:
         db.close()

@@ -13,4 +13,11 @@ for(const change of [{worldSha256:h('f')},{policy:'allow-any-edit'},{checkedObje
 assert.throws(()=>M.validate(certificate(),pack,h('e'),{[proof]:h('f')}));
 assert.throws(()=>M.validate(certificate(),pack,h('f'),proofs));
 const p=structuredClone(pack);p.report.source_sha256['data/world/poke.otbm']=h('f');assert.throws(()=>M.validate(certificate(),p,h('e'),proofs));
-console.log('PASS lossless map lineage, immutable source guards, stale proofs, changed packs, mutated/unvalidated certificates');
+(async()=>{
+ require('../src/core.js');
+ const W=require('../src/world.js'),z=require('node:zlib'),crypto=require('node:crypto'),bytes=Buffer.from(JSON.stringify(pack)),encoded=z.gzipSync(bytes).toString('base64');
+ const sha=crypto.createHash('sha256').update(bytes).digest('hex');
+ assert.deepEqual(await W.unzip(encoded,sha),pack);
+ await assert.rejects(()=>W.unzip(encoded,h('f')),/Imported world checksum mismatch/);
+ console.log('PASS lossless map lineage, immutable source guards, stale proofs, changed packs, mutated/unvalidated certificates and runtime decompressed SHA256');
+})().catch(e=>{console.error(e);process.exitCode=1;});
