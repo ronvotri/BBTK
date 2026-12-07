@@ -248,7 +248,8 @@
   irondefenses:support(5,180,{defense:.35},true,['doSetCreatureOutfit']),
   furiouslegs:support(7,24,{attack:.30},true,['doAddChancePassive']),
   ultimatechampion:support(7,23,{defense:.30},true,['doAddChancePassive']),
-  invisible:support(3,null,{invisible:1},false,['doInvisible:render']),
+  // Archived Hide spell: CONDITION_INVISIBLE 2900ms, FX128; shared actor-local visibility adapter.
+  invisible:support(2.9,128,{invisible:1},false,['doInvisible:render']),
   meanlook:statusArea(movingMatrices.area_3x3,'fear',3,null,null,['doScareArea']),
   poisonpowder:statusArea(movingMatrices.area_2x2,'poison',6,26,null,['doPoisonArea']),
   taunt:statusArea(movingMatrices.area_3x3,'silence',3,null,192,['doSilenceArea']),

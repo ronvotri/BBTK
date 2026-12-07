@@ -168,7 +168,9 @@ const reviewed=Object.freeze({
  agility:{sha256:'d64c1b3fabee6f29b531c25282cc1533d4c07071241bb699931fcd60febd42d1',condition:'awake',dispatch:'buff',innerChance:40,helper:'flying',requiresUnprotected:true},
  wardog:{sha256:'9e8d9ab8918407b200c4fb1b94e1fb381b7f045ee911745f9aa25c6399e66705',condition:'awake',dispatch:'buff',innerChance:25,helper:'normal'},
  irondefenses:{sha256:'8dc130dffeb8d55ad3ae28ec9752392df66c5821a41a2f55bd5e54c178944b27',condition:'awake',dispatch:'buff',innerChance:45,helper:'normal'},
- magiccoat:{sha256:'84343dd006d8d68850a8edd7a180e21f57a2afb3c36709cb48adff5de3deac22',condition:'awake',dispatch:'buff',innerChance:40,helper:'psychic'}
+ magiccoat:{sha256:'84343dd006d8d68850a8edd7a180e21f57a2afb3c36709cb48adff5de3deac22',condition:'awake',dispatch:'buff',innerChance:40,helper:'psychic'},
+ // The XML spell registry calls this move Hide, while the learned move is Invisible.
+ invisible:{sha256:'d9730ec0b21d29d5c75dfd8cb4cd1e62087fb913471e30744f3a95f35746c8ad',condition:'awake',dispatch:'buff',innerChance:35,helper:'ghost',registeredAlias:'hide'}
 });
 function helperEvidence(root){
  const dir=path.join(root,'assets/original-library'),m=JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'),'utf8')).sources,enc=fs.readFileSync(path.join(dir,m.file));assert.equal(sha(enc),m.sha256);
@@ -205,15 +207,23 @@ function pack(root,content,species){
   if(rule.requiresUnprotected){const body=Buffer.from(files[script.source].rawBase64,'base64').toString('latin1');assert(/getPlayerStorageValue\(cid, 10022\) and getPlayerStorageValue\(cid, 10010\) <= 0/.test(body)&&/doIncreasesDEF\(cid, 10, 1, 25\)/.test(body),'Agility protect gate and defense callback');}
   verified[name]={...rule,script:script.source};
  }
- const result={schema:1,rules:{},audit:{scriptCandidates,registered:[],reviewed:Object.keys(verified),helper:helperEvidence(root)}};
+ const registry=JSON.parse(fs.readFileSync(path.join(root,'assets/source-spells/manifest.json'),'utf8')).registered;
+ const aliases={};
+ for(const [name,rule] of Object.entries(verified))if(rule.registeredAlias){
+  assert(registry.some(r=>norm(r.name)===rule.registeredAlias&&r.present===true&&r.path===rule.script),'Original spell registry alias '+name);
+  const body=Buffer.from(files[rule.script].rawBase64,'base64').toString('latin1');
+  assert(/CONDITION_PARAM_TICKS,\s*2900\)/.test(body)&&/doSendMagicEffect\(getThingPos\(cid\),\s*128\)/.test(body)&&/doSetCreatureOutfit\(cid,\s*\{lookType = 383\},\s*3000\)/.test(body),'Original Invisible duration, art and outfit');
+  aliases[rule.registeredAlias]=name;
+ }
+ const result={schema:1,rules:{},audit:{scriptCandidates,registered:[],reviewed:Object.keys(verified),helper:helperEvidence(root),aliases}};
  for(const s of species){
   const attacks=attackRows(content,s.key);
   for(const row of attacks){
-   const name=norm(row.name),script=scriptCandidates[name];
+   const registeredName=norm(row.name),name=aliases[registeredName]||registeredName,script=scriptCandidates[name];
    if(!script?.length)continue;
    const chance=row.chance===undefined?100:Number(row.chance),interval=Number(row.speed??row.interval??2000);
    if(!Number.isFinite(chance)||chance<0||chance>100||!Number.isFinite(interval)||interval<=0)continue;
-   result.audit.registered.push({species:s.key,move:row.name,source:row.source,chance,interval,script});
+   result.audit.registered.push({species:s.key,move:row.name,canonicalMove:name,source:row.source,chance,interval,script});
    const rule=verified[name];
    if(rule&&chance>0)(result.rules[s.key]||(result.rules[s.key]={}))[name]={...rule,chance,interval,source:row.source};
   }

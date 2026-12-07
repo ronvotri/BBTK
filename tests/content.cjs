@@ -495,7 +495,7 @@ console.log('PASS immediate projectile-area source helper, seven moves, exact ro
   ['Protect',6,179,'protect',.50,'doProtect'],['Reflect',6,137,'reflect',.20,'setReflect'],
   ['Magic Coat',6,126,'reflect',.20,'setReflect'],['Iron Defenses',5,180,'defense',.35,'doIncreasesDEF'],
   ['Furious Legs',7,24,'attack',.30,'doIncreasesATK'],['Ultimate Champion',7,23,'defense',.30,'doIncreasesDEF'],
-  ['Invisible',3,null,'invisible',1,'doInvisible']
+  ['Invisible',2.9,128,'invisible',1,'doInvisible']
  ];
  const equip=(w,name,kind='support')=>{const m={...sampleMove(name),kind,type:'normal',index:0,lvl:1,cd:15,distance:4};w.activeMoves=()=>[m];return m;};
  for(const [name,seconds,id,kind,value,helper]of batch){
