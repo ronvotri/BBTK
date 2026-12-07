@@ -1,0 +1,27 @@
+name: Shiny DAT visual review
+on:
+  pull_request:
+    paths:
+      - 'tools/audit-shiny-visual.cjs'
+      - 'tests/shiny-visual-audit.cjs'
+      - '.github/workflows/shiny-visual-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  visual-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/shiny-visual-audit.cjs
+      - run: node tools/audit-shiny-visual.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BBTK-Shiny-visual-review
+          path: test-results/shiny-visual-review/
+          if-no-files-found: error
+          retention-days: 30
