@@ -1,0 +1,125 @@
+name: Publish owner-approved verified Build 12 native updates
+on:
+  push:
+    branches: ['release/native-build12-approved-20261208']
+    paths: ['.github/workflows/publish-build12-approved.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: bbtk-native-approved-publish-build12
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'ronvotri/BBTK' && github.event_name == 'push' && github.ref == 'refs/heads/release/native-build12-approved-20261208' && github.event.before == 'af486a608a74c61c84e1257322554ac767d98bde' && github.event.head_commit.message == 'publish owner-approved verified native Build 12'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      BBTK_NATIVE_BUILD: '12'
+      BBTK_NATIVE_COMMIT: 'af486a608a74c61c84e1257322554ac767d98bde'
+      BBTK_REQUIRE_FAST: '1'
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 'af486a608a74c61c84e1257322554ac767d98bde'
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify the frozen candidate run and download exact artifact IDs
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p test-results/native-candidates test-results/build12-publish-input
+          cd test-results/build12-publish-input
+          gh api repos/ronvotri/BBTK/actions/runs/47874748117 > run.json
+          jq -e --arg sha "$BBTK_NATIVE_COMMIT" '.head_sha == $sha and .status == "completed" and .conclusion == "success"' run.json >/dev/null
+          gh api repos/ronvotri/BBTK/actions/runs/47874748117/jobs > jobs.json
+          jq -e '([.jobs[] | select(.name == "android" or .name == "windows" or .name == "verify") | .conclusion] | length == 3 and all(. == "success"))' jobs.json >/dev/null
+          for id in 16082829266 16088478004; do
+            gh api "repos/ronvotri/BBTK/actions/artifacts/$id" > "$id.json"
+            jq -e --arg sha "$BBTK_NATIVE_COMMIT" '.expired == false and .workflow_run.id == 47874748117 and .workflow_run.head_sha == $sha' "$id.json" >/dev/null
+            curl --fail --silent --show-error --location --retry 3 --retry-delay 5 --max-time 300 -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' "https://api.github.com/repos/ronvotri/BBTK/actions/artifacts/$id/zip" -o "$id.zip"
+          done
+          python3 - <<'PY'
+          import os, json, zipfile, hashlib, shutil
+          from pathlib import Path, PurePosixPath
+          dest=Path('../native-candidates')
+          commit=os.environ['BBTK_NATIVE_COMMIT']
+          prefix=commit[:12]
+          def digest(p):
+              with open(p,'rb') as f:
+                  return hashlib.file_digest(f,'sha256').hexdigest()
+          def entry(z,name):
+              rows=[i for i in z.infolist() if not i.is_dir() and PurePosixPath(i.filename).name==name]
+              assert len(rows)==1, (name,len(rows))
+              assert 0<rows[0].file_size<=500_000_000, name
+              return rows[0]
+          def extract(z,name):
+              row=entry(z,name)
+              p=dest/name
+              with z.open(row) as a, p.open('xb') as b:
+                  shutil.copyfileobj(a,b)
+              assert p.stat().st_size==row.file_size
+              return p
+          for ident, expected in [('16082829266','BBTK-PC-build12-CANDIDATE'),('16088478004','BBTK-RGCube-build12-CANDIDATE')]:
+              meta=json.loads(Path(ident+'.json').read_text())
+              assert meta['id']==int(ident) and meta['name']==expected
+              if meta.get('digest'):
+                  assert meta['digest']=='sha256:'+digest(Path(ident+'.zip')), 'Artifact archive digest mismatch'
+          with zipfile.ZipFile('16082829266.zip') as z:
+              pc=extract(z,f'BBTK-PC-b12-{prefix}.exe')
+              fast=extract(z,f'BBTK-PC-Fast-b12-{prefix}.zip')
+              report=json.loads(z.read(entry(z,'native-fast-package.json')))
+              assert report['build']==12 and report['commit']==commit and report['name']==fast.name
+              assert report['bytes']==fast.stat().st_size and report['sha256']==digest(fast)
+          with zipfile.ZipFile('16088478004.zip') as z:
+              apk=extract(z,f'BBTK-RGCube-b12-{prefix}.apk')
+              report=json.loads(z.read(entry(z,'native-apk-verification.json')))
+              cfg=json.loads(Path('../../native/channel.json').read_text())
+              assert report['build']==12 and report['file']==apk.name and report['gameVersion']=='0.1.35'
+              assert report['bytes']==apk.stat().st_size and report['sha256']==digest(apk)
+              assert report['certificate']==cfg['androidCertificateSha256']
+              for name in ['native-android-prior-instrumentation.txt','native-android-upgrade.txt','native-android-instrumentation.txt','native-android-protocol.txt']:
+                  assert b'OK (1 test)' in z.read(entry(z,name)), name
+          for p in (pc,fast,apk):
+              print(p.name,p.stat().st_size,digest(p))
+          print('PASS frozen verified artifact bytes and Android instrumentation evidence')
+          PY
+      - name: Sign exact tested packages with permanent pinned signer
+        run: node tools/native-candidate-manifest.cjs
+        env:
+          BBTK_UPDATE_SIGNING_KEY: ${{ secrets.BBTK_UPDATE_SIGNING_KEY }}
+      - name: Validate publication plan
+        run: node tools/publish-native-candidate.cjs
+      - name: Activate explicitly owner-approved native feed
+        run: node tools/publish-native-candidate.cjs test-results/native-candidates --publish
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          BBTK_NATIVE_PUBLICATION_APPROVED: 'yes'
+      - name: Verify activated feed and all exact release asset digests
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api repos/ronvotri/BBTK/contents/candidate.json?ref=native-updates --jq .content | base64 -d > test-results/published-build12.json
+          gh api repos/ronvotri/BBTK/releases/tags/v0.1.35 > test-results/release-build12.json
+          node - <<'JS'
+          const fs=require('node:fs'),assert=require('node:assert/strict');
+          const cfg=require('./native/channel.json'),verify=require('./native/shared/update-protocol.cjs').verify;
+          const published=JSON.parse(fs.readFileSync('test-results/published-build12.json')),signed=JSON.parse(fs.readFileSync('test-results/native-candidates/candidate.json')),m=verify(published,cfg);
+          assert.equal(published.body,signed.body);assert.equal(m.build,12);assert.equal(m.commit,process.env.BBTK_NATIVE_COMMIT);
+          const assets=JSON.parse(fs.readFileSync('test-results/release-build12.json')).assets;
+          for(const p of Object.values(m.packages)){const name=new URL(p.url).pathname.split('/').pop();assert(assets.some(a=>a.name===name&&a.digest==='sha256:'+p.sha256&&a.size===p.bytes));}
+          const apk=m.packages.android,name=new URL(apk.url).pathname.split('/').pop().replace('BBTK-RGCube-','BBTK-Android-');
+          assert(assets.some(a=>a.name===name&&a.digest==='sha256:'+apk.sha256&&a.size===apk.bytes));
+          console.log('BBTK_NATIVE_BUILD12_FEED_VERIFIED '+JSON.stringify({build:m.build,commit:m.commit,packages:Object.keys(m.packages)}));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BBTK-build12-publication-evidence
+          path: |
+            test-results/native-candidates/candidate.json
+            test-results/published-build12.json
+          if-no-files-found: ignore
