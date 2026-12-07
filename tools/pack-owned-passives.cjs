@@ -20,7 +20,21 @@ const reviewed=Object.freeze({
  focus:{sha256:'cc7623392c61228f62008a277281af1263ab3da8575ece476bd84c58a5fa3d6e',condition:'awake',dispatch:'buff',innerChance:35,helper:'normal'},
  protect:{sha256:'7005330f8052b2da363addccba56dc9fbd6a2c80bc85af95887e92851b51a2b7',condition:'awake',dispatch:'buff',innerChance:40,helper:'normal'},
  reflect:{sha256:'a05bb9061b47ee586d45f3a41a311713d86a2b78fc4034f06a5d02597934cf4d',condition:'awake',dispatch:'buff',innerChance:50,helper:'psychic'},
- recover:{sha256:'f0e999098f86b742d5a887f70e310a6312e5f5eef1f417d05aeba5fa115e9798',condition:'injured',dispatch:'heal',innerChance:35,helper:'normal'}
+ recover:{sha256:'f0e999098f86b742d5a887f70e310a6312e5f5eef1f417d05aeba5fa115e9798',condition:'injured',dispatch:'heal',innerChance:35,helper:'normal'},
+ // Exact onCastSpell RNG gates; runtime shares existing active timeline/status implementation.
+ furycutter:{sha256:'8f098a15be6e6d435913411fe4639eb573c862e43256bc6fdcd58956181165a6',condition:'awake',dispatch:'timed',innerChance:40,helper:'bug'},
+ pinmissile:{sha256:'9d1b7fce0216be8c2e64e6f03188b95ac95e9578233ada092842c988b32f271f',condition:'awake',dispatch:'timed',innerChance:40,helper:'bug'},
+ twister:{sha256:'1b3691e5a242baabc09f8a70cf38597959323b02891ec65b6bb21c2596b299e8',condition:'awake',dispatch:'timed',innerChance:30,helper:'dragon'},
+ fireblast:{sha256:'498f7d8eab6eddf41e80719aa8191e5b56ca06a9fb58cf32ac214766a85a8eb9',condition:'awake',dispatch:'timed',innerChance:35,helper:'fire'},
+ whirlwind:{sha256:'3aa1ccb9b8cc0c96d846bf304ccabeb971b00afa0445f5f086556f275eed3e50',condition:'awake',dispatch:'timed',innerChance:35,helper:'flying'},
+ petaldance:{sha256:'098bf6d2182f5875f91280c051efe74513ef5676877adbb5bb862c97768cba71',condition:'awake',dispatch:'timed',innerChance:45,helper:'grass'},
+ solarbeam:{sha256:'397cd5cae104567d322dc308e01bc10f9346a2b9b5eacb2f3c61eb29d4d323',condition:'awake',dispatch:'timed',innerChance:35,helper:'grass'},
+ earthquake:{sha256:'1630a58221ab681c7fd24e148ed6c9117447cd89558decb55cbb86dc678e15ef',condition:'awake',dispatch:'timed',innerChance:30,helper:'ground'},
+ blizzard:{sha256:'5e5defd633152152cc439d3b9e2998293a185a7676c6730549ff1b458ce54278',condition:'awake',dispatch:'timed',innerChance:35,helper:'ice'},
+ poisongas:{sha256:'3f5e33cd1645b23164aca2131184dd84a9aa78aae036edbbf6939c9549e974d9',condition:'awake',dispatch:'timed',innerChance:30,helper:'poison'},
+ rockslide:{sha256:'dc0545b46b4c925ceca0d581e4dbd178e97c0a5d4107dd68e1aef15adecb5417',condition:'awake',dispatch:'timed',innerChance:40,helper:'rock'},
+ roar:{sha256:'9067d2f139f4a494d5152682678f5420791cd251ec3ee0d7af738ece09de5e01',condition:'awake',dispatch:'status',innerChance:35,helper:'normal'},
+ poisonpowder:{sha256:'b3ccde2ff0ead3038659405cca7f6da697786a2850bab422f5e68a264805b008',condition:'awake',dispatch:'status',innerChance:30,helper:'poison'}
 });
 function helperEvidence(root){
  const dir=path.join(root,'assets/original-library'),m=JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'),'utf8')).sources,enc=fs.readFileSync(path.join(dir,m.file));assert.equal(sha(enc),m.sha256);

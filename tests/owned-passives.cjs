@@ -27,6 +27,10 @@ for(const other of skyWorld.combatProfile().passive)if(other.index!==sky.index)s
 assert(!skyWorld.passiveStats().unlocked.some(m=>m.index===sky.index));
 skyWorld.random=()=>0;skyWorld.clock=1000;assert(!skyWorld.tickOwnedSourcePassives(),'initial XML interval');
 skyWorld.clock+=skyRule.interval;skyWorld.random=()=>0;assert(skyWorld.tickOwnedSourcePassives(),'Sky Storm reuses real timed cast');assert.equal(skyWorld._lastOwnedPassive.move,'Sky Storm');assert(skyWorld._timedMoves?.some(e=>BBTKCombat.norm(e.move.move)==='skystorm'));assert(skyWorld.combatBank()[sky.index]>skyWorld.clock);
+// Even if another passive becomes ready, it cannot replace an in-flight sequence.
+const running=skyWorld._timedMoves.find(e=>e.caster===skyWorld.pet);assert(running);
+skyWorld.clock+=Math.max(450,skyRule.interval);skyWorld.combatBank()[sky.index]=0;
+assert(!skyWorld.tickOwnedSourcePassives(),'passive does not interrupt a live timeline');assert(skyWorld._timedMoves.includes(running));
 const coverage=[];
 for(const s of Object.values(skyWorld.catalog)){
  if(s.dexBase!==s.key)continue;
@@ -44,3 +48,38 @@ if(helper){
 assert(coverage.some(c=>c.move==='Sky Storm'));assert(coverage.some(c=>c.move==='Sleep Talk'));
 fs.writeFileSync(path.join(root,'test-results/owned-passive-slot-coverage.json'),JSON.stringify(coverage,null,2));
 console.log('OWNED_PASSIVE_SLOTS '+JSON.stringify({slots:coverage.length,species:new Set(coverage.map(c=>c.species)).size,names:[...new Set(coverage.map(c=>c.move))],testedHelper:helper||null}));
+
+// Audit actual six/four profiles, not merely script names in the archive.
+const auditSlots=[];
+for(const s of Object.values(skyWorld.catalog)){
+ if(s.dexBase!==s.key)continue;
+ const profile=BBTKCombat.profile(s),activeIndexes=new Set(profile.active.map(m=>m.index));
+ for(const m of profile.passive){
+  assert(!activeIndexes.has(m.index),'active/passive disjoint');
+  const name=BBTKCombat.norm(m.move),rule=skyWorld.ownedSourcePassiveRule(s,m),registered=packed.audit.registered.filter(x=>x.species===s.key&&BBTKCombat.norm(x.move)===name);
+  auditSlots.push({species:s.key,move:m.move,index:m.index,state:rule?'enabled':registered.length?'registered-trigger-pending':packed.audit.scriptCandidates[name]?.length?'no-matching-registered-trigger':'no-reviewed-trigger',registered:registered.map(x=>({chance:x.chance,interval:x.interval,source:x.source}))});
+ }
+}
+fs.writeFileSync(path.join(root,'test-results/owned-passive-all-slots.json'),JSON.stringify(auditSlots,null,2));
+const batchNames=new Set(["furycutter","pinmissile","twister","fireblast","whirlwind","petaldance","solarbeam","earthquake","blizzard","poisongas","rockslide","roar","poisonpowder"]);
+const exercised=[];
+for(const c of coverage.filter(c=>batchNames.has(BBTKCombat.norm(c.move)))){
+ if(exercised.some(x=>x.move===c.move))continue;
+ const q=new World(D,{team:[{key:c.species,level:100,hp:100}],player:{x:10,y:10,z:7}}),foe=q.spawnLocal('rattata',100,{x:12,y:10,z:7});
+ Object.assign(q.pet,{x:11,y:10,z:7});foe.hp=foe.maxHp=10000;q.target=foe;
+ const m=q.combatProfile().passive.find(m=>m.move===c.move),r=q.ownedSourcePassiveRule(q.form(),m),reviewed=q.reviewedOwnedMove(m);
+ assert(r&&r.innerChance===c.innerChance&&!q.activeMoves().some(a=>a.index===m.index));
+ const spot=[];for(let dx=-4;dx<=4;dx++)for(let dy=-4;dy<=4;dy++)if(dx||dy)spot.push({x:11+dx,y:10+dy,z:7});
+ const valid=spot.find(t=>!(t.x===q.player.x&&t.y===q.player.y)&&q.distance(q.pet,t)<=q.combatMoveRange(reviewed)&&q.lineOfSight(q.pet,t)&&q.sourceCastPosition(reviewed,q.pet,t));
+ assert(valid,'no legal target for '+c.move);Object.assign(foe,valid);
+ for(const other of q.combatProfile().passive)if(other.index!==m.index)q.combatBank()[other.index]=1000000;
+ q.clock=1000;q.random=()=>0;assert(!q.tickOwnedSourcePassives(),'initial poll '+c.move);
+ q.clock+=r.interval;let rolls=[0,.999];q.random=()=>rolls.shift()??0;assert(!q.tickOwnedSourcePassives(),'Lua failure '+c.move);
+ assert(!q.tickOwnedSourcePassives(),'same-poll reroll '+c.move);
+ q.clock+=r.interval;q.random=()=>0;assert(q.tickOwnedSourcePassives(),'dispatch '+c.move);
+ assert.equal(q._lastOwnedPassive.index,m.index);assert(q.combatBank()[m.index]>q.clock);assert(!q.passiveStats().unlocked.some(x=>x.index===m.index));
+ assert(!q.tickOwnedSourcePassives(),'cooldown '+c.move);
+ exercised.push({species:c.species,move:c.move,dispatch:r.dispatch});
+}
+assert(exercised.length>0,'third batch has no exercised real passive slots');
+console.log('OWNED_PASSIVE_ALL_SLOTS '+JSON.stringify({total:auditSlots.length,enabled:auditSlots.filter(x=>x.state==='enabled').length,pending:auditSlots.filter(x=>x.state!=='enabled').length,pendingNames:[...new Set(auditSlots.filter(x=>x.state!=='enabled').map(x=>x.move))],exercised}));

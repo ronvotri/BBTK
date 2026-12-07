@@ -726,3 +726,7 @@ Previously58/151 runtime names mapped. Build now searches full original XML arch
 ## 2026-12-07 — verified CI and second passive batch
 
 CI47740420892 exact head ec81cd9 PASS npm test and all browser suites (deploy skipped). Sleep Talk XML50%/2000ms, Lua50%; keypad/depot and lighting pixels passed. Shiny strict audit45/151, restored0; earlier58 included13 ambiguous. Candidate adds canonical registered XML priority. Raw vocation.lua suppresses learned auto-cast; bypass only designated passive slot, retain per-move Lua and XML rolls. 9 more verified spell hashes (Sky Storm, Rage, Defense Curl, Harden, Calm Mind, Focus, Protect, Reflect, Recover), shared active buff/timed/heal dispatch, no global rates. Actual slot coverage/exact-head CI pending. No main merge, release or native package publish.
+
+## 2026-12-07 — third passive batch candidate
+
+Exact archived Lua gates reviewed for 13 more names (11 timed/sequence, 2 status-only), shared existing active implementations. Prevent a passive from replacing an in-flight companion timeline; face before timed dispatch. New tests exercise real eligible passive slots and report all pending slots. Source name count is not eligible slot coverage; CI47742931239 logic succeeded, browser still running at time of edit. Shiny resolution unchanged in this commit; full sprite coverage, new exact-head CI and physical handheld checks remain release blockers. No main merge, deploy or public native update.
