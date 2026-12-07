@@ -46,7 +46,7 @@
   return /^(lick|bite|crunch)$/.test(norm(move.move||''))?1:move.kind==='transform'?6:move.kind==='control'?Math.max(4,move.distance||1):move.target===false?4:move.distance||1;
  };
  W.prototype.passiveStats=function(){
-  const unlocked=this.combatProfile().passive.filter(m=>m.lvl<=this.team[this.active].level);
+  const unlocked=this.combatProfile().passive.filter(m=>m.lvl<=this.team[this.active].level&&!this.ownedSourcePassiveRule?.(this.form(),m));
   const count=effect=>unlocked.filter(m=>m.effect===effect).length;
   return {damage:Math.min(.12,count('charge')*.03),guard:Math.min(.15,count('ward')*.05),pressure:Math.min(.15,count('pressure')*.05),unlocked};
  };

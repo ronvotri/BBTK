@@ -5,6 +5,7 @@ import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import packLighting from './pack-lighting.cjs';
 import packShaders from './pack-shaders.cjs';
+import packOwnedPassives from './pack-owned-passives.cjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const read=name=>fs.readFileSync(path.join(root,name),'utf8').replace(/\r\n/g,'\n');
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -36,6 +37,10 @@ const healRepairManifest=JSON.parse(read('assets/source-movements-036/heal-repai
 if(hash(healRepairBytes)!==healRepairManifest.payload.sha256)throw Error('Healer repair checksum mismatch');browserData.sourceHealRepair=JSON.parse(healRepairBytes);
 browserData.nativeLighting=packLighting(root);
 browserData.nativeShaders=packShaders(root);
+const passiveEvidence=packOwnedPassives.pack(root,JSON.parse(gunzipSync(Buffer.from(contentEncoded,'base64'))),browserData.species);
+browserData.sourceOwnedPassives={schema:passiveEvidence.schema,rules:passiveEvidence.rules};
+fs.mkdirSync(path.join(root,'test-results'),{recursive:true});fs.writeFileSync(path.join(root,'test-results/owned-passive-source-audit.json'),JSON.stringify(passiveEvidence,null,2));
+console.log('OWNED_PASSIVE_SOURCE '+JSON.stringify({enabled:passiveEvidence.rules,registeredCandidates:passiveEvidence.audit.registered.length,scriptCandidates:Object.keys(passiveEvidence.audit.scriptCandidates).length}));
 const browserBytes=Buffer.from('const GAME_DATA='+JSON.stringify(browserData)+';');
 fs.writeFileSync(path.join(root,'assets/data.js'),data.bytes);
 const output=path.join(root,'dist');fs.mkdirSync(output,{recursive:true});
@@ -65,7 +70,7 @@ const nativePolicy='const NATIVE_ANIMATION_POLICY='+nativePolicyBytes.toString('
 const restored='const RESTORED_NPCS='+read('assets/restored-npcs.json')+';\n';
 const rules='const STORY_RULES='+read('assets/story-rules.json')+';\n';
 const depotPlaces='const DEPOT_PLACES='+read('assets/depot-places-036.json')+';\n';
-const core=nativePolicy+restored+rules+depotPlaces+['core.js','combat.js','world.js','story.js','items.js','collection.js','automation.js','services.js','field.js','content.js','progression.js','expedition.js','map-actions.js','npc-api.js','balance.js','campaign.js','encounters.js','housing.js','map-chests.js','map-places.js','playability.js','town-services.js','casino.js','motion.js','native-world.js','source-projectiles.js','source-rules.js','source-parity.js','source-relays.js','appearance.js','npc-actions.js','source-traits.js','native-lighting.js','native-shaders.js','game-clock.js','pro-box.js','source-movements.js','source-ownership.js','depot.js','pokemon-size.js','gm.js','coliseum.js','practice.js','clans.js','gym-progress.js','shiny.js'].map(f=>read('src/'+f)).join('\n');
+const core=nativePolicy+restored+rules+depotPlaces+['core.js','combat.js','world.js','story.js','items.js','collection.js','automation.js','services.js','field.js','content.js','progression.js','expedition.js','map-actions.js','npc-api.js','balance.js','campaign.js','encounters.js','housing.js','map-chests.js','map-places.js','playability.js','town-services.js','casino.js','motion.js','native-world.js','source-projectiles.js','source-rules.js','source-parity.js','source-relays.js','appearance.js','npc-actions.js','source-traits.js','native-lighting.js','native-shaders.js','game-clock.js','pro-box.js','source-movements.js','source-ownership.js','depot.js','pokemon-size.js','gm.js','coliseum.js','practice.js','clans.js','gym-progress.js','shiny.js','owned-passives.js'].map(f=>read('src/'+f)).join('\n');
 const app=['app.js','journey-ui.js','touch-ui.js','compact-ui.js','story-ui.js','bag-ui.js','map-ui.js','platform-ui.js','hud-ui.js','party-ui.js','services-ui.js','brand-ui.js','content-ui.js','native-world-ui.js','playability-ui.js','source-parity-ui.js','appearance-ui.js','owned-info-ui.js','pro-box-ui.js','native-lighting-ui.js','native-shaders-ui.js','characters-ui.js','depot-ui.js','transfer-ui.js','commerce-ui.js','bag-equipment-ui.js','pokemon-size-ui.js','travel-hud-ui.js','skill-info-ui.js','pokedex-ui.js','character-preview-ui.js','keyboard-ui.js','gm-ui.js','coliseum-ui.js','practice-ui.js','clans-ui.js','native-pad-input.js','gamepad-input.js','gamepad-ui.js','gamepad-menu-ui.js','gamepad-quick-ui.js','controls-ui.js','gym-progress-ui.js','npc-portrait-ui.js','shiny-ui.js','native-shell-ui.js'].map(f=>read('src/'+f)).join('\n');
 const inline=code=>'<script>\n'+code.replace(/<\/script/gi,'<\\/script')+'\n</script>';
 let page=read('src/page.html').replace('</style>',read('src/mobile.css')+'\n'+read('src/compact.css')+'\n'+read('src/expansion.css')+'\n'+read('src/hud.css')+'\n'+read('src/light.css')+'\n'+read('src/brand.css')+'\n'+read('src/loading.css')+'\n'+read('src/appearance.css')+'\n'+read('src/characters.css')+'\n'+read('src/depot.css')+'\n'+read('src/commerce.css')+'\n'+read('src/pokemon-size.css')+'\n'+read('src/keyboard.css')+'\n'+read('src/challenges.css')+'\n'+read('src/gamepad.css')+'\n'+read('src/controls.css')+'\n'+read('src/square.css')+'</style>').replaceAll('<!--LOADING_ART-->',splashName);
