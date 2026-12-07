@@ -86,7 +86,7 @@ assert.equal(areaParse(directBody(["doDamageElementArea(cid, area_wave, getThing
  assert.equal(offsets(spec.area.matrix).length,20);
  assert(block('Stun Spore').includes(slow)&&block('Stun Spore').includes(magic));
  const real=BBTKBalance.sourceSpec(sampleMove('Stun Spore'));
- assert(real&&real.statusOnly==='paralyze','actual Stun Spore pure status area');
+ assert(real&&real.statusOnly==='slow'&&real.sourceStatusSeconds===10,'actual Stun Spore uses source doSlowArea 10 seconds');
  assert.equal(BBTKBalance.sourceVisualPlan(sampleMove('Stun Spore'),caster,victim).length,20);
  assert.equal(statusParse(directBody([slow,magic.replace('area_2x2','area_3x3')]),content,coverage.matrices).plan,null);
  assert.equal(statusParse(directBody([slow,magic.replace('27','12')]),content,coverage.matrices).plan,null);
@@ -105,8 +105,8 @@ assert.equal(areaParse(directBody(["doDamageElementArea(cid, area_wave, getThing
  assert(inside&&outside&&shiny);w.random=()=>0;const slot=w.activeMoves().findIndex(m=>m.move.toLowerCase()==='stun spore');
  w.selectTarget(primary.id);const hp=[primary,inside,outside,shiny].map(a=>a.hp);
  assert(w.cast(slot));assert.deepEqual([primary,inside,outside,shiny].map(a=>a.hp),hp,'pure control must not inflict damage');
- assert(w.actorStatuses(primary).paralyze?.remaining>0&&w.actorStatuses(inside).paralyze?.remaining>0);
- assert(!w.actorStatuses(outside).paralyze&&!w.actorStatuses(shiny).paralyze);
+ assert.equal(w.actorStatuses(primary).slow?.remaining,10000);assert.equal(w.actorStatuses(inside).slow?.remaining,10000);assert(!w.actorStatuses(primary).paralyze&&!w.actorStatuses(inside).paralyze,'source slow is not paralysis');
+ assert(!w.actorStatuses(outside).slow&&!w.actorStatuses(shiny).slow&&!w.actorStatuses(outside).paralyze&&!w.actorStatuses(shiny).paralyze,'outside and unselected Shiny protected');
  assert.strictEqual(w.target,primary);assert(w.cooldownLeft(slot)>0);
 }
 console.log('PASS pure status area, zero damage, exact source geometry, shiny guard and bounded literal multi-hit recognizer');

@@ -70,10 +70,12 @@ const sixthBatchNames=new Set(["thundershock","quickattack","tackle","irontail",
 for(const name of sixthBatchNames)batchNames.add(name);
 const seventhBatchNames=new Set(["wingattack","firefang","thunderpunch","thunderfang","volttackle","focuspunch","firepunch","crunch","superfang","aircutter","stickmerang","shadowpunch","bodyslam","furyattack","greatlove","spikecannon","takedown","triattack","sludgewave","toxic","psyshock","xscissor","strafe","darkaccurate","miracleeye","healarea","meanlook","gigadrain","sludgebomb","stomp","hypervoice"]);
 for(const name of seventhBatchNames)batchNames.add(name);
+const eighthBatchNames=new Set(["stunspore","aquatail","stoneedge","psychic","drillpeck","flamewheel","poisonfang","horndrill","megakick","megapunch","slash","muddywater","bugbite","dragonbreath","dynamicpunch","guillotine","gunkshot","nightshade","slam","thunder","bubbles","crosschop","dragonclaw","headbutt","hornattack","hydropump","icywind","powergem","psywave","superpower","toxicspikes","bite"]);
+for(const name of eighthBatchNames)batchNames.add(name);
 const exercised=[];
 for(const c of coverage.filter(c=>batchNames.has(BBTKCombat.norm(c.move)))){
  if(exercised.some(x=>x.move===c.move))continue;
- const q=new World(D,{team:[{key:c.species,level:100,hp:100}],player:{x:10,y:10,z:7}}),foe=q.spawnLocal('rattata',100,{x:12,y:10,z:7});
+ const q=new World(D,{team:[{key:c.species,level:100,hp:100}],player:{x:10,y:10,z:7}}),foe=q.spawnLocal(BBTKCombat.norm(c.move)==='nightshade'?'machop':'rattata',100,{x:12,y:10,z:7});
  Object.assign(q.pet,{x:11,y:10,z:7});foe.hp=foe.maxHp=10000;q.target=foe;
  const m=q.combatProfile().passive.find(m=>m.move===c.move),r=q.ownedSourcePassiveRule(q.form(),m),reviewed=q.reviewedOwnedMove(m);
  assert(r&&r.innerChance===c.innerChance&&!q.activeMoves().some(a=>a.index===m.index));
@@ -100,6 +102,7 @@ for(const c of coverage.filter(c=>batchNames.has(BBTKCombat.norm(c.move)))){
  }
  assert(q.tickOwnedSourcePassives(),'dispatch '+c.move);
  if(r.dispatch==='direct'){assert(foe.hp<hpBefore,'direct passive must deal real damage '+c.move);if(collateral)assert.equal(collateral.hp,collateralHp,'direct passive Shiny collateral '+c.move);}
+ if(BBTKCombat.norm(c.move)==='stunspore'){assert.equal(foe.hp,hpBefore,'Stun Spore must not deal damage');assert.equal(q.actorStatuses(foe).slow?.remaining,10000,'source slow duration');assert(!q.actorStatuses(foe).paralyze,'Stun Spore uses doSlowArea, not paralysis');}
  if(r.dispatch==='heal')assert(q.team[0].hp>30&&q.team[0].hp<=100&&foe.hp===hpBefore,'real bounded heal '+c.move);
  if(r.dispatch==='buff')assert(Object.keys(q.sourceBuffBank()?.values||{}).length>0&&foe.hp===hpBefore,'real support buff '+c.move);
  assert.equal(q._lastOwnedPassive.index,m.index);assert(q.combatBank()[m.index]>q.clock);assert(!q.passiveStats().unlocked.some(x=>x.index===m.index));
@@ -118,6 +121,10 @@ console.log('OWNED_PASSIVE_BATCH6 '+JSON.stringify({reviewed:sixthBatchNames.siz
 const seventhEligible=coverage.filter(x=>seventhBatchNames.has(BBTKCombat.norm(x.move)));
 assert(seventhEligible.length>0&&exercised.some(x=>seventhBatchNames.has(BBTKCombat.norm(x.move))),'seventh batch must exercise real eligible slots');
 console.log('OWNED_PASSIVE_BATCH7 '+JSON.stringify({reviewed:seventhBatchNames.size,eligible:seventhEligible.length,priorSlots:coverage.length-seventhEligible.length,exercised:exercised.filter(x=>seventhBatchNames.has(BBTKCombat.norm(x.move)))}));
+const eighthEligible=coverage.filter(x=>eighthBatchNames.has(BBTKCombat.norm(x.move)));
+assert(eighthEligible.length>0&&exercised.some(x=>BBTKCombat.norm(x.move)==='stunspore'),'eighth batch must cover real Stun Spore slots');
+assert(coverage.length>232,'previous verified 232 eligible slots must expand');
+console.log('OWNED_PASSIVE_BATCH8 '+JSON.stringify({reviewed:eighthBatchNames.size,eligible:eighthEligible.length,priorSlots:coverage.length-eighthEligible.length,exercised:exercised.filter(x=>eighthBatchNames.has(BBTKCombat.norm(x.move)))}));
 const pendingByName={};for(const slot of auditSlots.filter(x=>x.state!=='enabled')){const n=slot.move,e=pendingByName[n]||(pendingByName[n]={move:n,slots:0,registered:0,states:{}});e.slots++;if(slot.registered.length)e.registered++;e.states[slot.state]=(e.states[slot.state]||0)+1;}
 console.log('OWNED_PASSIVE_PENDING_RANK '+JSON.stringify(Object.values(pendingByName).sort((a,b)=>b.registered-a.registered||b.slots-a.slots||a.move.localeCompare(b.move))));
 console.log('OWNED_PASSIVE_ALL_SLOTS '+JSON.stringify({total:auditSlots.length,enabled:auditSlots.filter(x=>x.state==='enabled').length,pending:auditSlots.filter(x=>x.state!=='enabled').length,pendingNames:[...new Set(auditSlots.filter(x=>x.state!=='enabled').map(x=>x.move))],exercised}));
