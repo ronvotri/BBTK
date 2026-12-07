@@ -33,6 +33,7 @@
    poll.set(key,this.clock+rule.interval);
    const roll=()=>1+Math.min(99,Math.max(0,Math.floor(this.random()*100)));
    if(roll()>rule.chance||roll()>rule.innerChance)continue;
+   if(rule.requiresUnprotected&&this.sourceBuffValue('protect')>0)continue;
    this._ownedPassiveRunning=true;
    try{
     let ok=false;

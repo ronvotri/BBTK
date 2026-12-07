@@ -125,6 +125,7 @@
  W.prototype.wildBuffValue=function(w,kind){const v=this.wildBuffBank(w)?.values[kind];return v&&v.until>this.clock?v.value:0;};
  W.prototype.wildMoveCondition=function(w,move){
   const states=this.actorStatuses(w),sleepTalk=wildNorm(move.move)==='sleeptalk';
+  if(root.BBTKBalance.sourceSpec(move)?.requiresUnprotected&&this.wildBuffValue(w,'protect')>0)return false;
   if(sleepTalk)return states.sleep?.remaining>0&&!['freeze','silence','paralyze','fear'].some(k=>states[k]?.remaining>0);
   return !this.statusBlocked(w);
  };

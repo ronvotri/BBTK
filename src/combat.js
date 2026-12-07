@@ -46,7 +46,7 @@
  // Only reviewed self buffs with a species-specific XML + Lua buff trigger
  // are eligible. The original profile remains the audit baseline, and
  // source-free fixtures / legacy datasets retain their original layout.
- const selfBuffNames=new Set(['rage','harden','defensecurl','focus','calmmind','strafe','darkaccurate','reflect','protect']);
+ const selfBuffNames=new Set(['rage','harden','defensecurl','focus','calmmind','strafe','darkaccurate','reflect','protect','agility','wardog','irondefenses','magiccoat']);
  const sourcePolicies=new WeakMap();
  function installSourceSelfBuffSlots(data){
   for(const species of [...data.species,...(data.extraSpecies||[])]){
