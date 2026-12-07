@@ -18,9 +18,6 @@ const themedDex=dexDetail;dexDetail=function(key){themedDex(key);applyType($('de
 const themedDexList=dexList;dexList=function(){themedDexList();for(const b of $('dexList').children){const id=Number(b.textContent.match(/#(\d+)/)?.[1]);const s=D.species.find(s=>s.id===id);if(s&&world.dexUnlocked(s.key))applyType(b,s);}};
 $('dexFound').onclick=()=>{$('dexFound').setAttribute('aria-pressed',String($('dexFound').getAttribute('aria-pressed')!=='true'));dexList();};
 const brandHUD=renderCompactHUD;renderCompactHUD=function(){brandHUD();if(paused&&otherArmed)disarmOtherOrder();applyType(document.documentElement,world.form());$('otherButton').setAttribute('aria-pressed',String(otherArmed));canvas.classList.toggle('ordering',otherArmed);};
-function closeDonate(){if($('donateDialog').open)$('donateDialog').close();syncOverlayPause();}
-$('donateButton').onclick=()=>{closeOwnedWindows();$('donateDialog').showModal();syncOverlayPause();};$('closeDonate').onclick=closeDonate;$('donateDialog').addEventListener('cancel',e=>{e.preventDefault();closeDonate();});
-$('copyDonation').onclick=async()=>{try{await navigator.clipboard.writeText('0161000887445');$('copyDonationStatus').textContent='Đã sao chép số tài khoản.';}catch{$('copyDonationStatus').textContent='Số tài khoản: 0161000887445';}};
-const brandCloseWindows=closeOwnedWindows;closeOwnedWindows=function(){closeDonate();disarmOtherOrder();brandCloseWindows();};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){disarmOtherOrder();closeDonate();}});
+const brandCloseWindows=closeOwnedWindows;closeOwnedWindows=function(){disarmOtherOrder();brandCloseWindows();};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')disarmOtherOrder();});
 const captureWithField=drawCaptureEffects;drawCaptureEffects=function(){captureWithField();for(const e of world.fieldEffects||[]){if(e.z!==world.player.z)continue;const meta=D.fieldActions.effects[e.ability],im=spriteImages['capture:field:'+e.ability];if(!meta||!im||world.isCaptureEffect?.(meta.serverId))continue;const [x,y]=screen(e.x,e.y,e.z),frame=Math.min(meta.frames-1,Math.floor((world.clock-e.born)/800*meta.frames));ctx.drawImage(im,frame*meta.w,0,meta.w,meta.h,x+32-meta.w,y+32-meta.h,meta.w,meta.h);if(world.clock>=e.born&&world.clock<e.born+800)lightingAt('magic',meta.serverId,x,y,e.z);}};

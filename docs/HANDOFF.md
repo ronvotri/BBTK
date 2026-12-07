@@ -706,3 +706,8 @@ Asset branch reconciled with gameplay main0.1.24, retaining both healing and nat
 
 
 CI102 follow-up: full earlier logic checks passed but the new inventory hash assertion failed because Windows export used CRLF while Git checkout on Linux used LF. Exporter now writes explicit UTF-8/LF bytes; .gitattributes pins chest JSON to LF. Exact checksum assertion retained, with an added no-CR regression. Source payload and gameplay unchanged; new head requires its own CI.
+
+
+## 2026-12-07 — isolated Build 11 no-donation hotfix candidate
+
+Owner requested complete removal of real-money support calls to action. Port the identical UI cleanup and tests from the Build12 donation-removal candidate onto exact Build11 integration head 4f0421f without importing unfinished gameplay. Remove payment CTA/dialog, details, handlers, unused CSS and overlay state. Preserve save schema, app ID, signing identity, existing native channel and build number until explicit approval of a separately verified new release. No publishing, feed mutation or deployment by this PR. Future updates must not reintroduce solicitation.
