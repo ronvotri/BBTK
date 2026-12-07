@@ -1,3 +1,16 @@
+## Map Editor / Map Sync — checkpoint đã xác minh, 2026-12-07
+
+Phạm vi là hai nhánh công cụ riêng. Checkout gameplay gốc vẫn ở `5f9f184`, sạch; không merge main, tạo tag, tăng version hay deploy. Hash map nguồn D:, map/XML gốc E: và Working đã được kiểm tra lại, không đổi.
+
+- Game code `ed31880`: 28 bài Python, `npm test` và toàn bộ 83 lệnh browser CI PASS. [CI đầy đủ](https://github.com/ronvotri/BBTK/actions/runs/47695561382), [CI Map Sync](https://github.com/ronvotri/BBTK/actions/runs/47695556644).
+- Editor code `f5ccd98`: cả 11 suite native/QML/service/format/selection PASS. [CI Windows](https://github.com/ronvotri/DewralMapEditor/actions/runs/47694493164). Đo sau khi mở cửa sổ thật: dialog 760×640, content 744×607, form rộng 744, valid=1. Chốt từ chối lưu Original Source/baseline được test bằng file tạm.
+- Đúng gói portable đó đã chạy GUI Save Map → Backup Map → Analyze Changes trên bản sao mới. Backup trực tiếp và backup của Analyze đều kiểm đủ hash 3 file. Báo cáo: cấu trúc/XML PASS, 270 tên nguồn, 254 điểm liên kết, 9 cảnh báo fingerprint cần rebase, chỉ 1 metadata đổi. `runtimeWritten=false`, `runtimeReady=false`.
+- Kéo Pokémon thật, lưu rồi Undo/lưu đã được đối chiếu toàn map: chỉ Pokémon đổi vị trí; sau Undo không còn khác biệt semantic. Bằng chứng ở các checkpoint dưới.
+- Runtime thử riêng với world pack mới: 83 lệnh browser PASS, nhưng full logic suite vẫn FAIL tại assertion fingerprint Nurse không đổi. Không được gọi candidate đó là bản phát hành đạt chuẩn.
+- Artifact editor SHA256: `80a75867d69da208235ea9c2eed2bab3326fcafd9a7ba69a578fe6dea5628b25`. Có source/LICENSE/NOTICE tương ứng; client/profile local không nằm trong artifact công khai. Xem `docs/BBTK-EDITOR-VI.md`.
+
+Còn thiếu: khóa terrain; chọn cha khi đặt cọ trong Spawn chồng lấn; palette nhóm/yêu thích, manager và bulk tools; reconcile overlay đầy đủ; kiểm định gameplay/sprite/collision/đường quest; runtime radius/respawn; vị trí save cũ; Sync/Build Test và rollback runtime. Các mục bên dưới là lịch sử, không thay thế trạng thái Map Sync mới nhất này. Bản cập nhật tài liệu không đổi các cây code đã test.
+
 ## Real GUI editing and isolated runtime QA checkpoint (2026-12-07)
 
 Actual editore0ac752on a restored copy: drag Pidgey40-45from1263,902,7to1264,902,7in Pokémon Only; save and inventory the full map. Exactly1monster is removed and1added. No tile, Spawn, NPC, House or Town changes. Undo once, save and compare again: ZERO semantic changes. OriginalDsource and existingEMap/Working hashes remain unchanged.

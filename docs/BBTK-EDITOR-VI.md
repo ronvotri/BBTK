@@ -8,7 +8,7 @@ không mở map gốc để chỉnh, không đồng bộ vào bản game đang c
 Giữ Original Source nguyên trạng. Tạo Editable World ở thư mục khác, gồm OTBM
 và đúng các XML được OTBM tham chiếu. Không tự đổi tên/thiếu file Spawn hoặc House.
 Bản sao thử hiện được tạo từ backup đã kiểm hash; không phải map gốc.
-Client BBTK8.54 cần DAT/SPR/OTB tương ứng và danh sách Creature để hiện hình.
+Client BBTK 8.54 cần DAT/SPR/OTB tương ứng và danh sách Creature để hiện hình.
 Các tài nguyên riêng này không nằm trong gói portable công khai.
 
 Chọn Client Profile BBTK tương ứng rồi mở OTBM trong Editable World. Xác minh
@@ -27,7 +27,7 @@ Dropdown trên canvas có Normal, Terrain, Item, Pokémon, NPC, Spawn và Spawn+
 - Normal: hành vi chọn nguyên bản, có thể gồm gạch. Chưa có Lock Terrain toàn cục.
 
 Ctrl+C/Ctrl+V sao chép, Ctrl+X cắt, Delete xóa đối tượng đã chọn, Ctrl+Z hoàn tác,
-Ctrl+Y làm lại. Dán riêng một Pokémon tạo Spawn cha riêng bán kính1. Di chuyển
+Ctrl+Y làm lại. Dán riêng một Pokémon tạo Spawn cha riêng bán kính 1. Di chuyển
 ra ngoài Spawn cha cũng tạo tâm riêng; đích có tâm khác sẽ bị chặn. Chuyển cả
 nhóm giữ quan hệ cha/radius. Hành vi chọn cha khi đặt cọ mới trong vùng chồng lấn
 vẫn cần hoàn thiện; không coi cọ vẽ và lựa chọn đối tượng là cùng thao tác.
@@ -63,13 +63,13 @@ reconcile. runtimeReady hiện luôn false. Sync/Build Test/runtime Rollback ch�
 
 ## Đã chứng minh và còn thiếu
 
-No-op Save trên map thật từng làm đổi71diện tích nhà; đã sửa và thử lại trên bản
+No-op Save trên map thật từng làm đổi71 diện tích nhà; đã sửa và thử lại trên bản
 sao: không khác semantic. Test native bao phủ chọn sprite lớn, các vùng chồng lấn,
-copy/paste/di chuyển/undo và lưu/mở lại. Hộp Map Sync từng co về0vì lấy kích thước
-loader ẩn; đang kiểm lại bản sửa theo viewport cửa sổ.
+copy/paste/di chuyển/undo và lưu/mở lại. Hộp Map Sync từng co về0vì lấy kích thước loader ẩn; đã sửa theo viewport
+và kiểm lại trên đúng gói portable f5ccd98:Save→Backup→Analyze hoàn tất.
 
 Preflight đọc toàn bộ map, kiểm UID/teleport/Spawn/định nghĩa XML và liên kết runtime.
-254điểm hiện không đổi, nhưng9nguồn fingerprint cần reconcile. Bộ browser đầy đủ đã PASS headless trên world pack mới (không phải thiết bị thật).
+254 điểm hiện không đổi, nhưng9 nguồn fingerprint cần reconcile. Bộ browser đầy đủ đã PASS headless trên world pack mới (không phải thiết bị thật).
 Bản runtime thử với world pack mới vẫn FAIL chốt heal-repair, dù build thành công; assertion được
 giữ nguyên. Không dùng candidate đó để thay game/public. Còn thiếu bulk editing,
 khóa terrain toàn cục, palette nhóm/yêu thích, đầy đủ collision/quest reachability,
@@ -78,3 +78,10 @@ runtime radius/respawn, đối chiếu overlay và migration vị trí save cũ.
 Phân biệt rõ test native, test GUI thực tế và fixture browser; chưa có xác nhận
 thiết bị thật cho một world import mới. Không merge main, tăng version, tạo tag
 hoặc deploy public trong quy trình này.
+
+## Bản thử đã cấu hình trên máy này
+
+Mở shortcut `E:/BBTK-Edition-Sync/BBTK Editor - Mo ban sao.lnk`.
+Shortcut dùng profile riêng và chỉ mở `Verified-GUI-World/poke.otbm`, không mở map gốc.
+Gói nguồn tương ứng nằm trong thư mục release của artifact. Đây vẫn là bản thử
+editor/Analyze; không phải công cụ Sync/Build hoàn chỉnh.
