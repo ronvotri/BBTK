@@ -159,7 +159,11 @@ const reviewed=Object.freeze({
  psywave:{sha256:'b6cf7445da8e41437971fc081cdcc7aee320edf6df2d8e7a83c1bf8146a19b93',condition:'awake',dispatch:'direct',innerChance:40,helper:'psychic'},
  superpower:{sha256:'6b8eea8b60acdf7b8588c864af9ac9b9d5ac19f9dbcbf3af52bcdecd5c209195',condition:'awake',dispatch:'direct',innerChance:40,helper:'fighting'},
  toxicspikes:{sha256:'48a18fd62325e0296e7fccfdc78c46507c9b2e8e3b3aa02e9baef1b3c841542b',condition:'awake',dispatch:'direct',innerChance:40,helper:'poison'},
- bite:{sha256:'0aaaa8b93a7c1cc1764efb403b9c6bf45b4804e989a3887bbbbe2d51380ff5a7',condition:'awake',dispatch:'direct',innerChance:50,helper:'dark'}
+ bite:{sha256:'0aaaa8b93a7c1cc1764efb403b9c6bf45b4804e989a3887bbbbe2d51380ff5a7',condition:'awake',dispatch:'direct',innerChance:50,helper:'dark'},
+ // Ninth batch: shared heal, damage/status and wake-hit dispatch.
+ softboiled:{sha256:'a79871a2e4406c3c020537d16d494bceb9a82b9033d6ee67eb36f228f32bf4f6',condition:'injured',dispatch:'heal',innerChance:40,helper:'normal'},
+ confusion:{sha256:'c0d68dc0aae99b3bd6078affef8a6a6ec476cc68b4d43be2e594dbceeb869418',condition:'awake',dispatch:'direct',innerChance:35,helper:'psychic'},
+ wakeupslap:{sha256:'f41261e75810a3a570a1286526b9f8e075d0e73898d0c0a6a3ec2e40981a77d7',condition:'awake',dispatch:'direct',innerChance:45,helper:'fighting',wakeSleep:true}
 });
 function helperEvidence(root){
  const dir=path.join(root,'assets/original-library'),m=JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'),'utf8')).sources,enc=fs.readFileSync(path.join(dir,m.file));assert.equal(sha(enc),m.sha256);

@@ -7,7 +7,7 @@
   if(!species||!move||!move.originalRule)return null;
   const rule=this.data.sourceOwnedPassives?.rules?.[species.dexBase||species.key]?.[norm(move.move)],spec=B.sourceSpec(move);
   if(!rule||!spec)return null;
-  const valid=rule.dispatch==='special'?spec.special==='sleepTalk':rule.dispatch==='timed'?!!(spec.timed||spec.sequence):rule.dispatch==='status'?!!(spec.sourceStatusSeconds&&!spec.timed&&!spec.sequence):rule.dispatch==='buff'?!!spec.supportBuffs:rule.dispatch==='heal'?!!spec.heal:rule.dispatch==='direct'?!!((spec.single||spec.area)&&!spec.special&&!spec.timed&&!spec.sequence&&!spec.statusOnly&&!spec.supportBuffs&&!spec.heal&&!spec.sleepStrike&&!spec.wakeSleep):false;
+  const valid=rule.dispatch==='special'?spec.special==='sleepTalk':rule.dispatch==='timed'?!!(spec.timed||spec.sequence):rule.dispatch==='status'?!!(spec.sourceStatusSeconds&&!spec.timed&&!spec.sequence):rule.dispatch==='buff'?!!spec.supportBuffs:rule.dispatch==='heal'?!!spec.heal:rule.dispatch==='direct'?!!((spec.single||spec.area)&&!spec.special&&!spec.timed&&!spec.sequence&&!spec.statusOnly&&!spec.supportBuffs&&!spec.heal&&!spec.sleepStrike&&(!spec.wakeSleep||rule.wakeSleep===true)):false;
   return valid?rule:null;
  };
  W.prototype.tickOwnedSourcePassives=function(){
@@ -45,7 +45,8 @@
     }else if(rule.dispatch==='direct'){
      this.beginActorAction(this.pet,reviewed,650,target);
      const prepared=this.takeSourceFocus(reviewed);
-     ok=this.performOwnedDirectDamage(spec.sourceElement?{...prepared,type:spec.sourceElement}:prepared,target);
+     const hit=this.prepareOwnedWakeHit(spec.sourceElement?{...prepared,type:spec.sourceElement}:prepared,target);
+     ok=this.performOwnedDirectDamage(hit.move,target,hit.wake);
     }else if(rule.dispatch==='status')ok=this.applySourceStatusArea(reviewed,target);
     else if(rule.dispatch==='buff')ok=this.applyReviewedOwnedBuff(reviewed,spec);
     else if(rule.dispatch==='heal')ok=this.sourceHeal(reviewed);
