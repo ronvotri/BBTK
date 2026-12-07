@@ -1,0 +1,804 @@
+{
+  "schema": 1,
+  "scope": "Approval-only research manifest. Native candidates are actual archived alternate palettes, not named Shiny identity evidence. Do not import into runtime. Fallback is source inspection only.",
+  "nativeSource": {
+    "commit": "9c2e4f638614d08f5ac8ea054a11297618a57fdb",
+    "run": 47780255481,
+    "artifact": 16041943974,
+    "datSha256": "5e8df5cde74410aa1d5b04a78399b1c39c8bbf7a776e5ad2c6ae9f06f6184d92",
+    "verifiedNamed": 58
+  },
+  "nativeCandidates": [
+    {
+      "key": "ivysaur",
+      "baseLook": 24,
+      "look": 798,
+      "frameComparisons": 12,
+      "exactSilhouettes": 0,
+      "pixelSha256": "98aa5f71bbec90accf2a050e668c834a65264676399cbf752e36ab9182ff1c96",
+      "state": "same-species-visual-lead-partial-shape",
+      "approved": false
+    },
+    {
+      "key": "caterpie",
+      "baseLook": 32,
+      "look": 920,
+      "frameComparisons": 12,
+      "exactSilhouettes": 12,
+      "pixelSha256": "b01ce09a8b414daad3d87acdac6c2e62c56fb041eb6af1ae54b8d058dc0c965d",
+      "state": "full-animation-exact-shape-alternate-palette",
+      "approved": false
+    },
+    {
+      "key": "metapod",
+      "baseLook": 31,
+      "look": 968,
+      "frameComparisons": 12,
+      "exactSilhouettes": 12,
+      "pixelSha256": "b8c17e13887beec1997abdb0dade86798c63a12a614888728d98481fba783189",
+      "state": "full-animation-exact-shape-alternate-palette",
+      "approved": false
+    },
+    {
+      "key": "weedle",
+      "baseLook": 21,
+      "look": 960,
+      "frameComparisons": 12,
+      "exactSilhouettes": 12,
+      "pixelSha256": "d8cec647f8ee1181706e34155157697ee59bfa297749b8cd1b80e1cd5815e141",
+      "state": "full-animation-exact-shape-alternate-palette",
+      "approved": false
+    },
+    {
+      "key": "kakuna",
+      "baseLook": 60,
+      "look": 959,
+      "frameComparisons": 12,
+      "exactSilhouettes": 12,
+      "pixelSha256": "f45359987af759422f398913060530746782ce7d31b80d752778ced609f43f0f",
+      "state": "full-animation-exact-shape-alternate-palette",
+      "approved": false
+    },
+    {
+      "key": "pidgey",
+      "baseLook": 30,
+      "look": 1041,
+      "frameComparisons": 20,
+      "exactSilhouettes": 20,
+      "pixelSha256": "ae78531309b1a4d9d0309455fe51f02f4adf216ee44289b93ff46d17aefe839a",
+      "state": "full-animation-exact-shape-alternate-palette",
+      "approved": false
+    },
+    {
+      "key": "pidgeotto",
+      "baseLook": 5,
+      "look": 1039,
+      "frameComparisons": 20,
+      "exactSilhouettes": 20,
+      "pixelSha256": "f06c396a8752f714fcaec09916c795b12c93e7f4d42ebffe00a148b4fa1f8fae",
+      "state": "full-animation-exact-shape-alternate-palette",
+      "approved": false
+    },
+    {
+      "key": "clefairy",
+      "baseLook": 73,
+      "look": 983,
+      "frameComparisons": 12,
+      "exactSilhouettes": 12,
+      "pixelSha256": "ec389bbcb5a8d653865c891e1d835a5a0487d283c50e52b23e1635f54572e029",
+      "state": "full-animation-exact-shape-alternate-palette",
+      "approved": false
+    },
+    {
+      "key": "clefable",
+      "baseLook": 68,
+      "look": 984,
+      "frameComparisons": 12,
+      "exactSilhouettes": 10,
+      "pixelSha256": "9fbc053a5ec6af448a07f8640bf1a044220fec2a25e1e6b1a8039760a1c4883d",
+      "state": "same-species-visual-lead-partial-shape",
+      "approved": false
+    },
+    {
+      "key": "jigglypuff",
+      "baseLook": 63,
+      "look": 981,
+      "frameComparisons": 12,
+      "exactSilhouettes": 12,
+      "pixelSha256": "e0f6e519cf654a179a34bcbe9295bb7b80bceeedbce7329640a0ec647232b5a1",
+      "state": "full-animation-exact-shape-alternate-palette",
+      "approved": false
+    },
+    {
+      "key": "wigglytuff",
+      "baseLook": 64,
+      "look": 982,
+      "frameComparisons": 12,
+      "exactSilhouettes": 12,
+      "pixelSha256": "b8b011d24dbcc02ff7da63b091f7667450ca51807bd923fd5c01b2dada8c5dd1",
+      "state": "full-animation-exact-shape-alternate-palette",
+      "approved": false
+    },
+    {
+      "key": "gloom",
+      "baseLook": 74,
+      "look": 1040,
+      "frameComparisons": 12,
+      "exactSilhouettes": 12,
+      "pixelSha256": "8ac47d69ed4223aa467603f30fced40617b3443da134dbcbafd8c24ad226cf59",
+      "state": "full-animation-exact-shape-alternate-palette",
+      "approved": false
+    },
+    {
+      "key": "mankey",
+      "baseLook": 106,
+      "look": 1059,
+      "frameComparisons": 12,
+      "exactSilhouettes": 12,
+      "pixelSha256": "c2992e5532a37679ff2387b45e88d96a4574e30dac016d211a7c43b46ad5ff93",
+      "state": "full-animation-exact-shape-alternate-palette",
+      "approved": false
+    },
+    {
+      "key": "primeape",
+      "baseLook": 103,
+      "look": 1060,
+      "frameComparisons": 12,
+      "exactSilhouettes": 12,
+      "pixelSha256": "6a98f28e3ad4c35e857542b824b63a321140689ca6c568d327317353bfbd1272",
+      "state": "full-animation-exact-shape-alternate-palette",
+      "approved": false
+    },
+    {
+      "key": "poliwag",
+      "baseLook": 111,
+      "look": 1061,
+      "frameComparisons": 12,
+      "exactSilhouettes": 12,
+      "pixelSha256": "51173fa769ed763ce7262a64826d2009367590ab3d1c9656b33ee7aba2d93496",
+      "state": "full-animation-exact-shape-alternate-palette",
+      "approved": false
+    },
+    {
+      "key": "poliwhirl",
+      "baseLook": 212,
+      "look": 1062,
+      "frameComparisons": 12,
+      "exactSilhouettes": 12,
+      "pixelSha256": "f3712387915e9ef11e9a1cdf85704739636fbc1e57b19d716cc34bb1bfd5a8f5",
+      "state": "full-animation-exact-shape-alternate-palette",
+      "approved": false
+    },
+    {
+      "key": "poliwrath",
+      "baseLook": 104,
+      "look": 1063,
+      "frameComparisons": 12,
+      "exactSilhouettes": 12,
+      "pixelSha256": "56704068ed176c646b61700d3f774f3e3c2517e6844f44dd4aa859258cad7319",
+      "state": "full-animation-exact-shape-alternate-palette",
+      "approved": false
+    },
+    {
+      "key": "machop",
+      "baseLook": 118,
+      "look": 1049,
+      "frameComparisons": 12,
+      "exactSilhouettes": 12,
+      "pixelSha256": "33c420d1b73dfef57a98aa06ae4fde65102b097b80181702810aae03bfe26e6e",
+      "state": "full-animation-exact-shape-alternate-palette",
+      "approved": false
+    },
+    {
+      "key": "machoke",
+      "baseLook": 113,
+      "look": 806,
+      "frameComparisons": 12,
+      "exactSilhouettes": 12,
+      "pixelSha256": "e267f6802e9b5b529be74525e43dc1f7ad5149959da9fc9f56c4332a13c55431",
+      "state": "full-animation-exact-shape-alternate-palette",
+      "approved": false
+    },
+    {
+      "key": "machamp",
+      "baseLook": 121,
+      "look": 805,
+      "frameComparisons": 12,
+      "exactSilhouettes": 12,
+      "pixelSha256": "f4d467b83ce6fa4782f3e8bf02338d70a3f7e796904e2cfe89879a9b096fb435",
+      "state": "full-animation-exact-shape-alternate-palette",
+      "approved": false
+    },
+    {
+      "key": "bellsprout",
+      "baseLook": 250,
+      "look": 1046,
+      "frameComparisons": 12,
+      "exactSilhouettes": 12,
+      "pixelSha256": "0faa0fd8a21eb318a133bd8419fa3575ee1d6c0ca832eff6017bacb42dd475c1",
+      "state": "full-animation-exact-shape-alternate-palette",
+      "approved": false
+    },
+    {
+      "key": "weepinbell",
+      "baseLook": 37,
+      "look": 1044,
+      "frameComparisons": 12,
+      "exactSilhouettes": 12,
+      "pixelSha256": "42b465ff96d61ba08e6e658d7fb8367c38529d48059d092d34fd76655481d52f",
+      "state": "full-animation-exact-shape-alternate-palette",
+      "approved": false
+    },
+    {
+      "key": "victreebel",
+      "baseLook": 240,
+      "look": 1045,
+      "frameComparisons": 12,
+      "exactSilhouettes": 12,
+      "pixelSha256": "fa32c0630261199d94a3943a2c4ac92f760127c88b11d00b3d96a86631942a8e",
+      "state": "full-animation-exact-shape-alternate-palette",
+      "approved": false
+    },
+    {
+      "key": "geodude",
+      "baseLook": 196,
+      "look": 1042,
+      "frameComparisons": 12,
+      "exactSilhouettes": 12,
+      "pixelSha256": "cd39a319ccd42c4ba166ade525eae3ee23b677db9b4b684184d531f4e67eea50",
+      "state": "full-animation-exact-shape-alternate-palette",
+      "approved": false
+    },
+    {
+      "key": "ponyta",
+      "baseLook": 16,
+      "look": 1047,
+      "frameComparisons": 20,
+      "exactSilhouettes": 16,
+      "pixelSha256": "7f855b587f711955a81c577518a3b50b1b870a63f32429594c4d6479b235da85",
+      "state": "same-species-visual-lead-partial-shape",
+      "approved": false
+    },
+    {
+      "key": "rapidash",
+      "baseLook": 220,
+      "look": 1048,
+      "frameComparisons": 20,
+      "exactSilhouettes": 20,
+      "pixelSha256": "874f7dace9f9218a433aa832215ad24a72ae933e756893494e249f6236e41a61",
+      "state": "full-animation-exact-shape-alternate-palette",
+      "approved": false
+    },
+    {
+      "key": "magneton",
+      "baseLook": 223,
+      "look": 1053,
+      "frameComparisons": 8,
+      "exactSilhouettes": 8,
+      "pixelSha256": "f8e0274b04f8f5c10e9180136aafc76871dcc5e3d0d5759bf4ac16e371bac64e",
+      "state": "full-animation-exact-shape-alternate-palette",
+      "approved": false
+    },
+    {
+      "key": "farfetch'd",
+      "baseLook": 57,
+      "look": 1026,
+      "frameComparisons": 12,
+      "exactSilhouettes": 3,
+      "pixelSha256": "38eeb187023e18c7ebb26fe6df81abbfdc6f71cf48f1ffa439526c187e648026",
+      "state": "same-species-visual-lead-partial-shape",
+      "approved": false
+    },
+    {
+      "key": "dodrio",
+      "baseLook": 120,
+      "look": 918,
+      "frameComparisons": 28,
+      "exactSilhouettes": 28,
+      "pixelSha256": "6202d33424f9097799e67781c5870b2836453b08f4ba2a427a2f55150f3950de",
+      "state": "full-animation-exact-shape-alternate-palette",
+      "approved": false
+    },
+    {
+      "key": "gastly",
+      "baseLook": 48,
+      "look": 1064,
+      "frameComparisons": 12,
+      "exactSilhouettes": 12,
+      "pixelSha256": "83a1979f370cd38e2f8c75e7b9f83366184d79c7c651fd0d8063f7d891f032f3",
+      "state": "full-animation-exact-shape-alternate-palette",
+      "approved": false
+    },
+    {
+      "key": "haunter",
+      "baseLook": 65,
+      "look": 1065,
+      "frameComparisons": 12,
+      "exactSilhouettes": 12,
+      "pixelSha256": "2e5d26bc224a6a8f7a17efa4940228d5d51d024f0c28a0b6c38b5d25099c0e24",
+      "state": "full-animation-exact-shape-alternate-palette",
+      "approved": false
+    },
+    {
+      "key": "onix",
+      "baseLook": 248,
+      "look": 1066,
+      "frameComparisons": 12,
+      "exactSilhouettes": 12,
+      "pixelSha256": "c79c8dbcd29a733d03c3e2506e63b2927cb5903128860adc8d816836bda50c6d",
+      "state": "full-animation-exact-shape-alternate-palette",
+      "approved": false
+    },
+    {
+      "key": "drowzee",
+      "baseLook": 94,
+      "look": 1067,
+      "frameComparisons": 12,
+      "exactSilhouettes": 11,
+      "pixelSha256": "360944d21de853d8d4846cf2645847c1ed0ee4b79ec8376b0e7d28fa5836788f",
+      "state": "same-species-visual-lead-partial-shape",
+      "approved": false
+    },
+    {
+      "key": "lickitung",
+      "baseLook": 11,
+      "look": 1057,
+      "frameComparisons": 12,
+      "exactSilhouettes": 12,
+      "pixelSha256": "598f4b3278e4bbe50da1a683ebbdb6c7e420d37b4440fe5bebbef143c0c43097",
+      "state": "full-animation-exact-shape-alternate-palette",
+      "approved": false
+    },
+    {
+      "key": "koffing",
+      "baseLook": 228,
+      "look": 1068,
+      "frameComparisons": 16,
+      "exactSilhouettes": 16,
+      "pixelSha256": "5c4837bb3413725f0a15df4da6f539616b4cd3ace7dc115d6f8511c19fbf1252",
+      "state": "full-animation-exact-shape-alternate-palette",
+      "approved": false
+    },
+    {
+      "key": "weezing",
+      "baseLook": 231,
+      "look": 1069,
+      "frameComparisons": 12,
+      "exactSilhouettes": 12,
+      "pixelSha256": "96e76cfdd5ffcff74e06b82cad70272d980117c1c5114382b0adfd06ac50d6d9",
+      "state": "full-animation-exact-shape-alternate-palette",
+      "approved": false
+    },
+    {
+      "key": "rhydon",
+      "baseLook": 200,
+      "look": 1043,
+      "frameComparisons": 12,
+      "exactSilhouettes": 12,
+      "pixelSha256": "df76cdfe9a4e56da6727886dfd17a487b141eaf7803487b652bf89ab84fe7fa8",
+      "state": "full-animation-exact-shape-alternate-palette",
+      "approved": false
+    },
+    {
+      "key": "chansey",
+      "baseLook": 4,
+      "look": 980,
+      "frameComparisons": 12,
+      "exactSilhouettes": 7,
+      "pixelSha256": "e08a83e5558a2effc15400bf0069d4f7b809b4935b89aac614c72d3fdc033054",
+      "state": "same-species-visual-lead-partial-shape",
+      "approved": false
+    },
+    {
+      "key": "kangaskhan",
+      "baseLook": 198,
+      "look": 1054,
+      "frameComparisons": 12,
+      "exactSilhouettes": 12,
+      "pixelSha256": "83b210ad1b26cc11de433954d46efaad656e70b6783f7f13cb645d67972b164f",
+      "state": "full-animation-exact-shape-alternate-palette",
+      "approved": false
+    },
+    {
+      "key": "goldeen",
+      "baseLook": 274,
+      "look": 1070,
+      "frameComparisons": 16,
+      "exactSilhouettes": 16,
+      "pixelSha256": "3fc6cee1a5989f15f9bf76a056f88868bd75ac05d5a381b48857025506d7cfc6",
+      "state": "full-animation-exact-shape-alternate-palette",
+      "approved": false
+    },
+    {
+      "key": "seaking",
+      "baseLook": 272,
+      "look": 1050,
+      "frameComparisons": 16,
+      "exactSilhouettes": 16,
+      "pixelSha256": "ec8c14b2161b255fb40eeb0ed74917f7974e9a0532cbae2aaaa548730880bf57",
+      "state": "full-animation-exact-shape-alternate-palette",
+      "approved": false
+    },
+    {
+      "key": "mr.mime",
+      "baseLook": 246,
+      "look": 1071,
+      "frameComparisons": 12,
+      "exactSilhouettes": 12,
+      "pixelSha256": "ae86508f7f89e6ba5eb5921d2358c4b632424152f035ef928451b4a274ab6cf5",
+      "state": "full-animation-exact-shape-alternate-palette",
+      "approved": false
+    },
+    {
+      "key": "porygon",
+      "baseLook": 97,
+      "look": 1072,
+      "frameComparisons": 12,
+      "exactSilhouettes": 12,
+      "pixelSha256": "4c5fbaa71cc4fe86dc2e2365817b89f8672012defa8ed55bbce15cd1c93bfa4b",
+      "state": "full-animation-exact-shape-alternate-palette",
+      "approved": false
+    },
+    {
+      "key": "aerodactyl",
+      "baseLook": 10,
+      "look": 972,
+      "frameComparisons": 16,
+      "exactSilhouettes": 13,
+      "pixelSha256": "00af92c32486709f606c58de5f39e43b76cf290e2011b901ca3455912824bad2",
+      "state": "same-species-visual-lead-partial-shape",
+      "approved": false
+    }
+  ],
+  "fallbackSource": {
+    "repo": "PMDCollab/SpriteCollab",
+    "commit": "4492902b5df3232a4be51b1f1bfef91a422e2361",
+    "license": "CC BY-NC 4.0; retain individual contributor credits; does not grant Pokemon IP rights",
+    "scope": "default base form Shiny; inspect only"
+  },
+  "fallbackQueue": [
+    {
+      "id": 1,
+      "key": "bulbasaur",
+      "reason": "no convincing alternate in reviewed native candidates",
+      "nativeNotes": null,
+      "approved": false
+    },
+    {
+      "id": 4,
+      "key": "charmander",
+      "reason": "no convincing alternate in reviewed native candidates",
+      "nativeNotes": null,
+      "approved": false
+    },
+    {
+      "id": 5,
+      "key": "charmeleon",
+      "reason": "no convincing alternate in reviewed native candidates",
+      "nativeNotes": null,
+      "approved": false
+    },
+    {
+      "id": 6,
+      "key": "charizard",
+      "reason": "native ambiguous or known special form",
+      "nativeNotes": null,
+      "approved": false
+    },
+    {
+      "id": 7,
+      "key": "squirtle",
+      "reason": "no convincing alternate in reviewed native candidates",
+      "nativeNotes": null,
+      "approved": false
+    },
+    {
+      "id": 8,
+      "key": "wartortle",
+      "reason": "no convincing alternate in reviewed native candidates",
+      "nativeNotes": null,
+      "approved": false
+    },
+    {
+      "id": 21,
+      "key": "spearow",
+      "reason": "no convincing alternate in reviewed native candidates",
+      "nativeNotes": null,
+      "approved": false
+    },
+    {
+      "id": 23,
+      "key": "ekans",
+      "reason": "no convincing alternate in reviewed native candidates",
+      "nativeNotes": null,
+      "approved": false
+    },
+    {
+      "id": 24,
+      "key": "arbok",
+      "reason": "no convincing alternate in reviewed native candidates",
+      "nativeNotes": null,
+      "approved": false
+    },
+    {
+      "id": 25,
+      "key": "pikachu",
+      "reason": "native ambiguous or known special form",
+      "nativeNotes": null,
+      "approved": false
+    },
+    {
+      "id": 29,
+      "key": "nidoranfe",
+      "reason": "no convincing alternate in reviewed native candidates",
+      "nativeNotes": null,
+      "approved": false
+    },
+    {
+      "id": 30,
+      "key": "nidorina",
+      "reason": "no convincing alternate in reviewed native candidates",
+      "nativeNotes": null,
+      "approved": false
+    },
+    {
+      "id": 31,
+      "key": "nidoqueen",
+      "reason": "no convincing alternate in reviewed native candidates",
+      "nativeNotes": null,
+      "approved": false
+    },
+    {
+      "id": 32,
+      "key": "nidoranma",
+      "reason": "no convincing alternate in reviewed native candidates",
+      "nativeNotes": null,
+      "approved": false
+    },
+    {
+      "id": 33,
+      "key": "nidorino",
+      "reason": "no convincing alternate in reviewed native candidates",
+      "nativeNotes": null,
+      "approved": false
+    },
+    {
+      "id": 37,
+      "key": "vulpix",
+      "reason": "no convincing alternate in reviewed native candidates",
+      "nativeNotes": null,
+      "approved": false
+    },
+    {
+      "id": 38,
+      "key": "ninetales",
+      "reason": "native ambiguous or known special form",
+      "nativeNotes": null,
+      "approved": false
+    },
+    {
+      "id": 50,
+      "key": "diglett",
+      "reason": "no convincing alternate in reviewed native candidates",
+      "nativeNotes": null,
+      "approved": false
+    },
+    {
+      "id": 51,
+      "key": "dugtrio",
+      "reason": "no convincing alternate in reviewed native candidates",
+      "nativeNotes": null,
+      "approved": false
+    },
+    {
+      "id": 52,
+      "key": "meowth",
+      "reason": "no convincing alternate in reviewed native candidates",
+      "nativeNotes": null,
+      "approved": false
+    },
+    {
+      "id": 53,
+      "key": "persian",
+      "reason": "no convincing alternate in reviewed native candidates",
+      "nativeNotes": null,
+      "approved": false
+    },
+    {
+      "id": 54,
+      "key": "psyduck",
+      "reason": "no convincing alternate in reviewed native candidates",
+      "nativeNotes": null,
+      "approved": false
+    },
+    {
+      "id": 55,
+      "key": "golduck",
+      "reason": "no convincing alternate in reviewed native candidates",
+      "nativeNotes": null,
+      "approved": false
+    },
+    {
+      "id": 63,
+      "key": "abra",
+      "reason": "native ambiguous or known special form",
+      "nativeNotes": null,
+      "approved": false
+    },
+    {
+      "id": 64,
+      "key": "kadabra",
+      "reason": "no convincing alternate in reviewed native candidates",
+      "nativeNotes": null,
+      "approved": false
+    },
+    {
+      "id": 75,
+      "key": "graveler",
+      "reason": "no convincing alternate in reviewed native candidates",
+      "nativeNotes": null,
+      "approved": false
+    },
+    {
+      "id": 79,
+      "key": "slowpoke",
+      "reason": "no convincing alternate in reviewed native candidates",
+      "nativeNotes": null,
+      "approved": false
+    },
+    {
+      "id": 80,
+      "key": "slowbro",
+      "reason": "no convincing alternate in reviewed native candidates",
+      "nativeNotes": null,
+      "approved": false
+    },
+    {
+      "id": 81,
+      "key": "magnemite",
+      "reason": "no convincing alternate in reviewed native candidates",
+      "nativeNotes": null,
+      "approved": false
+    },
+    {
+      "id": 84,
+      "key": "doduo",
+      "reason": "no convincing alternate in reviewed native candidates",
+      "nativeNotes": "Look 135 has rider; excluded.",
+      "approved": false
+    },
+    {
+      "id": 86,
+      "key": "seel",
+      "reason": "native ambiguous or known special form",
+      "nativeNotes": null,
+      "approved": false
+    },
+    {
+      "id": 87,
+      "key": "dewgong",
+      "reason": "no convincing alternate in reviewed native candidates",
+      "nativeNotes": null,
+      "approved": false
+    },
+    {
+      "id": 90,
+      "key": "shellder",
+      "reason": "no convincing alternate in reviewed native candidates",
+      "nativeNotes": null,
+      "approved": false
+    },
+    {
+      "id": 106,
+      "key": "hitmonlee",
+      "reason": "no convincing alternate in reviewed native candidates",
+      "nativeNotes": null,
+      "approved": false
+    },
+    {
+      "id": 107,
+      "key": "hitmonchan",
+      "reason": "native ambiguous or known special form",
+      "nativeNotes": null,
+      "approved": false
+    },
+    {
+      "id": 111,
+      "key": "rhyhorn",
+      "reason": "no convincing alternate in reviewed native candidates",
+      "nativeNotes": null,
+      "approved": false
+    },
+    {
+      "id": 128,
+      "key": "tauros",
+      "reason": "no convincing alternate in reviewed native candidates",
+      "nativeNotes": null,
+      "approved": false
+    },
+    {
+      "id": 132,
+      "key": "ditto",
+      "reason": "no convincing alternate in reviewed native candidates",
+      "nativeNotes": null,
+      "approved": false
+    },
+    {
+      "id": 133,
+      "key": "eevee",
+      "reason": "no convincing alternate in reviewed native candidates",
+      "nativeNotes": null,
+      "approved": false
+    },
+    {
+      "id": 138,
+      "key": "omanyte",
+      "reason": "no convincing alternate in reviewed native candidates",
+      "nativeNotes": null,
+      "approved": false
+    },
+    {
+      "id": 139,
+      "key": "omastar",
+      "reason": "no convincing alternate in reviewed native candidates",
+      "nativeNotes": null,
+      "approved": false
+    },
+    {
+      "id": 140,
+      "key": "kabuto",
+      "reason": "no convincing alternate in reviewed native candidates",
+      "nativeNotes": null,
+      "approved": false
+    },
+    {
+      "id": 141,
+      "key": "kabutops",
+      "reason": "no convincing alternate in reviewed native candidates",
+      "nativeNotes": null,
+      "approved": false
+    },
+    {
+      "id": 143,
+      "key": "snorlax",
+      "reason": "no convincing alternate in reviewed native candidates",
+      "nativeNotes": "Look 923 has floral decoration; excluded as ordinary Shiny.",
+      "approved": false
+    },
+    {
+      "id": 144,
+      "key": "articuno",
+      "reason": "native ambiguous or known special form",
+      "nativeNotes": null,
+      "approved": false
+    },
+    {
+      "id": 145,
+      "key": "zapdos",
+      "reason": "native ambiguous or known special form",
+      "nativeNotes": null,
+      "approved": false
+    },
+    {
+      "id": 146,
+      "key": "moltres",
+      "reason": "native ambiguous or known special form",
+      "nativeNotes": null,
+      "approved": false
+    },
+    {
+      "id": 150,
+      "key": "mewtwo",
+      "reason": "no convincing alternate in reviewed native candidates",
+      "nativeNotes": "Look 947 visibly armored; excluded as ordinary Shiny.",
+      "approved": false
+    },
+    {
+      "id": 151,
+      "key": "mew",
+      "reason": "no convincing alternate in reviewed native candidates",
+      "nativeNotes": null,
+      "approved": false
+    }
+  ]
+}
