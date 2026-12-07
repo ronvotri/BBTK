@@ -78,7 +78,7 @@ let renderedWildHits=[],renderedWildActors=new Set(),renderedWildWorld=null;
 function rememberWildHit(actor,species,id,x,y,nameY,label){
  if(!id.startsWith('wild:')||actor.z!==world.player.z)return;
  const g=creatureSizeGeometry(actor,species,id);
- const rotated=actor.fainted&&!g?.look,w=Math.max(24,rotated?(g?.height||32):(g?.width||32)),h=Math.max(24,rotated?(g?.width||32):(g?.height||32));
+ const rotated=actor.fainted&&!g?.look&&!g?.fallback,w=Math.max(24,rotated?(g?.height||32):(g?.width||32)),h=Math.max(24,rotated?(g?.width||32):(g?.height||32));
  const bottom=rotated?y+22+h/2:y+32,cx=x+16;
  ctx.font='9px "Segoe UI"';const nameWidth=Math.max(32,Math.min(120,ctx.measureText(actor.fainted?'Đã xỉu':label).width+14));
  const body={left:cx-w/2,right:cx+w/2,top:bottom-h,bottom},name={left:cx-nameWidth/2,right:cx+nameWidth/2,top:nameY-9,bottom:nameY+6};
@@ -102,7 +102,7 @@ function drawCreature(position,species,label,hp,color,selected=false,id='player'
   ctx.save();applyCreatureSize(position,species,id,x,y);
   const animations=species&&D.pkmsvvSprites?.[species.id];
   const nativeLook=world.sourceVisualOutfit?.(position)||species?.sourceLook||(id==='player'?world.trainerOutfit?.():null);
-  if(nativeLook&&drawNativeCreature(nativeLook,x,y,position,smooth.moving)){}else if(animations){
+  if(nativeLook&&drawNativeCreature(nativeLook,x,y,position,smooth.moving)){}else if(species?.shinyFallbackKey){drawShinyFallbackCreature(species,x,y,position,smooth.moving);}else if(animations){
     let visual=BBTKMotion.actorAnimation(position,smooth.moving,world.clock);
     if(!animations[visual.name])visual={name:'Idle',age:world.clock,loop:true};
     let meta=animations[visual.name],im=pmdImage(species.id,visual.name);
@@ -199,7 +199,7 @@ function makeSkills(){
   const species=world.form(),member=world.team[world.active];$('skills').innerHTML='';
   const moves=world.activeMoves();
   // Warm only the current companion and its unlocked active effects.
-  for(const name of ['Idle','Walk','Attack','Shoot','Hurt'])pmdImage(species.id,name);
+  if(species.shinyFallbackKey){for(const name of ['Idle','Walk','Attack','Hurt'])shinyFallbackImage(species,name);}else for(const name of ['Idle','Walk','Attack','Shoot','Hurt'])pmdImage(species.id,name);
   if(species.sourceLook)nativeImage('outfits',species.sourceLook);
   for(const move of moves)if(member.level>=move.lvl)for(const fx of world.moveEffectIds?.(move)||[])warmMagicEffect(fx);
   for(const fx of new Set(world.team.map(m=>world.ballVisualId?.(m)).filter(id=>id!==undefined)))warmMagicEffect(fx);
@@ -394,7 +394,7 @@ for(const [key,meta]of Object.entries(D.catchEffects||{}))sheetPromises.push(new
 for(const [key,meta]of Object.entries(D.images))if(meta.src)sheetPromises.push(new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{spriteImages['art:'+key]=im;resolve();};im.onerror=reject;im.src=meta.src;}));
 for(const npc of D.npcs||[])sheetPromises.push(new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{spriteImages['npc:'+npc.id]=im;resolve();};im.onerror=reject;im.src=npc.src;}));
 if(D.trainerSheet)sheetPromises.push(new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{trainerImage=im;resolve();};im.onerror=reject;im.src=D.trainerSheet.src;}));
-for(const [dex,animations] of Object.entries(D.pkmsvvSprites||{}))if(world.team.some(member=>world.catalog[member.key].id===Number(dex)))for(const [name,meta]of Object.entries(animations))sheetPromises.push(new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{const key=dex+':'+name;spriteImages[key]=im;pmdUsage.set(key,performance.now());resolve();};im.onerror=reject;im.src=meta.src;}));
+for(const [dex,animations] of Object.entries(D.pkmsvvSprites||{}))if(world.team.some(member=>world.catalog[member.key].id===Number(dex)&&!world.catalog[member.key].shinyFallbackKey))for(const [name,meta]of Object.entries(animations))sheetPromises.push(new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{const key=dex+':'+name;spriteImages[key]=im;pmdUsage.set(key,performance.now());resolve();};im.onerror=reject;im.src=meta.src;}));
 Promise.all([Promise.all(sheetPromises),Promise.all(D.atlases.map(src=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=src;})))]).then(([,images])=>{
   atlases=images;for(const [key,label]of Object.entries(TYPE)){const o=document.createElement('option');o.value=key;o.textContent=label;$('dexType').append(o);}
   resize();renderUI();draw();$('loading').remove();document.body.dataset.ready='true';initializeDepot();initializeBagEquipment();initializeCharacters();

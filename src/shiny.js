@@ -16,15 +16,18 @@
    const key='shiny '+base.key,existing=forms.find(s=>shinyName(s.key)&&s.dexBase===base.key&&norm(s.name)===norm('Shiny '+base.name)&&validLook(s.sourceLook));
    const verified=content.shinyLookEvidence?.schema===1&&base.id<=151;
    const named=verified?content.shinyLookEvidence.byBase[base.key]:null,alternate=verified&&content.shinyAlternateEvidence?.schema===1?content.shinyAlternateEvidence.byBase[base.key]:null;
+   const fallback=verified&&!named&&!alternate&&content.shinyFallback?.schema===1?content.shinyFallback.byBase[base.key]:null;
+   const hasFallback=!!(fallback?.id===base.id&&fallback.portrait&&['Idle','Walk','Attack','Hurt'].every(k=>fallback.animations?.[k]?.src));
    const look=verified?(named||alternate):(existing?.sourceLook||names.get(norm(key))||names.get(norm('Shiny '+base.name)));
-   if(!look||!validLook(look)){missing.push({id:base.id,key:base.key,name:base.name});continue;}
+   if(!(look&&validLook(look))&&!hasFallback){missing.push({id:base.id,key:base.key,name:base.name});continue;}
    let form=existing||forms.find(s=>s.key===key);
    if(!form){form={...base,key,name:'Shiny '+base.name,dexBase:base.key,moves:base.moves.map(m=>({...m}))};forms.push(form);}
-   const artSource=alternate?'archive-alternate':named?'archive-named':'legacy-named';
-   Object.assign(form,{shiny:true,sourceLook:look,dexBase:base.key,shinyArtSource:artSource});
-   byBase[base.key]=form.key;covered.push({id:base.id,key:base.key,shiny:form.key,look,artSource});
+   const artSource=hasFallback?'spritecollab':alternate?'archive-alternate':named?'archive-named':'legacy-named';
+   Object.assign(form,{shiny:true,sourceLook:hasFallback?null:look,dexBase:base.key,shinyArtSource:artSource});
+   if(hasFallback)form.shinyFallbackKey=base.key;else delete form.shinyFallbackKey;
+   byBase[base.key]=form.key;covered.push({id:base.id,key:base.key,shiny:form.key,look:hasFallback?null:look,artSource});
   }
-  data.shinyRules={chance:CHANCE,min:MIN,max:MAX,byBase,covered,missing,complete:missing.length===0};
+  data.shinyRules={chance:CHANCE,min:MIN,max:MAX,byBase,covered,missing,complete:missing.length===0,kantoComplete:!missing.some(s=>s.id<=151)};
   return data.shinyRules;
  }
  function isMember(world,m){return !!(m&&(world.catalog[m.key]?.shiny===true||world.catalog[m.key]&&shinyName(m.key)));}
