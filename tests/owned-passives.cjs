@@ -34,7 +34,7 @@ assert(!skyWorld.tickOwnedSourcePassives(),'passive does not interrupt a live ti
 const coverage=[];
 for(const s of Object.values(skyWorld.catalog)){
  if(s.dexBase!==s.key)continue;
- for(const m of BBTKCombat.profile(s).passive){const rule=skyWorld.ownedSourcePassiveRule(s,m);if(rule)coverage.push({species:s.key,move:m.move,dispatch:rule.dispatch,chance:rule.chance,interval:rule.interval,innerChance:rule.innerChance});}
+ for(const m of BBTKCombat.profile(s).passive){const rule=skyWorld.ownedSourcePassiveRule(s,m);if(rule)coverage.push({species:s.key,move:m.move,dispatch:rule.dispatch,chance:rule.chance,interval:rule.interval,innerChance:rule.innerChance,formerReserve:!!m.formerReserve});}
 }
 const helper=coverage.find(c=>c.dispatch==='buff'||c.dispatch==='heal');
 if(helper){
@@ -49,15 +49,19 @@ assert(coverage.some(c=>c.move==='Sky Storm'));assert(coverage.some(c=>c.move===
 fs.writeFileSync(path.join(root,'test-results/owned-passive-slot-coverage.json'),JSON.stringify(coverage,null,2));
 console.log('OWNED_PASSIVE_SLOTS '+JSON.stringify({slots:coverage.length,species:new Set(coverage.map(c=>c.species)).size,names:[...new Set(coverage.map(c=>c.move))],testedHelper:helper||null}));
 
-// Audit actual six/four profiles, not merely script names in the archive.
-const auditSlots=[];
+// Audit the complete six-active/unlimited-passive profile and a separate
+// evidence-only queue for moving current self-buffs out of active slots.
+const auditSlots=[],selfBuffReview=[];let activeSlots=0,learnsetSlots=0;
 for(const s of Object.values(skyWorld.catalog)){
  if(s.dexBase!==s.key)continue;
  const profile=BBTKCombat.profile(s),activeIndexes=new Set(profile.active.map(m=>m.index));
+ assert.equal(profile.reserve.length,0);if((s.dexBase||s.key)!=='ditto')assert.equal(profile.active.length+profile.passive.length,s.moves.length);
+ activeSlots+=profile.active.length;learnsetSlots+=profile.active.length+profile.passive.length;
+ for(const m of [...profile.active,...profile.passive]){const spec=BBTKBalance.sourceSpec(m);if(!spec?.supportBuffs)continue;const rule=skyWorld.ownedSourcePassiveRule(s,m);selfBuffReview.push({species:s.key,move:m.move,index:m.index,placement:activeIndexes.has(m.index)?'active':'passive',scope:spec.supportAreaEffect!==undefined?'area-support':'self-buff',effects:Object.keys(spec.supportBuffs),sourceTriggerReady:rule?.dispatch==='buff',sourceRegistered:packed.audit.registered.some(r=>r.species===s.key&&BBTKCombat.norm(r.move)===BBTKCombat.norm(m.move))});}
  for(const m of profile.passive){
   assert(!activeIndexes.has(m.index),'active/passive disjoint');
   const name=BBTKCombat.norm(m.move),rule=skyWorld.ownedSourcePassiveRule(s,m),registered=packed.audit.registered.filter(x=>x.species===s.key&&BBTKCombat.norm(x.move)===name);
-  auditSlots.push({species:s.key,move:m.move,index:m.index,state:rule?'enabled':registered.length?'registered-trigger-pending':packed.audit.scriptCandidates[name]?.length?'no-matching-registered-trigger':'no-reviewed-trigger',registered:registered.map(x=>({chance:x.chance,interval:x.interval,source:x.source}))});
+  auditSlots.push({species:s.key,move:m.move,index:m.index,formerReserve:!!m.formerReserve,state:rule?'enabled':registered.length?'registered-trigger-pending':packed.audit.scriptCandidates[name]?.length?'no-matching-registered-trigger':'no-reviewed-trigger',registered:registered.map(x=>({chance:x.chance,interval:x.interval,source:x.source}))});
  }
 }
 fs.writeFileSync(path.join(root,'test-results/owned-passive-all-slots.json'),JSON.stringify(auditSlots,null,2));
@@ -123,22 +127,24 @@ assert(coverage.length>43,'previous verified 43 eligible slots must expand');
 console.log('OWNED_PASSIVE_BATCH4 '+JSON.stringify({reviewed:fourthBatchNames.size,eligible:coverage.filter(x=>fourthBatchNames.has(BBTKCombat.norm(x.move))).length,exercised:exercised.filter(x=>fourthBatchNames.has(BBTKCombat.norm(x.move)))}));
 const fifthEligible=coverage.filter(x=>fifthBatchNames.has(BBTKCombat.norm(x.move)));
 assert(fifthEligible.length>0&&exercised.some(x=>fifthBatchNames.has(BBTKCombat.norm(x.move))),'fifth batch must exercise real eligible passive slots');
-console.log('OWNED_PASSIVE_BATCH5 '+JSON.stringify({reviewed:fifthBatchNames.size,eligible:fifthEligible.length,priorSlots:coverage.length-fifthEligible.length,exercised:exercised.filter(x=>fifthBatchNames.has(BBTKCombat.norm(x.move)))}));
+console.log('OWNED_PASSIVE_BATCH5 '+JSON.stringify({reviewed:fifthBatchNames.size,eligible:fifthEligible.length,otherCurrentlyEnabled:coverage.length-fifthEligible.length,exercised:exercised.filter(x=>fifthBatchNames.has(BBTKCombat.norm(x.move)))}));
 const sixthEligible=coverage.filter(x=>sixthBatchNames.has(BBTKCombat.norm(x.move)));
 assert(sixthEligible.length>0&&exercised.some(x=>x.dispatch==='direct'),'sixth batch must exercise real eligible direct damage slots');
-console.log('OWNED_PASSIVE_BATCH6 '+JSON.stringify({reviewed:sixthBatchNames.size,eligible:sixthEligible.length,priorSlots:coverage.length-sixthEligible.length,exercised:exercised.filter(x=>sixthBatchNames.has(BBTKCombat.norm(x.move)))}));
+console.log('OWNED_PASSIVE_BATCH6 '+JSON.stringify({reviewed:sixthBatchNames.size,eligible:sixthEligible.length,otherCurrentlyEnabled:coverage.length-sixthEligible.length,exercised:exercised.filter(x=>sixthBatchNames.has(BBTKCombat.norm(x.move)))}));
 const seventhEligible=coverage.filter(x=>seventhBatchNames.has(BBTKCombat.norm(x.move)));
 assert(seventhEligible.length>0&&exercised.some(x=>seventhBatchNames.has(BBTKCombat.norm(x.move))),'seventh batch must exercise real eligible slots');
-console.log('OWNED_PASSIVE_BATCH7 '+JSON.stringify({reviewed:seventhBatchNames.size,eligible:seventhEligible.length,priorSlots:coverage.length-seventhEligible.length,exercised:exercised.filter(x=>seventhBatchNames.has(BBTKCombat.norm(x.move)))}));
+console.log('OWNED_PASSIVE_BATCH7 '+JSON.stringify({reviewed:seventhBatchNames.size,eligible:seventhEligible.length,otherCurrentlyEnabled:coverage.length-seventhEligible.length,exercised:exercised.filter(x=>seventhBatchNames.has(BBTKCombat.norm(x.move)))}));
 const eighthEligible=coverage.filter(x=>eighthBatchNames.has(BBTKCombat.norm(x.move)));
 assert(eighthEligible.length>0&&exercised.some(x=>BBTKCombat.norm(x.move)==='stunspore'),'eighth batch must cover real Stun Spore slots');
 assert(coverage.length>232,'previous verified 232 eligible slots must expand');
-console.log('OWNED_PASSIVE_BATCH8 '+JSON.stringify({reviewed:eighthBatchNames.size,eligible:eighthEligible.length,priorSlots:coverage.length-eighthEligible.length,exercised:exercised.filter(x=>eighthBatchNames.has(BBTKCombat.norm(x.move)))}));
+console.log('OWNED_PASSIVE_BATCH8 '+JSON.stringify({reviewed:eighthBatchNames.size,eligible:eighthEligible.length,otherCurrentlyEnabled:coverage.length-eighthEligible.length,exercised:exercised.filter(x=>eighthBatchNames.has(BBTKCombat.norm(x.move)))}));
 const ninthEligible=coverage.filter(x=>ninthBatchNames.has(BBTKCombat.norm(x.move)));
-assert.equal(ninthEligible.length,4,'two Softboiled, one Confusion, one Wake-Up Slap');
+assert.equal(ninthEligible.filter(c=>!c.formerReserve).length,4,'preserve the four legacy ninth-batch slots');
 assert.equal(exercised.filter(x=>ninthBatchNames.has(BBTKCombat.norm(x.move))).length,3,'exercise every ninth batch move');
-assert.equal(coverage.length,315,'verified 311 slots plus four candidate slots');
+assert.equal(coverage.filter(c=>!c.formerReserve).length,315,'preserve all previously verified passive slots');assert.equal(auditSlots.filter(c=>!c.formerReserve).length,345,'preserve original 345 passive slots');assert(auditSlots.some(c=>c.formerReserve),'former reserve now visible');
 console.log('OWNED_PASSIVE_BATCH9 '+JSON.stringify({reviewed:ninthBatchNames.size,eligible:ninthEligible.length,priorSlots:311,exercised:exercised.filter(x=>ninthBatchNames.has(BBTKCombat.norm(x.move)))}));
 const pendingByName={};for(const slot of auditSlots.filter(x=>x.state!=='enabled')){const n=slot.move,e=pendingByName[n]||(pendingByName[n]={move:n,slots:0,registered:0,states:{}});e.slots++;if(slot.registered.length)e.registered++;e.states[slot.state]=(e.states[slot.state]||0)+1;}
 console.log('OWNED_PASSIVE_PENDING_RANK '+JSON.stringify(Object.values(pendingByName).sort((a,b)=>b.registered-a.registered||b.slots-a.slots||a.move.localeCompare(b.move))));
 console.log('OWNED_PASSIVE_ALL_SLOTS '+JSON.stringify({total:auditSlots.length,enabled:auditSlots.filter(x=>x.state==='enabled').length,pending:auditSlots.filter(x=>x.state!=='enabled').length,pendingNames:[...new Set(auditSlots.filter(x=>x.state!=='enabled').map(x=>x.move))],exercised}));
+fs.writeFileSync(path.join(root,'test-results/owned-self-buff-review.json'),JSON.stringify(selfBuffReview,null,2));
+const selfActive=selfBuffReview.filter(x=>x.placement==='active'&&x.scope==='self-buff'),selfReady=selfActive.filter(x=>x.sourceTriggerReady),former=auditSlots.filter(x=>x.formerReserve);console.log('FULL_LEARNSET_AUDIT '+JSON.stringify({learnsetSlots,activeSlots,passiveSlots:auditSlots.length,previousPassiveSlots:345,previousEnabled:315,formerReserve:former.length,formerReserveEnabled:former.filter(x=>x.state==='enabled').length,formerReservePending:former.filter(x=>x.state!=='enabled').length,totalEnabled:coverage.length,selfBuffActiveSlots:selfActive.length,selfBuffReadySlots:selfReady.length,selfBuffReadyNames:[...new Set(selfReady.map(x=>x.move))],selfBuffPendingNames:[...new Set(selfActive.filter(x=>!x.sourceTriggerReady).map(x=>x.move))],areaSupportActiveSlots:selfBuffReview.filter(x=>x.placement==='active'&&x.scope==='area-support').length}));

@@ -1,7 +1,8 @@
-/* Six active skills and bounded passive bonuses. No additional passive attacks. */
+/* Six active slots; every remaining original learnset move is retained as passive.
+ * Source-reviewed passive dispatch is separate from legacy bounded bonuses. */
 (function(root){
  'use strict';
- const ACTIVE=root.BBTKCore.ACTIVE_SLOTS,TOTAL=root.BBTKCore.MAX_MOVES;
+ const ACTIVE=root.BBTKCore.ACTIVE_SLOTS,LEGACY_PASSIVE_SLOTS=root.BBTKCore.MAX_MOVES-ACTIVE;
  const W=root.BBTKCore.World, norm=s=>s.toLowerCase().replace(/[^a-z]/g,''),cap=(n,a,b)=>Math.max(a,Math.min(b,n));
  const support=/^(acidarmor|calmmind|emergencycall|focus|followme|greatlove|healarea|invisible|irondefenses|magiccoat|protection|raindance|roost|sleeptalk|substitute|sunnyday|watersport|agility|harden|withdraw|defensecurl|barrier|reflect|lightscreen|protect|recover|rest|softboiled|synthesis|growth|swordsdance|focusenergy|meditate|amnesia|doubleteam|minimize|mist|haze|splash|teleport)$/;
  const control=/^(thunderwave|poisonpowder|sleeppowder|stunspore|hypnosis|sing|supersonic|disable|glare|leer|growl|screech|smokescreen|stringshot|bind|charm|confuseray|leechseed|lovelykiss|meanlook|poisongas|roar|sandattack|taunt|toxic|toxicspikes|whirlwind|wrap)$/;
@@ -33,10 +34,14 @@
   // Visual ordering does not change the original cooldown/save indexes.
   const ordered=selected.filter(m=>m!==rest),active=[...ordered.filter(m=>!isAreaMove(m)),...ordered.filter(isAreaMove),...(rest?[rest]:[])].slice(0,ACTIVE),indexes=new Set(active.map(m=>m.index));
   const remaining=moves.filter(m=>!indexes.has(m.index)).sort((a,b)=>a.lvl-b.lvl||a.index-b.index),passive=[];
-  for(const candidate of [remaining.find(m=>m.kind==='support'),remaining.find(m=>m.kind==='control'),remaining.find(m=>m.kind==='damage'),...remaining])if(candidate&&!passive.includes(candidate)&&passive.length<TOTAL-ACTIVE)passive.push(candidate);
-  if(sky&&!passive.includes(sky)){if(passive.length>=TOTAL-ACTIVE)passive[passive.length-1]=sky;else passive.push(sky);}
-  if(sleepTalk&&!passive.includes(sleepTalk)){if(passive.length>=TOTAL-ACTIVE)passive[passive.length-1]=sleepTalk;else passive.push(sleepTalk);}
-  const used=new Set([...indexes,...passive.map(m=>m.index)]);return {active,passive:passive.map(m=>({...m,effect:m.kind==='support'?'ward':m.kind==='control'?'pressure':'charge'})),reserve:moves.filter(m=>!used.has(m.index))};
+  for(const candidate of [remaining.find(m=>m.kind==='support'),remaining.find(m=>m.kind==='control'),remaining.find(m=>m.kind==='damage'),...remaining])if(candidate&&!passive.includes(candidate)&&passive.length<LEGACY_PASSIVE_SLOTS)passive.push(candidate);
+  if(sky&&!passive.includes(sky)){if(passive.length>=LEGACY_PASSIVE_SLOTS)passive[passive.length-1]=sky;else passive.push(sky);}
+  if(sleepTalk&&!passive.includes(sleepTalk)){if(passive.length>=LEGACY_PASSIVE_SLOTS)passive[passive.length-1]=sleepTalk;else passive.push(sleepTalk);}
+  // Keep the previous four passive slots first for stable proc order and avoid
+  // changing legacy fallback stats in this structural migration. Every former
+  // reserve move now gets its own true original index and no invented bonus.
+  const used=new Set([...indexes,...passive.map(m=>m.index)]),restored=remaining.filter(m=>!used.has(m.index));
+  return {active,passive:[...passive.map(m=>({...m,passive:true,effect:m.kind==='support'?'ward':m.kind==='control'?'pressure':'charge'})),...restored.map(m=>({...m,passive:true,formerReserve:true}))],reserve:[]};
  }
  W.prototype.combatProfile=function(){return profile(this.form());};
  W.prototype.activeMoves=function(){return this.combatProfile().active;};
@@ -46,7 +51,7 @@
   return /^(lick|bite|crunch)$/.test(norm(move.move||''))?1:move.kind==='transform'?6:move.kind==='control'?Math.max(4,move.distance||1):move.target===false?4:move.distance||1;
  };
  W.prototype.passiveStats=function(){
-  const unlocked=this.combatProfile().passive.filter(m=>m.lvl<=this.team[this.active].level&&!this.ownedSourcePassiveRule?.(this.form(),m));
+  const unlocked=this.combatProfile().passive.filter(m=>m.effect&&m.lvl<=this.team[this.active].level&&!this.ownedSourcePassiveRule?.(this.form(),m));
   const count=effect=>unlocked.filter(m=>m.effect===effect).length;
   return {damage:Math.min(.12,count('charge')*.03),guard:Math.min(.15,count('ward')*.05),pressure:Math.min(.15,count('pressure')*.05),unlocked};
  };
