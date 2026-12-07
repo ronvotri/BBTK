@@ -2,7 +2,7 @@
  * Never synthesize keyboard state or repeat casts/items while a button is held. */
 const padNames={xbox:['A','B','X','Y','LB','RB','LT','RT','View','Menu','L3','R3'],switch:['B','A','Y','X','L','R','ZL','ZR','−','+','L3','R3'],ps:['×','○','□','△','L1','R1','L2','R2','Share','Options','L3','R3']};
 const defaultPadBindings=Object.freeze({...Object.fromEntries(Array.from({length:6},(_,i)=>['skill'+i,i])),...Object.fromEntries(Array.from({length:6},(_,i)=>['shortcut'+i,i])),modifier:6,itemModifier:7,click:7,map:8,menu:9,summon:10,other:11,context0:12,context1:13,targetPrev:14,targetNext:15,flyUp:0,flyDown:1,land:2,confirm:0,back:1});
-const padActionLabels={...Object.fromEntries(Array.from({length:6},(_,i)=>['skill'+i,'Chiêu / vật phẩm '+(i+1)])),...Object.fromEntries(['Túi vật phẩm','Thông tin Pokémon','Pokédex','Bản đồ','Nhân vật','Nhiệm vụ'].map((label,i)=>['shortcut'+i,label])),modifier:'Giữ: phím tắt',itemModifier:'Giữ: vật phẩm',click:'Bấm con trỏ',map:'Mở bản đồ',menu:'Mở menu',summon:'Gọi / thu · giữ để chọn nhanh',other:'Other + bấm con trỏ',context0:'Nút ngữ cảnh1 / Ném',context1:'Nút ngữ cảnh2 / Hủy ném',targetPrev:'Mục tiêu trước',targetNext:'Mục tiêu sau',flyUp:'Bay lên',flyDown:'Bay xuống',land:'Hạ cánh / Xuống Pokémon',confirm:'Xác nhận',back:'Quay lại'};
+const padActionLabels={...Object.fromEntries(Array.from({length:6},(_,i)=>['skill'+i,'Chiêu / vật phẩm '+(i+1)])),...Object.fromEntries(['Túi vật phẩm','Thông tin Pokémon','Pokédex','Bản đồ','Nhân vật','Nhiệm vụ'].map((label,i)=>['shortcut'+i,label])),modifier:'Giữ: phím tắt',itemModifier:'Giữ: vật phẩm',click:'Bấm con trỏ',map:'Mở bản đồ',menu:'Mở menu',summon:'Gọi / thu · giữ để chọn nhanh',other:'Blink / Other tại con trỏ',context0:'Đánh thường / Ném Ball',context1:'Dừng / Bỏ đích / Hủy Ball',targetPrev:'Chọn mục tiêu trước',targetNext:'Chọn mục tiêu sau',flyUp:'Bay lên',flyDown:'Bay xuống',land:'Hạ cánh / Xuống Pokémon',confirm:'Xác nhận',back:'Quay lại'};
 function padButtonName(i,family=padState.family){return [...padNames[family],'↑','↓','←','→'][i]||'?';}
 function padBindingConflict(b){const groups=[Object.keys(defaultPadBindings).filter(k=>!['flyUp','flyDown','land','confirm','back','click'].includes(k)&&!k.startsWith('shortcut')),['flyUp','flyDown','land','itemModifier','map','menu','other','summon','modifier'],['confirm','back','click','menu']];if(Object.keys(defaultPadBindings).some(k=>!Number.isInteger(b[k])||b[k]<0||b[k]>15))return 'Chọn một nút hợp lệ.';for(const g of groups){const used=new Map();for(const k of g){if(used.has(b[k]))return padActionLabels[k]+' trùng nút với '+padActionLabels[used.get(b[k])]+'.';used.set(b[k],k);}}if(new Set(Array.from({length:6},(_,i)=>b['shortcut'+i])).size!==6||Array.from({length:6},(_,i)=>b['shortcut'+i]).some(i=>[b.modifier,b.itemModifier,b.menu,b.map,b.other,b.summon].includes(i)))return 'Sáu phím tắt cần nút riêng, không trùng cò hoặc chức năng chính.';if(b.click!==b.itemModifier)return 'Bấm con trỏ dùng chạm nhanh cùng cò vật phẩm.';if(['confirm','back','click','menu'].some(k=>b[k]>=12))return 'D-pad được giữ để điều hướng trong menu.';return '';}
 function padBindings(){const raw=world.storyState().gamepad?.bindings,b={...defaultPadBindings,...raw};return padBindingConflict(b)?{...defaultPadBindings}:b;}
@@ -45,15 +45,23 @@ function padMenuDirection(scope,dx,dy){
    next=candidates[0]?.b||list[(index+dx+list.length)%list.length];}
  }padMenuFocus(next);
 }
-function padClick(other=false){const {x,y}=padState.cursor,hit=document.elementFromPoint(x,y);if(!hit)return;if(hit===canvas){if(!paused){if(other&&!otherArmed)armOtherOrder();handleMapTap(x,y);}return;}const button=hit.closest(padFocusableSelector);if(button&&!button.disabled&&!button.closest('[hidden]')){button.focus();button.click();}}
-// A controller item chord is an explicit one-shot use, including a manual ball
-// throw. Touch/keyboard quick-slot selection keeps its existing aiming behavior.
+function padClick(other=false){const {x,y}=padState.cursor,hit=document.elementFromPoint(x,y);if(!hit)return;if(hit===canvas){if(!paused){if(other&&!otherArmed){if(armedBallSlot!==null)return;armOtherOrder(world.summoned&&world.hasHM('Blink')&&!world.travelState()?'blink':undefined);}handleMapTap(x,y);}return;}const button=hit.closest(padFocusableSelector);if(button&&!button.disabled&&!button.closest('[hidden]')){button.focus();button.click();}}
+// A controller Ball chord selects only. D-pad confirms a particular KO.
+// Non-ball quick items keep their existing one-shot behavior.
 function activatePadQuickSlot(slot){
  if(paused||world.travelState())return;
  const id=world.itemsState().quickSlots[slot];
  if(D.itemCatalog[id]?.kind!=='ball')return activateQuickSlot(slot);
- if(armedBallSlot!==slot)armBall(slot);
- if(armedBallSlot===slot)return throwArmedBall();
+ disarmOtherOrder();world.holdManualCombat();if(armedBallSlot!==slot)armBall(slot);
+ if(armedBallSlot===slot){if(!captureTargets().includes(world.target))cycleCaptureTarget(1);renderUI();return true;}
+}
+function handlePadBattleDirection(b,edge){
+ const direction=edge(b.targetPrev)?-1:edge(b.targetNext)?1:0,up=edge(b.context0),down=edge(b.context1);if(!direction&&!up&&!down)return false;
+ if(armedBallSlot!==null){if(direction)cycleCaptureTarget(direction);else if(down){armedBallSlot=null;world.cancelTarget();}else if(up){if(captureTargets().includes(world.target))throwArmedBall(world.target);else{cycleCaptureTarget(1);world.message('Chọn Pokémon đã xỉu rồi nhấn lên để ném.');}}renderUI();return true;}
+ if(direction){disarmOtherOrder();world.cycleTarget(direction);renderUI();return true;}
+ if(down&&world.stopOrClearManualAttack()){renderUI();return true;}
+ if(up&&world.target?.alive){disarmOtherOrder();if(world.startManualAttack())world.message('Đánh thường · '+world.catalog[world.target.name].name);renderUI();return true;}
+ const context=visibleContextButtons(),button=context[up?0:1];if(button&&!button.disabled)button.click();return true;
 }
 function padReset(){padState.move={dx:0,dy:0};padState.blocked=true;padState.previous=[];padState.last=0;padState.layer='skills';padState.triggerPress=null;padState.partyHold=null;if(document.getElementById('padQuickParty')?.open)closePadQuickParty(false);if(typeof setPadLayer==='function')setPadLayer('skills');padState.priorAx=padState.priorAy=0;padState.stickIndex=-1;padCursor.hidden=true;}
 window.addEventListener('blur',()=>{padState.focus=false;padReset();});window.addEventListener('focus',()=>{padState.focus=true;padReset();});document.addEventListener('visibilitychange',()=>{padState.focus=!document.hidden;padReset();});window.addEventListener('pointerdown',()=>{if(!document.hidden)padState.focus=true;});window.addEventListener('gamepaddisconnected',e=>{if(e.gamepad.index===padState.index){padState.index=null;padReset();document.body.classList.remove('gamepad-active');renderKeyboardHints();}});
@@ -89,7 +97,7 @@ function pollGamepad(now){
   if(edge(bindings.menu))toggleMobileMenu();else if(edge(bindings.map))openWorldMap();else if(bindings.click!==bindings.itemModifier&&edge(bindings.click))padClick();else if(edge(bindings.other)){if(down[bindings.modifier])openFieldCommands();else padClick(true);}
   else if(down[bindings.modifier]){for(let i=0;i<6;i++)if(edge(bindings['shortcut'+i]))performGameShortcut(controllerShortcuts[i][0]);}
   else if(world.travelState()){const mode=world.travelState().mode;if(mode==='fly'){if(edge(bindings.flyUp))$('flyUp').click();else if(edge(bindings.flyDown))$('flyDown').click();else if(edge(bindings.land))$('travelLand').click();}else if(edge(bindings.land))$('travelLand').click();}
-  else{for(let i=0;i<6;i++)if(edge(bindings['skill'+i])){if(down[bindings.itemModifier]){if(trigger)trigger.used=true;activatePadQuickSlot(i);}else{disarmOtherOrder();armedBallSlot=null;requestCombatSkill(i);}}if(edge(bindings.targetPrev))world.cycleTarget(-1);if(edge(bindings.targetNext))world.cycleTarget(1);const context=visibleContextButtons();if(edge(bindings.context0)&&context[0]&&!context[0].disabled)context[0].click();if(edge(bindings.context1)&&context[1]&&!context[1].disabled)context[1].click();}
+  else if(!handlePadBattleDirection(bindings,edge)){for(let i=0;i<6;i++)if(edge(bindings['skill'+i])){if(down[bindings.itemModifier]){if(trigger)trigger.used=true;activatePadQuickSlot(i);}else{disarmOtherOrder();armedBallSlot=null;requestCombatSkill(i);}}}
 
  }
  padState.priorAx=ax;padState.priorAy=ay;padState.previous=down;

@@ -14,14 +14,13 @@ function armedBallItem(){
  if(armedBallSlot===null)return null;const id=world.itemsState().quickSlots[armedBallSlot],item=D.itemCatalog[id];
  if(item?.kind!=='ball'||world.itemCount(id)<1){armedBallSlot=null;return null;}return item;
 }
-function captureButtonTarget(){
- if(world.isCatchable(world.target))return world.target;
- return world.wild.filter(w=>world.isCatchable(w)&&world.distance(world.player,w)<=5&&world.lineOfSight(world.player,w)&&!world.safe(w)&&(!world.farmViewportContains||world.farmViewportContains(w))).sort((a,b)=>world.distance(world.player,a)-world.distance(world.player,b)||a.id-b.id)[0]||null;
-}
+function captureTargets(){if(world.safe(world.player))return [];return world.wild.filter(w=>world.isCatchable(w)&&world.distance(world.player,w)<=5&&world.lineOfSight(world.player,w)&&!world.safe(w)&&(!world.farmViewportContains||world.farmViewportContains(w))).sort((a,b)=>world.distance(world.player,a)-world.distance(world.player,b)||a.id-b.id);}
+function captureButtonTarget(){const list=captureTargets();return list.includes(world.target)?world.target:list[0]||null;}
+function cycleCaptureTarget(direction=1){const list=captureTargets();if(!list.length){world.cancelTarget();return false;}const index=list.indexOf(world.target),step=direction<0?-1:1,next=index<0?(step<0?list.length-1:0):(index+step+list.length)%list.length;return world.selectTarget(list[next].id);}
 function armBall(slot){
  if(D.itemCatalog[world.itemsState().quickSlots[slot]]?.kind!=='ball'||world.itemCount(world.itemsState().quickSlots[slot])<1){armedBallSlot=null;world.message('Ô bóng đã hết loại bóng này.');renderUI();return;}
  if(armedBallSlot===slot){armedBallSlot=null;renderUI();return;}
- world.fishingRod=null;world.placingFurniture=null;if(world.autoAttack)world.setAutoAttack(false,{keepTarget:true});armedBallSlot=slot;world.pendingCast=null;
+ world.fishingRod=null;world.placingFurniture=null;world.holdManualCombat?.();armedBallSlot=slot;world.pendingCast=null;
  if(!world.isCatchable(world.target))world.cancelTarget();world.message('Chạm Pokémon đã xỉu hoặc nhấn Ném bóng. Loại bóng này giữ hoạt động đến khi hủy, đổi hoặc hết.');renderUI();
 }
 function throwArmedBall(target=captureButtonTarget()){

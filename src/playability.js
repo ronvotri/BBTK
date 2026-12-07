@@ -24,10 +24,16 @@
   // Re-tapping the same actor is idempotent; do not discard a queued cast.
   const same=this.target?.id===id&&this.isRetainedTarget(this.target);
   const ok=same||select.call(this,id);
-  if(ok){this._farmSelectedId=null;this._autoPickedTarget=null;if(same)this.petOrder=null;}
+  if(ok){this._farmSelectedId=null;this._autoPickedTarget=null;if(same)this.petOrder=null;else this._manualHeldTarget=null;}
   return ok;
  };
- W.prototype.cancelTarget=function(){this._farmSelectedId=null;this._autoPickedTarget=null;return cancel.call(this);};
+ W.prototype.cancelTarget=function(){this._manualHeldTarget=null;this._farmSelectedId=null;this._autoPickedTarget=null;return cancel.call(this);};
+ // Target preview is transient intent, not a save field. Retain the exact actor
+ // while following the trainer; do not run basic attacks or owned passive procs.
+ W.prototype.manualTargetHeld=function(){return !!(this.target&&this._manualHeldTarget===this.target&&!this.autoAttack);};
+ W.prototype.holdManualCombat=function(){if(this.autoAttack)this.setAutoAttack(false,{keepTarget:true});this.pendingCast=null;this._blockedCast=null;this.petOrder=null;if(this._timedMoves)this._timedMoves=this._timedMoves.filter(e=>!e.companion);this._manualHeldTarget=this.target||null;};
+ W.prototype.startManualAttack=function(){const t=this.target,m=this.team[this.active];if(!t?.alive||!m||m.hp<=0||!this.summoned||this.travelling||this.travelState?.()||this.pet.z!==this.player.z||!this.isRetainedTarget(t))return false;this.petOrder=null;this._manualHeldTarget=null;return true;};
+ W.prototype.stopOrClearManualAttack=function(){if(!this.target){if(this.autoAttack){this.setAutoAttack(false);return true;}return false;}if(this.target.alive&&!this.manualTargetHeld()){this.holdManualCombat();this.message('Dừng đánh · nhấn xuống lần nữa để bỏ mục tiêu.');return true;}this.cancelTarget();this.message('Đã bỏ mục tiêu.');return true;};
  W.prototype.selectFarmTarget=function(w){if(!this.isFarmTarget(w)||!this.selectTarget(w.id))return false;this._farmSelectedId=w.id;return true;};
  const nearest=W.prototype.selectNearest;
  W.prototype.selectNearest=function(){if(!this.data.content||this.gymBattle||this.storyState().arena?.active)return nearest.call(this);const w=this.farmTargets()[0];if(w){this.selectFarmTarget(w);return w;}const special=this.wild.find(w=>w.campaign&&w.alive&&!this.isShiny(w)&&this.inFarmView(w)&&!this.safe(w)&&this.lineOfSight(this.player,w));if(special){this.selectTarget(special.id);return special;}this.message('Không có Pokémon trong tầm nhìn.');return null;};
@@ -38,7 +44,7 @@
   for(const w of list)if(!ring.includes(w.id))ring.push(w.id);
   this._farmCycle=ring;
   const i=ring.indexOf(this.target?.id),step=direction<0?-1:1,next=i<0?(step<0?ring.length-1:0):(i+step+ring.length)%ring.length;
-  return this.selectTarget(byId.get(ring[next]).id);
+  const ok=this.selectTarget(byId.get(ring[next]).id);if(ok)this.holdManualCombat();return ok;
  };
  const petTick=W.prototype.tickPet;
  W.prototype.tickPet=function(){
@@ -47,7 +53,7 @@
   }
   return petTick.call(this);
  };
- const cast=W.prototype.cast;W.prototype.cast=function(slot){const move=this.activeMoves()[slot];if(this.data.content&&move&&move.kind!=='support'&&!this.target?.alive&&!this.gymBattle&&!this.storyState().arena?.active){const target=this.farmTargets()[0];if(target){if(!this.summoned||this.team[this.active].hp<=0||this.cooldownLeft(slot)>0||this.team[this.active].level<move.lvl||this.statusBlocked(this.pet)||(this.castReadyAt||0)>this.clock||(this.swapUntil||0)>this.clock||this.travelState()||this.safe(this.player))return false;this.selectFarmTarget(target);}}return cast.call(this,slot);};
+ const cast=W.prototype.cast;W.prototype.cast=function(slot){const move=this.activeMoves()[slot];if(this.data.content&&move&&move.kind!=='support'&&!this.target?.alive&&!this.gymBattle&&!this.storyState().arena?.active){const target=this.farmTargets()[0];if(target){if(!this.summoned||this.team[this.active].hp<=0||this.cooldownLeft(slot)>0||this.team[this.active].level<move.lvl||this.statusBlocked(this.pet)||(this.castReadyAt||0)>this.clock||(this.swapUntil||0)>this.clock||this.travelState()||this.safe(this.player))return false;this.selectFarmTarget(target);}}const ok=cast.call(this,slot);if(move&&move.kind!=='support'&&(ok||this.pendingCast?.index===move.index&&this.pendingCast?.targetId===this.target?.id))this.startManualAttack();return ok;};
  W.prototype.genderFor=function(key,seed=0){const base=this.catalog[key]?.dexBase||key;if(!this.data._genderRules){const source=this.data.content?.scripts?.['lib/game rate.lua']||'';this.data._genderRules={};for(const [name,value]of [['male','male'],['female','female'],['genderless','none']]){const body=source.match(new RegExp('local\\s+'+name+'\\s*=\\s*\\{([^}]+)\\}'))?.[1]||'';for(const m of body.matchAll(/['"]([^'"]+)['"]/g))this.data._genderRules[m[1]]=value;}}if(this.data._genderRules[base])return this.data._genderRules[base];let hash=Number(seed)||0;for(const c of base)hash=(hash*31+c.charCodeAt(0))>>>0;return hash%2?'male':'female';};
  W.prototype.ensureGender=function(member,seed=0){if(!member)return;const expected=this.genderFor(member.key||member.name,seed);if(expected==='none'||!['male','female'].includes(member.gender))member.gender=expected;member.genderAssigned=true;};
  W.prototype.initializeGenders=function(){this.team.forEach((m,i)=>this.ensureGender(m,i+1));this.storyState().box.forEach((m,i)=>this.ensureGender(m,i+101));if(!this._wildGenders){for(const w of this.wild)this.ensureGender(w,w.id+w.x*17+w.y*31);this._wildGenders=true;}};

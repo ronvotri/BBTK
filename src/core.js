@@ -206,7 +206,7 @@
     tickPet(){
       if(!this.summoned)return;
       const target=this.target?.alive?this.target:null;
-      const combat=target&&!this.safe(this.player)&&!this.safe(target)&&this.distance(this.player,target)<=12;
+      const combat=target&&!this.manualTargetHeld?.()&&!this.safe(this.player)&&!this.safe(target)&&this.distance(this.player,target)<=12;
       if(this.target&&((!this.target.alive&&!this.isCatchable(this.target))||this.distance(this.player,this.target)>12||this.safe(this.player))){this.cancelTarget();}
       if(this.clock>=this.nextPetStep){
         this.nextPetStep=this.clock+STEP_MS;

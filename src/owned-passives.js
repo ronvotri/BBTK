@@ -11,7 +11,7 @@
   return valid?rule:null;
  };
  W.prototype.tickOwnedSourcePassives=function(){
-  if(!this.data.sourceOwnedPassives||this._ownedPassiveRunning||!this.summoned||this.travelState?.()||this.petOrder||this.pendingCast||this.player.hp<=0||(this.swapUntil||0)>this.clock||(this.castReadyAt||0)>this.clock)return false;
+  if(!this.data.sourceOwnedPassives||this.manualTargetHeld?.()||this._ownedPassiveRunning||!this.summoned||this.travelState?.()||this.petOrder||this.pendingCast||this.player.hp<=0||(this.swapUntil||0)>this.clock||(this.castReadyAt||0)>this.clock)return false;
   const target=this.target,member=this.team[this.active],species=this.form();
   if(!member||member.hp<=0||!target?.alive||!this.wild.includes(target)||target.z!==this.pet.z||this.player.z!==this.pet.z||this.safe(this.player)||this.safe(this.pet)||this.safe(target)||this.distance(this.player,target)>12||this.distance(this.player,this.pet)>12||this.isShiny(target)&&this.autoAttack||this.autoAttack&&this.detectShiny())return false;
   // startTimedMove replaces a previous sequence by this actor. A proc must never
