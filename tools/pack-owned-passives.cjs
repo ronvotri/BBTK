@@ -184,7 +184,12 @@ const reviewed=Object.freeze({
  // Registered attacks: reuse the reviewed learned damage/heal and timed plans.
  absorb:{sha256:'72f24dc247823999e03ec5ff81eeb59b341c6ae90ecced1e3f5d7937da7c8ddd',condition:'awake',dispatch:'direct',innerChance:40,helper:'grass'},
  electricstorm:{sha256:'5df8a9c6abbf399482b6c56e0a3479fb6d2cff1c510f060517ad456c2538ff87',condition:'awake',dispatch:'timed',innerChance:25,helper:'electric'},
- megahorn:{sha256:'5d9b9552f8ed93c5acb051742e6eafeac11adc235d0eb8b4176e0032adb0263b',condition:'awake',dispatch:'timed',innerChance:40,helper:'bug'}
+ megahorn:{sha256:'5d9b9552f8ed93c5acb051742e6eafeac11adc235d0eb8b4176e0032adb0263b',condition:'awake',dispatch:'timed',innerChance:40,helper:'bug'},
+ // Native spell variants: preserve the different learned-active plans.
+ hyperbeam:{sha256:'9ddcb56e500464cd0e39b03625d6e07e47e02d5c1c0f57fd48f2e3cfdf1fd2d5',condition:'awake',dispatch:'direct',innerChance:40,helper:'ice',variant:'nativeBeam'},
+ frostbreath:{sha256:'0b05f1f66824a6ab72c570c50f6108c0dbe9f17b8a6f82a15b367f1fabed9ab9',condition:'awake',dispatch:'direct',innerChance:40,helper:'ice',variant:'nativeFrost'},
+ rocknroll:{sha256:'e22d0d6ede159f9a26aa962b5e1a78ed779bab6811e730f6e84913c6fe924ae9',condition:'awake',dispatch:'timed',innerChance:30,helper:'normal',variant:'nativeRockRoll'},
+ charm:{sha256:'8523b682d681294f36f09a18fc61657d5893723713726a145c8783c7cc1d2bbe',condition:'awake',dispatch:'special',innerChance:40,helper:'normal',special:'charm'}
 });
 // These six source-only spell registrations are evidence, NOT permission to add
 // a new owned learnset row, a hidden bonus, or an invented cooldown.

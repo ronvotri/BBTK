@@ -3,11 +3,22 @@
 (function(root){
  'use strict';
  const W=root.BBTKCore.World,norm=root.BBTKCombat.norm,B=root.BBTKBalance;
+ // Only a verified XML/Lua rule may select these archived monster-spell
+ // variants. Never mutate the learned active plan or the shared source cache.
+ const variants=Object.freeze({
+  nativeBeam:{directions:[[201,1,-1],[202,6,1],[201,1,6],[202,-1,1]],area:{matrix:[[1,1,1],[1,1,1],[1,1,1],[1,1,1],[1,1,1],[1,1,1],[0,2,0]],directional:true,effect:null,impact:null,element:'normal'},sourceElement:'normal',forceKind:'damage',sourcePower:20},
+  nativeFrost:{area:{matrix:[[1,1,1,1,1],[0,1,1,1,0],[0,1,1,1,0],[0,0,1,0,0],[0,0,2,0,0]],directional:true,effect:29,impact:null,element:'flying'},sourceElement:'flying',forceKind:'damage',sourcePower:7,hitStatus:{kind:'freeze',chance:.2,seconds:7,effect:142},reviewedHelpers:['doFreezeArea']},
+  nativeRockRoll:{...B.reviewedFX.rocknrock,sourceElement:'normal',forceKind:'damage',sourcePower:9}
+ });
+ W.prototype.reviewedOwnedPassiveMove=function(move,rule){
+  const variant=variants[rule?.variant],reviewed=this.reviewedOwnedMove(variant?{...move,_sourceSpec:variant}:move);
+  return {...reviewed,_sourceOwnedPassive:true,...(variant?{balance:{...reviewed.balance,power:Math.min(18,variant.sourcePower),status:variant.hitStatus?.kind||null}}:{})};
+ };
  W.prototype.ownedSourcePassiveRule=function(species,move){
   if(!species||!move||!move.originalRule)return null;
-  const rule=this.data.sourceOwnedPassives?.rules?.[species.dexBase||species.key]?.[norm(move.move)],spec=B.sourceSpec(move);
+  const rule=this.data.sourceOwnedPassives?.rules?.[species.dexBase||species.key]?.[norm(move.move)],spec=variants[rule?.variant]||B.sourceSpec(move);
   if(!rule||!spec)return null;
-  const valid=rule.dispatch==='special'?spec.special==='sleepTalk':rule.dispatch==='timed'?!!(spec.timed||spec.sequence):rule.dispatch==='status'?!!(spec.sourceStatusSeconds&&!spec.timed&&!spec.sequence):rule.dispatch==='buff'?!!spec.supportBuffs:rule.dispatch==='heal'?!!spec.heal:rule.dispatch==='direct'?!!((spec.single||spec.area)&&!spec.special&&!spec.timed&&!spec.sequence&&!spec.statusOnly&&!spec.supportBuffs&&!spec.heal&&!spec.sleepStrike&&(!spec.wakeSleep||rule.wakeSleep===true)):false;
+  const valid=rule.dispatch==='special'?spec.special===(rule.special||'sleepTalk')&&['sleepTalk','charm'].includes(spec.special):rule.dispatch==='timed'?!!(spec.timed||spec.sequence):rule.dispatch==='status'?!!(spec.sourceStatusSeconds&&!spec.timed&&!spec.sequence):rule.dispatch==='buff'?!!spec.supportBuffs:rule.dispatch==='heal'?!!spec.heal:rule.dispatch==='direct'?!!((spec.single||spec.area)&&!spec.special&&!spec.timed&&!spec.sequence&&!spec.statusOnly&&!spec.supportBuffs&&!spec.heal&&!spec.sleepStrike&&(!spec.wakeSleep||rule.wakeSleep===true)):false;
   return valid?rule:null;
  };
  // Lua getChanceCast('none') bypasses the typed gate and only this gate receives the temporary 1.5 multiplier.
@@ -25,7 +36,7 @@
    if(rule.condition==='sleep'){
     if(!statuses.sleep?.remaining||['freeze','silence','fear','paralyze'].some(k=>statuses[k]?.remaining>0))continue;
    }else if(this.statusBlocked(this.pet)||rule.condition==='injured'&&member.hp>=100)continue;
-   const reviewed={...this.reviewedOwnedMove(move),_sourceOwnedPassive:true},spec=B.sourceSpec(reviewed),offensive=['special','timed','status','direct'].includes(rule.dispatch);
+   const reviewed=this.reviewedOwnedPassiveMove(move,rule),spec=B.sourceSpec(reviewed),offensive=['timed','status','direct'].includes(rule.dispatch)||rule.dispatch==='special'&&spec.special==='sleepTalk';
    if(!this.lineOfSight(this.pet,target)||offensive&&(this.distance(this.pet,target)>this.combatMoveRange(reviewed)||!this.sourceCastPosition(reviewed,this.pet,target)))continue;
    const runtime=this._ownedPassivePoll||(this._ownedPassivePoll=new WeakMap());
    let poll=runtime.get(member);if(!poll){poll=new Map();runtime.set(member,poll);}
