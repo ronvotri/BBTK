@@ -53,8 +53,12 @@ def build_test(map_path, baseline, output, backups, original_source, repository,
     def run(label, command, cwd, env=None):
         stage(label + '...')
         log = logs / (label + '.log')
+        child_env = dict(os.environ if env is None else env)
+        # Keep build dependencies/cache isolated as well. A user-wide cache may
+        # be read-only or locked and is unrelated to this disposable candidate.
+        child_env['npm_config_cache'] = str(output / 'npm-cache')
         with log.open('wb') as stream:
-            code = process_guard.run(command, cwd, stream, env)
+            code = process_guard.run(command, cwd, stream, child_env)
         runs.append(dict(label=label, command=command, exitCode=code,
                          log=log.relative_to(output).as_posix(), sha256=hashlib.sha256(log.read_bytes()).hexdigest()))
         if code:
