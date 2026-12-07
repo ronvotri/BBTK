@@ -108,3 +108,5 @@
 - Shiny art recovery: use verified named original XML/Lua look mapping and DAT/SPR archive pixel provenance via tools/pack-shiny-outfits.cjs. Never infer by adjacent ID or use ordinary sprite as Shiny. Build audit reports exact source and missing/conflicting names; preserve original compressed pack and block release until coverage and QA are verified.
 
 - Raw vocation.lua suppresses player-owned learned attacks (per0); designated passive slots use intentional offline companion per1 exception. Preserve verified Lua chance, XML chance/interval and active effect/cooldown; no extra slots. Unique canonical registered Shiny XML look may disambiguate repeated pose name aliases; report unresolved conflicts.
+
+- Owner decision 2026-12-07: BBTK must not solicit or accept donations through the game. No donation buttons/icons, payment links, QR codes, bank/payment details, copy-payment handlers, or other real-money support calls to action in Web, Android or PC builds. Preserve free offline gameplay, ordinary credits and the community Discord link. Do not restore monetization from old UI or source archives. Verify production HTML and settings regression before release.
