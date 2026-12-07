@@ -29,7 +29,7 @@ def inspect(source,out):
     for row in ROWS:
         folder=source/rel("sprite",row)
         portrait=source/rel("portrait",row)
-        result={"id":row["id"],"key":row["key"],"source":str(rel("sprite",row)),"animations":{},"errors":[]}
+        result={"id":row["id"],"key":row["key"],"source":rel("sprite",row).as_posix(),"animations":{},"errors":[]}
         dest=out/f'{row["id"]:04d}'
         dest.mkdir(exist_ok=True)
         credits=folder/"credits.txt"
@@ -94,7 +94,7 @@ def inspect(source,out):
         result["reviewOnly"]=True
         results.append(result)
     summary={"source":PLAN["fallbackSource"],"requested":len(results),"spriteReady":sum(r["spriteReady"] for r in results),"portraitReady":sum(r["portraitReady"] for r in results),"bothReady":sum(r["spriteReady"] and r["portraitReady"] for r in results),"pending":[{"key":r["key"],"errors":r["errors"],"portraitReady":r["portraitReady"]} for r in results if not r["spriteReady"] or not r["portraitReady"]],"rows":results}
-    (out/"audit.json").write_text(json.dumps(summary,indent=2,ensure_ascii=False),encoding="utf-8")
+    (out/"audit.json").write_text(json.dumps(summary,indent=2,ensure_ascii=False),encoding="utf-8",newline="\n")
     # Quick pixel comparison gallery, with full files and credits beside each row.
     from html import escape
     cards=[]

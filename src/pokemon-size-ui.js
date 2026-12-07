@@ -10,6 +10,7 @@ function creatureSizeGeometry(position,species,id='player'){
  const travel=id==='player'&&world.travelState(),member=id==='pet'||travel?world.team[world.active]:position,form=travel?(travel.mode==='bike'?null:world.form()):species;
  const factor=form?world.pokemonSize(member):1,dir=position.dir??2,referenceLook=travel&&form?world.trainerOutfit():originalBodyLook(form),reference=data.nativeBounds[referenceLook]?.[dir];
  const look=world.sourceVisualOutfit?.(position)||form?.sourceLook||(id==='player'?world.trainerOutfit?.():null),native=look&&D.content?.outfits[look];
+ if(form?.shinyFallbackKey&&!look&&!travel){const g=shinyFallbackGeometry(position,form,referenceLook,reference,factor);if(g)return g;}
  let natural=data.trainerPixels,opaqueHeight=null,opaqueWidth=null,originX=16,originY=30;
  if(native){const b=data.nativeBounds[look]?.[dir];if(b){natural=b[3]-b[1];opaqueHeight=natural;opaqueWidth=b[2]-b[0];originX=32-native.w+(b[0]+b[2])/2;originY=32-native.h+b[3];}else natural=native.h;}
  else if(form){const rows=data.species[form.id]?.idleBounds;if(rows){const facing=position.facing8??[4,2,0,6][dir],b=rows[Math.min(facing,rows.length-1)];natural=b[3]-b[1];opaqueWidth=b[2]-b[0];const meta=D.pkmsvvSprites?.[form.id]?.Idle;if(meta)originY=30-meta.ay+b[3];}else natural=D.pkmsvvSprites?.[form.id]?.Idle?.ay||32;}
@@ -25,7 +26,7 @@ function creatureShadowGeometry(position,species,id,smooth){
 }
 
 function applyCreatureSize(position,species,id,x,y){const g=creatureSizeGeometry(position,species,id);if(g){ctx.translate(x+16,y+32);ctx.scale(g.scale,g.scale);ctx.translate(-x-g.originX,-y-g.originY);}return g;}
-function creatureNameY(position,species,id,y){const g=creatureSizeGeometry(position,species,id);return position.fainted&&!g?.look?y+22-(g?.width||32)/2-9:y+32-(g?.height||32)-9;}
+function creatureNameY(position,species,id,y){const g=creatureSizeGeometry(position,species,id);return position.fainted&&!g?.look&&!g?.fallback?y+22-(g?.width||32)/2-9:y+32-(g?.height||32)-9;}
 const infoBeforeSize=renderPokemonInfo;renderPokemonInfo=function(){infoBeforeSize();$('infoStats').querySelector('h3').textContent=world.shinyPower?.(world.team[inspectedMember])?'Chỉ số theo kích thước và Shiny':'Chỉ số theo kích thước';const m=world.team[inspectedMember],s=world.catalog[m.key],info=world.pokemonSizeInfo(m,s);let line=$('infoSize');if(!line){line=document.createElement('p');line.id='infoSize';$('infoTypes').after(line);}const pct=n=>(Math.round(n*1000)/10)+'%';line.textContent=(info.heightMeters?(pokemonBodyAxis(s)==='length'?'Dài ':'Cao ')+info.heightMeters.toFixed(2)+' m · ':'')+'Kích thước '+pct(info.factor)+' · HP '+pct(info.hp)+' · Tốc độ '+pct(info.speed);line.title='100% là mức chuẩn; kích thước và HP 90–110%, tốc độ thay đổi ngược lại. Số đo theo Pokédex. Kích thước không đổi khi tải lại hoặc tiến hóa; số đo cơ sở đổi theo loài. Hình trên bản đồ dùng kích thước sprite gốc của server, rồi nhân hệ số 90–110%.';};
 
 const dexBeforeSize=dexDetail;dexDetail=function(key){dexBeforeSize(key);const species=world.catalog[key],size=D.pokemonSizes?.species[species?.id];if(size&&world.dexUnlocked(key)){const p=document.createElement('p');p.className='dexDimensions';p.textContent='Pokédex: '+size.heightMeters.toFixed(1)+' m · '+size.weightKg+' kg';$('dexDetail').querySelector('h2')?.after(p);}};

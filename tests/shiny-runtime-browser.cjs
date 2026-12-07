@@ -1,0 +1,41 @@
+'use strict';
+const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/strict'),path=require('node:path'),{pathToFileURL}=require('node:url');
+(async()=>{const browser=await chromium.launch({headless:true,...(process.env.BBTK_BROWSER?{executablePath:process.env.BBTK_BROWSER}:{})});try{
+ const page=await browser.newPage({viewport:{width:844,height:390},hasTouch:true,isMobile:true}),errors=[],remote=[];
+ page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(/^https?:/i.test(r.url()))remote.push(r.url());});
+ await page.goto(pathToFileURL(path.resolve('dist/index.html')).href);await page.waitForFunction(()=>document.body.dataset.ready==='true'&&!document.querySelector('#characterDialog')?.open);
+ const inventory=await page.evaluate(async()=>{
+  const rows=D.shinyRules.covered.filter(r=>r.id<=151),counts={};let decoded=0,portraits=0;
+  if(rows.length!==151||!D.shinyRules.kantoComplete)throw Error('Incomplete Kanto Shiny catalog');
+  for(const r of rows){
+   counts[r.artSource]=(counts[r.artSource]||0)+1;
+   const form=world.catalog[r.shiny];if(!form?.shiny||form.dexBase!==r.key)throw Error('Wrong form '+r.key);
+   if(r.artSource==='spritecollab'){
+    const a=shinyFallbackArt(form);if(!a||portrait(form)!==a.portrait||form.sourceLook!==null)throw Error('Wrong Shiny portrait '+r.key);
+    const p=new Image();p.src=a.portrait;await p.decode();if(p.naturalWidth!==40||p.naturalHeight!==40)throw Error('Portrait '+r.key);portraits++;p.removeAttribute('src');
+    for(const m of Object.values(a.animations)){const im=new Image();im.src=m.src;await im.decode();if(im.naturalWidth!==m.w*m.n||im.naturalHeight!==m.h*8)throw Error('Bad Shiny sheet '+r.key);decoded++;im.removeAttribute('src');}
+   }else{const m=D.content.outfits[r.look],im=new Image();im.src=m.src;await im.decode();if(im.naturalWidth!==m.w*m.n||im.naturalHeight!==m.h*4)throw Error('Bad original Shiny sheet '+r.key);decoded++;im.removeAttribute('src');}
+  }
+  return {counts,decoded,portraits};
+ });
+ assert.deepEqual(inventory.counts,{'spritecollab':49,'archive-alternate':44,'archive-named':58});assert.equal(inventory.decoded,298);assert.equal(inventory.portraits,49);
+ const rendering=await page.evaluate(async()=>{
+  const s=world.catalog['shiny pikachu'],a=shinyFallbackArt(s),loaded={};
+  for(const name of ['Idle','Walk','Attack','Hurt']){const im=shinyFallbackImage(s,name);await im.decode();loaded[name]=im;}
+  const actor={...world.player,dir:2,facing8:0,alive:true,sizeScale:1},calls=[],old=ctx.drawImage;
+  ctx.drawImage=function(im,...args){if(Object.values(loaded).includes(im))calls.push({name:Object.keys(loaded).find(n=>loaded[n]===im),args});return old.call(this,im,...args);};
+  try{
+   for(let d=0;d<8;d++){actor.facing8=d;const pose=shinyFallbackPose(s,actor,true,world.clock);if(!drawShinyFallbackCreature(s,100,100,actor,true))throw Error('Missing draw direction '+d);const call=calls.at(-1);if(call.name!=='Walk'||call.args[1]!==d*pose.meta.h||call.args[4]!==116-pose.anchor[0]||call.args[5]!==130-pose.anchor[1])throw Error('Wrong frame/offset '+d);}
+   actor.facing8=0;actor.actionUntil=world.clock+1000;actor.actionBorn=world.clock;actor.actionMove={distance:4};drawShinyFallbackCreature(s,100,100,actor,false);if(calls.at(-1).name!=='Attack')throw Error('Attack sheet');
+   actor.actionUntil=0;actor.hurtUntil=world.clock+1000;actor.hurtBorn=world.clock;drawShinyFallbackCreature(s,100,100,actor,false);if(calls.at(-1).name!=='Hurt')throw Error('Hurt sheet');
+   actor.hurtUntil=0;actor.fainted=true;drawShinyFallbackCreature(s,100,100,actor,false);if(calls.at(-1).name!=='Hurt'||calls.at(-1).args[0]!==a.animations.Hurt.w*(a.animations.Hurt.n-1))throw Error('Fainted frame');
+   actor.fainted=false;const before=calls.length;drawCreature(actor,s,s.name,100,'#d9b13e',false,'shiny-browser-fixture');if(calls.length<=before)throw Error('Map renderer did not draw external Shiny art');
+  }finally{ctx.drawImage=old;}
+  const geometry=creatureSizeGeometry(actor,s,'shiny-browser-fixture');if(!geometry?.fallback||geometry.width<=0||geometry.height<=0||!Number.isFinite(geometry.scale))throw Error('Shiny geometry');
+  const walking=ownedWalkingPortrait(s,0);if(!walking?.key.startsWith('shiny-pmd:pikachu:')||!walking.url.startsWith('data:image/png'))throw Error('Shiny walking preview');
+  let palette=shinyAuraColor(s);if(!palette){const time=world.clock;world.clock+=1;palette=shinyAuraColor(s);world.clock=time;}if(!palette?.startsWith('rgb('))throw Error('Shiny aura');
+  return {directions:8,actions:['Idle','Walk','Attack','Hurt'],map:true,walking:true,palette,geometry:geometry.measurement};
+ });
+ await page.screenshot({path:'test-results/shiny-runtime-browser.png'});
+ assert.deepEqual(errors,[]);assert.deepEqual(remote,[]);console.log('SHINY_BROWSER_RUNTIME '+JSON.stringify({inventory,rendering,remoteRequests:remote.length,physicalHandheld:false}));
+ }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
