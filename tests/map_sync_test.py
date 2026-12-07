@@ -15,6 +15,7 @@ from map_sync.inventory import inventory, diff
 from map_sync.otbm import records, sidecars
 from map_sync.backup import backup, restore_copy
 from map_sync.export_support import runtime_attributes, spawn_records, prepare_staging, StableNpcIds
+from map_sync.export_support import preserve_actor_order
 from map_sync.analyze import analyze
 from map_sync.validate import validate
 from map_sync.definitions import SourceDefinitions
@@ -60,6 +61,16 @@ class MapSyncInventoryTests(unittest.TestCase):
     def snapshot(self, name):
         path = self.root / (name + '.sqlite')
         return path, inventory(self.map, path)
+
+    def test_xml_reordering_preserves_gameplay_actor_priority(self):
+        a = dict(id='original-1', sourceName='Abra 40-50', x=100, y=200, z=7)
+        b = dict(id='original-2', sourceName='Abra 40-50', x=101, y=200, z=7)
+        new = dict(id='new-id', sourceName='Abra 40-50', x=102, y=200, z=7)
+        for kind in ('npc', 'monster'):
+            self.assertEqual(preserve_actor_order([a, b], [b, new, a], kind), [a, b, new])
+            self.assertEqual(preserve_actor_order([a, b], [new, b], kind), [b, new])
+            with self.assertRaisesRegex(ValueError, 'Ambiguous'):
+                preserve_actor_order([a], [a, a], kind)
 
     def test_lossless_editor_metadata_policy_preserves_every_other_field(self):
         before, _ = self.snapshot('lossless-before')

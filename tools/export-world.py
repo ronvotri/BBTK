@@ -175,7 +175,8 @@ for p in sorted((GAME/'data/npc').glob('*.xml')):
     definitions[name]=npc
     definitions.setdefault(p.stem,npc)
 spawns=[];npcs=[];unsupported=collections.Counter()
-npc_ids=StableNpcIds(reference_world(ROOT).get('npcs',[])) if args.output_root else None
+reference=reference_world(ROOT) if args.output_root else None
+npc_ids=StableNpcIds(reference.get('npcs',[])) if reference else None
 for creature_kind,placement in (spawn_records(source_paths['spawn']) if 'spawn' in source_paths else []):
     name=placement['sourceName'];x,y,z=placement['x'],placement['y'],placement['z']
     if creature_kind=='monster':spawns.append(dict(placement,name=re.sub(r'\s+\d.*','',name).lower()))
@@ -192,6 +193,10 @@ for creature_kind,placement in (spawn_records(source_paths['spawn']) if 'spawn' 
                     im.alpha_composite(sprite(t['sprites'][ix]),((w-sx-1)*32,(h-sy-1)*32))
             npc.update(src=uri(im),w=w*32,h=h*32)
         npcs.append(npc)
+if reference:
+    from map_sync.export_support import preserve_actor_order
+    npcs=preserve_actor_order(reference['npcs'],npcs,'npc')
+    spawns=preserve_actor_order(reference['spawns'],spawns,'monster')
 quests=[]
 for q in ET.fromstring((GAME/'data/XML/quests.xml').read_bytes()):
     quests.append(dict(q.attrib,missions=[dict(m.attrib,states=[dict(s.attrib) for s in m]) for m in q]))

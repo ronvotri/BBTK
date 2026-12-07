@@ -143,3 +143,19 @@ class StableNpcIds:
                 'removedCount': len(removed), 'new': self.created[:2000], 'removed': removed[:2000],
                 'detailTruncated': len(self.created) > 2000 or len(removed) > 2000,
                 'movementInferred': False}
+
+
+def preserve_actor_order(previous, current, kind):
+    """XML serialization order is not gameplay priority. Retain exact identities.
+
+    Never guess a moved actor: a new identity is appended in source order.
+    """
+    def key(row):
+        if kind == 'npc':
+            return row['id']
+        return row['sourceName'], row['x'], row['y'], row['z']
+    old_keys, new_keys = [key(row) for row in previous], [key(row) for row in current]
+    if len(set(old_keys)) != len(old_keys) or len(set(new_keys)) != len(new_keys):
+        raise ValueError('Ambiguous actor order identity')
+    order = {identity: index for index, identity in enumerate(old_keys)}
+    return [row for _, row in sorted(enumerate(current), key=lambda pair: order.get(new_keys[pair[0]], len(order) + pair[0]))]
