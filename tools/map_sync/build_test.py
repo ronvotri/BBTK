@@ -69,6 +69,19 @@ def build_test(map_path, baseline, output, backups, original_source, repository,
     frozen = saved / backup_manifest['map']
     run('export-world', [sys.executable, str(repository / 'tools/export-world.py'), str(Path(original_source).resolve()),
                         '--map', str(frozen), '--output-root', str(output / 'world')], repository)
+    stage('Checking exported collision and gameplay species adapters at every actor placement...')
+    from .export_support import reference_world
+    from .runtime_validation import validate_runtime
+    data_text = (repository / 'assets/data.js').read_text(encoding='utf8').strip()
+    if not data_text.startswith('const GAME_DATA='):
+        raise ValueError('Cannot identify the existing public gameplay catalog')
+    public_data = json.loads(data_text[len('const GAME_DATA='):].rstrip(';'))
+    source_rules = json.loads((repository / 'assets/source-rules.json').read_text(encoding='utf8'))
+    runtime_validation = validate_runtime(reference_world(repository), reference_world(output / 'world'),
+        [species['key'] for species in public_data['species']], source_rules.get('tiles', {}))
+    (output / 'runtime-validation.json').write_text(json.dumps(runtime_validation, ensure_ascii=False, indent=2), encoding='utf8')
+    if runtime_validation['status'] == 'BLOCKED':
+        raise ValueError('New actor collision/species failure; inspect runtime-validation.json')
     stage('Verifying source lineage and the complete exported runtime payload...')
     certificate = output / 'world/assets/map-import-lineage.json'
     reconcile(output / 'analysis/baseline.sqlite', output / 'analysis/edited.sqlite', output / 'world', repository, certificate)

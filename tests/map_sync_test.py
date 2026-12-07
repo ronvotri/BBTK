@@ -21,6 +21,7 @@ from map_sync.validate import validate
 from map_sync.definitions import SourceDefinitions
 from map_sync.bindings import check_bindings
 from map_sync.reconcile import equivalence, metadata, runtime_projection
+from map_sync.runtime_validation import validate_runtime, RuntimeTiles
 from map_sync.build_test import copy_runtime
 from map_sync.restore_build import restore_build
 
@@ -61,6 +62,36 @@ class MapSyncInventoryTests(unittest.TestCase):
     def snapshot(self, name):
         path = self.root / (name + '.sqlite')
         return path, inventory(self.map, path)
+
+    def test_exported_actor_collision_catalog_and_inherited_defects(self):
+        import base64, gzip
+        def pack(actors, flags=1):
+            return dict(chunkSize=32, chunks={'0,0,7': base64.b64encode(gzip.compress(b'[33,0,34,0]')).decode()},
+                        palette=[[[], flags]], spawns=actors, npcs=[])
+        a=dict(x=1,y=1,z=7,name='abra',sourceName='Abra 40-50')
+        self.assertEqual(validate_runtime(pack([a]),pack([a]),['abra'])['status'],'PASS')
+        inherited=validate_runtime(pack([a],0),pack([a],0),['abra'])
+        self.assertEqual(inherited['counts'],{'WARNING':1})
+        blocked=validate_runtime(pack([a]),pack([a],0),['abra'])
+        self.assertEqual(blocked['counts'],{'BLOCKED':1})
+        self.assertEqual(blocked['findings'][0]['code'],'RUNTIME_ACTOR_FOOT_TILE_BLOCKED')
+        unknown=dict(a,name='new-species',sourceName='Unmapped species')
+        report=validate_runtime(pack([a]),pack([unknown]),['abra'])
+        self.assertEqual(report['findings'][0]['code'],'RUNTIME_SPECIES_ADAPTER_MISSING')
+        new=dict(a,x=3)
+        self.assertEqual(validate_runtime(pack([a]),pack([new]),['abra'])['findings'][0]['code'],'RUNTIME_ACTOR_TILE_MISSING')
+        self.assertEqual(validate_runtime(pack([a]),pack([a]),['abra'],{'1,1,7':0})['status'],'WARNING')
+        capped=validate_runtime(pack([]),pack([a,dict(a,x=2)]),[],limit=1)
+        self.assertEqual(capped['counts'],{'BLOCKED':2})
+        self.assertTrue(capped['detailTruncated'])
+        self.assertEqual(capped['checkedActors'],2)
+
+    def test_runtime_tiles_reject_malformed_palette_or_duplicate_cells(self):
+        import base64, gzip
+        for rows in (b'[33]', b'[33,0,33,0]', b'[1024,0]', b'[33,1]'):
+            pack=dict(chunkSize=32,chunks={'0,0,7':base64.b64encode(gzip.compress(rows)).decode()},palette=[[[],1]])
+            with self.assertRaises(ValueError):
+                RuntimeTiles(pack).flags(1,1,7)
 
     def test_xml_reordering_preserves_gameplay_actor_priority(self):
         a = dict(id='original-1', sourceName='Abra 40-50', x=100, y=200, z=7)
