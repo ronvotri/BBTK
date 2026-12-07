@@ -98,9 +98,10 @@ function openFieldCommands(){closeOwnedWindows();const box=$('fieldCommands');bo
 }
 $('closeField').onclick=closeFieldCommands;$('fieldDialog').addEventListener('cancel',e=>{e.preventDefault();closeFieldCommands();});
 let otherHold=null,otherHeld=false;$('otherButton').addEventListener('pointerdown',()=>{otherHeld=false;otherHold=setTimeout(()=>{otherHeld=true;openFieldCommands();},550);});for(const event of ['pointerup','pointercancel','lostpointercapture'])$('otherButton').addEventListener(event,()=>clearTimeout(otherHold));$('otherButton').addEventListener('contextmenu',e=>{e.preventDefault();openFieldCommands();});const otherClick=$('otherButton').onclick;$('otherButton').onclick=()=>{if(otherHeld){otherHeld=false;return;}otherClick();};$('otherButton').title='Other · Chạm để ra lệnh, giữ để chọn khả năng';
-function executeOther(x,y){const p={x,y,z:world.player.z},f=world.furnitureAt(x,y,p.z);if(f)return world.pickFurniture(f);
- if(world.ropeArmed){world.ropeArmed=false;return world.useRope?.(p);}
+function executeOther(x,y){const p={x,y,z:world.player.z};
  if(world.blinkArmed){world.blinkArmed=false;return world.blink?.(p);}
+ if(world.ropeArmed){world.ropeArmed=false;return world.useRope?.(p);}
+ const f=world.furnitureAt(x,y,p.z);if(f)return world.pickFurniture(f);
  if(world.distance(world.player,p)===0){if(world.travelState())return world.endTravel();return world.beginTravel(D.content.mounts.fly[world.form().key]?'fly':'ride');}
  if(world.summoned&&world.distance(world.pet,p)===0){if(world.hasHM('Flash'))return world.toggleFlash();return false;}
  const wild=world.wild.find(w=>w.alive&&world.distance(w,p)===0);if(wild){if(['ditto','mew'].includes(world.species().key)){world.selectTarget(wild.id);return world.cast(0);}return world.controlMind?.(wild)||false;}
