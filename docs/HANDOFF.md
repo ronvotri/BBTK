@@ -730,3 +730,7 @@ CI47740420892 exact head ec81cd9 PASS npm test and all browser suites (deploy sk
 ## 2026-12-07 — third passive batch candidate
 
 Exact archived Lua gates reviewed for 13 more names (11 timed/sequence, 2 status-only), shared existing active implementations. Prevent a passive from replacing an in-flight companion timeline; face before timed dispatch. New tests exercise real eligible passive slots and report all pending slots. Source name count is not eligible slot coverage; CI47742931239 logic succeeded, browser still running at time of edit. Shiny resolution unchanged in this commit; full sprite coverage, new exact-head CI and physical handheld checks remain release blockers. No main merge, deploy or public native update.
+
+## Third passive batch checksum correction
+
+CI47743432154 stopped during build at Solar Beam Lua gate verification: a copied SHA256 literal lacked `2c`. Re-read the archived source and compared all23 registered reviewed names against actual archived hashes and literal gates; only Solar Beam differed. Correct the expected full hash, preserve original35% grass gate and strict verification. CI47742931239 logic PASS (12 eligible slots/11 species/5 names; browser canceled by newer run). Shiny audit remains45/151,14 ambiguous,92 no exact mapping; canonical priority resolved0. New exact-head QA still required. No deployment or release.
