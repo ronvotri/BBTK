@@ -173,7 +173,19 @@ const reviewed=Object.freeze({
  invisible:{sha256:'d9730ec0b21d29d5c75dfd8cb4cd1e62087fb913471e30744f3a95f35746c8ad',condition:'awake',dispatch:'buff',innerChance:35,helper:'ghost',registeredAlias:'hide'},
  // Fighting buffs: original typed gate; their temporary chance bonus applies only to the none gate.
  furiouslegs:{sha256:'0ba5aecfac869a318944d026e58602811f61f2dca2cc7117403637e5d8f99fab',condition:'awake',dispatch:'buff',innerChance:25,helper:'fighting',passiveChanceBuff:true},
- ultimatechampion:{sha256:'f2450008869f28e64302538707e893754cb3c1a2d2ce83a8dc4848f56eba6a80',condition:'awake',dispatch:'buff',innerChance:25,helper:'fighting',passiveChanceBuff:true}
+ ultimatechampion:{sha256:'f2450008869f28e64302538707e893754cb3c1a2d2ce83a8dc4848f56eba6a80',condition:'awake',dispatch:'buff',innerChance:25,helper:'fighting',passiveChanceBuff:true},
+ // Source-registered learned Ice Punch reuses its existing hit + delayed art + freeze adapter.
+ icepunch:{sha256:'fe38d8bcf59d79f9c70844d68cc627905f69219844aa8a975c1d9a67a87e87c5',condition:'awake',dispatch:'timed',innerChance:40,helper:'ice'}
+});
+// These six source-only spell registrations are evidence, NOT permission to add
+// a new owned learnset row, a hidden bonus, or an invented cooldown.
+const nativeSpecial=Object.freeze({
+ demonkicker:{sha256:'a50d171e7b233ebfedb62e6f2fe8c20e1e9a9725a84876dcc937788320e5ab29',innerChance:80},
+ demonpuncher:{sha256:'71baaec9421994feb4f7d808f86184b7b4cabcd20a0cf4e20a29808f26ec2e58',innerChance:70},
+ evasion:{sha256:'cd091218a2255ea08051c5a7ad15bb3a2105a956e0918e70952f49f557d16e3a',innerChance:80},
+ foresight:{sha256:'c246372e2c460a4c0736efc52ca74d505b24e7883850059d43643bc1c9e42fac',innerChance:90},
+ bonechop:{sha256:'80a500c84ec31f05826ccf3a8463596ae37d9a16d8899bddd524f35b6d219de9',innerChance:70},
+ doubleteam:{sha256:'36538d8d520dea0d6bd69446b47341265925b2e77893f939f003f7b569e83f72',innerChance:40}
 });
 function helperEvidence(root){
  const dir=path.join(root,'assets/original-library'),m=JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'),'utf8')).sources,enc=fs.readFileSync(path.join(dir,m.file));assert.equal(sha(enc),m.sha256);
@@ -234,6 +246,15 @@ function pack(root,content,species){
    if(rule&&chance>0)(result.rules[s.key]||(result.rules[s.key]={}))[name]={...rule,chance,interval,source:row.source};
   }
  }
+ // Keep this inventory audit-only; no native-only spell enters browserData.rules.
+ const learnsets=new Map(species.map(s=>[s.key,new Set((s.moves||[]).map(m=>norm(m.move)))]));
+ result.audit.nativeSpecial=Object.entries(nativeSpecial).map(([name,expected])=>{
+  const script=scriptCandidates[name]?.find(s=>s.sha256===expected.sha256);
+  assert(script&&script.helper==='none'&&script.innerChance===expected.innerChance,'Native special source gate '+name);
+  assert(registry.some(r=>norm(r.name)===name&&r.present===true&&r.path===script.source),'Native special registry '+name);
+  const rows=result.audit.registered.filter(r=>r.canonicalMove===name&&r.chance>0).map(r=>({species:r.species,source:r.source,chance:r.chance,interval:r.interval,learned:learnsets.get(r.species)?.has(name)===true}));
+  return {name,source:script.source,sha256:script.sha256,innerChance:script.innerChance,helper:script.helper,rows};
+ });
  assert(result.rules.snorlax?.sleeptalk,'Registered Snorlax Sleep Talk XML row missing');
  assert(result.rules.dragonite?.skystorm,'Registered Dragonite Sky Storm XML row missing');
  return result;
