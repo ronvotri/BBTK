@@ -184,11 +184,11 @@
   const profile=this.sourceWildProfile(w),bank=this.wildBuffBank(w,true);if(!profile||!bank)return;
   bank.nativeAt=bank.nativeAt||{};
   for(const row of profile.attacks){
-   const name=norm(row.name||'');if(!['demonpuncher','demonkicker','evasion','foresight'].includes(name))continue;
+   const name=norm(row.name||'');if(!['demonpuncher','demonkicker','evasion','foresight','bonechop'].includes(name))continue;
    const interval=Number(row.speed??row.interval)||this.data.sourceRelays.engineReference.defaultSpellIntervalMs;
    if(bank.nativeAt[name]===undefined){bank.nativeAt[name]=this.clock+interval;continue;}if(bank.nativeAt[name]>this.clock)continue;bank.nativeAt[name]=this.clock+interval;
    if(this.statusBlocked(w)||this.distance(w,this.pet)>1||!this.lineOfSight(w,this.pet))continue;
-   const roll=n=>1+Math.min(n-1,Math.floor(this.random()*n)),chance=row.chance===undefined?100:Number(row.chance),inner={demonpuncher:70,demonkicker:80,evasion:80,foresight:90}[name];
+   const roll=n=>1+Math.min(n-1,Math.floor(this.random()*n)),chance=row.chance===undefined?100:Number(row.chance),inner={demonpuncher:70,demonkicker:80,evasion:80,foresight:90,bonechop:70}[name];
    if(roll(100)>chance||roll(100)>inner*(this.wildBuffValue(w,'passiveChance')?1.5:1))continue;
    if(name==='evasion'){
     const candidates=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const p={x:this.pet.x+dx,y:this.pet.y+dy,z:w.z},key=root.BBTKCore.key(p.x,p.y,p.z);if(this.distance(w,p)===0||this.distance(this.pet,p)===0||this.distance(this.player,p)===0||!this.canWalk(p.x,p.y,p.z,w)||this.safe(p)||this.occupiedNpc(p.x,p.y,p.z)||this.wild.some(a=>a!==w&&a.alive&&this.distance(a,p)===0)||this.data.world?.pack?.transitions?.[key]||this.data.fieldActions?.stairs?.[key])continue;candidates.push(p);}
@@ -196,6 +196,16 @@
    }
    if(name==='foresight'){
     if([this.form().type1,this.form().type2].includes('ghost')){this.sequenceEffect(22,this.pet);const member=this.team[this.active],maximum=2*Math.max(1,member.level)*(this.form().hp||1),real=((w.level||1)+member.level)*roll(3);this.wildDefenseHit(w,100*real/maximum);}continue;
+   }
+   if(name==='bonechop'){
+    // Passive/bone chop.lua: directional three-cell arc, centre2 is not a hit.
+    // A single bounded Ground hit; the source power draw is 5..10.
+    this.beginActorAction(w,{move:row.name,kind:'damage',target:true,distance:1},400,this.pet);
+    this.sourcePose(w,norm(w.name)==='marowak'?996:995,.4);
+    const cells=root.BBTKContent.areaOffsets([[1,1,1],[0,2,0]],true,w.dir??2,64).map(([dx,dy])=>({x:w.x+dx,y:w.y+dy,z:w.z}));
+    const power=4+roll(6);let hits=false;
+    for(const p of cells){if(this.safe(p)||!this.lineOfSight(w,p)||this.distance(this.player,p)>12)continue;this.sequenceEffect(154,p);if(this.distance(p,this.pet)===0)hits=true;}
+    if(hits)this.wildDefenseHit(w,this.incomingDamage((4+(w.level||1)*.065)*power/7.5,false,'ground',w));continue;
    }
    const move={move:row.name,kind:'damage',target:true,distance:1};this.beginActorAction(w,move,650,this.pet);
    if(name==='demonpuncher'){
