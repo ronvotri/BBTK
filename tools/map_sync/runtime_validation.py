@@ -46,9 +46,8 @@ def validate_runtime(previous, current, species, blocked_tiles=None, limit=2000)
     catalog = set(species)
 
     def scan(pack):
-        tiles, findings = RuntimeTiles(pack), {}
+        tiles, findings, seen = RuntimeTiles(pack), {}, set()
         for kind, actors in [('monster', pack['spawns']), ('npc', pack['npcs'])]:
-            seen = set()
             for actor in actors:
                 x, y, z = [actor.get(k) for k in ('x', 'y', 'z')]
                 if (any(type(v) is not int for v in (x, y, z))

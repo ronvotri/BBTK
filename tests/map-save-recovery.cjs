@@ -23,9 +23,13 @@ const before=JSON.stringify(saved);
 }
 {
  const d=data();d.tiles[key(20,20,6)]={walk:true};d.tiles[key(100,100,7)]={walk:true};const w=new World(d,saved);
- assert.deepEqual([w.player.x,w.player.y,w.player.z],d.start,'No nearby same-floor landing uses existing start fallback');assert.deepEqual(w.story,saved.story);
+ assert.deepEqual([w.player.x,w.player.y,w.player.z],d.start,'No nearby same-floor landing uses existing start fallback');assert.deepEqual(w.story,saved.story);assert.equal(w.player.hp,73,'Imported-map fallback is relocation, not a free heal');
 }
 {
  const d=data();delete d.mapImport;d.tiles[key(19,19,7)]={walk:true};const w=new World(d,saved);assert.deepEqual([w.player.x,w.player.y,w.player.z],d.start,'Ordinary baseline retains its existing recovery policy');
+}
+{
+ const d=data();d.tiles[key(20,20,7)]={walk:true};d.npcs=[{id:'occupied-old-save',x:20,y:20,z:7}];
+ const w=new World(d,saved);assert.deepEqual([w.player.x,w.player.y,w.player.z],d.start,'No nearby landing must not keep the trainer inside an NPC');assert.equal(w.player.hp,73);
 }
 console.log('PASS imported-map safe landing, NPC/transition guards, same floor, bounded fallback, save1 data and no repeated migration');

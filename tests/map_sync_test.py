@@ -85,6 +85,9 @@ class MapSyncInventoryTests(unittest.TestCase):
         self.assertEqual(capped['counts'],{'BLOCKED':2})
         self.assertTrue(capped['detailTruncated'])
         self.assertEqual(capped['checkedActors'],2)
+        overlap=pack([a]);overlap['npcs']=[dict(a,name='Nurse',sourceName='Nurse')]
+        report=validate_runtime(pack([a]),overlap,['abra'])
+        self.assertEqual(report['findings'][0]['code'],'RUNTIME_ACTOR_POSITION_DUPLICATE')
 
     def test_runtime_tiles_reject_malformed_palette_or_duplicate_cells(self):
         import base64, gzip
