@@ -6,7 +6,7 @@ quantityKeypad.id='quantityKeypad';
 quantityKeypad.setAttribute('aria-labelledby','quantityKeypadTitle');
 quantityKeypad.innerHTML='<h2 id="quantityKeypadTitle">Số lượng</h2><output id="quantityKeypadValue" aria-live="polite"></output><p id="quantityKeypadRange"></p><div id="quantityKeypadGrid"></div><p id="quantityKeypadError" role="status"></p>';
 document.body.append(quantityKeypad);
-let quantityDraft=null,quantityReturnFocus=null;
+let quantityDraft=null,quantityReturnFocus=null,quantityFocusIndex=0;
 const quantityActions=['1','2','3','4','5','6','7','8','9','clear','0','delete','cancel','max','ok'];
 const quantityLabels={clear:'Xóa hết',delete:'⌫',cancel:'Hủy',max:'Tối đa',ok:'OK'};
 for(const action of quantityActions){
@@ -24,7 +24,7 @@ function renderQuantityDraft(){
 }
 function openQuantityKeypad(field){
  if(!isQuantityField(field)||!field.isConnected||!field.closest('dialog[open]')||quantityKeypad.open)return false;
- quantityReturnFocus=null;quantityDraft={field,world,scope:field.closest('dialog'),value:String(field.value||''),replace:true};
+ quantityReturnFocus=null;quantityFocusIndex=0;quantityDraft={field,world,scope:field.closest('dialog'),value:String(field.value||''),replace:true};
  renderQuantityDraft();quantityKeypad.showModal();
  $('quantityKeypadGrid').firstElementChild.focus({preventScroll:true});return true;
 }
@@ -60,16 +60,17 @@ quantityKeypad.addEventListener('keydown',e=>{
 document.addEventListener('click',e=>{if(isQuantityField(e.target))openQuantityKeypad(e.target);});
 document.addEventListener('keydown',e=>{if(isQuantityField(e.target)&&['Enter',' '].includes(e.key)){e.preventDefault();e.stopPropagation();if(!e.repeat)openQuantityKeypad(e.target);}},true);
 function quantityPadDirection(dx,dy){
- const list=[...$('quantityKeypadGrid').children],at=Math.max(0,list.indexOf(document.activeElement));
+ const list=[...$('quantityKeypadGrid').children],at=quantityFocusIndex;
  const row=Math.floor(at/3),col=at%3;
- padMenuFocus(list[dy?((row+dy+5)%5)*3+col:row*3+(col+dx+3)%3]);
+ quantityFocusIndex=dy?((row+dy+5)%5)*3+col:row*3+(col+dx+3)%3;
+ padMenuFocus(list[quantityFocusIndex]);
 }
 /* Menu navigation never synthesizes a double click or a held transaction.
  * Cards select; confirmation remains an explicit, separate button press. */
 function padMenuKey(el){
  if(!el)return null;if(el.id)return '#'+CSS.escape(el.id);
  const anchor=el.parentElement?.closest('[id]');if(!anchor)return null;
- for(const name of ['data-item','data-member','data-menu-member','data-party','data-box','data-category','data-filter','data-bag-filter','data-dexid','data-tab','data-control-tab','data-control-category','data-pad-binding','data-pad-capture','data-pad-button','data-binding','data-direction','data-quick-member']){
+ for(const name of ['data-item','data-member','data-menu-member','data-party','data-box','data-category','data-filter','data-bag-filter','data-dexid','data-tab','data-control-tab','data-control-category','data-pad-binding','data-pad-capture','data-pad-button','data-binding','data-direction','data-quick-member','data-quantity-key']){
   if(el.hasAttribute(name))return '#'+CSS.escape(anchor.id)+' ['+name+'="'+CSS.escape(el.getAttribute(name))+'"]';
  }
  // Rows without IDs (including quest summaries) can be rebuilt on refresh.
@@ -78,13 +79,14 @@ function padMenuKey(el){
 }
 function padMenuFocus(el){
  if(!padIsFocusable(el))return false;
+ if(quantityKeypad.open&&el.closest('#quantityKeypadGrid'))quantityFocusIndex=[...$('quantityKeypadGrid').children].indexOf(el);
  if(padState.menuFocused!==el){padState.menuFocused?.classList.remove('padMenuFocus');padState.menuFocused=el;el.classList.add('padMenuFocus');}
  if(el.tabIndex<0)el.tabIndex=0;
  el.focus({preventScroll:true});el.scrollIntoView({block:'nearest',inline:'nearest'});
  padState.menuKey=padMenuKey(el);padState.menuPointer=false;padCursor.hidden=true;return true;
 }
 function padMenuDefault(scope){
- if(scope===quantityKeypad)return $('quantityKeypadGrid').firstElementChild;
+ if(scope===quantityKeypad)return $('quantityKeypadGrid').children[quantityFocusIndex]||$('quantityKeypadGrid').firstElementChild;
  if(quantityReturnFocus&&scope.contains(quantityReturnFocus)){const el=quantityReturnFocus;quantityReturnFocus=null;if(padIsFocusable(el,scope))return el;}
  if(scope.id==='sidePanel')return scope.querySelector('#menuTabs [aria-pressed=true]')||padButtons(scope)[0];
  if(scope.id==='keybindDialog')return scope.querySelector('#controlTabs [aria-selected=true]')||padButtons(scope)[0];
@@ -119,6 +121,7 @@ function padMenuShoulder(scope,direction,trigger){
  const tabs=scope.querySelectorAll('[role=tab],[data-bag-filter],.dexTabs button');if(tabs.length){padMenuCycle(tabs,direction);return true;}return false;
 }
 function padMenuConfirm(scope){
+ if(scope===quantityKeypad){const key=$('quantityKeypadGrid').children[quantityFocusIndex];if(key)quantityKeyAction(key.dataset.quantityKey);return;}
  const el=padIsFocusable(document.activeElement,scope)?document.activeElement:padMenuDefault(scope);if(!el)return;
  if(el.matches('#shopGrid .shopItem')){padMenuActivate(el);padMenuFocus($('shopQuantity')||$('shopPokemonConfirm')||padMenuDefault(scope));return;}
  if(el.matches('#dexList button')){padMenuActivate(el);padMenuFocus($('dexDetail').querySelector('button'));return;}
@@ -135,6 +138,7 @@ function padNavigateModal(scope,dialog,down,edge,ax,ay,b,now){
  const shop=scope.id==='shopDialog';
  if(!padState.menuPointer&&!padIsFocusable(document.activeElement,scope)){const saved=padState.menuKey&&scope.querySelector(padState.menuKey);padMenuFocus(padIsFocusable(saved,scope)?saved:padMenuDefault(scope));}
  if(edge(b.back)||edge(b.menu)){
+  if(scope===quantityKeypad){closeQuantityKeypad(false);return;}
   if(shop&&$('shopPokemonCancel')&&!$('shopPokemonCancel').hidden){padMenuActivate($('shopPokemonCancel'));padMenuFocus($('shopPokemonConfirm'));}
   else if(scope.id==='dex'&&dexShowDetail){dexShowDetail=false;syncDexLayout();padMenuFocus(scope.querySelector('#dexList [aria-pressed=true]'));}
   else if(document.activeElement?.closest('#shopDetail,#bagDetail,.depotControls,.pcTransfers'))padMenuFocus(scope.querySelector('#bagGrid .selected,#shopGrid .selected,#depotGrid [aria-pressed=true],#depotVaultGrid [aria-pressed=true],#pcParty .selected')||padMenuDefault(scope));

@@ -1,11 +1,11 @@
 /* Official Canvas 2D lighting. Source color/radius from DAT; ambient
- * is manual or an explicitly optional historical engine reference, not original BBTK time. */
+ * follows the shared simulation clock at every influence setting. Dawn/dusk are offline design. */
 let lightingEnabled=true,lightingFrame=null,lightingBuffer=null,lightingFlashComposed=false,lightingUnavailable=false;
 const lightingBubbles=new Map();
 // Retain one completed source frame. Still composite the game canvas each draw.
 let lightingPreviousFrame=null,lightingPreviousAmbient=null;
 const lightingStats={rebuilds:0,reuses:0,bubbleDraws:0};
-let lightingStatusSample=null,lightingStatusCave=null,lightingOwner=null;
+let lightingStatusSample=null,lightingStatusCave=null,lightingStatusMode=null,lightingOwner=null;
 function lightingLoadPreferences(){
  if(lightingOwner===world)return;lightingOwner=world;const pref=world.storyState().lightingSettings;
  lightingEnabled=pref?.enabled!==false;lightingUnavailable=false;$('lightPreviewAmbient').value=['25','50','75','reference'].includes(pref?.ambient)?pref.ambient:'reference';lightingRelease();
@@ -20,15 +20,15 @@ function lightingSync(){
  lightingClockStatus();
 }
 function lightingClockStatus(){
- const node=$('lightClockStatus'),reference=lightingEnabled&&$('lightPreviewAmbient').value==='reference';
- if(node.hidden===reference)node.hidden=!reference;
- if(!reference){lightingStatusSample=null;lightingStatusCave=null;return;}
+ const node=$('lightClockStatus'),mode=$('lightPreviewAmbient').value;
+ node.hidden=!lightingEnabled;
+ if(!lightingEnabled){lightingStatusSample=null;lightingStatusCave=null;lightingStatusMode=null;return;}
  const sample=BBTKLighting.referenceClock(world.gameClockMs()),cave=world.player.z>=8;
- if(sample===lightingStatusSample&&cave===lightingStatusCave)return;
- lightingStatusSample=sample;lightingStatusCave=cave;
+ if(sample===lightingStatusSample&&cave===lightingStatusCave&&mode===lightingStatusMode)return;
+ lightingStatusSample=sample;lightingStatusCave=cave;lightingStatusMode=mode;
  const hour=String(Math.floor(sample.minute/60)).padStart(2,'0'),minute=String(sample.minute%60).padStart(2,'0');
  const label={day:'Ban ngày',night:'Ban đêm',sunrise:'Bình minh',sunset:'Hoàng hôn'}[sample.phase];
- const text=hour+':'+minute+' · '+label+(world.player.z>=8?' · Hang động: ánh sáng nền cục bộ':'')+' (tham chiếu)';
+ const text=hour+':'+minute+' · '+label+(world.player.z>=8?' · Hang động: ánh sáng nền cục bộ':'')+' · Ảnh hưởng '+Math.round(BBTKLighting.lightingInfluence(mode)*100)+'%';
  if(node.textContent!==text)node.textContent=text;
 }
 function lightingRelease(){
@@ -41,7 +41,7 @@ $('lightPreviewAmbient').onchange=()=>{lightingSavePreferences();lightingClockSt
 lightingSync();
 function lightingBegin(){
  if(lightingOwner!==world)lightingSync();
- if(lightingEnabled&&$('lightPreviewAmbient').value==='reference')lightingClockStatus();
+ if(lightingEnabled)lightingClockStatus();
  lightingFlashComposed=false;
  // Flash gameplay is independent of the optional DAT-light preview.
  const flashOnly=world.player.z>=8&&world.flashLight();

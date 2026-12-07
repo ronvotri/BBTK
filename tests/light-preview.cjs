@@ -29,18 +29,34 @@ assert.equal(L.referenceClock(NaN),L.referenceClock(0));
 assert.equal(L.referenceClock(-1),L.referenceClock(0));
 const samples=Array.from({length:360},(_,i)=>L.referenceClock(i*10000));
 assert(samples.every(s=>s.level>=40&&s.level<=250&&s.minute>=0&&s.minute<1440));
-assert.equal(samples.filter(s=>s.phase==='sunset').length,29);
-assert.equal(samples.filter(s=>s.phase==='sunrise').length,29);
+assert.equal(samples.filter(s=>s.phase==='sunset').length,30);
+assert.equal(samples.filter(s=>s.phase==='sunrise').length,30);
 assert(samples.some(s=>s.phase==='night'&&s.level===40));
 assert(samples.some(s=>s.phase==='day'&&s.level===250));
-for(let i=1;i<samples.length;i++)assert(Math.abs(samples[i].level-samples[i-1].level)<=7);
-const night=samples.findIndex(s=>s.phase==='night')*10000;
+const atMinute=m=>((m-C.initialMinute+1440)%1440)*C.periodMs/1440;
+for(const [minute,level,phase] of [[0,40,'night'],[300,40,'sunrise'],[360,145,'sunrise'],[420,250,'day'],[450,250,'day'],[1050,250,'sunset'],[1110,145,'sunset'],[1170,40,'night']]){
+ assert.equal(Math.round(L.skyAtMinute(minute).level),level);assert.equal(L.skyAtMinute(minute).phase,phase);assert.equal(L.previewAmbient('reference',7,atMinute(minute),true),level);
+}
+for(const mode of ['25','50','75','reference']){
+ const values=Array.from({length:121},(_,i)=>L.previewAmbient(mode,7,atMinute(300+i),true));
+ assert(values.every((v,i)=>i===0||v>=values[i-1]),'sunrise monotonic '+mode);
+ assert(values.at(-1)>values[0],'every setting follows time '+mode);
+ const dusk=Array.from({length:121},(_,i)=>L.previewAmbient(mode,7,atMinute(1050+i),true));
+ assert(dusk.every((v,i)=>i===0||v<=dusk[i-1]),'sunset monotonic '+mode);
+}
+const night=atMinute(0),morning=atMinute(450);
 assert.equal(L.previewAmbient('reference',7,night,true),40);
 assert.equal(L.previewAmbient('reference',8,night,true),163);
 assert.equal(L.previewAmbient('reference',7,night,false),163);
-assert.equal(L.previewAmbient('25',7,night,true),64);
-assert.equal(L.previewAmbient('invalid',7,night,true),128);
-console.log('PASS optional OpenTibia reference clock, full cycle, transition steps, surface/cave/manual isolation (not original BBTK time)');
+assert.equal(L.previewAmbient('25',7,night,true),201);
+assert.equal(L.previewAmbient('50',7,night,true),148);
+assert.equal(L.previewAmbient('75',7,night,true),94);
+assert.equal(L.previewAmbient('invalid',7,night,true),148);
+assert.equal(L.previewAmbient('50',7,morning,true),253);
+assert.equal(L.previewAmbient('50',8,night,true),209);
+assert.equal(L.previewAmbient('50',8,morning,true),209);
+assert(L.ambientAtClock(atMinute(360)+1000)>L.ambientAtClock(atMinute(360)),'ambient changes within HUD display step');
+console.log('PASS shared clock, smooth dawn/dusk at every influence, bright07:30, cave/Flash isolation, saved clock epoch unchanged');
 
 function sampleScene({width=800,height=600,zoom=2,floor=7,x=184,y=134,raw=[2,215],kind='item',empty=false}={}){
  const f=new L.Frame(width,height,zoom,floor);

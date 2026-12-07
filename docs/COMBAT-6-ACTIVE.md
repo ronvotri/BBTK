@@ -33,3 +33,7 @@ Doubleslap, Triple Kick/Punch, Fury Swipes chia một ngân sách sát thương 
 
 ### 0.1.14 — vùng đánh di động và nhánh loài
 Các phase theo vị trí caster hiện tại; Whirlwind/Squishy giữ hướng lúc cast, Fury Cutter/Red Fury đọc hướng mới. Chuỗi lặp chia ngân sách per-target theo trọng số phase, Synchronoise luân phiên hai hệ; status thử một lần/đối thủ hợp lệ, tối đa8 đối thủ riêng biệt. Earthquake/Poison Gas 17–19 đợt, có thể bị khống chế làm dừng; Big Onix có ma trận lớn, Blastoise/Shiny Blastoise dùng Hydro Cannon 5-wide twin. Không tăng nguyên damage mỗi phase, không bù đợt hụt, giữ cooldown/save và giới hạn queue/FX. Helper source chưa port chính xác.
+
+## Owner clarification — 2026-12-07
+
+Existing generic passive bonuses are legacy, not intended final behavior. Reuse the original move's already-restored Lua-derived dispatcher and actual skill-specific conditions/intervals when available. No fabricated effects, no arbitrary blanket proc chance. Source trigger evidence is required for each passive; converted active skills without a source auto-cast rule need an explicit owner-approved trigger policy. Preserve six/four slots, shared original move index/cooldowns, Shiny/collateral and encounter guards, no recursive procs. Sleep Talk must check caster sleep. This is a migration requirement, not a completed runtime change.
