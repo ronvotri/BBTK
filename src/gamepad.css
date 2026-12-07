@@ -9,7 +9,7 @@ body.gamepad-active[data-gamepad-layer=items] #quickItems [data-key-hint]::after
 #padShortcutDock button span{overflow-wrap:anywhere;line-height:1.15}
 
 /* Numeric modal is separate from native IME; all 15 buttons remain visible on TV and handhelds. */
-#quantityKeypad{box-sizing:border-box;width:min(360px,calc(var(--ui-width,100vw) - 16px));max-height:calc(var(--ui-height,100dvh) - 16px);padding:12px;border:1px solid #9ab5a5;border-radius:14px;background:#fafcfb;color:#253a30;overflow:auto}
+#quantityKeypad{box-sizing:border-box;height:auto;width:min(360px,calc(var(--ui-width,100vw) - 16px));max-height:calc(var(--ui-height,100dvh) - 16px);padding:12px;border:1px solid #9ab5a5;border-radius:14px;background:#fafcfb;color:#253a30;overflow:auto}
 #quantityKeypad[open]{display:flex;flex-direction:column;gap:5px}
 #quantityKeypad h2{margin:0;font-size:clamp(15px,3.5vw,22px);text-align:center}
 #quantityKeypadValue{display:block;text-align:right;border:1px solid #a4b8ad;border-radius:7px;background:white;padding:6px 10px;font:bold 24px/1.2 system-ui;font-variant-numeric:tabular-nums}

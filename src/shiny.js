@@ -1,0 +1,63 @@
+/* Owner experimental Shiny balance; use actual mapped art, preserve save v1. */
+(function(root){
+ 'use strict';
+ const W=root.BBTKCore.World,MIN=10,MAX=30,CHANCE=.01;
+ const norm=v=>String(v||'').toLowerCase().replace(/♀/g,'f').replace(/♂/g,'m').replace(/[^a-z0-9]/g,'');
+ const power=v=>Number.isFinite(v)?Math.max(MIN,Math.min(MAX,Math.round(v))):MIN;
+ const rollPower=random=>MIN+Math.max(0,Math.min(MAX-MIN,Math.floor(random()*(MAX-MIN+1))));
+ const shinyName=k=>/^shiny[ _-]/i.test(String(k||''));
+ function install(data,content){
+  const byBase=Object.create(null),missing=[],covered=[],forms=data.extraSpecies||(data.extraSpecies=[]);
+  const validLook=id=>{const s=content.outfits?.[id];return !!(s?.src&&s.w>0&&s.h>0&&s.n>0);};
+  const names=new Map();
+  for(const [id,name]of Object.entries(content.outfitNames||{}))if(shinyName(name)&&validLook(id)){const k=norm(name);if(!names.has(k))names.set(k,Number(id));}
+  for(const [key,def]of Object.entries(content.monsterDefinitions||{}))if(shinyName(key)&&validLook(def.look?.type)&&!names.has(norm(key)))names.set(norm(key),Number(def.look.type));
+  for(const base of [...data.species,...forms.filter(s=>s.key==='tyrogue')]){
+   const key='shiny '+base.key,existing=forms.find(s=>shinyName(s.key)&&s.dexBase===base.key&&norm(s.name)===norm('Shiny '+base.name)&&validLook(s.sourceLook));
+   const look=existing?.sourceLook||names.get(norm(key))||names.get(norm('Shiny '+base.name));
+   if(!look){missing.push({id:base.id,key:base.key,name:base.name});continue;}
+   let form=existing||forms.find(s=>s.key===key);
+   if(!form){form={...base,key,name:'Shiny '+base.name,dexBase:base.key,moves:base.moves.map(m=>({...m}))};forms.push(form);}
+   Object.assign(form,{shiny:true,sourceLook:look,dexBase:base.key});
+   byBase[base.key]=form.key;covered.push({id:base.id,key:base.key,shiny:form.key,look});
+  }
+  data.shinyRules={chance:CHANCE,min:MIN,max:MAX,byBase,covered,missing,complete:missing.length===0};
+  return data.shinyRules;
+ }
+ function isMember(world,m){return !!(m&&(world.catalog[m.key]?.shiny===true||world.catalog[m.key]&&shinyName(m.key)));}
+ W.prototype.shinyPower=function(m=this.team[this.active]){return isMember(this,m)?power(m.shinyPower):0;};
+ W.prototype.wildShinyPower=function(w){return w?.shinyKey&&this.catalog[w.shinyKey]?.shiny?power(w.shinyPower):w&&this.catalog[w.name]?.shiny?power(w.shinyPower):0;};
+ W.prototype.wildShinyCooldown=function(w,ms){return ms*(1-this.wildShinyPower(w)/100);};
+ W.prototype.shinyRandomValue=function(){return (this.shinyRandom||root.BBTKShiny.random)();};
+ W.prototype.initializeOwnedShiny=function(){
+  for(const m of [...this.team,...(Array.isArray(this.story?.box)?this.story.box:[])])if(isMember(this,m)){
+   const legacy=m.sourceTraits;const old=legacy?(['bonus_atk','bonus_def','bonus_hp','bonus_cd'].reduce((sum,k)=>sum+(Number(legacy[k])||0),0)/4):MIN;
+   m.shinyPower=power(Number.isFinite(m.shinyPower)?m.shinyPower:old);
+  }
+ };
+ W.prototype.refreshWildShinyHp=function(w,base=w._shinyBaseHp??w.maxHp){
+  if(!w.shinyKey&&!this.catalog[w.name]?.shiny&&w._shinyBaseHp===undefined)return;
+  w._shinyBaseHp=base;w.maxHp=Math.max(1,Math.round(base*(1+this.wildShinyPower(w)/100)));w.hp=w.maxHp;
+ };
+ W.prototype.rollWildShiny=function(w){
+  const rules=this.data.shinyRules;
+  if(!rules||!w||w.gym||w.arena||w.campaign||w.gmSpawn||w.practice||w.noShiny)return false;
+  const authored=this.catalog[w.name]?.shiny,variant=authored?w.name:rules.byBase[w.name];
+  if(!variant)return false;
+  const wasShiny=!!w.shinyKey,base=w._shinyBaseHp??w.maxHp;
+  delete w.shinyKey;delete w.shinyPower;
+  if(w._shinyRolled)delete w.shiny;
+  w._shinyRolled=true;
+  if(authored||this.shinyRandomValue()<rules.chance){
+   w.shiny=true;w.shinyKey=variant;w.shinyPower=rollPower(()=>this.shinyRandomValue());
+  }
+  if(w.shinyKey||wasShiny||w._shinyBaseHp!==undefined)this.refreshWildShinyHp(w,base);
+  return !!w.shinyKey;
+ };
+ W.prototype.initializeWildShiny=function(){if(this.data.shinyRules)for(const w of this.wild)this.rollWildShiny(w);};
+ W.prototype.wildSpecies=function(w){return this.catalog[w?.shinyKey]||this.catalog[w?.name];};
+ W.prototype.shinyEvolutionKey=function(member,target){return this.shinyPower(member)?this.data.shinyRules?.byBase[this.catalog[target]?.dexBase||target]||null:target;};
+ const spawn=W.prototype.spawnLocal;if(spawn)W.prototype.spawnLocal=function(...args){const w=spawn.apply(this,args);if(w)this.rollWildShiny(w);return w;};
+ root.BBTKShiny={install,power,rollPower,MIN,MAX,CHANCE,random:()=>Math.random()};
+ if(typeof module!=='undefined')module.exports=root.BBTKShiny;
+})(typeof globalThis!=='undefined'?globalThis:this);

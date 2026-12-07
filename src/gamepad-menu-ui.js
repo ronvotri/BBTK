@@ -14,7 +14,7 @@ for(const action of quantityActions){
  button.textContent=quantityLabels[action]||action;if(action==='delete')button.setAttribute('aria-label','Xóa chữ số cuối');
  button.onclick=()=>quantityKeyAction(action);$('quantityKeypadGrid').append(button);
 }
-function isQuantityField(el){return !!el?.matches('#shopQuantity,#depotQuantity');}
+function isQuantityField(el){return !!el?.matches?.('#shopQuantity,#depotQuantity');}
 function quantityBounds(el){const min=Number(el.min||1),max=Number(el.max||999999);return {min,max:Math.max(min,max)};}
 function renderQuantityDraft(){
  const d=quantityDraft;if(!d)return;

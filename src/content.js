@@ -215,6 +215,7 @@
   // Fishing-water ground includes the six legacy sea variants (client629–634).
   // DAT marks them walkable; movement Lua alone supplies the Surf restriction.
   for(const cid of content.terrain.fishingWater||[]){const traits=content.itemTraits?.[cid],kinds=content.paletteTerrain[cid];if(traits?.ground&&!kinds.includes('water'))kinds.push('water');}
+  root.BBTKShiny?.install(data,content);
   return data;
  }
  const W=root.BBTKCore.World;
@@ -271,7 +272,7 @@
  W.prototype.tick=function(ms){
   if(this.data.content&&!this._sourceMonsters){
    this._sourceMonsters=true;const peace=new Set(this.data.content.peace);
-   for(const w of this.wild){if(w._sourceReady)continue;w._sourceReady=true;const def=this.sourceDefinition(w),look=def?.look,low=Math.max(1,Number(look?.legs)||1),high=Math.max(low,Number(look?.feet)||low);w.level=w.level||this.rollSourceWildLevel?.(w)||low+((w.x*31+w.y*17+w.z)%Math.max(1,high-low+1));w.peaceful=peace.has(w.name);w.sourceLook=Number(look?.type)||null;w.maxHp=Math.max(30,Math.min(280,Math.round(w.maxHp*(1+Math.max(0,w.level-10)*.012))));w.hp=w.maxHp;}
+   for(const w of this.wild){if(w._sourceReady)continue;w._sourceReady=true;const def=this.sourceDefinition(w),look=def?.look,low=Math.max(1,Number(look?.legs)||1),high=Math.max(low,Number(look?.feet)||low);w.level=w.level||this.rollSourceWildLevel?.(w)||low+((w.x*31+w.y*17+w.z)%Math.max(1,high-low+1));w.peaceful=peace.has(w.name);w.sourceLook=Number(look?.type)||null;w.maxHp=Math.max(30,Math.min(280,Math.round((w._shinyBaseHp??w.maxHp)*(1+Math.max(0,w.level-10)*.012))));w.hp=w.maxHp;this.refreshWildShinyHp?.(w,w.maxHp);}
   }
   tick.call(this,ms);if(this.ballVisuals?.length)this.ballVisuals=this.ballVisuals.filter(e=>e.until>this.clock);if(this.nativeEffects)this.nativeEffects=this.nativeEffects.filter(e=>{
    if(e.until<=this.clock)return false;
