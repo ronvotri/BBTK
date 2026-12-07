@@ -1145,3 +1145,18 @@ const out=path.resolve(__dirname,'../dist'),ctx={};vm.createContext(ctx);vm.runI
  }
  console.log('PASS exhaustive source Kanto evolution level/stone gates, unchanged costs and level-save reload '+JSON.stringify({levelCount,stoneCount}));
 }
+
+{
+ const original=fixture();original.player={x:12,y:12,z:7,dir:1,hp:77};original.coins=7654;original.addItem(2147,7);
+ original.storyState().box.push({...original.team[0],key:'abra',level:21,nickname:'Keep PC'});
+ original.storyState().storage[123456]=5;original.storyState().customMapQuest={step:3,claimed:false};
+ const oldSave=JSON.parse(JSON.stringify(original.save())),expected=fixture('pikachu',oldSave).save();
+ const d=fixture().data;d.mapImport={schema:1};d.tiles[key(12,12,7)]={walk:false,solid:true,art:[]};
+ d.npcs.push({id:'standing-near-old-save',x:11,y:11,z:7});
+ const recovered=new World(d,oldSave),actual=recovered.save();
+ assert.deepEqual([recovered.player.x,recovered.player.y,recovered.player.z],[12,11,7]);
+ const expectedPlayer=expected.player;delete expected.player;delete actual.player;
+ assert.deepEqual(actual,expected,'Map landing must preserve the full content save: team, PC, bag, money, quests and wardrobe');
+ assert.equal(recovered.player.hp,expectedPlayer.hp);assert.equal(oldSave.player.x,12);assert.equal(oldSave.player.y,12);
+ console.log('PASS imported-map landing with full content/save1 adapters preserves PC, inventory, quests and progression');
+}
