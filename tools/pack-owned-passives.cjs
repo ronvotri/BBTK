@@ -180,7 +180,11 @@ const reviewed=Object.freeze({
  // introducing a separate damage budget, spell slot or new probability.
  acidarmor:{sha256:'5857898999dcd054a2cca72cf3041eb788bd44604451ca2da250f96b6ee56148',condition:'awake',dispatch:'buff',innerChance:40,helper:'poison'},
  triflames:{sha256:'5fe381eff9dcd6c61f5e1a528e2cf68c6205d6f9015807c6310f78b13aba801c',condition:'awake',dispatch:'direct',innerChance:35,helper:'fire'},
- leafblade:{sha256:'2170fe67e756a7f9675d36586131e57207c6b3fa24c9810c71d563d561ee3e42',condition:'awake',dispatch:'direct',innerChance:40,helper:'grass'}
+ leafblade:{sha256:'2170fe67e756a7f9675d36586131e57207c6b3fa24c9810c71d563d561ee3e42',condition:'awake',dispatch:'direct',innerChance:40,helper:'grass'},
+ // Registered attacks: reuse the reviewed learned damage/heal and timed plans.
+ absorb:{sha256:'72f24dc247823999e03ec5ff81eeb59b341c6ae90ecced1e3f5d7937da7c8ddd',condition:'awake',dispatch:'direct',innerChance:40,helper:'grass'},
+ electricstorm:{sha256:'5df8a9c6abbf399482b6c56e0a3479fb6d2cff1c510f060517ad456c2538ff87',condition:'awake',dispatch:'timed',innerChance:25,helper:'electric'},
+ megahorn:{sha256:'5d9b9552f8ed93c5acb051742e6eafeac11adc235d0eb8b4176e0032adb0263b',condition:'awake',dispatch:'timed',innerChance:40,helper:'bug'}
 });
 // These six source-only spell registrations are evidence, NOT permission to add
 // a new owned learnset row, a hidden bonus, or an invented cooldown.
