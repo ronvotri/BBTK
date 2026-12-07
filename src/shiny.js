@@ -14,7 +14,8 @@
   for(const [key,def]of Object.entries(content.monsterDefinitions||{}))if(shinyName(key)&&validLook(def.look?.type)&&!names.has(norm(key)))names.set(norm(key),Number(def.look.type));
   for(const base of [...data.species,...forms.filter(s=>s.key==='tyrogue')]){
    const key='shiny '+base.key,existing=forms.find(s=>shinyName(s.key)&&s.dexBase===base.key&&norm(s.name)===norm('Shiny '+base.name)&&validLook(s.sourceLook));
-   const look=existing?.sourceLook||names.get(norm(key))||names.get(norm('Shiny '+base.name));
+   const verified=content.shinyLookEvidence?.schema===1&&base.id<=151;
+   const look=verified?content.shinyLookEvidence.byBase[base.key]:(existing?.sourceLook||names.get(norm(key))||names.get(norm('Shiny '+base.name)));
    if(!look){missing.push({id:base.id,key:base.key,name:base.name});continue;}
    let form=existing||forms.find(s=>s.key===key);
    if(!form){form={...base,key,name:'Shiny '+base.name,dexBase:base.key,moves:base.moves.map(m=>({...m}))};forms.push(form);}

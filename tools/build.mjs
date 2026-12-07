@@ -1,11 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import {gunzipSync} from 'node:zlib';
+import {gunzipSync,gzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import packLighting from './pack-lighting.cjs';
 import packShaders from './pack-shaders.cjs';
 import packOwnedPassives from './pack-owned-passives.cjs';
+import packShinyOutfits from './pack-shiny-outfits.cjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const read=name=>fs.readFileSync(path.join(root,name),'utf8').replace(/\r\n/g,'\n');
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -16,7 +17,7 @@ function unpack(name){
  if(hash(bytes)!==manifest.sha256)throw Error(name+' asset checksum mismatch');
  return {bytes,encoded};
 }
-const data=unpack('data'),world=unpack('world'),contentEncoded=read('assets/content.json.gz.b64').trim();
+const data=unpack('data'),world=unpack('world');let contentEncoded=read('assets/content.json.gz.b64').trim();
 const browserData=JSON.parse(data.bytes.toString('utf8').trim().replace(/^const GAME_DATA=/,'').replace(/;$/,''));browserData.sourceSpells=JSON.parse(read('assets/source-external-spells.json')).spells;browserData.sourceRelays=JSON.parse(read('assets/source-relays.json'));browserData.clanQuests=JSON.parse(read('assets/clan-quests-036.json'));browserData.sourceColiseum=JSON.parse(read('assets/source-coliseum.json'));const coliseumManifest=JSON.parse(read('assets/coliseum-native-036/manifest.json')),coliseumBytes=fs.readFileSync(path.join(root,'assets/coliseum-native-036',coliseumManifest.payload.file));if(hash(coliseumBytes)!==coliseumManifest.payload.sha256)throw Error('Coliseum native item checksum mismatch');browserData.coliseumItems=JSON.parse(coliseumBytes).items;browserData.sourceRules=JSON.parse(read('assets/source-rules.json'));browserData.services=JSON.parse(read('assets/services.json'));browserData.catchEffects=JSON.parse(read('assets/catch-effects.json'));browserData.itemCatalog=JSON.parse(read('assets/items.json'));browserData.fieldActions=JSON.parse(read('assets/field-actions.json'));Object.assign(browserData.images,browserData.fieldActions.images);for(const [k,v]of Object.entries(browserData.fieldActions.effects))browserData.catchEffects['field:'+k]=v;browserData.tiles={};browserData.spawns=[];browserData.trainerSheet=JSON.parse(read('assets/player-sprites.json')).male;
 const chestManifest=JSON.parse(read('assets/map-chests-036/manifest.json')),chestBytes=fs.readFileSync(path.join(root,'assets/map-chests-036',chestManifest.payload.file));
 if(hash(chestBytes)!==chestManifest.payload.sha256)throw Error('Source chest checksum mismatch');browserData.mapChestSource=JSON.parse(chestBytes);
@@ -37,10 +38,16 @@ const healRepairManifest=JSON.parse(read('assets/source-movements-036/heal-repai
 if(hash(healRepairBytes)!==healRepairManifest.payload.sha256)throw Error('Healer repair checksum mismatch');browserData.sourceHealRepair=JSON.parse(healRepairBytes);
 browserData.nativeLighting=packLighting(root);
 browserData.nativeShaders=packShaders(root);
-const passiveEvidence=packOwnedPassives.pack(root,JSON.parse(gunzipSync(Buffer.from(contentEncoded,'base64'))),browserData.species);
+const packedContent=JSON.parse(gunzipSync(Buffer.from(contentEncoded,'base64')));
+const passiveEvidence=packOwnedPassives.pack(root,packedContent,browserData.species);
 browserData.sourceOwnedPassives={schema:passiveEvidence.schema,rules:passiveEvidence.rules};
 fs.mkdirSync(path.join(root,'test-results'),{recursive:true});fs.writeFileSync(path.join(root,'test-results/owned-passive-source-audit.json'),JSON.stringify(passiveEvidence,null,2));
 console.log('OWNED_PASSIVE_SOURCE '+JSON.stringify({enabled:passiveEvidence.rules,registeredCandidates:passiveEvidence.audit.registered.length,scriptCandidates:Object.keys(passiveEvidence.audit.scriptCandidates).length}));
+const shinyEvidence=packShinyOutfits.pack(root,browserData.species,packedContent);
+fs.writeFileSync(path.join(root,'test-results/shiny-native-source-audit.json'),JSON.stringify(shinyEvidence,null,2));
+console.log('SHINY_NATIVE_SOURCE '+JSON.stringify({covered:shinyEvidence.covered.length,total:browserData.species.length,restored:shinyEvidence.covered.filter(x=>x.restored).length,missing:shinyEvidence.missing.map(x=>({name:x.name,reason:x.reason})),complete:shinyEvidence.complete}));
+contentEncoded=gzipSync(Buffer.from(JSON.stringify(packedContent),'utf8'),{level:9}).toString('base64');
+if(contentEncoded.length>=24*1024*1024)throw Error('Packed content exceeds offline/web single asset budget');
 const browserBytes=Buffer.from('const GAME_DATA='+JSON.stringify(browserData)+';');
 fs.writeFileSync(path.join(root,'assets/data.js'),data.bytes);
 const output=path.join(root,'dist');fs.mkdirSync(output,{recursive:true});

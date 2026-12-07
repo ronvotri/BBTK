@@ -718,3 +718,7 @@ Owner reported07:30 too dark and selected50%. Previous OpenTibia reference dawn 
 ## Owned passive first migration / lighting regression
 
 CI47728329922 npm test PASS, browser failed bag-map uniform ambient test hardcoded old75%=191; updated expected RGB to shared lighting function while preserving strict seam check. Added owned Sleep Talk migration with source XML polling and exact Lua50% asleep gate, same reviewed special dispatch and source original branch4 power15; remove generic bonus for this one slot, preserve other slots pending. Build emits source rule audit; new logic test checks actual damage/effect, status/cooldown/save1/Shiny safety. No claims about other passives, full CI, or publish until verified.
+
+## Original-library Shiny extraction candidate
+
+Previously58/151 runtime names mapped. Build now searches full original XML archive (including unregistered exact Shiny names/filenames) and verified DAT/SPR art; reconstructs missing named sheets directly from archived PNG atlases with source SHA256 and RGBA checks, no external dependencies or recolor. Verified look map enters content bundle only; source pack unchanged. tests/shiny.cjs checks actual built pixels and source evidence report. Pending exact-head CI for real coverage and remaining names; no full coverage claim or publish.

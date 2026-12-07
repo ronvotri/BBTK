@@ -1,0 +1,123 @@
+/* Deterministic extraction of actual Shiny outfit sheets from the archived
+ * original DAT/SPR library. No Python/Pillow dependency in native builds.
+ * Unnamed or ambiguous look IDs are NOT guessed or recolored. */
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),zlib=require('node:zlib'),crypto=require('node:crypto'),assert=require('node:assert/strict');
+const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
+const norm=v=>String(v||'').toLowerCase().replace(/♀/g,'f').replace(/♂/g,'m').replace(/[^a-z0-9]/g,'');
+function aliases(s){
+ const set=new Set([norm(s.key),norm(s.name)]);
+ if(s.id===29)for(const k of ['nidoranf','nidoranfe','nidoranfemale'])set.add(k);
+ if(s.id===32)for(const k of ['nidoranm','nidoranma','nidoranmale'])set.add(k);
+ return set;
+}
+function attrs(s){return Object.fromEntries([...String(s||'').matchAll(/([a-zA-Z][\w]*)\s*=\s*(["'])(.*?)\2/g)].map(m=>[m[1].toLowerCase(),m[3]]));}
+const sig=Buffer.from([137,80,78,71,13,10,26,10]);
+function paeth(a,b,c){const p=a+b-c,pa=Math.abs(p-a),pb=Math.abs(p-b),pc=Math.abs(p-c);return pa<=pb&&pa<=pc?a:pb<=pc?b:c;}
+function decodeRGBA(bytes){
+ assert(bytes.subarray(0,8).equals(sig),'PNG signature');
+ let width,height,depth,color,interlace,compression,filter,parts=[];
+ for(let at=8;at+12<=bytes.length;){
+  const n=bytes.readUInt32BE(at),kind=bytes.toString('ascii',at+4,at+8),d=bytes.subarray(at+8,at+8+n);assert.equal(d.length,n,'PNG chunk bounds');
+  if(kind==='IHDR'){width=d.readUInt32BE(0);height=d.readUInt32BE(4);depth=d[8];color=d[9];compression=d[10];filter=d[11];interlace=d[12];}
+  else if(kind==='IDAT')parts.push(d);else if(kind==='IEND')break;
+  at+=n+12;
+ }
+ assert(Number.isInteger(width)&&Number.isInteger(height)&&width>0&&height>0&&width*height<=4194304,'PNG dimensions');
+ assert(depth===8&&color===6&&compression===0&&filter===0&&interlace===0,'Archive PNG must be RGBA8 noninterlaced');
+ const stride=width*4,raw=zlib.inflateSync(Buffer.concat(parts)),pixels=Buffer.alloc(stride*height);
+ assert.equal(raw.length,(stride+1)*height,'PNG raw scanlines');
+ for(let y=0;y<height;y++){
+  const type=raw[y*(stride+1)];assert(type<=4,'PNG filter');
+  for(let x=0;x<stride;x++){
+   const at=y*stride+x,left=x>=4?pixels[at-4]:0,up=y?pixels[at-stride]:0,ul=y&&x>=4?pixels[at-stride-4]:0;
+   pixels[at]=(raw[y*(stride+1)+x+1]+(type===1?left:type===2?up:type===3?Math.floor((left+up)/2):type===4?paeth(left,up,ul):0))&255;
+  }
+ }
+ return {width,height,pixels};
+}
+const crcTable=Array.from({length:256},(_,i)=>{let c=i;for(let n=0;n<8;n++)c=c&1?0xedb88320^(c>>>1):c>>>1;return c>>>0;});
+function crc(b){let n=0xffffffff;for(const v of b)n=crcTable[(n^v)&255]^(n>>>8);return (n^0xffffffff)>>>0;}
+function chunk(kind,data){const b=Buffer.alloc(data.length+12);b.writeUInt32BE(data.length);b.write(kind,4,'ascii');data.copy(b,8);b.writeUInt32BE(crc(b.subarray(4,-4)),b.length-4);return b;}
+function encodeRGBA(width,height,pixels){
+ const head=Buffer.alloc(13);head.writeUInt32BE(width);head.writeUInt32BE(height,4);head[8]=8;head[9]=6;
+ const stride=width*4,raw=Buffer.alloc((stride+1)*height);
+ for(let y=0;y<height;y++)pixels.copy(raw,y*(stride+1)+1,y*stride,(y+1)*stride);
+ return Buffer.concat([sig,chunk('IHDR',head),chunk('IDAT',zlib.deflateSync(raw,{level:9})),chunk('IEND',Buffer.alloc(0))]);
+}
+function opaque(pixels){for(let i=3;i<pixels.length;i+=4)if(pixels[i])return true;return false;}
+function collect(content,species){
+ const nameMap=new Map(),hits=new Map();
+ for(const s of species)for(const alias of aliases(s)){if(nameMap.has(alias)&&nameMap.get(alias)!==s.key)nameMap.set(alias,null);else nameMap.set(alias,s.key);}
+ function add(name,id,evidence,sourceFolder=false){
+  const n=norm(name),key=nameMap.get(n.startsWith('shiny')?n.slice(5):sourceFolder?n:'');
+  id=Number(id);if(!key||!Number.isInteger(id)||id<=0)return;
+  const choices=hits.get(key)||new Map(),row=choices.get(id)||{id,evidence:[]};
+  if(!row.evidence.includes(evidence))row.evidence.push(evidence);choices.set(id,row);hits.set(key,choices);
+ }
+ for(const [id,name]of Object.entries(content.outfitNames||{}))add(name,id,'lib/poke name.lua:'+id);
+ for(const [key,form]of Object.entries(content.forms||{}))add(form.name||key,form.look,'form:'+form.source);
+ for(const [key,def]of Object.entries(content.monsterDefinitions||{})){add(key,def.look?.type,'registry:'+def.source);add(def.name,def.look?.type,'registered XML:'+def.source);}
+ for(const [file,raw]of Object.entries(content.monsterArchive||{})){
+  const monster=attrs(raw.match(/<monster\b([^>]*?)>/i)?.[1]),look=attrs(raw.match(/<look\b([^>]*?)\/?>/i)?.[1]),base=file.split('/').at(-1).replace(/\.xml$/i,'');
+  if(!monster.name||!look.type)continue;
+  // Exact explicit shiny XML name or exact filename in the Shiny folder.
+  // A level template or arbitrary custom outfit cannot become a Shiny by ID.
+  add(monster.name,look.type,file);
+  if(norm(base).startsWith('shiny')||file.split('/').slice(0,-1).some(p=>norm(p)==='shiny'))add(base,look.type,file+':filename',true);
+ }
+ return hits;
+}
+function pack(root,species,content){
+ const dir=path.join(root,'assets/original-library'),manifest=JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'),'utf8'));
+ const enc=fs.readFileSync(path.join(dir,manifest.things.file));assert.equal(sha(enc),manifest.things.sha256,'DAT archive');
+ const raw=zlib.gunzipSync(Buffer.from(enc.toString('ascii'),'base64'));assert.equal(sha(raw),manifest.things.decodedSha256);
+ const things=JSON.parse(raw).categories[1],hits=collect(content,species),atlasCache=new Map();
+ function atlas(id){
+  const meta=manifest.atlases.find(a=>id>=a.first&&id<=a.last);assert(meta,'Unknown SPR slot '+id);
+  if(atlasCache.has(meta.first)){const x=atlasCache.get(meta.first);atlasCache.delete(meta.first);atlasCache.set(meta.first,x);return x;}
+  const png=fs.readFileSync(path.join(dir,meta.file));assert.equal(sha(png),meta.sha256,'SPR atlas '+meta.file);
+  const decoded=decodeRGBA(png);assert.deepEqual([decoded.width,decoded.height],meta.size);assert.equal(sha(decoded.pixels),meta.rgbaSha256,'SPR RGBA '+meta.file);
+  const value={...decoded,first:meta.first};atlasCache.set(meta.first,value);
+  if(atlasCache.size>8)atlasCache.delete(atlasCache.keys().next().value);return value;
+ }
+ function render(look,t){
+  const w=t.w*32,h=t.h*32,n=t.frames,width=w*n,height=h*4,pixels=Buffer.alloc(width*height*4);
+  for(let direction=0;direction<4;direction++)for(let frame=0;frame<n;frame++)for(let sy=0;sy<t.h;sy++)for(let sx=0;sx<t.w;sx++){
+   const ix=(((((frame*t.pz)*t.py)*t.px+direction%t.px)*t.layers)*t.h+sy)*t.w+sx,id=t.sprites[ix];
+   assert(Number.isInteger(id)&&id>=0&&id<=manifest.spriteCount,'DAT SPR index '+look);if(!id)continue;
+   const a=atlas(id),cell=id-a.first,sourceX=cell%32*32,sourceY=Math.floor(cell/32)*32,dx=frame*w+(t.w-sx-1)*32,dy=direction*h+(t.h-sy-1)*32;
+   for(let y=0;y<32;y++){const offset=((sourceY+y)*a.width+sourceX)*4;a.pixels.copy(pixels,((dy+y)*width+dx)*4,offset,offset+128);}
+  }
+  if(!opaque(pixels))return null;
+  const png=encodeRGBA(width,height,pixels);
+  return {w,h,n,src:'data:image/png;base64,'+png.toString('base64'),pixelSha256:sha(pixels)};
+ }
+ const report={schema:1,scope:'Exact Shiny name/XML look evidence and original DAT/SPR pixels. No inferred ID adjacency.',covered:[],missing:[],conflicts:[],sourceDat:manifest.things.sha256,byBase:{}};
+ for(const s of species){
+  const candidates=[...(hits.get(s.key)?.values()||[])],baseLook=Number(content.monsterDefinitions?.[s.key]?.look?.type||String(s.outfit?.[0]||'').match(/^1:(\d+):/)?.[1]),baseThing=things[baseLook];
+  const valid=candidates.filter(row=>{
+   const t=things[row.id];return row.id!==baseLook&&t&&[t.w,t.h,t.frames,t.px,t.py,t.pz,t.layers].every(n=>Number.isInteger(n)&&n>0)&&t.w*t.h*t.frames*4096<=4194304&&t.sprites?.some(Boolean)&&(!baseThing||JSON.stringify(baseThing.sprites)!==JSON.stringify(t.sprites));
+  });
+  // If a unique exact mapping is already shipped, retain it. Conflicting
+  // newly discovered candidates stay unresolved unless the name data agrees.
+  const known=valid.filter(r=>content.outfits?.[r.id]&&r.evidence.some(e=>e.startsWith('lib/poke name.lua:')));
+  const chosen=valid.length===1?valid[0]:known.length===1?known[0]:null;
+  if(!chosen){
+   const row={key:s.key,id:s.id,name:s.name,reason:valid.length?'ambiguous look evidence':candidates.length?'no usable distinct DAT outfit':'no exact Shiny name/XML mapping',candidates};
+   report.missing.push(row);if(valid.length>1)report.conflicts.push(row);continue;
+  }
+  const t=things[chosen.id],old=content.outfits?.[chosen.id];let art=old,pixelSha256;
+  if(old?.src?.startsWith('data:image/png;base64,')){
+   const d=decodeRGBA(Buffer.from(old.src.split(',')[1],'base64'));
+   if(d.width===t.w*32*t.frames&&d.height===t.h*32*4&&opaque(d.pixels))pixelSha256=sha(d.pixels);else art=null;
+  }else art=null;
+  if(!art){const restored=render(chosen.id,t);if(!restored){report.missing.push({key:s.key,id:s.id,name:s.name,reason:'transparent original SPR frames',candidates});continue;}pixelSha256=restored.pixelSha256;art={w:restored.w,h:restored.h,n:restored.n,src:restored.src};content.outfits[chosen.id]=art;}
+  const row={key:s.key,id:s.id,look:chosen.id,source:chosen.evidence,restored:!old||old!==art,frames:art.n,pixelSha256};
+  report.covered.push(row);report.byBase[s.key]=chosen.id;
+ }
+ report.complete=report.missing.length===0;
+ content.shinyLookEvidence={schema:1,byBase:report.byBase};
+ return report;
+}
+module.exports={pack,collect,decodeRGBA,encodeRGBA};

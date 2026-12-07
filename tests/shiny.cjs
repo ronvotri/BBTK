@@ -2,11 +2,16 @@
 const assert=require('assert/strict'),fs=require('fs'),vm=require('vm'),z=require('zlib');
 const {World,key}=require('../src/core.js');require('../src/story.js');require('../src/source-traits.js');const S=require('../src/shiny.js');
 const context={};vm.createContext(context);vm.runInContext(fs.readFileSync('assets/data.js','utf8')+';globalThis.data=GAME_DATA;',context);
-const packed=JSON.parse(z.gunzipSync(Buffer.from(fs.readFileSync('assets/content.json.gz.b64','utf8'),'base64')));
+const contentFile=fs.readdirSync('dist').find(n=>/^content\.[a-f0-9]+\.js$/.test(n));assert(contentFile,'built content');
+const encoded=JSON.parse(fs.readFileSync('dist/'+contentFile,'utf8').trim().replace(/^const CONTENT_PACK_GZIP=/,'').replace(/;$/,''));
+const packed=JSON.parse(z.gunzipSync(Buffer.from(encoded,'base64')));
+const evidence=JSON.parse(fs.readFileSync('test-results/shiny-native-source-audit.json','utf8'));
+const P=require('../tools/pack-shiny-outfits.cjs'),pixels=Buffer.from([20,30,40,255,0,0,0,0]);assert.deepEqual(P.decodeRGBA(P.encodeRGBA(2,1,pixels)).pixels,pixels);assert.equal(evidence.covered.length+evidence.missing.length,151);assert.deepEqual(packed.shinyLookEvidence.byBase,evidence.byBase);
+for(const row of evidence.covered){const art=packed.outfits[row.look],im=P.decodeRGBA(Buffer.from(art.src.split(',')[1],'base64'));assert.equal(im.width,art.w*art.n);assert.equal(im.height,art.h*4);assert.equal(require('crypto').createHash('sha256').update(im.pixels).digest('hex'),row.pixelSha256);}
 const data=context.data;data.extraSpecies=[];const report=S.install(data,packed);
 console.log('SHINY_ASSET_COVERAGE '+JSON.stringify({covered:report.covered.length,total:report.covered.length+report.missing.length,missing:report.missing.map(s=>s.name),complete:report.complete}));
 fs.mkdirSync('test-results',{recursive:true});fs.writeFileSync('test-results/shiny-asset-coverage.json',JSON.stringify(report,null,2));
-assert.equal(report.covered.length+report.missing.length,151);assert(report.covered.every(s=>packed.outfits[s.look]?.src));
+assert.equal(report.covered.length+report.missing.length,151);assert.equal(report.covered.length,evidence.covered.length);assert(report.covered.every(s=>packed.outfits[s.look]?.src));
 assert.equal(S.CHANCE,.01);assert.equal(S.rollPower(()=>0),10);assert.equal(S.rollPower(()=>.999999),30);
 const tiles={};for(let x=0;x<20;x++)for(let y=0;y<20;y++)tiles[key(x,y,7)]={walk:true,art:[]};
 const pikachu={key:'pikachu',id:25,name:'Pikachu',hp:35,atk:55,def:40,moves:[],dex:{}},pidgey={key:'pidgey',id:16,name:'Pidgey',hp:40,atk:45,def:40,moves:[],dex:{}};
