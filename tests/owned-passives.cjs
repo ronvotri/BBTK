@@ -57,7 +57,8 @@ assert(!packed.rules.tyrogue?.furiouslegs,'do not borrow XML for synthetic Tyrog
 const learnedWaveNames=new Set(['acidarmor','triflames','leafblade']);
 const stormDrainNames=new Set(['absorb','electricstorm','megahorn']);
 const nativeVariantNames=new Set(['hyperbeam','frostbreath','rocknroll','charm']);
-assert.equal(baselineAudit.length,365);assert.equal(baselineAudit.filter(r=>r.enabled&&!wave2Names.has(r.move)&&r.move!=='Invisible'&&!wave4Names.has(r.move)&&r.move!=='Ice Punch'&&!learnedWaveNames.has(BBTKCombat.norm(r.move))&&!stormDrainNames.has(BBTKCombat.norm(r.move))&&!nativeVariantNames.has(BBTKCombat.norm(r.move))).length,326,'prior verified baseline');
+const specialWaveNames=new Set(['mimicwall','shredderteam','substitute']);
+assert.equal(baselineAudit.length,365);assert.equal(baselineAudit.filter(r=>r.enabled&&!wave2Names.has(r.move)&&r.move!=='Invisible'&&!wave4Names.has(r.move)&&r.move!=='Ice Punch'&&!learnedWaveNames.has(BBTKCombat.norm(r.move))&&!stormDrainNames.has(BBTKCombat.norm(r.move))&&!nativeVariantNames.has(BBTKCombat.norm(r.move))&&!specialWaveNames.has(BBTKCombat.norm(r.move))).length,326,'prior verified baseline');
 assert.equal(migratedRows.filter(r=>!wave2Names.has(r.move)&&r.move!=='Invisible'&&!wave4Names.has(r.move)).length,48,'retain first wave');
 assert.equal(wave2.length,8,'4 Agility + 1 War Dog + 2 Iron Defenses + 1 Magic Coat');
 assert.equal(baselineAudit.filter(r=>r.enabled&&wave2Names.has(r.move)).length,3,'three additional Agility passive slots');
@@ -138,20 +139,25 @@ const eighthBatchNames=new Set(["stunspore","aquatail","stoneedge","psychic","dr
 for(const name of eighthBatchNames)batchNames.add(name);
 const ninthBatchNames=new Set(['softboiled','confusion','wakeupslap']);
 for(const name of ninthBatchNames)batchNames.add(name);
-batchNames.add('icepunch');for(const name of [...learnedWaveNames,...stormDrainNames,...nativeVariantNames])batchNames.add(name);
+batchNames.add('icepunch');for(const name of [...learnedWaveNames,...stormDrainNames,...nativeVariantNames,...specialWaveNames])batchNames.add(name);
 const nativeSpecial=packed.audit.nativeSpecial;assert.equal(nativeSpecial.length,6);
 for(const n of nativeSpecial){assert.equal(n.helper,'none');for(const row of n.rows){assert(row.chance>0&&row.chance<=100&&row.interval>0);assert(!packed.rules[row.species]?.[n.name],'native-only evidence must not automatically grant owned skills '+n.name);}}
 fs.writeFileSync(path.join(root,'test-results/native-special-passive-audit.json'),JSON.stringify(nativeSpecial,null,2));
 console.log('NATIVE_SPECIAL_PASSIVE_AUDIT '+JSON.stringify(nativeSpecial));
 const exercised=[];
+// Use the actual native packs for wall collision and the substitute outfit.
+require('../src/native-world.js');
+const specialD={...D},nativeManifest=require('../assets/native-v1/manifest.json'),nativePacks={};
+for(const kind of ['items','outfits','projectiles'])nativePacks[kind]=JSON.parse(z.gunzipSync(Buffer.from(fs.readFileSync(path.join(root,'assets/native-v1',nativeManifest.packs[kind].file),'utf8'),'base64')));
+BBTKNativeWorld.install(specialD,nativePacks,require('../assets/native-v1/animation-policy.json'));
 for(const c of coverage.filter(c=>batchNames.has(BBTKCombat.norm(c.move)))){
  if(exercised.some(x=>x.move===c.move))continue;
- const q=new World(D,{team:[{key:c.species,level:100,hp:100}],player:{x:10,y:10,z:7}}),foe=q.spawnLocal(BBTKCombat.norm(c.move)==='nightshade'?'machop':'rattata',100,{x:12,y:10,z:7});
+ const q=new World(specialWaveNames.has(BBTKCombat.norm(c.move))?specialD:D,{team:[{key:c.species,level:100,hp:100}],player:{x:10,y:10,z:7}}),foe=q.spawnLocal(BBTKCombat.norm(c.move)==='nightshade'?'machop':'rattata',100,{x:12,y:10,z:7});
  Object.assign(q.pet,{x:11,y:10,z:7});foe.hp=foe.maxHp=10000;q.target=foe;
  const m=q.combatProfile().passive.find(m=>m.move===c.move),r=q.ownedSourcePassiveRule(q.form(),m),reviewed=q.reviewedOwnedPassiveMove(m,r);
  assert(r&&r.innerChance===c.innerChance&&!q.activeMoves().some(a=>a.index===m.index));
  const spot=[];for(let dx=-4;dx<=4;dx++)for(let dy=-4;dy<=4;dy++)if(dx||dy)spot.push({x:11+dx,y:10+dy,z:7});
- const support=['buff','heal'].includes(r.dispatch)||r.special==='charm';
+ const support=['buff','heal'].includes(r.dispatch)||['charm','wall','clones'].includes(r.special);
  const valid=spot.find(t=>!(t.x===q.player.x&&t.y===q.player.y)&&q.lineOfSight(q.pet,t)&&(support?q.distance(q.pet,t)<=1:q.distance(q.pet,t)<=q.combatMoveRange(reviewed)&&q.sourceCastPosition(reviewed,q.pet,t)));
  assert(valid,'no legal target for '+c.move);Object.assign(foe,valid);
  for(const other of q.combatProfile().passive)if(other.index!==m.index)q.combatBank()[other.index]=1000000;
@@ -245,6 +251,31 @@ for(const c of coverage.filter(c=>batchNames.has(BBTKCombat.norm(c.move)))){
   assert.equal(foe.hp,hpBefore,'buff only');assert.equal(q.sourceBuffValue('attack'),.30);assert.equal(q.sourceBuffValue('defense'),0);
   assert.equal(q.sourceBuffBank().values.attack.until-q.clock,10000);assert(q.nativeEffects.some(e=>e.id===149));
  }
+ if(BBTKCombat.norm(c.move)==='mimicwall'){
+  assert.equal(r.innerChance,40);assert.equal(r.helper,'psychic');assert.equal(r.special,'wall');assert.equal(foe.hp,hpBefore);
+  assert(q._sourceWalls.length>0&&q._sourceWalls.length<=3,'real placed walls');
+  const start=q.clock,tiles=JSON.stringify(q.data.tiles);
+  for(const p of q._sourceWalls){assert.equal(p.until-start,5000);assert(q.data.nativeWorld.items[p.cid]);assert(!q.canWalk(p.x,p.y,p.z));assert(![q.player,q.pet,foe].some(a=>a.x===p.x&&a.y===p.y&&a.z===p.z));}
+  q.clock+=4999;assert(q._sourceWalls.every(p=>!q.canWalk(p.x,p.y,p.z)));q.clock++;assert(q._sourceWalls.every(p=>q.canWalk(p.x,p.y,p.z)),'expiry releases collision');
+  assert.equal(JSON.stringify(q.data.tiles),tiles);assert(!JSON.stringify(q.save()).includes('_sourceWalls'));
+ }
+ if(BBTKCombat.norm(c.move)==='shredderteam'){
+  assert.equal(r.innerChance,40);assert.equal(r.helper,'normal');assert.equal(r.special,'clones');assert.equal(foe.hp,hpBefore);
+  const group=q._sourceClones,max=c.species==='scizor'?3:2;assert.equal(group.clones.length,max);assert.equal(group.until-q.clock,12000);
+  assert(q.nativeEffects.some(e=>e.id===128));assert(group.clones.every(a=>a.hp===100&&!q.wild.includes(a)&&!q.canWalk(a.x,a.y,a.z)));
+  assert.equal(q.team.length,1);assert(!q.performSourceSpecial(reviewed,q.pet,foe),'no overlapping passive groups');assert.equal(q._sourceClones,group);
+  assert(!JSON.stringify(q.save()).includes('_sourceClones'));
+  q.clock+=12000;assert(group.clones.every(a=>q.canWalk(a.x,a.y,a.z)),'expired group no collision');
+ }
+ if(BBTKCombat.norm(c.move)==='substitute'){
+  assert.equal(r.innerChance,20);assert.equal(r.helper,'normal');assert.equal(r.dispatch,'buff');
+  const start=q.clock;assert.equal(q.sourceBuffValue('protect'),.5);assert(q.statusBlocked(q.pet)&&q.statusBlocked(q.pet,'move'));
+  assert.equal(q.sourceVisualOutfit(q.pet),1019);assert(!q.stepActor(q.pet,[[q.pet.x+1,q.pet.y]]));
+  assert.equal(q.receiveSourceHit(20,foe),10,'bounded protection');
+  q.clock=start+4899;assert.equal(q.sourceVisualOutfit(q.pet),1019);q.clock++;assert.notEqual(q.sourceVisualOutfit(q.pet),1019);
+  q.clock=start+4999;assert(q.statusBlocked(q.pet,'move'));q.clock++;assert(!q.statusBlocked(q.pet,'move')&&!q.statusBlocked(q.pet));assert.equal(q.sourceBuffValue('protect'),0);
+  assert(!JSON.stringify(q.save()).includes('substituteLock'));
+ }
  if(BBTKCombat.norm(c.move)==='stunspore'){assert.equal(foe.hp,hpBefore,'Stun Spore must not deal damage');assert.equal(q.actorStatuses(foe).slow?.remaining,10000,'source slow duration');assert(!q.actorStatuses(foe).paralyze,'Stun Spore uses doSlowArea, not paralysis');}
  if(BBTKCombat.norm(c.move)==='confusion')assert.equal(q.actorStatuses(foe).confusion?.remaining,10000,'source Confusion 10 seconds');
  if(BBTKCombat.norm(c.move)==='wakeupslap')assert(!q.actorStatuses(foe).sleep,'Wake-Up Slap must wake the sleeping target');
@@ -279,7 +310,7 @@ console.log('OWNED_PASSIVE_BATCH8 '+JSON.stringify({reviewed:eighthBatchNames.si
 const ninthEligible=coverage.filter(x=>ninthBatchNames.has(BBTKCombat.norm(x.move)));
 assert.equal(baselineAudit.filter(c=>c.enabled&&!c.formerReserve&&ninthBatchNames.has(BBTKCombat.norm(c.move))).length,4,'preserve evidence for the four legacy ninth-batch slots');
 assert.equal(exercised.filter(x=>ninthBatchNames.has(BBTKCombat.norm(x.move))).length,new Set(ninthEligible.map(x=>x.move)).size,'exercise every ninth batch move still designated passive');
-assert.equal(baselineAudit.filter(c=>c.enabled&&!c.formerReserve&&!wave2Names.has(c.move)&&c.move!=='Invisible'&&!wave4Names.has(c.move)&&c.move!=='Ice Punch'&&!learnedWaveNames.has(BBTKCombat.norm(c.move))&&!stormDrainNames.has(BBTKCombat.norm(c.move))&&!nativeVariantNames.has(BBTKCombat.norm(c.move))).length,315,'retain previous source evidence');assert.equal(baselineAudit.filter(c=>!c.formerReserve).length,345,'original 345 passive slots');assert(baselineAudit.some(c=>c.formerReserve),'former reserve evidence retained');assert.equal(selfBuffReview.filter(x=>x.scope==='self-buff'&&x.placement==='active'&&x.sourceTriggerReady).length,0,'all ready self buffs migrated');
+assert.equal(baselineAudit.filter(c=>c.enabled&&!c.formerReserve&&!wave2Names.has(c.move)&&c.move!=='Invisible'&&!wave4Names.has(c.move)&&c.move!=='Ice Punch'&&!learnedWaveNames.has(BBTKCombat.norm(c.move))&&!stormDrainNames.has(BBTKCombat.norm(c.move))&&!nativeVariantNames.has(BBTKCombat.norm(c.move))&&!specialWaveNames.has(BBTKCombat.norm(c.move))).length,315,'retain previous source evidence');assert.equal(baselineAudit.filter(c=>!c.formerReserve).length,345,'original 345 passive slots');assert(baselineAudit.some(c=>c.formerReserve),'former reserve evidence retained');assert.equal(selfBuffReview.filter(x=>x.scope==='self-buff'&&x.placement==='active'&&x.sourceTriggerReady).length,0,'all ready self buffs migrated');
 console.log('OWNED_PASSIVE_BATCH9 '+JSON.stringify({reviewed:ninthBatchNames.size,eligible:ninthEligible.length,priorSlots:311,exercised:exercised.filter(x=>ninthBatchNames.has(BBTKCombat.norm(x.move)))}));
 const icePunchSlots=coverage.filter(c=>BBTKCombat.norm(c.move)==='icepunch');assert(icePunchSlots.length>0&&exercised.some(x=>x.move==='Ice Punch'),'exercise source-registered Ice Punch in the actual owned profile');
 console.log('OWNED_PASSIVE_ICE_PUNCH '+JSON.stringify({eligible:icePunchSlots,exercised:exercised.filter(x=>x.move==='Ice Punch')}));
@@ -323,6 +354,13 @@ const unregisteredFrost=auditSlots.filter(c=>BBTKCombat.norm(c.move)==='frostbre
 assert(unregisteredFrost.length>0,'retain known missing XML evidence');
 assert(unregisteredFrost.every(c=>c.state!=='enabled'),'do not invent Frost Breath registration');
 console.log('OWNED_PASSIVE_NATIVE_VARIANT_WAVE '+JSON.stringify({eligible:nativeVariantSlots,exercised:exercised.filter(c=>nativeVariantNames.has(BBTKCombat.norm(c.move)))}));
+const specialWaveSlots=coverage.filter(c=>specialWaveNames.has(BBTKCombat.norm(c.move)));
+for(const name of specialWaveNames){
+ assert(specialWaveSlots.some(c=>BBTKCombat.norm(c.move)===name),'real learned passive slot '+name);
+ assert(exercised.some(c=>BBTKCombat.norm(c.move)===name),'real runtime exercise '+name);
+}
+for(const slot of specialWaveSlots){const xml=packed.audit.registered.find(row=>row.species===slot.species&&row.canonicalMove===BBTKCombat.norm(slot.move)&&row.chance>0);assert(xml,'real source XML row');assert.equal(slot.chance,xml.chance);assert.equal(slot.interval,xml.interval);}
+console.log('OWNED_PASSIVE_SPECIAL_WAVE '+JSON.stringify({eligible:specialWaveSlots,exercised:exercised.filter(c=>specialWaveNames.has(BBTKCombat.norm(c.move)))}));
 const pendingByName={};for(const slot of auditSlots.filter(x=>x.state!=='enabled')){const n=slot.move,e=pendingByName[n]||(pendingByName[n]={move:n,slots:0,registered:0,states:{}});e.slots++;if(slot.registered.length)e.registered++;e.states[slot.state]=(e.states[slot.state]||0)+1;}
 console.log('OWNED_PASSIVE_PENDING_RANK '+JSON.stringify(Object.values(pendingByName).sort((a,b)=>b.registered-a.registered||b.slots-a.slots||a.move.localeCompare(b.move))));
 console.log('OWNED_PASSIVE_ALL_SLOTS '+JSON.stringify({total:auditSlots.length,enabled:auditSlots.filter(x=>x.state==='enabled').length,pending:auditSlots.filter(x=>x.state!=='enabled').length,pendingNames:[...new Set(auditSlots.filter(x=>x.state!=='enabled').map(x=>x.move))],exercised}));
