@@ -72,3 +72,8 @@ stunspore 25% (grass, status), aquatail 45% (water, direct), stoneedge 50% (rock
 
 
 Batch 8 correction: prior active integration test expected legacy paralysis. Updated resolved active test to require exact 10s slow, no paralysis or damage, and unchanged outside/untargeted Shiny guard. Preserve low-level parser compatibility; source binding and recipe are slow. CI rerun required.
+
+
+### Ninth source-backed passive batch — candidate
+
+Batch8 CI47756957104 and stacked Shiny research CI47757103265 both SUCCESS; 311/345 eligible slots. Review exact original spell bodies: Softboiled 40% normal, Confusion 35% psychic, Wake-Up Slap 45% fighting. Softboiled shares existing active healing (source 50%, existing offline bounded 35%, Focus x1.5 and injured guard); no new balance values. Confusion binds exact 7x7 source mask, FX135, 10s confusion instead of 3s. Wake-Up Slap shares active 8/16 power preparation and removes sleep on a sleeping target without inflicting sleep on an awake one. Target four registered passive slots, pending full CI. Other source mismatches remain deferred.

@@ -72,6 +72,8 @@ const seventhBatchNames=new Set(["wingattack","firefang","thunderpunch","thunder
 for(const name of seventhBatchNames)batchNames.add(name);
 const eighthBatchNames=new Set(["stunspore","aquatail","stoneedge","psychic","drillpeck","flamewheel","poisonfang","horndrill","megakick","megapunch","slash","muddywater","bugbite","dragonbreath","dynamicpunch","guillotine","gunkshot","nightshade","slam","thunder","bubbles","crosschop","dragonclaw","headbutt","hornattack","hydropump","icywind","powergem","psywave","superpower","toxicspikes","bite"]);
 for(const name of eighthBatchNames)batchNames.add(name);
+const ninthBatchNames=new Set(['softboiled','confusion','wakeupslap']);
+for(const name of ninthBatchNames)batchNames.add(name);
 const exercised=[];
 for(const c of coverage.filter(c=>batchNames.has(BBTKCombat.norm(c.move)))){
  if(exercised.some(x=>x.move===c.move))continue;
@@ -95,6 +97,10 @@ for(const c of coverage.filter(c=>batchNames.has(BBTKCombat.norm(c.move)))){
  let rolls=[0,.999];q.random=()=>rolls.shift()??0;assert(!q.tickOwnedSourcePassives(),'Lua failure '+c.move);
  assert(!q.tickOwnedSourcePassives(),'same-poll reroll '+c.move);
  q.clock+=r.interval;q.random=()=>0;
+ if(BBTKCombat.norm(c.move)==='wakeupslap'){
+  const awake=q.prepareOwnedWakeHit(reviewed,foe);assert.equal(awake.wake,false);assert.equal(awake.move.balance.power,8);assert.equal(awake.move.balance.status,null);
+  q.actorStatuses(foe).sleep={remaining:10000};const asleep=q.prepareOwnedWakeHit(reviewed,foe);assert.equal(asleep.wake,true);assert.equal(asleep.move.balance.power,16);
+ }
  const hpBefore=foe.hp;let collateral=null,collateralHp=0;
  if(r.dispatch==='direct'){
   const cell=BBTKBalance.sourceAreaCells(reviewed,q.pet,foe)?.find(t=>!(t.x===foe.x&&t.y===foe.y)&&!(t.x===q.pet.x&&t.y===q.pet.y)&&!(t.x===q.player.x&&t.y===q.player.y)&&q.lineOfSight(q.pet,t)&&!q.safe(t));
@@ -103,7 +109,10 @@ for(const c of coverage.filter(c=>batchNames.has(BBTKCombat.norm(c.move)))){
  assert(q.tickOwnedSourcePassives(),'dispatch '+c.move);
  if(r.dispatch==='direct'){assert(foe.hp<hpBefore,'direct passive must deal real damage '+c.move);if(collateral)assert.equal(collateral.hp,collateralHp,'direct passive Shiny collateral '+c.move);}
  if(BBTKCombat.norm(c.move)==='stunspore'){assert.equal(foe.hp,hpBefore,'Stun Spore must not deal damage');assert.equal(q.actorStatuses(foe).slow?.remaining,10000,'source slow duration');assert(!q.actorStatuses(foe).paralyze,'Stun Spore uses doSlowArea, not paralysis');}
+ if(BBTKCombat.norm(c.move)==='confusion')assert.equal(q.actorStatuses(foe).confusion?.remaining,10000,'source Confusion 10 seconds');
+ if(BBTKCombat.norm(c.move)==='wakeupslap')assert(!q.actorStatuses(foe).sleep,'Wake-Up Slap must wake the sleeping target');
  if(r.dispatch==='heal')assert(q.team[0].hp>30&&q.team[0].hp<=100&&foe.hp===hpBefore,'real bounded heal '+c.move);
+ if(BBTKCombat.norm(c.move)==='softboiled')assert.equal(q.team[0].hp,65,'reuse existing active 35% bounded heal');
  if(r.dispatch==='buff')assert(Object.keys(q.sourceBuffBank()?.values||{}).length>0&&foe.hp===hpBefore,'real support buff '+c.move);
  assert.equal(q._lastOwnedPassive.index,m.index);assert(q.combatBank()[m.index]>q.clock);assert(!q.passiveStats().unlocked.some(x=>x.index===m.index));
  assert(!q.tickOwnedSourcePassives(),'cooldown '+c.move);
@@ -125,6 +134,11 @@ const eighthEligible=coverage.filter(x=>eighthBatchNames.has(BBTKCombat.norm(x.m
 assert(eighthEligible.length>0&&exercised.some(x=>BBTKCombat.norm(x.move)==='stunspore'),'eighth batch must cover real Stun Spore slots');
 assert(coverage.length>232,'previous verified 232 eligible slots must expand');
 console.log('OWNED_PASSIVE_BATCH8 '+JSON.stringify({reviewed:eighthBatchNames.size,eligible:eighthEligible.length,priorSlots:coverage.length-eighthEligible.length,exercised:exercised.filter(x=>eighthBatchNames.has(BBTKCombat.norm(x.move)))}));
+const ninthEligible=coverage.filter(x=>ninthBatchNames.has(BBTKCombat.norm(x.move)));
+assert.equal(ninthEligible.length,4,'two Softboiled, one Confusion, one Wake-Up Slap');
+assert.equal(exercised.filter(x=>ninthBatchNames.has(BBTKCombat.norm(x.move))).length,3,'exercise every ninth batch move');
+assert.equal(coverage.length,315,'verified 311 slots plus four candidate slots');
+console.log('OWNED_PASSIVE_BATCH9 '+JSON.stringify({reviewed:ninthBatchNames.size,eligible:ninthEligible.length,priorSlots:311,exercised:exercised.filter(x=>ninthBatchNames.has(BBTKCombat.norm(x.move)))}));
 const pendingByName={};for(const slot of auditSlots.filter(x=>x.state!=='enabled')){const n=slot.move,e=pendingByName[n]||(pendingByName[n]={move:n,slots:0,registered:0,states:{}});e.slots++;if(slot.registered.length)e.registered++;e.states[slot.state]=(e.states[slot.state]||0)+1;}
 console.log('OWNED_PASSIVE_PENDING_RANK '+JSON.stringify(Object.values(pendingByName).sort((a,b)=>b.registered-a.registered||b.slots-a.slots||a.move.localeCompare(b.move))));
 console.log('OWNED_PASSIVE_ALL_SLOTS '+JSON.stringify({total:auditSlots.length,enabled:auditSlots.filter(x=>x.state==='enabled').length,pending:auditSlots.filter(x=>x.state!=='enabled').length,pendingNames:[...new Set(auditSlots.filter(x=>x.state!=='enabled').map(x=>x.move))],exercised}));
