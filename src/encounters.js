@@ -166,7 +166,7 @@
    else this.setWildBuffs(actor,adjusted);
    if(s.supportAreaEffect!==undefined)this.sequenceEffect(s.supportAreaEffect,actor);
   }
-  if(name==='invisible'){this.wildBuffBank(w).values.invisible.until=this.clock+2900;this.sequenceEffect(128,w);}
+  // Invisible duration and initial FX are now shared with the owned support adapter.
   if(s.outfit&&s.outfitSeconds)this.sourcePose?.(w,s.outfit,s.outfitSeconds);
   this.beginActorAction(w,move,650,w);return true;
  };
