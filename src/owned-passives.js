@@ -15,9 +15,12 @@
   return {...reviewed,_sourceOwnedPassive:true,...(variant?{balance:{...reviewed.balance,power:Math.min(18,variant.sourcePower),status:variant.hitStatus?.kind||null}}:{})};
  };
  W.prototype.ownedSourcePassiveRule=function(species,move){
-  if(!species||!move||!move.originalRule)return null;
-  const rule=this.data.sourceOwnedPassives?.rules?.[species.dexBase||species.key]?.[norm(move.move)],spec=variants[rule?.variant]||B.sourceSpec(move);
-  if(!rule||!spec)return null;
+  if(!species||!move||typeof move.move!=='string')return null;
+  const rule=this.data.sourceOwnedPassives?.rules?.[species.dexBase||species.key]?.[norm(move.move)],variant=variants[rule?.variant],spec=variant||B.sourceSpec(move);
+  // Rock n'Roll is registered in the archived monster XML/Lua independently
+  // of the different "Rock n Rock" learned source key. A pinned native variant
+  // is sufficient source evidence; all non-variant rules still require originalRule.
+  if(!rule||!spec||(!move.originalRule&&!variant))return null;
   const valid=rule.dispatch==='special'?spec.special===(rule.special||'sleepTalk')&&['sleepTalk','charm'].includes(spec.special):rule.dispatch==='timed'?!!(spec.timed||spec.sequence):rule.dispatch==='status'?!!(spec.sourceStatusSeconds&&!spec.timed&&!spec.sequence):rule.dispatch==='buff'?!!spec.supportBuffs:rule.dispatch==='heal'?!!spec.heal:rule.dispatch==='direct'?!!((spec.single||spec.area)&&!spec.special&&!spec.timed&&!spec.sequence&&!spec.statusOnly&&!spec.supportBuffs&&!spec.heal&&!spec.sleepStrike&&(!spec.wakeSleep||rule.wakeSleep===true)):false;
   return valid?rule:null;
  };

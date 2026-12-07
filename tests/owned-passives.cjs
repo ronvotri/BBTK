@@ -233,6 +233,9 @@ for(const c of coverage.filter(c=>batchNames.has(BBTKCombat.norm(c.move)))){
  if(BBTKCombat.norm(c.move)==='rocknroll'){
   const plan=BBTKBalance.sourceSpec(reviewed),start=q.clock;
   assert.equal(r.innerChance,30);assert.equal(r.helper,'normal');assert.equal(r.dispatch,'timed');assert.equal(reviewed.balance.power,9);
+  assert.equal(r.variant,'nativeRockRoll');
+  assert(q.ownedSourcePassiveRule(q.form(),{...m,originalRule:null}),'pinned XML/Lua native variant does not need unrelated learned key');
+  assert(!q.ownedSourcePassiveRule({key:'tyrogue'},{...m,originalRule:null}),'no native variant without a positive species XML registration');
   assert.deepEqual(plan.timed.phases.map(p=>p.delay),[0,350,700,1050,1400,1750,2100,2450,2800]);
   q.clock=start+2800;q.advanceTimedMoves();assert(foe.hp<hpBefore,'real expanding/contracting wave damage');
   assert.equal(q.actorStatuses(foe).confusion?.remaining,10000);assert(q.nativeEffects.some(e=>e.id===166));
