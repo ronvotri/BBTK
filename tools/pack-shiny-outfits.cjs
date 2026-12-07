@@ -52,6 +52,10 @@ function collect(content,species){
  function add(name,id,evidence,sourceFolder=false){
   const n=norm(name),key=nameMap.get(n.startsWith('shiny')?n.slice(5):sourceFolder?n:'');
   id=Number(id);if(!key||!Number.isInteger(id)||id<=0)return;
+  // A folder called shiny also stores named special/quest forms in the source.
+  // The bare Onix.xml points to Crystal Onix; do not infer a Shiny from its path.
+  const nativeName=norm(content.outfitNames?.[id]);
+  if(sourceFolder&&!n.startsWith('shiny')&&nativeName&&!nativeName.startsWith('shiny'))return;
   const choices=hits.get(key)||new Map(),row=choices.get(id)||{id,evidence:[]};
   if(!row.evidence.includes(evidence))row.evidence.push(evidence);choices.set(id,row);hits.set(key,choices);
  }
@@ -70,10 +74,30 @@ function collect(content,species){
 }
 function chooseLook(valid,content,species){
  if(valid.length===1)return {row:valid[0],method:'unique-exact-name'};
- const canonical=Object.entries(content.monsterDefinitions||{}).filter(([key,def])=>norm(key)==='shiny'+norm(species.key)&&norm(def.name)==='shiny'+norm(species.name));
+ const baseAliases=aliases(species),shinyAliases=new Set([...baseAliases].map(a=>'shiny'+a));
+ const canonical=Object.entries(content.monsterDefinitions||{}).filter(([key,def])=>shinyAliases.has(norm(key))&&shinyAliases.has(norm(def.name)));
  const canonicalIds=new Set(canonical.map(([,def])=>Number(def.look?.type)));
  const registered=valid.filter(row=>canonicalIds.has(row.id));
- if(registered.length===1&&canonicalIds.size===1)return {row:registered[0],method:'canonical-registered-XML'};
+ if(canonicalIds.size)return registered.length===1&&canonicalIds.size===1?{row:registered[0],method:'canonical-registered-XML'}:null;
+ // The original monster registry does not register these Shiny species, but
+ // the exact non-NPC species XML and imported Shiny form table agree on a
+ // combat outfit. Distinguish these from duplicate named action/mount looks.
+ const direct=Object.entries(content.monsterArchive||{}).filter(([file])=>{
+  const m=file.match(/^monster\/pokemon\/shiny\/([^/]+)\.xml$/i);
+  return m&&baseAliases.has(norm(m[1]));
+ }).map(([file,raw])=>{
+  const monster=attrs(raw.match(/<monster\b([^>]*?)>/i)?.[1]),look=attrs(raw.match(/<look\b([^>]*?)\/?>/i)?.[1]);
+  return {file,name:norm(monster.name),id:Number(look.type)};
+ });
+ if(direct.length){
+  const ids=new Set(direct.map(x=>x.id));
+  if(ids.size!==1||direct.some(x=>!Number.isInteger(x.id)||x.id<=0||!(baseAliases.has(x.name)||shinyAliases.has(x.name))))return null;
+  const id=direct[0].id,forms=Object.entries(content.forms||{}).filter(([key,form])=>shinyAliases.has(norm(key))&&shinyAliases.has(norm(form.name)));
+  const agreeing=forms.some(([,form])=>Number(form.look)===id&&direct.some(x=>String(form.source).toLowerCase()===x.file.toLowerCase()));
+  if(!agreeing||forms.some(([,form])=>Number(form.look)!==id)||!shinyAliases.has(norm(content.outfitNames?.[id])))return null;
+  const selected=valid.find(row=>row.id===id);
+  return selected?{row:selected,method:'canonical-archived-XML'}:null;
+ }
  const known=valid.filter(row=>content.outfits?.[row.id]&&row.evidence.some(e=>e.startsWith('lib/poke name.lua:')));
  return known.length===1?{row:known[0],method:'unique-existing-named-look'}:null;
 }

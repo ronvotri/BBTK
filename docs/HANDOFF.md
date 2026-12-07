@@ -734,3 +734,7 @@ Exact archived Lua gates reviewed for 13 more names (11 timed/sequence, 2 status
 ## Third passive batch checksum correction
 
 CI47743432154 stopped during build at Solar Beam Lua gate verification: a copied SHA256 literal lacked `2c`. Re-read the archived source and compared all23 registered reviewed names against actual archived hashes and literal gates; only Solar Beam differed. Correct the expected full hash, preserve original35% grass gate and strict verification. CI47742931239 logic PASS (12 eligible slots/11 species/5 names; browser canceled by newer run). Shiny audit remains45/151,14 ambiguous,92 no exact mapping; canonical priority resolved0. New exact-head QA still required. No deployment or release.
+
+## 2026-12-07 — Shiny canonical archive follow-up
+
+Solar Beam checksum fix0b1df7a: CI47745276599 npm test PASS; browser still running at inspection. Re-read original content archive and identified 14 unique exact Shiny species XML + form + outfit-name agreements where registry has no Shiny entries. Added strict canonical-archived-XML resolver, regression for every actual ID and negative tests. Found false-positive Onix.xml look292: native name/form Crystal Onix; remove only natural-Shiny inference, retain quest form. Expected58/151, pending full native pixel audit and CI. Keep current PR19 browser run undisturbed by staging separate branch if needed; no main merge, native release, feed or deployment.

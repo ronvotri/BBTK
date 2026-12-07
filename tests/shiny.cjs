@@ -8,6 +8,18 @@ const packed=JSON.parse(z.gunzipSync(Buffer.from(encoded,'base64')));
 const evidence=JSON.parse(fs.readFileSync('test-results/shiny-native-source-audit.json','utf8'));
 const P=require('../tools/pack-shiny-outfits.cjs'),pixels=Buffer.from([20,30,40,255,0,0,0,0]);
 const lookChoices=[{id:31,evidence:['lib/poke name.lua:31']},{id:32,evidence:['lib/poke name.lua:32']}],lookBase={key:'pidgey',name:'Pidgey'},lookBoth={outfits:{31:{},32:{}}};assert.equal(P.chooseLook(lookChoices,lookBoth,lookBase),null);assert.equal(P.chooseLook(lookChoices,{...lookBoth,monsterDefinitions:{'shiny pidgey':{name:'Shiny Pidgey',look:{type:32}}}},lookBase).row.id,32);assert.equal(P.chooseLook(lookChoices,{...lookBoth,monsterDefinitions:{'shiny pidgey':{name:'Shiny Pidgey',look:{type:99}}}},lookBase),null);assert.deepEqual(P.decodeRGBA(P.encodeRGBA(2,1,pixels)).pixels,pixels);assert.equal(evidence.covered.length+evidence.missing.length,151);assert.deepEqual(packed.shinyLookEvidence.byBase,evidence.byBase);
+// Exact archived species XML + explicit named form/lookup agree; NPC/pose
+// aliases alone cannot select a look. Crystal Onix is not a natural Shiny.
+const canonicalPath='monster/pokemon/shiny/Pidgey.xml',canonicalFixture={...lookBoth,outfitNames:{31:'Shiny Pidgey',32:'Shiny Pidgey'},forms:{'shiny pidgey':{name:'Shiny Pidgey',look:32,source:canonicalPath}},monsterArchive:{[canonicalPath]:'<monster name="Pidgey"><look type="32"/></monster>','monster/pokemon/npc/shiny/Pidgey.xml':'<monster name="Pidgey"><look type="31"/></monster>'}};
+assert.equal(P.chooseLook(lookChoices,canonicalFixture,lookBase).method,'canonical-archived-XML');assert.equal(P.chooseLook(lookChoices,canonicalFixture,lookBase).row.id,32);
+assert.equal(P.chooseLook(lookChoices,{...canonicalFixture,forms:{'shiny pidgey':{name:'Shiny Pidgey',look:31,source:canonicalPath}}},lookBase),null);
+assert.equal(P.chooseLook(lookChoices,{...canonicalFixture,outfitNames:{31:'Shiny Pidgey',32:'Other form'}},lookBase),null);
+assert.equal(P.chooseLook(lookChoices,{...canonicalFixture,monsterArchive:{...canonicalFixture.monsterArchive,'monster/pokemon/shiny/pidgey.xml':'<monster name="Pidgey"><look type="31"/></monster>'}},lookBase),null);
+const crystalFixture={outfitNames:{292:'Crystal Onix'},forms:{'crystal onix':{name:'Crystal Onix',look:292,source:'monster/pokemon/shiny/Onix.xml'}},monsterArchive:{'monster/pokemon/shiny/Onix.xml':'<monster name="Onix"><look type="292"/></monster>'}};
+assert(!P.collect(crystalFixture,[{key:'onix',name:'Onix'}]).has('onix'));
+const expectedCanonical={blastoise:495,sandshrew:886,sandslash:784,alakazam:767,tentacruel:489,golem:745,gengar:763,hypno:756,voltorb:518,electrode:516,marowak:770,scyther:525,electabuzz:497,magmar:817};
+for(const [key,look] of Object.entries(expectedCanonical)){assert.equal(evidence.byBase[key],look,'verified canonical archived outfit '+key);assert(evidence.covered.find(x=>x.key===key)?.source.some(x=>x.startsWith('form:monster/pokemon/shiny/')));}
+assert.notEqual(evidence.byBase.onix,292,'Crystal Onix must not enter the natural Shiny pool');
 for(const row of evidence.covered){const art=packed.outfits[row.look],im=P.decodeRGBA(Buffer.from(art.src.split(',')[1],'base64'));assert.equal(im.width,art.w*art.n);assert.equal(im.height,art.h*4);assert.equal(require('crypto').createHash('sha256').update(im.pixels).digest('hex'),row.pixelSha256);}
 const data=context.data;data.extraSpecies=[];const report=S.install(data,packed);
 console.log('SHINY_ASSET_COVERAGE '+JSON.stringify({covered:report.covered.length,total:report.covered.length+report.missing.length,missing:report.missing.map(s=>s.name),complete:report.complete}));
