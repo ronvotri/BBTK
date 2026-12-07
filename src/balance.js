@@ -1037,6 +1037,12 @@
   const wake=source?.wakeSleep&&this.actorStatuses(target).sleep?.remaining>0;
   if(source?.wakeSleep)move={...move,balance:{...(move.balance||recipe(move)),power:wake?16:8}};
   if(source?.timed||source?.sequence){this.startTimedMove(move,this.pet,target);this.message(move.move+(source.timed?' · tấn công theo vùng và nhịp chiêu.':' · thi triển theo nhịp đòn.'));return true;}
+  return this.performOwnedDirectDamage(move,target,wake);
+ };
+ // Shared final immediate-damage stage, after caller validation, focus and facing.
+ // Keep the original active hit, geometry, collateral, native FX and damage budget intact.
+ W.prototype.performOwnedDirectDamage=function(move,target,wake=false){
+  const member=this.team[this.active];
   const rule=move.balance||recipe(move),reviewed=sourceSpec(move),areaCells=sourceAreaCells(move,this.pet,target),targets=[target,...((areaCells||rule.aoe&&!reviewed?.single)?this.wild.filter(w=>w!==target&&w.alive&&w.z===target.z&&this.distance(this.player,w)<=12&&!this.safe(w)&&!this.isShiny(w)&&!!w.gym===!!target.gym&&!!w.arena===!!target.arena&&!!w.campaign===!!target.campaign&&this.lineOfSight(this.pet,w)&&(areaCells?areaCells.some(p=>p.x===w.x&&p.y===w.y):this.distance(w,target)<=1)&&(!reviewed?.area?.anchor||this.lineOfSight(target,w))&&(!this._farmSelectedId&&!this.autoAttack||!this.inFarmView||this.inFarmView(w))):[])].slice(0,8);let inflicted=0;
   const castFX=reviewed?this.playMoveEffect(move,target,this.pet):null;
   for(const [i,opponent]of targets.entries()){
