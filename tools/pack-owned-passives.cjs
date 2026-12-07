@@ -175,7 +175,12 @@ const reviewed=Object.freeze({
  furiouslegs:{sha256:'0ba5aecfac869a318944d026e58602811f61f2dca2cc7117403637e5d8f99fab',condition:'awake',dispatch:'buff',innerChance:25,helper:'fighting',passiveChanceBuff:true},
  ultimatechampion:{sha256:'f2450008869f28e64302538707e893754cb3c1a2d2ce83a8dc4848f56eba6a80',condition:'awake',dispatch:'buff',innerChance:25,helper:'fighting',passiveChanceBuff:true},
  // Source-registered learned Ice Punch reuses its existing hit + delayed art + freeze adapter.
- icepunch:{sha256:'fe38d8bcf59d79f9c70844d68cc627905f69219844aa8a975c1d9a67a87e87c5',condition:'awake',dispatch:'timed',innerChance:40,helper:'ice'}
+ icepunch:{sha256:'fe38d8bcf59d79f9c70844d68cc627905f69219844aa8a975c1d9a67a87e87c5',condition:'awake',dispatch:'timed',innerChance:40,helper:'ice'},
+ // Learned passives whose existing owned dispatchers can be reused without
+ // introducing a separate damage budget, spell slot or new probability.
+ acidarmor:{sha256:'5857898999dcd054a2cca72cf3041eb788bd44604451ca2da250f96b6ee56148',condition:'awake',dispatch:'buff',innerChance:40,helper:'poison'},
+ triflames:{sha256:'5fe381eff9dcd6c61f5e1a528e2cf68c6205d6f9015807c6310f78b13aba801c',condition:'awake',dispatch:'direct',innerChance:35,helper:'fire'},
+ leafblade:{sha256:'2170fe67e756a7f9675d36586131e57207c6b3fa24c9810c71d563d561ee3e42',condition:'awake',dispatch:'direct',innerChance:40,helper:'grass'}
 });
 // These six source-only spell registrations are evidence, NOT permission to add
 // a new owned learnset row, a hidden bonus, or an invented cooldown.
