@@ -706,3 +706,7 @@ Asset branch reconciled with gameplay main0.1.24, retaining both healing and nat
 
 
 CI102 follow-up: full earlier logic checks passed but the new inventory hash assertion failed because Windows export used CRLF while Git checkout on Linux used LF. Exporter now writes explicit UTF-8/LF bytes; .gitattributes pins chest JSON to LF. Exact checksum assertion retained, with an added no-CR regression. Source payload and gameplay unchanged; new head requires its own CI.
+
+## 2026-12-07 — Shiny / controller candidate after Build11
+
+Build11 commit4f0421fd passed CI47703844165 and native assets were uploaded. PR19 failed browser due to non-Element `matches`; candidate corrects it. Owner approved Shiny1% and shared10..30 quality; added candidate logic, aura, information, tests and art coverage audit. Read [SHINY-OWNER-040.md](SHINY-OWNER-040.md). Incomplete sprite mappings must be supplied from genuine source assets before release. Upgrade and passive changes remain proposals, not shipped. Keep branch isolated and save1 unchanged; no release number reuse or deployment until exact-head QA and owner-authorized publishing.

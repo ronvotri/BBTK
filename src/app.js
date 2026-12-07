@@ -98,6 +98,7 @@ function drawCreature(position,species,label,hp,color,selected=false,id='player'
   const [x,y]=screen(smooth.x,smooth.y,position.z),key=species?.outfit?.[position.dir??2];
   if(species||id==='player'){const shadow=creatureShadowGeometry(position,species,id,smooth);if(shadow){ctx.fillStyle='rgba(6,16,28,'+shadow.alpha+')';ctx.beginPath();ctx.ellipse(shadow.x,shadow.y,shadow.rx,shadow.ry,0,0,Math.PI*2);ctx.fill();}}
   if(selected){ctx.save();ctx.strokeStyle='rgba(230,115,125,.55)';ctx.fillStyle='rgba(245,135,145,.06)';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(x+16,y+28,17,6,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();}
+  if(species?.shiny&&!muted&&!position.fainted)drawShinyAura(position,species,id,x,y);
   ctx.save();applyCreatureSize(position,species,id,x,y);
   const animations=species&&D.pkmsvvSprites?.[species.id];
   const nativeLook=world.sourceVisualOutfit?.(position)||species?.sourceLook||(id==='player'?world.trainerOutfit?.():null);
@@ -156,7 +157,7 @@ function draw(){
       tile.art.forEach((key,index)=>{if(!D.images[key]&&!key.startsWith('native:'))return;if(D.images[key]?.ground||key.startsWith('native:')&&D.content?.images[key.split(':')[1]]?.ground)art(key,sx,sy,x,y,floor);else depth.push({y:y*32+31,x,order:index,pixelArt:true,draw:()=>art(key,sx,sy,x,y,floor)});});
     }});
     const addCreature=(actor,species,label,hp,color,selected,id)=>{const pos=actor.fainted?actor:id==='player'?viewPlayer:motion.sample(id,actor,world.clock);depth.push({y:pos.y*32+31,x:pos.x,order:100,draw:()=>drawCreature(actor,species,label,hp,color,selected,id,muted)});};
-    for(const c of world.wild)if((c.alive||world.isCatchable(c))&&c.z===floor&&Math.abs(c.x+offset-p.x)<=rx+6&&Math.abs(c.y+offset-p.y)<=ry+6)addCreature(c,world.catalog[c.name],world.catalog[c.name].name,world.hpPercent(c),'#d58b80',!muted&&world.target===c,'wild:'+c.id);
+    for(const c of world.wild)if((c.alive||world.isCatchable(c))&&c.z===floor&&Math.abs(c.x+offset-p.x)<=rx+6&&Math.abs(c.y+offset-p.y)<=ry+6)addCreature(c,world.wildSpecies?.(c)||world.catalog[c.name],(world.wildSpecies?.(c)||world.catalog[c.name]).name,world.hpPercent(c),c.shinyKey?'#d9b13e':'#d58b80',!muted&&world.target===c,'wild:'+c.id);
     if(!muted){if(world.summoned)addCreature(world.pet,world.form(),world.form().name,world.team[world.active].hp,'#84c3a0',false,'pet');addCreature(p,null,'Bạn',p.hp,'#b3d7f3',false,'player');}
     drawTownNpcs(depth,floor,muted);depth.sort((a,b)=>a.y-b.y||a.x-b.x||a.order-b.order);
     // Keep the exact sorted draw order. Only adjacent pixel-art commands
@@ -222,7 +223,7 @@ function renderUI(){
   if(teamSig!==teamSignature){teamSignature=teamSig;$('team').innerHTML='';world.team.forEach((t,i)=>{const s=world.catalog[t.key],b=document.createElement('button');b.className='member'+(i===world.active?' active':'');b.dataset.menuMember=i;b.innerHTML=`<img class="portrait" src="${portrait(s)}" alt=""><div style="flex:1">${escape(s.name)}<small style="display:block;color:#9db5c8">Cấp ${t.level} · HP ${Math.round(t.hp)}%</small><div class="hp"><i style="width:${t.hp}%"></i></div></div>`;b.onclick=()=>{world.choose(i);motion.entries.delete('pet');renderUI();};$('team').append(b);});}
   $('playerInfo').textContent=`HP ${Math.round(world.player.hp)}% · ${world.balls} Pokéball · ${world.coins} xu`;
   $('coords').textContent=`BBTK · ${world.player.x}, ${world.player.y} · Tầng ${world.player.z}${world.tile()?.safe?' · Khu an toàn':''}`;
-  const t=world.target;let targetHTML=t&&(t.alive||world.isCatchable(t))?`<span style="color:#91afc9;font-size:11px">MỤC TIÊU</span><div style="margin-top:6px">${escape(world.catalog[t.name].name)} · ${world.isCatchable(t)?'Đã xỉu · dùng Pokéball':world.hpPercent(t)+'% HP'}</div><div class="hp"><i style="width:${world.hpPercent(t)}%;background:#cf8878"></i></div>`:'<span style="color:#9ab0c6">Tab hoặc bấm vào Pokémon hoang dã để chọn mục tiêu.</span>';
+  const t=world.target;let targetHTML=t&&(t.alive||world.isCatchable(t))?`<span style="color:#91afc9;font-size:11px">MỤC TIÊU</span><div style="margin-top:6px">${escape((world.wildSpecies?.(t)||world.catalog[t.name]).name)} · ${world.isCatchable(t)?'Đã xỉu · dùng Pokéball':world.hpPercent(t)+'% HP'}</div><div class="hp"><i style="width:${world.hpPercent(t)}%;background:#cf8878"></i></div>`:'<span style="color:#9ab0c6">Tab hoặc bấm vào Pokémon hoang dã để chọn mục tiêu.</span>';
   const pending=world.pendingCast,waiting=t?.alive&&pending?.targetId===t.id&&activeMoves.find(m=>m.index===pending.index);
   if(waiting)targetHTML+='<div class="targetCastStatus">'+escape((world.statusBlocked?.(world.pet)?'Đang bị khống chế':world._blockedCast===pending?'Đang tìm lối đi':'Đang chờ thi triển')+' · '+waiting.move)+'</div>';
   updateStablePanel('target',targetHTML);

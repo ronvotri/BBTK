@@ -113,7 +113,7 @@
   const context={caster:w,primary:victim,companion:false,pet:this.pet,member:this.team[this.active],form:this.form().key,origin:{x:w.x,y:w.y,z:w.z},gym:this.gymBattle,arena:!!this.storyState().arena?.active,range:basic.range,born:this.clock};
   this.nativeProjectile?.(31,w,victim,context);
  };
- W.prototype.markWildSkill=function(w,move){w.wildMoveReady=w.wildMoveReady||{};w.wildMoveReady[wildNorm(move.move)]=this.clock+Math.max(15000,move.cd*1000,move.sourceInterval||0);};
+ W.prototype.markWildSkill=function(w,move){w.wildMoveReady=w.wildMoveReady||{};w.wildMoveReady[wildNorm(move.move)]=this.clock+(this.wildShinyCooldown?.(w,Math.max(15000,move.cd*1000,move.sourceInterval||0))??Math.max(15000,move.cd*1000,move.sourceInterval||0));};
  // Per-creature runtime state: never attach a support bank to a saved member.
  const wildBanks=new WeakMap();
  const helperChances={rage:25,agility:40,strafe:25,harden:30,calmmind:25,defensecurl:30,focus:35,wardog:25,protect:40,reflect:50,magiccoat:40,irondefenses:45,furiouslegs:25,ultimatechampion:25,fighterspirit:25,invisible:35,miracleeye:35,darkaccurate:35,protection:35,emergencycall:40,charm:40,acidarmor:40,recover:35,softboiled:40,roost:20,rest:20,healarea:25};
@@ -292,12 +292,12 @@
    const available=(sourceMoves||root.BBTKCombat.profile(this.catalog[w.name]).active).filter(m=>m.lvl<=(w.level||1));
    if(this.statusBlocked(w)&&(!natural||!available.some(m=>wildNorm(m.move)==='sleeptalk'&&this.wildMoveCondition(w,m))))continue;
    const healing=sourceMoves?this.chooseWildHealing(w,available):available.find(m=>root.BBTKBalance.sourceSpec(m)?.heal&&w.hp/(w.maxHp||100)<=.4);
-   if(healing&&!this.statusBlocked(w)&&(w.nextHealAt||0)<=this.clock&&(!sourceMoves||this.random()*100<healing.sourceChance&&this.wildHelperRoll(w,healing))){w.nextHealAt=this.clock+Math.max(15000,healing.cd*1000);w.nextSkillAt=this.clock+6000;this.beginActorAction(w,healing,650);this.sourceHeal(healing,w);continue;}
+   if(healing&&!this.statusBlocked(w)&&(w.nextHealAt||0)<=this.clock&&(!sourceMoves||this.random()*100<healing.sourceChance&&this.wildHelperRoll(w,healing))){w.nextHealAt=this.clock+(this.wildShinyCooldown?.(w,Math.max(15000,healing.cd*1000))??Math.max(15000,healing.cd*1000));w.nextSkillAt=this.clock+(this.wildShinyCooldown?.(w,6000)??6000);this.beginActorAction(w,healing,650);this.sourceHeal(healing,w);continue;}
    const moves=available.filter(m=>natural?this.wildMoveCondition(w,m):m.kind!=='support'),decision=sourceMoves?this.chooseSourceWildSkill(w,this.pet,moves):null;
    const move=decision?decision.move:natural?this.chooseNaturalWildSkill(w,this.pet,moves):moves[(w.id+Math.floor(this.clock/6000))%Math.max(1,moves.length)];
    const legal=move&&(move.kind==='support'||this.distance(w,this.pet)<=this.combatMoveRange(move)&&this.sourceCastPosition(move,w,this.pet));
    if(!legal){w.nextSkillAt=this.clock+(natural&&moves.length&&!decision?.attempted?350:6000+(w.id%3)*500);continue;}
-   w.nextSkillAt=this.clock+6000+(w.id%3)*500;
+   w.nextSkillAt=this.clock+(this.wildShinyCooldown?.(w,6000+(w.id%3)*500)??(6000+(w.id%3)*500));
    if(sourceMoves)this.markWildSkill(w,move);
    if(sourceMoves&&(move.kind==='support'||root.BBTKBalance.sourceSpec(move)?.special==='charm')){this.castWildSupport(w,move);continue;}
    if(sourceMoves&&wildNorm(move.move)==='sleeptalk'&&this.random()*100>=50)continue;
