@@ -170,7 +170,10 @@ const reviewed=Object.freeze({
  irondefenses:{sha256:'8dc130dffeb8d55ad3ae28ec9752392df66c5821a41a2f55bd5e54c178944b27',condition:'awake',dispatch:'buff',innerChance:45,helper:'normal'},
  magiccoat:{sha256:'84343dd006d8d68850a8edd7a180e21f57a2afb3c36709cb48adff5de3deac22',condition:'awake',dispatch:'buff',innerChance:40,helper:'psychic'},
  // The XML spell registry calls this move Hide, while the learned move is Invisible.
- invisible:{sha256:'d9730ec0b21d29d5c75dfd8cb4cd1e62087fb913471e30744f3a95f35746c8ad',condition:'awake',dispatch:'buff',innerChance:35,helper:'ghost',registeredAlias:'hide'}
+ invisible:{sha256:'d9730ec0b21d29d5c75dfd8cb4cd1e62087fb913471e30744f3a95f35746c8ad',condition:'awake',dispatch:'buff',innerChance:35,helper:'ghost',registeredAlias:'hide'},
+ // Fighting buffs: original typed gate; their temporary chance bonus applies only to the none gate.
+ furiouslegs:{sha256:'0ba5aecfac869a318944d026e58602811f61f2dca2cc7117403637e5d8f99fab',condition:'awake',dispatch:'buff',innerChance:25,helper:'fighting',passiveChanceBuff:true},
+ ultimatechampion:{sha256:'f2450008869f28e64302538707e893754cb3c1a2d2ce83a8dc4848f56eba6a80',condition:'awake',dispatch:'buff',innerChance:25,helper:'fighting',passiveChanceBuff:true}
 });
 function helperEvidence(root){
  const dir=path.join(root,'assets/original-library'),m=JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'),'utf8')).sources,enc=fs.readFileSync(path.join(dir,m.file));assert.equal(sha(enc),m.sha256);
@@ -179,7 +182,9 @@ function helperEvidence(root){
  const effects=files['data/lib/move effect.lua'],effectBytes=Buffer.from(effects.rawBase64,'base64');assert.equal(sha(effectBytes),effects.sha256);assert(/local protect\s*=\s*10010\b/.test(effectBytes.toString('latin1')),'Agility source protect storage');
  assert.equal(sha(bytes),'563a8897f6f37fa81bdeed982dc9e6f6dfb6b7eade2685c6fbcc14c279c4d792');
  assert(/if getPokeMoves\(getPokeName\(cid, 1\)\) then\s+per = 0/.test(body)&&/else\s+per = 1/.test(body),'original companion learned-move gate');
- return {source:'data/lib/vocation.lua',sha256:entry.sha256,originalLearnedMoveMultiplier:0,offlineDesignatedPassiveMultiplier:1};
+ assert(/if elemental == 'none' then\s*if isChancePassive\(cid\) then\s*return 1\.5\s*else\s*return 1/.test(body),'original none-only chance multiplier');
+ assert(/function doAddChancePassive\(cid, time\)\s*exhaustion\.set\(cid, passive, time\)/.test(effectBytes.toString('latin1')),'original temporary passive chance storage');
+ return {source:'data/lib/vocation.lua',sha256:entry.sha256,originalLearnedMoveMultiplier:0,offlineDesignatedPassiveMultiplier:1,boostedHelper:'none',boostedMultiplier:1.5};
 }
 function attrs(text){return Object.fromEntries([...String(text).matchAll(/([a-zA-Z][\w]*)\s*=\s*(["'])(.*?)\2/g)].map(m=>[m[1].toLowerCase(),m[3]]));}
 function attackRows(content,species){
@@ -205,6 +210,7 @@ function pack(root,content,species){
   assert(script&&script.innerChance===rule.innerChance&&(script.helper||null)===(rule.helper||null),'Reviewed Lua gate mismatch '+name);
   if(rule.condition==='sleep')assert(/isSleep\(cid\)/.test(script.conditionLine)&&/isFreeze\(cid\) or isSilence\(cid\)/.test(script.conditionLine));
   if(rule.requiresUnprotected){const body=Buffer.from(files[script.source].rawBase64,'base64').toString('latin1');assert(/getPlayerStorageValue\(cid, 10022\) and getPlayerStorageValue\(cid, 10010\) <= 0/.test(body)&&/doIncreasesDEF\(cid, 10, 1, 25\)/.test(body),'Agility protect gate and defense callback');}
+  if(rule.passiveChanceBuff){const body=Buffer.from(files[script.source].rawBase64,'base64').toString('latin1');assert(/doAddChancePassive\(cid, 7\)/.test(body)&& (name==='furiouslegs'?/doIncreasesATK\(cid, 7, 1\.5, 24\)/:/doIncreasesDEF\(cid, 7, 1\.5, 23\)/).test(body),'original fighting buff '+name);}
   verified[name]={...rule,script:script.source};
  }
  const registry=JSON.parse(fs.readFileSync(path.join(root,'assets/source-spells/manifest.json'),'utf8')).registered;
