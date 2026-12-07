@@ -15,8 +15,9 @@ function renderCompactHUD(){
  $('targetHUD').hidden=!world.target||(!world.target.alive&&!world.isCatchable(world.target));
  $('bagInfo').textContent=`${world.balls} Pokéball · ${world.coins} xu`;
  updateStablePanel('activeSummary',world.activeMoves().map((m,i)=>`<div class="abilityRow ${m.lvl>member.level?'locked':''}"><b>${i+1}. ${escape(m.move)}</b><span>Cấp ${m.lvl} · ${m.cd||12}s</span></div>`).join(''));
- const labels={charge:'Tích lực: +3% sức mạnh',ward:'Bảo hộ: giảm 5% sát thương',pressure:'Áp lực: làm chậm ngắn, hồi nội bộ 8s'};
- updateStablePanel('passiveSummary',`<p class="passiveBudget">Tổng cộng: +${Math.round(passive.damage*100)}% sức mạnh · ${Math.round(passive.guard*100)}% chống chịu. Chỉ Pokémon đang ra sân có hiệu lực.</p>`+world.combatProfile().passive.map(m=>`<div class="abilityRow ${m.lvl>member.level?'locked':''}"><b>${escape(m.move)}</b><span>${m.lvl>member.level?'Mở ở cấp '+m.lvl:labels[m.effect]}</span></div>`).join('')+(!world.combatProfile().passive.length?'<p>Chưa có đặc tính bị động trong dạng này.</p>':'<p class="muted">Tối đa +12% sức mạnh, 15% chống chịu; bị động không tự tung thêm chiêu.</p>'));
+ const passiveMoves=world.combatProfile().passive,labels={charge:'Cơ chế cũ: +3% sức mạnh',ward:'Cơ chế cũ: giảm 5% sát thương',pressure:'Cơ chế cũ: làm chậm ngắn'};
+ const enabled=passiveMoves.filter(m=>world.ownedSourcePassiveRule?.(species,m)).length;
+ updateStablePanel('passiveSummary',`<p class="passiveBudget">${passiveMoves.length} chiêu bị động · ${enabled} đã phục dựng tự thi triển.</p>`+passiveMoves.map(m=>`<div class="abilityRow ${m.lvl>member.level?'locked':''}"><b>${escape(m.move)}</b><span>${m.lvl>member.level?'Mở ở cấp '+m.lvl:world.ownedSourcePassiveRule?.(species,m)?'Tự thi triển theo source':labels[m.effect]||'Chưa phục dựng kích hoạt'}</span></div>`).join('')+(passive.damage||passive.guard||passive.pressure?`<p class="muted">Hiệu lực cũ tạm giữ: +${Math.round(passive.damage*100)}% sức mạnh · ${Math.round(passive.guard*100)}% chống chịu.</p>`:'')+(!passiveMoves.length?'<p>Chưa có chiêu bị động trong dạng này.</p>':''));
 }
 let offlineRegistration=null;
 $('offlineButton').onclick=async()=>{
