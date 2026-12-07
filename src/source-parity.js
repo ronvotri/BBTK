@@ -79,7 +79,7 @@
   }
   if(s.special==='punch'||s.special==='sleepTalk'){
    let type,fx,power,status;
-   if(s.special==='sleepTalk'){const i=roll(this,6);[type,fx,power]=sleepTalk[i];if(i===5&&this.random()<.4)status={kind:'confusion',chance:1,seconds:7,effect:149};}
+   if(s.special==='sleepTalk'){const i=roll(this,6);[type,fx,power]=sleepTalk[i];if(move._sourceOwnedPassive&&i===3)power=15;if(i===5&&this.random()<.4)status={kind:'confusion',chance:1,seconds:7,effect:149};}
    else{const looks=[775,776,777,778,780,779,781,782],look=this.sourceVisualOutfit(caster),forced=looks.indexOf(look),randomBranch=roll(this,5),i=forced<0?randomBranch:forced%4;[type,fx,power]=[['fire',145,10],['ghost',127,11],['electric',125,10],['ice',169,10],['fighting',153,11]][i];if(i===4)power+=roll(this,2);status=i===0?{kind:'burn',chance:1,seconds:10,effect:145}:i===2?{kind:'slow',chance:1,seconds:10,effect:125,element:'electric',speedFactor:.5}:i===3?{kind:'freeze',chance:1,seconds:5,effect:142}:null;const snapshot=copy(target);this.sourceJob(caster,100,()=>this.sequenceEffect(152,snapshot),target);}
    return this.executeSourcePlan({...move,balance:{...(move.balance||B.recipe(move)),power}},caster,target,{single:true,target:fx,sourceElement:type,...(status?{hitStatus:status}:{})});
   }

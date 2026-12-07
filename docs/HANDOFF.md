@@ -706,3 +706,31 @@ Asset branch reconciled with gameplay main0.1.24, retaining both healing and nat
 
 
 CI102 follow-up: full earlier logic checks passed but the new inventory hash assertion failed because Windows export used CRLF while Git checkout on Linux used LF. Exporter now writes explicit UTF-8/LF bytes; .gitattributes pins chest JSON to LF. Exact checksum assertion retained, with an added no-CR regression. Source payload and gameplay unchanged; new head requires its own CI.
+
+## 2026-12-07 — Shiny / controller candidate after Build11
+
+Build11 commit4f0421fd passed CI47703844165 and native assets were uploaded. PR19 failed browser due to non-Element `matches`; candidate corrects it. Owner approved Shiny1% and shared10..30 quality; added candidate logic, aura, information, tests and art coverage audit. Read [SHINY-OWNER-040.md](SHINY-OWNER-040.md). Incomplete sprite mappings must be supplied from genuine source assets before release. Upgrade and passive changes remain proposals, not shipped. Keep branch isolated and save1 unchanged; no release number reuse or deployment until exact-head QA and owner-authorized publishing.
+
+## 2026-12-07 — continuous day/night and passive clarification
+
+Owner reported07:30 too dark and selected50%. Previous OpenTibia reference dawn started near07:10 with ~2h ramp, numeric settings were fixed ambient. Candidate now uses smoothstep dawn05:00–07:00, dusk17:30–19:30, continuous ambient in the unchanged one-hour simulation period; HUD remains 4-minute samples and initial minute867; save1 clock phase preserved. All modes25/50/75/100% retain cycle and reduce darkness by selected influence; cave local ambient independent, original Flash and light caches preserved. New timings are offline design, not recovered original BBTK constants. Added logic and pixel regressions. Owner also directs exact source-backed passive behavior; see COMBAT-6-ACTIVE.md and SHINY-OWNER-040.md. CI47725966149 logic PASS, browser FAIL depot quantity; only58/151 Shiny mappings verified by audit. No publish until remaining art and exact-head QA are resolved.
+
+## Owned passive first migration / lighting regression
+
+CI47728329922 npm test PASS, browser failed bag-map uniform ambient test hardcoded old75%=191; updated expected RGB to shared lighting function while preserving strict seam check. Added owned Sleep Talk migration with source XML polling and exact Lua50% asleep gate, same reviewed special dispatch and source original branch4 power15; remove generic bonus for this one slot, preserve other slots pending. Build emits source rule audit; new logic test checks actual damage/effect, status/cooldown/save1/Shiny safety. No claims about other passives, full CI, or publish until verified.
+
+## Original-library Shiny extraction candidate
+
+Previously58/151 runtime names mapped. Build now searches full original XML archive (including unregistered exact Shiny names/filenames) and verified DAT/SPR art; reconstructs missing named sheets directly from archived PNG atlases with source SHA256 and RGBA checks, no external dependencies or recolor. Verified look map enters content bundle only; source pack unchanged. tests/shiny.cjs checks actual built pixels and source evidence report. Pending exact-head CI for real coverage and remaining names; no full coverage claim or publish.
+
+## 2026-12-07 — verified CI and second passive batch
+
+CI47740420892 exact head ec81cd9 PASS npm test and all browser suites (deploy skipped). Sleep Talk XML50%/2000ms, Lua50%; keypad/depot and lighting pixels passed. Shiny strict audit45/151, restored0; earlier58 included13 ambiguous. Candidate adds canonical registered XML priority. Raw vocation.lua suppresses learned auto-cast; bypass only designated passive slot, retain per-move Lua and XML rolls. 9 more verified spell hashes (Sky Storm, Rage, Defense Curl, Harden, Calm Mind, Focus, Protect, Reflect, Recover), shared active buff/timed/heal dispatch, no global rates. Actual slot coverage/exact-head CI pending. No main merge, release or native package publish.
+
+## 2026-12-07 — third passive batch candidate
+
+Exact archived Lua gates reviewed for 13 more names (11 timed/sequence, 2 status-only), shared existing active implementations. Prevent a passive from replacing an in-flight companion timeline; face before timed dispatch. New tests exercise real eligible passive slots and report all pending slots. Source name count is not eligible slot coverage; CI47742931239 logic succeeded, browser still running at time of edit. Shiny resolution unchanged in this commit; full sprite coverage, new exact-head CI and physical handheld checks remain release blockers. No main merge, deploy or public native update.
+
+## Third passive batch checksum correction
+
+CI47743432154 stopped during build at Solar Beam Lua gate verification: a copied SHA256 literal lacked `2c`. Re-read the archived source and compared all23 registered reviewed names against actual archived hashes and literal gates; only Solar Beam differed. Correct the expected full hash, preserve original35% grass gate and strict verification. CI47742931239 logic PASS (12 eligible slots/11 species/5 names; browser canceled by newer run). Shiny audit remains45/151,14 ambiguous,92 no exact mapping; canonical priority resolved0. New exact-head QA still required. No deployment or release.

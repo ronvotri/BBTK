@@ -10,6 +10,9 @@ const fs=require('fs'),path=require('path'),assert=require('node:assert/strict')
    const check=(v,m)=>{if(!v)throw Error(m);};
    check(lightingEnabled&&$('lightPreviewAmbient').value==='reference','official lighting defaults on with explicit reference clock');$('lightPreviewToggle').click();check(!lightingEnabled&&lightingBuffer===null,'off releases buffer');
    $('lightPreviewToggle').click();check(lightingEnabled,'settings enable');$('lightPreviewAmbient').value='25';
+   const fixtureClock=world.clock,clockPhase=world.gameClockMs(),period=BBTKLighting.referenceConfig.periodMs,atMinute=m=>((m-BBTKLighting.referenceConfig.initialMinute+1440)%1440)*period/1440;
+   const setMinute=m=>{world.clock=fixtureClock+((atMinute(m)-clockPhase+period)%period);};setMinute(0);
+   const ambient25=BBTKLighting.previewAmbient('25',world.player.z,world.gameClockMs(),true);
    const key=Object.keys(D.world.pack.images).find(k=>BBTKLighting.profile(BBTKLighting.item(D,k)));
    check(key,'original mapped DAT light art');
    const raw=BBTKLighting.item(D,key),profile=BBTKLighting.profile(raw);
@@ -34,7 +37,7 @@ const fs=require('fs'),path=require('path'),assert=require('node:assert/strict')
    check(!lightingAt('item',key,x,y,player.z+1),'floor isolation');
    check(lightingFinish()===1,'one light composed');
    const pixel=Array.from(ctx.getImageData(Math.floor(width/2),Math.floor(height/2),1,1).data);
-   check(Math.max(...pixel.slice(0,3))>64,'original colored light increases preview ambient');
+   check(Math.max(...pixel.slice(0,3))>ambient25,'original colored light increases preview ambient');
    // Repaint the white test background each frame; reuse must still composite
    // onto the freshly drawn scene and must not accumulate darkness.
    const paint=()=>{ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#fff';ctx.fillRect(0,0,width,height);ctx.restore();};
@@ -53,7 +56,7 @@ const fs=require('fs'),path=require('path'),assert=require('node:assert/strict')
    $('lightPreviewAmbient').value='25';paint();
    lightingBegin();check(lightingFrame.sources.length===0,'no stale source');
    lightingFinish();check(lightingBubbles.size<=24,'bubble cache bound');
-   check(centerPixel().slice(0,3).every(v=>Math.abs(v-64)<=1),'removed light does not linger');
+   check(centerPixel().slice(0,3).every(v=>Math.abs(v-ambient25)<=1),'removed light does not linger');
    check(lightingStats.rebuilds===counts.rebuilds+3,'removed source rebuilds');
    const dimensions=[lightingBuffer.width,lightingBuffer.height];
    check(dimensions.every(n=>n<=512),'buffer bound');
@@ -65,19 +68,20 @@ const fs=require('fs'),path=require('path'),assert=require('node:assert/strict')
     check($('lightClockStatus').hidden,'clock hidden by default');
     $('lightPreviewToggle').click();$('lightPreviewAmbient').value='reference';$('lightPreviewAmbient').dispatchEvent(new Event('change'));
     check(!$('lightClockStatus').hidden,'reference label visible');
-    const night=Array.from({length:360},(_,i)=>i*10000).find(t=>BBTKLighting.referenceClock(t).phase==='night');
-    check(Number.isFinite(night),'reference night sample');
-    player.z=7;world.clock=night;
+    player.z=7;setMinute(0);
     ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#fff';ctx.fillRect(0,0,width,height);ctx.restore();
     lightingBegin();lightingFinish();
     const nightPixel=Array.from(ctx.getImageData(Math.floor(width/2),Math.floor(height/2),1,1).data);
     check(nightPixel.slice(0,3).every(v=>Math.abs(v-40)<=1),'reference night actual pixel');
-    check($('lightClockStatus').textContent.includes('Ban đêm')&&$('lightClockStatus').textContent.includes('tham chiếu'),'reference status');
+    check($('lightClockStatus').textContent.includes('Ban đêm')&&$('lightClockStatus').textContent.includes('100%'),'night status');
+    $('lightPreviewAmbient').value='50';paint();lightingBegin();lightingFinish();check(centerPixel().slice(0,3).every(v=>Math.abs(v-148)<=1),'half influence at night');
+    setMinute(450);paint();lightingBegin();lightingFinish();check(centerPixel().slice(0,3).every(v=>Math.abs(v-253)<=1),'07:30 bright even at 50%');check($('lightClockStatus').textContent.includes('Ban ngày')&&$('lightClockStatus').textContent.includes('50%'),'clock displayed at half influence');
+    $('lightPreviewAmbient').value='reference';
     player.z=8;lightingBegin();check(BBTKLighting.previewAmbient('reference',8,world.clock,true)===163,'cave local ambient');lightingFinish();
     check($('lightClockStatus').textContent.includes('Hang động'),'cave disclaimer');
     $('lightPreviewToggle').click();check($('lightClockStatus').hidden&&lightingBuffer===null,'reference off releases');
     check(world.save().version===1,'reference save1');
-   }finally{if(lightingEnabled)$('lightPreviewToggle').click();world.clock=beforeClock;player.z=beforeFloor;$('lightPreviewAmbient').value=beforeMode;lightingClockStatus();}
+   }finally{if(lightingEnabled)$('lightPreviewToggle').click();world.clock=fixtureClock;player.z=beforeFloor;$('lightPreviewAmbient').value=beforeMode;lightingClockStatus();}
    // Render-only crowd fixture: actual exported effect/projectile/wall IDs,
    // no mutations to active combat queues or context validity after restoration.
    const oldBallVisuals=world.ballVisuals,oldEffects=world.nativeEffects,oldProjectiles=world._sourceProjectiles,oldWalls=world._sourceWalls,oldClones=world._sourceClones,oldValid=world.timedMoveValid,oldImage=nativeImage,oldCell=worldNativeCell,oldView=viewPlayer;

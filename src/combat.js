@@ -15,7 +15,7 @@
   return !!s.timed;
  }
  function profile(species){
-  if(species.key==='ditto')return {active:[{move:'Transform',lvl:1,cd:12,type:'normal',distance:6,index:0,kind:'transform'}],passive:[],reserve:[]};
+  if((species.dexBase||species.key)==='ditto')return {active:[{move:'Transform',lvl:1,cd:12,type:'normal',distance:6,index:0,kind:'transform'}],passive:[],reserve:[]};
   const moves=species.moves.map((m,index)=>({...m,index,kind:support.test(norm(m.move))?'support':control.test(norm(m.move))?'control':'damage'}));
   let selected=[];
   if(preferred[species.key])selected=preferred[species.key].map(name=>moves.find(m=>norm(m.move)===name)).filter(Boolean);
@@ -46,7 +46,7 @@
   return /^(lick|bite|crunch)$/.test(norm(move.move||''))?1:move.kind==='transform'?6:move.kind==='control'?Math.max(4,move.distance||1):move.target===false?4:move.distance||1;
  };
  W.prototype.passiveStats=function(){
-  const unlocked=this.combatProfile().passive.filter(m=>m.lvl<=this.team[this.active].level);
+  const unlocked=this.combatProfile().passive.filter(m=>m.lvl<=this.team[this.active].level&&!this.ownedSourcePassiveRule?.(this.form(),m));
   const count=effect=>unlocked.filter(m=>m.effect===effect).length;
   return {damage:Math.min(.12,count('charge')*.03),guard:Math.min(.15,count('ward')*.05),pressure:Math.min(.15,count('pressure')*.05),unlocked};
  };

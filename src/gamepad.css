@@ -7,3 +7,16 @@ body.gamepad-active .padMenuFocus{outline:2px solid #347b61!important;outline-of
 body.gamepad-active:not([data-gamepad-layer=items]) #quickItems [data-key-hint]::after{display:none}
 body.gamepad-active[data-gamepad-layer=items] #quickItems [data-key-hint]::after{display:inline-flex}
 #padShortcutDock button span{overflow-wrap:anywhere;line-height:1.15}
+
+/* Numeric modal is separate from native IME; all 15 buttons remain visible on TV and handhelds. */
+#quantityKeypad{box-sizing:border-box;height:auto;width:min(360px,calc(var(--ui-width,100vw) - 16px));max-height:calc(var(--ui-height,100dvh) - 16px);padding:12px;border:1px solid #9ab5a5;border-radius:14px;background:#fafcfb;color:#253a30;overflow:auto}
+#quantityKeypad[open]{display:flex;flex-direction:column;gap:5px}
+#quantityKeypad h2{margin:0;font-size:clamp(15px,3.5vw,22px);text-align:center}
+#quantityKeypadValue{display:block;text-align:right;border:1px solid #a4b8ad;border-radius:7px;background:white;padding:6px 10px;font:bold 24px/1.2 system-ui;font-variant-numeric:tabular-nums}
+#quantityKeypadRange,#quantityKeypadError{margin:0;min-height:12px;font-size:11px;text-align:center}
+#quantityKeypadError{color:#a32828}
+#quantityKeypadGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#quantityKeypadGrid button{min-width:0;min-height:clamp(26px,7.5vh,48px);padding:3px;font-size:clamp(13px,3vw,20px);font-weight:600}
+#quantityKeypadGrid button[data-quantity-key=ok]{background:#deefe5;border-color:#68977a;color:#244c35}
+#shopQuantity,#depotQuantity{cursor:pointer}
+@media(max-height:370px){#quantityKeypad{padding:7px;gap:3px}#quantityKeypadValue{font-size:19px;padding:3px 6px}#quantityKeypadGrid{gap:3px}}

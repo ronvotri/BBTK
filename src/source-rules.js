@@ -5,8 +5,9 @@
  W.prototype.rollSourceWildLevel=function(w){const range=this.sourceWildRange(w);if(!range||w.gym||w.arena||w.campaign)return w.level;const [low,high]=range;return low+Math.min(high-low,Math.max(0,Math.floor(this.random()*(high-low+1))));};
  W.prototype.sourceCatchPlan=function(t,ball){
   const rules=this.data.sourceRules?.catch;if(!rules)return null;
-  if([...rules.legend,...rules.fossil].includes(t.name))return {blocked:'Pokémon huyền thoại hoặc hóa thạch này không thể bắt theo luật gốc.'};
-  const level=t.level||this.sourceWildRange(t)?.[0],c=this.data.content;let key=t.name,rate=c.catchRates[key];
+  const base=t.shinyKey?(this.catalog[t.shinyKey]?.dexBase||t.name):t.name;
+  if([...rules.legend,...rules.fossil].includes(base))return {blocked:'Pokémon huyền thoại hoặc hóa thạch này không thể bắt theo luật gốc.'};
+  const level=t.level||this.sourceWildRange(t)?.[0],c=this.data.content;let key=base,rate=c.catchRates[key];
   for(let i=0;i<2;i++){const e=c.evolution.level[key];if(!e||e.level>=level)break;key=e.evolution;rate=c.catchRates[key];}
   if(!Number.isInteger(level)||level<1||!Number.isFinite(rate)||rate<=0)return {blocked:'Pokémon thiếu dữ liệu cấp hoặc tỷ lệ bắt gốc.'};
   const safari=Number(this.storageValue(60003))===1?2:1,catcher=[790,791].includes(this.trainerOutfit?.())?0.02:0;

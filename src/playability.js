@@ -17,7 +17,7 @@
  W.prototype.manualTargets=function(){
   if(!this.summoned||this.team[this.active].hp<=0||this.safe(this.player)||this.travelState?.()||this.travelling)return [];
   const arena=!!this.storyState().arena?.active,gym=!!this.gymBattle,visible=this.manualViewportContains||this.farmViewportContains;
-  return this.wild.filter(w=>w.alive&&!this.isShiny(w)&&w.z===this.player.z&&this.distance(this.player,w)<=MANUAL_PICK_RADIUS&&!this.safe(w)&&this.lineOfSight(this.player,w)&&(!visible||visible(w))&&(gym?!!w.gym:arena?!!w.arena:!w.gym&&!w.arena)).sort((a,b)=>Number(this.isRetaliationTarget(b))-Number(this.isRetaliationTarget(a))||this.distance(this.player,a)-this.distance(this.player,b)||a.id-b.id);
+  return this.wild.filter(w=>w.alive&&(!this.isShiny(w)||!!w.shinyKey&&!this.autoAttack)&&w.z===this.player.z&&this.distance(this.player,w)<=MANUAL_PICK_RADIUS&&!this.safe(w)&&this.lineOfSight(this.player,w)&&(!visible||visible(w))&&(gym?!!w.gym:arena?!!w.arena:!w.gym&&!w.arena)).sort((a,b)=>Number(this.isRetaliationTarget(b))-Number(this.isRetaliationTarget(a))||this.distance(this.player,a)-this.distance(this.player,b)||a.id-b.id);
  };
  const select=W.prototype.selectTarget,cancel=W.prototype.cancelTarget;
  W.prototype.selectTarget=function(id){
