@@ -1,0 +1,558 @@
+{
+  "schema": 1,
+  "scope": "First-frame visual review of actual source artifact; not a Shiny identity approval or runtime map. Colors may be custom.",
+  "sourceRun": 47778860936,
+  "sourceArtifact": 16042080312,
+  "sourceCommit": "66771d4c57eadff8b7bc65b289559fc5c4bb054c",
+  "datSHA256": "5e8df5cde74410aa1d5b04a78399b1c39c8bbf7a776e5ad2c6ae9f06f6184d92",
+  "previewFingerprint": "22e501917a74f0f683455d2e11cf828d363c39a9b59cc58ee7a5143863bc5768",
+  "fingerprintMethod": "sha256 UTF-8 joined lines key:baseLook=sha256PNG,candidateLook=sha256PNG,...; row order exactly as below",
+  "rows": [
+    {
+      "key": "ivysaur",
+      "baseLook": 24,
+      "looks": [
+        798
+      ],
+      "preferredVisualLead": 798,
+      "state": "visible-color-variant-unverified",
+      "note": "Distinct green skin and different front pixels; shape not exact."
+    },
+    {
+      "key": "charizard",
+      "baseLook": 67,
+      "looks": [
+        205,
+        794,
+        294,
+        773
+      ],
+      "preferredVisualLead": null,
+      "state": "ambiguous-or-excluded",
+      "note": "Two nearly identical red variants; black candidates are named Elder Charizard. Need identity evidence."
+    },
+    {
+      "key": "caterpie",
+      "baseLook": 32,
+      "looks": [
+        920
+      ],
+      "preferredVisualLead": 920,
+      "state": "visible-color-variant-unverified",
+      "note": "Visible alternate palette in original four-direction preview; identity remains unverified."
+    },
+    {
+      "key": "metapod",
+      "baseLook": 31,
+      "looks": [
+        968
+      ],
+      "preferredVisualLead": 968,
+      "state": "visible-color-variant-unverified",
+      "note": "Visible alternate palette in original four-direction preview; identity remains unverified."
+    },
+    {
+      "key": "weedle",
+      "baseLook": 21,
+      "looks": [
+        960
+      ],
+      "preferredVisualLead": 960,
+      "state": "visible-color-variant-unverified",
+      "note": "Visible alternate palette in original four-direction preview; identity remains unverified."
+    },
+    {
+      "key": "kakuna",
+      "baseLook": 60,
+      "looks": [
+        959
+      ],
+      "preferredVisualLead": 959,
+      "state": "visible-color-variant-unverified",
+      "note": "Visible alternate palette in original four-direction preview; identity remains unverified."
+    },
+    {
+      "key": "pidgey",
+      "baseLook": 30,
+      "looks": [
+        1041
+      ],
+      "preferredVisualLead": 1041,
+      "state": "visible-color-variant-unverified",
+      "note": "Visible alternate palette in original four-direction preview; identity remains unverified."
+    },
+    {
+      "key": "pidgeotto",
+      "baseLook": 5,
+      "looks": [
+        1039
+      ],
+      "preferredVisualLead": 1039,
+      "state": "visible-color-variant-unverified",
+      "note": "Visible alternate palette in original four-direction preview; identity remains unverified."
+    },
+    {
+      "key": "pikachu",
+      "baseLook": 59,
+      "looks": [
+        962,
+        963
+      ],
+      "preferredVisualLead": null,
+      "state": "ambiguous-or-excluded",
+      "note": "Two distinct dark and pale variants; no canonical name evidence."
+    },
+    {
+      "key": "clefairy",
+      "baseLook": 73,
+      "looks": [
+        983
+      ],
+      "preferredVisualLead": 983,
+      "state": "visible-color-variant-unverified",
+      "note": "Visible alternate palette in original four-direction preview; identity remains unverified."
+    },
+    {
+      "key": "clefable",
+      "baseLook": 68,
+      "looks": [
+        984
+      ],
+      "preferredVisualLead": 984,
+      "state": "visible-color-variant-unverified",
+      "note": "Visible alternate palette in original four-direction preview; identity remains unverified."
+    },
+    {
+      "key": "ninetales",
+      "baseLook": 114,
+      "looks": [
+        808,
+        129,
+        807
+      ],
+      "preferredVisualLead": null,
+      "state": "ambiguous-or-excluded",
+      "note": "Winter Ninetales and mounted variants; cannot assign ordinary Shiny."
+    },
+    {
+      "key": "jigglypuff",
+      "baseLook": 63,
+      "looks": [
+        981
+      ],
+      "preferredVisualLead": 981,
+      "state": "visible-color-variant-unverified",
+      "note": "Visible alternate palette in original four-direction preview; identity remains unverified."
+    },
+    {
+      "key": "wigglytuff",
+      "baseLook": 64,
+      "looks": [
+        982
+      ],
+      "preferredVisualLead": 982,
+      "state": "visible-color-variant-unverified",
+      "note": "Visible alternate palette in original four-direction preview; identity remains unverified."
+    },
+    {
+      "key": "gloom",
+      "baseLook": 74,
+      "looks": [
+        1040
+      ],
+      "preferredVisualLead": 1040,
+      "state": "visible-color-variant-unverified",
+      "note": "Visible alternate palette in original four-direction preview; identity remains unverified."
+    },
+    {
+      "key": "mankey",
+      "baseLook": 106,
+      "looks": [
+        1059
+      ],
+      "preferredVisualLead": 1059,
+      "state": "visible-color-variant-unverified",
+      "note": "Visible alternate palette in original four-direction preview; identity remains unverified."
+    },
+    {
+      "key": "primeape",
+      "baseLook": 103,
+      "looks": [
+        1060
+      ],
+      "preferredVisualLead": 1060,
+      "state": "visible-color-variant-unverified",
+      "note": "Visible alternate palette in original four-direction preview; identity remains unverified."
+    },
+    {
+      "key": "poliwag",
+      "baseLook": 111,
+      "looks": [
+        1061
+      ],
+      "preferredVisualLead": 1061,
+      "state": "visible-color-variant-unverified",
+      "note": "Visible alternate palette in original four-direction preview; identity remains unverified."
+    },
+    {
+      "key": "poliwhirl",
+      "baseLook": 212,
+      "looks": [
+        1062
+      ],
+      "preferredVisualLead": 1062,
+      "state": "visible-color-variant-unverified",
+      "note": "Visible alternate palette in original four-direction preview; identity remains unverified."
+    },
+    {
+      "key": "poliwrath",
+      "baseLook": 104,
+      "looks": [
+        1063
+      ],
+      "preferredVisualLead": 1063,
+      "state": "visible-color-variant-unverified",
+      "note": "Visible alternate palette in original four-direction preview; identity remains unverified."
+    },
+    {
+      "key": "abra",
+      "baseLook": 262,
+      "looks": [
+        491
+      ],
+      "preferredVisualLead": null,
+      "state": "ambiguous-or-excluded",
+      "note": "Only high match is explicitly named Dark Abra."
+    },
+    {
+      "key": "machop",
+      "baseLook": 118,
+      "looks": [
+        1049
+      ],
+      "preferredVisualLead": 1049,
+      "state": "visible-color-variant-unverified",
+      "note": "Visible alternate palette in original four-direction preview; identity remains unverified."
+    },
+    {
+      "key": "machoke",
+      "baseLook": 113,
+      "looks": [
+        806
+      ],
+      "preferredVisualLead": 806,
+      "state": "visible-color-variant-unverified",
+      "note": "Visible alternate palette in original four-direction preview; identity remains unverified."
+    },
+    {
+      "key": "machamp",
+      "baseLook": 121,
+      "looks": [
+        805
+      ],
+      "preferredVisualLead": 805,
+      "state": "visible-color-variant-unverified",
+      "note": "Visible alternate palette in original four-direction preview; identity remains unverified."
+    },
+    {
+      "key": "bellsprout",
+      "baseLook": 250,
+      "looks": [
+        1046
+      ],
+      "preferredVisualLead": 1046,
+      "state": "visible-color-variant-unverified",
+      "note": "Visible alternate palette in original four-direction preview; identity remains unverified."
+    },
+    {
+      "key": "weepinbell",
+      "baseLook": 37,
+      "looks": [
+        1044
+      ],
+      "preferredVisualLead": 1044,
+      "state": "visible-color-variant-unverified",
+      "note": "Visible alternate palette in original four-direction preview; identity remains unverified."
+    },
+    {
+      "key": "victreebel",
+      "baseLook": 240,
+      "looks": [
+        1045
+      ],
+      "preferredVisualLead": 1045,
+      "state": "visible-color-variant-unverified",
+      "note": "Visible alternate palette in original four-direction preview; identity remains unverified."
+    },
+    {
+      "key": "geodude",
+      "baseLook": 196,
+      "looks": [
+        1042
+      ],
+      "preferredVisualLead": 1042,
+      "state": "visible-color-variant-unverified",
+      "note": "Visible alternate palette in original four-direction preview; identity remains unverified."
+    },
+    {
+      "key": "ponyta",
+      "baseLook": 16,
+      "looks": [
+        1047
+      ],
+      "preferredVisualLead": 1047,
+      "state": "visible-color-variant-unverified",
+      "note": "Visible alternate palette in original four-direction preview; identity remains unverified."
+    },
+    {
+      "key": "rapidash",
+      "baseLook": 220,
+      "looks": [
+        1048,
+        130,
+        1055
+      ],
+      "preferredVisualLead": 1048,
+      "state": "visible-color-variant-unverified",
+      "note": "1048 blue-flame unmounted; 130/1055 carry riders."
+    },
+    {
+      "key": "magneton",
+      "baseLook": 223,
+      "looks": [
+        1053
+      ],
+      "preferredVisualLead": 1053,
+      "state": "visible-color-variant-unverified",
+      "note": "Visible alternate palette in original four-direction preview; identity remains unverified."
+    },
+    {
+      "key": "farfetch'd",
+      "baseLook": 57,
+      "looks": [
+        1026
+      ],
+      "preferredVisualLead": 1026,
+      "state": "visible-color-variant-unverified",
+      "note": "Distinct color and apparent size; requires complete animation review."
+    },
+    {
+      "key": "dodrio",
+      "baseLook": 120,
+      "looks": [
+        918
+      ],
+      "preferredVisualLead": 918,
+      "state": "visible-color-variant-unverified",
+      "note": "Visible alternate palette in original four-direction preview; identity remains unverified."
+    },
+    {
+      "key": "seel",
+      "baseLook": 101,
+      "looks": [
+        308
+      ],
+      "preferredVisualLead": null,
+      "state": "ambiguous-or-excluded",
+      "note": "Candidate wears red headwear; not established Shiny."
+    },
+    {
+      "key": "gastly",
+      "baseLook": 48,
+      "looks": [
+        1064
+      ],
+      "preferredVisualLead": 1064,
+      "state": "visible-color-variant-unverified",
+      "note": "Visible alternate palette in original four-direction preview; identity remains unverified."
+    },
+    {
+      "key": "haunter",
+      "baseLook": 65,
+      "looks": [
+        1065
+      ],
+      "preferredVisualLead": 1065,
+      "state": "visible-color-variant-unverified",
+      "note": "Visible alternate palette in original four-direction preview; identity remains unverified."
+    },
+    {
+      "key": "onix",
+      "baseLook": 248,
+      "looks": [
+        1066,
+        292,
+        126,
+        293
+      ],
+      "preferredVisualLead": 1066,
+      "state": "visible-color-variant-unverified",
+      "note": "1066 yellow-green unmounted; 292 Crystal Onix; 126/293 mounted."
+    },
+    {
+      "key": "drowzee",
+      "baseLook": 94,
+      "looks": [
+        1067
+      ],
+      "preferredVisualLead": 1067,
+      "state": "visible-color-variant-unverified",
+      "note": "Pink variant; 0.8943 shape score, visual review overrides ranking threshold only."
+    },
+    {
+      "key": "hitmonchan",
+      "baseLook": 38,
+      "looks": [
+        775,
+        776,
+        777,
+        778
+      ],
+      "preferredVisualLead": null,
+      "state": "ambiguous-or-excluded",
+      "note": "Named Hitmonchan glove color variants; no Shiny identity."
+    },
+    {
+      "key": "lickitung",
+      "baseLook": 11,
+      "looks": [
+        1057
+      ],
+      "preferredVisualLead": 1057,
+      "state": "visible-color-variant-unverified",
+      "note": "Visible alternate palette in original four-direction preview; identity remains unverified."
+    },
+    {
+      "key": "koffing",
+      "baseLook": 228,
+      "looks": [
+        1068
+      ],
+      "preferredVisualLead": 1068,
+      "state": "visible-color-variant-unverified",
+      "note": "Visible alternate palette in original four-direction preview; identity remains unverified."
+    },
+    {
+      "key": "weezing",
+      "baseLook": 231,
+      "looks": [
+        1069
+      ],
+      "preferredVisualLead": 1069,
+      "state": "visible-color-variant-unverified",
+      "note": "Visible alternate palette in original four-direction preview; identity remains unverified."
+    },
+    {
+      "key": "rhydon",
+      "baseLook": 200,
+      "looks": [
+        1043
+      ],
+      "preferredVisualLead": 1043,
+      "state": "visible-color-variant-unverified",
+      "note": "Visible alternate palette in original four-direction preview; identity remains unverified."
+    },
+    {
+      "key": "chansey",
+      "baseLook": 4,
+      "looks": [
+        980
+      ],
+      "preferredVisualLead": 980,
+      "state": "visible-color-variant-unverified",
+      "note": "Purple variant; source palette may differ from canonical Shiny."
+    },
+    {
+      "key": "kangaskhan",
+      "baseLook": 198,
+      "looks": [
+        1054
+      ],
+      "preferredVisualLead": 1054,
+      "state": "visible-color-variant-unverified",
+      "note": "Visible alternate palette in original four-direction preview; identity remains unverified."
+    },
+    {
+      "key": "goldeen",
+      "baseLook": 274,
+      "looks": [
+        1070
+      ],
+      "preferredVisualLead": 1070,
+      "state": "visible-color-variant-unverified",
+      "note": "Visible alternate palette in original four-direction preview; identity remains unverified."
+    },
+    {
+      "key": "seaking",
+      "baseLook": 272,
+      "looks": [
+        1050
+      ],
+      "preferredVisualLead": 1050,
+      "state": "visible-color-variant-unverified",
+      "note": "Visible alternate palette in original four-direction preview; identity remains unverified."
+    },
+    {
+      "key": "mr.mime",
+      "baseLook": 246,
+      "looks": [
+        1071
+      ],
+      "preferredVisualLead": 1071,
+      "state": "visible-color-variant-unverified",
+      "note": "Visible alternate palette in original four-direction preview; identity remains unverified."
+    },
+    {
+      "key": "porygon",
+      "baseLook": 97,
+      "looks": [
+        1072
+      ],
+      "preferredVisualLead": 1072,
+      "state": "visible-color-variant-unverified",
+      "note": "Visible alternate palette in original four-direction preview; identity remains unverified."
+    },
+    {
+      "key": "aerodactyl",
+      "baseLook": 10,
+      "looks": [
+        972,
+        227,
+        973
+      ],
+      "preferredVisualLead": 972,
+      "state": "visible-color-variant-unverified",
+      "note": "972 golden unmounted; 227/973 mounted."
+    },
+    {
+      "key": "articuno",
+      "baseLook": 283,
+      "looks": [
+        230
+      ],
+      "preferredVisualLead": null,
+      "state": "ambiguous-or-excluded",
+      "note": "Candidate visibly carries a rider."
+    },
+    {
+      "key": "zapdos",
+      "baseLook": 199,
+      "looks": [
+        224
+      ],
+      "preferredVisualLead": null,
+      "state": "ambiguous-or-excluded",
+      "note": "Candidate visibly carries a rider."
+    },
+    {
+      "key": "moltres",
+      "baseLook": 265,
+      "looks": [
+        229
+      ],
+      "preferredVisualLead": null,
+      "state": "ambiguous-or-excluded",
+      "note": "Candidate visibly carries a rider."
+    }
+  ]
+}

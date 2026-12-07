@@ -7,3 +7,7 @@ const look=(id,v)=>({id,views:[v,v,v,v]});assert.equal(compare(look(1,a),look(2,
 console.log('PASS visual shape metric, translated recolor research lead, duplicate exclusion, transparent guard; no runtime mapping.');
 
 const catalog=readCatalog(require('node:path').resolve(__dirname,'..'));assert.equal(catalog.species.length,151);assert(catalog.species.some(s=>s.key==='pikachu'));console.log('PASS clean-checkout packed catalog verified without generated data.js');
+
+const {spriteIndices,previewFor,fullAnimation,compareAnimation}=require('../tools/audit-shiny-visual.cjs');
+const tile=Buffer.alloc(4096);tile.set([255,0,0,255],0);const blue=Buffer.alloc(4096);blue.set([0,0,255,255],0);const cells=new Map([[1,tile],[2,blue]]);const late={w:1,h:1,frames:2,px:4,py:1,pz:1,layers:1,sprites:[0,0,0,0,1,1,1,1]};assert.equal(previewFor(late,cells).frame,1);assert.equal(fullAnimation(late,cells).nonblank,4);assert.equal(compareAnimation(fullAnimation(late,cells),fullAnimation({...late,sprites:[0,0,0,0,2,2,2,2]},cells)).differentColorFrames,4);
+const mask={w:1,h:1,frames:1,px:4,py:1,pz:1,layers:2,sprites:[0,1,0,1,0,1,0,1]};assert.equal(spriteIndices(mask,2,0,1)[0].id,1);assert.equal(previewFor(mask,cells),null);console.log('PASS later-frame recovery and layer-mask exclusion; full animation pixel/shape comparison');
