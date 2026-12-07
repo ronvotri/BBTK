@@ -152,4 +152,55 @@ function pack(root,species,content){
  content.shinyLookEvidence={schema:1,byBase:report.byBase};
  return report;
 }
-module.exports={pack,collect,chooseLook,decodeRGBA,encodeRGBA};
+
+/* Reference-only second pass over the full archived Lua library. Literal
+ * mentions are research leads, never accepted Shiny combat outfit mappings.
+ * A pose, mount, surf, NPC or effect reference is not an identity mapping. */
+function auditUnresolvedSources(root,species,content,report){
+ const dir=path.join(root,'assets/original-library'),manifest=JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'),'utf8'));
+ const meta=manifest.sources,encoded=fs.readFileSync(path.join(dir,meta.file));
+ assert.equal(sha(encoded),meta.sha256,'original source archive');
+ const raw=zlib.gunzipSync(Buffer.from(encoded.toString('ascii'),'base64'));assert.equal(sha(raw),meta.decodedSha256);
+ return auditSourceReferences(JSON.parse(raw).files,species,content,report);
+}
+function auditSourceReferences(files,species,content,report){
+ const byKey=new Map(species.map(s=>[s.key,s])),unresolved=new Map(),names=new Map();
+ for(const miss of report.missing){
+  const s=byKey.get(miss.key);if(!s)continue;
+  const row={key:s.key,id:s.id,name:s.name,reason:miss.reason,existingCandidates:miss.candidates||[],references:[],referenceCount:0,distinctFiles:[],literalLookIds:[]};
+  unresolved.set(s.key,row);
+  for(const alias of aliases(s)){
+   const n='shiny'+alias,old=names.get(n);
+   names.set(n,names.has(n)&&old!==s.key?null:s.key);
+  }
+ }
+ let scannedLua=0;
+ for(const [file,entry] of Object.entries(files)){
+  if(!/\.lua$/i.test(file))continue;
+  const raw=Buffer.from(entry.rawBase64,'base64');assert.equal(sha(raw),entry.sha256,file);scannedLua++;
+  const lines=raw.toString('latin1').split(/\r?\n/);
+  for(let i=0;i<lines.length;i++){
+   const line=lines[i];if(!/shiny/i.test(line))continue;
+   const matches=[...line.matchAll(/(['"])([^'"\r\n]{1,100})\1/g)];
+   for(const m of matches){
+    const key=names.get(norm(m[2])),row=unresolved.get(key);if(!row)continue;
+    // Numeric keys are identity leads only in the original name lookup file.
+    const isNameTable=/(?:^|\/)poke name\.lua$/i.test(file);
+    const before=line.slice(0,m.index),after=line.slice(m.index+m[0].length);
+    const reverse=isNameTable?before.match(/\[\s*(\d+)\s*\]\s*=\s*$/):null;
+    const named=after.match(/^\s*\]\s*=\s*\{\s*(?:lookType|looktype|look)\s*=\s*(\d+)\b/);
+    const direct=after.match(/^\s*\]\s*=\s*(\d+)\s*[,;}]/);
+    const id=Number((reverse||named||(isNameTable?direct:null))?.[1]||0);
+    const kind=id&&isNameTable?'name-table-look-lead':id?'explicit-look-field-lead':'name-reference';
+    row.referenceCount++;
+    if(!row.distinctFiles.includes(file))row.distinctFiles.push(file);
+    if(id&&!row.literalLookIds.some(x=>x.id===id&&x.file===file&&x.line===i+1))row.literalLookIds.push({id,file,line:i+1,kind,importedName:content.outfitNames?.[id]||null});
+    if(row.references.length<40)row.references.push({file,line:i+1,kind,lookId:id||null,sourceSha256:entry.sha256});
+   }
+  }
+ }
+ const rows=[...unresolved.values()].sort((a,b)=>a.id-b.id);
+ return {schema:1,scope:'Unresolved Shiny literal source references; not combat identity or pixel verification. Never used by runtime.',scannedLua,unresolved:rows.length,withReferences:rows.filter(r=>r.referenceCount).length,withLiteralLookLeads:rows.filter(r=>r.literalLookIds.length).length,withoutReferences:rows.filter(r=>!r.referenceCount).length,rows};
+}
+
+module.exports={pack,collect,chooseLook,decodeRGBA,encodeRGBA,auditUnresolvedSources,auditSourceReferences};

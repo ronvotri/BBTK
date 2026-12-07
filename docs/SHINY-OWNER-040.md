@@ -23,3 +23,8 @@ CI47742931239 audit remained45/151: no Shiny registered monster definitions were
 ### Verified canonical checkpoint and next passive candidate
 
 Exact-head CI47745845648 passed logic and browser:58/151 native Shiny coverage,93 unresolved,0 conflicting looks and0 newly rendered sheets. Actual owned passive coverage43/345 slots across38 species and17 distinct moves;302 slots pending. Fourth batch adds16 reviewed timed/sequence Lua gates only, with original XML chance/poll and active runtime reuse; real eligible slots and full CI pending. No fabricated sprite recolors, no change to upgrade proposal or natural encounter settings.
+
+
+### Unresolved original source research (candidate)
+
+After 58/151 verified native combat outfits, a separate read-only audit scans every archived Lua file (verified archive/file SHA256) for exact Shiny species literals missing from the runtime map. Records source path, line, source hash, bounded references and explicit look-field/name-table leads in `test-results/shiny-unresolved-source-evidence.json`. Does not enable any species, infer adjacent IDs, treat action/mount names as combat identity, or add archive source to the runtime bundle. Build log summarizes reference coverage and literal look leads for manual review. Synthetic test rejects nonexact ride name and neighboring pose ID; full test verifies all research rows remain outside verified map. New actual source leads pending CI.
