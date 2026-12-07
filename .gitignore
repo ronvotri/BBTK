@@ -25,3 +25,7 @@ native/android/app/src/main/assets/native-config.json
 
 native/desktop/update-protocol.cjs
 native/android/app/src/androidTest/assets/
+
+# Locally prepared, checksum-pinned external Shiny art.
+assets/shiny-fallback/
+.shiny-source-review/

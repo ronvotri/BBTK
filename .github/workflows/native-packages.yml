@@ -26,6 +26,7 @@ jobs:
         with:
           node-version: '22'
           cache: npm
+      - uses: ./.github/actions/prepare-shiny-assets
       - run: npm ci
       - run: python3 tools/audit-wild-ai-source.py
       - run: npm test
@@ -54,6 +55,7 @@ jobs:
       - name: Internal package identity
         shell: pwsh
         run: '"BBTK_NATIVE_COMMIT12=$((git rev-parse HEAD).Substring(0,12))" >> $env:GITHUB_ENV'
+      - uses: ./.github/actions/prepare-shiny-assets
       - run: npm ci
       - run: npm run build
       - run: npm run test:native
@@ -105,6 +107,7 @@ jobs:
           gradle-version: '8.9'
       - run: echo "BBTK_NATIVE_COMMIT12=$(git rev-parse --short=12 HEAD)" >> "$GITHUB_ENV"
       - run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - uses: ./.github/actions/prepare-shiny-assets
       - run: npm ci
       - run: npm run build
       - run: node tools/prepare-native-packages.cjs android
