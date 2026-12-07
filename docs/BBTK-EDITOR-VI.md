@@ -24,7 +24,7 @@ Dropdown trên canvas có Normal, Terrain, Item, Pokémon, NPC, Spawn và Spawn+
 - Spawn Only: chỉ tâm/vùng Spawn. Nếu di chuyển làm thành viên nằm ngoài bán kính,
   thao tác bị chặn; dùng Spawn+Pokémon khi muốn chuyển cả nhóm.
 - Spawn+Pokémon: lấy thành viên theo đúng cha XML, không lấy nhầm con thuộc vùng chồng lấn.
-- Normal: hành vi chọn nguyên bản, có thể gồm gạch. Chưa có Lock Terrain toàn cục.
+- Normal: hành vi chọn nguyên bản, có thể gồm gạch. Nhánh mới có Lock terrain / items đang qua QA; gói f5ccd98/43d0ef1 chưa có khóa này. Khóa chặn dữ liệu tĩnh ở reader, kể cả import/cleanup và Undo/Redo sẽ đụng tile; các thao tác chỉ với Pokémon/NPC/Spawn vẫn hoạt động. Trạng thái khóa không được lưu vào OTBM.
 
 Ctrl+C/Ctrl+V sao chép, Ctrl+X cắt, Delete xóa đối tượng đã chọn, Ctrl+Z hoàn tác,
 Ctrl+Y làm lại. Dán riêng một Pokémon tạo Spawn cha riêng bán kính 1. Di chuyển
@@ -56,10 +56,29 @@ Lưu bản sao, chọn Backup Map hoặc Analyze Changes. Analyze tự tạo bac
 không báo phần trăm giả. Cancel chỉ dừng job đang chạy, không nhận thư mục dở làm
 candidate hợp lệ. Open Change Report chỉ mở JSON local trong lần phân tích đó.
 
-PASS của một kiểm tra không có nghĩa toàn bộ import đã hoàn tất. BLOCKED cần sửa
-hoặc quyết định có bằng chứng; WARNING có thể là lỗi gốc hoặc fingerprint cần
-reconcile. runtimeReady hiện luôn false. Sync/Build Test/runtime Rollback chưa
-được bật. Restore-copy CLI chỉ khôi phục vào thư mục mới, không thay world đang chơi.
+PASS của một kiểm tra không có nghĩa toàn bộ import đã hoàn tất. BLOCKED cần xử lý có bằng chứng; WARNING có thể là lỗi gốc hoặc fingerprint cần đối chiếu. Analyze vẫn không sửa runtime.
+
+## Build Test và khôi phục bản thử
+
+Nút **Build Test (lossless save)** tạo một runtime hoàn toàn riêng, không cài vào game đang chơi. Bản đầu chỉ chấp nhận việc lưu qua editor giữ nguyên nội dung map: toàn bộ tile, Pokémon, NPC, Spawn, town, house và dữ liệu chưa hiểu phải còn nguyên. Cho phép thay dòng mô tả editor và bỏ wrapper town/waypoint trống; không cho phép đổi vị trí hoặc dữ liệu gameplay bằng cách bỏ qua kiểm tra.
+
+Cần Python 3 với Pillow, Git và Node/npm. Lần đầu công cụ có thể tải browser dùng cho test. Quy trình tự động:
+
+1. Đóng băng bản map đã lưu và sao lưu đúng các XML được tham chiếu.
+2. Phân tích toàn map, kiểm binding, xuất world vào thư mục mới.
+3. Đối chiếu từng đối tượng và payload runtime. Giữ nguyên bằng chứng nguồn cũ; certificate gắn hash map/XML mới với world pack và file binding đã kiểm.
+4. Tạo runtime từ các file public đã được Git theo dõi. Không chép save cá nhân, database server, client riêng hoặc thông tin đăng nhập.
+5. Chạy `npm ci`, toàn bộ logic, toàn bộ browser và build production cuối cùng. Chỉ có báo cáo PASS khi tất cả hoàn tất.
+
+Khi hủy hoặc lỗi, thư mục giữ dấu `INCOMPLETE.txt`, không dùng làm build hợp lệ. Hủy worker Windows cũng dừng các tiến trình npm/browser con. Không có deploy hoặc thay runtime tự động.
+
+Khôi phục artifact đã kiểm vào một thư mục MỚI bằng CLI:
+
+```text
+python tools/map-sync.py restore-build <thu-muc-build-test> --destination <thu-muc-moi> --original-source <server-goc>
+```
+
+Lệnh kiểm lại checksum từng file và từ chối build dở, test lỗi, đường dẫn thoát thư mục hoặc đích đã tồn tại. Đây là khôi phục bản thử riêng; không phải rollback nóng game đang chơi. Save schema và origin của bản game hiện tại không đổi.
 
 ## Đã chứng minh và còn thiếu
 
@@ -68,12 +87,9 @@ sao: không khác semantic. Test native bao phủ chọn sprite lớn, các vùn
 copy/paste/di chuyển/undo và lưu/mở lại. Hộp Map Sync từng co về0vì lấy kích thước loader ẩn; đã sửa theo viewport
 và kiểm lại trên đúng gói portable f5ccd98:Save→Backup→Analyze hoàn tất.
 
-Preflight đọc toàn bộ map, kiểm UID/teleport/Spawn/định nghĩa XML và liên kết runtime.
-254 điểm hiện không đổi, nhưng9 nguồn fingerprint cần reconcile. Bộ browser đầy đủ đã PASS headless trên world pack mới (không phải thiết bị thật).
-Bản runtime thử với world pack mới vẫn FAIL chốt heal-repair, dù build thành công; assertion được
-giữ nguyên. Không dùng candidate đó để thay game/public. Còn thiếu bulk editing,
-khóa terrain toàn cục, palette nhóm/yêu thích, đầy đủ collision/quest reachability,
-runtime radius/respawn, đối chiếu overlay và migration vị trí save cũ.
+Preflight đọc toàn bộ map, kiểm UID/teleport/Spawn/định nghĩa XML và liên kết runtime. 254 điểm binding và 9 khai báo fingerprint đã được kiểm trên bản map nguồn hiện tại. Lỗi hash Nurse do DME lưu lại được xử lý bằng certificate sau đối chiếu lossless, không sửa bằng chứng nguồn. Exporter cũng dùng bảng mã tiếng Việt trong repository để giữ nguyên lời thoại khi chạy từ worktree khác.
+
+Còn thiếu: nhập map có thay đổi nội dung/địa hình; bulk editing; xác nhận native/GUI cho khóa terrain mới; palette nhóm/yêu thích; xác minh đầy đủ collision/đường quest; runtime radius/respawn cho dữ liệu được sửa; migration vị trí save cũ và Sync/rollback runtime đang dùng. Nút Build Test lossless không chứng minh các mục này đã xong.
 
 Phân biệt rõ test native, test GUI thực tế và fixture browser; chưa có xác nhận
 thiết bị thật cho một world import mới. Không merge main, tăng version, tạo tag
