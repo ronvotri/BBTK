@@ -488,7 +488,7 @@ console.log('PASS immediate projectile-area source helper, seven moves, exact ro
 // 0.1.21: actual source support mechanics, source durations and pure status.
 {
  const batch=[
-  ['Rage',10,24,'attack',.20,'doIncreasesATK'],['Agility',10,25,'speed',.30,'doIncreasesSpeed'],
+  ['Rage',10,24,'attack',.20,'doIncreasesATK'],['Agility',10,25,'defense',.20,'doIncreasesSpeed'],
   ['Strafe',10,23,'defense',.20,'doIncreasesDEF'],['Harden',10,179,'defense',.20,'doIncreasesDEF'],
   ['Calm Mind',7,136,'attack',.35,'doIncreasesATK'],['Defense Curl',7,180,'defense',.20,'doIncreasesDEF'],
   ['Focus',7,139,'focus',.35,'doFocus'],['War Dog',7,30,'attack',.20,'doIncreasesATK'],
@@ -528,8 +528,13 @@ console.log('PASS immediate projectile-area source helper, seven moves, exact ro
   const {w,primary}=sequenceFixture('Harden','normal'),before=w.incomingDamage(20,false,'normal');equip(w,'Harden');assert(w.cast(0));assert(w.incomingDamage(20,false,'normal')<=before);
  }
  {
+  // The legacy manual moves.lua branch names doIncreasesSpeed; the reviewed passive Lua
+  // calls doIncreasesDEF and checks Protect. The shared offline adapter follows the latter.
   const {w}=sequenceFixture('Agility','normal');const old={...w.pet};assert(w.stepActor(w.pet,[[old.x,old.y+1]]));const base=w.pet.stepDuration;
-  equip(w,'Agility');assert(w.cast(0));assert(w.stepActor(w.pet,[[old.x,old.y]]));assert(w.pet.stepDuration<base);
+  const before=w.incomingDamage(20,false,'normal');equip(w,'Agility');w.setSourceBuffs(BBTKBalance.sourceSpec(sampleMove('Protect')));
+  const recharge=w.combatBank()[0]||0;assert(!w.cast(0),'Agility cannot cast during Protect');assert.equal(w.combatBank()[0]||0,recharge);assert.equal(w.sourceBuffValue('defense'),0);
+  delete w.sourceBuffBank().values.protect;assert(w.cast(0));assert.equal(w.sourceBuffValue('defense'),.20);assert.equal(w.sourceBuffValue('speed'),0);assert(w.incomingDamage(20,false,'normal')<=before);
+  assert(w.stepActor(w.pet,[[old.x,old.y]]));assert.equal(w.pet.stepDuration,base,'Agility must not change traversal speed');
  }
  {
   const {w,primary}=sequenceFixture('Focus','normal');equip(w,'Focus');assert(w.cast(0));
@@ -547,7 +552,7 @@ console.log('PASS immediate projectile-area source helper, seven moves, exact ro
   assert(!w.actorStatuses(outside)[status]);assert(!w.actorStatuses(shiny)[status]);assert.equal(w.target,primary);
  }
 }
-console.log('PASS reviewed support durations/effects, no fake damage, expiration, member identity, speed/defense/focus, attacker-bound reflect/protect/invisible, and four pure status areas');
+console.log('PASS reviewed support durations/effects, no fake damage, expiration, member identity, Agility defense/Protect guard, focus, attacker-bound reflect/protect/invisible, and four pure status areas');
 
 
 // 0.1.22: target-centered bombs, immediate shoot helpers, focused control.
