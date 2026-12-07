@@ -1,21 +1,15 @@
-name: BBTK native build and approved updates
+name: BBTK Build 12 private test artifacts
 on:
   push:
-    branches: ['integration/cloud-gameplay-036-*', 'cloud/basic-hit-feedback-036']
-    paths: ['native/**', 'src/native-*.js', 'src/page.html', 'src/campaign.js', 'src/journey-ui.js', 'src/map-ui.js', 'src/clans.js', 'src/gym-progress.js', 'tests/quest-guide-browser.cjs', 'tests/gym-source-browser.cjs', 'tests/clans-browser.cjs', 'tests/fixtures/native-build9-released.json', 'tests/fixtures/native-build11-released.json', 'src/content.js', 'src/content-ui.js', 'src/balance.js', 'tests/skill-fx-polish-browser.cjs', 'tests/gamepad-browser.cjs', 'tools/fetch-released-android.cjs', 'src/world.js', 'src/core.js', 'src/app.js', 'src/field.js', 'src/automation.js', 'src/encounters.js', 'tests/wild-ai.cjs', 'src/hud-ui.js', 'assets/restored-npcs.json', 'tests/clinic-access-browser.cjs', 'tests/story-browser.cjs', 'tools/*native*', 'tests/*native*', 'src/gamepad*', 'src/controls*', 'src/square.css', 'tests/pad-quick-items-browser.cjs', 'tests/control-editor-browser.cjs', 'tests/handheld-browser.cjs', 'tests/lighting-settings-browser.cjs', 'package*.json', '.github/workflows/native-packages.yml']
+    branches: ['test/build12-candidate-20261208']
   workflow_dispatch:
-    inputs:
-      publish:
-        type: boolean
-        default: false
-        description: Publish verified native packages and signed feed
 permissions:
   contents: read
 concurrency:
   group: bbtk-native-${{ github.ref }}
   cancel-in-progress: false
 env:
-  BBTK_NATIVE_BUILD: '11'
+  BBTK_NATIVE_BUILD: '12'
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -36,7 +30,7 @@ jobs:
       - run: npm run test:lan
       - uses: actions/upload-artifact@v4
         with:
-          name: BBTK-web-build11-tested
+          name: BBTK-web-build12-tested
           path: dist/
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
@@ -74,7 +68,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: BBTK-PC-build11-CANDIDATE
+          name: BBTK-PC-build12-CANDIDATE
           path: |
             native/desktop/output/*.exe
             native/desktop/output/BBTK-PC-Fast-*.zip
@@ -145,20 +139,20 @@ jobs:
             adb shell svc data disable
             adb shell am instrument -w -e class com.ronvotri.bbtk.PackageSmokeTest com.ronvotri.bbtk.test/android.test.InstrumentationTestRunner | tee test-results/native-android-prior-instrumentation.txt
             grep -q 'OK (1 test)' test-results/native-android-prior-instrumentation.txt
-            adb install -r native/android/app/build/outputs/apk/release/*b11*.apk
+            adb install -r native/android/app/build/outputs/apk/release/*b12*.apk
             adb shell am instrument -w -e class com.ronvotri.bbtk.UpgradeSmokeTest com.ronvotri.bbtk.test/android.test.InstrumentationTestRunner | tee test-results/native-android-upgrade.txt
             grep -q 'OK (1 test)' test-results/native-android-upgrade.txt
             adb shell am instrument -w -e class com.ronvotri.bbtk.PackageSmokeTest com.ronvotri.bbtk.test/android.test.InstrumentationTestRunner | tee test-results/native-android-instrumentation.txt
             grep -q 'OK (1 test)' test-results/native-android-instrumentation.txt
             adb shell am instrument -w -e class com.ronvotri.bbtk.NativeProtocolTest com.ronvotri.bbtk.test/android.test.InstrumentationTestRunner | tee test-results/native-android-protocol.txt
             grep -q 'OK (1 test)' test-results/native-android-protocol.txt
-            cp native/android/app/build/outputs/apk/release/*b11*.apk test-results/
+            cp native/android/app/build/outputs/apk/release/*b12*.apk test-results/
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: BBTK-RGCube-build11-CANDIDATE
+          name: BBTK-RGCube-build12-CANDIDATE
           path: |
-            test-results/BBTK-RGCube-b11*.apk
+            test-results/BBTK-RGCube-b12*.apk
             test-results/native-apk-verification.json
             test-results/native-apk-prior-verification.json
             test-results/native-android-prior-instrumentation.txt
@@ -167,79 +161,3 @@ jobs:
             test-results/native-android-protocol.txt
             native/android/app/build/reports/lint-results-release.html
 
-  metadata:
-    permissions:
-      contents: write
-    needs: [verify, windows, android]
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: BBTK-*-build11-CANDIDATE
-          merge-multiple: true
-          path: test-results/native-downloads
-      - name: Stage immutable candidate packages
-        run: |
-          mkdir -p test-results/native-candidates
-          find test-results/native-downloads -type f \( -name 'BBTK-PC-b11-*.exe' -o -name 'BBTK-PC-Fast-b11-*.zip' -o -name 'BBTK-RGCube-b11-*.apk' \) -exec cp {} test-results/native-candidates/ \;
-          echo "BBTK_NATIVE_COMMIT=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
-      - run: node tools/native-candidate-manifest.cjs
-        env:
-          BBTK_REQUIRE_FAST: '1'
-          BBTK_UPDATE_SIGNING_KEY: ${{ secrets.BBTK_UPDATE_SIGNING_KEY }}
-      - run: node tools/publish-native-candidate.cjs
-      # Owner requested web/Android/PC Fast build after these changes.
-      # One-shot approval for this exact branch, prior head and commit message.
-      - name: Publish approved native feed
-        if: >-
-          (github.event_name == 'workflow_dispatch' && inputs.publish && startsWith(github.ref, 'refs/heads/integration/cloud-gameplay-036-')) ||
-          (github.event_name == 'push' && github.ref == 'refs/heads/integration/cloud-gameplay-036-build11-fx-20261207' && github.event.before == 'fe1438763cbfcd3c3d36fbef406af2357b17e0bd' && github.event.head_commit.message == 'release build 11 verified skill fx and original ball visuals')
-        run: node tools/publish-native-candidate.cjs test-results/native-candidates --publish
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-          BBTK_NATIVE_PUBLICATION_APPROVED: 'yes'
-      - uses: actions/upload-artifact@v4
-        with:
-          name: BBTK-build11-SIGNED-METADATA
-          path: |
-            test-results/native-candidates/candidate.json
-            test-results/native-candidates/PUBLICATION-NOT-ACTIVATED.txt
-
-  web:
-    # Same tested dist as the native packages. No merge/tag/version change.
-    if: >-
-      (github.event_name == 'push' && github.ref == 'refs/heads/integration/cloud-gameplay-036-build11-fx-20261207' && github.event.before == 'fe1438763cbfcd3c3d36fbef406af2357b17e0bd' && github.event.head_commit.message == 'release build 11 verified skill fx and original ball visuals')
-    needs: [verify, metadata]
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      deployments: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: BBTK-web-build11-tested
-          path: dist
-      - name: Check existing Cloudflare Pages authorization
-        id: auth
-        env:
-          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          if [ -n "$CF_TOKEN" ] && [ -n "$CF_ACCOUNT" ]; then
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Web build is available as tested artifact; existing Cloudflare secrets are missing. Live site was not updated."
-          fi
-      - uses: cloudflare/wrangler-action@v4
-        if: steps.auth.outputs.ready == 'true'
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy dist --project-name=bbtk-web --branch=main
-          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
