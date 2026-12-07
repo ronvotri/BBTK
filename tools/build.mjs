@@ -43,7 +43,11 @@ const passiveEvidence=packOwnedPassives.pack(root,packedContent,browserData.spec
 browserData.sourceOwnedPassives={schema:passiveEvidence.schema,rules:passiveEvidence.rules};
 fs.mkdirSync(path.join(root,'test-results'),{recursive:true});fs.writeFileSync(path.join(root,'test-results/owned-passive-source-audit.json'),JSON.stringify(passiveEvidence,null,2));
 console.log('OWNED_PASSIVE_SOURCE '+JSON.stringify({enabled:passiveEvidence.rules,registeredCandidates:passiveEvidence.audit.registered.length,scriptCandidates:Object.keys(passiveEvidence.audit.scriptCandidates).length,reviewedNames:passiveEvidence.audit.reviewed}));
-const shinyEvidence=packShinyOutfits.pack(root,browserData.species,packedContent);
+const shinyPlan=JSON.parse(read('docs/shiny-candidate-plan-20261207.json'));
+const shinyEvidence=packShinyOutfits.pack(root,browserData.species,packedContent,{nativeAlternates:shinyPlan});
+const shinyAlternates=packedContent.shinyAlternateEvidence;
+fs.writeFileSync(path.join(root,'test-results/shiny-selected-native-variants.json'),JSON.stringify(shinyAlternates,null,2));
+console.log('SHINY_SELECTED_NATIVE '+JSON.stringify({named:shinyEvidence.covered.length,projectAlternate:shinyAlternates.rows.length,nativeTotal:shinyEvidence.covered.length+shinyAlternates.rows.length,fallbackPending:shinyPlan.fallbackQueue.length,total:browserData.species.length}));
 const shinyResearch=packShinyOutfits.auditUnresolvedSources(root,browserData.species,packedContent,shinyEvidence);
 fs.writeFileSync(path.join(root,'test-results/shiny-native-source-audit.json'),JSON.stringify(shinyEvidence,null,2));
 fs.writeFileSync(path.join(root,'test-results/shiny-unresolved-source-evidence.json'),JSON.stringify(shinyResearch,null,2));

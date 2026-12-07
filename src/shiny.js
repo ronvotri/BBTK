@@ -15,12 +15,14 @@
   for(const base of [...data.species,...forms.filter(s=>s.key==='tyrogue')]){
    const key='shiny '+base.key,existing=forms.find(s=>shinyName(s.key)&&s.dexBase===base.key&&norm(s.name)===norm('Shiny '+base.name)&&validLook(s.sourceLook));
    const verified=content.shinyLookEvidence?.schema===1&&base.id<=151;
-   const look=verified?content.shinyLookEvidence.byBase[base.key]:(existing?.sourceLook||names.get(norm(key))||names.get(norm('Shiny '+base.name)));
-   if(!look){missing.push({id:base.id,key:base.key,name:base.name});continue;}
+   const named=verified?content.shinyLookEvidence.byBase[base.key]:null,alternate=verified&&content.shinyAlternateEvidence?.schema===1?content.shinyAlternateEvidence.byBase[base.key]:null;
+   const look=verified?(named||alternate):(existing?.sourceLook||names.get(norm(key))||names.get(norm('Shiny '+base.name)));
+   if(!look||!validLook(look)){missing.push({id:base.id,key:base.key,name:base.name});continue;}
    let form=existing||forms.find(s=>s.key===key);
    if(!form){form={...base,key,name:'Shiny '+base.name,dexBase:base.key,moves:base.moves.map(m=>({...m}))};forms.push(form);}
-   Object.assign(form,{shiny:true,sourceLook:look,dexBase:base.key});
-   byBase[base.key]=form.key;covered.push({id:base.id,key:base.key,shiny:form.key,look});
+   const artSource=alternate?'archive-alternate':named?'archive-named':'legacy-named';
+   Object.assign(form,{shiny:true,sourceLook:look,dexBase:base.key,shinyArtSource:artSource});
+   byBase[base.key]=form.key;covered.push({id:base.id,key:base.key,shiny:form.key,look,artSource});
   }
   data.shinyRules={chance:CHANCE,min:MIN,max:MAX,byBase,covered,missing,complete:missing.length===0};
   return data.shinyRules;

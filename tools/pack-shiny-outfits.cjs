@@ -101,7 +101,7 @@ function chooseLook(valid,content,species){
  const known=valid.filter(row=>content.outfits?.[row.id]&&row.evidence.some(e=>e.startsWith('lib/poke name.lua:')));
  return known.length===1?{row:known[0],method:'unique-existing-named-look'}:null;
 }
-function pack(root,species,content){
+function pack(root,species,content,options={}){
  const dir=path.join(root,'assets/original-library'),manifest=JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'),'utf8'));
  const enc=fs.readFileSync(path.join(dir,manifest.things.file));assert.equal(sha(enc),manifest.things.sha256,'DAT archive');
  const raw=zlib.gunzipSync(Buffer.from(enc.toString('ascii'),'base64'));assert.equal(sha(raw),manifest.things.decodedSha256);
@@ -150,6 +150,28 @@ function pack(root,species,content){
  }
  report.complete=report.missing.length===0;
  content.shinyLookEvidence={schema:1,byBase:report.byBase};
+ // The owner accepted visually reviewed alternate palettes as this project's
+ // Shiny variants. Keep them distinct from original exact named identities.
+ // The standalone research audit still calls pack without these options.
+ if(options.nativeAlternates){
+  const plan=options.nativeAlternates;assert.equal(plan.nativeSource.datSha256,manifest.things.sha256);assert.equal(plan.nativeSource.verifiedNamed,report.covered.length);
+  const byBase={},rows=[],used=new Set(Object.values(report.byBase)),baseLooks=new Set(species.map(s=>Number(content.monsterDefinitions?.[s.key]?.look?.type||String(s.outfit?.[0]||'').match(/^1:(\d+):/)?.[1])).filter(Boolean));
+  for(const r of plan.nativeCandidates){
+   assert(report.missing.some(m=>m.key===r.key)&&!Object.hasOwn(byBase,r.key),'alternate must be unresolved '+r.key);
+   assert(!used.has(r.look)&&!baseLooks.has(r.look)&&r.look!==r.baseLook,'alternate look collision '+r.key);
+   const base=species.find(s=>s.key===r.key),baseLook=Number(content.monsterDefinitions?.[r.key]?.look?.type||String(base.outfit?.[0]||'').match(/^1:(\d+):/)?.[1]);
+   assert.equal(baseLook,r.baseLook,'reviewed ordinary look '+r.key);
+   assert(!content.outfitNames?.[r.look]&&!Object.values(content.forms||{}).some(f=>Number(f.look)===r.look)&&!Object.values(content.monsterDefinitions||{}).some(d=>Number(d.look?.type)===r.look),'alternate must not replace a named form '+r.key);
+   const t=things[r.look],ordinary=things[baseLook];assert(t&&ordinary&&t.px>=4&&t.frames===ordinary.frames&&r.frameComparisons===t.frames*4,'complete four-direction animation '+r.key);
+   const art=render(r.look,t);assert(art&&art.pixelSha256===r.pixelSha256,'owner-reviewed original pixels '+r.key);
+   // Reconstruct from DAT/SPR, never from a normal recolor or other pose.
+   content.outfits[r.look]={w:art.w,h:art.h,n:art.n,src:art.src};byBase[r.key]=r.look;used.add(r.look);
+   rows.push({key:r.key,look:r.look,baseLook,frames:art.n,pixelSha256:art.pixelSha256,method:'owner-selected-archive-alternate',exactSilhouettes:r.exactSilhouettes,frameComparisons:r.frameComparisons});
+  }
+  assert.equal(rows.length,44);assert.equal(rows.filter(r=>r.exactSilhouettes===r.frameComparisons).length,37);
+  const fallbackKeys=new Set(plan.fallbackQueue.map(r=>r.key));assert.equal(fallbackKeys.size,49);assert(report.missing.every(r=>Object.hasOwn(byBase,r.key)!==fallbackKeys.has(r.key)),'partition unresolved species');
+  content.shinyAlternateEvidence={schema:1,scope:'Project-selected archived color variants, not original named Shiny identities',byBase,rows};
+ }
  return report;
 }
 

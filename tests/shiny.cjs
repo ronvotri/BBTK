@@ -24,7 +24,13 @@ for(const row of evidence.covered){const art=packed.outfits[row.look],im=P.decod
 const data=context.data;data.extraSpecies=[];const report=S.install(data,packed);
 console.log('SHINY_ASSET_COVERAGE '+JSON.stringify({covered:report.covered.length,total:report.covered.length+report.missing.length,missing:report.missing.map(s=>s.name),complete:report.complete}));
 fs.mkdirSync('test-results',{recursive:true});fs.writeFileSync('test-results/shiny-asset-coverage.json',JSON.stringify(report,null,2));
-assert.equal(report.covered.length+report.missing.length,151);assert.equal(report.covered.length,evidence.covered.length);assert(report.covered.every(s=>packed.outfits[s.look]?.src));
+assert.equal(report.covered.length+report.missing.length,151);
+const alternates=JSON.parse(fs.readFileSync('test-results/shiny-selected-native-variants.json','utf8')),plan=JSON.parse(fs.readFileSync('docs/shiny-candidate-plan-20261207.json','utf8'));
+assert.deepEqual(packed.shinyAlternateEvidence,alternates);assert.equal(alternates.rows.length,44);assert.equal(evidence.covered.length,58);assert.equal(report.covered.length,102);assert.equal(report.missing.length,49);assert.deepEqual(report.missing.map(r=>r.key).sort(),plan.fallbackQueue.map(r=>r.key).sort());
+assert.equal(report.covered.filter(r=>r.artSource==='archive-named').length,58);assert.equal(report.covered.filter(r=>r.artSource==='archive-alternate').length,44);assert.equal(new Set(report.covered.map(r=>r.look)).size,102);
+for(const row of alternates.rows){assert(!Object.hasOwn(evidence.byBase,row.key));const art=packed.outfits[row.look],im=P.decodeRGBA(Buffer.from(art.src.split(',')[1],'base64'));assert.equal(im.width,art.w*art.n);assert.equal(im.height,art.h*4);assert.equal(require('crypto').createHash('sha256').update(im.pixels).digest('hex'),row.pixelSha256);assert.equal(data.extraSpecies.find(s=>s.key===report.byBase[row.key]).sourceLook,row.look);}
+assert.equal(alternates.byBase.onix,1066);assert.notEqual(alternates.byBase.onix,292);assert(!report.byBase.pikachu&&!report.byBase.charizard&&!report.byBase.abra);assert(report.covered.every(s=>packed.outfits[s.look]?.src));
+console.log('SHINY_NATIVE_VARIANTS_RUNTIME '+JSON.stringify({named:58,selected:44,available:102,pending:49,complete:false}));
 assert.equal(S.CHANCE,.01);assert.equal(S.rollPower(()=>0),10);assert.equal(S.rollPower(()=>.999999),30);
 const tiles={};for(let x=0;x<20;x++)for(let y=0;y<20;y++)tiles[key(x,y,7)]={walk:true,art:[]};
 const pikachu={key:'pikachu',id:25,name:'Pikachu',hp:35,atk:55,def:40,moves:[],dex:{}},pidgey={key:'pidgey',id:16,name:'Pidgey',hp:40,atk:45,def:40,moves:[],dex:{}};
