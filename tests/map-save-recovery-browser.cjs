@@ -9,6 +9,12 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
   await page.waitForFunction(()=>document.body.dataset.ready==='true');
   const result=await page.evaluate(()=>{
    paused=true;
+   // Inspect the final prepared game, including campaign/tower mentors and
+   // upstairs buyers that are not raw NPC rows in the world export.
+   const spawnPositions=new Set(D.spawns.map(a=>[a.x,a.y,a.z].join(',')));
+   const spawnNpcOverlaps=world.npcs.filter(n=>spawnPositions.has([n.x,n.y,n.z].join(',')))
+    .map(n=>({id:n.id,name:n.name,position:[n.x,n.y,n.z]}));
+   const runtimeNpcCount=world.npcs.length;
    const persisted=JSON.stringify(Object.keys(localStorage).sort().map(k=>[k,localStorage.getItem(k)]));
    const saved=JSON.parse(JSON.stringify(world.save())),original=JSON.stringify(saved);
    saved.player={x:12,y:12,z:7,dir:1,facing8:2,hp:77};
@@ -27,9 +33,11 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
    if(JSON.stringify(after)!==JSON.stringify(reference))throw Error('Imported map recovery changed save keys: '+diffs(after,reference).join(','));
    if(JSON.stringify(saved)!==old)throw Error('Original imported save object was mutated');
    if(JSON.stringify(Object.keys(localStorage).sort().map(k=>[k,localStorage.getItem(k)]))!==persisted)throw Error('Recovery wrote to the active browser profile');
-   return {position,hp,fullSavePreserved:true,activeStorageUntouched:true,sourceSaveAvailable:original.length>0};
+   return {position,hp,fullSavePreserved:true,activeStorageUntouched:true,sourceSaveAvailable:original.length>0,
+    runtimeNpcCount,spawnNpcOverlaps};
   });
   assert.deepEqual(result.position,[12,11,7]);assert.equal(result.hp,77);assert.deepEqual(errors,[]);
+  assert(result.runtimeNpcCount>0);assert.deepEqual(result.spawnNpcOverlaps,[],'Map spawns must not occupy final restored/campaign/shop NPC positions');
   console.log('PASS browser imported-map recovery with complete production adapters',JSON.stringify(result));
  } finally {await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
