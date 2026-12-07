@@ -1,36 +1,47 @@
-/* Owner source-backed passive migration: XML poll + original Lua condition.
- * First reviewed skill: Sleep Talk. Other generic slots are not marked restored. */
+/* Source-backed designated passive slots: exact XML polls and Lua gates.
+ * Bypass original learned-move suppression only for these designated slots. */
 (function(root){
  'use strict';
- const W=root.BBTKCore.World,norm=root.BBTKCombat.norm;
+ const W=root.BBTKCore.World,norm=root.BBTKCombat.norm,B=root.BBTKBalance;
  W.prototype.ownedSourcePassiveRule=function(species,move){
   if(!species||!move||!move.originalRule)return null;
-  const rule=this.data.sourceOwnedPassives?.rules?.[species.dexBase||species.key]?.[norm(move.move)];
-  return rule?.condition==='sleep'&&root.BBTKBalance.sourceSpec(move)?.special==='sleepTalk'?rule:null;
+  const rule=this.data.sourceOwnedPassives?.rules?.[species.dexBase||species.key]?.[norm(move.move)],spec=B.sourceSpec(move);
+  if(!rule||!spec)return null;
+  const valid=rule.dispatch==='special'?spec.special==='sleepTalk':rule.dispatch==='timed'?!!spec.timed:rule.dispatch==='buff'?!!spec.supportBuffs:rule.dispatch==='heal'?!!spec.heal:false;
+  return valid?rule:null;
  };
  W.prototype.tickOwnedSourcePassives=function(){
   if(!this.data.sourceOwnedPassives||this._ownedPassiveRunning||!this.summoned||this.travelState?.()||this.petOrder||this.pendingCast||this.player.hp<=0||(this.swapUntil||0)>this.clock||(this.castReadyAt||0)>this.clock)return false;
   const target=this.target,member=this.team[this.active],species=this.form();
-  if(!member||member.hp<=0||!target?.alive||!this.wild.includes(target)||this.safe(this.player)||this.safe(this.pet)||this.safe(target)||this.distance(this.player,target)>12||this.isShiny(target)&&this.autoAttack||this.autoAttack&&this.detectShiny())return false;
+  if(!member||member.hp<=0||!target?.alive||!this.wild.includes(target)||target.z!==this.pet.z||this.player.z!==this.pet.z||this.safe(this.player)||this.safe(this.pet)||this.safe(target)||this.distance(this.player,target)>12||this.distance(this.player,this.pet)>12||this.isShiny(target)&&this.autoAttack||this.autoAttack&&this.detectShiny())return false;
   const moves=this.combatProfile().passive,bank=this.combatBank(),statuses=this.actorStatuses(this.pet);
   for(const move of moves){
    const rule=this.ownedSourcePassiveRule(species,move);if(!rule||member.level<move.lvl||(bank[move.index]||0)>this.clock)continue;
-   if(!statuses.sleep?.remaining||['freeze','silence','fear','paralyze'].some(k=>statuses[k]?.remaining>0))continue;
-   const reviewed={...move,kind:'damage',cd:Math.round(Math.max(5,Math.min(26,(move.cd||12)*.55))),_sourceOwnedPassive:true};
-   if(this.distance(this.pet,target)>this.combatMoveRange(reviewed)||!this.lineOfSight(this.pet,target)||!this.sourceCastPosition(reviewed,this.pet,target))continue;
+   if(rule.condition==='sleep'){
+    if(!statuses.sleep?.remaining||['freeze','silence','fear','paralyze'].some(k=>statuses[k]?.remaining>0))continue;
+   }else if(this.statusBlocked(this.pet)||rule.condition==='injured'&&member.hp>=100)continue;
+   const reviewed={...this.reviewedOwnedMove(move),_sourceOwnedPassive:true},spec=B.sourceSpec(reviewed),offensive=['special','timed'].includes(rule.dispatch);
+   if(!this.lineOfSight(this.pet,target)||offensive&&(this.distance(this.pet,target)>this.combatMoveRange(reviewed)||!this.sourceCastPosition(reviewed,this.pet,target)))continue;
    const runtime=this._ownedPassivePoll||(this._ownedPassivePoll=new WeakMap());
    let poll=runtime.get(member);if(!poll){poll=new Map();runtime.set(member,poll);}
-   const key=species.key+':'+move.index;if((poll.get(key)||0)>this.clock)continue;
+   const key=species.key+':'+move.index;
+   if(rule.condition!=='sleep'&&!poll.has(key)){poll.set(key,this.clock+rule.interval);continue;}
+   if((poll.get(key)||0)>this.clock)continue;
    poll.set(key,this.clock+rule.interval);
-   const random=()=>this.random(),roll=()=>1+Math.min(99,Math.max(0,Math.floor(random()*100)));
+   const roll=()=>1+Math.min(99,Math.max(0,Math.floor(this.random()*100)));
    if(roll()>rule.chance||roll()>rule.innerChance)continue;
    this._ownedPassiveRunning=true;
    try{
-    // The same special dispatcher, native effects and damage pipeline used
-    // by reviewed active moves; never route through a generic stat bonus.
-    const ok=this.performSourceSpecial(reviewed,this.pet,target);if(!ok)continue;
+    let ok=false;
+    if(rule.dispatch==='special')ok=this.performSourceSpecial(reviewed,this.pet,target);
+    else if(rule.dispatch==='timed'){
+     const prepared=this.takeSourceFocus(reviewed);
+     ok=this.startTimedMove(spec.sourceElement?{...prepared,type:spec.sourceElement}:prepared,this.pet,target);
+    }else if(rule.dispatch==='buff')ok=this.applyReviewedOwnedBuff(reviewed,spec);
+    else if(rule.dispatch==='heal')ok=this.sourceHeal(reviewed);
+    if(!ok)continue;
     bank[move.index]=this.clock+(this.sourceCooldownMs?.(reviewed.cd)??reviewed.cd*1000);
-    this.castReadyAt=this.clock+450;this.beginActorAction(this.pet,reviewed,650,target);
+    this.castReadyAt=this.clock+450;this.beginActorAction(this.pet,reviewed,650,offensive?target:undefined);
     this.message('Bị động · '+move.move);
     this._lastOwnedPassive={move:move.move,at:this.clock,index:move.index};
     return true;

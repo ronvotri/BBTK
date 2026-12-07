@@ -722,3 +722,7 @@ CI47728329922 npm test PASS, browser failed bag-map uniform ambient test hardcod
 ## Original-library Shiny extraction candidate
 
 Previously58/151 runtime names mapped. Build now searches full original XML archive (including unregistered exact Shiny names/filenames) and verified DAT/SPR art; reconstructs missing named sheets directly from archived PNG atlases with source SHA256 and RGBA checks, no external dependencies or recolor. Verified look map enters content bundle only; source pack unchanged. tests/shiny.cjs checks actual built pixels and source evidence report. Pending exact-head CI for real coverage and remaining names; no full coverage claim or publish.
+
+## 2026-12-07 — verified CI and second passive batch
+
+CI47740420892 exact head ec81cd9 PASS npm test and all browser suites (deploy skipped). Sleep Talk XML50%/2000ms, Lua50%; keypad/depot and lighting pixels passed. Shiny strict audit45/151, restored0; earlier58 included13 ambiguous. Candidate adds canonical registered XML priority. Raw vocation.lua suppresses learned auto-cast; bypass only designated passive slot, retain per-move Lua and XML rolls. 9 more verified spell hashes (Sky Storm, Rage, Defense Curl, Harden, Calm Mind, Focus, Protect, Reflect, Recover), shared active buff/timed/heal dispatch, no global rates. Actual slot coverage/exact-head CI pending. No main merge, release or native package publish.

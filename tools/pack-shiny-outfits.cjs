@@ -68,6 +68,15 @@ function collect(content,species){
  }
  return hits;
 }
+function chooseLook(valid,content,species){
+ if(valid.length===1)return {row:valid[0],method:'unique-exact-name'};
+ const canonical=Object.entries(content.monsterDefinitions||{}).filter(([key,def])=>norm(key)==='shiny'+norm(species.key)&&norm(def.name)==='shiny'+norm(species.name));
+ const canonicalIds=new Set(canonical.map(([,def])=>Number(def.look?.type)));
+ const registered=valid.filter(row=>canonicalIds.has(row.id));
+ if(registered.length===1&&canonicalIds.size===1)return {row:registered[0],method:'canonical-registered-XML'};
+ const known=valid.filter(row=>content.outfits?.[row.id]&&row.evidence.some(e=>e.startsWith('lib/poke name.lua:')));
+ return known.length===1?{row:known[0],method:'unique-existing-named-look'}:null;
+}
 function pack(root,species,content){
  const dir=path.join(root,'assets/original-library'),manifest=JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'),'utf8'));
  const enc=fs.readFileSync(path.join(dir,manifest.things.file));assert.equal(sha(enc),manifest.things.sha256,'DAT archive');
@@ -101,8 +110,7 @@ function pack(root,species,content){
   });
   // If a unique exact mapping is already shipped, retain it. Conflicting
   // newly discovered candidates stay unresolved unless the name data agrees.
-  const known=valid.filter(r=>content.outfits?.[r.id]&&r.evidence.some(e=>e.startsWith('lib/poke name.lua:')));
-  const chosen=valid.length===1?valid[0]:known.length===1?known[0]:null;
+  const selection=chooseLook(valid,content,s),chosen=selection?.row;
   if(!chosen){
    const row={key:s.key,id:s.id,name:s.name,reason:valid.length?'ambiguous look evidence':candidates.length?'no usable distinct DAT outfit':'no exact Shiny name/XML mapping',candidates};
    report.missing.push(row);if(valid.length>1)report.conflicts.push(row);continue;
@@ -113,11 +121,11 @@ function pack(root,species,content){
    if(d.width===t.w*32*t.frames&&d.height===t.h*32*4&&opaque(d.pixels))pixelSha256=sha(d.pixels);else art=null;
   }else art=null;
   if(!art){const restored=render(chosen.id,t);if(!restored){report.missing.push({key:s.key,id:s.id,name:s.name,reason:'transparent original SPR frames',candidates});continue;}pixelSha256=restored.pixelSha256;art={w:restored.w,h:restored.h,n:restored.n,src:restored.src};content.outfits[chosen.id]=art;}
-  const row={key:s.key,id:s.id,look:chosen.id,source:chosen.evidence,restored:!old||old!==art,frames:art.n,pixelSha256};
+  const row={key:s.key,id:s.id,look:chosen.id,source:chosen.evidence,method:selection.method,restored:!old||old!==art,frames:art.n,pixelSha256};
   report.covered.push(row);report.byBase[s.key]=chosen.id;
  }
  report.complete=report.missing.length===0;
  content.shinyLookEvidence={schema:1,byBase:report.byBase};
  return report;
 }
-module.exports={pack,collect,decodeRGBA,encodeRGBA};
+module.exports={pack,collect,chooseLook,decodeRGBA,encodeRGBA};
