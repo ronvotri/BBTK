@@ -18,3 +18,8 @@ CI47740420892 full logic+browser PASS. Strict native evidence audit actually fou
 ### Canonical archive follow-up (candidate)
 
 CI47742931239 audit remained45/151: no Shiny registered monster definitions were found, so registered XML priority could not resolve the 14 ambiguous names. The actual source archive's exact non-NPC path monster/pokemon/shiny/<species>.xml, imported Shiny form source and outfitNames all agree for Blastoise495, Sandshrew886, Sandslash784, Alakazam767, Tentacruel489, Golem745, Gengar763, Hypno756, Voltorb518, Electrode516, Marowak770, Scyther525, Electabuzz497 and Magmar817. Prefer the unique three-way agreement, never a conflicting NPC/pose alias or adjacent ID. Reject bare folder-based inference where original outfit name is explicitly a non-Shiny form: Onix.xml look292 is Crystal Onix, not ordinary Shiny Onix; preserve the quest form. Expected audited native coverage58/151 after resolving14 and removing1 false positive; actual sprite packing and exact-head CI still required. Remaining missing source names are not proof that no additional original art exists. No public build.
+
+
+### Verified canonical checkpoint and next passive candidate
+
+Exact-head CI47745845648 passed logic and browser:58/151 native Shiny coverage,93 unresolved,0 conflicting looks and0 newly rendered sheets. Actual owned passive coverage43/345 slots across38 species and17 distinct moves;302 slots pending. Fourth batch adds16 reviewed timed/sequence Lua gates only, with original XML chance/poll and active runtime reuse; real eligible slots and full CI pending. No fabricated sprite recolors, no change to upgrade proposal or natural encounter settings.

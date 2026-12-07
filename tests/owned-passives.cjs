@@ -62,6 +62,8 @@ for(const s of Object.values(skyWorld.catalog)){
 }
 fs.writeFileSync(path.join(root,'test-results/owned-passive-all-slots.json'),JSON.stringify(auditSlots,null,2));
 const batchNames=new Set(["furycutter","pinmissile","twister","fireblast","whirlwind","petaldance","solarbeam","earthquake","blizzard","poisongas","rockslide","roar","poisonpowder"]);
+const fourthBatchNames=new Set(["darkpulse","thunderbolt","flameburst","overheat","aeroblast","gust","bulletseed","bulldoze","swift","ancientpower","rockblast","rocktomb","brine","bubblebeam","hydrocannon","waterpulse"]);
+for(const name of fourthBatchNames)batchNames.add(name);
 const exercised=[];
 for(const c of coverage.filter(c=>batchNames.has(BBTKCombat.norm(c.move)))){
  if(exercised.some(x=>x.move===c.move))continue;
@@ -81,5 +83,7 @@ for(const c of coverage.filter(c=>batchNames.has(BBTKCombat.norm(c.move)))){
  assert(!q.tickOwnedSourcePassives(),'cooldown '+c.move);
  exercised.push({species:c.species,move:c.move,dispatch:r.dispatch});
 }
-assert(exercised.length>0,'third batch has no exercised real passive slots');
+assert(exercised.some(x=>fourthBatchNames.has(BBTKCombat.norm(x.move))),'fourth batch must exercise real eligible passive slots');
+assert(coverage.length>43,'previous verified 43 eligible slots must expand');
+console.log('OWNED_PASSIVE_BATCH4 '+JSON.stringify({reviewed:fourthBatchNames.size,eligible:coverage.filter(x=>fourthBatchNames.has(BBTKCombat.norm(x.move))).length,exercised:exercised.filter(x=>fourthBatchNames.has(BBTKCombat.norm(x.move)))}));
 console.log('OWNED_PASSIVE_ALL_SLOTS '+JSON.stringify({total:auditSlots.length,enabled:auditSlots.filter(x=>x.state==='enabled').length,pending:auditSlots.filter(x=>x.state!=='enabled').length,pendingNames:[...new Set(auditSlots.filter(x=>x.state!=='enabled').map(x=>x.move))],exercised}));
