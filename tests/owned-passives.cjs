@@ -46,8 +46,14 @@ for(const s of Object.values(skyWorld.catalog)){
  for(const m of after.passive.filter(m=>m.migratedSelfBuff))assert(!oldActive.has(m.index)||!newActive.has(m.index));
  if(before.active.some(m=>m.move==='Rest'))assert.equal(after.active.at(-1)?.move,'Rest',s.key);
 }
-assert.equal(baselineAudit.length,365);assert.equal(baselineAudit.filter(r=>r.enabled).length,326);assert.equal(migratedRows.length,48,'all 48 previously audited active self-buff slots');
-const buffNames=new Set(migratedRows.map(r=>r.move));assert.equal(buffNames.size,9);
+const wave2Names=new Set(['Agility','War Dog','Iron Defenses','Magic Coat']),wave2=migratedRows.filter(r=>wave2Names.has(r.move));
+assert.equal(baselineAudit.length,365);assert.equal(baselineAudit.filter(r=>r.enabled&&!wave2Names.has(r.move)).length,326,'prior verified baseline');
+assert.equal(migratedRows.filter(r=>!wave2Names.has(r.move)).length,48,'retain first wave');
+assert.equal(wave2.length,8,'4 Agility + 1 War Dog + 2 Iron Defenses + 1 Magic Coat');
+assert.equal(baselineAudit.filter(r=>r.enabled&&wave2Names.has(r.move)).length,3,'three additional Agility passive slots');
+const buffNames=new Set(migratedRows.map(r=>r.move));assert.equal(buffNames.size,13);
+const wave2Expect={Agility:{chance:50,innerChance:40,seconds:10,values:{defense:.20},fx:25},'War Dog':{chance:50,innerChance:25,seconds:7,values:{attack:.20,defense:.10},fx:30},'Iron Defenses':{chance:50,innerChance:45,seconds:5,values:{defense:.35},fx:180},'Magic Coat':{chance:40,innerChance:40,seconds:6,values:{reflect:.20},fx:126}};
+for(const row of wave2){const e=wave2Expect[row.move];assert.equal(row.chance,e.chance);assert.equal(row.interval,2000);assert.equal(row.innerChance,e.innerChance);}
 for(const row of migratedRows.filter((r,i,a)=>a.findIndex(x=>x.move===r.move)===i)){
  const q=new World(D,{team:[{key:row.species,level:100,hp:100}],player:{x:10,y:10,z:7}}),foe=q.spawnLocal('rattata',100,{x:12,y:10,z:7});
  Object.assign(q.pet,{x:11,y:10,z:7});q.target=foe;foe.hp=foe.maxHp=10000;q.clock=1000;q.random=()=>0;
@@ -56,12 +62,19 @@ for(const row of migratedRows.filter((r,i,a)=>a.findIndex(x=>x.move===r.move)===
  q.holdManualCombat();assert(!q.tickOwnedSourcePassives(),'selection alone may not activate buff '+row.move);assert(q.startManualAttack());
  assert(!q.tickOwnedSourcePassives(),'initial source poll '+row.move);q.clock+=rule.interval;
  let rolls=[0,.999];q.random=()=>rolls.shift()??0;assert(!q.tickOwnedSourcePassives(),'Lua gate must fail '+row.move);assert(!q.tickOwnedSourcePassives(),'no immediate retry '+row.move);
- q.clock+=rule.interval;q.random=()=>0;assert(q.tickOwnedSourcePassives(),'real migrated buff '+row.move);
+ q.clock+=rule.interval;q.random=()=>0;
+ if(row.move==='Agility'){
+  assert(rule.requiresUnprotected);q.setSourceBuffs(BBTKBalance.reviewedFX.protect);const cd=q.combatBank()[m.index]||0;
+  assert(!q.tickOwnedSourcePassives(),'original storage10010 protect guard');assert.equal(q.combatBank()[m.index]||0,cd);assert.equal(q.sourceBuffValue('defense'),0);assert.equal(q.sourceBuffValue('speed'),0);
+  q.clock+=rule.interval;delete q.sourceBuffBank().values.protect;
+ }
+ assert(q.tickOwnedSourcePassives(),'real migrated buff '+row.move);
  assert.equal(q._lastOwnedPassive.index,row.index);assert.equal(foe.hp,10000);assert(Object.keys(q.sourceBuffBank()?.values||{}).length||q._sourceMirrors?.has(q.pet),'actual buff state '+row.move);assert(q.combatBank()[row.index]>q.clock);
+ const expected=wave2Expect[row.move];if(expected){for(const [kind,value]of Object.entries(expected.values)){assert.equal(q.sourceBuffValue(kind),value,row.move+' shared buff value');assert.equal(q.sourceBuffBank().values[kind].until-q.clock,expected.seconds*1000);}assert(q.nativeEffects.some(e=>e.id===expected.fx),'source FX '+row.move);if(row.move==='Agility')assert.equal(q.sourceBuffValue('speed'),0);}
  assert(q.save().team[0].recharge[row.species][row.index]>0);assert(!q.tickOwnedSourcePassives(),'cooldown '+row.move);
 }
 fs.writeFileSync(path.join(root,'test-results/owned-self-buff-migration.json'),JSON.stringify(migratedRows,null,2));
-console.log('OWNED_SELF_BUFF_MIGRATION '+JSON.stringify({migrated:migratedRows.length,names:[...buffNames],exercised:buffNames.size,originalIndicesPreserved:true,baselineEnabled:326,baselineSlots:365}));
+console.log('OWNED_SELF_BUFF_MIGRATION '+JSON.stringify({migrated:migratedRows.length,names:[...buffNames],exercised:buffNames.size,originalIndicesPreserved:true,baselineEnabled:326,baselineSlots:365,wave2:wave2.length,additionalExistingPassives:3}));
 for(const s of Object.values(skyWorld.catalog)){
  if(s.dexBase!==s.key)continue;
  for(const m of BBTKCombat.profile(s).passive){const rule=skyWorld.ownedSourcePassiveRule(s,m);if(rule)coverage.push({species:s.key,move:m.move,dispatch:rule.dispatch,chance:rule.chance,interval:rule.interval,innerChance:rule.innerChance,formerReserve:!!m.formerReserve});}
@@ -171,7 +184,7 @@ console.log('OWNED_PASSIVE_BATCH8 '+JSON.stringify({reviewed:eighthBatchNames.si
 const ninthEligible=coverage.filter(x=>ninthBatchNames.has(BBTKCombat.norm(x.move)));
 assert.equal(baselineAudit.filter(c=>c.enabled&&!c.formerReserve&&ninthBatchNames.has(BBTKCombat.norm(c.move))).length,4,'preserve evidence for the four legacy ninth-batch slots');
 assert.equal(exercised.filter(x=>ninthBatchNames.has(BBTKCombat.norm(x.move))).length,new Set(ninthEligible.map(x=>x.move)).size,'exercise every ninth batch move still designated passive');
-assert.equal(baselineAudit.filter(c=>c.enabled&&!c.formerReserve).length,315,'retain previous source evidence');assert.equal(baselineAudit.filter(c=>!c.formerReserve).length,345,'original 345 passive slots');assert(baselineAudit.some(c=>c.formerReserve),'former reserve evidence retained');assert.equal(selfBuffReview.filter(x=>x.scope==='self-buff'&&x.placement==='active'&&x.sourceTriggerReady).length,0,'all ready self buffs migrated');
+assert.equal(baselineAudit.filter(c=>c.enabled&&!c.formerReserve&&!wave2Names.has(c.move)).length,315,'retain previous source evidence');assert.equal(baselineAudit.filter(c=>!c.formerReserve).length,345,'original 345 passive slots');assert(baselineAudit.some(c=>c.formerReserve),'former reserve evidence retained');assert.equal(selfBuffReview.filter(x=>x.scope==='self-buff'&&x.placement==='active'&&x.sourceTriggerReady).length,0,'all ready self buffs migrated');
 console.log('OWNED_PASSIVE_BATCH9 '+JSON.stringify({reviewed:ninthBatchNames.size,eligible:ninthEligible.length,priorSlots:311,exercised:exercised.filter(x=>ninthBatchNames.has(BBTKCombat.norm(x.move)))}));
 const pendingByName={};for(const slot of auditSlots.filter(x=>x.state!=='enabled')){const n=slot.move,e=pendingByName[n]||(pendingByName[n]={move:n,slots:0,registered:0,states:{}});e.slots++;if(slot.registered.length)e.registered++;e.states[slot.state]=(e.states[slot.state]||0)+1;}
 console.log('OWNED_PASSIVE_PENDING_RANK '+JSON.stringify(Object.values(pendingByName).sort((a,b)=>b.registered-a.registered||b.slots-a.slots||a.move.localeCompare(b.move))));

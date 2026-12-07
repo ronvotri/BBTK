@@ -234,7 +234,8 @@
   hypnosis:singleStatus('sleep',25,3,4.5,135),
   sing:{...statusArea(movingMatrices.area_3x3,'sleep',3,147),focusStatusSeconds:4.5,helpers:['doSleepArea','doFocus']},
   rage:support(10,24,{attack:.20},true),
-  agility:support(10,25,{speed:.30}),
+  // Lua doIncreasesDEF(cid, 10, 1, 25), same existing bounded +1 DEF adapter as Harden.
+  agility:{...support(10,25,{defense:.20},true),requiresUnprotected:true},
   strafe:support(10,23,{defense:.20},true),
   harden:support(10,179,{defense:.20},true),
   calmmind:support(7,136,{attack:.35},true),
@@ -1001,7 +1002,7 @@
   if(!valid){for(const r of e.chosen){const statuses=this.actorStatuses(r.actor);if(statuses.silence===r.status)delete statuses.silence;}this._sourceFollow=null;return;}
   if(this.clock<e.visualUntil&&this.clock>=e.next){this.sequenceEffect(192,this.pet);e.next=this.clock+1000;}
  };
- W.prototype.applyReviewedOwnedBuff=function(move,reviewed=sourceSpec(move)){if(!reviewed?.supportBuffs)return false;let adjusted=reviewed;if(reviewed.supportFocusSeconds&&this.sourceBuffValue('focus')>0){delete this.sourceBuffBank().values.focus;adjusted={...reviewed,supportSeconds:reviewed.supportFocusSeconds};}this.setSourceBuffs(adjusted);if(reviewed.supportAreaEffect!==undefined)this.sourceSupportArea(reviewed.supportAreaEffect);this.playMoveEffect(move,this.pet);this.message(move.move+' · hiệu lực '+adjusted.supportSeconds+' giây.');return true;};
+ W.prototype.applyReviewedOwnedBuff=function(move,reviewed=sourceSpec(move)){if(!reviewed?.supportBuffs||reviewed.requiresUnprotected&&this.sourceBuffValue('protect')>0)return false;let adjusted=reviewed;if(reviewed.supportFocusSeconds&&this.sourceBuffValue('focus')>0){delete this.sourceBuffBank().values.focus;adjusted={...reviewed,supportSeconds:reviewed.supportFocusSeconds};}this.setSourceBuffs(adjusted);if(reviewed.supportAreaEffect!==undefined)this.sourceSupportArea(reviewed.supportAreaEffect);this.playMoveEffect(move,this.pet);this.message(move.move+' · hiệu lực '+adjusted.supportSeconds+' giây.');return true;};
  const cast=W.prototype.cast,perform=W.prototype.performCast;
  W.prototype.cast=function(slot){
   if(!this.data.content)return cast.call(this,slot);const member=this.team[this.active],move=this.activeMoves()[slot];
@@ -1010,6 +1011,7 @@
    if(member.level<move.lvl||this.cooldownLeft(slot)>0)return false;
    const reviewed=sourceSpec(move);
    if((reviewed?.selfStatusArea||reviewed?.sourceFollow)&&(this.safe(this.player)||this.safe(this.pet)))return false;
+   if(reviewed?.requiresUnprotected&&this.sourceBuffValue('protect')>0)return false;
    this.cooldowns=this.combatBank();this.cooldowns[move.index]=this.clock+(this.sourceCooldownMs?.(move.cd)??move.cd*1000);this.castReadyAt=this.clock+450;this.beginActorAction(this.pet,move,650);
    if(reviewed?.sourceCleanse){this.sourceEmergency(reviewed);this.message(move.move+' · giải trạng thái.');return true;}
    if(reviewed?.sourceFollow){this.sourceFollowMe(reviewed);this.message(move.move+' · thu hút và câm lặng trong 5 giây.');return true;}

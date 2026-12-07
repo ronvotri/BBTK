@@ -163,12 +163,18 @@ const reviewed=Object.freeze({
  // Ninth batch: shared heal, damage/status and wake-hit dispatch.
  softboiled:{sha256:'a79871a2e4406c3c020537d16d494bceb9a82b9033d6ee67eb36f228f32bf4f6',condition:'injured',dispatch:'heal',innerChance:40,helper:'normal'},
  confusion:{sha256:'c0d68dc0aae99b3bd6078affef8a6a6ec476cc68b4d43be2e594dbceeb869418',condition:'awake',dispatch:'direct',innerChance:35,helper:'psychic'},
- wakeupslap:{sha256:'f41261e75810a3a570a1286526b9f8e075d0e73898d0c0a6a3ec2e40981a77d7',condition:'awake',dispatch:'direct',innerChance:45,helper:'fighting',wakeSleep:true}
+ wakeupslap:{sha256:'f41261e75810a3a570a1286526b9f8e075d0e73898d0c0a6a3ec2e40981a77d7',condition:'awake',dispatch:'direct',innerChance:45,helper:'fighting',wakeSleep:true},
+ // Tenth batch: original self-buff gates, shared existing bounded buff handlers.
+ agility:{sha256:'d64c1b3fabee6f29b531c25282cc1533d4c07071241bb699931fcd60febd42d1',condition:'awake',dispatch:'buff',innerChance:40,helper:'flying',requiresUnprotected:true},
+ wardog:{sha256:'9e8d9ab8918407b200c4fb1b94e1fb381b7f045ee911745f9aa25c6399e66705',condition:'awake',dispatch:'buff',innerChance:25,helper:'normal'},
+ irondefenses:{sha256:'8dc130dffeb8d55ad3ae28ec9752392df66c5821a41a2f55bd5e54c178944b27',condition:'awake',dispatch:'buff',innerChance:45,helper:'normal'},
+ magiccoat:{sha256:'84343dd006d8d68850a8edd7a180e21f57a2afb3c36709cb48adff5de3deac22',condition:'awake',dispatch:'buff',innerChance:40,helper:'psychic'}
 });
 function helperEvidence(root){
  const dir=path.join(root,'assets/original-library'),m=JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'),'utf8')).sources,enc=fs.readFileSync(path.join(dir,m.file));assert.equal(sha(enc),m.sha256);
  const raw=z.gunzipSync(Buffer.from(enc.toString('ascii'),'base64'));assert.equal(sha(raw),m.decodedSha256);
- const entry=JSON.parse(raw).files['data/lib/vocation.lua'],bytes=Buffer.from(entry.rawBase64,'base64'),body=bytes.toString('latin1');
+ const files=JSON.parse(raw).files,entry=files['data/lib/vocation.lua'],bytes=Buffer.from(entry.rawBase64,'base64'),body=bytes.toString('latin1');
+ const effects=files['data/lib/move effect.lua'],effectBytes=Buffer.from(effects.rawBase64,'base64');assert.equal(sha(effectBytes),effects.sha256);assert(/local protect\s*=\s*10010\b/.test(effectBytes.toString('latin1')),'Agility source protect storage');
  assert.equal(sha(bytes),'563a8897f6f37fa81bdeed982dc9e6f6dfb6b7eade2685c6fbcc14c279c4d792');
  assert(/if getPokeMoves\(getPokeName\(cid, 1\)\) then\s+per = 0/.test(body)&&/else\s+per = 1/.test(body),'original companion learned-move gate');
  return {source:'data/lib/vocation.lua',sha256:entry.sha256,originalLearnedMoveMultiplier:0,offlineDesignatedPassiveMultiplier:1};
@@ -196,6 +202,7 @@ function pack(root,content,species){
   const script=scriptCandidates[name]?.find(s=>s.sha256===rule.sha256);
   assert(script&&script.innerChance===rule.innerChance&&(script.helper||null)===(rule.helper||null),'Reviewed Lua gate mismatch '+name);
   if(rule.condition==='sleep')assert(/isSleep\(cid\)/.test(script.conditionLine)&&/isFreeze\(cid\) or isSilence\(cid\)/.test(script.conditionLine));
+  if(rule.requiresUnprotected){const body=Buffer.from(files[script.source].rawBase64,'base64').toString('latin1');assert(/getPlayerStorageValue\(cid, 10022\) and getPlayerStorageValue\(cid, 10010\) <= 0/.test(body)&&/doIncreasesDEF\(cid, 10, 1, 25\)/.test(body),'Agility protect gate and defense callback');}
   verified[name]={...rule,script:script.source};
  }
  const result={schema:1,rules:{},audit:{scriptCandidates,registered:[],reviewed:Object.keys(verified),helper:helperEvidence(root)}};
