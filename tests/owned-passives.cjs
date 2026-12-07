@@ -66,6 +66,8 @@ const fourthBatchNames=new Set(["darkpulse","thunderbolt","flameburst","overheat
 for(const name of fourthBatchNames)batchNames.add(name);
 const fifthBatchNames=new Set(["discharge","focusblast","multipunch","triplekick","triplepunch","vitalthrow","drillrun","sandattack","smokescreen","doubleslap","furyswipes","venoshock","sing","hypnosis","supersonic","lovelykiss"]);
 for(const name of fifthBatchNames)batchNames.add(name);
+const sixthBatchNames=new Set(["thundershock","quickattack","tackle","irontail","metalclaw","crabhammer","watergun","vinewhip","supervines","eggbomb","waterball","magnetbomb","bulletpunch","earthpower","electroball","fireball","flamethrower","icebeam","psybeam","chargebeam","zapcannon","aurorabeam","round","dizzypunch","mudbomb"]);
+for(const name of sixthBatchNames)batchNames.add(name);
 const exercised=[];
 for(const c of coverage.filter(c=>batchNames.has(BBTKCombat.norm(c.move)))){
  if(exercised.some(x=>x.move===c.move))continue;
@@ -82,7 +84,14 @@ for(const c of coverage.filter(c=>batchNames.has(BBTKCombat.norm(c.move)))){
  if(r.chance<100){let xmlRolls=[.999,0];q.random=()=>xmlRolls.shift()??0;assert(!q.tickOwnedSourcePassives(),'XML failure '+c.move);assert(!q.tickOwnedSourcePassives(),'XML same-poll reroll '+c.move);q.clock+=r.interval;}
  let rolls=[0,.999];q.random=()=>rolls.shift()??0;assert(!q.tickOwnedSourcePassives(),'Lua failure '+c.move);
  assert(!q.tickOwnedSourcePassives(),'same-poll reroll '+c.move);
- q.clock+=r.interval;q.random=()=>0;assert(q.tickOwnedSourcePassives(),'dispatch '+c.move);
+ q.clock+=r.interval;q.random=()=>0;
+ const hpBefore=foe.hp;let collateral=null,collateralHp=0;
+ if(r.dispatch==='direct'){
+  const cell=BBTKBalance.sourceAreaCells(reviewed,q.pet,foe)?.find(t=>!(t.x===foe.x&&t.y===foe.y)&&!(t.x===q.pet.x&&t.y===q.pet.y)&&!(t.x===q.player.x&&t.y===q.player.y)&&q.lineOfSight(q.pet,t)&&!q.safe(t));
+  if(cell){collateral=q.spawnLocal('rattata',100,cell);Object.assign(collateral,cell,{shiny:true,hp:10000,maxHp:10000});collateralHp=collateral.hp;}
+ }
+ assert(q.tickOwnedSourcePassives(),'dispatch '+c.move);
+ if(r.dispatch==='direct'){assert(foe.hp<hpBefore,'direct passive must deal real damage '+c.move);if(collateral)assert.equal(collateral.hp,collateralHp,'direct passive Shiny collateral '+c.move);}
  assert.equal(q._lastOwnedPassive.index,m.index);assert(q.combatBank()[m.index]>q.clock);assert(!q.passiveStats().unlocked.some(x=>x.index===m.index));
  assert(!q.tickOwnedSourcePassives(),'cooldown '+c.move);
  exercised.push({species:c.species,move:c.move,dispatch:r.dispatch});
@@ -93,4 +102,9 @@ console.log('OWNED_PASSIVE_BATCH4 '+JSON.stringify({reviewed:fourthBatchNames.si
 const fifthEligible=coverage.filter(x=>fifthBatchNames.has(BBTKCombat.norm(x.move)));
 assert(fifthEligible.length>0&&exercised.some(x=>fifthBatchNames.has(BBTKCombat.norm(x.move))),'fifth batch must exercise real eligible passive slots');
 console.log('OWNED_PASSIVE_BATCH5 '+JSON.stringify({reviewed:fifthBatchNames.size,eligible:fifthEligible.length,priorSlots:coverage.length-fifthEligible.length,exercised:exercised.filter(x=>fifthBatchNames.has(BBTKCombat.norm(x.move)))}));
+const sixthEligible=coverage.filter(x=>sixthBatchNames.has(BBTKCombat.norm(x.move)));
+assert(sixthEligible.length>0&&exercised.some(x=>x.dispatch==='direct'),'sixth batch must exercise real eligible direct damage slots');
+console.log('OWNED_PASSIVE_BATCH6 '+JSON.stringify({reviewed:sixthBatchNames.size,eligible:sixthEligible.length,priorSlots:coverage.length-sixthEligible.length,exercised:exercised.filter(x=>sixthBatchNames.has(BBTKCombat.norm(x.move)))}));
+const pendingByName={};for(const slot of auditSlots.filter(x=>x.state!=='enabled')){const n=slot.move,e=pendingByName[n]||(pendingByName[n]={move:n,slots:0,registered:0,states:{}});e.slots++;if(slot.registered.length)e.registered++;e.states[slot.state]=(e.states[slot.state]||0)+1;}
+console.log('OWNED_PASSIVE_PENDING_RANK '+JSON.stringify(Object.values(pendingByName).sort((a,b)=>b.registered-a.registered||b.slots-a.slots||a.move.localeCompare(b.move))));
 console.log('OWNED_PASSIVE_ALL_SLOTS '+JSON.stringify({total:auditSlots.length,enabled:auditSlots.filter(x=>x.state==='enabled').length,pending:auditSlots.filter(x=>x.state!=='enabled').length,pendingNames:[...new Set(auditSlots.filter(x=>x.state!=='enabled').map(x=>x.move))],exercised}));

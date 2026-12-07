@@ -68,7 +68,33 @@ const reviewed=Object.freeze({
  sing:{sha256:'cfdb35fd1865f4c07bbe2140a44e6a7a2e2c38ba1592d88a87345b707c81e389',condition:'awake',dispatch:'status',innerChance:35,helper:'normal'},
  hypnosis:{sha256:'f65d4c3f5a2f9f2edbee27d032075dc207872acb61b49504ea636a7a06bce7b7',condition:'awake',dispatch:'status',innerChance:30,helper:'psychic'},
  supersonic:{sha256:'271eb904b60bf6f3d3c7b50a21e1441349f601c3849f39e67a4df6ddafe50de0',condition:'awake',dispatch:'status',innerChance:30,helper:'normal'},
- lovelykiss:{sha256:'4410315832cea4a3055c838533e13dfaa7aafa9535a39ba4ca38139b56e05abb',condition:'awake',dispatch:'status',innerChance:30,helper:'normal'}
+ lovelykiss:{sha256:'4410315832cea4a3055c838533e13dfaa7aafa9535a39ba4ca38139b56e05abb',condition:'awake',dispatch:'status',innerChance:30,helper:'normal'},
+ // Sixth batch: explicit reviewed direct-damage source gates only.
+ thundershock:{sha256:'0b7a0ad55182e3601e4627ebf8742c2629d697f735639bf33bf68dc246f39fb7',condition:'awake',dispatch:'direct',innerChance:50,helper:'electric'},
+ quickattack:{sha256:'1edc349ded25f7c3e405531e219f010e770535f13e8574ab83454c09457e9a1d',condition:'awake',dispatch:'direct',innerChance:45,helper:'normal'},
+ tackle:{sha256:'0e83f5f43d179e15d368af6ffca36773386125b52ae62256dd184164626715b4',condition:'awake',dispatch:'direct',innerChance:45,helper:'normal'},
+ irontail:{sha256:'849293bd9cfa83daa5b1d68d4d554877d368ec1f142fbeed70abce9bbc570894',condition:'awake',dispatch:'direct',innerChance:45,helper:'normal'},
+ metalclaw:{sha256:'618dde20292e66c903826e66eb8b1a599d6bffcee5adc7da9e07548e9785eb09',condition:'awake',dispatch:'direct',innerChance:50,helper:'steel'},
+ crabhammer:{sha256:'b889e3c8def49d9402fb2515223da279e7123a006d84c494b516195d28318edf',condition:'awake',dispatch:'direct',innerChance:45,helper:'water'},
+ watergun:{sha256:'6eeb66a15eb01e371d1492cce41a54d5c84cc800001ced93a339262277f3fca3',condition:'awake',dispatch:'direct',innerChance:40,helper:'water'},
+ vinewhip:{sha256:'401434e22349b2b45b6ac7d495b71934d96affe822e53da13d338376905e196c',condition:'awake',dispatch:'direct',innerChance:45,helper:'grass'},
+ supervines:{sha256:'2c7b08538f0f28cb1477be00ba6ee5f91bb64f5246d1afe17cae1119d89a51d3',condition:'awake',dispatch:'direct',innerChance:45,helper:'grass'},
+ eggbomb:{sha256:'1a5fd55c0b30c77d0bbe135092a383f042ed3b145a2d5e0739ba197d26abf74e',condition:'awake',dispatch:'direct',innerChance:50,helper:'normal'},
+ waterball:{sha256:'2a6c68f1392b8b252be0251da571355badbd4d5379db33a38d15d07ce4bb65fe',condition:'awake',dispatch:'direct',innerChance:45,helper:'water'},
+ magnetbomb:{sha256:'f93a6d4cf796f833582da4eb388c44d4214824dd3fcec57fcc39a87084db5d19',condition:'awake',dispatch:'direct',innerChance:35,helper:'steel'},
+ bulletpunch:{sha256:'ae60355103d0288a8e4fa2f2819b5b2c0594bd49ce53633d2f206585033054d5',condition:'awake',dispatch:'direct',innerChance:45,helper:'steel'},
+ earthpower:{sha256:'b66c9ff87a5093d190261a4701ea7d190513f1fd09cfb94a359987e6b22fc008',condition:'awake',dispatch:'direct',innerChance:40,helper:'ground'},
+ electroball:{sha256:'75b029a22da8ef2cd44048ed510f25aaf340480494039c91651737808efc589f',condition:'awake',dispatch:'direct',innerChance:35,helper:'electric'},
+ fireball:{sha256:'a3fb2ca31b511aa63c5063c2da37e443ede8c6a7f0eb552b3dea55238adfc971',condition:'awake',dispatch:'direct',innerChance:45,helper:'fire'},
+ flamethrower:{sha256:'a51d984a05b14eaebff4bc74432a1869f4a149aee8c872d767f6385821b57fa1',condition:'awake',dispatch:'direct',innerChance:45,helper:'fire'},
+ icebeam:{sha256:'cd25b86638c30fe90364ec175683219b44c38931dbadb2f333d029a540090d41',condition:'awake',dispatch:'direct',innerChance:40,helper:'ice'},
+ psybeam:{sha256:'20f98157035d241df9c03f7994e9882b9e5805eeb3078b115e0e5e6bddfd57c3',condition:'awake',dispatch:'direct',innerChance:40,helper:'psychic'},
+ chargebeam:{sha256:'67c3b08cd37cbca5453358a9df2b5f0a35261ec96af8edf8c924b5f88161e1a1',condition:'awake',dispatch:'direct',innerChance:30,helper:'electric'},
+ zapcannon:{sha256:'34df86f95bf8b2dbba6476d33daf73ec61bc3aae4dc2849816d66ae6d6b00235',condition:'awake',dispatch:'direct',innerChance:30,helper:'electric'},
+ aurorabeam:{sha256:'a2ea7f308b9cec245e08e2b1283d6521a6fb1377f6ebe95ebdb5af97002a4516',condition:'awake',dispatch:'direct',innerChance:40,helper:'ice'},
+ round:{sha256:'e10148545a076355b7ff16b5aaa9a5ab7615eeef6122fcd3ddc636cac2e6b54c',condition:'awake',dispatch:'direct',innerChance:40,helper:'normal'},
+ dizzypunch:{sha256:'4cde5dbf120f2b2bf197167888eb3a073f59fff6cefd94a02c992cac29ca225a',condition:'awake',dispatch:'direct',innerChance:45,helper:'normal'},
+ mudbomb:{sha256:'4ef846d70fe513364511e3a16eb6c603e4328eb68276f2364119fd3676ab3447',condition:'awake',dispatch:'direct',innerChance:35,helper:'ground'}
 });
 function helperEvidence(root){
  const dir=path.join(root,'assets/original-library'),m=JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'),'utf8')).sources,enc=fs.readFileSync(path.join(dir,m.file));assert.equal(sha(enc),m.sha256);
