@@ -34,7 +34,24 @@ const reviewed=Object.freeze({
  poisongas:{sha256:'3f5e33cd1645b23164aca2131184dd84a9aa78aae036edbbf6939c9549e974d9',condition:'awake',dispatch:'timed',innerChance:30,helper:'poison'},
  rockslide:{sha256:'dc0545b46b4c925ceca0d581e4dbd178e97c0a5d4107dd68e1aef15adecb5417',condition:'awake',dispatch:'timed',innerChance:40,helper:'rock'},
  roar:{sha256:'9067d2f139f4a494d5152682678f5420791cd251ec3ee0d7af738ece09de5e01',condition:'awake',dispatch:'status',innerChance:35,helper:'normal'},
- poisonpowder:{sha256:'b3ccde2ff0ead3038659405cca7f6da697786a2850bab422f5e68a264805b008',condition:'awake',dispatch:'status',innerChance:30,helper:'poison'}
+ poisonpowder:{sha256:'b3ccde2ff0ead3038659405cca7f6da697786a2850bab422f5e68a264805b008',condition:'awake',dispatch:'status',innerChance:30,helper:'poison'},
+ // Fourth source-reviewed batch: existing timed/sequence active dispatch only.
+ darkpulse:{sha256:'22bed4c9b6752c45beb66a0f8e611cf8d4d37473076a2d7f608426ea7ba54eae',condition:'awake',dispatch:'timed',innerChance:40,helper:'dark'},
+ thunderbolt:{sha256:'9cd12834dbe7effb591c6fa10ba0255bb779b7a67c8127e551b7b341f1254c52',condition:'awake',dispatch:'timed',innerChance:40,helper:'electric'},
+ flameburst:{sha256:'2d52f8bff31a3f9bc51b853fda52de33ff478c4e5481a79d67939ce272be18d8',condition:'awake',dispatch:'timed',innerChance:40,helper:'fire'},
+ overheat:{sha256:'b9974d57ad97504ddc11555f9787490e3e56421242e75609a99f6afa3eebb1d8',condition:'awake',dispatch:'timed',innerChance:40,helper:'fire'},
+ aeroblast:{sha256:'c4dcdc373b6ed2ed8c947d44f5227174372eac31d4efede3c9025ad8eb58c6ae',condition:'awake',dispatch:'timed',innerChance:35,helper:'flying'},
+ gust:{sha256:'adfbfce53fb06d0cce5982ba59871f74245f46c47c61a8d00ecee3a39a7c1608',condition:'awake',dispatch:'timed',innerChance:40,helper:'flying'},
+ bulletseed:{sha256:'94db54ba19805f9a0d658cd240d74703cae6b7132618e569e03fcf0251843f22',condition:'awake',dispatch:'timed',innerChance:40,helper:'grass'},
+ bulldoze:{sha256:'de7dd12ff5876ca43dafcfa9543537c43991af8de80de302c609387b48aba455',condition:'awake',dispatch:'timed',innerChance:35,helper:'ground'},
+ swift:{sha256:'183d198f29c038f98b8b63b229d9eed3a56fa0407b0c999d81fbb2396417bb63',condition:'awake',dispatch:'timed',innerChance:50,helper:'normal'},
+ ancientpower:{sha256:'1f6206b715cae7d1f92c6482c77a2e609854ea7d55e042173a8477bf7ca468af',condition:'awake',dispatch:'timed',innerChance:45,helper:'rock'},
+ rockblast:{sha256:'37d5dd0559a6ef9ee98cc0fa1ac6073a9195b9a9efa1620a56fb08fef2adacfc',condition:'awake',dispatch:'timed',innerChance:35,helper:'rock'},
+ rocktomb:{sha256:'bd366182efc12315192f817c03348a3ae9632250f6991b876283ac0861afd8b7',condition:'awake',dispatch:'timed',innerChance:30,helper:'rock'},
+ brine:{sha256:'78dbfab263d49c8a2ebe9cd05815615e072f63972461e9a2c2c0fad48f878871',condition:'awake',dispatch:'timed',innerChance:40,helper:'water'},
+ bubblebeam:{sha256:'ae8f715aa4a43b629e49846799ed294a0d2b87145c746495fe45f4b30fd0b504',condition:'awake',dispatch:'timed',innerChance:50,helper:'water'},
+ hydrocannon:{sha256:'21d9050a1a87a87001d990454492fefa77cff1e4b8da8eb39637ca95cd663e53',condition:'awake',dispatch:'timed',innerChance:45,helper:'water'},
+ waterpulse:{sha256:'7dd8679cd47a2785844a5e42ca8ef7709c34b77d8537a2209041072e88cc7a6c',condition:'awake',dispatch:'timed',innerChance:50,helper:'water'}
 });
 function helperEvidence(root){
  const dir=path.join(root,'assets/original-library'),m=JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'),'utf8')).sources,enc=fs.readFileSync(path.join(dir,m.file));assert.equal(sha(enc),m.sha256);
