@@ -47,25 +47,43 @@ class Links(html.parser.HTMLParser):
         super().__init__(convert_charrefs=True)
         self.links = []
         self.text = []
+        self.anchor = None
     def handle_starttag(self, tag, attrs):
         if tag == "a":
             href = dict(attrs).get("href")
             if href:
-                self.links.append(href)
+                self.anchor = [href, []]
+    def handle_endtag(self, tag):
+        if tag == "a" and self.anchor:
+            self.links.append((self.anchor[0], " ".join(self.anchor[1]).strip()))
+            self.anchor = None
     def handle_data(self, data):
         self.text.append(data)
+        if self.anchor:
+            self.anchor[1].append(data)
 
-def locate(page, raw, filename):
+def locate(page, raw, filename, author):
     parser = Links()
     parser.feed(raw.decode("utf-8", errors="replace"))
-    if not re.search(r"(?i)\bCC0\b|Creative Commons Zero|publicdomain/zero/1\.0", " ".join(parser.text)+" "+" ".join(parser.links)):
-        raise ValueError("Could not verify CC0 from upstream page")
+    body = " ".join(" ".join(parser.text).split())
+    # The author and the actual license field must both match, not just a
+    # CC0 mention in a recommendation or a comment elsewhere on the page.
+    if not re.search(r"(?i)\bAuthor\s*:\s*"+re.escape(author)+r"(?:\s|$)",body):
+        raise ValueError("Could not verify upstream author")
+    if not re.search(r"(?i)\bLicense(?:\(s\)|s)?\s*:\s*(?:Creative Commons\s+)?CC0\b",body):
+        raise ValueError("Could not verify CC0 license field")
     candidates = set()
-    for href in parser.links:
+    for href, label in parser.links:
         url = urllib.parse.urljoin(page, href)
         u = urllib.parse.urlsplit(url)
         p = pathlib.PurePosixPath(urllib.parse.unquote(u.path))
-        if u.hostname in HOSTS and u.scheme == "https" and u.path.startswith("/sites/default/files/") and p.name.casefold() == filename.casefold():
+        if u.hostname not in HOSTS or u.scheme != "https" or not u.path.startswith("/sites/default/files/"):
+            continue
+        if p.suffix.casefold() != pathlib.PurePosixPath(filename).suffix.casefold():
+            continue
+        # Drupal may append _0 to a storage name; the visible attachment
+        # label must exactly match the requested author-uploaded filename.
+        if p.name.casefold() == filename.casefold() or label.casefold() == filename.casefold():
             candidates.add(check_url(url))
     if len(candidates) != 1:
         raise ValueError("Exact attachment URL absent or ambiguous")
@@ -101,8 +119,8 @@ def zip_samples(blob, target, source):
                 raw = z.read(e)
                 if re.search(rb"CC0|Creative Commons Zero|publicdomain/zero/1\.0",raw,re.I):
                     licenses.append(raw)
-        if source["id"].startswith("kenney") and not licenses:
-            raise ValueError("Kenney archive has no CC0 license evidence")
+        if source.get("download") and not licenses:
+            raise ValueError("Direct archive has no embedded CC0 license evidence")
         for i,license in enumerate(licenses):
             (target/("LICENSE-%d.txt"%i)).write_bytes(license)
         chosen = {}
@@ -158,7 +176,7 @@ def main():
                 page=get(source["page"],2_000_000)
                 (target/"upstream-page.sha256.txt").write_text(sha(page)+"\n")
                 row["licensePageSha256"]=sha(page)
-                url=locate(source["page"],page,source["filename"])
+                url=locate(source["page"],page,source["filename"],source["author"])
             blob=get(url,source["maxBytes"])
             row.update(download=url,sourceSha256=sha(blob),sourceBytes=len(blob))
             if source.get("archiveSha256") and source["archiveSha256"]!=row["sourceSha256"]:

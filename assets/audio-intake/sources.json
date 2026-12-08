@@ -6,36 +6,37 @@
       "id": "kenney-interface",
       "author": "Kenney",
       "license": "CC0-1.0",
-      "page": "https://kenney.nl/assets/interface-sounds",
-      "download": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
-      "archiveSha256": "f2193d072726d6758a5f7871b2dcc54dcce0d5c35c6f0a62f92549b327c81232",
+      "page": "https://opengameart.org/content/interface-sounds",
       "kind": "sfx-zip",
       "expectedMin": 100,
       "maxBytes": 4000000,
-      "required": true
+      "required": true,
+      "filename": "kenney_interfaceSounds.zip",
+      "publisher": "original-author-upload"
     },
     {
       "id": "kenney-rpg",
       "author": "Kenney",
       "license": "CC0-1.0",
-      "page": "https://kenney.nl/assets/rpg-audio",
-      "download": "https://kenney.nl/media/pages/assets/rpg-audio/8e99002d76-1677590336/kenney_rpg-audio.zip",
+      "page": "https://opengameart.org/content/50-rpg-sound-effects",
       "kind": "sfx-zip",
       "expectedMin": 50,
       "maxBytes": 4000000,
-      "required": true
+      "required": true,
+      "filename": "RPGsounds_Kenney.zip",
+      "publisher": "original-author-upload"
     },
     {
-      "id": "kenney-impact",
-      "author": "Kenney",
+      "id": "rubberduck-rpg",
+      "author": "rubberduck",
       "license": "CC0-1.0",
-      "page": "https://kenney.nl/assets/impact-sounds",
-      "download": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
-      "archiveSha256": "029d734af1582474edf3a694d1b0cebc97c1c152f2f39fa34d4c2bafc5de77f8",
+      "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+      "filename": "80-CC0-RPG-SFX.zip",
       "kind": "sfx-zip",
-      "expectedMin": 130,
-      "maxBytes": 10000000,
-      "required": true
+      "expectedMin": 80,
+      "maxBytes": 6000000,
+      "required": true,
+      "publisher": "original-author-upload"
     },
     {
       "id": "rubberduck-creature",

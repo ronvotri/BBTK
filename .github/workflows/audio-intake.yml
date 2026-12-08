@@ -17,10 +17,19 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Stage official CC0 audio and per-file SHA256 inventory
+      - name: Install required local media validation tools
         run: |
-          command -v ffmpeg && command -v ffprobe
-          python3 tools/stage-audio-intake.py
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          command -v ffmpeg
+          command -v ffprobe
+      - name: Test exact upstream attachment and license parsing
+        run: python3 -m unittest discover -s tests -p 'audio-intake-test.py'
+      - name: Stage official CC0 audio and per-file SHA256 inventory
+        run: python3 tools/stage-audio-intake.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
