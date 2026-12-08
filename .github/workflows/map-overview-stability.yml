@@ -1,0 +1,53 @@
+name: BBTK map source and overview stability (no deployment)
+on:
+  push:
+    branches: ['fix/source-map-overview-stability-20261208']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tools/audit-map-editor.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BBTK-map-editor-source-audit
+          path: test-results/map-editor-audit.json
+          if-no-files-found: error
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      BBTK_REQUIRE_AUDIO_PILOT: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: ./.github/actions/prepare-shiny-assets
+      - run: npm ci
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/map-overview-stability-browser.cjs
+      - run: node tests/bag-map-browser.cjs
+      - run: node tests/info-map-browser.cjs
+      - run: node tests/game-clock-browser.cjs
+      - run: node tests/calendar-ui-browser.cjs
+      - run: node tests/audio-pilot-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BBTK-map-overview-QA
+          path: test-results/
+          if-no-files-found: warn
