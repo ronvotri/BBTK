@@ -25,6 +25,10 @@ const combinedPack={...pack,spawns:[{name:'abra',x:1,y:1,z:7}],report:{...pack.r
 assert(M.validate(combined,combinedPack,h('e'),groundProofs));
 assert.throws(()=>M.validate({...combined,checkedMonsterPlacements:undefined},combinedPack,h('e'),groundProofs));
 assert.throws(()=>M.validate({...combined,addedTiles:undefined},combinedPack,h('e'),groundProofs));
+const copies={...combined,policy:'source-monsters-v1',sourcePrototypeCopies:true};
+assert(M.validate(copies,combinedPack,h('e'),groundProofs));
+assert.throws(()=>M.validate({...copies,sourcePrototypeCopies:false},combinedPack,h('e'),groundProofs));
+assert.throws(()=>M.validate({...copies,checkedMonsterPlacements:2},combinedPack,h('e'),groundProofs));
 for(const delta of [{addedTiles:-1},{checkedTiles:12},{checkedOverlayFootprints:0},{baselineTiles:9}])assert.throws(()=>M.validate({...extended,...delta},{...pack,report:{...pack.report,tiles:11}},h('e'),groundProofs));
 const movedPack={...pack,spawns:[{name:'abra',x:101,y:200,z:7}]};
 assert(M.validate(placement,movedPack,h('e'),proofs));

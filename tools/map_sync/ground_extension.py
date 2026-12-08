@@ -23,7 +23,7 @@ def checked(row):
     return identity, json.loads(payload)
 
 
-def additions(previous, current):
+def additions(previous, current, allow_empty=False):
     databases = [sqlite3.connect(f'file:{Path(p).resolve().as_posix()}?mode=ro', uri=True) for p in (previous, current)]
     try:
         cursors = [db.execute("SELECT identity,payload,digest FROM objects WHERE kind='tile' ORDER BY identity") for db in databases]
@@ -41,6 +41,9 @@ def additions(previous, current):
             else:
                 if old is not None and old[0] < identity:
                     raise ValueError('Existing terrain removed')
+                if allow_empty and value == ['tile', None, {}, []]:
+                    added.add(tuple(map(int, identity.split(','))))
+                    continue
                 item = value[3][0] if isinstance(value, list) and len(value) == 4 and isinstance(value[3], list) and len(value[3]) == 1 else None
                 if (not isinstance(value, list) or len(value) != 4 or value[:3] != ['tile', None, {}]
                         or not isinstance(item, list) or len(item) != 4 or item[0] != 'item'
@@ -55,7 +58,7 @@ def additions(previous, current):
             db.close()
 
 
-def verify_runtime(previous, current, before, after, added, footprints):
+def verify_runtime(previous, current, before, after, added, footprints, allow_empty=False):
     old, new = RuntimeTiles(previous), RuntimeTiles(current)
     if previous.get('report', {}).get('tiles') != before or current.get('report', {}).get('tiles') != after:
         raise ValueError('Export report disagrees with inventory tile count')
@@ -65,6 +68,9 @@ def verify_runtime(previous, current, before, after, added, footprints):
     for position, value in new.cells():
         count += 1
         if position in added:
+            if allow_empty and value == [[],0]:
+                seen.add(position)
+                continue
             if value[1] != 1 or len(value[0]) != 1:
                 raise ValueError('New ground must be walkable, non-solid and unprotected')
             for x, y, z, radius in footprints:

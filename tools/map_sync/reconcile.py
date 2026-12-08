@@ -38,9 +38,9 @@ def metadata(value):
     return [raw.hex(), children]
 
 
-POLICIES = ('lossless-editor-save-v1', 'monster-placement-v1', 'ground-extension-v1', 'ground-and-monsters-v1')
+POLICIES = ('lossless-editor-save-v1', 'monster-placement-v1', 'ground-extension-v1', 'ground-and-monsters-v1', 'source-monsters-v1')
 MONSTER_PLACEMENT_POLICIES = {'monster-placement-v1', 'ground-and-monsters-v1'}
-GROUND_EXTENSION_POLICIES = {'ground-extension-v1', 'ground-and-monsters-v1'}
+GROUND_EXTENSION_POLICIES = {'ground-extension-v1', 'ground-and-monsters-v1', 'source-monsters-v1'}
 
 
 def monster_signature(value, check_bounds=False):
@@ -62,6 +62,49 @@ def monster_signature(value, check_bounds=False):
         attrs.pop(key)
     value['attributes'] = attrs
     return canonical(value)
+
+
+def source_copy_signature(value):
+    value = dict(value)
+    attrs = dict(value['attributes'])
+    for name in ('x', 'y', 'z'):
+        value.pop(name, None)
+        attrs.pop(name, None)
+    value.pop('owner', None)
+    value.pop('radius', None)  # Parent geometry is independently validated; not species combat data.
+    attrs['name'] = attrs['name'].casefold()
+    value['attributes'] = attrs
+    return canonical(value)
+
+
+def check_source_copies(previous, current):
+    prototypes = set()
+    radii = set()
+    for payload, digest in previous.execute("SELECT payload,digest FROM objects WHERE kind='monster'"):
+        if hashlib.sha256(payload.encode()).hexdigest() != digest:
+            raise ValueError('Inventory payload checksum mismatch')
+        prototypes.add(source_copy_signature(json.loads(payload)))
+    for payload, digest in previous.execute("SELECT payload,digest FROM objects WHERE kind='spawn'"):
+        if hashlib.sha256(payload.encode()).hexdigest() != digest:
+            raise ValueError('Inventory payload checksum mismatch')
+        radii.add(int(json.loads(payload)['attributes']['radius']))
+    for identity, payload, digest in current.execute("SELECT identity,payload,digest FROM objects WHERE kind IN ('monster','spawn')"):
+        if hashlib.sha256(payload.encode()).hexdigest() != digest:
+            raise ValueError('Inventory payload checksum mismatch')
+        value = json.loads(payload)
+        old = previous.execute("SELECT payload FROM objects WHERE kind=? AND identity=?", (value['tag'],identity)).fetchone()
+        if old and old[0] == payload:
+            continue
+        if value['tag'] == 'monster':
+            monster_signature(value, check_bounds=True)
+            if source_copy_signature(value) not in prototypes:
+                raise ValueError('New monster must copy an existing source name/level/timer/radius/metadata prototype')
+        else:
+            attrs = value['attributes']
+            if (set(value) != {'tag','attributes'} or set(attrs) != {'centerx','centery','centerz','radius'}
+                    or int(attrs['radius']) not in radii
+                    or not all(0 <= int(attrs[k]) <= high for k,high in [('centerx',65535),('centery',65535),('centerz',15)])):
+                raise ValueError('Unsupported new spawn attributes/radius')
 
 
 def equivalence(previous, current, policy='lossless-editor-save-v1'):
@@ -91,13 +134,16 @@ def equivalence(previous, current, policy='lossless-editor-save-v1'):
                 old = connections[0].execute("SELECT payload FROM objects WHERE kind='monster' AND identity=?", (identity,)).fetchone()
                 if old is None or old[0] != payload:
                     monster_signature(json.loads(payload), check_bounds=True)
+        if policy == 'source-monsters-v1':
+            check_source_copies(*connections)
         ground_count = 0
         if policy in GROUND_EXTENSION_POLICIES:
             from .ground_extension import additions
-            _, ground_count, _ = additions(previous, current)
+            _, ground_count, _ = additions(previous, current, allow_empty=policy == 'source-monsters-v1')
         excluded = []
         if policy in GROUND_EXTENSION_POLICIES: excluded.append("'tile'")
         if policy in MONSTER_PLACEMENT_POLICIES: excluded.append("'monster'")
+        if policy == 'source-monsters-v1': excluded.extend(["'monster'", "'spawn'"])
         where = ' WHERE kind NOT IN (' + ','.join(excluded) + ')' if excluded else ''
         cursors = [db.execute('SELECT kind,identity,payload,digest FROM objects' + where + ' ORDER BY kind,identity') for db in connections]
         count = 0
@@ -116,7 +162,8 @@ def equivalence(previous, current, policy='lossless-editor-save-v1'):
             if values[0] != values[1]:
                 raise ValueError('Map object changed; review required: ' + rows[0][0] + '/' + rows[0][1])
             count += 1
-        return manifests, count + ground_count + (sum(monster_counts[0].values()) if monster_counts else 0)
+        authored = connections[1].execute("SELECT COUNT(*) FROM objects WHERE kind IN ('monster','spawn')").fetchone()[0] if policy == 'source-monsters-v1' else 0
+        return manifests, count + ground_count + authored + (sum(monster_counts[0].values()) if monster_counts else 0)
     finally:
         for db in connections:
             db.close()
@@ -198,7 +245,7 @@ def reconcile(previous, current, staged, repository, output, policy='lossless-ed
         raise ValueError('Runtime source bindings failed; certificate refused')
     candidate = reference_world(staged)
     baseline = reference_world(repository)
-    if policy in MONSTER_PLACEMENT_POLICIES:
+    if policy in MONSTER_PLACEMENT_POLICIES or policy == 'source-monsters-v1':
         from .runtime_validation import validate_runtime
         from .export_support import reference_data
         data = reference_data(repository)
@@ -232,13 +279,13 @@ def reconcile(previous, current, staged, repository, output, policy='lossless-ed
     # Even a lossless OTBM can be exported incorrectly. Preserve every runtime
     # field except the provenance report; this catches ID churn and lost art.
     old_runtime = runtime_projection(baseline, previous)
-    new_runtime = runtime_projection(candidate, current, require_provenance=policy in MONSTER_PLACEMENT_POLICIES)
+    new_runtime = runtime_projection(candidate, current, require_provenance=policy in MONSTER_PLACEMENT_POLICIES or policy == 'source-monsters-v1')
     ground_proof = None
     if policy in GROUND_EXTENSION_POLICIES:
         from .ground_extension import additions, verify_runtime, overlay_footprints, ADAPTER_HASHES
-        before, after, added = additions(previous, current)
+        before, after, added = additions(previous, current, allow_empty=policy == 'source-monsters-v1')
         footprints = overlay_footprints(repository, baseline)
-        verify_runtime(baseline, candidate, before, after, added, footprints)
+        verify_runtime(baseline, candidate, before, after, added, footprints, allow_empty=policy == 'source-monsters-v1')
         ground_proof = dict(baselineTiles=before, checkedTiles=after, addedTiles=len(added),
                             checkedOverlayFootprints=len(footprints), adapterProofs=dict(ADAPTER_HASHES))
         old_runtime.pop('chunks'); new_runtime.pop('chunks')
@@ -248,14 +295,31 @@ def reconcile(previous, current, staged, repository, output, policy='lossless-ed
         for pack in (old_runtime, new_runtime):
             pack['spawns'] = sorted(canonical({k: v for k, v in actor.items() if k not in ('x', 'y')})
                                     for actor in pack['spawns'])
+    if policy == 'source-monsters-v1':
+        def actor_template(actor):
+            value = {k:v for k,v in actor.items() if k not in ('x','y','z')}
+            value['sourceName'] = value['sourceName'].casefold()
+            return canonical(value)
+        templates = {actor_template(a) for a in old_runtime['spawns']}
+        if any(actor_template(a) not in templates for a in new_runtime['spawns']):
+            raise ValueError('Edited actor export changed a source gameplay prototype')
+        old_runtime.pop('spawns'); new_runtime.pop('spawns')
+        # Full per-cell art/flag equality already proves every original palette use.
+        # Only a newly added empty non-walkable record may add an empty palette.
+        old_palette = {canonical(p) for p in old_runtime['palette']}
+        if any(canonical(p) not in old_palette and p != [[],0] for p in new_runtime['palette']):
+            raise ValueError('New palette/art is not an existing source type')
+        old_runtime.pop('palette'); new_runtime.pop('palette')
     if old_runtime != new_runtime:
         raise ValueError('Lossless map export changed runtime payload; certificate refused')
     certificate = dict(schema=1, policy=policy, worldSha256=pack_manifest['sha256'],
                        baselineSource=source, candidateSource=target, checkedObjects=count,
                        proofFiles=bindings['files'], checkedAnchors=bindings['checkedAnchors'],
                        checkedSourceProofs=bindings['checkedSourceProofs'])
-    if policy in MONSTER_PLACEMENT_POLICIES:
+    if policy in MONSTER_PLACEMENT_POLICIES or policy == 'source-monsters-v1':
         certificate['checkedMonsterPlacements'] = len(candidate['spawns'])
+    if policy == 'source-monsters-v1':
+        certificate['sourcePrototypeCopies'] = True
     if ground_proof is not None:
         certificate.update(ground_proof)
     output.parent.mkdir(parents=True, exist_ok=True)
