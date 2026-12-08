@@ -63,7 +63,7 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
     await p.locator('#dexSearch').fill(String(id));
     await list.locator('[data-dexid="'+id+'"]').tap();
     const info=detail.locator('.dexCatchInfo');assert.equal(await info.getAttribute('data-status'),status);
-    if(rate===null){assert.equal(await info.locator('.dexCatchRate').count(),0);assert.match(await info.textContent(),/hóa thạch/);}
+    if(rate===null){assert.equal(await info.locator('.dexCatchRate').count(),0);const source=await info.textContent();assert.match(source,/hóa thạch/i);assert.match(source,/Eltie/);assert.match(source,/phục nguyên/i);}
     else assert.equal(await info.locator('.dexCatchRate').textContent(),'Catch Rate: '+rate+'/255');
     assert(await detail.evaluate(e=>e.scrollWidth<=e.clientWidth+1),'Catch info must not overflow horizontally');
     if(id===151&&viewport.width===390){await info.scrollIntoViewIfNeeded();await p.screenshot({path:'test-results/dex-catch-legend-390.png'});}

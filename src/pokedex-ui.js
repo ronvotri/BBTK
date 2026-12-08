@@ -13,7 +13,7 @@ function dexCatchInfo(key){
  if(plan.blocked){
   const fossil=globalThis.BBTKFossils?.source(key);
   if(fossil){const item=world.data.itemCatalog[fossil.id]?.name||'hóa thạch tương ứng',base=world.catalog[fossil.key]?.name||fossil.key;
-   return {status:'blocked',text:'Không thể bắt bằng Ball. '+(fossil.key===key?'Mang '+item+' đến Eltie trên lầu phòng lab Oak để phục nguyên.':'Phục nguyên '+base+' tại Eltie rồi tiến hóa ở cấp 40.')};
+   return {status:'blocked',text:'Pokémon hóa thạch không thể bắt bằng Ball. '+(fossil.key===key?'Mang '+item+' đến Eltie trên lầu phòng lab Oak để phục nguyên.':'Phục nguyên '+base+' tại Eltie rồi tiến hóa ở cấp 40.')};
   }
   return {status:'blocked',text:plan.blocked};
  }
