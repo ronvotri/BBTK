@@ -147,3 +147,16 @@ Mở shortcut `E:/BBTK-Edition-Sync/BBTK Editor - Mo ban sao.lnk`.
 Shortcut dùng profile riêng và chỉ mở `Verified-GUI-World/poke.otbm`, không mở map gốc.
 Gói nguồn tương ứng nằm trong thư mục release của artifact. Đây vẫn là bản thử
 editor/Analyze; không phải công cụ Sync/Build hoàn chỉnh.
+
+
+## Bản chơi thử cố định và quay lại bản trước
+
+Bản editor mới đang kiểm chứng trên Windows; không thay bản editor cũ.
+
+1. Trong BBTK Map Sync, nhập đường dẫn **thư mục mới** vào Managed LOCAL test folder, ngoài source/repository/map làm việc/bản gốc. Bấm Initialize test folder một lần. Không chọn thư mục game đã có.
+2. Save Map rồi Build Test. Khi toàn bộ kiểm tra PASS, bấm Use verified build. Hash map hiện tại được kiểm lại để chặn build cũ so với lần Save mới.
+3. Open test game mở cùng đường dẫn game/index.html qua các lần cập nhật. Mở lại trang khi sẵn sàng; không tự reload lúc đang chơi. Save1/origin trong thư mục thử giữ nguyên.
+4. Previous test build quay lại bản trước. Nếu bị tắt giữa lúc đổi bản, dùng Recover interrupted update trước khi mở game.
+5. Bật cả Build after Save và After verified Build Test… nếu muốn Save tự kiểm tra rồi cập nhật **bản thử local**. Hai tùy chọn mặc định tắt. Không bước nào tự publish web.
+
+Nếu có file tự sửa/thêm trong runtime, công cụ dừng và giữ nguyên. Xuất save ra ngoài thư mục runtime. Không xóa lock khi worker còn chạy; Recover chỉ thu hồi lock của tiến trình đã chết.

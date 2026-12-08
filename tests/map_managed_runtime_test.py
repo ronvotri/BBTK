@@ -183,6 +183,18 @@ class ManagedRuntimeTests(unittest.TestCase):
                 runtime.activate_build(self.a, self.live, path)
         self.assertFalse((self.live / 'game').exists())
 
+    def test_recovery_guard_excludes_second_recovery(self):
+        with runtime._recovery_guard(self.live):
+            with self.assertRaises(OSError):
+                runtime.recover_runtime(self.live)
+        runtime.recover_runtime(self.live)
+
+    def test_recovery_guard_releases_after_process_death(self):
+        import subprocess
+        program = "import sys,os;from pathlib import Path;sys.path.insert(0,sys.argv[1]);from map_sync.managed_runtime import _recovery_guard;guard=_recovery_guard(Path(sys.argv[2]));guard.__enter__();os._exit(0)"
+        subprocess.run([sys.executable, '-c', program, str(Path(__file__).resolve().parents[1] / 'tools'), str(self.live)], check=True)
+        runtime.recover_runtime(self.live)
+
 
 if __name__ == '__main__':
     unittest.main()

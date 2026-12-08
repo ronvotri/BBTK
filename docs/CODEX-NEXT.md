@@ -1,3 +1,12 @@
+## 2026-12-08 — Managed local test runtime (verification in progress)
+
+- CLI init-runtime / activate-build / rollback-runtime / recover-runtime / inspect-runtime added. NEW dedicated root only; existing folders and overlaps with original source/repository/explicit protected paths rejected. Stable game/index.html, retained verified versions, exclusive lock, journal recovery before/after swap. No forced reload or online deployment.
+- Active modified/extra files, linked paths, corrupt archives and failed builds stop activation without deletion. Duplicate versions are reused. Explicit recovery reclaims only locks whose worker PID is proven dead.
+- New build receipts bind exact OTBM/referenced sidecar hashes; editor activation passes the live map, checked before staging and before swap. Historical receipts without mapFiles must rebuild for automatic activation.
+-64 local Python tests and npm test PASS. Real production browser Build-02→Build-08→Build-02 at one file URL PASS: new tile1000,1161,6 safely relocates to1001,1161,6 after rollback, HP77/team/PC/quest/economy preserved, exploration monotonic, bounded normal startup clock advance, zero page errors. Disposable save only; no physical-device/native-GPU claim.
+- Editor initialize/activate/rollback/recover/open controls and independent default-OFF auto-activation checkbox implemented. Windows native CI pending. Fresh full Build-09-Managed still running; do not claim those checks passed yet.
+- Overall completion still requires broader terrain/item/NPC/quest import policies, spawn definition changes/native scheduler parity and remaining bulk tools/route coverage. Existing unsupported changes stay BLOCKED. Original map/editor/game untouched. No merge, tag, game version change or web deploy.
+
 ## Verified continuation — 2026-12-08
 
 Game81b7ba6:49 Python safety Windows/Ubuntu and full84-browser CI PASS. Editor88069f4:15 native/QML suites PASS. Combined Build-08 full pipeline, restore24 hashes, extra real walking/Pidgey/99-NPC check PASS. Shared caches verified via two offline npm installs, two no-download browser installs and actual game launch. New separate launcher Mo-BBTK-Editor-Moi.cmd/profile/recovery prepared; originals unchanged. See first HANDOFF section for exact CI/artifacts. Prior pending entries below are historical.

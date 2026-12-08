@@ -224,10 +224,35 @@ def _process_alive(pid):
         return True
 
 
+@contextmanager
+def _recovery_guard(root):
+    # OS-owned advisory lock releases automatically if recovery itself crashes.
+    # Keep its file: unlinking a locked inode would permit a second lock owner.
+    with (root / '.recovery.lock').open('a+b') as stream:
+        if stream.tell() == 0:
+            stream.write(b'0')
+            stream.flush()
+        stream.seek(0)
+        if os.name == 'nt':
+            import msvcrt
+            msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(stream.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        try:
+            yield
+        finally:
+            stream.seek(0)
+            if os.name == 'nt':
+                msvcrt.locking(stream.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                fcntl.flock(stream.fileno(), fcntl.LOCK_UN)
+
+
 def recover_runtime(runtime_root):
     root, config, state = _load(runtime_root)
     # Serialize stale-lock recovery itself. Normal writers never remove locks.
-    with _lock(root, '.recovery.lock'):
+    with _recovery_guard(root):
         lock = root / '.sync.lock'
         if lock.exists():
             old = lock.read_bytes()

@@ -16,7 +16,7 @@ This is an implementation checklist, not a release certificate. Original source,
 | General terrain/item/NPC/quest changes | NOT complete. Need additional explicit policies, overlay reconciliation and route checks. Existing unsupported edits remain BLOCKED. |
 | Add/delete monsters, change levels/timers/radii | Editor can make supported edits; importing them into gameplay is NOT yet certified. Current placement policy intentionally rejects these changes. |
 | Runtime use of XML radius/respawn | Metadata exported and validated, but native scheduler parity is NOT implemented. No original engine C++ spawn implementation was found locally; do not substitute editor source or invent native behavior. |
-| Active runtime Sync and rollback | Verified build recovery into a NEW folder exists. Atomic activation/rollback of the current runtime is NOT complete. No existing game/save/origin is replaced. |
+| Managed local test activation/rollback | Implemented NEW-root ownership, verified staging/version reuse, exclusive lock, journal recovery and archive checks.64 Python tests and real same-URL A→B→A browser/save1 check PASS. Editor and fresh full build under verification; no existing game adopted or online deployment. |
 | Complete bulk hunting tools | Existing preview/confirm operations are tested. Region population/density tools and all requested workflows still require completion. |
 
 ## Testing boundaries
