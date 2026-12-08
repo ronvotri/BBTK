@@ -31,7 +31,7 @@ jobs:
           set -euo pipefail
           git merge-base --is-ancestor "$BBTK_QA_COMMIT" HEAD
           git diff --name-only "$BBTK_QA_COMMIT" HEAD | sort > /tmp/actual-diff.txt
-          printf '%s\n' '.github/workflows/build16-packages.yml' 'native/android/app/src/androidTest/java/com/ronvotri/bbtk/TouchOrientationSmokeTest.java' 'native/android/app/src/androidTest/java/com/ronvotri/bbtk/UpgradeSmokeTest.java' 'tests/fixtures/native-build15-released.json' 'tests/native-fast-windows.cjs' 'tools/fetch-build15-android.cjs' 'tools/stage-build16-publication.cjs' 'tools/verify-build16-native-payload.cjs' | sort > /tmp/allowed-diff.txt
+          printf '%s\n' '.github/workflows/build16-packages.yml' 'native/android/app/src/androidTest/java/com/ronvotri/bbtk/TouchOrientationSmokeTest.java' 'native/android/app/src/androidTest/java/com/ronvotri/bbtk/UpgradeSmokeTest.java' 'tests/fixtures/native-build15-released.json' 'tests/native-fast-windows.cjs' 'tests/native-publisher.test.cjs' 'tools/fetch-build15-android.cjs' 'tools/stage-build16-publication.cjs' 'tools/verify-build16-native-payload.cjs' | sort > /tmp/allowed-diff.txt
           diff -u /tmp/allowed-diff.txt /tmp/actual-diff.txt
       - name: Require exact successful layout and gameplay QA run
         shell: bash
