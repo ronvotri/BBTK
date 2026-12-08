@@ -1,7 +1,7 @@
 name: BBTK Build 15 approved integrated release
 on:
   push:
-    branches: ['release/build15-integrated-20261208']
+    branches: ['release/build15-integrated-20261208', 'fix/build15-settings-portrait-20261208']
   workflow_dispatch:
 permissions:
   contents: read
@@ -30,6 +30,7 @@ jobs:
       - run: npm run test:native
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser
+      - run: node tests/settings-layout-browser.cjs
       - run: npm run test:lan
       - run: node tests/world-calendar-browser.cjs
       - run: node tests/calendar-ui-browser.cjs

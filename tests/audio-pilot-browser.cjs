@@ -5,7 +5,7 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
  await p.goto(pathToFileURL(path.resolve('dist/index.html')).href);await p.waitForFunction(()=>document.body.dataset.ready==='true');
  assert.equal(await p.evaluate(()=>BBTKAudioPilot.stats().assetCount),35);
  assert.equal(await p.evaluate(()=>BBTKAudioPilot.stats().context),'not-started');
- await p.evaluate(()=>openMenu('settings'));await p.locator('#audioUnlock').click();
+ await p.evaluate(()=>{openMenu('settings');$('settingsAudio').open=true;});await p.locator('#audioUnlock').click();
  await p.waitForFunction(()=>BBTKAudioPilot.stats().context==='running');
  await p.locator('#audioVolume-master').selectOption('60');assert.equal(await p.evaluate(()=>BBTKAudioPilot.preferences().master),.6);
  await p.locator('#audioSample').selectOption('cast.fire');await p.locator('#audioPlaySample').click();
@@ -20,7 +20,7 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
  const before=await p.evaluate(()=>BBTKAudioPilot.stats().played);
  const moved=await p.evaluate(()=>{paused=true;const a={...world.player};const step=[[1,0],[-1,0],[0,1],[0,-1]].find(([dx,dy])=>world.canPlayerStep(dx,dy)&&!world.manualSpecial(a.x+dx,a.y+dy,a.z));return !!step&&world.move(...step)&&world.player.z===a.z&&(world.player.x!==a.x||world.player.y!==a.y);});
  assert(moved,'real map movement fixture');await p.waitForFunction(n=>BBTKAudioPilot.stats().played>n&&BBTKAudioPilot.stats().lastEvent==='step',before);
- await p.evaluate(()=>openMenu('settings'));await p.locator('#audioToggle').click();
+ await p.evaluate(()=>{openMenu('settings');$('settingsAudio').open=true;});await p.locator('#audioToggle').click();
  await p.waitForFunction(()=>!BBTKAudioPilot.stats().enabled&&BBTKAudioPilot.stats().voices===0&&BBTKAudioPilot.stats().loops===0);
  await p.reload();await p.waitForFunction(()=>document.body.dataset.ready==='true');assert.deepEqual(await p.evaluate(()=>({enabled:BBTKAudioPilot.stats().enabled,master:BBTKAudioPilot.preferences().master,save:world.save().version})),{enabled:false,master:.6,save:1});
  assert.deepEqual(errors,[]);

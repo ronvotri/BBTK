@@ -9,7 +9,7 @@ function summonMember(index){
 function openParty(){
  closeOwnedWindows();$('partyList').replaceChildren();const columns=world.team.length>1?2:1;$('partyList').style.gridTemplateColumns=`repeat(${columns},64px)`;$('partyDialog').style.width=(columns*64+(columns-1)*10+18)+'px';
  world.team.forEach((member,i)=>{const s=world.catalog[member.key],button=document.createElement('button');button.className='partyMember';button.dataset.member=i;button.classList.toggle('activeMember',i===world.active&&world.summoned);button.title=s.name;button.setAttribute('aria-label',s.name+' · HP '+Math.ceil(member.hp)+'%');button.style.setProperty('--hp-angle',Math.max(0,member.hp)*3.6+'deg');button.innerHTML=`<img src="${portrait(s)}" alt=""><small class="partyLevel">Lv.${member.level}</small><small class="partyHp">${Math.ceil(member.hp)}%</small>`;button.onclick=()=>summonMember(i);$('partyList').append(button);});
- $('partyDialog').showModal();syncOverlayPause();
+ $('partyDialog').showModal();positionPartyDialog();syncOverlayPause();
 }
 function renderPokemonInfo(){
  $('infoEvolution').replaceChildren();
@@ -38,3 +38,13 @@ const menuBeforeParty=openMenu;openMenu=function(panel='pokemon'){closeParty();c
 const bagBeforeParty=openBag;openBag=function(){closeParty();closePokemonInfo();bagBeforeParty();};$('bagButton').onclick=openBag;
 
 $('partyDialog').addEventListener('click',e=>{if(e.target!==$('partyDialog'))return;const r=$('partyDialog').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeParty();});
+
+/* Follow the actual quick-party button, including wrapped text, safe insets
+ * and the square/letterboxed viewport. No fixed portrait-height guess. */
+function positionPartyDialog(){
+ const d=$('partyDialog');if(!d.open)return;
+ const b=$('partyButton').getBoundingClientRect(),s=$('stage').getBoundingClientRect();
+ const y=Math.max(s.top+4,b.top),x=Math.max(s.left+4,Math.min(b.right+6,s.right-d.offsetWidth-8));
+ d.style.top=y+'px';d.style.left=x+'px';d.style.maxHeight=Math.max(48,s.bottom-y-8)+'px';
+}
+window.addEventListener('resize',positionPartyDialog);

@@ -1,9 +1,10 @@
 let currentPanel='pokemon';
 function openMenu(panel='pokemon'){
- currentPanel=panel;for(const section of document.querySelectorAll('[data-panel]'))section.hidden=section.dataset.panel!==panel;
+ const resetScroll=currentPanel!==panel||!mobileMenuOpen;currentPanel=panel;for(const section of document.querySelectorAll('[data-panel]'))section.hidden=section.dataset.panel!==panel;
  for(const tab of document.querySelectorAll('[data-tab]'))tab.setAttribute('aria-pressed',String(tab.dataset.tab===panel));
  $('menuTitle').textContent={pokemon:'Pokémon đồng hành',bag:'Túi đồ',journey:'Nhiệm vụ',settings:'Cài đặt & bản lưu'}[panel];
  if(!mobileMenuOpen)toggleMobileMenu();
+ if(resetScroll)document.querySelector('[data-panel="'+panel+'"]').scrollTop=0;
  if(panel==='journey')renderJourney();
 }
 $('menuButton').onclick=()=>mobileMenuOpen?closeMobileMenu():openMenu();
