@@ -16,3 +16,17 @@ assert(!L.validTent(f,{x:10,y:10,z:7}),'no tent over player');
 f.tileAt=(x,y)=>({walk:x===10&&y===10,safe:false,solid:false});assert.equal(L.tentPlacement(f),null,'no footprint');
 f.tileAt=()=>({walk:true});f.data.world.tileAt=()=>({});assert.equal(L.tentPlacement(f),null,'roof prevents placement');
 console.log('PASS bounded source-sized tent placement, player overlap and roof rejection');
+
+let minute=1199;const pack={rooms:[{always:true,pos:[10,10,7],cells:[[10,10],[11,10]]},{always:false,pos:[12,10,7],cells:[[12,10],[13,10]]},{always:true,pos:[10,10,6],cells:[[10,10]]}]};
+const rw={data:{serviceRooms:pack},player:{x:10,y:10,z:7},story:{},gameCalendar:()=>({minute})};
+const view={x:10,y:10},dayMask=L.roomRects(rw,view,1);assert.deepEqual(dayMask.runs,[[10,10,4]]);assert(Object.isFrozen(dayMask)&&Object.isFrozen(dayMask.runs)&&Object.isFrozen(dayMask.runs[0]));
+for(let i=0;i<120;i++)assert.strictEqual(L.roomRects(rw,{...view},1),dayMask);
+minute=1200;const nightMask=L.roomRects(rw,view,1);assert.notStrictEqual(nightMask,dayMask);assert.deepEqual(nightMask.runs,[[10,10,2]]);
+assert.strictEqual(L.roomRects(rw,view,1),nightMask);
+const moving=L.roomRects(rw,{x:10.25,y:10},1);assert.notStrictEqual(moving,nightMask);assert.deepEqual(moving.runs,nightMask.runs);
+assert.notStrictEqual(L.roomRects(rw,{x:10.25,y:10},2),moving);
+assert.equal(L.roomRects(rw,{x:200,y:200},1),null);assert.equal(L.roomRects(rw,{x:200,y:200},1),null);
+rw.player.z=6;assert.deepEqual(L.roomRects(rw,view,1).runs,[[10,10,1]]);
+rw.player.z=7;rw.data.serviceRooms={rooms:[{always:true,pos:[20,20,7],cells:[[20,20]]}]};assert.deepEqual(L.roomRects(rw,view,1).runs,[[20,20,1]]);
+rw.data.serviceRooms=pack;rw.story.arena={active:true};assert.deepEqual(L.roomRects(rw,view,1).runs,[[10,10,4]]);
+console.log('PASS room mask reuse 120 same-view queries, exact 20:00 invalidation, camera/zoom/floor/new pack/instance and unlit views');

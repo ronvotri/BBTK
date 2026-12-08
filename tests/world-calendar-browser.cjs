@@ -9,8 +9,10 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
   const check=(v,n)=>{if(!v)throw Error(n);};const cfg=BBTKLighting.referenceConfig,midnight=(1440-cfg.initialMinute)*cfg.periodMs/1440;
   const untouched=JSON.stringify(world.story),initial=world.gameCalendar();check(initial.day===1&&initial.minute===867&&initial.phaseMs===0,'legacy phase');
   check(JSON.stringify(world.story)===untouched,'read only calendar');
+  check(Object.isFrozen(initial),'immutable shared calendar snapshot');
+  for(let i=0;i<120;i++)check(world.gameCalendar()===initial,'reuse same timestamp '+i);
   world.clock=midnight*2-1;check(world.gameCalendar().day===1&&world.gameCalendar().minute===1439,'before midnight');
-  world.clock=midnight*2;check(world.gameCalendar().day===2&&world.gameCalendar().minute===0,'midnight');
+  world.clock=midnight*2;check(world.gameCalendar().day===2&&world.gameCalendar().minute===0,'midnight');check(world.gameCalendar()!==initial,'clock change invalidates snapshot');
   const now=world.clock;const a=world.save(),b=world.save();check(a.version===1&&a.story.gameClockDay===2&&a.story.gameClockPhaseMs===midnight&&JSON.stringify(a)===JSON.stringify(b)&&world.clock===now,'repeated save no mutation');
   const saved=JSON.parse(JSON.stringify(a));world=new BBTKCore.World(D,saved);check(world.clock===0&&world.gameCalendar().day===2&&world.gameCalendar().minute===0,'reload restores day and relative clock');
   world.clock=cfg.realDayMs*3+20000.5;check(world.gameCalendar().day===5&&world.gameClockMs()===world.gameCalendar().phaseMs,'multi-day shared phase');

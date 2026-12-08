@@ -87,11 +87,14 @@
  }
  // Runs are compiled from bounded source-floor masks, never inferred from
  // general safe-zone flags at runtime. Cache by world data, floor, service state.
- const roomCache=new WeakMap();
+ const roomCache=new WeakMap(),roomViewCache=new WeakMap();
  function roomRects(w,view,zoom){
   const pack=w.data.serviceRooms;if(!pack?.rooms?.length||!view||!Number.isFinite(zoom))return null;
-  let state=roomCache.get(w.data);if(!state){state=new Map();roomCache.set(w.data,state);}
   const z=w.player.z,day=daytime(w.gameCalendar().minute)||instance(w),id=z+':'+Number(day);
+  // A stationary camera reuses both lit and unlit query results; cache only
+  // the last view per world, rather than accumulating positions during travel.
+  const last=roomViewCache.get(w);if(last&&last.pack===pack&&last.id===id&&last.x===view.x&&last.y===view.y&&last.zoom===zoom)return last.value;
+  let state=roomCache.get(pack);if(!state){state=new Map();roomCache.set(pack,state);}
   let rows=state.get(id);
   if(!rows){
    const byY=new Map();for(const room of pack.rooms){if(room.pos[2]!==z||!room.always&&!day)continue;
@@ -102,7 +105,8 @@
   // Avoid room-mask work when no room intersects the visible area. Clip the
   // list using the exact frame width/height at the call site, not map decodes.
   const radius=64,near=rows.filter(([x,y,n])=>y>=view.y-radius&&y<=view.y+radius&&x+n>=view.x-radius&&x<=view.x+radius);
-  return near.length?{key:[id,view.x,view.y,zoom].join(':'),runs:near}:null;
+  const value=near.length?Object.freeze({key:[id,view.x,view.y,zoom].join(':'),runs:Object.freeze(near.map(row=>Object.freeze(row.slice()))) }):null;
+  roomViewCache.set(w,{pack,id,x:view.x,y:view.y,zoom,value});return value;
  }
  if(root.BBTKCore){const W=root.BBTKCore.World;
   W.prototype.npcAvailable=function(n){return available(this,n);};

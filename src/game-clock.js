@@ -4,7 +4,7 @@
  */
 (function(root){
  'use strict';
- const offsets=new WeakMap(),MAX_DAY=1000000000;
+ const offsets=new WeakMap(),calendarCache=new WeakMap(),MAX_DAY=1000000000;
  function floorLabel(z){return Number.isInteger(z)&&z>=0&&z<=15?z===7?'Mặt đất':z>7?'Hầm '+(z-7):'Lầu '+(7-z):'Tầng không xác định';}
  function formatMinute(n){const m=((Math.floor(n)%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');}
  function normalize(story,config){
@@ -30,7 +30,15 @@
   // Keep this scalar hot path for the canvas compositor. Day is derived
   // lazily; reading either clock does not write to story or consume RNG.
   W.prototype.gameClockMs=function(){const c=config();return (anchor(this).phase+elapsedMs(elapsed(this),c.periodMs))%c.periodMs;};
-  W.prototype.gameCalendar=function(){return calendarAt(anchor(this),elapsed(this),config());};
+  // Many NPCs, markers, HUD and ambience queries use exactly the same
+  // simulation timestamp. Share one immutable result; a camp rest replaces
+  // the anchor even if combat clock is unchanged.
+  W.prototype.gameCalendar=function(){
+   const base=anchor(this),c=config(),t=this.clock,last=calendarCache.get(this);
+   if(last&&last.base===base&&last.clock===t&&last.config===c)return last.value;
+   const value=Object.freeze(calendarAt(base,phaseElapsed(Math.max(0,t-base.clockAt),c),c));
+   calendarCache.set(this,{base,clock:t,config:c,value});return value;
+  };
   // Rest advances only the world calendar anchor, not world.clock, timers, HP or RNG.
   W.prototype.restAtCamp=function(option){
    const api=root.BBTKLivingWorld;if(!api||api.campReason(this))return false;

@@ -1,0 +1,20 @@
+# BBTK checkpoint — 2026-12-08
+
+Owner asked to keep GitHub updated and continue. This checkpoint is a precise handoff, not a release.
+
+## Tested bases and current branches
+- Public native Build12: frozen af486a608a74c61c84e1257322554ac767d98bde, version0.1.35, build12 signed feed. No changes to feed, main, release assets or public web from this work.
+- Build13 private native: test/build13-native-20261208, run47976544216 PASS actual released Build12 APK/Fast upgrade with save preservation. Not published.
+- Build14 integrated audio: test/build14-audio-combat-20261208, e5e24311fe9552d47981955c86ee3112985398cc, run47976656195 PASS; 35 CC0 clips, 1,244,210 audio bytes, no BGM. Listening and real handheld performance not approved.
+- PR49 shared calendar, PR50 four 30-day seasons + dedicated calendar icon: run47979945442 /47983798429 PASS. Direct Minus/View still map; default ZL+X/LT+Y opens calendar; weekday continuous, 120 days/year, no events activated.
+- PR51 map audit/overview: 1,153,893 tiles / 16 floors /1,990 chunks /2,039 transition links, raw flags checked. CI47984912458 PASS. Five original NPC placements lack a raw walkable cardinal approach; review candidates only. No map edits.
+- PR52 ordinary NPCs08:00–20:00, Mark and healing services24/24 (including Delia/Melanie); active-instance safeguards, retained NPC/source positions, 44 possibly overlapping room masks. Head46227b4ab4a5c6a18c6b1c5651180073081aa470; run47986977808 PASS. Actual Mark light-buffer indoor225 vs outside148 at 50% darkness; real campsite controller skip preserved HP77/combat clock0 and opened NPCs day2 08:00.
+- PR53 head 46ea5b282cf95abf85bc30bb9ac2abc2cc05c986: run47988336029 source-art job PASS; npm test, native unit, focused hours/real-site/camp/calendar/lighting/practice/map/audio browser steps PASS. At checkpoint, full npm run test:browser still in progress and LAN pending. Do not claim whole integrated run success until checked. Original tent XML server7617/client265 64x64 RGBA PNG4,370B, pixelSHA b3d9b4578422c63b566b5b30f4d58c5d8ec6b85c0a60a8dd1dfe3c47838535be. Tent is transient 2x2 visual while rest dialog open, no collision/save changes, removed on close. Owner-approved 120 active-minute day: original canonical phase retained, combat clock unaffected. Source audit47986977750 found35 named mapped camping items, no original Lua camping mechanic. Campfire art exists but no active campfire feature.
+- Follow-up branch fix/living-world-render-reuse-20261208 based exactly on PR53. Optimize repeated shared calendar reads by anchor/clock/config, immutable snapshot, and last room-mask view by world/pack/floor/service state/camera/zoom. WeakMaps, no unbounded path cache; exact pixels and time behavior unchanged. Actual performance gain on handheld not measured. QA tests 120 repeated reads, invalidation on movement/zoom/floor/opening/closing, camp rest at unchanged action clock and source map. No release or new gameplay systems.
+
+## Remaining gates
+1. Check full regression of PR53 and targeted follow-up; fix actual defects, don't hide them with weaker tests. Recheck source quest routes and shops after hours, physical Android/controller UI and lamp brightness.
+2. Preserve source passive372/377; four self-KO Selfdestruction slots need owner policy, one Frost Breath lacks positive registration; do not invent source rates. Shiny151/151 with provenance. Actual skill FX and wild AI handheld behavior still need physical test, notably Thunder Wave.
+3. Map-editor backlog (Cinnabar, other Gyms/League, clan placement, UID1000) requires owner map/source; don't invent coordinates.
+4. Weather and spawn schedules are later work; no seasons/events, no new map or campfire feature now. Prioritize stable existing gameplay. 
+5. After exact candidate CI passes and owner explicitly approves release, build Web/Windows Fast/Android from one commit, test actual currently published Build12 upgrade and signed feed identity. No main merge, update feed, native publication or deploy in this branch.
