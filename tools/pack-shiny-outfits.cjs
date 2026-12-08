@@ -101,11 +101,11 @@ function chooseLook(valid,content,species){
  const known=valid.filter(row=>content.outfits?.[row.id]&&row.evidence.some(e=>e.startsWith('lib/poke name.lua:')));
  return known.length===1?{row:known[0],method:'unique-existing-named-look'}:null;
 }
-function pack(root,species,content,options={}){
+function originalOutfitArt(root){
  const dir=path.join(root,'assets/original-library'),manifest=JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'),'utf8'));
  const enc=fs.readFileSync(path.join(dir,manifest.things.file));assert.equal(sha(enc),manifest.things.sha256,'DAT archive');
  const raw=zlib.gunzipSync(Buffer.from(enc.toString('ascii'),'base64'));assert.equal(sha(raw),manifest.things.decodedSha256);
- const things=JSON.parse(raw).categories[1],hits=collect(content,species),atlasCache=new Map();
+ const things=JSON.parse(raw).categories[1],atlasCache=new Map();
  function atlas(id){
   const meta=manifest.atlases.find(a=>id>=a.first&&id<=a.last);assert(meta,'Unknown SPR slot '+id);
   if(atlasCache.has(meta.first)){const x=atlasCache.get(meta.first);atlasCache.delete(meta.first);atlasCache.set(meta.first,x);return x;}
@@ -126,6 +126,25 @@ function pack(root,species,content,options={}){
   const png=encodeRGBA(width,height,pixels);
   return {w,h,n,src:'data:image/png;base64,'+png.toString('base64'),pixelSha256:sha(pixels)};
  }
+ return {manifest,things,render};
+}
+// This is a literal spell pose, not a Shiny or ordinary species identity.
+function installSourcePoses(root,content,art=originalOutfitArt(root)){
+ const {manifest,things,render}=art,rows=[];
+ for(const look of [1019]){
+  const t=things[look];assert(t&&[t.w,t.h,t.frames,t.px,t.py,t.pz,t.layers].every(n=>Number.isInteger(n)&&n>0)&&t.w*t.h*t.frames*4096<=4194304&&t.sprites?.some(Boolean),'Missing archived source pose '+look);
+  const pose=render(look,t);assert(pose,'Transparent archived source pose '+look);
+  const {pixelSha256,...sheet}=pose;
+  const old=content.outfits[look];
+  if(old){const d=decodeRGBA(Buffer.from(old.src.split(',')[1],'base64'));assert(d.width===sheet.w*sheet.n&&d.height===sheet.h*4&&sha(d.pixels)===pixelSha256,'Existing pose art mismatch '+look);}
+  content.outfits[look]=sheet;
+  rows.push({look,source:'spells/scripts/Passive/substitute.lua',datSha256:manifest.things.sha256,frames:sheet.n,width:sheet.w,height:sheet.h,pixelSha256});
+ }
+ return rows;
+}
+function pack(root,species,content,options={}){
+ const art=originalOutfitArt(root),{manifest,things,render}=art,hits=collect(content,species);
+ const sourcePoses=options.sourcePoses?installSourcePoses(root,content,art):[];
  const report={schema:1,scope:'Exact Shiny name/XML look evidence and original DAT/SPR pixels. No inferred ID adjacency.',covered:[],missing:[],conflicts:[],sourceDat:manifest.things.sha256,byBase:{}};
  for(const s of species){
   const candidates=[...(hits.get(s.key)?.values()||[])],baseLook=Number(content.monsterDefinitions?.[s.key]?.look?.type||String(s.outfit?.[0]||'').match(/^1:(\d+):/)?.[1]),baseThing=things[baseLook];
@@ -149,6 +168,7 @@ function pack(root,species,content,options={}){
   report.covered.push(row);report.byBase[s.key]=chosen.id;
  }
  report.complete=report.missing.length===0;
+ if(options.sourcePoses)report.sourcePoses=sourcePoses;
  content.shinyLookEvidence={schema:1,byBase:report.byBase};
  // The owner accepted visually reviewed alternate palettes as this project's
  // Shiny variants. Keep them distinct from original exact named identities.
@@ -225,4 +245,4 @@ function auditSourceReferences(files,species,content,report){
  return {schema:1,scope:'Unresolved Shiny literal source references; not combat identity or pixel verification. Never used by runtime.',scannedLua,unresolved:rows.length,withReferences:rows.filter(r=>r.referenceCount).length,withLiteralLookLeads:rows.filter(r=>r.literalLookIds.length).length,withoutReferences:rows.filter(r=>!r.referenceCount).length,rows};
 }
 
-module.exports={pack,collect,chooseLook,decodeRGBA,encodeRGBA,auditUnresolvedSources,auditSourceReferences};
+module.exports={pack,installSourcePoses,collect,chooseLook,decodeRGBA,encodeRGBA,auditUnresolvedSources,auditSourceReferences};

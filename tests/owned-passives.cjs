@@ -7,6 +7,9 @@ const root=path.resolve(__dirname,'..'),content=JSON.parse(z.gunzipSync(Buffer.f
 const packed=require('../tools/pack-owned-passives.cjs').pack(root,content,scope.D.species),rule=packed.rules.snorlax.sleeptalk;
 const tiles={};for(let x=0;x<24;x++)for(let y=0;y<24;y++)tiles[key(x,y,7)]={walk:true,art:['0:106:0:0']};
 const D={tiles,species:JSON.parse(JSON.stringify(scope.D.species)),start:[10,10,7],spawns:[],npcs:[],images:{},itemCatalog:require('../assets/items.json'),services:JSON.parse(JSON.stringify(require('../assets/services.json'))),world:{pack:{loot:{},transitions:{},gymTeams:{}},around:async()=>{}},sourceOwnedPassives:{schema:1,rules:packed.rules}};
+const poseRows=require('../tools/pack-shiny-outfits.cjs').installSourcePoses(root,content);
+assert.equal(poseRows.length,1);assert.equal(poseRows[0].look,1019);assert(/^[a-f0-9]{64}$/.test(poseRows[0].pixelSha256));assert(content.outfits[1019]?.src.startsWith('data:image/png;base64,'));
+console.log('OWNED_PASSIVE_SOURCE_POSES '+JSON.stringify(poseRows));
 BBTKContent.install(D,content);
 const w=new World(D,{team:[{key:'snorlax',level:100,hp:100}],player:{x:10,y:10,z:7}});
 const a=w.spawnLocal('rattata',100,{x:12,y:10,z:7});a.hp=a.maxHp=1000;Object.assign(w.pet,{x:11,y:10,z:7});w.target=a;

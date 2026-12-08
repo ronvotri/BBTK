@@ -10,6 +10,24 @@ const {chromium}=require('./gameplay-browser.cjs'),path=require('path'),assert=r
   // Source sacrifice costs bypass defensive size modifiers, retaining exceptional one-third cost.
   for(const factor of [.85,1,1.15]){setup('pikachu');const actor=world.wild[0];actor.sizeScale=factor;actor.hp=actor.maxHp=1000;const wins=world.wins;const move={move:'Selfdestruction',originalRule:D.content.moves.selfdestruction};if(!world.performSourceSpecial(move,actor,world.pet)||actor.alive||actor.hp!==0||world.wins!==wins+1)throw Error('Sized wild sacrifice failed '+factor);world.damageHealthCost(actor,1000);if(world.wins!==wins+1||world._healthCostActor!==undefined)throw Error('Repeated sacrifice or leaked health-cost context');}
   const respawn=setup('pikachu');world.sourceStatuses({move:'Fire Fang',originalRule:D.content.moves['fire fang']},respawn);world.damage(respawn,99999,'normal');respawn.respawn=world.clock+1;respawn.faintUntil=world.clock+1;world.tick(1);if(!respawn.alive||Object.keys(respawn.statuses||{}).length||respawn.statusImmuneUntil!==0)throw Error('Respawn retained source status');
+  // Real owned Substitute passive, with its literal archived DAT pose rather
+  // than any ordinary Pokemon sprite. Exercise packed browser art and expiry.
+  {
+   const owner=D.species.find(s=>D.sourceOwnedPassives.rules[s.key]?.substitute&&BBTKCombat.profile(s).passive.some(m=>BBTKCombat.norm(m.move)==='substitute'));
+   if(!owner)throw Error('Missing real Substitute passive species');
+   setup(owner.key);const move=world.combatProfile().passive.find(m=>BBTKCombat.norm(m.move)==='substitute'),rule=world.ownedSourcePassiveRule(world.form(),move);
+   for(const m of world.combatProfile().passive)if(m.index!==move.index)world.combatBank()[m.index]=1000000;
+   world.clock=1000;world.random=()=>0;
+   if(world.tickOwnedSourcePassives())throw Error('Substitute first poll');world.clock+=rule.interval;
+   if(!world.tickOwnedSourcePassives()||world.sourceVisualOutfit(world.pet)!==1019||!world.statusBlocked(world.pet,'move'))throw Error('Missing real Substitute pose or lock');
+   const art=D.content.outfits[1019],im=nativeImage('outfits',1019);await im.decode();
+   if(im.naturalWidth!==art.w*art.n||im.naturalHeight!==art.h*4||!drawNativeCreature(1019,100,100,world.pet,false))throw Error('Substitute source pose did not render');
+   const start=world.clock;world.clock=start+4899;if(world.sourceVisualOutfit(world.pet)!==1019)throw Error('Substitute early expiry');
+   world.clock=start+4900;if(world.sourceVisualOutfit(world.pet)===1019||!world.statusBlocked(world.pet,'move'))throw Error('Substitute pose/lock duration');
+   world.clock=start+5000;if(world.statusBlocked(world.pet)||world.statusBlocked(world.pet,'move')||world.sourceBuffValue('protect'))throw Error('Substitute lock leaked');
+   if(JSON.stringify(world.save()).includes('substituteLock'))throw Error('Transient Substitute leaked into save');
+   console.log('PASS packed Substitute original DAT pose1019, actual passive, native draw, 4900ms pose and 5000ms lock');
+  }
   const target=setup('hitmonchan'),hands={move:'Elemental Hands',originalRule:D.content.moves['elemental hands']};world.performSourceSpecial(hands,world.pet,target);if(world.sourceVisualOutfit(world.pet)!==775)throw Error('Hands native pose');const outfit=D.nativeWorld.outfits[775];await worldNativeSheet('outfits','775',outfit,0).decode();
   const walls={move:'Mimic Wall',originalRule:D.content.moves['mimic wall']};world.performSourceSpecial(walls,world.pet,target);if(!world._sourceWalls?.length)throw Error('No wall in actual scene');for(const wall of world._sourceWalls){if(world.canWalk(wall.x,wall.y,wall.z))throw Error('Wall not blocking');const entry=D.nativeWorld.items[wall.cid];await worldNativeSheet('items',String(wall.cid),entry,0).decode();}
   world.performSourceSpecial({move:'Shredder Team',originalRule:D.content.moves['shredder team']},world.pet,target);if(!world._sourceClones?.clones.length)throw Error('No source clones');for(const clone of world._sourceClones.clones){if(!clone.sourceLook)throw Error('Clone lacks original look');const entry=D.nativeWorld.outfits[clone.sourceLook];if(entry)await worldNativeSheet('outfits',String(clone.sourceLook),entry,0).decode();}
