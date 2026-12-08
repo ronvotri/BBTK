@@ -25,8 +25,9 @@
  const screen=card('settingsScreen','Màn hình',get('fullscreenButton'),get('fullscreenStatus'));
  const light=card('settingsLight','Ánh sáng',get('lightPreviewToggle'),lightField,get('lightClockStatus'),fold('settingsLightInfo','Giải thích ánh sáng',get('lightPreviewHint')));
  const saveTools=get('mobileSaveTools');saveTools.classList.add('settingsActions');
- const saveCard=card('settingsSave','Bản lưu',saveTools,get('saveButton'),get('loadButton'),get('characterButton'));
- get('saveButton').hidden=true;get('loadButton').hidden=true;
+ // Capture and hide legacy controls before moving into a detached card.
+ const legacySave=get('saveButton'),legacyLoad=get('loadButton');legacySave.hidden=true;legacyLoad.hidden=true;
+ const saveCard=card('settingsSave','Bản lưu',saveTools,legacySave,legacyLoad,get('characterButton'));
  const advanced=card('settingsAdvanced','Nâng cao',get('shaderPreviewDetails'),get('gameplayPerformance'),fold('settingsHelp','Hướng dẫn phím',root.querySelector('.help'),get('helpButton')));
  // Only obsolete headings and the now-empty gamepad container are removed.
  for(const old of root.querySelectorAll(':scope > h3'))old.remove();

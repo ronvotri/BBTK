@@ -29,8 +29,8 @@ jobs:
       - run: npm test
       - run: npm run test:native
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:browser
       - run: node tests/settings-layout-browser.cjs
+      - run: npm run test:browser
       - run: npm run test:lan
       - run: node tests/world-calendar-browser.cjs
       - run: node tests/calendar-ui-browser.cjs

@@ -4,7 +4,7 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
  for(const platform of ['web','android','windows']){
  const p=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:2}),errors=[];p.on('pageerror',e=>errors.push(e.message));
  if(platform!=='web')await p.addInitScript(platform=>{window.BBTK_NATIVE_CONTAINER=platform;const state={build:12,latestBuild:12,phase:'current',enabled:true,auto:true,ready:false};window.BBTKNativeHost={updateStatus:()=>JSON.stringify(state),update(){},isFullscreen:()=>true};window.BBTKNativeDesktop={status:async()=>state,check:async()=>state};},platform);
- await p.goto(pathToFileURL(path.resolve('dist/index.html')).href);await p.waitForFunction(()=>document.body.dataset.ready==='true');
+ await p.goto(pathToFileURL(path.resolve('dist/index.html')).href);await p.waitForFunction(()=>document.body.dataset.ready==='true').catch(async e=>{console.error('Settings startup diagnostic',platform,errors,await p.locator('#loading').textContent().catch(()=>''));throw e;});
  for(const [width,height]of [[320,740],[390,844],[430,932],[360,360],[640,640],[844,390],[1280,720]]){
  await p.setViewportSize({width,height});await p.waitForTimeout(80);
  const r=await p.evaluate(()=>{closeOwnedWindows();const rect=el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom};};const hero=$('allyHUD'),button=$('partyButton'),status=$('allyStatus');
