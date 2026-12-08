@@ -31,7 +31,7 @@ body.touch-portrait-v2 #hudShortcuts{
  grid-column:2;grid-row:2;display:flex;flex-direction:column;align-items:center;gap:6px;
  justify-self:center;pointer-events:none;
 }
-body.touch-portrait-v2 #hudShortcuts button{
+body.touch-layout.touch-portrait-v2 #hudShortcuts button{
  width:var(--portrait-shortcut);height:var(--portrait-shortcut);min-width:var(--portrait-shortcut);min-height:var(--portrait-shortcut);
  padding:7px;border:1px solid #b5cfda66;border-radius:50%;pointer-events:auto;
 }
@@ -42,12 +42,13 @@ body.touch-portrait-v2 #mapHub #menuButton{
  width:var(--portrait-shortcut);height:var(--portrait-shortcut);min-width:var(--portrait-shortcut);min-height:var(--portrait-shortcut);font-size:21px;
 }
 body.touch-portrait-v2 #targetHUD{right:auto;left:10px;top:calc(126px + var(--safe-touch-top));width:min(164px,calc(var(--ui-width) - 100px))}
-body.touch-portrait-v2 #dock{
+body.touch-layout.touch-portrait-v2:not(.square-ui) #dock{
  --portrait-dock-width:calc(6*var(--slot-size) + 5*var(--slot-gap));
  position:absolute;left:auto;right:var(--portrait-edge);bottom:max(14px,var(--safe-touch-bottom));transform:none;
  width:var(--portrait-dock-width);max-width:calc(var(--ui-width) - 20px);display:flex;flex-direction:column;align-items:flex-end;
- gap:var(--slot-gap);padding:0 0 calc(var(--portrait-joy) + 7px);
+ gap:var(--slot-gap);padding:0 0 calc(var(--portrait-joy) + 7px);pointer-events:none;
 }
+body.touch-portrait-v2 #dock button,body.touch-portrait-v2 #contextActions,body.touch-portrait-v2 #travelControls,body.touch-portrait-v2 #padShortcutDock{pointer-events:auto}
 body.touch-portrait-v2 #contextActions{width:100%;max-width:100%;margin:0;gap:5px;justify-content:flex-end}
 body.touch-portrait-v2 #contextActions button{min-height:44px;font-size:12px;max-width:100%;padding:5px 10px}
 body.touch-portrait-v2 #itemRow,body.touch-portrait-v2 #skillRow{position:static;width:100%;margin:0;padding:0;gap:0}
@@ -64,15 +65,15 @@ body.touch-portrait-v2 #movePad{
  width:var(--portrait-joy);height:var(--portrait-joy);left:max(10px,var(--safe-touch-left));bottom:max(14px,var(--safe-touch-bottom));
 }
 body.touch-portrait-v2 #moveKnob,body.touch-landscape-v2 #moveKnob{width:40%;height:40%;left:30%;top:30%}
-body.touch-portrait-v2[data-travel-mode]:not([data-travel-mode=""]) #dock,
-body.touch-portrait-v2[data-gamepad-layer=shortcuts] #dock{padding-bottom:0}
+body.touch-layout.touch-portrait-v2:not(.square-ui)[data-travel-mode]:not([data-travel-mode=""]) #dock,
+body.touch-layout.touch-portrait-v2:not(.square-ui)[data-gamepad-layer=shortcuts] #dock{padding-bottom:0}
 body.touch-portrait-v2 #travelControls button{width:64px;min-height:52px;height:52px}
 body.touch-landscape-v2{
  --slot-gap:clamp(5px,calc(var(--ui-height)*.018),8px);
  --slot-size:clamp(30px,min(53px,calc(var(--ui-height)*.15),calc((var(--ui-width) - max(12px,var(--safe-touch-left)) - max(12px,var(--safe-touch-right)) - 132px - 6*var(--slot-gap))/7)),53px);
 }
 body.touch-landscape-v2 .top{padding-top:max(8px,var(--safe-touch-top));padding-left:max(10px,var(--safe-touch-left));padding-right:max(10px,var(--safe-touch-right))}
-body.touch-landscape-v2 #dock{right:max(12px,var(--safe-touch-right));bottom:max(12px,var(--safe-touch-bottom));max-width:calc(var(--ui-width) - max(12px,var(--safe-touch-left)) - max(12px,var(--safe-touch-right)))}
+body.touch-layout.touch-landscape-v2 #dock{right:max(12px,var(--safe-touch-right));bottom:max(12px,var(--safe-touch-bottom));max-width:calc(var(--ui-width) - max(12px,var(--safe-touch-left)) - max(12px,var(--safe-touch-right)))}
 body.touch-landscape-v2 #skills .skill,body.touch-landscape-v2 #quickItems .quickItem,
 body.touch-landscape-v2 #skillRow #otherButton,body.touch-landscape-v2 #itemRow #autoAttackButton{
  width:var(--slot-size);min-width:var(--slot-size);height:var(--slot-size);min-height:var(--slot-size);flex:0 0 var(--slot-size);
@@ -88,3 +89,9 @@ body.touch-landscape-v2 #movePad{width:clamp(88px,calc(var(--ui-height)*.29),116
 body.touch-landscape-v2 #movePad.stick-active{opacity:1}
 body.touch-landscape-v2 #movePad.stick-floating{pointer-events:none}
 body.touch-landscape-v2 #travelControls button{width:86px;height:70px;min-height:70px}
+
+/* Preserve the square controls' approved geometry at zero insets, but keep a
+ * real cutout from masking the UI when the native canvas extends behind it. */
+body.square-ui .top{padding-top:max(8px,var(--safe-touch-top));padding-right:max(8px,var(--safe-touch-right));padding-left:max(8px,var(--safe-touch-left))}
+body.square-ui.touch-layout #movePad{left:max(12px,var(--safe-touch-left));bottom:max(16px,var(--safe-touch-bottom))}
+body.square-ui.touch-layout #dock{right:max(12px,var(--safe-touch-right));bottom:max(12px,var(--safe-touch-bottom))}
