@@ -16,6 +16,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Restore checksummed original catalog fixture
+        run: |
+          node <<'JS'
+          const fs=require('node:fs'),zlib=require('node:zlib'),crypto=require('node:crypto'),assert=require('node:assert/strict');
+          const m=JSON.parse(fs.readFileSync('assets/data-parts.json','utf8'));
+          const bytes=zlib.gunzipSync(Buffer.from(m.parts.map(p=>fs.readFileSync('assets/data-parts/'+p,'utf8').replace(/\r\n/g,'\n')).join(''),'base64'));
+          assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),m.sha256);
+          fs.writeFileSync('assets/data.js',bytes);
+          JS
       - run: node tests/source-wild-ai.cjs && node tests/wild-ai.cjs
   verify:
     runs-on: ubuntu-latest
