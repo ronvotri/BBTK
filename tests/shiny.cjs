@@ -106,14 +106,14 @@ console.log('PASS Shiny boundary, shared power, native-look audit, HP reset, cap
 const research=JSON.parse(fs.readFileSync('test-results/shiny-unresolved-source-evidence.json','utf8'));assert.equal(research.unresolved,evidence.missing.length);assert.equal(research.rows.length,research.unresolved);assert.equal(research.withReferences+research.withoutReferences,research.unresolved);assert(research.scannedLua>0);assert(research.rows.every(r=>!Object.hasOwn(evidence.byBase,r.key)));const mkSource=s=>({rawBase64:Buffer.from(s).toString('base64'),sha256:require('node:crypto').createHash('sha256').update(s).digest('hex')});const fakeResearch=P.auditSourceReferences({'data/lib/poke name.lua':mkSource('[999] = "Shiny Pidgey",\n[998] = "Shiny Pidgey Ride",\n[997] = "Pidgey",'),'data/actions/scripts/pose.lua':mkSource('if getPokeName(cid) == "Shiny Pidgey" then\nlocal look = 996\nend')},[{key:'pidgey',id:16,name:'Pidgey'}],{outfitNames:{}},{missing:[{key:'pidgey',reason:'unresolved'}]});assert.equal(fakeResearch.withReferences,1);assert.equal(fakeResearch.rows[0].referenceCount,2);assert.deepEqual(fakeResearch.rows[0].literalLookIds.map(x=>x.id),[999]);assert(!fakeResearch.rows[0].literalLookIds.some(x=>x.id===996||x.id===998));console.log('PASS Shiny unresolved-source research remains separate from verified runtime mappings');
 
  // Fossil restoration: use the actual verified packed catalog and real World grant/save.
- require('../src/collection.js');const fossils=require('../src/fossils.js');
+ require('../src/collection.js');const fossils=require('../src/fossils.js');assert.equal(fossils.chance,.05);assert.equal(S.CHANCE,.01);
  const fossilData={species:data.species,extraSpecies:data.extraSpecies,shinyRules:report,spawns:[],tiles,npcs:[{id:'eltie-test',name:'Eltie',script:'eltie.lua',x:8,y:7,z:7},{id:'other',name:'Mark',x:6,y:7,z:7}],start:[7,7,7],itemCatalog:Object.fromEntries(fossils.rows.map(r=>[r.id,{id:r.id,kind:'material'}]))};
  const fossilWorld=()=>new World(fossilData);
  for(const row of fossils.rows){
-  const f=fossilWorld();f.shinyRandom=()=>.01;f.addItem(row.id,2);const coins=f.coins,party=f.team.length;
+  const f=fossilWorld();f.shinyRandom=()=>.05;f.addItem(row.id,2);const coins=f.coins,party=f.team.length;
   assert(!f.dexUnlocked(row.key));assert(f.restoreFossil('eltie-test',row.id));assert.equal(f.team.length,party+1);assert.equal(f.team.at(-1).key,row.key);assert.equal(f.team.at(-1).level,5);assert.equal(f.itemCount(row.id),1);assert.equal(f.coins,coins);assert(f.dexUnlocked(row.key));assert(!f.storyState().defeated?.[row.key]);
   const restored=new World(fossilData,JSON.parse(JSON.stringify(f.save())));assert(restored.dexUnlocked(row.key));assert.equal(restored.itemCount(row.id),1);
-  f.shinyRandom=()=>.009999;assert(f.restoreFossil('eltie-test',row.id));assert.equal(f.team.at(-1).key,report.byBase[row.key]);assert(f.team.at(-1).shinyPower>=10&&f.team.at(-1).shinyPower<=30);assert.equal(f.itemCount(row.id),0);
+  f.shinyRandom=()=>.049999;assert(f.restoreFossil('eltie-test',row.id));assert.equal(f.team.at(-1).key,report.byBase[row.key]);assert(f.team.at(-1).shinyPower>=10&&f.team.at(-1).shinyPower<=30);assert.equal(f.itemCount(row.id),0);
   const state=JSON.stringify(f.save());assert(!f.restoreFossil('eltie-test',row.id));assert.equal(JSON.stringify(f.save()),state);
  }
  {
@@ -125,4 +125,4 @@ const research=JSON.parse(fs.readFileSync('test-results/shiny-unresolved-source-
   f.gymBattle={};assert(!f.restoreFossil('eltie-test',2177));f.gymBattle=null;assert.equal(JSON.stringify(f.save()),before);
   const give=f.givePokemon;f.givePokemon=function(...args){give.apply(this,args);throw Error('fixture: grant failed');};assert(!f.restoreFossil('eltie-test',2177));assert.equal(JSON.stringify(f.save()),before);f.givePokemon=give;
  }
- console.log('PASS Fossil restoration: three real Kanto forms, 1% boundary, free Lv.5, boxed Shiny power, dex exception, save1, failed grant rollback');
+ console.log('PASS Fossil restoration: three real Kanto forms, 5% boundary, free Lv.5, boxed Shiny power, dex exception, save1, failed grant rollback');

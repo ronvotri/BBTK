@@ -44,13 +44,13 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
   const calendar=world.gameCalendar.bind(world);world.gameCalendar=()=>({...calendar(),minute:720});
   const spot=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>({x:npc.x+dx,y:npc.y+dy,z:npc.z})).find(p=>world.canWalk(p.x,p.y,p.z)&&!world.occupiedNpc(p.x,p.y,p.z)&&world.canTalkFrom(npc.id,p));
   if(!spot)throw Error('No legal Eltie approach');
-  Object.assign(world.player,spot);world.path=[];world.placePet();world.shinyRandom=()=>.01;world.addItem(2135,1);
+  Object.assign(world.player,spot);world.path=[];world.placePet();world.shinyRandom=()=>.05;world.addItem(2135,1);
   const initial={coins:world.coins,team:world.team.length,stock:world.itemCount(2135),quest:world.storageValue(50005)};
   if(!openNpc(npc.id))throw Error('Unable to open Eltie');
   return initial;
  });
  await page.waitForFunction(()=>document.querySelector('[data-fossil-id="2135"]')?.disabled===false&&document.querySelector('#originalConversation p'));
- assert.equal(await page.locator('[data-fossil-service] button').count(),3);
+ assert.equal(await page.locator('[data-fossil-service] button').count(),3);assert.match(await page.locator('[data-fossil-id="2135"]').textContent(),/Shiny 5%/);
  assert(await page.locator('[data-fossil-id="2140"]').isDisabled());
  await page.locator('[data-fossil-id="2135"]').tap();
  const recovered=await page.evaluate(()=>({coins:world.coins,team:world.team.length,stock:world.itemCount(2135),quest:world.storageValue(50005),key:world.team.at(-1).key,level:world.team.at(-1).level,dex:world.dexUnlocked('omanyte'),message:document.querySelector('.fossilReceipt').textContent,original:!!document.querySelector('#originalConversation p')}));

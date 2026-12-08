@@ -7,7 +7,7 @@
   Object.freeze({id:2140,key:'kabuto',evolution:'kabutops'}),
   Object.freeze({id:2177,key:'aerodactyl',evolution:null})
  ]);
- const chance=.01,level=5;
+ const chance=.05,level=5;
  const source=key=>rows.find(row=>row.key===key||row.evolution===key);
  const isEltie=npc=>npc?.script==='eltie.lua'&&npc.name==='Eltie';
  W.prototype.fossilRestoreOptions=function(npcId){

@@ -53,7 +53,7 @@ for(const button of $('npcActions').querySelectorAll('button'))button.disabled=f
  if(rootFossilServiceAvailable(npc)){
   const section=document.createElement('section');section.className='questOffer';section.dataset.fossilService='true';
   const heading=document.createElement('h3');heading.textContent='Phục nguyên hóa thạch';
-  const note=document.createElement('p');note.textContent='Đổi 1 hóa thạch lấy Pokémon Lv.5, miễn phí và nhận ngay. Nếu có dạng Shiny hợp lệ, tỷ lệ Shiny là 1%. Đội đầy sẽ gửi vào PokéBox.';
+  const note=document.createElement('p');note.textContent='Đổi 1 hóa thạch lấy Pokémon Lv.5, miễn phí và nhận ngay. Nếu có dạng Shiny hợp lệ, tỷ lệ Shiny là '+Math.round(BBTKFossils.chance*100)+'%. Đội đầy sẽ gửi vào PokéBox.';
   const buttons=document.createElement('div');buttons.className='dialogueChoices';
   const receipt=document.createElement('p');receipt.setAttribute('role','status');receipt.className='fossilReceipt';
   section.append(heading,note,buttons,receipt);$('npcActions').append(section);
@@ -74,7 +74,7 @@ for(const button of $('npcActions').querySelectorAll('button'))button.disabled=f
    for(const offer of world.fossilRestoreOptions(npc.id)){
     const button=controls.get(offer.id);if(!button)continue;
     const name=D.itemCatalog[offer.id]?.name||offer.key;
-    button.textContent=name+' · Có '+offer.stock+(offer.shinyChance?' · Shiny 1%':' · Normal');
+    button.textContent=name+' · Có '+offer.stock+(offer.shinyChance?' · Shiny '+Math.round(offer.shinyChance*100)+'%':' · Normal');
     button.disabled=!offer.available||offer.stock<1||!world.canTalk(npc.id);
    }
   };
