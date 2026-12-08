@@ -37,5 +37,27 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
   return {directions:8,actions:['Idle','Walk','Attack','Hurt'],map:true,walking:true,palette,geometry:geometry.measurement};
  });
  await page.screenshot({path:'test-results/shiny-runtime-browser.png'});
+ // Exercise the actual placed Eltie service in the built mobile UI.
+ const fossilFixture=await page.evaluate(async()=>{
+  const npc=world.npcs.find(n=>n.script==='eltie.lua'&&n.name==='Eltie');if(!npc)throw Error('Missing restored Eltie');
+  await D.world.around(npc.x,npc.y,npc.z);
+  const calendar=world.gameCalendar.bind(world);world.gameCalendar=()=>({...calendar(),minute:720});
+  const spot=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>({x:npc.x+dx,y:npc.y+dy,z:npc.z})).find(p=>world.canWalk(p.x,p.y,p.z)&&!world.occupiedNpc(p.x,p.y,p.z)&&world.canTalkFrom(npc.id,p));
+  if(!spot)throw Error('No legal Eltie approach');
+  Object.assign(world.player,spot);world.path=[];world.placePet();world.shinyRandom=()=>.05;world.addItem(2135,1);
+  const initial={coins:world.coins,team:world.team.length,stock:world.itemCount(2135),quest:world.storageValue(50005)};
+  if(!openNpc(npc.id))throw Error('Unable to open Eltie');
+  return initial;
+ });
+ await page.waitForFunction(()=>document.querySelector('[data-fossil-id="2135"]')?.disabled===false&&document.querySelector('#originalConversation p'));
+ assert.equal(await page.locator('[data-fossil-service] button').count(),3);assert.match(await page.locator('[data-fossil-id="2135"]').textContent(),/Shiny 5%/);
+ assert(await page.locator('[data-fossil-id="2140"]').isDisabled());
+ await page.locator('[data-fossil-id="2135"]').tap();
+ const recovered=await page.evaluate(()=>({coins:world.coins,team:world.team.length,stock:world.itemCount(2135),quest:world.storageValue(50005),key:world.team.at(-1).key,level:world.team.at(-1).level,dex:world.dexUnlocked('omanyte'),message:document.querySelector('.fossilReceipt').textContent,original:!!document.querySelector('#originalConversation p')}));
+ assert.equal(recovered.coins,fossilFixture.coins);assert.equal(recovered.team,fossilFixture.team+1);assert.equal(recovered.stock,fossilFixture.stock-1);assert.equal(recovered.quest,fossilFixture.quest);assert.equal(recovered.key,'omanyte');assert.equal(recovered.level,5);assert(recovered.dex&&recovered.original&&recovered.message.includes('Omanyte'));
+ assert(await page.locator('[data-fossil-id="2135"]').isDisabled());
+ assert(await page.evaluate(()=>{const saved=new BBTKCore.World(D,JSON.parse(JSON.stringify(world.save())));return saved.dexUnlocked('omanyte')&&saved.team.some(m=>m.key==='omanyte')&&saved.itemCount(2135)===0;}));
+ await page.screenshot({path:'test-results/fossil-eltie-browser.png'});
+ console.log('PASS real Eltie service, original dialogue retained, touch conversion, dex and save1',JSON.stringify(recovered));
  assert.deepEqual(errors,[]);assert.deepEqual(remote,[]);console.log('SHINY_BROWSER_RUNTIME '+JSON.stringify({inventory,rendering,remoteRequests:remote.length,physicalHandheld:false}));
  }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

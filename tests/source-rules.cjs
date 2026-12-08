@@ -7,6 +7,20 @@ require('../src/playability.js');require('../src/town-services.js');
 require('../src/source-rules.js');
 const rules=require('../assets/source-rules.json');
 (async()=>{
+ // BBTK fossil loot balance: verify all sources and actual KO roll boundaries.
+ const fossilLoot=require('../assets/story-rules.json').loot;
+ const fossilRows=Object.entries(fossilLoot).flatMap(([name,drops])=>drops.filter(d=>[2135,2140,2177].includes(d.id)).map(d=>[name,d.id,d.chance,d.countmax]));
+ assert.deepStrictEqual(fossilRows,[['omanyte',2135,500,1],['omastar',2135,1000,1],['kabuto',2140,500,1],['kabutops',2140,1000,1],['aerodactyl',2177,1000,1]]);
+ assert(fossilLoot.snorlax.some(d=>d.id===8853&&d.chance===70000&&d.countmax===10),'Preserve Snorlax apple seeds');
+ for(const [name,roll,expected] of [['aerodactyl',.009999,1],['aerodactyl',.01,0],['snorlax',0,0]]){
+  const fw=fixture();fw.wild=[];const enemy=fw.spawnLocal(name,5,{x:13,y:10,z:7});fw.data.world.pack.loot=fossilLoot;
+  const stock=fw.itemCount(2177),seeds=fw.itemCount(8853),random=Math.random;
+  try{Math.random=()=>roll;fw.damage(enemy,99999);}finally{Math.random=random;}
+  assert(!enemy.alive,'Fossil KO fixture');
+  assert.equal(fw.itemCount(2177)-stock,expected,name+' fossil roll '+roll);
+  if(name==='snorlax')assert(fw.itemCount(8853)>seeds,'Snorlax still drops apple seeds');
+ }
+ console.log('PASS fossil loot: Aerodactyl 1%, Snorlax excluded, other fossil rates and apple seeds preserved');
  let w=fixture();assert(w.data.content.peace.includes("farfetch'd"));assert(w.data.content.peace.includes('lapras'));assert(w.data.content.peace.includes('mew'));assert(!w.data.content.peace.includes(', '));w.data.sourceRules=rules;w.random=()=>0;let wild=w.wild[0];assert(wild.peaceful,'Source passive flag must exist before first AI tick');w.tick(0);assert.equal(wild.level,5);assert.equal(wild.attackAt,0);w.damage(wild,1);assert(wild.attackAt>0,'Passive species retaliates after damage');w.damage(wild,999);wild.respawn=w.clock;w.random=()=>1;w.tick(0);assert(wild.alive);assert.equal(wild.level,10,'Respawn rerolls source inclusive range');assert.equal(wild.attackAt,0);
  w=fixture();w.data.sourceRules=rules;w.wild=[];let hostile=w.spawnLocal('rattata',5,{x:12,y:10,z:7});assert.equal(hostile.peaceful,false);w.tick(0);assert(hostile.attackAt>0,'Source aggressive species acquires nearby victim');
  w=fixture();w.data.sourceRules=rules;wild=w.wild[0];wild.level=5;const ball=w.data.itemCatalog[2147];w.team[0].level=74;
