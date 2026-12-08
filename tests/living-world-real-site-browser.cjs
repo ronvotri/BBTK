@@ -30,6 +30,8 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
   let outside=null,unlit=null;
   const covers=(q,r)=>r?.runs.some(([x,y,n])=>y===q.y&&x<=q.x&&x+n>q.x);
   const mask=BBTKLivingWorld.roomRects(world,viewPlayer,zoom);
+  for(let i=0;i<120;i++)check(BBTKLivingWorld.roomRects(world,{...viewPlayer},zoom)===mask,'stationary room query reuses exact result');
+  const movedMask=BBTKLivingWorld.roomRects(world,{...viewPlayer,x:viewPlayer.x+.25},zoom);check(movedMask!==mask,'fractional camera invalidates exact projection');
   for(let dy=-7;dy<=7&&!outside;dy++)for(let dx=-7;dx<=7;dx++){const q={x:inside.x+dx,y:inside.y+dy,z:inside.z};if(!world.tileAt(q.x,q.y,q.z)||covers(q,mask))continue;const pixel=sample(q);if(pixel&&pixel.every(v=>Math.abs(v-ambient)<=1)){outside=q;unlit=pixel;break;}}
   check(outside,'same frame contains unchanged ambient outside room');
   check(await BBTKLivingWorld.prepareCamp(world),'indoor camp denied');
@@ -44,7 +46,7 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
   check(site,'real original outdoor campsite');motion.clear();world.path=[];world.target=null;
   world.team[world.active].hp=77;world.cooldowns[0]=world.clock+12345;
   world.random=()=>{throw Error('camp consumed gameplay RNG');};
-  const before=world.save();window.campQA={clock:world.clock,hp:77,cooldowns:JSON.stringify(world.cooldowns),coins:world.coins,captures:world.captures,day:world.gameCalendar().day,save:before};
+  const before=world.save();window.campQA={calendar:world.gameCalendar(),clock:world.clock,hp:77,cooldowns:JSON.stringify(world.cooldowns),coins:world.coins,captures:world.captures,day:world.gameCalendar().day,save:before};
   return {lightReport,site,attempts};
  });
  await p.screenshot({path:'test-results/camp-real-site-before.png'});
@@ -58,7 +60,7 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
  await p.waitForFunction(()=>document.activeElement.dataset.campRest==='2');await press(13);await press(15);
  assert.equal(await p.evaluate(()=>document.activeElement.dataset.campRest),'morning');
  await press(0);await p.waitForFunction(()=>$('campDialog').open===false);
- const after=await p.evaluate(()=>{const a=campQA,s=world.save(),n=world.gameCalendar();if(campVisual||n.day!==a.day+1||n.minute!==480||world.clock!==a.clock||world.team[world.active].hp!==a.hp||JSON.stringify(world.cooldowns)!==a.cooldowns||world.coins!==a.coins||world.captures!==a.captures||s.version!==1)throw Error('Calendar-only camp invariant failed');if(!world.npcAvailable(world.npcs.find(n=>n.id==='oak')))throw Error('NPC not open at 08:00');return {day:n.day,minute:n.minute,clock:world.clock,hp:world.team[world.active].hp};});
+ const after=await p.evaluate(()=>{const a=campQA,s=world.save(),n=world.gameCalendar();if(n===a.calendar||campVisual||n.day!==a.day+1||n.minute!==480||world.clock!==a.clock||world.team[world.active].hp!==a.hp||JSON.stringify(world.cooldowns)!==a.cooldowns||world.coins!==a.coins||world.captures!==a.captures||s.version!==1)throw Error('Calendar-only camp invariant failed');if(!world.npcAvailable(world.npcs.find(n=>n.id==='oak')))throw Error('NPC not open at 08:00');return {day:n.day,minute:n.minute,clock:world.clock,hp:world.team[world.active].hp};});
  await p.screenshot({path:'test-results/camp-real-site-after.png'});
  await p.evaluate(()=>openCamp());await p.waitForFunction(()=>$('campDialog').open&&!$('campOptions').firstElementChild.disabled);await press(1);assert(!await p.evaluate(()=>$('campDialog').open||campVisual));
  // Restore from the persisted actual campsite save.
