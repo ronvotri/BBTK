@@ -115,6 +115,10 @@ if __name__ == '__main__':
     try:
         main()
     except (OSError, ValueError, sqlite3.Error, ET.ParseError) as error:
+        managed = len(sys.argv) > 1 and sys.argv[1] in (
+            'init-runtime', 'activate-build', 'rollback-runtime', 'recover-runtime', 'inspect-runtime')
         print(json.dumps({'status': 'BLOCKED', 'error': str(error),
-                          'runtimeWritten': False}, ensure_ascii=False), file=sys.stderr)
+                          'runtimeWritten': None if managed else False,
+                          'managedTestRuntime': managed, 'recoveryMayBeNeeded': managed},
+                         ensure_ascii=False), file=sys.stderr)
         raise SystemExit(2)
