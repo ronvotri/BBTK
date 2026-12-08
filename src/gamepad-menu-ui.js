@@ -90,6 +90,7 @@ function padMenuDefault(scope){
  if(quantityReturnFocus&&scope.contains(quantityReturnFocus)){const el=quantityReturnFocus;quantityReturnFocus=null;if(padIsFocusable(el,scope))return el;}
  if(scope.id==='sidePanel')return scope.querySelector('#menuTabs [aria-pressed=true]')||padButtons(scope)[0];
  if(scope.id==='keybindDialog')return scope.querySelector('#controlTabs [aria-selected=true]')||padButtons(scope)[0];
+ if(scope.id==='calendarDialog')return scope.querySelector('[data-calendar-day][aria-pressed=true]')||padButtons(scope)[0];
  return padButtons(scope).find(el=>el.matches('#bagGrid .selected,#shopGrid .selected,#depotGrid [aria-pressed=true],#depotVaultGrid [aria-pressed=true],#pcParty .selected'))||padButtons(scope).find(el=>!el.closest('.modalhead')&&el.type!=='search')||padButtons(scope)[0];
 }
 function padMenuActivate(el){
@@ -102,6 +103,7 @@ function padMenuCycle(nodes,delta){
  padMenuActivate(list[(at+delta+list.length)%list.length]);
 }
 function padMenuShoulder(scope,direction,trigger){
+ if(scope.id==='calendarDialog'&&!trigger){calendarChangeMonth(direction,true);return true;}
  if(trigger&&scope.id==='pokemonInfo'){if(world.team.length>1)padMenuActivate($(direction<0?'infoPrevious':'infoNext'));return true;}
  if(scope.id==='sidePanel'){padMenuCycle(scope.querySelectorAll('#menuTabs button'),direction);return true;}
  if(scope.id==='keybindDialog'){padMenuCycle(scope.querySelectorAll(trigger?'#controlCategories button':'#controlTabs button'),direction);return true;}
