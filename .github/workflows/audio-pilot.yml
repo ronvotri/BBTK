@@ -1,0 +1,86 @@
+name: BBTK real audio pilot (candidate only)
+on:
+  push:
+    branches: ['feature/audio-runtime-pilot-20261208']
+    paths: ['.github/workflows/audio-pilot.yml','tools/stage-audio-pilot.py','assets/audio-runtime/pilot-selection.json','src/audio-ui.js','src/audio-scenes.js','tests/audio-pilot-browser.cjs','tools/pack-audio-pilot.cjs','tools/build.mjs','src/audio-foundation.js']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: bbtk-audio-pilot
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      BBTK_REQUIRE_AUDIO_PILOT: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Verify exact staged archive and select actual named files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p test-results
+          gh api repos/ronvotri/BBTK/actions/artifacts/16127798391/zip > test-results/audio-intake.zip
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          python3 tools/stage-audio-pilot.py test-results/audio-intake.zip assets/audio-runtime/pack.json
+          node tools/pack-audio-pilot.cjs
+          rm test-results/audio-intake.zip
+      - name: Audio unit regressions
+        run: node --test tests/audio-foundation.test.cjs tests/audio-events.test.cjs tests/audio-scenes.test.cjs
+      - uses: ./.github/actions/prepare-shiny-assets
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/audio-pilot-browser.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BBTK-audio-pilot-tested-pack
+          path: assets/audio-runtime/pack.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BBTK-audio-pilot-web-test
+          path: dist/
+          if-no-files-found: error
+  freeze-tested-pack:
+    needs: test
+    if: github.repository == 'ronvotri/BBTK' && github.ref == 'refs/heads/feature/audio-runtime-pilot-20261208'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-audio-pilot-tested-pack
+          path: assets/audio-runtime
+      - name: Persist exact tested audio pack on candidate branch only
+        shell: bash
+        run: |
+          set -euo pipefail
+          node tools/pack-audio-pilot.cjs
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f assets/audio-runtime/pack.json
+          if git diff --cached --quiet; then echo 'Pack already frozen'; exit 0; fi
+          git commit -m 'Freeze exact tested CC0 audio pilot assets'
+          git push origin HEAD:refs/heads/feature/audio-runtime-pilot-20261208
