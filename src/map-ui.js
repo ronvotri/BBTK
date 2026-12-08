@@ -105,11 +105,11 @@ async function showMapFloor(){
  else fitOverview();
 }
 function zoomOverview(factor,x=$('fullMap').width/2,y=$('fullMap').height/2){const next=Math.max(.05,Math.min(8,mapScale*factor)),ratio=next/mapScale;mapOffsetX=x+(mapOffsetX-x)*ratio;mapOffsetY=y+(mapOffsetY-y)*ratio;mapScale=next;paintOverview();}
-function openWorldMap(point=null){world.revealMap();closeBag();closeMobileMenu();if($('dex').open)closeDex();if($('npcDialog').open)closeNpc();armedBallSlot=null;questMapPoint=point;$('mapFloor').value=String(point?.z??world.player.z);document.body.classList.add('map-open');$('worldMap').showModal();syncOverlayPause();showMapFloor();}
+function openWorldMap(point=null){world.revealMap();closeBag();closeMobileMenu();if($('dex').open)closeDex();if($('npcDialog').open)closeNpc();armedBallSlot=null;questMapPoint=point;$('mapFloor').value=String(point?.z??7);document.body.classList.add('map-open');$('worldMap').showModal();syncOverlayPause();showMapFloor();}
 for(let z=0;z<16;z++){const option=document.createElement('option');option.value=z;option.textContent=BBTKGameClock.floorLabel(z);$('mapFloor').append(option);}
 $('miniMapButton').onclick=()=>openWorldMap();$('closeMap').onclick=closeWorldMap;$('worldMap').addEventListener('cancel',e=>{e.preventDefault();closeWorldMap();});$('mapFloor').onchange=()=>showMapFloor();
 $('mapZoomIn').onclick=()=>zoomOverview(1.5);$('mapZoomOut').onclick=()=>zoomOverview(1/1.5);$('mapFit').onclick=fitOverview;
-$('mapCenter').onclick=async()=>{const floor=world.player.z;$('mapFloor').value=String(floor);const pending=buildOverview(floor),token=mapBuildToken,base=await pending;if(!base||!currentOverviewRequest(token,floor))return;focusPlayer(base);};
+$('mapCenter').onclick=async()=>{const floor=world.player.z;$('mapFloor').value=String(floor);const pending=buildOverview(floor),token=mapBuildToken,base=await pending;if(!base||!currentOverviewRequest(token,floor))return;focusPlayer(base,true);};
 const mapPointers=new Map();let mapPinch=0;
 $('fullMap').addEventListener('pointerdown',e=>{e.preventDefault();$('fullMap').setPointerCapture(e.pointerId);mapPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});mapPinch=0;});
 $('fullMap').addEventListener('pointermove',e=>{const prev=mapPointers.get(e.pointerId);if(!prev)return;mapPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(mapPointers.size===1){mapOffsetX+=e.clientX-prev.x;mapOffsetY+=e.clientY-prev.y;paintOverview();}else{const [a,b]=[...mapPointers.values()],distance=Math.hypot(a.x-b.x,a.y-b.y),r=$('fullMap').getBoundingClientRect();if(mapPinch)zoomOverview(distance/mapPinch,(a.x+b.x)/2-r.x,(a.y+b.y)/2-r.y);mapPinch=distance;}});
