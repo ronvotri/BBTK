@@ -59,5 +59,17 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
  assert(await page.evaluate(()=>{const saved=new BBTKCore.World(D,JSON.parse(JSON.stringify(world.save())));return saved.dexUnlocked('omanyte')&&saved.team.some(m=>m.key==='omanyte')&&saved.itemCount(2135)===0;}));
  await page.screenshot({path:'test-results/fossil-eltie-browser.png'});
  console.log('PASS real Eltie service, original dialogue retained, touch conversion, dex and save1',JSON.stringify(recovered));
+ // Candidate quality service uses the existing trainer/Coliseum dialog.
+ await page.evaluate(()=>{closeNpc();world.cancelTarget();world.pendingCast=null;world.givePokemon(D.shinyRules.byBase.pikachu,5);const m=world.team.at(-1);m.shinyPower=29;world.addItem(2145,1);world.shinyRandom=()=>0;openColiseum();});
+ await page.locator('#shinyCrystalExchange').tap();
+ assert.equal(await page.evaluate(()=>world.itemCount(BBTKShinyUpgrade.ID)),1);
+ const quality=page.locator('[data-shiny-quality-index]').filter({hasText:'29%'});assert.equal(await quality.count(),1);
+ await quality.tap();assert(await page.locator('#shinyUpgradeConfirm').isVisible());assert.match(await page.locator('#shinyUpgradeConfirm').textContent(),/5%/);
+ await page.locator('#shinyUpgradeConfirm').tap();
+ assert(await page.evaluate(()=>world.shinyPower(world.team.at(-1))===30&&world.itemCount(BBTKShinyUpgrade.ID)===0));
+ assert(await page.locator('[data-shiny-quality-index]').filter({hasText:'MAX'}).isDisabled());
+ await page.screenshot({path:'test-results/shiny-quality-coliseum.png'});
+ await page.locator('#coliseumClose').tap();
+ console.log('PASS Shiny quality actual touch exchange and explicit confirmation, MAX at 30%');
  assert.deepEqual(errors,[]);assert.deepEqual(remote,[]);console.log('SHINY_BROWSER_RUNTIME '+JSON.stringify({inventory,rendering,remoteRequests:remote.length,physicalHandheld:false}));
  }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

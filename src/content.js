@@ -220,6 +220,7 @@
   // DAT marks them walkable; movement Lua alone supplies the Surf restriction.
   for(const cid of content.terrain.fishingWater||[]){const traits=content.itemTraits?.[cid],kinds=content.paletteTerrain[cid];if(traits?.ground&&!kinds.includes('water'))kinds.push('water');}
   root.BBTKShiny?.install(data,content);
+  root.BBTKShinyUpgrade?.install(data,content);
   root.BBTKCombat?.installSourceSelfBuffSlots?.(data);
   return data;
  }

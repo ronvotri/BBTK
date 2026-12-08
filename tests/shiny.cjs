@@ -126,3 +126,25 @@ const research=JSON.parse(fs.readFileSync('test-results/shiny-unresolved-source-
   const give=f.givePokemon;f.givePokemon=function(...args){give.apply(this,args);throw Error('fixture: grant failed');};assert(!f.restoreFossil('eltie-test',2177));assert.equal(JSON.stringify(f.save()),before);f.givePokemon=give;
  }
  console.log('PASS Fossil restoration: three real Kanto forms, 5% boundary, free Lv.5, boxed Shiny power, dex exception, save1, failed grant rollback');
+
+ // Build19: exercise actual Kanto Shiny keys and independent quality-only economy.
+ const upgrade=require('../src/shiny-upgrade.js');
+ const qualityData={...fossilData,itemCatalog:{...fossilData.itemCatalog,2145:{id:2145,name:'Diamond',kind:'material'}}};
+ upgrade.install(qualityData,{});assert.equal(upgrade.ID,65000);assert.equal(upgrade.chance(30),0);assert.equal(S.CHANCE,.01);assert.equal(fossils.chance,.05);
+ assert.throws(()=>upgrade.install({...qualityData,itemCatalog:{...qualityData.itemCatalog,65000:{id:65000}}},{}),/collision/);
+ const q=new World(qualityData);q.wild=[];q.givePokemon(report.byBase.pikachu,5);const m=q.team.at(-1);m.shinyPower=10;
+ const crystal=upgrade.ID,diamonds=upgrade.DIAMOND;
+ assert(!q.exchangeShinyCrystal());q.addItem(diamonds,2);
+ assert(q.exchangeShinyCrystal());assert.equal(q.itemCount(diamonds),1);assert.equal(q.itemCount(crystal),1);
+ q.canReceiveBagStack=()=>false;q.bagFullMessage=()=> 'bag full';const exchangeBefore=JSON.stringify(q.save());assert(!q.exchangeShinyCrystal());assert.equal(JSON.stringify(q.save()),exchangeBefore);delete q.canReceiveBagStack;
+ for(const [power,rate] of [[10,100],[14,100],[15,80],[19,80],[20,50],[24,50],[25,30],[26,30],[27,20],[28,10],[29,5]]){
+  assert.equal(upgrade.chance(power),rate);
+  m.shinyPower=power;q.addItem(crystal,2);q.shinyRandom=()=>rate/100-1e-6;const stock=q.itemCount(crystal);const accepted=q.upgradeShinyQuality(m,power);assert(accepted.accepted&&accepted.success);assert.equal(m.shinyPower,power+1);assert.equal(q.itemCount(crystal),stock-1);
+  if(rate<100){m.shinyPower=power;q.shinyRandom=()=>rate/100;const failed=q.upgradeShinyQuality(m,power);assert(failed.accepted&&!failed.success);assert.equal(m.shinyPower,power);assert.equal(q.itemCount(crystal),stock-2);}
+ }
+ m.shinyPower=29;q.shinyRandom=()=>0;q.addItem(crystal,2);assert(q.upgradeShinyQuality(m,29).success);const max=JSON.stringify(q.save());assert(!q.upgradeShinyQuality(m,30).accepted);assert.equal(JSON.stringify(q.save()),max);
+ assert(!q.upgradeShinyQuality(q.team[0],30).accepted);assert(!q.upgradeShinyQuality({...m},30).accepted);assert.equal(JSON.stringify(q.save()),max);
+ m.shinyPower=20;const before=JSON.stringify(q.save());assert(!q.upgradeShinyQuality(m,19).accepted);q.gymBattle={};assert(!q.exchangeShinyCrystal());assert(!q.upgradeShinyQuality(m,20).accepted);q.gymBattle=null;assert.equal(JSON.stringify(q.save()),before);
+ q.shinyRandom=()=>NaN;assert(!q.upgradeShinyQuality(m,20).accepted);assert.equal(JSON.stringify(q.save()),before);
+ q.shinyRandom=()=>0;assert(q.upgradeShinyQuality(m,20).success);const q2=new World(qualityData,JSON.parse(JSON.stringify(q.save())));assert.equal(q2.shinyPower(q2.team.at(-1)),21);assert.equal(q2.itemCount(crystal),q.itemCount(crystal));assert.equal(q2.save().version,1);
+ console.log('PASS Shiny quality: all bands, exact roll boundaries, one material per attempt, no downgrade, max cap, invalid targets, rollback and save1');
