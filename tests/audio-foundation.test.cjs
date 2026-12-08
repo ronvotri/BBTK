@@ -1,0 +1,46 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),{Mixer,preferences,packedBytes}=require('../src/audio-foundation.js');
+const gain=()=>({gain:{value:1,cancelScheduledValues(){},setValueAtTime(v){this.value=v;},linearRampToValueAtTime(v){this.value=v;}},connect(){},disconnect(){}});
+function fixture(){
+ let contextCalls=0,decodes=0;const sources=[];
+ const ctx={state:'suspended',currentTime:1,destination:{},async resume(){this.state='running';},async suspend(){this.state='suspended';},async close(){this.state='closed';},createGain:gain,
+  async decodeAudioData(bytes){decodes++;assert(bytes.byteLength>0);return {length:2205,numberOfChannels:1};},
+  createBufferSource(){const node={playbackRate:{value:1},start(){this.started=true;},stop(at){this.stopped=at??true;if(at===undefined)this.onended?.();},connect(){},disconnect(){this.disconnected=true;}};sources.push(node);return node;}};
+ const assets={click:{bus:'ui',base64:'AQIDBA=='},hit:{bus:'combat',base64:'BQYHCA=='},rain:{bus:'ambience',base64:'AQIDBA=='},forest:{bus:'ambience',base64:'BQYHCA=='},night:{bus:'ambience',base64:'AQIDBA=='},music:{bus:'music',base64:'AQIDBA=='}};
+ const m=new Mixer(assets,{createContext:()=>{contextCalls++;return ctx;}});
+ return {m,ctx,sources,get contextCalls(){return contextCalls;},get decodes(){return decodes;}};
+}
+test('no autoplay/network; trusted unlock only; preference clamps and invalid bytes rejected',async()=>{
+ const f=fixture();assert.equal(await f.m.play('click'),false);assert.equal(f.contextCalls,0);
+ assert.deepEqual(preferences({master:2,music:-1,ambience:NaN,enabled:false}),{enabled:false,master:1,music:0,ambience:.7,combat:.8,creature:.8,ui:.4});
+ assert.throws(()=>packedBytes('https://example.com/audio.ogg',100));assert.throws(()=>packedBytes('AQIDBA==',2));
+ assert.equal(await f.m.unlock(),true);assert.equal(f.contextCalls,1);assert.equal(await f.m.play('click'),true);assert.equal(f.decodes,1);
+ assert.equal(await f.m.play('click'),true);assert.equal(f.decodes,1);
+ f.m.setPreferences({enabled:false});assert.equal(f.m.stats().voices,0);assert.equal(f.m.master.gain.value,0);assert.equal(await f.m.play('click'),false);
+ await f.m.close();assert.equal(f.ctx.state,'closed');assert.equal(f.m.stats().decodedBytes,0);
+});
+test('deduplicate simultaneous decode and bound bursts at 12 voices',async()=>{
+ const f=fixture();await f.m.unlock();const results=await Promise.all(Array.from({length:40},()=>f.m.play('hit')));
+ assert.equal(results.filter(Boolean).length,12);assert.equal(f.decodes,1);assert.equal(f.m.stats().voices,12);
+ f.sources[0].onended();assert.equal(f.m.stats().voices,11);assert(await f.m.play('hit'));assert.equal(f.m.stats().voices,12);f.m.stopAll();assert.equal(f.m.stats().voices,0);
+});
+test('latest ambience wins, loop transitions bounded and independent music',async()=>{
+ const f=fixture();await f.m.unlock();assert(await f.m.setLoop('ambience','rain'));assert(await f.m.setLoop('music','music'));
+ const a=f.m.setLoop('ambience','forest'),b=f.m.setLoop('ambience','night');assert.equal(await a,false);assert.equal(await b,true);
+ assert.equal(f.m.loops.get('ambience').id,'night');assert.equal(f.m.loops.get('music').id,'music');assert.equal(f.m.stats().loops,2);assert.equal(f.m.stats().fading,1);
+ const prev=f.m.outgoing.get('ambience');assert(await f.m.setLoop('ambience','forest'));assert(prev.released);assert.equal(f.m.stats().fading,1);
+ assert.equal(await f.m.setLoop('music','hit'),false);await f.m.setForeground(false);assert.equal(f.ctx.state,'suspended');assert.equal(f.m.stats().loops,0);assert.equal(f.m.stats().fading,0);assert.equal(await f.m.play('hit'),false);
+ await f.m.setForeground(true);assert.equal(await f.m.unlock(),true);assert(await f.m.play('click'));
+});
+test('world/scene invalidation drops pending decode and releases resources',async()=>{
+ const f=fixture();await f.m.unlock();let resolve;
+ f.ctx.decodeAudioData=()=>new Promise(r=>{resolve=r;});
+ const pending=f.m.play('click');await Promise.resolve();f.m.stopAll();resolve({length:2205,numberOfChannels:1});
+ assert.equal(await pending,false);assert.equal(f.m.stats().voices,0);
+ await f.m.close();assert.equal(f.m.stats().decoded,0);assert.equal(await f.m.unlock(),false);
+});
+test('decode errors and oversized PCM fail closed; no synthetic fallback',async()=>{
+ const f=fixture();await f.m.unlock();f.ctx.decodeAudioData=async()=>{throw Error('unsupported')};assert.equal(await f.m.play('click'),false);assert.equal(f.m.stats().pending,0);
+ f.ctx.decodeAudioData=async()=>({length:1000000,numberOfChannels:2});assert.equal(await f.m.play('hit'),false);assert.equal(f.m.stats().decoded,0);
+ assert.equal(await f.m.play('missing'),false);assert.equal(f.m.stats().voices,0);
+});

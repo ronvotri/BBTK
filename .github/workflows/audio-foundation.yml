@@ -1,0 +1,19 @@
+name: BBTK audio foundation (no deployment)
+on:
+  push:
+    branches: ['feature/living-world-audio-foundation-20261208']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test-audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/audio-foundation.test.cjs
