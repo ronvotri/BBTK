@@ -1,0 +1,26 @@
+/* Compact, original BBTK calendar, not Stardew assets. */
+#calendarDialog{box-sizing:border-box;width:min(510px,calc(100vw - 16px));max-width:calc(100vw - 16px);height:auto;max-height:calc(100dvh - 16px);padding:12px;overflow:auto;color:#eaf3f6}
+#calendarDialog .calendarHeader{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px}
+#calendarTitle{font-size:19px;margin:0 0 4px}
+#calendarToday{font-size:12px;color:#b5c9d3;margin:0;line-height:1.4}
+#calendarDialog button{min-width:0;min-height:32px;padding:5px 8px;font-size:13px}
+#calendarDialog .calendarMonthNav{display:grid;grid-template-columns:34px minmax(0,1fr) 34px auto;align-items:center;gap:5px;margin-bottom:7px}
+#calendarMonth{font-size:13px;text-align:center;overflow-wrap:anywhere}
+#calendarDialog .calendarWeek,#calendarDays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+#calendarDialog .calendarWeek{font-size:11px;color:#a7c2ce;padding:3px 0 5px}
+#calendarDays button{position:relative;min-height:35px;background:#1c3446;color:#eaf3f6;border:1px solid #36566a;border-radius:7px;font-variant-numeric:tabular-nums}
+#calendarDays button[aria-current=date]{border:2px solid #ffce7d;color:#ffe1a3}
+#calendarDays button[aria-pressed=true]{background:#2d685e;border-color:#9ae3c5;color:white}
+#calendarDays button:focus-visible,#calendarDays button.padMenuFocus{outline:2px solid #e1f6fc;outline-offset:1px}
+#calendarDialog .calendarEventDot{position:absolute;bottom:3px;left:calc(50% - 2px);width:4px;height:4px;border-radius:50%;background:#ffd46d}
+#calendarDialog .calendarDetail{margin-top:9px;padding:9px;border:1px solid #395567;border-radius:8px;background:#152a3a;min-height:45px;font-size:12px;line-height:1.45}
+#calendarEvents p{margin:4px 0 0;overflow-wrap:anywhere}
+#calendarDialog .calendarHelp{font-size:10px;color:#aac0cc;margin:8px 0 0;line-height:1.35}
+@media(max-height:430px) and (min-width:540px){
+ #calendarDialog{width:min(690px,calc(100vw - 16px));padding:9px}
+ #calendarDialog .calendarBody{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);column-gap:10px}
+ #calendarDialog .calendarMonthNav,#calendarDialog .calendarWeek,#calendarDays{grid-column:1}
+ #calendarDialog .calendarDetail{grid-column:2;grid-row:1 / 4;margin:0}
+ #calendarDialog .calendarHelp{grid-column:1 / -1}
+ #calendarDays button{min-height:30px;padding:3px}
+}

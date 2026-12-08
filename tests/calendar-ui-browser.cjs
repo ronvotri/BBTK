@@ -1,0 +1,42 @@
+'use strict';
+const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs'),{pathToFileURL}=require('node:url');
+(async()=>{const b=await chromium.launch({headless:true,...(process.env.BBTK_BROWSER?{executablePath:process.env.BBTK_BROWSER}:{})});try{
+ const p=await b.newPage({viewport:{width:844,height:390},hasTouch:true}),errors=[];
+ p.on('pageerror',e=>errors.push(e.message));await p.addInitScript(()=>{window.qaPads=[];Object.defineProperty(navigator,'getGamepads',{value:()=>qaPads});});
+ await p.goto(pathToFileURL(path.resolve('dist/index.html')).href);await p.waitForFunction(()=>document.body.dataset.ready==='true');
+ await p.evaluate(()=>{paused=true;const s=world.save();s.story.gameClockDay=336;s.story.gameClockPhaseMs=0;world=new BBTKCore.World(D,s);world.tick=()=>{};paused=false;window.calendarBefore=JSON.stringify(world.save());});
+ await p.keyboard.press('l');await p.waitForFunction(()=>$('calendarDialog').open&&paused);
+ assert.equal(await p.locator('#calendarDays button').count(),28);assert.equal(await p.locator('#calendarDays [aria-current=date]').textContent(),'28');
+ assert.match(await p.locator('#calendarMonth').textContent(),/12.*1/);
+ await p.locator('#calendarNext').click();assert.match(await p.locator('#calendarMonth').textContent(),/1.*2/);
+ assert.equal(await p.locator('#calendarDays [aria-current=date]').count(),0);
+ await p.locator('#calendarDay7').click();assert.equal(await p.locator('#calendarDay7').getAttribute('aria-pressed'),'true');
+ assert.match(await p.locator('#calendarEvents').textContent(),/Chưa có sự kiện/);
+ await p.locator('#calendarGoToday').click();assert.equal(await p.locator('#calendarDay28').getAttribute('aria-current'),'date');
+ for(const size of [{width:320,height:568},{width:390,height:844},{width:568,height:320},{width:844,height:390},{width:640,height:640}]){
+  await p.setViewportSize(size);const d=await p.locator('#calendarDialog').boundingBox();
+  assert(d.x>=-1&&d.y>=-1&&d.x+d.width<=size.width+1&&d.y+d.height<=size.height+1);
+  assert(await p.locator('#calendarDialog').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  await p.screenshot({path:'test-results/calendar-'+size.width+'x'+size.height+'.png'});
+ }
+ await p.setViewportSize({width:844,height:390});await p.keyboard.press('Escape');assert(!await p.locator('#calendarDialog').evaluate(el=>el.open));
+ assert.equal(await p.evaluate(()=>JSON.stringify(world.save())),await p.evaluate(()=>calendarBefore),'calendar browsing never mutates save');
+ const collision=await p.evaluate(()=>{world.storyState().keyBindings={up:'KeyL',other:'KeyQ'};const b=gameKeyBindings();delete world.storyState().keyBindings;return b;});
+ assert.equal(collision.up,'KeyL');assert.equal(collision.other,'KeyQ');assert.notEqual(collision.calendar,'KeyL');assert.equal(collision.map,'KeyM');
+ await p.keyboard.press('m');assert(await p.locator('#worldMap').evaluate(el=>el.open));await p.keyboard.press('Escape');
+ await p.evaluate(()=>{qaPads=[{id:'Xbox Wireless Controller',index:0,connected:true,mapping:'standard',axes:[0,0,0,0],buttons:Array(17).fill(0)}];});
+ await p.waitForFunction(()=>padState.index===0&&!padState.blocked);
+ const neutral=async()=>{await p.evaluate(()=>{qaPads[0].buttons.fill(0);window.releaseAt=performance.now();});await p.waitForFunction(()=>padState.last>releaseAt&&!padState.blocked&&!padState.previous.some(Boolean));};
+ const press=async i=>{await neutral();await p.evaluate(i=>qaPads[0].buttons[i]=1,i);await p.waitForFunction(i=>padState.previous[i]||padState.blocked,i);await neutral();};
+ await p.evaluate(()=>qaPads[0].buttons[6]=1);await p.waitForFunction(()=>!$('padShortcutDock').hidden);
+ assert.equal(await p.locator('#padShortcutDock [data-shortcut=calendar]').count(),1);assert.equal(await p.locator('#padShortcutDock [data-shortcut=map]').count(),0);
+ await p.evaluate(()=>qaPads[0].buttons[3]=1);await p.waitForFunction(()=>$('calendarDialog').open);await neutral();
+ await p.waitForFunction(()=>document.activeElement.id==='calendarDay28');await press(12);assert.equal(await p.evaluate(()=>document.activeElement.id),'calendarDay21');
+ await press(14);assert.equal(await p.evaluate(()=>document.activeElement.id),'calendarDay20');await press(0);assert.equal(await p.locator('#calendarDay20').getAttribute('aria-pressed'),'true');
+ await press(5);assert.match(await p.locator('#calendarMonth').textContent(),/1.*2/);await press(1);assert(!await p.locator('#calendarDialog').evaluate(el=>el.open));
+ await press(8);assert(await p.locator('#worldMap').evaluate(el=>el.open));await press(1);assert(!await p.locator('#worldMap').evaluate(el=>el.open));
+ await p.evaluate(()=>openMenu('settings'));await p.locator('#calendarOpenButton').click();assert(await p.locator('#calendarDialog').evaluate(el=>el.open));await p.locator('#closeCalendar').click();
+ assert.deepEqual(errors,[]);
+ fs.writeFileSync('test-results/calendar-ui.json',JSON.stringify({days:28,months:12,seasons:4,keyboard:true,controller:true,legacyRemap:true,layoutSizes:5,noSaveMutation:true,events:0,physicalController:false},null,2));
+ console.log('PASS calendar UI, date browsing and save isolation, five viewport sizes, keyboard L / M, existing LT shortcut replaced, D-pad/shoulder/confirm/back, direct map retained and touch entry');
+ }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

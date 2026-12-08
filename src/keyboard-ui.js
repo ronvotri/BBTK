@@ -9,7 +9,7 @@ const keyDefinitions=[
  ...[['flyUp','Bay lên','F1'],['flyDown','Bay xuống','F2'],['travelLand','Hạ cánh','F3']].map(([id,label,code])=>({id,group:'fly',label,code})),
  ...[['interact','Tương tác','KeyE'],['summon','Gọi / thu Pokémon','Space'],['dex','Pokédex','KeyP'],['target','Chuyển mục tiêu','Tab'],['ball','Chọn Pokéball','KeyC']].map(([id,label,code])=>({id,group:id==='dex'?'windows':'general',label,code}))
 ];
-keyDefinitions.push(...[['bag','Túi vật phẩm','KeyB'],['party','Đội Pokémon','KeyT'],['map','Bản đồ','KeyM'],['trainer','Nhân vật','KeyH'],['journal','Nhiệm vụ','KeyJ'],['info','Thông tin Pokémon','KeyI']].map(([id,label,code])=>({id,label,code,group:'windows'})));
+keyDefinitions.push(...[['bag','Túi vật phẩm','KeyB'],['party','Đội Pokémon','KeyT'],['map','Bản đồ','KeyM'],['calendar','Lịch','KeyL'],['trainer','Nhân vật','KeyH'],['journal','Nhiệm vụ','KeyJ'],['info','Thông tin Pokémon','KeyI']].map(([id,label,code])=>({id,label,code,group:'windows'})));
 const defaultKeyBindings=Object.fromEntries(keyDefinitions.map(d=>[d.id,d.code]));
 const pressedKeyMoves=new Map();let pendingKeyBinding=null;
 function allowedKeyCode(code){return /^(Key[A-Z]|Digit[0-9]|Numpad[0-9]|F(?:[1-9]|1[0-2])|Space|Enter|Tab|Backspace|Home|End|PageUp|PageDown)$/.test(code);}
@@ -75,7 +75,7 @@ const syncBeforeKeybinds=syncOverlayPause;syncOverlayPause=function(){syncBefore
 const settings=document.querySelector('[data-panel="settings"]'),keyHeading=document.createElement('h3'),keyButton=document.createElement('button');keyHeading.textContent='BÀN PHÍM';keyButton.id='keybindButton';keyButton.textContent='Cài đặt phím';keyButton.onclick=openKeybinds;const anchor=settings.querySelector('h3');anchor.before(keyHeading,keyButton);
 function renderKeyboardHints(){
  const bindings=gameKeyBindings(),hint=(b,id)=>{if(!b)return;b.setAttribute('aria-keyshortcuts',keyLabel(bindings[id]));b.dataset.keyHint=keyLabel(bindings[id]);};
- [...$('skills').children].forEach((b,i)=>{const key=b.querySelector('.key');if(key)key.textContent=keyLabel(bindings['skill'+i]);});quickButtons.forEach((b,i)=>hint(b,'item'+i));hint($('otherButton'),'other');hint($('flyUp'),'flyUp');hint($('flyDown'),'flyDown');hint($('travelLand'),'travelLand');
+ [...$('skills').children].forEach((b,i)=>{const key=b.querySelector('.key');if(key)key.textContent=keyLabel(bindings['skill'+i]);});quickButtons.forEach((b,i)=>hint(b,'item'+i));hint($('calendarOpenButton'),'calendar');hint($('otherButton'),'other');hint($('flyUp'),'flyUp');hint($('flyDown'),'flyDown');hint($('travelLand'),'travelLand');
  for(const b of $('contextActions').children){delete b.dataset.keyHint;b.removeAttribute('aria-keyshortcuts');}visibleContextButtons().slice(0,3).forEach((b,i)=>hint(b,'context'+i));
 }
 const hudBeforeKeyboard=renderCompactHUD;renderCompactHUD=function(){hudBeforeKeyboard();renderKeyboardHints();};
