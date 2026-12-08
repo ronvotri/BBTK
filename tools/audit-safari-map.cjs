@@ -16,4 +16,4 @@ const ditto=pack.spawns.filter(p=>/ditto/i.test(p.name));
 const nearbyNpcs=pack.npcs.filter(n=>near(n,64)).map(({name,id,x,y,z,script})=>({name,id,x,y,z,script}));
 const report={sourceSha256:manifest.sha256,entry,anchor,craven,bins,nearbySpawns,ditto,nearbyNpcs,script:lua,boundsVerified:false};
 fs.mkdirSync('test-results',{recursive:true});fs.writeFileSync('test-results/safari-map-audit.json',JSON.stringify(report,null,2));
-console.log('SAFARI_MAP_AUDIT '+JSON.stringify({entry,anchor,craven,bins,ditto,nearbyNpcs,script:lua}));
+console.log('SAFARI_MAP_AUDIT '+JSON.stringify({entry,anchor,craven,bins,nearbySpawns,ditto,nearbyNpcs,script:lua}));
