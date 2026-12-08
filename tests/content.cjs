@@ -5,6 +5,30 @@ const movementRules=JSON.parse(zlib.gunzipSync(Buffer.from(fs.readFileSync(path.
 function fixture(keyName='pikachu',saved){const tiles={};for(let x=0;x<24;x++)for(let y=0;y<24;y++)tiles[key(x,y,7)]={walk:true,art:['0:106:0:0']};const D={sourceMovements:movementRules,tiles,species:JSON.parse(JSON.stringify(species)),start:[10,10,7],spawns:[{x:13,y:10,z:7,name:'pidgey',sourceName:'Pidgey 5-10'}],itemCatalog:JSON.parse(JSON.stringify(require('../assets/items.json'))),services:JSON.parse(JSON.stringify(require('../assets/services.json'))),fieldActions:require('../assets/field-actions.json'),images:{},world:{pack:{loot:{},transitions:{},gymTeams:{}},around:async()=>{}},npcs:[]};BBTKContent.install(D,content);const w=new World(D,saved);w.team[0].key=keyName;return w;}
 assert.equal(Object.keys(content.monsterDefinitions).length,378);assert.equal(Object.keys(content.effects).length,203);assert.equal(Object.keys(content.monsterArchive).length,564);assert(content.outfits[627]);assert(content.moves['thunder shock'].effects.includes(125));
 for(const s of fixture().data.species){const p=BBTKCombat.profile(s);assert(p.active.length<=6&&p.reserve.length===0);if((s.dexBase||s.key)!=='ditto')assert.equal(p.active.length+p.passive.length,s.moves.length);for(const m of p.active){assert(Number.isFinite(m.cd)&&m.cd>=5&&m.cd<=28,m.move);if(m.balance){assert(m.balance.power>=4&&m.balance.power<=18);assert(Number.isFinite(m.balance.chance));}}}
+// Owner-reported Poison cave placeholder: source loot remains intact, but
+// the missing item definition must never generate new phantom stock.
+{
+ const id=13143,sourceLoot=require('../assets/story-rules.json').loot;
+ assert(!content.itemMetadata[id]&&!content.images[id],'Re-audit quarantine if source item metadata/art is restored');
+ for(const species of ['arbok','zubat','golbat']){
+  const loot=sourceLoot[species],row=loot.find(r=>r.id===id);
+  assert.equal(row.chance,species==='zubat'?50000:60000);
+  const w=fixture(),enemy=w.wild[0];
+  assert(w.data.itemCatalog[id].unresolvedSourceLoot);
+  w.addItem(id,4);const count=w.itemCount(8856);
+  assert(!w.isInventoryGridItem(id)&&!w.bagEntries().some(i=>i.id===id));
+  // Use the exact original loot row with the ordinary KO pipeline fixture.
+  w.data.world.pack.loot[enemy.name]=loot;
+  const random=Math.random;try{Math.random=()=>0;w.damage(enemy,99999);}finally{Math.random=random;}
+  assert(!enemy.alive,'KO fixture must reach source loot');
+  assert(w.itemCount(8856)>count,'Legitimate loot must still be granted');
+  assert.equal(w.itemCount(id),4,'Do not add unresolved loot or delete old save stock');
+  const restored=fixture('pikachu',JSON.parse(JSON.stringify(w.save())));
+  assert.equal(restored.itemCount(id),4);assert(!restored.bagEntries().some(i=>i.id===id));
+  assert.equal(restored.save().version,1);
+ }
+ console.log('PASS source loot quarantine 13143: 3 real source drop tables, legitimate drops, existing stock and save1 preserved');
+}
 let w=fixture();w.addItem(2279,1);assert(w.evolveMember(2279));assert.equal(w.team[0].key,'raichu');assert.equal(w.itemCount(2279),0);assert(!w.evolveMember(2279));w=fixture('bulbasaur');w.addItem(13097,1);assert(!w.evolveMember(13097));w.team[0].level=16;assert(w.evolveMember(13097));assert.equal(w.team[0].key,'ivysaur');assert.equal(w.itemCount(13097),1);
 w=fixture('eevee');w.addItem(2277,1);assert(w.evolveMember(2277));assert.equal(w.team[0].key,'vaporeon');w.team[0].hp=0;w.addItem(2269,1);assert(w.useBagItem(2269));assert.equal(w.team[0].hp,100);w.addItem(2275,1);w.team[0].statuses={poison:{remaining:3000,tick:500}};assert(w.useBagItem(2275));assert.deepEqual(w.team[0].statuses,{});w.storyState().storage[50005]=5;w.addItem(2361,2);assert(w.boostMember());assert.equal(w.team[0].boost,1);w.team[0].boost=50;assert(!w.boostMember());w.addItem(6569,1);const level=w.team[0].level;assert(w.useBagItem(6569));assert.equal(w.team[0].level,level+1);const save=JSON.parse(JSON.stringify(w.save()));const restored=fixture('vaporeon',save);assert.equal(restored.team[0].boost,50);
 w=fixture('charizard');assert(w.beginTravel('fly'));assert(!w.summoned);assert(!w.choose(0));assert(w.canWalk(50,50,6));assert(!w.canWalk(50,50,6,w.pet));const airborne=new World(w.data,JSON.parse(JSON.stringify(w.save())));assert.equal(airborne.travelState().mode,'fly');assert(airborne.endTravel());

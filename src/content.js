@@ -193,6 +193,10 @@
  function sourceVisualForRule(rule){return rule&&visualRuleCache.get(rule)||null;}
  function install(data,content){
   Object.assign(data.itemCatalog,data.coliseumItems||{});
+  // Original addoption.lua lists 13143, but the imported source has neither
+  // item metadata nor inventory art for it. Quarantine this one unresolved
+  // loot ID without rewriting source tables or removing existing save stock.
+  if(data.itemCatalog[13143]&&!content.itemMetadata?.[13143]&&!content.images?.[13143])data.itemCatalog[13143].unresolvedSourceLoot=true;
   for(const [id,image]of Object.entries(data.sourceNpcRewards?.images||{}))if(!content.images[id])content.images[id]=image;
   const peaceTable=content.scripts['creaturescripts/scripts/mspawn.lua']?.match(/local\s+peace\s*=\s*\{([^}]+)\}/)?.[1];if(peaceTable)content.peace=Array.from(peaceTable.matchAll(/(['"])(.*?)\1/g),m=>m[2]);
   data.content=content;captureEffectIds(content);compileSourceVisuals(content);
