@@ -844,14 +844,15 @@
   const count=moving?.timed.rain?randInt(()=>this.random(),6,9):moving?.timed.statusOnly?randInt(()=>this.random(),min,min+2):moving?.timed.recur?(min+(this.random()<1/3?0:this.random()<2/3?1:2)):min+2;
   const pulses=targetPulses||(storm?(storm.timed.pattern!=='storm'?[{kind:'stormAcquire',delay:0}]:[...stormArtPlan(caster,storm,()=>this.random()),{kind:'stormAcquire',delay:400}].sort((a,b)=>a.delay-b.delay)):moving?movingPhases(moving,timedVariant(moving,name),count).map((p,index)=>({...p,index})):sourceTimedPlan(move,caster,null,name));if(!pulses?.length)return false;
   const companion=move._sourceRelaySide??(caster===this.pet||!!move._sourceRelayAlly);
-  this._timedMoves=(this._timedMoves||[]).filter(e=>e.caster!==caster&&this.timedMoveValid(e));
+  // Validate replacement before committing it. A rejected launch must not
+  // erase a still-running sequence, even from the same caster.
+  const retained=(this._timedMoves||[]).filter(e=>e.caster!==caster&&this.timedMoveValid(e));
   // Reserve one of the 64 slots for the player. One active sequence per actor.
-  if(!companion&&this._timedMoves.length>=63)return false;
+  if(!companion&&retained.length>=63)return false;
   const e={move,caster,primary,companion,pet:this.pet,member:this.team[this.active],form:this.form().key,origin:{x:caster.x,y:caster.y,z:caster.z},gym:this.gymBattle,arena:!!this.storyState().arena?.active,targetGym:!!primary?.gym,targetArena:!!primary?.arena,targetCampaign:!!primary?.campaign,auto:companion&&!!this.autoAttack,farm:companion&&(this._farmSelectedId===primary?.id||!!this.autoAttack),pulses,born:this.clock,next:0,hit:new Set(),direction:primary?facingFor(caster,primary):(caster.dir??2)};
   if(storm){e.storm=storm;e.direction=primary?facingFor(caster,primary):(caster.dir??2);}
   if(moving){e.moving=moving;e.direction=caster.dir??(primary?facingFor(caster,primary):2);e.weights=pulses.map(p=>p.weight);e.budgets=new Map();e.statusActors=new Set();}
   if(!this.timedMoveValid(e))return false;
-  for(const p of pulses)if(typeof p.projectile==='number'&&p.z===this.player.z&&this.distance(this.player,p)<=12&&!this.safe(p)&&this.lineOfSight(e.origin,p))this.nativeProjectile?.(p.projectile,{x:p.x-10,y:p.y-10,z:p.z},p,e,e.born+p.launchDelay);
   if(targetPulses){
    e.sequence=true;e.range=companion?(move.kind==='control'?Math.max(4,move.distance||1):move.target===false?4:move.distance||1):move.distance||1;
    if(!this.targetSequenceValid(e))return false;
@@ -874,6 +875,9 @@
    }else{const amounts=splitDamageBudget(budget,impacts.map(p=>p.weight));impacts.forEach((p,i)=>p.amount=amounts[i]);}
    e.budget=budget;e.statusRolled=false;
   }
+  // Commit only after all geometry/context checks, before effects/pulses.
+  this._timedMoves=retained;
+  for(const p of pulses)if(typeof p.projectile==='number'&&p.z===this.player.z&&this.distance(this.player,p)<=12&&!this.safe(p)&&this.lineOfSight(e.origin,p))this.nativeProjectile?.(p.projectile,{x:p.x-10,y:p.y-10,z:p.z},p,e,e.born+p.launchDelay);
   if(this.advanceTimedMove(e))this._timedMoves.push(e);return true;
  };
  W.prototype.advanceTimedMoves=function(){if(this._timedMoves?.length)this._timedMoves=this._timedMoves.filter(e=>this.advanceTimedMove(e));};

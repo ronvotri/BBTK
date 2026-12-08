@@ -299,16 +299,18 @@
    const legal=move&&(move.kind==='support'||this.distance(w,this.pet)<=this.combatMoveRange(move)&&this.sourceCastPosition(move,w,this.pet));
    if(!legal){w.nextSkillAt=this.clock+(natural&&moves.length&&!decision?.attempted?350:6000+(w.id%3)*500);continue;}
    w.nextSkillAt=this.clock+(this.wildShinyCooldown?.(w,6000+(w.id%3)*500)??(6000+(w.id%3)*500));
-   if(sourceMoves)this.markWildSkill(w,move);
-   if(sourceMoves&&(move.kind==='support'||root.BBTKBalance.sourceSpec(move)?.special==='charm')){this.castWildSupport(w,move);continue;}
-   if(sourceMoves&&wildNorm(move.move)==='sleeptalk'&&this.random()*100>=50)continue;
-   if(sourceMoves&&move.kind==='control'){this.beginActorAction(w,move,650,this.pet);this.playMoveEffect(move,this.pet,w);const status=root.BBTKBalance.sourceSpec(move)?.statusOnly||root.BBTKBalance.recipe(move).status;if(status&&root.BBTKBalance.effectiveness(move.type,this.form())!==0)this.applyStatus(this.pet,status,2500);continue;}
+   // Retain existing XML/helper attempt cadence. For a rejected timed/special
+   // launch, only the short global retry is spent, not the named cooldown.
+   if(sourceMoves&&(move.kind==='support'||root.BBTKBalance.sourceSpec(move)?.special==='charm')){this.markWildSkill(w,move);this.castWildSupport(w,move);continue;}
+   if(sourceMoves&&wildNorm(move.move)==='sleeptalk'&&this.random()*100>=50){this.markWildSkill(w,move);continue;}
+   if(sourceMoves&&move.kind==='control'){this.markWildSkill(w,move);this.beginActorAction(w,move,650,this.pet);this.playMoveEffect(move,this.pet,w);const status=root.BBTKBalance.sourceSpec(move)?.statusOnly||root.BBTKBalance.recipe(move).status;if(status&&root.BBTKBalance.effectiveness(move.type,this.form())!==0)this.applyStatus(this.pet,status,2500);continue;}
    if(root.BBTKBalance.sourceSpec(move)?.timed||root.BBTKBalance.sourceSpec(move)?.sequence){
     this.beginActorAction(w,move,650,this.pet);const started=this.startTimedMove(move,w,this.pet);
-    if(natural&&!started)w.nextSkillAt=this.clock+350;continue;
+    if(natural&&!started)w.nextSkillAt=this.clock+350;else if(sourceMoves)this.markWildSkill(w,move);continue;
    }
    const reviewed=root.BBTKBalance.sourceSpec(move);
-   if(reviewed?.special&&this.performSourceSpecial){this.beginActorAction(w,move,650,this.pet);const started=this.performSourceSpecial(move,w,this.pet);if(natural&&!started)w.nextSkillAt=this.clock+350;continue;}
+   if(reviewed?.special&&this.performSourceSpecial){this.beginActorAction(w,move,650,this.pet);const started=this.performSourceSpecial(move,w,this.pet);if(natural&&!started)w.nextSkillAt=this.clock+350;else if(sourceMoves)this.markWildSkill(w,move);continue;}
+   if(sourceMoves)this.markWildSkill(w,move);
    if(reviewed?.statusOnly){this.beginActorAction(w,move,650,this.pet);this.playMoveEffect(move,this.pet,w);if(root.BBTKBalance.effectiveness(move.type,this.form())!==0&&this.random()<.15)this.applyStatus(this.pet,reviewed.statusOnly,2500);continue;}
    if(reviewed?.sleepStrike){this.beginActorAction(w,move,650,this.pet);this.sourceSleepStrike(move,w,this.pet);continue;}
    const enemyStatus=this.actorStatuses(w),weak=['weaken','blind','confusion'].some(k=>enemyStatus[k]?.remaining>0)?.75:1,wake=reviewed?.wakeSleep&&this.actorStatuses(this.pet).sleep?.remaining>0;const hit=this.incomingDamage((4+(w.level||1)*.065)*weak*(wake?2:1),(move.distance||1)>1,reviewed?.sourceElement||move.type,w);const landed=this.receiveSourceHit(hit,w,move);if(landed>0&&reviewed?.sourceDrain)this.healSourceActor(w,.1*(this.random()<.5?1:2)*Math.min(2,root.BBTKBalance.effectiveness('grass',this.form())));if(wake&&landed>0)delete this.actorStatuses(this.pet).sleep;this.beginActorAction(w,move,650,this.pet);this.playMoveEffect(move,this.pet,w);const area=root.BBTKBalance.sourceSpec(move)?.area;if(area?.impact!==null&&area?.impact!==undefined&&area.impact!==area.effect){const meta=this.data.content.effects[area.impact];if(meta)this.nativeEffect(area.impact,this.pet,Math.max(150,Math.min(4000,meta.frames*75)));}const recipe=root.BBTKBalance.recipe(move);if(reviewed?.hitStatus||reviewed?.hitStatuses){if(this.sourceStatuses)this.sourceStatuses(move,this.pet,w);else if(landed>0)this.applyReviewedHitStatus(move,this.pet);}else if(recipe.status&&this.random()<.15)this.applyStatus(this.pet,recipe.status,2500);

@@ -1,0 +1,47 @@
+name: BBTK source wild cast launch regression (candidate)
+on:
+  push:
+    branches: ['fix/source-wild-cast-launch-20261208']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/source-wild-ai.cjs && node tests/wild-ai.cjs
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      BBTK_REQUIRE_AUDIO_PILOT: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: ./.github/actions/prepare-shiny-assets
+      - run: npm ci
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/source-wild-ai-browser.cjs
+      - run: node tests/skill-fx-polish-browser.cjs
+      - run: node tests/target-usability-browser.cjs
+      - run: node tests/living-world-real-site-browser.cjs
+      - run: node tests/audio-pilot-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BBTK-wild-cast-launch-QA
+          path: test-results/
+          if-no-files-found: warn

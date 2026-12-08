@@ -4,7 +4,7 @@ Owner approved the direction and asked to update GitHub and begin. This ledger i
 
 ## Latest checkpoint — 2026-12-08
 
-See [CHECKPOINT-20261208-LIVING-WORLD.md](CHECKPOINT-20261208-LIVING-WORLD.md) for exact branches, commits, current CI scope and remaining gates. Owner-approved world day is now 120 active minutes; original tent/room lights and 4x30 calendar integrated in PR53. Its focused source-art, logic/native and browser tests passed; full browser/LAN regression was still running when this ledger was updated. Do not interpret these as a published build. Next isolated work is stationary clock/room-mask reuse, not new feature scope. Keep physical-device validation and explicit publication gate.
+See [CHECKPOINT-20261208-LIVING-WORLD.md](CHECKPOINT-20261208-LIVING-WORLD.md) for exact branches, commits, current CI scope and remaining gates. Owner-approved world day is now 120 active minutes; original tent/room lights and 4x30 calendar integrated in PR53. PR53 full integrated CI47988336029 PASS (browser/LAN included); PR54 cache follow-up CI47989317093 PASS. Standard CI47988358938 PASS, deploy skipped. Do not interpret these as a published build. Stationary clock/room-mask reuse is complete in PR54. Next isolated work is rejected wild skill launch/cooldown regression, not new feature scope. Keep physical-device validation and explicit publication gate.
 
 ## Priority checkpoint — 2026-12-08
 

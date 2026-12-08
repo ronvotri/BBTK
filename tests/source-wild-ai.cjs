@@ -102,3 +102,44 @@ console.log('PASS source HP/Snore/Sleep Talk gates, Hide, actor-local defense/ex
 {
  const w=fixture(),sn=w.spawnLocal('snorlax',87,{x:14,y:12,z:7},{sourceName:'Snorlax 85-90'});w.random=()=>0;const profile=w.sourceWildProfile(sn);assert.equal(w.sourceDefinition(sn).source,'level/snorlax 85-90.xml');assert.equal(profile.sourceMaxHp,10000);assert.equal(w.sourceWildMaximumHealth(sn),87*160*2,'Recreated map actor uses original doCreatePokemon max-health formula');sn.hp=20;w.tickWildDefenses(sn);w.clock=2000;w.tickWildDefenses(sn);assert.equal(sn.hp,Math.round((20+sn.maxHp*(1/3000+1/(87*160*2)))*1000)/1000);
 }
+
+/* Actual registered wild pool. Deterministic fault injection only at the
+ * launch boundary: prove rejection does not burn a named skill cooldown or
+ * replace an already valid sequence. Ordinary XML/helper RNG is untouched. */
+{
+ const w=fixture();let actor,move;
+ for(const species of w.data.species){
+  const candidate=w.spawnLocal(species.key,100,{x:14,y:12,z:7});
+  if(!candidate)continue;
+  const found=w.naturalWildMoves(candidate)?.find(m=>m.kind==='damage'&&!!BBTKBalance.sourceSpec(m)?.sequence&&m.sourceChance>0&&m.lvl<=100&&w.combatMoveRange(m)>=1&&w.sourceCastPosition(m,candidate,w.pet));
+  if(found){actor=candidate;move=found;break;}w.wild=[];
+ }
+ assert(actor&&move,'Expected registered sequence in actual XML pool');
+ w.random=()=>0;actor.attackAt=actor.stepAt=Infinity;actor.nextSkillAt=0;actor.nextHealAt=Infinity;w.clock=100;
+ const norm=move.move.toLowerCase().replace(/[^a-z0-9]/g,'');
+ w.chooseSourceWildSkill=()=>({move,attempted:true});
+ const realStart=w.startTimedMove,realValid=w.targetSequenceValid;
+ // Use the real plan/queue implementation; force one validation rejection
+ // only for the newly planned context, never the preexisting valid one.
+ const active={move,caster:actor,primary:w.pet,companion:false,pet:w.pet,member:w.team[w.active],form:w.form().key,origin:{x:actor.x,y:actor.y,z:7},gym:w.gymBattle,arena:false,sequence:true,range:6,pulses:[{kind:'hit',delay:5000,weight:1}],born:w.clock,next:0,hit:new Set()};
+ assert(w.timedMoveValid(active),'real previous context');
+ w._timedMoves=[active];
+ const prior=actor.wildMoveReady?.[norm];let effects=0,launches=0;
+ const shot=w.nativeProjectile;w.nativeProjectile=()=>{effects++;return true;};
+ w.targetSequenceValid=e=>e===active?realValid.call(w,e):false;
+ w.startTimedMove=function(...args){launches++;return realStart.apply(this,args);};
+ w.tick(0);
+ assert.equal(launches,1,'one rejected scheduler attempt');
+ assert.strictEqual(w._timedMoves[0],active,'rejected launch preserves previous valid sequence');
+ assert.equal(effects,0,'rejected launch emits no queued projectile');
+ assert.equal(actor.wildMoveReady?.[norm],prior,'no named cooldown spent');
+ assert.equal(actor.nextSkillAt,450,'existing 350ms retry');
+ w.clock=449;w.tick(0);assert.equal(launches,1,'no early retry');
+ w.targetSequenceValid=realValid;w.nativeProjectile=shot;w.clock=450;
+ w.tick(0);assert.equal(launches,2,'accepted retry');
+ assert(actor.wildMoveReady[norm]>=w.clock+15000,'successful launch commits original named cooldown');
+ assert(actor.nextSkillAt>=w.clock+6000,'successful global cadence');
+ assert(!w._timedMoves.includes(active),'accepted replacement retires previous sequence');
+ assert(!JSON.stringify(w.save()).includes('wildMoveReady'),'no new persisted field');
+ console.log('PASS source wild launch transaction '+JSON.stringify({species:actor.name,move:move.move,sourceAttack:move.sourceAttack,rejectedRetryMs:350,committedCooldown:actor.wildMoveReady[norm]-w.clock}));
+}
