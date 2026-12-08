@@ -14,7 +14,7 @@ import java.util.*;
 
 public class MainActivity extends Activity implements InputManager.InputDeviceListener {
  private static final String HOST="bbtk-web.pages.dev";
- private NativeUpdater updater;private volatile boolean immersive=true;private WebView web; private final Handler ui=new Handler(Looper.getMainLooper());
+ private NativeUpdater updater;private volatile boolean immersive=true;private WebView web;private android.widget.FrameLayout shell;private volatile String safeArea="{\"top\":0,\"right\":0,\"bottom\":0,\"left\":0}"; private final Handler ui=new Handler(Looper.getMainLooper());
  private final Set<Integer> keys=new HashSet<>();
  private final Map<String,String> allowed=new HashMap<>();private InputDevice device;private long sequence=0;
  private volatile String rendererIdentity="{}";private boolean focused=false,loaded=false;private android.webkit.ValueCallback<Uri[]> chooser;
@@ -23,7 +23,11 @@ public class MainActivity extends Activity implements InputManager.InputDeviceLi
   if(Build.VERSION.SDK_INT>=30)getWindow().setDecorFitsSystemWindows(false);
   try{ByteArrayOutputStream bytes=new ByteArrayOutputStream();try(InputStream in=getAssets().open("www/native-files.json")){byte[] b=new byte[4096];int n;while((n=in.read(b))!=-1){bytes.write(b,0,n);if(bytes.size()>180000)throw new IOException("Manifest too large");}}JSONObject manifest=new JSONObject(new String(bytes.toByteArray(),StandardCharsets.UTF_8));JSONObject files=manifest.getJSONObject("files");for(Iterator<String> it=files.keys();it.hasNext();){String f=it.next();allowed.put(f,files.getJSONObject(f).getString("mime"));}}catch(Exception e){new AlertDialog.Builder(this).setMessage("Gói BBTK thiếu manifest đã kiểm chứng.").setPositiveButton("Đóng",(d,w)->finish()).show();return;}
   try{updater=new NativeUpdater(this);}catch(Exception e){throw new IllegalStateException("Native update configuration invalid",e);}
-  web=new WebView(this);android.widget.FrameLayout shell=new android.widget.FrameLayout(this);shell.addView(web,new android.widget.FrameLayout.LayoutParams(-1,-1));shell.setOnApplyWindowInsetsListener((v,insets)->{if(Build.VERSION.SDK_INT>=30){android.graphics.Insets edges=insets.getInsets(WindowInsets.Type.displayCutout()|(immersive?0:WindowInsets.Type.systemBars()));v.setPadding(edges.left,edges.top,edges.right,edges.bottom);}else if(immersive){if(Build.VERSION.SDK_INT>=28){DisplayCutout cutout=insets.getDisplayCutout();v.setPadding(cutout==null?0:cutout.getSafeInsetLeft(),cutout==null?0:cutout.getSafeInsetTop(),cutout==null?0:cutout.getSafeInsetRight(),cutout==null?0:cutout.getSafeInsetBottom());}else v.setPadding(0,0,0,0);}else v.setPadding(insets.getSystemWindowInsetLeft(),insets.getSystemWindowInsetTop(),insets.getSystemWindowInsetRight(),insets.getSystemWindowInsetBottom());return insets;});setContentView(shell);applyFullscreen();web.setBackgroundColor(0xffeeeeee);
+  web=new WebView(this);shell=new android.widget.FrameLayout(this);
+  getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0xff080f19));shell.setBackgroundColor(0xff080f19);web.setBackgroundColor(0xff080f19);
+  shell.addView(web,new android.widget.FrameLayout.LayoutParams(-1,-1));
+  shell.setOnApplyWindowInsetsListener((v,insets)->{applyGameInsets(v,insets);return insets;});
+  setContentView(shell);applyFullscreen();
   web.getSettings().setJavaScriptEnabled(true);web.getSettings().setDomStorageEnabled(true);
   web.getSettings().setAllowFileAccess(false);web.getSettings().setAllowContentAccess(false);web.getSettings().setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
   web.getSettings().setMediaPlaybackRequiresUserGesture(true);WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG);
@@ -31,7 +35,7 @@ public class MainActivity extends Activity implements InputManager.InputDeviceLi
   web.setWebViewClient(new WebViewClient(){
    @Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){return resource(r.getUrl());}
    @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){Uri u=r.getUrl();return !owned(u)||!(u.getPath().equals("/")||u.getPath().equals("/index.html"));}
-   @Override public void onPageFinished(WebView v,String url){loaded=owned(Uri.parse(url));try{android.content.pm.PackageInfo info=WebView.getCurrentWebViewPackage();JSONObject data=new JSONObject();data.put("package",info==null?"unknown":info.packageName);data.put("version",info==null?"unknown":info.versionName);data.put("hardwareAccelerated",v.isHardwareAccelerated());rendererIdentity=data.toString();}catch(Exception ignored){}emit();}
+   @Override public void onPageFinished(WebView v,String url){loaded=owned(Uri.parse(url));try{android.content.pm.PackageInfo info=WebView.getCurrentWebViewPackage();JSONObject data=new JSONObject();data.put("package",info==null?"unknown":info.packageName);data.put("version",info==null?"unknown":info.versionName);data.put("hardwareAccelerated",v.isHardwareAccelerated());rendererIdentity=data.toString();}catch(Exception ignored){}emitSafeArea();emit();}
   });
   web.setWebChromeClient(new WebChromeClient(){@Override public boolean onShowFileChooser(WebView view,ValueCallback<Uri[]> callback,FileChooserParams params){if(chooser!=null)chooser.onReceiveValue(null);chooser=callback;Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.addCategory(Intent.CATEGORY_OPENABLE);i.setType("application/json");try{startActivityForResult(i,41);}catch(Exception e){chooser.onReceiveValue(null);chooser=null;}return true;}});
   ((InputManager)getSystemService(INPUT_SERVICE)).registerInputDeviceListener(this,ui);
@@ -55,12 +59,25 @@ public class MainActivity extends Activity implements InputManager.InputDeviceLi
  private boolean select(InputDevice d){if(device==null||device.getId()!=d.getId()){keys.clear();device=d;return true;}return false;}
  private JSONObject snapshot(){JSONObject s=new JSONObject();try{s.put("schema",1);s.put("sequence",++sequence);s.put("deviceId",device==null?-1:device.getId());s.put("name",device==null?"":device.getName());s.put("connected",device!=null&&InputDevice.getDevice(device.getId())!=null);s.put("focused",focused);s.put("keys",new JSONArray(new TreeSet<>(keys)));s.put("axes",new JSONObject());}catch(Exception ignored){}return s;}
  private void emit(){if(loaded&&web!=null){String json=snapshot().toString();web.evaluateJavascript("window.BBTKNativePad&&window.BBTKNativePad.receive("+json+")",null);}}
+ private void applyGameInsets(View view,WindowInsets insets){
+  int left=0,top=0,right=0,bottom=0;
+  if(Build.VERSION.SDK_INT>=30){android.graphics.Insets edge=insets.getInsetsIgnoringVisibility(WindowInsets.Type.displayCutout()|(immersive?0:WindowInsets.Type.systemBars()));left=edge.left;top=edge.top;right=edge.right;bottom=edge.bottom;}
+  else if(immersive){if(Build.VERSION.SDK_INT>=28){DisplayCutout c=insets.getDisplayCutout();if(c!=null){left=c.getSafeInsetLeft();top=c.getSafeInsetTop();right=c.getSafeInsetRight();bottom=c.getSafeInsetBottom();}}}
+  else{left=insets.getSystemWindowInsetLeft();top=insets.getSystemWindowInsetTop();right=insets.getSystemWindowInsetRight();bottom=insets.getSystemWindowInsetBottom();}
+  // Keep the map behind the cutout in immersive mode, not the interactive HUD.
+  view.setPadding(immersive?0:left,immersive?0:top,immersive?0:right,immersive?0:bottom);
+  float density=getResources().getDisplayMetrics().density;
+  String next="{\"left\":"+(immersive?left/density:0)+",\"top\":"+(immersive?top/density:0)+",\"right\":"+(immersive?right/density:0)+",\"bottom\":"+(immersive?bottom/density:0)+"}";
+  if(!next.equals(safeArea)){safeArea=next;emitSafeArea();}
+ }
+ private void emitSafeArea(){if(loaded&&web!=null)web.evaluateJavascript("window.dispatchEvent(new CustomEvent('bbtk-native-safe-area',{detail:"+safeArea+"}))",null);}
  // Native fullscreen only; preserve explicit exit until next Activity launch.
  private void applyFullscreen(){
   View decor=getWindow().getDecorView();
+  if(Build.VERSION.SDK_INT>=28){WindowManager.LayoutParams attrs=getWindow().getAttributes();int mode=immersive?(Build.VERSION.SDK_INT>=30?WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS:WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES):WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT;if(attrs.layoutInDisplayCutoutMode!=mode){attrs.layoutInDisplayCutoutMode=mode;getWindow().setAttributes(attrs);}}
   if(Build.VERSION.SDK_INT>=30){WindowInsetsController controller=getWindow().getInsetsController();if(controller!=null){controller.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);if(immersive)controller.hide(WindowInsets.Type.systemBars());else controller.show(WindowInsets.Type.systemBars());}}
   else{int layout=View.SYSTEM_UI_FLAG_LAYOUT_STABLE|View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN|View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION;decor.setSystemUiVisibility(layout|(immersive?View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY|View.SYSTEM_UI_FLAG_FULLSCREEN|View.SYSTEM_UI_FLAG_HIDE_NAVIGATION:0));}
-  decor.requestApplyInsets();
+  decor.requestApplyInsets();if(shell!=null)shell.requestApplyInsets();
  }
  @Override public void onWindowFocusChanged(boolean hasFocus){super.onWindowFocusChanged(hasFocus);focused=hasFocus;if(hasFocus)applyFullscreen();if(!hasFocus){keys.clear();}emit();}
  @Override protected void onPause(){focused=false;keys.clear();emit();super.onPause();if(web!=null)web.onPause();}
@@ -75,6 +92,7 @@ public class MainActivity extends Activity implements InputManager.InputDeviceLi
   @JavascriptInterface public String updateStatus(){return updater==null?"{}":updater.status();}
   @JavascriptInterface public void update(String command,String argument){if(command==null||argument==null||argument.length()>100||!Arrays.asList("check","download","auto","apply").contains(command))return;ui.post(()->{if(web==null||!owned(Uri.parse(web.getUrl())))return;if(command.equals("apply"))web.evaluateJavascript("typeof BBTKNativeUpdateSave==='function'&&BBTKNativeUpdateSave()",value->{if("true".equals(value))updater.command(command,argument);});else updater.command(command,argument);});}
   @JavascriptInterface public boolean isFullscreen(){return immersive;}
+  @JavascriptInterface public String safeAreaInsets(){return safeArea;}
   @JavascriptInterface public void toggleFullscreen(){ui.post(()->{if(web==null||!owned(Uri.parse(web.getUrl())))return;immersive=!immersive;applyFullscreen();web.evaluateJavascript("window.dispatchEvent(new CustomEvent('bbtk-native-fullscreen',{detail:{enabled:"+immersive+"}}))",null);});}
   @JavascriptInterface public void exportSave(String text){if(text==null||text.length()>4000000||pendingExport!=null)return;try{new JSONObject(text);}catch(Exception e){return;}ui.post(()->{if(web==null||pendingExport!=null||!owned(Uri.parse(web.getUrl())))return;pendingExport=text;Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT);i.addCategory(Intent.CATEGORY_OPENABLE);i.setType("application/json");i.putExtra(Intent.EXTRA_TITLE,"PokeBBTK-save.json");try{startActivityForResult(i,42);}catch(Exception e){pendingExport=null;}});}
  }

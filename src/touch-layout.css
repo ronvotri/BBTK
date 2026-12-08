@@ -1,0 +1,90 @@
+
+/* Portrait and wide landscape deliberately exclude the established RG Cube
+ * square/near-square profile. Canvas covers the viewport; only controls are inset. */
+:root{
+ --safe-touch-top:max(env(safe-area-inset-top,0px),var(--native-safe-top,0px));
+ --safe-touch-right:max(env(safe-area-inset-right,0px),var(--native-safe-right,0px));
+ --safe-touch-bottom:max(env(safe-area-inset-bottom,0px),var(--native-safe-bottom,0px));
+ --safe-touch-left:max(env(safe-area-inset-left,0px),var(--native-safe-left,0px));
+}
+body.touch-portrait-v2{
+ --portrait-joy:clamp(76px,calc(var(--ui-width)*.24),104px);
+ --portrait-edge:max(10px,var(--safe-touch-right));
+ --slot-gap:clamp(4px,calc(var(--ui-width)*.014),7px);
+ --slot-size:clamp(30px,calc((var(--ui-width) - var(--portrait-edge) - max(10px,var(--safe-touch-left)) - 5*var(--slot-gap))/6),52px);
+ --portrait-shortcut:clamp(34px,calc(var(--ui-width)*.105),44px);
+}
+body.touch-portrait-v2 .top{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto;
+ gap:6px 8px;height:auto;align-items:start;justify-items:end;
+ padding:max(7px,var(--safe-touch-top)) var(--portrait-edge) 0 max(8px,var(--safe-touch-left));
+}
+body.touch-portrait-v2 .top .allyCluster{grid-column:1;grid-row:1/span 3;justify-self:start}
+body.touch-portrait-v2 .top .spacer,body.touch-portrait-v2 #playerInfo,body.touch-portrait-v2 #saveFile{display:none}
+body.touch-portrait-v2 #mapHub{display:contents}
+body.touch-portrait-v2 #miniMapButton{
+ grid-column:2;grid-row:1;position:static;pointer-events:auto;
+ width:clamp(54px,calc(var(--ui-width)*.16),72px);height:clamp(54px,calc(var(--ui-width)*.16),72px);
+ min-width:0;min-height:0;padding:0;align-self:start;justify-self:end;position:relative;inset:auto;
+}
+body.touch-portrait-v2 #hudShortcuts{
+ grid-column:2;grid-row:2;display:flex;flex-direction:column;align-items:center;gap:6px;
+ justify-self:center;pointer-events:none;
+}
+body.touch-portrait-v2 #hudShortcuts button{
+ width:var(--portrait-shortcut);height:var(--portrait-shortcut);min-width:var(--portrait-shortcut);min-height:var(--portrait-shortcut);
+ padding:7px;border:1px solid #b5cfda66;border-radius:50%;pointer-events:auto;
+}
+body.touch-portrait-v2 #hudShortcuts #settingsButton{display:grid;place-items:center}
+body.touch-portrait-v2 #hudShortcuts button[hidden]{display:none!important}
+body.touch-portrait-v2 #mapHub #menuButton{
+ grid-column:2;grid-row:3;position:static;pointer-events:auto;justify-self:center;
+ width:var(--portrait-shortcut);height:var(--portrait-shortcut);min-width:var(--portrait-shortcut);min-height:var(--portrait-shortcut);font-size:21px;
+}
+body.touch-portrait-v2 #targetHUD{right:auto;left:10px;top:calc(126px + var(--safe-touch-top));width:min(164px,calc(var(--ui-width) - 100px))}
+body.touch-portrait-v2 #dock{
+ --portrait-dock-width:calc(6*var(--slot-size) + 5*var(--slot-gap));
+ position:absolute;left:auto;right:var(--portrait-edge);bottom:max(14px,var(--safe-touch-bottom));transform:none;
+ width:var(--portrait-dock-width);max-width:calc(var(--ui-width) - 20px);display:flex;flex-direction:column;align-items:flex-end;
+ gap:var(--slot-gap);padding:0 0 calc(var(--portrait-joy) + 7px);
+}
+body.touch-portrait-v2 #contextActions{width:100%;max-width:100%;margin:0;gap:5px;justify-content:flex-end}
+body.touch-portrait-v2 #contextActions button{min-height:44px;font-size:12px;max-width:100%;padding:5px 10px}
+body.touch-portrait-v2 #itemRow,body.touch-portrait-v2 #skillRow{position:static;width:100%;margin:0;padding:0;gap:0}
+body.touch-portrait-v2 #quickItems,body.touch-portrait-v2 #skills{display:flex;flex-wrap:nowrap;width:100%;max-width:100%;gap:var(--slot-gap);margin:0;overflow:visible;justify-content:flex-end}
+body.touch-portrait-v2 #skills .skill,body.touch-portrait-v2 #quickItems .quickItem,
+body.touch-portrait-v2 #skillRow #otherButton,body.touch-portrait-v2 #itemRow #autoAttackButton{
+ box-sizing:border-box;width:var(--slot-size);min-width:var(--slot-size);height:var(--slot-size);min-height:var(--slot-size);flex:0 0 var(--slot-size);
+}
+body.touch-portrait-v2 #skillRow #otherButton,body.touch-portrait-v2 #itemRow #autoAttackButton{
+ position:absolute;bottom:0;right:0;
+}
+body.touch-portrait-v2 #skillRow #otherButton{right:calc(var(--slot-size) + var(--slot-gap))}
+body.touch-portrait-v2 #movePad{
+ width:var(--portrait-joy);height:var(--portrait-joy);left:max(10px,var(--safe-touch-left));bottom:max(14px,var(--safe-touch-bottom));
+}
+body.touch-portrait-v2 #moveKnob,body.touch-landscape-v2 #moveKnob{width:40%;height:40%;left:30%;top:30%}
+body.touch-portrait-v2[data-travel-mode]:not([data-travel-mode=""]) #dock,
+body.touch-portrait-v2[data-gamepad-layer=shortcuts] #dock{padding-bottom:0}
+body.touch-portrait-v2 #travelControls button{width:64px;min-height:52px;height:52px}
+body.touch-landscape-v2{
+ --slot-gap:clamp(5px,calc(var(--ui-height)*.018),8px);
+ --slot-size:clamp(30px,min(53px,calc(var(--ui-height)*.15),calc((var(--ui-width) - max(12px,var(--safe-touch-left)) - max(12px,var(--safe-touch-right)) - 132px - 6*var(--slot-gap))/7)),53px);
+}
+body.touch-landscape-v2 .top{padding-top:max(8px,var(--safe-touch-top));padding-left:max(10px,var(--safe-touch-left));padding-right:max(10px,var(--safe-touch-right))}
+body.touch-landscape-v2 #dock{right:max(12px,var(--safe-touch-right));bottom:max(12px,var(--safe-touch-bottom));max-width:calc(var(--ui-width) - max(12px,var(--safe-touch-left)) - max(12px,var(--safe-touch-right)))}
+body.touch-landscape-v2 #skills .skill,body.touch-landscape-v2 #quickItems .quickItem,
+body.touch-landscape-v2 #skillRow #otherButton,body.touch-landscape-v2 #itemRow #autoAttackButton{
+ width:var(--slot-size);min-width:var(--slot-size);height:var(--slot-size);min-height:var(--slot-size);flex:0 0 var(--slot-size);
+}
+body.touch-landscape-v2 #quickItems,body.touch-landscape-v2 #skills,body.touch-landscape-v2 #skillRow,body.touch-landscape-v2 #itemRow{gap:var(--slot-gap)}
+body.touch-landscape-v2 .quickIcon img{width:calc(var(--slot-size)*.65);height:calc(var(--slot-size)*.65)}
+body.touch-landscape-v2 #otherButton svg,body.touch-landscape-v2 #autoAttackButton svg{width:calc(var(--slot-size)*.58);height:calc(var(--slot-size)*.58)}
+body.touch-landscape-v2 #contextActions button{min-height:48px;font-size:12px;padding:6px 13px}
+body.touch-landscape-v2 #hudShortcuts button{width:clamp(40px,calc(var(--ui-height)*.12),48px);min-width:clamp(40px,calc(var(--ui-height)*.12),48px);height:clamp(40px,calc(var(--ui-height)*.12),48px);min-height:clamp(40px,calc(var(--ui-height)*.12),48px)}
+body.touch-landscape-v2 #mapHub #menuButton{width:36px;height:36px;min-width:36px;min-height:36px}
+body.touch-landscape-v2 #partyButton{width:48px;height:48px;min-height:48px}
+body.touch-landscape-v2 #movePad{width:clamp(88px,calc(var(--ui-height)*.29),116px);height:clamp(88px,calc(var(--ui-height)*.29),116px);left:max(12px,var(--safe-touch-left));bottom:max(14px,var(--safe-touch-bottom));opacity:0}
+body.touch-landscape-v2 #movePad.stick-active{opacity:1}
+body.touch-landscape-v2 #movePad.stick-floating{pointer-events:none}
+body.touch-landscape-v2 #travelControls button{width:86px;height:70px;min-height:70px}

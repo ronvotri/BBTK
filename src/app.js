@@ -352,9 +352,13 @@ canvas.addEventListener('pointerdown',e=>{
  // The actor may walk to another tile between finger-down and finger-up.
  // Freeze a precise selection only, never a speculative padded hit or a ball throw.
  const actor=mode==='select'?pickRenderedWild(px,py):null;
- mapTouchStarts.set(e.pointerId,{x:e.clientX,y:e.clientY,at:performance.now(),world,floor:world.player.z,mode,actor,dragged:false});
+ mapTouchStarts.set(e.pointerId,{x:e.clientX,y:e.clientY,at:performance.now(),world,floor:world.player.z,mode,actor,dragged:false,floatStick:floatingJoystickEligible(e)});
 });
-canvas.addEventListener('pointermove',e=>{const s=mapTouchStarts.get(e.pointerId);if(s&&Math.hypot(e.clientX-s.x,e.clientY-s.y)>12)s.dragged=true;});
+canvas.addEventListener('pointermove',e=>{
+ const s=mapTouchStarts.get(e.pointerId);
+ if(touchState.pointerId===e.pointerId&&joystickPress?.captureTarget===canvas){e.preventDefault();updateJoystick(e.clientX,e.clientY);return;}
+ if(s&&Math.hypot(e.clientX-s.x,e.clientY-s.y)>12){s.dragged=true;if(s.floatStick&&!paused)startFloatingJoystick(e,s);}
+});
 for(const event of ['pointercancel','lostpointercapture'])canvas.addEventListener(event,e=>mapTouchStarts.delete(e.pointerId));
 window.addEventListener('blur',()=>mapTouchStarts.clear());
 canvas.addEventListener('pointerup',e=>{
