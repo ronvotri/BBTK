@@ -37,15 +37,38 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
    await list.evaluate(e=>e.scrollTop=e.scrollHeight);
    await p.waitForFunction(()=>{const e=document.querySelector('#dexList'),last=e.lastElementChild.getBoundingClientRect(),r=e.getBoundingClientRect();return last.bottom<=r.bottom+1&&last.top>=r.top-1;});
    await list.locator('[data-dexid="151"]').tap();
-   assert(await detail.isVisible());assert((await detail.textContent()).includes('Chưa mở'));
+   assert(await detail.isVisible());assert((await detail.textContent()).includes('Chưa mở'));assert.equal(await detail.locator('.dexCatchInfo').count(),0,'Locked Dex must not reveal capture information');
    await p.locator('.dexBack').tap();assert(await list.isVisible());
    await list.evaluate(e=>e.scrollTop=0);
    await p.screenshot({path:'test-results/dex-portrait-'+viewport.width+'.png'});
    await p.locator('#dexSearch').fill('149');assert.equal(await list.locator('button').count(),1);
    await list.locator('[data-dexid="149"]').tap();
    assert(await detail.isVisible());assert((await detail.textContent()).includes('Dragonite'));
+   assert.equal(await detail.locator('.dexCatchInfo').getAttribute('data-status'),'eligible');assert.equal(await detail.locator('.dexCatchRate').textContent(),'Catch Rate: 45/255');assert.match(await detail.locator('.dexCatchInfo').textContent(),/không phải phần trăm/);
    assert(await detail.evaluate(e=>e.scrollHeight>e.clientHeight&&e.scrollWidth<=e.clientWidth+1),'Detail scroll stays accessible');
    await p.locator('.dexBack').tap();assert(await list.isVisible());
+   await p.locator('#dexSearch').fill('');
+   // Verify the actual runtime/packed-source policy, not a duplicate rate table.
+   const catchAudit=await p.evaluate(()=>{
+    const before=JSON.stringify(world.save()),rows=D.species.filter(s=>s.id>=1&&s.id<=151).map(s=>({id:s.id,...dexCatchInfo(s.key)}));
+    return {rows,unchanged:JSON.stringify(world.save())===before};
+   });
+   assert.equal(catchAudit.rows.length,151);assert(catchAudit.unchanged,'Dex preview must not alter save');
+   assert.equal(catchAudit.rows.filter(r=>r.status==='eligible').length,146);
+   assert.deepEqual(catchAudit.rows.filter(r=>r.status==='blocked').map(r=>r.id).sort((a,b)=>a-b),[138,139,140,141,142]);
+   for(const id of [144,145,146,150,151]){const row=catchAudit.rows.find(r=>r.id===id);assert.equal(row.status,'eligible');assert.equal(row.rate,3);}
+   assert.equal(catchAudit.rows.find(r=>r.id===83).rate,45);
+   await p.evaluate(()=>{const defeated=world.storyState().defeated;for(const id of [151,140,83])defeated[D.species.find(s=>s.id===id).key]=true;dexList();});
+   for(const [id,status,rate]of [[151,'eligible',3],[140,'blocked',null],[83,'eligible',45]]){
+    await p.locator('#dexSearch').fill(String(id));
+    await list.locator('[data-dexid="'+id+'"]').tap();
+    const info=detail.locator('.dexCatchInfo');assert.equal(await info.getAttribute('data-status'),status);
+    if(rate===null){assert.equal(await info.locator('.dexCatchRate').count(),0);assert.match(await info.textContent(),/hóa thạch/);}
+    else assert.equal(await info.locator('.dexCatchRate').textContent(),'Catch Rate: '+rate+'/255');
+    assert(await detail.evaluate(e=>e.scrollWidth<=e.clientWidth+1),'Catch info must not overflow horizontally');
+    if(id===151&&viewport.width===390){await info.scrollIntoViewIfNeeded();await p.screenshot({path:'test-results/dex-catch-legend-390.png'});}
+    await p.locator('.dexBack').tap();
+   }
    await p.locator('#dexSearch').fill('');
    await p.locator('#dexFound').tap();
    assert.equal(await p.locator('#dexFound').getAttribute('aria-pressed'),'true');
