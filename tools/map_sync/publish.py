@@ -47,6 +47,15 @@ def validate_publication(build, map_path, repository):
     certificate = json.loads((build / 'world/assets/map-import-lineage.json').read_text(encoding='utf8'))
     if certificate.get('schema') != 1 or certificate.get('policy') != receipt.get('policy'):
         raise ValueError('World certificate/receipt mismatch')
+    proofs = certificate.get('proofFiles')
+    if not isinstance(proofs, dict) or not proofs:
+        raise ValueError('World certificate has no public binding proofs')
+    for name, expected in proofs.items():
+        if not name.startswith('assets/') or '..' in name or '\\' in name:
+            raise ValueError('Unsafe public binding proof')
+        raw = _git(repository, 'show', 'HEAD:' + name)
+        if hashlib.sha256(raw).hexdigest() != expected:
+            raise ValueError('Public proof bytes differ on GitHub; enforce LF and run a NEW Build Test: ' + name)
     if _git(repository, 'status', '--porcelain', '--untracked-files=no').strip():
         raise ValueError('Repository has uncommitted code; preserve it and commit/rebuild before publishing')
     names = _git(repository, 'ls-tree', '-r', '--name-only', 'HEAD').decode('utf8').splitlines()
