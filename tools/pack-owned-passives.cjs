@@ -189,7 +189,11 @@ const reviewed=Object.freeze({
  hyperbeam:{sha256:'9ddcb56e500464cd0e39b03625d6e07e47e02d5c1c0f57fd48f2e3cfdf1fd2d5',condition:'awake',dispatch:'direct',innerChance:40,helper:'ice',variant:'nativeBeam'},
  frostbreath:{sha256:'0b05f1f66824a6ab72c570c50f6108c0dbe9f17b8a6f82a15b367f1fabed9ab9',condition:'awake',dispatch:'direct',innerChance:40,helper:'ice',variant:'nativeFrost'},
  rocknroll:{sha256:'e22d0d6ede159f9a26aa962b5e1a78ed779bab6811e730f6e84913c6fe924ae9',condition:'awake',dispatch:'timed',innerChance:30,helper:'normal',variant:'nativeRockRoll'},
- charm:{sha256:'8523b682d681294f36f09a18fc61657d5893723713726a145c8783c7cc1d2bbe',condition:'awake',dispatch:'special',innerChance:40,helper:'normal',special:'charm'}
+ charm:{sha256:'8523b682d681294f36f09a18fc61657d5893723713726a145c8783c7cc1d2bbe',condition:'awake',dispatch:'special',innerChance:40,helper:'normal',special:'charm'},
+ // Actual source-registered special learned passives only.
+ mimicwall:{sha256:'bb9313606d5a29be098ba361ba1f3982c3961f459f0457f285f3f37f26586ba9',condition:'awake',dispatch:'special',innerChance:40,helper:'psychic',special:'wall',variant:'nativeMimicWall'},
+ shredderteam:{sha256:'a26bc1a980446193f2496dc8535d309fca70b1eaf346eae62e47b643697a68a7',condition:'awake',dispatch:'special',innerChance:40,helper:'normal',special:'clones',variant:'nativeShredder'},
+ substitute:{sha256:'f180a6013bd2cd8b0fa06bf5a63a51511d007011e6cf1672a45d14d747d90341',condition:'awake',dispatch:'buff',innerChance:20,helper:'normal',variant:'nativeSubstitute'}
 });
 // These six source-only spell registrations are evidence, NOT permission to add
 // a new owned learnset row, a hidden bonus, or an invented cooldown.

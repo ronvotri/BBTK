@@ -8,11 +8,20 @@
  const variants=Object.freeze({
   nativeBeam:{directions:[[201,1,-1],[202,6,1],[201,1,6],[202,-1,1]],area:{matrix:[[1,1,1],[1,1,1],[1,1,1],[1,1,1],[1,1,1],[1,1,1],[0,2,0]],directional:true,effect:null,impact:null,element:'normal'},sourceElement:'normal',forceKind:'damage',sourcePower:20},
   nativeFrost:{area:{matrix:[[1,1,1,1,1],[0,1,1,1,0],[0,1,1,1,0],[0,0,1,0,0],[0,0,2,0,0]],directional:true,effect:29,impact:null,element:'flying'},sourceElement:'flying',forceKind:'damage',sourcePower:7,hitStatus:{kind:'freeze',chance:.2,seconds:7,effect:142},reviewedHelpers:['doFreezeArea']},
-  nativeRockRoll:{...B.reviewedFX.rocknrock,sourceElement:'normal',forceKind:'damage',sourcePower:9}
+  nativeRockRoll:{...B.reviewedFX.rocknrock,sourceElement:'normal',forceKind:'damage',sourcePower:9},
+  nativeMimicWall:{...B.reviewedFX.mimicwall},
+  nativeShredder:{...B.reviewedFX.shredderteam},
+  // Original doProtect uses five seconds; retain the established 50% offline
+  // protection budget and freeze voluntary pet movement/action via the bank.
+  nativeSubstitute:{supportBuffs:{protect:.5,substituteLock:1},supportSeconds:5,outfit:1019,outfitSeconds:4.9,forceKind:'support'}
  });
+ const blocked=W.prototype.statusBlocked;
+ W.prototype.statusBlocked=function(actor,action='act'){
+  return actor===this.pet&&this.sourceBuffValue('substituteLock')>0||blocked.call(this,actor,action);
+ };
  W.prototype.reviewedOwnedPassiveMove=function(move,rule){
   const variant=variants[rule?.variant],reviewed=this.reviewedOwnedMove(variant?{...move,_sourceSpec:variant}:move);
-  return {...reviewed,_sourceOwnedPassive:true,...(variant?{balance:{...reviewed.balance,power:Math.min(18,variant.sourcePower),status:variant.hitStatus?.kind||null}}:{})};
+  return {...reviewed,_sourceOwnedPassive:true,...(Number.isFinite(variant?.sourcePower)?{balance:{...reviewed.balance,power:Math.min(18,variant.sourcePower),status:variant.hitStatus?.kind||null}}:{})};
  };
  W.prototype.ownedSourcePassiveRule=function(species,move){
   if(!species||!move||typeof move.move!=='string')return null;
@@ -21,7 +30,7 @@
   // of the different "Rock n Rock" learned source key. A pinned native variant
   // is sufficient source evidence; all non-variant rules still require originalRule.
   if(!rule||!spec||(!move.originalRule&&!variant))return null;
-  const valid=rule.dispatch==='special'?spec.special===(rule.special||'sleepTalk')&&['sleepTalk','charm'].includes(spec.special):rule.dispatch==='timed'?!!(spec.timed||spec.sequence):rule.dispatch==='status'?!!(spec.sourceStatusSeconds&&!spec.timed&&!spec.sequence):rule.dispatch==='buff'?!!spec.supportBuffs:rule.dispatch==='heal'?!!spec.heal:rule.dispatch==='direct'?!!((spec.single||spec.area)&&!spec.special&&!spec.timed&&!spec.sequence&&!spec.statusOnly&&!spec.supportBuffs&&!spec.heal&&!spec.sleepStrike&&(!spec.wakeSleep||rule.wakeSleep===true)):false;
+  const valid=rule.dispatch==='special'?spec.special===(rule.special||'sleepTalk')&&['sleepTalk','charm','wall','clones'].includes(spec.special):rule.dispatch==='timed'?!!(spec.timed||spec.sequence):rule.dispatch==='status'?!!(spec.sourceStatusSeconds&&!spec.timed&&!spec.sequence):rule.dispatch==='buff'?!!spec.supportBuffs:rule.dispatch==='heal'?!!spec.heal:rule.dispatch==='direct'?!!((spec.single||spec.area)&&!spec.special&&!spec.timed&&!spec.sequence&&!spec.statusOnly&&!spec.supportBuffs&&!spec.heal&&!spec.sleepStrike&&(!spec.wakeSleep||rule.wakeSleep===true)):false;
   return valid?rule:null;
  };
  // Lua getChanceCast('none') bypasses the typed gate and only this gate receives the temporary 1.5 multiplier.
@@ -49,7 +58,7 @@
    poll.set(key,this.clock+rule.interval);
    const roll=()=>1+Math.min(99,Math.max(0,Math.floor(this.random()*100)));
    if(roll()>rule.chance||roll()>this.ownedSourcePassiveInnerChance(rule))continue;
-   if(rule.requiresUnprotected&&this.sourceBuffValue('protect')>0)continue;
+   if((rule.requiresUnprotected||rule.variant==='nativeSubstitute')&&this.sourceBuffValue('protect')>0)continue;
    this._ownedPassiveRunning=true;
    try{
     let ok=false;
