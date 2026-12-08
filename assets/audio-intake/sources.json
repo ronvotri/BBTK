@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "scope": "Review-only CC0 SFX and ambient intake. No background music. Never package unreviewed files.",
+  "sources": [
+    {
+      "id": "kenney-interface",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "page": "https://opengameart.org/content/interface-sounds",
+      "kind": "sfx-zip",
+      "expectedMin": 100,
+      "maxBytes": 4000000,
+      "required": true,
+      "filename": "kenney_interfaceSounds.zip",
+      "publisher": "original-author-upload"
+    },
+    {
+      "id": "kenney-rpg",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "page": "https://opengameart.org/content/50-rpg-sound-effects",
+      "kind": "sfx-zip",
+      "expectedMin": 50,
+      "maxBytes": 4000000,
+      "required": true,
+      "filename": "RPGsounds_Kenney.zip",
+      "publisher": "original-author-upload"
+    },
+    {
+      "id": "rubberduck-rpg",
+      "author": "rubberduck",
+      "license": "CC0-1.0",
+      "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+      "filename": "80-CC0-RPG-SFX.zip",
+      "kind": "sfx-zip",
+      "expectedMin": 80,
+      "maxBytes": 6000000,
+      "required": true,
+      "publisher": "original-author-upload"
+    },
+    {
+      "id": "rubberduck-creature",
+      "author": "rubberduck",
+      "license": "CC0-1.0",
+      "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+      "filename": "80-CC0-creature-SFX.zip",
+      "kind": "sfx-zip",
+      "expectedMin": 80,
+      "maxBytes": 6000000,
+      "required": false
+    },
+    {
+      "id": "rain-loop",
+      "author": "Kresiek The Furry",
+      "license": "CC0-1.0",
+      "page": "https://opengameart.org/content/amb-rain-loop-1",
+      "filename": "amb_rain_loop_1.ogg",
+      "kind": "ambience",
+      "maxBytes": 4000000,
+      "required": false
+    },
+    {
+      "id": "park-birds",
+      "author": "Thimras",
+      "license": "CC0-1.0",
+      "page": "https://opengameart.org/content/park-ambiences",
+      "filename": "park_ambience_birds.wav",
+      "kind": "ambience",
+      "maxBytes": 105000000,
+      "required": false
+    },
+    {
+      "id": "park-river",
+      "author": "Thimras",
+      "license": "CC0-1.0",
+      "page": "https://opengameart.org/content/park-ambiences",
+      "filename": "park_ambience_river.wav",
+      "kind": "ambience",
+      "maxBytes": 115000000,
+      "required": false
+    },
+    {
+      "id": "park-wind",
+      "author": "Thimras",
+      "license": "CC0-1.0",
+      "page": "https://opengameart.org/content/park-ambiences",
+      "filename": "park_ambience_wind.wav",
+      "kind": "ambience",
+      "maxBytes": 100000000,
+      "required": false
+    }
+  ]
+}

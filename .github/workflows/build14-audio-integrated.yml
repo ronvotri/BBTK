@@ -1,0 +1,48 @@
+name: BBTK Build14 integrated audio QA (no deployment)
+on:
+  push:
+    branches: ['test/build14-audio-combat-20261208']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: bbtk-build14-audio-integrated
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      BBTK_REQUIRE_AUDIO_PILOT: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Verify frozen audio pack and unit tests
+        run: |
+          echo '5c58b6b99e8bc0954abc7f38397f7e7395b7b0d82c0bd5a646427d6033d8bc39  assets/audio-runtime/pack.json' | sha256sum -c -
+          node tools/pack-audio-pilot.cjs
+          node --test tests/audio-foundation.test.cjs tests/audio-events.test.cjs tests/audio-scenes.test.cjs
+      - uses: ./.github/actions/prepare-shiny-assets
+      - run: npm ci
+      - run: npm test
+      - run: npm run test:native
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/audio-pilot-browser.cjs
+      - run: npm run test:browser
+      - run: npm run test:lan
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BBTK-build14-audio-integrated-web
+          path: dist/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BBTK-build14-audio-integrated-QA
+          path: test-results/
+          if-no-files-found: warn

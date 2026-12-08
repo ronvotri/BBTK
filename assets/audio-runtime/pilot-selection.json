@@ -1,0 +1,297 @@
+{
+  "schema": 1,
+  "artifact": {
+    "run": 47972208153,
+    "id": 16127798391,
+    "sha256": "8900089c8eee278be6a813ca4506a537777102ffa32fb9ddcac7df093d681c9c"
+  },
+  "sources": {
+    "kenney-interface": "f2193d072726d6758a5f7871b2dcc54dcce0d5c35c6f0a62f92549b327c81232",
+    "kenney-rpg": "3ae398ad63e293f9c450bda22d5d81c3af69c74df66fc1400f33c012c0bbc231",
+    "rubberduck-rpg": "1c2f06ff4e8563b5b8b745b23cf213c1474142a69bb82bd8f5e10d9b3f7a7bbd",
+    "rubberduck-creature": "5d4002eea42f278e76543bb36e8ddd2cb978588a13271984191d8228f5d26768",
+    "rain-loop": "ae578791d46218d180a0e3aebefb5d621dbdd3f1627899c25210379f57d480b0",
+    "park-birds": "dc1a5ac34b89cab7f8f261b53a23da7c1c5e3cc895aae4cb6fb4a1a04001b2af",
+    "park-river": "da0c0c9b1249a83a1611cc116d5737b0864a8db9f45f1ae8dcc079d0f7c0bbbf",
+    "park-wind": "5c381856745b4706e7eba55eb9271a61a530e90c05df8126adb2db89ecfa6c5a"
+  },
+  "entries": [
+    {
+      "id": "step-1",
+      "source": "kenney-rpg",
+      "original": "OGG/footstep00.ogg",
+      "bus": "combat"
+    },
+    {
+      "id": "step-2",
+      "source": "kenney-rpg",
+      "original": "OGG/footstep01.ogg",
+      "bus": "combat"
+    },
+    {
+      "id": "step-3",
+      "source": "kenney-rpg",
+      "original": "OGG/footstep02.ogg",
+      "bus": "combat"
+    },
+    {
+      "id": "step-4",
+      "source": "kenney-rpg",
+      "original": "OGG/footstep03.ogg",
+      "bus": "combat"
+    },
+    {
+      "id": "step-5",
+      "source": "kenney-rpg",
+      "original": "OGG/footstep06.ogg",
+      "bus": "combat"
+    },
+    {
+      "id": "step-6",
+      "source": "kenney-rpg",
+      "original": "OGG/footstep09.ogg",
+      "bus": "combat"
+    },
+    {
+      "id": "basic-1",
+      "source": "rubberduck-rpg",
+      "original": "blade_01.ogg",
+      "bus": "combat"
+    },
+    {
+      "id": "basic-2",
+      "source": "rubberduck-rpg",
+      "original": "blade_02.ogg",
+      "bus": "combat"
+    },
+    {
+      "id": "spell-1",
+      "source": "rubberduck-rpg",
+      "original": "spell_01.ogg",
+      "bus": "combat"
+    },
+    {
+      "id": "spell-2",
+      "source": "rubberduck-rpg",
+      "original": "spell_02.ogg",
+      "bus": "combat"
+    },
+    {
+      "id": "fire-1",
+      "source": "rubberduck-rpg",
+      "original": "spell_fire_01.ogg",
+      "bus": "combat"
+    },
+    {
+      "id": "fire-2",
+      "source": "rubberduck-rpg",
+      "original": "spell_fire_02.ogg",
+      "bus": "combat"
+    },
+    {
+      "id": "fire-3",
+      "source": "rubberduck-rpg",
+      "original": "spell_fire_07.ogg",
+      "bus": "combat"
+    },
+    {
+      "id": "rock-1",
+      "source": "rubberduck-rpg",
+      "original": "stones_01.ogg",
+      "bus": "combat"
+    },
+    {
+      "id": "rock-2",
+      "source": "rubberduck-rpg",
+      "original": "stones_04.ogg",
+      "bus": "combat"
+    },
+    {
+      "id": "steel-1",
+      "source": "rubberduck-rpg",
+      "original": "metal_01.ogg",
+      "bus": "combat"
+    },
+    {
+      "id": "steel-2",
+      "source": "rubberduck-rpg",
+      "original": "metal_03.ogg",
+      "bus": "combat"
+    },
+    {
+      "id": "hurt-1",
+      "source": "rubberduck-creature",
+      "original": "hurt_01.ogg",
+      "bus": "creature"
+    },
+    {
+      "id": "hurt-2",
+      "source": "rubberduck-creature",
+      "original": "hurt_03.ogg",
+      "bus": "creature"
+    },
+    {
+      "id": "hurt-3",
+      "source": "rubberduck-creature",
+      "original": "hurt_05.ogg",
+      "bus": "creature"
+    },
+    {
+      "id": "ko-1",
+      "source": "rubberduck-rpg",
+      "original": "creature_die_01.ogg",
+      "bus": "creature"
+    },
+    {
+      "id": "summon-1",
+      "source": "rubberduck-creature",
+      "original": "cute_01.ogg",
+      "bus": "creature"
+    },
+    {
+      "id": "summon-2",
+      "source": "rubberduck-creature",
+      "original": "cute_03.ogg",
+      "bus": "creature"
+    },
+    {
+      "id": "summon-3",
+      "source": "rubberduck-creature",
+      "original": "cute_07.ogg",
+      "bus": "creature"
+    },
+    {
+      "id": "summon-4",
+      "source": "rubberduck-creature",
+      "original": "cute_09.ogg",
+      "bus": "creature"
+    },
+    {
+      "id": "recall",
+      "source": "kenney-interface",
+      "original": "Audio/switch_004.ogg",
+      "bus": "ui"
+    },
+    {
+      "id": "throw",
+      "source": "kenney-interface",
+      "original": "Audio/pluck_001.ogg",
+      "bus": "ui"
+    },
+    {
+      "id": "capture-ok",
+      "source": "kenney-interface",
+      "original": "Audio/confirmation_002.ogg",
+      "bus": "ui"
+    },
+    {
+      "id": "capture-no",
+      "source": "kenney-interface",
+      "original": "Audio/error_001.ogg",
+      "bus": "ui"
+    },
+    {
+      "id": "ui-click",
+      "source": "kenney-interface",
+      "original": "Audio/click_001.ogg",
+      "bus": "ui"
+    },
+    {
+      "id": "ui-select",
+      "source": "kenney-interface",
+      "original": "Audio/select_001.ogg",
+      "bus": "ui"
+    },
+    {
+      "id": "rain",
+      "source": "rain-loop",
+      "original": "amb_rain_loop_1.ogg",
+      "bus": "ambience"
+    },
+    {
+      "id": "birds",
+      "source": "park-birds",
+      "original": "park_ambience_birds.wav",
+      "bus": "ambience"
+    },
+    {
+      "id": "river",
+      "source": "park-river",
+      "original": "park_ambience_river.wav",
+      "bus": "ambience"
+    },
+    {
+      "id": "wind",
+      "source": "park-wind",
+      "original": "park_ambience_wind.wav",
+      "bus": "ambience"
+    }
+  ],
+  "routes": {
+    "step": [
+      "step-1",
+      "step-2",
+      "step-3",
+      "step-4",
+      "step-5",
+      "step-6"
+    ],
+    "cast.basic": [
+      "basic-1",
+      "basic-2"
+    ],
+    "cast.generic": [
+      "spell-1",
+      "spell-2"
+    ],
+    "cast.fire": [
+      "fire-1",
+      "fire-2",
+      "fire-3"
+    ],
+    "cast.rock": [
+      "rock-1",
+      "rock-2"
+    ],
+    "cast.steel": [
+      "steel-1",
+      "steel-2"
+    ],
+    "hit": [
+      "hurt-1",
+      "hurt-2",
+      "hurt-3"
+    ],
+    "knockout": [
+      "ko-1"
+    ],
+    "summon": [
+      "summon-1",
+      "summon-2",
+      "summon-3",
+      "summon-4"
+    ],
+    "recall": [
+      "recall"
+    ],
+    "capture.throw": [
+      "throw"
+    ],
+    "capture.success": [
+      "capture-ok"
+    ],
+    "capture.fail": [
+      "capture-no"
+    ],
+    "ui": [
+      "ui-click",
+      "ui-select"
+    ]
+  },
+  "ambience": {
+    "rain": "rain",
+    "birds": "birds",
+    "river": "river",
+    "wind": "wind"
+  }
+}
