@@ -1,0 +1,171 @@
+name: BBTK Build 16 verified one-time publication
+on:
+  push:
+    branches: ['release/build16-touch-approved-20261208']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: bbtk-build16-touch-publication
+  cancel-in-progress: false
+env:
+  BBTK_NATIVE_BUILD: '16'
+  BBTK_NATIVE_COMMIT: '6225f7eb6541d8656064ed6ccb052d034c543053'
+  BBTK_REQUIRE_FAST: '1'
+jobs:
+  approved-qa:
+    if: >-
+      github.repository == 'ronvotri/BBTK' && github.event_name == 'push' && github.ref == 'refs/heads/release/build16-touch-approved-20261208' && github.event.before == '6225f7eb6541d8656064ed6ccb052d034c543053' && github.event.head_commit.message == 'release owner approved verified Build 16 touch orientation update'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Require exact successful browser and packaging QA
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api 'repos/ronvotri/BBTK/actions/runs/48030094292' | jq -e '.head_sha=="12d9a310a61d0d41fa6459941dfe49f2b2d07d84" and .head_branch=="fix/touch-orientation-build16-20261208" and .status=="completed" and .conclusion=="success"' >/dev/null
+          gh api 'repos/ronvotri/BBTK/actions/runs/48030094292/jobs?per_page=100' | jq -e '(.jobs|map(select(.name=="verify" or .name=="android-compile"))|length)==2 and (.jobs|map(select(.name=="verify" or .name=="android-compile"))|all(.conclusion=="success"))' >/dev/null
+          gh api 'repos/ronvotri/BBTK/actions/runs/48034181671' | jq -e --arg sha "$BBTK_NATIVE_COMMIT" '.head_sha==$sha and .head_branch=="release/build16-touch-candidate-20261208" and .status=="completed" and .conclusion=="success"' >/dev/null
+          gh api 'repos/ronvotri/BBTK/actions/runs/48034181671/jobs?per_page=100' | jq -e '(.jobs|map(select(.name=="verify" or .name=="windows" or .name=="android" or .name=="stage-candidate"))|length)==4 and (.jobs|map(select(.name=="verify" or .name=="windows" or .name=="android" or .name=="stage-candidate"))|all(.conclusion=="success"))' >/dev/null
+          gh api 'repos/ronvotri/BBTK/actions/runs/48030094292/artifacts?per_page=100' | jq -e '.artifacts | map(select(.name=="BBTK-touch-layout-web-tested")) | length==1 and .[0].id==16153998532 and .[0].digest=="sha256:e9c723ad0d5fa25c54354928ecfadda9da3210b5358a720466c920931f1e49d2" and .[0].expired==false' >/dev/null
+          gh api 'repos/ronvotri/BBTK/actions/runs/48034181671/artifacts?per_page=100' | jq -e '.artifacts | map(select(.name=="BBTK-PC-build16-CANDIDATE")) | length==1 and .[0].id==16154818362 and .[0].digest=="sha256:b484a863a79579f419fa9ff9cc5b472c5f4885f5bb5c7ec535cf994c3e4d4aff" and .[0].expired==false' >/dev/null
+          gh api 'repos/ronvotri/BBTK/actions/runs/48034181671/artifacts?per_page=100' | jq -e '.artifacts | map(select(.name=="BBTK-RGCube-build16-CANDIDATE")) | length==1 and .[0].id==16155193419 and .[0].digest=="sha256:068e4651986a484dc484c3bbf749950930bbee506a4156e99b5b8d53d9998d29" and .[0].expired==false' >/dev/null
+          gh api 'repos/ronvotri/BBTK/actions/runs/48034181671/artifacts?per_page=100' | jq -e '.artifacts | map(select(.name=="BBTK-build16-stage-evidence")) | length==1 and .[0].id==16155879419 and .[0].digest=="sha256:eb5198f90ac7ae399efc9105d7ea4377d9d87d45bd3538b249c8ab809e9f6904" and .[0].expired==false' >/dev/null
+          echo "PASS pinned candidate, browser QA, package QA and immutable artifact identities"
+  publish:
+    needs: approved-qa
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: write
+      actions: read
+      deployments: write
+    concurrency:
+      group: bbtk-owner-approved-publication
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.BBTK_NATIVE_COMMIT }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify deployment authorization and current signed feed
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          test -n "$CF_TOKEN" && test -n "$CF_ACCOUNT"
+          mkdir -p test-results/native-candidates
+          gh api 'repos/ronvotri/BBTK/contents/candidate.json?ref=native-updates' --jq .content | base64 -d > test-results/prepublish-feed.json
+          node - <<'JS'
+          const fs=require('node:fs'),assert=require('node:assert/strict'),cfg=require('./native/channel.json'),verify=require('./native/shared/update-protocol.cjs').verify;
+          const m=verify(JSON.parse(fs.readFileSync('test-results/prepublish-feed.json')),cfg);
+          assert((m.build===15&&m.commit==='096cbabf0d04b1ec9bea5f3ab3f5a4d4812b4a9b')||(m.build===16&&m.commit===process.env.BBTK_NATIVE_COMMIT),'Unexpected public build; refuse rollback or conflicting publication');
+          console.log('Verified current signed feed: '+m.build);
+          JS
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-touch-layout-web-tested
+          run-id: 48030094292
+          github-token: ${{ github.token }}
+          repository: ronvotri/BBTK
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-PC-build16-CANDIDATE
+          run-id: 48034181671
+          github-token: ${{ github.token }}
+          repository: ronvotri/BBTK
+          path: test-results/build16-windows
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-RGCube-build16-CANDIDATE
+          run-id: 48034181671
+          github-token: ${{ github.token }}
+          repository: ronvotri/BBTK
+          path: test-results/build16-android
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-build16-stage-evidence
+          run-id: 48034181671
+          github-token: ${{ github.token }}
+          repository: ronvotri/BBTK
+          path: test-results/approved-stage
+      - name: Verify exact tested packages and identical gameplay payload
+        run: node tools/stage-build16-publication.cjs
+      - name: Compare staged bytes to the exact successful QA evidence
+        run: |
+          node - <<'JS'
+          const fs=require('node:fs'),assert=require('node:assert/strict'),path=require('node:path'),crypto=require('node:crypto');
+          const expected=JSON.parse(fs.readFileSync('test-results/approved-stage/build16-stage.json')),actual=JSON.parse(fs.readFileSync('test-results/build16-stage.json'));
+          assert.deepEqual(actual,expected);assert.equal(actual.commit,process.env.BBTK_NATIVE_COMMIT);assert.equal(actual.build,16);assert.deepEqual(actual.artifacts,{"windows":{"name":"BBTK-PC-b16-6225f7eb6541.exe","bytes":153606215,"sha256":"3bc2a660f1de18849d23cd713184e6edc37bdf04cf4fe19b30f391dff4fa7a7e"},"windowsFast":{"name":"BBTK-PC-Fast-b16-6225f7eb6541.zip","bytes":201475460,"sha256":"8a65c4147ac9ea4645a8ab173f2d237cc06336d6afed5cdc1d0e391891a8eeaa"},"android":{"name":"BBTK-RGCube-b16-6225f7eb6541.apk","bytes":42719970,"sha256":"474753fb416d3d543741c16d85ca78f436b3cd0191225064a5844e16da02b7de"}});
+          const files=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?files(path.join(d,e.name)):[path.join(d,e.name)]);
+          const matches=files('test-results/build16-windows').filter(n=>path.basename(n)==='native-desktop-package.json');assert.equal(matches.length,1);
+          const pc=JSON.parse(fs.readFileSync(matches[0],'utf8').replace(/^\uFEFF/,''));
+          assert.equal(pc.sha256,actual.artifacts.windows.sha256);assert.equal(pc.bytes,actual.artifacts.windows.bytes);assert.equal(pc.file,actual.artifacts.windows.name);
+          console.log('Verified exact tested EXE, APK, Fast ZIP and Web from approved QA run.');
+          JS
+      - name: Sign tested native artifacts with existing permanent key
+        run: node tools/native-candidate-manifest.cjs
+        env:
+          BBTK_UPDATE_SIGNING_KEY: ${{ secrets.BBTK_UPDATE_SIGNING_KEY }}
+      - name: Check signed manifest and release assets
+        run: node tools/publish-native-candidate.cjs
+      - name: Deploy tested web artifact to production (same origin)
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=bbtk-web --branch=main
+          gitHubToken: ${{ github.token }}
+      - name: Verify live web entry, worker and immutable assets
+        run: |
+          node - <<'JS'
+          'use strict';
+          const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),assert=require('node:assert/strict');
+          const base='https://bbtk-web.pages.dev',sha=b=>crypto.createHash('sha256').update(b).digest('hex'),stage=require('./test-results/build16-stage.json'),files=['index.html','sw.js',...Object.keys(stage.webHashes).filter(n=>n!=='index.html')];
+          (async()=>{const checked={};
+           for(const name of files){const expected=sha(fs.readFileSync(path.join('dist',name))),url=base+'/'+(name==='index.html'?'':name)+'?bbtk-build16='+stage.commit.slice(0,12);let last;
+            for(let attempt=0;attempt<6;attempt++){try{const r=await fetch(url,{headers:{'Cache-Control':'no-cache'},signal:AbortSignal.timeout(45000),redirect:'follow'});assert(r.ok&&new URL(r.url).origin===base,'Unexpected public response');const actual=sha(Buffer.from(await r.arrayBuffer()));assert.equal(actual,expected,name+' public digest');checked[name]=actual;last=null;break;}catch(e){last=e;if(attempt<5)await new Promise(r=>setTimeout(r,10000));}}
+            if(last)throw last;
+           }
+           fs.writeFileSync('test-results/build16-live-web.json',JSON.stringify({build:16,commit:stage.commit,origin:base,checked},null,2));console.log('PASS actual production Web entry/worker and '+Object.keys(checked).length+' payload digests');
+          })().catch(e=>{console.error(e.message);process.exitCode=1;});
+          JS
+      - name: Activate signed native updates after verified web and packages
+        run: node tools/publish-native-candidate.cjs test-results/native-candidates --publish
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          BBTK_NATIVE_PUBLICATION_APPROVED: 'yes'
+      - name: Verify new signed feed and all public release digests
+        run: |
+          set -euo pipefail
+          gh api 'repos/ronvotri/BBTK/contents/candidate.json?ref=native-updates' --jq .content | base64 -d > test-results/published-build16.json
+          gh api repos/ronvotri/BBTK/releases/tags/v0.1.35 > test-results/release-build16.json
+          node - <<'JS'
+          const fs=require('node:fs'),assert=require('node:assert/strict'),cfg=require('./native/channel.json'),verify=require('./native/shared/update-protocol.cjs').verify;
+          const signed=JSON.parse(fs.readFileSync('test-results/native-candidates/candidate.json')),live=JSON.parse(fs.readFileSync('test-results/published-build16.json')),m=verify(live,cfg);
+          assert.equal(live.body,signed.body);assert.equal(m.build,16);assert.equal(m.commit,process.env.BBTK_NATIVE_COMMIT);
+          const assets=JSON.parse(fs.readFileSync('test-results/release-build16.json')).assets;
+          for(const p of Object.values(m.packages)){const name=new URL(p.url).pathname.split('/').pop();assert(assets.some(a=>a.name===name&&a.digest==='sha256:'+p.sha256&&a.size===p.bytes));}
+          const apk=m.packages.android,alias=new URL(apk.url).pathname.split('/').pop().replace('BBTK-RGCube-','BBTK-Android-');assert(assets.some(a=>a.name===alias&&a.digest==='sha256:'+apk.sha256&&a.size===apk.bytes));
+          console.log('BBTK_BUILD16_PUBLIC_FEED '+JSON.stringify({build:m.build,commit:m.commit,packages:m.packages}));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BBTK-build16-publication-evidence
+          path: |
+            test-results/prepublish-feed.json
+            test-results/build16-stage.json
+            test-results/build16-live-web.json
+            test-results/native-candidates/candidate.json
+            test-results/published-build16.json
+          if-no-files-found: warn
