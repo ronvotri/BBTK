@@ -2,6 +2,10 @@
 
 Owner approved the direction and asked to update GitHub and begin. This ledger is the current roadmap; historical docs remain evidence. Build numbers below are milestone targets, not releases or promises of a fixed date. Small validated hotfixes can ship between milestones with owner approval. Frozen public native Build12: af486a608a74c61c84e1257322554ac767d98bde; signed feed build12, version0.1.35. Web public is separate. Do not rebuild/overwrite Build12 or publish test branches.
 
+## Priority checkpoint — 2026-12-08
+
+Owner prefers finishing the existing map, source sprites/skills, wild AI and quest routes before more Living World systems. Build13 combined + native upgrade QA passed (47976544216); Build14 audio integration QA passed (47976656195); calendar shared clock and 4x30 seasonal UI passed (47979945442,47983798429). Freeze these milestones, do not expand seasonal events/weather or invent new map content yet. Work on original map stability, source-backed audit and observed defects first. Owner map-edit backlog remains authoritative for missing placements. Physical handheld performance still needs verification. No release without explicit approval.
+
 ## Track A: source restoration and stability
 
 | Milestone | Work and acceptance gate |
