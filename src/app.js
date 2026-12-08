@@ -336,7 +336,7 @@ function handleMapTap(clientX,clientY,touch=false,pressedActor=null){
   const action=world.mapActionAt(x,y);if(action&&action.binding.value!=='computer.lua'){navigateMapAction(action);return;}
   if(world.useStairAt(x,y)){return;}
   if(world.summoned&&x===world.pet.x&&y===world.pet.y){openPokemonInfo();return;}
-  pendingTalk=null;pendingPc=null;pendingDepot=null;const depot=world.depotAt(x,y,world.player.z);if(depot){navigateDepot(depot);return;}const pc=world.pcAt(x,y,world.player.z);if(pc){navigatePC(pc);return;}const npc=world.npcs.find(n=>n.x===x&&n.y===y&&n.z===world.player.z);if(npc){navigateNpc(npc.id);return;}
+  pendingTalk=null;pendingPc=null;pendingDepot=null;const depot=world.depotAt(x,y,world.player.z);if(depot){navigateDepot(depot);return;}const pc=world.pcAt(x,y,world.player.z);if(pc){navigatePC(pc);return;}const npc=world.npcs.find(n=>world.npcAvailable(n)&&n.x===x&&n.y===y&&n.z===world.player.z);if(npc){navigateNpc(npc.id);return;}
   const target=world.wild.find(w=>w.x===x&&w.y===y&&canPickWild(w));
   if(selectWild(target||near()))return;
   world.path=world.findPath(x,y);if(!world.path.length)world.message('Không tìm được lối đi tới ô đó.');renderUI();

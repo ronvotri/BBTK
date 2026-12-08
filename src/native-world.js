@@ -46,7 +46,7 @@
   if(!world.data.nativeWorld||world.gymBattle||world.travelling||world.path?.length)return;
   const policy=world.data.nativeWorld.policy,states=world._nativeNpcMotion||(world._nativeNpcMotion=new Map());
   for(const npc of world.npcs||[]){
-   if(npc.ownerFixedPlacement||npc.z!==world.player.z||world.distance(world.player,npc)>14)continue;
+   if(world.npcAvailable&&!world.npcAvailable(npc)||npc.ownerFixedPlacement||npc.z!==world.player.z||world.distance(world.player,npc)>14)continue;
    const source=policy.npcs[npc.name],speed=Number(source?.speed||0),interval=Number(source?.walkinterval||0);if(!(speed>0&&interval>0))continue;
    let state=states.get(npc);if(!state){state={x:npc.x,y:npc.y,z:npc.z,next:world.clock+interval,seed:0,turn:0};for(const c of String(npc.id))state.seed=(state.seed*31+c.charCodeAt(0))>>>0;states.set(npc,state);if(states.size>128)states.delete(states.keys().next().value);}
    // Hold for interaction/approach. No RNG is consumed from combat or source dialogue.
