@@ -16,6 +16,10 @@ if(certificate){
   assert(name.startsWith('assets/')&&!name.includes('..')&&!name.includes('\\')&&file.startsWith(repository+path.sep),'Unsafe binding proof path');
   proofs[name]=digest(fs.readFileSync(file));
  }
+ for(const name of Object.keys(certificate.adapterProofs||{})){
+  assert(['src/world.js','src/campaign.js','src/town-services.js'].includes(name),'Unsafe overlay adapter proof path');
+  proofs[name]=digest(fs.readFileSync(path.resolve(repository,name),'utf8').replace(/\r\n/g,'\n'));
+ }
  lineage.validate(certificate,world,digest(worldBytes),proofs);
 }
 const rules=JSON.parse(z.gunzipSync(Buffer.from(fs.readFileSync(path.resolve(repository,'assets/source-movements-036/movement.json.gz.b64'),'utf8'),'base64'))).rules;

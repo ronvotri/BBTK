@@ -19,6 +19,7 @@ const extended={...certificate(),adapterProofs,policy:'ground-extension-v1',base
 assert(M.validate(extended,{...pack,report:{...pack.report,tiles:11}},h('e'),groundProofs));
 assert.throws(()=>M.validate({...extended,adapterProofs:{}},{...pack,report:{...pack.report,tiles:11}},h('e'),groundProofs));
 assert.throws(()=>M.validate(extended,{...pack,report:{...pack.report,tiles:11}},h('e'),proofs));
+assert.throws(()=>M.validate(extended,{...pack,report:{...pack.report,tiles:11}},h('e'),{...groundProofs,'src/campaign.js':h('f')}));
 const combined={...extended,policy:'ground-and-monsters-v1',checkedMonsterPlacements:1};
 const combinedPack={...pack,spawns:[{name:'abra',x:1,y:1,z:7}],report:{...pack.report,tiles:11}};
 assert(M.validate(combined,combinedPack,h('e'),groundProofs));
