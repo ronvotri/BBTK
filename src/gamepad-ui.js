@@ -37,6 +37,7 @@ function padChangeValue(el,delta){
 }
 function padMenuDirection(scope,dx,dy){
  if(scope.id==='calendarDialog'&&calendarPadDirection(dx,dy))return;
+ if(scope.id==='campDialog'&&campPadDirection(dx,dy))return;
  const list=padButtons(scope);if(!list.length)return;const current=list.includes(document.activeElement)?document.activeElement:null;
  if(current&&dx&&!dy&&padChangeValue(current,dx))return;
  let next=list[0];if(current){

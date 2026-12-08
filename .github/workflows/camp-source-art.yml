@@ -1,0 +1,22 @@
+name: BBTK original camping art audit (read only)
+on:
+  push:
+    branches: ['feature/living-world-shop-hours-camp-20261208']
+    paths: ['tools/audit-camp-source-art.py','.github/workflows/camp-source-art.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 tools/audit-camp-source-art.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BBTK-camping-source-art-audit
+          path: test-results/camp-source-art-audit.json
+          if-no-files-found: error

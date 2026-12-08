@@ -24,4 +24,15 @@ for(const b of $('campOptions').children)b.onclick=()=>{
  const now=world.gameCalendar();world.message('Đã thu lều · '+BBTKCalendarDates.label(now.day)+' · '+BBTKGameClock.formatMinute(now.minute));
  closeCamp();miniAt=0;save();renderUI();
 };
+// The rest options are a two-column grid, not a vertical list.
+function campPadDirection(dx,dy){
+ const buttons=[...$('campOptions').querySelectorAll('button:not(:disabled)')],active=document.activeElement;
+ if(!buttons.length)return false;
+ if(active===$('closeCamp')){if(dy>0||dx){padMenuFocus(buttons[0]);return true;}return true;}
+ const i=buttons.indexOf(active);if(i<0)return false;
+ if(dy<0&&i<2){padMenuFocus($('closeCamp'));return true;}
+ if(dy){const next=i+dy*2;if(next>=0&&next<buttons.length)padMenuFocus(buttons[next]);return true;}
+ if(dx){const next=i+dx;if(next>=0&&next<buttons.length&&Math.floor(next/2)===Math.floor(i/2))padMenuFocus(buttons[next]);return true;}
+ return true;
+}
 $('closeCamp').onclick=closeCamp;campDialog.addEventListener('cancel',e=>{e.preventDefault();closeCamp();});
