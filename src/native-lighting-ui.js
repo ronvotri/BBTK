@@ -25,9 +25,9 @@ function lightingClockStatus(){
  const node=$('lightClockStatus'),mode=$('lightPreviewAmbient').value;
  node.hidden=!lightingEnabled;
  if(!lightingEnabled){lightingStatusSample=null;lightingStatusCave=null;lightingStatusMode=null;return;}
- const sample=BBTKLighting.referenceClock(world.gameClockMs()),cave=world.player.z>=8;
- if(sample===lightingStatusSample&&cave===lightingStatusCave&&mode===lightingStatusMode)return;
- lightingStatusSample=sample;lightingStatusCave=cave;lightingStatusMode=mode;
+ const sample=world.gameCalendar(),cave=world.player.z>=8;
+ if(sample.minute===lightingStatusSample&&cave===lightingStatusCave&&mode===lightingStatusMode)return;
+ lightingStatusSample=sample.minute;lightingStatusCave=cave;lightingStatusMode=mode;
  const hour=String(Math.floor(sample.minute/60)).padStart(2,'0'),minute=String(sample.minute%60).padStart(2,'0');
  const label={day:'Ban ngày',night:'Ban đêm',sunrise:'Bình minh',sunset:'Hoàng hôn'}[sample.phase];
  const text=hour+':'+minute+' · '+label+(world.player.z>=8?' · Hang động: ánh sáng nền cục bộ':'')+' · Ảnh hưởng '+Math.round(BBTKLighting.lightingInfluence(mode)*100)+'%';

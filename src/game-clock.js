@@ -43,6 +43,6 @@
    result.story.gameClockPhaseMs=now.phaseMs;result.story.gameClockDay=now.day;return result;
   };
  }
- const api={floorLabel,formatMinute,normalize,calendarAt,MAX_DAY,text:world=>formatMinute(root.BBTKLighting.referenceClock(world.gameClockMs()).minute)};
+ const api={floorLabel,formatMinute,normalize,calendarAt,MAX_DAY,text:world=>formatMinute(world.gameCalendar().minute)};
  root.BBTKGameClock=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

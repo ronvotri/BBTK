@@ -11,7 +11,7 @@ async function openCamp(){
  const now=world.gameCalendar();$('campTime').textContent=BBTKCalendarDates.label(now.day)+' · '+BBTKGameClock.formatMinute(now.minute);
  $('campStatus').textContent='Đang kiểm tra chỗ dựng lều…';for(const b of $('campOptions').children)b.disabled=true;
  campDialog.showModal();syncOverlayPause();
- const result=await BBTKLivingWorld.prepareCamp(campOwner);
+ let result;try{result=await BBTKLivingWorld.prepareCamp(campOwner);}catch{result='Không kiểm tra được chỗ dựng lều. Hãy thử lại.';}
  if(!campDialog.open||campGeneration!==token||campOwner!==world)return false;
  $('campStatus').textContent=result||'Đã dựng lều. Bạn muốn nghỉ bao lâu?';
  for(const b of $('campOptions').children)b.disabled=!!result;

@@ -21,7 +21,7 @@
   if(instance(w)||w.travelling||w.travelState?.()||w.story?.underwater||w.controlledWild)return 'Không thể dựng lều trong trận, khu thử thách hoặc khi đang di chuyển.';
   if(p.z!==7)return 'Chỉ dựng lều trên mặt đất ngoài trời.';
   const tile=w.tileAt(p.x,p.y,p.z),terrain=w.terrainAt?.(p.x,p.y,p.z)||[];
-  if(!tile?.walk||tile.solid||tile.safe||terrain.some(t=>['water','air','underwater','snow'].includes(t))||w.occupiedNpc(p.x,p.y,p.z)||w.manualSpecial?.(p.x,p.y,p.z))return 'Hãy tìm ô đất trống ngoài khu bảo hộ, không chắn lối đi.';
+  if(!tile?.walk||tile.solid||tile.safe||terrain.some(t=>['water','air','underwater'].includes(t))||w.occupiedNpc(p.x,p.y,p.z)||w.manualSpecial?.(p.x,p.y,p.z))return 'Hãy tìm ô đất trống ngoài khu bảo hộ, không chắn lối đi.';
   const cx=Math.floor(p.x/32),cy=Math.floor(p.y/32);
   for(let z=0;z<7;z++){
    const k=key(cx,cy,z);if(!Object.hasOwn(map.pack.chunks,k))continue;
@@ -29,7 +29,7 @@
    if(map.tileAt(p.x,p.y,z))return 'Không thể dựng lều trong nhà hoặc dưới mái che.';
   }
   if(!dirs.some(([dx,dy])=>w.canWalk(p.x+dx,p.y+dy,p.z)&&!w.occupiedNpc(p.x+dx,p.y+dy,p.z)&&!w.manualSpecial?.(p.x+dx,p.y+dy,p.z)))return 'Cần ít nhất một lối rời lều an toàn.';
-  if(w.target||w.autoAttack||w.pendingCast||w.path?.length||w._timedMoves?.some(e=>e.companion)||w.fieldOrder||w.otherOrder||w.player.hp<=0||w.summoned&&Object.values(w.team[w.active]?.statuses||{}).some(s=>s.remaining>0))return 'Kết thúc chiến đấu, lệnh đang chạy và trạng thái bất lợi trước.';
+  if(w.target||w.autoAttack||w.pendingCast||w.path?.length||w._timedMoves?.some(e=>e.companion)||w.petOrder||w.ropeArmed||w.blinkArmed||w.fieldOrder||w.otherOrder||w.player.hp<=0||w.summoned&&Object.values(w.team[w.active]?.statuses||{}).some(s=>s.remaining>0))return 'Kết thúc chiến đấu, lệnh đang chạy và trạng thái bất lợi trước.';
   for(const a of w.wild||[]){
    if(a.z!==p.z)continue;const d=w.distance(p,a);
    if(a.alive&&(d<=8&&(!a.peaceful||a.shinyKey)||d<=14&&a.attackAt)||d<=8&&w.isCatchable(a))return 'Có Pokémon nguy hiểm hoặc mục tiêu bắt gần lều.';
@@ -38,6 +38,8 @@
  }
  async function prepareCamp(w){
   const p={...w.player},map=w.data.world;if(p.z!==7||!map?.pack?.chunks)return campReason(w);
+  // Roof checks are the only geometry that can be absent at an otherwise
+  // valid ground position. Load only these explicit campsite chunks.
   const cx=Math.floor(p.x/32),cy=Math.floor(p.y/32),jobs=[];
   for(let z=0;z<7;z++){const k=key(cx,cy,z);if(Object.hasOwn(map.pack.chunks,k)&&!map.loaded.has(k))jobs.push(map.load(k));}
   try{await Promise.all(jobs);}catch{return 'Không đọc được mái che. Hãy thử lại.';}

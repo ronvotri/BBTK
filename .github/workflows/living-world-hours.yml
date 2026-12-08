@@ -35,6 +35,8 @@ jobs:
       - run: npm test
       - run: npx playwright install --with-deps chromium
       - run: node tests/living-world-hours-browser.cjs
+      - run: node tests/living-world-real-site-browser.cjs
+      - run: node tests/game-clock-browser.cjs
       - run: node tests/lighting-settings-browser.cjs
       - run: node tests/world-calendar-browser.cjs
       - run: node tests/calendar-ui-browser.cjs

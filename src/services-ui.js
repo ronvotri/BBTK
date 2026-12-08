@@ -87,6 +87,7 @@ function cancelServiceNavigation(){serviceNavigationGeneration++;if(serviceNavig
 function advanceServiceNavigation(){
  const nav=serviceNavigation;if(!nav||paused||world.travelling||world.path.length)return;
  if(nav.world!==world){serviceNavigation=null;return;}
+ const npc=world.npcs.find(n=>n.id===nav.plan.npcId);if(npc&&world.npcAvailable&&!world.npcAvailable(npc)){cancelServiceNavigation();world.message(npc.name+' đã nghỉ. Quay lại từ 08:00.');return;}
  if(nav.destination){if(world.player.x!==nav.destination[0]||world.player.y!==nav.destination[1]||world.player.z!==nav.destination[2]){cancelServiceNavigation();world.message('Đường dẫn dịch vụ bị cản. Chọn dẫn đường lại trên bản đồ.');return;}nav.destination=null;}
  const points=[];while(nav.index<nav.plan.steps.length){const s=nav.plan.steps[nav.index++];if(s.z!==world.player.z){cancelServiceNavigation();return;}points.push([s.x,s.y]);if(s.destination){nav.destination=s.destination;break;}}
  world.path=points;if(!nav.destination){pendingTalk=nav.plan.npcId;serviceNavigation=null;if(!points.length)finishTownNavigation();}
