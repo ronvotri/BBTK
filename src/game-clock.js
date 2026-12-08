@@ -22,11 +22,22 @@
   return {day,dayMs,minute:Math.floor(minute),phase,phaseMs};
  }
  if(root.BBTKCore){const W=root.BBTKCore.World,config=()=>root.BBTKLighting.referenceConfig;
-  function anchor(world){if(!offsets.has(world))offsets.set(world,normalize(world.story,config()));return offsets.get(world);}
+  function anchor(world){if(!offsets.has(world))offsets.set(world,{...normalize(world.story,config()),clockAt:0});return offsets.get(world);}
+  function elapsed(world){return Math.max(0,world.clock-anchor(world).clockAt);}
   // Keep this scalar hot path for the canvas compositor. Day is derived
   // lazily; reading either clock does not write to story or consume RNG.
-  W.prototype.gameClockMs=function(){const c=config();return (anchor(this).phase+elapsedMs(this.clock,c.periodMs))%c.periodMs;};
-  W.prototype.gameCalendar=function(){return calendarAt(anchor(this),this.clock,config());};
+  W.prototype.gameClockMs=function(){const c=config();return (anchor(this).phase+elapsedMs(elapsed(this),c.periodMs))%c.periodMs;};
+  W.prototype.gameCalendar=function(){return calendarAt(anchor(this),elapsed(this),config());};
+  // Rest advances only the world calendar anchor, not world.clock, timers, HP or RNG.
+  W.prototype.restAtCamp=function(option){
+   const api=root.BBTKLivingWorld;if(!api||api.campReason(this))return false;
+   const now=this.gameCalendar(),c=config(),delta=api.restDuration(now,option,c);
+   if(!Number.isFinite(delta)||delta<=0||delta>c.periodMs)return false;
+   const next=calendarAt(normalize({gameClockPhaseMs:now.phaseMs,gameClockDay:now.day},c),delta,c);
+   if(next.day>=MAX_DAY)return false;
+   offsets.set(this,{...normalize({gameClockPhaseMs:next.phaseMs,gameClockDay:next.day},c),clockAt:this.clock});
+   return true;
+  };
   const save=W.prototype.save;W.prototype.save=function(){
    const result=save.call(this),now=this.gameCalendar();result.story=result.story||{};
    result.story.gameClockPhaseMs=now.phaseMs;result.story.gameClockDay=now.day;return result;
