@@ -49,6 +49,7 @@ jobs:
           name: BBTK-native-verification
           path: test-results/
   windows:
+    needs: verify
     runs-on: windows-latest
     timeout-minutes: 35
     steps:
@@ -63,7 +64,11 @@ jobs:
         run: '"BBTK_NATIVE_COMMIT12=$((git rev-parse HEAD).Substring(0,12))" >> $env:GITHUB_ENV'
       - uses: ./.github/actions/prepare-shiny-assets
       - run: npm ci
-      - run: npm run build
+      # Package exactly the artifact that passed Web QA, not an OS-specific rebuild.
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-web-build15-tested
+          path: dist
       - run: npm run test:native
       - run: node tests/native-update-helper.cjs
       - run: node tools/prepare-native-packages.cjs windows
@@ -90,6 +95,7 @@ jobs:
             test-results/native-helper*.json
             test-results/build15-payload-windows.json
   android:
+    needs: verify
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
@@ -119,7 +125,11 @@ jobs:
       - run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
       - uses: ./.github/actions/prepare-shiny-assets
       - run: npm ci
-      - run: npm run build
+      # Package exactly the artifact that passed Web QA, not an OS-specific rebuild.
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-web-build15-tested
+          path: dist
       - run: node tools/prepare-native-packages.cjs android
       - run: node tools/configure-native-signing.cjs
       - name: Assemble signed APK and lint (retry only dependency rate limits)
@@ -178,6 +188,43 @@ jobs:
             test-results/native-android-protocol.txt
             test-results/build15-payload-android.json
             native/android/app/build/reports/lint-results-release.html
+
+  stage-candidate:
+    # Read-only cross-platform parity gate for recovery builds; no release, signing or deployment.
+    needs: [verify, windows, android]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    env:
+      BBTK_NATIVE_COMMIT: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-web-build15-tested
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-PC-build15-CANDIDATE
+          path: test-results/build15-windows
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-RGCube-build15-CANDIDATE
+          path: test-results/build15-android
+      - name: Verify exact tested packages and identical gameplay payload
+        run: node tools/stage-build15-publication.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BBTK-build15-recovery-stage-evidence
+          path: test-results/build15-stage.json
+          if-no-files-found: error
 
   publish:
     # The owner's approval is limited to this new branch, exact parent and
