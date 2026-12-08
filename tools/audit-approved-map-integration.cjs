@@ -16,7 +16,10 @@ const actor=(p)=>({x:p.x,y:p.y,z:p.z,name:p.name,sourceName:p.sourceName||p.name
 const multiset=(list,fn)=>{const m=new Map();for(const row of list){const k=sig(fn(row));const v=m.get(k)||{row,count:0};v.count++;m.set(k,v);}return m;};
 const diff=(aa,bb,fn)=>{const a=multiset(aa,fn),b=multiset(bb,fn),removed=[],added=[];for(const [k,v]of a)for(let i=0;i<v.count-(b.get(k)?.count||0);i++)removed.push(v.row);for(const [k,v]of b)for(let i=0;i<v.count-(a.get(k)?.count||0);i++)added.push(v.row);return{removed,added};};
 const npcRuntime=p=>({x:p.x,y:p.y,z:p.z,name:p.name,script:p.script,look:p.look,id:p.id,role:p.role,w:p.w,h:p.h,src:p.src,dialogue:p.dialogue});const npcs=diff(a.npcs,b.npcs,npcRuntime);if(npcs.removed.length||npcs.added.length)console.log('NPC_RUNTIME_DIFF '+JSON.stringify({removed:npcs.removed.map(actor),added:npcs.added.map(actor)}));assert.equal(npcs.removed.length,0);assert.equal(npcs.added.length,0);
-for(const name of ['transitions','specials','quests','scripts','itemNames','loot','gymTeams','images','atlases'])assert.equal(sig(a[name]),sig(b[name]),'Non-map runtime binding changed: '+name);
+// Compare only the legacy projection of the additional native attributes. The exact approved source certificate was validated above; new attributes remain in the imported payload.
+const legacySpecials=pack=>Object.fromEntries(Object.entries(pack.specials).flatMap(([pos,raw])=>{const s={...raw};if(s.items){s.items=s.items.map(({nativeAttributes,...item})=>item).filter(item=>Object.keys(item).length!==1||!Object.hasOwn(item,'sid'));if(!s.items.length)delete s.items;}return Object.keys(s).length?[[pos,s]]:[];}));
+assert.deepEqual(legacySpecials(a),legacySpecials(b),'Existing legacy special bindings must not change');
+for(const name of ['transitions','quests','scripts','itemNames','loot','gymTeams','images','atlases'])assert.equal(sig(a[name]),sig(b[name]),'Non-map runtime binding changed: '+name);
 const dif=diff(a.spawns,b.spawns,actor);
 const dataPath='assets/restored-npcs.json',restored=json('.',dataPath);
 const updatedAreas=restored.flatMap(n=>[{x:n.x,y:n.y,z:n.z,radius:n.ownerFixedPlacement?18:4}]);
