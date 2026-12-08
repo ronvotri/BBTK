@@ -7,10 +7,12 @@ let lightingPreviousFrame=null,lightingPreviousAmbient=null;
 const lightingStats={rebuilds:0,reuses:0,bubbleDraws:0};
 let lightingStatusSample=null,lightingStatusCave=null,lightingStatusMode=null,lightingOwner=null;
 function lightingLoadPreferences(){
- if(lightingOwner===world)return;lightingOwner=world;const pref=world.storyState().lightingSettings;
- lightingEnabled=pref?.enabled!==false;lightingUnavailable=false;$('lightPreviewAmbient').value=['25','50','75','reference'].includes(pref?.ambient)?pref.ambient:'reference';lightingRelease();
+ if(lightingOwner===world)return;lightingOwner=world;const pref=BBTKLighting.preferences(world.story?.lightingSettings);
+ // Read-only normalization: rendering, world switches and practice sessions
+ // must never modify the real save. Explicit settings changes persist rev2.
+ lightingEnabled=pref.enabled;lightingUnavailable=false;$('lightPreviewAmbient').value=pref.ambient;lightingRelease();
 }
-function lightingSavePreferences(){world.storyState().lightingSettings={enabled:lightingEnabled,ambient:$('lightPreviewAmbient').value};save();}
+function lightingSavePreferences(){world.storyState().lightingSettings={enabled:lightingEnabled,ambient:$('lightPreviewAmbient').value,revision:2};save();}
 
 function lightingSync(){
  lightingLoadPreferences();
