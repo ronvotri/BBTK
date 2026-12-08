@@ -1,3 +1,7 @@
+# Current development roadmap (2026-12-08)
+
+See [Living World development roadmap](LIVING-WORLD-ROADMAP-20261208.md) for owner-approved direction, measured Build12 baseline and future Build13-17 acceptance gates. The material below is historical and remains for provenance.
+
 # Cập nhật 0.1.0
 
 Các hạng mục port ở roadmap cũ bên dưới được cập nhật tại [SOURCE-PORT](SOURCE-PORT.md). Nội dung runtime và giới hạn xác minh hiện hành xem [HANDOFF](HANDOFF.md). Không dùng danh sách lịch sử này để kết luận tính năng hiện tại còn thiếu.
