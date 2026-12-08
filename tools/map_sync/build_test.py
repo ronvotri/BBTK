@@ -12,6 +12,26 @@ from .reconcile import reconcile, POLICIES
 from . import process_guard
 
 
+def build_environment(output, environment=None, protected=()):
+    """Reuse only tool caches between sibling candidates; keep runtimes separate."""
+    result = dict(os.environ if environment is None else environment)
+    cache = Path(output).resolve().parent / '.bbtk-map-sync-cache'
+    for owned in (cache, cache / 'npm', cache / 'playwright'):
+        if owned.resolve() != owned:
+            raise ValueError('Build cache must not redirect through a symlink')
+    result['npm_config_cache'] = str(cache / 'npm')
+    result.setdefault('PLAYWRIGHT_BROWSERS_PATH', str(cache / 'playwright'))
+    # Do not let a disposable candidate collect older shared browser versions.
+    result['PLAYWRIGHT_SKIP_BROWSER_GC'] = '1'
+    for path in (result['npm_config_cache'], result['PLAYWRIGHT_BROWSERS_PATH']):
+        if path == '0':  # Playwright's explicit node_modules-local cache mode.
+            continue
+        resolved = Path(path).resolve()
+        if any(resolved.is_relative_to(Path(root).resolve()) or Path(root).resolve().is_relative_to(resolved) for root in protected):
+            raise ValueError('Build cache overlaps protected source/map/runtime')
+    return result
+
+
 def copy_runtime(repository, destination):
     """Copy tracked public inputs with readback checks, excluding replaced packs.
 
@@ -56,10 +76,7 @@ def build_test(map_path, baseline, output, backups, original_source, repository,
     def run(label, command, cwd, env=None):
         stage(label + '...')
         log = logs / (label + '.log')
-        child_env = dict(os.environ if env is None else env)
-        # Keep build dependencies/cache isolated as well. A user-wide cache may
-        # be read-only or locked and is unrelated to this disposable candidate.
-        child_env['npm_config_cache'] = str(output / 'npm-cache')
+        child_env = build_environment(output, env, (original_source, Path(map_path).resolve().parent, repository))
         with log.open('wb') as stream:
             code = process_guard.run(command, cwd, stream, child_env)
         runs.append(dict(label=label, command=command, exitCode=code,
@@ -104,7 +121,6 @@ def build_test(map_path, baseline, output, backups, original_source, repository,
     run('npm-ci', [npm, 'ci', '--ignore-scripts'], runtime)
     run('npm-test', [npm, 'test'], runtime)
     env = dict(os.environ)
-    env.setdefault('PLAYWRIGHT_BROWSERS_PATH', str(output / 'browser-cache'))
     run('browser-runtime', ['node', 'node_modules/playwright/cli.js', 'install', 'chromium', '--only-shell'], runtime, env)
     run('npm-test-browser', [npm, 'run', 'test:browser'], runtime, env)
     run('production-build', [npm, 'run', 'build'], runtime)

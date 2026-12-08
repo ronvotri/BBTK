@@ -22,7 +22,7 @@ from map_sync.definitions import SourceDefinitions
 from map_sync.bindings import check_bindings
 from map_sync.reconcile import equivalence, metadata, runtime_projection
 from map_sync.runtime_validation import validate_runtime, RuntimeTiles
-from map_sync.build_test import copy_runtime
+from map_sync.build_test import copy_runtime, build_environment
 from map_sync.restore_build import restore_build
 from map_sync.ground_extension import additions, verify_runtime as verify_ground, overlay_footprints
 
@@ -289,6 +289,25 @@ class MapSyncInventoryTests(unittest.TestCase):
         self.assertFalse((destination / 'assets/world-parts').exists())
         with self.assertRaises(FileExistsError):
             copy_runtime(repo, destination)
+
+    def test_build_cache_reuse_does_not_share_runtime_or_mutate_environment(self):
+        original={'BBTK_TEST_TAG':'kept'}
+        first=build_environment(self.root/'candidate-one',original)
+        second=build_environment(self.root/'candidate-two',original)
+        self.assertEqual(first['npm_config_cache'],second['npm_config_cache'])
+        self.assertEqual(first['PLAYWRIGHT_BROWSERS_PATH'],second['PLAYWRIGHT_BROWSERS_PATH'])
+        self.assertEqual(first['PLAYWRIGHT_SKIP_BROWSER_GC'],'1')
+        self.assertEqual(original,{'BBTK_TEST_TAG':'kept'})
+        custom=build_environment(self.root/'candidate-three',{'PLAYWRIGHT_BROWSERS_PATH':'0'})
+        self.assertEqual(custom['PLAYWRIGHT_BROWSERS_PATH'],'0')
+
+    def test_build_cache_cannot_write_original_source_or_editable_world(self):
+        protected=self.root/'original'
+        with self.assertRaisesRegex(ValueError,'protected'):
+            build_environment(self.root/'candidate',{'PLAYWRIGHT_BROWSERS_PATH':str(protected/'browser')},[protected])
+        cache=self.root/'.bbtk-map-sync-cache'
+        with self.assertRaisesRegex(ValueError,'protected'):
+            build_environment(self.root/'candidate',{},[cache])
 
     def build_fixture(self):
         build = self.root / 'build'
