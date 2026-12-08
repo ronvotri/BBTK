@@ -1,3 +1,151 @@
+## 2026-12-09 — Ready separate editor + managed local test game
+
+Verified code: game d57a4ae996ea10cf87a318659d3bd5c387eee69b; editor fe07ea2572edb6d298dbc505b41b301ec7e7699d. Later documentation commits do not alter those binaries/runtime checks.
+
+- Game64 Python safety regressions on Windows/Ubuntu + npm test PASS: https://github.com/ronvotri/BBTK/actions/runs/48105510135 . Full logic/build/all84 browser commands PASS: https://github.com/ronvotri/BBTK/actions/runs/48105525838 . Deploy SKIPPED.
+- Editor15/15 native/QML Windows PASS: https://github.com/ronvotri/DewralMapEditor/actions/runs/48112295794 . Focused7/7 PASS: https://github.com/ronvotri/DewralMapEditor/actions/runs/48112306707 . Exact Save→build→activate and unsaved-map cancellation assertions retained; wait for the whole asynchronous chain and write fixture logs in binary LF. Earlier f666dc6/cf94720 failures were Windows text-log CRLF mismatches; neither failed artifact was delivered as certified.
+- Artifact16191873089 SHA2569abc899d3c3163888e9532679f706304fa3af2dddf5e58074eb0679d877070f0 downloaded/read back/extracted into NEW Editor-fe07ea2. Corresponding source/LICENSE/NOTICE preserved. Private catalog copied exactly, profile JSON readback checked. No foreground app or user mouse operation; no manual private-client/GPU QA claim.
+- Local delivery: C:/Users/win/Documents/Codex/BBTK-MapSync-QA-20261208/Mo-BBTK-Editor-Sync.cmd ; Mo-Game-Thu.cmd ; HUONG-DAN-SYNC-LOCAL.txt ; private-editor-fe07ea2-receipt.json. Original E: editor/shortcut and old88069f4/A0 launchers/maps preserved. Recovery/profile files are separate.
+- In THIS prepared private profile, autoBuild and autoActivate are ON per the requested Save→test-update workflow. General application defaults remain OFF. Full export/logic/84-browser/build is slow (roughly15–20 minutes depending on machine); user can disable automatic options and build once per batch. Newer queued saves/dirty maps prevent stale automatic activation. Nothing publishes online or forces a running game page to reload.
+- Managed root is NEW Local-Test-Game, outside protected source/repository/working/baseline/game roots. Stable game/index.html, verified staging/version reuse, exclusive writer lock, interruption journal, dead-PID recovery and OS-owned recovery lock. Modified/extra files, corrupt archives and redirected paths block without deletion. Prior versions can roll back safely.
+- Fresh Build-09-Managed PASS all six export/npm-ci/logic/browser-runtime/84-browser/production steps; exact OTBM/two sidecars bound in receipt. Actual live-map activation PASS, other map rejected without state change; repeated activation creates no duplicate copies. Actual Windows crashes before/after full artifact swaps recover correctly. Same-URL A→B→A browser preserves HP77/team/PC/quest/economy, monotonic exploration and bounded startup time; removed added tile1000,1161,6 safely lands1001,1161,6, zero page errors. Disposable saves only.
+- Local-Test-Game initially seeded from verified Build-02 only after all three Working-World files matched its frozen backup. Rechecked after packaging: still exact. Original D:/ and E:/ poke.otbm both still SHA256dbb51b8fd94ee19023af3ab997d7fe6e369eef158f226c3c476d5cd1c8ccd25c. Original gameplay checkout stays clean at5f9f184. No merge/tag/version change/deploy.
+
+Overall Map Sync is NOT100%: broader terrain/item/NPC/quest edits, changed spawn definitions/parameters/native scheduler semantics, remaining region population/density tools and broad edited-route coverage still require implementation/certification. Current policies support lossless content, same-Spawn/floor existing monster XY changes and bare walkable existing-art ground additions only. Unsupported imports stay BLOCKED. Original native scheduler engine source has not been found; do not invent parity or treat editor-only definitions as new gameplay species.
+
+## Verified continuation — 2026-12-08
+
+Game81b7ba6:49 Python safety Windows/Ubuntu and full84-browser CI PASS. Editor88069f4:15 native/QML suites PASS. Combined Build-08 full pipeline, restore24 hashes, extra real walking/Pidgey/99-NPC check PASS. Shared caches verified via two offline npm installs, two no-download browser installs and actual game launch. New separate launcher Mo-BBTK-Editor-Moi.cmd/profile/recovery prepared; originals unchanged. See first HANDOFF section for exact CI/artifacts. Prior pending entries below are historical.
+
+Continue broader terrain/item/NPC/quest reconciliation, spawn definition edits/runtime semantics, region hunting tools, mounted save coverage and active Sync/rollback. Current four policies add bare existing-art ground and/or move existing Pokémon inside existing Spawn/floor, preserving old terrain/definitions/quests. Manual private-client/GPU QA remains unperformed; do not relabel offscreen failure as PASS. No merge/main/tag/version/deploy or automatic public web publishing.
+
+## Latest continuation — 2026-12-08
+
+Gameba17b02, editor88069f4. Read the first HANDOFF section. Local47 Python checks and Windows/Ubuntu safety CI48069926855 PASS; ground-only Build-06 full logic/84 browser/final build PASS. Combined Build-08 is still running browser tests after a real Nurse-proof-loader fix (no assertion removed). Check game CI48069941550 and editor CI48069170640 actual conclusions, then restore/verify and prepare latest private package. Do not call Build-07 usable or replace the A0 launcher before native certification. Previous game63ff24a full CI47889099098 is confirmed PASS.
+
+New policies add bare walkable ground without changing any existing terrain/actors, or combine it with same-Spawn/floor Pokémon movement. Source NPC search footprints are derived/pinned; changing an adapter requires explicit review. Existing terrain modifications, new palettes/items/NPC/quest data, runtime scheduling and active Sync/rollback remain unfinished. No original source/map/editor changes, merge, tag, version change or deploy.
+
+## Current continuation — 2026-12-08
+
+Read current HANDOFF and MAP-SYNC-COMPLETION first; older pause instructions are historical. Current game63ff24a, editora0ed7ad. Native15/15 and safety Windows/Ubuntu PASS; Build-05 changed-map full84 browser/logic/export/build and restore PASS, plus final99-NPC overlap/save1 regression PASS. Check full game CI47889099098 exact result before marking it green. All map/editor work remains separate, original game checkout clean.
+
+Next substantive work: broader terrain/item/NPC policies and overlay reconcile (do not disable fingerprints), runtime use of source radius/respawn with native-vs-offline distinction, remaining region population/density tools, then atomic local active-runtime Sync/rollback. Current auto Save creates isolated test builds only; users can build terrain in editor, but unsupported imports stay BLOCKED. Local new launcher/profile is ready, manual private-map/GPU QA incomplete; local offscreen dialog had1x1 geometry/exit7 despite Windows native CI passing. Do not replace original E: shortcut blindly. No merge/main/tag/version/deploy.
+
+## Đã tiếp tục — 2026-12-08
+
+Yêu cầu hiện tại là tiếp tục hoàn thiện; xem đầu HANDOFF.md mới nhất. Chờ native d31209a và pipeline C:/Users/win/Documents/Codex/BBTK-MapSync-QA-20261208/Build-02, sửa lỗi thực tế. Game16752ea có safe landing/save1 và gate collision; chưa hỗ trợ nhập map có chỉnh nội dung. Không nhầm các kết quả local/QML với chứng nhận portable mới hoặc tự Sync đã xong.
+
+## Tạm dừng để chủ dự án xây map — checkpoint bàn giao
+
+Chủ dự án yêu cầu dừng phát triển tạm thời để tiết kiệm tín dụng; phiên Cloud tiếp theo chỉ hướng dẫn xây map. Prompt đầy đủ: [CLOUD-MAP-BUILDING-GUIDE-20261207.md](CLOUD-MAP-BUILDING-GUIDE-20261207.md).
+
+Editor branch feature/bbtk-editor đã push checkpoint7bec549; latest portable mới CHƯA được chứng nhận. Run47858847110 dừng ở lỗi trùng tên biến fixture portrait trong test C++; đã đổi tên fixture, chưa chạy lại. Local palette QML44/44 PASS; model/QML focused run47856455640 PASS5 suite. Bản source24a3cde đã PASS đầy đủ13 suite trước các bổ sung mới. Không thay shortcut đang dùng bằng mã mới chưa kiểm đủ.
+
+Giữ shortcut hiện tại (f5ccd98 → Verified-GUI-World); hướng dẫn tạo bản sao riêng để xây. Cửa sổ QA8512f2f có thể đang mở Lock-GUI-World; không đóng/ghi đè mất công việc người dùng. Không có chứng cứ GUI khóa terrain mới vì thao tác bị ngắt khi người dùng tương tác. Build-Test-GUI-Lineage-05 và restore đã PASS trên lossless GUI save; map có chỉnh nội dung vẫn chưa được tự Sync vào game. Không merge, tag, tăng version hay deploy. Không cần gửi email.
+
+## Import bản lưu GUI đã qua toàn tuyến — 2026-12-07
+
+Code import `2652ac2` đã PASS CI logic + 83 lệnh browser: https://github.com/ronvotri/BBTK/actions/runs/47835735848 . Safety PASS trên Windows/Ubuntu: https://github.com/ronvotri/BBTK/actions/runs/47835723337 . Local 36 bài Python PASS. Test heal-repair bổ sung SHA256 bytes thực đã chạy riêng trên baseline và candidate GUI; không thay source manifests hoặc nới điều kiện Nurse.
+
+`Build-Test-GUI-Lineage-05` chạy bằng map đã lưu thật qua DME: freeze/backup → Analyze → export → reconcile 1.159.315 đối tượng → npm ci → full npm test → 83 lệnh browser → production build cuối, tất cả exit 0. Hash map/spawn/house thực: c76f2990… / e17c2ba2… / 1af47515…; bằng chứng nguồn dbb51b8f… / b5160566… / 71a924cf… giữ bất biến. Certificate ràng buộc pack và file binding. Đã restore 24 file artifact vào `E:/BBTK-Edition-Sync/Verified-Web-Preview-05` và kiểm hash; artifact không có qa.html. Nguồn thử đã khôi phục đúng bytes của receipt sau test bổ sung, dist không bị sửa.
+
+Editor `43d0ef1` PASS 11 CTest: https://github.com/ronvotri/DewralMapEditor/actions/runs/47833083502 . Đúng portable đã thử GUI Save → Build Test → Cancel: nút/trường khóa khi chạy, hủy giữ INCOMPLETE và không có receipt. App đã đóng sau lưu. Khóa terrain `8512f2f`, manager duplicate/range `35de821`, favorites/recent `e225f60` đang qua CI; chưa coi là portable đã chứng nhận.
+
+Policy hiện tại chỉ là **lossless-editor-save-v1**: đổi tile/actor/quest/opaque metadata thực tế vẫn bị chặn. Còn nhóm variants, bulk preview/undo, chọn cha Spawn chồng lấn, đầy đủ adapter NPC/quest, runtime radius/respawn, vị trí save cũ và Sync/rollback runtime đang dùng. Không merge main, tăng version, tạo tag hoặc deploy. Checkout gameplay gốc vẫn sạch tại `5f9f184`.
+
+## Đang kiểm chứng import lossless — 2026-12-07
+
+Code mới đối chiếu toàn bộ semantic inventory và runtime export trước khi chứng nhận một lần lưu DME không đổi nội dung. Không thay hash lịch sử trong source manifests. Certificate gắn với SHA256 world pack, hash map/XML thực tế và mọi file binding đã kiểm; build và runtime kiểm lại. Tile, actor, town, house hoặc opaque metadata đổi vẫn bị chặn bởi policy này.
+
+Đã kiểm local: 35 bài Python PASS (gồm hủy worker Windows, giữ source/private save, restore artifact, chống alias/hash lỗi); full `npm test` baseline PASS; runtime xuất mới đã PASS full logic sau sửa dependency Node. Exporter dùng `assets/legacy-font-map.json`, sửa lỗi đường dẫn máy cũ làm hỏng dấu lời thoại. Full pipeline riêng + browser candidate và Windows editor CI đang chạy, chưa coi là checkpoint hoàn tất.
+
+CLI có `build-test` (freeze/backup → Analyze → export → reconcile → copy tracked public inputs → npm ci/test/browser → production build) và `restore-build` (chỉ khôi phục artifact đã kiểm vào thư mục MỚI). Không đổi active runtime, origin hoặc save schema; không merge/deploy. Build Test hiện chỉ hỗ trợ lossless save, không phải nhập mọi thay đổi map.
+
+## Map Editor / Map Sync — checkpoint đã xác minh, 2026-12-07
+
+Phạm vi là hai nhánh công cụ riêng. Checkout gameplay gốc vẫn ở `5f9f184`, sạch; không merge main, tạo tag, tăng version hay deploy. Hash map nguồn D:, map/XML gốc E: và Working đã được kiểm tra lại, không đổi.
+
+- Game code `ed31880`: 28 bài Python, `npm test` và toàn bộ 83 lệnh browser CI PASS. [CI đầy đủ](https://github.com/ronvotri/BBTK/actions/runs/47695561382), [CI Map Sync](https://github.com/ronvotri/BBTK/actions/runs/47695556644).
+- Editor code `f5ccd98`: cả 11 suite native/QML/service/format/selection PASS. [CI Windows](https://github.com/ronvotri/DewralMapEditor/actions/runs/47694493164). Đo sau khi mở cửa sổ thật: dialog 760×640, content 744×607, form rộng 744, valid=1. Chốt từ chối lưu Original Source/baseline được test bằng file tạm.
+- Đúng gói portable đó đã chạy GUI Save Map → Backup Map → Analyze Changes trên bản sao mới. Backup trực tiếp và backup của Analyze đều kiểm đủ hash 3 file. Báo cáo: cấu trúc/XML PASS, 270 tên nguồn, 254 điểm liên kết, 9 cảnh báo fingerprint cần rebase, chỉ 1 metadata đổi. `runtimeWritten=false`, `runtimeReady=false`.
+- Kéo Pokémon thật, lưu rồi Undo/lưu đã được đối chiếu toàn map: chỉ Pokémon đổi vị trí; sau Undo không còn khác biệt semantic. Bằng chứng ở các checkpoint dưới.
+- Runtime thử riêng với world pack mới: 83 lệnh browser PASS, nhưng full logic suite vẫn FAIL tại assertion fingerprint Nurse không đổi. Không được gọi candidate đó là bản phát hành đạt chuẩn.
+- Artifact editor SHA256: `80a75867d69da208235ea9c2eed2bab3326fcafd9a7ba69a578fe6dea5628b25`. Có source/LICENSE/NOTICE tương ứng; client/profile local không nằm trong artifact công khai. Xem `docs/BBTK-EDITOR-VI.md`.
+
+Còn thiếu: khóa terrain; chọn cha khi đặt cọ trong Spawn chồng lấn; palette nhóm/yêu thích, manager và bulk tools; reconcile overlay đầy đủ; kiểm định gameplay/sprite/collision/đường quest; runtime radius/respawn; vị trí save cũ; Sync/Build Test và rollback runtime. Các mục bên dưới là lịch sử, không thay thế trạng thái Map Sync mới nhất này. Bản cập nhật tài liệu không đổi các cây code đã test.
+
+## Real GUI editing and isolated runtime QA checkpoint (2026-12-07)
+
+Actual editore0ac752on a restored copy: drag Pidgey40-45from1263,902,7to1264,902,7in Pokémon Only; save and inventory the full map. Exactly1monster is removed and1added. No tile, Spawn, NPC, House or Town changes. Undo once, save and compare again: ZERO semantic changes. OriginalDsource and existingEMap/Working hashes remain unchanged.
+
+Isolated tracked-code archive with the staged exported world pack: build succeeds, full npm test still FAILS at the unchanged heal-repair fingerprint assertion.16subsequent logic/audit commands passed independently. Entire83-command browser suite passed headlessly on this staged pack, including source routes/save1/shops/Gym/clan/controller fixtures; no physical-device claim. This remains a BLOCKED QA candidate, not a released runtime.
+
+Restore-copy additionally refuses Windows case aliases before creating a destination.28Python tests pass locally. Editor geometry/baseline-save follow-up is still awaiting final native CI and repeat actual GUI analysis; see the fork handoff. Runtime reconciliation remains pending; original source evidence must not be rewritten to make tests pass.
+
+## Manifest fingerprint review and staged-runtime QA (2026-12-07)
+
+An isolated runtime archive with the newly exported world pack builds, but npm test correctly FAILS at tests/heal-repair.cjs: the edited map hashc76f does not equal the original source proofdbb51. No assertion was changed. All16remaining logic/audit commands were also run independently and passed; this does not turn the failing full suite into PASS. This candidate must not be imported/deployed.
+
+Binding analysis now also discovers declared map/spawn/house proofs in source manifests/evidence/placements. Actual-map review reads20structured files, checks9source proofs and254coordinate anchors, and flags9rebase requirements (including Nurse map+spawn proofs).27Python tests pass. Preserve original source evidence: a future reconciliation certificate must distinguish Original Source from Editable World, not overwrite historical fingerprints or disable healer/chest guards. Runtime Sync/Build Test remains disabled.
+
+## Structured runtime-binding preflight (2026-12-07)
+
+Analyze now checks254 actual structured bindings from collision overrides, depots, source containers and PC service points. It verifies each provider's source-map fingerprint against the chosen baseline, compares every bound tile semantically, and reports changed/deleted protected tiles as BLOCKED. A changed raw map hash with unchanged anchors is WARNING/rebase-required. No fingerprint or overlay is rewritten. Wrong baseline is BLOCKED, even when the map copies happen to have equivalent terrain.
+
+Real map: original dbb51 baseline to the DME-saved c76f candidate retains all254 anchor tiles; three provider fingerprints need rebase. Choosing c76f as baseline against providers tied to dbb51 correctly produces three baseline mismatches.26 Python tests and npm test pass locally. Source XML checks and runtime binding checks are separate: this is not full overlay reconciliation, collision/reachability, runtime Sync, old-save migration or Build Test certification. Unicode en-dash explicit level ranges are now parsed without changing sourceName.
+
+## Exact source-definition validation (2026-12-07)
+
+Analyze checks monster names against monsters.xml registrations and the referenced XML files. NPCs resolve by exact XML filename alias first, then unambiguous display name. Missing/malformed/wrong-root definitions and unsafe paths are findings, never guessed aliases. Newly introduced failures are BLOCKED; inherited failures remain WARNING. A missing source catalogue is explicitly not-checked. Source hashes are checked during/after validation; no source writes.
+
+On the actual map copies:270 distinct used names,276 XML source files read, PASS with no structural/source-definition findings. This validates source XML references only, not availability of a new species in the offline runtime, DAT/SPR appearance or NPC quest-handler parity.24 Python tests pass locally. Runtime Sync/Build/rollback/save migration remain unfinished and disabled.
+
+## Structural preflight checkpoint (2026-12-07)
+
+Analyze now scans both complete semantic snapshots for duplicate UID, removed UID, missing teleport destination, actor on a missing tile, actor outside its recorded parent, and opaque unsupported tile/item payloads. New failures are BLOCKED with exact coordinates; identical baseline defects are WARNING and resolved baseline defects are counted. Any removed UID requires review rather than guessing its quest purpose. Reports retain full severity counts with bounded detail.
+
+This does not prove walkability, definitions/sprites, stairs, quest reachability, overlay reconciliation or save compatibility. runtimeReady remains false; no Sync/Build/Deploy or source writes were enabled. Actual read-only validation of the map copies (1,153,893 tiles) returned PASS with no structural findings in 8.69 seconds; this is not a performance benchmark. 21 synthetic tests and npm test passed locally. Previous c1638ee also passed full GitHub browser CI.
+
+## Map Editor / Map Sync — trạng thái hiện tại,2026-12-07
+
+Hai worktree tách biệt: game feature/map-sync-pipeline (PR#17), fork editor
+ronvotri/DewralMapEditor feature/bbtk-editor (PR#1). Gameplay integration giữ
+nguyên5f9f184; không sửa nguồn gốc, thay editor cũ, merge/tag/version/deploy.
+
+Map Sync:18Python tests PASS local, gồm CLI subprocess, inventory/diff, immutable
+backup, restore-copy chống hỏng/traversal/ghi đè và stable NPC IDs. Analyze tự
+backup đúng sidecar rồi so baseline với bản đóng băng, xuất JSON/text; runtimeReady
+vẫn false. Thử lệnh Analyze trên map thật chỉ khác một metadata root, không đổi
+terrain/spawn/NPC/house. Restore backup thật đủ3file/hash, chỉ vào thư mục mới.
+
+Exporter staging: nhận --map/--output-root riêng, đúng tên XML tham chiếu, sửa
+attribute widths, giữ nativeAttributes, parent/radius/respawn/childZ. Xuất map thật
+1153893tile/1990chunk/3097monster/83NPC, không unknown attrs. Readback SHA pack
+PASS. Stable NPC IDs giữ83/83 khi đảo thứ tự/XML alias và export lại; không tự đoán
+NPC đã di chuyển. Không thay assets/runtime. Các số này là evidence, không giới hạn.
+
+Editor6e979b3 PASS Windows build/portable và7native tests:
+https://github.com/ronvotri/DewralMapEditor/actions/runs/47682802647 . Có typed
+selection/group ownership/clipboard/undo, search mọi tầng, bảo vệ definition đang
+dùng trong mọi map mở. GUI đã kiểm dropdown và Ctrl+S trên bản sao thật; OTBM và
+actors giữ nguyên nhưng phát hiện71house size tự đổi98→172 etc. Fix đã PASS native
+(size/metadata/geometry/undo/recovery) và lặp GUI Ctrl+S trên bản sao mới: ZERO semantic
+diff toàn bộ OTBM/Spawn/NPC/House/Town; đã xác minh sửa lỗi trên map thật.
+
+Editor8902f7f PASS build/native/dialog/subprocess; đã có BBTK→Sync Map: Save Map bảo vệ Original Source,
+Backup/Analyze chạy Python bằng exact argv, local report, config settings riêng;
+smoke dialog, source-save guard và subprocess PASS. Bản mới hơn đang kiểm thêm
+QML Enter-search trước giới hạn10000, hit-test sprite và parent của standalone paste.
+Game d171b19 safety CI PASS; full browser đợt mới đang chạy. Mốc ab611ee đã PASS
+npm test/full browser: https://github.com/ronvotri/BBTK/actions/runs/47681313140 .
+Các commit sau đó phải đối chiếu CI riêng; không gán PASS cũ cho code mới.
+
+Còn thiếu: terrain lock, sprite hit-test/bulk preview/manager đầy đủ, ownership
+placement mới; runtime dùng radius/respawn; overlay/fingerprint reconcile và ID
+NPC mới/đã di chuyển; validation definitions/collision/quest/portals; save1 safe
+landing; Build Test/open/rollback runtime/watcher và GUI QA đầy đủ. Không gọi công
+cụ hoàn thiện hoặc cho Sync ghi runtime trước các kiểm tra đó. Xem docs/MAP-SYNC.md.
+
 ## Native icons + public Android naming —2026-12-06
 
 Runtime3593afc1cc2a/internal7 passed all jobs and published: https://github.com/ronvotri/BBTK/actions/runs/47643984508 (83 browser commands; Android offline/install-over7→8 and launcher-resource assertion; Windows actual portable smoke; signed metadata/publication).

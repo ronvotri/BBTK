@@ -1,0 +1,57 @@
+import contextlib
+import importlib.util
+import io
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+spec=importlib.util.spec_from_file_location('map_studio',Path(__file__).resolve().parents[1]/'tools/map-studio.py')
+studio=importlib.util.module_from_spec(spec);spec.loader.exec_module(studio)
+
+
+class PromotionGuards(unittest.TestCase):
+    def setUp(self):
+        self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup)
+        self.root=Path(self.temp.name);history=self.root/'history';history.mkdir()
+        self.record=dict(status='PUSHED_WAITING_CI',branch='map-preview/test',commit='a'*40,
+                         checksUrl='https://github.com/ronvotri/BBTK/actions',commitUrl='https://github.com/ronvotri/BBTK/commit/'+'a'*40)
+        (history/'publish-test.json').write_text(json.dumps(self.record))
+        (self.root/'studio-config.json').write_text(json.dumps(dict(repository=str(self.root/'repo'),history=str(history))))
+        self.argv=patch.object(sys,'argv',['map-studio.py','--studio',str(self.root),'promote']);self.argv.start();self.addCleanup(self.argv.stop)
+        self.output=contextlib.redirect_stdout(io.StringIO());self.output.__enter__();self.addCleanup(self.output.__exit__,None,None,None)
+
+    def run_fixture(self,status,sha,answer):
+        responses=[dict(workflow_runs=[dict(head_sha='a'*40,status='completed',conclusion=status)]),dict(object=dict(sha=sha)),{}]
+        api=patch.object(studio,'api',side_effect=responses);input_patch=patch('builtins.input',return_value=answer)
+        return api,input_patch
+
+    def test_failed_preview_cannot_request_production(self):
+        api,input_patch=self.run_fixture('failure','a'*40,'PHAT HANH')
+        with api as request,input_patch as confirm:
+            with self.assertRaisesRegex(ValueError,'not passed'):studio.main()
+            confirm.assert_not_called();self.assertEqual(request.call_count,1)
+
+    def test_moved_branch_cannot_promote_another_commit(self):
+        api,input_patch=self.run_fixture('success','b'*40,'PHAT HANH')
+        with api as request,input_patch as confirm:
+            with self.assertRaisesRegex(ValueError,'branch moved'):studio.main()
+            confirm.assert_not_called();self.assertEqual(request.call_count,2)
+
+    def test_cancel_does_not_dispatch_production(self):
+        api,input_patch=self.run_fixture('success','a'*40,'')
+        with api as request,input_patch:
+            studio.main();self.assertEqual(request.call_count,2)
+
+    def test_explicit_confirmation_dispatches_only_exact_passed_commit(self):
+        api,input_patch=self.run_fixture('success','a'*40,'PHAT HANH')
+        with api as request,input_patch:
+            studio.main()
+            self.assertEqual(request.call_count,3)
+            args=request.call_args.args
+            self.assertEqual(args[1],'actions/workflows/map-preview.yml/dispatches')
+            self.assertEqual(args[2],dict(ref='map-preview/test',inputs=dict(mode='production',confirm='bbtk-web.pages.dev',expectedCommit='a'*40)))
+
+
+if __name__=='__main__':unittest.main()

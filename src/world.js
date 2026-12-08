@@ -1,16 +1,23 @@
 /* Spatially paged original world. Embedded gzip data; no game/network server. */
 (function(root){
  'use strict';
+ const mapImport=root.BBTKMapImport||(typeof module!=='undefined'?require('./map-import.js'):null);
  const key=(x,y,z)=>`${x},${y},${z}`,chunkKey=(x,y,z)=>key(Math.floor(x/32),Math.floor(y/32),z);
  const visibleFloors=z=>z<7?Array.from({length:8-z},(_,i)=>7-i):[z];
- async function unzip(encoded){
+ async function unzip(encoded,expectedHash){
   const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
   if(typeof DecompressionStream==='undefined')throw Error('Cần Chrome/Edge/Firefox/Safari mới để đọc map nén.');
-  return JSON.parse(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+  const raw=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  if(expectedHash){
+   const actual=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',raw)),b=>b.toString(16).padStart(2,'0')).join('');
+   if(actual!==expectedHash)throw Error('Imported world checksum mismatch');
+  }
+  return JSON.parse(new TextDecoder().decode(raw));
  }
  async function prepare(data,encoded,position){
   if(!data.world){
-   const pack=await unzip(encoded),original=data.tiles,loaded=new Map(),loading=new Map(),size=32;
+   const pack=await unzip(encoded,data.mapImport?.worldSha256),original=data.tiles,loaded=new Map(),loading=new Map(),size=32;
+   if(data.mapImport)mapImport.validate(data.mapImport,pack,data.mapImport.worldSha256,data.mapImportProofs);
    // Runtime-only counters: distinguish ready-region requests from actual decodes.
    const stats={regionRequests:0,readyRegions:0,chunkDecodes:0,sharedDecodes:0,chunkErrors:0};
    if(typeof STORY_RULES!=='undefined')pack.loot={...pack.loot,...STORY_RULES.loot};

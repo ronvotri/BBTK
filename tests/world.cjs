@@ -5,7 +5,7 @@ globalThis.RESTORED_NPCS=JSON.parse(fs.readFileSync(path.resolve(__dirname,'../a
 const ctx={};vm.createContext(ctx);vm.runInContext(fs.readFileSync(path.join(out,dataFile),'utf8')+';this.data=GAME_DATA',ctx);const D=ctx.data;
 const encoded=JSON.parse(fs.readFileSync(path.join(out,worldFile),'utf8').replace(/^const WORLD_PACK_GZIP=/,'').replace(/;$/,''));
 (async()=>{
- await prepare(D,encoded);const p=D.world.pack;assert.equal(p.report.tiles,1153893);assert.equal(D.npcs.length,84);await D.world.around(D.start[0],D.start[1],6);assert(D.world.loaded.has(key(D.start[0]>>5,D.start[1]>>5,7)));assert.deepEqual(BBTKWorld.visibleFloors(6),[7,6]);assert.equal(D.spawns.length,3097);assert.equal(Object.keys(p.report.floors).length,16);assert(Object.keys(p.transitions).length>100);
+ await prepare(D,encoded);const p=D.world.pack;if(['ground-extension-v1','ground-and-monsters-v1','source-monsters-v1'].includes(D.mapImport?.policy)){assert.equal(p.report.tiles,D.mapImport.checkedTiles);assert.equal(p.report.tiles,D.mapImport.baselineTiles+D.mapImport.addedTiles);}else assert.equal(p.report.tiles,1153893);assert.equal(D.npcs.length,84);await D.world.around(D.start[0],D.start[1],6);assert(D.world.loaded.has(key(D.start[0]>>5,D.start[1]>>5,7)));assert.deepEqual(BBTKWorld.visibleFloors(6),[7,6]);if(D.mapImport?.policy==='source-monsters-v1')assert.equal(D.spawns.length,D.mapImport.checkedMonsterPlacements);else assert.equal(D.spawns.length,3097);assert.equal(Object.keys(p.report.floors).length,16);assert(Object.keys(p.transitions).length>100);
  let total=0;const floors={},chunks={};for(const [ck,b64]of Object.entries(p.chunks)){const rows=JSON.parse(zlib.gunzipSync(Buffer.from(b64,'base64')));chunks[ck]=new Map();for(let i=0;i<rows.length;i+=2){assert(rows[i]>=0&&rows[i]<1024);assert(p.palette[rows[i+1]]);chunks[ck].set(rows[i],rows[i+1]);total++;}const z=ck.split(',')[2];floors[z]=(floors[z]||0)+rows.length/2;}
  assert.equal(total,p.report.tiles);assert.deepEqual(floors,p.report.floors);
  for(const [arts]of p.palette)for(const art of arts)assert(D.images[art]);
@@ -31,5 +31,5 @@ const encoded=JSON.parse(fs.readFileSync(path.join(out,worldFile),'utf8').replac
  assert(!D.world.loading.has(missing));assert.equal(first.size,chunks[missing].size);
  console.log('PASS map cache: 12 ready-region requests, zero new decodes; failed decode retry and concurrent dedup',JSON.stringify(D.world.stats));
  const saved=JSON.parse(JSON.stringify(w.save()));await prepare(D,encoded,saved.player);const restored=new World(D,saved);assert.equal(restored.player.z,w.player.z);assert.equal(restored.player.x,w.player.x);
- console.log('PASS all 1,153,893 original tiles, 16 floors, art references, 83 NPCs, 3,097 spawns, stairs and save outside starting region; chunk cache '+D.world.loaded.size);
+ console.log('PASS all '+p.report.tiles+' verified tiles, 16 floors, art references, NPCs, spawns, stairs and save outside starting region; chunk cache '+D.world.loaded.size);
 })().catch(e=>{console.error(e);process.exitCode=1});
