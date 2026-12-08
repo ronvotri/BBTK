@@ -9,7 +9,7 @@
   if(!data.content)return;
   for(const [id,capacity] of tierEntries){const item=data.itemCatalog?.[id];if(item?.kind==='bag'&&item.capacity!==capacity)item.capacity=capacity;}
  }
- W.prototype.isInventoryGridItem=function(id){return ![13156,2120].includes(Number(id))&&!['evolution','rope'].includes(this.data.itemCatalog?.[id]?.kind);};
+ W.prototype.isInventoryGridItem=function(id){return !this.data.itemCatalog?.[id]?.unresolvedSourceLoot&&![13156,2120].includes(Number(id))&&!['evolution','rope'].includes(this.data.itemCatalog?.[id]?.kind);};
  W.prototype.bagEquipment=function(){
   applyBagTiers(this.data);
   const s=this.storyState(),bag=this.data.itemCatalog?.[s.equippedBag],equipped=bag?.kind==='bag'?bag:null;
@@ -65,7 +65,7 @@
   s.quickSlots=Array.from({length:root.BBTKCore.QUICK_SLOTS},(_,i)=>{const id=Number(s.quickSlots[i]);return ['ball','potion','revive','medicine'].includes(this.data.itemCatalog?.[id]?.kind)?id:null;});return s;
  };
  W.prototype.initializeBag=function(){const s=this.itemsState();if(s.bagInitialized)return false;s.bagInitialized=true;this.addItem(2274,3);return true;};
- W.prototype.bagEntries=function(){this.itemsState();const ids=new Set([2147,...Object.keys(this.storyState().inventory).map(Number)]);return [...ids].filter(id=>id===2147||this.itemCount(id)>0).map(id=>({...this.data.itemCatalog?.[id],id,name:this.data.itemCatalog?.[id]?.name||this.data.world?.pack.itemNames[id]||'Vật phẩm '+id,kind:this.data.itemCatalog?.[id]?.kind||'material',count:this.itemCount(id)})).sort((a,b)=>a.id===2147?-1:b.id===2147?1:a.kind.localeCompare(b.kind)||a.id-b.id);};
+ W.prototype.bagEntries=function(){this.itemsState();const ids=new Set([2147,...Object.keys(this.storyState().inventory).map(Number)]);return [...ids].filter(id=>!this.data.itemCatalog?.[id]?.unresolvedSourceLoot&&(id===2147||this.itemCount(id)>0)).map(id=>({...this.data.itemCatalog?.[id],id,name:this.data.itemCatalog?.[id]?.name||this.data.world?.pack.itemNames[id]||'Vật phẩm '+id,kind:this.data.itemCatalog?.[id]?.kind||'material',count:this.itemCount(id)})).sort((a,b)=>a.id===2147?-1:b.id===2147?1:a.kind.localeCompare(b.kind)||a.id-b.id);};
  W.prototype.assignQuickItem=function(slot,id){if(!Number.isInteger(slot)||slot<0||slot>=root.BBTKCore.QUICK_SLOTS)return false;const s=this.itemsState();if(id===null){s.quickSlots[slot]=null;return true;}id=Number(id);if(!['potion','ball','revive','medicine'].includes(this.data.itemCatalog?.[id]?.kind)||this.itemCount(id)<1)return false;s.quickSlots[slot]=id;return true;};
  W.prototype.useBagItem=function(id){
   const item=this.data.itemCatalog?.[id];if(!item||this.itemCount(id)<1){this.message('Vật phẩm đã hết.');return false;}
