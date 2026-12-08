@@ -1,0 +1,23 @@
+name: BBTK Safari original placement audit
+on:
+  push:
+    branches: ['feature/safari-ditto-20261209']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tools/audit-safari-map.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: safari-original-placement-audit
+          path: test-results/safari-map-audit.json
+          if-no-files-found: error
