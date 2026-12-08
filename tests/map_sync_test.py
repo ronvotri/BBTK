@@ -24,6 +24,7 @@ from map_sync.reconcile import equivalence, metadata, runtime_projection
 from map_sync.runtime_validation import validate_runtime, RuntimeTiles
 from map_sync.build_test import copy_runtime
 from map_sync.restore_build import restore_build
+from map_sync.ground_extension import additions, verify_runtime as verify_ground, overlay_footprints
 
 
 def node(raw, children=()):
@@ -58,6 +59,41 @@ class MapSyncInventoryTests(unittest.TestCase):
 
     def make_spawns(self, name='Abra 40-50', respawn=45, radius=3):
         (self.world / 'creatures-v2.xml').write_text(f'<spawns><spawn centerx="100" centery="200" centerz="7" radius="{radius}"><monster name="{name}" x="0" y="0" z="7" spawntime="{respawn}" custom="keep"/></spawn></spawns>', encoding='utf8')
+
+    def test_ground_extension_semantic_guard(self):
+        self.make_map(tiles=())
+        before, _ = self.snapshot('ground-empty')
+        self.make_map(tiles=(0,))  # Fixture includes a UID child: never ordinary ground.
+        tagged, _ = self.snapshot('ground-tagged')
+        with self.assertRaisesRegex(ValueError, 'bare ground'):
+            additions(before, tagged)
+        def ground(xs):
+            area=node(bytes([4])+struct.pack('<HHB',100,200,7),
+                      [node(bytes([5,x,0,9])+struct.pack('<H',1000)) for x in xs])
+            self.map.write_bytes(b'\0'*4+node(bytes([0])+struct.pack('<IHHII',2,2048,2048,3,854),
+                [node(bytes([2])+string_attr(11,'creatures-v2.xml'),[area])]))
+        ground([0]); a,_=self.snapshot('ground-before')
+        ground([0,1]); b,_=self.snapshot('ground-after')
+        self.assertEqual(additions(a,b),(1,2,{(101,200,7)}))
+        self.assertGreater(equivalence(a,b,'ground-extension-v1')[1],1)
+        with self.assertRaises(ValueError): equivalence(a,b)
+        ground([1]); removed,_=self.snapshot('ground-removed')
+        with self.assertRaisesRegex(ValueError,'removed'): additions(a,removed)
+
+    def test_ground_extension_runtime_collision_art_and_overlay_guards(self):
+        import gzip,base64
+        def pack(rows,flags=1):
+            return dict(chunkSize=32,chunks={'0,0,7':base64.b64encode(gzip.compress(json.dumps(rows).encode())).decode()},
+                        palette=[[['ground'],flags]],report={'tiles':len(rows)//2})
+        old,new=pack([33,0]),pack([33,0,34,0])
+        verify_ground(old,new,1,2,{(2,1,7)},[])
+        for changed in (pack([34,0,35,0]),pack([33,0,34,0],0),pack([33,0,34,0],5)):
+            with self.assertRaises(ValueError): verify_ground(old,changed,1,2,{(2,1,7)},[])
+        with self.assertRaisesRegex(ValueError,'overlay'):
+            verify_ground(old,new,1,2,{(2,1,7)},[[2,1,7,25]])
+        with self.assertRaises(ValueError): verify_ground(old,new,1,2,{(3,1,7)},[])
+        bad=pack([33,0]);bad['chunks']['00,0,7']=bad['chunks'].pop('0,0,7')
+        with self.assertRaisesRegex(ValueError,'Noncanonical'): list(RuntimeTiles(bad).cells())
 
     def snapshot(self, name):
         path = self.root / (name + '.sqlite')
