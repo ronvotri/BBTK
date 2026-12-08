@@ -45,6 +45,16 @@ for(const mode of ['25','50','75','reference']){
  assert(dusk.every((v,i)=>i===0||v<=dusk[i-1]),'sunset monotonic '+mode);
 }
 const night=atMinute(0),morning=atMinute(450);
+assert.deepEqual(L.preferences(undefined),{enabled:true,ambient:'50',revision:2});
+assert.deepEqual(L.preferences({enabled:true,ambient:'reference'}),{enabled:true,ambient:'50',revision:2});
+assert.deepEqual(L.preferences({enabled:false,ambient:'reference'}),{enabled:false,ambient:'50',revision:2});
+assert.deepEqual(L.preferences({enabled:false,ambient:'75'}),{enabled:false,ambient:'75',revision:2});
+for(const ambient of ['25','50','75','reference']){
+ const saved={enabled:true,ambient,revision:2};
+ assert.deepEqual(L.preferences(saved),saved);
+}
+assert.equal(L.previewAmbient(L.preferences({enabled:true,ambient:'reference'}).ambient,7,atMinute(211),true),148,'03:31 legacy reference migrates to visible half influence');
+assert.equal(L.previewAmbient(L.preferences({enabled:true,ambient:'reference',revision:2}).ambient,7,atMinute(211),true),40,'explicit 100% remains available');
 assert.equal(L.previewAmbient('reference',7,night,true),40);
 assert.equal(L.previewAmbient('reference',8,night,true),163);
 assert.equal(L.previewAmbient('reference',7,night,false),163);
