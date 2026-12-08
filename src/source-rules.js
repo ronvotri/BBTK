@@ -3,13 +3,13 @@
  const W=root.BBTKCore.World;
  W.prototype.sourceWildRange=function(w){const look=this.sourceDefinition?.(w)?.look,low=Number(look?.legs),high=Number(look?.feet);return Number.isInteger(low)&&Number.isInteger(high)&&low>=1&&high>=low&&high<=255?[low,high]:null;};
  W.prototype.rollSourceWildLevel=function(w){const range=this.sourceWildRange(w);if(!range||w.gym||w.arena||w.campaign)return w.level;const [low,high]=range;return low+Math.min(high-low,Math.max(0,Math.floor(this.random()*(high-low+1))));};
- // Offline capture balance v1; source tables/exclusions remain unchanged.
+ // Offline capture balance v1; source tables preserved. Owner approved Kanto Legend capture in Build 17.
  // Legacy formula and exact Build 16 baseline: docs/CATCH-AUDIT-BUILD16-20261208.md
  W.prototype.sourceCatchPlan=function(t,ball){
   const rules=this.data.sourceRules?.catch;if(!rules)return null;
   const form=this.catalog[t.shinyKey]||this.catalog[t.name];
   const base=(t.shinyKey||form?.shiny)?(form?.dexBase||t.name):t.name;
-  if([...rules.legend,...rules.fossil].includes(base))return {blocked:'Pokémon huyền thoại hoặc hóa thạch này không thể bắt theo luật gốc.'};
+  if(rules.fossil.includes(base))return {blocked:'Pokémon hóa thạch này chưa thể bắt.'};
   const rates=this.data.content?.catchRates,baseSpecies=this.catalog[base];
   // The packed original table has 250 entries (Farfetch'd is missing).
   // Explicit aliases apply only to the actual base species, not event forms.

@@ -44,7 +44,7 @@ captureAudit.catalog=Object.fromEntries([...data.species,...data.extraSpecies].m
 captureAudit.data={content:packed,sourceRules:require('../assets/source-rules.json')};
 captureAudit.team=[{level:74}];captureAudit.active=0;captureAudit.storageValue=()=>0;captureAudit.trainerOutfit=()=>0;
 const captureRows=[],captureBalls=[2147,2642,2645,2146,12645,2644,12646].map(id=>({id,ballRate:packed.ballRules[id].ballrate,master:id===12646}));
-const excluded=new Set([...captureAudit.data.sourceRules.catch.legend,...captureAudit.data.sourceRules.catch.fossil]);
+const excluded=new Set(captureAudit.data.sourceRules.catch.fossil),legends=new Set(captureAudit.data.sourceRules.catch.legend);assert.equal(legends.size,5);
 for(const s of data.species.filter(s=>s.id>=1&&s.id<=151)){
  const shinyKey=report.byBase[s.key];assert(shinyKey,'Missing actual Shiny form '+s.key);
  const variants=[{name:s.key,level:70},{name:s.key,shinyKey,level:70},{name:shinyKey,level:70}];
@@ -58,6 +58,7 @@ for(const s of data.species.filter(s=>s.id>=1&&s.id<=151)){
   const p=chances[0];assert(p.slice(0,5).every((n,i)=>n>0&&n<=.9&&(!i||n>=p[i-1])),s.key+' Ball progression');assert.equal(p[5],p[0]);assert.equal(p[6],1);
   if(s.id===83)assert.equal(rows[0][0].rate,45);
   if(s.id===63)assert.equal(rows[0][0].rate,200);
+  if(legends.has(s.key)){assert.equal(rows[0][0].rate,3,s.key+' Legend catch rate');assert(p[0]>0&&p[4]>p[0]&&p[6]===1,s.key+' Legend Ball odds');}
   // Monotonic level penalty, same Shiny odds, trainer advantage and Safari/Catcher.
   for(const level of [1,5,20,70,106,255]){
    const target={name:s.key,level},base=captureAudit.sourceCatchPlan(target,captureBalls[0]);
@@ -72,17 +73,18 @@ for(const s of data.species.filter(s=>s.id>=1&&s.id<=151)){
  captureRows.push({dex:s.id,key:s.key,name:s.name,shinyKey,blocked:!!rows[0][0].blocked,rate:rows[0][0].rate??null,level70Trainer74:chances[0]});
 }
 assert.equal(new Set(captureRows.map(r=>r.dex)).size,151);assert.equal(captureRows.length,151);
-assert.equal(captureRows.filter(r=>r.blocked).length,10);
-assert.equal(captureRows.filter(r=>!r.blocked).length,141);
+assert.equal(captureRows.filter(r=>r.blocked).length,5);
+assert.equal(captureRows.filter(r=>!r.blocked).length,146);
 assert.equal(Object.keys(packed.catchRates).length,250);
+assert.equal(captureRows.filter(r=>legends.has(r.key)&&!r.blocked&&r.rate===3).length,5);
 for(const [name,rate] of Object.entries(packed.catchRates)){
  const plan=captureAudit.sourceCatchPlan({name,level:70},captureBalls[0]);
  if(excluded.has(name))assert(plan.blocked,name);
  else {assert.equal(plan.rate,rate,name);assert(captureAudit.sourceCatchChance(plan)>0,name);}
 }
 assert(captureAudit.sourceCatchPlan({name:'not-a-pokemon',level:70},captureBalls[6]).blocked);
-fs.writeFileSync('test-results/catch-coverage.json',JSON.stringify({species:151,shiny:151,eligible:141,blocked:10,sourceRates:250,balls:captureBalls.map(b=>b.id),rows:captureRows},null,2));
-console.log('CATCH_FULL_RUNTIME '+JSON.stringify({species:151,shiny:151,eligible:141,blocked:10,sourceRates:250}));
+fs.writeFileSync('test-results/catch-coverage.json',JSON.stringify({species:151,shiny:151,eligible:146,blocked:5,sourceRates:250,balls:captureBalls.map(b=>b.id),rows:captureRows},null,2));
+console.log('CATCH_FULL_RUNTIME '+JSON.stringify({species:151,shiny:151,eligible:146,blocked:5,sourceRates:250}));
 assert.equal(S.CHANCE,.01);assert.equal(S.rollPower(()=>0),10);assert.equal(S.rollPower(()=>.999999),30);
 const tiles={};for(let x=0;x<20;x++)for(let y=0;y<20;y++)tiles[key(x,y,7)]={walk:true,art:[]};
 const pikachu={key:'pikachu',id:25,name:'Pikachu',hp:35,atk:55,def:40,moves:[],dex:{}},pidgey={key:'pidgey',id:16,name:'Pidgey',hp:40,atk:45,def:40,moves:[],dex:{}};

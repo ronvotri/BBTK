@@ -1,0 +1,3 @@
+# Build 17 — Owner-approved Catch release
+
+Baseline: bc1de6ae10c1bc9688551bffac2c62049fc0fff2. Preserve the integrated cave and UI fixes. Owner approved capture of Articuno, Zapdos, Moltres, Mewtwo and Mew at source rate 3; normal and Shiny use the existing formula. Five fossils remain blocked. No other rate, Ball, encounter, save or source-data changes. Expected runtime coverage: 146 eligible / 151 Kanto, 5 blocked, 250 packed source rates. Publication requires all Web/native QA, exact matching gameplay bytes, Build 16 install-over and signed update checks. New feature work must occur on a separate branch.
