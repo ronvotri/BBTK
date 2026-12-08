@@ -27,7 +27,7 @@ jobs:
           command -v ffmpeg
           command -v ffprobe
       - name: Test exact upstream attachment and license parsing
-        run: python3 -m unittest discover -s tests -p 'audio-intake-test.py'
+        run: python3 tests/audio-intake-test.py
       - name: Stage official CC0 audio and per-file SHA256 inventory
         run: python3 tools/stage-audio-intake.py
       - uses: actions/upload-artifact@v4
