@@ -1,4 +1,4 @@
-"""Read-only Analyze Changes entry point; Sync/Build require subsequent validation."""
+"""Protected map analysis, verified isolated builds and managed LOCAL test activation."""
 import argparse
 import json
 import sqlite3

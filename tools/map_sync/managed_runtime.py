@@ -5,7 +5,7 @@ import os
 from contextlib import contextmanager
 from pathlib import Path
 import uuid
-from .restore_build import restore_build, validate_artifact_files
+from .restore_build import restore_build, validate_artifact_files, validate_build
 from .otbm import sidecars, resolve_sidecar
 
 
@@ -39,7 +39,8 @@ def init_runtime(root, original_source, protected=()):
     for name in ('versions', 'staging'):
         (root / name).mkdir()
     _write(root / 'runtime-state.json', dict(schema=1, owner=owner, current=None, previous=None, sequence=0))
-    return dict(status='PASS', managedTestRuntime=True, runtimeWritten=False, root=str(root))
+    return dict(status='PASS', managedTestRuntime=True, runtimeWritten=False, root=str(root),
+                originalSourceWritten=False, originalGameWritten=False)
 
 
 def _load(root):
@@ -171,16 +172,15 @@ def activate_build(build, runtime_root, map_path=None):
         _verify_live_map(receipt, map_path)
     with _lock(root):
         state = _recover(root, config, state)
-        # restore_build validates successful logic, browser and production checks.
-        stage = root / 'staging' / uuid.uuid4().hex
-        stage.mkdir()
-        restore_build(build, stage / 'site', config['originalSource'])
-        receipt = _read(build / 'build-test.json')
+        receipt, _ = validate_build(build)
         files = receipt['artifactFiles']
         identity = hashlib.sha256(json.dumps(files, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
-        _write(stage / 'record.json', dict(artifactFiles=files, build=str(build)))
         version = _version(root, identity)
         if not version.exists():
+            stage = root / 'staging' / uuid.uuid4().hex
+            stage.mkdir()
+            restore_build(build, stage / 'site', config['originalSource'])
+            _write(stage / 'record.json', dict(artifactFiles=files, build=str(build)))
             _move(root, stage, version)
         if map_path is not None:
             _verify_live_map(receipt, map_path)

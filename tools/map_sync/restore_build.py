@@ -10,20 +10,8 @@ def restore_build(build_root, destination, original_source):
     if (target.exists() or target.is_relative_to(original) or target.is_relative_to(repository)
             or target.is_relative_to(root) or root.is_relative_to(target)):
         raise ValueError('Build recovery needs a NEW folder outside source, repository and candidate')
-    if (root / 'INCOMPLETE.txt').exists():
-        raise ValueError('Incomplete build is not restorable')
-    receipt = json.loads((root / 'build-test.json').read_text(encoding='utf8'))
-    checks = receipt.get('checks', [])
-    if (receipt.get('schema') != 1 or receipt.get('status') != 'PASS'
-            or any(row.get('exitCode') != 0 for row in checks)
-            or not {'npm-test', 'npm-test-browser', 'production-build'}.issubset({r.get('label') for r in checks})
-            or receipt.get('existingRuntimeWritten') is not False or receipt.get('originalSourceWritten') is not False):
-        raise ValueError('Missing successful logic/browser/production-build receipt')
-    files = receipt.get('artifactFiles')
-    if not isinstance(files, dict) or 'index.html' not in files or 'sw.js' not in files:
-        raise ValueError('Incomplete artifact manifest')
-    artifact = root / 'runtime/dist'
-    validated = validate_artifact_files(artifact, files)
+    receipt, validated = validate_build(root)
+    files = receipt['artifactFiles']
     target.mkdir(parents=True, exist_ok=False)
     marker = target / 'INCOMPLETE.txt'
     marker.write_text('Verified build recovery in progress.\n', encoding='utf8')
@@ -69,3 +57,22 @@ def validate_artifact_files(artifact, files, exact=False):
         if actual != set(files):
             raise ValueError("Unmanaged runtime files; preserving current game")
     return validated
+
+
+def validate_build(root):
+    root = Path(root).resolve()
+    if (root / 'INCOMPLETE.txt').exists():
+        raise ValueError('Incomplete build is not restorable')
+    receipt = json.loads((root / 'build-test.json').read_text(encoding='utf8'))
+    checks = receipt.get('checks', [])
+    if (receipt.get('schema') != 1 or receipt.get('status') != 'PASS'
+            or any(row.get('exitCode') != 0 for row in checks)
+            or not {'npm-test', 'npm-test-browser', 'production-build'}.issubset({r.get('label') for r in checks})
+            or receipt.get('existingRuntimeWritten') is not False or receipt.get('originalSourceWritten') is not False):
+        raise ValueError('Missing successful logic/browser/production-build receipt')
+    files = receipt.get('artifactFiles')
+    if not isinstance(files, dict) or 'index.html' not in files or 'sw.js' not in files:
+        raise ValueError('Incomplete artifact manifest')
+    artifact = root / 'runtime/dist'
+    validated = validate_artifact_files(artifact, files)
+    return receipt, validated

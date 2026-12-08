@@ -13,7 +13,7 @@ class ManagedRuntimeTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
-        self.root = Path(self.temp.name)
+        self.root = Path(self.temp.name).resolve()
         self.original = self.root / 'original'
         self.original.mkdir()
         self.live = self.root / 'managed'
@@ -92,7 +92,7 @@ class ManagedRuntimeTests(unittest.TestCase):
         runtime.activate_build(self.a, self.live)
         move = runtime._move
         def crash(root, source, target):
-            if target == self.live / 'game':
+            if target.resolve() == (self.live / 'game').resolve():
                 raise OSError('simulated disk failure')
             return move(root, source, target)
         with patch.object(runtime, '_move', side_effect=crash):
