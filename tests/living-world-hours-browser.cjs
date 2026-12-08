@@ -8,7 +8,7 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
   const original=world.save();original.story.gameClockPhaseMs=at(1199);original.story.gameClockDay=1;
   world=new BBTKCore.World(D,original);world.wild=[];
   const oak=world.npcs.find(n=>n.id==='oak'),mark=world.npcs.find(n=>n.id==='mark'),delia=world.npcs.find(n=>n.id==='delia');
-  check(oak&&mark&&delia,'actual services');check(world.npcAvailable(oak),'19:59 open');world.clock=2500;
+  check(oak&&mark&&delia,'actual services');check(world.npcAvailable(oak),'19:59 open');world.clock=5000;
   check(!world.npcAvailable(oak)&&world.npcAvailable(mark)&&world.npcAvailable(delia),'20:00 exact closure');
   check(!world.canTalkFrom(oak.id,oak)&&!world.resolveNpcInteraction(oak.id),'closed interaction');
   const closedDepth=[];Object.assign(world.player,{x:oak.x,y:oak.y,z:oak.z});drawTownNpcs(closedDepth,oak.z);check(!world.npcAvailable(oak),'hidden schedule');

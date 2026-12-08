@@ -40,7 +40,7 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
   const origin={...mark},candidates=[];
   for(let r=3;r<=28;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const x=origin.x+dx,y=origin.y+dy,z=7,t=world.tileAt(x,y,z);if(t?.walk&&!t.safe&&!t.solid&&!world.occupiedNpc(x,y,z)&&!world.manualSpecial(x,y,z))candidates.push({x,y,z});}
   let site=null,attempts=0;
-  for(const q of candidates){if(++attempts>1800)break;Object.assign(world.player,q);world.placePet();if(!(await BBTKLivingWorld.prepareCamp(world))){site=q;break;}}
+  for(const q of candidates){if(++attempts>1800)break;Object.assign(world.player,q);world.placePet();const prepared=await BBTKLivingWorld.prepareTent(world);if(!prepared.reason&&prepared.position){site=q;break;}}
   check(site,'real original outdoor campsite');motion.clear();world.path=[];world.target=null;
   world.team[world.active].hp=77;world.cooldowns[0]=world.clock+12345;
   world.random=()=>{throw Error('camp consumed gameplay RNG');};
@@ -53,17 +53,18 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
  const neutral=async()=>{await p.evaluate(()=>{qaPads[0].buttons.fill(0);window.releaseAt=performance.now();});await p.waitForFunction(()=>padState.last>releaseAt&&!padState.blocked&&!padState.previous.some(Boolean));};
  const press=async i=>{await neutral();await p.evaluate(i=>qaPads[0].buttons[i]=1,i);await p.waitForFunction(i=>padState.previous[i]||padState.blocked,i);await neutral();};
  await p.evaluate(()=>$('fieldCampButton').focus());await press(0);await p.waitForFunction(()=>$('campDialog').open&&!$('campOptions').firstElementChild.disabled);
+ const art=await p.evaluate(()=>{const a=D.campArt,v=campVisual;if(a.serverId!==7617||a.clientId!==265||!v||!BBTKLivingWorld.validTent(world,v)||!campArtImage.complete||campArtImage.naturalWidth!==64)throw Error('source art and placement');const original=ctx.drawImage;let rendered=0;try{ctx.drawImage=function(im,...args){if(im===campArtImage)rendered++;return original.call(this,im,...args);};draw();}finally{ctx.drawImage=original;}if(!rendered)throw Error('source tent not drawn in world');return {serverId:a.serverId,clientId:a.clientId,pixelSha256:a.pixelSha256,pos:[v.x,v.y,v.z],rendered};});
  await p.screenshot({path:'test-results/camp-real-site-dialog.png'});
  await p.waitForFunction(()=>document.activeElement.dataset.campRest==='2');await press(13);await press(15);
  assert.equal(await p.evaluate(()=>document.activeElement.dataset.campRest),'morning');
  await press(0);await p.waitForFunction(()=>$('campDialog').open===false);
- const after=await p.evaluate(()=>{const a=campQA,s=world.save(),n=world.gameCalendar();if(n.day!==a.day+1||n.minute!==480||world.clock!==a.clock||world.team[world.active].hp!==a.hp||JSON.stringify(world.cooldowns)!==a.cooldowns||world.coins!==a.coins||world.captures!==a.captures||s.version!==1)throw Error('Calendar-only camp invariant failed');if(!world.npcAvailable(world.npcs.find(n=>n.id==='oak')))throw Error('NPC not open at 08:00');return {day:n.day,minute:n.minute,clock:world.clock,hp:world.team[world.active].hp};});
+ const after=await p.evaluate(()=>{const a=campQA,s=world.save(),n=world.gameCalendar();if(campVisual||n.day!==a.day+1||n.minute!==480||world.clock!==a.clock||world.team[world.active].hp!==a.hp||JSON.stringify(world.cooldowns)!==a.cooldowns||world.coins!==a.coins||world.captures!==a.captures||s.version!==1)throw Error('Calendar-only camp invariant failed');if(!world.npcAvailable(world.npcs.find(n=>n.id==='oak')))throw Error('NPC not open at 08:00');return {day:n.day,minute:n.minute,clock:world.clock,hp:world.team[world.active].hp};});
  await p.screenshot({path:'test-results/camp-real-site-after.png'});
- await p.evaluate(()=>openCamp());await p.waitForFunction(()=>$('campDialog').open&&!$('campOptions').firstElementChild.disabled);await press(1);assert(!await p.evaluate(()=>$('campDialog').open));
+ await p.evaluate(()=>openCamp());await p.waitForFunction(()=>$('campDialog').open&&!$('campOptions').firstElementChild.disabled);await press(1);assert(!await p.evaluate(()=>$('campDialog').open||campVisual));
  // Restore from the persisted actual campsite save.
  await p.reload();await p.waitForFunction(()=>document.body.dataset.ready==='true');
  assert(await p.evaluate(()=>world.story.gameClockDay===2&&world.story.gameClockPhaseMs===((480-BBTKLighting.referenceConfig.initialMinute+1440)%1440)*2500));
  assert.deepEqual(errors,[]);
- fs.writeFileSync('test-results/living-world-real-site.json',JSON.stringify({setup,after,controller:true,terrainMocked:false,encounterActorsOmitted:true,physicalController:false},null,2));
- console.log('PASS real source indoor/outdoor light buffer samples, actual original campsite, controller rest/back and save reload '+JSON.stringify({setup,after}));
+ fs.writeFileSync('test-results/living-world-real-site.json',JSON.stringify({setup,after,art,controller:true,terrainMocked:false,encounterActorsOmitted:true,physicalController:false},null,2));
+ console.log('PASS real source indoor/outdoor light buffer samples, actual original campsite, controller rest/back and save reload '+JSON.stringify({setup,after,art}));
  }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -101,7 +101,7 @@
  // Keep the saved historical reference-clock phase, one game day per
  // 60 simulation minutes, and the native DAT light colors. Dawn/dusk and
  // strength are owner-facing offline design, not claimed original server constants.
- const referenceConfig=Object.freeze({stepMs:10000,minutesPerStep:4,day:250,night:40,sunrise:300,sunriseEnd:420,sunset:1050,sunsetEnd:1170,initialMinute:867,color:215,periodMs:3600000});
+ const referenceConfig=Object.freeze({stepMs:10000,minutesPerStep:4,day:250,night:40,sunrise:300,sunriseEnd:420,sunset:1050,sunsetEnd:1170,initialMinute:867,color:215,periodMs:3600000,realDayMs:7200000});
  const c=referenceConfig,clamp01=n=>Math.min(1,Math.max(0,n)),smooth=t=>{t=clamp01(t);return t*t*(3-2*t);};
  function skyAtMinute(minute){
   const m=((minute%1440)+1440)%1440;

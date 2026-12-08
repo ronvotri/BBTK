@@ -11,7 +11,7 @@ const fs=require('fs'),path=require('path'),assert=require('node:assert/strict')
    check(lightingEnabled&&$('lightPreviewAmbient').value==='50','official lighting defaults on with 50% influence and shared reference clock');$('lightPreviewToggle').click();check(!lightingEnabled&&lightingBuffer===null,'off releases buffer');
    $('lightPreviewToggle').click();check(lightingEnabled,'settings enable');$('lightPreviewAmbient').value='25';
    const fixtureClock=world.clock,clockPhase=world.gameClockMs(),period=BBTKLighting.referenceConfig.periodMs,atMinute=m=>((m-BBTKLighting.referenceConfig.initialMinute+1440)%1440)*period/1440;
-   const setMinute=m=>{world.clock=fixtureClock+((atMinute(m)-clockPhase+period)%period);};setMinute(0);
+   const setMinute=m=>{world.clock=fixtureClock+((atMinute(m)-clockPhase+period)%period)*BBTKLighting.referenceConfig.realDayMs/period;};setMinute(0);
    const ambient25=BBTKLighting.previewAmbient('25',world.player.z,world.gameClockMs(),true);
    const key=Object.keys(D.world.pack.images).find(k=>BBTKLighting.profile(BBTKLighting.item(D,k)));
    check(key,'original mapped DAT light art');

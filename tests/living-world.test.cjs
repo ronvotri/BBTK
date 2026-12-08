@@ -10,3 +10,9 @@ assert.equal(L.campReason(f),'');f.target={};assert(L.campReason(f));f.target=nu
 console.log('PASS NPC 08:00–20:00 boundaries, essential services, safe campsite guard and calendar-only rest durations');
 
 f._practice=null;f.petOrder={x:11,y:10,z:7};assert(L.campReason(f));f.petOrder=null;f.ropeArmed=true;assert(L.campReason(f));f.ropeArmed=false;f.blinkArmed=true;assert(L.campReason(f));f.blinkArmed=false;f.terrainAt=()=>['snow'];assert.equal(L.campReason(f),'');console.log('PASS pending real field orders rejected; snowy ground allowed when otherwise safe');
+
+f.terrainAt=()=>[];f.pet=null;f.summoned=false;const q=L.tentPlacement(f);assert(q&&L.validTent(f,q));
+assert(!L.validTent(f,{x:10,y:10,z:7}),'no tent over player');
+f.tileAt=(x,y)=>({walk:x===10&&y===10,safe:false,solid:false});assert.equal(L.tentPlacement(f),null,'no footprint');
+f.tileAt=()=>({walk:true});f.data.world.tileAt=()=>({});assert.equal(L.tentPlacement(f),null,'roof prevents placement');
+console.log('PASS bounded source-sized tent placement, player overlap and roof rejection');
