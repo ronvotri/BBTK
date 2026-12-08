@@ -46,6 +46,45 @@
   if(w.player.x!==p.x||w.player.y!==p.y||w.player.z!==p.z)return 'Vị trí đã thay đổi. Hãy dựng lều lại.';
   return campReason(w);
  }
+ // Temporary 2x2 source tent: bottom-right anchor, like ordinary DAT art.
+ // Never put a visual over the player, pet, wild actors, stairs, or a roof.
+ function tentCell(w,x,y,z){
+  const p=w.player,map=w.data.world,t=w.tileAt(x,y,z),terrain=w.terrainAt?.(x,y,z)||[];
+  if(z!==7||!t?.walk||t.safe||t.solid||!w.canWalk(x,y,z,p)||w.occupiedNpc(x,y,z)||w.manualSpecial?.(x,y,z)||terrain.some(s=>['water','air','underwater'].includes(s)))return false;
+  if(p.x===x&&p.y===y&&p.z===z||w.summoned&&w.pet?.x===x&&w.pet.y===y&&w.pet.z===z)return false;
+  if((w.wild||[]).some(a=>a.x===x&&a.y===y&&a.z===z&&(a.alive||w.isCatchable(a))))return false;
+  const cx=Math.floor(x/32),cy=Math.floor(y/32);
+  for(let floor=0;floor<7;floor++){const k=key(cx,cy,floor);if(Object.hasOwn(map.pack.chunks,k)&&(!map.loaded.has(k)||map.tileAt(x,y,floor)))return false;}
+  return true;
+ }
+ function validTent(w,q){
+  if(!q||q.z!==w.player.z||w.distance(w.player,q)>4)return false;
+  for(let dy=-1;dy<=0;dy++)for(let dx=-1;dx<=0;dx++)if(!tentCell(w,q.x+dx,q.y+dy,q.z))return false;
+  return true;
+ }
+ function tentPlacement(w){
+  if(campReason(w))return null;
+  // Prefer the left/right of the trainer to keep the sprite visible under
+  // the narrow landscape rest dialog. Deterministic; never gameplay RNG.
+  const {x,y,z}=w.player,candidates=[];
+  for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++)if(Math.max(Math.abs(dx),Math.abs(dy))>=2)candidates.push({x:x+dx,y:y+dy,z,dx,dy});
+  candidates.sort((a,b)=>Math.max(Math.abs(a.dx),Math.abs(a.dy))-Math.max(Math.abs(b.dx),Math.abs(b.dy))||Math.abs(a.dy)-Math.abs(b.dy)||a.dx-b.dx||a.dy-b.dy);
+  for(const q of candidates)if(validTent(w,q))return {x:q.x,y:q.y,z:q.z};
+  return null;
+ }
+ async function prepareTent(w){
+  const denied=await prepareCamp(w);if(denied)return {reason:denied,position:null};
+  const p={...w.player},map=w.data.world,jobs=[];
+  // Load only relevant roof chunks for the footprint, once on explicit
+  // rest request; no extra map decode in a render or combat tick.
+  for(let cy=Math.floor((p.y-5)/32);cy<=Math.floor((p.y+4)/32);cy++)for(let cx=Math.floor((p.x-5)/32);cx<=Math.floor((p.x+4)/32);cx++)for(let z=0;z<7;z++){
+   const k=key(cx,cy,z);if(Object.hasOwn(map.pack.chunks,k)&&!map.loaded.has(k))jobs.push(map.load(k));
+  }
+  try{await Promise.all(jobs);}catch{return {reason:'Không đọc được khu đất dựng lều.',position:null};}
+  if(w.player.x!==p.x||w.player.y!==p.y||w.player.z!==p.z)return {reason:'Vị trí đã thay đổi.',position:null};
+  const reason=campReason(w),position=reason?null:tentPlacement(w);
+  return {reason:reason||(position?'':'Cần khoảng đất trống 2×2 gần bạn để dựng lều.'),position};
+ }
  // Runs are compiled from bounded source-floor masks, never inferred from
  // general safe-zone flags at runtime. Cache by world data, floor, service state.
  const roomCache=new WeakMap();
@@ -72,6 +111,6 @@
   const resolve=W.prototype.resolveNpcInteraction;
   W.prototype.resolveNpcInteraction=function(id){const n=this.npcs.find(n=>n.id===id);if(!this.npcAvailable(n))return null;const result=resolve.call(this,id);return this.npcAvailable(result)?result:null;};
  }
- const api={OPEN,CLOSE,always,daytime,available,restDuration,campReason,prepareCamp,roomRects};
+ const api={OPEN,CLOSE,always,daytime,available,restDuration,campReason,prepareCamp,validTent,tentPlacement,prepareTent,roomRects};
  root.BBTKLivingWorld=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

@@ -2,24 +2,30 @@
  * placed map object or a free healing/respawn/quest mechanic.
  */
 const campDialog=document.createElement('dialog');campDialog.id='campDialog';campDialog.setAttribute('aria-labelledby','campTitle');
-campDialog.innerHTML='<header><h2 id="campTitle">Dựng lều</h2><button type="button" id="closeCamp" aria-label="Đóng">✕</button></header><svg viewBox="0 0 64 42" aria-hidden="true" class="campIcon"><path d="M6 35 32 5 58 35Z" fill="#ad8455" stroke="#f4d9a3" stroke-width="2"/><path d="M32 5 32 35 19 35Z" fill="#523c34"/><path d="M3 36h58" stroke="#d7dca8" stroke-width="2"/></svg><p id="campTime"></p><p id="campStatus" role="status"></p><div id="campOptions"><button data-camp-rest="2" type="button">Nghỉ 2 giờ</button><button data-camp-rest="4" type="button">Nghỉ 4 giờ</button><button data-camp-rest="6" type="button">Nghỉ 6 giờ</button><button data-camp-rest="morning" type="button">Ngủ đến 08:00</button></div><small>Chỉ trôi thời gian trong lịch. Không hồi HP, chiêu thức hay tạo thêm Pokémon.</small>';
+campDialog.innerHTML='<header><h2 id="campTitle">Dựng lều</h2><button type="button" id="closeCamp" aria-label="Đóng">✕</button></header><img id="campArtImage" class="campIcon" alt="Lều" width="64" height="64"><p id="campTime"></p><p id="campStatus" role="status"></p><div id="campOptions"><button data-camp-rest="2" type="button">Nghỉ 2 giờ</button><button data-camp-rest="4" type="button">Nghỉ 4 giờ</button><button data-camp-rest="6" type="button">Nghỉ 6 giờ</button><button data-camp-rest="morning" type="button">Ngủ đến 08:00</button></div><small>Chỉ trôi thời gian trong lịch. Không hồi HP, chiêu thức hay tạo thêm Pokémon.</small>';
 document.body.append(campDialog);
-let campGeneration=0,campOwner=null;
-function closeCamp(){campGeneration++;campOwner=null;if(campDialog.open)campDialog.close();syncOverlayPause();}
+const campArtImage=$('campArtImage');campArtImage.src=D.campArt.src;
+let campGeneration=0,campOwner=null,campVisual=null;
+function drawCampTent(depth,floor,muted){
+ const v=campVisual,a=D.campArt;if(!v||v.owner!==world||!campDialog.open||floor!==v.z||muted||!campArtImage.complete||!campArtImage.naturalWidth)return;
+ const [sx,sy]=tileScreen(v.x,v.y,v.z);depth.push({y:v.y*32+31,x:v.x,order:60,pixelArt:true,draw:()=>ctx.drawImage(campArtImage,sx-(a.w-32)-a.dx,sy-(a.h-32)-a.dy,a.w,a.h)});
+}
+function closeCamp(){campGeneration++;campOwner=null;campVisual=null;if(campDialog.open)campDialog.close();syncOverlayPause();}
 async function openCamp(){
  if(campDialog.open)return true;closeOwnedWindows();campOwner=world;const token=++campGeneration;
  const now=world.gameCalendar();$('campTime').textContent=BBTKCalendarDates.label(now.day)+' · '+BBTKGameClock.formatMinute(now.minute);
  $('campStatus').textContent='Đang kiểm tra chỗ dựng lều…';for(const b of $('campOptions').children)b.disabled=true;
  campDialog.showModal();syncOverlayPause();
- let result;try{result=await BBTKLivingWorld.prepareCamp(campOwner);}catch{result='Không kiểm tra được chỗ dựng lều. Hãy thử lại.';}
+ let result,position;try{const prepared=await BBTKLivingWorld.prepareTent(campOwner);result=prepared.reason;position=prepared.position;if(!result)await campArtImage.decode();}catch{result='Không kiểm tra hoặc tải được lều. Hãy thử lại.';}
  if(!campDialog.open||campGeneration!==token||campOwner!==world)return false;
+ if(!result&&position)campVisual={...position,owner:world};
  $('campStatus').textContent=result||'Đã dựng lều. Bạn muốn nghỉ bao lâu?';
  for(const b of $('campOptions').children)b.disabled=!!result;
  if(!result)$('campOptions').firstElementChild.focus({preventScroll:true});return !result;
 }
 for(const b of $('campOptions').children)b.onclick=()=>{
  if(campOwner!==world||!campDialog.open)return;
- const reason=BBTKLivingWorld.campReason(world),option=b.dataset.campRest==='morning'?'morning':Number(b.dataset.campRest);
+ const reason=BBTKLivingWorld.campReason(world)||(!campVisual||!BBTKLivingWorld.validTent(world,campVisual)?'Chỗ dựng lều không còn an toàn.':null),option=b.dataset.campRest==='morning'?'morning':Number(b.dataset.campRest);
  if(reason||!world.restAtCamp(option)){$('campStatus').textContent=reason||'Chưa thể nghỉ ở đây.';return;}
  const now=world.gameCalendar();world.message('Đã thu lều · '+BBTKCalendarDates.label(now.day)+' · '+BBTKGameClock.formatMinute(now.minute));
  closeCamp();miniAt=0;save();renderUI();

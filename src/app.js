@@ -159,7 +159,7 @@ function draw(){
     const addCreature=(actor,species,label,hp,color,selected,id)=>{const pos=actor.fainted?actor:id==='player'?viewPlayer:motion.sample(id,actor,world.clock);depth.push({y:pos.y*32+31,x:pos.x,order:100,draw:()=>drawCreature(actor,species,label,hp,color,selected,id,muted)});};
     for(const c of world.wild)if((c.alive||world.isCatchable(c))&&c.z===floor&&Math.abs(c.x+offset-p.x)<=rx+6&&Math.abs(c.y+offset-p.y)<=ry+6)addCreature(c,world.wildSpecies?.(c)||world.catalog[c.name],(world.wildSpecies?.(c)||world.catalog[c.name]).name,world.hpPercent(c),c.shinyKey?'#d9b13e':'#d58b80',!muted&&world.target===c,'wild:'+c.id);
     if(!muted){if(world.summoned)addCreature(world.pet,world.form(),world.form().name,world.team[world.active].hp,'#84c3a0',false,'pet');addCreature(p,null,'Bạn',p.hp,'#b3d7f3',false,'player');}
-    drawTownNpcs(depth,floor,muted);depth.sort((a,b)=>a.y-b.y||a.x-b.x||a.order-b.order);
+    drawTownNpcs(depth,floor,muted);drawCampTent(depth,floor,muted);depth.sort((a,b)=>a.y-b.y||a.x-b.x||a.order-b.order);
     // Keep the exact sorted draw order. Only adjacent pixel-art commands
     // share the transform; restore it before every actor/label/shader.
     for(let i=0;i<depth.length;){

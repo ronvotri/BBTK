@@ -26,3 +26,18 @@ const legacyNight=sample(anchor(midnight+10000,undefined),0);assert.equal(legacy
 const phaseAt=m=>sample(anchor(((m-cfg.initialMinute+1440)%1440)*2500,3),0).phase;
 assert.equal(phaseAt(299),'night');assert.equal(phaseAt(300),'sunrise');assert.equal(phaseAt(420),'day');assert.equal(phaseAt(1050),'sunset');assert.equal(phaseAt(1170),'night');
 console.log('PASS shared calendar exact midnight, multi-day, legacy phase, reload without double counting, malformed imports, independent lighting phase');
+
+const slow={...cfg,realDayMs:7200000};
+assert.equal(C.phaseElapsed(5000,slow),2500);
+assert.equal(C.phaseElapsed(300000,slow),150000);
+assert.equal(C.phaseElapsed(7200000,slow),3600000);
+assert.equal(C.phaseElapsed(-1,slow),0);
+assert.equal(C.phaseElapsed(Infinity,slow),0);
+for(const phase of [0,10000.25,midnight-1,midnight,3599999.9]){
+ const legacy=anchor(phase,5);
+ assert.deepEqual(C.calendarAt(legacy,0,slow),sample(legacy,0));
+}
+assert.equal(C.calendarAt(start,C.phaseElapsed(midnight*2-1,slow),slow).day,1);
+assert.equal(C.calendarAt(start,C.phaseElapsed(midnight*2,slow),slow).day,2);
+assert.equal(C.calendarAt(start,C.phaseElapsed(7200000*4,slow),slow).day,5);
+console.log('PASS 120-minute active day; 5 seconds per game minute; unchanged legacy canonical phase and day');

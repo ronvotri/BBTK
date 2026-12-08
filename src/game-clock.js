@@ -13,6 +13,9 @@
   return {phase,day:valid&&Number.isSafeInteger(d)&&d>=1&&d<=MAX_DAY?d:1,midnightOffset:config.initialMinute*p/1440};
  }
  function elapsedMs(clock,period){return Number.isFinite(clock)&&clock>=0&&clock<=Number.MAX_SAFE_INTEGER-2*period?clock:0;}
+ // Saved phase and light profile retain the original canonical 3,600,000ms
+ // coordinate space. Only elapsed active simulation time is scaled.
+ function phaseElapsed(clock,config){return elapsedMs(clock,config.realDayMs||config.periodMs)*config.periodMs/(config.realDayMs||config.periodMs);}
  function calendarAt(base,clock,config){
   const period=config.periodMs,elapsed=elapsedMs(clock,period),phaseMs=(base.phase+elapsed)%period;
   const initialDayMs=(base.midnightOffset+base.phase)%period;
@@ -23,7 +26,7 @@
  }
  if(root.BBTKCore){const W=root.BBTKCore.World,config=()=>root.BBTKLighting.referenceConfig;
   function anchor(world){if(!offsets.has(world))offsets.set(world,{...normalize(world.story,config()),clockAt:0});return offsets.get(world);}
-  function elapsed(world){return Math.max(0,world.clock-anchor(world).clockAt);}
+  function elapsed(world){return phaseElapsed(Math.max(0,world.clock-anchor(world).clockAt),config());}
   // Keep this scalar hot path for the canvas compositor. Day is derived
   // lazily; reading either clock does not write to story or consume RNG.
   W.prototype.gameClockMs=function(){const c=config();return (anchor(this).phase+elapsedMs(elapsed(this),c.periodMs))%c.periodMs;};
@@ -43,6 +46,6 @@
    result.story.gameClockPhaseMs=now.phaseMs;result.story.gameClockDay=now.day;return result;
   };
  }
- const api={floorLabel,formatMinute,normalize,calendarAt,MAX_DAY,text:world=>formatMinute(world.gameCalendar().minute)};
+ const api={floorLabel,formatMinute,normalize,phaseElapsed,calendarAt,MAX_DAY,text:world=>formatMinute(world.gameCalendar().minute)};
  root.BBTKGameClock=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
