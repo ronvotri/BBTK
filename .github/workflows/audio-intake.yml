@@ -1,0 +1,30 @@
+name: BBTK CC0 audio intake (audition only)
+on:
+  push:
+    branches: ['feature/living-world-audio-foundation-20261208']
+    paths:
+      - 'tools/stage-audio-intake.py'
+      - 'assets/audio-intake/sources.json'
+      - '.github/workflows/audio-intake.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  intake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Stage official CC0 audio and per-file SHA256 inventory
+        run: |
+          command -v ffmpeg && command -v ffprobe
+          python3 tools/stage-audio-intake.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BBTK-audio-intake-audition
+          path: test-results/audio-intake/
+          if-no-files-found: warn
+          retention-days: 14
