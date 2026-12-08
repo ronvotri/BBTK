@@ -1,0 +1,31 @@
+'use strict';
+const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/strict'),path=require('node:path'),{pathToFileURL}=require('node:url');
+(async()=>{const b=await chromium.launch({headless:true,...(process.env.BBTK_BROWSER?{executablePath:process.env.BBTK_BROWSER}:{})});try{
+ const p=await b.newPage({viewport:{width:844,height:390},hasTouch:true,isMobile:true}),errors=[];p.on('pageerror',e=>errors.push(e.message));
+ await p.goto(pathToFileURL(path.resolve('dist/index.html')).href);await p.waitForFunction(()=>document.body.dataset.ready==='true');
+ const report=await p.evaluate(()=>{
+  paused=true;const s=world.save();s.story.gameClockPhaseMs=0;delete s.story.gameClockDay;
+  world=new BBTKCore.World(D,s);world.wild=[];world.path=[];
+  const check=(v,n)=>{if(!v)throw Error(n);};const cfg=BBTKLighting.referenceConfig,midnight=(1440-cfg.initialMinute)*cfg.periodMs/1440;
+  const untouched=JSON.stringify(world.story),initial=world.gameCalendar();check(initial.day===1&&initial.minute===867&&initial.phaseMs===0,'legacy phase');
+  check(JSON.stringify(world.story)===untouched,'read only calendar');
+  world.clock=midnight-1;check(world.gameCalendar().day===1&&world.gameCalendar().minute===1439,'before midnight');
+  world.clock=midnight;check(world.gameCalendar().day===2&&world.gameCalendar().minute===0,'midnight');
+  const now=world.clock;const a=world.save(),b=world.save();check(a.version===1&&a.story.gameClockDay===2&&a.story.gameClockPhaseMs===midnight&&JSON.stringify(a)===JSON.stringify(b)&&world.clock===now,'repeated save no mutation');
+  const saved=JSON.parse(JSON.stringify(a));world=new BBTKCore.World(D,saved);check(world.clock===0&&world.gameCalendar().day===2&&world.gameCalendar().minute===0,'reload restores day and relative clock');
+  world.clock=cfg.periodMs*3+10000.25;check(world.gameCalendar().day===5&&world.gameClockMs()===world.gameCalendar().phaseMs,'multi-day shared phase');
+  miniAt=0;renderMiniMap();check($('miniFloor').title.startsWith('Ngày 5')&&$('worldCalendarStatus').textContent.startsWith('Ngày 5'),'day UI');
+  lightingEnabled=false;miniAt=0;renderMiniMap();check($('worldCalendarStatus').textContent.startsWith('Ngày 5'),'day independent of lighting');
+  const before=world.save(),phase=world.gameCalendar();const fake=new BBTKCore.World(D,before);
+  fake._practice={original:world,snapshot:JSON.parse(JSON.stringify(before))};fake.clock=cfg.periodMs*10;
+  check(fake.gameCalendar().day===15&&JSON.stringify(fake.save())===JSON.stringify(before)&&JSON.stringify(world.save())===JSON.stringify(before),'practice cannot write day to real save');
+  return {phase,save:before.version,day:before.story.gameClockDay,clock:world.clock};
+ });
+ assert.equal(report.day,5);await p.waitForTimeout(250);
+ assert.equal(await p.evaluate(()=>world.clock),report.clock,'paused time is not wall-clock time');
+ const saved=await p.evaluate(()=>{save();const s=JSON.parse(localStorage.getItem('pokebbtk-standalone-v001'));return {day:s.story.gameClockDay,phase:s.story.gameClockPhaseMs};});
+ await p.reload();await p.waitForFunction(()=>document.body.dataset.ready==='true');
+ const reload=await p.evaluate(()=>{paused=true;return {day:world.story.gameClockDay,phase:world.story.gameClockPhaseMs,version:world.save().version};});
+ assert.deepEqual(reload,{...saved,version:1});assert.deepEqual(errors,[]);
+ console.log('PASS real world calendar day rollover, legacy/save1/reload, pause, practice isolation, HUD day and unchanged shared phase '+JSON.stringify(report));
+ }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

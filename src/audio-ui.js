@@ -43,7 +43,7 @@
   if(document.hidden||!mixer.settings.enabled||mixer.context?.state!=='running'||ambientJob)return;
   if(lastWorld!==world){lastWorld=world;director.reset();clearPreview();}
   if(preview&&(!mobileMenuOpen||currentPanel!=='settings'))clearPreview();
-  const phase=BBTKLighting.referenceClock(world.gameClockMs()).phase;
+  const phase=world.gameCalendar().phase;
   const scene=preview||BBTKAudioScenes.resolve(world,phase),id=scene?pack.ambience[scene]:null;
   const current=mixer.loops.get('ambience')?.id||null;
   if(id===current)return;
