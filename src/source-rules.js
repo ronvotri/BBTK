@@ -7,9 +7,16 @@
  // Legacy formula and exact Build 16 baseline: docs/CATCH-AUDIT-BUILD16-20261208.md
  W.prototype.sourceCatchPlan=function(t,ball){
   const rules=this.data.sourceRules?.catch;if(!rules)return null;
-  const base=t.shinyKey?(this.catalog[t.shinyKey]?.dexBase||t.name):t.name;
+  const form=this.catalog[t.shinyKey]||this.catalog[t.name];
+  const base=(t.shinyKey||form?.shiny)?(form?.dexBase||t.name):t.name;
   if([...rules.legend,...rules.fossil].includes(base))return {blocked:'Pokémon huyền thoại hoặc hóa thạch này không thể bắt theo luật gốc.'};
-  const level=t.level||this.sourceWildRange(t)?.[0],rate=this.data.content?.catchRates?.[base];
+  const rates=this.data.content?.catchRates,baseSpecies=this.catalog[base];
+  // The packed original table has 250 entries (Farfetch'd is missing).
+  // Explicit aliases apply only to the actual base species, not event forms.
+  const canonical=baseSpecies?.key===base&&(baseSpecies.dexBase===undefined||baseSpecies.dexBase===base);
+  const alias=canonical?({29:'nidoranfe',32:'nidoranma',122:'mr.mime'})[baseSpecies.id]:undefined;
+  const fallback=canonical&&Number(baseSpecies.id)===83?45:undefined;
+  const level=t.level||this.sourceWildRange(t)?.[0],rate=rates?.[base]??(alias?rates?.[alias]:undefined)??fallback;
   if(!Number.isInteger(level)||level<1||!Number.isFinite(rate)||rate<=0||rate>255)return {blocked:'Pokémon thiếu dữ liệu cấp hoặc tỷ lệ bắt gốc.'};
   const safari=Number(this.storageValue(60003))===1?2:1,catcher=[790,791].includes(this.trainerOutfit?.())?0.15:0;
   return {level,rate,ballRate:ball?.ballRate||0,master:!!ball?.master,safari,catcher,trainerLevel:Math.max(1,this.team[this.active].level)};
