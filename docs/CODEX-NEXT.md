@@ -1,3 +1,25 @@
+## Verified continuation — 2026-12-08
+
+Game81b7ba6:49 Python safety Windows/Ubuntu and full84-browser CI PASS. Editor88069f4:15 native/QML suites PASS. Combined Build-08 full pipeline, restore24 hashes, extra real walking/Pidgey/99-NPC check PASS. Shared caches verified via two offline npm installs, two no-download browser installs and actual game launch. New separate launcher Mo-BBTK-Editor-Moi.cmd/profile/recovery prepared; originals unchanged. See first HANDOFF section for exact CI/artifacts. Prior pending entries below are historical.
+
+Continue broader terrain/item/NPC/quest reconciliation, spawn definition edits/runtime semantics, region hunting tools, mounted save coverage and active Sync/rollback. Current four policies add bare existing-art ground and/or move existing Pokémon inside existing Spawn/floor, preserving old terrain/definitions/quests. Manual private-client/GPU QA remains unperformed; do not relabel offscreen failure as PASS. No merge/main/tag/version/deploy or automatic public web publishing.
+
+## Latest continuation — 2026-12-08
+
+Gameba17b02, editor88069f4. Read the first HANDOFF section. Local47 Python checks and Windows/Ubuntu safety CI48069926855 PASS; ground-only Build-06 full logic/84 browser/final build PASS. Combined Build-08 is still running browser tests after a real Nurse-proof-loader fix (no assertion removed). Check game CI48069941550 and editor CI48069170640 actual conclusions, then restore/verify and prepare latest private package. Do not call Build-07 usable or replace the A0 launcher before native certification. Previous game63ff24a full CI47889099098 is confirmed PASS.
+
+New policies add bare walkable ground without changing any existing terrain/actors, or combine it with same-Spawn/floor Pokémon movement. Source NPC search footprints are derived/pinned; changing an adapter requires explicit review. Existing terrain modifications, new palettes/items/NPC/quest data, runtime scheduling and active Sync/rollback remain unfinished. No original source/map/editor changes, merge, tag, version change or deploy.
+
+## Current continuation — 2026-12-08
+
+Read current HANDOFF and MAP-SYNC-COMPLETION first; older pause instructions are historical. Current game63ff24a, editora0ed7ad. Native15/15 and safety Windows/Ubuntu PASS; Build-05 changed-map full84 browser/logic/export/build and restore PASS, plus final99-NPC overlap/save1 regression PASS. Check full game CI47889099098 exact result before marking it green. All map/editor work remains separate, original game checkout clean.
+
+Next substantive work: broader terrain/item/NPC policies and overlay reconcile (do not disable fingerprints), runtime use of source radius/respawn with native-vs-offline distinction, remaining region population/density tools, then atomic local active-runtime Sync/rollback. Current auto Save creates isolated test builds only; users can build terrain in editor, but unsupported imports stay BLOCKED. Local new launcher/profile is ready, manual private-map/GPU QA incomplete; local offscreen dialog had1x1 geometry/exit7 despite Windows native CI passing. Do not replace original E: shortcut blindly. No merge/main/tag/version/deploy.
+
+## Đã tiếp tục — 2026-12-08
+
+Yêu cầu hiện tại là tiếp tục hoàn thiện; xem đầu HANDOFF.md mới nhất. Chờ native d31209a và pipeline C:/Users/win/Documents/Codex/BBTK-MapSync-QA-20261208/Build-02, sửa lỗi thực tế. Game16752ea có safe landing/save1 và gate collision; chưa hỗ trợ nhập map có chỉnh nội dung. Không nhầm các kết quả local/QML với chứng nhận portable mới hoặc tự Sync đã xong.
+
 ## Tạm dừng để chủ dự án xây map — checkpoint bàn giao
 
 Chủ dự án yêu cầu dừng phát triển tạm thời để tiết kiệm tín dụng; phiên Cloud tiếp theo chỉ hướng dẫn xây map. Prompt đầy đủ: [CLOUD-MAP-BUILDING-GUIDE-20261207.md](CLOUD-MAP-BUILDING-GUIDE-20261207.md).

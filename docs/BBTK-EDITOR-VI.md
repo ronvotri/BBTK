@@ -1,3 +1,49 @@
+## Bản mới đã kiểm thử — 2026-12-08
+
+Lưu công việc rồi mở `C:/Users/win/Documents/Codex/BBTK-MapSync-QA-20261208/Mo-BBTK-Editor-Moi.cmd`. Hướng dẫn ngắn: `HUONG-DAN-BAN-MOI.txt` cùng thư mục. Editor88069f4 riêng đã PASS15 suite native; không thay editor/shortcut cũ hoặc file map đang làm. Profile riêng dùng Working-World/poke.otbm, catalog BBTK854 và recovery riêng.
+
+Build Test import policy có bốn chế độ: lossless; dời Pokémon; thêm nền trống; kết hợp thêm nền và dời Pokémon. Profile mới chọn chế độ kết hợp. Chỉ thêm nền đi được từ loại đã có, giữ mọi ô cũ; chỉ dời Pokémon cùng Spawn/tầng, không đổi số lượng/loài/level/timer/radius. Không thêm vật thể, house flag, AID/UID hoặc thay/xóa nền cũ/NPC/quest. Vùng đặt NPC/cầu thang phục dựng được bảo vệ. Ngoài phạm vi vẫn lưu được trong editor nhưng bị chặn khi nhập vào game.
+
+Bật Build a separate test candidate after Save để tự tạo bản thử, hoặc bấm Build Test khi sửa xong một đợt. Mặc định tắt vì full test chạy nền khá lâu. Cache npm/browser dùng chung đã chuẩn bị để tránh tải lại từng lượt; dependency đổi phiên bản/cache bị xóa có thể cần tải lại.
+
+Bản kết hợp PASS full logic,84 lệnh browser, build/restore24 hash. Đã đi thử trên nền mới, Pidgey đúng vị trí,99 NPC không bị spawn đè. Bản kỹ thuật Verified-Preview-08-Combined không phải map đang xây của bạn. Chưa kiểm thao tác thủ công/GPU với client riêng trên máy này; Windows native CI và browser emulation PASS.
+
+Chưa tự thay map chính, merge hoặc cập nhật online. Phần còn thiếu ở MAP-SYNC-COMPLETION và đầu HANDOFF.
+
+## Các chế độ mới đang chốt kiểm thử — 2026-12-08
+
+Nhánh editor88069f4 bổ sung **Add bare ground** và **Add bare ground + move Pokémon (combined)**. Chế độ kết hợp cho phép thêm nền và dời Pokémon trong một lần Save. Chỉ dùng loại nền đi được mà map hiện tại đã có; giữ nguyên mọi ô cũ, không kèm vật phẩm/house flag/AID/UID. Vùng đặt NPC/cầu thang phục dựng được bảo vệ. Thay đổi/xóa nền cũ hoặc thêm NPC/quest/vật thể có hành vi vẫn chưa được nhập.
+
+Bản thêm nền đã qua toàn bộ84 lệnh browser và build; bản kết hợp và native mới còn đang kiểm. LauncherA0 ở phần dưới hiện vẫn giữ nguyên và chưa có hai chế độ mới. Không nhầm nhánh source mới với gói đã được cài. Xem đầu HANDOFF để tiếp tục đúng CI/candidate.
+
+## Bản thử riêng đã chuẩn bị — 2026-12-08
+
+Mở `C:/Users/win/Documents/Codex/BBTK-MapSync-QA-20261208/Mo-BBTK-Editor.cmd`. Launcher dùng editora0ed7ad đã PASS15 suite native và bản sao `Working-World/poke.otbm`; không thay editor/shortcut E: hoặc map gốc. Catalog Pokémon/NPC BBTK đã được chép riêng. Chưa kiểm thao tác thủ công trên map riêng/GPU tại máy này; kiểm native trên Windows CI đã PASS.
+
+Trong **BBTK → Map Sync**, cấu hình repo, Original Source, baseline chỉ đọc và các thư mục bản thử/sao lưu đã chuẩn bị. **Build Test import policy** có hai lựa chọn:
+
+- **Lossless save**: chỉ lưu lại, không đổi nội dung map.
+- **Pokémon positions**: dời Pokémon có sẵn trong cùng Spawn/tầng; không đổi số lượng, định nghĩa/level, timer hay bán kính. Kiểm tile bị chặn, điểm dịch vụ/NPC phục dựng, cầu thang và ô đặc biệt.
+
+Bật **Build a separate test candidate after Save** nếu muốn mỗi lần lưu thủ công tự tạo bản thử. Các lần Save liên tiếp được gộp; khi đang chạy thì lần lưu cuối chờ lượt sau. Autosave phục hồi hoặc Save lỗi không chạy kiểm thử. Chế độ này mặc định tắt vì mỗi lượt kiểm đầy đủ chạy khá lâu. Build Test vẫn có nút riêng để chạy khi cần. Cancel hủy cả lượt đang chờ.
+
+Bạn vẫn xây địa hình, đặt NPC và các phần khác bằng editor được. Những loại thay đổi chưa có policy nhập an toàn sẽ bị chặn khi đưa sang game. Bản PASS nằm trong thư mục thử riêng cùng `build-test.json`; chưa tự thay map chính hoặc đưa lên web. Không dùng Analyze/export thành công để kết luận mọi gameplay đã hỗ trợ.
+
+Bản thử nhập một Pokémon đã dời vị trí và qua đầy đủ kiểm tra nằm ở `Verified-Preview-05-Monster` trong thư mục trên. Đây là bản thử kỹ thuật, không phải thế giới bạn đang xây. Xem [bảng hoàn thiện](MAP-SYNC-COMPLETION.md) để biết phần còn thiếu.
+
+## Ghi chú tính năng editor — lịch sử; trạng thái mới ở đầu file
+
+Các thao tác dưới đây thuộc nhánh editor mới, chưa tự thay vào shortcut cũ. Chỉ dùng khi gói mới đã được kiểm chứng:
+
+- Menu bộ lọc palette có **Hide portraits**. Bỏ chọn để hiện lại. Đây chỉ là lọc danh sách, không xóa định nghĩa/item đã đặt. Bộ lọc theo tên portrait gốc, giữ các tranh picture trang trí thông thường.
+- Creature Palette gộp biến thể level theo loài. Bấm nhóm để mở các tên định nghĩa chính xác; các mục Favorites/Recently used vẫn giữ từng biến thể. Dấu sao không thay gameplay definition.
+- Khi hai Spawn chồng vùng, nhấp phải đúng tâm → **Use as brush parent**; xem tọa độ cha đang chọn trên canvas. **Reset brush parent (automatic)** chỉ tự chọn khi có đúng một cha hợp lệ; trường hợp nhiều cha sẽ không đặt Pokémon cho tới khi chọn rõ.
+- Find Pokémon/NPC/Spawn có ô đánh dấu từng kết quả, **Mark all shown** và **Select (N)**. Kết quả stale bị từ chối; Refresh và chọn lại. Chọn không đổi terrain. Khi chọn nhiều tầng, kiểm toàn bộ danh sách trước thao tác hàng loạt.
+- Nhấp phải canvas → **Batch edit selected Pokémon / spawns…**: chọn đổi respawn, thay definition/level variant đã có, xóa Pokémon hoặc đổi bán kính. Bấm **Preview changes**, đọc từng tọa độ/trước–sau rồi **Confirm batch**. Nếu map/selection đổi, preview phải làm lại. Một Undo phục hồi cả nhóm; thiếu sức chứa Undo thì toàn thao tác được rollback. Không tự tạo loài gameplay mới.
+- Thu bán kính không được làm thành viên đã ghi nhận nằm ngoài cha. Dùng Move Spawn + Pokémon hoặc chọn bán kính phù hợp; không tự chuyển Pokémon sang vùng chồng bên cạnh.
+
+Ở checkpoint cũ, Map Sync chỉ chứng nhận lossless save. Trạng thái hiện tại và policy dời Pokémon được ghi ở đầu file. Dữ liệu chỉnh sửa không tự đưa lên web; Analyze/export thành công chưa chứng minh mọi gameplay hoạt động. Các bản thử tách biệt và không đổi save schema/origin.
+
 # Hướng dẫn bản thử BBTK Map Editor / Map Sync
 
 Đây là công cụ đang phát triển trên hai nhánh riêng. Không thay editor cũ,
