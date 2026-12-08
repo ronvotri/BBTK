@@ -65,15 +65,15 @@ chance = min(0.90, 1 - (1 - q) ** (B * S))
 ```
 Here C=0.15 for Catcher otherwise 0. Use one uniform [0,1) draw. Cap is intentional; the power expression creates diminishing returns so even common Pokémon benefit from progressively better balls. R must be the encountered base species' valid original catchRate, not its next evolution. No separate Shiny penalty; Shiny encounter rarity is already significant.
 
-### Candidate estimates (active Lv74, no Safari/Catcher)
+### Candidate estimates (active Lv74, no Safari/Catcher; corrected using packed source)
 
-R=255 Pidgey from existing test; Paras190 and Snorlax25 from prior audit; R190 Pikachu, R100 Abra, R45 Gengar/Dragonite inferred from prior numerical table, not independently decompressed in this session. Recompute from packed data in CI before declaring exact species values. All rates are %; expected defeats = 1/p for independent attempts and excludes time to find/defeat each Pokémon.
+Packed Build 16 source catchRates was independently gunzipped and inspected: 250 numeric entries, all in [1,255]. R255 Pidgey, R190 Pikachu/Paras, R200 Abra (not the originally estimated 100), R45 Gengar/Dragonite and R25 Snorlax. Candidate percentages below are recalculated using these values. All rates are %; expected defeats = 1/p for independent attempts and excludes time to find/defeat each Pokémon.
 
 | Wild | Lv | R | Poké | Great | Super | Ultra | Mega | Mega expected |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | Pidgey | 5 | 255 | 30.05 | 51.07 | 65.78 | 76.06 | 83.26 | 1.2 |
 | Pikachu | 15 | 190 | 20.80 | 37.27 | 50.31 | 60.65 | 68.83 | 1.5 |
-| Abra | 20 | 100 | 9.99 | 18.99 | 27.08 | 34.37 | 40.92 | 2.4 |
+| Abra | 20 | 200 | 21.63 | 38.58 | 51.86 | 62.27 | 70.43 | 1.4 |
 | Paras | 58 | 190 | 15.75 | 29.03 | 40.21 | 49.63 | 57.56 | 1.7 |
 | Gengar | 60 | 45 | 3.23 | 6.35 | 9.37 | 12.30 | 15.13 | 6.6 |
 | Dragonite | 70 | 45 | 2.94 | 5.80 | 8.57 | 11.25 | 13.86 | 7.2 |
@@ -86,3 +86,9 @@ Snorlax Lv106 vs Lv106 Mega: ~6.73%, ~14.9 expected defeats; ~34 attempts for 90
 - Test actual packed source rates, wild level monotonicity, Ball ranking, cap, Catcher/Safari, Shiny parity, eligibility (legend/fossil before inventory/corpse), invalid rate, boundary RNG, party/PC/save and Master ownership.
 - Run existing full logic/browser/native pipeline for exact candidate commit; verify in physical Android/handheld and actual-host Web. Compare gold income and Ball price before considering pity/price tuning.
 - Candidate numbers are tuning decisions, not original-source data. No production publish, main merge, tag or auto-update feed change in this audit.
+
+## 2026-12-08 — approved Build 17 catch/cave candidate
+
+Owner approved the offline catch curve and requested coverage of all Pokémon. Integrated the two exact files from cave visibility PR #56 (c1b5642), on top of PR #57 (4e905d2), in release/build17-catch-cave-candidate-20261208. The original table contains 250 rates, covering 150 Kanto and 100 Johto entries; Farfetch'd is missing. The candidate adds a deliberately chosen offline fallback of 45 for the canonical #83 only, without modifying packed source data. Canonical aliases for Nidoran female/male and Mr. Mime resolve to their original table keys. Both ordinary and direct/rolled Shiny forms resolve their normal base rate. Unknown named event forms do not acquire catch eligibility merely from sharing a Dex ID. Original five Kanto legendary and five fossil exclusions remain, including their Shiny forms and Master Ball. The current Kanto game targets 141 eligible normal species plus the corresponding 141 Shiny variants, with 10 excluded species per form. This does not imply that Johto is implemented/playable simply because its rates exist.
+
+Expanded tests/shiny.cjs to audit 151 real built normal forms and all 151 real built Shiny mappings, seven Ball IDs, blocked species, level curve, Safari/Catcher and all 250 original table entries. It writes test-results/catch-coverage.json when run. Full combined CI/native builds must pass before publication; no deployment is implied by these source commits.
