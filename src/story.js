@@ -58,7 +58,7 @@
   if(target.gym){target.respawn=Infinity;if(this.gymBattle){this.gymBattle.index++;this._nextGym=true;}return;}
   const state=this.storyState();state.counts[target.name]=(state.counts[target.name]||0)+1;
   const drops=this.data.world?.pack.loot[target.name]||[];
-  for(const drop of drops)if(Math.random()*100000<Number(drop.chance||0)){
+  for(const drop of drops)if(!this.data.itemCatalog?.[drop.id]?.unresolvedSourceLoot&&Math.random()*100000<Number(drop.chance||0)){
    const count=1+Math.floor(Math.random()*Math.max(1,Number(drop.countmax||target.level||5)));this.addItem(drop.id,count,'Nhặt được');
   }
   const stage=Number(this.storageValue(50010)),goals=this.shikoHuntGoals();
