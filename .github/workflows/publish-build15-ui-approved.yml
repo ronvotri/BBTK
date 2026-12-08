@@ -1,0 +1,166 @@
+name: BBTK Build 15 UI owner-approved one-time publication
+on:
+  push:
+    branches: ['release/build15-ui-approved-20261208']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: bbtk-build15-ui-publication
+  cancel-in-progress: false
+env:
+  BBTK_NATIVE_BUILD: '15'
+  BBTK_NATIVE_COMMIT: '1aa842cd783c23548fbebac068bd2841256dc357'
+  BBTK_REQUIRE_FAST: '1'
+  BBTK_QA_RUN: '48011123518'
+jobs:
+  approved-qa:
+    if: github.repository == 'ronvotri/BBTK' && github.event_name == 'push' && github.ref == 'refs/heads/release/build15-ui-approved-20261208' && github.event.before == '1aa842cd783c23548fbebac068bd2841256dc357' && github.event.head_commit.message == 'release: owner-approved single Build 15 update with settings and portrait fixes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Require the exact candidate CI and all mandatory QA jobs
+        shell: bash
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 160); do
+            gh api "repos/ronvotri/BBTK/actions/runs/$BBTK_QA_RUN" > /tmp/bbtk-run.json
+            jq -e --arg commit "$BBTK_NATIVE_COMMIT" '.head_sha==$commit and .head_branch=="fix/build15-settings-portrait-20261208" and .event=="push" and (.path|startswith(".github/workflows/native-packages.yml"))' /tmp/bbtk-run.json >/dev/null
+            status=$(jq -r '.status' /tmp/bbtk-run.json)
+            if [ "$status" = completed ]; then
+              jq -e '.conclusion=="success"' /tmp/bbtk-run.json >/dev/null
+              gh api "repos/ronvotri/BBTK/actions/runs/$BBTK_QA_RUN/jobs?per_page=100" > /tmp/bbtk-jobs.json
+              jq -e '(.jobs|map(select(.name=="verify" or .name=="windows" or .name=="android" or .name=="stage-candidate"))|length)==4 and (.jobs|map(select(.name=="verify" or .name=="windows" or .name=="android" or .name=="stage-candidate"))|all(.conclusion=="success")) and (.jobs|map(select(.name=="verify"))|.[0].steps|any(.name=="Run node tests/settings-layout-browser.cjs" and .conclusion=="success"))' /tmp/bbtk-jobs.json >/dev/null
+              echo "PASS exact QA run $BBTK_QA_RUN, including new settings regression and all packaged payload gates"
+              exit 0
+            fi
+            echo "Candidate QA status: $status"
+            sleep 20
+          done
+          echo "::error::Candidate QA did not complete in the bounded check; no publication."
+          exit 1
+  publish:
+    needs: approved-qa
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: write
+      actions: read
+      deployments: write
+    concurrency:
+      group: bbtk-owner-approved-publication
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.BBTK_NATIVE_COMMIT }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify deployment authorization and current signed feed
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          test -n "$CF_TOKEN" && test -n "$CF_ACCOUNT"
+          mkdir -p test-results/native-candidates
+          gh api 'repos/ronvotri/BBTK/contents/candidate.json?ref=native-updates' --jq .content | base64 -d > test-results/prepublish-feed.json
+          node - <<'JS'
+          const fs=require('node:fs'),assert=require('node:assert/strict'),cfg=require('./native/channel.json'),verify=require('./native/shared/update-protocol.cjs').verify;
+          const m=verify(JSON.parse(fs.readFileSync('test-results/prepublish-feed.json')),cfg);
+          assert((m.build===12&&m.commit==='af486a608a74c61c84e1257322554ac767d98bde')||(m.build===15&&m.commit===process.env.BBTK_NATIVE_COMMIT),'Unexpected public build; refuse rollback or conflicting publication');
+          console.log('Verified current signed feed: '+m.build);
+          JS
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-web-build15-tested
+          run-id: 48011123518
+          github-token: ${{ github.token }}
+          repository: ronvotri/BBTK
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-PC-build15-CANDIDATE
+          run-id: 48011123518
+          github-token: ${{ github.token }}
+          repository: ronvotri/BBTK
+          path: test-results/build15-windows
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-RGCube-build15-CANDIDATE
+          run-id: 48011123518
+          github-token: ${{ github.token }}
+          repository: ronvotri/BBTK
+          path: test-results/build15-android
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-build15-recovery-stage-evidence
+          run-id: 48011123518
+          github-token: ${{ github.token }}
+          repository: ronvotri/BBTK
+          path: test-results/approved-stage
+      - name: Verify exact tested packages and identical gameplay payload
+        run: node tools/stage-build15-publication.cjs
+      - name: Compare staged bytes to the exact successful QA evidence
+        run: |
+          node - <<'JS'
+          const fs=require('node:fs'),assert=require('node:assert/strict'),path=require('node:path'),crypto=require('node:crypto');
+          const expected=JSON.parse(fs.readFileSync('test-results/approved-stage/build15-stage.json')),actual=JSON.parse(fs.readFileSync('test-results/build15-stage.json'));
+          assert.deepEqual(actual,expected);assert.equal(actual.commit,process.env.BBTK_NATIVE_COMMIT);assert.equal(actual.build,15);
+          const files=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?files(path.join(d,e.name)):[path.join(d,e.name)]);
+          const matches=files('test-results/build15-windows').filter(n=>path.basename(n)==='native-desktop-package.json');assert.equal(matches.length,1);
+          const pc=JSON.parse(fs.readFileSync(matches[0],'utf8').replace(/^\uFEFF/,''));
+          assert.equal(pc.sha256,actual.artifacts.windows.sha256);assert.equal(pc.bytes,actual.artifacts.windows.bytes);assert.equal(pc.file,actual.artifacts.windows.name);
+          console.log('Verified exact tested EXE, APK, Fast ZIP and Web from approved QA run.');
+          JS
+      - name: Sign tested native artifacts with existing permanent key
+        run: node tools/native-candidate-manifest.cjs
+        env:
+          BBTK_UPDATE_SIGNING_KEY: ${{ secrets.BBTK_UPDATE_SIGNING_KEY }}
+      - name: Check signed manifest and release assets
+        run: node tools/publish-native-candidate.cjs
+      - name: Deploy tested web artifact to production (same origin)
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=bbtk-web --branch=main
+          gitHubToken: ${{ github.token }}
+      - name: Verify live web entry, worker and immutable assets
+        run: node tools/verify-build15-public-web.cjs
+      - name: Activate signed native updates after verified web and packages
+        run: node tools/publish-native-candidate.cjs test-results/native-candidates --publish
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          BBTK_NATIVE_PUBLICATION_APPROVED: 'yes'
+      - name: Verify new signed feed and all public release digests
+        run: |
+          set -euo pipefail
+          gh api 'repos/ronvotri/BBTK/contents/candidate.json?ref=native-updates' --jq .content | base64 -d > test-results/published-build15.json
+          gh api repos/ronvotri/BBTK/releases/tags/v0.1.35 > test-results/release-build15.json
+          node - <<'JS'
+          const fs=require('node:fs'),assert=require('node:assert/strict'),cfg=require('./native/channel.json'),verify=require('./native/shared/update-protocol.cjs').verify;
+          const signed=JSON.parse(fs.readFileSync('test-results/native-candidates/candidate.json')),live=JSON.parse(fs.readFileSync('test-results/published-build15.json')),m=verify(live,cfg);
+          assert.equal(live.body,signed.body);assert.equal(m.build,15);assert.equal(m.commit,process.env.BBTK_NATIVE_COMMIT);
+          const assets=JSON.parse(fs.readFileSync('test-results/release-build15.json')).assets;
+          for(const p of Object.values(m.packages)){const name=new URL(p.url).pathname.split('/').pop();assert(assets.some(a=>a.name===name&&a.digest==='sha256:'+p.sha256&&a.size===p.bytes));}
+          const apk=m.packages.android,alias=new URL(apk.url).pathname.split('/').pop().replace('BBTK-RGCube-','BBTK-Android-');assert(assets.some(a=>a.name===alias&&a.digest==='sha256:'+apk.sha256&&a.size===apk.bytes));
+          console.log('BBTK_BUILD15_PUBLIC_FEED '+JSON.stringify({build:m.build,commit:m.commit,packages:m.packages}));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BBTK-build15-publication-evidence
+          path: |
+            test-results/prepublish-feed.json
+            test-results/build15-stage.json
+            test-results/build15-live-web.json
+            test-results/native-candidates/candidate.json
+            test-results/published-build15.json
+          if-no-files-found: warn
