@@ -120,11 +120,19 @@
  function referenceClock(ms){return referenceSamples[Math.floor(phaseTime(ms)/c.stepMs)];}
  function ambientAtClock(ms){return skyAtMinute(c.initialMinute+phaseTime(ms)*1440/c.periodMs).level;}
  function lightingInfluence(mode){if(mode==='reference'||mode==='100')return 1;const n=Number(mode);return [25,50,75].includes(n)?n/100:.5;}
+ // The old UI defaulted to reference/100%, even though HTML selected 50%.
+ // Version this preference independently of save schema1. Existing partial
+ // influence and disabled choices survive; unversioned reference resets once.
+ function preferences(pref){
+  const valid=['25','50','75','reference'].includes(pref?.ambient);
+  const ambient=valid&&(pref.ambient!=='reference'||pref.revision===2)?pref.ambient:'50';
+  return {enabled:pref?.enabled!==false,ambient,revision:2};
+ }
  function previewAmbient(mode,floor,ms,enabled){
   if(!enabled)return Math.round(255*.64); // Flash-only compatibility.
   const ambient=floor>=8?Math.round(255*.64):ambientAtClock(ms);
   return Math.round(255-(255-ambient)*lightingInfluence(mode));
  }
- const api={lookup,item,outfit,magic,projectile,rgb,profile,falloff,effectVisible,Frame,sameScene,bufferSize,referenceConfig,referenceClock,ambientAtClock,skyAtMinute,lightingInfluence,previewAmbient};
+ const api={lookup,item,outfit,magic,projectile,rgb,profile,falloff,effectVisible,Frame,sameScene,bufferSize,referenceConfig,referenceClock,ambientAtClock,skyAtMinute,lightingInfluence,preferences,previewAmbient};
  root.BBTKLighting=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
