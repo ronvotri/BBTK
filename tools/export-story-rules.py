@@ -11,6 +11,12 @@ for name,body in re.findall(r"\['([^']+)'\]\s*=\s*\{(.*?)\n\},",text,re.S):
         drops.append(dict(id=values['itemid'],chance=values['chance'],**({'countmax':values['max']} if 'max' in values else {})))
     loot[name]=drops
 assert len(loot)>100 and any(d['id']==8866 for d in loot['charizard'])
+# BBTK offline balance: fossil loot belongs to its own evolution line.
+# Keep the original Lua source hash for provenance, but retain these overrides on export.
+for drop in loot['aerodactyl']:
+    if drop['id']==2177:
+        drop['chance']=1000
+loot['snorlax']=[drop for drop in loot['snorlax'] if drop['id']!=2177]
 out=dict(source='data/creaturescripts/scripts/addoption.lua',sha256=hashlib.sha256(raw).hexdigest(),loot=loot)
 (root/'assets/story-rules.json').write_text(json.dumps(out,ensure_ascii=False,separators=(',',':')),encoding='utf8')
 print('Imported custom loot for',len(loot),'species')
