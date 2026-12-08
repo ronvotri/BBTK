@@ -2,7 +2,10 @@
 (function(root){
  'use strict';
  const key=(x,y,z)=>`${x},${y},${z}`,chunkKey=(x,y,z)=>key(Math.floor(x/32),Math.floor(y/32),z);
- const visibleFloors=z=>z<7?Array.from({length:8-z},(_,i)=>7-i):[z];
+ // Preserve the surface/above-ground view. In caves render up to two
+ // deeper source floors, furthest first, using the same projected tiles as
+ // above ground. The current floor remains last and owns collision/targets.
+ const visibleFloors=z=>{const bottom=z<=7?7:Math.min(15,z+2);return Array.from({length:bottom-z+1},(_,i)=>bottom-i);};
  async function unzip(encoded){
   const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
   if(typeof DecompressionStream==='undefined')throw Error('Cần Chrome/Edge/Firefox/Safari mới để đọc map nén.');
