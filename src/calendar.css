@@ -24,3 +24,13 @@
  #calendarDialog .calendarHelp{grid-column:1 / -1}
  #calendarDays button{min-height:30px;padding:3px}
 }
+
+/* Seasonal calendar accents; weekdays stay aligned across 30-day seasons. */
+#calendarDialog{--calendar-accent:#9de2ae;--calendar-accent-bg:#244f45}
+#calendarDialog[data-season="1"]{--calendar-accent:#ffd18a;--calendar-accent-bg:#604820}
+#calendarDialog[data-season="2"]{--calendar-accent:#f7b394;--calendar-accent-bg:#603b29}
+#calendarDialog[data-season="3"]{--calendar-accent:#b9dcff;--calendar-accent-bg:#2b4368}
+#calendarMonth{color:var(--calendar-accent)}
+#calendarDays button[aria-pressed=true]{background:var(--calendar-accent-bg);border-color:var(--calendar-accent);color:#fff}
+#calendarDays button[aria-current=date]{border-color:#ffce7d;box-shadow:inset 0 0 0 1px #ffce7d}
+@media(max-height:360px) and (min-width:540px){#calendarDays button{min-height:27px;padding:2px}#calendarDialog .calendarWeek,#calendarDays{gap:3px}#calendarDialog .calendarHeader{margin-bottom:5px}#calendarDialog .calendarHelp{margin-top:5px}}
