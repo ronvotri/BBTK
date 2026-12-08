@@ -19,6 +19,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: python tests/map_sync_test.py
+      - run: python -m unittest discover -s tests -p "*_test.py"
       - run: npm ci
       - run: npm test

@@ -133,6 +133,7 @@ def build_test(map_path, baseline, output, backups, original_source, repository,
     receipt = dict(schema=1, status='PASS', policy=policy,
                    runtime=str(runtime), artifact=str(runtime / 'dist'), backup=str(saved),
                    inputFiles=inputs, artifactFiles=dist, checks=runs,
+                   mapFiles=backup_manifest['files'],
                    existingRuntimeWritten=False, originalSourceWritten=False, saveSchemaChanged=False,
                    limitations=['Only edits covered by the selected policy; changing/removing old terrain, items, NPCs and quest data remains blocked.',
                                 'Headless desktop/mobile browser emulation, not physical device testing.'])

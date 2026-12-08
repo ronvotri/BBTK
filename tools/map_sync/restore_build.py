@@ -23,6 +23,26 @@ def restore_build(build_root, destination, original_source):
     if not isinstance(files, dict) or 'index.html' not in files or 'sw.js' not in files:
         raise ValueError('Incomplete artifact manifest')
     artifact = root / 'runtime/dist'
+    validated = validate_artifact_files(artifact, files)
+    target.mkdir(parents=True, exist_ok=False)
+    marker = target / 'INCOMPLETE.txt'
+    marker.write_text('Verified build recovery in progress.\n', encoding='utf8')
+    for name, (path, digest) in validated.items():
+        raw = path.read_bytes()
+        if hashlib.sha256(raw).hexdigest() != digest:
+            raise ValueError('Artifact changed during recovery: ' + name)
+        output = target / name
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_bytes(raw)
+        if hashlib.sha256(output.read_bytes()).hexdigest() != digest:
+            raise ValueError('Recovered artifact readback mismatch')
+    marker.unlink()
+    return dict(status='PASS', artifact=str(target), files=len(files), runtimeWritten=False,
+                existingRuntimeWritten=False, originalSourceWritten=False)
+
+
+def validate_artifact_files(artifact, files, exact=False):
+    artifact = Path(artifact)
     names, validated = set(), {}
     for name, digest in files.items():
         if (not isinstance(name, str) or not name or '\\' in name or PureWindowsPath(name).drive
@@ -39,18 +59,13 @@ def restore_build(build_root, destination, original_source):
         if hashlib.sha256(raw).hexdigest() != digest:
             raise ValueError('Artifact checksum mismatch: ' + name)
         validated[name] = (path, digest)
-    target.mkdir(parents=True, exist_ok=False)
-    marker = target / 'INCOMPLETE.txt'
-    marker.write_text('Verified build recovery in progress.\n', encoding='utf8')
-    for name, (path, digest) in validated.items():
-        raw = path.read_bytes()
-        if hashlib.sha256(raw).hexdigest() != digest:
-            raise ValueError('Artifact changed during recovery: ' + name)
-        output = target / name
-        output.parent.mkdir(parents=True, exist_ok=True)
-        output.write_bytes(raw)
-        if hashlib.sha256(output.read_bytes()).hexdigest() != digest:
-            raise ValueError('Recovered artifact readback mismatch')
-    marker.unlink()
-    return dict(status='PASS', artifact=str(target), files=len(files), runtimeWritten=False,
-                existingRuntimeWritten=False, originalSourceWritten=False)
+    if exact:
+        actual = set()
+        for path in artifact.rglob("*"):
+            if path.is_symlink() or (hasattr(path, "is_junction") and path.is_junction()):
+                raise ValueError("Linked runtime entries are not managed")
+            if path.is_file():
+                actual.add(path.relative_to(artifact).as_posix())
+        if actual != set(files):
+            raise ValueError("Unmanaged runtime files; preserving current game")
+    return validated

@@ -11,6 +11,7 @@ from map_sync.analyze import analyze
 from map_sync.reconcile import reconcile, POLICIES
 from map_sync.build_test import build_test
 from map_sync.restore_build import restore_build
+from map_sync.managed_runtime import init_runtime, activate_build, rollback_runtime, recover_runtime, inspect_runtime
 
 
 def main():
@@ -57,8 +58,24 @@ def main():
     p.add_argument('build', type=Path)
     p.add_argument('--destination', type=Path, required=True)
     p.add_argument('--original-source', type=Path, required=True)
+    for command in ('init-runtime', 'activate-build', 'rollback-runtime', 'recover-runtime', 'inspect-runtime'):
+        p = sub.add_parser(command)
+        p.add_argument('--runtime-root', type=Path, required=True)
+        if command == 'init-runtime':
+            p.add_argument('--original-source', type=Path, required=True)
+            p.add_argument('--protect', type=Path, action='append', default=[])
+        if command == 'activate-build':
+            p.add_argument('build', type=Path)
+            p.add_argument('--map', type=Path)
     args = parser.parse_args()
-    if args.command == 'restore-build':
+    if args.command == 'init-runtime':
+        result = init_runtime(args.runtime_root, args.original_source, args.protect)
+    elif args.command == 'activate-build':
+        result = activate_build(args.build, args.runtime_root, args.map)
+    elif args.command in ('rollback-runtime', 'recover-runtime', 'inspect-runtime'):
+        result = {'rollback-runtime': rollback_runtime, 'recover-runtime': recover_runtime,
+                  'inspect-runtime': inspect_runtime}[args.command](args.runtime_root)
+    elif args.command == 'restore-build':
         result = restore_build(args.build, args.destination, args.original_source)
     elif args.command == 'build-test':
         result = build_test(args.map, args.baseline, args.output_directory, args.backup_directory,
