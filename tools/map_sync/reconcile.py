@@ -38,7 +38,9 @@ def metadata(value):
     return [raw.hex(), children]
 
 
-POLICIES = ('lossless-editor-save-v1', 'monster-placement-v1', 'ground-extension-v1')
+POLICIES = ('lossless-editor-save-v1', 'monster-placement-v1', 'ground-extension-v1', 'ground-and-monsters-v1')
+MONSTER_PLACEMENT_POLICIES = {'monster-placement-v1', 'ground-and-monsters-v1'}
+GROUND_EXTENSION_POLICIES = {'ground-extension-v1', 'ground-and-monsters-v1'}
 
 
 def monster_signature(value, check_bounds=False):
@@ -73,7 +75,7 @@ def equivalence(previous, current, policy='lossless-editor-save-v1'):
         if any(m.get('normalization') != 2 for m in manifests):
             raise ValueError('Rebuild semantic inventories before reconciliation')
         monster_counts = []
-        if policy == 'monster-placement-v1':
+        if policy in MONSTER_PLACEMENT_POLICIES:
             for db in connections:
                 counts = collections.Counter()
                 for payload, digest in db.execute("SELECT payload,digest FROM objects WHERE kind='monster'"):
@@ -90,10 +92,13 @@ def equivalence(previous, current, policy='lossless-editor-save-v1'):
                 if old is None or old[0] != payload:
                     monster_signature(json.loads(payload), check_bounds=True)
         ground_count = 0
-        if policy == 'ground-extension-v1':
+        if policy in GROUND_EXTENSION_POLICIES:
             from .ground_extension import additions
             _, ground_count, _ = additions(previous, current)
-        where = " WHERE kind!='tile'" if policy == 'ground-extension-v1' else " WHERE kind!='monster'" if monster_counts else ''
+        excluded = []
+        if policy in GROUND_EXTENSION_POLICIES: excluded.append("'tile'")
+        if policy in MONSTER_PLACEMENT_POLICIES: excluded.append("'monster'")
+        where = ' WHERE kind NOT IN (' + ','.join(excluded) + ')' if excluded else ''
         cursors = [db.execute('SELECT kind,identity,payload,digest FROM objects' + where + ' ORDER BY kind,identity') for db in connections]
         count = 0
         while True:
@@ -193,7 +198,7 @@ def reconcile(previous, current, staged, repository, output, policy='lossless-ed
         raise ValueError('Runtime source bindings failed; certificate refused')
     candidate = reference_world(staged)
     baseline = reference_world(repository)
-    if policy == 'monster-placement-v1':
+    if policy in MONSTER_PLACEMENT_POLICIES:
         from .runtime_validation import validate_runtime
         raw = (repository / 'assets/data.js').read_text(encoding='utf8').strip()
         if not raw.startswith('const GAME_DATA='):
@@ -229,17 +234,17 @@ def reconcile(previous, current, staged, repository, output, policy='lossless-ed
     # Even a lossless OTBM can be exported incorrectly. Preserve every runtime
     # field except the provenance report; this catches ID churn and lost art.
     old_runtime = runtime_projection(baseline, previous)
-    new_runtime = runtime_projection(candidate, current, require_provenance=policy == 'monster-placement-v1')
+    new_runtime = runtime_projection(candidate, current, require_provenance=policy in MONSTER_PLACEMENT_POLICIES)
     ground_proof = None
-    if policy == 'ground-extension-v1':
-        from .ground_extension import additions, verify_runtime, overlay_footprints
+    if policy in GROUND_EXTENSION_POLICIES:
+        from .ground_extension import additions, verify_runtime, overlay_footprints, ADAPTER_HASHES
         before, after, added = additions(previous, current)
         footprints = overlay_footprints(repository, baseline)
         verify_runtime(baseline, candidate, before, after, added, footprints)
         ground_proof = dict(baselineTiles=before, checkedTiles=after, addedTiles=len(added),
-                            checkedOverlayFootprints=len(footprints))
+                            checkedOverlayFootprints=len(footprints), adapterProofs=dict(ADAPTER_HASHES))
         old_runtime.pop('chunks'); new_runtime.pop('chunks')
-    if policy == 'monster-placement-v1':
+    if policy in MONSTER_PLACEMENT_POLICIES:
         # Every exported field remains exact except monster X/Y and list order.
         # Inventory above independently proves the unchanged parent/attributes.
         for pack in (old_runtime, new_runtime):
@@ -251,7 +256,7 @@ def reconcile(previous, current, staged, repository, output, policy='lossless-ed
                        baselineSource=source, candidateSource=target, checkedObjects=count,
                        proofFiles=bindings['files'], checkedAnchors=bindings['checkedAnchors'],
                        checkedSourceProofs=bindings['checkedSourceProofs'])
-    if policy == 'monster-placement-v1':
+    if policy in MONSTER_PLACEMENT_POLICIES:
         certificate['checkedMonsterPlacements'] = len(candidate['spawns'])
     if ground_proof is not None:
         certificate.update(ground_proof)

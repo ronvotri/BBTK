@@ -26,6 +26,10 @@ if(fs.existsSync(certificatePath)){
   if(!file.startsWith(root+path.sep)||!name.startsWith('assets/')||name.includes('..')||name.includes('\\'))throw Error('Unsafe map import proof path');
   importProofs[name]=hash(fs.readFileSync(file));
  }
+ for(const name of Object.keys(importCertificate.adapterProofs||{})){
+  if(!['src/world.js','src/campaign.js','src/town-services.js'].includes(name))throw Error('Unsafe map adapter proof path');
+  importProofs[name]=hash(read(name));
+ }
  mapImport.validate(importCertificate,JSON.parse(world.bytes),hash(world.bytes),importProofs);
 }
 const browserData=JSON.parse(data.bytes.toString('utf8').trim().replace(/^const GAME_DATA=/,'').replace(/;$/,''));browserData.sourceSpells=JSON.parse(read('assets/source-external-spells.json')).spells;browserData.sourceRelays=JSON.parse(read('assets/source-relays.json'));browserData.clanQuests=JSON.parse(read('assets/clan-quests-036.json'));browserData.sourceColiseum=JSON.parse(read('assets/source-coliseum.json'));const coliseumManifest=JSON.parse(read('assets/coliseum-native-036/manifest.json')),coliseumBytes=fs.readFileSync(path.join(root,'assets/coliseum-native-036',coliseumManifest.payload.file));if(hash(coliseumBytes)!==coliseumManifest.payload.sha256)throw Error('Coliseum native item checksum mismatch');browserData.coliseumItems=JSON.parse(coliseumBytes).items;browserData.sourceRules=JSON.parse(read('assets/source-rules.json'));browserData.services=JSON.parse(read('assets/services.json'));browserData.catchEffects=JSON.parse(read('assets/catch-effects.json'));browserData.itemCatalog=JSON.parse(read('assets/items.json'));browserData.fieldActions=JSON.parse(read('assets/field-actions.json'));Object.assign(browserData.images,browserData.fieldActions.images);for(const [k,v]of Object.entries(browserData.fieldActions.effects))browserData.catchEffects['field:'+k]=v;browserData.tiles={};browserData.spawns=[];browserData.trainerSheet=JSON.parse(read('assets/player-sprites.json')).male;

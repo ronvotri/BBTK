@@ -6,6 +6,15 @@ import subprocess
 from pathlib import Path
 from .runtime_validation import RuntimeTiles
 
+# Reviewed offline positioning algorithms, normalized to LF like tools/build.
+# A future gameplay change needs an explicit footprint review, not a silent
+# assumption that the old search bounds still describe its behavior.
+ADAPTER_HASHES = {
+    'src/world.js': 'e4ff531c1e4cd1ad219257a046ac64f23fade3044931e048266f06637470c93d',
+    'src/campaign.js': '6e892cc1b76ff30e1e56fd8daa36973b19a3ecdbfea16bae1ca6257f62de75a4',
+    'src/town-services.js': '0cfd95dbaddd33f75d778dd86bb82ee6203c3fae5fc60295b65acd6a760a76e9',
+}
+
 
 def checked(row):
     identity, payload, digest = row
@@ -70,6 +79,9 @@ def verify_runtime(previous, current, before, after, added, footprints):
 
 def overlay_footprints(repository, pack):
     repository = Path(repository)
+    for name, expected in ADAPTER_HASHES.items():
+        if hashlib.sha256((repository / name).read_text(encoding='utf8').encode()).hexdigest() != expected:
+            raise ValueError('Offline overlay adapter changed; footprint review required: ' + name)
     result = subprocess.run(['node', str(repository / 'tools/map-overlay-footprints.cjs')], cwd=repository,
                             capture_output=True, text=True, encoding='utf8', timeout=30)
     if result.returncode:

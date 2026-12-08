@@ -6,9 +6,14 @@
  const verified=new WeakMap();
  function sourceHashes(pack){return Object.fromEntries(Object.entries(pack?.report?.source_sha256||{}).map(([k,v])=>[k.replace(/\\+/g,'/'),v]));}
  function validate(certificate,pack,worldSha256,proofs){
-  if(!certificate||certificate.schema!==1||!['lossless-editor-save-v1','monster-placement-v1','ground-extension-v1'].includes(certificate.policy)||!digest(worldSha256)||certificate.worldSha256!==worldSha256)throw Error('Invalid map import lineage or world checksum');
-  if(certificate.policy==='ground-extension-v1'&&(!Number.isSafeInteger(certificate.baselineTiles)||certificate.baselineTiles<1||!Number.isSafeInteger(certificate.addedTiles)||certificate.addedTiles<0||certificate.checkedTiles!==certificate.baselineTiles+certificate.addedTiles||certificate.checkedTiles!==pack.report?.tiles||!Number.isSafeInteger(certificate.checkedOverlayFootprints)||certificate.checkedOverlayFootprints<1))throw Error('Incomplete ground extension proof');
-  if(certificate.policy==='monster-placement-v1'&&(!Number.isSafeInteger(certificate.checkedMonsterPlacements)||certificate.checkedMonsterPlacements<1||certificate.checkedMonsterPlacements!==pack.spawns?.length))throw Error('Incomplete monster placement proof');
+  if(!certificate||certificate.schema!==1||!['lossless-editor-save-v1','monster-placement-v1','ground-extension-v1','ground-and-monsters-v1'].includes(certificate.policy)||!digest(worldSha256)||certificate.worldSha256!==worldSha256)throw Error('Invalid map import lineage or world checksum');
+  if(['ground-extension-v1','ground-and-monsters-v1'].includes(certificate.policy)&&(!Number.isSafeInteger(certificate.baselineTiles)||certificate.baselineTiles<1||!Number.isSafeInteger(certificate.addedTiles)||certificate.addedTiles<0||certificate.checkedTiles!==certificate.baselineTiles+certificate.addedTiles||certificate.checkedTiles!==pack.report?.tiles||!Number.isSafeInteger(certificate.checkedOverlayFootprints)||certificate.checkedOverlayFootprints<1))throw Error('Incomplete ground extension proof');
+  if(['ground-extension-v1','ground-and-monsters-v1'].includes(certificate.policy)){
+   const adapters=certificate.adapterProofs;
+   if(!adapters||Object.keys(adapters).sort().join(',')!=='src/campaign.js,src/town-services.js,src/world.js')throw Error('Missing offline overlay adapter proofs');
+   for(const [name,sha]of Object.entries(adapters))if(!digest(sha)||proofs?.[name]!==sha)throw Error('Map overlay adapter changed: '+name);
+  }
+  if(['monster-placement-v1','ground-and-monsters-v1'].includes(certificate.policy)&&(!Number.isSafeInteger(certificate.checkedMonsterPlacements)||certificate.checkedMonsterPlacements<1||certificate.checkedMonsterPlacements!==pack.spawns?.length))throw Error('Incomplete monster placement proof');
   if(!Number.isSafeInteger(certificate.checkedObjects)||certificate.checkedObjects<1||!Number.isSafeInteger(certificate.checkedAnchors)||certificate.checkedAnchors<1||!Number.isSafeInteger(certificate.checkedSourceProofs)||certificate.checkedSourceProofs<1)throw Error('Incomplete map import proof');
   const hashes=sourceHashes(pack),baseline=certificate.baselineSource,target=certificate.candidateSource;
   for(const [kind,key]of Object.entries(keys))if(!digest(baseline?.[kind])||!digest(target?.[kind])||hashes[key]!==target[kind])throw Error('Map import source mismatch: '+kind);

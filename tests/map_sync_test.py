@@ -77,6 +77,16 @@ class MapSyncInventoryTests(unittest.TestCase):
         self.assertEqual(additions(a,b),(1,2,{(101,200,7)}))
         self.assertGreater(equivalence(a,b,'ground-extension-v1')[1],1)
         with self.assertRaises(ValueError): equivalence(a,b)
+        path=self.world/'creatures-v2.xml'; original=path.read_text(encoding='utf8')
+        path.write_text(original.replace('x="0" y="0"','x="1" y="0"'),encoding='utf8')
+        combined,_=self.snapshot('ground-plus-monster')
+        self.assertGreater(equivalence(a,combined,'ground-and-monsters-v1')[1],1)
+        for policy in ('ground-extension-v1','monster-placement-v1'):
+            with self.assertRaises(ValueError): equivalence(a,combined,policy)
+        path.write_text(original.replace('spawntime="45"','spawntime="46"'),encoding='utf8')
+        bad,_=self.snapshot('ground-plus-timer')
+        with self.assertRaises(ValueError): equivalence(a,bad,'ground-and-monsters-v1')
+        path.write_text(original,encoding='utf8')
         ground([1]); removed,_=self.snapshot('ground-removed')
         with self.assertRaisesRegex(ValueError,'removed'): additions(a,removed)
 
@@ -94,6 +104,22 @@ class MapSyncInventoryTests(unittest.TestCase):
         with self.assertRaises(ValueError): verify_ground(old,new,1,2,{(3,1,7)},[])
         bad=pack([33,0]);bad['chunks']['00,0,7']=bad['chunks'].pop('0,0,7')
         with self.assertRaisesRegex(ValueError,'Noncanonical'): list(RuntimeTiles(bad).cells())
+
+    def test_ground_extension_reads_campaign_search_and_shop_footprints(self):
+        repository=Path(__file__).resolve().parents[1]
+        rows=overlay_footprints(repository,{'npcs':[{'name':'Mark','x':100,'y':200,'z':7}]})
+        self.assertIn([936,587,3,25],rows)
+        self.assertIn([1060,899,5,25],rows)
+        self.assertIn([100,200,7,7],rows)
+        self.assertIn([100,200,6,7],rows)
+
+    def test_ground_extension_rejects_changed_overlay_algorithm(self):
+        source=Path(__file__).resolve().parents[1]
+        repo=self.root/'changed-overlay';(repo/'src').mkdir(parents=True)
+        for name in ('world.js','campaign.js','town-services.js'):
+            (repo/'src'/name).write_text((source/'src'/name).read_text(encoding='utf8')+'\n// unreviewed change\n',encoding='utf8')
+        with self.assertRaisesRegex(ValueError,'footprint review'):
+            overlay_footprints(repo,{'npcs':[]})
 
     def snapshot(self, name):
         path = self.root / (name + '.sqlite')
