@@ -1,3 +1,13 @@
+## 2026-12-09 — E: Map Studio and manual online workflow
+
+Active installation is being consolidated into E:/BBTK-Map-Studio. Source/data, working map, client, baseline, Git source, backups and managed local game are separate. Original D:/ and E:/ editor/map sources are retained. SHA256-verified migration precedes any cleanup; user maps/backups/recovery and palette settings are preserved.
+
+Save still builds/tests/updates LOCAL only. Manual map-studio.py publish validates current OTBM/XML, complete successful logic/browser/build receipt, immutable exported world hashes and matching clean public code/assets. It uses a separate temporary Git index to create/push a NEW map-preview/* commit with only public imported map packs. It never checks out/merges/resets main, stages the owner's index, force-pushes or uploads raw OTBM/XML, account DB, saves or private client assets.
+
+The map-preview workflow reruns full logic/browser checks and updates only https://map-test.bbtk-web.pages.dev/ . Keep that URL distinct from production. Manual production promotion is available only after preview build/deploy success and exact unchanged commit confirmation, plus the user typing PHAT HANH; its workflow reruns checks and uses explicit dispatch mode/host/SHA gates. It does not merge Git main. No production promotion is authorized during installation/testing of the tool.
+
+Historical checkpoints below describe their original dates; use latest HANDOFF/CODEX-NEXT for current verification.
+
 ## Import bản lưu GUI đã qua toàn tuyến — 2026-12-07
 
 Code import `2652ac2` đã PASS CI logic + 83 lệnh browser: https://github.com/ronvotri/BBTK/actions/runs/47835735848 . Safety PASS trên Windows/Ubuntu: https://github.com/ronvotri/BBTK/actions/runs/47835723337 . Local 36 bài Python PASS. Test heal-repair bổ sung SHA256 bytes thực đã chạy riêng trên baseline và candidate GUI; không thay source manifests hoặc nới điều kiện Nurse.

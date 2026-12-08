@@ -200,10 +200,8 @@ def reconcile(previous, current, staged, repository, output, policy='lossless-ed
     baseline = reference_world(repository)
     if policy in MONSTER_PLACEMENT_POLICIES:
         from .runtime_validation import validate_runtime
-        raw = (repository / 'assets/data.js').read_text(encoding='utf8').strip()
-        if not raw.startswith('const GAME_DATA='):
-            raise ValueError('Missing public gameplay catalog')
-        data = json.loads(raw[len('const GAME_DATA='):].rstrip(';'))
+        from .export_support import reference_data
+        data = reference_data(repository)
         rules = json.loads((repository / 'assets/source-rules.json').read_text(encoding='utf8'))
         collision = validate_runtime(baseline, candidate, [s['key'] for s in data['species']], rules.get('tiles', {}))
         if collision['status'] == 'BLOCKED':

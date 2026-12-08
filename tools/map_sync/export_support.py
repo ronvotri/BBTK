@@ -159,3 +159,27 @@ def preserve_actor_order(previous, current, kind):
         raise ValueError('Ambiguous actor order identity')
     order = {identity: index for index, identity in enumerate(old_keys)}
     return [row for _, row in sorted(enumerate(current), key=lambda pair: order.get(new_keys[pair[0]], len(order) + pair[0]))]
+
+
+def reference_data(repository):
+    """Read the tracked catalog directly; generated assets/data.js may be absent/stale."""
+    folder = Path(repository) / 'assets/data-parts'
+    manifest = json.loads((folder.parent / 'data-parts.json').read_text(encoding='utf8'))
+    names = manifest.get('parts')
+    if not isinstance(names, list) or not names:
+        raise ValueError('Public gameplay catalog has no parts')
+    chunks = []
+    for name in names:
+        if not isinstance(name, str) or '/' in name or '\\' in name or name in ('.', '..'):
+            raise ValueError('Unsafe public catalog part name')
+        path = (folder / name).resolve()
+        if not path.is_relative_to(folder.resolve()):
+            raise ValueError('Public catalog part escapes directory')
+        chunks.append(path.read_text(encoding='ascii').strip())
+    raw = gzip.decompress(base64.b64decode(''.join(chunks), validate=True))
+    if hashlib.sha256(raw).hexdigest() != manifest.get('sha256'):
+        raise ValueError('Public catalog checksum mismatch')
+    text = raw.decode('utf8').strip()
+    if not text.startswith('const GAME_DATA='):
+        raise ValueError('Cannot identify public gameplay catalog')
+    return json.loads(text[len('const GAME_DATA='):].rstrip(';'))

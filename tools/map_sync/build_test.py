@@ -96,10 +96,8 @@ def build_test(map_path, baseline, output, backups, original_source, repository,
     stage('Checking exported collision and gameplay species adapters at every actor placement...')
     from .export_support import reference_world
     from .runtime_validation import validate_runtime
-    data_text = (repository / 'assets/data.js').read_text(encoding='utf8').strip()
-    if not data_text.startswith('const GAME_DATA='):
-        raise ValueError('Cannot identify the existing public gameplay catalog')
-    public_data = json.loads(data_text[len('const GAME_DATA='):].rstrip(';'))
+    from .export_support import reference_data
+    public_data = reference_data(repository)
     source_rules = json.loads((repository / 'assets/source-rules.json').read_text(encoding='utf8'))
     runtime_validation = validate_runtime(reference_world(repository), reference_world(output / 'world'),
         [species['key'] for species in public_data['species']], source_rules.get('tiles', {}))
@@ -134,6 +132,8 @@ def build_test(map_path, baseline, output, backups, original_source, repository,
                    runtime=str(runtime), artifact=str(runtime / 'dist'), backup=str(saved),
                    inputFiles=inputs, artifactFiles=dist, checks=runs,
                    mapFiles=backup_manifest['files'],
+                   worldFiles={p.relative_to(output / 'world/assets').as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+                               for p in (output / 'world/assets').rglob('*') if p.is_file()},
                    existingRuntimeWritten=False, originalSourceWritten=False, saveSchemaChanged=False,
                    limitations=['Only edits covered by the selected policy; changing/removing old terrain, items, NPCs and quest data remains blocked.',
                                 'Headless desktop/mobile browser emulation, not physical device testing.'])

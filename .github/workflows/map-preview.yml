@@ -1,0 +1,72 @@
+name: BBTK tested map preview and explicit promotion
+on:
+  push:
+    branches: ['map-preview/**']
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [preview, production]
+        default: preview
+      confirm:
+        type: string
+        default: ''
+      expectedCommit:
+        type: string
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: bbtk-map-preview
+  cancel-in-progress: false
+jobs:
+  build:
+    if: startsWith(github.ref, 'refs/heads/map-preview/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify explicit promotion identity
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          EXPECTED: ${{ inputs.expectedCommit }}
+          ACTUAL: ${{ github.sha }}
+        run: test "$EXPECTED" = "$ACTUAL"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BBTK-Map-Preview
+          path: dist/
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-Map-Preview
+          path: dist
+      - name: Deploy preview only
+        if: github.event_name == 'push' || inputs.mode == 'preview'
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=bbtk-web --branch=map-test
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+      - name: Explicitly confirmed production promotion
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'production' && inputs.confirm == 'bbtk-web.pages.dev'
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=bbtk-web --branch=main
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
