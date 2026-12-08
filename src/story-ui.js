@@ -50,5 +50,36 @@ for(const button of $('npcActions').querySelectorAll('button'))button.disabled=f
  if(options.size&&!ronny&&!shirye&&!['hugh.lua','rikando.lua'].includes(npc.script)){const row=document.createElement('div');row.className='npcParameter';const select=document.createElement('select');select.setAttribute('aria-label','Chọn dịch vụ hoặc vật phẩm');for(const value of options){if(npc.script==='bill.lua'&&value==='leaf')continue;const o=document.createElement('option');o.value=value;o.textContent=value;if(npc.script==='bill.lua'){o.textContent=TYPE[value]||value;o.disabled=!D.sourceProBox.order.some(row=>row.type===value);if(o.disabled)o.textContent+=' · Chưa có Pokémon phù hợp';}select.append(o);}const choose=document.createElement('button');choose.textContent='Chọn';choose.onclick=()=>send(select.value);row.append(select,choose);choices.append(row);}
  if(!shirye&&npc.script!=='hugh.lua'&&/isNumber|tonumber\(msg\)/.test(source)){const row=document.createElement('div');row.className='npcParameter';const input=document.createElement('input');input.type='number';input.min='1';input.max=ronny?'100':npc.script==='lock ball.lua'?'30':npc.script==='casino.lua'?'999999':'99';input.value='1';input.setAttribute('aria-label',npc.script==='lock ball.lua'?'Số ngày khóa':'Số lượng');const submit=document.createElement('button');submit.textContent=npc.script==='lock ball.lua'?'Xác nhận thời hạn':'Gửi số lượng';submit.onclick=()=>{const n=Number(input.value);if(Number.isInteger(n)&&n>=1&&n<=Number(input.max))send(String(n));};row.append(input,submit);choices.append(row);}
  if(['suny.lua','videl.lua'].includes(npc.script)){const row=document.createElement('div');row.className='npcParameter';const input=document.createElement('input');input.maxLength=20;input.minLength=4;input.placeholder='Biệt danh mới';input.setAttribute('aria-label','Biệt danh');const submit=document.createElement('button');submit.textContent='Xác nhận tên';submit.onclick=()=>{const name=input.value.trim();if(name.length>=4&&name.length<=20)send(name);};row.append(input,submit);choices.append(row);}
+ if(rootFossilServiceAvailable(npc)){
+  const section=document.createElement('section');section.className='questOffer';section.dataset.fossilService='true';
+  const heading=document.createElement('h3');heading.textContent='Phục nguyên hóa thạch';
+  const note=document.createElement('p');note.textContent='Đổi 1 hóa thạch lấy Pokémon Lv.5, miễn phí và nhận ngay. Nếu có dạng Shiny hợp lệ, tỷ lệ Shiny là 1%. Đội đầy sẽ gửi vào PokéBox.';
+  const buttons=document.createElement('div');buttons.className='dialogueChoices';
+  const receipt=document.createElement('p');receipt.setAttribute('role','status');receipt.className='fossilReceipt';
+  section.append(heading,note,buttons,receipt);$('npcActions').append(section);
+  const offers=world.fossilRestoreOptions(npc.id),controls=new Map();
+  for(const offer of offers){
+   const button=document.createElement('button');button.type='button';button.dataset.fossilId=String(offer.id);
+   button.onclick=()=>{
+    if(activeNpc!==npc.id||!$('npcDialog').open||button.disabled)return;
+    button.disabled=true;
+    const ok=world.restoreFossil(npc.id,offer.id);receipt.textContent=world.events.at(-1)||'';
+    if(ok)save();refreshOffers();renderUI();
+   };
+   controls.set(offer.id,button);buttons.append(button);
+  }
+  const previousRefresh=refreshOffers;
+  refreshOffers=()=>{
+   previousRefresh();
+   for(const offer of world.fossilRestoreOptions(npc.id)){
+    const button=controls.get(offer.id);if(!button)continue;
+    const name=D.itemCatalog[offer.id]?.name||offer.key;
+    button.textContent=name+' · Có '+offer.stock+(offer.shinyChance?' · Shiny 1%':' · Normal');
+    button.disabled=!offer.available||offer.stock<1||!world.canTalk(npc.id);
+   }
+  };
+  refreshOffers();
+ }
  await send('hi');
 }
+function rootFossilServiceAvailable(npc){return !!(globalThis.BBTKFossils?.isEltie(npc)&&world.fossilRestoreOptions?.(npc.id).length);}

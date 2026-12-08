@@ -10,7 +10,13 @@ const renderDexBeforeMobile=dexList;dexList=function(){renderDexBeforeMobile();f
 function dexCatchInfo(key){
  const plan=world.sourceCatchPlan?.({name:key,level:1},world.data.itemCatalog?.[2147]);
  if(!plan)return {status:'unknown',text:'Chưa có dữ liệu bắt.'};
- if(plan.blocked)return {status:'blocked',text:plan.blocked};
+ if(plan.blocked){
+  const fossil=globalThis.BBTKFossils?.source(key);
+  if(fossil){const item=world.data.itemCatalog[fossil.id]?.name||'hóa thạch tương ứng',base=world.catalog[fossil.key]?.name||fossil.key;
+   return {status:'blocked',text:'Không thể bắt bằng Ball. '+(fossil.key===key?'Mang '+item+' đến Eltie trên lầu phòng lab Oak để phục nguyên.':'Phục nguyên '+base+' tại Eltie rồi tiến hóa ở cấp 40.')};
+  }
+  return {status:'blocked',text:plan.blocked};
+ }
  return {status:'eligible',rate:plan.rate,text:'Được phép bắt khi gặp ngoài tự nhiên.'};
 }
 function renderDexCatchInfo(key){
