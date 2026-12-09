@@ -27,7 +27,7 @@
   for(const [id,title]of Object.entries(musicPack.titles)){const o=document.createElement('option');o.value=id;o.textContent=title;select.append(o);}
   const play=document.createElement('button'),stop=document.createElement('button');play.type=stop.type='button';play.id='audioPlayMusic';stop.id='audioStopMusic';play.textContent='Nghe thử nhạc';stop.textContent='Trở về nhạc khu vực';
   panel.append(info,label,select,play,stop);
-  play.addEventListener('click',async e=>{if(!await unlock(e)&&mixer.context?.state!=='running')return;musicPreview=select.value;chooseMusic();});
+  play.addEventListener('click',async e=>{if(!await unlock(e)&&mixer.context?.state!=='running')return;syncAudioWorld();musicPreview=select.value;chooseMusic();});
   stop.addEventListener('click',()=>{musicPreview=null;musicGate.reset();chooseMusic();});
  }
  function sync(){
@@ -52,9 +52,10 @@
   return unlocking;
  }
  function clearPreview(){preview=null;ambientWanted=null;musicPreview=null;musicGate.reset();}
+ function syncAudioWorld(){if(lastWorld===world)return;lastWorld=world;director.reset();musicBattle.reset();clearPreview();}
  function chooseAmbience(){
   if(document.hidden||!mixer.settings.enabled||mixer.context?.state!=='running'||ambientJob)return;
-  if(lastWorld!==world){lastWorld=world;director.reset();clearPreview();}
+  syncAudioWorld();
   if(preview&&(!mobileMenuOpen||currentPanel!=='settings')){preview=null;ambientWanted=null;}
   const phase=world.gameCalendar().phase;
   const scene=preview||BBTKAudioScenes.resolve(world,phase),id=scene?pack.ambience[scene]:null;
@@ -67,6 +68,7 @@
  // existing clock and never requests additional world chunks.
  function chooseMusic(){
   if(!musicPack||document.hidden||!mixer.settings.enabled||mixer.context?.state!=='running'||musicJob)return;
+  syncAudioWorld();
   if(musicPreview&&(!mobileMenuOpen||currentPanel!=='settings')){musicPreview=null;musicGate.reset();}
   const service=$a('shopDialog')?.open?'shop':($a('pcDialog')?.open||$a('depotDialog')?.open)?'pc':null;
   const scene=BBTKMusicScenes.resolve(world,world.gameCalendar(),{service,battle:musicBattle.active(world)}),stable=musicGate.choose(world,scene,performance.now());
@@ -80,9 +82,9 @@
  const timer=setInterval(()=>{chooseAmbience();chooseMusic();},600);
  function receiveAudioEvent(name,context){
   if(document.hidden||!mixer.settings.enabled)return;
-  if(lastWorld!==world){lastWorld=world;director.reset();clearPreview();}
+  syncAudioWorld();
   // A real game action ends a manual environment preview.
-  if(preview){clearPreview();mixer.setLoop('ambience',null).catch(()=>{});}
+  if(preview){preview=null;ambientWanted=null;mixer.setLoop('ambience',null).catch(()=>{});}
   musicBattle.observe(name,context);lastEvent=name;received++;return director.event(name,context);
  }
  BBTKAudioEvents.install(BBTKCore.World.prototype,{activeWorld:()=>world,emit:receiveAudioEvent,onShinyRoll:(w,a)=>shinyEntrance.forget(w,a)});
@@ -112,7 +114,7 @@
  });
  $a('audioPlayAmbience').addEventListener('click',async e=>{
   if(!await unlock(e)&&mixer.context?.state!=='running')return;
-  lastWorld=world;preview=$a('audioAmbientPreview').value;
+  syncAudioWorld();preview=$a('audioAmbientPreview').value;
   chooseAmbience();
  });
  $a('audioStopAmbience').addEventListener('click',()=>{clearPreview();mixer.setLoop('ambience',null).catch(()=>{});});
