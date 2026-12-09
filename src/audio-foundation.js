@@ -5,12 +5,20 @@
 (function(root){
  'use strict';
  const groups=Object.freeze(['music','ambience','combat','creature','ui']);
- const defaults=Object.freeze({enabled:true,master:1,music:.5,ambience:.7,combat:.8,creature:.8,ui:.4});
+ const defaults=Object.freeze({enabled:true,master:1,music:.5,ambience:.9,combat:.8,creature:.8,ui:.4});
  const loopGroups=new Set(['music','ambience']);
  const limit=(v,fallback)=>typeof v==='number'&&Number.isFinite(v)?Math.min(1,Math.max(0,v)):fallback;
  function preferences(value={}){
   value=value||{};const result={enabled:value.enabled!==false};
   for(const name of ['master',...groups])result[name]=limit(value[name],defaults[name]);return result;
+ }
+ const preferenceRevision=2;
+ // Legacy device settings stored the old default alongside other adjustments.
+ // Only migrate that exact old value once. Explicit newer levels/mute stay intact.
+ function restorePreferences(value){
+  const old=value&&typeof value==='object'&&!Array.isArray(value)?value:{};
+  const migrated=(old.revision===undefined||old.revision===1)&&old.ambience===.7;
+  return {settings:preferences(migrated?{...old,ambience:defaults.ambience}:old),migrated};
  }
  function packedBytes(encoded,max){
   if(typeof encoded!=='string'||!encoded.length||encoded.length>Math.ceil(max/3)*4||encoded.length%4!==0||!/^[A-Za-z0-9+/]+={0,2}$/.test(encoded))throw Error('Invalid local audio bytes');
@@ -136,5 +144,5 @@
   }
   stats(){return {voices:this.voices.size,loops:this.loops.size,fading:this.outgoing.size,decoded:this.cache.size,decodedBytes:this.cacheBytes,pending:this.pending.size,played:this.played,loopStarts:this.loopStarts,error:this.lastError};}
  }
- const api={Mixer,preferences,groups,defaults,packedBytes};root.BBTKAudio=api;if(typeof module!=='undefined')module.exports=api;
+ const api={Mixer,preferences,restorePreferences,preferenceRevision,groups,defaults,packedBytes};root.BBTKAudio=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
