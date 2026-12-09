@@ -23,7 +23,17 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
   const {w,target}=fixture(30,D.shinyRules.byBase.mewtwo);check(w.performCast(0,target)&&w.form().key==='mewtwo'&&!w.form().shiny,'never copy target Shiny');w.wild=[];w.cancelTarget();
   const reason=BBTKLivingWorld.campReason;try{BBTKLivingWorld.campReason=()=>'';for(let i=0;i<4;i++)check(w.restAtCamp(6),'camp rest');}finally{BBTKLivingWorld.campReason=reason;}check(!w.dittoCopyInfo()&&!w.transform,'camp 24h expires');
   const recall=fixture(0);check(recall.w.performCast(0,recall.target),'recall fixture');recall.w.toggleSummon();check(!recall.w.transform&&!recall.w.story.dittoTransform,'recall clears');
-  const ui=fixture(20);check(ui.w.performCast(0,ui.target),'UI fixture');world=ui.w;world.wild=[];world.cancelTarget();openPokemonInfo(world.active);check($('dittoCopyInfo')?.textContent.includes('90%')&&$('dittoCopyInfo').textContent.includes('24 giờ'),'UI shows copy and deadline');check($('infoMoves').querySelectorAll('.infoMoveRow').length>1,'copied moves displayed');closePokemonInfo();
+  for(const speciesKey of ['mewtwo','pikachu']){
+   const ui=fixture(20,speciesKey);check(ui.w.performCast(0,ui.target),'UI fixture '+speciesKey);world=ui.w;world.wild=[];world.cancelTarget();
+   const p=BBTKCombat.profile(world.catalog[speciesKey]),expected=[...p.active.map(m=>['active',m.move,m.index]),...p.passive.map(m=>['passive',m.move,m.index])];
+   check(expected.length>0,'Missing source combat profile '+speciesKey);if(speciesKey==='pikachu')check(expected.length>1,'Pikachu must exercise multiple skills');
+   world.team[world.active].moveNames={1:'DITTO_CUSTOM_NAME_MUST_NOT_LEAK'};
+   openPokemonInfo(world.active);check($('dittoCopyInfo')?.textContent.includes('90%')&&$('dittoCopyInfo').textContent.includes('24 giờ'),'UI shows copy and deadline');
+   const actual=[...$('infoMoves').querySelectorAll('.infoMoveRow')].map(r=>[r.dataset.moveKind,r.querySelector('strong')?.textContent,Number(r.dataset.moveIndex)]);
+   check($('infoMoves').dataset.combatSpecies===speciesKey&&JSON.stringify(actual)===JSON.stringify(expected),'Copied skills exact source comparison '+JSON.stringify({speciesKey,expected,actual,body:$('infoMoves').innerText.slice(0,600)}));
+   const first=$('infoMoves').querySelector('.infoMoveRow');first.click();check($('skillInfoDialog').open&&$('skillInfoName').textContent===expected[0][1],'copied skill detail');closeSkillInfo();
+   closePokemonInfo();world.toggleSummon();world.toggleSummon();openPokemonInfo(world.active);check($('infoMoves').dataset.combatSpecies===world.team[world.active].key&&!$('dittoCopyInfo'),'base skill UI after recall');closePokemonInfo();
+  }
   return rows;
  });
  assert.deepEqual(results,[{quality:0,percent:70},{quality:10,percent:80},{quality:20,percent:90},{quality:30,percent:100}]);assert.deepEqual(errors,[]);console.log('PASS Ditto Transform: real catalog, dispatch, scaled stats, base cooldown, save1, expiry, recall, UI',JSON.stringify(results));

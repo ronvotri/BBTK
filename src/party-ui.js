@@ -11,9 +11,11 @@ function openParty(){
  world.team.forEach((member,i)=>{const s=world.catalog[member.key],button=document.createElement('button');button.className='partyMember';button.dataset.member=i;button.classList.toggle('activeMember',i===world.active&&world.summoned);button.title=s.name;button.setAttribute('aria-label',s.name+' · HP '+Math.ceil(member.hp)+'%');button.style.setProperty('--hp-angle',Math.max(0,member.hp)*3.6+'deg');button.innerHTML=`<img src="${portrait(s)}" alt=""><small class="partyLevel">Lv.${member.level}</small><small class="partyHp">${Math.ceil(member.hp)}%</small>`;button.onclick=()=>summonMember(i);$('partyList').append(button);});
  $('partyDialog').showModal();positionPartyDialog();syncOverlayPause();
 }
+// All inspection layers share the same live copied combat profile; ownership and portrait stay Ditto.
+function inspectedCombat(member){const copied=member===world.team[world.active]?world.dittoCopyInfo?.():null,species=copied?world.catalog[copied.key]:world.catalog[member.key];return {copied,species,profile:copied?world.combatProfile():BBTKCombat.profile(species)};}
 function renderPokemonInfo(){
  $('infoEvolution').replaceChildren();
- const member=world.team[inspectedMember],s=world.catalog[member.key],profile=BBTKCombat.profile(s),shinyFactor=1+(world.shinyPower?.(member)||0)/100;$('infoPortrait').src=portrait(s);$('infoName').textContent=s.name;
+ const member=world.team[inspectedMember],s=world.catalog[member.key],profile=inspectedCombat(member).profile,shinyFactor=1+(world.shinyPower?.(member)||0)/100;$('infoPortrait').src=portrait(s);$('infoName').textContent=s.name;
  $('infoSummary').textContent=`Cấp ${member.level} · HP ${Math.ceil(member.hp)}% · EXP ${member.xp}/${member.level*20}`;
  $('infoTypes').textContent=[s.type1,s.type2].filter(t=>t&&t!=='none').map(t=>TYPE[t]||t).join(' / ');
  $('infoStats').innerHTML='<h3>Chỉ số cơ bản của loài</h3><div class="statGrid">'+[['HP',Math.round(s.hp*shinyFactor*(world.data.pokemonSizes?world.pokemonSize(member):1))],['ATK',Math.round(s.atk*shinyFactor)],['DEF',Math.round(s.def*shinyFactor)],['SP.ATK',Math.round(s.spatk*shinyFactor)],['SP.DEF',Math.round(s.spdef*shinyFactor)],['SPEED',Math.round((world.data.pokemonSizes?world.pokemonSizeInfo(member,s).baseSpeed:s.speed)*(world.data.pokemonSizes?2-world.pokemonSize(member):1))]].map(([k,v])=>`<span>${k}<b>${v}</b></span>`).join('')+'</div>';

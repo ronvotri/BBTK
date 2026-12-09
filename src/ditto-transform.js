@@ -39,7 +39,7 @@
  const trait=W.prototype.sourceTraitValue;W.prototype.sourceTraitValue=function(key,m=this.team[this.active]){return m===this.team[this.active]&&traitKeys.has(key)&&this.dittoCopyInfo()?0:trait.call(this,key,m);};
  const cd=W.prototype.sourceCooldownMs;W.prototype.sourceCooldownMs=function(seconds,m=this.team[this.active]){return isDitto(this,m)?seconds*1000:cd.call(this,seconds,m);};
  // Combat copy does not confer field permissions that could strand a trainer.
- const hm=W.prototype.hasHM;W.prototype.hasHM=function(name){if(this.dittoCopyInfo())return String(this.species().dex?.hm||'').split(/\\r?\\n/).includes(name);return hm.call(this,name);};
+ const hm=W.prototype.hasHM;W.prototype.hasHM=function(name){if(this.dittoCopyInfo())return String(this.species().dex?.hm||'').split(/\r?\n/).includes(name);return hm.call(this,name);};
  const travel=W.prototype.beginTravel;W.prototype.beginTravel=function(mode){if(this.dittoCopyInfo()){this.message('Ditto chỉ sao chép dạng chiến đấu, không sao chép khả năng di chuyển.');return false;}return travel.call(this,mode);};
  const flash=W.prototype.canUseFlash;W.prototype.canUseFlash=function(...args){return !this.dittoCopyInfo()&&flash.apply(this,args);};
  const order=W.prototype.orderPet;W.prototype.orderPet=function(x,y,z=this.player.z){if(this.dittoCopyInfo()&&this.fieldTarget(x,y,z)){this.message('Ditto không sao chép kỹ năng môi trường.');return false;}return order.call(this,x,y,z);};
