@@ -17,7 +17,7 @@ function dexCatchInfo(key){
   }
   return {status:'blocked',text:plan.blocked};
  }
- return {status:'eligible',rate:plan.rate,text:'Được phép bắt khi gặp ngoài tự nhiên.'};
+ return {status:'eligible',rate:plan.rate,text:key==='ditto'?'Ditto có thể ngụy trang trong khu Safari khi đã mua vé. Hạ Pokémon để lộ nguyên hình rồi dùng Safari Ball.':'Được phép bắt khi gặp ngoài tự nhiên.'};
 }
 function renderDexCatchInfo(key){
  const info=dexCatchInfo(key),section=document.createElement('section');

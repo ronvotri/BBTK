@@ -50,6 +50,7 @@
   if(!rules||!w||w.gym||w.arena||w.campaign||w.gmSpawn||w.practice||w.noShiny)return false;
   const authored=this.catalog[w.name]?.shiny,variant=authored?w.name:rules.byBase[w.name];
   if(!variant)return false;
+  if(this.safariDittoHidden?.(w)){delete w.shiny;delete w.shinyKey;delete w.shinyPower;w._shinyRolled=true;if(Number.isFinite(w._shinyBaseHp))this.refreshWildShinyHp(w,w._shinyBaseHp);return false;}
   const wasShiny=!!w.shinyKey,base=w._shinyBaseHp??w.maxHp;
   delete w.shinyKey;delete w.shinyPower;
   if(w._shinyRolled)delete w.shiny;

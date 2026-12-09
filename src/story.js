@@ -218,7 +218,7 @@
      if(world.team[world.active]?.key!==this.championQuote.key)world.cancelTarget();
      this.championQuote=null;
     }
-    if(this.pendingTravel){if(this.npc.script==='roa.lua'){if(world.coins<200)throw Error('Chưa đủ 200 xu đi thuyền.');world.coins-=200;}const p=this.pendingTravel;if(!await world.data.world.travel(p.x,p.y,p.z)||world.data.content&&!world.canWalk(p.x,p.y,p.z))throw Error('Điểm đến không hợp lệ trong map gốc.');Object.assign(world.player,p);world.cancelTarget();world.path=[];world.placePet();}
+    if(this.pendingTravel){if(this.npc.script==='roa.lua'){if(world.coins<200)throw Error('Chưa đủ 200 xu đi thuyền.');world.coins-=200;}const p=this.pendingTravel;if(!await world.data.world.travel(p.x,p.y,p.z)||world.data.content&&!world.canWalk(p.x,p.y,p.z))throw Error('Điểm đến không hợp lệ trong map gốc.');Object.assign(world.player,p);world.cancelTarget();world.path=[];world.placePet();if(this.npc.script==='saffari.lua')world.beginSafariDittoSession?.();}
     return {ok:true,messages:this.messages};
    }catch(error){world.cancelLuaEvents?.(e=>e.session===this&&!eventCheckpoint.has(e));for(const k of fields)world[k]=snapshot[k];world.seen=seen;world.wild.length=wildLength;world.target=previousTarget;world.gymBattle=previousGym;return this.reject(error);}
   }
