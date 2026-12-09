@@ -2,7 +2,7 @@
 const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/strict'),path=require('node:path'),{pathToFileURL}=require('node:url');
 (async()=>{const b=await chromium.launch({headless:true,args:['--autoplay-policy=user-gesture-required']});try{
  const p=await b.newPage({viewport:{width:844,height:390},hasTouch:true,isMobile:true}),errors=[],remote=[];p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{if(/^https?:/i.test(r.url()))remote.push(r.url());});
- await p.goto(pathToFileURL(path.resolve('dist/index.html')).href);await p.waitForFunction(()=>document.body.dataset.ready==='true');
+ await p.goto(pathToFileURL(path.resolve('dist/index.html')).href+'?bbtk-audio-qa=1');await p.waitForFunction(()=>document.body.dataset.ready==='true');
  const checked=await p.evaluate(async()=>{const pack=BBTK_AUDIO_PACK,E=BBTKAudioEvents,assets=Object.entries(pack.assets).filter(([id])=>id.startsWith('design-')),c=new AudioContext(),coverage=new Map();try{
   for(const [id,asset]of assets){const a=await c.decodeAudioData(BBTKAudio.packedBytes(asset.base64,100000));if(a.numberOfChannels!==1||a.duration<=.1||a.duration>=.7)throw Error('Bad SFX '+id);}
   for(const s of [...D.species,...D.extraSpecies])for(const m of s.moves||[]){const event=E.castEvent(m);if(!pack.routes[event]?.every(id=>id.startsWith('design-')&&pack.assets[id]))throw Error('Missing skill audio '+m.move+'/'+event);coverage.set(m.move,event);}
