@@ -150,3 +150,49 @@ const research=JSON.parse(fs.readFileSync('test-results/shiny-unresolved-source-
  q.shinyRandom=()=>0;assert(q.upgradeShinyQuality(m,20).success);const q2=new World(qualityData,JSON.parse(JSON.stringify(q.save())));assert.equal(q2.shinyPower(q2.team.at(-1)),21);assert.equal(q2.itemCount(crystal),q.itemCount(crystal));assert.equal(q2.save().version,1);
  console.log('PASS Shiny quality: all bands, exact roll boundaries, one material per attempt, no downgrade, max cap, invalid targets, rollback and save1');
  }
+{
+// Safari Ditto: actual Kanto catalog and source catch rates, controlled map fixtures.
+ const Safari=require('../src/safari-ditto.js');
+ assert.equal(Safari.CHANCE,.01);assert.equal(Safari.SHINY_CHANCE,.01);assert.equal(S.CHANCE,.01);
+ const localTiles={};for(let x=970;x<=985;x++)for(let y=750;y<=765;y++)localTiles[key(x,y,7)]={walk:true,art:[]};
+ const safariData={...fossilData,tiles:localTiles,start:[975,756,7],npcs:[],sourcePlaces:require('../assets/map-places-036/places.json'),sourceRules:require('../assets/source-rules.json'),content:{...packed,peace:[]},itemCatalog:{2644:{id:2644,kind:'ball',ballRate:packed.ballRules[2644].ballrate},2147:{id:2147,kind:'ball',ballRate:1}},spawns:[{name:'pidgey',sourceName:'Pidgey',x:977,y:756,z:7},{name:'pidgey',sourceName:'Pidgey',x:1200,y:756,z:7},{name:'articuno',sourceName:'Articuno',x:978,y:756,z:7}]};
+ const safariWorld=()=>{const w=new World(safariData);w.wild.forEach(a=>a.level=45);w.storyState().storage[60003]=1;w.story.safariOrigin={x:976,y:759,z:7};w.addItem(2644,4);return w;};
+ {
+  const w=safariWorld(),a=w.wild[0];let sequence=[.009999,.01],rolls=0;w.safariDittoRandom=()=>{rolls++;return sequence.shift();};
+  w.beginSafariDittoSession();assert(w.safariDittoHidden(a));assert.equal(rolls,2);assert.equal(w.wildSpecies(a).key,'pidgey');assert(!a.shinyKey);assert.equal(w._safariDittoSlots.size,1);
+  w.beginSafariDittoSession();assert.equal(rolls,2,'Do not reroll on a second ticket/refresh');
+  w.target=a;w.damage(a,1e6);assert.equal(a.name,'ditto');assert.equal(w.wildSpecies(a).key,'ditto');assert(w.dexUnlocked('ditto'));assert(!w.dexUnlocked('pidgey'));
+  assert.equal(w.storyState().counts.ditto,1);assert.equal(w.storyState().counts.pidgey,undefined);
+  const stock=w.itemCount(2644);assert(!w.catchTarget(()=>0,2147));assert.equal(w.itemCount(2644),stock);assert(w.catchTarget(()=>0,2644));assert.equal(w.team.at(-1).key,'ditto');assert.equal(w.itemCount(2644),stock-1);
+  w.resetSafariDittoLife(a);assert.equal(a.name,'pidgey');assert.equal(a.sourceName,'Pidgey');
+  a.alive=true;w.safariDittoRandom=()=>.01;assert(!w.rollSafariDittoLife(a,true));assert(!w.safariDittoHidden(a));
+ }
+ {
+  const w=safariWorld(),a=w.wild[0];let sequence=[0,.009999,.999999];w.safariDittoRandom=()=>sequence.shift();w.beginSafariDittoSession();
+  assert(w.safariDittoHidden(a));assert.equal(w.wildSpecies(a).key,'pidgey');assert(!w.rollWildShiny(a));assert(!a.shinyKey);
+  w.target=a;w.damage(a,1e6);assert.equal(w.wildSpecies(a).key,report.byBase.ditto);assert.equal(w.wildShinyPower(a),30);
+  w.story.storage[60003]=-1;assert(!w.isCatchable(a));assert(!w.catchTarget(()=>0,2644));w.story.storage[60003]=1;assert(w.catchTarget(()=>0,2644));assert.equal(w.team.at(-1).shinyPower,30);assert.equal(w.team.at(-1).key,report.byBase.ditto);
+  const restored=new World(safariData,JSON.parse(JSON.stringify(w.save())));assert.equal(restored.team.at(-1).key,report.byBase.ditto);assert.equal(restored.team.at(-1).shinyPower,30);assert.equal(restored.save().version,1);
+ }
+ {
+  const w=safariWorld(),a=w.wild[0];w.story.storage[60003]=-1;w.safariDittoRandom=()=>0;w.beginSafariDittoSession();assert(!w.safariDittoHidden(a));
+  w.story.storage[60003]=1;w.beginSafariDittoSession();assert(w.safariDittoHidden(a));w.story.storage[60003]=-1;w.damage(a,1e6);assert.equal(a.name,'pidgey');assert(!w.dexUnlocked('ditto'));
+ }
+ console.log('PASS Safari Ditto: 1% and independent 1% Shiny boundaries, original host appearance until KO, correct reward/Dex/capture identity, Safari-only, respawn and save1');
+
+ // Cross-feature: actual captured Shiny Ditto retains its identity and quality.
+ const U=require('../src/shiny-upgrade.js');
+ const jointData={...safariData,itemCatalog:{...safariData.itemCatalog,2145:{id:2145,kind:'material',name:'Diamond'}}};
+ U.install(jointData,{});
+ const joint=new World(jointData);joint.wild.forEach(a=>a.level=45);joint.storyState().storage[60003]=1;joint.story.safariOrigin={x:976,y:759,z:7};
+ joint.addItem(2644,1);joint.addItem(2145,2);let jointRolls=[0,0,.95];joint.safariDittoRandom=()=>jointRolls.shift();joint.beginSafariDittoSession();
+ const host=joint.wild[0];assert(joint.safariDittoHidden(host));joint.target=host;joint.damage(host,1e6);assert(joint.catchTarget(()=>0,2644));
+ const ditto=joint.team.at(-1);assert.equal(ditto.key,report.byBase.ditto);assert.equal(joint.shinyPower(ditto),29);
+ const before=JSON.stringify(joint.save());assert(!joint.exchangeShinyCrystal());assert(!joint.upgradeShinyQuality(ditto,29).accepted);assert.equal(JSON.stringify(joint.save()),before);
+ // Unit fixture ends session; real Lua travel and return are covered in the browser.
+ joint.story.storage[60003]=-1;joint.story.safariOrigin=null;joint.target=null;joint.pendingCast=null;joint.wild=[];
+ assert(joint.exchangeShinyCrystal());joint.shinyRandom=()=>.05;assert(!joint.upgradeShinyQuality(ditto,29).success);assert.equal(joint.shinyPower(ditto),29);assert.equal(joint.itemCount(U.ID),0);
+ assert(joint.exchangeShinyCrystal());joint.shinyRandom=()=>0;assert(joint.upgradeShinyQuality(ditto,29).success);assert.equal(joint.itemCount(U.DIAMOND),0);assert.equal(joint.itemCount(U.ID),0);
+ const reloaded=new World(jointData,JSON.parse(JSON.stringify(joint.save())));assert.equal(reloaded.team.at(-1).key,report.byBase.ditto);assert.equal(reloaded.shinyPower(reloaded.team.at(-1)),30);assert.equal(reloaded.save().version,1);
+ console.log('PASS integrated Safari Shiny Ditto: catch, session guard, crystal economy, failure, MAX, save1');
+}

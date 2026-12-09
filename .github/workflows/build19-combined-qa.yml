@@ -1,0 +1,41 @@
+name: BBTK combined Build19 gameplay QA
+on:
+  push:
+    branches: ['integration/build19-shiny-safari-20261209']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: bbtk-combined-gameplay-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  combined:
+    if: github.repository == 'ronvotri/BBTK' && github.ref == 'refs/heads/integration/build19-shiny-safari-20261209'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Enforce no map or native release mutation
+        run: |
+          git diff --exit-code 641b2dacacc46fee5568d7684819a8fa8e3c0ff9 HEAD -- assets native tools/map_sync tools/map-studio.py tools/export-world.py src/town-services.js src/world.js src/map-import.js
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: ./.github/actions/prepare-shiny-assets
+      - run: npm ci
+      - run: npm test
+      - run: node tools/audit-safari-map.cjs
+      - run: npm run test:native
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/coliseum-browser.cjs && node tests/shiny-runtime-browser.cjs && node tests/npc-content-browser.cjs
+      - run: npm run test:lan
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BBTK-combined-build19-QA
+          path: test-results/
+          if-no-files-found: ignore
