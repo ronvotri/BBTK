@@ -64,8 +64,8 @@ async function publicHash(a){
 module.exports={plan,current,stagePublic,activate};
 if(require.main===module)(async()=>{
  assert.equal(process.env.GITHUB_ACTIONS,'true');assert.equal(process.env.BBTK_NATIVE_PUBLICATION_APPROVED,'yes');assert(process.env.GITHUB_TOKEN);
- const mode=process.argv[2],dir='test-results/native-candidates',stage=read('test-results/build20-stage.json');
- assert.equal(stage.build,20);assert.equal(stage.commit,process.env.BBTK_NATIVE_COMMIT);assert.equal(stage.publication,false);
+ const mode=process.argv[2],dir='test-results/native-candidates',build=Number(process.env.BBTK_NATIVE_BUILD);assert([20,21].includes(build));const prefix='test-results/build'+build,stage=read(prefix+'-stage.json');
+ assert.equal(stage.build,build);assert.equal(stage.commit,process.env.BBTK_NATIVE_COMMIT);assert.equal(stage.publication,false);
  const headers={Authorization:'Bearer '+process.env.GITHUB_TOKEN,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
  const api=async(method,route,body)=>{const r=await fetch('https://api.github.com/repos/ronvotri/BBTK'+route,{method,headers:{...headers,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});if(!r.ok){const e=Error('GitHub API '+method+' '+route+' HTTP '+r.status);e.status=r.status;throw e;}return r.json();};
  const upload=async(release,asset)=>{const u=new URL(release.upload_url.split('{')[0]);assert.equal(u.origin,'https://uploads.github.com');assert(u.pathname.startsWith('/repos/ronvotri/BBTK/releases/'));u.searchParams.set('name',asset.name);const r=await fetch(u,{method:'POST',headers:{...headers,'Content-Type':'application/octet-stream'},body:fs.readFileSync(asset.file),signal:AbortSignal.timeout(600000)});if(!r.ok)throw Error('Release upload HTTP '+r.status);return r.json();};
@@ -74,11 +74,11 @@ if(require.main===module)(async()=>{
   assert(process.env.BBTK_UPDATE_SIGNING_KEY,'Permanent Actions signer required');
   const m=create(dir,stage.commit,stage.build,defaultCfg);assert.deepEqual(m,stage.manifest);
   fs.writeFileSync(path.join(dir,'candidate-pc.json'),JSON.stringify(sign(m,process.env.BBTK_UPDATE_SIGNING_KEY,defaultCfg),null,2));
-  const p=plan(dir,stage),proof=await stagePublic(p,io);fs.writeFileSync('test-results/build20-public-native-proof.json',JSON.stringify(proof,null,2));console.log('PASS signed canonical package uploads and actual public downloads '+JSON.stringify(proof));
+  const p=plan(dir,stage),proof=await stagePublic(p,io);fs.writeFileSync(prefix+'-public-native-proof.json',JSON.stringify(proof,null,2));console.log('PASS signed canonical package uploads and actual public downloads '+JSON.stringify(proof));
  }else if(mode==='activate'){
-  const p=plan(dir,stage),proof=read('test-results/build20-public-native-proof.json'),web=read('test-results/build20-live-web.json');
+  const p=plan(dir,stage),proof=read(prefix+'-public-native-proof.json'),web=read(prefix+'-live-web.json');
   for(const [name,digest]of Object.entries(stage.webHashes))assert.equal(web.checked[name],digest,'Live web payload '+name);
-  await activate(p,io,proof,web);fs.writeFileSync('test-results/published-build20.json',JSON.stringify(p.envelope,null,2));
+  await activate(p,io,proof,web);fs.writeFileSync('test-results/published-build'+build+'.json',JSON.stringify(p.envelope,null,2));
   console.log('PASS signed v2 production feed; v1 unchanged '+JSON.stringify({build:p.manifest.build,commit:p.manifest.commit,packages:p.manifest.packages,feed:defaultCfg.feed}));
  }else throw Error('Use prepare or activate');
 })().catch(e=>{console.error(e.message);process.exitCode=1;});
