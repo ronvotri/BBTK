@@ -105,7 +105,7 @@ async function showMapFloor(){
  else fitOverview();
 }
 function zoomOverview(factor,x=$('fullMap').width/2,y=$('fullMap').height/2){const next=Math.max(.05,Math.min(8,mapScale*factor)),ratio=next/mapScale;mapOffsetX=x+(mapOffsetX-x)*ratio;mapOffsetY=y+(mapOffsetY-y)*ratio;mapScale=next;paintOverview();}
-function openWorldMap(point=null){world.revealMap();closeBag();closeMobileMenu();if($('dex').open)closeDex();if($('npcDialog').open)closeNpc();armedBallSlot=null;questMapPoint=point;$('mapFloor').value=String(point?.z??7);document.body.classList.add('map-open');$('worldMap').showModal();syncOverlayPause();showMapFloor();}
+function openWorldMap(point=null){world.revealMap();closeBag();closeMobileMenu();if($('dex').open)closeDex();if($('npcDialog').open)closeNpc();armedBallSlot=null;questMapPoint=point;$('mapFloor').value=String(point?.z??(world.storyState().underwater?world.player.z:7));document.body.classList.add('map-open');$('worldMap').showModal();syncOverlayPause();showMapFloor();}
 for(let z=0;z<16;z++){const option=document.createElement('option');option.value=z;option.textContent=BBTKGameClock.floorLabel(z);$('mapFloor').append(option);}
 $('miniMapButton').onclick=()=>openWorldMap();$('closeMap').onclick=closeWorldMap;$('worldMap').addEventListener('cancel',e=>{e.preventDefault();closeWorldMap();});$('mapFloor').onchange=()=>showMapFloor();
 $('mapZoomIn').onclick=()=>zoomOverview(1.5);$('mapZoomOut').onclick=()=>zoomOverview(1/1.5);$('mapFit').onclick=fitOverview;

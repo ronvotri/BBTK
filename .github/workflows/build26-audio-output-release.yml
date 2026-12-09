@@ -84,6 +84,8 @@ jobs:
         run: node tests/web-audio-unlock-browser.cjs
       - name: New capture reaction and audio wake regression
         run: node tests/touch-audio-capture-browser.cjs
+      - name: Read-only map during all travel modes
+        run: node tests/travel-map-access-browser.cjs
       - name: Touch and controller regression
         run: |
           node tests/touch-layout-browser.cjs
@@ -127,6 +129,7 @@ jobs:
             test-results/environment-music-browser.json
             test-results/capture-buttons.png
             test-results/web-audio-unlock-local.json
+            test-results/travel-map-access-browser.json
           if-no-files-found: warn
 
   windows:

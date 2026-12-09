@@ -5,8 +5,8 @@
 // bootstrap JSON encoding, and service worker version derivation).
 const fs=require('node:fs'),path=require('node:path'),a=require('node:assert/strict'),crypto=require('node:crypto'),cp=require('node:child_process'),vm=require('node:vm');
 const prev='a4a16dca9c4b20035f939bc6135d481565321a2e',build=26,commit=process.env.BBTK_NATIVE_COMMIT;
-const css=[],core=[],app=['src/audio-foundation.js','src/audio-ui.js'];
-const allowed=[...app,'AGENTS.md','docs/RELEASE-POLICY.md','.github/workflows/build26-audio-output-release.yml','tests/audio-foundation.test.cjs','tests/web-audio-unlock-browser.cjs','tests/environment-music-browser.cjs','tests/audio-pilot-browser.cjs','tests/sound-design-browser.cjs','tools/rebundle-build26.cjs','tools/verify-build26-production-preflight.cjs','native/android/app/src/androidTest/java/com/ronvotri/bbtk/Schema2SaveSeedTest.java','native/android/app/src/androidTest/java/com/ronvotri/bbtk/Schema2UpgradeSmokeTest.java'];
+const css=[],core=[],app=['src/audio-foundation.js','src/audio-ui.js','src/keyboard-ui.js','src/map-ui.js'];
+const allowed=[...app,'AGENTS.md','docs/RELEASE-POLICY.md','.github/workflows/build26-audio-output-release.yml','tests/audio-foundation.test.cjs','tests/web-audio-unlock-browser.cjs','tests/travel-map-access-browser.cjs','tests/touch-audio-capture-browser.cjs','docs/TRAVEL-MAP-ACCESS-20261209.md','tests/environment-music-browser.cjs','tests/audio-pilot-browser.cjs','tests/sound-design-browser.cjs','tools/rebundle-build26.cjs','tools/verify-build26-production-preflight.cjs','native/android/app/src/androidTest/java/com/ronvotri/bbtk/Schema2SaveSeedTest.java','native/android/app/src/androidTest/java/com/ronvotri/bbtk/Schema2UpgradeSmokeTest.java'];
 a.equal(Number(process.env.BBTK_NATIVE_BUILD),build);a.match(commit,/^[a-f0-9]{40}$/);
 a.equal(cp.execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),commit);
 const diff=cp.execFileSync('git',['diff','--name-only',prev,'HEAD'],{encoding:'utf8'}).trim().split('\n').filter(Boolean);

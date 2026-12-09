@@ -35,6 +35,9 @@ function handleGameKeyboard(e){
  if(move){e.preventDefault();pressedKeyMoves.set(code,movement[move]);keys.add(movement[move]);return true;}
  const mapped=keyDefinitions.filter(d=>bindings[d.id]===code);if(!mapped.length&&code!=='Space')return false;
  e.preventDefault();if(e.repeat)return true;
+ // Map is read-only navigation, not a combat or field command. Keep its
+ // configured keyboard shortcut available while mounted, flying or swimming.
+ if(mapped.some(d=>d.id==='map')){openWorldMap();return true;}
  const travel=world.travelState()?.mode;
  if(travel==='fly'){
   const action=mapped.find(d=>d.group==='fly');if(action){const b=$(action.id);if(b&&!b.disabled)b.click();}return true;
