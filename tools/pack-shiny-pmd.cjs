@@ -9,7 +9,9 @@ function load(root,data,normalHash){
  a.equal(m.schema,1);a.equal(m.species,151);a.equal(m.bytes,encoded.length);a.equal(m.payloadSha256,sha(encoded));a.equal(m.decodedSha256,sha(raw));a.equal(m.reportSha256,sha(rb));a.equal(m.creditsSha256,sha(cb));
  for(const o of [m,report,payload]){a.equal(o.schema,1);a.equal(o.normalDataSha256,normalHash);a.equal(o.source.repo,'PMDCollab/SpriteCollab');a.equal(o.source.commit,PIN);}
  a.equal(report.requested,151);a.equal(report.ready,151);a.deepEqual(report.pending,[]);a.equal(report.rows.length,151);
- const species=data.species.filter(s=>s.id>=1&&s.id<=151).sort((x,y)=>x.id-y.id);
+ // The build uses JSON data; tests also pass data from a separate VM realm.
+ // Copy arrays into this realm, keeping all exact identity/content assertions.
+ const species=Array.from(data.species).filter(s=>s.id>=1&&s.id<=151).sort((x,y)=>x.id-y.id);
  a.deepEqual(species.map(s=>s.id),Array.from({length:151},(_,i)=>i+1));a.deepEqual(Object.keys(payload.byBase).sort(),species.map(s=>s.key).sort());
  a(typeof credits['LICENSE.md']==='string'&&credits['LICENSE.md'].includes('Attribution-NonCommercial'));a.equal(Object.keys(credits).length,456);
  let actions=0,cells=0;const creditText=[];
@@ -18,7 +20,7 @@ function load(root,data,normalHash){
   a.equal(f.id,base.id);a.equal(f.key,base.key);a.equal(f.sourcePath,prefix);a(row.ready&&row.key===base.key&&row.shiny===prefix);a.deepEqual(row.errors,[]);a.deepEqual(Object.keys(f.animations).sort(),Object.keys(n).sort());a.deepEqual(Object.keys(row.actions).sort(),Object.keys(n).sort());
   png(f.portrait,f.portraitSha256,40,40);let changed=0;
   for(const [action,meta] of Object.entries(n)){
-   const s=f.animations[action],r=row.actions[action];for(const k of ['w','h','n','r','ax','ay'])a.equal(s[k],meta[k],base.key+'/'+action+'/'+k);a.deepEqual(s.d,meta.d);a.equal(s.normalSha256,sha(Buffer.from(meta.src.slice(22),'base64')));png(s.src,s.sha256,s.w*s.n,s.h*s.r);a.equal(s.sha256,r.packedShinySha256);a.equal(s.sourceSha256,r.sourceShinySha256);a(/^[a-f0-9]{64}$/.test(s.sourceSha256));a.equal(r.cells,s.n*s.r);a.equal(r.normalSourceShapeMatches,r.nonblank);a(r.nonblank>0);changed+=r.changedFrames;cells+=r.cells;actions++;
+   const s=f.animations[action],r=row.actions[action];for(const k of ['w','h','n','r','ax','ay'])a.equal(s[k],meta[k],base.key+'/'+action+'/'+k);a.deepEqual(s.d,Array.from(meta.d),base.key+'/'+action+'/durations');a.equal(s.normalSha256,sha(Buffer.from(meta.src.slice(22),'base64')));png(s.src,s.sha256,s.w*s.n,s.h*s.r);a.equal(s.sha256,r.packedShinySha256);a.equal(s.sourceSha256,r.sourceShinySha256);a(/^[a-f0-9]{64}$/.test(s.sourceSha256));a.equal(r.cells,s.n*s.r);a.equal(r.normalSourceShapeMatches,r.nonblank);a(r.nonblank>0);changed+=r.changedFrames;cells+=r.cells;actions++;
   }a(changed>0,'Actual palette change '+base.key);
   const names=['normal-sprite','shiny-sprite','shiny-portrait'];for(const k of names)a(typeof credits[dex+'/'+k+'.txt']==='string'&&credits[dex+'/'+k+'.txt'].trim());
   creditText.push('### #'+base.id+' '+base.key+'\n\nSource: https://github.com/PMDCollab/SpriteCollab/tree/'+PIN+'/'+prefix+'\n\n'+names.map(k=>k+':\n'+credits[dex+'/'+k+'.txt'].trim()).join('\n\n'));

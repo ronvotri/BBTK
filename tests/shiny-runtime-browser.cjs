@@ -19,11 +19,10 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
     const normalImage=pmdImage(r.id,name),shinyImage=shinyPmdImage(form,name);
     assert(normalImage!==shinyImage&&shinyImage.src===s.src&&normalImage.src===m.src,'Normal/Shiny cache collision '+r.key+'/'+name);
     await Promise.all([normalImage.decode(),shinyImage.decode()]);assert(shinyImage.naturalWidth===m.w*m.n&&shinyImage.naturalHeight===m.h*m.r,'Shiny sheet '+r.key+'/'+name);decoded++;
-    const savedClock=world.clock,clock=10000,total=m.d.reduce((x,y)=>x+y,0),ages=[0,Math.max(0,total-1)/.06],calls=[],old=ctx.drawImage;
-    let expected=null;
+    const savedClock=world.clock,clock=10000,total=m.d.reduce((x,y)=>x+y,0),samples=[[0,m.d[0]/.12],[m.n-1,(total-m.d.at(-1)/2)/.06]],calls=[],old=ctx.drawImage;
     ctx.drawImage=function(im,...args){if(im===normalImage||im===shinyImage)calls.push({variant:im===normalImage?'normal':'shiny',args,transform:[this.getTransform().a,this.getTransform().b,this.getTransform().c,this.getTransform().d,this.getTransform().e,this.getTransform().f],alpha:this.globalAlpha});return old.call(this,im,...args);};
     try{
-     for(let d=0;d<m.r;d++)for(const age of ages){
+     for(let d=0;d<m.r;d++)for(const [expectedFrame,age] of samples){
       const actor={...world.player,dir:2,facing8:d,fainted:false,actionUntil:0,hurtUntil:0,actionBorn:0,hurtBorn:0};
       world.clock=name==='Idle'||name==='Walk'?age:clock;
       if(name==='Attack'||name==='Shoot'){actor.actionBorn=clock-age;actor.actionUntil=clock+1000;actor.actionMove={distance:name==='Shoot'?4:1};}
@@ -32,7 +31,7 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
       assert(drawPmdCreature(normal,80,80,actor,moving)&&drawPmdCreature(form,80,80,actor,moving),'Draw failure '+r.key+'/'+name);
       assert(calls.length===before+2,'Wrong texture used '+r.key+'/'+name);const [n,sh]=calls.slice(-2);
       assert(n.variant==='normal'&&sh.variant==='shiny'&&JSON.stringify(n.args)===JSON.stringify(sh.args)&&JSON.stringify(n.transform)===JSON.stringify(sh.transform)&&n.alpha===sh.alpha,'Different normal/Shiny draw '+r.key+'/'+name);
-      assert(n.args[1]===d*m.h,'Wrong direction '+r.key+'/'+name);
+      assert(n.args[1]===d*m.h,'Wrong direction '+r.key+'/'+name);assert(n.args[0]===expectedFrame*m.w,'Wrong animation frame '+r.key+'/'+name+' expected '+expectedFrame+' got '+n.args[0]/m.w);
       distinct.add(r.key+':'+name+':'+d+':'+n.args[0]);drawPairs++;
      }
      if(name==='Hurt'){const actor={...world.player,facing8:0,fainted:true,actionUntil:0,hurtUntil:0};const before=calls.length;drawPmdCreature(normal,80,80,actor,false);drawPmdCreature(form,80,80,actor,false);assert(calls.length===before+2&&JSON.stringify(calls.at(-2).args)===JSON.stringify(calls.at(-1).args)&&JSON.stringify(calls.at(-2).transform)===JSON.stringify(calls.at(-1).transform),'Different faint frame '+r.key);}
@@ -47,7 +46,7 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
   }
   return {species:rows.length,archiveRuntime:0,decoded,portraits,drawPairs,animatedActions,distinctDrawFrames:distinct.size};
  });
- assert.equal(inventory.species,151);assert.equal(inventory.archiveRuntime,0);assert.equal(inventory.portraits,151);assert(inventory.decoded>=604&&inventory.drawPairs>6000);
+ assert.equal(inventory.species,151);assert.equal(inventory.archiveRuntime,0);assert.equal(inventory.portraits,151);assert.equal(inventory.decoded,755,'Every currently packed Kanto animation must decode');assert(inventory.drawPairs>6000&&inventory.animatedActions>0);
  const rendering=await page.evaluate(async()=>{
   const results=[];
   for(const key of ['oddish','clefairy','clefable','pikachu','charizard','ditto','mewtwo']){
