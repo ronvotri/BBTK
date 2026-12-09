@@ -1,0 +1,53 @@
+name: BBTK Build19 single PC ZIP staging
+on:
+  push:
+    branches: ['chore/pc-single-package-20261209']
+    paths: ['.github/workflows/pc-single-package-stage.yml', 'tools/stage-pc-only-build19.cjs']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  stage:
+    if: github.repository == 'ronvotri/BBTK' && github.ref == 'refs/heads/chore/pc-single-package-20261209'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify immutable passing run and artifact identities
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/ronvotri/BBTK/actions/runs/48232963705 > /tmp/run.json
+          gh api repos/ronvotri/BBTK/actions/runs/48232963705/artifacts > /tmp/artifacts.json
+          node - <<'JS'
+          const a=require('node:assert/strict'),r=require('/tmp/run.json'),f=require('/tmp/artifacts.json').artifacts;
+          a.equal(r.head_sha,'1558e5c846ea7351de9367d64929260b5b69ac0b');a.equal(r.status,'completed');a.equal(r.conclusion,'success');
+          for(const [id,name,digest] of [[16251972317,'BBTK-PC-build19-CANDIDATE','3871811f1199f4ca9cc365f7a3b8ed329b253c4cbdfade142f0fbe3abdfb00e0'],[16252139033,'BBTK-build19-stage-evidence','0a2160e875399fa45ac9088e63eb387161a34de71083e48950983430ba2c1811']]){
+            const p=f.find(x=>x.id===id);a.ok(p&&!p.expired);a.equal(p.name,name);a.equal(p.digest,'sha256:'+digest);
+          }
+          JS
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-PC-build19-CANDIDATE
+          path: input/windows
+          run-id: 48232963705
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-build19-stage-evidence
+          path: input/stage
+          run-id: 48232963705
+          github-token: ${{ github.token }}
+      - run: node tools/stage-pc-only-build19.cjs input/windows input/stage output-pc
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BBTK-PC-build19
+          path: output-pc/*.zip
+          if-no-files-found: error
+          compression-level: 0
