@@ -76,3 +76,13 @@ test('music has independent calm asset gain and 2.5-second crossfade; ambience a
 
 test('foreground wake cannot autoplay before the first gesture or override mute',async()=>{const {m,ctx}=fixture();await m.setForeground(false);assert.equal(await m.setForeground(true),false);assert.equal(m.context,null);await m.unlock();await m.setLoop('music','music');await m.setForeground(false);m.setPreferences({enabled:false});assert.equal(await m.setForeground(true),false);assert.equal(ctx.state,'suspended');assert.equal(m.stats().loops,0);await m.close();});
 test('preload and priority result playback do not queue stale feedback',async()=>{const {m,ctx}=fixture();await m.unlock();await m.preload(['click']);for(let i=0;i<12;i++)assert(await m.play('hit'));assert(await m.play('click',{priority:true,maxDelayMs:150}));assert.equal(m.stats().voices,12);assert.equal(m.stats().lastPlayed.id,'click');m.stopAll();let resolve;ctx.decodeAudioData=()=>new Promise(r=>resolve=r);const pending=m.play('step',{priority:true,maxDelayMs:0});await Promise.resolve();await new Promise(r=>setTimeout(r,5));resolve({length:100,numberOfChannels:1});assert.equal(await pending,false);});
+
+test('a pending browser resume never blocks a fresh trusted activation',async()=>{
+ const {m,ctx}=fixture();let attempts=0,release;
+ ctx.resume=()=>++attempts===1?new Promise(r=>{release=r;}):Promise.resolve().then(()=>{ctx.state='running';});
+ const stuck=m.unlock();assert.equal(ctx.state,'suspended');assert.equal(attempts,1);
+ const next=m.unlock();assert.equal(await next,true);assert.equal(attempts,2);assert(m.hasUnlocked);assert(await m.play('click'));
+ assert.equal(await stuck,false,'blocked resume must settle within a bounded time');
+ // If the old request finally resolves after backgrounding, no hidden audio.
+ await m.setForeground(false);ctx.state='running';release();await new Promise(r=>setImmediate(r));assert.equal(ctx.state,'suspended');await m.close();
+});

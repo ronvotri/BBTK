@@ -32,3 +32,6 @@ Owner approved all platforms and auto-update. Code-only incremental build reuses
 
 ## Build 24 map reconciliation
 The previously unknown canonical Web deployment was traced to explicitly approved Map Studio promotion 48205676035, deployment 6896a7bf, commit bb90e179bd2af62b87d55ec970293b334ead9320. Production has map hash 17b17f86c86f56de1af2563bc78a393e3cb66d1db8dbb32fc6760b0a3e2fe6b6; Build23 had e5a6fdef2ec33378dcc6eb24c2a88ccb7fe69282c0c49a06717518833f7ac60e. Do not mutate public Build23. Reconcile the exact already-approved map with current gameplay in Build24, preserve the original certificate and validate the rebinding and all platforms. Do not edit Map Studio source or merge main. Production preflight checks all exact previous approved bytes and identical world pack before deployment; fail closed if a new deployment appears.
+
+## Build 25 Web audio recovery
+Owner reported missing Web sound after Build24. Keep exact Build24 map and audio assets; fix trusted activation (touch release/click/keyboard), bounded stalled resume and subsequent retry, without overriding mute or save settings. Real-browser HTTP/production PCM tests are required in addition to prior audio regressions. New internal identity 25; use actual signed Build24 predecessor and the verified live Build24 deployment for production preflight.

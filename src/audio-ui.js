@@ -12,7 +12,7 @@
  function storePreferences(){try{localStorage.setItem(prefKey,JSON.stringify({...mixer.settings,revision:BBTKAudio.preferenceRevision}));}catch{}}
  if(restored.migrated)storePreferences();
  const director=new BBTKAudioEvents.Director(mixer,pack.routes,pack.cryByDex),shinyEntrance=new BBTKAudioEvents.ShinyEntrance();
- let preview=null,unlocking=null,ambientJob=null,lastWorld=null,lastEvent='',received=0,ambientWanted=null,musicPreview=null,musicJob=null;const musicGate=new BBTKMusicScenes.Gate();
+ let preview=null,observedContext=null,ambientJob=null,lastWorld=null,lastEvent='',received=0,ambientWanted=null,musicPreview=null,musicJob=null;const musicGate=new BBTKMusicScenes.Gate(),gestureAttempts=new WeakMap();let activationAttempts=0;
  const labels={master:'Âm lượng tổng',music:musicPack?'Nhạc nền':'Nhạc nền (chưa có bản nhạc)',ambience:'Môi trường',combat:'Bước chân và chiến đấu',creature:'Tiếng sinh vật',ui:'Giao diện và Pokéball'};
  const settings=document.querySelector('[data-panel="settings"]');
  if(!settings)return;
@@ -34,7 +34,7 @@
   $a('audioToggle').textContent=mixer.settings.enabled?'Tắt âm thanh':'Bật âm thanh';
   $a('audioToggle').setAttribute('aria-pressed',String(mixer.settings.enabled));
   $a('audioUnlock').disabled=!mixer.settings.enabled;
-  $a('audioPilotStatus').textContent=!mixer.settings.enabled?'Âm thanh đang tắt':mixer.context?.state==='running'?'Âm thanh đang hoạt động':'Chạm màn hình hoặc nhấn phím để bật âm thanh.';
+  $a('audioPilotStatus').textContent=!mixer.settings.enabled?'Âm thanh đang tắt':mixer.settings.master===0?'Âm lượng tổng đang ở 0%':mixer.context?.state==='running'?'Âm thanh đang hoạt động':'Chạm hoặc nhấn nút Bật âm thanh để trình duyệt cho phép phát.';
  }
  function persist(){storePreferences();sync();}
  for(const [key,label]of Object.entries(labels)){
@@ -47,13 +47,31 @@
  const captureSounds=[...(pack.routes['capture.success']||[]),...(pack.routes['capture.fail']||[])];
  function warmCapture(){mixer.preload(captureSounds).catch(()=>{});}
  function resumeScenes(){if(mixer.context?.state==='running'){warmCapture();chooseAmbience();chooseMusic();}sync();}
+ function watchContext(){
+  const ctx=mixer.context;
+  if(!ctx||ctx===observedContext)return;
+  observedContext=ctx;
+  ctx.addEventListener?.('statechange',()=>{
+   if(ctx!==mixer.context)return;
+   if(ctx.state==='running'&&mixer.foreground&&!document.hidden&&mixer.settings.enabled){
+    mixer.hasUnlocked=true;resumeScenes();
+   }else sync();
+  });
+ }
  async function unlock(event){
   if(!event?.isTrusted||document.hidden||!mixer.settings.enabled)return false;
+  // Touch/pen activation is granted on release, not necessarily pointerdown.
+  // Capture release/click even if a map gesture cancels the synthetic click.
+  if(event.type==='pointerdown'&&event.pointerType&&event.pointerType!=='mouse')return false;
+  if(gestureAttempts.has(event))return gestureAttempts.get(event);
   if(!mixer.foreground)mixer.setForeground(true).catch(()=>{});
-  if(mixer.context?.state==='running')return true;
-  if(unlocking)return unlocking;
-  unlocking=mixer.unlock().then(ok=>{if(ok)resumeScenes();else sync();return ok;}).finally(()=>{unlocking=null;});
-  return unlocking;
+  if(mixer.context?.state==='running'){resumeScenes();return true;}
+  activationAttempts++;
+  const attempt=mixer.unlock().then(ok=>{if(ok)resumeScenes();else sync();return ok;});
+  watchContext();gestureAttempts.set(event,attempt);
+  // A different trusted release/click can retry even if a prior resume
+  // remains unresolved. Only deduplicate handlers of the same event.
+  return attempt;
  }
  function clearPreview(){preview=null;ambientWanted=null;musicPreview=null;musicGate.reset();}
  function syncAudioWorld(){if(lastWorld===world)return;lastWorld=world;director.reset(world);clearPreview();}
@@ -97,7 +115,7 @@
   if(w!==world||document.hidden||paused||!mixer.settings.enabled||mixer.context?.state!=='running')return false;
   return shinyEntrance.observe(w,actors,a=>receiveAudioEvent('shiny.appear',{world:w,clock:w.clock,actor:{x:a.x,y:a.y,z:a.z}}));
  }
- document.addEventListener('pointerdown',unlock,{capture:true,passive:true});
+ for(const type of ['pointerdown','pointerup','touchend','click'])document.addEventListener(type,unlock,{capture:true,passive:true});
  document.addEventListener('keydown',unlock,true);
  function pauseAudio(){clearPreview();mixer.setForeground(false).catch(()=>{});sync();}
  function restoreAudio(){if(document.hidden)return;mixer.setForeground(true).then(resumeScenes).catch(()=>sync());}
@@ -124,6 +142,6 @@
  });
  $a('audioStopAmbience').addEventListener('click',()=>{clearPreview();mixer.setLoop('ambience',null).catch(()=>{});});
  // Read-only counters for browser/device QA; never expose the save or audio bytes.
- globalThis.BBTKAudioPilot=Object.freeze({stats:()=>({...mixer.stats(),enabled:mixer.settings.enabled,context:mixer.context?.state||'not-started',received,lastEvent,ambient:mixer.loops.get('ambience')?.id||null,preview,music:mixer.loops.get('music')?.id||null,musicCount:Object.keys(musicPack?.assets||{}).length,musicPreview,assetCount:Object.keys(pack.assets).length,designCount:pack.designCount||0,cryCount:Object.keys(pack.cryByDex||{}).length}),preferences:()=>({...mixer.settings}),observeShiny,captureResult:(w,e,actor)=>{if(w!==world)return false;return receiveAudioEvent(e.success?'capture.success':'capture.fail',{world:w,clock:w.clock,actor:{x:actor.x,y:actor.y,z:actor.z}});}});
+ globalThis.BBTKAudioPilot=Object.freeze({stats:()=>({...mixer.stats(),enabled:mixer.settings.enabled,context:mixer.context?.state||'not-started',foreground:mixer.foreground,unlocked:mixer.hasUnlocked,activationAttempts,received,lastEvent,ambient:mixer.loops.get('ambience')?.id||null,preview,music:mixer.loops.get('music')?.id||null,musicCount:Object.keys(musicPack?.assets||{}).length,musicPreview,assetCount:Object.keys(pack.assets).length,designCount:pack.designCount||0,cryCount:Object.keys(pack.cryByDex||{}).length}),preferences:()=>({...mixer.settings}),observeShiny,captureResult:(w,e,actor)=>{if(w!==world)return false;return receiveAudioEvent(e.success?'capture.success':'capture.fail',{world:w,clock:w.clock,actor:{x:actor.x,y:actor.y,z:actor.z}});}});
  sync();
 })();

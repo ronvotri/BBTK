@@ -45,10 +45,20 @@
      this._apply();
     }
     const ctx=this.context,gen=this.generation;
-    if(ctx.state!=='running')await ctx.resume();
-    if(this.closed||ctx!==this.context||!this.foreground||!this.settings.enabled){if(ctx.state==='running')await ctx.suspend();return false;}
-    if(this._running())this.hasUnlocked=true;
-    return gen===this.generation&&this._running();
+    // A browser may keep resume() pending until an eligible activation. Do
+    // not let that promise block the next real gesture. Invoke resume()
+    // synchronously in the activation handler; never defer it to a timer.
+    const finish=async()=>{
+     if(this.closed||ctx!==this.context||!this.foreground||!this.settings.enabled){if(ctx.state==='running')await ctx.suspend();return false;}
+     if(this._running())this.hasUnlocked=true;
+     return gen===this.generation&&this._running();
+    };
+    if(ctx.state==='running')return await finish();
+    const resumed=Promise.resolve(ctx.resume()).then(finish).catch(error=>this._fail(error));
+    let deadline;
+    try{return await Promise.race([resumed,new Promise(resolve=>{deadline=setTimeout(()=>resolve(false),1600);})]);}
+    finally{clearTimeout(deadline);}
+    // A late resume still runs finish() and must respect foreground/mute.
    }catch(error){return this._fail(error);}
   }
   _apply(){
