@@ -23,7 +23,10 @@ function load(root,{required=false}={}){
   total+=b.length;
  }
  assert(total<=1_500_000);
- const runtime={assets:Object.fromEntries(Object.entries(p.assets).map(([id,a])=>[id,{bus:a.bus,base64:a.base64}])),routes:p.routes,ambience:p.ambience};
+ // Keep the verified historical CC0 source pack intact. Retire generic
+ // creature noises from runtime; if no authorized local cry pack, stay silent.
+ const stepIds=new Set(p.routes.step),routes={...p.routes};for(const key of ['hit','knockout','summon'])delete routes[key];
+ const runtime={assets:Object.fromEntries(Object.entries(p.assets).filter(([,a])=>a.bus!=='creature').map(([id,a])=>[id,{bus:a.bus,base64:a.base64,...(stepIds.has(id)?{gain:.4}:{})}])),routes,ambience:p.ambience,cryByDex:{}};
  const credits='\n## Audio pilot (CC0-1.0; no external music)\n'+Object.entries(p.provenance).map(([id,s])=>'- '+s.author+' — '+id+' — '+s.page+' — '+s.license).join('\n')+'\nSelection and per-file provenance: assets/audio-runtime/pack.json in source repository. Ambient excerpts edited for looping; listening review pending.\n';
  return {runtime,credits,total,count:plan.entries.length,sha256:hash(fs.readFileSync(file))};
 }

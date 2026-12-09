@@ -31,7 +31,7 @@
    this.createContext=options.createContext||(()=>{const C=root.AudioContext||root.webkitAudioContext;return C?new C():null;});
    this.context=null;this.master=null;this.buses={};this.foreground=true;this.closed=false;
    this.cache=new Map();this.pending=new Map();this.cacheBytes=0;this.maxBytes=24*1024*1024;this.maxEntries=32;this.maxPackedBytes=4*1024*1024;
-   this.voices=new Set();this.maxVoices=12;this.loops=new Map();this.outgoing=new Map();this.tokens={music:0,ambience:0};this.generation=0;this.lastError=null;this.played=0;this.loopStarts=0;
+   this.voices=new Set();this.maxVoices=12;this.loops=new Map();this.outgoing=new Map();this.tokens={music:0,ambience:0};this.generation=0;this.lastError=null;this.played=0;this.loopStarts=0;this.lastPlayed=null;
   }
   _fail(error){this.lastError=String(error?.message||error);return false;}
   _running(){return !this.closed&&this.foreground&&this.settings.enabled&&this.context?.state==='running';}
@@ -115,8 +115,8 @@
    const entry=this._entry(id);if(!entry||loopGroups.has(entry.bus)||!this._running()||this.voices.size>=this.maxVoices)return false;
    const gen=this.generation,buffer=await this._buffer(id);
    if(!buffer||gen!==this.generation||!this._running()||this.voices.size>=this.maxVoices)return false;
-   const voice=this._voice(id,entry,buffer,{gain:options.gain,rate:options.rate});if(!voice)return false;
-   this.voices.add(voice);this.played++;return true;
+   const gain=limit(options.gain,1)*limit(entry.gain,1),voice=this._voice(id,entry,buffer,{gain,rate:options.rate});if(!voice)return false;
+   this.voices.add(voice);this.played++;this.lastPlayed={id,gain,rate:voice.source.playbackRate.value};return true;
   }
   async setLoop(bus,id){
    if(!loopGroups.has(bus))return false;
@@ -142,7 +142,7 @@
    this.closed=true;this.stopAll();this.cache.clear();this.cacheBytes=0;
    const ctx=this.context;this.context=null;try{if(ctx&&ctx.state!=='closed')await ctx.close();}catch(error){this._fail(error);}
   }
-  stats(){return {voices:this.voices.size,loops:this.loops.size,fading:this.outgoing.size,decoded:this.cache.size,decodedBytes:this.cacheBytes,pending:this.pending.size,played:this.played,loopStarts:this.loopStarts,error:this.lastError};}
+  stats(){return {voices:this.voices.size,loops:this.loops.size,fading:this.outgoing.size,decoded:this.cache.size,decodedBytes:this.cacheBytes,pending:this.pending.size,played:this.played,loopStarts:this.loopStarts,lastPlayed:this.lastPlayed?{...this.lastPlayed}:null,error:this.lastError};}
  }
  const api={Mixer,preferences,restorePreferences,preferenceRevision,groups,defaults,packedBytes};root.BBTKAudio=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
