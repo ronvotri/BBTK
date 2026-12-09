@@ -53,7 +53,8 @@ test('Fast Start rejects tampering, traversal and keeps current version; explici
 
 
 test('Actual published Build17 Fast updater installs signed candidate, preserves original launcher and save',async t=>{
- const report=JSON.parse(fs.readFileSync('test-results/native-fast-package.json','utf8')),zip=path.resolve('native/desktop/output',report.name),build=report.build,commit=report.commit;
+ const report=JSON.parse(fs.readFileSync('test-results/native-fast-package.json','utf8')),zip=path.resolve('native/desktop/output',report.name),build=report.build,commit=report.commit,selected=require('../native/desktop/native-config.json'),single=selected.schema===2;
+ assert.equal(selected.build,build);assert.equal(selected.commit,commit);if(single){assert.equal(report.name,`BBTK-PC-b${build}-${commit.slice(0,12)}.zip`);assert(!fs.readdirSync('native/desktop/output').some(n=>/\.exe$/i.test(n)),'Separate EXE forbidden');}
  assert.equal(await shaFile(zip),report.sha256);assert.equal(fs.statSync(zip).size,report.bytes);
  const dir=await fs.promises.mkdtemp(path.join(os.tmpdir(),'bbtk-fast-real-'));t.after(()=>fs.promises.rm(dir,{recursive:true,force:true,maxRetries:12,retryDelay:200}));
  // Reuse immutable, signed Build17 release bytes, rather than constructing
@@ -75,11 +76,17 @@ test('Actual published Build17 Fast updater installs signed candidate, preserves
  assert.equal(oldFast.resolveFastInstallation(oldExe,oldBuild)?.commit,released.commit);
  // Boot the *released* root EXE first, using the real existing profile.
  const {spawn}=require('node:child_process'),data=path.resolve('test-results/native-desktop-profile');
- const boot=async(reportFile)=>{
-  const child=spawn(launcher,[],{windowsHide:true,stdio:'ignore',cwd:root,env:{...process.env,PORTABLE_EXECUTABLE_FILE:'',BBTK_NATIVE_QA_REPORT:reportFile,BBTK_NATIVE_QA_DATA:data,BBTK_NATIVE_QA_EXPECT_COINS:'43210'}});
+ fs.mkdirSync(data,{recursive:true});
+ const boot=async(reportFile,folder=root,expectCoins=true)=>{
+  const child=spawn(path.join(folder,'BBTK.exe'),[],{windowsHide:true,stdio:'ignore',cwd:folder,env:{...process.env,PORTABLE_EXECUTABLE_FILE:'',BBTK_NATIVE_QA_REPORT:reportFile,BBTK_NATIVE_QA_DATA:data,BBTK_NATIVE_QA_EXPECT_COINS:expectCoins?'43210':''}});
   const timer=setTimeout(()=>child.kill(),120000);let code;try{code=await new Promise((resolve,reject)=>{child.once('error',reject);child.once('exit',resolve);});}finally{clearTimeout(timer);}assert.equal(code,0,'Released launcher startup');return parse(reportFile);
  };
- const priorSmoke=await boot(path.resolve('test-results/native-fast-build17-smoke.json'));assert(priorSmoke.ok&&priorSmoke.reloadCoins===43210&&priorSmoke.updateKind==='windowsFast'&&priorSmoke.packageIdentity?.build===oldBuild);
+ const priorSmoke=await boot(path.resolve('test-results/native-fast-build17-smoke.json'),root,!single);assert(priorSmoke.ok&&priorSmoke.reloadCoins===43210&&priorSmoke.updateKind==='windowsFast'&&priorSmoke.packageIdentity?.build===oldBuild);
+ let freshSmoke=null;if(single){
+  const fresh=path.join(dir,'fresh BBTK PC');ps(['-Command','Add-Type -AssemblyName System.IO.Compression.FileSystem; [IO.Compression.ZipFile]::ExtractToDirectory($env:FAST_ZIP,$env:FAST_ROOT)'],{FAST_ROOT:fresh,FAST_ZIP:zip});
+  freshSmoke=await boot(path.resolve('test-results/native-desktop-fresh-zip-smoke.json'),fresh);assert(freshSmoke.ok&&freshSmoke.packaged&&freshSmoke.reloadCoins===43210&&freshSmoke.updateKind==='windowsFast'&&freshSmoke.packageIdentity?.build===build&&freshSmoke.packageIdentity?.commit===commit&&freshSmoke.packageIdentity?.updateEnabled&&freshSmoke.packageIdentity?.archiveDiskFile,'Fresh ZIP and existing save');
+  assert(fs.statSync(path.join(fresh,'BBTK.exe')).size<1024*1024);assert(!fs.existsSync(path.join(fresh,'START-BBTK.cmd')));
+ }
  // Ephemeral test signing key supplies the not-yet-published candidate to
  // the original released update protocol; real installed key is untouched.
  const key=crypto.generateKeyPairSync('ec',{namedCurve:'prime256v1'}),config={...oldCfg,publicKeySpki:key.publicKey.export({type:'spki',format:'der'}).toString('base64')};
@@ -92,12 +99,13 @@ test('Actual published Build17 Fast updater installs signed candidate, preserves
  const ready=await restored.applyInfo();assert(ready.candidate.endsWith('.zip'));
  const installation=oldFast.resolveFastInstallation(oldExe,oldBuild),p=await oldFast.makeFastPlan({installation,directory:cache,ready:{file:ready.candidate,manifest:{build:ready.build,commit:ready.commit},sha256:ready.sha256,bytes:ready.bytes},pid:2147483000,launch:false});
  apply(p);const result=parse(p.config+'.result');assert(result.ok&&!result.launched);assert.equal(result.build,build);assert.equal(result.commit,commit);assert.equal(fs.readFileSync(path.join(root,'previous.txt'),'utf8').trim(),'app-'+oldBuild);assert.equal(await shaFile(launcher),oldLauncherHash);
- const newExe=path.join(root,result.folder,'BBTK.exe');assert(resolveFastInstallation(newExe,build));assert.equal(resolveFastInstallation(installation.exe,oldBuild),null);assert(fs.existsSync(oldExe));
+ const newExe=path.join(root,result.folder,'BBTK.exe');assert(resolveFastInstallation(newExe,build));
+ const installed=JSON.parse(asar.extractFile(path.join(path.dirname(newExe),'resources','app.asar'),'native-config.json').toString('utf8'));assert.deepEqual(installed,selected);assert.equal(resolveFastInstallation(installation.exe,oldBuild),null);assert(fs.existsSync(oldExe));
  const source=path.resolve('test-results/native-fast-root','app-'+build);
  const inventory=(d,base=d)=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?inventory(path.join(d,e.name),base):[path.relative(base,path.join(d,e.name))]).sort();
  const names=inventory(source);assert.deepEqual(inventory(path.dirname(newExe)),names);for(const n of names)assert.equal(await shaFile(path.join(path.dirname(newExe),n)),await shaFile(path.join(source,n)),'Fast installed bytes mismatch '+n);
  const smoke=path.resolve('test-results/native-fast-smoke.json');assert(fs.statSync(launcher).size<1024*1024);assert(!fs.existsSync(path.join(root,'START-BBTK.cmd')));
  const s=await boot(smoke);assert(s.ok&&s.packaged&&s.reloadCoins===43210&&s.updateKind==='windowsFast'&&s.packageIdentity?.build===build&&s.packageIdentity?.commit===commit&&s.packageIdentity?.updateEnabled===true&&s.packageIdentity?.archiveDiskFile===true,'Actual launcher smoke: '+JSON.stringify(s));
- fs.writeFileSync('test-results/native-fast-validation.json',JSON.stringify({build,commit,actualArchive:true,rootExeLauncher:true,originalLauncherUnchanged:true,oldBuild,oldCommit:released.commit,releasedArchiveSha256:prior.sha256,oldUpdaterExtracted:true,priorSmoke,signedFixture:true,verifiedInstalledFiles:names.length,previousRetained:true,portableSharedSave:true,fastUpdaterKind:s.updateKind,smoke:s},null,2));
+ fs.writeFileSync('test-results/native-fast-validation.json',JSON.stringify({build,commit,actualArchive:true,rootExeLauncher:true,originalLauncherUnchanged:true,oldBuild,oldCommit:released.commit,releasedArchiveSha256:prior.sha256,oldUpdaterExtracted:true,priorSmoke,signedFixture:true,verifiedInstalledFiles:names.length,previousRetained:true,portableSharedSave:true,singlePc:single,freshSmoke,updateSchema:installed.schema,feed:installed.feed,legacyBridgeFixture:true,fastUpdaterKind:s.updateKind,smoke:s},null,2));
  console.log('PASS released Build17 actual updater and original EXE launcher -> signed candidate ZIP, old folder/launcher retained, exact installed bytes and shared save');
 });

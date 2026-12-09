@@ -12,8 +12,8 @@ if(platform==='windows'){
  const d='native/android/app/build/outputs/apk/release',apk=path.join(d,fs.readdirSync(d).find(x=>x.endsWith('.apk')));
  get=p=>cp.execFileSync('unzip',['-p',apk,'assets/'+p],{maxBuffer:32*1024*1024});
 }
-const cfg=JSON.parse(get('native-config.json').toString('utf8')),m=JSON.parse(get('www/native-files.json').toString('utf8')),pin=require('../native/channel.json');
-assert.equal(cfg.build,build);assert.equal(cfg.commit,commit);assert.equal(cfg.publicKeySpki,pin.publicKeySpki);assert.equal(cfg.androidCertificateSha256,pin.androidCertificateSha256);assert.equal(cfg.feed,pin.feed);assert.equal(cfg.updatesEnabled,true);assert.equal(m.build,build);assert.equal(m.platform,platform);
+const cfg=JSON.parse(get('native-config.json').toString('utf8')),m=JSON.parse(get('www/native-files.json').toString('utf8')),pin=require(Number(process.env.BBTK_NATIVE_UPDATE_SCHEMA||1)===2?'../native/channel-v2.json':'../native/channel.json');
+assert.equal(cfg.build,build);assert.equal(cfg.commit,commit);assert.equal(cfg.publicKeySpki,pin.publicKeySpki);assert.equal(cfg.androidCertificateSha256,pin.androidCertificateSha256);assert.equal(cfg.schema,pin.schema);assert.equal(cfg.feed,pin.feed);assert.equal(cfg.updatesEnabled,true);assert.equal(m.build,build);assert.equal(m.platform,platform);
 const hashes={};for(const [name,entry] of Object.entries(m.files)){
  const b=get('www/'+name);assert.equal(b.length,entry.bytes);assert.equal(sha(b),entry.sha256,'packaged '+name);
  if(!/\.(html|js|png|webp|webmanifest)$/.test(name))continue;

@@ -3,7 +3,8 @@ const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypt
 const root=path.resolve(__dirname,'..'),platform=process.argv[2];
 if(!['android','windows'].includes(platform))throw Error('Use android or windows');
 const commit=require('node:child_process').execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim();
-const build=Number(process.env.BBTK_NATIVE_BUILD||require('../native/channel.json').build);if(!Number.isSafeInteger(build)||build<1||build>2100000000)throw Error('Invalid internal native build');
+const schema=Number(process.env.BBTK_NATIVE_UPDATE_SCHEMA||1);if(![1,2].includes(schema))throw Error('Unknown native update schema');const cfg=require(schema===2?'../native/channel-v2.json':'../native/channel.json');
+const build=Number(process.env.BBTK_NATIVE_BUILD||cfg.build);if(!Number.isSafeInteger(build)||build<1||build>2100000000)throw Error('Invalid internal native build');
 const destination=platform==='android'?'native/android/app/src/main/assets/www':'native/desktop/www',out=path.join(root,destination);fs.mkdirSync(out,{recursive:true});for(const old of fs.readdirSync(out)){if(!fs.statSync(path.join(out,old)).isFile())throw Error('Unexpected package subdirectory');fs.unlinkSync(path.join(out,old));}
 const mime=f=>f.endsWith('.html')?'text/html':f.endsWith('.js')?'text/javascript':f.endsWith('.png')?'image/png':f.endsWith('.webp')?'image/webp':f.endsWith('.webmanifest')?'application/manifest+json':f.endsWith('.md')||f.endsWith('.txt')?'text/plain':'application/json';
 const files={},source=path.join(root,'dist');
@@ -17,5 +18,5 @@ if(!files['index.html']||!Object.keys(files).some(f=>f.startsWith('world.'))||Ob
 fs.writeFileSync(path.join(out,'native-files.json'),JSON.stringify({schema:1,gameVersion:'0.1.35',build,platform,origin:'https://bbtk-web.pages.dev',files},null,2));
 console.log('NATIVE_PACKAGE_PREPARED='+JSON.stringify({platform,build,files:Object.keys(files).length,bytes:Object.values(files).reduce((s,f)=>s+f.bytes,0)}));
 
-const nativeConfig=path.join(root,platform==='android'?'native/android/app/src/main/assets/native-config.json':'native/desktop/native-config.json');fs.writeFileSync(nativeConfig,JSON.stringify({...require('../native/channel.json'),build,commit},null,2));
+const nativeConfig=path.join(root,platform==='android'?'native/android/app/src/main/assets/native-config.json':'native/desktop/native-config.json');fs.writeFileSync(nativeConfig,JSON.stringify({...cfg,build,commit},null,2));
 if(platform==='windows')fs.copyFileSync(path.join(root,'native/shared/update-protocol.cjs'),path.join(root,'native/desktop/update-protocol.cjs'));
