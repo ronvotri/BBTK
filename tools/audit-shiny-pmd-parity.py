@@ -196,8 +196,31 @@ def inspect(source, output):
             a, b = defs(folder), defs(shiny)
             for action, meta in normal_meta.items():
                 try:
-                    n, s = get_sheet(folder, a, action), get_sheet(shiny, b, action)
-                    frame, audit = convert_action(meta, n, s)
+                    if action in a and action in b:
+                        n, s = get_sheet(folder, a, action), get_sheet(shiny, b, action)
+                        frame, audit = convert_action(meta, n, s)
+                    elif dex in (35, 36) and action == "Shoot" and action not in a and action not in b:
+                        # Packed normal contains a Shoot alias not present in either XML.
+                        # Identify its real source action by exact visible normal pixels,
+                        # direction/frame count and timing. Never guess from names.
+                        matches = {}
+                        for candidate in sorted(set(a) & set(b)):
+                            try:
+                                n, s = get_sheet(folder, a, candidate), get_sheet(shiny, b, candidate)
+                                if n["d"] != meta["d"] or s["d"] != meta["d"]:
+                                    continue
+                                f, evidence = convert_action(meta, n, s)
+                                if evidence["normalSourcePixelMatches"] != evidence["nonblank"]:
+                                    continue
+                                matches[(n["name"], s["name"], f["sha256"])] = (f, evidence)
+                            except (AssertionError, OSError, ValueError):
+                                continue
+                        assert len(matches) == 1, "Shoot alias must match exactly one source action: " + str(list(matches))
+                        frame, audit = next(iter(matches.values()))
+                        audit["packedAliasVerified"] = True
+                        print("SHINY_PMD_ALIAS", dex, action, frame["sourceAction"], frame["sha256"], flush=True)
+                    else:
+                        raise ValueError("missing source action " + action)
                     form["animations"][action], row["actions"][action] = frame, audit
                 except Exception as e:
                     row["errors"].append(action + ": " + str(e))
