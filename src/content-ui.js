@@ -67,7 +67,15 @@ function nativeImage(kind,id){
 }
 function drawNativeArt(id,x,y){const meta=D.content?.images[id],im=nativeImage('images',id);if(!meta||!im?.complete||!im.naturalWidth)return;drawPixelArt(im,Math.round((x+32-meta.w-meta.dx)*zoom),Math.round((y+32-meta.h-meta.dy)*zoom),Math.round((x+32-meta.dx)*zoom)-Math.round((x+32-meta.w-meta.dx)*zoom),Math.round((y+32-meta.dy)*zoom)-Math.round((y+32-meta.h-meta.dy)*zoom));return true;}
 function drawNativeCreature(look,x,y,position,moving){const m=D.content?.outfits[look],im=nativeImage('outfits',look);if(!m||!im?.complete||!im.naturalWidth)return false;const frame=moving&&m.n>1?1+Math.floor(world.clock/125)%(m.n-1):0;ctx.drawImage(im,frame*m.w,(position.dir??2)*m.h,m.w,m.h,x+32-m.w,y+32-m.h,m.w,m.h);return true;}
-const basePortrait=portrait;portrait=function(species){if(species.shinyPmdKey)return shinyPmdArt(species)?.portrait||'';if(species.shinyFallbackKey)return shinyFallbackArt(species)?.portrait||'';if(!species.sourceLook)return basePortrait(species);const meta=D.content.outfits[species.sourceLook],im=nativeImage('outfits',species.sourceLook);if(!meta||!im?.complete||!im.naturalWidth)return basePortrait({...species,sourceLook:null});const key='native-portrait:'+species.key;if(portraitCache[key])return portraitCache[key];const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.imageSmoothingEnabled=false;const size=Math.min(58/meta.w,58/meta.h);g.drawImage(im,0,2*meta.h,meta.w,meta.h,32-meta.w*size/2,64-meta.h*size,meta.w*size,meta.h*size);return portraitCache[key]=c.toDataURL();};
+const basePortrait=portrait;function legacyPokemonImage(species){if(species.shinyPmdKey)return shinyPmdArt(species)?.portrait||'';if(species.shinyFallbackKey)return shinyFallbackArt(species)?.portrait||'';if(!species.sourceLook)return basePortrait(species);const meta=D.content.outfits[species.sourceLook],im=nativeImage('outfits',species.sourceLook);if(!meta||!im?.complete||!im.naturalWidth)return basePortrait({...species,sourceLook:null});const key='native-portrait:'+species.key;if(portraitCache[key])return portraitCache[key];const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.imageSmoothingEnabled=false;const size=Math.min(58/meta.w,58/meta.h);g.drawImage(im,0,2*meta.h,meta.w,meta.h,32-meta.w*size/2,64-meta.h*size,meta.w*size,meta.h*size);return portraitCache[key]=c.toDataURL();}
+// One exact variant lookup for UI faces and storage bodies; no dex-ID-only cache.
+function ordinaryPmdUiArt(species){
+ if(!species)return null;
+ const form=species.shinyPmdKey?shinyPmdArt(species):(!species.shiny?D.content?.shinyPmd?.byBase?.[species.key]:null);
+ return form?.id===species.id?form:null;
+}
+portrait=function(species){const art=ordinaryPmdUiArt(species);if(art)return (species.shinyPmdKey?art.portrait:art.normalPortrait)||'';return legacyPokemonImage(species);};
+function pokemonBodySprite(species){const art=ordinaryPmdUiArt(species);if(art)return (species.shinyPmdKey?art.shinyBody:art.normalBody)?.src||'';return legacyPokemonImage(species);}
 function drawMagicTimeline(e){
  const m=D.content?.effects?.[e.id];if(!m||e.z!==world.player.z||e.born>world.clock||e.until<=world.clock)return;
  const [x,y]=screen(e.x,e.y,e.z);if(!renderEffectVisible('magic',e.id,x,y,e.z,m.w,m.h))return;

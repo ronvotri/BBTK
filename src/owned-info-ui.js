@@ -1,5 +1,5 @@
-/* Walking preview uses real frames and a UI clock while gameplay stays paused. */
-const ownedWalkFrames=new Map();let infoWalkRaf=0,infoWalkState=null;
+/* Real walking-frame helper retained for source animation parity QA. Owner UI now displays the face portrait. */
+const ownedWalkFrames=new Map();
 function ownedWalkingPortrait(species,age){
  if(species.shinyFallbackKey)return shinyFallbackWalkPortrait(species,age);
  let im,meta,frame,sx,sy,scale,dx,dy,key;
@@ -12,19 +12,10 @@ function ownedWalkingPortrait(species,age){
  if(ownedWalkFrames.has(key))return {url:ownedWalkFrames.get(key),frame,key};
  const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,sx,sy,meta.w,meta.h,dx,dy,meta.w*scale,meta.h*scale);const url=c.toDataURL();ownedWalkFrames.set(key,url);while(ownedWalkFrames.size>48)ownedWalkFrames.delete(ownedWalkFrames.keys().next().value);return {url,frame,key};
 }
-function stopInfoWalkPreview(){if(infoWalkRaf)cancelAnimationFrame(infoWalkRaf);infoWalkRaf=0;infoWalkState=null;ownedWalkFrames.clear();}
-function paintInfoWalkPreview(now){
- const member=world.team[inspectedMember];if(!member||member.hp<=0)return;
- if(!infoWalkState||infoWalkState.world!==world||infoWalkState.index!==inspectedMember||infoWalkState.key!==member.key)infoWalkState={world,index:inspectedMember,key:member.key,born:now};
- const visual=ownedWalkingPortrait(world.catalog[member.key],now-infoWalkState.born);if(visual){if($('infoPortrait').src!==visual.url)$('infoPortrait').src=visual.url;if($('infoPortrait').dataset.walkFrame!==String(visual.frame))$('infoPortrait').dataset.walkFrame=String(visual.frame);}
-}
-function tickInfoWalkPreview(now){infoWalkRaf=0;if(!$('pokemonInfo').open||document.hidden){stopInfoWalkPreview();return;}paintInfoWalkPreview(now);infoWalkRaf=requestAnimationFrame(tickInfoWalkPreview);}
-function ensureInfoWalkPreview(){if(world.team[inspectedMember]?.hp<=0){stopInfoWalkPreview();return;}paintInfoWalkPreview(performance.now());if(!infoWalkRaf)infoWalkRaf=requestAnimationFrame(tickInfoWalkPreview);}
-function ownedSkillIcon(move,species){return move.icon?image(move.icon):species.shinyPmdKey?portrait(species):species.portrait?image(species.portrait):portrait(species);}
+function ownedSkillIcon(move,species){return move.icon?image(move.icon):portrait(species);}
 function renderOwnedSkillRows(member,species,profile){
  const container=$('infoMoves');container.replaceChildren();container.dataset.combatSpecies=species.key;const copied=member.key!==species.key&&!!world.dittoCopyInfo?.();
  for(const [title,moves,active]of [['Chiêu kích hoạt',profile.active,true],['Bị động',profile.passive,false]]){const heading=document.createElement('h3');heading.textContent=title;container.append(heading);for(const move of moves){const row=document.createElement('p');row.className='infoMoveRow';row.dataset.moveName=move.move;row.dataset.moveKind=active?'active':'passive';row.classList.toggle('locked',member.level<move.lvl);const icon=document.createElement('img');icon.className='infoMoveIcon';icon.src=ownedSkillIcon(move,species);icon.alt='';icon.draggable=false;icon.dataset.sourceIcon=move.icon||'species';const text=document.createElement('span');text.className='infoMoveText';const name=document.createElement('strong');name.textContent=copied?move.move:member.moveNames?.[move.index+1]||move.move;const detail=document.createElement('small');detail.textContent='Cấp '+move.lvl+(active?' · '+(world.shinyPower?.(member)?Number((world.sourceCooldownMs(move.cd,member)/1000).toFixed(2)):move.cd)+'s':'')+(member.level<move.lvl?' · Chưa mở':!active?(world.ownedSourcePassiveRule?.(species,move)?' · Tự kích hoạt theo source':move.effect?' · Cơ chế cũ, chờ phục dựng':' · Chờ phục dựng kích hoạt'):'');text.append(name,detail);row.append(icon,text);container.append(row);}}
 }
-const infoBeforeWalking=renderPokemonInfo;renderPokemonInfo=function(){infoBeforeWalking();const member=world.team[inspectedMember],species=world.catalog[member.key],combat=inspectedCombat(member);renderOwnedSkillRows(member,combat.species,combat.profile);if(BBTKOwnership.unique(member)!==null)$('infoSummary').textContent+=' · Không thể bán';$('infoPortrait').alt=species.name;delete $('infoPortrait').dataset.walkFrame;ensureInfoWalkPreview();};
-$('pokemonInfo').addEventListener('close',()=>{if(!$('pokemonInfo').open)stopInfoWalkPreview();});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stopInfoWalkPreview();else if($('pokemonInfo').open)ensureInfoWalkPreview();});
+const infoBeforeWalking=renderPokemonInfo;renderPokemonInfo=function(){infoBeforeWalking();const member=world.team[inspectedMember],species=world.catalog[member.key],combat=inspectedCombat(member);renderOwnedSkillRows(member,combat.species,combat.profile);if(BBTKOwnership.unique(member)!==null)$('infoSummary').textContent+=' · Không thể bán';$('infoPortrait').alt=species.name;};
+$('pokemonInfo').addEventListener('close',()=>{if(!$('pokemonInfo').open)ownedWalkFrames.clear();});

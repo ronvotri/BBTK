@@ -185,7 +185,8 @@ def inspect(source, output):
         dex, key = base["id"], base["key"]
         folder = source / "sprite" / ("%04d" % dex)
         shiny = folder / "0000/0001"
-        portrait_folder = source / "portrait" / ("%04d" % dex) / "0000/0001"
+        normal_portrait_folder = source / "portrait" / ("%04d" % dex)
+        portrait_folder = normal_portrait_folder / "0000/0001"
         row = {"id": dex, "key": key, "normal": folder.relative_to(source).as_posix(),
                "shiny": shiny.relative_to(source).as_posix(), "actions": {}, "errors": []}
         form = {"id": dex, "key": key, "sourcePath": row["shiny"], "animations": {}}
@@ -226,6 +227,7 @@ def inspect(source, output):
                     row["errors"].append(action + ": " + str(e))
             for sub, file in (("normal-sprite", folder/"credits.txt"),
                               ("shiny-sprite", shiny/"credits.txt"),
+                              ("normal-portrait", normal_portrait_folder/"credits.txt"),
                               ("shiny-portrait", portrait_folder/"credits.txt")):
                 credit = file.read_text(encoding="utf-8")
                 assert credit.strip(), "empty credit file"
@@ -233,6 +235,24 @@ def inspect(source, output):
             raw = (portrait_folder / "Normal.png").read_bytes()
             assert png(raw).size == (40,40) and alpha_box(png(raw))
             form["portrait"], form["portraitSha256"] = dataurl(raw), sha(raw)
+            raw = (normal_portrait_folder / "Normal.png").read_bytes()
+            assert png(raw).size == (40,40) and alpha_box(png(raw)), "missing Normal face portrait"
+            form["normalPortrait"], form["normalPortraitSha256"] = dataurl(raw), sha(raw)
+            # Storage uses the actual complete opaque body from the shipped
+            # first south-facing Idle cell, never the face portrait or a guessed recolor.
+            idle = normal_meta["Idle"]
+            for kind, url in (("normalBody", idle["src"]), ("shinyBody", form["animations"]["Idle"]["src"])):
+                raw_sheet = decoded(url)
+                frame = cell(png(raw_sheet), idle["w"], idle["h"], 0, 0)
+                bounds = alpha_box(frame)
+                assert bounds, "empty body cell " + kind
+                body = frame.crop(bounds)
+                b = imagebytes(body)
+                form[kind] = {"src":dataurl(b), "sha256":sha(b), "w":body.width, "h":body.height,
+                              "bounds":list(bounds), "sheetSha256":sha(raw_sheet)}
+            assert form["normalBody"]["bounds"] == form["shinyBody"]["bounds"], "body silhouette differs"
+            row["portraits"] = {"normal":form["normalPortraitSha256"], "shiny":form["portraitSha256"],
+                                "normalBody":form["normalBody"]["sha256"], "shinyBody":form["shinyBody"]["sha256"]}
             assert set(form["animations"]) == set(normal_meta), "incomplete action coverage"
             assert sum(a["changedFrames"] for a in row["actions"].values()) > 0, "no actual Shiny color difference"
             forms[key] = form
@@ -287,6 +307,8 @@ def main():
         print("/LICENSE.md\n/README.md\n/credit_names.txt")
         for i in range(1,152):
             print("/sprite/%04d/" % i)
+            print("/portrait/%04d/Normal.png" % i)
+            print("/portrait/%04d/credits.txt" % i)
             print("/portrait/%04d/0000/0001/" % i)
         return
     if not args.source:
