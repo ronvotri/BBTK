@@ -4,6 +4,8 @@ on:
     branches: ['fix/android-fullscreen-build18-20261209']
     paths:
       - 'native/android/**'
+      - 'src/services-ui.js'
+      - 'tests/touch-layout-browser.cjs'
       - '.github/workflows/android-fullscreen-qa.yml'
   workflow_dispatch:
 permissions:
@@ -14,6 +16,28 @@ concurrency:
 env:
   BBTK_NATIVE_BUILD: '18'
 jobs:
+  browser-layout:
+    if: github.repository == 'ronvotri/BBTK' && github.ref == 'refs/heads/fix/android-fullscreen-build18-20261209'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: ./.github/actions/prepare-shiny-assets
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/touch-layout-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BBTK-android-touch-browser-QA
+          path: test-results/touch-*
+          if-no-files-found: ignore
   android13:
     if: github.repository == 'ronvotri/BBTK' && github.ref == 'refs/heads/fix/android-fullscreen-build18-20261209'
     runs-on: ubuntu-latest

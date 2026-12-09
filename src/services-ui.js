@@ -75,7 +75,9 @@ let lootSignature='';const hudBeforeServices=renderCompactHUD;renderCompactHUD=f
 };
 let viewportFrame=0;function updateServiceViewport(){
  const v=window.visualViewport,w=v?.width||innerWidth,h=v?.height||innerHeight,s=document.documentElement.style;s.setProperty('--ui-width',w+'px');s.setProperty('--ui-height',h+'px');s.setProperty('--ui-left',(v?.offsetLeft||0)+'px');s.setProperty('--ui-top',(v?.offsetTop||0)+'px');
- document.body.classList.toggle('touch-layout',matchMedia('(pointer:coarse)').matches);document.body.classList.toggle('landscape-layout',w>h);document.body.classList.toggle('square-ui',w<=900&&h>=260&&w/h>=.8&&w/h<=1.25);document.body.classList.toggle('narrow-ui',w<600);document.body.classList.toggle('tiny-ui',w<370);document.body.classList.toggle('short-ui',h<330);
+ // Android WebView may report a fine/unknown primary pointer (emulator or attached input).
+ // The packaged Android platform is authoritative for its touch HUD; Web/PC retain their existing media rule.
+ document.body.classList.toggle('touch-layout',window.BBTK_NATIVE_CONTAINER==='android'||matchMedia('(pointer:coarse)').matches);document.body.classList.toggle('landscape-layout',w>h);document.body.classList.toggle('square-ui',w<=900&&h>=260&&w/h>=.8&&w/h<=1.25);document.body.classList.toggle('narrow-ui',w<600);document.body.classList.toggle('tiny-ui',w<370);document.body.classList.toggle('short-ui',h<330);
  const touch=document.body.classList.contains('touch-layout'),square=document.body.classList.contains('square-ui'),portrait=touch&&!square&&h>w,landscape=touch&&!square&&w>h;
  if(document.body.classList.contains('touch-portrait-v2')!==portrait||document.body.classList.contains('touch-landscape-v2')!==landscape)resetTouch();
  document.body.classList.toggle('touch-portrait-v2',portrait);document.body.classList.toggle('touch-landscape-v2',landscape);resize();viewportFrame=0;

@@ -21,5 +21,28 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
  await p.touchscreen.tap(220,215);assert.equal(await p.evaluate(()=>__mapTapCalls),1,'Short tap still selects/moves on map');
  const r=await rects();await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{id:82,x:r.joy.x+r.joy.w/2+28,y:r.joy.y+r.joy.h/2}]});await p.waitForFunction(()=>touchState.dx===1&&getComputedStyle($('movePad')).opacity==='1');await p.screenshot({path:'test-results/touch-v2-landscape-active.png'});await session.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});await p.waitForFunction(()=>touchState.pointerId===null&&getComputedStyle($('movePad')).opacity==='0');await p.screenshot({path:'test-results/touch-v2-landscape-idle.png'});
  await p.evaluate(()=>window.dispatchEvent(new CustomEvent('bbtk-native-safe-area',{detail:{top:0,left:0,right:0,bottom:0}})));await p.setViewportSize({width:640,height:640});const square=await rects();assert(square.square&&!square.portrait&&!square.landscape);assert(Math.abs(square.skills[0].w-52.8)<.3);assert.equal(square.opacity,'1');
+ // Reproduce the native emulator's missing coarse pointer, not just a mobile Chrome context.
+ const mousePage=await b.newPage({viewport:{width:412,height:732},hasTouch:false,isMobile:false});
+ const mouseErrors=[];mousePage.on('pageerror',e=>mouseErrors.push(e.message));
+ const gameUrl=pathToFileURL(path.resolve('dist/index.html')).href;
+ try{
+  await mousePage.goto(gameUrl);await mousePage.waitForFunction(()=>document.body.dataset.ready==='true');
+  assert.equal(await mousePage.evaluate(()=>matchMedia('(pointer:coarse)').matches),false);
+  assert.equal(await mousePage.evaluate(()=>document.body.classList.contains('touch-layout')),false,'Ordinary desktop must not become touch UI');
+  await mousePage.addInitScript(()=>{window.BBTK_NATIVE_CONTAINER='android';window.BBTKNativeHost={safeAreaInsets:()=>JSON.stringify({top:0,left:0,right:0,bottom:0}),updateStatus:()=>JSON.stringify({build:18,latestBuild:18,phase:'current',enabled:true,auto:true,ready:false}),update(){},isFullscreen:()=>true};});
+  await mousePage.reload();await mousePage.waitForFunction(()=>document.body.dataset.ready==='true');
+  const nativeReport=[];
+  for(const [w,h,mode] of [[412,732,'portrait'],[732,412,'landscape'],[1180,540,'landscape'],[640,640,'square'],[412,732,'portrait']]){
+   await mousePage.setViewportSize({width:w,height:h});
+   await mousePage.waitForFunction(({w,h,mode})=>{
+    const v=visualViewport,r=$('stage').getBoundingClientRect(),c=document.body.classList;
+    return Math.abs(v.width-w)<2&&Math.abs(v.height-h)<2&&c.contains('touch-layout')&&c.contains('square-ui')===(mode==='square')&&c.contains('touch-portrait-v2')===(mode==='portrait')&&c.contains('touch-landscape-v2')===(mode==='landscape')&&Math.abs(r.top-v.offsetTop)<2&&Math.abs(r.left-v.offsetLeft)<2&&Math.abs(r.width-v.width)<2&&Math.abs(r.height-v.height)<2&&getComputedStyle($('movePad')).opacity===(mode==='landscape'?'0':'1');
+   },{w,h,mode});
+   assert.equal(await mousePage.evaluate(()=>matchMedia('(pointer:coarse)').matches),false,'Regression must exercise non-coarse Android');
+   nativeReport.push({w,h,mode});
+  }
+  report.push({nativeNonCoarse:nativeReport,desktopUnchanged:true});
+  assert.deepEqual(mouseErrors,[]);
+ }finally{await mousePage.close();}
  assert.deepEqual(errors,[]);fs.writeFileSync('test-results/touch-layout-browser.json',JSON.stringify({report,floatingDrag:true,ordinaryTap:true,cutoutSimulation:true,squarePreserved:true,physicalPhone:false},null,2));console.log('PASS portrait vertical menu and combat rows, native cutout simulation, bigger landscape buttons, floating joystick drag and tap isolation, square profile unchanged');
  }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1});
