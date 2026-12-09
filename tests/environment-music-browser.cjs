@@ -11,8 +11,17 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
  await p.locator('#audioStopMusic').click();await p.waitForFunction(()=>BBTKAudioPilot.stats().musicPreview===null);
  await p.locator('#audioVolume-music').selectOption('0');await p.waitForFunction(()=>BBTKAudioPilot.stats().music===null);a.equal(await p.evaluate(()=>BBTKAudioPilot.preferences().ambience),.9);
  await p.locator('#audioVolume-music').selectOption('50');await p.waitForFunction(()=>!!BBTKAudioPilot.stats().music);
+ // Test the actual soundtrack selector used by the packaged browser game.
+ // Explicit session fixtures exercise reserved player-battle routing only:
+ // this single-player build does not implement actual player combat yet.
+ const routing=await p.evaluate(()=>{
+  const w={player:{x:10,y:10,z:7},clock:1000,story:{},data:{sourcePlaces:{towns:[],regions:[]}},terrainAt:()=>[],safe:()=>false,travelState:()=>null};
+  const day={phase:'day'},pick=()=>BBTKMusicScenes.resolve(w,day,{battle:true});
+  const result=[pick()];w.target={alive:true,attackAt:1};w.wild=[w.target];result.push(pick());w.playerBattle={active:true,mode:'field-duel'};result.push(pick());w.playerBattle={active:true,mode:'pvp'};result.push(pick());delete w.playerBattle;result.push(pick());return result;
+ });
+ a.deepEqual(routing,['music-field','music-field','music-battle','music-arena','music-field']);
  await p.locator('#audioToggle').click();await p.waitForFunction(()=>BBTKAudioPilot.stats().loops===0);
  a.deepEqual(errors,[]);a.deepEqual(remote,[]);a.equal(await p.evaluate(()=>world.save().version),1);
- fs.writeFileSync('test-results/environment-music-browser.json',JSON.stringify({decoded,allPreview:true,offlineFile:true,physicalListening:false},null,2));
+ fs.writeFileSync('test-results/environment-music-browser.json',JSON.stringify({decoded,allPreview:true,playerBattleRouting:routing,offlineFile:true,physicalListening:false},null,2));
  console.log('PASS seventeen actual offline tracks, WebAudio decode/preview, independent music mute, bounded crossfade and no network '+JSON.stringify(decoded));
  }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1});

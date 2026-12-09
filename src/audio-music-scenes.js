@@ -19,31 +19,25 @@
   for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)if((dx||dy)&&(w.terrainAt?.(p.x+dx,p.y+dy,p.z)||[]).includes('water'))return true;
   return false;
  }
- class BattleActivity{
-  constructor(hold=8000){this.hold=hold;this.world=null;this.until=-Infinity;}
-  reset(){this.world=null;this.until=-Infinity;}
-  observe(name,context){
-   const w=context?.world;if(!w||!Number.isFinite(context.clock))return;
-   if(this.world!==w){this.world=w;this.until=-Infinity;}
-   const p=w.player,a=context.actor;
-   if(!p||!a||p.z!==a.z||Math.max(Math.abs(p.x-a.x),Math.abs(p.y-a.y))>12)return;
-   // Only actual HP loss observed by the existing successful damage hook,
-   // and never menu selections, nearby wild idle actions, buffs or capture.
-   if(name==='hit'&&!w.safe?.(p)&&!w.travelState?.()&&!w.story?.underwater)this.until=context.clock+this.hold;
-  }
-  active(w){return this.world===w&&Number.isFinite(w?.clock)&&w.clock<this.until&&!w.safe?.(w.player)&&!w.travelState?.()&&!w.story?.underwater;}
+ // Future player-versus-player integration contract. The single-player
+ // runtime does not yet supply playerBattle: never infer a duel from hits,
+ // a nearby wild actor, targeting, a lobby, or an unstarted challenge.
+ function playerBattleMode(w){
+  const b=w?.playerBattle;
+  return b?.active===true&&['field-duel','pvp'].includes(b.mode)?b.mode:null;
  }
  function resolve(w,calendar=w?.gameCalendar?.(),context={}){
   const p=w?.player;if(!p||!Number.isInteger(p.z)||!calendar)return null;
   const mode=w.travelState?.()?.mode,terrain=w.terrainAt?.(p.x,p.y,p.z)||[],night=calendar.phase==='night'||calendar.phase==='sunset';
-  if(w._practice||w.gymBattle||w.story?.arena?.active||w.story?.arena?.pendingReturn)return 'music-arena';
+  const battle=playerBattleMode(w);
+  if(battle==='pvp'||w._practice||w.gymBattle||w.story?.arena?.active||w.story?.arena?.pendingReturn)return 'music-arena';
+  if(battle==='field-duel'&&!w.safe?.(p)&&!mode&&!w.story?.underwater)return 'music-battle';
   if(context.service==='shop')return 'music-shop';
   if(context.service==='pc')return 'music-pc';
   if(w.story?.underwater||terrain.includes('underwater'))return 'music-water';
   if(mode==='fly'||terrain.includes('air'))return 'music-sky';
   if(mode==='surf'||terrain.includes('water'))return 'music-beach';
   if(w.story?.safariOrigin)return 'music-safari';
-  if(context.battle&&!w.safe?.(p)&&!mode)return 'music-battle';
   if(w.safe?.(p)){
    if(modernTown(w))return 'music-city';
    return night?'music-quiet':'music-town';
@@ -71,5 +65,5 @@
    return this.current;
   }
  }
- const api=Object.freeze({resolve,Gate,BattleActivity,modernTown,beach});root.BBTKMusicScenes=api;if(typeof module!=='undefined')module.exports=api;
+ const api=Object.freeze({resolve,Gate,playerBattleMode,modernTown,beach});root.BBTKMusicScenes=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

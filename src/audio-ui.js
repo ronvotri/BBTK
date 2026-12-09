@@ -12,7 +12,7 @@
  function storePreferences(){try{localStorage.setItem(prefKey,JSON.stringify({...mixer.settings,revision:BBTKAudio.preferenceRevision}));}catch{}}
  if(restored.migrated)storePreferences();
  const director=new BBTKAudioEvents.Director(mixer,pack.routes,pack.cryByDex),shinyEntrance=new BBTKAudioEvents.ShinyEntrance();
- let preview=null,unlocking=null,ambientJob=null,lastWorld=null,lastEvent='',received=0,ambientWanted=null,musicPreview=null,musicJob=null;const musicGate=new BBTKMusicScenes.Gate(),musicBattle=new BBTKMusicScenes.BattleActivity();
+ let preview=null,unlocking=null,ambientJob=null,lastWorld=null,lastEvent='',received=0,ambientWanted=null,musicPreview=null,musicJob=null;const musicGate=new BBTKMusicScenes.Gate();
  const labels={master:'Âm lượng tổng',music:musicPack?'Nhạc nền':'Nhạc nền (chưa có bản nhạc)',ambience:'Môi trường',combat:'Bước chân và chiến đấu',creature:'Tiếng sinh vật',ui:'Giao diện và Pokéball'};
  const settings=document.querySelector('[data-panel="settings"]');
  if(!settings)return;
@@ -56,7 +56,7 @@
   return unlocking;
  }
  function clearPreview(){preview=null;ambientWanted=null;musicPreview=null;musicGate.reset();}
- function syncAudioWorld(){if(lastWorld===world)return;lastWorld=world;director.reset(world);musicBattle.reset();clearPreview();}
+ function syncAudioWorld(){if(lastWorld===world)return;lastWorld=world;director.reset(world);clearPreview();}
  function chooseAmbience(){
   if(document.hidden||!mixer.settings.enabled||mixer.context?.state!=='running'||ambientJob)return;
   syncAudioWorld();
@@ -75,7 +75,7 @@
   syncAudioWorld();
   if(musicPreview&&(!mobileMenuOpen||currentPanel!=='settings')){musicPreview=null;musicGate.reset();}
   const service=$a('shopDialog')?.open?'shop':($a('pcDialog')?.open||$a('depotDialog')?.open)?'pc':null;
-  const scene=BBTKMusicScenes.resolve(world,world.gameCalendar(),{service,battle:musicBattle.active(world)}),stable=musicGate.choose(world,scene,performance.now());
+  const scene=BBTKMusicScenes.resolve(world,world.gameCalendar(),{service}),stable=musicGate.choose(world,scene,performance.now());
   const wanted=mixer.settings.music>0?(musicPreview||stable):null,id=wanted&&Object.hasOwn(musicPack.assets,wanted)?wanted:null;
   const current=mixer.loops.get('music')?.id||null;
   const info=$a('audioMusicStatus'),label=current?'Đang phát: '+musicPack.titles[current]:'Nhạc nền đang tắt / chuyển cảnh';
@@ -90,7 +90,7 @@
   // A real game action ends a manual environment preview.
   if(preview){preview=null;ambientWanted=null;mixer.setLoop('ambience',null).catch(()=>{});}
   if(name==='capture.throw')warmCapture();
-  musicBattle.observe(name,context);lastEvent=name;received++;return director.event(name,context);
+  lastEvent=name;received++;return director.event(name,context);
  }
  BBTKAudioEvents.install(BBTKCore.World.prototype,{activeWorld:()=>world,emit:receiveAudioEvent,onShinyRoll:(w,a)=>shinyEntrance.forget(w,a)});
  function observeShiny(w,actors){
