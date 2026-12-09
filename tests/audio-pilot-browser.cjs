@@ -4,7 +4,7 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
  const p=await b.newPage({viewport:{width:844,height:390},hasTouch:true,isMobile:true}),errors=[];p.on('pageerror',e=>errors.push(e.message));
  await p.addInitScript(()=>{const key='bbtk-audio-settings-v1';if(localStorage.getItem(key)===null)localStorage.setItem(key,JSON.stringify({enabled:true,master:1,ambience:.7,combat:.8,creature:.8,ui:.4,music:.5}));});
  await p.goto(pathToFileURL(path.resolve('dist/index.html')).href);await p.waitForFunction(()=>document.body.dataset.ready==='true');
- const optional=process.env.BBTK_ENABLE_POKEMON_CRIES==='1';assert.equal(await p.evaluate(()=>BBTKAudioPilot.stats().assetCount),optional?278:27);assert.equal(await p.evaluate(()=>BBTKAudioPilot.stats().cryCount),optional?251:0);
+ const optional=process.env.BBTK_ENABLE_POKEMON_CRIES==='1';assert.equal(await p.evaluate(()=>BBTKAudioPilot.stats().designCount),33);assert.equal(await p.evaluate(()=>BBTKAudioPilot.stats().assetCount),optional?300:49);assert.equal(await p.evaluate(()=>BBTKAudioPilot.stats().cryCount),optional?251:0);
  assert.equal(await p.evaluate(()=>BBTKAudioPilot.stats().context),'not-started');
  assert.equal(await p.evaluate(()=>BBTKAudioPilot.preferences().ambience),.9);
  assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('bbtk-audio-settings-v1')).revision),2);

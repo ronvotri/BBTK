@@ -7,7 +7,7 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
  a.equal(decode.decoded,251);await p.evaluate(()=>{openMenu('settings');$('settingsAudio').open=true;});await p.locator('#audioUnlock').click();await p.waitForFunction(()=>BBTKAudioPilot.stats().context==='running');await p.evaluate(()=>{closeMobileMenu();paused=true;});
  for(const [key,id]of [['pikachu',25],['oddish',43],['shiny oddish',43],['charizard',6],['mewtwo',150],['tyrogue',236]]){
   const result=await p.evaluate(({key,id})=>{world.clock+=3000;const s=world.catalog[key];if(!s||s.id!==id)throw Error('No species '+key);return world.playBallVisual({key,hp:100},world.player,'release');},{key,id});a.equal(result,true);
-  await p.waitForFunction(id=>BBTKAudioPilot.stats().lastPlayed?.id==='cry-'+id,id);const last=await p.evaluate(()=>BBTKAudioPilot.stats().lastPlayed);a.equal(last.gain,.75);a.equal(last.rate,1);
+  await p.waitForFunction(id=>BBTKAudioPilot.stats().recentPlayed.some(x=>x.id==='cry-'+id),id);const last=await p.evaluate(id=>BBTKAudioPilot.stats().recentPlayed.filter(x=>x.id==='cry-'+id).at(-1),id);a.equal(last.gain,.75);a.equal(last.rate,1);
  }
  a.deepEqual(errors,[]);a.deepEqual(remote,[]);console.log('PASS local evaluation: all 251 source cries decode, real release routes Normal/Shiny by dex, no remote requests, original pitch '+JSON.stringify(decode));
  }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

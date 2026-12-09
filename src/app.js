@@ -241,6 +241,7 @@ function renderUI(){
   renderJourney();
   renderTouchControls();
   renderCompactHUD();
+  if(renderedWildWorld===world)globalThis.BBTKAudioPilot?.observeShiny(world,renderedWildActors);
 }
 function save(download=false){
   if(characterReloadPending)return;
