@@ -2,9 +2,17 @@
 const coliseumDialog=document.createElement('dialog');coliseumDialog.id='coliseumDialog';coliseumDialog.setAttribute('aria-labelledby','coliseumHeading');coliseumDialog.innerHTML='<header><h2 id="coliseumHeading">Đấu trường thời gian</h2><button id="coliseumClose" aria-label="Đóng">×</button></header><p id="coliseumSummary"></p><div id="coliseumDetails"></div><div id="coliseumActions"></div>';document.body.append(coliseumDialog);
 const coliseumClock=ms=>{const seconds=Math.ceil(Math.max(0,ms)/1000);return String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');};
 function closeColiseum(){coliseumDialog.close();syncOverlayPause();}
-function openColiseum(){if($('trainerDialog').open)$('trainerDialog').close();closeMobileMenu();const a=world.coliseumInfo();$('coliseumSummary').textContent=a.active?'Đợt '+a.round+'/'+a.rounds+' · Còn '+coliseumClock(a.remainingMs)+' · '+a.remainingEnemies+' Pokémon.':'Thử thách 15 đợt trong 25 phút. Cần Pokémon cấp 30 khỏe mạnh, đang đồng hành.';
+function openColiseum(){if($('trainerDialog').open)$('trainerDialog').close();closeMobileMenu();const a=world.coliseumInfo();$('coliseumHeading').textContent='Đấu trường thời gian';$('coliseumSummary').hidden=false;$('coliseumSummary').textContent=a.active?'Đợt '+a.round+'/'+a.rounds+' · Còn '+coliseumClock(a.remainingMs)+' · '+a.remainingEnemies+' Pokémon.':'Thử thách 15 đợt trong 25 phút. Cần Pokémon cấp 30 khỏe mạnh, đang đồng hành.';
  const details=$('coliseumDetails');details.replaceChildren();for(const text of ['Thành tích: cấp '+a.skill+' · '+a.points.toLocaleString('vi-VN')+' điểm.','Thời gian chỉ chạy khi bạn đang chơi. Lưu game để tiếp tục lượt đang dở.','Không bắt Pokémon trong đấu trường. Điểm được tính theo cấp từng Pokémon bị hạ.']){const p=document.createElement('p');p.textContent=text;details.append(p);}
- const actions=$('coliseumActions');actions.replaceChildren();const b=document.createElement('button');b.id='coliseumJoin';b.textContent=a.pendingReturn?'Thử trở về lại':a.active?'Rời trận, giữ điểm':'Tham gia đấu trường';b.disabled=world._coliseumEntryPending||world._coliseumReturning;b.onclick=async()=>{b.disabled=true;const ok=a.pendingReturn?await world.returnFromColiseum():a.active?await world.leaveColiseum():await world.enterColiseum();save();if(ok)closeColiseum();else openColiseum();renderUI();};actions.append(b);renderShinyQualityService(details);if(!coliseumDialog.open)coliseumDialog.showModal();syncOverlayPause();}
+ const actions=$('coliseumActions');actions.replaceChildren();const b=document.createElement('button');b.id='coliseumJoin';b.textContent=a.pendingReturn?'Thử trở về lại':a.active?'Rời trận, giữ điểm':'Tham gia đấu trường';b.disabled=world._coliseumEntryPending||world._coliseumReturning;b.onclick=async()=>{b.disabled=true;const ok=a.pendingReturn?await world.returnFromColiseum():a.active?await world.leaveColiseum():await world.enterColiseum();save();if(ok)closeColiseum();else openColiseum();renderUI();};actions.append(b);
+ if(!a.active&&!a.pendingReturn&&globalThis.BBTKShinyUpgrade&&world.data.itemCatalog?.[BBTKShinyUpgrade.ID]?.bbtkShinyCrystal){const q=document.createElement('button');q.id='shinyQualityOpen';q.type='button';q.textContent='Nâng phẩm chất Shiny';q.onclick=openShinyQuality;actions.append(q);}
+ details.scrollTop=0;if(!coliseumDialog.open)coliseumDialog.showModal();syncOverlayPause();}
+function openShinyQuality(){
+ if(!coliseumDialog.open||!globalThis.BBTKShinyUpgrade||!world.data.itemCatalog?.[BBTKShinyUpgrade.ID]?.bbtkShinyCrystal||world.coliseumInfo().active||world.coliseumInfo().pendingReturn)return false;
+ $('coliseumHeading').textContent='Nâng phẩm chất Shiny';$('coliseumSummary').hidden=true;const details=$('coliseumDetails'),actions=$('coliseumActions');details.replaceChildren();actions.replaceChildren();
+ const back=document.createElement('button');back.id='shinyQualityBack';back.type='button';back.textContent='Quay lại đấu trường';back.onclick=()=>{openColiseum();$('shinyQualityOpen')?.focus({preventScroll:true});};actions.append(back);
+ renderShinyQualityService(details);details.scrollTop=0;syncOverlayPause();const exchange=$('shinyCrystalExchange');(exchange&&!exchange.disabled?exchange:back).focus({preventScroll:true});return true;
+}
 $('coliseumClose').onclick=closeColiseum;coliseumDialog.addEventListener('cancel',e=>{e.preventDefault();closeColiseum();});
 const coliseumTrainer=openTrainer;openTrainer=function(){coliseumTrainer();const b=document.createElement('button');b.id='coliseumButton';b.textContent='Đấu trường thời gian';b.onclick=openColiseum;$('trainerSummary').append(b);};
 const coliseumHUD=document.createElement('button');coliseumHUD.id='coliseumHUD';coliseumHUD.hidden=true;coliseumHUD.onclick=openColiseum;document.body.append(coliseumHUD);
@@ -15,11 +23,10 @@ const coliseumUI=renderUI;renderUI=function(){coliseumUI();const a=world.coliseu
 function renderShinyQualityService(host){
  if(!globalThis.BBTKShinyUpgrade||!world.data.itemCatalog[BBTKShinyUpgrade.ID]?.bbtkShinyCrystal)return;
  const U=BBTKShinyUpgrade,owner=world,section=document.createElement('section');section.className='questOffer';section.id='shinyQualityService';
- const h=document.createElement('h3');h.textContent='Nâng phẩm chất Shiny';
  const note=document.createElement('p');note.textContent='Đổi 1 kim cương lấy 1 Tinh Thạch Shiny. Mỗi lần thử tăng 1 điểm %, thất bại không tụt phẩm chất. Tối đa 30%. Chỉ chọn Pokémon đang trong đội.';
  const balance=document.createElement('p'),receipt=document.createElement('p');receipt.setAttribute('role','status');
  const exchange=document.createElement('button');exchange.id='shinyCrystalExchange';exchange.type='button';exchange.textContent='Đổi 1 kim cương';
- const rows=document.createElement('div');rows.className='dialogueChoices';section.append(h,note,balance,exchange,rows,receipt);host.append(section);
+ const rows=document.createElement('div');rows.className='dialogueChoices';section.append(note,balance,exchange,rows,receipt);host.append(section);
  const confirm=document.createElement('button');confirm.id='shinyUpgradeConfirm';confirm.type='button';confirm.hidden=true;
  const cancel=document.createElement('button');cancel.id='shinyUpgradeCancel';cancel.type='button';cancel.textContent='Hủy';cancel.hidden=true;section.append(confirm,cancel);
  let selected=null;
@@ -37,8 +44,8 @@ function renderShinyQualityService(host){
   if(reason)receipt.textContent=reason;
  }
  function reset(){selected=null;confirm.hidden=cancel.hidden=true;confirm.disabled=false;}
- function restoreQualityFocus(member){const offer=owner.shinyQualityOffers().find(o=>o.member===member);const row=offer&&rows.querySelector('[data-shiny-quality-index="'+offer.index+'"]');const next=row&&!row.disabled?row:!exchange.disabled?exchange:document.getElementById('coliseumClose');next?.focus({preventScroll:true});next?.scrollIntoView({block:'nearest'});}
- exchange.onclick=()=>{if(!valid()||exchange.disabled)return;exchange.disabled=true;reset();const ok=owner.exchangeShinyCrystal();receipt.textContent=owner.events.at(-1);if(ok)save();repaint();renderUI();};
+ function restoreQualityFocus(member){const offer=owner.shinyQualityOffers().find(o=>o.member===member);const row=offer&&rows.querySelector('[data-shiny-quality-index="'+offer.index+'"]');const next=row&&!row.disabled?row:!exchange.disabled?exchange:document.getElementById('shinyQualityBack');next?.focus({preventScroll:true});next?.scrollIntoView({block:'nearest'});}
+ exchange.onclick=()=>{if(!valid()||exchange.disabled)return;exchange.disabled=true;reset();const ok=owner.exchangeShinyCrystal();receipt.textContent=owner.events.at(-1);if(ok)save();repaint();renderUI();const next=!exchange.disabled?exchange:rows.querySelector('button:not(:disabled)')||$('shinyQualityBack');next?.focus({preventScroll:true});next?.scrollIntoView({block:'nearest'});};
  cancel.onclick=()=>{if(!valid())return;const member=selected?.member;reset();receipt.textContent='';restoreQualityFocus(member);};
  confirm.onclick=()=>{if(!valid()||confirm.disabled||!selected)return;confirm.disabled=true;const offer=selected;reset();const result=owner.upgradeShinyQuality(offer.member,offer.power);receipt.textContent=result.message;if(result.accepted)save();repaint();renderUI();restoreQualityFocus(offer.member);};
  repaint();
