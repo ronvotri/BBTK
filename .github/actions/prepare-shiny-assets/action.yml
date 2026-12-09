@@ -7,7 +7,7 @@ runs:
       id: cache
       with:
         path: assets/shiny-fallback
-        key: bbtk-shiny-assets-bb07cca818a0f71a7c3592da4f350ada1a8162eb2945cbcdf01526d3fd6e6073
+        key: bbtk-shiny-assets-portable-gzip-v2-bb07cca818a0f71a7c3592da4f350ada1a8162eb2945cbcdf01526d3fd6e6073
     - if: steps.cache.outputs.cache-hit != 'true'
       uses: actions/setup-python@v5
       with:
