@@ -1,0 +1,76 @@
+name: BBTK full Shiny PMD Web candidate QA
+on:
+  push:
+    branches: ['feature/shiny-pmd-parity-20261209']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: bbtk-shiny-pmd-web
+  cancel-in-progress: true
+env:
+  BBTK_NATIVE_BUILD: '19'
+  BBTK_NATIVE_UPDATE_SCHEMA: '2'
+  BBTK_NATIVE_COMMIT: ${{ github.sha }}
+  BBTK_REQUIRE_AUDIO_PILOT: '1'
+  BBTK_REQUIRE_FAST: '1'
+jobs:
+  verify:
+    if: github.repository == 'ronvotri/BBTK' && github.ref == 'refs/heads/feature/shiny-pmd-parity-20261209'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Preserve map and permanent release identities
+        run: git diff --exit-code 6559471e609c0807e95383de3c7b15b98b27d13d HEAD -- assets native tools/map_sync tools/map-studio.py tools/export-world.py src ':(exclude)src/shiny.js' ':(exclude)src/app.js' ':(exclude)src/shiny-ui.js' ':(exclude)src/owned-info-ui.js' ':(exclude)src/pokemon-size-ui.js' ':(exclude)src/content-ui.js' ':(exclude)src/source-parity-ui.js'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: ./.github/actions/prepare-shiny-assets
+      - run: npm ci
+      - run: python3 tools/audit-wild-ai-source.py
+      - run: npm test
+      - name: Verify all ordinary Shiny use new sprites
+        run: node -e "const a=require('node:assert/strict'),r=require('./test-results/shiny-asset-coverage.json');a.equal(r.covered.length,151);a(r.covered.every(x=>x.artSource==='spritecollab-pmd'&&x.look===null));a.deepEqual(r.missing,[])"
+      - name: Assert complete Catch coverage and owner-approved Legend rates
+        run: |
+          node - <<'JS'
+          const a=require('node:assert/strict'),r=require('./test-results/catch-coverage.json');
+          a.equal(r.species,151);a.equal(r.shiny,151);a.equal(r.eligible,146);a.equal(r.blocked,5);
+          for(const key of ['articuno','zapdos','moltres','mewtwo','mew']){const row=r.rows.find(x=>x.key===key);a.ok(row&&!row.blocked&&row.rate===3);a.equal(row.level70Trainer74[6],1);}
+          for(const key of ['omanyte','omastar','kabuto','kabutops','aerodactyl'])a.ok(r.rows.find(x=>x.key===key)?.blocked);
+          JS
+      - run: npm run test:native
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/dex-portrait-browser.cjs && node tests/practice-browser.cjs && node tests/shiny-runtime-browser.cjs
+      - run: node tests/settings-layout-browser.cjs
+      - run: node tests/desktop-hud-browser.cjs
+      - run: node tests/touch-layout-browser.cjs
+      - run: node --test tests/native-single-pc-update.test.cjs
+      - run: node tests/quest-guide-browser.cjs
+      - run: node tools/audit-safari-map.cjs
+      - run: node tests/ditto-transform-browser.cjs && node tests/coliseum-browser.cjs
+      - run: npm run test:browser
+      - run: npm run test:lan
+      - run: node tests/world-calendar-browser.cjs
+      - run: node tests/calendar-ui-browser.cjs
+      - run: node tests/living-world-hours-browser.cjs
+      - run: node tests/living-world-real-site-browser.cjs
+      - run: node tests/map-overview-stability-browser.cjs
+      - run: node tests/audio-pilot-browser.cjs
+      - run: node tests/game-clock.cjs && node tests/calendar-dates.cjs && node tests/living-world.test.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BBTK-build19-shiny-pmd-web-tested
+          path: dist/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BBTK-build19-shiny-pmd-web-evidence
+          path: test-results/

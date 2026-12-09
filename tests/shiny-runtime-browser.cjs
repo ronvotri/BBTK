@@ -5,36 +5,70 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
  page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(/^https?:/i.test(r.url()))remote.push(r.url());});
  await page.goto(pathToFileURL(path.resolve('dist/index.html')).href);await page.waitForFunction(()=>document.body.dataset.ready==='true'&&!document.querySelector('#characterDialog')?.open);
  const inventory=await page.evaluate(async()=>{
-  const rows=D.shinyRules.covered.filter(r=>r.id<=151),counts={};let decoded=0,portraits=0;
-  if(rows.length!==151||!D.shinyRules.kantoComplete)throw Error('Incomplete Kanto Shiny catalog');
+  const rows=D.shinyRules.covered.filter(r=>r.id<=151);let decoded=0,portraits=0,drawPairs=0,animatedActions=0;const distinct=new Set();
+  const assert=(ok,msg)=>{if(!ok)throw Error(msg);};
+  assert(rows.length===151&&D.shinyRules.kantoComplete,'Incomplete Kanto Shiny');
   for(const r of rows){
-   counts[r.artSource]=(counts[r.artSource]||0)+1;
-   const form=world.catalog[r.shiny];if(!form?.shiny||form.dexBase!==r.key)throw Error('Wrong form '+r.key);
-   if(r.artSource==='spritecollab'){
-    const a=shinyFallbackArt(form);if(!a||portrait(form)!==a.portrait||form.sourceLook!==null)throw Error('Wrong Shiny portrait '+r.key);
-    const p=new Image();p.src=a.portrait;await p.decode();if(p.naturalWidth!==40||p.naturalHeight!==40)throw Error('Portrait '+r.key);portraits++;p.removeAttribute('src');
-    for(const m of Object.values(a.animations)){const im=new Image();im.src=m.src;await im.decode();if(im.naturalWidth!==m.w*m.n||im.naturalHeight!==m.h*8)throw Error('Bad Shiny sheet '+r.key);decoded++;im.removeAttribute('src');}
-   }else{const m=D.content.outfits[r.look],im=new Image();im.src=m.src;await im.decode();if(im.naturalWidth!==m.w*m.n||im.naturalHeight!==m.h*4)throw Error('Bad original Shiny sheet '+r.key);decoded++;im.removeAttribute('src');}
+   const form=world.catalog[r.shiny],normal=world.catalog[r.key],art=shinyPmdArt(form);
+   assert(r.artSource==='spritecollab-pmd'&&r.look===null&&form.shiny&&form.sourceLook===null&&form.shinyPmdKey===r.key&&!form.shinyFallbackKey&&art.id===r.id,'Wrong Shiny identity '+r.key);
+   assert(portrait(form)===art.portrait,'Wrong portrait '+r.key);
+   const p=new Image();p.src=art.portrait;await p.decode();assert(p.naturalWidth===40&&p.naturalHeight===40,'Portrait dimensions '+r.key);portraits++;p.removeAttribute('src');
+   const anim=D.pkmsvvSprites[r.id];assert(Object.keys(art.animations).sort().join(',')===Object.keys(anim).sort().join(','),'Missing action '+r.key);
+   for(const [name,m]of Object.entries(anim)){
+    const s=art.animations[name];assert(['w','h','n','r','ax','ay'].every(k=>s[k]===m[k])&&JSON.stringify(s.d)===JSON.stringify(m.d),'Frame layout '+r.key+'/'+name);
+    const normalImage=pmdImage(r.id,name),shinyImage=shinyPmdImage(form,name);
+    assert(normalImage!==shinyImage&&s.src!==m.src,'Normal/Shiny cache collision '+r.key+'/'+name);
+    await Promise.all([normalImage.decode(),shinyImage.decode()]);assert(shinyImage.naturalWidth===m.w*m.n&&shinyImage.naturalHeight===m.h*m.r,'Shiny sheet '+r.key+'/'+name);decoded++;
+    const savedClock=world.clock,clock=10000,total=m.d.reduce((x,y)=>x+y,0),ages=[0,Math.max(0,total-1)/.06],calls=[],old=ctx.drawImage;
+    let expected=null;
+    ctx.drawImage=function(im,...args){if(im===normalImage||im===shinyImage)calls.push({variant:im===normalImage?'normal':'shiny',args,transform:[this.getTransform().a,this.getTransform().b,this.getTransform().c,this.getTransform().d,this.getTransform().e,this.getTransform().f],alpha:this.globalAlpha});return old.call(this,im,...args);};
+    try{
+     for(let d=0;d<m.r;d++)for(const age of ages){
+      const actor={...world.player,dir:2,facing8:d,fainted:false,actionUntil:0,hurtUntil:0,actionBorn:0,hurtBorn:0};
+      world.clock=name==='Idle'||name==='Walk'?age:clock;
+      if(name==='Attack'||name==='Shoot'){actor.actionBorn=clock-age;actor.actionUntil=clock+1000;actor.actionMove={distance:name==='Shoot'?4:1};}
+      if(name==='Hurt'){actor.hurtBorn=clock-age;actor.hurtUntil=clock+1000;}
+      const moving=name==='Walk',before=calls.length;
+      assert(drawPmdCreature(normal,80,80,actor,moving)&&drawPmdCreature(form,80,80,actor,moving),'Draw failure '+r.key+'/'+name);
+      assert(calls.length===before+2,'Wrong texture used '+r.key+'/'+name);const [n,sh]=calls.slice(-2);
+      assert(n.variant==='normal'&&sh.variant==='shiny'&&JSON.stringify(n.args)===JSON.stringify(sh.args)&&JSON.stringify(n.transform)===JSON.stringify(sh.transform)&&n.alpha===sh.alpha,'Different normal/Shiny draw '+r.key+'/'+name);
+      assert(n.args[1]===d*m.h,'Wrong direction '+r.key+'/'+name);
+      distinct.add(r.key+':'+name+':'+d+':'+n.args[0]);drawPairs++;
+     }
+     if(name==='Hurt'){const actor={...world.player,facing8:0,fainted:true,actionUntil:0,hurtUntil:0};const before=calls.length;drawPmdCreature(normal,80,80,actor,false);drawPmdCreature(form,80,80,actor,false);assert(calls.length===before+2&&JSON.stringify(calls.at(-2).args)===JSON.stringify(calls.at(-1).args)&&JSON.stringify(calls.at(-2).transform)===JSON.stringify(calls.at(-1).transform),'Different faint frame '+r.key);}
+    }finally{ctx.drawImage=old;world.clock=savedClock;}
+    if(m.n>1)animatedActions++;
+    // Test each species lazily rather than retaining the whole decoded dex.
+    releasePmdImage(r.id+':'+name,normalImage);
+   }
+   const actor={...world.player,dir:2,facing8:0,sizeScale:1,actionUntil:0,hurtUntil:0,fainted:false};
+   const ns=creatureSizeGeometry(actor,normal,'shiny-size-probe'),ss=creatureSizeGeometry(actor,form,'shiny-size-probe');
+   if(!ns.look)for(const k of ['width','height','scale','originX','originY','factor','referenceLook','referenceHeight'])assert(ns[k]===ss[k],'Different normal geometry '+r.key+'/'+k);
   }
-  return {counts,decoded,portraits};
+  return {species:rows.length,archiveRuntime:0,decoded,portraits,drawPairs,animatedActions,distinctDrawFrames:distinct.size};
  });
- assert.deepEqual(inventory.counts,{'spritecollab':49,'archive-alternate':44,'archive-named':58});assert.equal(inventory.decoded,298);assert.equal(inventory.portraits,49);
+ assert.equal(inventory.species,151);assert.equal(inventory.archiveRuntime,0);assert.equal(inventory.portraits,151);assert(inventory.decoded>=604&&inventory.drawPairs>6000);
  const rendering=await page.evaluate(async()=>{
-  const s=world.catalog['shiny pikachu'],a=shinyFallbackArt(s),loaded={};
-  for(const name of ['Idle','Walk','Attack','Hurt']){const im=shinyFallbackImage(s,name);await im.decode();loaded[name]=im;}
-  const actor={...world.player,dir:2,facing8:0,alive:true,sizeScale:1},calls=[],old=ctx.drawImage;
-  ctx.drawImage=function(im,...args){if(Object.values(loaded).includes(im))calls.push({name:Object.keys(loaded).find(n=>loaded[n]===im),args});return old.call(this,im,...args);};
-  try{
-   for(let d=0;d<8;d++){actor.facing8=d;const pose=shinyFallbackPose(s,actor,true,world.clock);if(!drawShinyFallbackCreature(s,100,100,actor,true))throw Error('Missing draw direction '+d);const call=calls.at(-1);if(call.name!=='Walk'||call.args[1]!==d*pose.meta.h||call.args[4]!==116-pose.anchor[0]||call.args[5]!==130-pose.anchor[1])throw Error('Wrong frame/offset '+d);}
-   actor.facing8=0;actor.actionUntil=world.clock+1000;actor.actionBorn=world.clock;actor.actionMove={distance:4};drawShinyFallbackCreature(s,100,100,actor,false);if(calls.at(-1).name!=='Attack')throw Error('Attack sheet');
-   actor.actionUntil=0;actor.hurtUntil=world.clock+1000;actor.hurtBorn=world.clock;drawShinyFallbackCreature(s,100,100,actor,false);if(calls.at(-1).name!=='Hurt')throw Error('Hurt sheet');
-   actor.hurtUntil=0;actor.fainted=true;drawShinyFallbackCreature(s,100,100,actor,false);if(calls.at(-1).name!=='Hurt'||calls.at(-1).args[0]!==a.animations.Hurt.w*(a.animations.Hurt.n-1))throw Error('Fainted frame');
-   actor.fainted=false;const before=calls.length;drawCreature(actor,s,s.name,100,'#d9b13e',false,'shiny-browser-fixture');if(calls.length<=before)throw Error('Map renderer did not draw external Shiny art');
-  }finally{ctx.drawImage=old;}
-  const geometry=creatureSizeGeometry(actor,s,'shiny-browser-fixture');if(!geometry?.fallback||geometry.width<=0||geometry.height<=0||!Number.isFinite(geometry.scale))throw Error('Shiny geometry');
-  const walking=ownedWalkingPortrait(s,0);if(!walking?.key.startsWith('shiny-pmd:pikachu:')||!walking.url.startsWith('data:image/png'))throw Error('Shiny walking preview');
-  let palette=shinyAuraColor(s);if(!palette){const time=world.clock;world.clock+=1;palette=shinyAuraColor(s);world.clock=time;}if(!palette?.startsWith('rgb('))throw Error('Shiny aura');
-  return {directions:8,actions:['Idle','Walk','Attack','Hurt'],map:true,walking:true,palette,geometry:geometry.measurement};
+  const results=[];
+  for(const key of ['oddish','clefairy','clefable','pikachu','charizard','ditto','mewtwo']){
+   const s=world.catalog['shiny '+key],n=world.catalog[key],art=shinyPmdArt(s);
+   const images={};for(const name of Object.keys(art.animations)){const im=shinyPmdImage(s,name);await im.decode();images[name]=im;}
+   const actor={...world.player,dir:2,facing8:0,alive:true,sizeScale:1,actionUntil:0,hurtUntil:0,fainted:false};
+   const old=ctx.drawImage,oldOutfit=world.sourceVisualOutfit,calls=[];
+   const archive=D.content.shinyLookEvidence?.byBase[key]||D.content.shinyAlternateEvidence?.byBase[key];
+   ctx.drawImage=function(im,...args){if(Object.values(images).includes(im))calls.push({name:Object.keys(images).find(k=>images[k]===im),args});return old.call(this,im,...args);};
+   try{
+    // Even a legacy stored/native look must not override ordinary Shiny.
+    if(archive)world.sourceVisualOutfit=()=>archive;
+    drawCreature(actor,s,s.name,100,'#d9b13e',false,'shiny-pmd-fixture:'+key,true);
+    if(!calls.some(c=>c.name==='Idle'))throw Error('Actual map renderer did not use new Shiny '+key);
+   }finally{ctx.drawImage=old;world.sourceVisualOutfit=oldOutfit;}
+   const normalWalk=await pmdImage(n.id,'Walk').decode().then(()=>ownedWalkingPortrait(n,0));
+   const walk=ownedWalkingPortrait(s,0);if(!walk?.key.startsWith('shiny-pmd:')||walk.frame!==normalWalk?.frame||walk.url===normalWalk?.url)throw Error('Walking preview '+key);
+   let palette=shinyAuraColor(s);if(!palette){const t=world.clock;world.clock+=1;palette=shinyAuraColor(s);world.clock=t;}if(!palette?.startsWith('rgb('))throw Error('Shiny aura '+key);
+   results.push({key,map:true,walking:true,palette});
+  }
+  return {species:results,normalDrawPath:true};
  });
  await page.screenshot({path:'test-results/shiny-runtime-browser.png'});
  // Exercise the actual placed Eltie service in the built mobile UI.

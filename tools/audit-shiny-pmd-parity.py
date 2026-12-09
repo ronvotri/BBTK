@@ -186,8 +186,8 @@ def inspect(source, output):
         folder = source / "sprite" / ("%04d" % dex)
         shiny = folder / "0000/0001"
         portrait_folder = source / "portrait" / ("%04d" % dex) / "0000/0001"
-        row = {"id": dex, "key": key, "normal": str(folder.relative_to(source)),
-               "shiny": str(shiny.relative_to(source)), "actions": {}, "errors": []}
+        row = {"id": dex, "key": key, "normal": folder.relative_to(source).as_posix(),
+               "shiny": shiny.relative_to(source).as_posix(), "actions": {}, "errors": []}
         form = {"id": dex, "key": key, "sourcePath": row["shiny"], "animations": {}}
         try:
             normal_meta = data["pkmsvvSprites"][str(dex)]
