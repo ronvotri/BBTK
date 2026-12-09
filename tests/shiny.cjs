@@ -5,6 +5,18 @@ const context={};vm.createContext(context);vm.runInContext(fs.readFileSync('asse
 const contentFile=fs.readdirSync('dist').find(n=>/^content\.[a-f0-9]+\.js$/.test(n));assert(contentFile,'built content');
 const encoded=JSON.parse(fs.readFileSync('dist/'+contentFile,'utf8').trim().replace(/^const CONTENT_PACK_GZIP=/,'').replace(/;$/,''));
 const packed=JSON.parse(z.gunzipSync(Buffer.from(encoded,'base64')));
+const manifest=packed.shinyPmdManifest,crypto=require('node:crypto'),parts=manifest.parts.map(p=>{
+ const file=fs.readFileSync('dist/'+p.name,'utf8').trim(),prefix='const NATIVE_SHINY_PMD_'+p.label.toUpperCase()+'_GZIP=';
+ assert(file.startsWith(prefix)&&file.endsWith(';'));const b=JSON.parse(file.slice(prefix.length,-1));
+ assert.equal(crypto.createHash('sha256').update(b).digest('hex'),p.sha256);assert(file.length<24*1024*1024);
+ assert(fs.readFileSync('dist/index.html','utf8').includes('src="'+p.name+'"'));assert(fs.readFileSync('dist/sw.js','utf8').includes('./'+p.name));
+ return JSON.parse(z.gunzipSync(Buffer.from(b,'base64')));
+});
+assert.equal(packed.shinyPmd,undefined,'Core content must not contain a duplicate full Shiny bundle');
+packed.shinyPmd=S.joinPmdParts(manifest,parts);
+assert.throws(()=>S.joinPmdParts(manifest,parts.slice(0,2)),/Incomplete Shiny/);
+assert.throws(()=>S.joinPmdParts(manifest,[parts[1],parts[0],parts[2]]),/Shiny pack identity/);
+const brokenParts=[...parts];brokenParts[0]={...parts[0],normalDataSha256:'0'.repeat(64)};assert.throws(()=>S.joinPmdParts(manifest,brokenParts),/Shiny pack identity/);
 const evidence=JSON.parse(fs.readFileSync('test-results/shiny-native-source-audit.json','utf8'));
 const P=require('../tools/pack-shiny-outfits.cjs'),pixels=Buffer.from([20,30,40,255,0,0,0,0]);
 const lookChoices=[{id:31,evidence:['lib/poke name.lua:31']},{id:32,evidence:['lib/poke name.lua:32']}],lookBase={key:'pidgey',name:'Pidgey'},lookBoth={outfits:{31:{},32:{}}};assert.equal(P.chooseLook(lookChoices,lookBoth,lookBase),null);assert.equal(P.chooseLook(lookChoices,{...lookBoth,monsterDefinitions:{'shiny pidgey':{name:'Shiny Pidgey',look:{type:32}}}},lookBase).row.id,32);assert.equal(P.chooseLook(lookChoices,{...lookBoth,monsterDefinitions:{'shiny pidgey':{name:'Shiny Pidgey',look:{type:99}}}},lookBase),null);assert.deepEqual(P.decodeRGBA(P.encodeRGBA(2,1,pixels)).pixels,pixels);assert.equal(evidence.covered.length+evidence.missing.length,151);assert.deepEqual(packed.shinyLookEvidence.byBase,evidence.byBase);

@@ -15,6 +15,8 @@ for(const name of fs.readdirSync(source)){
  fs.writeFileSync(path.join(out,name),bytes);files[name]={mime:mime(name),bytes:bytes.length,sha256:crypto.createHash('sha256').update(bytes).digest('hex')};
 }
 if(!files['index.html']||!Object.keys(files).some(f=>f.startsWith('world.'))||Object.keys(files).length<10)throw Error('Incomplete offline content');
+const html=fs.readFileSync(path.join(source,'index.html'),'utf8'),shinyNames=[...html.matchAll(/src="(native-shiny-pmd-[abc]\.[a-f0-9]{12}\.js)"/g)].map(m=>m[1]);
+if(shinyNames.length!==3||new Set(shinyNames).size!==3||shinyNames.some(n=>!files[n]||files[n].bytes>=25*1024*1024))throw Error('Incomplete native Shiny offline payload');
 fs.writeFileSync(path.join(out,'native-files.json'),JSON.stringify({schema:1,gameVersion:'0.1.35',build,platform,origin:'https://bbtk-web.pages.dev',files},null,2));
 console.log('NATIVE_PACKAGE_PREPARED='+JSON.stringify({platform,build,files:Object.keys(files).length,bytes:Object.values(files).reduce((s,f)=>s+f.bytes,0)}));
 

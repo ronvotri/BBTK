@@ -17,7 +17,7 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
    for(const [name,m]of Object.entries(anim)){
     const s=art.animations[name];assert(['w','h','n','r','ax','ay'].every(k=>s[k]===m[k])&&JSON.stringify(s.d)===JSON.stringify(m.d),'Frame layout '+r.key+'/'+name);
     const normalImage=pmdImage(r.id,name),shinyImage=shinyPmdImage(form,name);
-    assert(normalImage!==shinyImage&&s.src!==m.src,'Normal/Shiny cache collision '+r.key+'/'+name);
+    assert(normalImage!==shinyImage&&shinyImage.src===s.src&&normalImage.src===m.src,'Normal/Shiny cache collision '+r.key+'/'+name);
     await Promise.all([normalImage.decode(),shinyImage.decode()]);assert(shinyImage.naturalWidth===m.w*m.n&&shinyImage.naturalHeight===m.h*m.r,'Shiny sheet '+r.key+'/'+name);decoded++;
     const savedClock=world.clock,clock=10000,total=m.d.reduce((x,y)=>x+y,0),ages=[0,Math.max(0,total-1)/.06],calls=[],old=ctx.drawImage;
     let expected=null;

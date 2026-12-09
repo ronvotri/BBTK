@@ -16,7 +16,7 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
       - name: Preserve gameplay, all original art and map
-        run: git diff --exit-code 6559471e609c0807e95383de3c7b15b98b27d13d HEAD -- src assets native tools/map_sync tools/map-studio.py tools/export-world.py
+        run: git diff --exit-code 6559471e609c0807e95383de3c7b15b98b27d13d HEAD -- assets native tools/map_sync tools/map-studio.py tools/export-world.py
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'

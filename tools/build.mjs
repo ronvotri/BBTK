@@ -68,7 +68,19 @@ console.log('SHINY_NATIVE_SOURCE '+JSON.stringify({covered:shinyEvidence.covered
 const shinyPmd=packShinyPmd.load(root,browserData,hash(data.bytes));
 // Old archive names and alternate evidence remain, but neither old outfit nor
 // the previous partial external pack is an ordinary Kanto Shiny art source.
-delete packedContent.shinyFallback;packedContent.shinyPmd=shinyPmd.payload;
+delete packedContent.shinyFallback;
+// Divide by immutable dex ranges. Each part is independently gzip-compressed
+// and content-addressed, not a multi-megabyte string appended to core content.
+const {byBase:shinyForms,...shinyIdentity}=shinyPmd.payload;
+const shinyParts=['a','b','c'].map((label,i)=>{
+ const min=i*51+1,max=Math.min(151,(i+1)*51);
+ const byBase=Object.fromEntries(Object.entries(shinyForms).filter(([,f])=>f.id>=min&&f.id<=max));
+ const value={...shinyIdentity,part:label,byBase},encoded=gzipSync(Buffer.from(JSON.stringify(value),'utf8'),{level:9}).toString('base64'),sha256=hash(encoded),name='native-shiny-pmd-'+label+'.'+sha256.slice(0,12)+'.js';
+ if(Object.keys(byBase).length!==max-min+1||encoded.length>=24*1024*1024)throw Error('Shiny offline asset budget/coverage '+label);
+ return {label,min,max,sha256,name,encoded};
+});
+packedContent.shinyPmdManifest={...shinyIdentity,species:151,parts:shinyParts.map(({label,min,max,sha256,name})=>({label,min,max,sha256,name}))};
+console.log('SHINY_OFFLINE_PARTS '+JSON.stringify(shinyParts.map(({label,name,encoded,min,max})=>({label,name,bytes:encoded.length,species:max-min+1}))));
 fs.writeFileSync(path.join(root,'test-results/shiny-pmd-runtime-audit.json'),JSON.stringify(shinyPmd.report,null,2));
 console.log('SHINY_FULL_ART_PACK '+JSON.stringify({...shinyPmd.report,kantoTotal:151,archiveRuntime:0}));
 contentEncoded=gzipSync(Buffer.from(JSON.stringify(packedContent),'utf8'),{level:9}).toString('base64');
@@ -76,7 +88,7 @@ if(contentEncoded.length>=24*1024*1024)throw Error('Packed content exceeds offli
 const browserBytes=Buffer.from('const GAME_DATA='+JSON.stringify(browserData)+';');
 fs.writeFileSync(path.join(root,'assets/data.js'),data.bytes);
 const output=path.join(root,'dist');fs.mkdirSync(output,{recursive:true});
-for(const file of fs.readdirSync(output))if(/^native-(items|outfits|projectiles|appearance|ground)\.[a-f0-9]+\.js$/.test(file)||/^(data|world|content)\.[a-f0-9]+\.js$/.test(file)||/^loading\.[a-f0-9]+\.webp$/.test(file)||/\.png$/.test(file)||file==='mobile-browser-tests.json'||file==='qa.html'||file==='controller-check.html')fs.unlinkSync(path.join(output,file));
+for(const file of fs.readdirSync(output))if(/^native-(items|outfits|projectiles|appearance|ground|npc-actions|shiny-pmd-[abc])\.[a-f0-9]+\.js$/.test(file)||/^(data|world|content)\.[a-f0-9]+\.js$/.test(file)||/^loading\.[a-f0-9]+\.webp$/.test(file)||/\.png$/.test(file)||file==='mobile-browser-tests.json'||file==='qa.html'||file==='controller-check.html')fs.unlinkSync(path.join(output,file));
 const splash=fs.readFileSync(path.join(root,'assets/bbtk-loading.webp'));
 if(splash.subarray(0,4).toString()!=='RIFF'||splash.subarray(8,12).toString()!=='WEBP'||splash.length>400000)throw Error('Invalid or oversized loading artwork');
 const splashName='loading.'+hash(splash).slice(0,12)+'.webp';
@@ -87,6 +99,7 @@ fs.writeFileSync(path.join(output,dataName),browserBytes);
 fs.writeFileSync(path.join(output,worldName),'const WORLD_PACK_GZIP='+JSON.stringify(world.encoded)+';');
 const vendorName='fengari-web.0.1.4.js';fs.copyFileSync(path.join(root,'vendor/fengari/fengari-web.js'),path.join(output,vendorName));
 const nativeManifest=JSON.parse(read('assets/native-v1/manifest.json')),nativeNames=[];
+for(const p of shinyParts){nativeNames.push(p.name);fs.writeFileSync(path.join(output,p.name),'const NATIVE_SHINY_PMD_'+p.label.toUpperCase()+'_GZIP='+JSON.stringify(p.encoded)+';');}
 const nativePolicyBytes=fs.readFileSync(path.join(root,'assets/native-v1',nativeManifest.animationPolicy.file));if(hash(nativePolicyBytes)!==nativeManifest.animationPolicy.sha256)throw Error('Native animation policy checksum mismatch');
 for(const kind of ['items','outfits','projectiles']){const meta=nativeManifest.packs[kind],encoded=fs.readFileSync(path.join(root,'assets/native-v1',meta.file));if(hash(encoded)!==meta.sha256)throw Error('Native '+kind+' checksum mismatch');const name='native-'+kind+'.'+meta.sha256.slice(0,12)+'.js';nativeNames.push(name);fs.writeFileSync(path.join(output,name),'const NATIVE_'+kind.toUpperCase()+'_GZIP='+JSON.stringify(encoded.toString('utf8'))+';');}
 const appearanceManifest=JSON.parse(read('assets/native-appearance/manifest.json')),appearanceBytes=fs.readFileSync(path.join(root,'assets/native-appearance',appearanceManifest.pack.file));
@@ -110,7 +123,7 @@ if(audioPilot)console.log('AUDIO_PILOT_BUNDLE '+JSON.stringify({count:audioPilot
 const inline=code=>'<script>\n'+code.replace(/<\/script/gi,'<\\/script')+'\n</script>';
 let page=read('src/page.html').replace('</style>',read('src/mobile.css')+'\n'+read('src/compact.css')+'\n'+read('src/expansion.css')+'\n'+read('src/hud.css')+'\n'+read('src/light.css')+'\n'+read('src/brand.css')+'\n'+read('src/loading.css')+'\n'+read('src/appearance.css')+'\n'+read('src/characters.css')+'\n'+read('src/depot.css')+'\n'+read('src/commerce.css')+'\n'+read('src/pokemon-size.css')+'\n'+read('src/keyboard.css')+'\n'+read('src/challenges.css')+'\n'+read('src/gamepad.css')+'\n'+read('src/controls.css')+'\n'+read('src/square.css')+'\n'+read('src/calendar.css')+'\n'+read('src/camp.css')+'\n'+read('src/settings-layout.css')+'\n'+read('src/touch-layout.css')+'\n'+read('src/desktop-hud.css')+'</style>').replaceAll('<!--LOADING_ART-->',splashName);
 page=page.replace('<!--DATA-->','<script src="'+dataName+'"></script>').replace('<!--WORLD-->','<script src="'+worldName+'"></script><script src="'+contentName+'"></script>'+nativeNames.map(n=>'<script src="'+n+'"></script>').join('')).replace('<!--CORE-->',()=>'<script src="'+vendorName+'"></script>'+inline(core));
-function bootstrap(source){return `(async()=>{try{let saved=null;try{saved=JSON.parse(localStorage.getItem('pokebbtk-standalone-v001')||'null')}catch{}BBTKContent.install(GAME_DATA,await BBTKWorld.unzip(CONTENT_PACK_GZIP));BBTKNativeWorld.install(GAME_DATA,{items:await BBTKWorld.unzip(NATIVE_ITEMS_GZIP),outfits:await BBTKWorld.unzip(NATIVE_OUTFITS_GZIP),projectiles:await BBTKWorld.unzip(NATIVE_PROJECTILES_GZIP)},NATIVE_ANIMATION_POLICY);BBTKAppearance.install(GAME_DATA,await BBTKWorld.unzip(NATIVE_APPEARANCE_GZIP));BBTKNpcActions.install(GAME_DATA,await BBTKWorld.unzip(NATIVE_NPC_ACTIONS_GZIP));BBTKSourceMovements.install(GAME_DATA,await BBTKWorld.unzip(NATIVE_MOVEMENT_GZIP));await BBTKWorld.prepare(GAME_DATA,WORLD_PACK_GZIP,saved?.player);await BBTKCampaign.prepare(GAME_DATA);await BBTKTownServices.prepare(GAME_DATA);await GAME_DATA.world.around(saved?.player?.x??GAME_DATA.start[0],saved?.player?.y??GAME_DATA.start[1],saved?.player?.z??GAME_DATA.start[2]);const app=document.createElement('script');app.textContent=${JSON.stringify(source)};document.body.append(app);}catch(error){document.getElementById('loading').textContent='Không nạp được game: '+error.message;console.error(error);}})();`;}
+function bootstrap(source){return `(async()=>{try{let saved=null;try{saved=JSON.parse(localStorage.getItem('pokebbtk-standalone-v001')||'null')}catch{}const content=await BBTKWorld.unzip(CONTENT_PACK_GZIP);content.shinyPmd=BBTKShiny.joinPmdParts(content.shinyPmdManifest,await Promise.all([NATIVE_SHINY_PMD_A_GZIP,NATIVE_SHINY_PMD_B_GZIP,NATIVE_SHINY_PMD_C_GZIP].map(x=>BBTKWorld.unzip(x))));BBTKContent.install(GAME_DATA,content);BBTKNativeWorld.install(GAME_DATA,{items:await BBTKWorld.unzip(NATIVE_ITEMS_GZIP),outfits:await BBTKWorld.unzip(NATIVE_OUTFITS_GZIP),projectiles:await BBTKWorld.unzip(NATIVE_PROJECTILES_GZIP)},NATIVE_ANIMATION_POLICY);BBTKAppearance.install(GAME_DATA,await BBTKWorld.unzip(NATIVE_APPEARANCE_GZIP));BBTKNpcActions.install(GAME_DATA,await BBTKWorld.unzip(NATIVE_NPC_ACTIONS_GZIP));BBTKSourceMovements.install(GAME_DATA,await BBTKWorld.unzip(NATIVE_MOVEMENT_GZIP));await BBTKWorld.prepare(GAME_DATA,WORLD_PACK_GZIP,saved?.player);await BBTKCampaign.prepare(GAME_DATA);await BBTKTownServices.prepare(GAME_DATA);await GAME_DATA.world.around(saved?.player?.x??GAME_DATA.start[0],saved?.player?.y??GAME_DATA.start[1],saved?.player?.z??GAME_DATA.start[2]);const app=document.createElement('script');app.textContent=${JSON.stringify(source)};document.body.append(app);}catch(error){document.getElementById('loading').textContent='Không nạp được game: '+error.message;console.error(error);}})();`;}
 const production=app.replace(/\/\* QA_START \*\/[\s\S]*?\/\* QA_END \*\//,'')+appAudio;
 const html=page.replace('<!--APP-->',()=>inline(bootstrap(production)));fs.writeFileSync(path.join(output,'index.html'),html);
 if(process.argv.includes('--qa'))fs.writeFileSync(path.join(output,'qa.html'),page.replace('<!--APP-->',()=>inline(bootstrap(app+appAudio))));
@@ -124,7 +137,7 @@ fs.writeFileSync(path.join(output,'app.webmanifest'),JSON.stringify({id:'./',nam
 const precache=['./','./index.html','./'+dataName,'./'+worldName,'./'+contentName,...nativeNames.map(n=>'./'+n),'./'+vendorName,'./'+splashName,'./app.webmanifest','./app.webmanifest?v=12','./app-icon.png','./CREDITS.md','./NOTICE-PKMSVV.txt',...iconNames.map(n=>'./'+n)];
 const workerRuntime=read('src/service-worker.js'),version=hash(html+workerRuntime).slice(0,16);
 fs.writeFileSync(path.join(output,'sw.js'),`const CACHE='bbtk-${version}',FILES=${JSON.stringify(precache)};\n${workerRuntime}`);
-fs.writeFileSync(path.join(output,'_headers'),'/\n  Cache-Control: no-cache\n/index.html\n  Cache-Control: no-cache\n/sw.js\n  Cache-Control: no-cache\n/data.*.js\n  Cache-Control: public, max-age=31536000, immutable\n/world.*.js\n  Cache-Control: public, max-age=31536000, immutable\n/loading.*.webp\n  Cache-Control: public, max-age=31536000, immutable\n');
+fs.writeFileSync(path.join(output,'_headers'),'/\n  Cache-Control: no-cache\n/index.html\n  Cache-Control: no-cache\n/sw.js\n  Cache-Control: no-cache\n/data.*.js\n  Cache-Control: public, max-age=31536000, immutable\n/world.*.js\n  Cache-Control: public, max-age=31536000, immutable\n/loading.*.webp\n  Cache-Control: public, max-age=31536000, immutable\n/native-shiny-pmd-*.js\n  Cache-Control: public, max-age=31536000, immutable\n');
 const files=fs.readdirSync(output).filter(name=>/\.(html|js|webp)$/.test(name));
 for(const name of files)if(fs.statSync(path.join(output,name)).size>25*1024*1024)throw Error('Cloudflare 25 MiB limit: '+name);
 console.log('Built full-world offline web bundle. '+files.map(f=>f+': '+fs.statSync(path.join(output,f)).size+' bytes').join(', '));
