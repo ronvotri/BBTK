@@ -258,17 +258,20 @@ def inspect(source, output):
               "normalDataSha256": datahash, "requested":151, "ready":len(forms),
               "pending":[{"id":r["id"],"key":r["key"],"errors":r["errors"]} for r in rows if not r["ready"]],
               "rows":rows}
-    (output/"report.json").write_bytes(jsonbytes(report))
+    report_bytes = jsonbytes(report)
+    (output/"report.json").write_bytes(report_bytes)
     # A partial pack is never installable, even if a few species passed.
     if len(forms) == 151 and not report["pending"]:
         payload = {"schema":1,"source":report["source"],"normalDataSha256":datahash,"byBase":forms}
         raw = jsonbytes(payload)
         encoded = base64.b64encode(gzip.compress(raw, compresslevel=9, mtime=0))
         (output/"runtime.json.gz.b64").write_bytes(encoded)
+        credit_bytes = jsonbytes(credits)
         (output/"manifest.json").write_bytes(jsonbytes({"schema":1,"species":151,
              "source":report["source"],"normalDataSha256":datahash,
-             "payloadSha256":sha(encoded),"decodedSha256":sha(raw),"bytes":len(encoded)}))
-        (output/"credits.json").write_bytes(jsonbytes(credits))
+             "payloadSha256":sha(encoded),"decodedSha256":sha(raw),"bytes":len(encoded),
+             "reportSha256":sha(report_bytes),"creditsSha256":sha(credit_bytes)}))
+        (output/"credits.json").write_bytes(credit_bytes)
     print("SHINY_PMD_SUMMARY", json.dumps({k:v for k,v in report.items() if k!="rows"},ensure_ascii=False))
     return len(forms) == 151
 

@@ -1,40 +1,30 @@
-name: Prepare verified offline Shiny assets
-description: Materialize pinned SpriteCollab art for build only; the shipped game needs no network.
+name: Prepare complete verified offline Shiny PMD assets
+description: Use exact pinned SpriteCollab PNGs and the current normal data grid; no network at game runtime.
 runs:
   using: composite
   steps:
-    - uses: actions/cache@v4
-      id: cache
-      with:
-        path: assets/shiny-fallback
-        key: bbtk-shiny-assets-bb07cca818a0f71a7c3592da4f350ada1a8162eb2945cbcdf01526d3fd6e6073
-    - if: steps.cache.outputs.cache-hit != 'true'
-      uses: actions/setup-python@v5
+    - uses: actions/setup-python@v5
       with:
         python-version: '3.12'
-    - if: steps.cache.outputs.cache-hit != 'true'
-      id: sparse
+    - id: sparse
       shell: bash
       run: |
         git config --global core.autocrlf false
         {
-          echo 'paths<<BBTK_SHINY_PATHS'
-          python tools/audit-shiny-fallback.py --sparse-paths
-          echo BBTK_SHINY_PATHS
+          echo 'paths<<BBTK_PMD_PATHS'
+          python tools/audit-shiny-pmd-parity.py --sparse-paths
+          echo BBTK_PMD_PATHS
         } >> "$GITHUB_OUTPUT"
-    - if: steps.cache.outputs.cache-hit != 'true'
-      uses: actions/checkout@v4
+    - uses: actions/checkout@v4
       with:
         repository: PMDCollab/SpriteCollab
         ref: 4492902b5df3232a4be51b1f1bfef91a422e2361
-        path: .shiny-source-review
+        path: .shiny-pmd-source
         sparse-checkout: ${{ steps.sparse.outputs.paths }}
         sparse-checkout-cone-mode: false
         persist-credentials: false
-    - if: steps.cache.outputs.cache-hit != 'true'
-      shell: bash
+    - shell: bash
       run: |
         python -m pip install Pillow
-        python tools/prepare-shiny-assets.py --source .shiny-source-review
-    - shell: bash
-      run: node -e "const p=require('./docs/shiny-candidate-plan-20261207.json');console.log(require('./tools/pack-shiny-fallback.cjs').load(process.cwd(),p).report)"
+        python tools/audit-shiny-pmd-parity.py --source .shiny-pmd-source --output assets/shiny-pmd --strict
+        python -c "import json; print(json.load(open('assets/shiny-pmd/manifest.json')))"

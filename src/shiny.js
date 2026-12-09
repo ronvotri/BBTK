@@ -25,6 +25,16 @@
   for(const [key,def]of Object.entries(content.monsterDefinitions||{}))if(shinyName(key)&&validLook(def.look?.type)&&!names.has(norm(key)))names.set(norm(key),Number(def.look.type));
   for(const base of [...data.species,...forms.filter(s=>s.key==='tyrogue')]){
    const key='shiny '+base.key,existing=forms.find(s=>shinyName(s.key)&&s.dexBase===base.key&&norm(s.name)===norm('Shiny '+base.name)&&validLook(s.sourceLook));
+   // The new release pack is authoritative for ordinary Kanto Shiny.
+   // Keep historical archive evidence for research; never choose it for these forms.
+   if(content.shinyPmd!==undefined&&base.id>=1&&base.id<=151){
+    const art=content.shinyPmd?.byBase?.[base.key],normal=data.pkmsvvSprites?.[base.id];
+    if(content.shinyPmd.schema!==1||!normal||art?.id!==base.id||art.key!==base.key||!art.portrait||Object.keys(normal).sort().join(',')!==Object.keys(art.animations||{}).sort().join(','))throw Error('Missing verified PMD Shiny '+base.key);
+    for(const [name,m]of Object.entries(normal)){const s=art.animations[name];if(!s?.src||['w','h','n','r','ax','ay'].some(k=>m[k]!==s[k])||JSON.stringify(m.d)!==JSON.stringify(s.d))throw Error('PMD Shiny animation mismatch '+base.key+'/'+name);}
+    let form=existing||forms.find(s=>s.key===key);if(!form){form={...base,key,name:'Shiny '+base.name,dexBase:base.key,moves:base.moves.map(m=>({...m}))};forms.push(form);}
+    Object.assign(form,{shiny:true,sourceLook:null,dexBase:base.key,shinyArtSource:'spritecollab-pmd',shinyPmdKey:base.key});delete form.shinyFallbackKey;
+    byBase[base.key]=form.key;covered.push({id:base.id,key:base.key,shiny:form.key,look:null,artSource:'spritecollab-pmd'});continue;
+   }
    const verified=content.shinyLookEvidence?.schema===1&&base.id<=151;
    const named=verified?content.shinyLookEvidence.byBase[base.key]:null,alternate=verified&&content.shinyAlternateEvidence?.schema===1?content.shinyAlternateEvidence.byBase[base.key]:null;
    const fallback=verified&&!named&&!alternate&&content.shinyFallback?.schema===1?content.shinyFallback.byBase[base.key]:null;

@@ -7,7 +7,7 @@ import packLighting from './pack-lighting.cjs';
 import packShaders from './pack-shaders.cjs';
 import packOwnedPassives from './pack-owned-passives.cjs';
 import packShinyOutfits from './pack-shiny-outfits.cjs';
-import packShinyFallback from './pack-shiny-fallback.cjs';
+import packShinyPmd from './pack-shiny-pmd.cjs';
 import packAudioPilot from './pack-audio-pilot.cjs';
 import serviceRooms from './pack-service-rooms.cjs';
 import campArt from './pack-camp-art.cjs';
@@ -65,11 +65,12 @@ fs.writeFileSync(path.join(root,'test-results/shiny-native-source-audit.json'),J
 fs.writeFileSync(path.join(root,'test-results/shiny-unresolved-source-evidence.json'),JSON.stringify(shinyResearch,null,2));
 console.log('SHINY_UNRESOLVED_SOURCE_RESEARCH '+JSON.stringify({scannedLua:shinyResearch.scannedLua,unresolved:shinyResearch.unresolved,withReferences:shinyResearch.withReferences,withLiteralLookLeads:shinyResearch.withLiteralLookLeads,withoutReferences:shinyResearch.withoutReferences,leads:shinyResearch.rows.filter(r=>r.literalLookIds.length).map(r=>({key:r.key,looks:r.literalLookIds.map(l=>({id:l.id,file:l.file,line:l.line,importedName:l.importedName}))}))}));
 console.log('SHINY_NATIVE_SOURCE '+JSON.stringify({covered:shinyEvidence.covered.length,total:browserData.species.length,restored:shinyEvidence.covered.filter(x=>x.restored).length,missing:shinyEvidence.missing.map(x=>({name:x.name,reason:x.reason})),resolvedCanonical:shinyEvidence.covered.filter(x=>['canonical-registered-XML','canonical-archived-XML'].includes(x.method)).map(x=>({key:x.key,look:x.look})),conflicts:shinyEvidence.conflicts.map(x=>({key:x.key,candidates:x.candidates.map(y=>({id:y.id,evidence:y.evidence}))})),complete:shinyEvidence.complete}));
-const fallback=packShinyFallback.load(root,shinyPlan);
-for(const r of shinyPlan.fallbackQueue)if(shinyEvidence.byBase[r.key]||shinyAlternates.byBase[r.key])throw Error('Shiny art source collision '+r.key);
-packedContent.shinyFallback=fallback.payload;
-fs.writeFileSync(path.join(root,'test-results/shiny-fallback-runtime-audit.json'),JSON.stringify(fallback.report,null,2));
-console.log('SHINY_FULL_ART_PACK '+JSON.stringify({...fallback.report,named:shinyEvidence.covered.length,archiveAlternate:shinyAlternates.rows.length,kantoTotal:shinyEvidence.covered.length+shinyAlternates.rows.length+fallback.report.species}));
+const shinyPmd=packShinyPmd.load(root,browserData,hash(data.bytes));
+// Old archive names and alternate evidence remain, but neither old outfit nor
+// the previous partial external pack is an ordinary Kanto Shiny art source.
+delete packedContent.shinyFallback;packedContent.shinyPmd=shinyPmd.payload;
+fs.writeFileSync(path.join(root,'test-results/shiny-pmd-runtime-audit.json'),JSON.stringify(shinyPmd.report,null,2));
+console.log('SHINY_FULL_ART_PACK '+JSON.stringify({...shinyPmd.report,kantoTotal:151,archiveRuntime:0}));
 contentEncoded=gzipSync(Buffer.from(JSON.stringify(packedContent),'utf8'),{level:9}).toString('base64');
 if(contentEncoded.length>=24*1024*1024)throw Error('Packed content exceeds offline/web single asset budget');
 const browserBytes=Buffer.from('const GAME_DATA='+JSON.stringify(browserData)+';');
@@ -114,7 +115,7 @@ const production=app.replace(/\/\* QA_START \*\/[\s\S]*?\/\* QA_END \*\//,'')+ap
 const html=page.replace('<!--APP-->',()=>inline(bootstrap(production)));fs.writeFileSync(path.join(output,'index.html'),html);
 if(process.argv.includes('--qa'))fs.writeFileSync(path.join(output,'qa.html'),page.replace('<!--APP-->',()=>inline(bootstrap(app+appAudio))));
 for(const name of ['CREDITS.md','NOTICE-PKMSVV.txt'])fs.copyFileSync(path.join(root,name),path.join(output,name));
-fs.appendFileSync(path.join(output,'CREDITS.md'),fallback.creditText+(audioPilot?.credits||''),'utf8');
+fs.appendFileSync(path.join(output,'CREDITS.md'),shinyPmd.creditText+(audioPilot?.credits||''),'utf8');
 fs.copyFileSync(path.join(root,'vendor/fengari/LICENSE'),path.join(output,'FENGARI-LICENSE.txt'));
 fs.copyFileSync(path.join(root,'vendor/otclient/LICENSE'),path.join(output,'OTCLIENT-LICENSE.txt'));
 fs.copyFileSync(path.join(root,'assets/app-icon.png'),path.join(output,'app-icon.png'));
