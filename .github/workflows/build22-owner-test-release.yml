@@ -8,7 +8,7 @@ permissions:
   actions: read
 concurrency:
   group: bbtk-build22-owner-test
-  cancel-in-progress: false
+  cancel-in-progress: true
 env:
   BBTK_NATIVE_BUILD: '22'
   BBTK_EXPECT_PRIOR_BUILD: '21'
