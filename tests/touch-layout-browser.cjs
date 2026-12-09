@@ -52,6 +52,18 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
  await p.touchscreen.tap(220,215);assert.equal(await p.evaluate(()=>__mapTapCalls),1,'Short tap still selects/moves on map');
  const r=await rects();await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{id:82,x:r.joy.x+r.joy.w/2+28,y:r.joy.y+r.joy.h/2}]});await p.waitForFunction(()=>touchState.dx===1&&getComputedStyle($('movePad')).opacity==='1');await p.screenshot({path:'test-results/touch-v2-landscape-active.png'});await session.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});await p.waitForFunction(()=>touchState.pointerId===null&&getComputedStyle($('movePad')).opacity==='0');await p.screenshot({path:'test-results/touch-v2-landscape-idle.png'});
  await p.evaluate(()=>window.dispatchEvent(new CustomEvent('bbtk-native-safe-area',{detail:{top:0,left:0,right:0,bottom:0}})));await p.setViewportSize({width:640,height:640});const square=await rects();assert(square.square&&!square.portrait&&!square.landscape);assert(Math.abs(square.skills[0].w-52.8)<.3);assert.equal(square.opacity,'0');
+ // Same hidden/floating behavior on portrait and square, while leaving ordinary taps intact.
+ for(const [w,h]of [[390,844],[640,640]]){
+  await p.setViewportSize({width:w,height:h});await p.evaluate(()=>{resetTouch();world.wild=[];world.path=[];world.cancelTarget();});
+  const g=await rects();assert.equal(g.opacity,'0');
+  const start={id:83,x:Math.round(w*.32),y:Math.round(h*.55)};
+  await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[start]});
+  await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{...start,x:start.x+30}]});
+  await p.waitForFunction(()=>touchState.dx===1&&$('movePad').classList.contains('stick-floating')&&getComputedStyle($('movePad')).opacity==='1');
+  await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await p.waitForFunction(()=>touchState.pointerId===null&&touchState.dx===0&&getComputedStyle($('movePad')).opacity==='0');
+  report.push({w,h,hiddenFloatingStick:true});
+ }
  // Reproduce the native emulator's missing coarse pointer, not just a mobile Chrome context.
  const mousePage=await b.newPage({viewport:{width:412,height:732},hasTouch:false,isMobile:false});
  const mouseErrors=[];mousePage.on('pageerror',e=>mouseErrors.push(e.message));
