@@ -18,5 +18,7 @@ public class LegacySaveSeedTest extends ActivityInstrumentationTestCase2<MainAct
   assertEquals("43210",js("JSON.parse(localStorage.getItem('pokebbtk-standalone-v001')).coins"));
   assertEquals("true",js("window.__bbtkReloadWitness=true"));getInstrumentation().runOnMainSync(()->web.reload());ready();
   assertEquals("43210",js("JSON.parse(localStorage.getItem('pokebbtk-standalone-v001')).coins"));assertEquals("1",js("JSON.parse(localStorage.getItem('pokebbtk-standalone-v001')).version"));
+  // Synthetic legacy updater metadata only; actual released save stays unchanged.
+  assertTrue(a.getSharedPreferences("native-updates",0).edit().remove("schema").putLong("highest",19).putBoolean("auto",false).putString("accepted",new String(new char[64]).replace((char)0,'a')).commit());
  }
 }

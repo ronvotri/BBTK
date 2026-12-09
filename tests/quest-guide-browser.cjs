@@ -58,7 +58,10 @@ const {pathToFileURL}=require('node:url');
   await page.evaluate(()=>{world.quest.state='active';world.quest.baselineWins=world.wins||0;renderJourney();});
   assert.match(await trackerLine.textContent(),/Khảo sát/);
   assert(await tracker.locator('.questProgress').isHidden());
-  assert(await tracker.evaluate(panel=>panel.getBoundingClientRect().top===106&&getComputedStyle(panel).backgroundColor.includes('0.84')));
+  // Portrait flows below the measured party cluster rather than fixed 106px.
+  await page.waitForFunction(()=>{const a=document.querySelector('.allyCluster').getBoundingClientRect(),s=$('portraitHudStack').getBoundingClientRect();return document.body.classList.contains('touch-portrait-v2')&&Math.abs(s.top-a.bottom-5)<=2;});
+  const geometry=await tracker.evaluate(panel=>{const r=panel.getBoundingClientRect(),stack=$('portraitHudStack').getBoundingClientRect(),party=$('partyButton').getBoundingClientRect(),dock=$('dock').getBoundingClientRect(),menu=$('miniMapButton').getBoundingClientRect(),line=panel.querySelector('summary').getBoundingClientRect();return{flow:panel.parentElement.id==='portraitHudStack',belowParty:r.top>=party.bottom+4,inside:r.top>=stack.top-1&&r.bottom<=stack.bottom+1&&r.left>=stack.left-1&&r.right<=stack.right+1,aboveDock:r.bottom<=dock.top-3,rightClear:r.right<=menu.left-2,readable:getComputedStyle(panel).backgroundColor.includes('0.84'),tap:panel.contains(document.elementFromPoint(line.left+line.width/2,line.top+line.height/2))};});
+  assert(Object.values(geometry).every(Boolean),'Tracked quest must remain readable and tappable in portrait flow: '+JSON.stringify(geometry));
   await trackerLine.tap();assert.match(await tracker.locator('.questProgress').textContent(),/Đánh bại Pokémon/);await trackerLine.tap();
   await icon.tap();assert.equal(await list.locator('details').count(),1);
   assert.equal(await list.locator('details[data-quest="oak"]').count(),1);
