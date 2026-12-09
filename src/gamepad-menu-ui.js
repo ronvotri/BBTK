@@ -70,7 +70,7 @@ function quantityPadDirection(dx,dy){
 function padMenuKey(el){
  if(!el)return null;if(el.id)return '#'+CSS.escape(el.id);
  const anchor=el.parentElement?.closest('[id]');if(!anchor)return null;
- for(const name of ['data-item','data-member','data-menu-member','data-party','data-box','data-category','data-filter','data-bag-filter','data-dexid','data-tab','data-control-tab','data-control-category','data-pad-binding','data-pad-capture','data-pad-button','data-binding','data-direction','data-quick-member','data-quantity-key']){
+ for(const name of ['data-item','data-member','data-menu-member','data-party','data-box','data-category','data-filter','data-bag-filter','data-dexid','data-tab','data-control-tab','data-control-category','data-pad-binding','data-pad-capture','data-pad-button','data-binding','data-direction','data-quick-member','data-quantity-key','data-shiny-quality-index']){
   if(el.hasAttribute(name))return '#'+CSS.escape(anchor.id)+' ['+name+'="'+CSS.escape(el.getAttribute(name))+'"]';
  }
  // Rows without IDs (including quest summaries) can be rebuilt on refresh.
@@ -95,7 +95,10 @@ function padMenuDefault(scope){
  return padButtons(scope).find(el=>el.matches('#bagGrid .selected,#shopGrid .selected,#depotGrid [aria-pressed=true],#depotVaultGrid [aria-pressed=true],#pcParty .selected'))||padButtons(scope).find(el=>!el.closest('.modalhead')&&el.type!=='search')||padButtons(scope)[0];
 }
 function padMenuActivate(el){
- if(!el||el.disabled)return;const key=padMenuKey(el);el.click();
+ if(!el||el.disabled)return;const key=padMenuKey(el),qualityScope=el.closest('#coliseumDialog');el.click();
+ // Shiny service explicitly chooses the next safe action (confirm, retry, back).
+ // Preserve that focus instead of blindly restoring the source control.
+ if(qualityScope?.open&&padIsFocusable(document.activeElement,qualityScope)){padMenuFocus(document.activeElement);return;}
  if(key){const next=document.querySelector(key);if(padIsFocusable(next))padMenuFocus(next);}
 }
 function padMenuCycle(nodes,delta){

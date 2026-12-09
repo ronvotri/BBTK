@@ -66,8 +66,9 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
  assert.equal(await page.evaluate(()=>world.itemCount(BBTKShinyUpgrade.ID)),1);
  const quality=page.locator('[data-shiny-quality-index]').filter({hasText:'29%'});assert.equal(await quality.count(),1);
  await quality.tap();assert(await page.locator('#shinyUpgradeConfirm').isVisible());assert.match(await page.locator('#shinyUpgradeConfirm').textContent(),/5%/);
- assert(await page.locator('#shinyUpgradeConfirm').evaluate(e=>e===document.activeElement));
- await page.locator('#shinyUpgradeCancel').tap();assert(await quality.evaluate(e=>e===document.activeElement));assert.equal(await page.evaluate(()=>world.itemCount(BBTKShinyUpgrade.ID)),1);
+ // Touch's compatibility click can clear DOM focus after the synthetic pointerup.
+ // Assert focus via actual gamepad edges in the independent controller fixture below.
+ await page.locator('#shinyUpgradeCancel').tap();assert(await page.locator('#shinyUpgradeConfirm').isHidden());assert.equal(await page.evaluate(()=>world.itemCount(BBTKShinyUpgrade.ID)),1);
  await quality.tap();await page.evaluate(()=>{world.shinyRandom=()=>.05;});await page.locator('#shinyUpgradeConfirm').tap();assert(await page.evaluate(()=>world.shinyPower(world.team.at(-1))===29&&world.itemCount(BBTKShinyUpgrade.ID)===0),'Failed roll consumes one crystal without reducing power');
  await page.evaluate(()=>{world.addItem(2145,1);world.shinyRandom=()=>0;});await page.locator('#shinyQualityBack').tap();assert(await page.locator('#coliseumJoin').isVisible());await page.locator('#shinyQualityOpen').tap();await page.locator('#shinyCrystalExchange').tap();await quality.tap();
  await page.locator('#shinyUpgradeConfirm').tap();
@@ -75,7 +76,25 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
  assert(await page.locator('[data-shiny-quality-index]').filter({hasText:'MAX'}).isDisabled());
  assert(await page.evaluate(()=>{const loaded=new BBTKCore.World(D,JSON.parse(JSON.stringify(world.save())));return loaded.shinyPower(loaded.team.at(-1))===30&&loaded.itemCount(BBTKShinyUpgrade.ID)===0;}));
  await page.screenshot({path:'test-results/shiny-quality-coliseum.png'});
- await page.locator('#shinyQualityBack').tap();assert(await page.locator('#coliseumJoin').isVisible());assert(await page.locator('#shinyQualityOpen').evaluate(e=>document.activeElement===e));await page.locator('#coliseumClose').tap();
+ await page.locator('#shinyQualityBack').tap();assert(await page.locator('#coliseumJoin').isVisible());assert(await page.locator('#shinyQualityOpen').isVisible());await page.locator('#coliseumClose').tap();
  console.log('PASS Shiny quality actual touch exchange and explicit confirmation, MAX at 30%');
- assert.deepEqual(errors,[]);assert.deepEqual(remote,[]);console.log('SHINY_BROWSER_RUNTIME '+JSON.stringify({inventory,rendering,remoteRequests:remote.length,physicalHandheld:false}));
+ assert.deepEqual(errors,[]);assert.deepEqual(remote,[]);
+ // Independent square-handheld gamepad fixture exercises the real poll/edge path.
+ const pad=await browser.newPage({viewport:{width:360,height:360}}),padErrors=[];pad.on('pageerror',e=>padErrors.push(e.message));
+ await pad.addInitScript(()=>{window.qaPads=[{id:'Xbox Wireless Controller',index:0,connected:true,mapping:'standard',axes:[0,0,0,0],buttons:Array(17).fill(0)}];Object.defineProperty(navigator,'getGamepads',{value:()=>qaPads});});
+ await pad.goto(pathToFileURL(path.resolve('dist/index.html')).href);await pad.waitForFunction(()=>document.body.dataset.ready==='true'&&!padState.blocked&&!document.querySelector('#characterDialog')?.open);
+ async function neutral(){await pad.evaluate(()=>{qaPads[0].buttons.fill(0);window.releaseAt=performance.now();});await pad.waitForFunction(()=>padState.last>releaseAt&&!padState.blocked&&!padState.previous.some(Boolean));}
+ async function press(i,hold=60){await neutral();await pad.evaluate(i=>qaPads[0].buttons[i]=1,i);await pad.waitForFunction(i=>padState.previous[i],i);await pad.waitForTimeout(hold);await neutral();}
+ const focused=()=>pad.evaluate(()=>document.activeElement.id||document.activeElement.dataset.shinyQualityIndex||'');
+ await pad.evaluate(()=>{closeOwnedWindows();world.wild=[];world.cancelTarget();world.givePokemon(D.shinyRules.byBase.pikachu,5);world.team.at(-1).shinyPower=29;world.addItem(BBTKShinyUpgrade.DIAMOND,2);world.shinyRandom=()=>0;openColiseum();});await neutral();
+ await pad.evaluate(()=>padMenuFocus($('shinyQualityOpen')));await press(0);assert.equal(await focused(),'shinyCrystalExchange');
+ await press(0);assert.equal(await pad.evaluate(()=>world.itemCount(BBTKShinyUpgrade.ID)),1);
+ // Use the actual directional traversal rather than invoking an upgrade handler.
+ await press(13);assert(await pad.evaluate(()=>document.activeElement.hasAttribute('data-shiny-quality-index')));
+ await press(0,350);assert.equal(await focused(),'shinyUpgradeConfirm');assert.equal(await pad.evaluate(()=>world.itemCount(BBTKShinyUpgrade.ID)),1,'Held select must not confirm');
+ await press(1);assert(await pad.evaluate(()=>document.activeElement.hasAttribute('data-shiny-quality-index')));assert.equal(await pad.evaluate(()=>world.itemCount(BBTKShinyUpgrade.ID)),1,'Controller cancel must not spend');
+ await press(0);assert.equal(await focused(),'shinyUpgradeConfirm');await press(0,350);assert.equal(await pad.evaluate(()=>world.shinyPower(world.team.at(-1))),30);assert.equal(await pad.evaluate(()=>world.itemCount(BBTKShinyUpgrade.ID)),0);assert.equal(await focused(),'shinyCrystalExchange');
+ await press(1);assert.equal(await focused(),'shinyQualityOpen');assert(await pad.locator('#coliseumJoin').isVisible());await press(1);assert(await pad.locator('#coliseumDialog').isHidden());
+ assert.deepEqual(padErrors,[]);await pad.close();console.log('PASS actual simulated controller edges: focus, held confirm guard, cancel, MAX and Back at square resolution');
+ console.log('SHINY_BROWSER_RUNTIME '+JSON.stringify({inventory,rendering,remoteRequests:remote.length,physicalHandheld:false}));
  }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
