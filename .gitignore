@@ -33,3 +33,7 @@ assets/shiny-fallback/
 # Complete locally generated Shiny source pack and sparse checkout.
 assets/shiny-pmd/
 .shiny-pmd-source/
+
+# Deterministic optional CC0 environment soundtrack build inputs/outputs
+.music-source/
+assets/music-runtime/

@@ -1,0 +1,24 @@
+name: Prepare pinned CC0 environment music
+description: Verify exact upstream audio and convert to bounded offline Vorbis.
+runs:
+  using: composite
+  steps:
+    - uses: actions/checkout@v4
+      with:
+        repository: 7etsuo/anvil
+        ref: 699f0f6a07c4d2c649c5a44f97a9a578db5677db
+        path: .music-source
+        sparse-checkout: |
+          /anvil/assets/audio/LICENSES.md
+          /anvil/assets/audio/music/town_theme.mp3
+          /anvil/assets/audio/music/town_new.mp3
+          /anvil/assets/audio/music/peaceful_theme.ogg
+          /anvil/assets/audio/music/field_of_dreams.mp3
+          /anvil/assets/audio/music/mysterious_ambient.mp3
+          /anvil/assets/audio/music/observing_the_star.ogg
+        sparse-checkout-cone-mode: false
+        persist-credentials: false
+    - shell: bash
+      run: |
+        command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null || { sudo apt-get update && sudo apt-get install -y ffmpeg; }
+        node tools/pack-environment-music.cjs prepare "$PWD/.music-source"

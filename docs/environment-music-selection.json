@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "source": {
+    "repository": "7etsuo/anvil",
+    "commit": "699f0f6a07c4d2c649c5a44f97a9a578db5677db",
+    "licenseFile": "anvil/assets/audio/LICENSES.md",
+    "licenseBlob": "35a6bb527331643deb91691b29003bfce7eb5819"
+  },
+  "tracks": [
+    {
+      "id": "town",
+      "title": "Town Theme RPG",
+      "author": "cynicmusic",
+      "license": "CC0-1.0",
+      "page": "https://opengameart.org/content/town-theme-rpg",
+      "file": "anvil/assets/audio/music/town_theme.mp3",
+      "bytes": 1316581,
+      "gitBlob": "9ef5ef428001c4fd640b4c8f18c4644c03465add",
+      "sourceLoop": false
+    },
+    {
+      "id": "quiet",
+      "title": "A New Town",
+      "author": "cynicmusic",
+      "license": "CC0-1.0",
+      "page": "https://opengameart.org/content/a-new-town-rpg-theme",
+      "file": "anvil/assets/audio/music/town_new.mp3",
+      "bytes": 766291,
+      "gitBlob": "8d5b4c9e1eec3e793c19063437714143116273c2",
+      "sourceLoop": false
+    },
+    {
+      "id": "field",
+      "title": "Peaceful Theme",
+      "author": "pebonius",
+      "license": "CC0-1.0",
+      "page": "https://opengameart.org/content/peaceful-theme",
+      "file": "anvil/assets/audio/music/peaceful_theme.ogg",
+      "bytes": 2370964,
+      "gitBlob": "3c2d3275e51086d315f3e5a325b64b25812ea6cf",
+      "sourceLoop": false
+    },
+    {
+      "id": "dusk",
+      "title": "The Field of Dreams",
+      "author": "pauliuw",
+      "license": "CC0-1.0",
+      "page": "https://opengameart.org/content/the-field-of-dreams",
+      "file": "anvil/assets/audio/music/field_of_dreams.mp3",
+      "bytes": 3385581,
+      "gitBlob": "b281ed81f5266df81e13944d738c9f8868ab2ce9",
+      "sourceLoop": false
+    },
+    {
+      "id": "cave",
+      "title": "Mysterious Ambience (song21)",
+      "author": "cynicmusic",
+      "license": "CC0-1.0",
+      "page": "https://opengameart.org/content/mysterious-ambience-song21",
+      "file": "anvil/assets/audio/music/mysterious_ambient.mp3",
+      "bytes": 466283,
+      "gitBlob": "9de82b2aba74fd2dc60514dc726ffe40d18ebcec",
+      "sourceLoop": false
+    },
+    {
+      "id": "water",
+      "title": "Observing the Star",
+      "author": "yd",
+      "license": "CC0-1.0",
+      "page": "https://opengameart.org/content/another-space-background-track",
+      "file": "anvil/assets/audio/music/observing_the_star.ogg",
+      "bytes": 786458,
+      "gitBlob": "93db1d65526131143c13421f6445e08a344d502f",
+      "sourceLoop": true
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+name: BBTK Build21 environment soundtrack isolated QA
+on:
+  push:
+    branches: ['feature/build21-environment-music-20261209']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  music:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      BBTK_REQUIRE_AUDIO_PILOT: '1'
+      BBTK_REQUIRE_MUSIC: '1'
+      BBTK_ENABLE_POKEMON_CRIES: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Preserve map gameplay save and native update identities
+        run: git diff --exit-code 9e4bef7d0fe3cdfe4cdb54caabcc97e8b2afc236 HEAD -- assets native tools/map_sync tools/map-studio.py tools/export-world.py src ':(exclude)src/audio-foundation.js' ':(exclude)src/audio-ui.js' ':(exclude)src/audio-music-scenes.js'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: node --test tests/audio-music-scenes.test.cjs tests/audio-foundation.test.cjs tests/audio-events.test.cjs tests/audio-scenes.test.cjs
+      - uses: ./.github/actions/prepare-background-music
+      - uses: ./.github/actions/prepare-shiny-assets
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/environment-music-browser.cjs
+      - run: node tests/audio-pilot-browser.cjs && node tests/sound-design-browser.cjs && node tests/weather-browser.cjs
+      - name: Verify native-compatible offline manifest includes music pack
+        run: |
+          BBTK_NATIVE_BUILD=21 BBTK_NATIVE_UPDATE_SCHEMA=2 node tools/prepare-native-packages.cjs android
+          node - <<'JS'
+          const a=require('node:assert/strict'),f=require('./native/android/app/src/main/assets/www/native-files.json'),m=require('./test-results/environment-music-audit.json');a(f.files[m.file]);console.log('PASS same music payload included in native whitelist');
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BBTK-build21-environment-music-evidence
+          path: |
+            test-results/environment-music-audit.json
+            test-results/environment-music-browser.json
+          if-no-files-found: warn
