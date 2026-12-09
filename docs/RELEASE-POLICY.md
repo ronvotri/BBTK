@@ -26,3 +26,6 @@ Report distinct statuses: Web QA, Web production, PC QA/public URL, Android QA/p
 ## Build 21 reference
 - Native release completed in CI 48290898445; raw signed schema2 Build21 feed and public APK/ZIP verified. Package commit d1994ec13a1c0b96febfbaaeda7e713bab8d48e7; Android SHA256 b873ead36513d51cdfe747a95a547778abfcb3d12fa266a14e6b604c3ffcdb41; PC SHA256 72a924ba559724a860a4d8d6d22a3055f800e3b102e9e75820c0b5295d2b76e6.
 - Production Web remains separately blocked: canonical deployment 6896a7bf.bbtk-web.pages.dev did not match approved Build17 or Build21 entry bytes. This is not a claim that map changes occurred; do not overwrite until reconciled.
+
+## Build 23 release authorization
+Owner approved all platforms and auto-update. Code-only incremental build reuses immutable tested Build22 assets; update tests start from actual released Build22. Production remains guarded; if unknown canonical deployment persists, a verified separate test preview may be offered, not as the stable Web release. Preview local saves are separate; export/import JSON if needed. No change to the canonical native channel or release tag.

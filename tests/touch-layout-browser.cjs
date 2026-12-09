@@ -56,7 +56,7 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
  for(const [w,h]of [[390,844],[640,640]]){
   await p.setViewportSize({width:w,height:h});await p.evaluate(()=>{resetTouch();world.wild=[];world.path=[];world.cancelTarget();});
   const g=await rects();assert.equal(g.opacity,'0');
-  const start={id:83,x:Math.round(w*.32),y:Math.round(h*.55)};
+  const point=await p.evaluate(()=>{const r=canvas.getBoundingClientRect();for(let y=r.top+r.height*.45;y<r.bottom-130;y+=20)for(let x=r.left+r.width*.23;x<r.left+r.width*.40;x+=10)if(document.elementFromPoint(x,y)===canvas&&document.elementFromPoint(x+30,y)===canvas)return {x:Math.round(x),y:Math.round(y)};throw Error('No unoccluded left map region');});const start={id:83,...point};
   await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[start]});
   await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{...start,x:start.x+30}]});
   await p.waitForFunction(()=>touchState.dx===1&&$('movePad').classList.contains('stick-floating')&&getComputedStyle($('movePad')).opacity==='1');
