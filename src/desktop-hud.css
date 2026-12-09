@@ -1,0 +1,99 @@
+/* Desktop-only HUD scaling. Keep world/canvas, touch, RG Cube and input logic untouched.
+ * Use bounded CSS lengths, not transforms/browser zoom, so hit areas match the visible buttons. */
+@media (min-width:1000px) and (min-height:600px){
+ body:not(.touch-layout):not(.square-ui){
+  --pc-slot:clamp(54px,min(3.7vw,7.7vh),80px);
+  --pc-gap:clamp(6px,calc(var(--pc-slot)*.12),10px);
+  --pc-edge:clamp(12px,calc(var(--pc-slot)*.23),20px);
+  --pc-map:calc(var(--pc-slot)*1.75);
+  --pc-portrait-height:calc(var(--pc-slot)*1.18);
+  --pc-menu:calc(var(--pc-slot)*.78);
+  --pc-info-top:calc(var(--pc-edge) + var(--pc-portrait-height) + var(--pc-slot) + 2*var(--pc-gap));
+  --slot-size:var(--pc-slot);--slot-gap:var(--pc-gap);
+ }
+ body:not(.touch-layout):not(.square-ui) .top{
+  height:calc(var(--pc-map) + 2*var(--pc-edge));padding:var(--pc-edge);gap:var(--pc-gap);align-items:flex-start;
+ }
+ body:not(.touch-layout):not(.square-ui) .top .allyCluster{gap:var(--pc-gap)}
+ body:not(.touch-layout):not(.square-ui) #allyHUD{
+  box-sizing:border-box;width:calc(var(--pc-slot)*4);height:var(--pc-portrait-height);min-height:var(--pc-portrait-height);
+  padding:6px 12px 6px 6px;gap:var(--pc-gap);border-radius:40px;
+ }
+ body:not(.touch-layout):not(.square-ui) #allyPortrait{width:calc(var(--pc-slot)*.93);height:calc(var(--pc-slot)*.93)}
+ body:not(.touch-layout):not(.square-ui) #allyName{font-size:clamp(16px,calc(var(--pc-slot)*.29),23px);line-height:1.15}
+ body:not(.touch-layout):not(.square-ui) #allyStatus{display:block;font-size:clamp(12px,calc(var(--pc-slot)*.21),17px);line-height:1.25;white-space:nowrap}
+ body:not(.touch-layout):not(.square-ui) #allyHUD .hp{height:6px;margin-top:4px}
+ body:not(.touch-layout):not(.square-ui) #partyButton,
+ body:not(.touch-layout):not(.square-ui) #hudShortcuts button{width:var(--pc-slot);height:var(--pc-slot);min-width:var(--pc-slot);min-height:var(--pc-slot);padding:calc(var(--pc-slot)*.2)}
+ body:not(.touch-layout):not(.square-ui) #partyButton svg,
+ body:not(.touch-layout):not(.square-ui) #hudShortcuts svg{width:100%;height:100%}
+ body:not(.touch-layout):not(.square-ui) #hudShortcuts{gap:var(--pc-gap)}
+ body:not(.touch-layout):not(.square-ui) #mapHub{width:var(--pc-map);height:var(--pc-map)}
+ body:not(.touch-layout):not(.square-ui) #mapHub #menuButton{width:var(--pc-menu);height:var(--pc-menu);min-width:var(--pc-menu);min-height:var(--pc-menu);top:calc(100% + var(--pc-gap));font-size:clamp(21px,calc(var(--pc-slot)*.42),32px)}
+ body:not(.touch-layout):not(.square-ui) #miniFloor{font-size:clamp(12px,calc(var(--pc-slot)*.21),17px);bottom:9px}
+
+ /* The left information column follows the actual portrait + party dimensions.
+  * Target and loot retain their respective right-top/left-bottom positions. */
+ body:not(.touch-layout):not(.square-ui) #portraitHudStack{
+  position:absolute;left:var(--pc-edge);top:var(--pc-info-top);
+  width:calc(var(--pc-slot)*4.5);display:flex;flex-direction:column;align-items:flex-start;gap:var(--pc-gap);pointer-events:none;z-index:12;
+ }
+ body:not(.touch-layout):not(.square-ui) #portraitHudStack #questTracker,
+ body:not(.touch-layout):not(.square-ui) #portraitHudStack #mobileToast:not([hidden]){
+  position:static;inset:auto;transform:none;margin:0;width:100%;max-width:100%;box-sizing:border-box;
+ }
+ body:not(.touch-layout):not(.square-ui) #portraitHudStack #questTracker{order:0;max-height:32vh;overflow:auto;pointer-events:auto}
+ body:not(.touch-layout):not(.square-ui) #portraitHudStack #questTracker summary{font-size:clamp(14px,calc(var(--pc-slot)*.245),19px);min-height:calc(var(--pc-slot)*.67);padding:9px 12px}
+ body:not(.touch-layout):not(.square-ui) #portraitHudStack #questTracker .questDetails{font-size:clamp(13px,calc(var(--pc-slot)*.22),18px)}
+ body:not(.touch-layout):not(.square-ui) #portraitHudStack #questTracker button{font-size:clamp(13px,calc(var(--pc-slot)*.22),18px);min-height:40px}
+ body:not(.touch-layout):not(.square-ui) #portraitHudStack #mobileToast:not([hidden]){order:1;padding:9px 12px;font-size:clamp(13px,calc(var(--pc-slot)*.23),18px);line-height:1.35;overflow-wrap:anywhere}
+ body:not(.touch-layout):not(.square-ui) #portraitHudStack #targetHUD{
+  position:fixed;top:calc(var(--pc-edge) + var(--pc-map) + var(--pc-menu) + 2*var(--pc-gap));
+  right:var(--pc-edge);left:auto;bottom:auto;width:calc(var(--pc-slot)*3.5);padding:10px 12px;
+ }
+ body:not(.touch-layout):not(.square-ui) #target{font-size:clamp(14px,calc(var(--pc-slot)*.245),19px);line-height:1.35}
+ body:not(.touch-layout):not(.square-ui) #target .targetCastStatus{font-size:clamp(13px,calc(var(--pc-slot)*.21),17px)}
+ body:not(.touch-layout):not(.square-ui) #portraitHudStack #lootFeed{
+  position:fixed;left:var(--pc-edge);bottom:var(--pc-edge);top:auto;max-width:calc(var(--pc-slot)*4.5);max-height:17vh;gap:6px;
+ }
+ body:not(.touch-layout):not(.square-ui) .lootLine{font-size:clamp(13px,calc(var(--pc-slot)*.21),17px);padding:6px 9px}
+ body:not(.touch-layout):not(.square-ui) .lootLine img{width:calc(var(--pc-slot)*.43);height:calc(var(--pc-slot)*.43)}
+ body:not(.touch-layout):not(.square-ui) #partyDialog{top:calc(var(--pc-edge) + var(--pc-portrait-height) + var(--pc-gap));left:calc(var(--pc-edge) + var(--pc-slot) + var(--pc-gap));max-height:calc(100dvh - var(--pc-info-top))}
+ body:not(.touch-layout):not(.square-ui) #partyDialog .partyMember{width:calc(var(--pc-slot)*1.35);min-width:calc(var(--pc-slot)*1.35);height:calc(var(--pc-slot)*1.35);min-height:calc(var(--pc-slot)*1.35)}
+ body:not(.touch-layout):not(.square-ui) #partyDialog .partyMember img{width:var(--pc-slot);height:var(--pc-slot)}
+ body:not(.touch-layout):not(.square-ui) #partyDialog .partyLevel,body:not(.touch-layout):not(.square-ui) #partyDialog .partyHp{font-size:clamp(11px,calc(var(--pc-slot)*.19),15px)}
+
+ body:not(.touch-layout):not(.square-ui) #dock{right:var(--pc-edge);bottom:var(--pc-edge);padding:0;max-width:calc(100% - 2*var(--pc-edge))}
+ body:not(.touch-layout):not(.square-ui) #itemRow{margin-bottom:var(--pc-gap)}
+ body:not(.touch-layout):not(.square-ui) #itemRow,body:not(.touch-layout):not(.square-ui) #skillRow,
+ body:not(.touch-layout):not(.square-ui) #skills,body:not(.touch-layout):not(.square-ui) #quickItems{gap:var(--pc-gap)}
+ body:not(.touch-layout):not(.square-ui) #skills .skill,
+ body:not(.touch-layout):not(.square-ui) #quickItems .quickItem,
+ body:not(.touch-layout):not(.square-ui) #skillRow #otherButton,
+ body:not(.touch-layout):not(.square-ui) #itemRow #autoAttackButton{
+  box-sizing:border-box;width:var(--pc-slot);min-width:var(--pc-slot);height:var(--pc-slot);min-height:var(--pc-slot);flex:0 0 var(--pc-slot);
+ }
+ body:not(.touch-layout):not(.square-ui) #skills .skill img{width:100%;height:100%;object-fit:contain}
+ body:not(.touch-layout):not(.square-ui) #quickItems .quickIcon img{width:calc(var(--pc-slot)*.65);height:calc(var(--pc-slot)*.65)}
+ body:not(.touch-layout):not(.square-ui) #quickItems .quickIcon{font-size:calc(var(--pc-slot)*.64)}
+ body:not(.touch-layout):not(.square-ui) #quickItems .quickCount{font-size:clamp(12px,calc(var(--pc-slot)*.22),18px)}
+ body:not(.touch-layout):not(.square-ui) #dock [data-key-hint]::after{font-size:clamp(11px,calc(var(--pc-slot)*.19),15px)}
+ body:not(.touch-layout):not(.square-ui) #dock .cd,body:not(.touch-layout):not(.square-ui) #dock .quickCooldown{font-size:clamp(20px,calc(var(--pc-slot)*.42),32px)}
+ body:not(.touch-layout):not(.square-ui) #dock .skillQueued:not([hidden]){font-size:clamp(11px,calc(var(--pc-slot)*.19),15px);line-height:1.2}
+ body:not(.touch-layout):not(.square-ui) #otherButton svg,body:not(.touch-layout):not(.square-ui) #autoAttackButton svg{width:calc(var(--pc-slot)*.6);height:calc(var(--pc-slot)*.6)}
+ body:not(.touch-layout):not(.square-ui) #contextActions{gap:var(--pc-gap);margin-bottom:var(--pc-gap)}
+ body:not(.touch-layout):not(.square-ui) #contextActions button{min-height:calc(var(--pc-slot)*.83);font-size:clamp(14px,calc(var(--pc-slot)*.24),19px);max-width:calc(var(--pc-slot)*4);padding:8px 12px}
+ body:not(.touch-layout):not(.square-ui) #contextActions #cycleTarget{width:var(--pc-slot)}
+ body:not(.touch-layout):not(.square-ui) #contextActions #cycleTarget svg{width:calc(var(--pc-slot)*.5);height:calc(var(--pc-slot)*.5)}
+ body:not(.touch-layout):not(.square-ui) #travelControls button{width:calc(var(--pc-slot)*1.35);height:var(--pc-slot);min-height:var(--pc-slot);font-size:calc(var(--pc-slot)*.45)}
+ body:not(.touch-layout):not(.square-ui) #travelControls span,body:not(.touch-layout):not(.square-ui) #padShortcutDock kbd{font-size:clamp(12px,calc(var(--pc-slot)*.2),16px)}
+ body:not(.touch-layout):not(.square-ui) #padShortcutDock button{min-height:var(--pc-slot);font-size:clamp(12px,calc(var(--pc-slot)*.21),17px)}
+ body:not(.touch-layout):not(.square-ui) #interactPrompt{font-size:clamp(14px,calc(var(--pc-slot)*.24),19px);bottom:calc(var(--pc-edge) + var(--pc-slot)*3 + var(--pc-gap)*3)}
+ /* Main dialogs retain bounded viewport sizes; make their key text/controls legible. */
+ body:not(.touch-layout):not(.square-ui) dialog .modalhead h2,
+ body:not(.touch-layout):not(.square-ui) #sidePanel .menuHead h2{font-size:clamp(20px,calc(var(--pc-slot)*.38),30px)}
+ body:not(.touch-layout):not(.square-ui) dialog .modalhead button,
+ body:not(.touch-layout):not(.square-ui) #sidePanel .menuHead button,
+ body:not(.touch-layout):not(.square-ui) #sidePanel #menuTabs button{min-height:44px;font-size:clamp(14px,calc(var(--pc-slot)*.23),18px)}
+ body:not(.touch-layout):not(.square-ui) #sidePanel [data-panel="settings"]{font-size:clamp(14px,calc(var(--pc-slot)*.23),18px)}
+}
