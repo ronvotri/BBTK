@@ -1,5 +1,8 @@
 # Project rules
 
+## Permanent release rules — owner approved 2026-12-09
+- Follow `docs/RELEASE-POLICY.md` for every build/release. This is the current owner rule and supersedes older requirements to couple native publication to live Web deployment. Build once, package from identical tested bytes in parallel; release verified Web and native independently. Keep one canonical APK and one PC Fast ZIP, stable release landing page, and the existing signed schema2 auto-update channel. Native shared feed activation requires both verified packages; do not fake missing package entries. Verify actual public bytes and raw signed feed, preserve signer/app ID/save, reuse passing artifacts on retries. Legacy v1 migration is one manual install only; subsequent v2 releases must support ordinary in-app updating. Report Web/native/feed status separately; never overwrite unknown Web deployments or map changes.
+
 - Keep gameplay fully local: no server process, accounts, sign-in or mandatory network.
 - Owner performance requirement 2026-12-07: optimize the Android port and full-quality renderer before considering quality tradeoffs. Keep lighting, effects, resolution, gameplay cadence and all current visual features enabled by default. Treat physical RG Cube/Retroid FPS as unverified until measured; diagnostics must be local-only.
 - Preserve save schema version 1, previous JSON imports and localStorage key `pokebbtk-standalone-v001`.
