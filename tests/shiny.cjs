@@ -5,6 +5,18 @@ const context={};vm.createContext(context);vm.runInContext(fs.readFileSync('asse
 const contentFile=fs.readdirSync('dist').find(n=>/^content\.[a-f0-9]+\.js$/.test(n));assert(contentFile,'built content');
 const encoded=JSON.parse(fs.readFileSync('dist/'+contentFile,'utf8').trim().replace(/^const CONTENT_PACK_GZIP=/,'').replace(/;$/,''));
 const packed=JSON.parse(z.gunzipSync(Buffer.from(encoded,'base64')));
+const manifest=packed.shinyPmdManifest,crypto=require('node:crypto'),parts=manifest.parts.map(p=>{
+ const file=fs.readFileSync('dist/'+p.name,'utf8').trim(),prefix='const NATIVE_SHINY_PMD_'+p.label.toUpperCase()+'_GZIP=';
+ assert(file.startsWith(prefix)&&file.endsWith(';'));const b=JSON.parse(file.slice(prefix.length,-1));
+ assert.equal(crypto.createHash('sha256').update(b).digest('hex'),p.sha256);assert(file.length<24*1024*1024);
+ assert(fs.readFileSync('dist/index.html','utf8').includes('src="'+p.name+'"'));assert(fs.readFileSync('dist/sw.js','utf8').includes('./'+p.name));
+ return JSON.parse(z.gunzipSync(Buffer.from(b,'base64')));
+});
+assert.equal(packed.shinyPmd,undefined,'Core content must not contain a duplicate full Shiny bundle');
+packed.shinyPmd=S.joinPmdParts(manifest,parts);
+assert.throws(()=>S.joinPmdParts(manifest,parts.slice(0,2)),/Incomplete Shiny/);
+assert.throws(()=>S.joinPmdParts(manifest,[parts[1],parts[0],parts[2]]),/Shiny pack identity/);
+const brokenParts=[...parts];brokenParts[0]={...parts[0],normalDataSha256:'0'.repeat(64)};assert.throws(()=>S.joinPmdParts(manifest,brokenParts),/Shiny pack identity/);
 const evidence=JSON.parse(fs.readFileSync('test-results/shiny-native-source-audit.json','utf8'));
 const P=require('../tools/pack-shiny-outfits.cjs'),pixels=Buffer.from([20,30,40,255,0,0,0,0]);
 const lookChoices=[{id:31,evidence:['lib/poke name.lua:31']},{id:32,evidence:['lib/poke name.lua:32']}],lookBase={key:'pidgey',name:'Pidgey'},lookBoth={outfits:{31:{},32:{}}};assert.equal(P.chooseLook(lookChoices,lookBoth,lookBase),null);assert.equal(P.chooseLook(lookChoices,{...lookBoth,monsterDefinitions:{'shiny pidgey':{name:'Shiny Pidgey',look:{type:32}}}},lookBase).row.id,32);assert.equal(P.chooseLook(lookChoices,{...lookBoth,monsterDefinitions:{'shiny pidgey':{name:'Shiny Pidgey',look:{type:99}}}},lookBase),null);assert.deepEqual(P.decodeRGBA(P.encodeRGBA(2,1,pixels)).pixels,pixels);assert.equal(evidence.covered.length+evidence.missing.length,151);assert.deepEqual(packed.shinyLookEvidence.byBase,evidence.byBase);
@@ -26,16 +38,20 @@ console.log('SHINY_ASSET_COVERAGE '+JSON.stringify({covered:report.covered.lengt
 fs.mkdirSync('test-results',{recursive:true});fs.writeFileSync('test-results/shiny-asset-coverage.json',JSON.stringify(report,null,2));
 assert.equal(report.covered.length+report.missing.length,151);
 const alternates=JSON.parse(fs.readFileSync('test-results/shiny-selected-native-variants.json','utf8')),plan=JSON.parse(fs.readFileSync('docs/shiny-candidate-plan-20261207.json','utf8'));
-assert.deepEqual(packed.shinyAlternateEvidence,alternates);assert.equal(alternates.rows.length,44);assert.equal(evidence.covered.length,58);assert.equal(report.covered.length,151);assert.equal(report.missing.length,0);assert(report.complete&&report.kantoComplete);assert.deepEqual(report.covered.filter(r=>r.artSource==='spritecollab').map(r=>r.key).sort(),plan.fallbackQueue.map(r=>r.key).sort());
-assert.equal(report.covered.filter(r=>r.artSource==='archive-named').length,58);assert.equal(report.covered.filter(r=>r.artSource==='archive-alternate').length,44);assert.equal(new Set(report.covered.filter(r=>r.look!==null).map(r=>r.look)).size,102);
-for(const row of alternates.rows){assert(!Object.hasOwn(evidence.byBase,row.key));const art=packed.outfits[row.look],im=P.decodeRGBA(Buffer.from(art.src.split(',')[1],'base64'));assert.equal(im.width,art.w*art.n);assert.equal(im.height,art.h*4);assert.equal(require('crypto').createHash('sha256').update(im.pixels).digest('hex'),row.pixelSha256);assert.equal(data.extraSpecies.find(s=>s.key===report.byBase[row.key]).sourceLook,row.look);}
+assert.deepEqual(packed.shinyAlternateEvidence,alternates);assert.equal(alternates.rows.length,44);assert.equal(evidence.covered.length,58);assert.equal(report.covered.length,151);assert.equal(report.missing.length,0);assert(report.complete&&report.kantoComplete);
+assert.equal(packed.shinyFallback,undefined,'Do not ship obsolete partial Shiny pack');
+assert(report.covered.every(r=>r.artSource==='spritecollab-pmd'&&r.look===null));
+for(const row of alternates.rows){assert(!Object.hasOwn(evidence.byBase,row.key));const art=packed.outfits[row.look],im=P.decodeRGBA(Buffer.from(art.src.split(',')[1],'base64'));assert.equal(im.width,art.w*art.n);assert.equal(im.height,art.h*4);assert.equal(require('crypto').createHash('sha256').update(im.pixels).digest('hex'),row.pixelSha256);}
 assert.equal(alternates.byBase.onix,1066);assert.notEqual(alternates.byBase.onix,292);
-assert(report.byBase.pikachu&&report.byBase.charizard&&report.byBase.abra);
-const F=require('../tools/pack-shiny-fallback.cjs').load(require('node:path').resolve(__dirname,'..'),plan);
-assert.deepEqual(packed.shinyFallback,F.payload);assert.equal(F.report.frameCells,8904);assert.equal(report.covered.filter(r=>r.artSource==='spritecollab').length,49);
-for(const r of report.covered){const form=data.extraSpecies.find(s=>s.key===r.shiny);assert(form&&form.shiny&&form.dexBase===r.key);if(r.artSource==='spritecollab'){assert.equal(form.sourceLook,null);assert.equal(form.shinyFallbackKey,r.key);assert.equal(packed.shinyFallback.byBase[r.key].id,r.id);}else assert(packed.outfits[r.look]?.src);}
-const credits=fs.readFileSync('dist/CREDITS.md','utf8');assert(credits.includes('Shiny fallback sprites')&&credits.includes('4492902b5df3232a4be51b1f1bfef91a422e2361')&&credits.includes('Attribution-NonCommercial 4.0'));
-console.log('SHINY_FULL_RUNTIME '+JSON.stringify({named:58,selected:44,spritecollab:49,available:151,pending:0,complete:true}));
+const dataHash=JSON.parse(fs.readFileSync('assets/data-parts.json','utf8')).sha256;
+const F=require('../tools/pack-shiny-pmd.cjs').load(require('node:path').resolve(__dirname,'..'),data,dataHash);
+assert.deepEqual(packed.shinyPmd,F.payload);
+for(const r of report.covered){const form=data.extraSpecies.find(s=>s.key===r.shiny);assert(form&&form.shiny&&form.dexBase===r.key);assert.equal(form.sourceLook,null);assert.equal(form.shinyPmdKey,r.key);assert.equal(form.shinyFallbackKey,undefined);assert.equal(packed.shinyPmd.byBase[r.key].id,r.id);}
+for(const key of ['oddish','gloom','vileplume','clefairy','clefable','pikachu','charizard','abra','ditto','mewtwo'])assert.equal(packed.shinyPmd.byBase[key].sourcePath,'sprite/'+String(data.species.find(s=>s.key===key).id).padStart(4,'0')+'/0000/0001');
+const broken={...packed,shinyPmd:{...packed.shinyPmd,byBase:{...packed.shinyPmd.byBase}}};delete broken.shinyPmd.byBase.oddish;
+assert.throws(()=>S.install({...data,extraSpecies:[]},broken),/Missing verified PMD Shiny oddish/,'Incomplete pack cannot fall back to Tibia');
+const credits=fs.readFileSync('dist/CREDITS.md','utf8');assert(credits.includes('Shiny PMD sprites')&&credits.includes('4492902b5df3232a4be51b1f1bfef91a422e2361')&&credits.includes('Attribution-NonCommercial 4.0'));
+console.log('SHINY_FULL_RUNTIME '+JSON.stringify({legacyNamedReserved:58,legacyAlternatesReserved:44,spritecollab:151,archiveRuntime:0,available:151,pending:0,actions:F.report.actions,cells:F.report.cells,complete:true}));
 // Exercise the exact packed source rates against every built normal/Shiny Kanto
 // form, rather than just seven sample species. No art or catch-data mocks.
 require('../src/source-rules.js');
@@ -121,8 +137,8 @@ const restored=new World(fixture,JSON.parse(JSON.stringify(w.save())));assert.eq
 for(let quality=10;quality<=30;quality++){const prior=JSON.parse(JSON.stringify(restored.save()));prior.team.at(-1).shinyPower=quality;const loaded=new World(fixture,prior);assert.equal(loaded.team.at(-1).shinyPower,quality);assert.equal(loaded.save().team.at(-1).shinyPower,quality);}
 // Real external Shiny art uses the same saved form key and capture identity.
 const mixed={species:[pikachu,pidgey],spawns:[{name:'pikachu',x:9,y:7,z:7}],tiles,npcs:[],start:[7,7,7],itemCatalog:{}};
-S.install(mixed,{shinyLookEvidence:{schema:1,byBase:{pidgey:7}},outfits:{7:{src:'test-only-fixture',w:32,h:32,n:1}},shinyFallback:{schema:1,byBase:{pikachu:packed.shinyFallback.byBase.pikachu}}});
-assert(mixed.shinyRules.kantoComplete);const mixedWorld=new World(mixed);mixedWorld.shinyRandom=()=>.0001;const external=mixedWorld.wild[0];assert(mixedWorld.rollWildShiny(external));assert.equal(mixedWorld.wildSpecies(external).shinyFallbackKey,'pikachu');mixedWorld.damage(external,1e6);mixedWorld.target=external;assert(mixedWorld.catchTarget(()=>0));const externalMember=mixedWorld.team.at(-1);assert.equal(externalMember.key,'shiny pikachu');assert.equal(externalMember.shinyPower,10);assert.equal(mixedWorld.shinyEvolutionKey(externalMember,'pidgey'),'shiny pidgey');assert.equal(new World(mixed,JSON.parse(JSON.stringify(mixedWorld.save()))).team.at(-1).key,'shiny pikachu');
+mixed.pkmsvvSprites=data.pkmsvvSprites;S.install(mixed,{shinyLookEvidence:{schema:1,byBase:{pidgey:7}},outfits:{7:{src:'test-only-fixture',w:32,h:32,n:1}},shinyPmd:{schema:1,byBase:{pikachu:packed.shinyPmd.byBase.pikachu,pidgey:packed.shinyPmd.byBase.pidgey}}});
+assert(mixed.shinyRules.kantoComplete);const mixedWorld=new World(mixed);mixedWorld.shinyRandom=()=>.0001;const external=mixedWorld.wild[0];assert(mixedWorld.rollWildShiny(external));assert.equal(mixedWorld.wildSpecies(external).shinyPmdKey,'pikachu');mixedWorld.damage(external,1e6);mixedWorld.target=external;assert(mixedWorld.catchTarget(()=>0));const externalMember=mixedWorld.team.at(-1);assert.equal(externalMember.key,'shiny pikachu');assert.equal(externalMember.shinyPower,10);assert.equal(mixedWorld.shinyEvolutionKey(externalMember,'pidgey'),'shiny pidgey');assert.equal(new World(mixed,JSON.parse(JSON.stringify(mixedWorld.save()))).team.at(-1).key,'shiny pikachu');
 const gym={name:'pidgey',gym:true,maxHp:100,hp:100};assert(!w.rollWildShiny(gym));assert.equal(gym.maxHp,100);
 console.log('PASS Shiny boundary, shared power, native-look audit, HP reset, capture/save1, cooldown, scripted exclusion.');
 

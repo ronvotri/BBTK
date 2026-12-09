@@ -3,9 +3,12 @@
 const shinyFallbackImages=new Map();
 let shinyFallbackDecodedBudget=0;
 function shinyFallbackArt(species){return species?.shinyFallbackKey?D.content?.shinyFallback?.byBase?.[species.shinyFallbackKey]:null;}
-function shinyFallbackImage(species,name){
- const item=shinyFallbackArt(species),meta=item?.animations?.[name];if(!meta)return null;
- const key=item.key+':'+name;
+function shinyPmdArt(species){return species?.shinyPmdKey?D.content?.shinyPmd?.byBase?.[species.shinyPmdKey]:null;}
+function shinyPmdImage(species,name){return shinySheetImage(shinyPmdArt(species),name,'pmd');}
+function shinyFallbackImage(species,name){return shinySheetImage(shinyFallbackArt(species),name,'archive-fallback');}
+function shinySheetImage(item,name,variant){
+ const meta=item?.animations?.[name];if(!meta)return null;
+ const key=variant+':'+item.key+':'+name;
  if(shinyFallbackImages.has(key)){const record=shinyFallbackImages.get(key);shinyFallbackImages.delete(key);shinyFallbackImages.set(key,record);return record.im;}
  const im=new Image(),bytes=meta.w*meta.n*meta.h*meta.r*4,record={im,bytes};
  shinyFallbackImages.set(key,record);shinyFallbackDecodedBudget+=bytes;
@@ -55,8 +58,8 @@ function shinyFallbackWalkPortrait(species,age){
 const shinyAuraColors=new Map();
 let shinyPaletteSampleAt=-1;
 function shinyAuraColor(species){
- const external=shinyFallbackArt(species),look=external?'fallback:'+external.key:species.sourceLook;if(shinyAuraColors.has(look))return shinyAuraColors.get(look);
- const m=external?external.animations.Idle:D.content?.outfits?.[look],im=external?shinyFallbackImage(species,'Idle'):look&&nativeImage('outfits',look);
+ const current=shinyPmdArt(species),external=current||shinyFallbackArt(species),look=external?(current?'pmd:':'fallback:')+external.key:species.sourceLook;if(shinyAuraColors.has(look))return shinyAuraColors.get(look);
+ const m=external?external.animations.Idle:D.content?.outfits?.[look],im=current?shinyPmdImage(species,'Idle'):external?shinyFallbackImage(species,'Idle'):look&&nativeImage('outfits',look);
  // Do not sample more than one palette in a rendered game-clock step.
  if(!m||!im?.complete||!im.naturalWidth||shinyPaletteSampleAt===world.clock)return null;
  shinyPaletteSampleAt=world.clock;

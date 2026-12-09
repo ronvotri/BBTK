@@ -1,0 +1,46 @@
+name: BBTK all Kanto Shiny new sprite parity audit
+on:
+  push:
+    branches: ['feature/shiny-pmd-parity-20261209']
+    paths: ['tools/audit-shiny-pmd-parity.py', '.github/workflows/shiny-pmd-parity-qa.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Preserve gameplay, all original art and map
+        run: git diff --exit-code 6559471e609c0807e95383de3c7b15b98b27d13d HEAD -- assets native tools/map_sync tools/map-studio.py tools/export-world.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow
+      - id: sparse
+        shell: bash
+        run: |
+          {
+            echo 'paths<<BBTK_PMD_PATHS'
+            python tools/audit-shiny-pmd-parity.py --sparse-paths
+            echo BBTK_PMD_PATHS
+          } >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: PMDCollab/SpriteCollab
+          ref: 4492902b5df3232a4be51b1f1bfef91a422e2361
+          path: .shiny-pmd-source
+          sparse-checkout: ${{ steps.sparse.outputs.paths }}
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - run: python tools/audit-shiny-pmd-parity.py --source .shiny-pmd-source --strict
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BBTK-Shiny-PMD-all151-parity
+          path: test-results/shiny-pmd-parity/
+          if-no-files-found: warn

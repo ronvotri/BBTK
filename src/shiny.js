@@ -17,6 +17,21 @@
   return MAX;
  }
  const shinyName=k=>/^shiny[ _-]/i.test(String(k||''));
+ function joinPmdParts(manifest,parts){
+  const valid=m=>m?.schema===1&&m.source?.repo==='PMDCollab/SpriteCollab'&&m.source.commit==='4492902b5df3232a4be51b1f1bfef91a422e2361'&&/^[a-f0-9]{64}$/.test(m.normalDataSha256);
+  if(!valid(manifest)||manifest.species!==151||manifest.parts?.length!==3||parts?.length!==3)throw Error('Incomplete Shiny offline packs');
+  const byBase={},ids=new Set();
+  for(let i=0;i<3;i++){
+   const p=parts[i],m=manifest.parts[i],label=['a','b','c'][i],min=i*51+1,max=Math.min(151,(i+1)*51);
+   if(!valid(p)||p.normalDataSha256!==manifest.normalDataSha256||p.part!==label||m.label!==label||m.min!==min||m.max!==max||Object.keys(p.byBase||{}).length!==max-min+1||!(/^[a-f0-9]{64}$/.test(m.sha256))||m.name!=='native-shiny-pmd-'+label+'.'+m.sha256.slice(0,12)+'.js')throw Error('Shiny pack identity '+label);
+   for(const [key,form]of Object.entries(p.byBase)){
+    if(!form||form.key!==key||!Number.isInteger(form.id)||form.id<min||form.id>max||ids.has(form.id)||Object.hasOwn(byBase,key)||key==='__proto__')throw Error('Shiny pack species collision '+key);
+    byBase[key]=form;ids.add(form.id);
+   }
+  }
+  if(ids.size!==151)throw Error('Incomplete Shiny offline coverage');
+  return {schema:1,source:manifest.source,normalDataSha256:manifest.normalDataSha256,byBase};
+ }
  function install(data,content){
   const byBase=Object.create(null),missing=[],covered=[],forms=data.extraSpecies||(data.extraSpecies=[]);
   const validLook=id=>{const s=content.outfits?.[id];return !!(s?.src&&s.w>0&&s.h>0&&s.n>0);};
@@ -25,6 +40,16 @@
   for(const [key,def]of Object.entries(content.monsterDefinitions||{}))if(shinyName(key)&&validLook(def.look?.type)&&!names.has(norm(key)))names.set(norm(key),Number(def.look.type));
   for(const base of [...data.species,...forms.filter(s=>s.key==='tyrogue')]){
    const key='shiny '+base.key,existing=forms.find(s=>shinyName(s.key)&&s.dexBase===base.key&&norm(s.name)===norm('Shiny '+base.name)&&validLook(s.sourceLook));
+   // The new release pack is authoritative for ordinary Kanto Shiny.
+   // Keep historical archive evidence for research; never choose it for these forms.
+   if(content.shinyPmd!==undefined&&base.id>=1&&base.id<=151){
+    const art=content.shinyPmd?.byBase?.[base.key],normal=data.pkmsvvSprites?.[base.id];
+    if(content.shinyPmd.schema!==1||!normal||art?.id!==base.id||art.key!==base.key||!art.portrait||Object.keys(normal).sort().join(',')!==Object.keys(art.animations||{}).sort().join(','))throw Error('Missing verified PMD Shiny '+base.key);
+    for(const [name,m]of Object.entries(normal)){const s=art.animations[name];if(!s?.src||['w','h','n','r','ax','ay'].some(k=>m[k]!==s[k])||JSON.stringify(m.d)!==JSON.stringify(s.d))throw Error('PMD Shiny animation mismatch '+base.key+'/'+name);}
+    let form=existing||forms.find(s=>s.key===key);if(!form){form={...base,key,name:'Shiny '+base.name,dexBase:base.key,moves:base.moves.map(m=>({...m}))};forms.push(form);}
+    Object.assign(form,{shiny:true,sourceLook:null,dexBase:base.key,shinyArtSource:'spritecollab-pmd',shinyPmdKey:base.key});delete form.shinyFallbackKey;
+    byBase[base.key]=form.key;covered.push({id:base.id,key:base.key,shiny:form.key,look:null,artSource:'spritecollab-pmd'});continue;
+   }
    const verified=content.shinyLookEvidence?.schema===1&&base.id<=151;
    const named=verified?content.shinyLookEvidence.byBase[base.key]:null,alternate=verified&&content.shinyAlternateEvidence?.schema===1?content.shinyAlternateEvidence.byBase[base.key]:null;
    const fallback=verified&&!named&&!alternate&&content.shinyFallback?.schema===1?content.shinyFallback.byBase[base.key]:null;
@@ -76,6 +101,6 @@
  W.prototype.wildSpecies=function(w){return this.catalog[w?.shinyKey]||this.catalog[w?.name];};
  W.prototype.shinyEvolutionKey=function(member,target){return this.shinyPower(member)?this.data.shinyRules?.byBase[this.catalog[target]?.dexBase||target]||null:target;};
  const spawn=W.prototype.spawnLocal;if(spawn)W.prototype.spawnLocal=function(...args){const w=spawn.apply(this,args);if(w)this.rollWildShiny(w);return w;};
- root.BBTKShiny={install,power,rollPower,qualityWeights,qualityWeightTotal,MIN,MAX,CHANCE,random:()=>Math.random()};
+ root.BBTKShiny={install,joinPmdParts,power,rollPower,qualityWeights,qualityWeightTotal,MIN,MAX,CHANCE,random:()=>Math.random()};
  if(typeof module!=='undefined')module.exports=root.BBTKShiny;
 })(typeof globalThis!=='undefined'?globalThis:this);

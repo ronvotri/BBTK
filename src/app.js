@@ -93,6 +93,22 @@ function pickRenderedWild(px,py,padding=0){
  hits.sort((a,b)=>a.rank-b.rank||a.distance-b.distance||b.i-a.i);
  return hits[0]?.h.actor||null;
 }
+// Normal and current Shiny use exactly the same frame selection and draw path.
+function pmdCreatureTexture(species,name){return species.shinyPmdKey?shinyPmdImage(species,name):pmdImage(species.id,name);}
+function drawPmdCreature(species,x,y,position,moving,nativeLook=null,key=null){
+ const animations=D.pkmsvvSprites?.[species.id];if(!animations)return false;
+    let visual=BBTKMotion.actorAnimation(position,moving,world.clock);
+    if(!animations[visual.name])visual={name:'Idle',age:world.clock,loop:true};
+    let meta=animations[visual.name],im=pmdCreatureTexture(species,visual.name);
+    if((!im?.complete||!im.naturalWidth)&&visual.name!=='Idle'&&animations.Idle){
+      visual={name:'Idle',age:world.clock,loop:true};meta=animations.Idle;im=pmdCreatureTexture(species,'Idle');
+    }
+    const frame=position.fainted?0:BBTKMotion.frameAt(meta,visual.age,visual.loop);
+    const direction=position.facing8??[4,2,0,6][position.dir??2],row=Math.min(direction,meta.r-1);
+    const scale=1;
+    if(im?.complete&&im.naturalWidth){lightingActor(nativeLook,x,y,position,key);if(position.fainted){ctx.save();ctx.globalAlpha=.86;ctx.translate(x+16,y+22);ctx.rotate(Math.PI/2);ctx.drawImage(im,frame*meta.w,row*meta.h,meta.w,meta.h,-meta.w*scale/2,-meta.h*scale/2,meta.w*scale,meta.h*scale);ctx.restore();}else ctx.drawImage(im,frame*meta.w,row*meta.h,meta.w,meta.h,x+16-meta.ax*scale,y+30-meta.ay*scale,meta.w*scale,meta.h*scale);return true;}
+ return false;
+}
 function drawCreature(position,species,label,hp,color,selected=false,id='player',muted=false){
   const smooth=position.fainted?position:id==='player'?viewPlayer:motion.sample(id,position,world.clock);
   const [x,y]=screen(smooth.x,smooth.y,position.z),key=species?.outfit?.[position.dir??2];
@@ -101,18 +117,9 @@ function drawCreature(position,species,label,hp,color,selected=false,id='player'
   if(species?.shiny&&!muted&&!position.fainted)drawShinyAura(position,species,id,x,y);
   ctx.save();applyCreatureSize(position,species,id,x,y);
   const animations=species&&D.pkmsvvSprites?.[species.id];
-  const nativeLook=world.sourceVisualOutfit?.(position)||species?.sourceLook||(id==='player'?world.trainerOutfit?.():null);
+  const nativeLook=species?.shinyPmdKey?null:(world.sourceVisualOutfit?.(position)||species?.sourceLook||(id==='player'?world.trainerOutfit?.():null));
   if(nativeLook&&drawNativeCreature(nativeLook,x,y,position,smooth.moving)){}else if(species?.shinyFallbackKey){drawShinyFallbackCreature(species,x,y,position,smooth.moving);}else if(animations){
-    let visual=BBTKMotion.actorAnimation(position,smooth.moving,world.clock);
-    if(!animations[visual.name])visual={name:'Idle',age:world.clock,loop:true};
-    let meta=animations[visual.name],im=pmdImage(species.id,visual.name);
-    if((!im?.complete||!im.naturalWidth)&&visual.name!=='Idle'&&animations.Idle){
-      visual={name:'Idle',age:world.clock,loop:true};meta=animations.Idle;im=pmdImage(species.id,'Idle');
-    }
-    const frame=position.fainted?0:BBTKMotion.frameAt(meta,visual.age,visual.loop);
-    const direction=position.facing8??[4,2,0,6][position.dir??2],row=Math.min(direction,meta.r-1);
-    const scale=1;
-    if(im?.complete&&im.naturalWidth){lightingActor(nativeLook,x,y,position,key);if(position.fainted){ctx.save();ctx.globalAlpha=.86;ctx.translate(x+16,y+22);ctx.rotate(Math.PI/2);ctx.drawImage(im,frame*meta.w,row*meta.h,meta.w,meta.h,-meta.w*scale/2,-meta.h*scale/2,meta.w*scale,meta.h*scale);ctx.restore();}else ctx.drawImage(im,frame*meta.w,row*meta.h,meta.w,meta.h,x+16-meta.ax*scale,y+30-meta.ay*scale,meta.w*scale,meta.h*scale);}
+    drawPmdCreature(species,x,y,position,smooth.moving,nativeLook,key);
   }else if(key){if(art(key,x,y))lightingActor(nativeLook,x,y,position,key);}else if(species?.portrait){if(art(species.portrait,x,y))lightingActor(nativeLook,x,y,position,key);}else if(trainerImage){
     const meta=D.trainerSheet,frame=smooth.moving&&meta.n>1?1+Math.floor(world.clock/125)%(meta.n-1):0;
     ctx.drawImage(trainerImage,frame*meta.w,(position.dir??2)*meta.h,meta.w,meta.h,x+32-meta.w,y+32-meta.h,meta.w,meta.h);lightingActor(nativeLook,x,y,position);
@@ -199,7 +206,7 @@ function makeSkills(){
   const species=world.form(),member=world.team[world.active];$('skills').innerHTML='';
   const moves=world.activeMoves();
   // Warm only the current companion and its unlocked active effects.
-  if(species.shinyFallbackKey){for(const name of ['Idle','Walk','Attack','Hurt'])shinyFallbackImage(species,name);}else for(const name of ['Idle','Walk','Attack','Shoot','Hurt'])pmdImage(species.id,name);
+  if(species.shinyPmdKey){for(const name of Object.keys(D.pkmsvvSprites?.[species.id]||{}))shinyPmdImage(species,name);}else if(species.shinyFallbackKey){for(const name of ['Idle','Walk','Attack','Hurt'])shinyFallbackImage(species,name);}else for(const name of ['Idle','Walk','Attack','Shoot','Hurt'])pmdImage(species.id,name);
   if(species.sourceLook)nativeImage('outfits',species.sourceLook);
   for(const move of moves)if(member.level>=move.lvl)for(const fx of world.moveEffectIds?.(move)||[])warmMagicEffect(fx);
   for(const fx of new Set(world.team.map(m=>world.ballVisualId?.(m)).filter(id=>id!==undefined)))warmMagicEffect(fx);
@@ -398,7 +405,7 @@ for(const [key,meta]of Object.entries(D.catchEffects||{}))sheetPromises.push(new
 for(const [key,meta]of Object.entries(D.images))if(meta.src)sheetPromises.push(new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{spriteImages['art:'+key]=im;resolve();};im.onerror=reject;im.src=meta.src;}));
 for(const npc of D.npcs||[])sheetPromises.push(new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{spriteImages['npc:'+npc.id]=im;resolve();};im.onerror=reject;im.src=npc.src;}));
 if(D.trainerSheet)sheetPromises.push(new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{trainerImage=im;resolve();};im.onerror=reject;im.src=D.trainerSheet.src;}));
-for(const [dex,animations] of Object.entries(D.pkmsvvSprites||{}))if(world.team.some(member=>world.catalog[member.key].id===Number(dex)&&!world.catalog[member.key].shinyFallbackKey))for(const [name,meta]of Object.entries(animations))sheetPromises.push(new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{const key=dex+':'+name;spriteImages[key]=im;pmdUsage.set(key,performance.now());resolve();};im.onerror=reject;im.src=meta.src;}));
+for(const [dex,animations] of Object.entries(D.pkmsvvSprites||{}))if(world.team.some(member=>world.catalog[member.key].id===Number(dex)&&!world.catalog[member.key].shinyFallbackKey&&!world.catalog[member.key].shinyPmdKey))for(const [name,meta]of Object.entries(animations))sheetPromises.push(new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{const key=dex+':'+name;spriteImages[key]=im;pmdUsage.set(key,performance.now());resolve();};im.onerror=reject;im.src=meta.src;}));
 Promise.all([Promise.all(sheetPromises),Promise.all(D.atlases.map(src=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=src;})))]).then(([,images])=>{
   atlases=images;for(const [key,label]of Object.entries(TYPE)){const o=document.createElement('option');o.value=key;o.textContent=label;$('dexType').append(o);}
   resize();renderUI();draw();$('loading').remove();document.body.dataset.ready='true';initializeDepot();initializeBagEquipment();initializeCharacters();
