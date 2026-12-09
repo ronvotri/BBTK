@@ -30,7 +30,7 @@ Original runtime geometry is read from immutable local Git object5f9f184b266e9a0
 
 ## Verification and remaining checks
 
-93 Python checks currently PASS locally. Native Editor PASS15/15 as above. A Windows runner exposed canonical long-path vs RUNNER~1 fixture comparisons; expected paths now resolve canonically, without weakening data checks. Earlier CI48215132222 FAIL remains failed evidence.
+95 Python checks currently PASS locally. Native Editor PASS15/15 as above. A Windows runner exposed canonical long-path vs RUNNER~1 fixture comparisons; expected paths now resolve canonically, without weakening data checks. Earlier CI48215132222 FAIL remains failed evidence.
 
 Disposable production-browser check confirmed Chansey at1043,728,7 and1085,660,7 rolls65–75; Clefable at1355,872,2 and1364,844,2 has60–70 and actual KO respawn100s; removed Aerodactyl does not return; original Aerodactyl remains;86 manual NPCs,8 Heather and6 Mark remain at their source coordinates; save schema1 and all existing party fields survive reload. Maintenance/current-map-gameplay-proof.json and chansey-edited-map.png. Isolated synthetic save only, never the owner's browser profile.
 

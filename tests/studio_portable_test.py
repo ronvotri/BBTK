@@ -7,9 +7,10 @@ import sqlite3
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
 from map_sync.authored_actors import check_authored
-from map_sync.source_variants import variant_plan, signature, source_hashes, verify_source, create_missing_variants
+from map_sync.source_variants import variant_plan, signature, source_hashes, verify_source, create_missing_variants, repair_registry
 from map_sync.studio_support import build_lock, load_config
 from map_sync.managed_runtime import init_runtime, relocate_runtime, _load
 
@@ -68,6 +69,25 @@ class StudioPortable(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'cannot be overwritten'):
             create_missing_variants(root,['Chansey 80-90'],self.root/'backups')
         self.assertEqual(path.read_bytes(),b'<monster')
+
+    def test_registry_repair_is_backed_up_and_idempotent(self):
+        root,folder=self.source();before=(folder/'monsters.xml').read_bytes()
+        (root/'.bbtk-editable-source.json').write_text('{"schema":1,"editableSource":true}')
+        with patch('map_sync.source_variants.sidecars',return_value={'spawn':'spawn.xml'}), \
+             patch('map_sync.source_variants.resolve_sidecar',return_value=self.root/'spawn.xml'), \
+             patch('map_sync.source_variants.spawn_records',return_value=[('monster',{'sourceName':'Chansey 65-75'})]):
+            result=repair_registry(root,self.root/'map.otbm',self.root/'backups')
+            self.assertEqual(len(result['added']),1)
+            self.assertEqual((Path(result['backup'])/'monsters.xml').read_bytes(),before)
+            registered=(folder/'monsters.xml').read_bytes()
+            self.assertEqual(repair_registry(root,self.root/'map.otbm',self.root/'backups')['added'],[])
+            self.assertEqual((folder/'monsters.xml').read_bytes(),registered)
+
+    def test_registry_repair_refuses_an_unmarked_original_source(self):
+        root,folder=self.source();before=(folder/'monsters.xml').read_bytes()
+        with self.assertRaisesRegex(ValueError,'Original Source remains read-only'):
+            repair_registry(root,self.root/'not-needed.otbm',self.root/'backups')
+        self.assertEqual((folder/'monsters.xml').read_bytes(),before)
 
     def test_malformed_used_xml_is_not_repaired(self):
         root,folder=self.source();(folder/'new.xml').write_text('<monster')
