@@ -53,7 +53,20 @@ def validate_publication(build, map_path, repository):
     for name, expected in proofs.items():
         if not name.startswith('assets/') or '..' in name or '\\' in name:
             raise ValueError('Unsafe public binding proof')
-        raw = _git(repository, 'show', 'HEAD:' + name)
+        if name == 'assets/shiny-fallback/manifest.json':
+            # This one generated dependency is rebuilt by the pinned CI
+            # action, rather than tracked in Git. Validate its full art,
+            # credits and decoded checksum using the same build loader;
+            # still require exact receipt/proof bytes below.
+            check = subprocess.run(['node', '-e', "const p=require('./docs/shiny-candidate-plan-20261207.json');require('./tools/pack-shiny-fallback.cjs').load(process.cwd(),p)"],
+                                   cwd=repository, capture_output=True)
+            if check.returncode:
+                raise ValueError('Pinned generated Shiny dependency failed validation')
+            raw = (repository / name).read_bytes()
+            if receipt.get('inputFiles', {}).get(name) != expected:
+                raise ValueError('Generated proof was not frozen in this successful build')
+        else:
+            raw = _git(repository, 'show', 'HEAD:' + name)
         if hashlib.sha256(raw).hexdigest() != expected:
             raise ValueError('Public proof bytes differ on GitHub; enforce LF and run a NEW Build Test: ' + name)
     if _git(repository, 'status', '--porcelain', '--untracked-files=no').strip():
