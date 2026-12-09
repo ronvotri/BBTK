@@ -17,7 +17,17 @@ const {chromium}=require('./gameplay-browser.cjs'),path=require('path'),fs=requi
   ({w,s}=await setup('casino.lua'));w.coins=100;await words(s,'hi','buy coin','3');check(w.coins===97&&w.itemCount(2157)===3,'Casino buy');await words(s,'sell coin','2');check(w.coins===99&&w.itemCount(2157)===1,'Casino sell');
   ({w,s}=await setup('bike.lua'));w.coins=3000;await words(s,'hi','offer','yes');check(w.coins===1000&&w.itemCount(805)===1,'Rye original numeric price');check(w.useBagItem(805)&&w.travelState().mode==='bike','ride bike');check(w.endTravel(),'dismount bike');
   ({w,s}=await setup('mite.lua'));w.coins=3000;await words(s,'hi','computers','computer','1');check(w.coins===2000&&w.itemCount(3925)===1&&w.storyState().packages[3925][0].itemId===2631,'Mite computer package');
-  ({w,s}=await setup('saffari.lua'));w.coins=1000;const origin={x:w.player.x,y:w.player.y,z:w.player.z};await words(s,'hi','saffari','yes');check(w.coins===500&&w.itemCount(2644)===30&&w.storageValue(60003)===1&&w.player.x===975&&w.player.y===756,'Safari entry fee/balls/teleport');check(await w.leaveSafari(),'Safari exit');check(w.player.x===origin.x&&w.player.y===origin.y,'Safari return origin');
+  ({w,s}=await setup('saffari.lua'));w.coins=1000;const origin={x:w.player.x,y:w.player.y,z:w.player.z};check(s.npc.name==='Craven'&&s.npc.x===976&&s.npc.y===759&&s.npc.z===7,'Original Craven placement');
+  check(w._safariDittoSlots?.size>0,'Source Safari candidate contains real supported map spawns');
+  for(const a of w._safariDittoSlots.keys()){w.shinyRandom=()=>.5;w.rollWildShiny(a);}
+  let rolls=0;w.safariDittoRandom=()=>{rolls++;return rolls%2?0:.5;};await words(s,'hi','saffari','yes');check(w.coins===500&&w.itemCount(2644)===30&&w.storageValue(60003)===1&&w.player.x===975&&w.player.y===756,'Safari entry fee/balls/teleport');
+  const hidden=[...w._safariDittoSlots.keys()].find(a=>w.safariDittoHidden(a));check(hidden&&w.wildSpecies(hidden).key===hidden.name&&!hidden.shinyKey,'Paid Safari marks a real source spawn without visual reveal');
+  await D.world.around(hidden.x,hidden.y,hidden.z);const approach=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>({x:hidden.x+dx,y:hidden.y+dy,z:hidden.z})).find(p=>BBTKSafariDitto.inArea(p)&&w.canWalk(p.x,p.y,p.z)&&!w.occupiedNpc(p.x,p.y,p.z)&&!w.safe(p)&&w.lineOfSight(p,hidden));
+  check(approach,'Source spawn has legal Safari approach');Object.assign(w.player,approach);w.placePet();hidden.level=w.rollSourceWildLevel(hidden)||45;w.target=hidden;w.damage(hidden,1e6);
+  check(hidden.name==='ditto'&&w.wildSpecies(hidden).key==='ditto'&&w.dexUnlocked('ditto'),'Real source actor reveals and unlocks Ditto');const stock=w.itemCount(2644);check(!w.catchTarget(()=>0,2147)&&w.itemCount(2644)===stock,'Only Safari Ball');
+  check(w.catchTarget(()=>0,2644)&&w.team.at(-1).key==='ditto'&&w.itemCount(2644)===29,'Real capture uses Ditto identity and one Safari Ball');
+  check(await w.leaveSafari(),'Safari exit');check(w.player.x===origin.x&&w.player.y===origin.y,'Safari return origin');
+  results.push({script:'safari-ditto-candidate',ok:true,turns:[{word:'real paid entry, hidden source spawn, KO, Safari Ball, exit',ok:true}],craven:[976,759,7],eligibleSpawns:w._safariDittoSlots.size});
   // Ronny: actual packed source, persistent purchase state, exact costs, rollback.
   ({w,s}=await setup('ronny.lua'));
   w.addItem(2145,100);await words(s,'hi','offer','mega ball','100');

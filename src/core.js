@@ -29,7 +29,7 @@
       const q=saved?.quest;this.quest={state:['active','claimed'].includes(q?.state)?q.state:'new',baselineWins:int(q?.baselineWins,this.wins)};
       this.random=Math.random;
       this.wild=data.spawns.filter(s=>this.catalog[s.name]).map((s,i)=>{const c=this.catalog[s.name],maxHp=clamp(Math.round((c.hp||45)*.72+(c.def||40)*.12+12),30,140);return {...s,peaceful:data.content?data.content.peace.includes(s.name):undefined,homeX:s.x,homeY:s.y,id:i,maxHp,hp:maxHp,alive:true,fainted:false,respawn:0,attackAt:0,stepAt:0,wanderAt:1000+(i%7)*230,dir:2};});
-      this.initializePokemonSizes?.();this.initializeWildShiny?.();
+      this.initializePokemonSizes?.();this.initializeSafariDitto?.();this.initializeWildShiny?.();
       this.message('Đánh xỉu rồi dùng Pokéball để bắt · F1–F6 dùng chiêu · 1–6 dùng vật phẩm.');
       if(shore)this.message('Đã đưa bạn về bờ gần nhất từ vị trí nước trong bản lưu cũ.');
       if(mapLanding)this.message('Vị trí cũ đã thay đổi trên bản đồ. Đã đưa bạn đến ô an toàn gần nhất.');
@@ -60,7 +60,7 @@
     species(){return this.catalog[this.team[this.active].key];}
     form(){return this.catalog[this.transform]||this.species();}
     hpPercent(actor){return clamp(Math.ceil(actor.hp/(actor.maxHp||100)*100),0,100);}
-    isCatchable(actor){return !!actor&&!actor.gym&&!actor.alive&&actor.fainted&&actor.faintUntil>this.clock;}
+    isCatchable(actor){return !!actor&&!actor.gym&&!actor.alive&&actor.fainted&&actor.faintUntil>this.clock&&this.safariDittoCaptureAllowed?.(actor)!==false;}
     nearestFainted(){return this.wild.filter(w=>this.isCatchable(w)&&this.distance(this.player,w)<=5&&this.lineOfSight(this.player,w)).sort((a,b)=>this.distance(this.player,a)-this.distance(this.player,b))[0]||null;}
     message(text){this.events.push(text);if(this.events.length>6)this.events.shift();}
     distance(a,b){return a.z===b.z?Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y)):Infinity;}
@@ -208,8 +208,8 @@
       this.popups.push({x:target.x,y:target.y,z:target.z,text:'-'+Math.round(effectiveAmount*10)/10,born:this.clock,until:this.clock+900,color:'#ffd788'});
       this.effects.push({from:{...this.pet},x:target.x,y:target.y,z:target.z,type,born:this.clock,until:this.clock+450});
       if(target.hp===0){
-        target.alive=false;target.fainted=!target.gym;target.faintUntil=target.gym?0:this.clock+45000;target.respawn=this.clock+(this.data.world?.pack.studioActors&&Number.isSafeInteger(target.spawnTimeSeconds)&&target.spawnTimeSeconds>=0?target.spawnTimeSeconds*1000:60000);target.attackAt=0;this.pendingCast=null;this.wins++;this.coins=clamp(this.coins+5,0,999999);
-        const member=this.team[this.active];member.xp+=20;this.message((this.wildSpecies?.(target)||this.catalog[target.name]).name+(target.gym?' đã bị đánh bại.':' đã xỉu · dùng Pokéball trong 45 giây.')+' +20 EXP.');
+        target.alive=false;target.fainted=!target.gym;target.faintUntil=target.gym?0:this.clock+45000;target.respawn=this.clock+(this.data.world?.pack.studioActors&&Number.isSafeInteger(target.spawnTimeSeconds)&&target.spawnTimeSeconds>=0?target.spawnTimeSeconds*1000:60000);target.attackAt=0;this.pendingCast=null;const revealed=this.revealSafariDitto?.(target);this.wins++;this.coins=clamp(this.coins+5,0,999999);
+        const member=this.team[this.active];member.xp+=20;this.message((this.wildSpecies?.(target)||this.catalog[target.name]).name+(target.gym?' đã bị đánh bại.':revealed?' đã xỉu · dùng Safari Ball trong 45 giây.':' đã xỉu · dùng Pokéball trong 45 giây.')+' +20 EXP.');
         if(member.level<100&&member.xp>=member.level*20){member.xp-=member.level*20;member.level++;this.message('Pokémon lên cấp '+member.level+'!');}
       }
     }
@@ -260,6 +260,7 @@
     }
     catchTarget(random=Math.random,ballId=2147){
       const t=this.target||this.nearestFainted();
+      if(this.safariDittoCaptureAllowed?.(t,ballId)===false){this.message('Chỉ bắt Ditto này bằng Safari Ball trong khu Safari đang hoạt động.');return false;}
       if(t?.alive){this.message('Hãy đánh Pokémon hoang dã xỉu trước khi bắt.');return false;}
       if(!this.isCatchable(t)||this.distance(this.player,t)>5||!this.lineOfSight(this.player,t)){this.message('Chọn Pokémon đã xỉu trong 5 ô và không bị tường chắn để bắt.');return false;}
       if(this.safe(this.player)||this.safe(t)){this.message('Không bắt Pokémon trong khu an toàn.');return false;}
@@ -278,7 +279,7 @@
       this.tickPet();
       for(const w of this.wild){
         if(w.fainted&&this.clock>=w.faintUntil){w.fainted=false;if(this.target===w)this.cancelTarget();}
-        if(!w.alive&&this.clock>=w.respawn){w.alive=true;w.fainted=false;w.statuses={};w.statusImmuneUntil=0;if(this.sourceWildRange?.(w))w.level=this.rollSourceWildLevel(w);this.rerollPokemonSize?.(w);this.rollWildShiny?.(w);w.hp=w.maxHp||100;w.x=w.homeX;w.y=w.homeY;w.attackAt=0;w.hurtUntil=0;w.wanderAt=this.clock+1000;if(this.data.content&&this.isNaturalWild?.(w)){w.nextSkillAt=0;w.nextHealAt=0;w.wildMoveReady={};w._nativeDanceAt=0;}}
+        if(!w.alive&&this.clock>=w.respawn){w.alive=true;w.fainted=false;w.statuses={};w.statusImmuneUntil=0;this.resetSafariDittoLife?.(w);if(this.sourceWildRange?.(w))w.level=this.rollSourceWildLevel(w);this.rerollPokemonSize?.(w);this.rollSafariDittoLife?.(w,true);this.rollWildShiny?.(w);w.hp=w.maxHp||100;w.x=w.homeX;w.y=w.homeY;w.attackAt=0;w.hurtUntil=0;w.wanderAt=this.clock+1000;if(this.data.content&&this.isNaturalWild?.(w)){w.nextSkillAt=0;w.nextHealAt=0;w.wildMoveReady={};w._nativeDanceAt=0;}}
         if(w.alive&&!w.gym&&!w.attackAt&&(w.z===this.player.z||(this.player.z<7&&w.z>this.player.z&&w.z<=7))&&Math.max(Math.abs(w.x-this.player.x),Math.abs(w.y-this.player.y))<=18&&this.clock>=w.wanderAt){
           if(this.data.content&&this.returnWildHome?.(w))continue;
           w.wanderAt=this.clock+1200+Math.floor(this.random()*1400);const start=Math.floor(this.random()*4);
