@@ -69,10 +69,17 @@ jobs:
           api-level: 33
           arch: x86_64
           target: google_apis
+          avd-name: bbtk-fullscreen-api33
+          force-avd-creation: true
+          pre-emulator-launch-script: |
+            config="${ANDROID_AVD_HOME:-$HOME/.android/avd}/bbtk-fullscreen-api33.avd/config.ini"; test -f "$config" && sed -i '/^hw\.mainKeys=/d' "$config" && printf 'hw.mainKeys=no\n' >> "$config" && grep '^hw.mainKeys=' "$config"
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
             set -o pipefail
+            adb shell getprop qemu.hw.mainkeys | tee test-results/android13-nav-hardware.txt
+            test "$(adb shell getprop qemu.hw.mainkeys | tr -d '\r\n')" = 0
+            adb shell wm size
             adb install -r test-results/native-android-prior-b17.apk
             adb install -r native/android/app/build/outputs/apk/androidTest/release/*.apk
             adb shell svc wifi disable
