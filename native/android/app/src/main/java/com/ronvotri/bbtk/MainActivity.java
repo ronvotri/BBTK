@@ -77,12 +77,13 @@ public class MainActivity extends Activity implements InputManager.InputDeviceLi
    if(immersive&&top>0&&Build.VERSION.SDK_INT>=28&&view.getWidth()>0){
     DisplayCutout cutout=insets.getDisplayCutout();
     if(cutout!=null&&(Build.VERSION.SDK_INT<30||cutout.getWaterfallInsets().top==0)){
-     JSONArray bounds=new JSONArray();int maxBottom=0;
+     JSONArray bounds=new JSONArray();int maxBottom=0;boolean complete=true;
      for(android.graphics.Rect rect:cutout.getBoundingRects()){
-      if(rect.top<0||rect.top>=top||rect.bottom<=rect.top||rect.bottom>top||rect.left<0||rect.right>view.getWidth())continue;
+      if(rect.top>=top||rect.bottom<=0)continue;
+      if(rect.top<0||rect.bottom<=rect.top||rect.bottom>top||rect.left<0||rect.right>view.getWidth()||rect.right<=rect.left){complete=false;break;}
       JSONObject r=new JSONObject();r.put("left",rect.left/density);r.put("right",rect.right/density);r.put("top",rect.top/density);r.put("bottom",rect.bottom/density);bounds.put(r);maxBottom=Math.max(maxBottom,rect.bottom);
      }
-     if(bounds.length()>0&&maxBottom==top){geometry.put("viewportWidth",view.getWidth()/density);geometry.put("topCutouts",bounds);}
+     if(complete&&bounds.length()>0&&maxBottom==top){geometry.put("viewportWidth",view.getWidth()/density);geometry.put("topCutouts",bounds);}
     }
    }
    next=geometry.toString();

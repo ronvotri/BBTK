@@ -27,7 +27,7 @@ body.touch-portrait-v2 .top{
 body.touch-portrait-v2 .top .allyCluster{grid-column:1;grid-row:1/span 3;justify-self:start;gap:4px;margin-top:var(--portrait-corner-top-left)}
 body.touch-portrait-v2 .top #allyHUD{width:min(clamp(132px,calc(var(--ui-width)*.39),166px),100%);min-height:44px;padding:4px 6px;gap:5px}
 body.touch-portrait-v2 .top #allyStatus{overflow-wrap:anywhere}
-body.touch-portrait-v2 .top #partyButton{width:40px;height:40px;min-width:40px;min-height:40px;padding:6px}
+body.touch-portrait-v2 .top #partyButton{width:44px;height:44px;min-width:44px;min-height:44px;padding:7px}
 body.touch-portrait-v2 .top .spacer,body.touch-portrait-v2 #playerInfo,body.touch-portrait-v2 #saveFile{display:none}
 body.touch-portrait-v2 #mapHub{display:contents}
 body.touch-portrait-v2 #miniMapButton{
