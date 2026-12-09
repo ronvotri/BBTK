@@ -4,7 +4,7 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
  const p=await b.newPage({viewport:{width:844,height:390},hasTouch:true,isMobile:true}),errors=[];p.on('pageerror',e=>errors.push(e.message));
  await p.addInitScript(()=>{const key='bbtk-audio-settings-v1';if(localStorage.getItem(key)===null)localStorage.setItem(key,JSON.stringify({enabled:true,master:1,ambience:.7,combat:.8,creature:.8,ui:.4,music:.5}));});
  await p.goto(pathToFileURL(path.resolve('dist/index.html')).href);await p.waitForFunction(()=>document.body.dataset.ready==='true');
- assert.equal(await p.evaluate(()=>BBTKAudioPilot.stats().assetCount),35);
+ const optional=process.env.BBTK_ENABLE_POKEMON_CRIES==='1';assert.equal(await p.evaluate(()=>BBTKAudioPilot.stats().assetCount),optional?278:27);assert.equal(await p.evaluate(()=>BBTKAudioPilot.stats().cryCount),optional?251:0);
  assert.equal(await p.evaluate(()=>BBTKAudioPilot.stats().context),'not-started');
  assert.equal(await p.evaluate(()=>BBTKAudioPilot.preferences().ambience),.9);
  assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('bbtk-audio-settings-v1')).revision),2);
@@ -25,6 +25,7 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
  const before=await p.evaluate(()=>BBTKAudioPilot.stats().played);
  const moved=await p.evaluate(()=>{paused=true;const a={...world.player};const step=[[1,0],[-1,0],[0,1],[0,-1]].find(([dx,dy])=>world.canPlayerStep(dx,dy)&&!world.manualSpecial(a.x+dx,a.y+dy,a.z));return !!step&&world.move(...step)&&world.player.z===a.z&&(world.player.x!==a.x||world.player.y!==a.y);});
  assert(moved,'real map movement fixture');await p.waitForFunction(n=>BBTKAudioPilot.stats().played>n&&BBTKAudioPilot.stats().lastEvent==='step',before);
+ const step=await p.evaluate(()=>BBTKAudioPilot.stats().lastPlayed);assert.match(step.id,/^step-[1-6]$/);assert.equal(step.gain,.4);assert.equal(step.rate,1);
  await p.evaluate(()=>{openMenu('settings');$('settingsAudio').open=true;});await p.locator('#audioToggle').click();
  await p.waitForFunction(()=>!BBTKAudioPilot.stats().enabled&&BBTKAudioPilot.stats().voices===0&&BBTKAudioPilot.stats().loops===0);
  await p.reload();await p.waitForFunction(()=>document.body.dataset.ready==='true');assert.deepEqual(await p.evaluate(()=>({enabled:BBTKAudioPilot.stats().enabled,master:BBTKAudioPilot.preferences().master,ambience:BBTKAudioPilot.preferences().ambience,save:world.save().version})),{enabled:false,master:.6,ambience:.7,save:1});

@@ -11,13 +11,13 @@
  const mixer=new BBTKAudio.Mixer(pack.assets,{settings:restored.settings});
  function storePreferences(){try{localStorage.setItem(prefKey,JSON.stringify({...mixer.settings,revision:BBTKAudio.preferenceRevision}));}catch{}}
  if(restored.migrated)storePreferences();
- const director=new BBTKAudioEvents.Director(mixer,pack.routes);
+ const director=new BBTKAudioEvents.Director(mixer,pack.routes,pack.cryByDex);
  let preview=null,unlocking=null,ambientJob=null,lastWorld=null,lastEvent='',received=0,ambientWanted=null;
  const labels={master:'Âm lượng tổng',music:'Nhạc nền (chưa có bản nhạc)',ambience:'Môi trường',combat:'Bước chân và chiến đấu',creature:'Tiếng sinh vật',ui:'Giao diện và Pokéball'};
  const settings=document.querySelector('[data-panel="settings"]');
  if(!settings)return;
  const panel=document.createElement('section');panel.id='audioPilotPanel';panel.style.cssText='margin-top:12px;display:grid;gap:8px;max-width:100%';
- panel.innerHTML='<h3>ÂM THANH · THỬ NGHIỆM</h3><button type="button" id="audioToggle"></button><button type="button" id="audioUnlock">Bật âm thanh</button><p id="audioPilotStatus" class="muted" aria-live="polite"></p><div id="audioVolumeControls" style="display:grid;gap:6px"></div><label for="audioSample">Nghe thử hiệu ứng</label><select id="audioSample"><option value="step">Bước chân</option><option value="cast.fire">Kỹ năng lửa</option><option value="cast.generic">Kỹ năng chung</option><option value="summon">Tiếng sinh vật</option><option value="capture.success">Bắt thành công</option><option value="ui">Giao diện</option></select><button type="button" id="audioPlaySample">Nghe thử</button><label for="audioAmbientPreview">Nghe thử môi trường</label><select id="audioAmbientPreview"><option value="birds">Chim hót</option><option value="wind">Gió</option><option value="rain">Mưa</option><option value="river">Sông</option></select><button type="button" id="audioPlayAmbience">Nghe thử môi trường</button><button type="button" id="audioStopAmbience">Dừng nghe thử</button><p class="muted">Ngoài trời có thể nghe chim, gió hoặc mưa theo thời tiết. Tiếng sông hiện chỉ nghe thử. Điều chỉnh âm lượng môi trường tại đây.</p>';
+ panel.innerHTML='<h3>ÂM THANH · THỬ NGHIỆM</h3><button type="button" id="audioToggle"></button><button type="button" id="audioUnlock">Bật âm thanh</button><p id="audioPilotStatus" class="muted" aria-live="polite"></p><div id="audioVolumeControls" style="display:grid;gap:6px"></div><label for="audioSample">Nghe thử hiệu ứng</label><select id="audioSample"><option value="step">Bước chân</option><option value="cast.fire">Kỹ năng lửa</option><option value="cast.generic">Kỹ năng chung</option><option value="summon">Tiếng Pokémon đang chọn</option><option value="capture.success">Bắt thành công</option><option value="ui">Giao diện</option></select><button type="button" id="audioPlaySample">Nghe thử</button><label for="audioAmbientPreview">Nghe thử môi trường</label><select id="audioAmbientPreview"><option value="birds">Chim hót</option><option value="wind">Gió</option><option value="rain">Mưa</option><option value="river">Sông</option></select><button type="button" id="audioPlayAmbience">Nghe thử môi trường</button><button type="button" id="audioStopAmbience">Dừng nghe thử</button><p class="muted">Ngoài trời có thể nghe chim, gió hoặc mưa theo thời tiết. Tiếng sông hiện chỉ nghe thử. Điều chỉnh âm lượng môi trường tại đây.</p>';
  const audioFold=document.createElement('details');audioFold.id='settingsAudio';audioFold.className='settingsAudio';const audioHeading=document.createElement('summary');audioHeading.textContent='Âm thanh';audioFold.append(audioHeading,panel);settings.insertBefore(audioFold,settings.querySelector('#settingsSave'));
  const $a=id=>document.getElementById(id);
  function sync(){
@@ -79,7 +79,9 @@
  $a('audioUnlock').addEventListener('click',unlock);
  $a('audioPlaySample').addEventListener('click',async e=>{
   if(!await unlock(e)&&mixer.context?.state!=='running')return;
-  const id=pack.routes[$a('audioSample').value]?.[0];if(id)await mixer.play(id);
+  const sample=$a('audioSample').value,id=sample==='summon'?pack.cryByDex?.[world.form()?.id]:pack.routes[sample]?.[0];
+  if(id)await mixer.play(id,{gain:sample==='summon'?BBTKAudioEvents.cryGains.summon:1});
+  else if(sample==='summon')$a('audioPilotStatus').textContent='Chưa có gói tiếng Pokémon cho loài này.';
  });
  $a('audioPlayAmbience').addEventListener('click',async e=>{
   if(!await unlock(e)&&mixer.context?.state!=='running')return;
@@ -88,6 +90,6 @@
  });
  $a('audioStopAmbience').addEventListener('click',()=>{clearPreview();mixer.setLoop('ambience',null).catch(()=>{});});
  // Read-only counters for browser/device QA; never expose the save or audio bytes.
- globalThis.BBTKAudioPilot=Object.freeze({stats:()=>({...mixer.stats(),enabled:mixer.settings.enabled,context:mixer.context?.state||'not-started',received,lastEvent,ambient:mixer.loops.get('ambience')?.id||null,preview,assetCount:Object.keys(pack.assets).length}),preferences:()=>({...mixer.settings})});
+ globalThis.BBTKAudioPilot=Object.freeze({stats:()=>({...mixer.stats(),enabled:mixer.settings.enabled,context:mixer.context?.state||'not-started',received,lastEvent,ambient:mixer.loops.get('ambience')?.id||null,preview,assetCount:Object.keys(pack.assets).length,cryCount:Object.keys(pack.cryByDex||{}).length}),preferences:()=>({...mixer.settings})});
  sync();
 })();

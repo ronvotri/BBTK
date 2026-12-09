@@ -6,7 +6,7 @@ function fixture(){
  const ctx={state:'suspended',currentTime:1,destination:{},async resume(){this.state='running';},async suspend(){this.state='suspended';},async close(){this.state='closed';},createGain:gain,
   async decodeAudioData(bytes){decodes++;assert(bytes.byteLength>0);return {length:2205,numberOfChannels:1};},
   createBufferSource(){const node={playbackRate:{value:1},start(){this.started=true;},stop(at){this.stopped=at??true;if(at===undefined)this.onended?.();},connect(){},disconnect(){this.disconnected=true;}};sources.push(node);return node;}};
- const assets={click:{bus:'ui',base64:'AQIDBA=='},hit:{bus:'combat',base64:'BQYHCA=='},rain:{bus:'ambience',base64:'AQIDBA=='},forest:{bus:'ambience',base64:'BQYHCA=='},night:{bus:'ambience',base64:'AQIDBA=='},music:{bus:'music',base64:'AQIDBA=='}};
+ const assets={step:{bus:'combat',base64:'AQIDBA==',gain:.4},click:{bus:'ui',base64:'AQIDBA=='},hit:{bus:'combat',base64:'BQYHCA=='},rain:{bus:'ambience',base64:'AQIDBA=='},forest:{bus:'ambience',base64:'BQYHCA=='},night:{bus:'ambience',base64:'AQIDBA=='},music:{bus:'music',base64:'AQIDBA=='}};
  const m=new Mixer(assets,{createContext:()=>{contextCalls++;return ctx;}});
  return {m,ctx,sources,get contextCalls(){return contextCalls;},get decodes(){return decodes;}};
 }
@@ -58,4 +58,10 @@ test('ambient default 90%, one-time 70% migration, other gains and user preferen
  assert.deepEqual(Object.fromEntries(['music','combat','creature','ui'].map(k=>[k,m.buses[k].gain.value])),{music:.5,combat:.8,creature:.8,ui:.4});
  m.setPreferences({ambience:.7});assert.equal(m.buses.ambience.gain.value,.7);m.setPreferences({ambience:0});assert.equal(m.buses.ambience.gain.value,0);assert.equal(m.buses.combat.gain.value,.8);
  await m.close();
+});
+
+test('footstep 60% reduction is per asset, previews and playback share gain; combat unaffected',async()=>{
+ const {m}=fixture();await m.unlock();assert(await m.play('step'));assert.deepEqual(m.stats().lastPlayed,{id:'step',gain:.4,rate:1});assert.equal([...m.voices].at(-1).gain.gain.value,.4);
+ assert(await m.play('step',{gain:.5}));assert.equal(m.stats().lastPlayed.gain,.2);
+ assert(await m.play('hit'));assert.equal(m.stats().lastPlayed.gain,1);assert.equal(m.buses.combat.gain.value,.8);await m.close();
 });
