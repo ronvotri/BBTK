@@ -86,6 +86,28 @@ assert(captureAudit.sourceCatchPlan({name:'not-a-pokemon',level:70},captureBalls
 fs.writeFileSync('test-results/catch-coverage.json',JSON.stringify({species:151,shiny:151,eligible:146,blocked:5,sourceRates:250,balls:captureBalls.map(b=>b.id),rows:captureRows},null,2));
 console.log('CATCH_FULL_RUNTIME '+JSON.stringify({species:151,shiny:151,eligible:146,blocked:5,sourceRates:250}));
 assert.equal(S.CHANCE,.01);assert.equal(S.rollPower(()=>0),10);assert.equal(S.rollPower(()=>.999999),30);
+{
+ // Exhaust every equal-width RNG ticket, not an unstable Monte Carlo sample.
+ const weights=Array.from({length:21},(_,i)=>21-i),counts=Array(21).fill(0);
+ assert.deepEqual(S.qualityWeights,weights);assert.equal(S.qualityWeightTotal,231);
+ for(let ticket=0;ticket<231;ticket++){
+  let draws=0;const quality=S.rollPower(()=>{draws++;return (ticket+.5)/231;});
+  assert.equal(draws,1);assert(Number.isInteger(quality)&&quality>=10&&quality<=30);counts[quality-10]++;
+ }
+ assert.deepEqual(counts,weights);
+ let lower=0;
+ for(let i=0;i<weights.length;i++){
+  const upper=lower+weights[i];
+  assert.equal(S.rollPower(()=>(lower+.00001)/231),10+i);
+  assert.equal(S.rollPower(()=>(upper-.00001)/231),10+i);
+  if(i<weights.length-1)assert.equal(S.rollPower(()=>(upper+.00001)/231),11+i);
+  lower=upper;
+ }
+ assert.equal(S.rollPower(()=>NaN),10);assert.equal(S.rollPower(()=>-1),10);assert.equal(S.rollPower(()=>1),30);
+ const rows=counts.map((weight,i)=>({quality:10+i,weight,probability:weight/231,wildEncounterProbability:S.CHANCE*weight/231}));
+ fs.writeFileSync('test-results/shiny-quality-distribution.json',JSON.stringify({scheme:'descending-linear-v1',total:231,rows},null,2));
+ console.log('PASS Shiny quality rarity: 231 deterministic tickets, all 21 qualities, monotonic weights, exact boundary sides, one RNG draw');
+}
 const tiles={};for(let x=0;x<20;x++)for(let y=0;y<20;y++)tiles[key(x,y,7)]={walk:true,art:[]};
 const pikachu={key:'pikachu',id:25,name:'Pikachu',hp:35,atk:55,def:40,moves:[],dex:{}},pidgey={key:'pidgey',id:16,name:'Pidgey',hp:40,atk:45,def:40,moves:[],dex:{}};
 const fixture={species:[pikachu,pidgey],spawns:[{name:'pidgey',x:9,y:7,z:7}],tiles,npcs:[],start:[7,7,7],itemCatalog:{}};
@@ -95,6 +117,8 @@ let seq=[.00999,.999999];w.shinyRandom=()=>seq.shift();assert(w.rollWildShiny(a)
 w.shinyRandom=()=>.01;assert(!w.rollWildShiny(a));assert.equal(a.maxHp,base);assert(!a.shinyKey);
 w.shinyRandom=()=>0;assert(w.rollWildShiny(a));assert.equal(a.shinyPower,10);w.damage(a,1e6);w.target=a;assert(w.catchTarget(()=>0));const m=w.team.at(-1);assert.equal(m.key,'shiny pidgey');assert.equal(m.shinyPower,10);assert.equal(w.sourceTraitValue('bonus_atk',m),10);assert.equal(w.sourceTraitValue('bonus_def',m),10);assert.equal(w.sourceCooldownMs(10,m),9000);
 const restored=new World(fixture,JSON.parse(JSON.stringify(w.save())));assert.equal(restored.team.at(-1).shinyPower,10);assert.equal(restored.save().version,1);
+// Existing owned quality values never enter the new random distribution.
+for(let quality=10;quality<=30;quality++){const prior=JSON.parse(JSON.stringify(restored.save()));prior.team.at(-1).shinyPower=quality;const loaded=new World(fixture,prior);assert.equal(loaded.team.at(-1).shinyPower,quality);assert.equal(loaded.save().team.at(-1).shinyPower,quality);}
 // Real external Shiny art uses the same saved form key and capture identity.
 const mixed={species:[pikachu,pidgey],spawns:[{name:'pikachu',x:9,y:7,z:7}],tiles,npcs:[],start:[7,7,7],itemCatalog:{}};
 S.install(mixed,{shinyLookEvidence:{schema:1,byBase:{pidgey:7}},outfits:{7:{src:'test-only-fixture',w:32,h:32,n:1}},shinyFallback:{schema:1,byBase:{pikachu:packed.shinyFallback.byBase.pikachu}}});
@@ -185,7 +209,7 @@ const research=JSON.parse(fs.readFileSync('test-results/shiny-unresolved-source-
  const jointData={...safariData,itemCatalog:{...safariData.itemCatalog,2145:{id:2145,kind:'material',name:'Diamond'}}};
  U.install(jointData,{});
  const joint=new World(jointData);joint.wild.forEach(a=>a.level=45);joint.storyState().storage[60003]=1;joint.story.safariOrigin={x:976,y:759,z:7};
- joint.addItem(2644,1);joint.addItem(2145,2);let jointRolls=[0,0,.95];joint.safariDittoRandom=()=>jointRolls.shift();joint.beginSafariDittoSession();
+ joint.addItem(2644,1);joint.addItem(2145,2);let jointRolls=[0,0,229/231];joint.safariDittoRandom=()=>jointRolls.shift();joint.beginSafariDittoSession();
  const host=joint.wild[0];assert(joint.safariDittoHidden(host));joint.target=host;joint.damage(host,1e6);assert(joint.catchTarget(()=>0,2644));
  const ditto=joint.team.at(-1);assert.equal(ditto.key,report.byBase.ditto);assert.equal(joint.shinyPower(ditto),29);
  const before=JSON.stringify(joint.save());assert(!joint.exchangeShinyCrystal());assert(!joint.upgradeShinyQuality(ditto,29).accepted);assert.equal(JSON.stringify(joint.save()),before);
