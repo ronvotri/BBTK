@@ -1,0 +1,138 @@
+name: BBTK Android fullscreen and install-over QA
+on:
+  push:
+    branches: ['fix/android-fullscreen-build18-20261209']
+    paths:
+      - 'native/android/**'
+      - 'src/services-ui.js'
+      - 'tests/touch-layout-browser.cjs'
+      - '.github/workflows/android-fullscreen-qa.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: bbtk-android-fullscreen-qa-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  BBTK_NATIVE_BUILD: '18'
+jobs:
+  browser-layout:
+    if: github.repository == 'ronvotri/BBTK' && github.ref == 'refs/heads/fix/android-fullscreen-build18-20261209'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: ./.github/actions/prepare-shiny-assets
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/touch-layout-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BBTK-android-touch-browser-QA
+          path: test-results/touch-*
+          if-no-files-found: ignore
+  android13:
+    if: github.repository == 'ronvotri/BBTK' && github.ref == 'refs/heads/fix/android-fullscreen-build18-20261209'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v4
+        with:
+          cmdline-tools-version: '12266719'
+          log-accepted-android-sdk-licenses: 'false'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: echo "BBTK_NATIVE_COMMIT12=$(git rev-parse --short=12 HEAD)" >> "$GITHUB_ENV"
+      - run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - uses: ./.github/actions/prepare-shiny-assets
+      - run: npm ci
+      - run: npm run build
+      - run: node tools/prepare-native-packages.cjs android
+      - name: Verify permanent signer
+        env:
+          BBTK_ANDROID_KEYSTORE_BASE64: ${{ secrets.BBTK_ANDROID_KEYSTORE_BASE64 }}
+          BBTK_ANDROID_STORE_PASSWORD: ${{ secrets.BBTK_ANDROID_STORE_PASSWORD }}
+          BBTK_ANDROID_KEY_ALIAS: ${{ secrets.BBTK_ANDROID_KEY_ALIAS }}
+          BBTK_ANDROID_KEY_PASSWORD: ${{ secrets.BBTK_ANDROID_KEY_PASSWORD }}
+        run: node tools/configure-native-signing.cjs
+      - name: Assemble signed APK, lint and protocol test
+        env:
+          BBTK_ANDROID_STORE_PASSWORD: ${{ secrets.BBTK_ANDROID_STORE_PASSWORD }}
+          BBTK_ANDROID_KEY_ALIAS: ${{ secrets.BBTK_ANDROID_KEY_ALIAS }}
+          BBTK_ANDROID_KEY_PASSWORD: ${{ secrets.BBTK_ANDROID_KEY_PASSWORD }}
+        run: |
+          gradle -p native/android --no-daemon assembleRelease lintRelease
+          node tools/verify-native-apk.cjs
+          node tools/native-update-fixtures.cjs
+          gradle -p native/android --no-daemon assembleReleaseAndroidTest
+      - run: node tools/fetch-build17-android.cjs
+      - run: BBTK_NATIVE_BUILD=17 node tools/verify-native-apk.cjs test-results/native-android-prior-b17.apk
+      - run: mv test-results/native-apk-verification.json test-results/native-apk-prior-verification.json
+      - name: Enable KVM
+        run: sudo chmod 666 /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          arch: x86_64
+          target: google_apis
+          profile: pixel_2
+          avd-name: bbtk-fullscreen-api33
+          force-avd-creation: true
+          pre-emulator-launch-script: |
+            config="${ANDROID_AVD_HOME:-$HOME/.android/avd}/bbtk-fullscreen-api33.avd/config.ini"; test -f "$config" && sed -i '/^hw\.mainKeys=/d' "$config" && printf 'hw.mainKeys=no\n' >> "$config" && grep '^hw.mainKeys=' "$config"
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            set -o pipefail
+            adb shell getprop qemu.hw.mainkeys | tee test-results/android13-nav-hardware.txt
+            test "$(adb shell getprop qemu.hw.mainkeys | tr -d '\r\n')" != 1
+            adb shell dumpsys window displays > test-results/android13-window-displays-before.txt
+            adb shell dumpsys window policy > test-results/android13-window-policy-before.txt
+            adb shell wm size
+            adb install -r test-results/native-android-prior-b17.apk
+            adb install -r native/android/app/build/outputs/apk/androidTest/release/*.apk
+            adb shell svc wifi disable
+            adb shell svc data disable
+            adb shell am instrument -w -e class com.ronvotri.bbtk.LegacySaveSeedTest com.ronvotri.bbtk.test/android.test.InstrumentationTestRunner | tee test-results/android13-legacy-save-seed.txt
+            grep -q 'OK (1 test)' test-results/android13-legacy-save-seed.txt
+            adb install -r native/android/app/build/outputs/apk/release/*b18*.apk
+            adb shell am instrument -w -e class com.ronvotri.bbtk.UpgradeSmokeTest com.ronvotri.bbtk.test/android.test.InstrumentationTestRunner | tee test-results/android13-install-over.txt
+            grep -q 'OK (1 test)' test-results/android13-install-over.txt
+            adb shell am instrument -w -e class com.ronvotri.bbtk.PackageSmokeTest com.ronvotri.bbtk.test/android.test.InstrumentationTestRunner | tee test-results/android13-fullscreen.txt
+            grep -q 'OK (1 test)' test-results/android13-fullscreen.txt || { adb shell dumpsys window displays > test-results/android13-window-displays-failed.txt; adb shell dumpsys window policy > test-results/android13-window-policy-failed.txt; exit 1; }
+            adb shell am instrument -w -e class com.ronvotri.bbtk.TouchOrientationSmokeTest com.ronvotri.bbtk.test/android.test.InstrumentationTestRunner | tee test-results/android13-orientation.txt
+            grep -q 'OK (1 test)' test-results/android13-orientation.txt
+            adb shell am instrument -w -e class com.ronvotri.bbtk.NativeProtocolTest com.ronvotri.bbtk.test/android.test.InstrumentationTestRunner | tee test-results/android13-updater-protocol.txt
+            grep -q 'OK (1 test)' test-results/android13-updater-protocol.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BBTK-android13-fullscreen-QA
+          path: |
+            test-results/android13-*.txt
+            test-results/native-apk-prior-verification.json
+            test-results/native-apk-verification.json
+            native/android/app/build/reports/lint-results-release.html
+          if-no-files-found: ignore
+      - name: Remove ephemeral signing file
+        if: always()
+        run: |
+          if [ -n "${BBTK_NATIVE_KEYSTORE_FILE:-}" ]; then rm -f -- "$BBTK_NATIVE_KEYSTORE_FILE"; fi
