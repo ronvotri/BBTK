@@ -112,6 +112,9 @@ def variant_plan(source, names, runtime_names=None):
 
 
 def repair_registry(source, map_path, backups):
+    marker = Path(source) / '.bbtk-editable-source.json'
+    if not marker.is_file() or json.loads(marker.read_text(encoding='utf8')) != dict(schema=1,editableSource=True):
+        raise ValueError('Studio2 needs an explicitly marked Editable Source copy; Original Source remains read-only')
     refs = sidecars(Path(map_path))
     names = [a['sourceName'] for k, a in spawn_records(resolve_sidecar(Path(map_path), refs['spawn'])) if k == 'monster']
     create_missing_variants(source, names, backups)

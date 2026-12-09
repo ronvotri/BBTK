@@ -1,3 +1,9 @@
+## Map Studio Portable 2.0 — active checkpoint 2026-12-09
+
+Read [MAP-STUDIO-PORTABLE-2.md](MAP-STUDIO-PORTABLE-2.md) first. Active code is integration/studio-portable-v2-20261209, retaining verified Build18 + Safari Ditto. Actual map/source on E:; Source/Server-Editable is the writable source copy, originals stay read-only. Three-action Vietnamese launcher is BBTK-Map-Studio.cmd; preserve Cloud's 02-Cap-Nhat-Game-Local.cmd build/update behavior. Native Editor27ce9b8 PASS15/15 and installed separately. Local Python93 PASS; full updated-map browser/CI/publication are pending until recorded below. Owner authorized Web update after tests, not Git main merge/tag/version or unverified native package release. See the detailed document for failed candidate evidence, exact source/actor/portable guards and unsupported broader terrain edits.
+
+Older entries below describe their original checkpoints and may contain obsolete paths/bases or earlier publication scope.
+
 ## Build11 — skill FX polish and original ball effects
 Owner approved Web, Android, PC Fast build/update after QA. Source changes and exact original goback.lua evidence: docs/SKILL-FX-POLISH-038.md. Build10 release fe1438763cbfcd3c3d36fbef406af2357b17e0bd remains live until all Build11 jobs pass. The pinned signed Build10 feed is checked against actual prior APK and Fast ZIP. Android installs actual Build10, seeds save, installs signed Build11 in place, checks save, then smoke/protocol tests. Windows tests actual Build10 updater and unchanged root launcher with Build11 ZIP. Keep native identity, permanent keys, save schema and map branch unchanged. Web deploy uses tested dist. Physical RP Mini Thunder Wave performance still requires owner verification.
 

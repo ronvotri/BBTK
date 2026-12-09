@@ -52,6 +52,9 @@ def latest_build(config):
                 if config.get('policy') == 'studio-actors-v2' and not receipt.get('sourceFiles'):
                     continue
                 from map_sync.source_variants import verify_source
+                location = receipt.get('sourceRelativeToMap')
+                if location and (Path(config['map']).resolve().parent / location).resolve() != Path(config['source']).resolve():
+                    continue
                 verify_source(receipt, config.get('source'))
                 _verify_live_map(receipt, config['map'])
                 return path.parent

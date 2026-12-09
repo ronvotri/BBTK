@@ -1,3 +1,9 @@
+## Map Studio Portable 2.0 — active checkpoint 2026-12-09
+
+Read [MAP-STUDIO-PORTABLE-2.md](MAP-STUDIO-PORTABLE-2.md) first. Active code is integration/studio-portable-v2-20261209, retaining verified Build18 + Safari Ditto. Actual map/source on E:; Source/Server-Editable is the writable source copy, originals stay read-only. Three-action Vietnamese launcher is BBTK-Map-Studio.cmd; preserve Cloud's 02-Cap-Nhat-Game-Local.cmd build/update behavior. Native Editor27ce9b8 PASS15/15 and installed separately. Local Python93 PASS; full updated-map browser/CI/publication are pending until recorded below. Owner authorized Web update after tests, not Git main merge/tag/version or unverified native package release. See the detailed document for failed candidate evidence, exact source/actor/portable guards and unsupported broader terrain edits.
+
+Older entries below describe their original checkpoints and may contain obsolete paths/bases or earlier publication scope.
+
 ## 2026-12-09 — Ready separate editor + managed local test game
 
 Verified code: game d57a4ae996ea10cf87a318659d3bd5c387eee69b; editor fe07ea2572edb6d298dbc505b41b301ec7e7699d. Later documentation commits do not alter those binaries/runtime checks.
