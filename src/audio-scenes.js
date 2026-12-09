@@ -17,6 +17,9 @@
   return true;
  }
  function resolve(w,phase){
+  // Rain and wind use existing checked CC0 loops, including safe outdoor towns.
+  // Existing birds/night wind behavior remains the fallback.
+  if(root.BBTKWeather&&typeof w?.gameCalendar==='function'){const state=root.BBTKWeather.resolve(w),scene=root.BBTKWeather.ambience(state);if(scene)return scene;}
   if(!openSky(w))return null;
   return phase==='day'||phase==='sunrise'?'birds':phase==='night'||phase==='sunset'?'wind':null;
  }

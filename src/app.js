@@ -146,6 +146,7 @@ function manualViewportContains(actor){
  return x<width/zoom&&x+32>0&&y<height/zoom&&y+32>0;
 }
 function draw(){
+  weatherBegin();
   lightingBegin();
   renderedWildHits=[];renderedWildActors.clear();renderedWildWorld=world;
   world.farmViewportContains=farmViewportContains;
@@ -181,6 +182,7 @@ function draw(){
   for(const e of world.effects||[]){if(e.z!==p.z)continue;if(e.nativeId!==undefined&&!world.isCaptureEffect(e.nativeId)){const native=nativeImage('effects',e.nativeId);if(native?.complete&&native.naturalWidth)continue;}const [x,y]=screen(e.x,e.y),[sx,sy]=screen(e.from.x,e.from.y),progress=(world.clock-e.born)/(e.until-e.born);ctx.strokeStyle=COLOR[e.type]||'#cddbeb';ctx.globalAlpha=1-progress;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sx+16,sy+14);ctx.lineTo(x+16,y+14);ctx.stroke();ctx.beginPath();ctx.arc(x+16,y+16,5+progress*18,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;}
   drawCaptureEffects();
   lightingFinish();
+  drawWeather();
   drawQuestMarkers();
   for(const popup of world.popups||[]){if(popup.z!==p.z)continue;const [x,y]=screen(popup.x,popup.y),t=(world.clock-popup.born)/(popup.until-popup.born);ctx.globalAlpha=1-t;ctx.font='bold 13px "Segoe UI"';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#06101c';ctx.strokeText(popup.text,x+16,y-15-t*23);ctx.fillStyle=popup.color;ctx.fillText(popup.text,x+16,y-15-t*23);ctx.globalAlpha=1;}
 }

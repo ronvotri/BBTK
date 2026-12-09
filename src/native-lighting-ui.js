@@ -114,7 +114,8 @@ function lightingFinish(){
   const [w,h]=BBTKLighting.bufferSize(frame.width,frame.height);if(!w||!h)return 0;
   if(!lightingBuffer){lightingBuffer=document.createElement('canvas');lightingPreviousFrame=null;}
   if(lightingBuffer.width!==w||lightingBuffer.height!==h){lightingBuffer.width=w;lightingBuffer.height=h;lightingPreviousFrame=null;}
-  const ambient=BBTKLighting.previewAmbient($('lightPreviewAmbient').value,frame.floor,world.gameClockMs(),lightingEnabled);
+  const mode=$('lightPreviewAmbient').value,baseAmbient=BBTKLighting.previewAmbient(mode,frame.floor,world.gameClockMs(),lightingEnabled);
+  const ambient=BBTKWeather.ambient(baseAmbient,weatherFrame,BBTKLighting.lightingInfluence(mode),lightingEnabled&&weatherVisuals);
   const room=lightingEnabled&&ambient<225?BBTKLivingWorld.roomRects(world,viewPlayer,frame.zoom):null;
   const roomKey=room?.key||null;
   if(lightingPreviousRoomKey===roomKey&&BBTKLighting.sameScene(lightingPreviousFrame,frame,lightingPreviousAmbient,ambient)){
