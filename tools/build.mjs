@@ -5,6 +5,7 @@ import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import packLighting from './pack-lighting.cjs';
 import packShaders from './pack-shaders.cjs';
+import mapImport from '../src/map-import.js';
 import packOwnedPassives from './pack-owned-passives.cjs';
 import packShinyOutfits from './pack-shiny-outfits.cjs';
 import packShinyPmd from './pack-shiny-pmd.cjs';
@@ -24,6 +25,22 @@ function unpack(name){
  return {bytes,encoded};
 }
 const data=unpack('data'),world=unpack('world');let contentEncoded=read('assets/content.json.gz.b64').trim();
+const certificatePath=path.join(root,'assets/map-import-lineage.json');
+let importCertificate=null,importProofs={};
+if(fs.existsSync(certificatePath)){
+ importCertificate=JSON.parse(fs.readFileSync(certificatePath,'utf8'));
+ for(const name of Object.keys(importCertificate.proofFiles||{})){
+  const file=path.resolve(root,name);
+  if(!file.startsWith(root+path.sep)||!name.startsWith('assets/')||name.includes('..')||name.includes('\\'))throw Error('Unsafe map import proof path');
+  importProofs[name]=hash(fs.readFileSync(file));
+ }
+ for(const name of Object.keys(importCertificate.adapterProofs||{})){
+  if(!['src/world.js','src/campaign.js','src/town-services.js'].includes(name))throw Error('Unsafe map adapter proof path');
+  importProofs[name]=hash(read(name));
+ }
+ mapImport.validate(importCertificate,JSON.parse(world.bytes),hash(world.bytes),importProofs);
+}
+if(hash(world.bytes)==='17b17f86c86f56de1af2563bc78a393e3cb66d1db8dbb32fc6760b0a3e2fe6b6'&&!importCertificate)throw Error('Approved map lineage is required');
 const browserData=JSON.parse(data.bytes.toString('utf8').trim().replace(/^const GAME_DATA=/,'').replace(/;$/,''));browserData.sourceSpells=JSON.parse(read('assets/source-external-spells.json')).spells;browserData.sourceRelays=JSON.parse(read('assets/source-relays.json'));browserData.clanQuests=JSON.parse(read('assets/clan-quests-036.json'));browserData.sourceColiseum=JSON.parse(read('assets/source-coliseum.json'));const coliseumManifest=JSON.parse(read('assets/coliseum-native-036/manifest.json')),coliseumBytes=fs.readFileSync(path.join(root,'assets/coliseum-native-036',coliseumManifest.payload.file));if(hash(coliseumBytes)!==coliseumManifest.payload.sha256)throw Error('Coliseum native item checksum mismatch');browserData.coliseumItems=JSON.parse(coliseumBytes).items;browserData.sourceRules=JSON.parse(read('assets/source-rules.json'));browserData.services=JSON.parse(read('assets/services.json'));browserData.catchEffects=JSON.parse(read('assets/catch-effects.json'));browserData.itemCatalog=JSON.parse(read('assets/items.json'));browserData.fieldActions=JSON.parse(read('assets/field-actions.json'));Object.assign(browserData.images,browserData.fieldActions.images);for(const [k,v]of Object.entries(browserData.fieldActions.effects))browserData.catchEffects['field:'+k]=v;browserData.tiles={};browserData.spawns=[];browserData.trainerSheet=JSON.parse(read('assets/player-sprites.json')).male;
 const chestManifest=JSON.parse(read('assets/map-chests-036/manifest.json')),chestBytes=fs.readFileSync(path.join(root,'assets/map-chests-036',chestManifest.payload.file));
 if(hash(chestBytes)!==chestManifest.payload.sha256)throw Error('Source chest checksum mismatch');browserData.mapChestSource=JSON.parse(chestBytes);
@@ -42,6 +59,7 @@ browserData.pokemonSizes=JSON.parse(read('assets/pokemon-sizes.json'));
 browserData.appVersion=JSON.parse(read('package.json')).version;
 const healRepairManifest=JSON.parse(read('assets/source-movements-036/heal-repair-manifest.json')),healRepairBytes=fs.readFileSync(path.join(root,'assets/source-movements-036',healRepairManifest.payload.file));
 if(hash(healRepairBytes)!==healRepairManifest.payload.sha256)throw Error('Healer repair checksum mismatch');browserData.sourceHealRepair=JSON.parse(healRepairBytes);
+browserData.mapImport=importCertificate;browserData.mapImportProofs=importProofs;
 browserData.nativeLighting=packLighting(root);
 browserData.serviceRooms=serviceRooms.pack(JSON.parse(world.bytes.toString('utf8')));
 fs.mkdirSync(path.join(root,'test-results'),{recursive:true});fs.writeFileSync(path.join(root,'test-results/service-room-audit.json'),JSON.stringify(browserData.serviceRooms,null,2));
@@ -117,7 +135,7 @@ const nativePolicy='const NATIVE_ANIMATION_POLICY='+nativePolicyBytes.toString('
 const restored='const RESTORED_NPCS='+read('assets/restored-npcs.json')+';\n';
 const rules='const STORY_RULES='+read('assets/story-rules.json')+';\n';
 const depotPlaces='const DEPOT_PLACES='+read('assets/depot-places-036.json')+';\n';
-const core=nativePolicy+restored+rules+depotPlaces+['core.js','combat.js','world.js','story.js','items.js','collection.js','automation.js','services.js','field.js','content.js','progression.js','expedition.js','map-actions.js','npc-api.js','balance.js','campaign.js','encounters.js','housing.js','map-chests.js','map-places.js','playability.js','town-services.js','casino.js','motion.js','native-world.js','source-projectiles.js','source-rules.js','source-parity.js','source-relays.js','appearance.js','npc-actions.js','source-traits.js','native-lighting.js','native-shaders.js','game-clock.js','weather.js','calendar-dates.js','pro-box.js','source-movements.js','source-ownership.js','depot.js','pokemon-size.js','gm.js','coliseum.js','practice.js','clans.js','gym-progress.js','shiny.js','shiny-upgrade.js','safari-ditto.js','fossils.js','owned-passives.js','living-world.js','ditto-transform.js'].map(f=>read('src/'+f)).join('\n');
+const core=nativePolicy+restored+rules+depotPlaces+['core.js','combat.js','map-import.js','world.js','story.js','items.js','collection.js','automation.js','services.js','field.js','content.js','progression.js','expedition.js','map-actions.js','npc-api.js','balance.js','campaign.js','encounters.js','housing.js','map-chests.js','map-places.js','playability.js','town-services.js','casino.js','motion.js','native-world.js','source-projectiles.js','source-rules.js','source-parity.js','source-relays.js','appearance.js','npc-actions.js','source-traits.js','native-lighting.js','native-shaders.js','game-clock.js','weather.js','calendar-dates.js','pro-box.js','source-movements.js','source-ownership.js','depot.js','pokemon-size.js','gm.js','coliseum.js','practice.js','clans.js','gym-progress.js','shiny.js','shiny-upgrade.js','safari-ditto.js','fossils.js','owned-passives.js','living-world.js','ditto-transform.js'].map(f=>read('src/'+f)).join('\n');
 const app=['app.js','journey-ui.js','touch-ui.js','compact-ui.js','story-ui.js','bag-ui.js','map-ui.js','platform-ui.js','hud-ui.js','party-ui.js','services-ui.js','brand-ui.js','content-ui.js','native-world-ui.js','playability-ui.js','source-parity-ui.js','appearance-ui.js','owned-info-ui.js','pro-box-ui.js','native-lighting-ui.js','native-shaders-ui.js','characters-ui.js','depot-ui.js','transfer-ui.js','commerce-ui.js','bag-equipment-ui.js','pokemon-size-ui.js','travel-hud-ui.js','skill-info-ui.js','pokedex-ui.js','character-preview-ui.js','keyboard-ui.js','gm-ui.js','coliseum-ui.js','practice-ui.js','clans-ui.js','native-pad-input.js','gamepad-input.js','gamepad-ui.js','gamepad-menu-ui.js','gamepad-quick-ui.js','calendar-ui.js','camp-ui.js','controls-ui.js','gym-progress-ui.js','npc-portrait-ui.js','shiny-ui.js','native-shell-ui.js','settings-layout-ui.js','touch-layout-ui.js','weather-ui.js'].map(f=>read('src/'+f)).join('\n');
 const audioPilot=packAudioPilot.load(root,{required:process.env.BBTK_REQUIRE_AUDIO_PILOT==='1'});
 const musicPack=packEnvironmentMusic.load({required:process.env.BBTK_REQUIRE_MUSIC==='1'});

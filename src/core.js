@@ -13,8 +13,8 @@
     constructor(data,saved){
       this.data=data;this.catalog=Object.fromEntries([...data.species,...(data.extraSpecies||[])].map(s=>[s.key,s]));this.clock=0;this.events=[];this.target=null;this.npcs=(data.npcs||[]).map(n=>({...n}));
       this.story=saved?.story&&typeof saved.story==='object'&&!Array.isArray(saved.story)?JSON.parse(JSON.stringify(saved.story)):null;
-      this._restoreLevel=Number(saved?.team?.[Number(saved?.active)||0]?.level)||10;let p=saved?.player;const coordinatesValid=p&&Number.isInteger(p.x)&&Number.isInteger(p.y)&&Number.isInteger(p.z),shore=coordinatesValid&&!this.canWalk(p.x,p.y,p.z)?this.savedShorePosition?.(p):null;if(shore)p=shore;const valid=coordinatesValid&&this.canWalk(p.x,p.y,p.z);
-      this.player=valid?{x:p.x,y:p.y,z:p.z,dir:clamp(Number.isInteger(p.dir)?p.dir:2,0,3),hp:clamp(Number(p.hp)||100,1,100)}:{x:data.start[0],y:data.start[1],z:data.start[2],dir:2,hp:100};
+      this._restoreLevel=Number(saved?.team?.[Number(saved?.active)||0]?.level)||10;let p=saved?.player;const coordinatesValid=p&&Number.isInteger(p.x)&&Number.isInteger(p.y)&&Number.isInteger(p.z),shore=coordinatesValid&&!this.canWalk(p.x,p.y,p.z)?this.savedShorePosition?.(p):null;if(shore)p=shore;const mapLanding=coordinatesValid&&this.data.mapImport&&(!this.canWalk(p.x,p.y,p.z)||this.occupiedNpc(p.x,p.y,p.z))?this.savedMapPosition(p):null;if(mapLanding)p=mapLanding;const valid=coordinatesValid&&this.canWalk(p.x,p.y,p.z)&&(!this.data.mapImport||!this.occupiedNpc(p.x,p.y,p.z));
+      this.player=valid?{x:p.x,y:p.y,z:p.z,dir:clamp(Number.isInteger(p.dir)?p.dir:2,0,3),hp:clamp(Number(p.hp)||100,1,100)}:{x:data.start[0],y:data.start[1],z:data.start[2],dir:2,hp:this.data.mapImport&&coordinatesValid?clamp(Number(p.hp)||100,1,100):100};
       this.player.facing8=valid&&Number.isInteger(p.facing8)?clamp(p.facing8,0,7):[4,2,0,6][this.player.dir];
       Object.defineProperty(this.player,'stepDuration',{value:STEP_MS,writable:true,enumerable:false});
       if(this.occupiedNpc(this.player.x,this.player.y,this.player.z))for(const [dx,dy]of DIRS)if(this.canWalk(this.player.x+dx,this.player.y+dy,this.player.z)&&!this.occupiedNpc(this.player.x+dx,this.player.y+dy,this.player.z)){this.player.x+=dx;this.player.y+=dy;break;}
@@ -32,7 +32,25 @@
       this.initializePokemonSizes?.();this.initializeSafariDitto?.();this.initializeWildShiny?.();
       this.message('Đánh xỉu rồi dùng Pokéball để bắt · F1–F6 dùng chiêu · 1–6 dùng vật phẩm.');
       if(shore)this.message('Đã đưa bạn về bờ gần nhất từ vị trí nước trong bản lưu cũ.');
+      if(mapLanding)this.message('Vị trí cũ đã thay đổi trên bản đồ. Đã đưa bạn đến ô an toàn gần nhất.');
       root.BBTKOwnership?.restore(this);this.initializeDittoTransform?.();
+    }
+    savedMapPosition(p){
+      // This adapter is for a verified imported map. Keep native mount/shore
+      // recovery in charge of travel saves, and never change character data.
+      if(!this.data.mapImport||this.travelState?.()||p.x<0||p.y<0||p.x>65535||p.y>65535||p.z<0||p.z>15)return null;
+      const clear=(x,y)=>{
+        if(x<0||y<0||x>65535||y>65535)return false;
+        const tile=this.tileAt(x,y,p.z),k=key(x,y,p.z),terrain=this.terrainAt?.(x,y,p.z)||[];
+        return !!tile?.walk&&!tile.solid&&!tile.sourceBlocked&&this.canWalk(x,y,p.z)&&!this.occupiedNpc(x,y,p.z)
+          &&!terrain.some(t=>['water','air','underwater'].includes(t))
+          &&!this.data.world?.pack?.transitions?.[k]&&!this.data.fieldActions?.stairs?.[k];
+      };
+      for(let radius=1;radius<=16;radius++)for(let dy=-radius;dy<=radius;dy++)for(let dx=-radius;dx<=radius;dx++){
+        if(Math.max(Math.abs(dx),Math.abs(dy))!==radius)continue;
+        const x=p.x+dx,y=p.y+dy;if(clear(x,y))return {...p,x,y};
+      }
+      return null;
     }
     tileAt(x,y,z){return this.data.world?.tileAt?this.data.world.tileAt(x,y,z):this.data.tiles[key(x,y,z)];}
     canWalk(x,y,z){return !!this.tileAt(x,y,z)?.walk;}
