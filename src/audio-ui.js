@@ -90,11 +90,11 @@
   syncAudioWorld();
   if(preview&&(!mobileMenuOpen||currentPanel!=='settings')){preview=null;ambientWanted=null;}
   const phase=world.gameCalendar().phase;
-  const scene=preview||BBTKAudioScenes.resolve(world,phase),id=scene?pack.ambience[scene]:null;
-  const current=mixer.loops.get('ambience')?.id||null;
-  if(id===current)return;
+  const mix=preview?{scene:preview,gain:1}:BBTKAudioScenes.mix(world,phase),id=mix.scene?pack.ambience[mix.scene]:null;
+  const voice=mixer.loops.get('ambience'),current=voice?.id||null;
+  if(id===current&&(!id||voice.sceneGain===mix.gain))return;
   ambientWanted=id;
-  ambientJob=mixer.setLoop('ambience',id).catch(()=>false).finally(()=>{ambientJob=null;});
+  ambientJob=mixer.setLoop('ambience',id,{gain:mix.gain}).catch(()=>false).finally(()=>{ambientJob=null;});
  }
  // No per-frame sound allocation. This low-frequency probe shares the
  // existing clock and never requests additional world chunks.

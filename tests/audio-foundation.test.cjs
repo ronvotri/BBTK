@@ -96,3 +96,9 @@ test('explicit output recovery clears obsolete audio and keeps user settings',as
  m.createContext=()=>old;await m.unlock();m.setPreferences({master:.6,music:.4});await m.setLoop('music','music');
  m.createContext=()=>next;assert.equal(await m.restartOutput(),true);assert.equal(closed,1);assert.equal(m.context,next);assert.equal(m.stats().loops,0);assert.equal(m.stats().decoded,0);assert.equal(m.settings.master,.6);assert.equal(m.settings.music,.4);assert(await m.setLoop('music','music'));await m.close();
 });
+
+test('rain shelter adjusts only the existing ambience voice without restarting it',async()=>{
+ const {m}=fixture();await m.unlock();assert(await m.setLoop('ambience','rain'));assert(await m.setLoop('music','music'));const voice=m.loops.get('ambience'),starts=m.stats().loopStarts;
+ assert(await m.setLoop('ambience','rain',{gain:.3}));assert.equal(m.loops.get('ambience'),voice);assert.equal(voice.gain.gain.value,.3);assert.equal(m.stats().loopStarts,starts);
+ assert(await m.setLoop('ambience','rain',{gain:1}));assert.equal(voice.gain.gain.value,1);assert.equal(m.stats().loopStarts,starts);assert.equal(m.buses.ambience.gain.value,.9);assert.equal(m.buses.music.gain.value,.5);await m.close();
+});

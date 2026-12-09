@@ -22,5 +22,8 @@ w.player.z=8;assert(!W.resolve(w).exposed);w.player.z=7;w._practice={};assert(!W
 w.terrainAt=()=>['snow'];assert.equal(W.resolve(w).profile,'snow');w.terrainAt=()=>['sand'];assert.equal(W.resolve(w).profile,'temperate');w.terrainAt=()=>['desert'];assert.equal(W.resolve(w).profile,'desert');w.terrainAt=()=>[];
 const storm={exposed:true,amounts:{clear:0,cloudy:0,rain:0,storm:1,fog:0,snow:0}};
 assert.equal(W.ambient(220,storm,.5),195);assert.equal(W.ambient(128,storm,.5),128);assert.equal(W.ambient(220,{...storm,exposed:false},.5),220);assert.equal(W.ambient(220,storm,.5,false),220);assert.equal(W.ambience(storm),'rain');assert.equal(W.ambience({...storm,exposed:false}),null);
-let rainSlot=0;while(W.forecast(rainSlot)!=='rain')rainSlot++;w.gameCalendar=()=>cal(Math.floor(rainSlot/4)+1,rainSlot%4*360+60);assert.equal(A.resolve(w,'day'),'rain');w.safe=()=>true;assert.equal(A.resolve(w,'day'),'rain');w.player.z=8;assert.equal(A.resolve(w,'day'),null);
+let rainSlot=0;while(W.forecast(rainSlot)!=='rain')rainSlot++;w.gameCalendar=()=>cal(Math.floor(rainSlot/4)+1,rainSlot%4*360+60);assert.equal(A.resolve(w,'day'),'rain');assert.deepEqual(A.mix(w,'day'),{scene:'rain',gain:1});
+roof.add('10,10,6');assert.equal(W.resolve(w).covered,true);assert(!W.resolve(w).exposed);assert(W.exposedTile(w,11,10));assert.deepEqual(A.mix(w,'day'),{scene:'rain',gain:.3});
+roof.clear();assert.deepEqual(A.mix(w,'day'),{scene:'rain',gain:1});loaded.delete('0,0,6');assert.deepEqual(A.mix(w,'day'),{scene:null,gain:1});loaded.set('0,0,6',new Map());
+w.safe=()=>true;assert.equal(A.resolve(w,'day'),'rain');w.player.z=8;assert.equal(A.resolve(w,'day'),null);
 assert.deepEqual(w.story,{});console.log('PASS weather exact weights, deterministic calendar/reload, transitions, loaded roof/instance/biome guards, ambience, light cap, no save or RNG changes',counts);
