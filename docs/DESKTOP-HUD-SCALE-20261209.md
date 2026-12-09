@@ -1,0 +1,7 @@
+# Desktop HUD — owner screenshot 2026-12-09
+
+Owner reports all PC Web HUD controls visually too small compared with gameplay; screenshot 1737x864. Integrated Build19 source at 4d71fcfab4b0e5603d30083d40b9efda5d1e7f5e still uses fixed ~44 CSS px skill/quick slots, 166px portrait, 72px minimap, so the portrait-only fix does not address desktop sizing.
+
+Desktop-only responsive sizing at >=1000x600 CSS px and non-touch/non-square: slot clamp 54..80px (at screenshot ~64px, at 1920x1080 ~71px), portrait 4x slot, map 1.75x, labels/fonts/actions scaled. Left quest and toast flow below portrait + party; target stays right, loot bottom-left. Other/Auto retain desktop row positions. No browser zoom, transform or canvas/gameplay zoom. Existing mobile/Android/handheld layouts untouched. Main dialog heading/action sizes improved, not a redesign of every dialog.
+
+New test compares six viewport sizes, checks button size/hit area/full map viewport/geometry, real clicks and untouched large/square/portrait touch layouts. Separate Web QA workflow on fix/desktop-hud-scale-20261209 consumes this source without interrupting the existing Build19 packaging run. Only CSS, CSS inclusion, regression test, documentation, and read-only Web CI. No production deploy or feed mutation. Owner screenshot is old; physical device/display and actual live page still unverified. After exact-head Web QA, evaluate Web-first production publication independently from native package migration; do not claim released or package parity until exact artifacts verified.
