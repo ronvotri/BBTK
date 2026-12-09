@@ -18,5 +18,9 @@ test('Single PC v2 preserves permanent identity and separate feed; accepts exact
  const restored=manager(cfg,cache,{kind:'windowsFast',fetcher});await restored.init();assert.equal(restored.state().phase,'ready');await restored.setAuto(false);assert.equal(restored.state().auto,false);
  // A signed schema1 message must not be accepted on the v2 feed.
  const old=structuredClone(m);old.schema=1;old.packages.windows={...old.packages.windowsFast,url:url+'BBTK-PC-b20-dddddddddddd.exe'};old.packages.windowsFast.url=url+'BBTK-PC-Fast-b20-dddddddddddd.zip';current=wrap(old);assert.equal(verify(current,cfg).schema,1);assert.match((await restored.check()).error,/schema mismatch/);assert.equal((await restored.applyInfo()).build,20);
+ // Keep the auto preference and anti-rollback floor; only the legacy body identity changes.
+ current=envelope;const migration=path.join(dir,'legacy-cache');fs.mkdirSync(migration);fs.writeFileSync(path.join(migration,'preferences.json'),JSON.stringify({highest:20,auto:false,accepted:'a'.repeat(64)}));
+ const migrated=manager(cfg,migration,{kind:'windowsFast',fetcher});await migrated.init();assert.equal(migrated.state().auto,false);assert.equal((await migrated.check()).phase,'available');const saved=JSON.parse(fs.readFileSync(path.join(migration,'preferences.json')));assert.equal(saved.schema,2);assert.equal(saved.highest,20);assert.equal(saved.auto,false);assert.notEqual(saved.accepted,'a'.repeat(64));
+ const high=path.join(dir,'high-floor');fs.mkdirSync(high);fs.writeFileSync(path.join(high,'preferences.json'),JSON.stringify({highest:21,auto:true,accepted:'a'.repeat(64)}));const floor=manager(cfg,high,{kind:'windowsFast',fetcher});await floor.init();assert.match((await floor.check()).error,/Stale/,'Migration must preserve anti-rollback floor');
  const legacyExe=path.join(dir,'BBTK-PC-b20-dddddddddddd.exe');fs.writeFileSync(legacyExe,'legacy');assert.throws(()=>create(dir,commit,20,cfg),/contains legacy package/);
 });
