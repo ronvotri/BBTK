@@ -20,79 +20,80 @@ jobs:
   verify:
     if: github.repository == 'ronvotri/BBTK' && github.ref == 'refs/heads/release/build21-owner-test-20261209'
     runs-on: ubuntu-latest
-    timeout-minutes: 75
-    env:
-      BBTK_REQUIRE_MUSIC: '1'
-      BBTK_REQUIRE_MUSIC_SOURCE_PIN: '1'
-      BBTK_MUSIC_SOURCE_AUDIT: test-results/prior-music-qa/environment-music-audit.json
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Preserve map and permanent release identities
-        run: git diff --exit-code f4e8e69916bc6bd4441ea8477d8d15a018294bbf HEAD -- assets src tools/map_sync tools/map-studio.py tools/export-world.py native
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: npm
-      - name: Acquire exact successful prior music source evidence
-        uses: actions/download-artifact@v4
-        with:
-          name: BBTK-build21-environment-music-evidence
-          run-id: 48261620412
-          github-token: ${{ github.token }}
-          path: test-results/prior-music-qa
-      - run: node --test tests/build21-public-audio.test.cjs tests/audio-foundation.test.cjs tests/audio-music-scenes.test.cjs
-      - uses: ./.github/actions/prepare-background-music
-      - uses: ./.github/actions/prepare-shiny-assets
-      - run: npm ci
-      - run: python3 tools/audit-wild-ai-source.py
-      - run: npm test
-      - name: Verify all ordinary Shiny use new sprites
-        run: node -e "const a=require('node:assert/strict'),r=require('./test-results/shiny-asset-coverage.json');a.equal(r.covered.length,151);a(r.covered.every(x=>x.artSource==='spritecollab-pmd'&&x.look===null));a.deepEqual(r.missing,[])"
-      - name: Assert complete Catch coverage and owner-approved Legend rates
+      - name: Prove only release tooling changed since full integrated QA
         run: |
           node - <<'JS'
-          const a=require('node:assert/strict'),r=require('./test-results/catch-coverage.json');
-          a.equal(r.species,151);a.equal(r.shiny,151);a.equal(r.eligible,146);a.equal(r.blocked,5);
-          for(const key of ['articuno','zapdos','moltres','mewtwo','mew']){const row=r.rows.find(x=>x.key===key);a.ok(row&&!row.blocked&&row.rate===3);a.equal(row.level70Trainer74[6],1);}
-          for(const key of ['omanyte','omastar','kabuto','kabutops','aerodactyl'])a.ok(r.rows.find(x=>x.key===key)?.blocked);
+          const a=require('node:assert/strict'),cp=require('node:child_process');
+          const base='e5b3b05111c5e5a337aa8978d15a8de443ec9424';
+          const diff=cp.execFileSync('git',['diff','--name-only',base,'HEAD'],{encoding:'utf8'}).trim().split('\n').filter(Boolean).sort();
+          a.deepEqual(diff,['.github/workflows/build21-owner-test-release.yml','AGENTS.md','docs/BUILD21-APPROVED-RELEASE-20261209.md','tools/fetch-build17-android.cjs'].sort());
+          const old=cp.execFileSync('git',['show',base+':tools/fetch-build17-android.cjs'],{encoding:'utf8'}),now=require('node:fs').readFileSync('tools/fetch-build17-android.cjs','utf8');
+          a.equal(now,old.replace('assert([18,19].includes','assert([18,19,20,21].includes'));
+          console.log('PASS unchanged game, map, assets, native runtime, packaging, signing pins and tests; only extend legacy APK fetch allowlist');
           JS
-      - run: npm run test:native
-      - run: node --test tests/native-publisher-v2.test.cjs tests/audio-events.test.cjs tests/audio-foundation.test.cjs tests/audio-scenes.test.cjs tests/sound-design.test.cjs
-      - run: node tests/weather.test.cjs
-      - run: npx playwright install --with-deps chromium
-      - run: node tests/dex-portrait-browser.cjs && node tests/practice-browser.cjs && node tests/shiny-runtime-browser.cjs
-      - run: node tests/settings-layout-browser.cjs
-      - run: node tests/desktop-hud-browser.cjs
-      - run: node tests/touch-layout-browser.cjs
-      - run: node --test tests/native-single-pc-update.test.cjs
-      - run: node tests/quest-guide-browser.cjs
-      - run: node tools/audit-safari-map.cjs
-      - run: node tests/ditto-transform-browser.cjs && node tests/coliseum-browser.cjs
-      - run: npm run test:browser
-      - run: npm run test:lan
-      - run: node tests/world-calendar-browser.cjs
-      - run: node tests/calendar-ui-browser.cjs
-      - run: node tests/living-world-hours-browser.cjs
-      - run: node tests/living-world-real-site-browser.cjs
-      - run: node tests/map-overview-stability-browser.cjs
-      - run: node tests/audio-pilot-browser.cjs && node tests/sound-design-browser.cjs && node tests/weather-browser.cjs
-      - run: node tests/game-clock.cjs && node tests/calendar-dates.cjs && node tests/living-world.test.cjs
-      - run: node tests/environment-music-browser.cjs
-      - name: Verify actual decoded public audio, all 17 source pins, output loudness and attribution
-        run: node tools/verify-build21-public-audio.cjs
+      - name: Confirm exact successful prior Web job and immutable artifacts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          node - <<'JS'
+          const a=require('node:assert/strict');
+          async function get(route){const r=await fetch('https://api.github.com/repos/ronvotri/BBTK'+route,{headers:{Authorization:'Bearer '+process.env.GITHUB_TOKEN,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}});a(r.ok,'GitHub evidence '+route+' '+r.status);return r.json();}
+          (async()=>{
+            const run=await get('/actions/runs/48264328872');a.equal(run.head_sha,'e5b3b05111c5e5a337aa8978d15a8de443ec9424');a.equal(run.status,'completed');a.equal(run.conclusion,'failure');
+            const jobs=(await get('/actions/runs/48264328872/jobs?per_page=100')).jobs;
+            const web=jobs.find(j=>j.id===148165780602),pc=jobs.find(j=>j.id===148181105495),android=jobs.find(j=>j.id===148181105500);
+            a.equal(web.name,'verify');a.equal(web.conclusion,'success');a.equal(pc.conclusion,'success');a.equal(android.conclusion,'failure');
+            for(const name of ['Run npm test','Run npm run test:browser','Run npm run test:lan','Run node tests/environment-music-browser.cjs','Verify actual decoded public audio, all 17 source pins, output loudness and attribution'])a.equal(web.steps.find(s=>s.name===name)?.conclusion,'success',name);
+            a.equal(android.steps.find(s=>s.name==='Run node tools/fetch-build17-android.cjs')?.conclusion,'failure');
+            for(const [id,name,digest] of [[16265449387,'BBTK-build21-web-tested','sha256:ad920ee495da30a464a48700c7a7138a387ddbb04a81a5b183e875ff0ca80e9f'],[16265144920,'BBTK-build21-web-evidence','sha256:60ea5846af156ce4127516803a01f7ea82c62624bf1b58964424fb8ddcd1355b']]){
+              const artifact=await get('/actions/artifacts/'+id);a.equal(artifact.name,name);a.equal(artifact.digest,digest);a.equal(artifact.expired,false);a.equal(artifact.workflow_run.id,run.id);
+            }
+            console.log('PASS full prior Web integrated QA and exact immutable artifact IDs; Android failure isolated to pre-upgrade fixture fetch');
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-build21-web-tested
+          run-id: 48264328872
+          github-token: ${{ github.token }}
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-build21-web-evidence
+          run-id: 48264328872
+          github-token: ${{ github.token }}
+          path: test-results
+      - name: Reverify exact public audio and previously approved gameplay evidence
+        run: |
+          node tools/verify-build21-public-audio.cjs
+          node - <<'JS'
+          const a=require('node:assert/strict'),fs=require('node:fs'),crypto=require('node:crypto');
+          const shiny=require('./test-results/shiny-asset-coverage.json'),catchReport=require('./test-results/catch-coverage.json');
+          a.equal(shiny.covered.length,151);a(shiny.covered.every(x=>x.artSource==='spritecollab-pmd'&&x.look===null));a.deepEqual(shiny.missing,[]);
+          a.equal(catchReport.species,151);a.equal(catchReport.shiny,151);a.equal(catchReport.eligible,146);a.equal(catchReport.blocked,5);
+          const hashes=Object.fromEntries(fs.readdirSync('dist').sort().filter(n=>fs.statSync('dist/'+n).isFile()).map(n=>[n,crypto.createHash('sha256').update(fs.readFileSync('dist/'+n)).digest('hex')]));
+          fs.writeFileSync('test-results/build21-reused-web-proof.json',JSON.stringify({priorRun:48264328872,priorCommit:'e5b3b05111c5e5a337aa8978d15a8de443ec9424',priorArtifact:16265449387,commit:process.env.BBTK_NATIVE_COMMIT,hashes},null,2));
+          console.log('PASS reuse exact previously tested Web bytes; no rebuild of game code or audio');
+          JS
       - uses: actions/upload-artifact@v4
         with:
           name: BBTK-build21-web-tested
           path: dist/
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
-        if: always()
         with:
-          name: BBTK-build21-web-evidence
-          path: test-results/
+          name: BBTK-build21-reused-web-proof
+          path: test-results/build21-reused-web-proof.json
+          if-no-files-found: error
 
   windows:
     needs: verify
@@ -286,7 +287,7 @@ jobs:
 
   publish:
     if: >-
-      github.repository == 'ronvotri/BBTK' && github.event_name == 'push' && github.ref == 'refs/heads/release/build21-owner-test-20261209' && github.event.before == 'cd1b344965f5c6227154453c528cb4b621cdac4f' && github.event.head_commit.message == 'release owner-approved Build 21 quiet environmental music and canonical PC Android updates after exact QA'
+      github.repository == 'ronvotri/BBTK' && github.event_name == 'push' && github.ref == 'refs/heads/release/build21-owner-test-20261209' && github.event.before == 'e5b3b05111c5e5a337aa8978d15a8de443ec9424' && github.event.head_commit.message == 'release owner-approved Build 21 Android upgrade QA retry with exact previously verified Web bytes'
     needs: [verify, windows, android, stage-candidate]
     runs-on: ubuntu-latest
     timeout-minutes: 45
