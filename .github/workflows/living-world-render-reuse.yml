@@ -1,0 +1,50 @@
+name: BBTK Living World stationary render reuse (candidate)
+on:
+  push:
+    branches: ['fix/living-world-render-reuse-20261208']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/game-clock.cjs && node tests/living-world.test.cjs && node tests/calendar-dates.cjs
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      BBTK_REQUIRE_AUDIO_PILOT: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: ./.github/actions/prepare-shiny-assets
+      - run: npm ci
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/world-calendar-browser.cjs
+      - run: node tests/living-world-real-site-browser.cjs
+      - run: node tests/living-world-hours-browser.cjs
+      - run: node tests/lighting-settings-browser.cjs
+      - run: node tests/light-preview-browser.cjs
+      - run: node tests/practice-browser.cjs
+      - run: node tests/audio-pilot-browser.cjs
+      - run: node tests/map-overview-stability-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BBTK-living-world-render-reuse-QA
+          path: test-results/
+          if-no-files-found: warn

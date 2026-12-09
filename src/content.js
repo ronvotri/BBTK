@@ -193,6 +193,10 @@
  function sourceVisualForRule(rule){return rule&&visualRuleCache.get(rule)||null;}
  function install(data,content){
   Object.assign(data.itemCatalog,data.coliseumItems||{});
+  // Original addoption.lua lists 13143, but the imported source has neither
+  // item metadata nor inventory art for it. Quarantine this one unresolved
+  // loot ID without rewriting source tables or removing existing save stock.
+  if(data.itemCatalog[13143]&&!content.itemMetadata?.[13143]&&!content.images?.[13143])data.itemCatalog[13143].unresolvedSourceLoot=true;
   for(const [id,image]of Object.entries(data.sourceNpcRewards?.images||{}))if(!content.images[id])content.images[id]=image;
   const peaceTable=content.scripts['creaturescripts/scripts/mspawn.lua']?.match(/local\s+peace\s*=\s*\{([^}]+)\}/)?.[1];if(peaceTable)content.peace=Array.from(peaceTable.matchAll(/(['"])(.*?)\1/g),m=>m[2]);
   data.content=content;if(data._studioSourceVariants)root.BBTKWorld.installSourceVariants(data,data._studioSourceVariants);captureEffectIds(content);compileSourceVisuals(content);
@@ -215,6 +219,8 @@
   // Fishing-water ground includes the six legacy sea variants (client629–634).
   // DAT marks them walkable; movement Lua alone supplies the Surf restriction.
   for(const cid of content.terrain.fishingWater||[]){const traits=content.itemTraits?.[cid],kinds=content.paletteTerrain[cid];if(traits?.ground&&!kinds.includes('water'))kinds.push('water');}
+  root.BBTKShiny?.install(data,content);
+  root.BBTKCombat?.installSourceSelfBuffSlots?.(data);
   return data;
  }
  const W=root.BBTKCore.World;
@@ -232,6 +238,26 @@
   const species=this.catalog[String(name).toLowerCase()];if(!species||!this.canWalk(position.x,position.y,position.z)||this.occupiedNpc(position.x,position.y,position.z)||this.wild.some(w=>w.alive&&this.distance(w,position)===0))return null;
   const l=Math.max(1,Math.min(100,Math.floor(level))),maxHp=Math.max(30,Math.min(280,Math.round((species.hp||45)*.72+(species.def||40)*.12+12)*(1+Math.max(0,l-10)*.012)));
   const w={...position,name:species.key,peaceful:this.data.content.peace.includes(species.key),_sourceReady:true,id:this.wild.reduce((m,w)=>Math.max(m,w.id),0)+1,level:l,maxHp,hp:maxHp,alive:true,fainted:false,homeX:position.x,homeY:position.y,respawn:Infinity,attackAt:0,stepAt:0,wanderAt:this.clock+1500,dir:2,...options};this.wild.push(w);return w;
+ };
+ // Archived data/actions/scripts/goback.lua, SHA256
+ // 40a1442aeca014af08c03173575450f905dc5b5e10c5f589a3e9ad5625292e6d
+ // Source uses the named ball's same magic effect at recall and release.
+ const ballVisualByStyle=Object.freeze({2222:5,2655:8,2651:17,2653:11,2220:14,11624:21,11621:19,11618:18,11627:20,12647:2,12650:2});
+ const ballVisualByCapture=Object.freeze({2147:5,2644:8,2642:17,2645:11,2146:14,12645:2,12646:2});
+ W.prototype.ballVisualId=function(member=this.team[this.active]){
+  if(!member)return 5;
+  return ballVisualByStyle[member.ballStyle]??ballVisualByCapture[member.caughtBall]??5;
+ };
+ W.prototype.playBallVisual=function(member,pos,mode){
+  if(!this.data.content||!pos||pos.z!==this.player.z||!['recall','release'].includes(mode))return false;
+  const id=this.ballVisualId(member),meta=this.data.content?.effects?.[id];if(!meta)return false;
+  const born=this.clock,until=born+Math.max(150,Math.min(4000,meta.frames*75));
+  // Dedicated ephemeral queue: do not allow release art to leak into
+  // combat/catch dispatch, save data or the capped combat effect timeline.
+  this.ballVisuals=(this.ballVisuals||[]).filter(e=>e.until>born);
+  this.ballVisuals.push({id,x:pos.x,y:pos.y,z:pos.z,born,until,mode});
+  if(this.ballVisuals.length>8)this.ballVisuals.splice(0,this.ballVisuals.length-8);
+  return true;
  };
  W.prototype.isCaptureEffect=function(id){return !!this.data.content&&captureEffectIds(this.data.content).has(Number(id));};
  W.prototype.nativeEffect=function(id,p=this.pet,duration=700,delay=0,caster=null){
@@ -251,9 +277,9 @@
  W.prototype.tick=function(ms){
   if(this.data.content&&!this._sourceMonsters){
    this._sourceMonsters=true;const peace=new Set(this.data.content.peace);
-   for(const w of this.wild){if(w._sourceReady)continue;w._sourceReady=true;const def=this.sourceDefinition(w),look=def?.look,low=Math.max(1,Number(look?.legs)||1),high=Math.max(low,Number(look?.feet)||low);w.level=w.level||this.rollSourceWildLevel?.(w)||low+((w.x*31+w.y*17+w.z)%Math.max(1,high-low+1));w.peaceful=peace.has(w.name);w.sourceLook=Number(look?.type)||null;w.maxHp=Math.max(30,Math.min(280,Math.round(w.maxHp*(1+Math.max(0,w.level-10)*.012))));w.hp=w.maxHp;}
+   for(const w of this.wild){if(w._sourceReady)continue;w._sourceReady=true;const def=this.sourceDefinition(w),look=def?.look,low=Math.max(1,Number(look?.legs)||1),high=Math.max(low,Number(look?.feet)||low);w.level=w.level||this.rollSourceWildLevel?.(w)||low+((w.x*31+w.y*17+w.z)%Math.max(1,high-low+1));w.peaceful=peace.has(w.name);w.sourceLook=Number(look?.type)||null;w.maxHp=Math.max(30,Math.min(280,Math.round((w._shinyBaseHp??w.maxHp)*(1+Math.max(0,w.level-10)*.012))));w.hp=w.maxHp;this.refreshWildShinyHp?.(w,w.maxHp);}
   }
-  tick.call(this,ms);if(this.nativeEffects)this.nativeEffects=this.nativeEffects.filter(e=>{
+  tick.call(this,ms);if(this.ballVisuals?.length)this.ballVisuals=this.ballVisuals.filter(e=>e.until>this.clock);if(this.nativeEffects)this.nativeEffects=this.nativeEffects.filter(e=>{
    if(e.until<=this.clock)return false;
    if(e.caster&&!this.nativeEffectCasterValid(e))return false;
    if(e.caster&&e.born<=this.clock){delete e.caster;delete e.companion;}

@@ -6,7 +6,7 @@
  W.prototype.trainerOutfit=function(){const t=this.travelState();if(t?.outfit)return t.outfit;if(this.previewOutfit?.until>Date.now())return this.previewOutfit.id;if(this.storyState().skiing)return this.storyState().sex===1?890:891;if(this.storyState().underwater)return this.storyState().sex===1?800:801;return Number(this.storyState().outfit)||null;};
  W.prototype.beginTravel=function(mode){
   const fail=t=>{this.message(t);return false;};if(this.travelState())return fail('Hãy kết thúc di chuyển hiện tại trước.');if(this.gymBattle||!this.summoned||this.team[this.active].hp<=0||this.petOrder||this.storyState().underwater)return fail('Gọi Pokémon khỏe mạnh và kết thúc tương tác trước.');
-  const outfit=this.data.content?.mounts?.[mode]?.[this.form().key];if(!outfit||!this.hasHM(mode==='fly'?'Fly':mode==='ride'?'Ride':'Surf'))return fail(this.form().name+' không có khả năng này.');
+  const form=this.form(),mounts=this.data.content?.mounts?.[mode],outfit=mounts?.[form.key]||(form.shiny?mounts?.[form.dexBase]:null);if(!outfit||!this.hasHM(mode==='fly'?'Fly':mode==='ride'?'Ride':'Surf'))return fail(this.form().name+' không có khả năng này.');
   if(mode==='fly'||mode==='ride'){const denied=this.fieldOrderDenied();if(denied)return fail(denied);}
   if(this.controlledWild)return fail('Kết thúc điều khiển Pokémon khác trước khi cưỡi, bay hoặc bơi.');
   if(this.storyState().arena?.active||Number(this.storageValue(60008))>=0)return fail('Không cưỡi, bay hoặc bơi trong đấu trường.');

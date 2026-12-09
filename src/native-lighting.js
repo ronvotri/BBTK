@@ -98,36 +98,41 @@
   const factor=Math.min(.5,512/Math.max(width,height));
   return [Math.max(1,Math.round(width*factor)),Math.max(1,Math.round(height*factor))];
  }
- // Optional historical OpenTibia reference, NOT verified original BBTK settings.
- // Source: opentibia/server @ 33a81ef95a9b407533e0a7ce48aff12204b4f3b1,
- // game.h:55,674-677; game.cpp:69-77,5057-5110. Independent offline adapter.
- const referenceConfig=Object.freeze({stepMs:10000,minutesPerStep:4,day:250,night:40,sunrise:430,sunset:1305,color:215,periodMs:3600000});
- // A full cycle repeats from the documented initial daytime midpoint.
- // Precompute at most 360 small immutable samples; no catch-up loops or timers.
- const referenceSamples=(()=>{
-  const c=referenceConfig,out=[];let minute=c.sunrise+Math.floor((c.sunset-c.sunrise)/2),level=c.day,phase='day';
-  for(let i=0;i<c.periodMs/c.stepMs;i++){
-   out.push(Object.freeze({minute,level,phase,color:c.color}));
-   minute=(minute+c.minutesPerStep)%1440;
-   if(Math.abs(minute-c.sunrise)<2*c.minutesPerStep)phase='sunrise';
-   else if(Math.abs(minute-c.sunset)<2*c.minutesPerStep)phase='sunset';
-   const delta=Math.floor((c.day-c.night)/30);
-   if(phase==='sunrise')level=Math.min(c.day,level+delta);
-   else if(phase==='sunset')level=Math.max(c.night,level-delta);
-   if(level===c.day)phase='day';
-   else if(level===c.night)phase='night';
-  }
-  return Object.freeze(out);
- })();
- function referenceClock(ms){
-  const time=Number.isFinite(ms)&&ms>=0?ms:0;
-  return referenceSamples[Math.floor((time%referenceConfig.periodMs)/referenceConfig.stepMs)];
+ // Keep the saved historical reference-clock phase, one game day per
+ // 60 simulation minutes, and the native DAT light colors. Dawn/dusk and
+ // strength are owner-facing offline design, not claimed original server constants.
+ const referenceConfig=Object.freeze({stepMs:10000,minutesPerStep:4,day:250,night:40,sunrise:300,sunriseEnd:420,sunset:1050,sunsetEnd:1170,initialMinute:867,color:215,periodMs:3600000,realDayMs:7200000});
+ const c=referenceConfig,clamp01=n=>Math.min(1,Math.max(0,n)),smooth=t=>{t=clamp01(t);return t*t*(3-2*t);};
+ function skyAtMinute(minute){
+  const m=((minute%1440)+1440)%1440;
+  if(m<c.sunrise||m>=c.sunsetEnd)return {level:c.night,phase:'night'};
+  if(m<c.sunriseEnd)return {level:c.night+(c.day-c.night)*smooth((m-c.sunrise)/(c.sunriseEnd-c.sunrise)),phase:'sunrise'};
+  if(m<c.sunset)return {level:c.day,phase:'day'};
+  return {level:c.day-(c.day-c.night)*smooth((m-c.sunset)/(c.sunsetEnd-c.sunset)),phase:'sunset'};
+ }
+ // HUD remains a stable, immutable 4-minute display sample; ambient is
+ // continuous in simulation time and quantized only to the final RGB byte.
+ const phaseTime=ms=>Number.isFinite(ms)&&ms>=0?ms%c.periodMs:0;
+ const referenceSamples=Object.freeze(Array.from({length:c.periodMs/c.stepMs},(_,i)=>{
+  const minute=(c.initialMinute+i*c.minutesPerStep)%1440,sky=skyAtMinute(minute);
+  return Object.freeze({minute,level:Math.round(sky.level),phase:sky.phase,color:c.color});
+ }));
+ function referenceClock(ms){return referenceSamples[Math.floor(phaseTime(ms)/c.stepMs)];}
+ function ambientAtClock(ms){return skyAtMinute(c.initialMinute+phaseTime(ms)*1440/c.periodMs).level;}
+ function lightingInfluence(mode){if(mode==='reference'||mode==='100')return 1;const n=Number(mode);return [25,50,75].includes(n)?n/100:.5;}
+ // The old UI defaulted to reference/100%, even though HTML selected 50%.
+ // Version this preference independently of save schema1. Existing partial
+ // influence and disabled choices survive; unversioned reference resets once.
+ function preferences(pref){
+  const valid=['25','50','75','reference'].includes(pref?.ambient);
+  const ambient=valid&&(pref.ambient!=='reference'||pref.revision===2)?pref.ambient:'50';
+  return {enabled:pref?.enabled!==false,ambient,revision:2};
  }
  function previewAmbient(mode,floor,ms,enabled){
-  if(!enabled)return Math.round(255*.64);
-  if(mode==='reference')return floor>=8?Math.round(255*.64):referenceClock(ms).level;
-  const pct=Number(mode);return Math.round(255*([25,50,75].includes(pct)?pct:50)/100);
+  if(!enabled)return Math.round(255*.64); // Flash-only compatibility.
+  const ambient=floor>=8?Math.round(255*.64):ambientAtClock(ms);
+  return Math.round(255-(255-ambient)*lightingInfluence(mode));
  }
- const api={lookup,item,outfit,magic,projectile,rgb,profile,falloff,effectVisible,Frame,sameScene,bufferSize,referenceConfig,referenceClock,previewAmbient};
+ const api={lookup,item,outfit,magic,projectile,rgb,profile,falloff,effectVisible,Frame,sameScene,bufferSize,referenceConfig,referenceClock,ambientAtClock,skyAtMinute,lightingInfluence,preferences,previewAmbient};
  root.BBTKLighting=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

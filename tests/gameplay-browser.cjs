@@ -6,6 +6,8 @@ const playwright=require('playwright');
 const type=Object.create(playwright.chromium);
 const preparedPages=new WeakSet();
 async function prepare(page){if(preparedPages.has(page))return page;preparedPages.add(page);await page.addInitScript(()=>{
+ // Legacy regression fixtures keep ordinary random spawns; dedicated Shiny tests drive explicit outcomes.
+ let shinyModule;Object.defineProperty(window,'BBTKShiny',{configurable:true,get:()=>shinyModule,set:value=>{shinyModule=value;if(value)value.random=()=>.5;}});
  const enter=()=>{const b=document.querySelector('#characterDialog[open] .characterCard[data-active="true"]');if(b){observer.disconnect();b.click();}};
  const observer=new MutationObserver(enter);observer.observe(document,{childList:true,subtree:true,attributes:true,attributeFilter:['open']});enter();
 });

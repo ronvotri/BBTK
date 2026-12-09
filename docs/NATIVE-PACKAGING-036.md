@@ -1,3 +1,24 @@
+
+## EXE launcher correction — 2026-12-07
+
+Owner explicitly requests double-click BBTK.exe, not CMD. Root BBTK.exe is now a small compiled Windows GUI launcher with the existing BBTK ICO; it reads the version pointer and launches the already-unpacked app-N/BBTK.exe directly. No extraction, CMD or PowerShell startup. It uses Windows .NET Framework 4.x, releases the update lock before waiting for the game, and preserves the immutable root launcher when updating app-N. Removed CMD/PS1 launchers from the distribution; PowerShell remains only for verified ZIP installation. Windows packaging now explicitly prepares the current commit's native files, prioritizes verified Fast installation identity, tests launching through the root EXE and reports actual runtime build/commit/update kind. Old CI 47684931691: verify PASS, Windows safe-extraction fixture PASS but real package updateKind assertion FAIL; Android Maven HTTP429 blocked compilation. Added bounded rate-limit-only retry, not a lint/QA bypass. Exact cause of Windows runtime mismatch not yet independently confirmed; new QA emits detailed identity. No build9 publication yet. Same signer, save, game version and map branch. New CI required before release.
+
+# Windows Fast Start / Build 9 — 2026-12-07
+
+Owner requests full-quality handheld performance and Windows Fast Start equivalent to Pokémon Chuyển Sinh, not a self-extracting single EXE. Source reference: votrivalley/PKMSVV tag pkmsvv-beta-3000006-f77beab9654c, docs/LAN_FAST_START_WINDOWS.md, scripts/package-fast-start.cjs and desktop fast-update/start-fast helpers. Adapted to BBTK exact native layout, signed feed, and AppData BBTK-Offline. No LAN code or private data imported.
+
+Build 9 extends Build 8 with renderer ground batching, retained HUD markup, local diagnostics and PC Fast Start. Existing portable EXE and APK stay in the signed feed for older clients; add optional windowsFast ZIP to signed manifest, same pinned public key and strict URL/hash/size. Fast Start runs unpacked Electron via START-BBTK.cmd and current.txt, versioned directories, one extraction per update, atomic pointer switch, previous directory retained, malicious ZIP/link/traversal and corrupt hash rejection. Unmarked unpacked launch cannot apply a portable update. Fast/portable use separate updater cache but same userData, game origin, save1. No changes to Android applicationId, permanent signing key, game version, main, tags, Web or Map Sync. Fast updater uses explicit save/apply, not forced install during gameplay.
+
+CI builds and tests native, browser tests (including full-quality pixel regression), LAN, Windows portable/real unpacked ZIP and helper, Android instrumentation and install-over9→10. Required Fast ZIP staged with EXE/APK; publisher appends all files and switches signed feed only after all jobs PASS. Owner-authorized exact build9 release push gate; no automatic publication of future unrelated pushes. Windows actual startup speed and RG Cube/RP Mini physical FPS not measured. Source/CI, not a published release until feed verified. Internal build ID9; no release tag change.
+
+
+Release workflow syntax correction: first one-shot run 47681797314 failed before starting any jobs (YAML plain-scalar colon). Folded conditional, updated exact-parent/message guard, and retained all QA dependencies and signing checks. No package/feed was published by the invalid run.
+
+
+## Owner-approved Build 8 release — 2026-12-07
+
+Owner explicitly requested publication after fixes, to exercise in-app Android update from live build7. Exact fixed candidate parent: cde90543b87b1439a5ce3be853b506fad58f2c12. Release branch: integration/cloud-gameplay-036-build8-approved-20261207. Existing native workflow runs all verification, Windows, and Android jobs; metadata/publication depends on all succeeding. A one-shot push authorization is restricted to the exact branch, parent, and release commit message, leaving ordinary manual approval unchanged. Signed existing feed and permanent APK certificate are retained; public assets are only appended via the existing digest-checked publisher, never replaced. Game remains0.1.35. No main/tag/Web deployment, Map Sync changes, or private signing material. Full exact-head CI and live feed8 are pending, not claimed as passed/published. Once the public feed reads build8, owner can check in app, download, safe-save, and install over build7 without uninstalling. Physical RG Cube update still requires owner testing.
+
 ## Native icons + public Android naming —2026-12-06
 
 Runtime3593afc1cc2a/internal7 passed all jobs and published: https://github.com/ronvotri/BBTK/actions/runs/47643984508 (83 browser commands; Android offline/install-over7→8 and launcher-resource assertion; Windows actual portable smoke; signed metadata/publication).

@@ -1,7 +1,8 @@
-/* Six active skills and bounded passive bonuses. No additional passive attacks. */
+/* Six active slots; every remaining original learnset move is retained as passive.
+ * Source-reviewed passive dispatch is separate from legacy bounded bonuses. */
 (function(root){
  'use strict';
- const ACTIVE=root.BBTKCore.ACTIVE_SLOTS,TOTAL=root.BBTKCore.MAX_MOVES;
+ const ACTIVE=root.BBTKCore.ACTIVE_SLOTS,LEGACY_PASSIVE_SLOTS=root.BBTKCore.MAX_MOVES-ACTIVE;
  const W=root.BBTKCore.World, norm=s=>s.toLowerCase().replace(/[^a-z]/g,''),cap=(n,a,b)=>Math.max(a,Math.min(b,n));
  const support=/^(acidarmor|calmmind|emergencycall|focus|followme|greatlove|healarea|invisible|irondefenses|magiccoat|protection|raindance|roost|sleeptalk|substitute|sunnyday|watersport|agility|harden|withdraw|defensecurl|barrier|reflect|lightscreen|protect|recover|rest|softboiled|synthesis|growth|swordsdance|focusenergy|meditate|amnesia|doubleteam|minimize|mist|haze|splash|teleport)$/;
  const control=/^(thunderwave|poisonpowder|sleeppowder|stunspore|hypnosis|sing|supersonic|disable|glare|leer|growl|screech|smokescreen|stringshot|bind|charm|confuseray|leechseed|lovelykiss|meanlook|poisongas|roar|sandattack|taunt|toxic|toxicspikes|whirlwind|wrap)$/;
@@ -14,8 +15,8 @@
   if(s.area?.matrix)return s.area.matrix.flat().filter(n=>n===1||n===3).length>1;
   return !!s.timed;
  }
- function profile(species){
-  if(species.key==='ditto')return {active:[{move:'Transform',lvl:1,cd:12,type:'normal',distance:6,index:0,kind:'transform'}],passive:[],reserve:[]};
+ function baselineProfile(species){
+  if((species.dexBase||species.key)==='ditto')return {active:[{move:'Transform',lvl:1,cd:12,type:'normal',distance:6,index:0,kind:'transform'}],passive:[],reserve:[]};
   const moves=species.moves.map((m,index)=>({...m,index,kind:support.test(norm(m.move))?'support':control.test(norm(m.move))?'control':'damage'}));
   let selected=[];
   if(preferred[species.key])selected=preferred[species.key].map(name=>moves.find(m=>norm(m.move)===name)).filter(Boolean);
@@ -33,10 +34,51 @@
   // Visual ordering does not change the original cooldown/save indexes.
   const ordered=selected.filter(m=>m!==rest),active=[...ordered.filter(m=>!isAreaMove(m)),...ordered.filter(isAreaMove),...(rest?[rest]:[])].slice(0,ACTIVE),indexes=new Set(active.map(m=>m.index));
   const remaining=moves.filter(m=>!indexes.has(m.index)).sort((a,b)=>a.lvl-b.lvl||a.index-b.index),passive=[];
-  for(const candidate of [remaining.find(m=>m.kind==='support'),remaining.find(m=>m.kind==='control'),remaining.find(m=>m.kind==='damage'),...remaining])if(candidate&&!passive.includes(candidate)&&passive.length<TOTAL-ACTIVE)passive.push(candidate);
-  if(sky&&!passive.includes(sky)){if(passive.length>=TOTAL-ACTIVE)passive[passive.length-1]=sky;else passive.push(sky);}
-  if(sleepTalk&&!passive.includes(sleepTalk)){if(passive.length>=TOTAL-ACTIVE)passive[passive.length-1]=sleepTalk;else passive.push(sleepTalk);}
-  const used=new Set([...indexes,...passive.map(m=>m.index)]);return {active,passive:passive.map(m=>({...m,effect:m.kind==='support'?'ward':m.kind==='control'?'pressure':'charge'})),reserve:moves.filter(m=>!used.has(m.index))};
+  for(const candidate of [remaining.find(m=>m.kind==='support'),remaining.find(m=>m.kind==='control'),remaining.find(m=>m.kind==='damage'),...remaining])if(candidate&&!passive.includes(candidate)&&passive.length<LEGACY_PASSIVE_SLOTS)passive.push(candidate);
+  if(sky&&!passive.includes(sky)){if(passive.length>=LEGACY_PASSIVE_SLOTS)passive[passive.length-1]=sky;else passive.push(sky);}
+  if(sleepTalk&&!passive.includes(sleepTalk)){if(passive.length>=LEGACY_PASSIVE_SLOTS)passive[passive.length-1]=sleepTalk;else passive.push(sleepTalk);}
+  // Keep the previous four passive slots first for stable proc order and avoid
+  // changing legacy fallback stats in this structural migration. Every former
+  // reserve move now gets its own true original index and no invented bonus.
+  const used=new Set([...indexes,...passive.map(m=>m.index)]),restored=remaining.filter(m=>!used.has(m.index));
+  return {active,passive:[...passive.map(m=>({...m,passive:true,effect:m.kind==='support'?'ward':m.kind==='control'?'pressure':'charge'})),...restored.map(m=>({...m,passive:true,formerReserve:true}))],reserve:[]};
+ }
+ // Only reviewed self buffs with a species-specific XML + Lua buff trigger
+ // are eligible. The original profile remains the audit baseline, and
+ // source-free fixtures / legacy datasets retain their original layout.
+ const selfBuffNames=new Set(['rage','harden','defensecurl','focus','calmmind','strafe','darkaccurate','reflect','protect','agility','wardog','irondefenses','magiccoat','invisible','furiouslegs','ultimatechampion']);
+ const sourcePolicies=new WeakMap();
+ function installSourceSelfBuffSlots(data){
+  for(const species of [...data.species,...(data.extraSpecies||[])]){
+   const rules=data.sourceOwnedPassives?.rules?.[species.dexBase||species.key],eligible=new Set(),reviewedIndexes=new Set();
+   if(rules)for(const [index,move]of species.moves.entries()){
+    const rule=rules[norm(move.move)],spec=root.BBTKBalance?.sourceSpec(move);
+    if(rule&&move.originalRule&&spec)reviewedIndexes.add(index);
+    if(selfBuffNames.has(norm(move.move))&&rule?.dispatch==='buff'&&rule.chance>0&&rule.interval>0&&rule.innerChance>0&&spec?.supportBuffs&&spec.supportAreaEffect===undefined&&!spec.sourceFollow&&!spec.heal)eligible.add(index);
+   }
+   sourcePolicies.set(species,{eligible,reviewedIndexes});
+  }
+ }
+ function profile(species){
+  const before=baselineProfile(species),policy=sourcePolicies.get(species);
+  if(!policy?.eligible.size||(species.dexBase||species.key)==='ditto')return before;
+  const moved=before.active.filter(m=>policy.eligible.has(m.index));
+  if(!moved.length)return before;
+  const selected=before.active.filter(m=>!policy.eligible.has(m.index));
+  // Keep every surviving active move in relative order. Fill newly freed
+  // slots with reviewed offensive handlers, prioritizing moves without a
+  // working passive trigger so functioning passives are not needlessly lost.
+  const candidates=before.passive.filter(m=>{
+   const n=norm(m.move),s=root.BBTKBalance?.sourceSpec(m);
+   return !policy.eligible.has(m.index)&&n!=='sleeptalk'&&n!=='rest'&&n!=='selfdestruction'&&n!=='explosion'&&
+    !((species.dexBase||species.key)==='dragonite'&&n==='skystorm')&&s&&!(s.supportBuffs||s.heal||s.sourceFollow||s.forceKind==='support'||m.kind==='support');
+  }).sort((a,b)=>Number(policy.reviewedIndexes.has(a.index))-Number(policy.reviewedIndexes.has(b.index))||a.lvl-b.lvl||a.index-b.index);
+  const promoted=[];
+  for(const m of candidates){if(selected.length>=before.active.length)break;const {effect,passive,formerReserve,...clean}=m;selected.push(clean);promoted.push(m.index);}
+  const rest=selected.find(m=>norm(m.move)==='rest'),ordered=selected.filter(m=>m!==rest);
+  const active=[...ordered.filter(m=>!isAreaMove(m)),...ordered.filter(isAreaMove),...(rest?[rest]:[])];
+  const passive=[...before.passive.filter(m=>!promoted.includes(m.index)),...moved.map(m=>({...m,kind:'support',passive:true,migratedSelfBuff:true}))];
+  return {active,passive,reserve:[],migration:{demoted:moved.map(m=>m.index),promoted}};
  }
  W.prototype.combatProfile=function(){return profile(this.form());};
  W.prototype.activeMoves=function(){return this.combatProfile().active;};
@@ -46,7 +88,7 @@
   return /^(lick|bite|crunch)$/.test(norm(move.move||''))?1:move.kind==='transform'?6:move.kind==='control'?Math.max(4,move.distance||1):move.target===false?4:move.distance||1;
  };
  W.prototype.passiveStats=function(){
-  const unlocked=this.combatProfile().passive.filter(m=>m.lvl<=this.team[this.active].level);
+  const unlocked=this.combatProfile().passive.filter(m=>m.effect&&m.lvl<=this.team[this.active].level&&!this.ownedSourcePassiveRule?.(this.form(),m));
   const count=effect=>unlocked.filter(m=>m.effect===effect).length;
   return {damage:Math.min(.12,count('charge')*.03),guard:Math.min(.15,count('ward')*.05),pressure:Math.min(.15,count('pressure')*.05),unlocked};
  };
@@ -110,5 +152,5 @@
  W.prototype.resetMemberCooldowns=function(index=this.active){if(!Number.isInteger(index)||!this.team[index])return false;this.combatBank();this.team[index].recharge={};this._combatBanks[index]={};if(index===this.active)this.cooldowns=this.combatBank();return true;};
  W.prototype.healCooldowns=function(){this._combatBanks=this.team.map(()=>({}));this.cooldowns=this.combatBank();};
  const originalHeal=W.prototype.healAt;W.prototype.healAt=function(id){const ok=originalHeal.call(this,id);if(ok)this.healCooldowns();return ok;};
- root.BBTKCombat={profile,norm,isAreaMove};if(typeof module!=='undefined')module.exports=root.BBTKCombat;
+ root.BBTKCombat={profile,baselineProfile,installSourceSelfBuffSlots,norm,isAreaMove};if(typeof module!=='undefined')module.exports=root.BBTKCombat;
 })(typeof globalThis!=='undefined'?globalThis:this);

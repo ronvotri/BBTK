@@ -1,0 +1,28 @@
+name: BBTK approved map integration audit
+on:
+  push:
+    branches: ['integration/map-build18-20261209']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: bb90e179bd2af62b87d55ec970293b334ead9320
+          path: approved-map
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tools/audit-approved-map-integration.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: approved-map-integration-audit
+          path: test-results/map-integration-audit.json
+          if-no-files-found: error

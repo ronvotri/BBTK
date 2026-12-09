@@ -1,0 +1,81 @@
+name: BBTK Build 16 touch orientation candidate QA
+on:
+  push:
+    branches: ['fix/touch-orientation-build16-20261208']
+permissions:
+  contents: read
+concurrency:
+  group: bbtk-touch-layout-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  BBTK_NATIVE_BUILD: '16'
+  BBTK_REQUIRE_AUDIO_PILOT: '1'
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: ./.github/actions/prepare-shiny-assets
+      - run: npm ci
+      - run: python3 tools/audit-wild-ai-source.py
+      - run: npm test
+      - run: npm run test:native
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/touch-layout-browser.cjs
+      - run: node tests/settings-layout-browser.cjs
+      - run: npm run test:browser
+      - run: npm run test:lan
+      - run: node tests/world-calendar-browser.cjs
+      - run: node tests/calendar-ui-browser.cjs
+      - run: node tests/living-world-hours-browser.cjs
+      - run: node tests/living-world-real-site-browser.cjs
+      - run: node tests/map-overview-stability-browser.cjs
+      - run: node tests/audio-pilot-browser.cjs
+      - run: node tests/game-clock.cjs && node tests/calendar-dates.cjs && node tests/living-world.test.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BBTK-touch-layout-web-tested
+          path: dist/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BBTK-touch-layout-verification
+          path: test-results/
+  android-compile:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v4
+        with:
+          cmdline-tools-version: '12266719'
+          log-accepted-android-sdk-licenses: 'false'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-touch-layout-web-tested
+          path: dist
+      - run: node tools/prepare-native-packages.cjs android
+      - run: gradle -p native/android --no-daemon assembleDebug lintDebug

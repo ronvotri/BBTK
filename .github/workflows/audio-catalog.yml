@@ -1,0 +1,42 @@
+name: BBTK verified audio catalog
+on:
+  push:
+    branches: ['feature/audio-runtime-pilot-20261208']
+    paths: ['.github/workflows/audio-catalog.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Download exact staged artifact and verify catalog
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p test-results
+          gh api repos/ronvotri/BBTK/actions/artifacts/16127798391/zip > test-results/audio-intake.zip
+          echo '8900089c8eee278be6a813ca4506a537777102ffa32fb9ddcac7df093d681c9c  test-results/audio-intake.zip' | sha256sum -c -
+          python3 - <<'PY'
+          import zipfile, json, hashlib, pathlib
+          with zipfile.ZipFile('test-results/audio-intake.zip') as z:
+              names=z.namelist()
+              p=[n for n in names if pathlib.PurePosixPath(n).name=='inventory.json']
+              assert len(p)==1
+              report=json.loads(z.read(p[0]))
+              assert report['total']==315 and not report['blockedRequired']
+              for s in report['sources']:
+                  assert s['status']=='staged' and s['license']=='CC0-1.0'
+                  for item in s['samples']:
+                      n=str(pathlib.PurePosixPath(p[0]).parent / item['file'])
+                      data=z.read(n)
+                      assert len(data)==item['bytes'] and hashlib.sha256(data).hexdigest()==item['sha256']
+                  print('AUDIO_NAMES '+s['id']+' '+json.dumps([(i['original'],i['duration']) for i in s['samples']],ensure_ascii=True),flush=True)
+              print('PASS verified all 315 staged audio file checksums')
+          PY

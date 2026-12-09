@@ -1,6 +1,7 @@
 # Project rules
 
 - Keep gameplay fully local: no server process, accounts, sign-in or mandatory network.
+- Owner performance requirement 2026-12-07: optimize the Android port and full-quality renderer before considering quality tradeoffs. Keep lighting, effects, resolution, gameplay cadence and all current visual features enabled by default. Treat physical RG Cube/Retroid FPS as unverified until measured; diagnostics must be local-only.
 - Preserve save schema version 1, previous JSON imports and localStorage key `pokebbtk-standalone-v001`.
 - Preserve mobile portrait/landscape controls and simultaneous joystick + skill touch.
 - Keep development QA scenarios out of the production HTML. `node tools/build.mjs --qa` creates a separate QA file.
@@ -14,7 +15,7 @@
 - Upper floors show loaded lower floors with a light gray tint; avoid restoring a solid black backdrop outside the current room.
 - Keep six translucent circular quick-item slots separate from six combat skills; use the same real bag counts and persist assignments in save v1.
 - Owner correction2026-12-04: living Pokemon have ground shadows; fainted Pokemon have none. Keep the selected pale-red target ring for manual capture. Preserve integer output tile pixels and snapped camera projection on mobile.
-- Minimap opens the local full terrain map. Fullscreen is an explicit Settings action; never force it at startup or reload mid-combat for updates.
+- Minimap opens the local full terrain map. Web/Windows fullscreen is an explicit Settings action. Owner correction 2026-12-06: Android APK starts immersive by default and restores immersive state on resume/focus, while retaining explicit exit in Settings. Never reload mid-combat for updates.
 - Bag, party and owned-Pokémon information are independent windows. Keep compact icon shortcuts and icon-only square skills; do not restore the permanent four-action button block.
 - Capture UI requires an assigned ball slot and an explicit manual tap on a fainted Pokémon or the Throw button (selected KO first, otherwise nearest visible eligible KO). Never auto-throw. One ball type is active at a time; repeated manual throws keep it active until empty/cancelled or a different mode is selected. Preserve original success/failure animations and reject living targets without consuming balls or starting combat.
 - Pokédex entries unlock only after defeating that species, persisted in save v1/story; selection/ownership alone must not unlock them.
@@ -100,6 +101,12 @@
 
 - Owner update2026-12-06: Android controller works on owner hardware. Owner explicitly approves enabling/publishing the signed native update feed and existing-release package delivery. Automatically check/download updates; installation remains explicit Android system confirmation and safe-save guarded. Preserve signer, origin/schema, game0.1.35, no main merge/new tags/Web deployment.
 
-- Map Sync work must use disposable editable copies outside Original Source. Preserve original source evidence and fingerprint assertions; a source-XML presence check or semantic inventory is not full runtime parity. Do not enable Sync/Build until overlay, collision, save and runtime checks pass. Actual map counts are evidence, not fixed import limits. See docs/MAP-SYNC.md.
+- Owner2026-12-07: experimental Shiny1% natural spawn/respawn, all supported species with real mapped art, persistent shared quality10..30 (HP/ATK/DEF/SPATK/SPDEF bonus, exact CD reduction). Keep ordinary traits, size, catch rules and save1; retain power across PC/evolution. Aura cached from real sprite colors, no heavy shader. Do not publish incomplete art coverage or failed QA. See docs/SHINY-OWNER-040.md. Upgrade item and new passive probabilities are proposals pending balance approval.
 
-- Owner2026-12-09 Map Studio: consolidate active editor/map/client/source/baseline/builds on E:, preserve original sources and editable/backup/recovery data, verify copies before deleting redundant QA outputs. Save updates only local test. A separate manual publish action may create a NEW map-preview/* GitHub branch and deploy the map-test Cloudflare preview; keep Git main and bbtk-web.pages.dev unchanged. Production promotion is a separate explicit owner confirmation against a successful preview's exact commit; never perform it as part of Save or preview publication.
+- Owner clarification2026-12-07: passive must reuse existing original skill Lua-derived behavior, animation, conditions, range and cooldown. Do not invent replacement effects or global category proc rates; review actual source triggers and share dispatcher, unresolved moves stay pending. Lighting follows same saved game clock for all influence values, dawn05:00–07:00, dusk17:30–19:30; 50% means half darkening, not constant50% brightness. Keep native DAT sources, cave independent and Flash unchanged. Preserve clock epoch and preference values.
+
+- Shiny art recovery: use verified named original XML/Lua look mapping and DAT/SPR archive pixel provenance via tools/pack-shiny-outfits.cjs. Never infer by adjacent ID or use ordinary sprite as Shiny. Build audit reports exact source and missing/conflicting names; preserve original compressed pack and block release until coverage and QA are verified.
+
+- Raw vocation.lua suppresses player-owned learned attacks (per0); designated passive slots use intentional offline companion per1 exception. Preserve verified Lua chance, XML chance/interval and active effect/cooldown; no extra slots. Unique canonical registered Shiny XML look may disambiguate repeated pose name aliases; report unresolved conflicts.
+
+- Owner decision 2026-12-07: BBTK must not solicit or accept donations through the game. No donation buttons/icons, payment links, QR codes, bank/payment details, copy-payment handlers, or other real-money support calls to action in Web, Android or PC builds. Preserve free offline gameplay, ordinary credits and the community Discord link. Do not restore monetization from old UI or source archives. Verify production HTML and settings regression before release.

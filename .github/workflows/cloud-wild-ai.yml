@@ -15,6 +15,7 @@ jobs:
           node-version: '22'
           cache: npm
       - run: python3 tools/audit-wild-ai-source.py
+      - uses: ./.github/actions/prepare-shiny-assets
       - run: npm ci
       - run: npm test
       - run: node tests/wild-ai.cjs

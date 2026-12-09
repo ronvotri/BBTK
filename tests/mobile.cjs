@@ -10,7 +10,7 @@ const OUT=path.resolve(__dirname,'../dist'),REPORTS=path.resolve(__dirname,'../t
    const context=await browser.newContext({viewport:{width,height},isMobile:mobile,hasTouch:mobile,deviceScaleFactor:1,acceptDownloads:true});
    await context.route(/^https?:\/\//,route=>route.abort());
    const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
-   await page.goto(pathToFileURL(path.join(OUT,'index.html')).href);await page.waitForFunction(()=>document.body.dataset.ready==='true',{timeout:30000});
+   await page.goto(pathToFileURL(path.join(OUT,'index.html')).href);await page.waitForFunction(()=>document.body.dataset.ready==='true',null,{timeout:30000}).catch(async e=>{console.error('Startup diagnostic',name,errors,await page.locator('#loading').textContent().catch(()=>''));throw e;});
    const layout=await page.evaluate(()=>({width:innerWidth,overflow:document.documentElement.scrollWidth>innerWidth,stage:document.getElementById('stage').getBoundingClientRect().toJSON(),coarse:matchMedia('(pointer:coarse)').matches}));
    assert.equal(layout.width,width);assert(!layout.overflow,'Horizontal overflow '+name);
    if(mobile){

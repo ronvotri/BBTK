@@ -136,3 +136,21 @@ console.log('PASS independent before-self Follow/Shredder groups, reverse factio
 {
  const w=fixture(),a=actor(w);w.selectTarget(a.id);w.sourceFollowMe(BBTKBalance.reviewedFX.followme);w.clock=1000;const b=actor(w,'rattata',15,13);w.sourceFollowMe(BBTKBalance.reviewedFX.followme);assert.equal(w.sourceFollowOwner(a),w.pet,'Recast keeps earlier source storage link');assert.equal(w.sourceFollowOwner(b),a,'Existing follower receives before-self callback and owns the newly linked foe');w.clock=5001;w.tick(0);assert.equal(w.sourceFollowOwner(a),null,'Recast never extends earlier follower deadline');assert.equal(w.sourceFollowOwner(b),a,'New independent links retain their own later deadline');
 }
+
+ // Bone Chop uses actual original XML rows, not a borrowed learned skill.
+ {
+  const verified=[];
+  for(const name of ['cubone','marowak']){
+   const w=fixture(),a=actor(w,name),row=w.sourceWildProfile(a)?.attacks.find(r=>String(r.name).toLowerCase()==='bone chop');
+   if(!row||Number(row.chance??100)<=0)continue;
+   const interval=Number(row.speed??row.interval)||w.data.sourceRelays.engineReference.defaultSpellIntervalMs;
+   const bank=w.wildBuffBank(a,true);bank.nativeAt={};
+   for(const r of w.sourceWildProfile(a).attacks){const k=BBTKCombat.norm(r.name||'');if(k!=='bonechop')bank.nativeAt[k]=Infinity;}
+   w.random=()=>0;const before=w.team[0].hp;w.tickNativeWildPassives(a);assert.equal(bank.nativeAt.bonechop,interval);w.clock=interval-1;w.tickNativeWildPassives(a);assert.equal(w.team[0].hp,before);
+   w.clock=interval;w.tickNativeWildPassives(a);assert(w.team[0].hp<before,'real Bone Chop Ground hit '+name);assert(w.nativeEffects.some(e=>e.id===154),'native Bone Chop FX');assert(before-w.team[0].hp<=20,'bounded defense damage');
+   const after=w.team[0].hp;w.tickNativeWildPassives(a);assert.equal(w.team[0].hp,after,'one poll per interval');
+   w.clock+=interval;w.actorStatuses(a).sleep={remaining:1000};w.tickNativeWildPassives(a);assert.equal(w.team[0].hp,after,'sleep guard');
+   assert(!w.activeMoves().some(m=>BBTKCombat.norm(m.move)==='bonechop'));verified.push({name,interval,chance:Number(row.chance??100)});
+  }
+  assert(verified.length>0,'at least one real registered Bone Chop species');console.log('NATIVE_WILD_BONE_CHOP '+JSON.stringify(verified));
+ }

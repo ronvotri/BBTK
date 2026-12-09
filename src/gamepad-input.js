@@ -36,10 +36,14 @@
   const result={buttons,axes,triggerValues,standard,profile:mode,usable:p&&p.connected!==false&&(p.axes?.length>=2||p.buttons?.length>=4)};
   return root.BBTKNativePad?.merge?.(p,result)||result;
  }
- function pick(pads,current,profile,deadzone){
-  const usable=Array.from(pads||[]).filter(p=>read(p,profile).usable),prior=usable.find(p=>p.index===current);
-  const active=p=>{const r=read(p,profile);return r.buttons.some(Boolean)||Math.hypot(...r.axes.slice(0,2))>deadzone||Math.hypot(...r.axes.slice(2))>deadzone;};
+ // Normalize each device once per poll; avoid repeating allocation, trigger
+ // hysteresis and native bridge merges for the selected controller.
+ function pickSample(pads,current,profile,deadzone){
+  const usable=[];for(const pad of pads||[]){if(!pad)continue;const input=read(pad,profile);if(input.usable)usable.push({pad,input});}
+  const prior=usable.find(s=>s.pad.index===current);
+  const active=s=>{const r=s.input;return r.buttons.some(Boolean)||Math.hypot(r.axes[0],r.axes[1])>deadzone||Math.hypot(r.axes[2],r.axes[3])>deadzone;};
   return prior&&active(prior)?prior:usable.find(active)||prior||usable[0]||null;
  }
- root.BBTKPadInput={read,pick,profiles};if(typeof module!=='undefined')module.exports=root.BBTKPadInput;
+ function pick(pads,current,profile,deadzone){return pickSample(pads,current,profile,deadzone)?.pad||null;}
+ root.BBTKPadInput={read,pick,pickSample,profiles};if(typeof module!=='undefined')module.exports=root.BBTKPadInput;
 })(typeof globalThis!=='undefined'?globalThis:this);

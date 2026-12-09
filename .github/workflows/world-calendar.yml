@@ -1,0 +1,50 @@
+name: BBTK Living World calendar (no deployment)
+on:
+  push:
+    branches: ['feature/living-world-calendar-20261208']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: bbtk-living-world-calendar
+  cancel-in-progress: true
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/game-clock.cjs
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      BBTK_REQUIRE_AUDIO_PILOT: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: ./.github/actions/prepare-shiny-assets
+      - run: npm ci
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/world-calendar-browser.cjs
+      - run: node tests/game-clock-browser.cjs
+      - run: node tests/lighting-settings-browser.cjs
+      - run: node tests/practice-browser.cjs
+      - run: node tests/audio-pilot-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BBTK-living-world-calendar-QA
+          path: test-results/
+          if-no-files-found: warn

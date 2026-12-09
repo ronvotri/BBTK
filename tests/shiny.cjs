@@ -1,0 +1,128 @@
+'use strict';
+const assert=require('assert/strict'),fs=require('fs'),vm=require('vm'),z=require('zlib');
+const {World,key}=require('../src/core.js');require('../src/story.js');require('../src/source-traits.js');const S=require('../src/shiny.js');
+const context={};vm.createContext(context);vm.runInContext(fs.readFileSync('assets/data.js','utf8')+';globalThis.data=GAME_DATA;',context);
+const contentFile=fs.readdirSync('dist').find(n=>/^content\.[a-f0-9]+\.js$/.test(n));assert(contentFile,'built content');
+const encoded=JSON.parse(fs.readFileSync('dist/'+contentFile,'utf8').trim().replace(/^const CONTENT_PACK_GZIP=/,'').replace(/;$/,''));
+const packed=JSON.parse(z.gunzipSync(Buffer.from(encoded,'base64')));
+const evidence=JSON.parse(fs.readFileSync('test-results/shiny-native-source-audit.json','utf8'));
+const P=require('../tools/pack-shiny-outfits.cjs'),pixels=Buffer.from([20,30,40,255,0,0,0,0]);
+const lookChoices=[{id:31,evidence:['lib/poke name.lua:31']},{id:32,evidence:['lib/poke name.lua:32']}],lookBase={key:'pidgey',name:'Pidgey'},lookBoth={outfits:{31:{},32:{}}};assert.equal(P.chooseLook(lookChoices,lookBoth,lookBase),null);assert.equal(P.chooseLook(lookChoices,{...lookBoth,monsterDefinitions:{'shiny pidgey':{name:'Shiny Pidgey',look:{type:32}}}},lookBase).row.id,32);assert.equal(P.chooseLook(lookChoices,{...lookBoth,monsterDefinitions:{'shiny pidgey':{name:'Shiny Pidgey',look:{type:99}}}},lookBase),null);assert.deepEqual(P.decodeRGBA(P.encodeRGBA(2,1,pixels)).pixels,pixels);assert.equal(evidence.covered.length+evidence.missing.length,151);assert.deepEqual(packed.shinyLookEvidence.byBase,evidence.byBase);
+// Exact archived species XML + explicit named form/lookup agree; NPC/pose
+// aliases alone cannot select a look. Crystal Onix is not a natural Shiny.
+const canonicalPath='monster/pokemon/shiny/Pidgey.xml',canonicalFixture={...lookBoth,outfitNames:{31:'Shiny Pidgey',32:'Shiny Pidgey'},forms:{'shiny pidgey':{name:'Shiny Pidgey',look:32,source:canonicalPath}},monsterArchive:{[canonicalPath]:'<monster name="Pidgey"><look type="32"/></monster>','monster/pokemon/npc/shiny/Pidgey.xml':'<monster name="Pidgey"><look type="31"/></monster>'}};
+assert.equal(P.chooseLook(lookChoices,canonicalFixture,lookBase).method,'canonical-archived-XML');assert.equal(P.chooseLook(lookChoices,canonicalFixture,lookBase).row.id,32);
+assert.equal(P.chooseLook(lookChoices,{...canonicalFixture,forms:{'shiny pidgey':{name:'Shiny Pidgey',look:31,source:canonicalPath}}},lookBase),null);
+assert.equal(P.chooseLook(lookChoices,{...canonicalFixture,outfitNames:{31:'Shiny Pidgey',32:'Other form'}},lookBase),null);
+assert.equal(P.chooseLook(lookChoices,{...canonicalFixture,monsterArchive:{...canonicalFixture.monsterArchive,'monster/pokemon/shiny/pidgey.xml':'<monster name="Pidgey"><look type="31"/></monster>'}},lookBase),null);
+const crystalFixture={outfitNames:{292:'Crystal Onix'},forms:{'crystal onix':{name:'Crystal Onix',look:292,source:'monster/pokemon/shiny/Onix.xml'}},monsterArchive:{'monster/pokemon/shiny/Onix.xml':'<monster name="Onix"><look type="292"/></monster>'}};
+assert(!P.collect(crystalFixture,[{key:'onix',name:'Onix'}]).has('onix'));
+const expectedCanonical={blastoise:495,sandshrew:886,sandslash:784,alakazam:767,tentacruel:489,golem:745,gengar:763,hypno:756,voltorb:518,electrode:516,marowak:770,scyther:525,electabuzz:497,magmar:817};
+for(const [key,look] of Object.entries(expectedCanonical)){assert.equal(evidence.byBase[key],look,'verified canonical archived outfit '+key);assert(evidence.covered.find(x=>x.key===key)?.source.some(x=>x.startsWith('form:monster/pokemon/shiny/')));}
+assert.notEqual(evidence.byBase.onix,292,'Crystal Onix must not enter the natural Shiny pool');
+for(const row of evidence.covered){const art=packed.outfits[row.look],im=P.decodeRGBA(Buffer.from(art.src.split(',')[1],'base64'));assert.equal(im.width,art.w*art.n);assert.equal(im.height,art.h*4);assert.equal(require('crypto').createHash('sha256').update(im.pixels).digest('hex'),row.pixelSha256);}
+const data=context.data;data.extraSpecies=[];const report=S.install(data,packed);
+console.log('SHINY_ASSET_COVERAGE '+JSON.stringify({covered:report.covered.length,total:report.covered.length+report.missing.length,missing:report.missing.map(s=>s.name),complete:report.complete}));
+fs.mkdirSync('test-results',{recursive:true});fs.writeFileSync('test-results/shiny-asset-coverage.json',JSON.stringify(report,null,2));
+assert.equal(report.covered.length+report.missing.length,151);
+const alternates=JSON.parse(fs.readFileSync('test-results/shiny-selected-native-variants.json','utf8')),plan=JSON.parse(fs.readFileSync('docs/shiny-candidate-plan-20261207.json','utf8'));
+assert.deepEqual(packed.shinyAlternateEvidence,alternates);assert.equal(alternates.rows.length,44);assert.equal(evidence.covered.length,58);assert.equal(report.covered.length,151);assert.equal(report.missing.length,0);assert(report.complete&&report.kantoComplete);assert.deepEqual(report.covered.filter(r=>r.artSource==='spritecollab').map(r=>r.key).sort(),plan.fallbackQueue.map(r=>r.key).sort());
+assert.equal(report.covered.filter(r=>r.artSource==='archive-named').length,58);assert.equal(report.covered.filter(r=>r.artSource==='archive-alternate').length,44);assert.equal(new Set(report.covered.filter(r=>r.look!==null).map(r=>r.look)).size,102);
+for(const row of alternates.rows){assert(!Object.hasOwn(evidence.byBase,row.key));const art=packed.outfits[row.look],im=P.decodeRGBA(Buffer.from(art.src.split(',')[1],'base64'));assert.equal(im.width,art.w*art.n);assert.equal(im.height,art.h*4);assert.equal(require('crypto').createHash('sha256').update(im.pixels).digest('hex'),row.pixelSha256);assert.equal(data.extraSpecies.find(s=>s.key===report.byBase[row.key]).sourceLook,row.look);}
+assert.equal(alternates.byBase.onix,1066);assert.notEqual(alternates.byBase.onix,292);
+assert(report.byBase.pikachu&&report.byBase.charizard&&report.byBase.abra);
+const F=require('../tools/pack-shiny-fallback.cjs').load(require('node:path').resolve(__dirname,'..'),plan);
+assert.deepEqual(packed.shinyFallback,F.payload);assert.equal(F.report.frameCells,8904);assert.equal(report.covered.filter(r=>r.artSource==='spritecollab').length,49);
+for(const r of report.covered){const form=data.extraSpecies.find(s=>s.key===r.shiny);assert(form&&form.shiny&&form.dexBase===r.key);if(r.artSource==='spritecollab'){assert.equal(form.sourceLook,null);assert.equal(form.shinyFallbackKey,r.key);assert.equal(packed.shinyFallback.byBase[r.key].id,r.id);}else assert(packed.outfits[r.look]?.src);}
+const credits=fs.readFileSync('dist/CREDITS.md','utf8');assert(credits.includes('Shiny fallback sprites')&&credits.includes('4492902b5df3232a4be51b1f1bfef91a422e2361')&&credits.includes('Attribution-NonCommercial 4.0'));
+console.log('SHINY_FULL_RUNTIME '+JSON.stringify({named:58,selected:44,spritecollab:49,available:151,pending:0,complete:true}));
+// Exercise the exact packed source rates against every built normal/Shiny Kanto
+// form, rather than just seven sample species. No art or catch-data mocks.
+require('../src/source-rules.js');
+const captureAudit=Object.create(World.prototype);
+captureAudit.catalog=Object.fromEntries([...data.species,...data.extraSpecies].map(s=>[s.key,s]));
+captureAudit.data={content:packed,sourceRules:require('../assets/source-rules.json')};
+captureAudit.team=[{level:74}];captureAudit.active=0;captureAudit.storageValue=()=>0;captureAudit.trainerOutfit=()=>0;
+const captureRows=[],captureBalls=[2147,2642,2645,2146,12645,2644,12646].map(id=>({id,ballRate:packed.ballRules[id].ballrate,master:id===12646}));
+const excluded=new Set(captureAudit.data.sourceRules.catch.fossil),legends=new Set(captureAudit.data.sourceRules.catch.legend);assert.equal(legends.size,5);
+for(const s of data.species.filter(s=>s.id>=1&&s.id<=151)){
+ const shinyKey=report.byBase[s.key];assert(shinyKey,'Missing actual Shiny form '+s.key);
+ const variants=[{name:s.key,level:70},{name:s.key,shinyKey,level:70},{name:shinyKey,level:70}];
+ const rows=variants.map(target=>captureBalls.map(ball=>captureAudit.sourceCatchPlan(target,ball)));
+ const chances=rows.map(row=>row.map(plan=>captureAudit.sourceCatchChance(plan)));
+ assert.deepStrictEqual(chances[1],chances[0],s.key+' Shiny parity');
+ assert.deepStrictEqual(chances[2],chances[0],s.key+' direct Shiny parity');
+ if(excluded.has(s.key)){assert(rows.every(row=>row.every(plan=>plan.blocked)),s.key+' source restriction');assert(chances.every(row=>row.every(p=>p===0)));}
+ else{
+  assert(rows.every(row=>row.every(plan=>!plan.blocked&&plan.rate>0&&plan.rate<=255)),s.key+' missing capture rate');
+  const p=chances[0];assert(p.slice(0,5).every((n,i)=>n>0&&n<=.9&&(!i||n>=p[i-1])),s.key+' Ball progression');assert.equal(p[5],p[0]);assert.equal(p[6],1);
+  if(s.id===83)assert.equal(rows[0][0].rate,45);
+  if(s.id===63)assert.equal(rows[0][0].rate,200);
+  if(legends.has(s.key)){assert.equal(rows[0][0].rate,3,s.key+' Legend catch rate');assert(p[0]>0&&p[4]>p[0]&&p[6]===1,s.key+' Legend Ball odds');}
+  // Monotonic level penalty, same Shiny odds, trainer advantage and Safari/Catcher.
+  for(const level of [1,5,20,70,106,255]){
+   const target={name:s.key,level},base=captureAudit.sourceCatchPlan(target,captureBalls[0]);
+   assert(captureAudit.sourceCatchChance(base)>0);
+   assert(captureAudit.sourceCatchChance({...base,level:level+1})<=captureAudit.sourceCatchChance(base));
+   assert(captureAudit.sourceCatchChance({...base,trainerLevel:Math.max(level+40,74)})>=captureAudit.sourceCatchChance(base));
+   assert(captureAudit.sourceCatchChance({...base,safari:2})>=captureAudit.sourceCatchChance(base));
+   assert(captureAudit.sourceCatchChance({...base,catcher:.15})>=captureAudit.sourceCatchChance(base));
+   assert(captureAudit.sourceCatchChance({...base,safari:2,catcher:.15,ballRate:5})<=.90);
+  }
+ }
+ captureRows.push({dex:s.id,key:s.key,name:s.name,shinyKey,blocked:!!rows[0][0].blocked,rate:rows[0][0].rate??null,level70Trainer74:chances[0]});
+}
+assert.equal(new Set(captureRows.map(r=>r.dex)).size,151);assert.equal(captureRows.length,151);
+assert.equal(captureRows.filter(r=>r.blocked).length,5);
+assert.equal(captureRows.filter(r=>!r.blocked).length,146);
+assert.equal(Object.keys(packed.catchRates).length,250);
+assert.equal(captureRows.filter(r=>legends.has(r.key)&&!r.blocked&&r.rate===3).length,5);
+for(const [name,rate] of Object.entries(packed.catchRates)){
+ const plan=captureAudit.sourceCatchPlan({name,level:70},captureBalls[0]);
+ if(excluded.has(name))assert(plan.blocked,name);
+ else {assert.equal(plan.rate,rate,name);assert(captureAudit.sourceCatchChance(plan)>0,name);}
+}
+assert(captureAudit.sourceCatchPlan({name:'not-a-pokemon',level:70},captureBalls[6]).blocked);
+fs.writeFileSync('test-results/catch-coverage.json',JSON.stringify({species:151,shiny:151,eligible:146,blocked:5,sourceRates:250,balls:captureBalls.map(b=>b.id),rows:captureRows},null,2));
+console.log('CATCH_FULL_RUNTIME '+JSON.stringify({species:151,shiny:151,eligible:146,blocked:5,sourceRates:250}));
+assert.equal(S.CHANCE,.01);assert.equal(S.rollPower(()=>0),10);assert.equal(S.rollPower(()=>.999999),30);
+const tiles={};for(let x=0;x<20;x++)for(let y=0;y<20;y++)tiles[key(x,y,7)]={walk:true,art:[]};
+const pikachu={key:'pikachu',id:25,name:'Pikachu',hp:35,atk:55,def:40,moves:[],dex:{}},pidgey={key:'pidgey',id:16,name:'Pidgey',hp:40,atk:45,def:40,moves:[],dex:{}};
+const fixture={species:[pikachu,pidgey],spawns:[{name:'pidgey',x:9,y:7,z:7}],tiles,npcs:[],start:[7,7,7],itemCatalog:{}};
+S.install(fixture,{outfitNames:{7:'Shiny Pidgey'},outfits:{7:{src:'test-only-fixture',w:32,h:32,n:1}}});assert.equal(fixture.shinyRules.missing.length,1);
+S.random=()=>.5;const w=new World(fixture),a=w.wild[0],base=a.maxHp;assert(!a.shinyKey);
+let seq=[.00999,.999999];w.shinyRandom=()=>seq.shift();assert(w.rollWildShiny(a));assert.equal(a.shinyPower,30);assert.equal(a.maxHp,Math.round(base*1.3));assert.equal(w.wildSpecies(a).key,'shiny pidgey');
+w.shinyRandom=()=>.01;assert(!w.rollWildShiny(a));assert.equal(a.maxHp,base);assert(!a.shinyKey);
+w.shinyRandom=()=>0;assert(w.rollWildShiny(a));assert.equal(a.shinyPower,10);w.damage(a,1e6);w.target=a;assert(w.catchTarget(()=>0));const m=w.team.at(-1);assert.equal(m.key,'shiny pidgey');assert.equal(m.shinyPower,10);assert.equal(w.sourceTraitValue('bonus_atk',m),10);assert.equal(w.sourceTraitValue('bonus_def',m),10);assert.equal(w.sourceCooldownMs(10,m),9000);
+const restored=new World(fixture,JSON.parse(JSON.stringify(w.save())));assert.equal(restored.team.at(-1).shinyPower,10);assert.equal(restored.save().version,1);
+// Real external Shiny art uses the same saved form key and capture identity.
+const mixed={species:[pikachu,pidgey],spawns:[{name:'pikachu',x:9,y:7,z:7}],tiles,npcs:[],start:[7,7,7],itemCatalog:{}};
+S.install(mixed,{shinyLookEvidence:{schema:1,byBase:{pidgey:7}},outfits:{7:{src:'test-only-fixture',w:32,h:32,n:1}},shinyFallback:{schema:1,byBase:{pikachu:packed.shinyFallback.byBase.pikachu}}});
+assert(mixed.shinyRules.kantoComplete);const mixedWorld=new World(mixed);mixedWorld.shinyRandom=()=>.0001;const external=mixedWorld.wild[0];assert(mixedWorld.rollWildShiny(external));assert.equal(mixedWorld.wildSpecies(external).shinyFallbackKey,'pikachu');mixedWorld.damage(external,1e6);mixedWorld.target=external;assert(mixedWorld.catchTarget(()=>0));const externalMember=mixedWorld.team.at(-1);assert.equal(externalMember.key,'shiny pikachu');assert.equal(externalMember.shinyPower,10);assert.equal(mixedWorld.shinyEvolutionKey(externalMember,'pidgey'),'shiny pidgey');assert.equal(new World(mixed,JSON.parse(JSON.stringify(mixedWorld.save()))).team.at(-1).key,'shiny pikachu');
+const gym={name:'pidgey',gym:true,maxHp:100,hp:100};assert(!w.rollWildShiny(gym));assert.equal(gym.maxHp,100);
+console.log('PASS Shiny boundary, shared power, native-look audit, HP reset, capture/save1, cooldown, scripted exclusion.');
+
+// Research output cannot silently enable unresolved sprites. Only explicit names are considered; action/mount references remain leads.
+const research=JSON.parse(fs.readFileSync('test-results/shiny-unresolved-source-evidence.json','utf8'));assert.equal(research.unresolved,evidence.missing.length);assert.equal(research.rows.length,research.unresolved);assert.equal(research.withReferences+research.withoutReferences,research.unresolved);assert(research.scannedLua>0);assert(research.rows.every(r=>!Object.hasOwn(evidence.byBase,r.key)));const mkSource=s=>({rawBase64:Buffer.from(s).toString('base64'),sha256:require('node:crypto').createHash('sha256').update(s).digest('hex')});const fakeResearch=P.auditSourceReferences({'data/lib/poke name.lua':mkSource('[999] = "Shiny Pidgey",\n[998] = "Shiny Pidgey Ride",\n[997] = "Pidgey",'),'data/actions/scripts/pose.lua':mkSource('if getPokeName(cid) == "Shiny Pidgey" then\nlocal look = 996\nend')},[{key:'pidgey',id:16,name:'Pidgey'}],{outfitNames:{}},{missing:[{key:'pidgey',reason:'unresolved'}]});assert.equal(fakeResearch.withReferences,1);assert.equal(fakeResearch.rows[0].referenceCount,2);assert.deepEqual(fakeResearch.rows[0].literalLookIds.map(x=>x.id),[999]);assert(!fakeResearch.rows[0].literalLookIds.some(x=>x.id===996||x.id===998));console.log('PASS Shiny unresolved-source research remains separate from verified runtime mappings');
+
+ // Fossil restoration: use the actual verified packed catalog and real World grant/save.
+ require('../src/collection.js');const fossils=require('../src/fossils.js');assert.equal(fossils.chance,.05);assert.equal(S.CHANCE,.01);
+ const fossilData={species:data.species,extraSpecies:data.extraSpecies,shinyRules:report,spawns:[],tiles,npcs:[{id:'eltie-test',name:'Eltie',script:'eltie.lua',x:8,y:7,z:7},{id:'other',name:'Mark',x:6,y:7,z:7}],start:[7,7,7],itemCatalog:Object.fromEntries(fossils.rows.map(r=>[r.id,{id:r.id,kind:'material'}]))};
+ const fossilWorld=()=>new World(fossilData);
+ for(const row of fossils.rows){
+  const f=fossilWorld();f.shinyRandom=()=>.05;f.addItem(row.id,2);const coins=f.coins,party=f.team.length;
+  assert(!f.dexUnlocked(row.key));assert(f.restoreFossil('eltie-test',row.id));assert.equal(f.team.length,party+1);assert.equal(f.team.at(-1).key,row.key);assert.equal(f.team.at(-1).level,5);assert.equal(f.itemCount(row.id),1);assert.equal(f.coins,coins);assert(f.dexUnlocked(row.key));assert(!f.storyState().defeated?.[row.key]);
+  const restored=new World(fossilData,JSON.parse(JSON.stringify(f.save())));assert(restored.dexUnlocked(row.key));assert.equal(restored.itemCount(row.id),1);
+  f.shinyRandom=()=>.049999;assert(f.restoreFossil('eltie-test',row.id));assert.equal(f.team.at(-1).key,report.byBase[row.key]);assert(f.team.at(-1).shinyPower>=10&&f.team.at(-1).shinyPower<=30);assert.equal(f.itemCount(row.id),0);
+  const state=JSON.stringify(f.save());assert(!f.restoreFossil('eltie-test',row.id));assert.equal(JSON.stringify(f.save()),state);
+ }
+ {
+  const f=fossilWorld();while(f.team.length<6)f.givePokemon('pikachu',5);f.addItem(2177,2);f.shinyRandom=()=>0;
+  assert(f.restoreFossil('eltie-test',2177));assert.equal(f.team.length,6);assert.equal(f.storyState().box.length,1);assert.equal(f.story.box[0].key,report.byBase.aerodactyl);assert.equal(f.story.box[0].shinyPower,10);
+  const reloaded=new World(fossilData,JSON.parse(JSON.stringify(f.save())));assert.equal(reloaded.story.box[0].shinyPower,10);assert(reloaded.dexUnlocked('aerodactyl'));assert.equal(reloaded.save().version,1);
+  const before=JSON.stringify(f.save());assert(!f.restoreFossil('other',2177));assert(!f.restoreFossil('eltie-test',8853));assert.equal(JSON.stringify(f.save()),before);
+  f.player.z=6;assert(!f.restoreFossil('eltie-test',2177));f.player.z=7;assert.equal(JSON.stringify(f.save()),before);
+  f.gymBattle={};assert(!f.restoreFossil('eltie-test',2177));f.gymBattle=null;assert.equal(JSON.stringify(f.save()),before);
+  const give=f.givePokemon;f.givePokemon=function(...args){give.apply(this,args);throw Error('fixture: grant failed');};assert(!f.restoreFossil('eltie-test',2177));assert.equal(JSON.stringify(f.save()),before);f.givePokemon=give;
+ }
+ console.log('PASS Fossil restoration: three real Kanto forms, 5% boundary, free Lv.5, boxed Shiny power, dex exception, save1, failed grant rollback');

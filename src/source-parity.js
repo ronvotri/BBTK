@@ -45,7 +45,7 @@
  W.prototype.applySourcePoseRule=function(move,caster){const p=poseRules[norm(move?.move||'')];if(p)this.sourcePose(caster,p.look||p.looks[norm(this.sourceCasterName(caster))],p.seconds);};
  const moving=W.prototype.runMovingPulse;W.prototype.runMovingPulse=function(e,p){this.applySourcePoseRule(e.move,e.caster);return moving.call(this,e,p);};
  const actionPose=W.prototype.beginActorAction;W.prototype.beginActorAction=function(caster,move,duration,target){this.applySourcePoseRule(move,caster);return actionPose.call(this,caster,move,duration,target);};
- const passive=W.prototype.passiveStats;W.prototype.passiveStats=function(){const p=passive.call(this),bonus=this.sourceBuffValue?.('passiveChance')||0;return bonus?{...p,damage:Math.min(.18,p.damage*1.5),guard:Math.min(.225,p.guard*1.5),pressure:Math.min(.225,p.pressure*1.5)}:p;};
+ // doAddChancePassive is a temporary Lua none-gate chance, not a multiplier on legacy damage/guard/pressure stats.
  W.prototype.sourceActorInvisible=function(actor){return actor===this.pet&&this.sourceBuffValue('invisible')>0||this.wildBuffValue?.(actor,'invisible')>0||(this._sourceInvisible?.get(actor)||0)>this.clock;};
  // Retain the original one-companion adaptation for Healarea: heal once, never once per nearby NPC.
 
@@ -79,7 +79,7 @@
   }
   if(s.special==='punch'||s.special==='sleepTalk'){
    let type,fx,power,status;
-   if(s.special==='sleepTalk'){const i=roll(this,6);[type,fx,power]=sleepTalk[i];if(i===5&&this.random()<.4)status={kind:'confusion',chance:1,seconds:7,effect:149};}
+   if(s.special==='sleepTalk'){const i=roll(this,6);[type,fx,power]=sleepTalk[i];if(move._sourceOwnedPassive&&i===3)power=15;if(i===5&&this.random()<.4)status={kind:'confusion',chance:1,seconds:7,effect:149};}
    else{const looks=[775,776,777,778,780,779,781,782],look=this.sourceVisualOutfit(caster),forced=looks.indexOf(look),randomBranch=roll(this,5),i=forced<0?randomBranch:forced%4;[type,fx,power]=[['fire',145,10],['ghost',127,11],['electric',125,10],['ice',169,10],['fighting',153,11]][i];if(i===4)power+=roll(this,2);status=i===0?{kind:'burn',chance:1,seconds:10,effect:145}:i===2?{kind:'slow',chance:1,seconds:10,effect:125,element:'electric',speedFactor:.5}:i===3?{kind:'freeze',chance:1,seconds:5,effect:142}:null;const snapshot=copy(target);this.sourceJob(caster,100,()=>this.sequenceEffect(152,snapshot),target);}
    return this.executeSourcePlan({...move,balance:{...(move.balance||B.recipe(move)),power}},caster,target,{single:true,target:fx,sourceElement:type,...(status?{hitStatus:status}:{})});
   }
@@ -96,11 +96,16 @@
  const cast=W.prototype.cast;W.prototype.cast=function(slot){this._castingSleepTalk=norm(this.activeMoves()[slot]?.move||'')==='sleeptalk';try{return cast.call(this,slot);}finally{this._castingSleepTalk=false;}};
  // Runtime wall collision overlays never mutate source map tiles or enter saves.
  W.prototype.sourceWalls=function(move,caster,target){const s=spec(move),dir=caster.dir??2,[dx,dy]=[[0,-1],[1,0],[0,1],[-1,0]][dir],normal=dx===0?[1,0]:[0,1],cid=({1497:2128,1498:2129,6238:6237,6239:6238})[s.wallIds[dir]];if(!this.data.nativeWorld?.items[cid])return false;
-  this._sourceWalls=(this._sourceWalls||[]).filter(w=>this.timedMoveValid(w.context)&&w.until>this.clock);for(let i=-1;i<=1;i++){const p={x:caster.x+dx+i*normal[0],y:caster.y+dy+i*normal[1],z:caster.z};if(!this.canWalk(p.x,p.y,p.z,caster)||this.safe(p)||this.occupiedNpc(p.x,p.y,p.z)||[this.player,this.pet,...this.wild.filter(w=>w.alive||this.isCatchable(w))].some(a=>a.x===p.x&&a.y===p.y&&a.z===p.z)||this.data.world?.pack?.transitions?.[p.x+','+p.y+','+p.z])continue;this._sourceWalls.push({...p,cid,until:this.clock+5000,context:this.sourceContext(caster,target)});}return true;};
+  this._sourceWalls=(this._sourceWalls||[]).filter(w=>this.timedMoveValid(w.context)&&w.until>this.clock);const before=this._sourceWalls.length;for(let i=-1;i<=1;i++){const p={x:caster.x+dx+i*normal[0],y:caster.y+dy+i*normal[1],z:caster.z};if(!this.canWalk(p.x,p.y,p.z,caster)||this.safe(p)||this.occupiedNpc(p.x,p.y,p.z)||[this.player,this.pet,...this.wild.filter(w=>w.alive||this.isCatchable(w))].some(a=>a.x===p.x&&a.y===p.y&&a.z===p.z)||this.data.world?.pack?.transitions?.[p.x+','+p.y+','+p.z])continue;this._sourceWalls.push({...p,cid,until:this.clock+5000,context:this.sourceContext(caster,target)});}return !move._sourceOwnedPassive||this._sourceWalls.length>before;};
  const walk=W.prototype.canWalk;W.prototype.canWalk=function(x,y,z,actor){const group=this._sourceClones;if(group&&group.until>this.clock&&this.timedMoveValid(group.context)&&group.clones.some(c=>c!==actor&&c.hp>0&&c.x===x&&c.y===y&&c.z===z))return false;if(this._sourceWalls?.some(w=>w.x===x&&w.y===y&&w.z===z&&w.until>this.clock&&this.timedMoveValid(w.context)))return false;return walk.call(this,x,y,z,actor);};
  // A clone is a temporary ally/decoy, never a capturable/reward-bearing wild or a new party slot.
  W.prototype.sourceClones=function(move,caster,target){const max=norm(this.sourceCasterName(caster))==='scizor'?3:2,context=this.sourceContext(caster,target),clones=[];
-  for(let r=1;r<=2&&clones.length<max;r++)for(let dy=-r;dy<=r&&clones.length<max;dy++)for(let dx=-r;dx<=r&&clones.length<max;dx++){const p={x:caster.x+dx,y:caster.y+dy,z:caster.z};if(!this.canWalk(p.x,p.y,p.z,caster)||this.safe(p)||!this.lineOfSight(caster,p)||this.occupiedNpc(p.x,p.y,p.z)||[this.player,this.pet,...this.wild].some(a=>a.x===p.x&&a.y===p.y&&a.z===p.z))continue;clones.push({...p,visualId:this._sourceCloneId=(this._sourceCloneId||0)+1,dir:caster.dir,stepDuration:350,sourceLook:this.sourceVisualOutfit(caster)||(caster===this.pet?this.form():this.catalog[caster.name]).sourceLook,name:caster===this.pet?this.form().key:caster.name,hp:ownHp(this,caster)});this.sequenceEffect(128,p);}
+  const live=this._sourceClones;
+  // A passive should never overwrite an existing live clone group or spend
+  // its cooldown when every surrounding tile is blocked.
+  if(move._sourceOwnedPassive&&live&&live.until>this.clock&&this.timedMoveValid(live.context)&&live.clones.some(c=>c.hp>0))return false;
+  for(let r=1;r<=2&&clones.length<max;r++)for(let dy=-r;dy<=r&&clones.length<max;dy++)for(let dx=-r;dx<=r&&clones.length<max;dx++){const p={x:caster.x+dx,y:caster.y+dy,z:caster.z};if(!this.canWalk(p.x,p.y,p.z,caster)||this.safe(p)||!this.lineOfSight(caster,p)||this.occupiedNpc(p.x,p.y,p.z)||[this.player,this.pet,...this.wild].some(a=>a.x===p.x&&a.y===p.y&&a.z===p.z))continue;clones.push({...p,visualId:this._sourceCloneId=(this._sourceCloneId||0)+1,dir:caster.dir,stepDuration:350,sourceLook:this.sourceVisualOutfit(caster)||(caster===this.pet?this.form():(this.wildSpecies?.(caster)||this.catalog[caster.name])).sourceLook,name:caster===this.pet?this.form().key:(this.wildSpecies?.(caster)?.key||caster.name),hp:ownHp(this,caster)});this.sequenceEffect(128,p);}
+  if(move._sourceOwnedPassive&&!clones.length)return false;
   this._sourceClones={context,clones,until:this.clock+12000,next:this.clock+1000};this.sequenceEffect(128,caster);return true;
  };
  function ownHp(w,caster){return caster===w.pet?w.team[w.active].hp:caster.hp;}

@@ -3,18 +3,19 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
  const p=await b.newPage({viewport:{width:640,height:480}}),errors=[];p.on('pageerror',e=>errors.push(e.message));
  await p.addInitScript(()=>{globalThis.qaPads=[{index:0,id:'Synthetic Android pad',mapping:'',connected:true,axes:[0,0,-1,0,0,-1],buttons:Array.from({length:17},()=>({value:0,pressed:false}))}];Object.defineProperty(navigator,'getGamepads',{value:()=>qaPads,configurable:true});});
  await p.goto(process.env.BBTK_TEST_URL||pathToFileURL(path.resolve('dist/index.html')).href);await p.waitForFunction(()=>document.body.dataset.ready==='true');
- const before=await p.evaluate(()=>JSON.stringify(world.storyState().gamepad||null));
- await p.evaluate(()=>openControls('pad'));await p.waitForSelector('#padRecorder');assert.equal(await p.locator('#padRecorderStart').isVisible(),false,'Diagnostics start collapsed so the editor keeps its space');await p.click('#padRecorder summary');await p.selectOption('#gamepadProfile','android6');
- await p.click('#padRecorderStart');await p.waitForTimeout(100);
- await p.evaluate(()=>{qaPads[0].buttons[6]={value:.3,pressed:false};});await p.waitForTimeout(100);await p.evaluate(()=>{qaPads[0].buttons[0]={value:1,pressed:true};});await p.keyboard.press('KeyA');await p.waitForTimeout(100);
- await p.evaluate(()=>{qaPads[0].buttons[0]={value:0,pressed:false};qaPads[0].buttons[6]={value:0,pressed:false};padRecorder.until=performance.now()+50;});
- await p.waitForFunction(()=>!padRecorder.on);
- const r=JSON.parse(await p.inputValue('#padRecorderResult'));
- assert.equal(r.format,'bbtk-pad-record-2');assert(r.samples.length>=3);assert(r.samples.some(s=>s.d?.some(x=>x.b?.[6]===.3)));assert(r.samples.some(s=>s.d?.some(x=>x.b?.[0]===1)));const live=await p.textContent('#padDeviceInfo');assert(r.keys.some(k=>k.code==='KeyA'));assert.equal(r.samples[0].pads[0].axes.length,6);assert(live.includes('Nút gốc đang giữ'));
- assert(!await p.locator('#padRecorderCopy').isDisabled());
- assert.equal(await p.inputValue('#gamepadProfile'),'android6','Draft survives recording');
- assert.equal(await p.evaluate(()=>JSON.stringify(world.storyState().gamepad||null)),before,'Recorder does not touch the save');
- await p.click('#padWatchStart');await p.evaluate(()=>{qaPads[0].buttons[5]={value:1,pressed:true};});await p.waitForFunction(()=>$('padWatchLog').textContent.includes('↓nút5'));await p.evaluate(()=>{qaPads[0].buttons[5]={value:0,pressed:false};qaPads[0].axes[3]=1;});await p.waitForFunction(()=>$('padWatchLog').textContent.includes('↑nút5')&&$('padWatchLog').textContent.includes('trục3+'));
- assert.equal(await p.evaluate(()=>controlTab),'pad','Shoulder press while watching must not switch tabs');await p.click('#padWatchStart');assert.equal(await p.evaluate(()=>padRawWatching()),false);
- assert.deepEqual(errors,[]);console.log('PASS pad raw-input recorder: samples, key events, copy, draft and save untouched (synthetic pad; no hardware claim).');
+ await p.evaluate(()=>{closeOwnedWindows();openControls('pad');});
+ await p.waitForFunction(()=>!padState.blocked&&padState.index===0);
+ for(const id of ['padDeviceInfo','padRecorder','padWatchStart','gamepadProfile','bbtkNativePadDialog'])assert.equal(await p.locator('#'+id).count(),0,'Removed diagnostic UI: '+id);
+ assert.equal(await p.locator('#gamepadEnabled').count(),1);assert.equal(await p.locator('#gamepadFamily').count(),1);assert.equal(await p.locator('#gamepadDeadzone').count(),1);assert.equal(await p.locator('[data-pad-button]').count(),16);
+ const result=await p.evaluate(()=>{
+  const check=(ok,msg)=>{if(!ok)throw Error(msg);},cycle=scope=>{const list=padButtons(scope);check(list.length>0,'empty menu');padMenuFocus(list[0]);const seen=new Set([document.activeElement]);for(let i=0;i<list.length;i++){padMenuDirection(scope,0,1);seen.add(document.activeElement);}check(list.every(n=>seen.has(n)),'Unreachable control '+list.filter(n=>!seen.has(n)).map(n=>n.id||n.outerHTML.slice(0,80)));return list.length;};
+  const editor=cycle(keybindDialog),before=JSON.stringify(world.storyState().gamepad||null);
+  const binding=keybindDialog.querySelector('[data-pad-binding=skill0]');padMenuFocus(binding);padMenuDirection(keybindDialog,1,0);check(document.activeElement.dataset.padBinding==='skill0','Rebuilt select lost focus');
+  const family=$('gamepadFamily');padMenuFocus(family);padMenuDirection(keybindDialog,1,0);check(document.activeElement.id==='gamepadFamily','Family rebuild lost focus');
+  check(JSON.stringify(world.storyState().gamepad||null)===before,'Draft must not save itself');
+  closeKeybinds();openMenu('settings');const scope=$('sidePanel'),settings=cycle(scope);const details=$('gameplayPerformance');if(details){padMenuFocus(details.querySelector('summary'));padMenuActivate(document.activeElement);check(details.open,'Details inaccessible');cycle(scope);}
+  const extra=document.createElement('textarea');extra.id='testPadText';scope.querySelector('[data-panel=settings]').append(extra);const text=cycle(scope);check(padButtons(scope).includes(extra),'Textarea inaccessible');extra.remove();
+  return{editor,settings,text,focusRetained:true,diagnosticsRemoved:true};
+ });
+ assert(result.editor>16&&result.settings>4);assert.deepEqual(errors,[]);console.log('PASS controller editor without raw diagnostics, all visible settings/editor controls reachable, details/textareas, rebuilt select focus and unsaved drafts',JSON.stringify(result));
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -1,0 +1,70 @@
+name: BBTK 120-minute day and original tent (candidate)
+on:
+  push:
+    branches: ['feature/living-world-slow-day-tent-20261208']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: bbtk-slow-day-tent
+  cancel-in-progress: true
+jobs:
+  source-art:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tools/pack-camp-art.cjs
+      - run: node tests/game-clock.cjs && node tests/living-world.test.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BBTK-original-tent-source-art
+          path: |
+            test-results/camp-source-tent.png
+            test-results/camp-source-tent.json
+          if-no-files-found: error
+  integrated:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      BBTK_REQUIRE_AUDIO_PILOT: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: ./.github/actions/prepare-shiny-assets
+      - run: npm ci
+      - run: npm test
+      - run: npm run test:native
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/living-world-hours-browser.cjs
+      - run: node tests/living-world-real-site-browser.cjs
+      - run: node tests/game-clock-browser.cjs
+      - run: node tests/world-calendar-browser.cjs
+      - run: node tests/calendar-ui-browser.cjs
+      - run: node tests/lighting-settings-browser.cjs
+      - run: node tests/practice-browser.cjs
+      - run: node tests/map-overview-stability-browser.cjs
+      - run: node tests/audio-pilot-browser.cjs
+      - run: npm run test:browser
+      - run: npm run test:lan
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BBTK-living-world-web-candidate
+          path: dist/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BBTK-living-world-day-tent-QA
+          path: test-results/
+          if-no-files-found: warn

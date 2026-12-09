@@ -5,7 +5,12 @@ const {chromium}=require('./gameplay-browser.cjs'),path=require('path'),assert=r
   const page=await browser.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(pathToFileURL(path.resolve(__dirname,'../dist/index.html')).href);await page.waitForFunction(()=>document.body.dataset.ready==='true',null,{timeout:30000});
   const result=await page.evaluate(async()=>{
    const check=(condition,message)=>{if(!condition)throw Error(message);};
-   const eltie=world.npcs.find(n=>n.name==='Eltie');check(eltie,'Eltie placement');await D.world.around(eltie.x,eltie.y,eltie.z);world.player={x:eltie.x+1,y:eltie.y,z:eltie.z,hp:100,dir:2};world.placePet();
+   paused=true;const eltie=world.npcs.find(n=>n.name==='Eltie');check(eltie&&eltie.z===6&&eltie.ownerFixedPlacement&&world.npcs.filter(n=>n.name==='Eltie').length===1,'Eltie upstairs placement');
+   await D.world.around(eltie.x,eltie.y,eltie.z);
+   const wild=world.wild;world.wild=[];const route=await world.planNearestService('heal',{npcId:eltie.id,limit:12000});world.wild=wild;
+   check(route?.steps.some(s=>s.destination?.[2]===6),'Real stair route to upstairs Eltie');
+   const end=route.steps.at(-1),pos=end.destination||[end.x,end.y,end.z];Object.assign(world.player,{x:pos[0],y:pos[1],z:pos[2]});world.placePet();check(world.canTalk(eltie.id),'Reachable Eltie interaction');
+   check(!world.canTalkFrom(eltie.id,{...world.player,z:7}),'No lower-floor interaction');
    let session=new BBTKStory.Session(world,eltie);let reply=await session.say('hi');check(reply.ok,reply.error);const greeting=reply.messages.join(' ');check((await session.say('help')).ok,'help');check((await session.say('yes')).ok,'accept');check(world.storageValue(50005)===1,'accepted storage');
    await session.say('help');await session.say('yes');check(world.storageValue(50005)===1,'blocked missing dex');
    for(const s of D.species){world.seen.add(s.key);world.storyState().defeated=world.story.defeated||{};world.story.defeated[s.key]=true;}
@@ -24,7 +29,7 @@ const {chromium}=require('./gameplay-browser.cjs'),path=require('path'),assert=r
     check(world.storageValue(50010)===stage+1,'Shiko hunt complete');await session.say('help');reply=await session.say('yes');check(reply.ok,reply.error);check(world.storageValue(50010)===stage+2,'Shiko claim');
    }}finally{Math.random=previousRandom;}
    check(world.storageValue(50010)===8&&world.storageValue(60001)===19,'Elite Trainer completion');check(world.storageValue(102)===1&&world.ownsOutfit(world.wardrobeEntries().find(v=>v.id===102)),'Shiko original Rapper outfit reward');check(world.itemCount(8866)>0,'custom Lua loot imported');const afterReward=world.coins;await session.say('help');await session.say('yes');check(world.coins===afterReward,'no duplicate story reward');
-   return {greeting,eltieStages:5,shikoStages:8,customLoot:true,rollback:true,brockBadge:world.itemCount(13504),memory:performance.memory?.usedJSHeapSize};
+   return {greeting,eltieUpstairs:{x:eltie.x,y:eltie.y,z:eltie.z,routeSteps:route.steps.length},eltieStages:5,shikoStages:8,customLoot:true,rollback:true,brockBadge:world.itemCount(13504),memory:performance.memory?.usedJSHeapSize};
   });assert.equal(errors.length,0,errors.join('\n'));console.log('PASS original Lua Eltie/Shiko chains, real loot/gates/rewards, save/rollback and Brock lineup/badge:',JSON.stringify(result));
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

@@ -1,16 +1,18 @@
 /* Official Canvas 2D lighting. Source color/radius from DAT; ambient
- * is manual or an explicitly optional historical engine reference, not original BBTK time. */
+ * follows the shared simulation clock at every influence setting. Dawn/dusk are offline design. */
 let lightingEnabled=true,lightingFrame=null,lightingBuffer=null,lightingFlashComposed=false,lightingUnavailable=false;
 const lightingBubbles=new Map();
 // Retain one completed source frame. Still composite the game canvas each draw.
-let lightingPreviousFrame=null,lightingPreviousAmbient=null;
+let lightingPreviousFrame=null,lightingPreviousAmbient=null,lightingPreviousRoomKey=null;
 const lightingStats={rebuilds:0,reuses:0,bubbleDraws:0};
-let lightingStatusSample=null,lightingStatusCave=null,lightingOwner=null;
+let lightingStatusSample=null,lightingStatusCave=null,lightingStatusMode=null,lightingOwner=null;
 function lightingLoadPreferences(){
- if(lightingOwner===world)return;lightingOwner=world;const pref=world.storyState().lightingSettings;
- lightingEnabled=pref?.enabled!==false;lightingUnavailable=false;$('lightPreviewAmbient').value=['25','50','75','reference'].includes(pref?.ambient)?pref.ambient:'reference';lightingRelease();
+ if(lightingOwner===world)return;lightingOwner=world;const pref=BBTKLighting.preferences(world.story?.lightingSettings);
+ // Read-only normalization: rendering, world switches and practice sessions
+ // must never modify the real save. Explicit settings changes persist rev2.
+ lightingEnabled=pref.enabled;lightingUnavailable=false;$('lightPreviewAmbient').value=pref.ambient;lightingRelease();
 }
-function lightingSavePreferences(){world.storyState().lightingSettings={enabled:lightingEnabled,ambient:$('lightPreviewAmbient').value};save();}
+function lightingSavePreferences(){world.storyState().lightingSettings={enabled:lightingEnabled,ambient:$('lightPreviewAmbient').value,revision:2};save();}
 
 function lightingSync(){
  lightingLoadPreferences();
@@ -20,19 +22,19 @@ function lightingSync(){
  lightingClockStatus();
 }
 function lightingClockStatus(){
- const node=$('lightClockStatus'),reference=lightingEnabled&&$('lightPreviewAmbient').value==='reference';
- if(node.hidden===reference)node.hidden=!reference;
- if(!reference){lightingStatusSample=null;lightingStatusCave=null;return;}
- const sample=BBTKLighting.referenceClock(world.gameClockMs()),cave=world.player.z>=8;
- if(sample===lightingStatusSample&&cave===lightingStatusCave)return;
- lightingStatusSample=sample;lightingStatusCave=cave;
+ const node=$('lightClockStatus'),mode=$('lightPreviewAmbient').value;
+ node.hidden=!lightingEnabled;
+ if(!lightingEnabled){lightingStatusSample=null;lightingStatusCave=null;lightingStatusMode=null;return;}
+ const sample=world.gameCalendar(),cave=world.player.z>=8;
+ if(sample.minute===lightingStatusSample&&cave===lightingStatusCave&&mode===lightingStatusMode)return;
+ lightingStatusSample=sample.minute;lightingStatusCave=cave;lightingStatusMode=mode;
  const hour=String(Math.floor(sample.minute/60)).padStart(2,'0'),minute=String(sample.minute%60).padStart(2,'0');
  const label={day:'Ban ngày',night:'Ban đêm',sunrise:'Bình minh',sunset:'Hoàng hôn'}[sample.phase];
- const text=hour+':'+minute+' · '+label+(world.player.z>=8?' · Hang động: ánh sáng nền cục bộ':'')+' (tham chiếu)';
+ const text=hour+':'+minute+' · '+label+(world.player.z>=8?' · Hang động: ánh sáng nền cục bộ':'')+' · Ảnh hưởng '+Math.round(BBTKLighting.lightingInfluence(mode)*100)+'%';
  if(node.textContent!==text)node.textContent=text;
 }
 function lightingRelease(){
- lightingFrame=null;lightingPreviousFrame=null;lightingPreviousAmbient=null;
+ lightingFrame=null;lightingPreviousFrame=null;lightingPreviousAmbient=null;lightingPreviousRoomKey=null;
  if(lightingBuffer){lightingBuffer.width=lightingBuffer.height=0;lightingBuffer=null;}
  for(const bubble of lightingBubbles.values()){bubble.width=bubble.height=0;}lightingBubbles.clear();
 }
@@ -41,7 +43,7 @@ $('lightPreviewAmbient').onchange=()=>{lightingSavePreferences();lightingClockSt
 lightingSync();
 function lightingBegin(){
  if(lightingOwner!==world)lightingSync();
- if(lightingEnabled&&$('lightPreviewAmbient').value==='reference')lightingClockStatus();
+ if(lightingEnabled)lightingClockStatus();
  lightingFlashComposed=false;
  // Flash gameplay is independent of the optional DAT-light preview.
  const flashOnly=world.player.z>=8&&world.flashLight();
@@ -113,14 +115,18 @@ function lightingFinish(){
   if(!lightingBuffer){lightingBuffer=document.createElement('canvas');lightingPreviousFrame=null;}
   if(lightingBuffer.width!==w||lightingBuffer.height!==h){lightingBuffer.width=w;lightingBuffer.height=h;lightingPreviousFrame=null;}
   const ambient=BBTKLighting.previewAmbient($('lightPreviewAmbient').value,frame.floor,world.gameClockMs(),lightingEnabled);
-  if(BBTKLighting.sameScene(lightingPreviousFrame,frame,lightingPreviousAmbient,ambient)){
+  const room=lightingEnabled&&ambient<225?BBTKLivingWorld.roomRects(world,viewPlayer,frame.zoom):null;
+  const roomKey=room?.key||null;
+  if(lightingPreviousRoomKey===roomKey&&BBTKLighting.sameScene(lightingPreviousFrame,frame,lightingPreviousAmbient,ambient)){
    lightingStats.reuses++;
   }else{
    const g=lightingBuffer.getContext('2d',{alpha:false});if(!g)throw Error('Light buffer unavailable');
    g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.fillStyle='rgb('+[ambient,ambient,ambient].join(',')+')';g.fillRect(0,0,w,h);
-   g.setTransform(w/frame.width,0,0,h/frame.height,0,0);g.globalCompositeOperation='lighter';g.imageSmoothingEnabled=true;
+   g.setTransform(w/frame.width,0,0,h/frame.height,0,0);
+   if(room){g.fillStyle='rgb(225,225,225)';for(const [x,y,span]of room.runs){const [sx,sy]=tileScreen(x,y,frame.floor);g.fillRect(sx*frame.zoom,sy*frame.zoom,span*32*frame.zoom,32*frame.zoom);}}
+   g.globalCompositeOperation='lighter';g.imageSmoothingEnabled=true;
    for(const source of frame.sources)g.drawImage(lightingBubble(source.profile),source.cx-source.r,source.cy-source.r,source.r*2,source.r*2);
-   lightingPreviousFrame=frame;lightingPreviousAmbient=ambient;
+   lightingPreviousFrame=frame;lightingPreviousAmbient=ambient;lightingPreviousRoomKey=roomKey;
    lightingStats.rebuilds++;lightingStats.bubbleDraws+=frame.sources.length;
   }
   ctx.save();

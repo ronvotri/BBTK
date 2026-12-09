@@ -17,11 +17,12 @@ function touchMovement(){
  return touchState;
 }
 function resetTouch(){
- const id=touchState.pointerId;
+ const id=touchState.pointerId,capture=joystickPress?.captureTarget||$('movePad');
  joystickPress=null;shortJoystickTap=null;
+ const pad=$('movePad');pad.classList.remove('stick-active','stick-floating');pad.style.removeProperty('left');pad.style.removeProperty('top');pad.style.removeProperty('bottom');
  touchState.dx=touchState.dy=touchState.ax=touchState.ay=0;touchState.index=-1;touchState.pointerId=null;$('moveKnob').style.transform='translate(0px,0px)';
  // Clear ownership first, so lostpointercapture cannot reset a new press.
- try{if(id!==null&&$('movePad').hasPointerCapture(id))$('movePad').releasePointerCapture(id);}catch{}
+ try{if(id!==null&&capture.hasPointerCapture(id))capture.releasePointerCapture(id);}catch{}
 }
 function finishJoystick(event,allowShortTap){
  if(event.pointerId!==touchState.pointerId)return;
@@ -29,7 +30,7 @@ function finishJoystick(event,allowShortTap){
  const tap=allowShortTap&&press&&!press.polled&&press.world===world&&press.floor===world.player.z&&!paused&&!world.travelling&&!keys.size&&!world.path.length&&(dir.dx||dir.dy)&&world.clock>=walkAt&&performance.now()-press.at<=180?{world,floor:world.player.z,direction:dir,until:performance.now()+120}:null;
  resetTouch();shortJoystickTap=tap;
 }
-function syncOverlayPause(){paused=!!$('clanDialog')?.open||!!$('practiceDialog')?.open||!!$('coliseumDialog')?.open||!!$('skillInfoDialog')?.open||!!$('bagEquipDialog')?.open||!!$('depotDialog')?.open||!!$('characterDialog')?.open||!!$('trainerDialog')?.open||!!$('wardrobeDialog')?.open||!!$('fieldDialog')?.open||!!$('donateDialog')?.open||$('dex').open||$('npcDialog').open||$('itemPicker').open||$('worldMap').open||$('bagDialog').open||$('partyDialog').open||$('pokemonInfo').open||$('shopDialog').open||$('pcDialog').open||mobileMenuOpen;keys.clear();resetTouch();}
+function syncOverlayPause(){paused=!!$('campDialog')?.open||!!$('calendarDialog')?.open||!!$('clanDialog')?.open||!!$('practiceDialog')?.open||!!$('coliseumDialog')?.open||!!$('skillInfoDialog')?.open||!!$('bagEquipDialog')?.open||!!$('depotDialog')?.open||!!$('characterDialog')?.open||!!$('trainerDialog')?.open||!!$('wardrobeDialog')?.open||!!$('fieldDialog')?.open||$('dex').open||$('npcDialog').open||$('itemPicker').open||$('worldMap').open||$('bagDialog').open||$('partyDialog').open||$('pokemonInfo').open||$('shopDialog').open||$('pcDialog').open||mobileMenuOpen;keys.clear();resetTouch();}
 function closeMobileMenu(){mobileMenuOpen=false;document.body.classList.remove('menu-open');$('menuButton').setAttribute('aria-expanded','false');syncOverlayPause();}
 function toggleMobileMenu(){mobileMenuOpen=!mobileMenuOpen;document.body.classList.toggle('menu-open',mobileMenuOpen);$('menuButton').setAttribute('aria-expanded',String(mobileMenuOpen));syncOverlayPause();}
 function updateJoystick(clientX,clientY){
@@ -39,18 +40,40 @@ function updateJoystick(clientX,clientY){
   if(touchState.dx||touchState.dy){world.path=[];pendingTalk=null;pendingPc=null;pendingMapAction=null;}
   const scale=distance&&touchState.index>=0?Math.min(radius,distance)/distance:0;$('moveKnob').style.transform=`translate(${dx*scale}px,${dy*scale}px)`;
 }
-$('movePad').addEventListener('pointerdown',e=>{
-  if(paused||touchState.pointerId!==null||e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();
-  shortJoystickTap=null;touchState.pointerId=e.pointerId;
-  joystickPress={world,floor:world.player.z,at:performance.now(),geometry:joystickGeometry(),polled:false};
-  try{$('movePad').setPointerCapture(e.pointerId);}catch{}
-  updateJoystick(e.clientX,e.clientY);
-});
+function beginJoystick(e,geometry,captureTarget){
+  if(paused||touchState.pointerId!==null||e.pointerType==='mouse'&&e.button!==0)return false;
+  e.preventDefault();shortJoystickTap=null;touchState.pointerId=e.pointerId;
+  joystickPress={world,floor:world.player.z,at:performance.now(),geometry,polled:false,captureTarget};
+  $('movePad').classList.add('stick-active');
+  try{captureTarget.setPointerCapture(e.pointerId);}catch{}
+  updateJoystick(e.clientX,e.clientY);return true;
+}
+// Landscape: the original lower-left movement area stays usable without
+// a visible control. Elsewhere on the left, a drag anchors a floating stick;
+// an ordinary map tap still selects or walks exactly as before.
+function floatingJoystickEligible(e){
+ if(e.pointerType!=='touch'||!document.body.classList.contains('touch-landscape-v2')||paused||touchState.pointerId!==null)return false;
+ const r=canvas.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<r.left+r.width*.46;
+}
+function startFloatingJoystick(e,start){
+ if(!start?.floatStick||start.actor||start.mode!=='select'||start.world!==world||start.floor!==world.player.z||!floatingJoystickEligible({pointerType:'touch',clientX:start.x}))return false;
+ const pad=$('movePad'),r=canvas.getBoundingClientRect(),g=joystickGeometry();
+ if(!g.width||!g.height)return false;
+ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ pad.classList.add('stick-floating');
+ pad.style.left=clamp(start.x-r.left-g.width/2,0,Math.max(0,r.width-g.width))+'px';
+ pad.style.top=clamp(start.y-r.top-g.height/2,0,Math.max(0,r.height-g.height))+'px';pad.style.bottom='auto';
+ const ok=beginJoystick(e,{...g,x:start.x,y:start.y},canvas);
+ if(!ok){pad.classList.remove('stick-floating');pad.style.removeProperty('left');pad.style.removeProperty('top');pad.style.removeProperty('bottom');}
+ return ok;
+}
+$('movePad').addEventListener('pointerdown',e=>beginJoystick(e,joystickGeometry(),$('movePad')));
 $('movePad').addEventListener('pointermove',e=>{if(e.pointerId===touchState.pointerId){e.preventDefault();updateJoystick(e.clientX,e.clientY);}});
 // Document release fallback also covers failed capture and release outside pad.
 document.addEventListener('pointerup',e=>finishJoystick(e,true),true);
 document.addEventListener('pointercancel',e=>finishJoystick(e,false),true);
 $('movePad').addEventListener('lostpointercapture',e=>finishJoystick(e,false));
+canvas.addEventListener('lostpointercapture',e=>{if(joystickPress?.captureTarget===canvas)finishJoystick(e,false);});
 window.addEventListener('blur',resetTouch);document.addEventListener('visibilitychange',()=>{if(document.hidden)resetTouch();});
 window.addEventListener('resize',()=>{
  const old=joystickPress?.geometry,next=joystickGeometry();

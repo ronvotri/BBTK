@@ -1,0 +1,47 @@
+
+/* Actual flow, not an absolute offset tied to a single font size. */
+.top .allyCluster{display:grid;justify-items:start;align-self:flex-start;gap:6px;flex:none;pointer-events:none;min-width:0}
+.top .allyCluster>*{pointer-events:auto}
+.top .allyCluster #partyButton{position:static;margin:0;justify-self:start;flex:none}
+#allyHUD>div{min-width:0}
+#allyPortrait{flex:none}
+#allyName{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Keep title, Close and navigation outside the scroll area. */
+body.menu-open #sidePanel{display:grid;grid-template-rows:auto auto minmax(0,1fr);overflow:hidden;gap:8px}
+#sidePanel>.menuHead{min-width:0}
+#sidePanel>.menuHead h2{white-space:normal;overflow:visible;line-height:1.25}
+#sidePanel>#menuTabs{margin:0 0 4px;min-width:0;grid-template-columns:repeat(3,minmax(0,1fr))}
+#sidePanel>[data-panel]{min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:2px 3px 12px 1px;scroll-padding:8px}
+#sidePanel>[data-panel][hidden],#sidePanel [hidden]{display:none!important}
+#sidePanel [data-panel="settings"]{font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+#sidePanel .settingsIdentity{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:2px 0 8px}
+#sidePanel .settingsIdentity .appIdentity{padding:0;gap:8px;min-width:0;flex:1}
+#sidePanel .settingsIdentity .appIdentity img{width:42px;height:42px;flex:none;border-radius:10px}
+#sidePanel .settingsIdentity .appIdentity b{font-size:14px}
+#sidePanel .settingsIdentity .communityLinks{margin:0;flex:none}
+#sidePanel .settingsIdentity .communityLinks a{padding:6px 9px;font-size:12px}
+#sidePanel .settingsIdentity .communityLinks svg{width:17px;height:17px}
+#sidePanel .settingsCard,#sidePanel .settingsAudio{display:grid;gap:9px;min-width:0;margin:0 0 10px;padding:11px;border:1px solid #cbd6ce;border-radius:12px;background:#ffffffa8}
+#sidePanel .settingsCard h3{margin:0 0 2px;font-size:13px;line-height:1.3}
+#sidePanel .settingsCard p,#sidePanel .settingsCard small,#sidePanel .settingsAudio p{margin:0;font-size:12px;line-height:1.45}
+#sidePanel .settingsCard p:empty{display:none}
+#sidePanel .settingsCard button,#sidePanel .settingsAudio button,#sidePanel .settingsCard select,#sidePanel .settingsAudio select{min-width:0;max-width:100%;min-height:38px;font-size:13px;white-space:normal;overflow-wrap:anywhere;padding:7px 9px}
+#sidePanel .settingsActions,#sidePanel #mobileSaveTools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0;min-width:0}
+#sidePanel .settingsActions button:only-child{grid-column:1/-1}
+#sidePanel .settingsField{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:6px}
+#sidePanel .settingsField label{min-width:0;font-size:12px}
+#sidePanel .settingsCheck{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;min-height:38px}
+#sidePanel .settingsCheck input{margin:0;width:19px;height:19px}
+#sidePanel details>summary{cursor:pointer;padding:6px 0;min-height:34px;font-size:13px;font-weight:600}
+#sidePanel .settingsFold .help{font-size:12px;line-height:1.65;margin-bottom:8px}
+#sidePanel #shaderPreviewDetails[open]{display:grid;gap:6px}
+#sidePanel #audioPilotPanel{margin:8px 0 0!important}
+#sidePanel #audioPilotPanel h3{display:none}
+#sidePanel #audioVolumeControls>div{min-width:0}
+#sidePanel #audioVolumeControls select{max-width:100%}
+#sidePanel #nativeUpdateStatus{font-weight:600;overflow-wrap:anywhere}
+@media(max-width:370px){
+ #sidePanel .settingsField,#sidePanel .settingsActions,#sidePanel #mobileSaveTools{grid-template-columns:minmax(0,1fr)}
+ #sidePanel .settingsCard,#sidePanel .settingsAudio{padding:9px;gap:7px}
+ #sidePanel .settingsIdentity .communityLinks{flex:0 0 auto}
+}

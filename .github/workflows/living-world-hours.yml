@@ -1,0 +1,51 @@
+name: BBTK shop hours and campsite candidate
+on:
+  push:
+    branches: ['feature/living-world-shop-hours-camp-20261208']
+    paths-ignore: ['tools/probe-service-rooms.cjs','.github/workflows/service-room-probe.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node tests/living-world.test.cjs
+      - run: node tests/game-clock.cjs
+      - run: node tests/calendar-dates.cjs
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      BBTK_REQUIRE_AUDIO_PILOT: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: ./.github/actions/prepare-shiny-assets
+      - run: npm ci
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/living-world-hours-browser.cjs
+      - run: node tests/living-world-real-site-browser.cjs
+      - run: node tests/game-clock-browser.cjs
+      - run: node tests/lighting-settings-browser.cjs
+      - run: node tests/world-calendar-browser.cjs
+      - run: node tests/calendar-ui-browser.cjs
+      - run: node tests/practice-browser.cjs
+      - run: node tests/info-map-browser.cjs
+      - run: node tests/audio-pilot-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BBTK-shop-hours-camp-QA
+          path: test-results/
+          if-no-files-found: warn

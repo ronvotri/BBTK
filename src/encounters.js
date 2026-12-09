@@ -4,7 +4,7 @@
  W.prototype.blackout=async function(){const s=this.storyState(),home=s.home||{x:this.data.start[0],y:this.data.start[1],z:this.data.start[2]};this.player.hp=100;this.coins=Math.max(0,this.coins-Math.min(200,Math.floor(this.coins*.05)));this.gymBattle=null;for(const w of this.wild)if(w.gym||w.arena){w.alive=false;w.respawn=Infinity;}else if(this.distance(this.player,w)<16)w.attackAt=0;if(s.arena)s.arena.active=false;s.travel=null;s.underwater=false;s.storage[40006]=-1;this.releaseControl();for(const m of this.team){m.hp=100;this.clearMemberStatuses(m);}this.healCooldowns();this.path=[];this.cancelTarget();let ok=await this.relocate([home.x,home.y,home.z]);if(!ok)ok=await this.relocate(this.data.start);this.summoned=true;this.placePet();this.message('Đã trở về nơi hồi phục. Cả đội đã khỏe lại.');return ok;};
  W.prototype.leaveSafari=async function(){const s=this.storyState(),origin=s.safariOrigin||{x:976,y:769,z:7};s.storage[60003]=-1;this.safariExitAt=0;s.safariOrigin=null;return this.relocate([origin.x,origin.y,origin.z]);};
  W.prototype.useRope=function(p){if(this.itemCount(2120)<1||this.distance(this.player,p)>1||!this.terrainAt(p.x,p.y,p.z).includes('rope'))return false;return this.relocate([p.x,p.y+1,p.z-1]);};
- W.prototype.blink=function(p){const denied=this.fieldOrderDenied();if(denied){this.message(denied);return false;}if(!this.summoned||!this.hasHM('Blink')||this.gymBattle||this.distance(this.player,p)>6||!this.canWalk(p.x,p.y,p.z)||!this.lineOfSight(this.player,p)||(this.storyState().blinkCooldown||0)>0)return false;if(this.occupiedNpc(p.x,p.y,p.z)||this.wild.some(w=>w.alive&&this.distance(w,p)===0))return false;this.storyState().blinkCooldown=10000;this.nativeEffect(138,this.pet);this.prepareOtherOrder(true);Object.assign(this.pet,p);this.petOrder={...p,goal:(x,y)=>x===p.x&&y===p.y};this.nativeEffect(138,this.pet);return true;};
+ W.prototype.blink=function(p){const denied=this.fieldOrderDenied();if(denied){this.message(denied);return false;}const s=this.storyState();if(s.blinkCooldown>0){this.message('Blink đang hồi · '+Math.ceil(s.blinkCooldown/1000)+' giây.');return false;}if(!this.summoned||this.team[this.active]?.hp<=0||!this.hasHM('Blink')||this.gymBattle||this.distance(this.player,p)>6||!this.canWalk(p.x,p.y,p.z)||!this.lineOfSight(this.player,p)){this.message('Blink cần Pokémon khỏe có HM, điểm trống trong 6 ô cùng tầng và không bị chắn.');return false;}if(this.occupiedNpc(p.x,p.y,p.z)||this.wild.some(w=>w.alive&&this.distance(w,p)===0)){this.message('Điểm Blink đang có nhân vật hoặc Pokémon.');return false;}s.blinkCooldown=15000;this.nativeEffect(138,this.pet);this.prepareOtherOrder(true);Object.assign(this.pet,p);this.petOrder={...p,goal:(x,y)=>x===p.x&&y===p.y};this.nativeEffect(138,this.pet);return true;};
  W.prototype.controlMind=function(target){
   const fail=t=>{this.message(t);return false;},denied=this.fieldOrderDenied();if(denied)return fail(denied);if(!this.summoned||!this.hasHM('Control Mind')||this.gymBattle||this.storyState().arena?.active||this.travelState()||target.gym||target.campaign||target.name==='scyther'||this.distance(this.pet,target)>6||!this.lineOfSight(this.pet,target)||this.team[this.active].level-(target.level||1)<=10||this.storyState().controlCooldown>0)return fail('Cần Control Mind, cao hơn mục tiêu ít nhất 11 cấp và mục tiêu trong tầm.');
   const casterType=this.form().type1;this.prepareOtherOrder(true);this.petOrder=null;if(this.target===target)this.clearFieldCombatTarget();this.controlledWild={target,before:{...target},remaining:20000};target.alive=false;target.respawn=Infinity;this.transform=target.name;this.cooldowns=this.combatBank();Object.assign(this.pet,{x:target.x,y:target.y,z:target.z});this.storyState().controlCooldown=(casterType==='ghost'?100:casterType==='psychic'?80:120)*1000;this.nativeEffect(138,this.pet);this.message('Đang điều khiển '+this.catalog[target.name].name+' trong 20 giây.');return true;
@@ -113,7 +113,7 @@
   const context={caster:w,primary:victim,companion:false,pet:this.pet,member:this.team[this.active],form:this.form().key,origin:{x:w.x,y:w.y,z:w.z},gym:this.gymBattle,arena:!!this.storyState().arena?.active,range:basic.range,born:this.clock};
   this.nativeProjectile?.(31,w,victim,context);
  };
- W.prototype.markWildSkill=function(w,move){w.wildMoveReady=w.wildMoveReady||{};w.wildMoveReady[wildNorm(move.move)]=this.clock+Math.max(15000,move.cd*1000,move.sourceInterval||0);};
+ W.prototype.markWildSkill=function(w,move){w.wildMoveReady=w.wildMoveReady||{};w.wildMoveReady[wildNorm(move.move)]=this.clock+(this.wildShinyCooldown?.(w,Math.max(15000,move.cd*1000,move.sourceInterval||0))??Math.max(15000,move.cd*1000,move.sourceInterval||0));};
  // Per-creature runtime state: never attach a support bank to a saved member.
  const wildBanks=new WeakMap();
  const helperChances={rage:25,agility:40,strafe:25,harden:30,calmmind:25,defensecurl:30,focus:35,wardog:25,protect:40,reflect:50,magiccoat:40,irondefenses:45,furiouslegs:25,ultimatechampion:25,fighterspirit:25,invisible:35,miracleeye:35,darkaccurate:35,protection:35,emergencycall:40,charm:40,acidarmor:40,recover:35,softboiled:40,roost:20,rest:20,healarea:25};
@@ -125,6 +125,7 @@
  W.prototype.wildBuffValue=function(w,kind){const v=this.wildBuffBank(w)?.values[kind];return v&&v.until>this.clock?v.value:0;};
  W.prototype.wildMoveCondition=function(w,move){
   const states=this.actorStatuses(w),sleepTalk=wildNorm(move.move)==='sleeptalk';
+  if(root.BBTKBalance.sourceSpec(move)?.requiresUnprotected&&this.wildBuffValue(w,'protect')>0)return false;
   if(sleepTalk)return states.sleep?.remaining>0&&!['freeze','silence','paralyze','fear'].some(k=>states[k]?.remaining>0);
   return !this.statusBlocked(w);
  };
@@ -165,7 +166,7 @@
    else this.setWildBuffs(actor,adjusted);
    if(s.supportAreaEffect!==undefined)this.sequenceEffect(s.supportAreaEffect,actor);
   }
-  if(name==='invisible'){this.wildBuffBank(w).values.invisible.until=this.clock+2900;this.sequenceEffect(128,w);}
+  // Invisible duration and initial FX are now shared with the owned support adapter.
   if(s.outfit&&s.outfitSeconds)this.sourcePose?.(w,s.outfit,s.outfitSeconds);
   this.beginActorAction(w,move,650,w);return true;
  };
@@ -261,14 +262,26 @@
  };
  const tick=W.prototype.tick;
  W.prototype.tick=function(ms){
-  const dt=Math.max(0,Math.min(250,ms)),s=this.storyState();for(const k of ['blinkCooldown','controlCooldown'])if(s[k]>0)s[k]=Math.max(0,s[k]-dt);
+  const dt=Math.max(0,Math.min(250,ms)),s=this.storyState();for(const k of ['blinkCooldown','controlCooldown','townTeleportCooldown'])if(s[k]>0)s[k]=Math.max(0,s[k]-dt);
   if(this.controlledWild){this.controlledWild.remaining-=dt;if(this.controlledWild.remaining<=0||!this.summoned||this.distance(this.player,this.pet)>12)this.releaseControl();}
   if(!this._arenaRestored&&s.arena?.active){this._arenaRestored=true;for(const e of s.arena.enemies||[]){const w=this.spawnLocal(e.name,e.level,e,{arena:true});if(w){w.hp=Math.max(1,Math.min(w.maxHp,e.hp));w.attackAt=this.clock+1500;}}}
   if(this.data.content){for(const w of this.wild)if(w.alive){
-   const victim=this.summoned?this.pet:this.player,pd=this.distance(this.player,w),natural=this.isNaturalWild(w),safePlayer=this.safe(this.player),safeVictim=this.safe(victim);
-   // The old core skipped far/floor-mismatched threats without ever
-   // clearing attackAt, leaving normal wildlife permanently stranded.
-   if(natural&&w.attackAt&&Number.isFinite(w.attackAt)&&(pd>14||this.distance(w,victim)>8||safePlayer||safeVictim||this.safe(w))){
+   const victim=this.summoned?this.pet:this.player,pd=this.distance(this.player,w),natural=this.isNaturalWild(w);
+   const disengage=natural&&w.attackAt&&Number.isFinite(w.attackAt);
+   // Check distant/inactive actors before any layered map tile lookup.
+   // Finite natural threats still reset on distance/floor change, even
+   // outside the active radius. Scripted and infinite clocks stay intact.
+   if(pd>10&&!disengage)continue;
+   if(disengage&&(pd>14||this.distance(w,victim)>8)){
+    w.attackAt=0;
+    if(Number.isFinite(w.wanderAt))w.wanderAt=Math.min(w.wanderAt,this.clock);
+    if(pd>10)continue;
+   }
+   // Read these per relevant actor, not once per frame: an earlier skill
+   // may change the victim, position, protection or map state.
+   if(pd>10&&!w.attackAt)continue;
+   const safePlayer=this.safe(this.player),safeVictim=this.safe(victim);
+   if(disengage&&w.attackAt&&(safePlayer||safeVictim||this.safe(w))){
     w.attackAt=0;
     if(Number.isFinite(w.wanderAt))w.wanderAt=Math.min(w.wanderAt,this.clock);
    }
@@ -280,22 +293,24 @@
    const available=(sourceMoves||root.BBTKCombat.profile(this.catalog[w.name]).active).filter(m=>m.lvl<=(w.level||1));
    if(this.statusBlocked(w)&&(!natural||!available.some(m=>wildNorm(m.move)==='sleeptalk'&&this.wildMoveCondition(w,m))))continue;
    const healing=sourceMoves?this.chooseWildHealing(w,available):available.find(m=>root.BBTKBalance.sourceSpec(m)?.heal&&w.hp/(w.maxHp||100)<=.4);
-   if(healing&&!this.statusBlocked(w)&&(w.nextHealAt||0)<=this.clock&&(!sourceMoves||this.random()*100<healing.sourceChance&&this.wildHelperRoll(w,healing))){w.nextHealAt=this.clock+Math.max(15000,healing.cd*1000);w.nextSkillAt=this.clock+6000;this.beginActorAction(w,healing,650);this.sourceHeal(healing,w);continue;}
+   if(healing&&!this.statusBlocked(w)&&(w.nextHealAt||0)<=this.clock&&(!sourceMoves||this.random()*100<healing.sourceChance&&this.wildHelperRoll(w,healing))){w.nextHealAt=this.clock+(this.wildShinyCooldown?.(w,Math.max(15000,healing.cd*1000))??Math.max(15000,healing.cd*1000));w.nextSkillAt=this.clock+(this.wildShinyCooldown?.(w,6000)??6000);this.beginActorAction(w,healing,650);this.sourceHeal(healing,w);continue;}
    const moves=available.filter(m=>natural?this.wildMoveCondition(w,m):m.kind!=='support'),decision=sourceMoves?this.chooseSourceWildSkill(w,this.pet,moves):null;
    const move=decision?decision.move:natural?this.chooseNaturalWildSkill(w,this.pet,moves):moves[(w.id+Math.floor(this.clock/6000))%Math.max(1,moves.length)];
    const legal=move&&(move.kind==='support'||this.distance(w,this.pet)<=this.combatMoveRange(move)&&this.sourceCastPosition(move,w,this.pet));
    if(!legal){w.nextSkillAt=this.clock+(natural&&moves.length&&!decision?.attempted?350:6000+(w.id%3)*500);continue;}
-   w.nextSkillAt=this.clock+6000+(w.id%3)*500;
-   if(sourceMoves)this.markWildSkill(w,move);
-   if(sourceMoves&&(move.kind==='support'||root.BBTKBalance.sourceSpec(move)?.special==='charm')){this.castWildSupport(w,move);continue;}
-   if(sourceMoves&&wildNorm(move.move)==='sleeptalk'&&this.random()*100>=50)continue;
-   if(sourceMoves&&move.kind==='control'){this.beginActorAction(w,move,650,this.pet);this.playMoveEffect(move,this.pet,w);const status=root.BBTKBalance.sourceSpec(move)?.statusOnly||root.BBTKBalance.recipe(move).status;if(status&&root.BBTKBalance.effectiveness(move.type,this.form())!==0)this.applyStatus(this.pet,status,2500);continue;}
+   w.nextSkillAt=this.clock+(this.wildShinyCooldown?.(w,6000+(w.id%3)*500)??(6000+(w.id%3)*500));
+   // Retain existing XML/helper attempt cadence. For a rejected timed/special
+   // launch, only the short global retry is spent, not the named cooldown.
+   if(sourceMoves&&(move.kind==='support'||root.BBTKBalance.sourceSpec(move)?.special==='charm')){this.markWildSkill(w,move);this.castWildSupport(w,move);continue;}
+   if(sourceMoves&&wildNorm(move.move)==='sleeptalk'&&this.random()*100>=50){this.markWildSkill(w,move);continue;}
+   if(sourceMoves&&move.kind==='control'){this.markWildSkill(w,move);this.beginActorAction(w,move,650,this.pet);this.playMoveEffect(move,this.pet,w);const status=root.BBTKBalance.sourceSpec(move)?.statusOnly||root.BBTKBalance.recipe(move).status;if(status&&root.BBTKBalance.effectiveness(move.type,this.form())!==0)this.applyStatus(this.pet,status,2500);continue;}
    if(root.BBTKBalance.sourceSpec(move)?.timed||root.BBTKBalance.sourceSpec(move)?.sequence){
     this.beginActorAction(w,move,650,this.pet);const started=this.startTimedMove(move,w,this.pet);
-    if(natural&&!started)w.nextSkillAt=this.clock+350;continue;
+    if(natural&&!started)w.nextSkillAt=this.clock+350;else if(sourceMoves)this.markWildSkill(w,move);continue;
    }
    const reviewed=root.BBTKBalance.sourceSpec(move);
-   if(reviewed?.special&&this.performSourceSpecial){this.beginActorAction(w,move,650,this.pet);const started=this.performSourceSpecial(move,w,this.pet);if(natural&&!started)w.nextSkillAt=this.clock+350;continue;}
+   if(reviewed?.special&&this.performSourceSpecial){this.beginActorAction(w,move,650,this.pet);const started=this.performSourceSpecial(move,w,this.pet);if(natural&&!started)w.nextSkillAt=this.clock+350;else if(sourceMoves)this.markWildSkill(w,move);continue;}
+   if(sourceMoves)this.markWildSkill(w,move);
    if(reviewed?.statusOnly){this.beginActorAction(w,move,650,this.pet);this.playMoveEffect(move,this.pet,w);if(root.BBTKBalance.effectiveness(move.type,this.form())!==0&&this.random()<.15)this.applyStatus(this.pet,reviewed.statusOnly,2500);continue;}
    if(reviewed?.sleepStrike){this.beginActorAction(w,move,650,this.pet);this.sourceSleepStrike(move,w,this.pet);continue;}
    const enemyStatus=this.actorStatuses(w),weak=['weaken','blind','confusion'].some(k=>enemyStatus[k]?.remaining>0)?.75:1,wake=reviewed?.wakeSleep&&this.actorStatuses(this.pet).sleep?.remaining>0;const hit=this.incomingDamage((4+(w.level||1)*.065)*weak*(wake?2:1),(move.distance||1)>1,reviewed?.sourceElement||move.type,w);const landed=this.receiveSourceHit(hit,w,move);if(landed>0&&reviewed?.sourceDrain)this.healSourceActor(w,.1*(this.random()<.5?1:2)*Math.min(2,root.BBTKBalance.effectiveness('grass',this.form())));if(wake&&landed>0)delete this.actorStatuses(this.pet).sleep;this.beginActorAction(w,move,650,this.pet);this.playMoveEffect(move,this.pet,w);const area=root.BBTKBalance.sourceSpec(move)?.area;if(area?.impact!==null&&area?.impact!==undefined&&area.impact!==area.effect){const meta=this.data.content.effects[area.impact];if(meta)this.nativeEffect(area.impact,this.pet,Math.max(150,Math.min(4000,meta.frames*75)));}const recipe=root.BBTKBalance.recipe(move);if(reviewed?.hitStatus||reviewed?.hitStatuses){if(this.sourceStatuses)this.sourceStatuses(move,this.pet,w);else if(landed>0)this.applyReviewedHitStatus(move,this.pet);}else if(recipe.status&&this.random()<.15)this.applyStatus(this.pet,recipe.status,2500);

@@ -1,7 +1,7 @@
 let inspectedMember=0;
 function closeParty(){if($('partyDialog').open)$('partyDialog').close();syncOverlayPause();}
 function closePokemonInfo(){if($('pokemonInfo').open)$('pokemonInfo').close();syncOverlayPause();}
-function closeOwnedWindows(){closeBag();closeParty();closePokemonInfo();closeMobileMenu();if($('dex').open)closeDex();if($('npcDialog').open)closeNpc();if($('worldMap').open)closeWorldMap();if($('itemPicker').open)closeItemPicker();armedBallSlot=null;}
+function closeOwnedWindows(){if($('campDialog')?.open)closeCamp();if($('calendarDialog')?.open)closeCalendar();closeBag();closeParty();closePokemonInfo();closeMobileMenu();if($('dex').open)closeDex();if($('npcDialog').open)closeNpc();if($('worldMap').open)closeWorldMap();if($('itemPicker').open)closeItemPicker();armedBallSlot=null;}
 function summonMember(index){
  if(index!==world.active&&!world.choose(index)){renderUI();return false;}
  if(!world.summoned)world.toggleSummon();motion.entries.delete('pet');save();closeParty();closePokemonInfo();renderUI();return true;
@@ -9,15 +9,15 @@ function summonMember(index){
 function openParty(){
  closeOwnedWindows();$('partyList').replaceChildren();const columns=world.team.length>1?2:1;$('partyList').style.gridTemplateColumns=`repeat(${columns},64px)`;$('partyDialog').style.width=(columns*64+(columns-1)*10+18)+'px';
  world.team.forEach((member,i)=>{const s=world.catalog[member.key],button=document.createElement('button');button.className='partyMember';button.dataset.member=i;button.classList.toggle('activeMember',i===world.active&&world.summoned);button.title=s.name;button.setAttribute('aria-label',s.name+' · HP '+Math.ceil(member.hp)+'%');button.style.setProperty('--hp-angle',Math.max(0,member.hp)*3.6+'deg');button.innerHTML=`<img src="${portrait(s)}" alt=""><small class="partyLevel">Lv.${member.level}</small><small class="partyHp">${Math.ceil(member.hp)}%</small>`;button.onclick=()=>summonMember(i);$('partyList').append(button);});
- $('partyDialog').showModal();syncOverlayPause();
+ $('partyDialog').showModal();positionPartyDialog();syncOverlayPause();
 }
 function renderPokemonInfo(){
  $('infoEvolution').replaceChildren();
- const member=world.team[inspectedMember],s=world.catalog[member.key],profile=BBTKCombat.profile(s);$('infoPortrait').src=portrait(s);$('infoName').textContent=s.name;
+ const member=world.team[inspectedMember],s=world.catalog[member.key],profile=BBTKCombat.profile(s),shinyFactor=1+(world.shinyPower?.(member)||0)/100;$('infoPortrait').src=portrait(s);$('infoName').textContent=s.name;
  $('infoSummary').textContent=`Cấp ${member.level} · HP ${Math.ceil(member.hp)}% · EXP ${member.xp}/${member.level*20}`;
  $('infoTypes').textContent=[s.type1,s.type2].filter(t=>t&&t!=='none').map(t=>TYPE[t]||t).join(' / ');
- $('infoStats').innerHTML='<h3>Chỉ số cơ bản của loài</h3><div class="statGrid">'+[['HP',Math.round(s.hp*(world.data.pokemonSizes?world.pokemonSize(member):1))],['ATK',s.atk],['DEF',s.def],['SP.ATK',s.spatk],['SP.DEF',s.spdef],['SPEED',Math.round((world.data.pokemonSizes?world.pokemonSizeInfo(member,s).baseSpeed:s.speed)*(world.data.pokemonSizes?2-world.pokemonSize(member):1))]].map(([k,v])=>`<span>${k}<b>${v}</b></span>`).join('')+'</div>';
- const traits=BBTKSourceTraits.clean(member.sourceTraits);if(traits){const bonus=document.createElement('div');bonus.className='statGrid';for(const [key,label]of [['bonus_atk','ATK'],['bonus_def','DEF'],['bonus_hp','HP'],['bonus_cd','Hồi chiêu']]){const cell=document.createElement('span');cell.textContent=label;const value=document.createElement('b');value.textContent='+'+traits[key]+'%';cell.append(value);bonus.append(cell);}const title=document.createElement('h3');title.textContent='Đặc tính riêng';$('infoStats').append(title,bonus);}
+ $('infoStats').innerHTML='<h3>Chỉ số cơ bản của loài</h3><div class="statGrid">'+[['HP',Math.round(s.hp*shinyFactor*(world.data.pokemonSizes?world.pokemonSize(member):1))],['ATK',Math.round(s.atk*shinyFactor)],['DEF',Math.round(s.def*shinyFactor)],['SP.ATK',Math.round(s.spatk*shinyFactor)],['SP.DEF',Math.round(s.spdef*shinyFactor)],['SPEED',Math.round((world.data.pokemonSizes?world.pokemonSizeInfo(member,s).baseSpeed:s.speed)*(world.data.pokemonSizes?2-world.pokemonSize(member):1))]].map(([k,v])=>`<span>${k}<b>${v}</b></span>`).join('')+'</div>';
+ const shinyPower=world.shinyPower?.(member)||0,traits=BBTKSourceTraits.clean(member.sourceTraits);if(shinyPower){const title=document.createElement('h3');title.textContent='Phẩm chất Shiny · '+shinyPower+'% / 30%'+(shinyPower===30?' · MAX':'');const bar=document.createElement('progress');bar.max=30;bar.value=shinyPower;bar.setAttribute('aria-label','Phẩm chất Shiny');bar.style.width='100%';const detail=document.createElement('p');detail.textContent='HP, ATK, DEF, SP.ATK, SP.DEF +'+shinyPower+'% · Hồi chiêu −'+shinyPower+'%';$('infoStats').append(title,bar,detail);}else if(traits){const bonus=document.createElement('div');bonus.className='statGrid';for(const [key,label]of [['bonus_atk','ATK'],['bonus_def','DEF'],['bonus_hp','HP'],['bonus_cd','Hồi chiêu']]){const cell=document.createElement('span');cell.textContent=label;const value=document.createElement('b');value.textContent='+'+traits[key]+'%';cell.append(value);bonus.append(cell);}const title=document.createElement('h3');title.textContent='Đặc tính riêng';$('infoStats').append(title,bonus);}
  $('infoMoves').innerHTML='<h3>Chiêu kích hoạt</h3>'+profile.active.map(m=>`<p>${escape(member.moveNames?.[m.index+1]||m.move)} <small>· Cấp ${m.lvl} · ${m.cd}s${member.level<m.lvl?' · Chưa mở':''}</small></p>`).join('')+'<h3>Bị động</h3>'+profile.passive.map(m=>`<p>${escape(member.moveNames?.[m.index+1]||m.move)} <small>· Cấp ${m.lvl}${member.level<m.lvl?' · Chưa mở':''}</small></p>`).join('');
  $('infoPrevious').disabled=$('infoNext').disabled=world.team.length<2;$('infoSummon').hidden=false;
  $('infoSummon').textContent=inspectedMember===world.active&&world.summoned?'Đang đồng hành':'Gọi Pokémon này';$('infoSummon').disabled=inspectedMember===world.active&&world.summoned;
@@ -38,3 +38,13 @@ const menuBeforeParty=openMenu;openMenu=function(panel='pokemon'){closeParty();c
 const bagBeforeParty=openBag;openBag=function(){closeParty();closePokemonInfo();bagBeforeParty();};$('bagButton').onclick=openBag;
 
 $('partyDialog').addEventListener('click',e=>{if(e.target!==$('partyDialog'))return;const r=$('partyDialog').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeParty();});
+
+/* Follow the actual quick-party button, including wrapped text, safe insets
+ * and the square/letterboxed viewport. No fixed portrait-height guess. */
+function positionPartyDialog(){
+ const d=$('partyDialog');if(!d.open)return;
+ const b=$('partyButton').getBoundingClientRect(),s=$('stage').getBoundingClientRect();
+ const y=Math.max(s.top+4,b.top),x=Math.max(s.left+4,Math.min(b.right+6,s.right-d.offsetWidth-8));
+ d.style.top=y+'px';d.style.left=x+'px';d.style.maxHeight=Math.max(48,s.bottom-y-8)+'px';
+}
+window.addEventListener('resize',positionPartyDialog);

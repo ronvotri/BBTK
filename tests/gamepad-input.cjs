@@ -22,3 +22,6 @@ for(const [id,rest,lt,rt,mode]of [
 const shallow=pad({id:'standard shallow triggers',mapping:'standard'});shallow.buttons[6]={pressed:false,value:.2};shallow.buttons[7]={pressed:false,value:.2};assert(read(shallow).buttons[6]&&read(shallow).buttons[7]);shallow.buttons[0]={pressed:false,value:.2};assert(!read(shallow).buttons[0],'Face-button threshold remains unchanged');
 const zero=pad({id:'explicit zero-rest',axes:[0,0,0,0,0,0]});assert(!read(zero,'android6').buttons[6]);zero.axes[2]=.2;assert(read(zero,'android6').buttons[6],'Explicit zero-rest trigger');assert.deepEqual(read(zero,'android6').axes,[0,0,0,0]);
 console.log('PASS shallow/hysteretic button triggers, six/eight-axis Android2/5 and3/4 bipolar triggers, zero-rest explicit profile and independent sticks');
+
+// A selected pad is normalized once, not read repeatedly during device selection.
+{const {pickSample}=require('../src/gamepad-input.js');let reads=0;const p=pad({mapping:'standard',id:'single-sample fixture'});Object.defineProperty(p,'axes',{get(){reads++;return [0,0,0,0];}});const s=pickSample([p],0,'auto',.22);assert.strictEqual(s.pad,p);assert(s.input.usable);assert.deepEqual(s.input.axes,[0,0,0,0]);assert(reads<=4,'Repeated device normalization '+reads);}

@@ -40,6 +40,10 @@ console.log('PASS Other preserves selected enemy through point/field orders and 
  assert(w.toggleFlash());w.placePet();assert.equal(w.flashLight(),null);
  assert(w.toggleFlash());w.pet.z++;assert.equal(w.flashLight(),null);w.pet.z=w.player.z;assert.equal(w.flashLight(),null);
 }
+// Real held-Other tick: distant actors must not cause expensive terrain tests.
+{const w=fixture();assert(w.orderPet(9,7));for(let i=0;i<30;i++)w.tick(250);
+ const distant=Array.from({length:3097},(_,i)=>({x:100+i,y:100,z:7,alive:true,attackAt:0})),near={x:w.pet.x+1,y:w.pet.y,z:7,alive:true,attackAt:0};
+ w.wild=[...distant,near];const safe=w.safe.bind(w);let far=0;w.safe=a=>{if(a.x>=100)far++;return safe(a);};w.tickPet();assert.equal(far,0);assert(near.attackAt>w.clock);assert(distant.every(a=>a.attackAt===0));console.log('PASS held order excludes all 3097 distant terrain probes, nearby aggro unchanged');}
 console.log('PASS source Flash [8,215], no expiry timer, local toggle, actor/swap/KO/floor/reload isolation, target lock');
 const out=path.resolve(__dirname,'../dist'),ctx={};vm.createContext(ctx);vm.runInContext(fs.readFileSync(path.join(out,fs.readdirSync(out).find(f=>/^data\./.test(f))),'utf8')+';this.data=GAME_DATA',ctx);const D=ctx.data,encoded=JSON.parse(fs.readFileSync(path.join(out,fs.readdirSync(out).find(f=>/^world\./.test(f))),'utf8').replace(/^const WORLD_PACK_GZIP=/,'').replace(/;$/,''));
 (async()=>{await BBTKWorld.prepare(D,encoded,{x:1008,y:1013,z:7});w=new World(D,{player:{x:1008,y:1013,z:7,hp:100}});assert(w.move(0,-1));await new Promise(r=>setTimeout(r,60));assert.deepEqual([w.player.x,w.player.y,w.player.z],[1008,1013,6]);assert(w.move(0,-1));await new Promise(r=>setTimeout(r,60));assert.equal(w.player.z,7);await D.world.around(1002,1015,6);Object.assign(w.player,{x:1002,y:1016,z:6});assert(w.canUsePc(),'Actual home terminal inaccessible');console.log('PASS Other species abilities, approach/clear/regrow/save, go-point/hold/lure, original home stairs both ways and home PC');})().catch(e=>{console.error(e);process.exitCode=1});

@@ -13,54 +13,85 @@ const {pathToFileURL}=require('node:url');
   await page.waitForFunction(()=>document.body.dataset.ready==='true');
   const icon=page.getByRole('button',{name:'Mở nhiệm vụ',exact:true});
   const tracker=page.locator('#questTracker'),trackerLine=tracker.locator('summary');
-  assert.equal(await trackerLine.textContent(),'Chuyến khảo sát đầu tiên');
-  assert(await tracker.locator('.questProgress').isHidden());
-  assert(await tracker.evaluate(panel=>panel.getBoundingClientRect().top===106&&getComputedStyle(panel).backgroundColor.includes('0.84')));
-  await trackerLine.tap();
-  assert.match(await tracker.locator('.questProgress').textContent(),/Gặp Giáo sư Oak/);
-  assert(await page.locator('#sidePanel').isHidden());
-  await trackerLine.tap();
-
+  assert(await tracker.isHidden(),'Unaccepted tutorial must not occupy the HUD');
   await icon.tap();
   const list=page.locator('#questList');
-  assert.equal(await list.locator('details').count(),9);
-  assert(await list.locator('details[data-quest="gym"]').count()===1);
+  assert.equal(await list.locator('details').count(),0);
+  assert(await page.locator('#questEmpty').isVisible());
   assert.equal(await icon.evaluate(el=>el.previousElementSibling.id),'bagButton');
-  assert(await tracker.isHidden());
-  assert.match(await list.locator('details[data-quest="agatha"] summary').textContent(),/Chưa nhận/);
+  await page.locator('#closeMenu').tap();
+
+  const markers=await page.evaluate(async()=>{
+   paused=true;const oak=world.npcs.find(n=>n.id==='oak'),eltie=world.npcs.find(n=>n.id==='restored-eltie'),initial=JSON.stringify(world.save());
+   const available=refreshQuestMarkers().map(n=>n.id);
+   if(!available.includes(oak.id)||!available.includes(eltie.id)||!available.includes('campaign-lance')||!available.includes('campaign-lorelei'))throw Error('Missing actual unaccepted quest givers');
+   const original={...world.player},camera=viewPlayer,drawMarker=drawQuestMarker;
+   const result={available,eltieFloor:eltie.z,drawn:[],mini:[],full:[]};
+   // Gameplay and minimap show only the actual current-floor NPC;
+   // the big map alone projects the location across all floors.
+   try{
+    for(const floor of [0,3,6,7,10,15]){
+     Object.assign(world.player,{x:eltie.x,y:eltie.y,z:floor});viewPlayer={...world.player};
+     const points=visibleQuestMarkerPoints(),same=floor===eltie.z;
+     if(points.some(p=>p.npc.id===eltie.id)!==same)throw Error('Wrong quest marker floor '+floor);
+     if(points.some(p=>p.npc.z!==floor))throw Error('Ghost quest NPC marker');
+     if(!same&&world.canTalk(eltie.id))throw Error('Cross-floor dialogue');
+     let drawn=0;drawQuestMarker=()=>drawn++;drawQuestMarkers();if(drawn!==points.length)throw Error('Overlay draw mismatch');
+     if(same){if(!drawn)throw Error('Missing same-floor marker');result.drawn.push(floor);}
+     const local=[];drawQuestMarker=(g,x,y)=>local.push([x,y]);miniAt=0;renderMiniMap();
+     if(local.some(([x,y])=>x===56&&y===51)!==same)throw Error('Wrong minimap floor '+floor);
+     result.mini.push({floor,same,count:local.length});
+    }
+    // Full map paints marker after fog, even on a floor with no NPC.
+    const priorBase=mapBitmaps.get(0),priorFloor=$('mapFloor').value,ox=mapOffsetX,oy=mapOffsetY,scale=mapScale,bounds=mapBounds;
+    try{
+     const base=document.createElement('canvas');base.width=base.height=64;base.worldBounds={x:eltie.x-16,y:eltie.y-16,w:64,h:64};base.backgroundColor='#142330';mapBitmaps.set(0,base);
+     $('mapFloor').value='0';$('worldMap').showModal();mapScale=4;mapOffsetX=mapOffsetY=0;
+     drawQuestMarker=(g,x,y)=>result.full.push([x,y]);paintOverview();
+     if(!result.full.some(([x,y])=>x===66&&y===66))throw Error('Full map missing cross-floor quest marker');
+    }finally{if($('worldMap').open)$('worldMap').close();if(priorBase)mapBitmaps.set(0,priorBase);else mapBitmaps.delete(0);$('mapFloor').value=priorFloor;mapOffsetX=ox;mapOffsetY=oy;mapScale=scale;mapBounds=bounds;}
+   }finally{drawQuestMarker=drawMarker;Object.assign(world.player,original);viewPlayer=camera;motion.clear();syncOverlayPause();}
+   if(world.quest.state!=='new'||world.storageValue(50005)>=1)throw Error('Markers must not accept quests');
+   return result;
+  });
+  assert.equal(markers.eltieFloor,6);assert.deepEqual(markers.drawn,[6]);
+  await page.evaluate(()=>{world.quest.state='active';world.quest.baselineWins=world.wins||0;renderJourney();});
+  assert.match(await trackerLine.textContent(),/Khảo sát/);
+  assert(await tracker.locator('.questProgress').isHidden());
+  assert(await tracker.evaluate(panel=>panel.getBoundingClientRect().top===106&&getComputedStyle(panel).backgroundColor.includes('0.84')));
+  await trackerLine.tap();assert.match(await tracker.locator('.questProgress').textContent(),/Đánh bại Pokémon/);await trackerLine.tap();
+  await icon.tap();assert.equal(await list.locator('details').count(),1);
+  assert.equal(await list.locator('details[data-quest="oak"]').count(),1);
+  assert.equal(await list.locator('details[data-quest="agatha"]').count(),0);
+  assert(!(await page.evaluate(()=>availableQuestMarkers().some(n=>n.id==='oak'))));
   await page.locator('#closeMenu').tap();
 
   const progress=await page.evaluate(()=>{
-   world.quest.state='claimed';
-   renderJourney();
-   const title=()=>$('questTracker').querySelector('summary').textContent;
-   const before=title();
+   world.quest.state='claimed';world.storyState().trackedQuest='eltie';
+   renderJourney();const before=$('questTracker').hidden;
    Object.assign(world.storyState().storage,{50008:1,50009:37});
    world=new BBTKCore.World(D,JSON.parse(JSON.stringify(world.save())));
-   const saveBefore=JSON.stringify(world.save());
-   renderJourney();
-   return {before,current:title(),unchanged:saveBefore===JSON.stringify(world.save())};
+   const saveBefore=JSON.stringify(world.save());renderJourney();
+   return {before,current:$('questTracker').querySelector('summary').textContent,unchanged:saveBefore===JSON.stringify(world.save())};
   });
-  assert.equal(progress.before,'Nghiên cứu của Eltie');
-  assert.equal(progress.current,'Dark Abra · 37/100');
-  assert(progress.unchanged);
-
+  assert.equal(progress.before,true);
+  assert.equal(progress.current,'Dark Abra · 37/100');assert(progress.unchanged);
+  await page.evaluate(()=>{world.storyState().storage[50013]=0;renderJourney();});
   await icon.tap();
   const lorelei=list.locator('details[data-quest="lorelei"]');
+  assert.equal(await list.locator('details').count(),2);
+  assert.equal(await list.locator('details[data-quest="oak"]').count(),0);
+  assert.match(await lorelei.locator('.questProgress').textContent(),/Gặp Captain Jimmy/,'Details initialized before opening');
   await lorelei.locator('summary').tap();
-  await page.waitForFunction(()=>$('questList').querySelector('[data-quest="lorelei"] .questProgress').textContent.includes('Gặp Lorelei'));
-  assert.match(await lorelei.locator('.questProgress').textContent(),/Gặp Lorelei/);
-  assert.match(await list.locator('details[data-quest="oak"] summary').textContent(),/Hoàn thành/);
+  await lorelei.locator('.questProgress').waitFor({state:'visible'});
+  assert.match(await lorelei.locator('.questProgress').textContent(),/Gặp Captain Jimmy/);
   assert.match(await list.locator('summary[aria-current="true"]').textContent(),/Giải cứu Dark Abra/);
   await lorelei.getByRole('button',{name:'Theo dõi nhiệm vụ này',exact:true}).tap();
   assert.match(await list.locator('summary[aria-current="true"]').textContent(),/Con tàu mất tích/);
   await page.locator('#closeMenu').tap();
-  assert.equal(await trackerLine.textContent(),'Gặp Lorelei');
-  await page.evaluate(()=>{
-   world=new BBTKCore.World(D,JSON.parse(localStorage.getItem(STORAGE)));
-   renderJourney();
-  });
-  assert.equal(await trackerLine.textContent(),'Gặp Lorelei');
+  assert.equal(await trackerLine.textContent(),'Gặp Captain Jimmy');
+  await page.evaluate(()=>{world=new BBTKCore.World(D,JSON.parse(localStorage.getItem(STORAGE)));renderJourney();});
+  assert.equal(await trackerLine.textContent(),'Gặp Captain Jimmy');
   await icon.tap();
   await lorelei.getByRole('button',{name:'Theo dõi tự động',exact:true}).tap();
   await page.locator('#closeMenu').tap();
@@ -113,12 +144,10 @@ const {pathToFileURL}=require('node:url');
   assert.match(remaining.lorelei,/Báo lại Lorelei/);
   assert.match(remaining.tower,/Anthony/);
   assert.equal(remaining.fallback,'Tháp võ sĩ · 3/6');
-  assert(!(await tracker.isHidden()));
-  assert.match(await trackerLine.textContent(),/Gym/);
+  assert(await tracker.isHidden(),'Completed quests and unstarted Gym must not occupy HUD');
   await icon.tap();
-  assert.equal(await list.getByText('Hoàn thành',{exact:true}).count(),8);
-  assert.match(await list.locator('details[data-quest="gym"] summary').textContent(),/Đang theo dõi/);
-  assert(await lorelei.locator('.questTrack').isHidden());
+  assert.equal(await list.locator('details').count(),0);
+  assert(await page.locator('#questEmpty').isVisible());
   await page.locator('#closeMenu').tap();
 
   await page.evaluate(async()=>{
@@ -188,7 +217,7 @@ const {pathToFileURL}=require('node:url');
   assert(await page.evaluate(()=>world.storageValue(50013)===4&&world.story.trainerXp===loreleiXp+80000));
   assert.equal(await diveReward.count(),0);
   assert.deepEqual(errors,[]);
-  console.log('PASS quest list, tracker, Agatha, ship marker, Lance retry, Athena PC reward and Lorelei dive unlock');
+  console.log('PASS active-only journal, same-floor NPC/minimap ! and cross-floor big map, Agatha, ship marker, Lance retry, Athena PC reward and Lorelei dive unlock',JSON.stringify(markers));
  }finally{
   await browser.close();
  }

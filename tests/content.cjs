@@ -4,7 +4,31 @@ const content=JSON.parse(zlib.gunzipSync(Buffer.from(fs.readFileSync(path.resolv
 const movementRules=JSON.parse(zlib.gunzipSync(Buffer.from(fs.readFileSync(path.resolve(__dirname,'../assets/source-movements-036/movement.json.gz.b64'),'utf8'),'base64'))).rules;
 function fixture(keyName='pikachu',saved){const tiles={};for(let x=0;x<24;x++)for(let y=0;y<24;y++)tiles[key(x,y,7)]={walk:true,art:['0:106:0:0']};const D={sourceMovements:movementRules,tiles,species:JSON.parse(JSON.stringify(species)),start:[10,10,7],spawns:[{x:13,y:10,z:7,name:'pidgey',sourceName:'Pidgey 5-10'}],itemCatalog:JSON.parse(JSON.stringify(require('../assets/items.json'))),services:JSON.parse(JSON.stringify(require('../assets/services.json'))),fieldActions:require('../assets/field-actions.json'),images:{},world:{pack:{loot:{},transitions:{},gymTeams:{}},around:async()=>{}},npcs:[]};BBTKContent.install(D,content);const w=new World(D,saved);w.team[0].key=keyName;return w;}
 assert.equal(Object.keys(content.monsterDefinitions).length,378);assert.equal(Object.keys(content.effects).length,203);assert.equal(Object.keys(content.monsterArchive).length,564);assert(content.outfits[627]);assert(content.moves['thunder shock'].effects.includes(125));
-for(const s of fixture().data.species){const p=BBTKCombat.profile(s);assert(p.active.length<=6&&p.passive.length<=4&&p.active.length+p.passive.length<=10);for(const m of p.active){assert(Number.isFinite(m.cd)&&m.cd>=5&&m.cd<=28,m.move);if(m.balance){assert(m.balance.power>=4&&m.balance.power<=18);assert(Number.isFinite(m.balance.chance));}}}
+for(const s of fixture().data.species){const p=BBTKCombat.profile(s);assert(p.active.length<=6&&p.reserve.length===0);if((s.dexBase||s.key)!=='ditto')assert.equal(p.active.length+p.passive.length,s.moves.length);for(const m of p.active){assert(Number.isFinite(m.cd)&&m.cd>=5&&m.cd<=28,m.move);if(m.balance){assert(m.balance.power>=4&&m.balance.power<=18);assert(Number.isFinite(m.balance.chance));}}}
+// Owner-reported Poison cave placeholder: source loot remains intact, but
+// the missing item definition must never generate new phantom stock.
+{
+ const id=13143,sourceLoot=require('../assets/story-rules.json').loot;
+ assert(!content.itemMetadata[id]&&!content.images[id],'Re-audit quarantine if source item metadata/art is restored');
+ for(const species of ['arbok','zubat','golbat']){
+  const loot=sourceLoot[species],row=loot.find(r=>r.id===id);
+  assert.equal(row.chance,species==='zubat'?50000:60000);
+  const w=fixture(),enemy=w.wild[0];
+  assert(w.data.itemCatalog[id].unresolvedSourceLoot);
+  w.addItem(id,4);const count=w.itemCount(8856);
+  assert(!w.isInventoryGridItem(id)&&!w.bagEntries().some(i=>i.id===id));
+  // Use the exact original loot row with the ordinary KO pipeline fixture.
+  w.data.world.pack.loot[enemy.name]=loot;
+  const random=Math.random;try{Math.random=()=>0;w.damage(enemy,99999);}finally{Math.random=random;}
+  assert(!enemy.alive,'KO fixture must reach source loot');
+  assert(w.itemCount(8856)>count,'Legitimate loot must still be granted');
+  assert.equal(w.itemCount(id),4,'Do not add unresolved loot or delete old save stock');
+  const restored=fixture('pikachu',JSON.parse(JSON.stringify(w.save())));
+  assert.equal(restored.itemCount(id),4);assert(!restored.bagEntries().some(i=>i.id===id));
+  assert.equal(restored.save().version,1);
+ }
+ console.log('PASS source loot quarantine 13143: 3 real source drop tables, legitimate drops, existing stock and save1 preserved');
+}
 let w=fixture();w.addItem(2279,1);assert(w.evolveMember(2279));assert.equal(w.team[0].key,'raichu');assert.equal(w.itemCount(2279),0);assert(!w.evolveMember(2279));w=fixture('bulbasaur');w.addItem(13097,1);assert(!w.evolveMember(13097));w.team[0].level=16;assert(w.evolveMember(13097));assert.equal(w.team[0].key,'ivysaur');assert.equal(w.itemCount(13097),1);
 w=fixture('eevee');w.addItem(2277,1);assert(w.evolveMember(2277));assert.equal(w.team[0].key,'vaporeon');w.team[0].hp=0;w.addItem(2269,1);assert(w.useBagItem(2269));assert.equal(w.team[0].hp,100);w.addItem(2275,1);w.team[0].statuses={poison:{remaining:3000,tick:500}};assert(w.useBagItem(2275));assert.deepEqual(w.team[0].statuses,{});w.storyState().storage[50005]=5;w.addItem(2361,2);assert(w.boostMember());assert.equal(w.team[0].boost,1);w.team[0].boost=50;assert(!w.boostMember());w.addItem(6569,1);const level=w.team[0].level;assert(w.useBagItem(6569));assert.equal(w.team[0].level,level+1);const save=JSON.parse(JSON.stringify(w.save()));const restored=fixture('vaporeon',save);assert.equal(restored.team[0].boost,50);
 w=fixture('charizard');assert(w.beginTravel('fly'));assert(!w.summoned);assert(!w.choose(0));assert(w.canWalk(50,50,6));assert(!w.canWalk(50,50,6,w.pet));const airborne=new World(w.data,JSON.parse(JSON.stringify(w.save())));assert.equal(airborne.travelState().mode,'fly');assert(airborne.endTravel());
@@ -86,7 +110,7 @@ assert.equal(areaParse(directBody(["doDamageElementArea(cid, area_wave, getThing
  assert.equal(offsets(spec.area.matrix).length,20);
  assert(block('Stun Spore').includes(slow)&&block('Stun Spore').includes(magic));
  const real=BBTKBalance.sourceSpec(sampleMove('Stun Spore'));
- assert(real&&real.statusOnly==='paralyze','actual Stun Spore pure status area');
+ assert(real&&real.statusOnly==='slow'&&real.sourceStatusSeconds===10,'actual Stun Spore uses source doSlowArea 10 seconds');
  assert.equal(BBTKBalance.sourceVisualPlan(sampleMove('Stun Spore'),caster,victim).length,20);
  assert.equal(statusParse(directBody([slow,magic.replace('area_2x2','area_3x3')]),content,coverage.matrices).plan,null);
  assert.equal(statusParse(directBody([slow,magic.replace('27','12')]),content,coverage.matrices).plan,null);
@@ -105,8 +129,8 @@ assert.equal(areaParse(directBody(["doDamageElementArea(cid, area_wave, getThing
  assert(inside&&outside&&shiny);w.random=()=>0;const slot=w.activeMoves().findIndex(m=>m.move.toLowerCase()==='stun spore');
  w.selectTarget(primary.id);const hp=[primary,inside,outside,shiny].map(a=>a.hp);
  assert(w.cast(slot));assert.deepEqual([primary,inside,outside,shiny].map(a=>a.hp),hp,'pure control must not inflict damage');
- assert(w.actorStatuses(primary).paralyze?.remaining>0&&w.actorStatuses(inside).paralyze?.remaining>0);
- assert(!w.actorStatuses(outside).paralyze&&!w.actorStatuses(shiny).paralyze);
+ assert.equal(w.actorStatuses(primary).slow?.remaining,10000);assert.equal(w.actorStatuses(inside).slow?.remaining,10000);assert(!w.actorStatuses(primary).paralyze&&!w.actorStatuses(inside).paralyze,'source slow is not paralysis');
+ assert(!w.actorStatuses(outside).slow&&!w.actorStatuses(shiny).slow&&!w.actorStatuses(outside).paralyze&&!w.actorStatuses(shiny).paralyze,'outside and unselected Shiny protected');
  assert.strictEqual(w.target,primary);assert(w.cooldownLeft(slot)>0);
 }
 console.log('PASS pure status area, zero damage, exact source geometry, shiny guard and bounded literal multi-hit recognizer');
@@ -488,14 +512,14 @@ console.log('PASS immediate projectile-area source helper, seven moves, exact ro
 // 0.1.21: actual source support mechanics, source durations and pure status.
 {
  const batch=[
-  ['Rage',10,24,'attack',.20,'doIncreasesATK'],['Agility',10,25,'speed',.30,'doIncreasesSpeed'],
+  ['Rage',10,24,'attack',.20,'doIncreasesATK'],['Agility',10,25,'defense',.20,'doIncreasesSpeed'],
   ['Strafe',10,23,'defense',.20,'doIncreasesDEF'],['Harden',10,179,'defense',.20,'doIncreasesDEF'],
   ['Calm Mind',7,136,'attack',.35,'doIncreasesATK'],['Defense Curl',7,180,'defense',.20,'doIncreasesDEF'],
   ['Focus',7,139,'focus',.35,'doFocus'],['War Dog',7,30,'attack',.20,'doIncreasesATK'],
   ['Protect',6,179,'protect',.50,'doProtect'],['Reflect',6,137,'reflect',.20,'setReflect'],
   ['Magic Coat',6,126,'reflect',.20,'setReflect'],['Iron Defenses',5,180,'defense',.35,'doIncreasesDEF'],
   ['Furious Legs',7,24,'attack',.30,'doIncreasesATK'],['Ultimate Champion',7,23,'defense',.30,'doIncreasesDEF'],
-  ['Invisible',3,null,'invisible',1,'doInvisible']
+  ['Invisible',2.9,128,'invisible',1,'doInvisible']
  ];
  const equip=(w,name,kind='support')=>{const m={...sampleMove(name),kind,type:'normal',index:0,lvl:1,cd:15,distance:4};w.activeMoves=()=>[m];return m;};
  for(const [name,seconds,id,kind,value,helper]of batch){
@@ -528,8 +552,13 @@ console.log('PASS immediate projectile-area source helper, seven moves, exact ro
   const {w,primary}=sequenceFixture('Harden','normal'),before=w.incomingDamage(20,false,'normal');equip(w,'Harden');assert(w.cast(0));assert(w.incomingDamage(20,false,'normal')<=before);
  }
  {
+  // The legacy manual moves.lua branch names doIncreasesSpeed; the reviewed passive Lua
+  // calls doIncreasesDEF and checks Protect. The shared offline adapter follows the latter.
   const {w}=sequenceFixture('Agility','normal');const old={...w.pet};assert(w.stepActor(w.pet,[[old.x,old.y+1]]));const base=w.pet.stepDuration;
-  equip(w,'Agility');assert(w.cast(0));assert(w.stepActor(w.pet,[[old.x,old.y]]));assert(w.pet.stepDuration<base);
+  const before=w.incomingDamage(20,false,'normal');equip(w,'Agility');w.setSourceBuffs(BBTKBalance.sourceSpec(sampleMove('Protect')));
+  const recharge=w.combatBank()[0]||0;assert(!w.cast(0),'Agility cannot cast during Protect');assert.equal(w.combatBank()[0]||0,recharge);assert.equal(w.sourceBuffValue('defense'),0);
+  delete w.sourceBuffBank().values.protect;assert(w.cast(0));assert.equal(w.sourceBuffValue('defense'),.20);assert.equal(w.sourceBuffValue('speed'),0);assert(w.incomingDamage(20,false,'normal')<=before);
+  assert(w.stepActor(w.pet,[[old.x,old.y]]));assert.equal(w.pet.stepDuration,base,'Agility must not change traversal speed');
  }
  {
   const {w,primary}=sequenceFixture('Focus','normal');equip(w,'Focus');assert(w.cast(0));
@@ -547,7 +576,7 @@ console.log('PASS immediate projectile-area source helper, seven moves, exact ro
   assert(!w.actorStatuses(outside)[status]);assert(!w.actorStatuses(shiny)[status]);assert.equal(w.target,primary);
  }
 }
-console.log('PASS reviewed support durations/effects, no fake damage, expiration, member identity, speed/defense/focus, attacker-bound reflect/protect/invisible, and four pure status areas');
+console.log('PASS reviewed support durations/effects, no fake damage, expiration, member identity, Agility defense/Protect guard, focus, attacker-bound reflect/protect/invisible, and four pure status areas');
 
 
 // 0.1.22: target-centered bombs, immediate shoot helpers, focused control.

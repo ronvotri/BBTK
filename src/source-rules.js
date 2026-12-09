@@ -3,19 +3,35 @@
  const W=root.BBTKCore.World;
  W.prototype.sourceWildRange=function(w){const look=this.sourceDefinition?.(w)?.look,low=Number(look?.legs),high=Number(look?.feet);return Number.isInteger(low)&&Number.isInteger(high)&&low>=1&&high>=low&&high<=255?[low,high]:null;};
  W.prototype.rollSourceWildLevel=function(w){const range=this.sourceWildRange(w);if(!range||w.gym||w.arena||w.campaign)return w.level;const [low,high]=range;return low+Math.min(high-low,Math.max(0,Math.floor(this.random()*(high-low+1))));};
+ // Offline capture balance v1; source tables preserved. Owner approved Kanto Legend capture in Build 17.
+ // Legacy formula and exact Build 16 baseline: docs/CATCH-AUDIT-BUILD16-20261208.md
  W.prototype.sourceCatchPlan=function(t,ball){
   const rules=this.data.sourceRules?.catch;if(!rules)return null;
-  if([...rules.legend,...rules.fossil].includes(t.name))return {blocked:'Pokémon huyền thoại hoặc hóa thạch này không thể bắt theo luật gốc.'};
-  const level=t.level||this.sourceWildRange(t)?.[0],c=this.data.content;let key=t.name,rate=c.catchRates[key];
-  for(let i=0;i<2;i++){const e=c.evolution.level[key];if(!e||e.level>=level)break;key=e.evolution;rate=c.catchRates[key];}
-  if(!Number.isInteger(level)||level<1||!Number.isFinite(rate)||rate<=0)return {blocked:'Pokémon thiếu dữ liệu cấp hoặc tỷ lệ bắt gốc.'};
-  const safari=Number(this.storageValue(60003))===1?2:1,catcher=[790,791].includes(this.trainerOutfit?.())?0.02:0;
+  const form=this.catalog[t.shinyKey]||this.catalog[t.name];
+  const base=(t.shinyKey||form?.shiny)?(form?.dexBase||t.name):t.name;
+  if(rules.fossil.includes(base))return {blocked:'Pokémon hóa thạch này chưa thể bắt.'};
+  const rates=this.data.content?.catchRates,baseSpecies=this.catalog[base];
+  // The packed original table has 250 entries (Farfetch'd is missing).
+  // Explicit aliases apply only to the actual base species, not event forms.
+  const canonical=baseSpecies?.key===base&&(baseSpecies.dexBase===undefined||baseSpecies.dexBase===base);
+  const alias=canonical?({29:'nidoranfe',32:'nidoranma',122:'mr.mime'})[baseSpecies.id]:undefined;
+  const fallback=canonical&&Number(baseSpecies.id)===83?45:undefined;
+  const level=t.level||this.sourceWildRange(t)?.[0],rate=rates?.[base]??(alias?rates?.[alias]:undefined)??fallback;
+  if(!Number.isInteger(level)||level<1||!Number.isFinite(rate)||rate<=0||rate>255)return {blocked:'Pokémon thiếu dữ liệu cấp hoặc tỷ lệ bắt gốc.'};
+  const safari=Number(this.storageValue(60003))===1?2:1,catcher=[790,791].includes(this.trainerOutfit?.())?0.15:0;
   return {level,rate,ballRate:ball?.ballRate||0,master:!!ball?.master,safari,catcher,trainerLevel:Math.max(1,this.team[this.active].level)};
  };
+ W.prototype.sourceCatchChance=function(plan){
+  if(!plan||plan.blocked)return 0;if(plan.master)return 1;
+  if(!Number.isFinite(plan.rate)||plan.rate<=0||plan.rate>255||!Number.isFinite(plan.level)||plan.level<1||!Number.isFinite(plan.ballRate)||plan.ballRate<=0)return 0;
+  const base=0.25*(plan.rate/255)**1.15+0.004;
+  const levelFactor=Math.max(0.65,1-(plan.level-1)*0.0035);
+  const companion=1+Math.min(0.20,Math.max(0,(Number.isFinite(plan.trainerLevel)?plan.trainerLevel:1)-plan.level)*0.005);
+  const q=Math.min(0.90,base*levelFactor*companion*(1+(plan.catcher||0)));
+  return Math.min(0.90,1-(1-q)**(plan.ballRate*(plan.safari||1)));
+ };
  W.prototype.rollSourceCatch=function(plan,random){
-  if(plan.master)return true;const roll=n=>1+Math.min(n-1,Math.max(0,Math.floor(random()*n)));
-  let max=Math.max(1,Math.floor(2*plan.level*255));if(roll(10)===1)max=Math.max(1,Math.floor(max*10/plan.trainerLevel));
-  return roll(max)<=(plan.ballRate*plan.safari+max*plan.catcher)*plan.rate;
+  const chance=this.sourceCatchChance(plan);return chance===1||(chance>0&&random()<chance);
  };
  W.prototype.readyEvolutions=function(index=this.active){const m=this.team[index];if(!m||m.hp<=0||this.gymBattle||this.travelState?.())return [];return this.evolutionOptions(index).filter(r=>this.catalog[r.target]&&(!r.level||m.level>=r.level)&&(!r.trigger||this.itemCount(r.trigger)>0)&&r.items.every(([id,n])=>this.itemCount(id)>=n));};
  W.prototype.exploredMapState=function(){const s=this.storyState();if(!s.exploredMap||typeof s.exploredMap!=='object'||Array.isArray(s.exploredMap))s.exploredMap={};return s.exploredMap;};
