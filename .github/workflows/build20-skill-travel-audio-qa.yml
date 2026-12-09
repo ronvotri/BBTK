@@ -1,0 +1,48 @@
+name: BBTK Build20 skill sound, shiny entrance and travel QA
+on:
+  push:
+    branches: ['feature/build20-skill-travel-audio-20261209']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Preserve map and source assets
+        run: git diff --exit-code c2cbd84c726e8caee210462c73332d73d038c36f HEAD -- assets native tools/map_sync tools/map-studio.py tools/export-world.py src ':(exclude)src/audio-events.js' ':(exclude)src/audio-foundation.js' ':(exclude)src/audio-ui.js' ':(exclude)src/app.js'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: node --test tests/audio-events.test.cjs tests/audio-foundation.test.cjs tests/audio-scenes.test.cjs tests/sound-design.test.cjs
+      - uses: ./.github/actions/prepare-shiny-assets
+      - run: npm ci
+      - run: BBTK_REQUIRE_AUDIO_PILOT=1 npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Verify default build with original sound design and no external cries
+        run: node tests/audio-pilot-browser.cjs && node tests/sound-design-browser.cjs
+      - uses: actions/checkout@v4
+        with:
+          repository: PokeAPI/cries
+          ref: b3a9044bb839b5e3152aaa536c7b463a0fcf0140
+          path: .qa-pokemon-cries
+          sparse-checkout: |
+            /LICENSE
+            /cries/pokemon/legacy/
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Explicit ephemeral local cry evaluation (no artifact or deploy)
+        run: BBTK_REQUIRE_AUDIO_PILOT=1 BBTK_ENABLE_POKEMON_CRIES=1 BBTK_POKEMON_CRIES_DIR="$PWD/.qa-pokemon-cries" npm run build
+      - run: BBTK_ENABLE_POKEMON_CRIES=1 node tests/audio-pilot-browser.cjs
+      - run: node tests/pokemon-cries-browser.cjs
+      - run: node tests/weather-browser.cjs
+      - run: node tests/sound-design-browser.cjs
+      - name: Remove optional copyrighted audio and generated distribution
+        if: always()
+        run: rm -rf .qa-pokemon-cries dist
