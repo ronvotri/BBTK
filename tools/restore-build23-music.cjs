@@ -1,0 +1,10 @@
+'use strict';
+const fs=require('node:fs'),a=require('node:assert/strict'),crypto=require('node:crypto'),path=require('node:path');
+const dir='build23-dist',stage=require('../test-results/previous-stage/build23-stage.json'),audit=require('../test-results/previous-music/environment-music-audit.json');
+a.equal(stage.build,23);a.equal(stage.commit,'8dfd50752eebcad2fc040c785c5a0797ccd8ec9b');
+const name=audit.file;a(/^native-music\.[a-f0-9]{12}\.js$/.test(name));const raw=fs.readFileSync(path.join(dir,name));a.equal(crypto.createHash('sha256').update(raw).digest('hex'),stage.webHashes[name]);
+const body=raw.toString('utf8'),anchor='const NATIVE_MUSIC_PACK=';a(body.startsWith(anchor)&&body.endsWith(';'));
+const runtime=JSON.parse(body.slice(anchor.length,-1));a.equal(runtime.schema,1);a.equal(audit.tracks.length,17);
+fs.mkdirSync('assets/music-runtime',{recursive:true});
+fs.writeFileSync('assets/music-runtime/pack.json',JSON.stringify({schema:1,source:require('../docs/environment-music-selection.json').source,records:audit.tracks,assets:runtime.assets}));
+const verified=require('./pack-environment-music.cjs').load({required:true});a.deepEqual(verified.runtime,runtime);console.log('PASS reuse exact verified Build23 music asset bytes and all prior source proofs');

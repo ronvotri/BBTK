@@ -29,3 +29,6 @@ Report distinct statuses: Web QA, Web production, PC QA/public URL, Android QA/p
 
 ## Build 23 release authorization
 Owner approved all platforms and auto-update. Code-only incremental build reuses immutable tested Build22 assets; update tests start from actual released Build22. Production remains guarded; if unknown canonical deployment persists, a verified separate test preview may be offered, not as the stable Web release. Preview local saves are separate; export/import JSON if needed. No change to the canonical native channel or release tag.
+
+## Build 24 map reconciliation
+The previously unknown canonical Web deployment was traced to explicitly approved Map Studio promotion 48205676035, deployment 6896a7bf, commit bb90e179bd2af62b87d55ec970293b334ead9320. Production has map hash 17b17f86c86f56de1af2563bc78a393e3cb66d1db8dbb32fc6760b0a3e2fe6b6; Build23 had e5a6fdef2ec33378dcc6eb24c2a88ccb7fe69282c0c49a06717518833f7ac60e. Do not mutate public Build23. Reconcile the exact already-approved map with current gameplay in Build24, preserve the original certificate and validate the rebinding and all platforms. Do not edit Map Studio source or merge main. Production preflight checks all exact previous approved bytes and identical world pack before deployment; fail closed if a new deployment appears.
