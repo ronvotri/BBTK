@@ -12,7 +12,7 @@
  }
  function denied(w){
   if(!w.data.itemCatalog?.[ID]?.bbtkShinyCrystal)return 'Chưa mở hệ thống phẩm chất Shiny.';
-  if(w._practice||w.gymBattle||w.story?.arena?.active||w.story?.arena?.pendingReturn||w.travelling||w.travelState?.()||w.controlledWild||w.story?.digitalRealmOrigin||w.story?.safariOrigin||w.player.hp<=0||w.target?.alive||w.pendingCast||w._timedMoves?.some(e=>e.caster===w.pet&&w.timedMoveValid?.(e)))return 'Kết thúc chiến đấu hoặc di chuyển đặc biệt trước khi nâng phẩm chất.';
+  if(w._practice||w.gymBattle||w._coliseumEntryPending||w._coliseumReturning||w.story?.arena?.active||w.story?.arena?.pendingReturn||w.travelling||w.travelState?.()||w.controlledWild||w.story?.digitalRealmOrigin||w.story?.safariOrigin||w.player.hp<=0||w.target?.alive||w.pendingCast||w._timedMoves?.some(e=>e.caster===w.pet&&w.timedMoveValid?.(e)))return 'Kết thúc chiến đấu hoặc di chuyển đặc biệt trước khi nâng phẩm chất.';
   return '';
  }
  W.prototype.shinyQualityOffers=function(){

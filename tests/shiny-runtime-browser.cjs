@@ -65,9 +65,14 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
  assert.equal(await page.evaluate(()=>world.itemCount(BBTKShinyUpgrade.ID)),1);
  const quality=page.locator('[data-shiny-quality-index]').filter({hasText:'29%'});assert.equal(await quality.count(),1);
  await quality.tap();assert(await page.locator('#shinyUpgradeConfirm').isVisible());assert.match(await page.locator('#shinyUpgradeConfirm').textContent(),/5%/);
+ assert(await page.locator('#shinyUpgradeConfirm').evaluate(e=>e===document.activeElement));
+ await page.locator('#shinyUpgradeCancel').tap();assert(await quality.evaluate(e=>e===document.activeElement));assert.equal(await page.evaluate(()=>world.itemCount(BBTKShinyUpgrade.ID)),1);
+ await quality.tap();await page.evaluate(()=>{world.shinyRandom=()=>.05;});await page.locator('#shinyUpgradeConfirm').tap();assert(await page.evaluate(()=>world.shinyPower(world.team.at(-1))===29&&world.itemCount(BBTKShinyUpgrade.ID)===0),'Failed roll consumes one crystal without reducing power');
+ await page.evaluate(()=>{world.addItem(2145,1);world.shinyRandom=()=>0;});await page.locator('#coliseumClose').tap();await page.evaluate(()=>openColiseum());await page.locator('#shinyCrystalExchange').tap();await quality.tap();
  await page.locator('#shinyUpgradeConfirm').tap();
  assert(await page.evaluate(()=>world.shinyPower(world.team.at(-1))===30&&world.itemCount(BBTKShinyUpgrade.ID)===0));
  assert(await page.locator('[data-shiny-quality-index]').filter({hasText:'MAX'}).isDisabled());
+ assert(await page.evaluate(()=>{const loaded=new BBTKCore.World(D,JSON.parse(JSON.stringify(world.save())));return loaded.shinyPower(loaded.team.at(-1))===30&&loaded.itemCount(BBTKShinyUpgrade.ID)===0;}));
  await page.screenshot({path:'test-results/shiny-quality-coliseum.png'});
  await page.locator('#coliseumClose').tap();
  console.log('PASS Shiny quality actual touch exchange and explicit confirmation, MAX at 30%');

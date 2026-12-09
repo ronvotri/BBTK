@@ -32,13 +32,14 @@ function renderShinyQualityService(host){
   if(!offers.length){const p=document.createElement('p');p.textContent='Đưa Pokémon Shiny muốn nâng vào đội.';rows.append(p);}
   for(const offer of offers){
    const button=document.createElement('button');button.type='button';button.dataset.shinyQualityIndex=offer.index;button.textContent=offer.name+' · '+offer.power+'%'+(offer.chance?' → '+(offer.power+1)+'% · '+offer.chance+'% thành công':' · MAX');
-   button.disabled=!!reason||!offer.chance||stock<1;button.onclick=()=>{if(!valid())return;selected=offer;confirm.hidden=cancel.hidden=false;confirm.textContent='Xác nhận nâng '+offer.name+' · '+offer.chance+'% · 1 tinh thạch';confirm.disabled=false;receipt.textContent='';};rows.append(button);
+   button.disabled=!!reason||!offer.chance||stock<1;button.onclick=()=>{if(!valid())return;selected=offer;confirm.hidden=cancel.hidden=false;confirm.textContent='Xác nhận nâng '+offer.name+' · '+offer.chance+'% · 1 tinh thạch';confirm.disabled=false;receipt.textContent='';confirm.focus({preventScroll:true});confirm.scrollIntoView({block:'nearest'});};rows.append(button);
   }
   if(reason)receipt.textContent=reason;
  }
  function reset(){selected=null;confirm.hidden=cancel.hidden=true;confirm.disabled=false;}
+ function restoreQualityFocus(member){const offer=owner.shinyQualityOffers().find(o=>o.member===member);const row=offer&&rows.querySelector('[data-shiny-quality-index="'+offer.index+'"]');const next=row&&!row.disabled?row:!exchange.disabled?exchange:document.getElementById('coliseumClose');next?.focus({preventScroll:true});next?.scrollIntoView({block:'nearest'});}
  exchange.onclick=()=>{if(!valid()||exchange.disabled)return;exchange.disabled=true;reset();const ok=owner.exchangeShinyCrystal();receipt.textContent=owner.events.at(-1);if(ok)save();repaint();renderUI();};
- cancel.onclick=()=>{reset();receipt.textContent='';};
- confirm.onclick=()=>{if(!valid()||confirm.disabled||!selected)return;confirm.disabled=true;const offer=selected;reset();const result=owner.upgradeShinyQuality(offer.member,offer.power);receipt.textContent=result.message;if(result.accepted)save();repaint();renderUI();};
+ cancel.onclick=()=>{if(!valid())return;const member=selected?.member;reset();receipt.textContent='';restoreQualityFocus(member);};
+ confirm.onclick=()=>{if(!valid()||confirm.disabled||!selected)return;confirm.disabled=true;const offer=selected;reset();const result=owner.upgradeShinyQuality(offer.member,offer.power);receipt.textContent=result.message;if(result.accepted)save();repaint();renderUI();restoreQualityFocus(offer.member);};
  repaint();
 }

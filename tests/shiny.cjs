@@ -127,6 +127,7 @@ const research=JSON.parse(fs.readFileSync('test-results/shiny-unresolved-source-
  }
  console.log('PASS Fossil restoration: three real Kanto forms, 5% boundary, free Lv.5, boxed Shiny power, dex exception, save1, failed grant rollback');
 
+ {
  // Build19: exercise actual Kanto Shiny keys and independent quality-only economy.
  const upgrade=require('../src/shiny-upgrade.js');
  const qualityData={...fossilData,itemCatalog:{...fossilData.itemCatalog,2145:{id:2145,name:'Diamond',kind:'material'}}};
@@ -148,3 +149,4 @@ const research=JSON.parse(fs.readFileSync('test-results/shiny-unresolved-source-
  q.shinyRandom=()=>NaN;assert(!q.upgradeShinyQuality(m,20).accepted);assert.equal(JSON.stringify(q.save()),before);
  q.shinyRandom=()=>0;assert(q.upgradeShinyQuality(m,20).success);const q2=new World(qualityData,JSON.parse(JSON.stringify(q.save())));assert.equal(q2.shinyPower(q2.team.at(-1)),21);assert.equal(q2.itemCount(crystal),q.itemCount(crystal));assert.equal(q2.save().version,1);
  console.log('PASS Shiny quality: all bands, exact roll boundaries, one material per attempt, no downgrade, max cap, invalid targets, rollback and save1');
+ }
