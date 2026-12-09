@@ -65,7 +65,7 @@
   if(event.type==='pointerdown'&&event.pointerType&&event.pointerType!=='mouse')return false;
   if(gestureAttempts.has(event))return gestureAttempts.get(event);
   if(!mixer.foreground)mixer.setForeground(true).catch(()=>{});
-  if(mixer.context?.state==='running'){resumeScenes();return true;}
+  if(mixer.context?.state==='running'){if(!mixer.hasUnlocked){mixer.hasUnlocked=true;resumeScenes();}return true;}
   activationAttempts++;
   const attempt=mixer.unlock().then(ok=>{if(ok)resumeScenes();else sync();return ok;});
   watchContext();gestureAttempts.set(event,attempt);
