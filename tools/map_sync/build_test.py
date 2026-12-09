@@ -59,7 +59,7 @@ def copy_runtime(repository, destination):
     return hashes
 
 
-def build_test(map_path, baseline, output, backups, original_source, repository, progress=None,
+def _build_test(map_path, baseline, output, backups, original_source, repository, progress=None,
                policy='lossless-editor-save-v1'):
     process_guard.install()
     if policy not in POLICIES:
@@ -84,6 +84,12 @@ def build_test(map_path, baseline, output, backups, original_source, repository,
         if code:
             raise ValueError(label + ' failed. Complete output: ' + str(log))
 
+    source_files = None
+    if policy == 'studio-actors-v2':
+        from .source_variants import repair_registry, source_hashes
+        stage('Checking/repairing exact source level registrations with immutable backups...')
+        repair_registry(original_source, map_path, backups)
+        source_files = source_hashes(original_source)
     report = analyze(map_path, baseline, output / 'analysis', backups, original_source, stage, repository)
     if report['status'] == 'BLOCKED':
         raise ValueError('Map analysis blocked the build; inspect ' + report['report'])
@@ -92,7 +98,7 @@ def build_test(map_path, baseline, output, backups, original_source, repository,
     backup_manifest = json.loads((saved / 'backup.json').read_text(encoding='utf8'))
     frozen = saved / backup_manifest['map']
     run('export-world', [sys.executable, str(repository / 'tools/export-world.py'), str(Path(original_source).resolve()),
-                        '--map', str(frozen), '--output-root', str(output / 'world')], repository)
+                        '--map', str(frozen), '--output-root', str(output / 'world')] + (['--studio-actors'] if policy == 'studio-actors-v2' else []), repository)
     stage('Checking exported collision and gameplay species adapters at every actor placement...')
     from .export_support import reference_world
     from .runtime_validation import validate_runtime
@@ -128,6 +134,10 @@ def build_test(map_path, baseline, output, backups, original_source, repository,
             raise ValueError('Immutable map backup changed during build')
     dist = {p.relative_to(runtime / 'dist').as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
             for p in (runtime / 'dist').rglob('*') if p.is_file()}
+    if source_files is not None:
+        from .source_variants import source_hashes
+        if source_hashes(original_source) != source_files:
+            raise ValueError('Source resources changed during Build Test; active runtime preserved')
     receipt = dict(schema=1, status='PASS', policy=policy,
                    runtime=str(runtime), artifact=str(runtime / 'dist'), backup=str(saved),
                    inputFiles=inputs, artifactFiles=dist, checks=runs,
@@ -137,8 +147,22 @@ def build_test(map_path, baseline, output, backups, original_source, repository,
                    existingRuntimeWritten=False, originalSourceWritten=False, saveSchemaChanged=False,
                    limitations=['Only edits covered by the selected policy; changing/removing old terrain, items, NPCs and quest data remains blocked.',
                                 'Headless desktop/mobile browser emulation, not physical device testing.'])
+    if source_files is not None:
+        receipt.update(sourceRoot=str(Path(original_source).resolve()), sourceFiles=source_files,
+                       sourceRelativeToMap=os.path.relpath(Path(original_source).resolve(), Path(map_path).resolve().parent))
     (output / 'build-test.json').write_text(json.dumps(receipt, ensure_ascii=False, indent=2), encoding='utf8')
     (output / 'INCOMPLETE.txt').unlink()
     stage('Isolated Build Test passed. No active game or original map was replaced.')
     return dict(status='PASS', report=str(output / 'build-test.json'), artifact=receipt['artifact'],
                 runtimeWritten=False, stagedRuntimeWritten=True, runtimeReady=True)
+
+
+def build_test(map_path, baseline, output, backups, original_source, repository, progress=None,
+               policy='lossless-editor-save-v1'):
+    from .studio_support import build_lock, vietnamese_report
+    with build_lock(Path(output).resolve().parent):
+        try:
+            return _build_test(map_path, baseline, output, backups, original_source, repository, progress, policy)
+        finally:
+            if (Path(output) / 'analysis/changes.json').is_file():
+                vietnamese_report(output)

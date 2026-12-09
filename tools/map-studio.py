@@ -8,7 +8,9 @@ import sys
 import urllib.parse
 import urllib.request
 import uuid
+import time
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from map_sync.studio_support import load_config, environment, prepare_editor
 from map_sync.build_test import build_test
 from map_sync.managed_runtime import activate_build, _verify_live_map
 from map_sync.publish import publish_build
@@ -47,6 +49,10 @@ def latest_build(config):
         try:
             receipt = json.loads(path.read_text(encoding='utf8'))
             if receipt.get('status') == 'PASS' and receipt.get('worldFiles'):
+                if config.get('policy') == 'studio-actors-v2' and not receipt.get('sourceFiles'):
+                    continue
+                from map_sync.source_variants import verify_source
+                verify_source(receipt, config.get('source'))
                 _verify_live_map(receipt, config['map'])
                 return path.parent
         except (OSError, ValueError):
@@ -69,12 +75,68 @@ def preview_status(config, record):
     return next((r for r in runs if r['head_sha'] == record['commit']), None)
 
 
+def online(config):
+    environment(config)
+    try:
+        build = latest_build(config)
+    except ValueError:
+        output = Path(config['builds']) / ('build-test-' + uuid.uuid4().hex)
+        build_test(config['map'], config['baseline'], output, config['backups'], config['source'],
+                   config['repository'], progress=lambda x:print(x, flush=True), policy=config['policy'])
+        activate_build(output, config['runtime'], config['map'])
+        build = output
+    record = publish_build(build, config['map'], config['repository'], config['history'])
+    print('Đã gửi GitHub: '+record['commitUrl'], flush=True)
+    deadline = time.monotonic()+7200
+    while time.monotonic()<deadline:
+        run = preview_status(config, record)
+        if run:
+            print('GitHub: '+run['status']+' — '+run['html_url'], flush=True)
+            if run['status']=='completed':
+                if run['conclusion']!='success':
+                    raise ValueError('CI/link thử FAIL. Link chính giữ nguyên. '+run['html_url'])
+                break
+        time.sleep(20)
+    else:
+        raise ValueError('CI chưa xong sau 2 giờ. Không phát hành; xem GitHub để theo dõi.')
+    _verify_live_map(record, config['map'])
+    from map_sync.source_variants import verify_source
+    verify_source(record, config['source'])
+    print('PASS — link thử: '+record['previewUrl'])
+    if input('Gõ PHAT HANH để cập nhật link chính; Enter để dừng ở link thử: ').strip()!='PHAT HANH':
+        print('Đã giữ ở link thử.'); return
+    _verify_live_map(record, config['map'])
+    remote=api(config['repository'], 'git/ref/heads/'+record['branch'])
+    if remote['object']['sha']!=record['commit']:
+        raise ValueError('Preview branch moved; production preserved')
+    api(config['repository'], 'actions/workflows/map-preview.yml/dispatches',
+        dict(ref=record['branch'], inputs=dict(mode='production', confirm='bbtk-web.pages.dev', expectedCommit=record['commit'])))
+    print('Đã yêu cầu phát hành đúng commit '+record['commit']+'. GitHub đang kiểm thử/triển khai lại.')
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--studio', type=Path, required=True)
-    parser.add_argument('action', choices=('build', 'publish', 'status', 'promote'))
+    parser.add_argument('action', choices=('build', 'publish', 'status', 'promote', 'online', 'editor', 'check', 'menu'))
     args = parser.parse_args()
-    config = json.loads((args.studio / 'studio-config.json').read_text(encoding='utf8'))
+    config = load_config(args.studio)
+    if args.action == 'menu':
+        print('BBTK MAP STUDIO — '+config['studio'])
+        print('1. Mở Map Editor\n2. Cập nhật game Local (Build Test → kích hoạt)\n3. Cập nhật game Online (Local → GitHub → link thử → xác nhận link chính)\n4. Kiểm tra môi trường\nEnter: Thoát')
+        choice = input('Chọn: ').strip()
+        if choice not in ('1','2','3','4'): return
+        args.action = {'1':'editor','2':'build','3':'online','4':'check'}[choice]
+    if args.action == 'check':
+        print(json.dumps(environment(config), ensure_ascii=False)); return
+    if args.action == 'editor':
+        environment(config)
+        executable = prepare_editor(config)
+        subprocess.Popen([str(executable), '--load-profile', '--profile-map', config['map'],
+                          '--profile-client', str(args.studio.resolve() / 'Client'), '--profile-version', 'bbtk854'],
+                         cwd=executable.parent, env=dict(os.environ, DME_RECOVERY_DIR=str(args.studio.resolve() / 'Recovery')))
+        print('Đã mở đúng map: '+config['map']); return
+    if args.action == 'online':
+        online(config); return
     if args.action == 'build':
         output = Path(config['builds']) / ('build-test-' + uuid.uuid4().hex)
         result = build_test(config['map'], config['baseline'], output, config['backups'],
@@ -94,6 +156,9 @@ def main():
                           conclusion=None if run is None else run['conclusion'],
                           checks=record['checksUrl'] if run is None else run['html_url'], preview=record['previewUrl'])
         else:
+            _verify_live_map(record, config['map'])
+            from map_sync.source_variants import verify_source
+            verify_source(record, config.get('source'))
             if not run or run['status'] != 'completed' or run['conclusion'] != 'success':
                 raise ValueError('Preview has not passed GitHub build/deploy; production remains unchanged')
             remote = api(config['repository'], 'git/ref/heads/' + record['branch'])
@@ -104,6 +169,7 @@ def main():
             if input('Nhap PHAT HANH de xac nhan (Enter de huy): ').strip() != 'PHAT HANH':
                 print('Da huy. Link chinh giu nguyen.')
                 return
+            _verify_live_map(record, config['map'])
             api(config['repository'], 'actions/workflows/map-preview.yml/dispatches',
                 dict(ref=record['branch'], inputs=dict(mode='production', confirm='bbtk-web.pages.dev', expectedCommit=record['commit'])))
             result = dict(status='PRODUCTION_REQUESTED_WAITING_CI', commit=record['commit'], checks=record['checksUrl'])

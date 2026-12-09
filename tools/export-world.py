@@ -9,6 +9,7 @@ from PIL import Image
 parser=argparse.ArgumentParser();parser.add_argument('game',type=Path)
 parser.add_argument('--map',type=Path,help='Editable OTBM; sidecars are resolved from its references')
 parser.add_argument('--output-root',type=Path,help='New isolated staging directory (never an existing runtime)')
+parser.add_argument('--studio-actors',action='store_true')
 args=parser.parse_args()
 ROOT=Path(__file__).resolve().parents[1];GAME=args.game
 def nodes(b):
@@ -220,6 +221,11 @@ report=dict(tiles=sum(floors.values()),walkable=walk_count,floors=dict(floors),c
 if npc_ids:report['npcIdentityChanges']=npc_ids.report()
 packed={k:base64.b64encode(gzip.compress(compact(v).encode(),mtime=0)).decode() for k,v in chunks.items()}
 payload=dict(chunkSize=32,chunks=packed,palette=palette,images=images,atlases=atlases,transitions=transitions,specials=specials,npcs=npcs,spawns=spawns,quests=quests,scripts=scripts,itemNames=item_names,loot=loot,gymTeams=gym_teams,report=report)
+if args.studio_actors:
+    from map_sync.source_variants import variant_plan
+    variants,repairs=variant_plan(GAME,[a['sourceName'] for a in spawns])
+    if repairs:raise ValueError('Source registrations must be repaired before export')
+    payload.update(studioActors=True,sourceVariants=variants,npcAuthority=sorted({n['name'] for n in reference['npcs']}|{n['name'] for n in npcs}))
 encoded=base64.b64encode(gzip.compress(compact(payload).encode(),mtime=0)).decode();parts=[];out=OUTPUT/'assets/world-parts';out.mkdir(parents=True,exist_ok=True)
 (OUTPUT/'docs/generated').mkdir(parents=True,exist_ok=True)
 if any(hashlib.sha256(p.read_bytes()).hexdigest()!=source_hashes[k] for k,p in source_paths.items()):

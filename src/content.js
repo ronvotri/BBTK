@@ -195,7 +195,7 @@
   Object.assign(data.itemCatalog,data.coliseumItems||{});
   for(const [id,image]of Object.entries(data.sourceNpcRewards?.images||{}))if(!content.images[id])content.images[id]=image;
   const peaceTable=content.scripts['creaturescripts/scripts/mspawn.lua']?.match(/local\s+peace\s*=\s*\{([^}]+)\}/)?.[1];if(peaceTable)content.peace=Array.from(peaceTable.matchAll(/(['"])(.*?)\1/g),m=>m[2]);
-  data.content=content;captureEffectIds(content);compileSourceVisuals(content);
+  data.content=content;if(data._studioSourceVariants)root.BBTKWorld.installSourceVariants(data,data._studioSourceVariants);captureEffectIds(content);compileSourceVisuals(content);
   const species=Object.fromEntries(data.species.map(s=>[s.key,s]));
   for(const s of data.species){s.dexBase=s.key;for(const move of s.moves)move.originalRule=content.moves[move.move.toLowerCase()==='sleep powder'?'sleep power':move.move.toLowerCase()]||data.sourceSpells?.[move.move.toLowerCase()]?.rule||null;}
   data.extraSpecies=[];

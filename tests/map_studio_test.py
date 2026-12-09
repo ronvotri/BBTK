@@ -18,7 +18,9 @@ class PromotionGuards(unittest.TestCase):
         self.record=dict(status='PUSHED_WAITING_CI',branch='map-preview/test',commit='a'*40,
                          checksUrl='https://github.com/ronvotri/BBTK/actions',commitUrl='https://github.com/ronvotri/BBTK/commit/'+'a'*40)
         (history/'publish-test.json').write_text(json.dumps(self.record))
-        (self.root/'studio-config.json').write_text(json.dumps(dict(repository=str(self.root/'repo'),history=str(history))))
+        (self.root/'studio-config.json').write_text(json.dumps(dict(repository=str(self.root/'repo'),history=str(history),map=str(self.root/'map.otbm'))))
+        self.live = patch.object(studio, '_verify_live_map')
+        self.verify = self.live.start(); self.addCleanup(self.live.stop)
         self.argv=patch.object(sys,'argv',['map-studio.py','--studio',str(self.root),'promote']);self.argv.start();self.addCleanup(self.argv.stop)
         self.output=contextlib.redirect_stdout(io.StringIO());self.output.__enter__();self.addCleanup(self.output.__exit__,None,None,None)
 
@@ -52,6 +54,21 @@ class PromotionGuards(unittest.TestCase):
             args=request.call_args.args
             self.assertEqual(args[1],'actions/workflows/map-preview.yml/dispatches')
             self.assertEqual(args[2],dict(ref='map-preview/test',inputs=dict(mode='production',confirm='bbtk-web.pages.dev',expectedCommit='a'*40)))
+
+    def test_changed_map_blocks_even_a_successful_old_preview(self):
+        api,input_patch=self.run_fixture('success','a'*40,'PHAT HANH')
+        self.verify.side_effect=ValueError('Editable map changed')
+        with api as request,input_patch as confirm:
+            with self.assertRaisesRegex(ValueError,'map changed'):studio.main()
+            confirm.assert_not_called()
+            self.assertFalse(any('dispatches' in call.args[1] for call in request.call_args_list))
+
+    def test_save_during_confirmation_blocks_dispatch(self):
+        api,input_patch=self.run_fixture('success','a'*40,'PHAT HANH')
+        self.verify.side_effect=[None,ValueError('Editable map changed during confirmation')]
+        with api as request,input_patch:
+            with self.assertRaisesRegex(ValueError,'during confirmation'):studio.main()
+            self.assertEqual(request.call_count,2)
 
 
 if __name__=='__main__':unittest.main()

@@ -14,6 +14,16 @@
   }
   return JSON.parse(new TextDecoder().decode(raw));
  }
+ function installSourceVariants(data,variants){
+  data._studioSourceVariants=variants;
+  if(!data.content)return;
+    for(const [name,v]of Object.entries(variants||{})){
+     if(data.content?.monsterDefinitions?.[name])continue;
+     const base=data.content?.monsterDefinitions?.[v.prototype];
+     if(!base||!Array.isArray(v.levels)||v.levels.length!==2||!v.levels.every(Number.isInteger)||v.levels[0]<1||v.levels[1]>255||v.levels[1]<v.levels[0]||v.look?.type!==base.look?.type)throw Error('Invalid source level variant '+name);
+     data.content.monsterDefinitions[name]={...base,name:v.name,source:v.source,look:{...base.look,legs:String(v.levels[0]),feet:String(v.levels[1])}};
+    }
+ }
  async function prepare(data,encoded,position){
   if(!data.world){
    const pack=await unzip(encoded,data.mapImport?.worldSha256),original=data.tiles,loaded=new Map(),loading=new Map(),size=32;
@@ -45,6 +55,10 @@
    for(const [k,m]of Object.entries(pack.images))data.images[k]={...m,atlas:m.atlas+offset};
    const roles={'Professor Oak':['oak','quest'],'Delia Ketchum':['delia','heal'],'Mark':['mark','shop']};
    data.npcs=pack.npcs.map(n=>{const role=roles[n.name];return role&&Math.max(Math.abs(n.x-data.start[0]),Math.abs(n.y-data.start[1]))<30?{...n,id:role[0],role:role[1]}:{...n};});
+   if(pack.studioActors){
+    if(!data.mapImport||data.mapImport.policy!=='studio-actors-v2')throw Error('Uncertified map-authored actors');
+    installSourceVariants(data,pack.sourceVariants);
+   }
    const catalog=new Set(data.species.map(s=>s.key));data.spawns=pack.spawns.filter(s=>catalog.has(s.name));
    data.originalQuests=pack.quests;data.originalScripts=pack.scripts;
    data.world={pack,loaded,load,loading,stats,async around(x,y,z){
@@ -65,7 +79,7 @@
   await data.world.around(p.x,p.y,p.z);
   if(typeof RESTORED_NPCS!=='undefined'&&!data._restoredNpcs){
    await data.world.around(data.start[0],data.start[1],data.start[2]);
-   for(const npc of RESTORED_NPCS){let spot=null;for(let radius=0;radius<=4&&!spot;radius++)for(let dy=-radius;dy<=radius&&!spot;dy++)for(let dx=-radius;dx<=radius;dx++)if(data.tiles[key(npc.x+dx,npc.y+dy,npc.z)]?.walk&&!data.npcs.some(n=>n.x===npc.x+dx&&n.y===npc.y+dy&&n.z===npc.z)){spot={x:npc.x+dx,y:npc.y+dy};break;}if(spot)data.npcs.push({...npc,...spot});}
+   for(const npc of RESTORED_NPCS){if(data.npcs.some(n=>n.name===npc.name)||data.world.pack.npcAuthority?.includes(npc.name))continue;let spot=null;for(let radius=0;radius<=4&&!spot;radius++)for(let dy=-radius;dy<=radius&&!spot;dy++)for(let dx=-radius;dx<=radius;dx++)if(data.tiles[key(npc.x+dx,npc.y+dy,npc.z)]?.walk&&!data.npcs.some(n=>n.x===npc.x+dx&&n.y===npc.y+dy&&n.z===npc.z)){spot={x:npc.x+dx,y:npc.y+dy};break;}if(spot)data.npcs.push({...npc,...spot});}
    data._restoredNpcs=true;
   }
   return data.world;
@@ -88,5 +102,5 @@
   }
   return result;
  };
- root.BBTKWorld={prepare,unzip,visibleFloors};if(typeof module!=='undefined')module.exports=root.BBTKWorld;
+ root.BBTKWorld={prepare,unzip,visibleFloors,installSourceVariants};if(typeof module!=='undefined')module.exports=root.BBTKWorld;
 })(typeof globalThis!=='undefined'?globalThis:this);

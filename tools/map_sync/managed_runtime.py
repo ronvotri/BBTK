@@ -152,6 +152,9 @@ def _result(root, state):
 
 
 def _verify_live_map(receipt, map_path):
+    from .source_variants import verify_source
+    location = receipt.get('sourceRelativeToMap')
+    verify_source(receipt, Path(map_path).resolve().parent / location if location else None)
     path = Path(map_path).resolve()
     initial = hashlib.sha256(path.read_bytes()).hexdigest()
     paths = [path] + [resolve_sidecar(path, name) for name in sidecars(path).values()]

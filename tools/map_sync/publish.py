@@ -111,7 +111,9 @@ def publish_build(build, map_path, repository, history):
                       commitUrl='https://github.com/ronvotri/BBTK/commit/' + commit,
                       checksUrl='https://github.com/ronvotri/BBTK/actions?query=branch%3A' + branch.replace('/', '%2F'),
                       previewUrl=PREVIEW, mainWritten=False, productionDeployed=False,
-                      worldFiles=receipt['worldFiles'], mapFiles=receipt['mapFiles'])
+                      worldFiles=receipt['worldFiles'], mapFiles=receipt['mapFiles'],
+                      sourceFiles=receipt.get('sourceFiles'), sourceRoot=receipt.get('sourceRoot'),
+                      sourceRelativeToMap=receipt.get('sourceRelativeToMap'))
         report = history / ('publish-' + identifier + '.json')
         report.write_text(json.dumps(result, indent=2), encoding='utf8')
         # New branch only. Never checkout, merge, force-push, update main or upload raw map/XML.
