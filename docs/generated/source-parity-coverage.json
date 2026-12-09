@@ -5,9 +5,9 @@
   "counts": {
     "sourceBlocks": 265,
     "rules": 265,
-    "manual": 212,
+    "manual": 213,
     "direct": 41,
-    "area": 12,
+    "area": 11,
     "geometry": 49,
     "timedDamage": 106,
     "timedArea": 82,
@@ -2778,7 +2778,7 @@
     {
       "name": "confusion",
       "line": 3006,
-      "kind": "strict-area",
+      "kind": "manual-reviewed",
       "active": true,
       "reviewedHelpers": [
         "doConfusionArea"

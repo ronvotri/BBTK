@@ -1,15 +1,31 @@
 /* Spatially paged original world. Embedded gzip data; no game/network server. */
 (function(root){
  'use strict';
+ const mapImport=root.BBTKMapImport||(typeof module!=='undefined'?require('./map-import.js'):null);
  const key=(x,y,z)=>`${x},${y},${z}`,chunkKey=(x,y,z)=>key(Math.floor(x/32),Math.floor(y/32),z);
  // Preserve the surface/above-ground view. In caves render up to two
  // deeper source floors, furthest first, using the same projected tiles as
  // above ground. The current floor remains last and owns collision/targets.
  const visibleFloors=z=>{const bottom=z<=7?7:Math.min(15,z+2);return Array.from({length:bottom-z+1},(_,i)=>bottom-i);};
- async function unzip(encoded){
+ async function unzip(encoded,expectedHash){
   const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
   if(typeof DecompressionStream==='undefined')throw Error('Cần Chrome/Edge/Firefox/Safari mới để đọc map nén.');
-  return JSON.parse(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+  const raw=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  if(expectedHash){
+   const actual=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',raw)),b=>b.toString(16).padStart(2,'0')).join('');
+   if(actual!==expectedHash)throw Error('Imported world checksum mismatch');
+  }
+  return JSON.parse(new TextDecoder().decode(raw));
+ }
+ function installSourceVariants(data,variants){
+  data._studioSourceVariants=variants;
+  if(!data.content)return;
+    for(const [name,v]of Object.entries(variants||{})){
+     if(data.content?.monsterDefinitions?.[name])continue;
+     const base=data.content?.monsterDefinitions?.[v.prototype];
+     if(!base||!Array.isArray(v.levels)||v.levels.length!==2||!v.levels.every(Number.isInteger)||v.levels[0]<1||v.levels[1]>255||v.levels[1]<v.levels[0]||v.look?.type!==base.look?.type)throw Error('Invalid source level variant '+name);
+     data.content.monsterDefinitions[name]={...base,name:v.name,source:v.source,look:{...base.look,legs:String(v.levels[0]),feet:String(v.levels[1])}};
+    }
  }
  // Keep restored Eltie in Oak's upstairs room without blocking access to
  // the original stairs, computers, depot or another walkable cell.
@@ -47,9 +63,16 @@
   for(const [k,p]of ordered)if(rooms.every(r=>!r.cells.has(k)||flood(r.seed,k).size===r.cells.size-1))return p;
   return null;
  }
+ function canonicalNpcRoles(npcs,start){
+  const roles={'Professor Oak':['oak','quest'],'Delia Ketchum':['delia','heal'],'Mark':['mark','shop']},selected=new Map();
+  const score=n=>Math.abs(n.x-start[0])+Math.abs(n.y-start[1])+100*Math.abs(n.z-start[2]);
+  for(const n of npcs)if(roles[n.name]&&(!selected.has(n.name)||score(n)<score(selected.get(n.name))))selected.set(n.name,n);
+  return npcs.map(n=>{const role=roles[n.name];return role&&selected.get(n.name)===n?{...n,id:role[0],role:role[1]}:{...n};});
+ }
  async function prepare(data,encoded,position){
   if(!data.world){
-   const pack=await unzip(encoded),original=data.tiles,loaded=new Map(),loading=new Map(),size=32;
+   const pack=await unzip(encoded,data.mapImport?.worldSha256),original=data.tiles,loaded=new Map(),loading=new Map(),size=32;
+   if(data.mapImport)mapImport.validate(data.mapImport,pack,data.mapImport.worldSha256,data.mapImportProofs);
    // Runtime-only counters: distinguish ready-region requests from actual decodes.
    const stats={regionRequests:0,readyRegions:0,chunkDecodes:0,sharedDecodes:0,chunkErrors:0};
    if(typeof STORY_RULES!=='undefined')pack.loot={...pack.loot,...STORY_RULES.loot};
@@ -77,8 +100,11 @@
    }});data.tiles=tileProxy;
    const offset=data.atlases.length;data.atlases.push(...pack.atlases);
    for(const [k,m]of Object.entries(pack.images))data.images[k]={...m,atlas:m.atlas+offset};
-   const roles={'Professor Oak':['oak','quest'],'Delia Ketchum':['delia','heal'],'Mark':['mark','shop']};
-   data.npcs=pack.npcs.map(n=>{const role=roles[n.name];return role&&Math.max(Math.abs(n.x-data.start[0]),Math.abs(n.y-data.start[1]))<30?{...n,id:role[0],role:role[1]}:{...n};});
+   data.npcs=canonicalNpcRoles(pack.npcs,data.start);
+   if(pack.studioActors){
+    if(!data.mapImport||data.mapImport.policy!=='studio-actors-v2')throw Error('Uncertified map-authored actors');
+    installSourceVariants(data,pack.sourceVariants);
+   }
    const catalog=new Set(data.species.map(s=>s.key));data.spawns=pack.spawns.filter(s=>catalog.has(s.name));
    data.originalQuests=pack.quests;data.originalScripts=pack.scripts;
    data.world={pack,loaded,load,loading,stats,tileAt(x,y,z){
@@ -103,7 +129,7 @@
   await data.world.around(p.x,p.y,p.z);
   if(typeof RESTORED_NPCS!=='undefined'&&!data._restoredNpcs){
    await data.world.around(data.start[0],data.start[1],data.start[2]);
-   for(const npc of RESTORED_NPCS){
+   for(const npc of RESTORED_NPCS){if(data.npcs.some(n=>n.name===npc.name)||data.world.pack.npcAuthority?.includes(npc.name))continue;
     await data.world.around(npc.x,npc.y,npc.z);
     if(npc.id==='restored-eltie'&&npc.ownerFixedPlacement){const spot=oakUpperPlacement(data,npc);if(!spot)throw Error('Không tìm được vị trí Eltie trên lầu Oak có đường đi an toàn');data.npcs.push({...npc,...spot});continue;}
     let spot=null;for(let radius=0;radius<=4&&!spot;radius++)for(let dy=-radius;dy<=radius&&!spot;dy++)for(let dx=-radius;dx<=radius;dx++)if(data.tiles[key(npc.x+dx,npc.y+dy,npc.z)]?.walk&&!data.npcs.some(n=>n.x===npc.x+dx&&n.y===npc.y+dy&&n.z===npc.z)){spot={x:npc.x+dx,y:npc.y+dy};break;}if(spot)data.npcs.push({...npc,...spot});}
@@ -129,5 +155,5 @@
   }
   return result;
  };
- root.BBTKWorld={prepare,unzip,visibleFloors};if(typeof module!=='undefined')module.exports=root.BBTKWorld;
+ root.BBTKWorld={prepare,unzip,visibleFloors,installSourceVariants,canonicalNpcRoles};if(typeof module!=='undefined')module.exports=root.BBTKWorld;
 })(typeof globalThis!=='undefined'?globalThis:this);

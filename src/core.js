@@ -13,8 +13,8 @@
     constructor(data,saved){
       this.data=data;this.catalog=Object.fromEntries([...data.species,...(data.extraSpecies||[])].map(s=>[s.key,s]));this.clock=0;this.events=[];this.target=null;this.npcs=(data.npcs||[]).map(n=>({...n}));
       this.story=saved?.story&&typeof saved.story==='object'&&!Array.isArray(saved.story)?JSON.parse(JSON.stringify(saved.story)):null;
-      this._restoreLevel=Number(saved?.team?.[Number(saved?.active)||0]?.level)||10;let p=saved?.player;const coordinatesValid=p&&Number.isInteger(p.x)&&Number.isInteger(p.y)&&Number.isInteger(p.z),shore=coordinatesValid&&!this.canWalk(p.x,p.y,p.z)?this.savedShorePosition?.(p):null;if(shore)p=shore;const valid=coordinatesValid&&this.canWalk(p.x,p.y,p.z);
-      this.player=valid?{x:p.x,y:p.y,z:p.z,dir:clamp(Number.isInteger(p.dir)?p.dir:2,0,3),hp:clamp(Number(p.hp)||100,1,100)}:{x:data.start[0],y:data.start[1],z:data.start[2],dir:2,hp:100};
+      this._restoreLevel=Number(saved?.team?.[Number(saved?.active)||0]?.level)||10;let p=saved?.player;const coordinatesValid=p&&Number.isInteger(p.x)&&Number.isInteger(p.y)&&Number.isInteger(p.z),shore=coordinatesValid&&!this.canWalk(p.x,p.y,p.z)?this.savedShorePosition?.(p):null;if(shore)p=shore;const mapLanding=coordinatesValid&&this.data.mapImport&&(!this.canWalk(p.x,p.y,p.z)||this.occupiedNpc(p.x,p.y,p.z))?this.savedMapPosition(p):null;if(mapLanding)p=mapLanding;const valid=coordinatesValid&&this.canWalk(p.x,p.y,p.z)&&(!this.data.mapImport||!this.occupiedNpc(p.x,p.y,p.z));
+      this.player=valid?{x:p.x,y:p.y,z:p.z,dir:clamp(Number.isInteger(p.dir)?p.dir:2,0,3),hp:clamp(Number(p.hp)||100,1,100)}:{x:data.start[0],y:data.start[1],z:data.start[2],dir:2,hp:this.data.mapImport&&coordinatesValid?clamp(Number(p.hp)||100,1,100):100};
       this.player.facing8=valid&&Number.isInteger(p.facing8)?clamp(p.facing8,0,7):[4,2,0,6][this.player.dir];
       Object.defineProperty(this.player,'stepDuration',{value:STEP_MS,writable:true,enumerable:false});
       if(this.occupiedNpc(this.player.x,this.player.y,this.player.z))for(const [dx,dy]of DIRS)if(this.canWalk(this.player.x+dx,this.player.y+dy,this.player.z)&&!this.occupiedNpc(this.player.x+dx,this.player.y+dy,this.player.z)){this.player.x+=dx;this.player.y+=dy;break;}
@@ -29,10 +29,28 @@
       const q=saved?.quest;this.quest={state:['active','claimed'].includes(q?.state)?q.state:'new',baselineWins:int(q?.baselineWins,this.wins)};
       this.random=Math.random;
       this.wild=data.spawns.filter(s=>this.catalog[s.name]).map((s,i)=>{const c=this.catalog[s.name],maxHp=clamp(Math.round((c.hp||45)*.72+(c.def||40)*.12+12),30,140);return {...s,peaceful:data.content?data.content.peace.includes(s.name):undefined,homeX:s.x,homeY:s.y,id:i,maxHp,hp:maxHp,alive:true,fainted:false,respawn:0,attackAt:0,stepAt:0,wanderAt:1000+(i%7)*230,dir:2};});
-      this.initializePokemonSizes?.();this.initializeWildShiny?.();
+      this.initializePokemonSizes?.();this.initializeSafariDitto?.();this.initializeWildShiny?.();
       this.message('Đánh xỉu rồi dùng Pokéball để bắt · F1–F6 dùng chiêu · 1–6 dùng vật phẩm.');
       if(shore)this.message('Đã đưa bạn về bờ gần nhất từ vị trí nước trong bản lưu cũ.');
+      if(mapLanding)this.message('Vị trí cũ đã thay đổi trên bản đồ. Đã đưa bạn đến ô an toàn gần nhất.');
       root.BBTKOwnership?.restore(this);
+    }
+    savedMapPosition(p){
+      // This adapter is for a verified imported map. Keep native mount/shore
+      // recovery in charge of travel saves, and never change character data.
+      if(!this.data.mapImport||this.travelState?.()||p.x<0||p.y<0||p.x>65535||p.y>65535||p.z<0||p.z>15)return null;
+      const clear=(x,y)=>{
+        if(x<0||y<0||x>65535||y>65535)return false;
+        const tile=this.tileAt(x,y,p.z),k=key(x,y,p.z),terrain=this.terrainAt?.(x,y,p.z)||[];
+        return !!tile?.walk&&!tile.solid&&!tile.sourceBlocked&&this.canWalk(x,y,p.z)&&!this.occupiedNpc(x,y,p.z)
+          &&!terrain.some(t=>['water','air','underwater'].includes(t))
+          &&!this.data.world?.pack?.transitions?.[k]&&!this.data.fieldActions?.stairs?.[k];
+      };
+      for(let radius=1;radius<=16;radius++)for(let dy=-radius;dy<=radius;dy++)for(let dx=-radius;dx<=radius;dx++){
+        if(Math.max(Math.abs(dx),Math.abs(dy))!==radius)continue;
+        const x=p.x+dx,y=p.y+dy;if(clear(x,y))return {...p,x,y};
+      }
+      return null;
     }
     tileAt(x,y,z){return this.data.world?.tileAt?this.data.world.tileAt(x,y,z):this.data.tiles[key(x,y,z)];}
     canWalk(x,y,z){return !!this.tileAt(x,y,z)?.walk;}
@@ -42,7 +60,7 @@
     species(){return this.catalog[this.team[this.active].key];}
     form(){return this.catalog[this.transform]||this.species();}
     hpPercent(actor){return clamp(Math.ceil(actor.hp/(actor.maxHp||100)*100),0,100);}
-    isCatchable(actor){return !!actor&&!actor.gym&&!actor.alive&&actor.fainted&&actor.faintUntil>this.clock;}
+    isCatchable(actor){return !!actor&&!actor.gym&&!actor.alive&&actor.fainted&&actor.faintUntil>this.clock&&this.safariDittoCaptureAllowed?.(actor)!==false;}
     nearestFainted(){return this.wild.filter(w=>this.isCatchable(w)&&this.distance(this.player,w)<=5&&this.lineOfSight(this.player,w)).sort((a,b)=>this.distance(this.player,a)-this.distance(this.player,b))[0]||null;}
     message(text){this.events.push(text);if(this.events.length>6)this.events.shift();}
     distance(a,b){return a.z===b.z?Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y)):Infinity;}
@@ -190,8 +208,8 @@
       this.popups.push({x:target.x,y:target.y,z:target.z,text:'-'+Math.round(effectiveAmount*10)/10,born:this.clock,until:this.clock+900,color:'#ffd788'});
       this.effects.push({from:{...this.pet},x:target.x,y:target.y,z:target.z,type,born:this.clock,until:this.clock+450});
       if(target.hp===0){
-        target.alive=false;target.fainted=!target.gym;target.faintUntil=target.gym?0:this.clock+45000;target.respawn=this.clock+60000;target.attackAt=0;this.pendingCast=null;this.wins++;this.coins=clamp(this.coins+5,0,999999);
-        const member=this.team[this.active];member.xp+=20;this.message((this.wildSpecies?.(target)||this.catalog[target.name]).name+(target.gym?' đã bị đánh bại.':' đã xỉu · dùng Pokéball trong 45 giây.')+' +20 EXP.');
+        target.alive=false;target.fainted=!target.gym;target.faintUntil=target.gym?0:this.clock+45000;target.respawn=this.clock+(this.data.world?.pack.studioActors&&Number.isSafeInteger(target.spawnTimeSeconds)&&target.spawnTimeSeconds>=0?target.spawnTimeSeconds*1000:60000);target.attackAt=0;this.pendingCast=null;const revealed=this.revealSafariDitto?.(target);this.wins++;this.coins=clamp(this.coins+5,0,999999);
+        const member=this.team[this.active];member.xp+=20;this.message((this.wildSpecies?.(target)||this.catalog[target.name]).name+(target.gym?' đã bị đánh bại.':revealed?' đã xỉu · dùng Safari Ball trong 45 giây.':' đã xỉu · dùng Pokéball trong 45 giây.')+' +20 EXP.');
         if(member.level<100&&member.xp>=member.level*20){member.xp-=member.level*20;member.level++;this.message('Pokémon lên cấp '+member.level+'!');}
       }
     }
@@ -242,6 +260,7 @@
     }
     catchTarget(random=Math.random,ballId=2147){
       const t=this.target||this.nearestFainted();
+      if(this.safariDittoCaptureAllowed?.(t,ballId)===false){this.message('Chỉ bắt Ditto này bằng Safari Ball trong khu Safari đang hoạt động.');return false;}
       if(t?.alive){this.message('Hãy đánh Pokémon hoang dã xỉu trước khi bắt.');return false;}
       if(!this.isCatchable(t)||this.distance(this.player,t)>5||!this.lineOfSight(this.player,t)){this.message('Chọn Pokémon đã xỉu trong 5 ô và không bị tường chắn để bắt.');return false;}
       if(this.safe(this.player)||this.safe(t)){this.message('Không bắt Pokémon trong khu an toàn.');return false;}
@@ -260,12 +279,12 @@
       this.tickPet();
       for(const w of this.wild){
         if(w.fainted&&this.clock>=w.faintUntil){w.fainted=false;if(this.target===w)this.cancelTarget();}
-        if(!w.alive&&this.clock>=w.respawn){w.alive=true;w.fainted=false;w.statuses={};w.statusImmuneUntil=0;if(this.sourceWildRange?.(w))w.level=this.rollSourceWildLevel(w);this.rerollPokemonSize?.(w);this.rollWildShiny?.(w);w.hp=w.maxHp||100;w.x=w.homeX;w.y=w.homeY;w.attackAt=0;w.hurtUntil=0;w.wanderAt=this.clock+1000;if(this.data.content&&this.isNaturalWild?.(w)){w.nextSkillAt=0;w.nextHealAt=0;w.wildMoveReady={};w._nativeDanceAt=0;}}
+        if(!w.alive&&this.clock>=w.respawn){w.alive=true;w.fainted=false;w.statuses={};w.statusImmuneUntil=0;this.resetSafariDittoLife?.(w);if(this.sourceWildRange?.(w))w.level=this.rollSourceWildLevel(w);this.rerollPokemonSize?.(w);this.rollSafariDittoLife?.(w,true);this.rollWildShiny?.(w);w.hp=w.maxHp||100;w.x=w.homeX;w.y=w.homeY;w.attackAt=0;w.hurtUntil=0;w.wanderAt=this.clock+1000;if(this.data.content&&this.isNaturalWild?.(w)){w.nextSkillAt=0;w.nextHealAt=0;w.wildMoveReady={};w._nativeDanceAt=0;}}
         if(w.alive&&!w.gym&&!w.attackAt&&(w.z===this.player.z||(this.player.z<7&&w.z>this.player.z&&w.z<=7))&&Math.max(Math.abs(w.x-this.player.x),Math.abs(w.y-this.player.y))<=18&&this.clock>=w.wanderAt){
           if(this.data.content&&this.returnWildHome?.(w))continue;
           w.wanderAt=this.clock+1200+Math.floor(this.random()*1400);const start=Math.floor(this.random()*4);
           for(let i=0;i<4;i++){const [dx,dy]=DIRS[(start+i)%4],x=w.x+dx,y=w.y+dy;
-            if(Math.max(Math.abs(x-w.homeX),Math.abs(y-w.homeY))>3||!this.canWalk(x,y,w.z,w)||this.safe({x,y,z:w.z})||this.occupiedNpc(x,y,w.z)||this.data.world?.pack.transitions[key(x,y,w.z)]||this.wild.some(other=>other!==w&&other.alive&&other.x===x&&other.y===y&&other.z===w.z)||(this.player.x===x&&this.player.y===y&&this.player.z===w.z)||(this.summoned&&this.pet.x===x&&this.pet.y===y&&this.pet.z===w.z))continue;
+            if(Math.max(Math.abs(x-(this.data.world?.pack.studioActors?w.spawnCenter?.[0]??w.homeX:w.homeX)),Math.abs(y-(this.data.world?.pack.studioActors?w.spawnCenter?.[1]??w.homeY:w.homeY)))>(this.data.world?.pack.studioActors?w.spawnRadius??3:3)||!this.canWalk(x,y,w.z,w)||this.safe({x,y,z:w.z})||this.occupiedNpc(x,y,w.z)||this.data.world?.pack.transitions[key(x,y,w.z)]||this.wild.some(other=>other!==w&&other.alive&&other.x===x&&other.y===y&&other.z===w.z)||(this.player.x===x&&this.player.y===y&&this.player.z===w.z)||(this.summoned&&this.pet.x===x&&this.pet.y===y&&this.pet.z===w.z))continue;
             w.stepDuration=420;this.stepActor(w,[[x,y]]);break;
           }
         }
