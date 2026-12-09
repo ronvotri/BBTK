@@ -35,3 +35,6 @@ The previously unknown canonical Web deployment was traced to explicitly approve
 
 ## Build 25 Web audio recovery
 Owner reported missing Web sound after Build24. Keep exact Build24 map and audio assets; fix trusted activation (touch release/click/keyboard), bounded stalled resume and subsequent retry, without overriding mute or save settings. Real-browser HTTP/production PCM tests are required in addition to prior audio regressions. New internal identity 25; use actual signed Build24 predecessor and the verified live Build24 deployment for production preflight.
+
+## Build 26 output recovery
+Owner reports no audible Web output despite enabled settings. Build25 live Chromium proved nonzero music-bus PCM, not physical device sound. Add bounded sample rate, actual master output meter, explicit graph recovery preserving preferences, compact player settings and QA-only preview controls. Verify real master output after crossfade and high-default-rate fixture. New monotonic build identity; preserve exact Build25 world and audio asset bytes. Native predecessor remains signed Build25.

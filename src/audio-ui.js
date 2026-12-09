@@ -12,21 +12,24 @@
  function storePreferences(){try{localStorage.setItem(prefKey,JSON.stringify({...mixer.settings,revision:BBTKAudio.preferenceRevision}));}catch{}}
  if(restored.migrated)storePreferences();
  const director=new BBTKAudioEvents.Director(mixer,pack.routes,pack.cryByDex),shinyEntrance=new BBTKAudioEvents.ShinyEntrance();
- let preview=null,observedContext=null,ambientJob=null,lastWorld=null,lastEvent='',received=0,ambientWanted=null,musicPreview=null,musicJob=null;const musicGate=new BBTKMusicScenes.Gate(),gestureAttempts=new WeakMap();let activationAttempts=0;
+ let preview=null,observedContext=null,ambientJob=null,lastWorld=null,lastEvent='',received=0,ambientWanted=null,musicPreview=null,musicJob=null;const musicGate=new BBTKMusicScenes.Gate(),gestureAttempts=new WeakMap();let activationAttempts=0,lastSignalAt=-Infinity,loopSignalSince=null;
  const labels={master:'Âm lượng tổng',music:musicPack?'Nhạc nền':'Nhạc nền (chưa có bản nhạc)',ambience:'Môi trường',combat:'Bước chân và chiến đấu',creature:'Tiếng sinh vật',ui:'Giao diện và Pokéball'};
  const settings=document.querySelector('[data-panel="settings"]');
  if(!settings)return;
  const panel=document.createElement('section');panel.id='audioPilotPanel';panel.style.cssText='margin-top:12px;display:grid;gap:8px;max-width:100%';
- panel.innerHTML='<h3>ÂM THANH · THỬ NGHIỆM</h3><button type="button" id="audioToggle"></button><button type="button" id="audioUnlock">Bật âm thanh</button><p id="audioPilotStatus" class="muted" aria-live="polite"></p><div id="audioVolumeControls" style="display:grid;gap:6px"></div><label for="audioSample">Nghe thử hiệu ứng</label><select id="audioSample"><option value="step">Bước chân</option><option value="cast.fire">Kỹ năng lửa</option><option value="cast.generic">Kỹ năng chung</option><option value="cast.electric">Điện</option><option value="cast.water">Nước</option><option value="cast.ice">Băng</option><option value="cast.slash">Chém</option><option value="cast.heal">Hồi máu</option><option value="hit">Va chạm</option><option value="shiny.appear">Shiny lấp lánh</option><option value="travel.fly">Bay</option><option value="travel.surf">Lướt nước</option><option value="travel.dive">Lặn</option><option value="summon">Tiếng Pokémon đang chọn</option><option value="capture.success">Bắt thành công</option><option value="ui">Giao diện</option></select><button type="button" id="audioPlaySample">Nghe thử</button><label for="audioAmbientPreview">Nghe thử môi trường</label><select id="audioAmbientPreview"><option value="birds">Chim hót</option><option value="wind">Gió</option><option value="rain">Mưa</option><option value="river">Sông</option></select><button type="button" id="audioPlayAmbience">Nghe thử môi trường</button><button type="button" id="audioStopAmbience">Dừng nghe thử</button><p class="muted">Ngoài trời có thể nghe chim, gió hoặc mưa theo thời tiết. Tiếng sông hiện chỉ nghe thử. Điều chỉnh âm lượng môi trường tại đây.</p>';
+ panel.innerHTML='<button type="button" id="audioToggle"></button><button type="button" id="audioUnlock">Khôi phục âm thanh</button><p id="audioPilotStatus" class="muted" aria-live="polite"></p><div id="audioVolumeControls" style="display:grid;gap:6px"></div><div id="audioQaControls" hidden><label for="audioSample">Nghe thử hiệu ứng</label><select id="audioSample"><option value="step">Bước chân</option><option value="cast.fire">Kỹ năng lửa</option><option value="cast.generic">Kỹ năng chung</option><option value="cast.electric">Điện</option><option value="cast.water">Nước</option><option value="cast.ice">Băng</option><option value="cast.slash">Chém</option><option value="cast.heal">Hồi máu</option><option value="hit">Va chạm</option><option value="shiny.appear">Shiny lấp lánh</option><option value="travel.fly">Bay</option><option value="travel.surf">Lướt nước</option><option value="travel.dive">Lặn</option><option value="summon">Tiếng Pokémon đang chọn</option><option value="capture.success">Bắt thành công</option><option value="ui">Giao diện</option></select><button type="button" id="audioPlaySample">Nghe thử</button><label for="audioAmbientPreview">Nghe thử môi trường</label><select id="audioAmbientPreview"><option value="birds">Chim hót</option><option value="wind">Gió</option><option value="rain">Mưa</option><option value="river">Sông</option></select><button type="button" id="audioPlayAmbience">Nghe thử môi trường</button><button type="button" id="audioStopAmbience">Dừng nghe thử</button><p class="muted">Ngoài trời có thể nghe chim, gió hoặc mưa theo thời tiết. Tiếng sông hiện chỉ nghe thử. Điều chỉnh âm lượng môi trường tại đây.</p></div>';
  const audioFold=document.createElement('details');audioFold.id='settingsAudio';audioFold.className='settingsAudio';const audioHeading=document.createElement('summary');audioHeading.textContent='Âm thanh';audioFold.append(audioHeading,panel);settings.insertBefore(audioFold,settings.querySelector('#settingsSave'));
  const $a=id=>document.getElementById(id);
+ const qaControls=$a('audioQaControls');
+ // Explicit test-only URL; preview controls never occupy the ordinary settings UI.
+ if(new URLSearchParams(location.search).get('bbtk-audio-qa')==='1'){qaControls.hidden=false;qaControls.style.cssText='display:grid;gap:8px';}
  if(musicPack){
   const info=document.createElement('p');info.id='audioMusicStatus';info.className='muted';info.textContent='Nhạc nền theo khu vực và thời gian';
   const label=document.createElement('label');label.htmlFor='audioMusicPreview';label.textContent='Nghe thử nhạc nền';
   const select=document.createElement('select');select.id='audioMusicPreview';
   for(const [id,title]of Object.entries(musicPack.titles)){const o=document.createElement('option');o.value=id;o.textContent=title;select.append(o);}
   const play=document.createElement('button'),stop=document.createElement('button');play.type=stop.type='button';play.id='audioPlayMusic';stop.id='audioStopMusic';play.textContent='Nghe thử nhạc';stop.textContent='Trở về nhạc khu vực';
-  panel.append(info,label,select,play,stop);
+  panel.append(info);qaControls.append(label,select,play,stop);
   play.addEventListener('click',async e=>{if(!await unlock(e)&&mixer.context?.state!=='running')return;syncAudioWorld();musicPreview=select.value;chooseMusic();});
   stop.addEventListener('click',()=>{musicPreview=null;musicGate.reset();chooseMusic();});
  }
@@ -34,7 +37,14 @@
   $a('audioToggle').textContent=mixer.settings.enabled?'Tắt âm thanh':'Bật âm thanh';
   $a('audioToggle').setAttribute('aria-pressed',String(mixer.settings.enabled));
   $a('audioUnlock').disabled=!mixer.settings.enabled;
-  $a('audioPilotStatus').textContent=!mixer.settings.enabled?'Âm thanh đang tắt':mixer.settings.master===0?'Âm lượng tổng đang ở 0%':mixer.context?.state==='running'?'Âm thanh đang hoạt động':'Chạm hoặc nhấn nút Bật âm thanh để trình duyệt cho phép phát.';
+  const running=mixer.context?.state==='running',now=performance.now(),signal=mixer.outputSignal();
+  $a('audioUnlock').textContent=running?'Khôi phục âm thanh':'Bật âm thanh';
+  if(!running||!mixer.settings.enabled||mixer.settings.master===0){lastSignalAt=-Infinity;loopSignalSince=null;}
+  else if(signal.available&&signal.peak>.0003)lastSignalAt=now;
+  if(running&&mixer.loops.size&&loopSignalSince===null)loopSignalSince=now;
+  if(!mixer.loops.size)loopSignalSince=null;
+  const status=!mixer.settings.enabled?'Âm thanh đang tắt':mixer.settings.master===0?'Âm lượng tổng đang ở 0%':!running?'Chạm hoặc nhấn Bật âm thanh để trình duyệt cho phép phát.':now-lastSignalAt<5000?'Game đang phát tín hiệu âm thanh. Nếu không nghe, kiểm tra tiếng của tab và thiết bị.':signal.available&&loopSignalSince!==null&&now-loopSignalSince>5000?'Chưa có tín hiệu âm thanh. Thử Khôi phục âm thanh.':mixer.lastError?'Không phát được âm thanh. Thử Khôi phục âm thanh.':'Âm thanh đã kết nối.';
+  if($a('audioPilotStatus').textContent!==status)$a('audioPilotStatus').textContent=status;
  }
  function persist(){storePreferences();sync();}
  for(const [key,label]of Object.entries(labels)){
@@ -101,7 +111,7 @@
   if(current===id)return;
   musicJob=mixer.setLoop('music',id).catch(()=>false).finally(()=>{musicJob=null;});
  }
- const timer=setInterval(()=>{chooseAmbience();chooseMusic();},600);
+ const timer=setInterval(()=>{chooseAmbience();chooseMusic();if(audioFold.open&&mobileMenuOpen&&currentPanel==='settings')sync();},600);
  function receiveAudioEvent(name,context){
   if(document.hidden||!mixer.settings.enabled)return;
   syncAudioWorld();
@@ -115,8 +125,9 @@
   if(w!==world||document.hidden||paused||!mixer.settings.enabled||mixer.context?.state!=='running')return false;
   return shinyEntrance.observe(w,actors,a=>receiveAudioEvent('shiny.appear',{world:w,clock:w.clock,actor:{x:a.x,y:a.y,z:a.z}}));
  }
- for(const type of ['pointerdown','pointerup','touchend','click'])document.addEventListener(type,unlock,{capture:true,passive:true});
- document.addEventListener('keydown',unlock,true);
+ function unlockFromDocument(e){if(!e.target?.closest?.('#audioUnlock'))unlock(e);}
+ for(const type of ['pointerdown','pointerup','touchend','click'])document.addEventListener(type,unlockFromDocument,{capture:true,passive:true});
+ document.addEventListener('keydown',unlockFromDocument,true);
  function pauseAudio(){clearPreview();mixer.setForeground(false).catch(()=>{});sync();}
  function restoreAudio(){if(document.hidden)return;mixer.setForeground(true).then(resumeScenes).catch(()=>sync());}
  document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseAudio();else restoreAudio();});
@@ -128,7 +139,12 @@
   const enabled=!mixer.settings.enabled;mixer.setPreferences({enabled});clearPreview();persist();
   if(enabled)await unlock(e);
  });
- $a('audioUnlock').addEventListener('click',unlock);
+ $a('audioUnlock').addEventListener('click',async e=>{
+  if(!e.isTrusted||document.hidden||!mixer.settings.enabled)return;
+  if(mixer.context?.state!=='running'){await unlock(e);return;}
+  clearPreview();lastSignalAt=-Infinity;loopSignalSince=null;activationAttempts++;
+  const attempt=mixer.restartOutput();watchContext();if(await attempt)resumeScenes();else sync();
+ });
  $a('audioPlaySample').addEventListener('click',async e=>{
   if(!await unlock(e)&&mixer.context?.state!=='running')return;
   const sample=$a('audioSample').value,id=sample==='summon'?pack.cryByDex?.[world.form()?.id]:pack.routes[sample]?.[0];

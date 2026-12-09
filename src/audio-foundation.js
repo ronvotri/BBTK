@@ -28,8 +28,14 @@
  class Mixer{
   constructor(assets={},options={}){
    this.assets=Object.freeze({...assets});this.settings=preferences(options.settings);
-   this.createContext=options.createContext||(()=>{const C=root.AudioContext||root.webkitAudioContext;return C?new C():null;});
-   this.context=null;this.master=null;this.buses={};this.foreground=true;this.closed=false;this.hasUnlocked=false;
+   this.createContext=options.createContext||(()=>{
+    const C=root.AudioContext||root.webkitAudioContext;if(!C)return null;
+    // A 96/192 kHz hardware default can make a 95-second mono track exceed
+    // the bounded PCM cache after decode resampling. Use a supported bounded
+    // context rate; the browser still routes/resamples to the chosen device.
+    try{return new C({sampleRate:48000,latencyHint:'interactive'});}catch{return new C();}
+   });
+   this.context=null;this.master=null;this.outputMeter=null;this.meterSamples=null;this.buses={};this.foreground=true;this.closed=false;this.hasUnlocked=false;
    this.cache=new Map();this.pending=new Map();this.cacheBytes=0;this.maxBytes=24*1024*1024;this.maxEntries=32;this.maxPackedBytes=4*1024*1024;
    this.voices=new Set();this.maxVoices=12;this.loops=new Map();this.outgoing=new Map();this.tokens={music:0,ambience:0};this.generation=0;this.lastError=null;this.played=0;this.loopStarts=0;this.lastPlayed=null;this.recentPlayed=[];
   }
@@ -40,7 +46,12 @@
    try{
     if(!this.context){
      const ctx=this.createContext();if(!ctx)return this._fail('AudioContext unavailable');
-     this.context=ctx;this.master=ctx.createGain();this.master.connect(ctx.destination);
+     this.context=ctx;this.master=ctx.createGain();
+     if(typeof ctx.createAnalyser==='function'){
+      this.outputMeter=ctx.createAnalyser();this.outputMeter.fftSize=2048;
+      this.meterSamples=new Float32Array(this.outputMeter.fftSize);
+      this.master.connect(this.outputMeter);this.outputMeter.connect(ctx.destination);
+     }else this.master.connect(ctx.destination);
      for(const group of groups){const gain=ctx.createGain();gain.connect(this.master);this.buses[group]=gain;}
      this._apply();
     }
@@ -114,7 +125,7 @@
     if(this.closed||ctx!==this.context||!Number.isSafeInteger(size)||size<1||size>this.maxBytes)throw Error('Decoded audio budget exceeded');
     if(!loopGroups.has(entry.bus)&&size>2*1024*1024)throw Error('SFX PCM budget exceeded');
     this.cache.set(id,{buffer,bytes:size});this.cacheBytes+=size;this._trim();return buffer;
-   }).catch(error=>{this._fail(error);return null;}).finally(()=>this.pending.delete(id));
+   }).catch(error=>{if(ctx===this.context)this._fail(error);return null;}).finally(()=>{if(this.pending.get(id)===task)this.pending.delete(id);});
    this.pending.set(id,task);return task;
   }
   _release(voice){
@@ -171,11 +182,25 @@
    for(const v of [...this.voices,...this.loops.values(),...this.outgoing.values()])this._stop(v);
    this.voices.clear();this.loops.clear();this.outgoing.clear();
   }
+  outputSignal(){
+   const ctx=this.context,m=this.outputMeter,s=this.meterSamples;
+   if(!m||!s||!ctx||ctx.state!=='running'||!this.foreground||!this.settings.enabled)return {available:!!m,peak:0,rms:0,sampleRate:ctx?.sampleRate||0};
+   try{m.getFloatTimeDomainData(s);let peak=0,sum=0;for(const v of s){peak=Math.max(peak,Math.abs(v));sum+=v*v;}return {available:true,peak,rms:Math.sqrt(sum/s.length),sampleRate:ctx.sampleRate||0};}
+   catch{return {available:false,peak:0,rms:0,sampleRate:ctx.sampleRate||0};}
+  }
+  // Explicit user recovery: reopen the graph, preserve preferences and save.
+  // Create/resume the replacement within the same trusted event.
+  restartOutput(){
+   if(this.closed||!this.foreground||!this.settings.enabled)return Promise.resolve(false);
+   const old=this.context;this.stopAll();this.context=null;this.master=null;this.outputMeter=null;this.meterSamples=null;this.buses={};this.cache.clear();this.cacheBytes=0;this.pending.clear();this.hasUnlocked=false;this.lastError=null;
+   try{if(old&&old.state!=='closed')Promise.resolve(old.close()).catch(()=>{});}catch{}
+   return this.unlock();
+  }
   async close(){
    this.closed=true;this.stopAll();this.cache.clear();this.cacheBytes=0;
-   const ctx=this.context;this.context=null;try{if(ctx&&ctx.state!=='closed')await ctx.close();}catch(error){this._fail(error);}
+   const ctx=this.context;this.context=null;this.outputMeter=null;this.meterSamples=null;try{if(ctx&&ctx.state!=='closed')await ctx.close();}catch(error){this._fail(error);}
   }
-  stats(){return {voices:this.voices.size,loops:this.loops.size,fading:this.outgoing.size,decoded:this.cache.size,decodedBytes:this.cacheBytes,pending:this.pending.size,played:this.played,loopStarts:this.loopStarts,lastPlayed:this.lastPlayed?{...this.lastPlayed}:null,recentPlayed:this.recentPlayed.map(x=>({...x})),error:this.lastError};}
+  stats(){return {voices:this.voices.size,loops:this.loops.size,fading:this.outgoing.size,decoded:this.cache.size,decodedBytes:this.cacheBytes,pending:this.pending.size,played:this.played,loopStarts:this.loopStarts,lastPlayed:this.lastPlayed?{...this.lastPlayed}:null,recentPlayed:this.recentPlayed.map(x=>({...x})),error:this.lastError,output:this.outputSignal()};}
  }
  const api={Mixer,preferences,restorePreferences,preferenceRevision,groups,defaults,packedBytes};root.BBTKAudio=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

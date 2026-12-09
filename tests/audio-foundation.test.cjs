@@ -86,3 +86,13 @@ test('a pending browser resume never blocks a fresh trusted activation',async()=
  // If the old request finally resolves after backgrounding, no hidden audio.
  await m.setForeground(false);ctx.state='running';release();await new Promise(r=>setImmediate(r));assert.equal(ctx.state,'suspended');await m.close();
 });
+
+test('explicit output recovery clears obsolete audio and keeps user settings',async()=>{
+ const f=fixture(),m=f.m;let closed=0;const old=f.ctx,source=f.ctx.createBufferSource;
+ old.close=async()=>{closed++;old.state='closed';};
+ const next={...old,state:'suspended',async resume(){this.state='running';},async close(){this.state='closed';},createBufferSource:source};
+ m.createContext=()=>next;
+ // First context uses original instance; then restart uses fresh context.
+ m.createContext=()=>old;await m.unlock();m.setPreferences({master:.6,music:.4});await m.setLoop('music','music');
+ m.createContext=()=>next;assert.equal(await m.restartOutput(),true);assert.equal(closed,1);assert.equal(m.context,next);assert.equal(m.stats().loops,0);assert.equal(m.stats().decoded,0);assert.equal(m.settings.master,.6);assert.equal(m.settings.music,.4);assert(await m.setLoop('music','music'));await m.close();
+});
