@@ -3,9 +3,9 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
 (async()=>{const b=await chromium.launch({headless:true,args:['--autoplay-policy=user-gesture-required']});try{
  const p=await b.newPage({viewport:{width:844,height:390},hasTouch:true,isMobile:true}),errors=[],remote=[];p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{if(/^https?:/i.test(r.url()))remote.push(r.url());});
  await p.goto(pathToFileURL(path.resolve('dist/index.html')).href);await p.waitForFunction(()=>document.body.dataset.ready==='true');
- const audit=JSON.parse(fs.readFileSync('test-results/environment-music-audit.json'));a.equal(audit.tracks.length,6);a(fs.readFileSync('dist/index.html','utf8').includes('src="'+audit.file+'"'));a(fs.readFileSync('dist/sw.js','utf8').includes('./'+audit.file));
- a.equal(await p.evaluate(()=>BBTKAudioPilot.stats().musicCount),6);a.equal(await p.evaluate(()=>BBTKAudioPilot.stats().context),'not-started');
- const decoded=await p.evaluate(async()=>{const c=new AudioContext(),rows=[];try{for(const [id,x]of Object.entries(NATIVE_MUSIC_PACK.assets)){const buf=await c.decodeAudioData(BBTKAudio.packedBytes(x.base64,4*1024*1024));const bytes=buf.length*buf.numberOfChannels*4;if(buf.numberOfChannels!==1||buf.duration<=5||buf.duration>95.2||bytes>24*1024*1024)throw Error('Music PCM budget '+id);rows.push({id,duration:buf.duration,bytes});}}finally{await c.close();}return rows;});a.equal(decoded.length,6);
+ const audit=JSON.parse(fs.readFileSync('test-results/environment-music-audit.json'));a.equal(audit.tracks.length,17);a(fs.readFileSync('dist/index.html','utf8').includes('src="'+audit.file+'"'));a(fs.readFileSync('dist/sw.js','utf8').includes('./'+audit.file));
+ a.equal(await p.evaluate(()=>BBTKAudioPilot.stats().musicCount),17);a.equal(await p.evaluate(()=>BBTKAudioPilot.stats().context),'not-started');
+ const decoded=await p.evaluate(async()=>{const c=new AudioContext(),rows=[];try{for(const [id,x]of Object.entries(NATIVE_MUSIC_PACK.assets)){const buf=await c.decodeAudioData(BBTKAudio.packedBytes(x.base64,4*1024*1024));const bytes=buf.length*buf.numberOfChannels*4;if(buf.numberOfChannels!==1||buf.duration<=5||buf.duration>95.2||bytes>24*1024*1024)throw Error('Music PCM budget '+id);rows.push({id,duration:buf.duration,bytes});}}finally{await c.close();}return rows;});a.equal(decoded.length,17);
  await p.evaluate(()=>{openMenu('settings');$('settingsAudio').open=true;});await p.locator('#audioUnlock').click();await p.waitForFunction(()=>BBTKAudioPilot.stats().context==='running');
  for(const t of audit.tracks){await p.locator('#audioMusicPreview').selectOption(t.id);await p.locator('#audioPlayMusic').click();await p.waitForFunction(id=>BBTKAudioPilot.stats().music===id,t.id);const s=await p.evaluate(()=>BBTKAudioPilot.stats());a(s.loops<=2&&s.fading<=2&&s.decodedBytes<=24*1024*1024);}
  await p.locator('#audioStopMusic').click();await p.waitForFunction(()=>BBTKAudioPilot.stats().musicPreview===null);
@@ -14,5 +14,5 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
  await p.locator('#audioToggle').click();await p.waitForFunction(()=>BBTKAudioPilot.stats().loops===0);
  a.deepEqual(errors,[]);a.deepEqual(remote,[]);a.equal(await p.evaluate(()=>world.save().version),1);
  fs.writeFileSync('test-results/environment-music-browser.json',JSON.stringify({decoded,allPreview:true,offlineFile:true,physicalListening:false},null,2));
- console.log('PASS six actual offline tracks, WebAudio decode/preview, independent music mute, bounded crossfade and no network '+JSON.stringify(decoded));
+ console.log('PASS seventeen actual offline tracks, WebAudio decode/preview, independent music mute, bounded crossfade and no network '+JSON.stringify(decoded));
  }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1});

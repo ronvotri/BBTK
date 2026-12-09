@@ -16,6 +16,10 @@ runs:
           /anvil/assets/audio/music/field_of_dreams.mp3
           /anvil/assets/audio/music/mysterious_ambient.mp3
           /anvil/assets/audio/music/observing_the_star.ogg
+          /anvil/assets/audio/music/battle_theme_a.mp3
+          /anvil/assets/audio/music/chiptune_level1.mp3
+          /anvil/assets/audio/music/dungeon_ambience.ogg
+          /anvil/assets/audio/music/map_theme.ogg
         sparse-checkout-cone-mode: false
         persist-credentials: false
     - shell: bash

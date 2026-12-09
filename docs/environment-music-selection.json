@@ -72,6 +72,120 @@
       "bytes": 786458,
       "gitBlob": "93db1d65526131143c13421f6445e08a344d502f",
       "sourceLoop": true
+    },
+    {
+      "id": "arena",
+      "title": "Battle Theme A",
+      "author": "cynicmusic",
+      "license": "CC0-1.0",
+      "page": "https://opengameart.org/content/battle-theme-a",
+      "file": "anvil/assets/audio/music/battle_theme_a.mp3",
+      "bytes": 3289143,
+      "gitBlob": "d22aa6152dcd1122194306aecb6ba7e5d51988c0",
+      "sourceLoop": false
+    },
+    {
+      "id": "battle",
+      "title": "5 Chiptunes (Action) — Level 1",
+      "author": "Juhani Junkala (SubspaceAudio)",
+      "license": "CC0-1.0",
+      "page": "https://opengameart.org/content/5-chiptunes-action",
+      "file": "anvil/assets/audio/music/chiptune_level1.mp3",
+      "bytes": 1608620,
+      "gitBlob": "48720097bdf0e27fe1c7cb9a0d8133c7c8598031",
+      "sourceLoop": true
+    },
+    {
+      "id": "underground",
+      "title": "Dungeon Ambience",
+      "author": "yd",
+      "license": "CC0-1.0",
+      "page": "https://opengameart.org/content/dungeon-ambience",
+      "file": "anvil/assets/audio/music/dungeon_ambience.ogg",
+      "bytes": 1202848,
+      "gitBlob": "ca1ce7a2828342d7f40e13b07c1cc43826a66b7a",
+      "sourceLoop": true
+    },
+    {
+      "id": "safari",
+      "title": "Map Theme (NES Shooter Music)",
+      "author": "SketchyLogic",
+      "license": "CC0-1.0",
+      "page": "https://opengameart.org/content/nes-shooter-music-5-tracks-3-jingles",
+      "file": "anvil/assets/audio/music/map_theme.ogg",
+      "bytes": 410694,
+      "gitBlob": "e9d543bb8748f1471e8cf2a2419ed0eab8fb87ea",
+      "sourceLoop": true
+    },
+    {
+      "id": "city",
+      "title": "Sideways City",
+      "author": "Zane Little Music",
+      "license": "CC0-1.0",
+      "page": "https://opengameart.org/content/sideways-city",
+      "file": "primary/sideways_city_loop.wav",
+      "download": "https://opengameart.org/sites/default/files/sideways_city_loop.wav",
+      "sourceLoop": true
+    },
+    {
+      "id": "shop",
+      "title": "Welcome to the Item Shop",
+      "author": "congusbongus",
+      "license": "CC0-1.0",
+      "page": "https://opengameart.org/content/welcome-to-the-item-shop",
+      "file": "primary/welcome_to_the_item_shop.ogg",
+      "download": "https://opengameart.org/sites/default/files/welcome_to_the_item_shop_1.ogg",
+      "sourceLoop": false
+    },
+    {
+      "id": "beach",
+      "title": "Beach Stage",
+      "author": "MintoDog",
+      "license": "CC0-1.0",
+      "page": "https://opengameart.org/content/beach-stage",
+      "file": "primary/beach_stage.ogg",
+      "download": "https://opengameart.org/sites/default/files/beach_stage_bpm128_0.ogg",
+      "sourceLoop": true
+    },
+    {
+      "id": "desert",
+      "title": "Desert Theme",
+      "author": "Tarush Singhal",
+      "license": "CC0-1.0",
+      "page": "https://opengameart.org/content/desert-theme-0",
+      "file": "primary/desertvibes.mp3",
+      "download": "https://opengameart.org/sites/default/files/desertvibes.mp3",
+      "sourceLoop": false
+    },
+    {
+      "id": "pc",
+      "title": "Happy Lullaby (song17)",
+      "author": "cynicmusic",
+      "license": "CC0-1.0",
+      "page": "https://opengameart.org/node/20594",
+      "file": "primary/song17.mp3",
+      "download": "https://opengameart.org/sites/default/files/song17.mp3",
+      "sourceLoop": true
+    },
+    {
+      "id": "pyramid",
+      "title": "Forgoten tomb ambience",
+      "author": "kindland",
+      "license": "CC0-1.0",
+      "page": "https://opengameart.org/content/forgoten-tomb-ambience",
+      "file": "primary/Forgotten_tombs.mp3",
+      "download": "https://opengameart.org/sites/default/files/Forgoten_tombs_1.mp3",
+      "sourceLoop": false
+    },
+    {
+      "id": "sky",
+      "title": "Up in the Sky",
+      "author": "Memoraphile @ You're Perfect Studio",
+      "license": "CC0-1.0",
+      "page": "https://opengameart.org/node/87006",
+      "file": "primary/up_in_the_sky.ogg",
+      "download": "https://opengameart.org/sites/default/files/Memoraphile%20-%20Up%20in%20the%20Sky_0.ogg",
+      "sourceLoop": true
     }
   ]
 }

@@ -124,7 +124,7 @@ const musicPack=packEnvironmentMusic.load({required:process.env.BBTK_REQUIRE_MUS
 if(musicPack){
  if(!audioPilot)throw Error('Music requires audio foundation');
  const body='const NATIVE_MUSIC_PACK='+JSON.stringify(musicPack.runtime)+';',name='native-music.'+hash(body).slice(0,12)+'.js';
- if(Buffer.byteLength(body)>=10*1024*1024)throw Error('Music offline pack budget');
+ if(Buffer.byteLength(body)>=15*1024*1024)throw Error('Music offline pack budget');
  nativeNames.push(name);fs.writeFileSync(path.join(output,name),body);
  fs.mkdirSync(path.join(root,'test-results'),{recursive:true});fs.writeFileSync(path.join(root,'test-results/environment-music-audit.json'),JSON.stringify({tracks:musicPack.records,bytes:musicPack.bytes,file:name},null,2));
  console.log('MUSIC_OFFLINE_PACK '+JSON.stringify({tracks:musicPack.records.length,bytes:musicPack.bytes,file:name}));
