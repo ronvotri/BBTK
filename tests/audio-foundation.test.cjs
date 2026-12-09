@@ -29,8 +29,8 @@ test('latest ambience wins, loop transitions bounded and independent music',asyn
  const a=f.m.setLoop('ambience','forest'),b=f.m.setLoop('ambience','night');assert.equal(await a,false);assert.equal(await b,true);
  assert.equal(f.m.loops.get('ambience').id,'night');assert.equal(f.m.loops.get('music').id,'music');assert.equal(f.m.stats().loops,2);assert.equal(f.m.stats().fading,1);
  const prev=f.m.outgoing.get('ambience');assert(await f.m.setLoop('ambience','forest'));assert(prev.released);assert.equal(f.m.stats().fading,1);
- assert.equal(await f.m.setLoop('music','hit'),false);await f.m.setForeground(false);assert.equal(f.ctx.state,'suspended');assert.equal(f.m.stats().loops,0);assert.equal(f.m.stats().fading,0);assert.equal(await f.m.play('hit'),false);
- await f.m.setForeground(true);assert.equal(await f.m.unlock(),true);assert(await f.m.play('click'));
+ assert.equal(await f.m.setLoop('music','hit'),false);await f.m.setForeground(false);assert.equal(f.ctx.state,'suspended');assert.equal(f.m.stats().loops,2);assert.equal(f.m.stats().fading,0);assert.equal(await f.m.play('hit'),false);
+ const starts=f.m.stats().loopStarts,voice=f.m.loops.get('music');assert.equal(await f.m.setForeground(true),true);assert.equal(f.ctx.state,'running');assert.equal(f.m.stats().loopStarts,starts);assert.equal(f.m.loops.get('music'),voice);assert(await f.m.play('click'));
 });
 test('world/scene invalidation drops pending decode and releases resources',async()=>{
  const f=fixture();await f.m.unlock();let resolve;
@@ -73,3 +73,6 @@ test('music has independent calm asset gain and 2.5-second crossfade; ambience a
  assert(await m.setLoop('music',null));assert(params.some(([v,t])=>v===0&&t===before+2.5));
  assert.equal(m.buses.music.gain.value,.5);assert.equal(m.buses.ambience.gain.value,.9);assert.equal(m.buses.combat.gain.value,.8);await m.close();
 });
+
+test('foreground wake cannot autoplay before the first gesture or override mute',async()=>{const {m,ctx}=fixture();await m.setForeground(false);assert.equal(await m.setForeground(true),false);assert.equal(m.context,null);await m.unlock();await m.setLoop('music','music');await m.setForeground(false);m.setPreferences({enabled:false});assert.equal(await m.setForeground(true),false);assert.equal(ctx.state,'suspended');assert.equal(m.stats().loops,0);await m.close();});
+test('preload and priority result playback do not queue stale feedback',async()=>{const {m,ctx}=fixture();await m.unlock();await m.preload(['click']);for(let i=0;i<12;i++)assert(await m.play('hit'));assert(await m.play('click',{priority:true,maxDelayMs:150}));assert.equal(m.stats().voices,12);assert.equal(m.stats().lastPlayed.id,'click');m.stopAll();let resolve;ctx.decodeAudioData=()=>new Promise(r=>resolve=r);const pending=m.play('step',{priority:true,maxDelayMs:0});await Promise.resolve();await new Promise(r=>setTimeout(r,5));resolve({length:100,numberOfChannels:1});assert.equal(await pending,false);});

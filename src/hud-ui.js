@@ -42,11 +42,29 @@ const cleanHUD=renderCompactHUD;renderCompactHUD=function(){
 };
 function drawCaptureEffects(){
  for(const e of world.captureEffects||[]){
-  if(e.z!==world.player.z)continue;const age=world.clock-e.born,[x,y]=screen(e.x,e.y,e.z),[sx,sy]=screen(e.from.x,e.from.y,e.from.z);
-  if(age<300){const t=age/300,ball=spriteImages['ball:'+(e.ballId||2147)]||(D.content?nativeImage('images',e.ballId):null);if(ball){ctx.drawImage(ball,sx+16+(x-sx)*t-6,sy+16+(y-sy)*t-Math.sin(t*Math.PI)*24-6,12,12);continue;}ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(sx+16+(x-sx)*t,sy+16+(y-sy)*t-Math.sin(t*Math.PI)*24,4,0,Math.PI*2);ctx.fill();ctx.fillStyle='#e65753';ctx.beginPath();ctx.arc(sx+16+(x-sx)*t,sy+16+(y-sy)*t-Math.sin(t*Math.PI)*24,4,Math.PI,Math.PI*2);ctx.fill();continue;}
-  if(D.content&&[2644,12645,12646].includes(e.ballId)&&age<4000){const rule=D.content.ballRules[e.ballId],id=e.success?rule.oncatch:rule.onfail,meta=D.content.effects[id],im=nativeImage('effects',id);if(meta&&im?.complete&&im.naturalWidth){const frame=Math.min(meta.frames-1,Math.floor((age-300)/3700*meta.frames));ctx.drawImage(im,frame*meta.w,0,meta.w,meta.h,x+32-meta.w,y+32-meta.h,meta.w,meta.h);lightingAt('magic',id,x,y,e.z);}continue;}
-  const prefix=({2642:'great',2645:'super',2146:'ultra'})[e.ballId]||'',name=age>=4000?(e.success?'successTrainer':'failureTrainer'):prefix?(prefix+(e.success?'Success':'Failure')):(e.success?'success':'failure'),meta=D.catchEffects[name],im=spriteImages['capture:'+name];if(!meta||!im)continue;
-  const t=age>=4000?(age-4000)/600:(age-300)/3700,frame=Math.min(meta.frames-1,Math.floor(t*meta.frames));
-  const [px,py]=age>=4000?[sx,sy]:[x,y];ctx.drawImage(im,frame*meta.w,0,meta.w,meta.h,px+32-meta.w,py+32-meta.h,meta.w,meta.h);if(age>=300&&age<4600)lightingAt('magic',meta.serverId,px,py,e.z);
+  if(e.z!==world.player.z)continue;const age=world.clock-e.born;if(age>=BBTKCaptureFeedback.result)continue;const [x,y]=screen(e.x,e.y,e.z),[sx,sy]=screen(e.from.x,e.from.y,e.from.z);
+  if(age<BBTKCaptureFeedback.flight){const t=age/BBTKCaptureFeedback.flight,ball=spriteImages['ball:'+(e.ballId||2147)]||(D.content?nativeImage('images',e.ballId):null);if(ball){ctx.drawImage(ball,sx+16+(x-sx)*t-6,sy+16+(y-sy)*t-Math.sin(t*Math.PI)*24-6,12,12);continue;}ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(sx+16+(x-sx)*t,sy+16+(y-sy)*t-Math.sin(t*Math.PI)*24,4,0,Math.PI*2);ctx.fill();ctx.fillStyle='#e65753';ctx.beginPath();ctx.arc(sx+16+(x-sx)*t,sy+16+(y-sy)*t-Math.sin(t*Math.PI)*24,4,Math.PI,Math.PI*2);ctx.fill();continue;}
+  if(D.content&&[2644,12645,12646].includes(e.ballId)&&age<BBTKCaptureFeedback.result){const rule=D.content.ballRules[e.ballId],id=e.success?rule.oncatch:rule.onfail,meta=D.content.effects[id],im=nativeImage('effects',id);if(meta&&im?.complete&&im.naturalWidth){const frame=Math.min(meta.frames-1,Math.floor((age-300)/3700*meta.frames));ctx.drawImage(im,frame*meta.w,0,meta.w,meta.h,x+32-meta.w,y+32-meta.h,meta.w,meta.h);lightingAt('magic',id,x,y,e.z);}continue;}
+  const prefix=({2642:'great',2645:'super',2146:'ultra'})[e.ballId]||'',name=prefix?(prefix+(e.success?'Success':'Failure')):(e.success?'success':'failure'),meta=D.catchEffects[name],im=spriteImages['capture:'+name];if(!meta||!im)continue;
+  const t=(age-BBTKCaptureFeedback.flight)/(BBTKCaptureFeedback.result-BBTKCaptureFeedback.flight),frame=Math.min(meta.frames-1,Math.floor(t*meta.frames));
+  ctx.drawImage(im,frame*meta.w,0,meta.w,meta.h,x+32-meta.w,y+32-meta.h,meta.w,meta.h);lightingAt('magic',meta.serverId,x,y,e.z);
  }
+}
+
+// Result marker follows the summoned Pokémon's interpolated position and
+// actual sprite height. It is drawn above weather/lighting, not at the thrower's old tile.
+function drawCaptureReactions(){
+ if(document.hidden)return;
+ const effects=(world.captureEffects||[]).filter(e=>BBTKCaptureFeedback.visible(world,e));if(!effects.length)return;
+ const actor=BBTKCaptureFeedback.actor(world),pet=actor===world.pet,id=pet?'pet':'player',species=pet?world.form():null,smooth=pet?motion.sample('pet',actor,world.clock):viewPlayer;
+ const [x,y]=screen(smooth.x,smooth.y,actor.z),head=creatureNameY(actor,species,id,y)-15;
+ ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 14px "Segoe UI",sans-serif';
+ for(let i=0;i<effects.length;i++){
+  const e=effects[i],cx=x+16+(i-(effects.length-1)/2)*25,cy=head;
+  if(cx+12<0||cx-12>width/zoom||cy+10<0||cy-10>height/zoom)continue;
+  ctx.fillStyle='#162332';ctx.strokeStyle=e.success?'#ffe38a':'#afbdd2';ctx.lineWidth=1.5;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(cx-11,cy-9,22,18,5);else ctx.rect(cx-11,cy-9,22,18);ctx.fill();ctx.stroke();
+  ctx.fillStyle=e.success?'#ffe38a':'#e2e8f0';ctx.fillText(e.success?'!':'...',cx,cy+.5);
+  BBTKCaptureFeedback.reveal(world,e,()=>{try{globalThis.BBTKAudioPilot?.captureResult(world,e,actor);}catch{}});
+ }
+ ctx.restore();
 }

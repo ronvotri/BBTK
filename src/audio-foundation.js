@@ -29,7 +29,7 @@
   constructor(assets={},options={}){
    this.assets=Object.freeze({...assets});this.settings=preferences(options.settings);
    this.createContext=options.createContext||(()=>{const C=root.AudioContext||root.webkitAudioContext;return C?new C():null;});
-   this.context=null;this.master=null;this.buses={};this.foreground=true;this.closed=false;
+   this.context=null;this.master=null;this.buses={};this.foreground=true;this.closed=false;this.hasUnlocked=false;
    this.cache=new Map();this.pending=new Map();this.cacheBytes=0;this.maxBytes=24*1024*1024;this.maxEntries=32;this.maxPackedBytes=4*1024*1024;
    this.voices=new Set();this.maxVoices=12;this.loops=new Map();this.outgoing=new Map();this.tokens={music:0,ambience:0};this.generation=0;this.lastError=null;this.played=0;this.loopStarts=0;this.lastPlayed=null;this.recentPlayed=[];
   }
@@ -46,8 +46,9 @@
     }
     const ctx=this.context,gen=this.generation;
     if(ctx.state!=='running')await ctx.resume();
-    if(this.closed||ctx!==this.context||gen!==this.generation||!this.foreground||!this.settings.enabled){if(ctx.state==='running')await ctx.suspend();return false;}
-    return this._running();
+    if(this.closed||ctx!==this.context||!this.foreground||!this.settings.enabled){if(ctx.state==='running')await ctx.suspend();return false;}
+    if(this._running())this.hasUnlocked=true;
+    return gen===this.generation&&this._running();
    }catch(error){return this._fail(error);}
   }
   _apply(){
@@ -61,8 +62,26 @@
    return {...this.settings};
   }
   async setForeground(value){
-   this.foreground=!!value;if(this.foreground)return;
-   this.stopAll();try{if(this.context?.state==='running')await this.context.suspend();}catch(error){this._fail(error);}
+   const next=!!value,changed=this.foreground!==next;this.foreground=next;
+   if(next){
+    // Resume only a context that was previously unlocked by the player.
+    // Its loop sources and playback position survive screen-off suspension.
+    return this.hasUnlocked&&this.context&&this.settings.enabled?this.unlock():false;
+   }
+   if(changed){
+    this.generation++;this.tokens.music++;this.tokens.ambience++;
+    for(const v of [...this.voices,...this.outgoing.values()])this._stop(v);
+    this.voices.clear();this.outgoing.clear();
+   }
+   try{
+    const ctx=this.context;if(ctx?.state==='running')await ctx.suspend();
+    // A wake event may have arrived during the asynchronous suspend.
+    if(this.foreground&&this.hasUnlocked&&this.settings.enabled)return this.unlock();
+   }catch(error){return this._fail(error);}
+   return false;
+  }
+  async preload(ids){
+   for(const id of new Set(ids||[])){if(!this._running())break;await this._buffer(id);}
   }
   _entry(id){
    if(typeof id!=='string'||!Object.hasOwn(this.assets,id))return null;
@@ -112,11 +131,15 @@
    catch(error){this._release(voice);this._fail(error);return null;}
   }
   async play(id,options={}){
-   const entry=this._entry(id);if(!entry||loopGroups.has(entry.bus)||!this._running()||this.voices.size>=this.maxVoices)return false;
-   const gen=this.generation,buffer=await this._buffer(id);
-   if(!buffer||gen!==this.generation||!this._running()||this.voices.size>=this.maxVoices)return false;
+   const entry=this._entry(id);if(!entry||loopGroups.has(entry.bus)||!this._running()||(!options.priority&&this.voices.size>=this.maxVoices))return false;
+   const started=performance.now(),gen=this.generation,buffer=await this._buffer(id);
+   if(!buffer||gen!==this.generation||!this._running()||(Number.isFinite(options.maxDelayMs)&&performance.now()-started>options.maxDelayMs))return false;
+   if(this.voices.size>=this.maxVoices){
+    if(!options.priority)return false;
+    this._stop([...this.voices].find(v=>!v.priority)||this.voices.values().next().value);
+   }
    const gain=limit(options.gain,1)*limit(entry.gain,1),voice=this._voice(id,entry,buffer,{gain,rate:options.rate});if(!voice)return false;
-   this.voices.add(voice);this.played++;this.lastPlayed={id,gain,rate:voice.source.playbackRate.value};this.recentPlayed.push({...this.lastPlayed});if(this.recentPlayed.length>16)this.recentPlayed.shift();return true;
+   voice.priority=options.priority===true;this.voices.add(voice);this.played++;this.lastPlayed={id,gain,rate:voice.source.playbackRate.value};this.recentPlayed.push({...this.lastPlayed});if(this.recentPlayed.length>16)this.recentPlayed.shift();return true;
   }
   async setLoop(bus,id){
    if(!loopGroups.has(bus))return false;

@@ -120,3 +120,9 @@ body.touch-landscape-v2 #travelControls button{width:86px;height:70px;min-height
 body.square-ui .top{padding-top:max(8px,var(--safe-touch-top));padding-right:max(8px,var(--safe-touch-right));padding-left:max(8px,var(--safe-touch-left))}
 body.square-ui.touch-layout #movePad{left:max(12px,var(--safe-touch-left));bottom:max(16px,var(--safe-touch-bottom))}
 body.square-ui.touch-layout #dock{right:max(12px,var(--safe-touch-right));bottom:max(12px,var(--safe-touch-bottom))}
+
+/* All touch layouts: preserve the invisible lower-left hit area, but never
+ * cover the map with an idle movement stick (including square handhelds). */
+body.touch-layout #movePad{opacity:0}
+body.touch-layout #movePad.stick-active{opacity:1}
+body.touch-layout #movePad.stick-floating{pointer-events:none}

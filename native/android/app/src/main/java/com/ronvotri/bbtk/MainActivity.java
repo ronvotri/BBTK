@@ -17,7 +17,7 @@ public class MainActivity extends Activity implements InputManager.InputDeviceLi
  private NativeUpdater updater;private volatile boolean immersive=true;private WebView web;private android.widget.FrameLayout shell;private volatile String safeArea="{\"top\":0,\"right\":0,\"bottom\":0,\"left\":0}"; private final Handler ui=new Handler(Looper.getMainLooper());
  private final Set<Integer> keys=new HashSet<>();
  private final Map<String,String> allowed=new HashMap<>();private InputDevice device;private long sequence=0;
- private volatile String rendererIdentity="{}";private boolean focused=false,loaded=false;private android.webkit.ValueCallback<Uri[]> chooser;
+ private volatile String rendererIdentity="{}";private boolean focused=false,loaded=false,resumed=false;private android.webkit.ValueCallback<Uri[]> chooser;
  private String pendingExport;private final Runnable heartbeat=new Runnable(){public void run(){emit();ui.postDelayed(this,200);}};
  @Override public void onCreate(Bundle state){super.onCreate(state);
   if(Build.VERSION.SDK_INT>=30)getWindow().setDecorFitsSystemWindows(false);
@@ -99,9 +99,10 @@ public class MainActivity extends Activity implements InputManager.InputDeviceLi
   else{int layout=View.SYSTEM_UI_FLAG_LAYOUT_STABLE|View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN|View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION;decor.setSystemUiVisibility(layout|(immersive?View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY|View.SYSTEM_UI_FLAG_FULLSCREEN|View.SYSTEM_UI_FLAG_HIDE_NAVIGATION:0));}
   decor.requestApplyInsets();if(shell!=null)shell.requestApplyInsets();
  }
- @Override public void onWindowFocusChanged(boolean hasFocus){super.onWindowFocusChanged(hasFocus);focused=hasFocus;if(hasFocus)applyFullscreen();if(!hasFocus){keys.clear();}emit();}
- @Override protected void onPause(){focused=false;keys.clear();emit();super.onPause();if(web!=null)web.onPause();}
- @Override protected void onResume(){super.onResume();applyFullscreen();if(web!=null)web.onResume();}
+ private void emitAudioLifecycle(boolean foreground){if(loaded&&web!=null)web.evaluateJavascript("window.dispatchEvent(new CustomEvent('bbtk-native-audio-lifecycle',{detail:{foreground:"+foreground+"}}))",null);}
+ @Override public void onWindowFocusChanged(boolean hasFocus){super.onWindowFocusChanged(hasFocus);focused=hasFocus;if(hasFocus){applyFullscreen();if(resumed)emitAudioLifecycle(true);}if(!hasFocus){keys.clear();}emit();}
+ @Override protected void onPause(){resumed=false;emitAudioLifecycle(false);focused=false;keys.clear();emit();super.onPause();if(web!=null)web.onPause();}
+ @Override protected void onResume(){super.onResume();resumed=true;applyFullscreen();if(web!=null){web.onResume();emitAudioLifecycle(true);}}
  @Override public void onInputDeviceRemoved(int id){if(device!=null&&device.getId()==id){keys.clear();device=null;emit();}}
  @Override public void onInputDeviceAdded(int id){} @Override public void onInputDeviceChanged(int id){onInputDeviceRemoved(id);}
  @Override protected void onDestroy(){if(updater!=null)updater.close();ui.removeCallbacks(heartbeat);((InputManager)getSystemService(INPUT_SERVICE)).unregisterInputDeviceListener(this);if(web!=null){web.removeJavascriptInterface("BBTKNativeHost");web.destroy();}super.onDestroy();}

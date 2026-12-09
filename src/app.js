@@ -184,6 +184,7 @@ function draw(){
   lightingFinish();
   drawWeather();
   drawQuestMarkers();
+  drawCaptureReactions();
   for(const popup of world.popups||[]){if(popup.z!==p.z)continue;const [x,y]=screen(popup.x,popup.y),t=(world.clock-popup.born)/(popup.until-popup.born);ctx.globalAlpha=1-t;ctx.font='bold 13px "Segoe UI"';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#06101c';ctx.strokeText(popup.text,x+16,y-15-t*23);ctx.fillStyle=popup.color;ctx.fillText(popup.text,x+16,y-15-t*23);ctx.globalAlpha=1;}
 }
 // Manual input feedback only. Do not buffer or auto-repeat attacks, and

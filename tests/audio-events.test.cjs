@@ -32,7 +32,7 @@ test('real release/recall and capture consumed attempt only',()=>{
  assert(!w.catchTarget(false,false));assert.equal(events.length,2);
  assert(!w.catchTarget(false));assert.equal(w.captures,0);
  w.target.fainted=true;assert(w.catchTarget(true));assert.equal(w.captures,1);
- assert.deepEqual(events.map(x=>x.name),['summon','recall','capture.throw','capture.fail','capture.throw','capture.success']);
+ assert.deepEqual(events.map(x=>x.name),['summon','recall','capture.throw','capture.throw']);
  w.receiveSourceHit(0);w.receiveSourceHit(100);assert.deepEqual(events.slice(-2).map(x=>x.name),['hit','knockout']);
 });
 test('audio observer errors never change original results',()=>{

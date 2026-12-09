@@ -44,15 +44,19 @@
   select.value=String(Math.round(mixer.settings[key]*10)*10);
   select.addEventListener('change',()=>{mixer.setPreferences({[key]:Number(select.value)/100});persist();});row.append(text,select);$a('audioVolumeControls').append(row);
  }
+ const captureSounds=[...(pack.routes['capture.success']||[]),...(pack.routes['capture.fail']||[])];
+ function warmCapture(){mixer.preload(captureSounds).catch(()=>{});}
+ function resumeScenes(){if(mixer.context?.state==='running'){warmCapture();chooseAmbience();chooseMusic();}sync();}
  async function unlock(event){
   if(!event?.isTrusted||document.hidden||!mixer.settings.enabled)return false;
+  if(!mixer.foreground)mixer.setForeground(true).catch(()=>{});
   if(mixer.context?.state==='running')return true;
   if(unlocking)return unlocking;
-  unlocking=mixer.unlock().then(ok=>{sync();return ok;}).finally(()=>{unlocking=null;});
+  unlocking=mixer.unlock().then(ok=>{if(ok)resumeScenes();else sync();return ok;}).finally(()=>{unlocking=null;});
   return unlocking;
  }
  function clearPreview(){preview=null;ambientWanted=null;musicPreview=null;musicGate.reset();}
- function syncAudioWorld(){if(lastWorld===world)return;lastWorld=world;director.reset();musicBattle.reset();clearPreview();}
+ function syncAudioWorld(){if(lastWorld===world)return;lastWorld=world;director.reset(world);musicBattle.reset();clearPreview();}
  function chooseAmbience(){
   if(document.hidden||!mixer.settings.enabled||mixer.context?.state!=='running'||ambientJob)return;
   syncAudioWorld();
@@ -85,6 +89,7 @@
   syncAudioWorld();
   // A real game action ends a manual environment preview.
   if(preview){preview=null;ambientWanted=null;mixer.setLoop('ambience',null).catch(()=>{});}
+  if(name==='capture.throw')warmCapture();
   musicBattle.observe(name,context);lastEvent=name;received++;return director.event(name,context);
  }
  BBTKAudioEvents.install(BBTKCore.World.prototype,{activeWorld:()=>world,emit:receiveAudioEvent,onShinyRoll:(w,a)=>shinyEntrance.forget(w,a)});
@@ -94,13 +99,13 @@
  }
  document.addEventListener('pointerdown',unlock,{capture:true,passive:true});
  document.addEventListener('keydown',unlock,true);
- document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){clearPreview();director.reset();mixer.setForeground(false).catch(()=>{});}
-  else mixer.setForeground(true).catch(()=>{});
-  sync();
- });
- window.addEventListener('pagehide',()=>{clearPreview();director.reset();mixer.setForeground(false).catch(()=>{});});
- window.addEventListener('pageshow',()=>{if(!document.hidden)mixer.setForeground(true).catch(()=>{});sync();});
+ function pauseAudio(){clearPreview();mixer.setForeground(false).catch(()=>{});sync();}
+ function restoreAudio(){if(document.hidden)return;mixer.setForeground(true).then(resumeScenes).catch(()=>sync());}
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseAudio();else restoreAudio();});
+ window.addEventListener('pagehide',pauseAudio);
+ window.addEventListener('pageshow',restoreAudio);
+ window.addEventListener('focus',restoreAudio);
+ window.addEventListener('bbtk-native-audio-lifecycle',e=>{if(e.detail?.foreground===true)restoreAudio();else if(e.detail?.foreground===false)pauseAudio();});
  $a('audioToggle').addEventListener('click',async e=>{
   const enabled=!mixer.settings.enabled;mixer.setPreferences({enabled});clearPreview();persist();
   if(enabled)await unlock(e);
@@ -119,6 +124,6 @@
  });
  $a('audioStopAmbience').addEventListener('click',()=>{clearPreview();mixer.setLoop('ambience',null).catch(()=>{});});
  // Read-only counters for browser/device QA; never expose the save or audio bytes.
- globalThis.BBTKAudioPilot=Object.freeze({stats:()=>({...mixer.stats(),enabled:mixer.settings.enabled,context:mixer.context?.state||'not-started',received,lastEvent,ambient:mixer.loops.get('ambience')?.id||null,preview,music:mixer.loops.get('music')?.id||null,musicCount:Object.keys(musicPack?.assets||{}).length,musicPreview,assetCount:Object.keys(pack.assets).length,designCount:pack.designCount||0,cryCount:Object.keys(pack.cryByDex||{}).length}),preferences:()=>({...mixer.settings}),observeShiny});
+ globalThis.BBTKAudioPilot=Object.freeze({stats:()=>({...mixer.stats(),enabled:mixer.settings.enabled,context:mixer.context?.state||'not-started',received,lastEvent,ambient:mixer.loops.get('ambience')?.id||null,preview,music:mixer.loops.get('music')?.id||null,musicCount:Object.keys(musicPack?.assets||{}).length,musicPreview,assetCount:Object.keys(pack.assets).length,designCount:pack.designCount||0,cryCount:Object.keys(pack.cryByDex||{}).length}),preferences:()=>({...mixer.settings}),observeShiny,captureResult:(w,e,actor)=>{if(w!==world)return false;return receiveAudioEvent(e.success?'capture.success':'capture.fail',{world:w,clock:w.clock,actor:{x:actor.x,y:actor.y,z:actor.z}});}});
  sync();
 })();

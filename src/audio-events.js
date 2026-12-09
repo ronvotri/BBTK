@@ -102,12 +102,10 @@
    // Read the existing target only for the current visible world. No call
    // to storyState(), item mutation, capture RNG, or extra catch attempt.
    const target=active(this)?(this.target||this.nearestFainted?.()):null;
-   const fainted=target?.fainted,captures=this.captures;
+   const fainted=target?.fainted;
    const result=prev.apply(this,args);
-   if(target&&fainted&&!target.fainted){
-    send(this,'capture.throw',target);
-    send(this,result===true&&this.captures>captures?'capture.success':'capture.fail',target);
-   }
+   if(target&&fainted&&!target.fainted)send(this,'capture.throw',target);
+   // Result audio is emitted by the first visible reaction frame, not by RNG resolution.
    return result;
   });
   return true;
@@ -135,10 +133,10 @@
    const rate=1,gain=cry?cryGains[group]:1;
    this.sequence=(this.sequence+1)%1000000;
    this.last.set(key,clock);
-   try{Promise.resolve(this.mixer.play(asset,{rate,gain})).catch(()=>{});}catch{}
+   try{Promise.resolve(this.mixer.play(asset,{rate,gain,...(name==='capture.success'||name==='capture.fail'?{priority:true,maxDelayMs:150}:{})})).catch(()=>{});}catch{}
    return true;
   }
-  reset(){this.world=null;this.last.clear();this.mixer?.stopAll();}
+  reset(world=null){this.world=world;this.last.clear();this.mixer?.stopAll();}
  }
  const api={install,castEvent,cryDex,cryGains,travelMode,movementEvent,ShinyEntrance,Director};root.BBTKAudioEvents=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
