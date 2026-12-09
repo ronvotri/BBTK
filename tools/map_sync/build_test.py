@@ -130,7 +130,7 @@ def _build_test(map_path, baseline, output, backups, original_source, repository
         raise ValueError('New actor collision/species failure; inspect runtime-validation.json')
     stage('Verifying source lineage and the complete exported runtime payload...')
     certificate = output / 'world/assets/map-import-lineage.json'
-    reconcile(output / 'analysis/baseline.sqlite', output / 'analysis/edited.sqlite', output / 'world', repository, certificate, policy)
+    reconcile(output / 'analysis/baseline.sqlite', output / 'analysis/edited.sqlite', output / 'world', repository, certificate, policy, authoring_source=original_source)
     stage('Creating a separate runtime from tracked public build inputs...')
     runtime = output / 'runtime'
     inputs = copy_runtime(repository, runtime)

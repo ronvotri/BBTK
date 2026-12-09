@@ -223,7 +223,8 @@ packed={k:base64.b64encode(gzip.compress(compact(v).encode(),mtime=0)).decode() 
 payload=dict(chunkSize=32,chunks=packed,palette=palette,images=images,atlases=atlases,transitions=transitions,specials=specials,npcs=npcs,spawns=spawns,quests=quests,scripts=scripts,itemNames=item_names,loot=loot,gymTeams=gym_teams,report=report)
 if args.studio_actors:
     from map_sync.source_variants import variant_plan
-    variants,repairs=variant_plan(GAME,[a['sourceName'] for a in spawns])
+    runtime_names=set(json.loads(gzip.decompress(base64.b64decode((ROOT/'assets/content.json.gz.b64').read_bytes())))['monsterDefinitions'])
+    variants,repairs=variant_plan(GAME,[a['sourceName'] for a in spawns],runtime_names=runtime_names)
     if repairs:raise ValueError('Source registrations must be repaired before export')
     payload.update(studioActors=True,sourceVariants=variants,npcAuthority=sorted({n['name'] for n in reference['npcs']}|{n['name'] for n in npcs}))
 encoded=base64.b64encode(gzip.compress(compact(payload).encode(),mtime=0)).decode();parts=[];out=OUTPUT/'assets/world-parts';out.mkdir(parents=True,exist_ok=True)

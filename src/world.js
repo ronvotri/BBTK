@@ -63,6 +63,12 @@
   for(const [k,p]of ordered)if(rooms.every(r=>!r.cells.has(k)||flood(r.seed,k).size===r.cells.size-1))return p;
   return null;
  }
+ function canonicalNpcRoles(npcs,start){
+  const roles={'Professor Oak':['oak','quest'],'Delia Ketchum':['delia','heal'],'Mark':['mark','shop']},selected=new Map();
+  const score=n=>Math.abs(n.x-start[0])+Math.abs(n.y-start[1])+100*Math.abs(n.z-start[2]);
+  for(const n of npcs)if(roles[n.name]&&(!selected.has(n.name)||score(n)<score(selected.get(n.name))))selected.set(n.name,n);
+  return npcs.map(n=>{const role=roles[n.name];return role&&selected.get(n.name)===n?{...n,id:role[0],role:role[1]}:{...n};});
+ }
  async function prepare(data,encoded,position){
   if(!data.world){
    const pack=await unzip(encoded,data.mapImport?.worldSha256),original=data.tiles,loaded=new Map(),loading=new Map(),size=32;
@@ -94,8 +100,7 @@
    }});data.tiles=tileProxy;
    const offset=data.atlases.length;data.atlases.push(...pack.atlases);
    for(const [k,m]of Object.entries(pack.images))data.images[k]={...m,atlas:m.atlas+offset};
-   const roles={'Professor Oak':['oak','quest'],'Delia Ketchum':['delia','heal'],'Mark':['mark','shop']};
-   data.npcs=pack.npcs.map(n=>{const role=roles[n.name];return role&&Math.max(Math.abs(n.x-data.start[0]),Math.abs(n.y-data.start[1]))<30?{...n,id:role[0],role:role[1]}:{...n};});
+   data.npcs=canonicalNpcRoles(pack.npcs,data.start);
    if(pack.studioActors){
     if(!data.mapImport||data.mapImport.policy!=='studio-actors-v2')throw Error('Uncertified map-authored actors');
     installSourceVariants(data,pack.sourceVariants);
@@ -150,5 +155,5 @@
   }
   return result;
  };
- root.BBTKWorld={prepare,unzip,visibleFloors,installSourceVariants};if(typeof module!=='undefined')module.exports=root.BBTKWorld;
+ root.BBTKWorld={prepare,unzip,visibleFloors,installSourceVariants,canonicalNpcRoles};if(typeof module!=='undefined')module.exports=root.BBTKWorld;
 })(typeof globalThis!=='undefined'?globalThis:this);

@@ -8,7 +8,7 @@ from pathlib import Path
 import shutil
 import sys
 
-PATH_KEYS = ('repository','source','map','baseline','builds','backups','runtime','history')
+PATH_KEYS = ('repository','source','map','baseline','builds','backups','runtime','history','editor')
 
 
 def load_config(studio):
@@ -56,6 +56,11 @@ def build_lock(folder):
 def environment(config):
     checks = {name: shutil.which(name) for name in ('node','git')}
     checks['python'] = sys.executable
+    try:
+        import PIL
+        checks['Pillow'] = PIL.__version__
+    except ImportError:
+        checks['Pillow'] = None
     for key in ('map','baseline','repository','source'):
         checks[key] = config[key] if Path(config[key]).exists() else None
     if any(value is None for value in checks.values()):
@@ -67,13 +72,27 @@ def vietnamese_report(build):
     root = Path(build)
     report = json.loads((root / 'analysis/changes.json').read_text(encoding='utf8'))
     lines = ['BÁO CÁO THAY ĐỔI MAP BBTK', 'Thời gian: '+datetime.datetime.now().astimezone().isoformat(), '']
+    kinds = {'monster':'Pokémon','npc':'NPC','spawn':'Nhóm spawn','tile':'Ô địa hình','metadata':'Thông tin map'}
+    actions = {'added':'Thêm','removed':'Xóa','modified':'Thay đổi'}
     for key, count in report['summary'].items():
-        lines.append(key + ': ' + str(count))
+        kind, action = key.split(':')
+        lines.append(actions.get(action,action)+' '+kinds.get(kind,kind)+': '+str(count))
     lines += ['', 'Chi tiết (thêm/xóa không tự coi là cùng một cá thể di chuyển):']
     # Exact diff schema is retained in JSON. Text adds actor names, coordinates,
     # level and respawn rather than making the owner decode opaque payloads.
     for change in report.get('changes', report.get('details', [])):
-        lines.append(json.dumps(change, ensure_ascii=False))
+        kind, action = change['kind'], change['change']
+        if kind in ('monster','npc'):
+            def describe(value):
+                if not value:return 'không có'
+                attrs=value['attributes']
+                return (attrs['name']+' · X'+str(value['x'])+' Y'+str(value['y'])+' Z'+str(value['z'])
+                        +' · hồi sinh '+str(value['respawn'])+' giây · bán kính '+str(value['radius']))
+            lines.append(actions[action]+' '+kinds[kind]+': '+describe(change.get('before'))+' → '+describe(change.get('after')))
+        elif kind == 'tile':
+            lines.append(actions[action]+' địa hình tại '+change['identity'])
+        else:
+            lines.append(actions.get(action,action)+' '+kinds.get(kind,kind)+' tại '+change['identity'])
     for filename in ('runtime-validation.json',):
         path = root / filename
         if path.is_file():
@@ -87,7 +106,8 @@ def vietnamese_report(build):
 
 def prepare_editor(config):
     studio = Path(config['studio'])
-    profile = studio / 'Editor/profile-settings/BBTK/DME-LoadProfile.ini'
+    editor = Path(config.get('editor', studio / 'Editor'))
+    profile = editor / 'profile-settings/BBTK/DME-LoadProfile.ini'
     raw = profile.read_text(encoding='utf8')
     import re
     def decode(value):
@@ -111,7 +131,7 @@ def prepare_editor(config):
     sync['analysis'] = Path(config['builds']).as_posix()
     # Manual Local button is the single build owner. No queued automatic save
     # worker can race a publish or open a half-finished candidate.
-    sync.update(autoBuild=False, autoActivate=False, python=Path(sys.executable).as_posix())
+    sync.update(autoBuild=False, autoActivate=False, python=Path(sys.executable).as_posix(), policy=config.get('policy','lossless-editor-save-v1'))
     alias = sync.get('testEntryAlias')
     target = Path(config['runtime']) / 'game/index.html'
     if alias and Path(alias).resolve() != target.resolve():
@@ -124,4 +144,4 @@ def prepare_editor(config):
         backup.parent.mkdir(exist_ok=True, parents=True)
         shutil.copyfile(profile, backup)
         profile.write_text(raw, encoding='utf8')
-    return studio / 'Editor/DME.exe'
+    return editor / 'DME.exe'

@@ -19,7 +19,7 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
    const saved=JSON.parse(JSON.stringify(world.save())),original=JSON.stringify(saved);
    saved.player={x:12,y:12,z:7,dir:1,facing8:2,hp:77};
    const d={...D,start:[1,1,7],tiles:{'1,1,7':{walk:true,art:['0:106:0:0']},'12,12,7':{walk:true,art:['0:106:0:0']},'11,11,7':{walk:true,art:['0:106:0:0']},'12,11,7':{walk:true,art:['0:106:0:0']}},
-    mapImport:{schema:1},spawns:[],npcs:[{id:'blocked-landing',x:11,y:11,z:7}],sourceRules:{...D.sourceRules,tiles:{}},fieldActions:{...D.fieldActions,stairs:{},targets:{}},world:{...D.world,pack:{...D.world.pack,transitions:{},specials:{}}}};
+    mapImport:{schema:1},spawns:[],npcs:[{id:'blocked-landing',x:11,y:11,z:7}],sourceRules:{...D.sourceRules,tiles:{}},fieldActions:{...D.fieldActions,stairs:{},targets:{}},world:{...D.world,tileAt(x,y,z){return d.tiles[[x,y,z].join(',')];},pack:{...D.world.pack,transitions:{},specials:{}}}};
    const old=JSON.stringify(saved),destinationSave=JSON.parse(old);destinationSave.player.y=11;
    // The production exploration adapter reveals the normal local view on load.
    // Compare with an ordinary load at that same destination, not a different

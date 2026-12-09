@@ -38,7 +38,7 @@ def signature(root):
     return canonical(xml_value(value))
 
 
-def variant_plan(source, names):
+def variant_plan(source, names, runtime_names=None):
     source = Path(source).resolve()
     definitions = SourceDefinitions(source)
     if not definitions.available:
@@ -95,9 +95,16 @@ def variant_plan(source, names):
         if key not in registered and not templates:
             raise ValueError('New level XML changes source stats/art/skills/loot: ' + name)
         if templates:
-            template = sorted(templates, key=lambda x: x[0])[0][0]
+            compatible = [t for t in templates if runtime_names is None or t[0] in runtime_names]
+            if not compatible:
+                if runtime_names is not None and key not in runtime_names:
+                    raise ValueError('Source variant has no compiled runtime prototype: '+name)
+                continue
+            template = sorted(compatible, key=lambda x: x[0])[0][0]
             plans[key] = dict(prototype=template, name=root.get('name'), levels=levels,
                               source=path.relative_to(source).as_posix(), look=dict(look.attrib))
+        if runtime_names is not None and key not in runtime_names and key not in plans:
+            raise ValueError('Source variant needs a reviewed gameplay adapter: '+name)
         if key not in registered:
             repairs.append(dict(name=root.get('name'), file=path.relative_to(folder).as_posix()))
     definitions.verify()

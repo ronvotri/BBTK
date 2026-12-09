@@ -58,6 +58,42 @@ def _load(root):
     return root, config, state
 
 
+def relocate_runtime(root, original_source, protected=()):
+    """Adopt an intact copied Studio runtime; never repair or rewrite game files.
+
+    Only the local ownership marker contains an absolute root. Rebind it after
+    checking every active/previous artifact and the unchanged owner/state.
+    Interrupted activation, links or edited game data stay blocked.
+    """
+    root = Path(root).resolve()
+    config, state = _read(root / '.bbtk-runtime.json'), _read(root / 'runtime-state.json')
+    if config.get('root') == str(root):
+        _load(root)
+        return False
+    guards = [Path(original_source).resolve(), Path(__file__).resolve().parents[2]] + [Path(p).resolve() for p in protected]
+    if (config.get('schema') != 1 or state.get('schema') != 1 or not config.get('owner')
+            or config['owner'] != state.get('owner') or any(_overlaps(root,p) for p in guards)
+            or (root / '.sync.lock').exists() or (root / 'transaction.json').exists()):
+        raise ValueError('Copied runtime identity/transaction requires review; no files changed')
+    for path in root.rglob('*'):
+        if path.is_symlink() or (hasattr(path,'is_junction') and path.is_junction()):
+            raise ValueError('Linked copied runtime refused')
+    if state.get('current'):
+        _verify(root, state['current'], root / 'game')
+    elif (root / 'game').exists():
+        raise ValueError('Unowned copied game files refused')
+    if state.get('previous'):
+        _verify(root,state['previous'],_version(root,state['previous']) / 'site')
+    # Preserve the old marker as read-only migration evidence. No artifact or
+    # save is touched; the owner token/state remain exactly the same.
+    history = root / ('relocation-'+uuid.uuid4().hex+'.json')
+    _write(history, config)
+    _write(root / '.bbtk-runtime.json',dict(config,root=str(root),originalSource=str(Path(original_source).resolve()),
+                                           protected=[str(p) for p in guards]))
+    _load(root)
+    return True
+
+
 @contextmanager
 def _lock(root, name='.sync.lock'):
     path = root / name

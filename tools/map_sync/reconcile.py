@@ -8,6 +8,7 @@ import base64
 import hashlib
 import json
 import sqlite3
+import gzip
 import collections
 from pathlib import Path
 from .inventory import canonical
@@ -236,7 +237,7 @@ def runtime_projection(pack, inventory_path, require_provenance=False):
         db.close()
 
 
-def reconcile(previous, current, staged, repository, output, policy='lossless-editor-save-v1'):
+def reconcile(previous, current, staged, repository, output, policy='lossless-editor-save-v1', authoring_source=None):
     repository, staged, output = [Path(p).resolve() for p in (repository, staged, output)]
     if (staged.is_relative_to(repository) or output != staged / 'assets/map-import-lineage.json'
             or (staged / 'INCOMPLETE.txt').exists()):
@@ -249,6 +250,17 @@ def reconcile(previous, current, staged, repository, output, policy='lossless-ed
         raise ValueError('Runtime source bindings failed; certificate refused')
     candidate = reference_world(staged)
     baseline = reference_original_world(repository)
+    if policy == 'studio-actors-v2':
+        if authoring_source is None:
+            raise ValueError('Authored actor certificate requires exact source definitions')
+        from .source_variants import variant_plan
+        runtime_names=set(json.loads(gzip.decompress(base64.b64decode((repository/'assets/content.json.gz.b64').read_bytes())))['monsterDefinitions'])
+        plans, repairs = variant_plan(authoring_source,[a['sourceName'] for a in candidate['spawns']],runtime_names=runtime_names)
+        if repairs or candidate.get('sourceVariants') != plans:
+            raise ValueError('Exported level variants disagree with exact source definitions')
+        if candidate.get('studioActors') is not True:
+            raise ValueError('Missing authored actor payload declaration')
+
     if policy in MONSTER_PLACEMENT_POLICIES or policy in ('source-monsters-v1', 'studio-actors-v2'):
         from .runtime_validation import validate_runtime
         from .export_support import reference_data
@@ -346,7 +358,7 @@ def reconcile(previous, current, staged, repository, output, policy='lossless-ed
     if policy == 'source-monsters-v1':
         certificate['sourcePrototypeCopies'] = True
     if policy == 'studio-actors-v2':
-        certificate.update(mapAuthoredActors=True, checkedNpcPlacements=len(candidate['npcs']))
+        certificate.update(mapAuthoredActors=True, checkedNpcPlacements=len(candidate['npcs']), checkedSourceVariants=len(candidate['sourceVariants']))
     if ground_proof is not None:
         certificate.update(ground_proof)
     output.parent.mkdir(parents=True, exist_ok=True)

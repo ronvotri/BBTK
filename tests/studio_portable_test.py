@@ -9,8 +9,9 @@ import tempfile
 import unittest
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
 from map_sync.authored_actors import check_authored
-from map_sync.source_variants import variant_plan, signature, source_hashes, verify_source
+from map_sync.source_variants import variant_plan, signature, source_hashes, verify_source, create_missing_variants
 from map_sync.studio_support import build_lock, load_config
+from map_sync.managed_runtime import init_runtime, relocate_runtime, _load
 
 
 class StudioPortable(unittest.TestCase):
@@ -49,6 +50,25 @@ class StudioPortable(unittest.TestCase):
         (folder/'new.xml').write_text('<bad>')
         with self.assertRaisesRegex(ValueError,'changed after'):verify_source(receipt)
 
+    def test_missing_variant_clones_only_source_level_and_keeps_backup(self):
+        root,folder=self.source();before=(folder/'old.xml').read_bytes()
+        create_missing_variants(root,['Chansey 80-90'],self.root/'backups')
+        new=folder/'level/Chansey 80-90.xml'
+        self.assertTrue(new.is_file())
+        plans,repairs=variant_plan(root,['Chansey 80-90'])
+        self.assertEqual(plans['chansey 80-90']['levels'],[80,90])
+        self.assertEqual((folder/'old.xml').read_bytes(),before)
+        self.assertTrue(list((self.root/'backups').glob('*/prototype.xml')))
+        raw=new.read_bytes();create_missing_variants(root,['Chansey 80-90'],self.root/'backups')
+        self.assertEqual(new.read_bytes(),raw)
+
+    def test_existing_malformed_definition_is_never_overwritten(self):
+        root,folder=self.source();(folder/'level').mkdir()
+        path=folder/'level/Chansey 80-90.xml';path.write_bytes(b'<monster')
+        with self.assertRaisesRegex(ValueError,'cannot be overwritten'):
+            create_missing_variants(root,['Chansey 80-90'],self.root/'backups')
+        self.assertEqual(path.read_bytes(),b'<monster')
+
     def test_malformed_used_xml_is_not_repaired(self):
         root,folder=self.source();(folder/'new.xml').write_text('<monster')
         with self.assertRaisesRegex(ValueError,'Missing'):variant_plan(root,['chansey 65-75'])
@@ -60,6 +80,26 @@ class StudioPortable(unittest.TestCase):
         config=load_config(moved)
         self.assertEqual(Path(config['repository']),moved/'Source/BBTK')
         self.assertEqual(Path(config['map']),moved/'Working-World/poke.otbm')
+
+    def test_copied_runtime_rebinds_only_verified_ownership_marker(self):
+        source=self.root/'source';source.mkdir()
+        original=self.root/'old-runtime';init_runtime(original,source)
+        moved=self.root/'new-disk'/'runtime';shutil.copytree(original,moved)
+        state=(moved/'runtime-state.json').read_bytes()
+        self.assertTrue(relocate_runtime(moved,source))
+        self.assertEqual((moved/'runtime-state.json').read_bytes(),state)
+        self.assertEqual(_load(moved)[0],moved)
+        self.assertFalse(relocate_runtime(moved,source))
+        self.assertEqual(json.loads((original/'.bbtk-runtime.json').read_text())['root'],str(original))
+
+    def test_copied_runtime_with_pending_transaction_is_preserved(self):
+        source=self.root/'source';source.mkdir()
+        original=self.root/'old-runtime';init_runtime(original,source)
+        moved=self.root/'new-runtime';shutil.copytree(original,moved)
+        (moved/'transaction.json').write_text('{}')
+        before=(moved/'.bbtk-runtime.json').read_bytes()
+        with self.assertRaisesRegex(ValueError,'transaction'):relocate_runtime(moved,source)
+        self.assertEqual((moved/'.bbtk-runtime.json').read_bytes(),before)
 
     def test_build_lock_blocks_concurrent_writer_and_releases_on_exit(self):
         with build_lock(self.root):

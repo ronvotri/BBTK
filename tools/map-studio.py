@@ -12,7 +12,7 @@ import time
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from map_sync.studio_support import load_config, environment, prepare_editor
 from map_sync.build_test import build_test
-from map_sync.managed_runtime import activate_build, _verify_live_map
+from map_sync.managed_runtime import activate_build, _verify_live_map, relocate_runtime
 from map_sync.publish import publish_build
 
 API = 'https://api.github.com/repos/ronvotri/BBTK/'
@@ -83,6 +83,7 @@ def online(config):
         output = Path(config['builds']) / ('build-test-' + uuid.uuid4().hex)
         build_test(config['map'], config['baseline'], output, config['backups'], config['source'],
                    config['repository'], progress=lambda x:print(x, flush=True), policy=config['policy'])
+        relocate_runtime(config['runtime'],config['source'],(config['repository'],Path(config['map']).parent,Path(config['baseline']).parent))
         activate_build(output, config['runtime'], config['map'])
         build = output
     record = publish_build(build, config['map'], config['repository'], config['history'])
@@ -117,7 +118,7 @@ def online(config):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--studio', type=Path, required=True)
-    parser.add_argument('action', choices=('build', 'publish', 'status', 'promote', 'online', 'editor', 'check', 'menu'))
+    parser.add_argument('action', choices=('build', 'publish', 'status', 'promote', 'online', 'editor', 'check', 'menu', 'play'))
     args = parser.parse_args()
     config = load_config(args.studio)
     if args.action == 'menu':
@@ -128,6 +129,16 @@ def main():
         args.action = {'1':'editor','2':'build','3':'online','4':'check'}[choice]
     if args.action == 'check':
         print(json.dumps(environment(config), ensure_ascii=False)); return
+    if args.action == 'play':
+        entry = Path(config['runtime']) / 'game/index.html'
+        if not entry.is_file():raise ValueError('Chưa có game Local PASS. Chạy cập nhật Local trước.')
+        alias = config.get('gameEntryAlias')
+        if alias and Path(alias).resolve() == entry.resolve():entry = Path(alias)
+        if os.name == 'nt':os.startfile(entry.as_uri())
+        else:
+            import webbrowser
+            webbrowser.open(entry.as_uri())
+        print('Đã mở game Local: '+str(entry)); return
     if args.action == 'editor':
         environment(config)
         executable = prepare_editor(config)
@@ -142,6 +153,7 @@ def main():
         result = build_test(config['map'], config['baseline'], output, config['backups'],
                             config['source'], config['repository'], progress=lambda x: print(x, flush=True),
                             policy=config['policy'])
+        relocate_runtime(config['runtime'],config['source'],(config['repository'],Path(config['map']).parent,Path(config['baseline']).parent))
         activate_build(output, config['runtime'], config['map'])
     elif args.action == 'publish':
         result = publish_build(latest_build(config), config['map'], config['repository'], config['history'])
