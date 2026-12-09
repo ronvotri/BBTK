@@ -29,10 +29,12 @@ function weatherTileOpen(sx,sy){
  const open=BBTKWeather.exposedTile(world,x,y,p.z);weatherStats.roofChecks++;if(cells.size<512)cells.set(key,open);return open;
 }
 function drawWeather(){
- const s=weatherFrame;if(!weatherVisuals||!s?.exposed||!width||!height)return;
- const a=s.amounts,rain=a.rain+a.storm,snow=a.snow,fog=a.fog;
+ const s=weatherFrame;if(!weatherVisuals||!(s?.exposed||s?.covered)||!width||!height)return;
+ // A known roof shelters the player, not the visible uncovered terrain.
+ // Only rain persists through this transition; fog/snow retain prior rules.
+ const a=s.amounts,rain=a.rain+a.storm,snow=s.exposed?a.snow:0,fog=s.exposed?a.fog:0;
  if(rain+snow+fog<.001)return;
- weatherStats.active=true;weatherStats.frames++;
+ weatherStats.active=s.exposed;weatherStats.frames++;
  const mobile=document.body.classList.contains('touch-layout')||document.body.classList.contains('square-ui'),reduced=weatherReduced.matches;
  const limit=reduced?24:mobile?64:120,seconds=reduced?0:world.clock/1000;
  ctx.save();try{
@@ -63,5 +65,6 @@ function drawWeather(){
    ctx.globalAlpha=.32*a.storm*Math.sin(Math.PI*stormAge/.55);ctx.strokeStyle='#e0ebff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(boltX,boltY);ctx.lineTo(boltX-9,boltY+15);ctx.lineTo(boltX+2,boltY+15);ctx.lineTo(boltX-8,boltY+35);ctx.stroke();
   }
  }finally{ctx.restore();}
+ weatherStats.active=weatherStats.active||weatherStats.particles>0;
 }
 globalThis.BBTKWeatherView=Object.freeze({stats:()=>({...weatherStats,enabled:weatherVisuals,exposed:!!weatherFrame?.exposed,profile:weatherFrame?.profile||'temperate'}),sample:()=>weatherFrame?{...weatherFrame,amounts:{...weatherFrame.amounts}}:null});

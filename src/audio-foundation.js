@@ -162,15 +162,21 @@
    const gain=limit(options.gain,1)*limit(entry.gain,1),voice=this._voice(id,entry,buffer,{gain,rate:options.rate});if(!voice)return false;
    voice.priority=options.priority===true;this.voices.add(voice);this.played++;this.lastPlayed={id,gain,rate:voice.source.playbackRate.value};this.recentPlayed.push({...this.lastPlayed});if(this.recentPlayed.length>16)this.recentPlayed.shift();return true;
   }
-  async setLoop(bus,id){
+  async setLoop(bus,id,{gain=1}={}){
    if(!loopGroups.has(bus))return false;
    const token=++this.tokens[bus],gen=this.generation,old=this.loops.get(bus);
    if(id==null){this._retire(bus,old);return true;}
    const entry=this._entry(id);if(!entry||entry.bus!==bus||!this._running())return false;
-   if(old?.id===id)return true;
+   const sceneGain=bus==='ambience'?limit(gain,1):1,target=limit(entry.gain,1)*sceneGain;
+   if(old?.id===id){
+    if(old.sceneGain===sceneGain)return true;
+    const at=this.context.currentTime,param=old.gain.gain;
+    param.cancelScheduledValues(at);param.setValueAtTime(param.value,at);param.linearRampToValueAtTime(target,at+.35);old.sceneGain=sceneGain;return true;
+   }
    const buffer=await this._buffer(id);
    if(!buffer||gen!==this.generation||token!==this.tokens[bus]||!this._running())return false;
-   const voice=this._voice(id,entry,buffer,{loop:true,gain:limit(entry.gain,1),fade:bus==='music'?2.5:.35});if(!voice)return false;
+   const voice=this._voice(id,entry,buffer,{loop:true,gain:target,fade:bus==='music'?2.5:.35});if(!voice)return false;
+   voice.sceneGain=sceneGain;
    this._retire(bus,this.loops.get(bus));this.loops.set(bus,voice);this.loopStarts++;return true;
   }
   _retire(bus,old){

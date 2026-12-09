@@ -29,19 +29,21 @@
   return {day:calendar.day,slot,minute,type,previous,mix:t,profile,amounts,nextMinute:(Math.floor(minute/SLOT_MINUTES)+1)*SLOT_MINUTES%1440};
  }
  function instance(w){return !!(w?._practice||w?.gymBattle||w?.story?.arena?.active||w?.story?.arena?.pendingReturn||w?.story?.digitalRealmOrigin||w?.story?.safariOrigin||w?.story?.underwater||w?.travelling);}
- function exposedTile(w,x,y,z=w?.player?.z){
+ function exposureAt(w,x,y,z=w?.player?.z){
   const map=w?.data?.world;
-  if(z!==7||instance(w)||!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||!map?.pack?.chunks||!map.loaded||typeof map.tileAt!=='function')return false;
+  if(z!==7||instance(w)||!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||!map?.pack?.chunks||!map.loaded||typeof map.tileAt!=='function')return 'unknown';
   const cx=Math.floor(x/32),cy=Math.floor(y/32),ground=cx+','+cy+',7';
-  if(Object.hasOwn(map.pack.chunks,ground)&&!map.loaded.has(ground))return false;
-  if(!map.tileAt(x,y,7))return false;
+  if(Object.hasOwn(map.pack.chunks,ground)&&!map.loaded.has(ground))return 'unknown';
+  if(!map.tileAt(x,y,7))return 'unknown';
   for(let roof=0;roof<7;roof++){
    const k=cx+','+cy+','+roof;
    if(!Object.hasOwn(map.pack.chunks,k))continue;
-   if(!map.loaded.has(k)||map.tileAt(x,y,roof))return false;
+   if(!map.loaded.has(k))return 'unknown';
+   if(map.tileAt(x,y,roof))return 'covered';
   }
-  return true;
+  return 'open';
  }
+ function exposedTile(w,x,y,z=w?.player?.z){return exposureAt(w,x,y,z)==='open';}
  function profileAt(w){
   const p=w?.player;if(!p||p.z!==7)return 'temperate';
   const terrain=w.terrainAt?.(p.x,p.y,p.z)||[];
@@ -52,7 +54,8 @@
  }
  function resolve(w){
   const p=w.player,calendar=w.gameCalendar(),profile=profileAt(w),sample=at(calendar,profile,root.BBTKLighting?.referenceConfig?.periodMs||3600000);
-  return {...sample,exposed:!!p&&exposedTile(w,p.x,p.y,p.z)};
+  const exposure=p?exposureAt(w,p.x,p.y,p.z):'unknown';
+  return {...sample,exposed:exposure==='open',covered:exposure==='covered'};
  }
  function ambient(base,state,influence,enabled=true){
   if(!enabled||!state?.exposed||!Number.isFinite(base))return base;
@@ -60,7 +63,7 @@
   // Preserve the player's maximum lighting influence, Flash and cave light.
   return Math.min(base,Math.max(Math.round(255*(1-cap(Number(influence)||0,0,1))),Math.round(base-loss)));
  }
- function ambience(state){if(!state?.exposed)return null;const a=state.amounts;if(a.rain+a.storm>=.5)return 'rain';if(a.snow+a.cloudy+a.fog>=.65)return 'wind';return null;}
- const api={SLOT_MINUTES,FADE_MINUTES,profiles,labels,icons,hash,choose,forecast,at,instance,exposedTile,profileAt,resolve,ambient,ambience};
+ function ambience(state){if(!state?.exposed&&!state?.covered)return null;const a=state.amounts;if(a.rain+a.storm>=.5)return 'rain';if(state.exposed&&a.snow+a.cloudy+a.fog>=.65)return 'wind';return null;}
+ const api={SLOT_MINUTES,FADE_MINUTES,profiles,labels,icons,hash,choose,forecast,at,instance,exposureAt,exposedTile,profileAt,resolve,ambient,ambience};
  root.BBTKWeather=Object.freeze(api);if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

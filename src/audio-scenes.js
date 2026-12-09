@@ -16,12 +16,13 @@
   }
   return true;
  }
- function resolve(w,phase){
+ function mix(w,phase){
   // Rain and wind use existing checked CC0 loops, including safe outdoor towns.
   // Existing birds/night wind behavior remains the fallback.
-  if(root.BBTKWeather&&typeof w?.gameCalendar==='function'){const state=root.BBTKWeather.resolve(w),scene=root.BBTKWeather.ambience(state);if(scene)return scene;}
-  if(!openSky(w))return null;
-  return phase==='day'||phase==='sunrise'?'birds':phase==='night'||phase==='sunset'?'wind':null;
+  if(root.BBTKWeather&&typeof w?.gameCalendar==='function'){const state=root.BBTKWeather.resolve(w),scene=root.BBTKWeather.ambience(state);if(scene)return {scene,gain:scene==='rain'&&state.covered ? .3 : 1};}
+  if(!openSky(w))return {scene:null,gain:1};
+  return {scene:phase==='day'||phase==='sunrise'?'birds':phase==='night'||phase==='sunset'?'wind':null,gain:1};
  }
- const api={openSky,resolve};root.BBTKAudioScenes=api;if(typeof module!=='undefined')module.exports=api;
+ function resolve(w,phase){return mix(w,phase).scene;}
+ const api={openSky,resolve,mix};root.BBTKAudioScenes=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
