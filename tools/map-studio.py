@@ -188,7 +188,11 @@ def main():
             api(config['repository'], 'actions/workflows/map-preview.yml/dispatches',
                 dict(ref=record['branch'], inputs=dict(mode='production', confirm='bbtk-web.pages.dev', expectedCommit=record['commit'])))
             result = dict(status='PRODUCTION_REQUESTED_WAITING_CI', commit=record['commit'], checks=record['checksUrl'])
-    print(json.dumps(result, ensure_ascii=False))
+    # Full manifests stay in the immutable build/publication JSON files.
+    # The owner-facing launcher should not dump thousands of resource hashes.
+    visible = {key:value for key,value in result.items()
+               if key not in ('sourceFiles','worldFiles','mapFiles','sourceRoot','sourceRelativeToMap')}
+    print(json.dumps(visible, ensure_ascii=False))
 
 
 if __name__ == '__main__':
