@@ -1,5 +1,5 @@
 'use strict';
-const test=require('node:test'),assert=require('node:assert/strict'),{Mixer,preferences,packedBytes}=require('../src/audio-foundation.js');
+const test=require('node:test'),assert=require('node:assert/strict'),{Mixer,preferences,restorePreferences,preferenceRevision,packedBytes}=require('../src/audio-foundation.js');
 const gain=()=>({gain:{value:1,cancelScheduledValues(){},setValueAtTime(v){this.value=v;},linearRampToValueAtTime(v){this.value=v;}},connect(){},disconnect(){}});
 function fixture(){
  let contextCalls=0,decodes=0;const sources=[];
@@ -12,7 +12,7 @@ function fixture(){
 }
 test('no autoplay/network; trusted unlock only; preference clamps and invalid bytes rejected',async()=>{
  const f=fixture();assert.equal(await f.m.play('click'),false);assert.equal(f.contextCalls,0);
- assert.deepEqual(preferences({master:2,music:-1,ambience:NaN,enabled:false}),{enabled:false,master:1,music:0,ambience:.7,combat:.8,creature:.8,ui:.4});
+ assert.deepEqual(preferences({master:2,music:-1,ambience:NaN,enabled:false}),{enabled:false,master:1,music:0,ambience:.9,combat:.8,creature:.8,ui:.4});
  assert.throws(()=>packedBytes('https://example.com/audio.ogg',100));assert.throws(()=>packedBytes('AQIDBA==',2));
  assert.equal(await f.m.unlock(),true);assert.equal(f.contextCalls,1);assert.equal(await f.m.play('click'),true);assert.equal(f.decodes,1);
  assert.equal(await f.m.play('click'),true);assert.equal(f.decodes,1);
@@ -43,4 +43,19 @@ test('decode errors and oversized PCM fail closed; no synthetic fallback',async(
  const f=fixture();await f.m.unlock();f.ctx.decodeAudioData=async()=>{throw Error('unsupported')};assert.equal(await f.m.play('click'),false);assert.equal(f.m.stats().pending,0);
  f.ctx.decodeAudioData=async()=>({length:1000000,numberOfChannels:2});assert.equal(await f.m.play('hit'),false);assert.equal(f.m.stats().decoded,0);
  assert.equal(await f.m.play('missing'),false);assert.equal(f.m.stats().voices,0);
+});
+
+test('ambient default 90%, one-time 70% migration, other gains and user preferences unchanged',async()=>{
+ assert.equal(preferenceRevision,2);
+ assert.deepEqual(restorePreferences({}),{settings:{enabled:true,master:1,music:.5,ambience:.9,combat:.8,creature:.8,ui:.4},migrated:false});
+ const legacy={enabled:false,master:.6,music:.2,ambience:.7,combat:.5,creature:.3,ui:.1};
+ const restored=restorePreferences(legacy);assert(restored.migrated);
+ assert.deepEqual(restored.settings,{...legacy,ambience:.9});assert.equal(legacy.ambience,.7);
+ for(const level of [0,.1,.3,.6,.8,.9,1]){const s=restorePreferences({...legacy,ambience:level});assert.equal(s.migrated,false);assert.equal(s.settings.ambience,level);}
+ assert.equal(restorePreferences({...legacy,revision:2}).settings.ambience,.7);assert.equal(restorePreferences({...legacy,revision:2}).migrated,false);
+ assert.equal(restorePreferences(null).settings.ambience,.9);
+ const {m}=fixture();await m.unlock();assert.equal(m.buses.ambience.gain.value,.9);
+ assert.deepEqual(Object.fromEntries(['music','combat','creature','ui'].map(k=>[k,m.buses[k].gain.value])),{music:.5,combat:.8,creature:.8,ui:.4});
+ m.setPreferences({ambience:.7});assert.equal(m.buses.ambience.gain.value,.7);m.setPreferences({ambience:0});assert.equal(m.buses.ambience.gain.value,0);assert.equal(m.buses.combat.gain.value,.8);
+ await m.close();
 });

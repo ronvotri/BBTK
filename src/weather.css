@@ -1,0 +1,6 @@
+/* Weather uses existing minimap footprint, never adds a new HUD row. */
+#miniMapButton #weatherBadge{position:absolute;top:9%;left:9%;display:grid;place-items:center;min-width:16px;height:16px;padding:1px 3px;border-radius:8px;background:rgba(10,26,40,.84);color:#fff5cd;font-size:12px;line-height:1;pointer-events:none;z-index:2}
+#miniMapButton #weatherBadge[hidden]{display:none!important}
+@media(min-width:1000px) and (min-height:600px){body:not(.touch-layout):not(.square-ui) #miniMapButton #weatherBadge{font-size:17px;min-width:23px;height:23px;border-radius:12px}}
+#weatherStatus{margin:5px 0;line-height:1.35}
+#weatherToggle{width:100%;min-height:36px}
