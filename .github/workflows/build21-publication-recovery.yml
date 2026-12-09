@@ -1,4 +1,4 @@
-name: BBTK Build21 verified publication recovery
+name: BBTK Build21 independent native release and guarded Web
 on:
   push:
     branches: ['release/build21-publication-recovery-20261209']
@@ -16,15 +16,16 @@ env:
 jobs:
   publish:
     if: >-
-      github.repository == 'ronvotri/BBTK' && github.ref == 'refs/heads/release/build21-publication-recovery-20261209' && github.event.before == 'd1994ec13a1c0b96febfbaaeda7e713bab8d48e7' && github.event.head_commit.message == 'release owner-approved Build21 exact tested artifact publication recovery with production reconciliation'
+      github.repository == 'ronvotri/BBTK' && github.ref == 'refs/heads/release/build21-publication-recovery-20261209' && github.event.before == '04dcf624b02945b613b9e6bb8b37d6ef0108adbb' && github.event.head_commit.message == 'release owner-approved Build21 native updates independently of guarded Web deployment'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 55
     permissions:
       contents: write
       actions: read
       deployments: write
     env:
       BBTK_NATIVE_PUBLICATION_APPROVED: 'yes'
+      BBTK_NATIVE_ONLY_APPROVED: 'yes'
       GITHUB_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
@@ -34,12 +35,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: node --test tests/native-publisher-v2.test.cjs
       - name: Confirm exact successful Web PC Android and staging evidence
         run: |
           node - <<'JS'
           const a=require('node:assert/strict'),cp=require('node:child_process');
           const changed=cp.execFileSync('git',['diff','--name-only',process.env.BBTK_NATIVE_COMMIT,'HEAD'],{encoding:'utf8'}).trim().split('\n').sort();
-          a.deepEqual(changed,['.github/workflows/build21-publication-recovery.yml','tools/verify-build21-production-preflight.cjs','docs/BUILD21-APPROVED-RELEASE-20261209.md'].sort());
+          a.deepEqual(changed,['.github/workflows/build21-publication-recovery.yml','tools/verify-build21-production-preflight.cjs','docs/BUILD21-APPROVED-RELEASE-20261209.md','tools/publish-native-v2.cjs','tests/native-publisher-v2.test.cjs'].sort());
           async function get(route){const r=await fetch('https://api.github.com/repos/ronvotri/BBTK'+route,{headers:{Authorization:'Bearer '+process.env.GITHUB_TOKEN,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}});a(r.ok,'GitHub evidence '+r.status);return r.json();}
           (async()=>{
            const run=await get('/actions/runs/48277198392');a.equal(run.head_sha,process.env.BBTK_NATIVE_COMMIT);a.equal(run.status,'completed');a.equal(run.conclusion,'failure');
@@ -91,18 +93,23 @@ jobs:
           a.equal(s.artifacts.android.sha256,'b873ead36513d51cdfe747a95a547778abfcb3d12fa266a14e6b604c3ffcdb41');
           console.log('PASS exact staged packages; no rebuild');
           JS
+      - name: Sign and upload exact verified native packages
+        run: node tools/publish-native-v2.cjs prepare
+        env:
+          BBTK_UPDATE_SIGNING_KEY: ${{ secrets.BBTK_UPDATE_SIGNING_KEY }}
+      - name: Activate and verify raw signed schema2 native feed independently
+        run: node tools/publish-native-v2.cjs activate-native-only
       - name: Read-only production reconciliation; fail closed on unknown deploy
+        id: preflight
+        continue-on-error: true
         env:
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           test -n "$CF_TOKEN" && test -n "$CF_ACCOUNT"
           node tools/verify-build21-production-preflight.cjs
-      - name: Sign and upload exact verified native packages
-        run: node tools/publish-native-v2.cjs prepare
-        env:
-          BBTK_UPDATE_SIGNING_KEY: ${{ secrets.BBTK_UPDATE_SIGNING_KEY }}
       - name: Deploy exact tested Web to production
+        if: steps.preflight.outcome == 'success'
         uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -110,17 +117,20 @@ jobs:
           command: pages deploy dist --project-name=bbtk-web --branch=main
           gitHubToken: ${{ github.token }}
       - name: Verify actual live entry worker and all payloads
+        if: steps.preflight.outcome == 'success'
         run: node tools/verify-build21-live-web.cjs after
-      - name: Activate signed schema2 feed only after public verification
-        run: node tools/publish-native-v2.cjs activate
+      - name: Report separate Web blocker without reversing verified native release
+        if: steps.preflight.outcome == 'failure'
+        run: echo 'Native release verified. Web production remains blocked by unknown canonical/alias payload; no Web deployment attempted.'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: BBTK-build21-publication-recovery-evidence
+          name: BBTK-build21-independent-native-evidence
           path: |
             test-results/build21-stage.json
             test-results/build21-production-preflight.json
             test-results/build21-public-native-proof.json
+            test-results/build21-native-release-status.json
             test-results/build21-live-web.json
             test-results/published-build21.json
           if-no-files-found: warn

@@ -45,9 +45,11 @@ async function stagePublic(p,io){
  const checked={};for(const a of p.assets){const got=await io.publicHash(a);assert.equal(got.sha256,a.sha256);assert.equal(got.bytes,a.bytes);checked[a.name]=got;}
  return{build:p.manifest.build,commit:p.manifest.commit,checked};
 }
-async function activate(p,io,proof,web){
+async function activateNative(p,io,proof){
+ // Native packages are self-contained and independently tested against
+ // the exact staged offline Web payload. Never invent a live Web proof.
  assert.equal(proof.build,p.manifest.build);assert.equal(proof.commit,p.manifest.commit);
- assert.equal(web.build,p.manifest.build);assert.equal(web.commit,p.manifest.commit);assert.equal(web.origin,defaultCfg.origin);assert(web.checked?.['index.html']&&web.checked?.['sw.js']);
+ assert.deepEqual(Object.keys(proof.checked).sort(),p.assets.map(a=>a.name).sort());
  for(const a of p.assets){assert.deepEqual(proof.checked[a.name],{bytes:a.bytes,sha256:a.sha256});}
  await releaseAssets(p,io,false);const old=await current(p,io);
  if(old&&decode(old).body===p.envelope.body)return;
@@ -56,12 +58,27 @@ async function activate(p,io,proof,web){
  const live=decode(await io.api('GET',feed+'?ref='+branch));assert.equal(live.body,p.envelope.body);assert.deepEqual(verify(live,io.cfg||defaultCfg),p.manifest);
  assert.equal(decode(await io.api('GET',legacyFeed)).body,(io.expectedLegacy||legacyEnvelope).body,'Legacy feed must remain unchanged');
 }
+async function activate(p,io,proof,web){
+ assert.equal(web.build,p.manifest.build);assert.equal(web.commit,p.manifest.commit);assert.equal(web.origin,defaultCfg.origin);assert(web.checked?.['index.html']&&web.checked?.['sw.js']);
+ return activateNative(p,io,proof);
+}
+async function verifyRawFeed(p){
+ let last;
+ for(let attempt=0;attempt<8;attempt++){
+  try{
+   const r=await fetchSafe(defaultCfg.feed+'?at='+Date.now(),{signal:AbortSignal.timeout(30000)}),chunks=[];let count=0;
+   for await(const b of r.body){count+=b.length;assert(count<=100000,'Feed too large');chunks.push(b);}
+   const live=JSON.parse(Buffer.concat(chunks).toString('utf8'));assert.equal(live.body,p.envelope.body);assert.deepEqual(verify(live,defaultCfg),p.manifest);return live;
+  }catch(e){last=e;if(attempt<7)await new Promise(r=>setTimeout(r,10000));}
+ }
+ throw last;
+}
 async function publicHash(a){
  const r=await fetchSafe(a.url,{signal:AbortSignal.timeout(300000)}),h=crypto.createHash('sha256');let bytes=0;
  for await(const c of r.body){bytes+=c.length;if(bytes>a.bytes)throw Error('Public download larger than signed asset');h.update(c);}
  return{bytes,sha256:h.digest('hex')};
 }
-module.exports={plan,current,stagePublic,activate};
+module.exports={plan,current,stagePublic,activate,activateNative};
 if(require.main===module)(async()=>{
  assert.equal(process.env.GITHUB_ACTIONS,'true');assert.equal(process.env.BBTK_NATIVE_PUBLICATION_APPROVED,'yes');assert(process.env.GITHUB_TOKEN);
  const mode=process.argv[2],dir='test-results/native-candidates',build=Number(process.env.BBTK_NATIVE_BUILD);assert([20,21].includes(build));const prefix='test-results/build'+build,stage=read(prefix+'-stage.json');
@@ -80,5 +97,13 @@ if(require.main===module)(async()=>{
   for(const [name,digest]of Object.entries(stage.webHashes))assert.equal(web.checked[name],digest,'Live web payload '+name);
   await activate(p,io,proof,web);fs.writeFileSync('test-results/published-build'+build+'.json',JSON.stringify(p.envelope,null,2));
   console.log('PASS signed v2 production feed; v1 unchanged '+JSON.stringify({build:p.manifest.build,commit:p.manifest.commit,packages:p.manifest.packages,feed:defaultCfg.feed}));
- }else throw Error('Use prepare or activate');
+ }else if(mode==='activate-native-only'){
+  assert.equal(process.env.BBTK_NATIVE_ONLY_APPROVED,'yes','Independent native release not authorized');
+  const p=plan(dir,stage),proof=read(prefix+'-public-native-proof.json');
+  await activateNative(p,io,proof);
+  const live=await verifyRawFeed(p);
+  fs.writeFileSync('test-results/published-build'+build+'.json',JSON.stringify(live,null,2));
+  fs.writeFileSync(prefix+'-native-release-status.json',JSON.stringify({build,commit:stage.commit,feed:defaultCfg.feed,rawFeedVerified:true,webProductionVerified:false,packages:p.manifest.packages},null,2));
+  console.log('PASS native-only public release: actual downloaded bytes and raw signed schema2 feed; legacy v1 unchanged, no claim of Web production '+JSON.stringify({build,commit:stage.commit,packages:p.manifest.packages,feed:defaultCfg.feed}));
+ }else throw Error('Use prepare, activate, or activate-native-only');
 })().catch(e=>{console.error(e.message);process.exitCode=1;});

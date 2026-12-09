@@ -22,9 +22,9 @@ async function checkAll(base,hashes,query){
 async function canonical(){
  const token=process.env.CF_TOKEN,account=process.env.CF_ACCOUNT;
  if(!token||!account)return null;
- const u='https://api.cloudflare.com/client/v4/accounts/'+encodeURIComponent(account)+'/pages/projects/bbtk-web';
+ const apiUrl='https://api.cloudflare.com/client/v4/accounts/'+encodeURIComponent(account)+'/pages/projects/bbtk-web';
  try{
-  const r=await fetch(u,{headers:{Authorization:'Bearer '+token,Accept:'application/json'},signal:AbortSignal.timeout(30000)});
+  const r=await fetch(apiUrl,{headers:{Authorization:'Bearer '+token,Accept:'application/json'},signal:AbortSignal.timeout(30000)});
   if(!r.ok){report.cfReadStatus=r.status;return null;}
   const data=await r.json(),p=data.result,d=p?.canonical_deployment;
   if(!data.success||p?.name!=='bbtk-web'||!d)return null;

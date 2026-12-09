@@ -33,3 +33,12 @@ test('conflict, public digest error and changed v1 fail closed without feed muta
  const original=f.io.publicHash;f.io.publicHash=async()=>({bytes:1,sha256:'bad'});await a.rejects(()=>P.stagePublic(f.p,f.io));a.equal(f.writes.length,0);f.io.publicHash=original;
  const proof=await P.stagePublic(f.p,f.io);f.changeLegacy();await a.rejects(()=>P.activate(f.p,f.io,proof,f.web));a.equal(f.writes.length,0);
  }finally{f.cleanup();}});
+
+test('independent native activation requires exact public proof, never a fabricated Web witness',async()=>{const f=fixture();try{
+ const proof=await P.stagePublic(f.p,f.io),bad=JSON.parse(JSON.stringify(proof));
+ delete bad.checked[f.p.assets[0].name];await a.rejects(()=>P.activateNative(f.p,f.io,bad));a.equal(f.writes.length,0);
+ const corrupt=JSON.parse(JSON.stringify(proof));corrupt.checked[f.p.assets[0].name].sha256='bad';await a.rejects(()=>P.activateNative(f.p,f.io,corrupt));a.equal(f.writes.length,0);
+ await a.rejects(()=>P.activateNative(f.p,f.io,{...proof,build:19}));a.equal(f.writes.length,0);
+ await P.activateNative(f.p,f.io,proof);a.equal(f.writes.length,1);a.equal(f.writes[0].route,'/contents/candidate-pc.json');
+ await P.activateNative(f.p,f.io,proof);a.equal(f.writes.length,1);
+ }finally{f.cleanup();}});
