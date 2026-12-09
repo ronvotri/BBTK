@@ -17,14 +17,15 @@ function plan(dir,stage,cfg=defaultCfg){
  });
  assert.equal(assets.filter(a=>a.name.endsWith('.zip')).length,1);assert.equal(assets.filter(a=>a.name.endsWith('.apk')).length,1);
  assert(!fs.readdirSync(dir).some(n=>/\.exe$|PC-Fast-.*\.zip$/i.test(n)));
- return{envelope,manifest:m,assets};
+ const predecessor=stage.predecessor||null;if(predecessor){const previous=verify(predecessor,cfg);assert.equal(previous.schema,2);assert(previous.build<m.build);assert.equal(previous.build,stage.priorBuild);assert.equal(previous.commit,stage.priorCommit);}
+ return{envelope,manifest:m,assets,predecessor};
 }
 const decode=entry=>JSON.parse(Buffer.from(entry.content,'base64').toString('utf8'));
 async function current(p,{api,cfg=defaultCfg,legacy=legacyCfg,expectedLegacy=legacyEnvelope}){
  const old=decode(await api('GET',legacyFeed)),m=verify(old,legacy);
  assert.equal(m.schema,1);assert.equal(old.body,expectedLegacy.body,'Legacy feed changed; first migration needs fresh authorization');
  let entry=null;try{entry=await api('GET',feed+'?ref='+branch);}catch(e){if(e.status!==404)throw e;}
- if(entry){const e=decode(entry),prior=verify(e,cfg);assert.equal(prior.schema,2);assert(prior.build<=p.manifest.build,'v2 rollback refused');if(prior.build===p.manifest.build)assert.equal(e.body,p.envelope.body,'Same build conflict refused');}
+ if(entry){const e=decode(entry),prior=verify(e,cfg);assert.equal(prior.schema,2);assert(prior.build<=p.manifest.build,'v2 rollback refused');if(prior.build===p.manifest.build)assert.equal(e.body,p.envelope.body,'Same build conflict refused');else if(p.predecessor)assert.equal(e.body,p.predecessor.body,'Live predecessor changed after QA');}else assert(!p.predecessor,'Expected released schema2 predecessor is missing');
  return entry;
 }
 async function list(api,release){
@@ -81,8 +82,8 @@ async function publicHash(a){
 module.exports={plan,current,stagePublic,activate,activateNative};
 if(require.main===module)(async()=>{
  assert.equal(process.env.GITHUB_ACTIONS,'true');assert.equal(process.env.BBTK_NATIVE_PUBLICATION_APPROVED,'yes');assert(process.env.GITHUB_TOKEN);
- const mode=process.argv[2],dir='test-results/native-candidates',build=Number(process.env.BBTK_NATIVE_BUILD);assert([20,21].includes(build));const prefix='test-results/build'+build,stage=read(prefix+'-stage.json');
- assert.equal(stage.build,build);assert.equal(stage.commit,process.env.BBTK_NATIVE_COMMIT);assert.equal(stage.publication,false);
+ const mode=process.argv[2],dir='test-results/native-candidates',build=Number(process.env.BBTK_NATIVE_BUILD);assert(Number.isSafeInteger(build)&&build>=20&&build<=2100000000);const prefix='test-results/build'+build,stage=read(prefix+'-stage.json');
+ assert.equal(stage.build,build);assert.equal(stage.commit,process.env.BBTK_NATIVE_COMMIT);assert.equal(stage.publication,false);if(build>21){assert(stage.predecessor,'Successor requires signed predecessor QA evidence');require('./released-predecessor.cjs').validate(stage.predecessor,build);}
  const headers={Authorization:'Bearer '+process.env.GITHUB_TOKEN,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
  const api=async(method,route,body)=>{const r=await fetch('https://api.github.com/repos/ronvotri/BBTK'+route,{method,headers:{...headers,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});if(!r.ok){const e=Error('GitHub API '+method+' '+route+' HTTP '+r.status);e.status=r.status;throw e;}return r.json();};
  const upload=async(release,asset)=>{const u=new URL(release.upload_url.split('{')[0]);assert.equal(u.origin,'https://uploads.github.com');assert(u.pathname.startsWith('/repos/ronvotri/BBTK/releases/'));u.searchParams.set('name',asset.name);const r=await fetch(u,{method:'POST',headers:{...headers,'Content-Type':'application/octet-stream'},body:fs.readFileSync(asset.file),signal:AbortSignal.timeout(600000)});if(!r.ok)throw Error('Release upload HTTP '+r.status);return r.json();};
@@ -102,6 +103,7 @@ if(require.main===module)(async()=>{
   const p=plan(dir,stage),proof=read(prefix+'-public-native-proof.json');
   await activateNative(p,io,proof);
   const live=await verifyRawFeed(p);
+  if(p.predecessor){const prior=verify(p.predecessor,defaultCfg),{manager}=require('../native/shared/update-protocol.cjs'),dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'bbtk-live-feed-'));try{for(const kind of ['windowsFast','android']){const updater=manager({...defaultCfg,build:prior.build},path.join(dir,kind),{kind});await updater.init();const status=await updater.check();assert.equal(status.phase,'available');assert.equal(status.latestBuild,build);assert.equal(status.total,p.manifest.packages[kind].bytes);}}finally{fs.rmSync(dir,{recursive:true,force:true});}console.log('PASS actual signed public feed discovery from released build '+prior.build);}
   fs.writeFileSync('test-results/published-build'+build+'.json',JSON.stringify(live,null,2));
   fs.writeFileSync(prefix+'-native-release-status.json',JSON.stringify({build,commit:stage.commit,feed:defaultCfg.feed,rawFeedVerified:true,webProductionVerified:false,packages:p.manifest.packages},null,2));
   console.log('PASS native-only public release: actual downloaded bytes and raw signed schema2 feed; legacy v1 unchanged, no claim of Web production '+JSON.stringify({build,commit:stage.commit,packages:p.manifest.packages,feed:defaultCfg.feed}));

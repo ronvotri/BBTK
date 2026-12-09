@@ -20,7 +20,8 @@ function fixture(){
  };
  const io={cfg,api,upload:async(_,asset)=>{uploads.push(asset.name);const row={name:asset.name,digest:'sha256:'+asset.sha256,size:asset.bytes,state:'uploaded'};assets.push(row);return row;},publicHash:async asset=>({bytes:asset.bytes,sha256:asset.sha256})};
  const web={build,commit,origin:v2.origin,checked:{'index.html':'fixture','sw.js':'fixture'}};
- return{dir,p,io,web,assets,writes,uploads,changeLegacy:()=>{legacyNow={...legacy,body:'bad'};},setCurrent:e=>{current=e;},cleanup:()=>fs.rmSync(dir,{recursive:true,force:true})};
+ const pm=JSON.parse(JSON.stringify(m));pm.build=build-1;for(const pkg of Object.values(pm.packages))pkg.url=pkg.url.replace('-b'+build+'-','-b'+pm.build+'-');const predecessor=sign(pm,keys.privateKey.export({format:'pem',type:'pkcs8'}),cfg);
+ return{dir,p,io,web,assets,writes,uploads,predecessor,changeLegacy:()=>{legacyNow={...legacy,body:'bad'};},setCurrent:e=>{current=e;},cleanup:()=>fs.rmSync(dir,{recursive:true,force:true})};
 }
 test('two exact packages only; upload and verify public bytes before v2 activation; old assets and v1 untouched',async()=>{const f=fixture();try{
  const proof=await P.stagePublic(f.p,f.io);a.equal(f.uploads.length,2);a.equal(f.writes.length,0);a.equal(f.assets[0].name,'old.zip');a(f.uploads.every(n=>!n.endsWith('.exe')&&!n.includes('PC-Fast')));
@@ -40,5 +41,14 @@ test('independent native activation requires exact public proof, never a fabrica
  const corrupt=JSON.parse(JSON.stringify(proof));corrupt.checked[f.p.assets[0].name].sha256='bad';await a.rejects(()=>P.activateNative(f.p,f.io,corrupt));a.equal(f.writes.length,0);
  await a.rejects(()=>P.activateNative(f.p,f.io,{...proof,build:19}));a.equal(f.writes.length,0);
  await P.activateNative(f.p,f.io,proof);a.equal(f.writes.length,1);a.equal(f.writes[0].route,'/contents/candidate-pc.json');
+ await P.activateNative(f.p,f.io,proof);a.equal(f.writes.length,1);
+ }finally{f.cleanup();}});
+
+test('successor must use the same signed predecessor tested by both packages',async()=>{const f=fixture();try{
+ f.p.predecessor=f.predecessor;
+ await a.rejects(()=>P.stagePublic(f.p,f.io),/predecessor is missing/);a.equal(f.uploads.length,0);
+ f.setCurrent(f.predecessor);const proof=await P.stagePublic(f.p,f.io);
+ f.setCurrent(null);await a.rejects(()=>P.activateNative(f.p,f.io,proof));a.equal(f.writes.length,0);
+ f.setCurrent(f.predecessor);await P.activateNative(f.p,f.io,proof);a.equal(f.writes.length,1);
  await P.activateNative(f.p,f.io,proof);a.equal(f.writes.length,1);
  }finally{f.cleanup();}});
