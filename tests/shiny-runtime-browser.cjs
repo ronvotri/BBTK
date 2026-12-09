@@ -11,7 +11,13 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
   for(const r of rows){
    const form=world.catalog[r.shiny],normal=world.catalog[r.key],art=shinyPmdArt(form);
    assert(r.artSource==='spritecollab-pmd'&&r.look===null&&form.shiny&&form.sourceLook===null&&form.shinyPmdKey===r.key&&!form.shinyFallbackKey&&art.id===r.id,'Wrong Shiny identity '+r.key);
-   assert(portrait(form)===art.portrait,'Wrong portrait '+r.key);
+   assert(portrait(form)===art.portrait&&portrait(normal)===art.normalPortrait,'Wrong Normal/Shiny face portrait '+r.key);
+   assert(pokemonBodySprite(form)===art.shinyBody.src&&pokemonBodySprite(normal)===art.normalBody.src,'Wrong PC body '+r.key);
+   const nFace=new Image();nFace.src=art.normalPortrait;await nFace.decode();assert(nFace.naturalWidth===40&&nFace.naturalHeight===40,'Normal face dimensions '+r.key);nFace.removeAttribute('src');
+   for(const [species,body]of [[normal,art.normalBody],[form,art.shinyBody]]){
+    const im=new Image();im.src=body.src;await im.decode();assert(im.naturalWidth===body.w&&im.naturalHeight===body.h,'Body dimensions '+species.key);
+    const m={key:species.key,level:5,hp:100},card=pcCard(m,0);assert(card.querySelector('img').src===body.src,'Actual PC card body '+species.key);im.removeAttribute('src');
+   }
    const p=new Image();p.src=art.portrait;await p.decode();assert(p.naturalWidth===40&&p.naturalHeight===40,'Portrait dimensions '+r.key);portraits++;p.removeAttribute('src');
    const anim=D.pkmsvvSprites[r.id];assert(Object.keys(art.animations).sort().join(',')===Object.keys(anim).sort().join(','),'Missing action '+r.key);
    for(const [name,m]of Object.entries(anim)){
@@ -19,6 +25,10 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
     const normalImage=pmdImage(r.id,name),shinyImage=shinyPmdImage(form,name);
     assert(normalImage!==shinyImage&&shinyImage.src===s.src&&normalImage.src===m.src,'Normal/Shiny cache collision '+r.key+'/'+name);
     await Promise.all([normalImage.decode(),shinyImage.decode()]);assert(shinyImage.naturalWidth===m.w*m.n&&shinyImage.naturalHeight===m.h*m.r,'Shiny sheet '+r.key+'/'+name);decoded++;
+    if(name==='Idle')for(const [sheet,body]of [[normalImage,art.normalBody],[shinyImage,art.shinyBody]]){
+     const im=new Image();im.src=body.src;await im.decode();const [x,y]=body.bounds;
+     const c=document.createElement('canvas');c.width=body.w;c.height=body.h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(sheet,x,y,body.w,body.h,0,0,body.w,body.h);const actual=g.getImageData(0,0,body.w,body.h).data;g.clearRect(0,0,body.w,body.h);g.drawImage(im,0,0);const thumb=g.getImageData(0,0,body.w,body.h).data;assert(actual.every((v,i)=>v===thumb[i]),'PC body pixel mismatch '+r.key);im.removeAttribute('src');
+    }
     const savedClock=world.clock,clock=10000,total=m.d.reduce((x,y)=>x+y,0),samples=[[0,m.d[0]/.12],[m.n-1,(total-m.d.at(-1)/2)/.06]],calls=[],old=ctx.drawImage;
     ctx.drawImage=function(im,...args){if(im===normalImage||im===shinyImage)calls.push({variant:im===normalImage?'normal':'shiny',args,transform:[this.getTransform().a,this.getTransform().b,this.getTransform().c,this.getTransform().d,this.getTransform().e,this.getTransform().f],alpha:this.globalAlpha});return old.call(this,im,...args);};
     try{
