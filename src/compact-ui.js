@@ -12,7 +12,7 @@ $('closeMenu').onclick=closeMobileMenu;
 for(const tab of document.querySelectorAll('[data-tab]'))tab.onclick=()=>openMenu(tab.dataset.tab);
 function renderCompactHUD(){
  const member=world.team[world.active],species=world.form(),passive=world.passiveStats();
- $('allyPortrait').src=portrait(species);$('allyName').textContent=species.name;$('allyHP').style.width=member.hp+'%';$('allyStatus').textContent=`Cấp ${member.level} · HP ${Math.ceil(member.hp)}%`;
+ $('allyPortrait').src=portrait(species);$('allyName').textContent=species.name;$('allyHP').style.width=member.hp+'%';const copy=world.dittoCopyInfo?.();$('allyStatus').textContent=`Cấp ${member.level} · HP ${Math.ceil(member.hp)}%`+(copy?' · '+copy.percent+'% · '+Math.ceil(copy.minutes/60)+'h game':'');
  $('targetHUD').hidden=!world.target||(!world.target.alive&&!world.isCatchable(world.target));
  $('bagInfo').textContent=`${world.balls} Pokéball · ${world.coins} xu`;
  updateStablePanel('activeSummary',world.activeMoves().map((m,i)=>`<div class="abilityRow ${m.lvl>member.level?'locked':''}"><b>${i+1}. ${escape(m.move)}</b><span>Cấp ${m.lvl} · ${m.cd||12}s</span></div>`).join(''));
