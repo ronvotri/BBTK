@@ -9,8 +9,39 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
  const report=[];
  for(const [w,h]of [[320,740],[390,844],[430,932],[768,1024]]){await p.setViewportSize({width:w,height:h});const r=await rects();assert(r.portrait&&!r.landscape&&!r.square);assert(Math.abs(r.stage.y)<1&&Math.abs(r.stage.h-h)<1,'Canvas must cover entire viewport');assert(r.minimap.y>=28&&r.portraitBox.y>=28,'HUD must honor cutout');let prior=r.minimap;assert.equal(r.menus.length,5);assert(!overlaps(r.portraitBox,r.minimap)&&!overlaps(r.party,r.minimap),'Portrait or party overlaps minimap');for(const m of [...r.menus,r.menu]){assert(!overlaps(m,r.portraitBox)&&!overlaps(m,r.party),'Portrait or party overlaps menu');assert(m.y>=prior.bottom+3,'Menu must be vertical');assert(Math.abs((m.x+m.w/2)-(r.minimap.x+r.minimap.w/2))<2,'Menu column center');prior=m;bounds(m,w,h);}
  assert.equal(r.quick.length,6);assert.equal(r.skills.length,6);for(const row of [r.quick,r.skills]){for(let i=0;i<row.length;i++){bounds(row[i],w,h);assert(Math.abs(row[i].y-row[0].y)<1);if(i)assert(row[i].x>=row[i-1].right);assert(!overlaps(row[i],r.joy));}}
- assert(r.quick[0].bottom<=r.skills[0].y&&r.skills[0].bottom<=r.other.y&&Math.abs(r.auto.y-r.other.y)<1&&r.other.right<r.auto.x);bounds(r.other,w,h);bounds(r.auto,w,h);assert(!overlaps(r.auto,r.joy)&&!overlaps(r.other,r.joy));if(r.context.h)assert(r.context.bottom<=r.quick[0].y);assert(r.opacity==='1');
+ assert(r.quick[0].bottom<=r.skills[0].y&&r.skills[0].bottom<=r.other.y&&r.other.y-r.skills[0].bottom<=8&&Math.abs(r.auto.y-r.other.y)<1&&r.other.right<r.auto.x,'Other and Auto must hug the combat row');bounds(r.other,w,h);bounds(r.auto,w,h);assert(!overlaps(r.auto,r.joy)&&!overlaps(r.other,r.joy));if(r.context.h)assert(r.context.bottom<=r.quick[0].y);assert(r.opacity==='1');
  if(w===390)await p.screenshot({path:'test-results/touch-v2-portrait.png'});report.push({w,h,portrait:true});}
+ // Verify simultaneous target/cast, toast, tracked quest and loot in one
+ // rendered stack. Temporarily expose only the HUD nodes in the test page.
+ for(const [w,h]of [[320,740],[390,844],[430,932],[768,1024]]){
+  await p.setViewportSize({width:w,height:h});
+  await p.waitForFunction(()=>{const a=document.querySelector('.allyCluster').getBoundingClientRect(),s=$('portraitHudStack').getBoundingClientRect();return Math.abs(s.top-a.bottom-5)<=2;});
+  const layout=await p.evaluate(()=>{
+   const target=$('targetHUD'),toast=$('mobileToast'),quest=$('questTracker'),loot=$('lootFeed'),body=$('target');
+   const before={targetHidden:target.hidden,toastHidden:toast.hidden,questHidden:quest.hidden,questOpen:quest.open,html:body.innerHTML,toast:toast.textContent};
+   const line=document.createElement('div');line.className='lootLine';line.textContent='Đã nhặt vật phẩm';
+   try{
+    target.hidden=false;body.innerHTML='<div>Caterpie · 100% HP</div><div class="hp"><i style="width:100%"></i></div><div class="targetCastStatus">Đang chờ thi triển · Scratch</div>';
+    toast.hidden=false;toast.textContent='Không tìm được lối đi tới ô đó.';quest.hidden=false;quest.open=false;loot.append(line);
+    const rect=e=>{const q=e.getBoundingClientRect();return {x:q.x,y:q.y,w:q.width,h:q.height,right:q.right,bottom:q.bottom};};
+    const cast=getComputedStyle(body.querySelector('.targetCastStatus'));
+    return {party:rect($('partyButton')),stack:rect($('portraitHudStack')),target:rect(target),toast:rect(toast),quest:rect(quest),loot:rect(loot),dock:rect($('dock')),menu:rect($('miniMapButton')),color:cast.color,background:cast.backgroundColor,font:cast.fontWeight};
+   }finally{target.hidden=before.targetHidden;toast.hidden=before.toastHidden;quest.hidden=before.questHidden;quest.open=before.questOpen;body.innerHTML=before.html;toast.textContent=before.toast;line.remove();}
+  });
+  assert(layout.stack.y>=layout.party.bottom+4&&layout.stack.right<=layout.menu.x-2,'Left stack avoids party and minimap');
+  const rows=[layout.target,layout.toast,layout.quest,layout.loot];for(let i=0;i<rows.length;i++){assert(rows[i].h>0,'HUD fixture visible');bounds(rows[i],w,h);if(i)assert(rows[i].y>=rows[i-1].bottom+4,'Left HUD rows overlap');}
+  assert(layout.loot.bottom<=layout.dock.y-3,'Left stack must stay above combat dock');
+  assert.equal(layout.color,'rgb(105, 65, 11)');assert.equal(layout.background,'rgb(255, 241, 205)');assert(+layout.font>=600,'Queued cast must be readable');
+  report.push({w,h,leftHud:true,readableCast:true});
+ }
+ await p.setViewportSize({width:390,height:844});
+ const cutout=async(left,right)=>{await p.evaluate(({left,right})=>window.dispatchEvent(new CustomEvent('bbtk-native-safe-area',{detail:{top:28,left:0,right:0,bottom:0,viewportWidth:390,topCutouts:[{left,right,top:0,bottom:28}]}})),{left,right});};
+ await cutout(175,215);await p.waitForFunction(()=>$('allyHUD').getBoundingClientRect().top<=4&&$('miniMapButton').getBoundingClientRect().top<=4);
+ await cutout(18,54);await p.waitForFunction(()=>$('allyHUD').getBoundingClientRect().top>=28&&$('miniMapButton').getBoundingClientRect().top<=4);
+ await p.evaluate(()=>window.dispatchEvent(new CustomEvent('bbtk-native-safe-area',{detail:{top:28,left:0,right:0,bottom:0,viewportWidth:999,topCutouts:[{left:175,right:215,top:0,bottom:28}]}})));
+ await p.waitForFunction(()=>$('allyHUD').getBoundingClientRect().top>=28&&$('miniMapButton').getBoundingClientRect().top>=28);
+ report.push({centerCutout:true,cornerCutout:true,unknownGeometryFallback:true});
+
  await p.evaluate(()=>window.dispatchEvent(new CustomEvent('bbtk-native-safe-area',{detail:{top:0,left:24,right:24,bottom:0}})));
  for(const [w,h]of [[844,390],[960,432],[1180,540],[640,300]]){await p.setViewportSize({width:w,height:h});const r=await rects();assert(r.landscape&&!r.portrait&&!r.square);assert.equal(r.opacity,'0');for(const row of [r.quick,r.skills]){assert.equal(row.length,6);for(const a of row){bounds(a,w,h);assert(!overlaps(a,r.joy));}}bounds(r.auto,w,h);bounds(r.other,w,h);assert(r.auto.bottom<=r.other.y&&Math.abs(r.auto.x-r.other.x)<1);if(w>=844)assert(r.skills[0].w>=50,'Landscape combat buttons should be larger');assert(r.other.right<=w-24+1&&r.joy.x>=24);report.push({w,h,landscape:true});}
  await p.setViewportSize({width:844,height:390});const session=await p.context().newCDPSession(p);

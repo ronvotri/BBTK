@@ -67,7 +67,26 @@ public class MainActivity extends Activity implements InputManager.InputDeviceLi
   // Keep the map behind the cutout in immersive mode, not the interactive HUD.
   view.setPadding(immersive?0:left,immersive?0:top,immersive?0:right,immersive?0:bottom);
   float density=getResources().getDisplayMetrics().density;
-  String next="{\"left\":"+(immersive?left/density:0)+",\"top\":"+(immersive?top/density:0)+",\"right\":"+(immersive?right/density:0)+",\"bottom\":"+(immersive?bottom/density:0)+"}";
+  String next;
+  try{
+   JSONObject geometry=new JSONObject();
+   geometry.put("left",immersive?left/density:0);geometry.put("top",immersive?top/density:0);
+   geometry.put("right",immersive?right/density:0);geometry.put("bottom",immersive?bottom/density:0);
+   // Optional precise cutout metadata. The JS layout falls back to the
+   // full safe inset unless the native geometry agrees with its viewport.
+   if(immersive&&top>0&&Build.VERSION.SDK_INT>=28&&view.getWidth()>0){
+    DisplayCutout cutout=insets.getDisplayCutout();
+    if(cutout!=null&&(Build.VERSION.SDK_INT<30||cutout.getWaterfallInsets().top==0)){
+     JSONArray bounds=new JSONArray();int maxBottom=0;
+     for(android.graphics.Rect rect:cutout.getBoundingRects()){
+      if(rect.top<0||rect.top>=top||rect.bottom<=rect.top||rect.bottom>top||rect.left<0||rect.right>view.getWidth())continue;
+      JSONObject r=new JSONObject();r.put("left",rect.left/density);r.put("right",rect.right/density);r.put("top",rect.top/density);r.put("bottom",rect.bottom/density);bounds.put(r);maxBottom=Math.max(maxBottom,rect.bottom);
+     }
+     if(bounds.length()>0&&maxBottom==top){geometry.put("viewportWidth",view.getWidth()/density);geometry.put("topCutouts",bounds);}
+    }
+   }
+   next=geometry.toString();
+  }catch(JSONException e){next="{\"left\":"+(immersive?left/density:0)+",\"top\":"+(immersive?top/density:0)+",\"right\":"+(immersive?right/density:0)+",\"bottom\":"+(immersive?bottom/density:0)+"}";}
   if(!next.equals(safeArea)){safeArea=next;emitSafeArea();}
  }
  private void emitSafeArea(){if(loaded&&web!=null)web.evaluateJavascript("window.dispatchEvent(new CustomEvent('bbtk-native-safe-area',{detail:"+safeArea+"}))",null);}

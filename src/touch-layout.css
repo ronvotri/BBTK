@@ -9,22 +9,30 @@
 }
 body.touch-portrait-v2{
  --portrait-joy:clamp(76px,calc(var(--ui-width)*.24),104px);
- --portrait-edge:max(10px,var(--safe-touch-right));
+ --portrait-edge:max(8px,var(--safe-touch-right));
+ --portrait-left:max(8px,var(--safe-touch-left));
+ --portrait-corner-top-left:max(3px,var(--safe-touch-top));
+ --portrait-corner-top-right:max(3px,var(--safe-touch-top));
+ --portrait-map-size:clamp(54px,calc(var(--ui-width)*.16),72px);
+ --portrait-skill-clearance:calc(var(--portrait-joy) + 7px);
  --slot-gap:clamp(4px,calc(var(--ui-width)*.014),7px);
  --slot-size:clamp(30px,calc((var(--ui-width) - var(--portrait-edge) - max(10px,var(--safe-touch-left)) - 5*var(--slot-gap))/6),52px);
  --portrait-shortcut:clamp(34px,calc(var(--ui-width)*.105),44px);
 }
 body.touch-portrait-v2 .top{
  display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto;
- gap:6px 8px;height:auto;align-items:start;justify-items:end;
- padding:max(7px,var(--safe-touch-top)) var(--portrait-edge) 0 max(8px,var(--safe-touch-left));
+ gap:4px 8px;height:auto;align-items:start;justify-items:end;align-content:start;
+ padding:0 var(--portrait-edge) 0 var(--portrait-left);
 }
-body.touch-portrait-v2 .top .allyCluster{grid-column:1;grid-row:1/span 3;justify-self:start}
+body.touch-portrait-v2 .top .allyCluster{grid-column:1;grid-row:1/span 3;justify-self:start;gap:4px;margin-top:var(--portrait-corner-top-left)}
+body.touch-portrait-v2 .top #allyHUD{width:min(clamp(132px,calc(var(--ui-width)*.39),166px),100%);min-height:44px;padding:4px 6px;gap:5px}
+body.touch-portrait-v2 .top #allyStatus{overflow-wrap:anywhere}
+body.touch-portrait-v2 .top #partyButton{width:40px;height:40px;min-width:40px;min-height:40px;padding:6px}
 body.touch-portrait-v2 .top .spacer,body.touch-portrait-v2 #playerInfo,body.touch-portrait-v2 #saveFile{display:none}
 body.touch-portrait-v2 #mapHub{display:contents}
 body.touch-portrait-v2 #miniMapButton{
  grid-column:2;grid-row:1;position:static;pointer-events:auto;
- width:clamp(54px,calc(var(--ui-width)*.16),72px);height:clamp(54px,calc(var(--ui-width)*.16),72px);
+ width:var(--portrait-map-size);height:var(--portrait-map-size);margin-top:var(--portrait-corner-top-right);
  min-width:0;min-height:0;padding:0;align-self:start;justify-self:end;position:relative;inset:auto;
 }
 body.touch-portrait-v2 #hudShortcuts{
@@ -41,12 +49,29 @@ body.touch-portrait-v2 #mapHub #menuButton{
  grid-column:2;grid-row:3;position:static;pointer-events:auto;justify-self:center;
  width:var(--portrait-shortcut);height:var(--portrait-shortcut);min-width:var(--portrait-shortcut);min-height:var(--portrait-shortcut);font-size:21px;
 }
-body.touch-portrait-v2 #targetHUD{right:auto;left:10px;top:calc(126px + var(--safe-touch-top));width:min(164px,calc(var(--ui-width) - 100px))}
+/* Only portrait uses this flow; elsewhere display:contents preserves the
+ * old absolute-positioned children and their containing block. */
+#portraitHudStack{display:contents}
+body.touch-portrait-v2 #portraitHudStack{
+ position:absolute;left:var(--portrait-left);top:var(--portrait-info-top,calc(var(--portrait-corner-top-left) + 108px));
+ width:min(208px,calc(var(--ui-width) - var(--portrait-left) - var(--portrait-edge) - var(--portrait-map-size) - 12px));
+ max-height:var(--portrait-info-height,calc(var(--ui-height)*.33));display:flex;flex-direction:column;align-items:flex-start;gap:5px;
+ overflow:hidden;z-index:12;pointer-events:none;
+}
+body.touch-portrait-v2 #portraitHudStack> *{position:static;inset:auto;transform:none;box-sizing:border-box;width:100%;max-width:100%;margin:0;flex-shrink:0}
+body.touch-portrait-v2 #portraitHudStack>[hidden],body.touch-portrait-v2 #portraitHudStack #lootFeed:empty{display:none!important}
+body.touch-portrait-v2 #portraitHudStack #targetHUD{order:0;padding:7px 9px;background:#f8f8f5f5}
+body.touch-portrait-v2 #portraitHudStack #target{font-size:12px;line-height:1.35}
+body.touch-portrait-v2 #portraitHudStack #mobileToast:not([hidden]){position:static;order:1;width:fit-content;max-width:100%;padding:6px 8px;background:#f8f8f5f5;font-size:12px;line-height:1.35;overflow-wrap:anywhere}
+body.touch-portrait-v2 #portraitHudStack #questTracker{order:2;flex:0 1 auto;min-height:32px;max-height:100%;overflow:auto;pointer-events:auto}
+body.touch-portrait-v2 #portraitHudStack #lootFeed{order:3;flex:0 1 auto;min-height:0;max-height:72px;overflow:hidden}
+body.touch-portrait-v2 #partyDialog{top:var(--portrait-party-top,calc(var(--ui-top) + var(--portrait-corner-top-left) + 50px));left:var(--portrait-party-left,calc(var(--ui-left) + var(--portrait-left) + 46px))}
+
 body.touch-layout.touch-portrait-v2:not(.square-ui) #dock{
  --portrait-dock-width:calc(6*var(--slot-size) + 5*var(--slot-gap));
  position:absolute;left:auto;right:var(--portrait-edge);bottom:max(14px,var(--safe-touch-bottom));transform:none;
  width:var(--portrait-dock-width);max-width:calc(var(--ui-width) - 20px);display:flex;flex-direction:column;align-items:flex-end;
- gap:var(--slot-gap);padding:0 0 calc(var(--portrait-joy) + 7px);pointer-events:none;
+ gap:var(--slot-gap);padding:0 0 var(--portrait-skill-clearance);pointer-events:none;
 }
 body.touch-portrait-v2 #dock button,body.touch-portrait-v2 #contextActions,body.touch-portrait-v2 #travelControls,body.touch-portrait-v2 #padShortcutDock{pointer-events:auto}
 body.touch-portrait-v2 #contextActions{width:100%;max-width:100%;margin:0;gap:5px;justify-content:flex-end}
@@ -58,7 +83,7 @@ body.touch-portrait-v2 #skillRow #otherButton,body.touch-portrait-v2 #itemRow #a
  box-sizing:border-box;width:var(--slot-size);min-width:var(--slot-size);height:var(--slot-size);min-height:var(--slot-size);flex:0 0 var(--slot-size);
 }
 body.touch-portrait-v2 #skillRow #otherButton,body.touch-portrait-v2 #itemRow #autoAttackButton{
- position:absolute;bottom:0;right:0;
+ position:absolute;bottom:max(0px,calc(var(--portrait-skill-clearance) - var(--slot-size) - var(--slot-gap)));right:0;
 }
 body.touch-portrait-v2 #skillRow #otherButton{right:calc(var(--slot-size) + var(--slot-gap))}
 body.touch-portrait-v2 #movePad{
