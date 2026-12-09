@@ -53,6 +53,24 @@ def copy_runtime(repository, destination):
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(raw)
         hashes[name] = hashlib.sha256(raw).hexdigest()
+    # Build 18 art is intentionally generated/ignored by Git, but is still a
+    # checksum-pinned, mandatory build input. Copy only its validated manifest,
+    # payload and attribution files; never enumerate private source/cache data.
+    if (repository / 'tools/pack-shiny-fallback.cjs').is_file():
+        check = subprocess.run(['node', '-e', "const p=require('./docs/shiny-candidate-plan-20261207.json');require('./tools/pack-shiny-fallback.cjs').load(process.cwd(),p)"],
+                               cwd=repository, capture_output=True)
+        if check.returncode:
+            raise ValueError('Pinned Shiny build assets unavailable/invalid; run prepare-shiny-assets.py: '+check.stderr.decode('utf8',errors='replace')[-500:])
+        prefix = 'assets/shiny-fallback/'
+        manifest = json.loads((repository / prefix / 'manifest.json').read_text(encoding='utf8'))
+        external = ['manifest.json', manifest['payload']['file']] + ['credits/'+n for n in manifest['credits']]
+        for relative in external:
+            name = prefix + relative
+            source, target = (repository / name).resolve(), destination / name
+            if not source.is_relative_to(repository / prefix) or not source.is_file():
+                raise ValueError('Unsafe pinned build asset')
+            raw = source.read_bytes();target.parent.mkdir(parents=True, exist_ok=True);target.write_bytes(raw)
+            hashes[name] = hashlib.sha256(raw).hexdigest()
     for name, expected in hashes.items():
         if hashlib.sha256((repository / name).read_bytes()).hexdigest() != expected or hashlib.sha256((destination / name).read_bytes()).hexdigest() != expected:
             raise ValueError('Tracked build input changed during copy: ' + name)
@@ -100,12 +118,12 @@ def _build_test(map_path, baseline, output, backups, original_source, repository
     run('export-world', [sys.executable, str(repository / 'tools/export-world.py'), str(Path(original_source).resolve()),
                         '--map', str(frozen), '--output-root', str(output / 'world')] + (['--studio-actors'] if policy == 'studio-actors-v2' else []), repository)
     stage('Checking exported collision and gameplay species adapters at every actor placement...')
-    from .export_support import reference_world
+    from .export_support import reference_world, reference_original_world
     from .runtime_validation import validate_runtime
     from .export_support import reference_data
     public_data = reference_data(repository)
     source_rules = json.loads((repository / 'assets/source-rules.json').read_text(encoding='utf8'))
-    runtime_validation = validate_runtime(reference_world(repository), reference_world(output / 'world'),
+    runtime_validation = validate_runtime(reference_original_world(repository), reference_world(output / 'world'),
         [species['key'] for species in public_data['species']], source_rules.get('tiles', {}))
     (output / 'runtime-validation.json').write_text(json.dumps(runtime_validation, ensure_ascii=False, indent=2), encoding='utf8')
     if runtime_validation['status'] == 'BLOCKED':

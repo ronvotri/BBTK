@@ -35,6 +35,7 @@ jobs:
         with:
           node-version: '22'
           cache: npm
+      - uses: ./.github/actions/prepare-shiny-assets
       - run: npm ci
       - run: npm test
       - run: npx playwright install --with-deps chromium

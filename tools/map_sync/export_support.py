@@ -96,6 +96,35 @@ def reference_world(repository):
     return json.loads(raw)
 
 
+ORIGINAL_RUNTIME_COMMIT = '5f9f184b266e9a07d74d17197b1b36efc252cc77'
+
+
+def reference_original_world(repository):
+    """Immutable original export, independent of the latest approved map HEAD.
+
+    Gameplay branches may advance to a tested map commit. That must not make
+    the next import compare original OTBM inventories with last week's map.
+    Git objects are local/portable and contain public exports only.
+    """
+    import subprocess
+    repository = Path(repository)
+    def read(name):
+        result = subprocess.run(['git','-C',str(repository),'show',ORIGINAL_RUNTIME_COMMIT+':'+name],capture_output=True)
+        if result.returncode:
+            raise ValueError('Missing immutable original runtime Git object; fetch full Studio history before building')
+        return result.stdout
+    manifest = json.loads(read('assets/world-parts.json'))
+    parts = []
+    for name in manifest['parts']:
+        if not re.fullmatch(r'[A-Za-z0-9_.-]+',name) or name in ('.','..'):
+            raise ValueError('Unsafe original world part')
+        parts.append(read('assets/world-parts/'+name).strip())
+    raw = gzip.decompress(base64.b64decode(b''.join(parts),validate=True))
+    if hashlib.sha256(raw).hexdigest()!=manifest['sha256']:
+        raise ValueError('Immutable original world checksum mismatch')
+    return json.loads(raw)
+
+
 class StableNpcIds:
     """Reuse only exact name/position matches; never infer a moved NPC."""
     def __init__(self, previous):

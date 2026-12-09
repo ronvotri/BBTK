@@ -78,7 +78,7 @@ def art(cid,x=0,y=0,cat=0):
     return key
 
 from map_sync.otbm import sidecars, resolve_sidecar
-from map_sync.export_support import runtime_attributes, spawn_records, prepare_staging, reference_world, StableNpcIds
+from map_sync.export_support import runtime_attributes, spawn_records, prepare_staging, reference_world, reference_original_world, StableNpcIds
 MAP=(args.map or GAME/'data/world/poke.otbm').resolve()
 if args.map and not args.output_root:
     raise ValueError('--map requires a separate --output-root')
@@ -176,7 +176,7 @@ for p in sorted((GAME/'data/npc').glob('*.xml')):
     definitions[name]=npc
     definitions.setdefault(p.stem,npc)
 spawns=[];npcs=[];unsupported=collections.Counter()
-reference=reference_world(ROOT) if args.output_root else None
+reference=reference_original_world(ROOT) if args.output_root else None
 npc_ids=StableNpcIds(reference.get('npcs',[])) if reference else None
 for creature_kind,placement in (spawn_records(source_paths['spawn']) if 'spawn' in source_paths else []):
     name=placement['sourceName'];x,y,z=placement['x'],placement['y'],placement['z']

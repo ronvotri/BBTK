@@ -13,7 +13,7 @@ from pathlib import Path
 from .inventory import canonical
 from .otbm import attributes, normalized_attributes
 from .bindings import check_bindings
-from .export_support import reference_world
+from .export_support import reference_world, reference_original_world
 import re
 
 
@@ -248,7 +248,7 @@ def reconcile(previous, current, staged, repository, output, policy='lossless-ed
     if bindings['status'] == 'BLOCKED':
         raise ValueError('Runtime source bindings failed; certificate refused')
     candidate = reference_world(staged)
-    baseline = reference_world(repository)
+    baseline = reference_original_world(repository)
     if policy in MONSTER_PLACEMENT_POLICIES or policy in ('source-monsters-v1', 'studio-actors-v2'):
         from .runtime_validation import validate_runtime
         from .export_support import reference_data

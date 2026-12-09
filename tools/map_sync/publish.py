@@ -63,6 +63,7 @@ def validate_publication(build, map_path, repository):
     inputs = receipt.get('inputFiles', {})
     if not {'src/core.js', 'src/app.js', 'tools/build.mjs', 'package.json'}.issubset(required):
         raise ValueError('Not a BBTK source repository')
+    required.update(name for name in inputs if name.startswith('assets/shiny-fallback/'))
     if required != {name for name in inputs if public_input(name)}:
         raise ValueError('Public code/assets changed since Build Test; rebuild first')
     for name in sorted(required):
