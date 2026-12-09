@@ -9,6 +9,7 @@ import packOwnedPassives from './pack-owned-passives.cjs';
 import packShinyOutfits from './pack-shiny-outfits.cjs';
 import packShinyPmd from './pack-shiny-pmd.cjs';
 import packAudioPilot from './pack-audio-pilot.cjs';
+import packEnvironmentMusic from './pack-environment-music.cjs';
 import packPokemonCries from './pack-pokemon-cries.cjs';
 import serviceRooms from './pack-service-rooms.cjs';
 import campArt from './pack-camp-art.cjs';
@@ -89,7 +90,7 @@ if(contentEncoded.length>=24*1024*1024)throw Error('Packed content exceeds offli
 const browserBytes=Buffer.from('const GAME_DATA='+JSON.stringify(browserData)+';');
 fs.writeFileSync(path.join(root,'assets/data.js'),data.bytes);
 const output=path.join(root,'dist');fs.mkdirSync(output,{recursive:true});
-for(const file of fs.readdirSync(output))if(/^native-(items|outfits|projectiles|appearance|ground|npc-actions|shiny-pmd-[abc])\.[a-f0-9]+\.js$/.test(file)||/^(data|world|content)\.[a-f0-9]+\.js$/.test(file)||/^loading\.[a-f0-9]+\.webp$/.test(file)||/\.png$/.test(file)||file==='mobile-browser-tests.json'||file==='qa.html'||file==='controller-check.html')fs.unlinkSync(path.join(output,file));
+for(const file of fs.readdirSync(output))if(/^native-(items|outfits|projectiles|appearance|ground|npc-actions|shiny-pmd-[abc]|music)\.[a-f0-9]+\.js$/.test(file)||/^(data|world|content)\.[a-f0-9]+\.js$/.test(file)||/^loading\.[a-f0-9]+\.webp$/.test(file)||/\.png$/.test(file)||file==='mobile-browser-tests.json'||file==='qa.html'||file==='controller-check.html')fs.unlinkSync(path.join(output,file));
 const splash=fs.readFileSync(path.join(root,'assets/bbtk-loading.webp'));
 if(splash.subarray(0,4).toString()!=='RIFF'||splash.subarray(8,12).toString()!=='WEBP'||splash.length>400000)throw Error('Invalid or oversized loading artwork');
 const splashName='loading.'+hash(splash).slice(0,12)+'.webp';
@@ -119,6 +120,15 @@ const depotPlaces='const DEPOT_PLACES='+read('assets/depot-places-036.json')+';\
 const core=nativePolicy+restored+rules+depotPlaces+['core.js','combat.js','world.js','story.js','items.js','collection.js','automation.js','services.js','field.js','content.js','progression.js','expedition.js','map-actions.js','npc-api.js','balance.js','campaign.js','encounters.js','housing.js','map-chests.js','map-places.js','playability.js','town-services.js','casino.js','motion.js','native-world.js','source-projectiles.js','source-rules.js','source-parity.js','source-relays.js','appearance.js','npc-actions.js','source-traits.js','native-lighting.js','native-shaders.js','game-clock.js','weather.js','calendar-dates.js','pro-box.js','source-movements.js','source-ownership.js','depot.js','pokemon-size.js','gm.js','coliseum.js','practice.js','clans.js','gym-progress.js','shiny.js','shiny-upgrade.js','safari-ditto.js','fossils.js','owned-passives.js','living-world.js','ditto-transform.js'].map(f=>read('src/'+f)).join('\n');
 const app=['app.js','journey-ui.js','touch-ui.js','compact-ui.js','story-ui.js','bag-ui.js','map-ui.js','platform-ui.js','hud-ui.js','party-ui.js','services-ui.js','brand-ui.js','content-ui.js','native-world-ui.js','playability-ui.js','source-parity-ui.js','appearance-ui.js','owned-info-ui.js','pro-box-ui.js','native-lighting-ui.js','native-shaders-ui.js','characters-ui.js','depot-ui.js','transfer-ui.js','commerce-ui.js','bag-equipment-ui.js','pokemon-size-ui.js','travel-hud-ui.js','skill-info-ui.js','pokedex-ui.js','character-preview-ui.js','keyboard-ui.js','gm-ui.js','coliseum-ui.js','practice-ui.js','clans-ui.js','native-pad-input.js','gamepad-input.js','gamepad-ui.js','gamepad-menu-ui.js','gamepad-quick-ui.js','calendar-ui.js','camp-ui.js','controls-ui.js','gym-progress-ui.js','npc-portrait-ui.js','shiny-ui.js','native-shell-ui.js','settings-layout-ui.js','touch-layout-ui.js','weather-ui.js'].map(f=>read('src/'+f)).join('\n');
 const audioPilot=packAudioPilot.load(root,{required:process.env.BBTK_REQUIRE_AUDIO_PILOT==='1'});
+const musicPack=packEnvironmentMusic.load({required:process.env.BBTK_REQUIRE_MUSIC==='1'});
+if(musicPack){
+ if(!audioPilot)throw Error('Music requires audio foundation');
+ const body='const NATIVE_MUSIC_PACK='+JSON.stringify(musicPack.runtime)+';',name='native-music.'+hash(body).slice(0,12)+'.js';
+ if(Buffer.byteLength(body)>=15*1024*1024)throw Error('Music offline pack budget');
+ nativeNames.push(name);fs.writeFileSync(path.join(output,name),body);
+ fs.mkdirSync(path.join(root,'test-results'),{recursive:true});fs.writeFileSync(path.join(root,'test-results/environment-music-audit.json'),JSON.stringify({tracks:musicPack.records,bytes:musicPack.bytes,file:name},null,2));
+ console.log('MUSIC_OFFLINE_PACK '+JSON.stringify({tracks:musicPack.records.length,bytes:musicPack.bytes,file:name}));
+}
 // Explicit optional local/CI evaluation; never enabled by production workflows.
 const pokemonCries=process.env.BBTK_ENABLE_POKEMON_CRIES==='1'?packPokemonCries.load(process.env.BBTK_POKEMON_CRIES_DIR):null;
 if(pokemonCries){
@@ -127,7 +137,7 @@ if(pokemonCries){
  fs.mkdirSync(path.join(root,'test-results'),{recursive:true});fs.writeFileSync(path.join(root,'test-results/pokemon-cry-audit.json'),JSON.stringify(pokemonCries.report,null,2));
  console.log('POKEMON_CRY_PACK '+JSON.stringify({count:pokemonCries.report.count,bytes:pokemonCries.report.bytes,commit:pokemonCries.report.commit,releaseAuthorized:false}));
 }
-const appAudio=audioPilot?'\nconst BBTK_AUDIO_PACK='+JSON.stringify(audioPilot.runtime)+';\n'+['audio-foundation.js','audio-events.js','audio-scenes.js','audio-ui.js'].map(f=>read('src/'+f)).join('\n'):'';
+const appAudio=audioPilot?'\nconst BBTK_AUDIO_PACK='+JSON.stringify(audioPilot.runtime)+';\n'+['audio-foundation.js','audio-events.js','audio-scenes.js','audio-music-scenes.js','audio-ui.js'].map(f=>read('src/'+f)).join('\n'):'';
 if(audioPilot)console.log('AUDIO_PILOT_BUNDLE '+JSON.stringify({count:audioPilot.count,bytes:audioPilot.total,sha256:audioPilot.sha256}));
 const inline=code=>'<script>\n'+code.replace(/<\/script/gi,'<\\/script')+'\n</script>';
 let page=read('src/page.html').replace('</style>',read('src/mobile.css')+'\n'+read('src/compact.css')+'\n'+read('src/expansion.css')+'\n'+read('src/hud.css')+'\n'+read('src/light.css')+'\n'+read('src/brand.css')+'\n'+read('src/loading.css')+'\n'+read('src/appearance.css')+'\n'+read('src/characters.css')+'\n'+read('src/depot.css')+'\n'+read('src/commerce.css')+'\n'+read('src/pokemon-size.css')+'\n'+read('src/keyboard.css')+'\n'+read('src/challenges.css')+'\n'+read('src/gamepad.css')+'\n'+read('src/controls.css')+'\n'+read('src/square.css')+'\n'+read('src/calendar.css')+'\n'+read('src/camp.css')+'\n'+read('src/settings-layout.css')+'\n'+read('src/touch-layout.css')+'\n'+read('src/desktop-hud.css')+'\n'+read('src/weather.css')+'</style>').replaceAll('<!--LOADING_ART-->',splashName);
@@ -137,7 +147,7 @@ const production=app.replace(/\/\* QA_START \*\/[\s\S]*?\/\* QA_END \*\//,'')+ap
 const html=page.replace('<!--APP-->',()=>inline(bootstrap(production)));fs.writeFileSync(path.join(output,'index.html'),html);
 if(process.argv.includes('--qa'))fs.writeFileSync(path.join(output,'qa.html'),page.replace('<!--APP-->',()=>inline(bootstrap(app+appAudio))));
 for(const name of ['CREDITS.md','NOTICE-PKMSVV.txt'])fs.copyFileSync(path.join(root,name),path.join(output,name));
-fs.appendFileSync(path.join(output,'CREDITS.md'),shinyPmd.creditText+(audioPilot?.credits||'')+(pokemonCries?.credits||''),'utf8');
+fs.appendFileSync(path.join(output,'CREDITS.md'),shinyPmd.creditText+(audioPilot?.credits||'')+(pokemonCries?.credits||'')+(musicPack?.credits||''),'utf8');
 fs.copyFileSync(path.join(root,'vendor/fengari/LICENSE'),path.join(output,'FENGARI-LICENSE.txt'));
 fs.copyFileSync(path.join(root,'vendor/otclient/LICENSE'),path.join(output,'OTCLIENT-LICENSE.txt'));
 fs.copyFileSync(path.join(root,'assets/app-icon.png'),path.join(output,'app-icon.png'));

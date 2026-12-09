@@ -3,23 +3,33 @@
  */
 (function(){
  'use strict';
- const pack=BBTK_AUDIO_PACK;
+ const pack=BBTK_AUDIO_PACK,musicPack=typeof NATIVE_MUSIC_PACK!=='undefined'?NATIVE_MUSIC_PACK:null;
  if(!pack||!Object.keys(pack.assets).length)return;
  const prefKey='bbtk-audio-settings-v1';
  let stored={};try{stored=JSON.parse(localStorage.getItem(prefKey)||'{}');}catch{}
  const restored=BBTKAudio.restorePreferences(stored);
- const mixer=new BBTKAudio.Mixer(pack.assets,{settings:restored.settings});
+ const mixer=new BBTKAudio.Mixer({...pack.assets,...(musicPack?.assets||{})},{settings:restored.settings});
  function storePreferences(){try{localStorage.setItem(prefKey,JSON.stringify({...mixer.settings,revision:BBTKAudio.preferenceRevision}));}catch{}}
  if(restored.migrated)storePreferences();
  const director=new BBTKAudioEvents.Director(mixer,pack.routes,pack.cryByDex),shinyEntrance=new BBTKAudioEvents.ShinyEntrance();
- let preview=null,unlocking=null,ambientJob=null,lastWorld=null,lastEvent='',received=0,ambientWanted=null;
- const labels={master:'Âm lượng tổng',music:'Nhạc nền (chưa có bản nhạc)',ambience:'Môi trường',combat:'Bước chân và chiến đấu',creature:'Tiếng sinh vật',ui:'Giao diện và Pokéball'};
+ let preview=null,unlocking=null,ambientJob=null,lastWorld=null,lastEvent='',received=0,ambientWanted=null,musicPreview=null,musicJob=null;const musicGate=new BBTKMusicScenes.Gate(),musicBattle=new BBTKMusicScenes.BattleActivity();
+ const labels={master:'Âm lượng tổng',music:musicPack?'Nhạc nền':'Nhạc nền (chưa có bản nhạc)',ambience:'Môi trường',combat:'Bước chân và chiến đấu',creature:'Tiếng sinh vật',ui:'Giao diện và Pokéball'};
  const settings=document.querySelector('[data-panel="settings"]');
  if(!settings)return;
  const panel=document.createElement('section');panel.id='audioPilotPanel';panel.style.cssText='margin-top:12px;display:grid;gap:8px;max-width:100%';
  panel.innerHTML='<h3>ÂM THANH · THỬ NGHIỆM</h3><button type="button" id="audioToggle"></button><button type="button" id="audioUnlock">Bật âm thanh</button><p id="audioPilotStatus" class="muted" aria-live="polite"></p><div id="audioVolumeControls" style="display:grid;gap:6px"></div><label for="audioSample">Nghe thử hiệu ứng</label><select id="audioSample"><option value="step">Bước chân</option><option value="cast.fire">Kỹ năng lửa</option><option value="cast.generic">Kỹ năng chung</option><option value="cast.electric">Điện</option><option value="cast.water">Nước</option><option value="cast.ice">Băng</option><option value="cast.slash">Chém</option><option value="cast.heal">Hồi máu</option><option value="hit">Va chạm</option><option value="shiny.appear">Shiny lấp lánh</option><option value="travel.fly">Bay</option><option value="travel.surf">Lướt nước</option><option value="travel.dive">Lặn</option><option value="summon">Tiếng Pokémon đang chọn</option><option value="capture.success">Bắt thành công</option><option value="ui">Giao diện</option></select><button type="button" id="audioPlaySample">Nghe thử</button><label for="audioAmbientPreview">Nghe thử môi trường</label><select id="audioAmbientPreview"><option value="birds">Chim hót</option><option value="wind">Gió</option><option value="rain">Mưa</option><option value="river">Sông</option></select><button type="button" id="audioPlayAmbience">Nghe thử môi trường</button><button type="button" id="audioStopAmbience">Dừng nghe thử</button><p class="muted">Ngoài trời có thể nghe chim, gió hoặc mưa theo thời tiết. Tiếng sông hiện chỉ nghe thử. Điều chỉnh âm lượng môi trường tại đây.</p>';
  const audioFold=document.createElement('details');audioFold.id='settingsAudio';audioFold.className='settingsAudio';const audioHeading=document.createElement('summary');audioHeading.textContent='Âm thanh';audioFold.append(audioHeading,panel);settings.insertBefore(audioFold,settings.querySelector('#settingsSave'));
  const $a=id=>document.getElementById(id);
+ if(musicPack){
+  const info=document.createElement('p');info.id='audioMusicStatus';info.className='muted';info.textContent='Nhạc nền theo khu vực và thời gian';
+  const label=document.createElement('label');label.htmlFor='audioMusicPreview';label.textContent='Nghe thử nhạc nền';
+  const select=document.createElement('select');select.id='audioMusicPreview';
+  for(const [id,title]of Object.entries(musicPack.titles)){const o=document.createElement('option');o.value=id;o.textContent=title;select.append(o);}
+  const play=document.createElement('button'),stop=document.createElement('button');play.type=stop.type='button';play.id='audioPlayMusic';stop.id='audioStopMusic';play.textContent='Nghe thử nhạc';stop.textContent='Trở về nhạc khu vực';
+  panel.append(info,label,select,play,stop);
+  play.addEventListener('click',async e=>{if(!await unlock(e)&&mixer.context?.state!=='running')return;syncAudioWorld();musicPreview=select.value;chooseMusic();});
+  stop.addEventListener('click',()=>{musicPreview=null;musicGate.reset();chooseMusic();});
+ }
  function sync(){
   $a('audioToggle').textContent=mixer.settings.enabled?'Tắt âm thanh':'Bật âm thanh';
   $a('audioToggle').setAttribute('aria-pressed',String(mixer.settings.enabled));
@@ -41,11 +51,12 @@
   unlocking=mixer.unlock().then(ok=>{sync();return ok;}).finally(()=>{unlocking=null;});
   return unlocking;
  }
- function clearPreview(){preview=null;ambientWanted=null;}
+ function clearPreview(){preview=null;ambientWanted=null;musicPreview=null;musicGate.reset();}
+ function syncAudioWorld(){if(lastWorld===world)return;lastWorld=world;director.reset();musicBattle.reset();clearPreview();}
  function chooseAmbience(){
   if(document.hidden||!mixer.settings.enabled||mixer.context?.state!=='running'||ambientJob)return;
-  if(lastWorld!==world){lastWorld=world;director.reset();clearPreview();}
-  if(preview&&(!mobileMenuOpen||currentPanel!=='settings'))clearPreview();
+  syncAudioWorld();
+  if(preview&&(!mobileMenuOpen||currentPanel!=='settings')){preview=null;ambientWanted=null;}
   const phase=world.gameCalendar().phase;
   const scene=preview||BBTKAudioScenes.resolve(world,phase),id=scene?pack.ambience[scene]:null;
   const current=mixer.loops.get('ambience')?.id||null;
@@ -55,13 +66,26 @@
  }
  // No per-frame sound allocation. This low-frequency probe shares the
  // existing clock and never requests additional world chunks.
- const timer=setInterval(chooseAmbience,600);
+ function chooseMusic(){
+  if(!musicPack||document.hidden||!mixer.settings.enabled||mixer.context?.state!=='running'||musicJob)return;
+  syncAudioWorld();
+  if(musicPreview&&(!mobileMenuOpen||currentPanel!=='settings')){musicPreview=null;musicGate.reset();}
+  const service=$a('shopDialog')?.open?'shop':($a('pcDialog')?.open||$a('depotDialog')?.open)?'pc':null;
+  const scene=BBTKMusicScenes.resolve(world,world.gameCalendar(),{service,battle:musicBattle.active(world)}),stable=musicGate.choose(world,scene,performance.now());
+  const wanted=mixer.settings.music>0?(musicPreview||stable):null,id=wanted&&Object.hasOwn(musicPack.assets,wanted)?wanted:null;
+  const current=mixer.loops.get('music')?.id||null;
+  const info=$a('audioMusicStatus'),label=current?'Đang phát: '+musicPack.titles[current]:'Nhạc nền đang tắt / chuyển cảnh';
+  if(info&&info.textContent!==label)info.textContent=label;
+  if(current===id)return;
+  musicJob=mixer.setLoop('music',id).catch(()=>false).finally(()=>{musicJob=null;});
+ }
+ const timer=setInterval(()=>{chooseAmbience();chooseMusic();},600);
  function receiveAudioEvent(name,context){
   if(document.hidden||!mixer.settings.enabled)return;
-  if(lastWorld!==world){lastWorld=world;director.reset();clearPreview();}
+  syncAudioWorld();
   // A real game action ends a manual environment preview.
-  if(preview){clearPreview();mixer.setLoop('ambience',null).catch(()=>{});}
-  lastEvent=name;received++;return director.event(name,context);
+  if(preview){preview=null;ambientWanted=null;mixer.setLoop('ambience',null).catch(()=>{});}
+  musicBattle.observe(name,context);lastEvent=name;received++;return director.event(name,context);
  }
  BBTKAudioEvents.install(BBTKCore.World.prototype,{activeWorld:()=>world,emit:receiveAudioEvent,onShinyRoll:(w,a)=>shinyEntrance.forget(w,a)});
  function observeShiny(w,actors){
@@ -90,11 +114,11 @@
  });
  $a('audioPlayAmbience').addEventListener('click',async e=>{
   if(!await unlock(e)&&mixer.context?.state!=='running')return;
-  lastWorld=world;preview=$a('audioAmbientPreview').value;
+  syncAudioWorld();preview=$a('audioAmbientPreview').value;
   chooseAmbience();
  });
  $a('audioStopAmbience').addEventListener('click',()=>{clearPreview();mixer.setLoop('ambience',null).catch(()=>{});});
  // Read-only counters for browser/device QA; never expose the save or audio bytes.
- globalThis.BBTKAudioPilot=Object.freeze({stats:()=>({...mixer.stats(),enabled:mixer.settings.enabled,context:mixer.context?.state||'not-started',received,lastEvent,ambient:mixer.loops.get('ambience')?.id||null,preview,assetCount:Object.keys(pack.assets).length,designCount:pack.designCount||0,cryCount:Object.keys(pack.cryByDex||{}).length}),preferences:()=>({...mixer.settings}),observeShiny});
+ globalThis.BBTKAudioPilot=Object.freeze({stats:()=>({...mixer.stats(),enabled:mixer.settings.enabled,context:mixer.context?.state||'not-started',received,lastEvent,ambient:mixer.loops.get('ambience')?.id||null,preview,music:mixer.loops.get('music')?.id||null,musicCount:Object.keys(musicPack?.assets||{}).length,musicPreview,assetCount:Object.keys(pack.assets).length,designCount:pack.designCount||0,cryCount:Object.keys(pack.cryByDex||{}).length}),preferences:()=>({...mixer.settings}),observeShiny});
  sync();
 })();

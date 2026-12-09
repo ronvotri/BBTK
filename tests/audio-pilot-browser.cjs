@@ -19,7 +19,7 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
   await p.locator('#audioAmbientPreview').selectOption(id);await p.locator('#audioPlayAmbience').click();
   await p.waitForFunction(id=>BBTKAudioPilot.stats().ambient===id,id);
  }
- const afterPreview=await p.evaluate(()=>BBTKAudioPilot.stats());assert(afterPreview.loopStarts>=4&&afterPreview.decoded>=5);
+ const afterPreview=await p.evaluate(()=>BBTKAudioPilot.stats());assert(afterPreview.loopStarts>=4&&afterPreview.decoded>=1&&afterPreview.decodedBytes<=24*1024*1024);if(!await p.evaluate(()=>BBTKAudioPilot.stats().musicCount))assert(afterPreview.decoded>=5);
  await p.locator('#audioStopAmbience').click();
  await p.evaluate(()=>closeMobileMenu());
  const before=await p.evaluate(()=>BBTKAudioPilot.stats().played);
