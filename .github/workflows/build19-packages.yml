@@ -1,0 +1,264 @@
+name: BBTK Build 19 verified Web and native candidates
+on:
+  push:
+    branches: ['test/build19-native-candidate-20261209']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: bbtk-build19-candidates
+  cancel-in-progress: true
+env:
+  BBTK_NATIVE_BUILD: '19'
+  BBTK_NATIVE_COMMIT: ${{ github.sha }}
+  BBTK_REQUIRE_AUDIO_PILOT: '1'
+  BBTK_REQUIRE_FAST: '1'
+jobs:
+  verify:
+    if: github.repository == 'ronvotri/BBTK' && github.ref == 'refs/heads/test/build19-native-candidate-20261209'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Preserve map and permanent release identities
+        run: git diff --exit-code 188b6ebf5791a9c5a7d7f34e446bb21ab2d197d8 HEAD -- assets native/channel.json native/shared native/desktop tools/map_sync tools/map-studio.py tools/export-world.py src/world.js src/town-services.js src/map-import.js
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: ./.github/actions/prepare-shiny-assets
+      - run: npm ci
+      - run: python3 tools/audit-wild-ai-source.py
+      - run: npm test
+      - name: Assert complete Catch coverage and owner-approved Legend rates
+        run: |
+          node - <<'JS'
+          const a=require('node:assert/strict'),r=require('./test-results/catch-coverage.json');
+          a.equal(r.species,151);a.equal(r.shiny,151);a.equal(r.eligible,146);a.equal(r.blocked,5);
+          for(const key of ['articuno','zapdos','moltres','mewtwo','mew']){const row=r.rows.find(x=>x.key===key);a.ok(row&&!row.blocked&&row.rate===3);a.equal(row.level70Trainer74[6],1);}
+          for(const key of ['omanyte','omastar','kabuto','kabutops','aerodactyl'])a.ok(r.rows.find(x=>x.key===key)?.blocked);
+          JS
+      - run: npm run test:native
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/dex-portrait-browser.cjs && node tests/practice-browser.cjs && node tests/shiny-runtime-browser.cjs
+      - run: node tests/settings-layout-browser.cjs
+      - run: node tests/touch-layout-browser.cjs
+      - run: node tools/audit-safari-map.cjs
+      - run: node tests/ditto-transform-browser.cjs && node tests/coliseum-browser.cjs
+      - run: npm run test:browser
+      - run: npm run test:lan
+      - run: node tests/world-calendar-browser.cjs
+      - run: node tests/calendar-ui-browser.cjs
+      - run: node tests/living-world-hours-browser.cjs
+      - run: node tests/living-world-real-site-browser.cjs
+      - run: node tests/map-overview-stability-browser.cjs
+      - run: node tests/audio-pilot-browser.cjs
+      - run: node tests/game-clock.cjs && node tests/calendar-dates.cjs && node tests/living-world.test.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BBTK-build19-web-tested
+          path: dist/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BBTK-native-verification
+          path: test-results/
+  windows:
+    needs: verify
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Internal package identity
+        shell: pwsh
+        run: '"BBTK_NATIVE_COMMIT12=$((git rev-parse HEAD).Substring(0,12))" >> $env:GITHUB_ENV'
+      - uses: ./.github/actions/prepare-shiny-assets
+      - run: npm ci
+      # Package exactly the artifact that passed Web QA, not an OS-specific rebuild.
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-build19-web-tested
+          path: dist
+      - run: npm run test:native
+      - run: node tests/native-update-helper.cjs
+      - run: node tools/prepare-native-packages.cjs windows
+      - run: npm ci --prefix native/desktop
+      - shell: pwsh
+        run: |
+          $bbtkArtifact = 'BBTK-PC-b' + $env:BBTK_NATIVE_BUILD + '-' + $env:BBTK_NATIVE_COMMIT12 + '.exe'
+          npm run package --prefix native/desktop -- "--config.artifactName=$bbtkArtifact"
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - run: node tests/native-desktop-package.cjs
+      - run: node tools/package-native-fast.cjs
+      - run: node --test tests/native-fast-windows.cjs
+      - run: node tools/verify-build19-native-payload.cjs windows
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BBTK-PC-build19-CANDIDATE
+          path: |
+            native/desktop/output/*.exe
+            native/desktop/output/BBTK-PC-Fast-*.zip
+            test-results/native-fast*.json
+            test-results/native-desktop*.json
+            test-results/native-helper*.json
+            test-results/build19-payload-windows.json
+  android:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      BBTK_ANDROID_KEYSTORE_BASE64: ${{ secrets.BBTK_ANDROID_KEYSTORE_BASE64 }}
+      BBTK_ANDROID_STORE_PASSWORD: ${{ secrets.BBTK_ANDROID_STORE_PASSWORD }}
+      BBTK_ANDROID_KEY_ALIAS: ${{ secrets.BBTK_ANDROID_KEY_ALIAS }}
+      BBTK_ANDROID_KEY_PASSWORD: ${{ secrets.BBTK_ANDROID_KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v4
+        with:
+          cmdline-tools-version: '12266719'
+          log-accepted-android-sdk-licenses: 'false'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: echo "BBTK_NATIVE_COMMIT12=$(git rev-parse --short=12 HEAD)" >> "$GITHUB_ENV"
+      - run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - uses: ./.github/actions/prepare-shiny-assets
+      - run: npm ci
+      # Package exactly the artifact that passed Web QA, not an OS-specific rebuild.
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-build19-web-tested
+          path: dist
+      - run: node tools/prepare-native-packages.cjs android
+      - run: node tools/configure-native-signing.cjs
+      - name: Assemble signed APK and lint (retry only dependency rate limits)
+        shell: bash
+        run: |
+          set -o pipefail
+          for attempt in 1 2 3; do
+            if gradle -p native/android --no-daemon assembleRelease lintRelease 2>&1 | tee /tmp/bbtk-gradle.log; then exit 0; fi
+            if ! grep -qE '429|Too Many Requests' /tmp/bbtk-gradle.log || [ "$attempt" = 3 ]; then exit 1; fi
+            sleep $((attempt * 30))
+          done
+          exit 1
+      - run: node tools/fetch-build17-android.cjs
+      - run: BBTK_NATIVE_BUILD=17 node tools/verify-native-apk.cjs test-results/native-android-prior-b17.apk
+      - run: mv test-results/native-apk-verification.json test-results/native-apk-prior-verification.json
+      - run: node tools/verify-native-apk.cjs
+      - run: node tools/verify-build19-native-payload.cjs android
+      - run: node tools/native-update-fixtures.cjs
+      - run: gradle -p native/android --no-daemon assembleReleaseAndroidTest
+      - name: Enable KVM
+        run: sudo chmod 666 /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          arch: x86_64
+          target: google_apis
+          profile: pixel_2
+          avd-name: bbtk-build19-api33
+          force-avd-creation: true
+          pre-emulator-launch-script: |
+            config="${ANDROID_AVD_HOME:-$HOME/.android/avd}/bbtk-build19-api33.avd/config.ini"; test -f "$config" && sed -i '/^hw\.mainKeys=/d' "$config" && printf 'hw.mainKeys=no\n' >> "$config" && grep '^hw.mainKeys=' "$config"
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            set -o pipefail
+            adb shell getprop qemu.hw.mainkeys | tee test-results/android13-nav-hardware.txt
+            test "$(adb shell getprop qemu.hw.mainkeys | tr -d '\r\n')" != 1
+            adb shell dumpsys window displays > test-results/android13-window-displays-before.txt
+            adb install -r test-results/native-android-prior-b17.apk
+            adb install -r native/android/app/build/outputs/apk/androidTest/release/*.apk
+            adb shell svc wifi disable
+            adb shell svc data disable
+            adb shell am instrument -w -e class com.ronvotri.bbtk.LegacySaveSeedTest com.ronvotri.bbtk.test/android.test.InstrumentationTestRunner | tee test-results/native-android-prior-instrumentation.txt
+            grep -q 'OK (1 test)' test-results/native-android-prior-instrumentation.txt
+            adb install -r native/android/app/build/outputs/apk/release/*b19*.apk
+            adb shell am instrument -w -e class com.ronvotri.bbtk.UpgradeSmokeTest com.ronvotri.bbtk.test/android.test.InstrumentationTestRunner | tee test-results/native-android-upgrade.txt
+            grep -q 'OK (1 test)' test-results/native-android-upgrade.txt
+            adb shell am instrument -w -e class com.ronvotri.bbtk.PackageSmokeTest com.ronvotri.bbtk.test/android.test.InstrumentationTestRunner | tee test-results/native-android-instrumentation.txt
+            grep -q 'OK (1 test)' test-results/native-android-instrumentation.txt || { adb shell dumpsys window displays > test-results/android13-window-displays-failed.txt; adb shell dumpsys window policy > test-results/android13-window-policy-failed.txt; exit 1; }
+            adb shell am instrument -w -e class com.ronvotri.bbtk.NativeProtocolTest com.ronvotri.bbtk.test/android.test.InstrumentationTestRunner | tee test-results/native-android-protocol.txt
+            grep -q 'OK (1 test)' test-results/native-android-protocol.txt
+            adb shell am instrument -w -e class com.ronvotri.bbtk.TouchOrientationSmokeTest com.ronvotri.bbtk.test/android.test.InstrumentationTestRunner | tee test-results/native-android-touch-orientation.txt
+            grep -q 'OK (1 test)' test-results/native-android-touch-orientation.txt
+            cp native/android/app/build/outputs/apk/release/*b19*.apk test-results/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BBTK-RGCube-build19-CANDIDATE
+          path: |
+            test-results/BBTK-RGCube-b19*.apk
+            test-results/native-apk-verification.json
+            test-results/native-apk-prior-verification.json
+            test-results/native-android-prior-instrumentation.txt
+            test-results/native-android-instrumentation.txt
+            test-results/native-android-upgrade.txt
+            test-results/native-android-protocol.txt
+            test-results/native-android-touch-orientation.txt
+            test-results/android13-*.txt
+            test-results/build19-payload-android.json
+            native/android/app/build/reports/lint-results-release.html
+
+      - name: Remove ephemeral signing file
+        if: always()
+        run: |
+          if [ -n "${BBTK_NATIVE_KEYSTORE_FILE:-}" ]; then rm -f -- "$BBTK_NATIVE_KEYSTORE_FILE"; fi
+
+  stage-candidate:
+    # Read-only cross-platform parity gate; public feed and release untouched.
+    needs: [verify, windows, android]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    env:
+      BBTK_NATIVE_COMMIT: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-build19-web-tested
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-PC-build19-CANDIDATE
+          path: test-results/build19-windows
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-RGCube-build19-CANDIDATE
+          path: test-results/build19-android
+      - name: Verify exact tested packages and identical gameplay payload
+        run: node tools/stage-build19-publication.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BBTK-build19-stage-evidence
+          path: test-results/build19-stage.json
+          if-no-files-found: error
