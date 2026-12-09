@@ -4,7 +4,18 @@
  const W=root.BBTKCore.World,MIN=10,MAX=30,CHANCE=.01;
  const norm=v=>String(v||'').toLowerCase().replace(/♀/g,'f').replace(/♂/g,'m').replace(/[^a-z0-9]/g,'');
  const power=v=>Number.isFinite(v)?Math.max(MIN,Math.min(MAX,Math.round(v))):MIN;
- const rollPower=random=>MIN+Math.max(0,Math.min(MAX-MIN,Math.floor(random()*(MAX-MIN+1))));
+ // Draft owner balance: high-quality Shiny is rarer. Each integer
+ // quality has weight (MAX+1-quality): 21,20,...,1; total 231.
+ // One random draw, independent of the existing Shiny appearance roll.
+ const qualityWeights=Object.freeze(Array.from({length:MAX-MIN+1},(_,i)=>MAX-MIN+1-i));
+ const qualityWeightTotal=qualityWeights.reduce((sum,w)=>sum+w,0);
+ function rollPower(random){
+  const value=random();
+  if(!Number.isFinite(value))return MIN;
+  let ticket=Math.max(0,Math.min(qualityWeightTotal-1,Math.floor(value*qualityWeightTotal)));
+  for(let i=0;i<qualityWeights.length;i++){if(ticket<qualityWeights[i])return MIN+i;ticket-=qualityWeights[i];}
+  return MAX;
+ }
  const shinyName=k=>/^shiny[ _-]/i.test(String(k||''));
  function install(data,content){
   const byBase=Object.create(null),missing=[],covered=[],forms=data.extraSpecies||(data.extraSpecies=[]);
@@ -65,6 +76,6 @@
  W.prototype.wildSpecies=function(w){return this.catalog[w?.shinyKey]||this.catalog[w?.name];};
  W.prototype.shinyEvolutionKey=function(member,target){return this.shinyPower(member)?this.data.shinyRules?.byBase[this.catalog[target]?.dexBase||target]||null:target;};
  const spawn=W.prototype.spawnLocal;if(spawn)W.prototype.spawnLocal=function(...args){const w=spawn.apply(this,args);if(w)this.rollWildShiny(w);return w;};
- root.BBTKShiny={install,power,rollPower,MIN,MAX,CHANCE,random:()=>Math.random()};
+ root.BBTKShiny={install,power,rollPower,qualityWeights,qualityWeightTotal,MIN,MAX,CHANCE,random:()=>Math.random()};
  if(typeof module!=='undefined')module.exports=root.BBTKShiny;
 })(typeof globalThis!=='undefined'?globalThis:this);
