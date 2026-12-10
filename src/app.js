@@ -132,6 +132,12 @@ function drawCreature(position,species,label,hp,color,selected=false,id='player'
   ctx.fillStyle='#172536';ctx.fillRect(x,nameY+3,32,3);ctx.fillStyle=color;ctx.fillRect(x,nameY+3,32*Math.max(0,hp)/100,3);
 }
 function resize(){const r=canvas.getBoundingClientRect();width=Math.floor(r.width);height=Math.floor(r.height);if(canvas.width!==width)canvas.width=width;if(canvas.height!==height)canvas.height=height;zoom=(matchMedia('(pointer:coarse)').matches||width<=900)?(width<520||innerHeight<520?1.25:1.5):2;centerX=width/zoom/2-16;centerY=height/zoom/2-35;ctx.imageSmoothingEnabled=false;}
+function companionViewportContains(actor){
+ if(actor.z!==world.player.z)return false;
+ if(!width||!height||!zoom)return true;
+ const x=(actor.x-world.player.x)*32+centerX,y=(actor.y-world.player.y)*32+centerY;
+ return x>=0&&y>=0&&x+32<=width/zoom&&y+32<=height/zoom;
+}
 function farmViewportContains(actor){if(!width||!height)return true;const center=viewPlayer.z===world.player.z&&world.distance(viewPlayer,world.player)<=1?viewPlayer:world.player;const x=(actor.x-center.x)*32+centerX,y=(actor.y-center.y)*32+centerY;return x>=0&&y>=0&&x+32<=width/zoom&&y+32<=height/zoom;}
 // Manual candidate acquisition must work immediately after a spawn, a
 // character import or a viewport change, before a new render has completed.
@@ -285,6 +291,8 @@ function frame(now){
   const frameStart=performance.now();pollGamepad(now);const inputDone=performance.now();
   const dt=last?Math.min(100,now-last):16;last=now;
   if(!paused){
+    world.companionViewportContains=companionViewportContains;
+    if(world.enforceCompanionPresence())motion.entries.delete('pet');
     world.tick(dt);
     const clock=world.clock;
     if(walkWorld!==world||walkFloor!==world.player.z){walkWorld=world;walkFloor=world.player.z;walkAt=clock;walkRetry=false;walkIntent='';pathBlockedAt=null;}
@@ -318,6 +326,7 @@ function frame(now){
       }
       walkIntent=intent;
     }
+    if(world.enforceCompanionPresence())motion.entries.delete('pet');
     finishTownNavigation();finishPcNavigation();
     if(now>saveAt){saveAt=now+5000;save();}
   }

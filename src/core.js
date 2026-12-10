@@ -68,6 +68,31 @@
       this.pet={...this.player};
       for(const [dx,dy]of [[-1,0],[1,0],[0,1],[0,-1]])if(this.canWalk(this.player.x+dx,this.player.y+dy,this.player.z)&&!this.occupiedNpc(this.player.x+dx,this.player.y+dy,this.player.z)&&!this.wild?.some(w=>(w.alive||this.isCatchable(w))&&w.x===this.player.x+dx&&w.y===this.player.y+dy&&w.z===this.player.z)){this.pet.x+=dx;this.pet.y+=dy;break;}
     }
+    // The viewport leash applies only during normal interactive exploration.
+    companionPresenceEnabled(){
+      return typeof this.companionViewportContains==='function'&&this.summoned&&this.team[this.active]?.hp>0&&!this.travelling&&!this.travelState?.()&&!this.controlledWild&&!this.gymBattle&&!this._practice&&!this.story?.arena?.active;
+    }
+    companionWithinPresence(point){
+      return !this.companionPresenceEnabled()||!!(point&&point.z===this.player.z&&this.distance(this.player,point)<=8&&this.companionViewportContains(point));
+    }
+    enforceCompanionPresence(){
+      if(!this.companionPresenceEnabled()||!this.pet)return false;
+      const outside=!this.companionWithinPresence(this.pet);
+      if(this.petOrder&&!this.companionWithinPresence(this.petOrder)){this.petOrder=null;this.pendingCast=null;this._blockedCast=null;}
+      if(outside||this.target?.alive&&!this.companionWithinPresence(this.target)){
+        this.cancelTarget();this._blockedCast=null;
+        if(this._timedMoves)this._timedMoves=this._timedMoves.filter(e=>!e.companion);
+      }
+      if(!outside)return false;
+      const p=this.player;
+      const next=DIRS.map(([dx,dy])=>({x:p.x+dx,y:p.y+dy,z:p.z})).find(q=>
+        this.companionWithinPresence(q)&&this.canWalk(q.x,q.y,q.z,this.pet)&&!this.occupiedNpc(q.x,q.y,q.z)&&!this.manualSpecial?.(q.x,q.y,q.z)&&
+        !this.wild?.some(w=>(w.alive||this.isCatchable(w))&&w.x===q.x&&w.y===q.y&&w.z===q.z));
+      // Preserve actor identity, statuses, HP, cooldowns and Transform.
+      Object.assign(this.pet,next||{x:p.x,y:p.y,z:p.z});this.nextPetStep=this.clock+STEP_MS;
+      this.pet.actionUntil=0;this.pet.actionMove=null;
+      return true;
+    }
     playerTileClear(x,y,z){
       return this.canWalk(x,y,z,this.player)&&!this.occupiedNpc(x,y,z)&&!this.wild?.some(w=>w.alive&&w.x===x&&w.y===y&&w.z===z);
     }
@@ -216,6 +241,7 @@
     stepActor(actor,path){
       if(!path.length)return false;const [x,y]=path[0];
       const dx=x-actor.x,dy=y-actor.y;
+      if(actor===this.pet&&!this.companionWithinPresence({x,y,z:actor.z}))return false;
       if(!this.canWalk(x,y,actor.z,actor)||this.occupiedNpc(x,y,actor.z)||Math.max(Math.abs(dx),Math.abs(dy))!==1||!this.diagonalClear(actor,dx,dy,actor))return false;
       actor.stepDuration=(actor===this.pet?STEP_MS:actor.stepDuration||STEP_MS)*Math.hypot(dx,dy);
       if(actor===this.pet)this.nextPetStep=this.clock+actor.stepDuration;else actor.stepAt=Math.max(actor.stepAt||0,this.clock+actor.stepDuration);
@@ -276,7 +302,7 @@
     tick(ms){
       const dt=clamp(ms,0,250);this.clock+=dt;this.expireDittoTransform?.();this.popups=this.popups.filter(p=>p.until>this.clock);this.effects=this.effects.filter(e=>e.until>this.clock);
       if(this.safe(this.player)){this.player.hp=Math.min(100,this.player.hp+dt*.006);this.team[this.active].hp=Math.min(100,this.team[this.active].hp+dt*.01);}
-      this.tickPet();
+      this.enforceCompanionPresence();this.tickPet();
       for(const w of this.wild){
         if(w.fainted&&this.clock>=w.faintUntil){w.fainted=false;if(this.target===w)this.cancelTarget();}
         if(!w.alive&&this.clock>=w.respawn){w.alive=true;w.fainted=false;w.statuses={};w.statusImmuneUntil=0;this.resetSafariDittoLife?.(w);if(this.sourceWildRange?.(w))w.level=this.rollSourceWildLevel(w);this.rerollPokemonSize?.(w);this.rollSafariDittoLife?.(w,true);this.rollWildShiny?.(w);w.hp=w.maxHp||100;w.x=w.homeX;w.y=w.homeY;w.attackAt=0;w.hurtUntil=0;w.wanderAt=this.clock+1000;if(this.data.content&&this.isNaturalWild?.(w)){w.nextSkillAt=0;w.nextHealAt=0;w.wildMoveReady={};w._nativeDanceAt=0;}}

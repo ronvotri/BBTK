@@ -47,3 +47,13 @@ console.log('PASS Other preserves selected enemy through point/field orders and 
 console.log('PASS source Flash [8,215], no expiry timer, local toggle, actor/swap/KO/floor/reload isolation, target lock');
 const out=path.resolve(__dirname,'../dist'),ctx={};vm.createContext(ctx);vm.runInContext(fs.readFileSync(path.join(out,fs.readdirSync(out).find(f=>/^data\./.test(f))),'utf8')+';this.data=GAME_DATA',ctx);const D=ctx.data,encoded=JSON.parse(fs.readFileSync(path.join(out,fs.readdirSync(out).find(f=>/^world\./.test(f))),'utf8').replace(/^const WORLD_PACK_GZIP=/,'').replace(/;$/,''));
 (async()=>{await BBTKWorld.prepare(D,encoded,{x:1008,y:1013,z:7});w=new World(D,{player:{x:1008,y:1013,z:7,hp:100}});assert(w.move(0,-1));await new Promise(r=>setTimeout(r,60));assert.deepEqual([w.player.x,w.player.y,w.player.z],[1008,1013,6]);assert(w.move(0,-1));await new Promise(r=>setTimeout(r,60));assert.equal(w.player.z,7);await D.world.around(1002,1015,6);Object.assign(w.player,{x:1002,y:1016,z:6});assert(w.canUsePc(),'Actual home terminal inaccessible');console.log('PASS Other species abilities, approach/clear/regrow/save, go-point/hold/lure, original home stairs both ways and home PC');})().catch(e=>{console.error(e);process.exitCode=1});
+
+// Build28 runtime leash: visible commands and safe recall preserve actor and stats.
+{
+ const w=fixture();w.companionViewportContains=p=>Math.abs(p.x-w.player.x)<=3&&Math.abs(p.y-w.player.y)<=4;
+ assert(!w.orderPet(9,5),'offscreen Other order rejected');assert(w.orderPet(8,5));
+ w.petOrder=null;w.pet.x=9;w.pet.y=5;w.team[0].hp=37;w.cooldowns={0:1234};const actor=w.pet;
+ assert(w.enforceCompanionPresence());assert.strictEqual(w.pet,actor);assert(w.distance(w.player,w.pet)<=1);assert.equal(w.team[0].hp,37);assert.equal(w.cooldowns[0],1234);
+ assert(!w.enforceCompanionPresence());w.companionViewportContains=()=>true;assert(!w.companionWithinPresence({x:w.player.x+9,y:w.player.y,z:w.player.z}));
+ console.log('PASS companion presence: visible bounds, ceiling, safe pull, actor/HP/CD preserved');
+}
