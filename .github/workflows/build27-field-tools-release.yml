@@ -80,8 +80,10 @@ jobs:
         run: npm test
       - name: Verify unchanged world bytes, original assets and approved audio
         run: node tools/build27-verified-assets.cjs verify
-      - run: npm run test:lan
       - run: npx playwright install --with-deps chromium
+      - name: LAN session and real browser transport regression
+        timeout-minutes: 5
+        run: npm run test:lan
       - name: Full integrated browser regression (tools, markets, portraits, lighting and weather)
         run: npm run test:browser
       - name: Actual HTTP audio, music and touch regression
