@@ -64,6 +64,17 @@
   return Math.min(base,Math.max(Math.round(255*(1-cap(Number(influence)||0,0,1))),Math.round(base-loss)));
  }
  function ambience(state){if(!state?.exposed&&!state?.covered)return null;const a=state.amounts;if(a.rain+a.storm>=.5)return 'rain';if(state.exposed&&a.snow+a.cloudy+a.fog>=.65)return 'wind';return null;}
- const api={SLOT_MINUTES,FADE_MINUTES,profiles,labels,icons,hash,choose,forecast,at,instance,exposureAt,exposedTile,profileAt,resolve,ambient,ambience};
+ // Unapproved balance candidate. Read-only calculator, not connected to
+ // combat or UI damage. Explicit activation is a later owner-approved change.
+ const draftBattleRules=Object.freeze({water:Object.freeze({rain:.1,storm:.1}),fire:Object.freeze({rain:-.1,storm:-.1}),electric:Object.freeze({storm:.1}),ice:Object.freeze({snow:.1})});
+ function draftBattleFactor(w,type,caster,target){
+  if(!w?.player||typeof w.gameCalendar!=='function'||!caster||!target||caster.z!==target.z||caster.z!==w.player.z||instance(w)||caster.gym||caster.arena||caster.campaign||target.gym||target.arena||target.campaign)return 1;
+  const rule=Object.hasOwn(draftBattleRules,type)?draftBattleRules[type]:null;if(!rule)return 1;
+  if(w.safe?.(caster)||w.safe?.(target)||!exposedTile(w,caster.x,caster.y,caster.z)||!exposedTile(w,target.x,target.y,target.z))return 1;
+  const state=resolve(w);let delta=0;
+  for(const [kind,amount]of Object.entries(rule))delta+=amount*state.amounts[kind];
+  return cap(1+delta,.9,1.1);
+ }
+ const api={SLOT_MINUTES,FADE_MINUTES,profiles,labels,icons,hash,choose,forecast,at,instance,exposureAt,exposedTile,profileAt,resolve,ambient,ambience,draftBattleRules,draftBattleFactor};
  root.BBTKWeather=Object.freeze(api);if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

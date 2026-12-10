@@ -6,7 +6,7 @@ function itemIcon(item){return item.src?`<img src="${item.src}" alt="">`:'<span 
 function closeItemPicker(){$('itemPicker').close();syncOverlayPause();}
 function openItemPicker(slot){
  pickerSlot=slot;armedBallSlot=null;closeBag();closeMobileMenu();if($('dex').open)closeDex();if($('npcDialog').open)closeNpc();
- $('pickerItems').replaceChildren();for(const item of world.bagEntries().filter(i=>['ball','potion','revive','medicine'].includes(i.kind)&&i.count>0)){
+ $('pickerItems').replaceChildren();for(const item of world.bagEntries().filter(i=>world.quickItemAllowed(i.id)&&i.count>0)){
   const button=document.createElement('button');button.className='pickerItem';button.innerHTML=itemIcon(item)+`<span>${escape(item.name)}<small>× ${item.count}</small></span>`;button.onclick=()=>{world.assignQuickItem(slot,item.id);save();closeItemPicker();renderBagWidgets();};$('pickerItems').append(button);
  }
  if(!$('pickerItems').childElementCount)$('pickerItems').textContent='Chưa có vật phẩm dùng nhanh. Mua potion hoặc Pokéball ở Mark.';
@@ -14,7 +14,16 @@ function openItemPicker(slot){
 }
 $('closeItemPicker').onclick=closeItemPicker;$('itemPicker').addEventListener('cancel',e=>{e.preventDefault();closeItemPicker();});
 $('clearQuickItem').onclick=()=>{world.assignQuickItem(pickerSlot,null);save();closeItemPicker();renderBagWidgets();};
-function activateQuickSlot(slot){if(paused)return;const id=world.itemsState().quickSlots[slot];if(!id)openItemPicker(slot);else if(D.itemCatalog[id]?.kind==='ball')armBall(slot);else{world.useQuickItem(slot);save();renderUI();}}
+// The same field action from bag, Other menu, touch/keyboard and controller.
+ // Fishing keeps the existing manual water targeting for now; the new
+ // auto-water search, bait and quest upgrade flow are separate gates.
+ function useQuickFieldTool(id){
+  if(!world.isQuickTool(id)||world.itemCount(id)<1||world.gymBattle||world.travelState?.()||world.travelling)return false;
+  disarmOtherOrder();armedBallSlot=null;world.fishingRod=null;world.placingFurniture=null;
+  if(Number(id)===2120){armOtherOrder('rope');return true;}
+  world.prepareOtherOrder();world.fishingRod=Number(id);world.message('Chọn ô nước trong tầm 5 ô để câu.');return true;
+ }
+ function activateQuickSlot(slot){if(paused)return;const id=world.itemsState().quickSlots[slot];if(!id)openItemPicker(slot);else if(D.itemCatalog[id]?.kind==='ball')armBall(slot);else{if(world.isQuickTool(id))useQuickFieldTool(id);else world.useQuickItem(slot);save();renderUI();}}
 const quickButtons=[];
 for(let slot=0;slot<BBTKCore.QUICK_SLOTS;slot++){
  const b=document.createElement('button');b.className='quickItem';b.dataset.slot=slot;b.setAttribute('aria-label','Ô vật phẩm '+(slot+1));b.innerHTML='<span class="quickIcon">+</span><small class="quickCount"></small><span class="quickCooldown" hidden></span>';
@@ -23,11 +32,11 @@ for(let slot=0;slot<BBTKCore.QUICK_SLOTS;slot++){
 }
 function renderBagDetail(){
  const item=world.bagEntries().find(i=>i.id===selectedBagItem),box=$('bagDetail');box.replaceChildren();if(!item){box.innerHTML='<div class="bagEmptyDetail"><span>◇</span><p>Chọn một vật phẩm trong túi</p></div>';return;}
- const head=document.createElement('div');head.className='itemDetailHead';head.innerHTML=itemIcon(item)+`<div><small class="itemKind">${item.kind==='ball'?'POKÉBALL':item.kind==='potion'?'HỒI PHỤC':item.kind==='bag'?'TÚI TRANG BỊ':'NGUYÊN LIỆU'}</small><b>${escape(item.name)}</b><p>Số lượng: ${item.count}</p></div>`;box.append(head);
+ const head=document.createElement('div');head.className='itemDetailHead';head.innerHTML=itemIcon(item)+`<div><small class="itemKind">${item.kind==='ball'?'POKÉBALL':item.kind==='potion'?'HỒI PHỤC':item.kind==='bag'?'TÚI TRANG BỊ':world.isQuickTool(item.id)?'CÔNG CỤ':'NGUYÊN LIỆU'}</small><b>${escape(item.name)}</b><p>Số lượng: ${item.count}</p></div>`;box.append(head);
  const text=document.createElement('p');text.className='itemDescription';text.textContent=item.kind==='potion'?`Hồi ${item.heal}% HP cho Pokémon đang ra sân. Hồi dùng 8 giây; không dùng trong gym.`:item.kind==='ball'?'Dùng lên Pokémon hoang dã đã xỉu. Mỗi Pokémon có một lần thử bắt.':'Nguyên liệu hoặc vật phẩm nhiệm vụ. Giữ lại để giao cho NPC khi cần.';box.append(text);
  if(item.legacyClientItem)text.textContent=item.placeholder?'Ô trang bị trống của client gốc. Giữ nguyên số lượng khi nhập save.':'Vật phẩm từ client gốc. Các thao tác Pokédex, bản đồ, huy hiệu và lệnh Pokémon đã có trên giao diện; vật phẩm này được giữ nguyên để tương thích save.';
  const bound=world.boundBall?.(item.id);if(bound){const note=document.createElement('p');note.className='itemDescription';note.dataset.boundBall='true';note.textContent=bound.count+' quả có dấu sở hữu · Pokémon bắt bằng những quả này không thể bán.';box.append(note);}
- if(['ball','potion','revive','medicine'].includes(item.kind)){
+ if(world.quickItemAllowed(item.id)){
   if(item.kind==='potion'){const use=document.createElement('button');use.className='useBagItem';use.textContent='Dùng '+item.name;use.disabled=item.count<1;use.onclick=()=>{world.useBagItem(item.id);save();closeBag();renderUI();};box.append(use);}
   const caption=document.createElement('p');caption.className='bagAssignCaption';caption.textContent='Đưa vào ô dùng nhanh';box.append(caption);
   const slots=document.createElement('div');slots.className='assignSlots';for(let i=0;i<BBTKCore.QUICK_SLOTS;i++){const button=document.createElement('button');button.textContent=i+1;button.setAttribute('aria-label','Gán ô '+(i+1));button.classList.toggle('assigned',world.itemsState().quickSlots[i]===item.id);button.disabled=item.count<1;button.onclick=()=>{world.assignQuickItem(i,item.id);save();bagSignature='';renderBagWidgets();};slots.append(button);}box.append(slots);

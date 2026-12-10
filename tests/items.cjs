@@ -12,3 +12,22 @@ assert(w.assignQuickItem(0,null));assert.equal(w.itemsState().quickSlots[0],null
 console.log('PASS Pokébag starter once, owned-item assignment, healing/counts/cooldown across save, gym/summon guards, shop proximity/no overdraft and KO-only shared Pokéballs');
 
 const old={...w.save(),story:{...w.save().story,quickSlots:[2274,2147,null,null,null]}};const migrated=new World(data,old);assert.equal(migrated.itemsState().quickSlots.length,6);assert.equal(migrated.itemsState().quickSlots[0],2274);assert.equal(migrated.itemsState().quickSlots[5],null);assert(migrated.assignQuickItem(5,2147));
+
+ // New tools share the existing save-v1 quickSlots array, not a shadow bag.
+ data.itemCatalog[2120]={id:2120,kind:'rope',name:'Rope'};
+ for(const id of [13088,13089,13090,13091])data.itemCatalog[id]={id,kind:'rod',name:'Rod '+id};
+ const tools=new World(data);tools.initializeBag();
+ assert(!tools.assignQuickItem(0,2120),'Cannot assign an unowned tool');
+ for(const id of [2120,13088,13089,13090,13091])tools.addItem(id,1);
+ const originalCapacity=tools.bagCapacityState();
+ for(const id of [2120,13088,13089,13090,13091]){
+  assert(tools.isInventoryGridItem(id));assert(tools.assignQuickItem(2,id));assert(!tools.isInventoryGridItem(id));
+  assert(tools.assignQuickItem(3,id));assert.equal(tools.itemsState().quickSlots[2],null);assert.equal(tools.itemsState().quickSlots[3],id);
+  const restored=new World(data,JSON.parse(JSON.stringify(tools.save())));assert.equal(restored.save().version,1);assert.equal(restored.itemCount(id),1);
+  assert(!restored.isInventoryGridItem(id));assert(restored.assignQuickItem(3,null));assert(restored.isInventoryGridItem(id));
+  assert(tools.assignQuickItem(3,null));assert(tools.isInventoryGridItem(id));assert.equal(tools.itemCount(id),1);
+ }
+ assert.deepEqual(tools.bagCapacityState(),originalCapacity);assert(!tools.isDepotGridItem(2120));
+ assert(tools.assignQuickItem(2,13088));assert(tools.assignQuickItem(2,13089));assert(tools.isInventoryGridItem(13088));assert(!tools.isInventoryGridItem(13089));
+ assert(tools.assignQuickItem(2,2274));assert(tools.isInventoryGridItem(13089));assert.equal(tools.itemCount(13089),1);
+ console.log('PASS field tools quick-slot visibility, move/replacement, unchanged counts/capacity and save1 reload');
