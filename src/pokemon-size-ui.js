@@ -3,13 +3,14 @@ const lengthBodySpecies=new Set([23,24,95,130,147,148]);
 function pokemonBodyAxis(species){return lengthBodySpecies.has(species?.id)?'length':'height';}
 function originalBodyLook(species){
  if(!species)return null;
+ if(species.shinyPmdKey)species=world.catalog[species.dexBase]||species;
  return species.sourceLook||D.content?.monsterDefinitions?.[species.key]?.look?.type||D.content?.monsterDefinitions?.[species.dexBase]?.look?.type||String(species.outfit?.[0]||'').match(/^1:(\d+):/)?.[1]||null;
 }
 function creatureSizeGeometry(position,species,id='player'){
  const data=D.pokemonSizes;if(!data)return null;
  const travel=id==='player'&&world.travelState(),member=id==='pet'||travel?world.team[world.active]:position,form=travel?(travel.mode==='bike'?null:world.form()):species;
  const factor=form?world.pokemonSize(member):1,dir=position.dir??2,referenceLook=travel&&form?world.trainerOutfit():originalBodyLook(form),reference=data.nativeBounds[referenceLook]?.[dir];
- const look=world.sourceVisualOutfit?.(position)||form?.sourceLook||(id==='player'?world.trainerOutfit?.():null),native=look&&D.content?.outfits[look];
+ const look=form?.shinyPmdKey&&!travel&&id!=='player'?null:(world.sourceVisualOutfit?.(position)||form?.sourceLook||(id==='player'?world.trainerOutfit?.():null)),native=look&&D.content?.outfits[look];
  if(form?.shinyFallbackKey&&!look&&!travel){const g=shinyFallbackGeometry(position,form,referenceLook,reference,factor);if(g)return g;}
  let natural=data.trainerPixels,opaqueHeight=null,opaqueWidth=null,originX=16,originY=30;
  if(native){const b=data.nativeBounds[look]?.[dir];if(b){natural=b[3]-b[1];opaqueHeight=natural;opaqueWidth=b[2]-b[0];originX=32-native.w+(b[0]+b[2])/2;originY=32-native.h+b[3];}else natural=native.h;}

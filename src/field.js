@@ -39,6 +39,7 @@
  W.prototype.orderPet=function(x,y,z=this.player.z){
   const denied=this.fieldOrderDenied();if(denied){this.message(denied);return false;}
   if(!this.summoned||this.team[this.active].hp<=0||this.gymBattle||!Number.isInteger(x)||!Number.isInteger(y)||this.distance(this.player,{x,y,z})>8){this.message('Gọi Pokémon và chọn điểm trong 8 ô trên cùng tầng.');return false;}
+  if(!this.companionWithinPresence({x,y,z})){this.message('Hãy chọn điểm trong tầm hiện diện của Pokémon.');return false;}
   const object=this.fieldTarget(x,y,z),action=object&&this.data.fieldActions.actions[object.clientId];
   if(action&&!String(this.form().dex?.hm||'').split(/\r?\n/).map(s=>s.trim()).includes(action.ability)){this.message(this.form().name+' không có '+action.ability+'.');return false;}
   const goal=(a,b)=>action?this.distance({x:a,y:b,z},{x,y,z})===1&&(!(a!==x&&b!==y)||(this.canWalk(a,y,z)&&this.canWalk(x,b,z))):this.canWalk(a,b,z)&&a===x&&b===y;

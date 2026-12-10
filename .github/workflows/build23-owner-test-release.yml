@@ -1,0 +1,483 @@
+name: BBTK Build23 schema2 successor and independent release
+on:
+  push:
+    branches: ['release/build23-owner-test-20261209']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: bbtk-build23-owner-test
+  cancel-in-progress: true
+env:
+  BBTK_NATIVE_BUILD: '23'
+  BBTK_EXPECT_PRIOR_BUILD: '22'
+  BBTK_NATIVE_UPDATE_SCHEMA: '2'
+  BBTK_NATIVE_COMMIT: ${{ github.sha }}
+  BBTK_REQUIRE_AUDIO_PILOT: '1'
+  BBTK_REQUIRE_MUSIC: '1'
+  BBTK_REQUIRE_FAST: '1'
+  BBTK_ENABLE_POKEMON_CRIES: '0'
+jobs:
+  verify:
+    if: github.repository == 'ronvotri/BBTK' && github.ref == 'refs/heads/release/build23-owner-test-20261209'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Verify actual released predecessor and immutable Build22 artifact
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          node --test tests/native-publisher-v2.test.cjs
+          node tools/released-predecessor.cjs snapshot
+          node - <<'JS'
+          const a=require('node:assert/strict');
+          async function get(route){const r=await fetch('https://api.github.com/repos/ronvotri/BBTK'+route,{headers:{Authorization:'Bearer '+process.env.GITHUB_TOKEN,Accept:'application/vnd.github+json'}});a(r.ok,route+' '+r.status);return r.json();}
+          (async()=>{
+           const run=await get('/actions/runs/48315563183');a.equal(run.head_sha,'e0de1c8b9baadbd2d0cdb58fe946224386d3ea21');a.equal(run.status,'completed');
+           const jobs=(await get('/actions/runs/48315563183/jobs?per_page=100')).jobs;
+           for(const name of ['verify','android','windows','stage-candidate','publish-native'])a.equal(jobs.find(j=>j.name===name).conclusion,'success',name);
+           for(const [id,name,digest,runId] of [[16289663538,'BBTK-build22-web-tested','sha256:9e7b1aedf611f241fbb16ba2eef9d830dc5bc1938b4cbf6c96a451068aa03aed',48315563183],[16291284598,'BBTK-build22-stage-evidence','sha256:4ac48cb397cd3202d7580f0342e032131b06b13915a0044546dd2414a85be199',48315563183],[16265144920,'BBTK-build21-web-evidence','sha256:60ea5846af156ce4127516803a01f7ea82c62624bf1b58964424fb8ddcd1355b',48264328872]]){
+            const art=await get('/actions/artifacts/'+id);a.equal(art.name,name);a.equal(art.workflow_run.id,runId);a.equal(art.digest,digest);a.equal(art.expired,false);
+           }
+           console.log('PASS released Build22, immutable tested Web assets and audio proof');
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-build22-web-tested
+          run-id: 48315563183
+          github-token: ${{ github.token }}
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-build22-stage-evidence
+          run-id: 48315563183
+          github-token: ${{ github.token }}
+          path: test-results/previous-stage
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-build21-web-evidence
+          run-id: 48264328872
+          github-token: ${{ github.token }}
+          path: test-results
+      - name: Rebuild only changed source and service worker, preserve every asset byte
+        run: node tools/rebundle-build23.cjs
+      - run: npm ci
+      - name: Audio, capture, movement and offline unit regressions
+        run: |
+          node --test tests/audio-foundation.test.cjs tests/audio-events.test.cjs tests/audio-music-scenes.test.cjs tests/audio-scenes.test.cjs
+          node tests/assistance.cjs
+          node tests/gamepad-input.cjs
+          node tests/build-inline.cjs
+          node tests/service-worker.cjs
+      - run: npx playwright install --with-deps chromium
+      - name: New capture reaction and audio wake regression
+        run: node tests/touch-audio-capture-browser.cjs
+      - name: Touch and controller regression
+        run: |
+          node tests/touch-layout-browser.cjs
+          node tests/joystick-response-browser.cjs
+          node tests/mobile.cjs
+          node tests/handheld-browser.cjs
+          node tests/gamepad-browser.cjs
+      - name: Music, ambience, original combat audio and capture regression
+        run: |
+          node tests/environment-music-browser.cjs
+          node tests/audio-pilot-browser.cjs
+          node tests/sound-design-browser.cjs
+          node tests/weather-browser.cjs
+          node tests/trainer-capture-services-browser.cjs
+          node tests/combat-response-browser.cjs
+      - name: Web offline and safe native update regression
+        run: |
+          node tests/offline-browser.cjs
+          node tests/native-shell-browser.cjs
+          node tests/native-auto-update-browser.cjs
+          node tests/shiny-runtime-browser.cjs
+      - run: node tools/verify-build21-public-audio.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BBTK-build23-web-tested
+          path: dist/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BBTK-build23-predecessor
+          path: test-results/native-predecessor.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BBTK-build23-web-qa-evidence
+          path: |
+            test-results/build23-rebundle-proof.json
+            test-results/environment-music-audit.json
+            test-results/touch-*
+            test-results/environment-music-browser.json
+            test-results/capture-buttons.png
+          if-no-files-found: warn
+
+  windows:
+    needs: verify
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Internal package identity
+        shell: pwsh
+        run: '"BBTK_NATIVE_COMMIT12=$((git rev-parse HEAD).Substring(0,12))" >> $env:GITHUB_ENV'
+      - run: npm ci
+      # Package exactly the artifact that passed Web QA, not an OS-specific rebuild.
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-build23-web-tested
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-build23-predecessor
+          path: test-results
+      - run: npm run test:native
+      - run: node tests/native-update-helper.cjs
+      - run: node tools/prepare-native-packages.cjs windows
+      - run: npm ci --prefix native/desktop
+      - name: Build extracted Windows runtime only (no standalone EXE)
+        shell: pwsh
+        run: npm run package:pc --prefix native/desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - run: node tools/package-native-fast.cjs
+      - run: node --test tests/native-fast-windows.cjs
+        env:
+          BBTK_RELEASE_PREDECESSOR: test-results/native-predecessor.json
+      - run: node tools/verify-native-release-payload.cjs windows
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BBTK-PC-build23-CANDIDATE
+          path: |
+            native/desktop/output/BBTK-PC-b*.zip
+            test-results/native-fast*.json
+            test-results/native-desktop*.json
+            test-results/native-helper*.json
+            test-results/build23-payload-windows.json
+  android:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      BBTK_ANDROID_KEYSTORE_BASE64: ${{ secrets.BBTK_ANDROID_KEYSTORE_BASE64 }}
+      BBTK_ANDROID_STORE_PASSWORD: ${{ secrets.BBTK_ANDROID_STORE_PASSWORD }}
+      BBTK_ANDROID_KEY_ALIAS: ${{ secrets.BBTK_ANDROID_KEY_ALIAS }}
+      BBTK_ANDROID_KEY_PASSWORD: ${{ secrets.BBTK_ANDROID_KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v4
+        with:
+          cmdline-tools-version: '12266719'
+          log-accepted-android-sdk-licenses: 'false'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: echo "BBTK_NATIVE_COMMIT12=$(git rev-parse --short=12 HEAD)" >> "$GITHUB_ENV"
+      - run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - run: npm ci
+      # Package exactly the artifact that passed Web QA, not an OS-specific rebuild.
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-build23-web-tested
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-build23-predecessor
+          path: test-results
+      - run: node tools/prepare-native-packages.cjs android
+      - run: node tools/configure-native-signing.cjs
+      - name: Assemble signed APK and lint (retry only dependency rate limits)
+        shell: bash
+        run: |
+          set -o pipefail
+          for attempt in 1 2 3; do
+            if gradle -p native/android --no-daemon assembleRelease lintRelease 2>&1 | tee /tmp/bbtk-gradle.log; then exit 0; fi
+            if ! grep -qE '429|Too Many Requests' /tmp/bbtk-gradle.log || [ "$attempt" = 3 ]; then exit 1; fi
+            sleep $((attempt * 30))
+          done
+          exit 1
+      - run: node tools/released-predecessor.cjs android
+      - run: BBTK_NATIVE_BUILD=$(node tools/released-predecessor.cjs build) node tools/verify-native-apk.cjs test-results/native-android-prior.apk
+      - run: mv test-results/native-apk-verification.json test-results/native-apk-prior-verification.json
+      - run: node tools/verify-native-apk.cjs
+      - run: node tools/verify-native-release-payload.cjs android
+      - run: node tools/native-update-fixtures.cjs
+      - run: gradle -p native/android --no-daemon assembleReleaseAndroidTest
+      - name: Enable KVM
+        run: sudo chmod 666 /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          arch: x86_64
+          target: google_apis
+          profile: pixel_2
+          avd-name: bbtk-build23-api33
+          force-avd-creation: true
+          pre-emulator-launch-script: |
+            config="${ANDROID_AVD_HOME:-$HOME/.android/avd}/bbtk-build23-api33.avd/config.ini"; test -f "$config" && sed -i '/^hw\.mainKeys=/d' "$config" && printf 'hw.mainKeys=no\n' >> "$config" && grep '^hw.mainKeys=' "$config"
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            set -o pipefail
+            adb shell getprop qemu.hw.mainkeys | tee test-results/android13-nav-hardware.txt
+            test "$(adb shell getprop qemu.hw.mainkeys | tr -d '\r\n')" != 1
+            adb shell dumpsys window displays > test-results/android13-window-displays-before.txt
+            adb install -r test-results/native-android-prior.apk
+            adb install -r native/android/app/build/outputs/apk/androidTest/release/*.apk
+            adb shell svc wifi disable
+            adb shell svc data disable
+            adb shell am instrument -w -e class com.ronvotri.bbtk.Schema2SaveSeedTest com.ronvotri.bbtk.test/android.test.InstrumentationTestRunner | tee test-results/native-android-prior-instrumentation.txt
+            grep -q 'OK (1 test)' test-results/native-android-prior-instrumentation.txt
+            adb install -r native/android/app/build/outputs/apk/release/*b23*.apk
+            adb shell am instrument -w -e class com.ronvotri.bbtk.Schema2UpgradeSmokeTest com.ronvotri.bbtk.test/android.test.InstrumentationTestRunner | tee test-results/native-android-upgrade.txt
+            grep -q 'OK (1 test)' test-results/native-android-upgrade.txt
+            adb shell am instrument -w -e class com.ronvotri.bbtk.PackageSmokeTest com.ronvotri.bbtk.test/android.test.InstrumentationTestRunner | tee test-results/native-android-instrumentation.txt
+            grep -q 'OK (1 test)' test-results/native-android-instrumentation.txt || { adb shell dumpsys window displays > test-results/android13-window-displays-failed.txt; adb shell dumpsys window policy > test-results/android13-window-policy-failed.txt; exit 1; }
+            adb shell am instrument -w -e class com.ronvotri.bbtk.NativeProtocolTest com.ronvotri.bbtk.test/android.test.InstrumentationTestRunner | tee test-results/native-android-protocol.txt
+            grep -q 'OK (1 test)' test-results/native-android-protocol.txt
+            adb shell am instrument -w -e class com.ronvotri.bbtk.TouchOrientationSmokeTest com.ronvotri.bbtk.test/android.test.InstrumentationTestRunner | tee test-results/native-android-touch-orientation.txt
+            grep -q 'OK (1 test)' test-results/native-android-touch-orientation.txt
+            cp native/android/app/build/outputs/apk/release/*b23*.apk test-results/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BBTK-RGCube-build23-CANDIDATE
+          path: |
+            test-results/BBTK-RGCube-b23*.apk
+            test-results/native-apk-verification.json
+            test-results/native-apk-prior-verification.json
+            test-results/native-android-prior-instrumentation.txt
+            test-results/native-android-instrumentation.txt
+            test-results/native-android-upgrade.txt
+            test-results/native-android-protocol.txt
+            test-results/native-android-touch-orientation.txt
+            test-results/android13-*.txt
+            test-results/build23-payload-android.json
+            native/android/app/build/reports/lint-results-release.html
+
+      - name: Remove ephemeral signing file
+        if: always()
+        run: |
+          if [ -n "${BBTK_NATIVE_KEYSTORE_FILE:-}" ]; then rm -f -- "$BBTK_NATIVE_KEYSTORE_FILE"; fi
+
+  stage-candidate:
+    # Read-only cross-platform parity gate; public writes require the next job.
+    needs: [verify, windows, android]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    env:
+      BBTK_NATIVE_COMMIT: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-build23-web-tested
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-PC-build23-CANDIDATE
+          path: test-results/build23-windows
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-RGCube-build23-CANDIDATE
+          path: test-results/build23-android
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-build23-predecessor
+          path: test-results
+      - name: Verify exact tested packages and identical gameplay payload
+        run: node tools/stage-native-release-v2.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BBTK-build23-stage-evidence
+          path: test-results/build23-stage.json
+          if-no-files-found: error
+
+  publish-native:
+    if: github.repository == 'ronvotri/BBTK' && github.event_name == 'push' && github.ref == 'refs/heads/release/build23-owner-test-20261209' && github.event.head_commit.message == 'release owner-approved Build23 schema2 successor and independent publication'
+    needs: [verify, windows, android, stage-candidate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      actions: read
+    concurrency:
+      group: bbtk-owner-approved-publication
+      cancel-in-progress: false
+    env:
+      BBTK_NATIVE_PUBLICATION_APPROVED: 'yes'
+      BBTK_NATIVE_ONLY_APPROVED: 'yes'
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-build23-web-tested
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-PC-build23-CANDIDATE
+          path: test-results/build23-windows
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-RGCube-build23-CANDIDATE
+          path: test-results/build23-android
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-build23-stage-evidence
+          path: test-results/approved-stage
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-build23-predecessor
+          path: test-results
+      - name: Reverify exact staged packages
+        run: |
+          node tools/stage-native-release-v2.cjs
+          node -e "require('node:assert/strict').deepEqual(require('./test-results/build23-stage.json'),require('./test-results/approved-stage/build23-stage.json'))"
+      - name: Sign and upload verified native packages
+        run: node tools/publish-native-v2.cjs prepare
+        env:
+          BBTK_UPDATE_SIGNING_KEY: ${{ secrets.BBTK_UPDATE_SIGNING_KEY }}
+      - name: Activate and verify actual signed feed and update discovery
+        run: node tools/publish-native-v2.cjs activate-native-only
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BBTK-build23-native-publication-evidence
+          path: |
+            test-results/build23-stage.json
+            test-results/build23-public-native-proof.json
+            test-results/build23-native-release-status.json
+            test-results/published-build23.json
+          if-no-files-found: warn
+  publish-web:
+    if: github.repository == 'ronvotri/BBTK' && github.event_name == 'push' && github.ref == 'refs/heads/release/build23-owner-test-20261209' && github.event.head_commit.message == 'release owner-approved Build23 schema2 successor and independent publication'
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: read
+      actions: read
+      deployments: write
+    concurrency:
+      group: bbtk-production-web
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-build23-web-tested
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-build17-publication-evidence
+          run-id: 48128584341
+          github-token: ${{ github.token }}
+          path: test-results/previous-publication
+      - name: Reconcile production without overriding unknown deployment
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CF_TOKEN" && test -n "$CF_ACCOUNT"
+          node tools/verify-release-production-preflight.cjs
+      - uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=bbtk-web --branch=main
+          gitHubToken: ${{ github.token }}
+      - run: node tools/verify-release-live-web.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BBTK-build23-web-publication-evidence
+          path: |
+            test-results/build23-production-preflight.json
+            test-results/build23-live-web.json
+          if-no-files-found: warn
+
+  publish-web-preview:
+    if: always() && github.repository == 'ronvotri/BBTK' && github.event_name == 'push' && github.ref == 'refs/heads/release/build23-owner-test-20261209' && github.event.head_commit.message == 'release owner-approved Build23 schema2 successor and independent publication' && needs.verify.result == 'success' && needs.publish-web.result == 'failure'
+    needs: [verify, publish-web]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+      deployments: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-build23-web-tested
+          path: dist
+      - name: Publish separate public test preview without modifying production
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=bbtk-web --branch=build23-owner-test
+          gitHubToken: ${{ github.token }}
+      - name: Verify public preview bytes (separate browser save origin)
+        env:
+          BBTK_WEB_TEST_PREVIEW: '1'
+        run: node tools/verify-release-live-web.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BBTK-build23-web-preview-evidence
+          path: test-results/build23-preview-web.json
+          if-no-files-found: warn

@@ -1,0 +1,68 @@
+name: BBTK touch audio wake and capture feedback QA
+on:
+  push:
+    branches: ['feature/touch-audio-capture-feedback-20261209']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: bbtk-touch-audio-capture-feedback
+  cancel-in-progress: true
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      BBTK_REQUIRE_AUDIO_PILOT: '1'
+      BBTK_REQUIRE_MUSIC: '1'
+      BBTK_ENABLE_POKEMON_CRIES: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Protect original map and game data, signing and updater
+        run: git diff --exit-code e0de1c8b9baadbd2d0cdb58fe946224386d3ea21 HEAD -- assets native/channel.json native/channel-v2.json native/shared native/desktop native/android/app/src/main/java/com/ronvotri/bbtk/NativeUpdater.java tools/map_sync tools/map-studio.py tools/export-world.py src/core.js src/balance.js
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: node --test tests/audio-foundation.test.cjs tests/audio-events.test.cjs tests/audio-music-scenes.test.cjs tests/audio-scenes.test.cjs
+      - uses: ./.github/actions/prepare-background-music
+      - uses: ./.github/actions/prepare-shiny-assets
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/assistance.cjs
+      - run: node tests/touch-audio-capture-browser.cjs
+      - run: node tests/touch-layout-browser.cjs && node tests/joystick-response-browser.cjs && node tests/handheld-browser.cjs
+      - run: node tests/audio-pilot-browser.cjs && node tests/environment-music-browser.cjs && node tests/trainer-capture-services-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BBTK-touch-audio-capture-qa-evidence
+          path: |
+            test-results/touch-*
+            test-results/environment-music-browser.json
+            test-results/capture-buttons.png
+          if-no-files-found: warn
+  android-compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v4
+        with:
+          cmdline-tools-version: '12266719'
+          log-accepted-android-sdk-licenses: 'false'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - run: gradle -p native/android --no-daemon :app:compileDebugJavaWithJavac

@@ -1,7 +1,7 @@
 /* Official Canvas 2D lighting. Source color/radius from DAT; ambient
  * follows the shared simulation clock at every influence setting. Dawn/dusk are offline design. */
 let lightingEnabled=true,lightingFrame=null,lightingBuffer=null,lightingFlashComposed=false,lightingUnavailable=false;
-const lightingBubbles=new Map();
+const lightingBubbles=new Map(),lightingWallMasks=new Map();
 // Retain one completed source frame. Still composite the game canvas each draw.
 let lightingPreviousFrame=null,lightingPreviousAmbient=null,lightingPreviousRoomKey=null;
 const lightingStats={rebuilds:0,reuses:0,bubbleDraws:0};
@@ -36,7 +36,7 @@ function lightingClockStatus(){
 function lightingRelease(){
  lightingFrame=null;lightingPreviousFrame=null;lightingPreviousAmbient=null;lightingPreviousRoomKey=null;
  if(lightingBuffer){lightingBuffer.width=lightingBuffer.height=0;lightingBuffer=null;}
- for(const bubble of lightingBubbles.values()){bubble.width=bubble.height=0;}lightingBubbles.clear();
+ for(const bubble of lightingBubbles.values()){bubble.width=bubble.height=0;}lightingBubbles.clear();for(const mask of lightingWallMasks.values()){mask.width=mask.height=0;}lightingWallMasks.clear();
 }
 $('lightPreviewToggle').onclick=()=>{lightingEnabled=!lightingEnabled;if(lightingEnabled)lightingUnavailable=false;if(!lightingEnabled)lightingRelease();lightingSavePreferences();lightingSync();};
 $('lightPreviewAmbient').onchange=()=>{lightingSavePreferences();lightingClockStatus();};
@@ -105,6 +105,29 @@ function lightingBubble(p){
  if(lightingBubbles.size>24){const oldest=lightingBubbles.keys().next().value,discard=lightingBubbles.get(oldest);discard.width=discard.height=0;lightingBubbles.delete(oldest);}
  return c;
 }
+// Color only actual opaque/semitransparent pixels of the original sprite.
+// Transparent corners do not brighten outside paths or roofs. Bounded cache.
+function lightingWallMask(key){
+ if(lightingWallMasks.has(key)){const mask=lightingWallMasks.get(key);lightingWallMasks.delete(key);lightingWallMasks.set(key,mask);return mask;}
+ const m=D.images[key],im=artSprite(key);if(!m||!im||im.complete===false||im.naturalWidth===0||m.w>128||m.h>128)return null;
+ const c=document.createElement('canvas');c.width=m.w;c.height=m.h;const g=c.getContext('2d');if(!g)return null;
+ g.imageSmoothingEnabled=false;g.drawImage(im,0,0,m.w,m.h);g.globalCompositeOperation='source-in';g.fillStyle='rgb(225,225,225)';g.fillRect(0,0,m.w,m.h);
+ lightingWallMasks.set(key,c);if(lightingWallMasks.size>48){const oldest=lightingWallMasks.keys().next().value,discard=lightingWallMasks.get(oldest);lightingWallMasks.delete(oldest);discard.width=discard.height=0;}
+ return c;
+}
+function lightingRoomWalls(g,room,frame){
+ let ready=true;g.globalCompositeOperation='lighten';g.imageSmoothingEnabled=false;
+ for(const [x,y,key]of room.wallArt||[]){
+  const m=D.images[key];if(!m)continue;
+  const [sx,sy]=tileScreen(x,y,frame.floor),z=frame.zoom;
+  // Exact art renderer anchor and rounded output bounds.
+  const left=(sx+32-m.w-m.dx)*z,top=(sy+32-m.h-m.dy)*z,dx=Math.round(left),dy=Math.round(top),w=Math.round(left+m.w*z)-dx,h=Math.round(top+m.h*z)-dy;
+  if(dx+w<=0||dy+h<=0||dx>=frame.width||dy>=frame.height)continue;
+  const mask=lightingWallMask(key);if(!mask){ready=false;continue;}
+  g.drawImage(mask,dx,dy,w,h);
+ }
+ return ready;
+}
 function lightingFinish(){
  const frame=lightingFrame;lightingFrame=null;
  if(!frame)return 0;
@@ -114,7 +137,8 @@ function lightingFinish(){
   const [w,h]=BBTKLighting.bufferSize(frame.width,frame.height);if(!w||!h)return 0;
   if(!lightingBuffer){lightingBuffer=document.createElement('canvas');lightingPreviousFrame=null;}
   if(lightingBuffer.width!==w||lightingBuffer.height!==h){lightingBuffer.width=w;lightingBuffer.height=h;lightingPreviousFrame=null;}
-  const ambient=BBTKLighting.previewAmbient($('lightPreviewAmbient').value,frame.floor,world.gameClockMs(),lightingEnabled);
+  const mode=$('lightPreviewAmbient').value,baseAmbient=BBTKLighting.previewAmbient(mode,frame.floor,world.gameClockMs(),lightingEnabled);
+  const ambient=BBTKWeather.ambient(baseAmbient,weatherFrame,BBTKLighting.lightingInfluence(mode),lightingEnabled&&weatherVisuals);
   const room=lightingEnabled&&ambient<225?BBTKLivingWorld.roomRects(world,viewPlayer,frame.zoom):null;
   const roomKey=room?.key||null;
   if(lightingPreviousRoomKey===roomKey&&BBTKLighting.sameScene(lightingPreviousFrame,frame,lightingPreviousAmbient,ambient)){
@@ -123,10 +147,11 @@ function lightingFinish(){
    const g=lightingBuffer.getContext('2d',{alpha:false});if(!g)throw Error('Light buffer unavailable');
    g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.fillStyle='rgb('+[ambient,ambient,ambient].join(',')+')';g.fillRect(0,0,w,h);
    g.setTransform(w/frame.width,0,0,h/frame.height,0,0);
-   if(room){g.fillStyle='rgb(225,225,225)';for(const [x,y,span]of room.runs){const [sx,sy]=tileScreen(x,y,frame.floor);g.fillRect(sx*frame.zoom,sy*frame.zoom,span*32*frame.zoom,32*frame.zoom);}}
+   let wallsReady=true;if(room){g.fillStyle='rgb(225,225,225)';for(const [x,y,span]of room.runs){const [sx,sy]=tileScreen(x,y,frame.floor);g.fillRect(sx*frame.zoom,sy*frame.zoom,span*32*frame.zoom,32*frame.zoom);}wallsReady=lightingRoomWalls(g,room,frame);}
    g.globalCompositeOperation='lighter';g.imageSmoothingEnabled=true;
    for(const source of frame.sources)g.drawImage(lightingBubble(source.profile),source.cx-source.r,source.cy-source.r,source.r*2,source.r*2);
-   lightingPreviousFrame=frame;lightingPreviousAmbient=ambient;lightingPreviousRoomKey=roomKey;
+   lightingPreviousFrame=frame;lightingPreviousAmbient=ambient;lightingPreviousRoomKey=wallsReady?roomKey:null;
+   if(!wallsReady)lightingPreviousFrame=null;
    lightingStats.rebuilds++;lightingStats.bubbleDraws+=frame.sources.length;
   }
   ctx.save();

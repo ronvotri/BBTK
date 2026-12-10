@@ -2,11 +2,12 @@
   "name": "bbtk-native-desktop",
   "version": "0.1.35",
   "private": true,
-  "description": "B\u1eedu B\u1ed1i Th\u1ea7n K\u1ef3 \u2014 offline native package candidate",
+  "description": "Bửu Bối Thần Kỳ — offline native package candidate",
   "author": "Ronvotri",
   "main": "main.cjs",
   "scripts": {
-    "package": "electron-builder --win portable --x64 --publish never"
+    "package": "electron-builder --win portable --x64 --publish never",
+    "package:pc": "electron-builder --win dir --x64 --publish never"
   },
   "devDependencies": {
     "electron": "45.6.1",

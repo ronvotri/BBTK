@@ -16,7 +16,7 @@ const pmdUsage=new Map(),pmdStats={released:0,failures:0};
   delete spriteImages[key];expected.onload=expected.onerror=null;expected.removeAttribute('src');
   pmdStats.released++;return true;
  }
-function pmdImage(id,name){const key=id+':'+name;const meta=D.pkmsvvSprites?.[id]?.[name];if(!meta)return null;pmdUsage.set(key,performance.now());if(spriteImages[key])return spriteImages[key];const im=new Image();spriteImages[key]=im;im.onload=()=>{if(spriteImages[key]!==im)return;teamSignature='';if(document.body.dataset.ready==='true'){if($('dex').open){for(const node of $('dexList').querySelectorAll('[data-dexid="'+id+'"] img'))node.src=portrait(D.species.find(s=>s.id===Number(id)));if(world.catalog[selectedDex]?.id===Number(id)){$('dexDetail').querySelector('img')?.setAttribute('src',portrait(world.catalog[selectedDex]));}}if($('partyDialog').open)for(const button of $('partyList').children){const member=world.team[Number(button.dataset.member)];if(member&&world.catalog[member.key].id===Number(id))button.querySelector('img').src=portrait(world.catalog[member.key]);}}};im.onerror=()=>{if(spriteImages[key]===im){pmdStats.failures++;releasePmdImage(key,im);}};im.src=meta.src;return im;}
+function pmdImage(id,name){const key=id+':'+name;const meta=D.pkmsvvSprites?.[id]?.[name];if(!meta)return null;pmdUsage.set(key,performance.now());if(spriteImages[key])return spriteImages[key];const im=new Image();spriteImages[key]=im;im.onload=()=>{if(spriteImages[key]!==im)return;teamSignature='';if(document.body.dataset.ready==='true'){if($('dex').open){for(const node of $('dexList').querySelectorAll('[data-dexid="'+id+'"] img.portrait'))node.src=portrait(D.species.find(s=>s.id===Number(id)));}if($('partyDialog').open)for(const button of $('partyList').children){const member=world.team[Number(button.dataset.member)];if(member&&world.catalog[member.key].id===Number(id))button.querySelector('img').src=portrait(world.catalog[member.key]);}}};im.onerror=()=>{if(spriteImages[key]===im){pmdStats.failures++;releasePmdImage(key,im);}};im.src=meta.src;return im;}
 let spritePruneAt=0;
 function pruneSprites(now=performance.now()){
  if(now<spritePruneAt)return;spritePruneAt=now+10000;
@@ -93,6 +93,22 @@ function pickRenderedWild(px,py,padding=0){
  hits.sort((a,b)=>a.rank-b.rank||a.distance-b.distance||b.i-a.i);
  return hits[0]?.h.actor||null;
 }
+// Normal and current Shiny use exactly the same frame selection and draw path.
+function pmdCreatureTexture(species,name){return species.shinyPmdKey?shinyPmdImage(species,name):pmdImage(species.id,name);}
+function drawPmdCreature(species,x,y,position,moving,nativeLook=null,key=null){
+ const animations=D.pkmsvvSprites?.[species.id];if(!animations)return false;
+    let visual=BBTKMotion.actorAnimation(position,moving,world.clock);
+    if(!animations[visual.name])visual={name:'Idle',age:world.clock,loop:true};
+    let meta=animations[visual.name],im=pmdCreatureTexture(species,visual.name);
+    if((!im?.complete||!im.naturalWidth)&&visual.name!=='Idle'&&animations.Idle){
+      visual={name:'Idle',age:world.clock,loop:true};meta=animations.Idle;im=pmdCreatureTexture(species,'Idle');
+    }
+    const frame=position.fainted?0:BBTKMotion.frameAt(meta,visual.age,visual.loop);
+    const direction=position.facing8??[4,2,0,6][position.dir??2],row=Math.min(direction,meta.r-1);
+    const scale=1;
+    if(im?.complete&&im.naturalWidth){lightingActor(nativeLook,x,y,position,key);if(position.fainted){ctx.save();ctx.globalAlpha=.86;ctx.translate(x+16,y+22);ctx.rotate(Math.PI/2);ctx.drawImage(im,frame*meta.w,row*meta.h,meta.w,meta.h,-meta.w*scale/2,-meta.h*scale/2,meta.w*scale,meta.h*scale);ctx.restore();}else ctx.drawImage(im,frame*meta.w,row*meta.h,meta.w,meta.h,x+16-meta.ax*scale,y+30-meta.ay*scale,meta.w*scale,meta.h*scale);return true;}
+ return false;
+}
 function drawCreature(position,species,label,hp,color,selected=false,id='player',muted=false){
   const smooth=position.fainted?position:id==='player'?viewPlayer:motion.sample(id,position,world.clock);
   const [x,y]=screen(smooth.x,smooth.y,position.z),key=species?.outfit?.[position.dir??2];
@@ -101,18 +117,9 @@ function drawCreature(position,species,label,hp,color,selected=false,id='player'
   if(species?.shiny&&!muted&&!position.fainted)drawShinyAura(position,species,id,x,y);
   ctx.save();applyCreatureSize(position,species,id,x,y);
   const animations=species&&D.pkmsvvSprites?.[species.id];
-  const nativeLook=world.sourceVisualOutfit?.(position)||species?.sourceLook||(id==='player'?world.trainerOutfit?.():null);
+  const nativeLook=species?.shinyPmdKey?null:(world.sourceVisualOutfit?.(position)||species?.sourceLook||(id==='player'?world.trainerOutfit?.():null));
   if(nativeLook&&drawNativeCreature(nativeLook,x,y,position,smooth.moving)){}else if(species?.shinyFallbackKey){drawShinyFallbackCreature(species,x,y,position,smooth.moving);}else if(animations){
-    let visual=BBTKMotion.actorAnimation(position,smooth.moving,world.clock);
-    if(!animations[visual.name])visual={name:'Idle',age:world.clock,loop:true};
-    let meta=animations[visual.name],im=pmdImage(species.id,visual.name);
-    if((!im?.complete||!im.naturalWidth)&&visual.name!=='Idle'&&animations.Idle){
-      visual={name:'Idle',age:world.clock,loop:true};meta=animations.Idle;im=pmdImage(species.id,'Idle');
-    }
-    const frame=position.fainted?0:BBTKMotion.frameAt(meta,visual.age,visual.loop);
-    const direction=position.facing8??[4,2,0,6][position.dir??2],row=Math.min(direction,meta.r-1);
-    const scale=1;
-    if(im?.complete&&im.naturalWidth){lightingActor(nativeLook,x,y,position,key);if(position.fainted){ctx.save();ctx.globalAlpha=.86;ctx.translate(x+16,y+22);ctx.rotate(Math.PI/2);ctx.drawImage(im,frame*meta.w,row*meta.h,meta.w,meta.h,-meta.w*scale/2,-meta.h*scale/2,meta.w*scale,meta.h*scale);ctx.restore();}else ctx.drawImage(im,frame*meta.w,row*meta.h,meta.w,meta.h,x+16-meta.ax*scale,y+30-meta.ay*scale,meta.w*scale,meta.h*scale);}
+    drawPmdCreature(species,x,y,position,smooth.moving,nativeLook,key);
   }else if(key){if(art(key,x,y))lightingActor(nativeLook,x,y,position,key);}else if(species?.portrait){if(art(species.portrait,x,y))lightingActor(nativeLook,x,y,position,key);}else if(trainerImage){
     const meta=D.trainerSheet,frame=smooth.moving&&meta.n>1?1+Math.floor(world.clock/125)%(meta.n-1):0;
     ctx.drawImage(trainerImage,frame*meta.w,(position.dir??2)*meta.h,meta.w,meta.h,x+32-meta.w,y+32-meta.h,meta.w,meta.h);lightingActor(nativeLook,x,y,position);
@@ -125,6 +132,12 @@ function drawCreature(position,species,label,hp,color,selected=false,id='player'
   ctx.fillStyle='#172536';ctx.fillRect(x,nameY+3,32,3);ctx.fillStyle=color;ctx.fillRect(x,nameY+3,32*Math.max(0,hp)/100,3);
 }
 function resize(){const r=canvas.getBoundingClientRect();width=Math.floor(r.width);height=Math.floor(r.height);if(canvas.width!==width)canvas.width=width;if(canvas.height!==height)canvas.height=height;zoom=(matchMedia('(pointer:coarse)').matches||width<=900)?(width<520||innerHeight<520?1.25:1.5):2;centerX=width/zoom/2-16;centerY=height/zoom/2-35;ctx.imageSmoothingEnabled=false;}
+function companionViewportContains(actor){
+ if(actor.z!==world.player.z)return false;
+ if(!width||!height||!zoom)return true;
+ const x=(actor.x-world.player.x)*32+centerX,y=(actor.y-world.player.y)*32+centerY;
+ return x>=0&&y>=0&&x+32<=width/zoom&&y+32<=height/zoom;
+}
 function farmViewportContains(actor){if(!width||!height)return true;const center=viewPlayer.z===world.player.z&&world.distance(viewPlayer,world.player)<=1?viewPlayer:world.player;const x=(actor.x-center.x)*32+centerX,y=(actor.y-center.y)*32+centerY;return x>=0&&y>=0&&x+32<=width/zoom&&y+32<=height/zoom;}
 // Manual candidate acquisition must work immediately after a spawn, a
 // character import or a viewport change, before a new render has completed.
@@ -139,6 +152,7 @@ function manualViewportContains(actor){
  return x<width/zoom&&x+32>0&&y<height/zoom&&y+32>0;
 }
 function draw(){
+  weatherBegin();
   lightingBegin();
   renderedWildHits=[];renderedWildActors.clear();renderedWildWorld=world;
   world.farmViewportContains=farmViewportContains;
@@ -174,7 +188,9 @@ function draw(){
   for(const e of world.effects||[]){if(e.z!==p.z)continue;if(e.nativeId!==undefined&&!world.isCaptureEffect(e.nativeId)){const native=nativeImage('effects',e.nativeId);if(native?.complete&&native.naturalWidth)continue;}const [x,y]=screen(e.x,e.y),[sx,sy]=screen(e.from.x,e.from.y),progress=(world.clock-e.born)/(e.until-e.born);ctx.strokeStyle=COLOR[e.type]||'#cddbeb';ctx.globalAlpha=1-progress;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sx+16,sy+14);ctx.lineTo(x+16,y+14);ctx.stroke();ctx.beginPath();ctx.arc(x+16,y+16,5+progress*18,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;}
   drawCaptureEffects();
   lightingFinish();
+  drawWeather();
   drawQuestMarkers();
+  drawCaptureReactions();
   for(const popup of world.popups||[]){if(popup.z!==p.z)continue;const [x,y]=screen(popup.x,popup.y),t=(world.clock-popup.born)/(popup.until-popup.born);ctx.globalAlpha=1-t;ctx.font='bold 13px "Segoe UI"';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#06101c';ctx.strokeText(popup.text,x+16,y-15-t*23);ctx.fillStyle=popup.color;ctx.fillText(popup.text,x+16,y-15-t*23);ctx.globalAlpha=1;}
 }
 // Manual input feedback only. Do not buffer or auto-repeat attacks, and
@@ -199,7 +215,7 @@ function makeSkills(){
   const species=world.form(),member=world.team[world.active];$('skills').innerHTML='';
   const moves=world.activeMoves();
   // Warm only the current companion and its unlocked active effects.
-  if(species.shinyFallbackKey){for(const name of ['Idle','Walk','Attack','Hurt'])shinyFallbackImage(species,name);}else for(const name of ['Idle','Walk','Attack','Shoot','Hurt'])pmdImage(species.id,name);
+  if(species.shinyPmdKey){for(const name of Object.keys(D.pkmsvvSprites?.[species.id]||{}))shinyPmdImage(species,name);}else if(species.shinyFallbackKey){for(const name of ['Idle','Walk','Attack','Hurt'])shinyFallbackImage(species,name);}else for(const name of ['Idle','Walk','Attack','Shoot','Hurt'])pmdImage(species.id,name);
   if(species.sourceLook)nativeImage('outfits',species.sourceLook);
   for(const move of moves)if(member.level>=move.lvl)for(const fx of world.moveEffectIds?.(move)||[])warmMagicEffect(fx);
   for(const fx of new Set(world.team.map(m=>world.ballVisualId?.(m)).filter(id=>id!==undefined)))warmMagicEffect(fx);
@@ -232,6 +248,7 @@ function renderUI(){
   renderJourney();
   renderTouchControls();
   renderCompactHUD();
+  if(renderedWildWorld===world)globalThis.BBTKAudioPilot?.observeShiny(world,renderedWildActors);
 }
 function save(download=false){
   if(characterReloadPending)return;
@@ -274,6 +291,8 @@ function frame(now){
   const frameStart=performance.now();pollGamepad(now);const inputDone=performance.now();
   const dt=last?Math.min(100,now-last):16;last=now;
   if(!paused){
+    world.companionViewportContains=companionViewportContains;
+    if(world.enforceCompanionPresence())motion.entries.delete('pet');
     world.tick(dt);
     const clock=world.clock;
     if(walkWorld!==world||walkFloor!==world.player.z){walkWorld=world;walkFloor=world.player.z;walkAt=clock;walkRetry=false;walkIntent='';pathBlockedAt=null;}
@@ -307,6 +326,7 @@ function frame(now){
       }
       walkIntent=intent;
     }
+    if(world.enforceCompanionPresence())motion.entries.delete('pet');
     finishTownNavigation();finishPcNavigation();
     if(now>saveAt){saveAt=now+5000;save();}
   }
@@ -329,7 +349,8 @@ function handleMapTap(clientX,clientY,touch=false,pressedActor=null){
   if(otherArmed){executeOther(x,y);disarmOtherOrder();save();renderUI();return;}
   if(world.placingFurniture){world.placeFurniture(world.placingFurniture,{x,y,z:world.player.z});save();renderUI();return;}
   if(world.ropeArmed){world.ropeArmed=false;world.useRope({x,y,z:world.player.z});renderUI();return;}
-  if(world.fishingRod){world.fishAt(x,y);save();renderUI();return;}
+  if(world.fishingSession){world.cancelFishing('Đã dừng câu.');save();renderUI();return;}
+  if(world.fishingRod){world.fishingRod=null;return;}
   if(armedBallSlot!==null){const at=w=>canPickWild(w)&&w.x===x&&w.y===y,target=exact||world.wild.find(w=>at(w)&&world.isCatchable(w))||world.wild.find(w=>at(w)&&w.alive)||near();throwArmedBall(target||null);return;}
   if(pressedActor){selectWild(pressedActor);return;}
   if(exact&&selectWild(exact))return;
@@ -398,7 +419,7 @@ for(const [key,meta]of Object.entries(D.catchEffects||{}))sheetPromises.push(new
 for(const [key,meta]of Object.entries(D.images))if(meta.src)sheetPromises.push(new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{spriteImages['art:'+key]=im;resolve();};im.onerror=reject;im.src=meta.src;}));
 for(const npc of D.npcs||[])sheetPromises.push(new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{spriteImages['npc:'+npc.id]=im;resolve();};im.onerror=reject;im.src=npc.src;}));
 if(D.trainerSheet)sheetPromises.push(new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{trainerImage=im;resolve();};im.onerror=reject;im.src=D.trainerSheet.src;}));
-for(const [dex,animations] of Object.entries(D.pkmsvvSprites||{}))if(world.team.some(member=>world.catalog[member.key].id===Number(dex)&&!world.catalog[member.key].shinyFallbackKey))for(const [name,meta]of Object.entries(animations))sheetPromises.push(new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{const key=dex+':'+name;spriteImages[key]=im;pmdUsage.set(key,performance.now());resolve();};im.onerror=reject;im.src=meta.src;}));
+for(const [dex,animations] of Object.entries(D.pkmsvvSprites||{}))if(world.team.some(member=>world.catalog[member.key].id===Number(dex)&&!world.catalog[member.key].shinyFallbackKey&&!world.catalog[member.key].shinyPmdKey))for(const [name,meta]of Object.entries(animations))sheetPromises.push(new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{const key=dex+':'+name;spriteImages[key]=im;pmdUsage.set(key,performance.now());resolve();};im.onerror=reject;im.src=meta.src;}));
 Promise.all([Promise.all(sheetPromises),Promise.all(D.atlases.map(src=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=src;})))]).then(([,images])=>{
   atlases=images;for(const [key,label]of Object.entries(TYPE)){const o=document.createElement('option');o.value=key;o.textContent=label;$('dexType').append(o);}
   resize();renderUI();draw();$('loading').remove();document.body.dataset.ready='true';initializeDepot();initializeBagEquipment();initializeCharacters();

@@ -1,0 +1,28 @@
+name: BBTK single PC update protocol QA
+on:
+  push:
+    branches: ['feature/pc-only-update-v2-20261209']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  protocol:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Guard gameplay, map and existing public channel
+        run: git diff --exit-code 45d557cb8f4464387e72b987f94ce7cce757bfbf HEAD -- src assets native/channel.json native/desktop tools/map_sync tools/map-studio.py tools/export-world.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/native-update.test.cjs tests/native-publisher.test.cjs tests/native-fast-layout.test.cjs tests/native-single-pc-update.test.cjs
+      - name: Compile and check candidate tools
+        run: |
+          node --check native/shared/update-protocol.cjs
+          node --check tools/native-candidate-manifest.cjs
+          node --check tools/native-update-fixtures.cjs
+          node --check tools/publish-native-candidate.cjs

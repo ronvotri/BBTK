@@ -30,11 +30,15 @@ function visibleContextButtons(){
 }
 function handleGameKeyboard(e){
  if(e.ctrlKey||e.altKey||e.metaKey)return false;const code=eventKeyCode(e),bindings=gameKeyBindings();
+ if(world.fishingSession&&(code==='Space'||code==='Escape')){e.preventDefault();if(!e.repeat){if(code==='Space')world.reelFishing();else world.cancelFishing('Đã dừng câu.');save();renderUI();}return true;}
  const movement={up:'w',left:'a',down:'s',right:'d'},arrow={ArrowUp:'up',ArrowLeft:'left',ArrowDown:'down',ArrowRight:'right'};
  const move=arrow[code]||Object.keys(movement).find(id=>bindings[id]===code);
  if(move){e.preventDefault();pressedKeyMoves.set(code,movement[move]);keys.add(movement[move]);return true;}
  const mapped=keyDefinitions.filter(d=>bindings[d.id]===code);if(!mapped.length&&code!=='Space')return false;
  e.preventDefault();if(e.repeat)return true;
+ // Map is read-only navigation, not a combat or field command. Keep its
+ // configured keyboard shortcut available while mounted, flying or swimming.
+ if(mapped.some(d=>d.id==='map')){openWorldMap();return true;}
  const travel=world.travelState()?.mode;
  if(travel==='fly'){
   const action=mapped.find(d=>d.group==='fly');if(action){const b=$(action.id);if(b&&!b.disabled)b.click();}return true;

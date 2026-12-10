@@ -1,0 +1,45 @@
+name: BBTK Build20 footstep and optional cry evaluation
+on:
+  push:
+    branches: ['feature/build20-pokemon-audio-20261209']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Preserve map and source assets
+        run: git diff --exit-code bcff15f12f115cc6138df95cfa50dd6e2111fe54 HEAD -- assets native tools/map_sync tools/map-studio.py tools/export-world.py src ':(exclude)src/audio-events.js' ':(exclude)src/audio-foundation.js' ':(exclude)src/audio-ui.js'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: node --test tests/audio-events.test.cjs tests/audio-foundation.test.cjs tests/audio-scenes.test.cjs
+      - uses: ./.github/actions/prepare-shiny-assets
+      - run: npm ci
+      - run: BBTK_REQUIRE_AUDIO_PILOT=1 npm run build
+      - uses: actions/checkout@v4
+        with:
+          repository: PokeAPI/cries
+          ref: b3a9044bb839b5e3152aaa536c7b463a0fcf0140
+          path: .qa-pokemon-cries
+          sparse-checkout: |
+            /LICENSE
+            /cries/pokemon/legacy/
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Explicit ephemeral local cry evaluation (no artifact or deploy)
+        run: BBTK_REQUIRE_AUDIO_PILOT=1 BBTK_ENABLE_POKEMON_CRIES=1 BBTK_POKEMON_CRIES_DIR="$PWD/.qa-pokemon-cries" npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: BBTK_ENABLE_POKEMON_CRIES=1 node tests/audio-pilot-browser.cjs
+      - run: node tests/pokemon-cries-browser.cjs
+      - run: node tests/weather-browser.cjs
+      - name: Remove optional copyrighted audio and generated distribution
+        if: always()
+        run: rm -rf .qa-pokemon-cries dist

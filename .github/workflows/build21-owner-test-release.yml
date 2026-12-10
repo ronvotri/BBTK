@@ -1,0 +1,374 @@
+name: BBTK owner-approved Build21 Web PC Android and signed auto-update
+on:
+  push:
+    branches: ['release/build21-owner-test-20261209']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: bbtk-build21-owner-test
+  cancel-in-progress: true
+env:
+  BBTK_NATIVE_BUILD: '21'
+  BBTK_NATIVE_UPDATE_SCHEMA: '2'
+  BBTK_NATIVE_COMMIT: ${{ github.sha }}
+  BBTK_REQUIRE_AUDIO_PILOT: '1'
+  BBTK_REQUIRE_FAST: '1'
+  BBTK_ENABLE_POKEMON_CRIES: '0'
+jobs:
+  verify:
+    if: github.repository == 'ronvotri/BBTK' && github.ref == 'refs/heads/release/build21-owner-test-20261209'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prove only release tooling changed since full integrated QA
+        run: |
+          node - <<'JS'
+          const a=require('node:assert/strict'),cp=require('node:child_process');
+          const base='e5b3b05111c5e5a337aa8978d15a8de443ec9424';
+          const diff=cp.execFileSync('git',['diff','--name-only',base,'HEAD'],{encoding:'utf8'}).trim().split('\n').filter(Boolean).sort();
+          a.deepEqual(diff,['.github/workflows/build21-owner-test-release.yml','AGENTS.md','docs/BUILD21-APPROVED-RELEASE-20261209.md','tools/fetch-build17-android.cjs'].sort());
+          const old=cp.execFileSync('git',['show',base+':tools/fetch-build17-android.cjs'],{encoding:'utf8'}),now=require('node:fs').readFileSync('tools/fetch-build17-android.cjs','utf8');
+          a.equal(now,old.replace('assert([18,19].includes','assert([18,19,20,21].includes'));
+          console.log('PASS unchanged game, map, assets, native runtime, packaging, signing pins and tests; only extend legacy APK fetch allowlist');
+          JS
+      - name: Confirm exact successful prior Web job and immutable artifacts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          node - <<'JS'
+          const a=require('node:assert/strict');
+          async function get(route){const r=await fetch('https://api.github.com/repos/ronvotri/BBTK'+route,{headers:{Authorization:'Bearer '+process.env.GITHUB_TOKEN,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}});a(r.ok,'GitHub evidence '+route+' '+r.status);return r.json();}
+          (async()=>{
+            const run=await get('/actions/runs/48264328872');a.equal(run.head_sha,'e5b3b05111c5e5a337aa8978d15a8de443ec9424');a.equal(run.status,'completed');a.equal(run.conclusion,'failure');
+            const jobs=(await get('/actions/runs/48264328872/jobs?per_page=100')).jobs;
+            const web=jobs.find(j=>j.id===148165780602),pc=jobs.find(j=>j.id===148181105495),android=jobs.find(j=>j.id===148181105500);
+            a.equal(web.name,'verify');a.equal(web.conclusion,'success');a.equal(pc.conclusion,'success');a.equal(android.conclusion,'failure');
+            for(const name of ['Run npm test','Run npm run test:browser','Run npm run test:lan','Run node tests/environment-music-browser.cjs','Verify actual decoded public audio, all 17 source pins, output loudness and attribution'])a.equal(web.steps.find(s=>s.name===name)?.conclusion,'success',name);
+            a.equal(android.steps.find(s=>s.name==='Run node tools/fetch-build17-android.cjs')?.conclusion,'failure');
+            for(const [id,name,digest] of [[16265449387,'BBTK-build21-web-tested','sha256:ad920ee495da30a464a48700c7a7138a387ddbb04a81a5b183e875ff0ca80e9f'],[16265144920,'BBTK-build21-web-evidence','sha256:60ea5846af156ce4127516803a01f7ea82c62624bf1b58964424fb8ddcd1355b']]){
+              const artifact=await get('/actions/artifacts/'+id);a.equal(artifact.name,name);a.equal(artifact.digest,digest);a.equal(artifact.expired,false);a.equal(artifact.workflow_run.id,run.id);
+            }
+            console.log('PASS full prior Web integrated QA and exact immutable artifact IDs; Android failure isolated to pre-upgrade fixture fetch');
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-build21-web-tested
+          run-id: 48264328872
+          github-token: ${{ github.token }}
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-build21-web-evidence
+          run-id: 48264328872
+          github-token: ${{ github.token }}
+          path: test-results
+      - name: Reverify exact public audio and previously approved gameplay evidence
+        run: |
+          node tools/verify-build21-public-audio.cjs
+          node - <<'JS'
+          const a=require('node:assert/strict'),fs=require('node:fs'),crypto=require('node:crypto');
+          const shiny=require('./test-results/shiny-asset-coverage.json'),catchReport=require('./test-results/catch-coverage.json');
+          a.equal(shiny.covered.length,151);a(shiny.covered.every(x=>x.artSource==='spritecollab-pmd'&&x.look===null));a.deepEqual(shiny.missing,[]);
+          a.equal(catchReport.species,151);a.equal(catchReport.shiny,151);a.equal(catchReport.eligible,146);a.equal(catchReport.blocked,5);
+          const hashes=Object.fromEntries(fs.readdirSync('dist').sort().filter(n=>fs.statSync('dist/'+n).isFile()).map(n=>[n,crypto.createHash('sha256').update(fs.readFileSync('dist/'+n)).digest('hex')]));
+          fs.writeFileSync('test-results/build21-reused-web-proof.json',JSON.stringify({priorRun:48264328872,priorCommit:'e5b3b05111c5e5a337aa8978d15a8de443ec9424',priorArtifact:16265449387,commit:process.env.BBTK_NATIVE_COMMIT,hashes},null,2));
+          console.log('PASS reuse exact previously tested Web bytes; no rebuild of game code or audio');
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BBTK-build21-web-tested
+          path: dist/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BBTK-build21-reused-web-proof
+          path: test-results/build21-reused-web-proof.json
+          if-no-files-found: error
+
+  windows:
+    needs: verify
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Internal package identity
+        shell: pwsh
+        run: '"BBTK_NATIVE_COMMIT12=$((git rev-parse HEAD).Substring(0,12))" >> $env:GITHUB_ENV'
+      - run: npm ci
+      # Package exactly the artifact that passed Web QA, not an OS-specific rebuild.
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-build21-web-tested
+          path: dist
+      - run: npm run test:native
+      - run: node tests/native-update-helper.cjs
+      - run: node tools/prepare-native-packages.cjs windows
+      - run: npm ci --prefix native/desktop
+      - name: Build extracted Windows runtime only (no standalone EXE)
+        shell: pwsh
+        run: npm run package:pc --prefix native/desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - run: node tools/package-native-fast.cjs
+      - run: node --test tests/native-fast-windows.cjs
+      - run: node tools/verify-build21-native-payload.cjs windows
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BBTK-PC-build21-CANDIDATE
+          path: |
+            native/desktop/output/BBTK-PC-b*.zip
+            test-results/native-fast*.json
+            test-results/native-desktop*.json
+            test-results/native-helper*.json
+            test-results/build21-payload-windows.json
+  android:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      BBTK_ANDROID_KEYSTORE_BASE64: ${{ secrets.BBTK_ANDROID_KEYSTORE_BASE64 }}
+      BBTK_ANDROID_STORE_PASSWORD: ${{ secrets.BBTK_ANDROID_STORE_PASSWORD }}
+      BBTK_ANDROID_KEY_ALIAS: ${{ secrets.BBTK_ANDROID_KEY_ALIAS }}
+      BBTK_ANDROID_KEY_PASSWORD: ${{ secrets.BBTK_ANDROID_KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v4
+        with:
+          cmdline-tools-version: '12266719'
+          log-accepted-android-sdk-licenses: 'false'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: echo "BBTK_NATIVE_COMMIT12=$(git rev-parse --short=12 HEAD)" >> "$GITHUB_ENV"
+      - run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - run: npm ci
+      # Package exactly the artifact that passed Web QA, not an OS-specific rebuild.
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-build21-web-tested
+          path: dist
+      - run: node tools/prepare-native-packages.cjs android
+      - run: node tools/configure-native-signing.cjs
+      - name: Assemble signed APK and lint (retry only dependency rate limits)
+        shell: bash
+        run: |
+          set -o pipefail
+          for attempt in 1 2 3; do
+            if gradle -p native/android --no-daemon assembleRelease lintRelease 2>&1 | tee /tmp/bbtk-gradle.log; then exit 0; fi
+            if ! grep -qE '429|Too Many Requests' /tmp/bbtk-gradle.log || [ "$attempt" = 3 ]; then exit 1; fi
+            sleep $((attempt * 30))
+          done
+          exit 1
+      - run: node tools/fetch-build17-android.cjs
+      - run: BBTK_NATIVE_BUILD=17 node tools/verify-native-apk.cjs test-results/native-android-prior-b17.apk
+      - run: mv test-results/native-apk-verification.json test-results/native-apk-prior-verification.json
+      - run: node tools/verify-native-apk.cjs
+      - run: node tools/verify-build21-native-payload.cjs android
+      - run: node tools/native-update-fixtures.cjs
+      - run: gradle -p native/android --no-daemon assembleReleaseAndroidTest
+      - name: Enable KVM
+        run: sudo chmod 666 /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          arch: x86_64
+          target: google_apis
+          profile: pixel_2
+          avd-name: bbtk-build21-api33
+          force-avd-creation: true
+          pre-emulator-launch-script: |
+            config="${ANDROID_AVD_HOME:-$HOME/.android/avd}/bbtk-build21-api33.avd/config.ini"; test -f "$config" && sed -i '/^hw\.mainKeys=/d' "$config" && printf 'hw.mainKeys=no\n' >> "$config" && grep '^hw.mainKeys=' "$config"
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            set -o pipefail
+            adb shell getprop qemu.hw.mainkeys | tee test-results/android13-nav-hardware.txt
+            test "$(adb shell getprop qemu.hw.mainkeys | tr -d '\r\n')" != 1
+            adb shell dumpsys window displays > test-results/android13-window-displays-before.txt
+            adb install -r test-results/native-android-prior-b17.apk
+            adb install -r native/android/app/build/outputs/apk/androidTest/release/*.apk
+            adb shell svc wifi disable
+            adb shell svc data disable
+            adb shell am instrument -w -e class com.ronvotri.bbtk.LegacySaveSeedTest com.ronvotri.bbtk.test/android.test.InstrumentationTestRunner | tee test-results/native-android-prior-instrumentation.txt
+            grep -q 'OK (1 test)' test-results/native-android-prior-instrumentation.txt
+            adb install -r native/android/app/build/outputs/apk/release/*b21*.apk
+            adb shell am instrument -w -e class com.ronvotri.bbtk.UpgradeSmokeTest com.ronvotri.bbtk.test/android.test.InstrumentationTestRunner | tee test-results/native-android-upgrade.txt
+            grep -q 'OK (1 test)' test-results/native-android-upgrade.txt
+            adb shell am instrument -w -e class com.ronvotri.bbtk.PackageSmokeTest com.ronvotri.bbtk.test/android.test.InstrumentationTestRunner | tee test-results/native-android-instrumentation.txt
+            grep -q 'OK (1 test)' test-results/native-android-instrumentation.txt || { adb shell dumpsys window displays > test-results/android13-window-displays-failed.txt; adb shell dumpsys window policy > test-results/android13-window-policy-failed.txt; exit 1; }
+            adb shell am instrument -w -e class com.ronvotri.bbtk.NativeProtocolTest com.ronvotri.bbtk.test/android.test.InstrumentationTestRunner | tee test-results/native-android-protocol.txt
+            grep -q 'OK (1 test)' test-results/native-android-protocol.txt
+            adb shell am instrument -w -e class com.ronvotri.bbtk.TouchOrientationSmokeTest com.ronvotri.bbtk.test/android.test.InstrumentationTestRunner | tee test-results/native-android-touch-orientation.txt
+            grep -q 'OK (1 test)' test-results/native-android-touch-orientation.txt
+            cp native/android/app/build/outputs/apk/release/*b21*.apk test-results/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BBTK-RGCube-build21-CANDIDATE
+          path: |
+            test-results/BBTK-RGCube-b21*.apk
+            test-results/native-apk-verification.json
+            test-results/native-apk-prior-verification.json
+            test-results/native-android-prior-instrumentation.txt
+            test-results/native-android-instrumentation.txt
+            test-results/native-android-upgrade.txt
+            test-results/native-android-protocol.txt
+            test-results/native-android-touch-orientation.txt
+            test-results/android13-*.txt
+            test-results/build21-payload-android.json
+            native/android/app/build/reports/lint-results-release.html
+
+      - name: Remove ephemeral signing file
+        if: always()
+        run: |
+          if [ -n "${BBTK_NATIVE_KEYSTORE_FILE:-}" ]; then rm -f -- "$BBTK_NATIVE_KEYSTORE_FILE"; fi
+
+  stage-candidate:
+    # Read-only cross-platform parity gate; public writes require the next job.
+    needs: [verify, windows, android]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    env:
+      BBTK_NATIVE_COMMIT: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-build21-web-tested
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-PC-build21-CANDIDATE
+          path: test-results/build21-windows
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-RGCube-build21-CANDIDATE
+          path: test-results/build21-android
+      - name: Verify exact tested packages and identical gameplay payload
+        run: node tools/stage-build21-single-pc.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BBTK-build21-stage-evidence
+          path: test-results/build21-stage.json
+          if-no-files-found: error
+
+  publish:
+    if: >-
+      github.repository == 'ronvotri/BBTK' && github.event_name == 'push' && github.ref == 'refs/heads/release/build21-owner-test-20261209' && github.event.before == 'e5b3b05111c5e5a337aa8978d15a8de443ec9424' && github.event.head_commit.message == 'release owner-approved Build 21 Android upgrade QA retry with exact previously verified Web bytes'
+    needs: [verify, windows, android, stage-candidate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      actions: read
+      deployments: write
+    concurrency:
+      group: bbtk-owner-approved-publication
+      cancel-in-progress: false
+    env:
+      BBTK_NATIVE_PUBLICATION_APPROVED: 'yes'
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify existing publication authorization
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: test -n "$CF_TOKEN" && test -n "$CF_ACCOUNT"
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-build21-web-tested
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-PC-build21-CANDIDATE
+          path: test-results/build21-windows
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-RGCube-build21-CANDIDATE
+          path: test-results/build21-android
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-build21-stage-evidence
+          path: test-results/approved-stage
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-build17-publication-evidence
+          run-id: 48128584341
+          github-token: ${{ github.token }}
+          path: test-results/previous-publication
+      - name: Re-stage exact passing packages and reject mismatched evidence
+        run: |
+          node tools/stage-build21-single-pc.cjs
+          node - <<'JS'
+          const fs=require('node:fs'),a=require('node:assert/strict');
+          const expected=JSON.parse(fs.readFileSync('test-results/approved-stage/build21-stage.json')),actual=JSON.parse(fs.readFileSync('test-results/build21-stage.json'));
+          a.deepEqual(actual,expected);a.equal(actual.build,21);a.equal(actual.commit,process.env.BBTK_NATIVE_COMMIT);
+          a.deepEqual(Object.keys(actual.artifacts).sort(),['android','windowsFast']);
+          console.log('PASS exact approved PC ZIP, signed APK and identical Web payload');
+          JS
+          node tools/verify-build21-live-web.cjs before
+      - name: Sign and upload only exact tested canonical packages; verify actual public downloads
+        run: node tools/publish-native-v2.cjs prepare
+        env:
+          BBTK_UPDATE_SIGNING_KEY: ${{ secrets.BBTK_UPDATE_SIGNING_KEY }}
+      - name: Deploy tested Web artifact to existing production origin
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=bbtk-web --branch=main
+          gitHubToken: ${{ github.token }}
+      - name: Verify actual production Web entry worker and all payloads
+        run: node tools/verify-build21-live-web.cjs after
+      - name: Activate signed schema2 feed after all public bytes verified
+        run: node tools/publish-native-v2.cjs activate
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BBTK-build21-publication-evidence
+          path: |
+            test-results/build21-stage.json
+            test-results/build21-public-native-proof.json
+            test-results/build21-live-web.json
+            test-results/published-build21.json
+          if-no-files-found: warn

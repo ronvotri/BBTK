@@ -43,3 +43,27 @@ body.narrow-ui.tiny-ui #allyHUD{width:112px}body.narrow-ui.tiny-ui #hudShortcuts
 .npcOfferPreview{display:flex;align-items:center;gap:10px;flex:1 1 100%;padding:8px;border:1px solid #b6d1c1;border-radius:12px;background:#f0f8f2;color:#294d3b}.npcOfferPreview img{width:40px;height:40px;object-fit:contain;image-rendering:pixelated}
 
 .npcLootTrade{display:grid;grid-template-columns:minmax(0,1fr) minmax(72px,.45fr)}.npcLootTrade button{min-width:0;white-space:normal}.npcOfferPreview span:last-child{min-width:0;overflow-wrap:anywhere}
+
+/* Owner landscape: the entire left pane and the right moves pane scroll independently.
+ * No large auto-sized hero row stealing the available vertical space. */
+#pokemonInfo #infoLeftPane{min-width:0;min-height:0}
+body.landscape-layout #pokemonInfo[open]{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:auto minmax(0,1fr);overflow:hidden;gap:8px 14px}
+body.landscape-layout #pokemonInfo #infoLeftPane{grid-column:1;grid-row:2;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;padding:0 5px 10px 0}
+body.landscape-layout #pokemonInfo #infoStats{overflow:visible}
+body.landscape-layout #pokemonInfo #infoMoves{grid-column:2;grid-row:2;min-height:0;max-height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;scroll-padding:8px;padding:0 6px 12px 0}
+body.landscape-layout #pokemonInfo #infoMoves:focus-visible{outline:2px solid var(--type-accent);outline-offset:-2px}
+@media(max-height:480px){body.landscape-layout #pokemonInfo .infoHero{gap:7px;padding:8px 32px!important}body.landscape-layout #infoPortrait{width:64px;height:64px;flex:none}body.landscape-layout #pokemonInfo .infoHero p{margin:3px 0;font-size:11px;line-height:1.35}body.landscape-layout #infoName{font-size:19px}}
+
+/* Pokédex: face thumbnails keep soft corners, captured mark uses real Ball art. */
+#dexList img.portrait{border-radius:8px;object-fit:cover}
+#dexList .dexSpeciesName{display:inline-flex;align-items:center;gap:2px;max-width:100%;overflow-wrap:anywhere}
+#dexList .dexSpeciesName .dexCaughtBall,#dexDetail .dexHero .dexCaughtBall{display:inline-block;width:15px;height:15px;min-width:15px;max-width:15px;object-fit:contain;image-rendering:pixelated;flex:none;vertical-align:middle;margin-left:3px}
+#dexDetail .dexHero .dexWalkSprite{object-fit:contain;image-rendering:pixelated;background:transparent;border:0;border-radius:8px}
+#dexDetail .dexHero h2{display:flex;align-items:center;flex-wrap:wrap;gap:3px}
+
+/* Keep circular HUD avatars circular; round the square portrait cards. */
+img.portrait,#infoPortrait,#dexDetail .dexWalkSprite,#npcPortrait{border-radius:8px}
+#infoPortrait{object-fit:contain;image-rendering:pixelated}
+#pokemonInfo{overscroll-behavior:contain;scroll-padding-top:68px;scroll-padding-bottom:12px}
+#pokemonInfo #infoLeftPane:focus-visible,#pokemonInfo #infoMoves:focus-visible{outline:2px solid var(--type-accent);outline-offset:-2px}
+body:not(.landscape-layout) #pokemonInfo .modalhead{position:sticky;top:-12px;z-index:4}

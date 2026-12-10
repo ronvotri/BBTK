@@ -1,0 +1,35 @@
+name: BBTK Shiny quality rarity QA
+on:
+  push:
+    branches: ['feature/shiny-quality-rarity-20261209']
+permissions:
+  contents: read
+concurrency:
+  group: bbtk-shiny-rarity-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  rarity:
+    if: github.repository == 'ronvotri/BBTK' && github.ref == 'refs/heads/feature/shiny-quality-rarity-20261209'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: git diff --exit-code ae3c8d2afe13b990983e398d43c280ba645bdc15 HEAD -- assets native tools/map_sync tools/map-studio.py tools/export-world.py src/world.js src/town-services.js src/map-import.js
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: ./.github/actions/prepare-shiny-assets
+      - run: npm ci
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/shiny-runtime-browser.cjs && node tests/npc-content-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BBTK-shiny-quality-rarity-QA
+          path: test-results/
+          if-no-files-found: ignore

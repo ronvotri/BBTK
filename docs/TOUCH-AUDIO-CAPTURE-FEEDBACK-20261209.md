@@ -1,0 +1,7 @@
+# Owner-requested touch and capture polish
+- Hide idle left movement stick on portrait, landscape, and square touch layouts; fixed movement zone responds immediately, left-map drag creates floating stick, release/cancel hides it. Ordinary map taps and physical controllers stay unchanged.
+- Resume a previously unlocked Web Audio context from visibility/pageshow/focus and Android Activity resume. Preserve active background loops and user mute/volume; stop transient effects while asleep. No initial autoplay without a gesture.
+- Maintain existing capture RNG, balls, save, and 4-second capture animation. At the reaction frame show ! (success) or ... (failure) above the currently summoned Pokémon, for 1.1 s; use trainer only if there is no active pet. Preload result clips, play once at first visible marker frame and never replay a late stale effect. No map edits or publication on this feature branch.
+- Browser simulation and Android compile QA are not equivalent to speaker/audio timing on physical hardware. Integrate into next approved release after QA, without mutating in-flight Build22.
+
+- Owner soundtrack correction: keep environmental BGM during all ordinary wild battles; separate outdoor player duel (`music-battle`) from formal PvP (`music-arena`). Current single-player Gym/practice/Coliseum stay on Arena music; actual multiplayer combat is not implemented yet, so the player session modes are a reserved routing contract, not new gameplay. Keep combat SFX and existing volumes unchanged.

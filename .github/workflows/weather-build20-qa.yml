@@ -1,0 +1,39 @@
+name: BBTK Build20 visual weather isolated QA
+on:
+  push:
+    branches: ['feature/build20-weather-20261209']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  weather:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Preserve original art, map, save, combat, catch and native identities
+        run: git diff --exit-code b1c889a937b051684d88d9b05c2a0b1a0d8f289e HEAD -- assets native tools/map_sync tools/map-studio.py tools/export-world.py src ':(exclude)src/weather.js' ':(exclude)src/weather-ui.js' ':(exclude)src/weather.css' ':(exclude)src/app.js' ':(exclude)src/native-lighting-ui.js' ':(exclude)src/audio-scenes.js' ':(exclude)src/audio-ui.js' ':(exclude)src/audio-foundation.js'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: node tests/weather.test.cjs
+      - run: node --test tests/audio-foundation.test.cjs tests/audio-scenes.test.cjs
+      - uses: ./.github/actions/prepare-shiny-assets
+      - run: npm ci
+      - run: npm run build
+        env:
+          BBTK_REQUIRE_AUDIO_PILOT: '1'
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/weather-browser.cjs
+      - run: node tests/game-clock.cjs && node tests/calendar-dates.cjs && node tests/living-world.test.cjs
+      - run: node tests/world-calendar-browser.cjs && node tests/lighting-settings-browser.cjs && node tests/audio-pilot-browser.cjs
+      - run: node tests/desktop-hud-browser.cjs && node tests/touch-layout-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BBTK-build20-weather-evidence
+          path: test-results/

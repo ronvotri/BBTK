@@ -59,6 +59,7 @@ function activatePadQuickSlot(slot){
 }
 function handlePadBattleDirection(b,edge){
  const direction=edge(b.targetPrev)?-1:edge(b.targetNext)?1:0,up=edge(b.context0),down=edge(b.context1);if(!direction&&!up&&!down)return false;
+ if(world.fishingSession&&(up||down)){if(down)world.cancelFishing('Đã dừng câu.');else world.reelFishing();save();renderUI();return true;}
  if(armedBallSlot!==null){if(direction)cycleCaptureTarget(direction);else if(down){armedBallSlot=null;world.cancelTarget();}else if(up){if(captureTargets().includes(world.target))throwArmedBall(world.target);else{cycleCaptureTarget(1);world.message('Chọn Pokémon đã xỉu rồi nhấn lên để ném.');}}renderUI();return true;}
  if(direction){disarmOtherOrder();world.cycleTarget(direction);renderUI();return true;}
  if(down&&world.stopOrClearManualAttack()){renderUI();return true;}
@@ -82,7 +83,7 @@ function pollGamepad(now){
  if(document.hidden||!padState.focus){padReset();return;}
  const cursorHost=dialog||document.body;if(padCursor.parentElement!==cursorHost)cursorHost.append(padCursor);
  padState.layer=down[bindings.modifier]?'shortcuts':down[bindings.itemModifier]?'items':'skills';if(typeof setPadLayer==='function')setPadLayer(modal?'skills':padState.layer);document.body.classList.add('gamepad-active');padCursor.hidden=!!modal&&!padState.menuPointer;
- if(Math.hypot(rx,ry)>c.deadzone){padState.menuPointer=true;padCursor.hidden=false;const scale=dt*.65;padState.cursor.x+=rx*scale;padState.cursor.y+=ry*scale;}
+ if(Math.hypot(rx,ry)>c.deadzone){padState.menuPointer=true;padCursor.hidden=false;const scale=dt*.65;padState.cursor.x+=rx*scale;padState.cursor.y+=ry*scale;if(!padState.blocked&&dialog?.id==='pokemonInfo'){const r=dialog.getBoundingClientRect();padState.cursor.x=Math.max(r.left+2,Math.min(r.right-2,padState.cursor.x));padState.cursor.y=Math.max(r.top+2,Math.min(r.bottom-2,padState.cursor.y));padPokemonInfoPointerScroll(padState.cursor.x,padState.cursor.y,ry,dt);}}
  padState.cursor.x=Math.max(2,Math.min(innerWidth-2,padState.cursor.x));padState.cursor.y=Math.max(2,Math.min(innerHeight-2,padState.cursor.y));const cursorTransform='translate('+(padState.cursor.x-3)+'px,'+(padState.cursor.y-2)+'px)';if(padCursor.style.transform!==cursorTransform)padCursor.style.transform=cursorTransform;
  padStatus(padState.family.toUpperCase()+' · '+(padState.blocked?'Thả cần và nút để tiếp tục.':padState.layer==='shortcuts'?'Phím tắt':padState.layer==='items'?'Vật phẩm1–6':'Chiêu1–6'));
  if(typeof handleOpenPadParty==='function'&&handleOpenPadParty(down,edge,ax,ay,bindings)){padState.previous=down;return;}

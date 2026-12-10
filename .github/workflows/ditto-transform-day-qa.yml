@@ -1,0 +1,35 @@
+name: BBTK Ditto Transform world-day QA
+on:
+  push:
+    branches: ['feature/ditto-transform-day-20261209']
+permissions:
+  contents: read
+concurrency:
+  group: bbtk-ditto-day-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  ditto:
+    if: github.repository == 'ronvotri/BBTK' && github.ref == 'refs/heads/feature/ditto-transform-day-20261209'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: git diff --exit-code ae3c8d2afe13b990983e398d43c280ba645bdc15 HEAD -- assets native tools/map_sync tools/map-studio.py tools/export-world.py src/town-services.js src/world.js
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: ./.github/actions/prepare-shiny-assets
+      - run: npm ci
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/ditto-transform-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BBTK-ditto-day-QA
+          path: test-results/
+          if-no-files-found: ignore

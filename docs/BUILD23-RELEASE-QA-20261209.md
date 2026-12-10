@@ -1,0 +1,5 @@
+# Build23 owner-approved release
+- Previous actual signed native release: Build22 e0de1c8b9baadbd2d0cdb58fe946224386d3ea21; run 48315563183, public APK and Fast ZIP verified. New build uses the approved touch/audio/capture feedback branch 5021f944f12c059d041edbf8e8af12bb99273c62.
+- Code-only incremental build: exact Build22 Web artifact 16289663538 and stage evidence 16291284598; source-only substitutions mirror build.mjs; all assets and attribution remain byte-identical, new service worker cache derived from new HTML. Source diff allowlist fails closed. Run relevant gameplay, touch, audio, offline and updater regressions on the candidate before packaging.
+- Sign and publish one APK and one PC Fast ZIP only. Verify real Build22 install-over, save and updater discovery; atomic signed schema2 feed after both public bytes verified. Web uses independent guarded production deploy. If blocked by unknown production, offer verified preview at a different origin only; do not overwrite production or silently transfer saves.
+- Native emulator and browser tests do not establish physical audio latency on Retroid/RG Cube. Do not claim public until actual delivery verified.

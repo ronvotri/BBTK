@@ -1,0 +1,13 @@
+{
+  "schema": 2,
+  "product": "BBTK-NATIVE",
+  "channel": "candidate",
+  "build": 11,
+  "version": "0.1.35",
+  "origin": "https://bbtk-web.pages.dev",
+  "feed": "https://raw.githubusercontent.com/ronvotri/BBTK/native-updates/candidate-pc.json",
+  "publicKeySpki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEY208Ua/xrOKsj/k/UImx0dBRfIUqHk3aO40QstFtgEfxhT16bybY0irWDADdoOT/rZ4GVbNhsMeBEbnkhKukoA==",
+  "androidApplicationId": "com.ronvotri.bbtk",
+  "androidCertificateSha256": "fb2f7fc442a7670cf549eb018572878abc43c274cd742ae0ff8af227939a0695",
+  "updatesEnabled": true
+}

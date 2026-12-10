@@ -12,6 +12,27 @@ function pack(source){
   if(!list.some(n=>n.z===base.z-1)&&base.z>0)anchors.push({...base,id:'upper-'+base.id,z:base.z-1,kind:'shop',always:false,upper:true});
  }
  const rooms=[],missing=[];
+ // A source sprite is anchored at the bottom/right of its tile, while its
+ // visible art may protrude north/west. Retain exact non-ground art keys
+ // for the light compositor, not a rectangular expansion of the floor.
+ function wallArts(cells,n,ground){
+  const inside=new Set(cells.map(([x,y])=>key(x,y,n.z))),out=new Map();
+  function add(x,y,boundary){
+   const t=tile(x,y,n.z);if(!t)return;
+   if(boundary&&(!(t[1]&4)||t[1]&1||!tile(x,y,n.z-1)&&t[0][0]!==ground))return;
+   for(const art of t[0]){
+    const m=source.images?.[art];
+    if(!m||m.ground||![m.w,m.h,m.dx,m.dy].every(Number.isFinite)||m.w<1||m.h<1||m.w>128||m.h>128)continue;
+    if(!boundary&&m.w+m.dx<=32&&m.h+m.dy<=32)continue;
+    const k=key(x,y,n.z)+':'+art;
+    if(!out.has(k))out.set(k,[x,y,art]);
+   }
+  }
+  for(const [x,y]of cells){add(x,y,false);
+   for(const [dx,dy]of [[-1,0],[0,-1]])if(!inside.has(key(x+dx,y+dy,n.z)))add(x+dx,y+dy,true);
+  }
+  return [...out.values()];
+ }
  for(const n of anchors){const pos=[n.x,n.y,n.z],seed=tile(...pos);
   if(!seed?.[0]?.length){missing.push({id:n.id,pos,reason:'missing floor seed'});continue;}
   const ground=seed[0][0],safe=!!(seed[1]&2),roofed=!!tile(n.x,n.y,n.z-1),knownShop=n.kind==='shop'&&/^(0:1220:|0:1221:|0:1218:)/.test(ground);
@@ -23,8 +44,8 @@ function pack(source){
   const cells=[[n.x,n.y]],seen=new Set([key(n.x,n.y,n.z)]);let truncated=false;
   for(let i=0;i<cells.length;i++){const [x,y]=cells[i];for(const [dx,dy]of dirs){const xx=x+dx,yy=y+dy,k=key(xx,yy,n.z);if(seen.has(k)||!accept(xx,yy))continue;if(Math.max(Math.abs(xx-n.x),Math.abs(yy-n.y))>14||cells.length>=360){truncated=true;continue;}seen.add(k);cells.push([xx,yy]);}}
   if(truncated||cells.length<3){missing.push({id:n.id,pos,ground,reason:truncated?'unbounded floor material':'too few verified room cells',cells:cells.length});continue;}
-  rooms.push({id:n.id,kind:n.kind,always:n.always,pos,ground,cells});
+  rooms.push({id:n.id,kind:n.kind,always:n.always,pos,ground,cells,wallArt:wallArts(cells,n,ground)});
  }
- return {schema:1,rooms,missing,scope:'Source floor-material footprint; conservative mask, not complete wall/roof classification.'};
+ return {schema:1,rooms,missing,scope:'Source floor-material footprint plus bounded alpha-masked overhanging art and solid roofed north/west boundary sprites; conservative, not complete wall classification.'};
 }
 module.exports={pack};

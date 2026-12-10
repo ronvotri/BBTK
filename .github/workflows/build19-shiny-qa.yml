@@ -1,0 +1,41 @@
+name: BBTK Build 19 focused Shiny QA
+on:
+  push:
+    branches: ['development/build19-shiny-quality-20261209']
+    paths:
+      - 'src/coliseum-ui.js'
+      - 'src/challenges.css'
+      - 'src/gamepad-menu-ui.js'
+      - 'src/shiny-upgrade.js'
+      - 'tests/shiny-runtime-browser.cjs'
+      - 'tests/coliseum-browser.cjs'
+      - '.github/workflows/build19-shiny-qa.yml'
+permissions:
+  contents: read
+concurrency:
+  group: bbtk-shiny-focused-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  shiny:
+    if: github.repository == 'ronvotri/BBTK' && github.ref == 'refs/heads/development/build19-shiny-quality-20261209'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: ./.github/actions/prepare-shiny-assets
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: mkdir -p test-results && node tests/coliseum-browser.cjs && node tests/shiny-runtime-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BBTK-build19-shiny-focused
+          path: test-results/
+          if-no-files-found: ignore

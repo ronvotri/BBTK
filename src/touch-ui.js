@@ -30,7 +30,7 @@ function finishJoystick(event,allowShortTap){
  const tap=allowShortTap&&press&&!press.polled&&press.world===world&&press.floor===world.player.z&&!paused&&!world.travelling&&!keys.size&&!world.path.length&&(dir.dx||dir.dy)&&world.clock>=walkAt&&performance.now()-press.at<=180?{world,floor:world.player.z,direction:dir,until:performance.now()+120}:null;
  resetTouch();shortJoystickTap=tap;
 }
-function syncOverlayPause(){paused=!!$('campDialog')?.open||!!$('calendarDialog')?.open||!!$('clanDialog')?.open||!!$('practiceDialog')?.open||!!$('coliseumDialog')?.open||!!$('skillInfoDialog')?.open||!!$('bagEquipDialog')?.open||!!$('depotDialog')?.open||!!$('characterDialog')?.open||!!$('trainerDialog')?.open||!!$('wardrobeDialog')?.open||!!$('fieldDialog')?.open||$('dex').open||$('npcDialog').open||$('itemPicker').open||$('worldMap').open||$('bagDialog').open||$('partyDialog').open||$('pokemonInfo').open||$('shopDialog').open||$('pcDialog').open||mobileMenuOpen;keys.clear();resetTouch();}
+function syncOverlayPause(){paused=!!$('weatherInfoDialog')?.open||!!$('campDialog')?.open||!!$('calendarDialog')?.open||!!$('clanDialog')?.open||!!$('practiceDialog')?.open||!!$('coliseumDialog')?.open||!!$('skillInfoDialog')?.open||!!$('bagEquipDialog')?.open||!!$('depotDialog')?.open||!!$('characterDialog')?.open||!!$('trainerDialog')?.open||!!$('wardrobeDialog')?.open||!!$('fieldDialog')?.open||$('dex').open||$('npcDialog').open||$('itemPicker').open||$('worldMap').open||$('bagDialog').open||$('partyDialog').open||$('pokemonInfo').open||$('shopDialog').open||$('pcDialog').open||mobileMenuOpen;keys.clear();resetTouch();}
 function closeMobileMenu(){mobileMenuOpen=false;document.body.classList.remove('menu-open');$('menuButton').setAttribute('aria-expanded','false');syncOverlayPause();}
 function toggleMobileMenu(){mobileMenuOpen=!mobileMenuOpen;document.body.classList.toggle('menu-open',mobileMenuOpen);$('menuButton').setAttribute('aria-expanded',String(mobileMenuOpen));syncOverlayPause();}
 function updateJoystick(clientX,clientY){
@@ -48,11 +48,11 @@ function beginJoystick(e,geometry,captureTarget){
   try{captureTarget.setPointerCapture(e.pointerId);}catch{}
   updateJoystick(e.clientX,e.clientY);return true;
 }
-// Landscape: the original lower-left movement area stays usable without
+// Every touch layout: the lower-left movement area stays usable without
 // a visible control. Elsewhere on the left, a drag anchors a floating stick;
 // an ordinary map tap still selects or walks exactly as before.
 function floatingJoystickEligible(e){
- if(e.pointerType!=='touch'||!document.body.classList.contains('touch-landscape-v2')||paused||touchState.pointerId!==null)return false;
+ if(e.pointerType!=='touch'||!document.body.classList.contains('touch-layout')||paused||touchState.pointerId!==null)return false;
  const r=canvas.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<r.left+r.width*.46;
 }
 function startFloatingJoystick(e,start){

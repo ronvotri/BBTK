@@ -1,0 +1,186 @@
+name: BBTK Build28 owner-approved publication from immutable tested artifacts
+on:
+  push:
+    branches: ['release/build28-owner-approved-20261210']
+permissions:
+  contents: read
+  actions: read
+env:
+  BBTK_NATIVE_BUILD: '28'
+  BBTK_EXPECT_PRIOR_BUILD: '27'
+  BBTK_NATIVE_UPDATE_SCHEMA: '2'
+  BBTK_NATIVE_COMMIT: 'dd2a2373f2bb8ba5edd17c5adb0bb5588758cb34'
+  BBTK_REQUIRE_AUDIO_PILOT: '1'
+  BBTK_REQUIRE_MUSIC: '1'
+  BBTK_REQUIRE_FAST: '1'
+  BBTK_ENABLE_POKEMON_CRIES: '0'
+jobs:
+  verify-approved:
+    if: github.repository == 'ronvotri/BBTK' && github.event_name == 'push' && github.ref == 'refs/heads/release/build28-owner-approved-20261210' && github.event.head_commit.message == 'release owner-approved Build28 schema2 successor and independent publication'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Pin exact successful candidate, every artifact digest and unchanged source
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          node --test tests/native-publisher-v2.test.cjs
+          node - <<'JS'
+          const a=require('node:assert/strict'),cp=require('node:child_process');
+          async function get(route){const r=await fetch('https://api.github.com/repos/ronvotri/BBTK'+route,{headers:{Authorization:'Bearer '+process.env.GITHUB_TOKEN,Accept:'application/vnd.github+json'}});a(r.ok,route+' '+r.status);return r.json();}
+          (async()=>{
+           const tested='dd2a2373f2bb8ba5edd17c5adb0bb5588758cb34',run=await get('/actions/runs/48558322242');a.equal(run.head_sha,tested);a.equal(run.status,'completed');a.equal(run.conclusion,'success');
+           a.deepEqual(cp.execFileSync('git',['diff','--name-only',tested,'HEAD'],{encoding:'utf8'}).trim().split('\n').filter(Boolean).sort(),['.github/workflows/build28-owner-publication.yml','AGENTS.md','tools/verify-build28-production-preflight.cjs']);
+           const jobs=(await get('/actions/runs/48558322242/jobs?per_page=100')).jobs;
+           for(const name of ['verify','android','windows','stage-candidate'])a.equal(jobs.find(j=>j.name===name)?.conclusion,'success',name);
+           for(const [id,name,digest,runId] of [
+            [16413730990,'BBTK-build28-stage-evidence','sha256:26bcdcfd9a1be430d6c457af326422c6dc5494e48e4df9821d3db84225de43c8',48558322242],
+            [16412269185,'BBTK-build28-web-tested','sha256:9ab22a113ac2bc07aca3dbc137d094dba5a261a5d103d42ca6f734c1764ca0b7',48558322242],
+            [16411712924,'BBTK-build28-predecessor','sha256:47f72816ce9c818077326ee6b76d0100eb66bef128ccaef9b9d23e4ea0d2bf0b',48558322242],
+            [16411429444,'BBTK-RGCube-build28-CANDIDATE','sha256:0cff8b92a7b4903f01e9d5a13000790c07c2b2d2fe0e93d3a8888278894b8e59',48558322242],
+            [16411314074,'BBTK-PC-build28-CANDIDATE','sha256:6744e68bfc094b3b550c00435dbf804a4b763a2fe92d727c30f01a9e76c7ffc0',48558322242]
+           ]){const art=await get('/actions/artifacts/'+id);a.equal(art.name,name);a.equal(art.workflow_run.id,runId);a.equal(art.digest,digest);a.equal(art.expired,false);}
+           console.log('PASS immutable Build28 all-platform candidate; no gameplay or package rebuild');
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
+  publish-native:
+    if: github.repository == 'ronvotri/BBTK' && github.event_name == 'push' && github.ref == 'refs/heads/release/build28-owner-approved-20261210' && github.event.head_commit.message == 'release owner-approved Build28 schema2 successor and independent publication'
+    needs: verify-approved
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      actions: read
+    concurrency:
+      group: bbtk-owner-approved-publication
+      cancel-in-progress: false
+    env:
+      BBTK_NATIVE_PUBLICATION_APPROVED: 'yes'
+      BBTK_NATIVE_ONLY_APPROVED: 'yes'
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-build28-web-tested
+          run-id: 48558322242
+          github-token: ${{ github.token }}
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-PC-build28-CANDIDATE
+          run-id: 48558322242
+          github-token: ${{ github.token }}
+          path: test-results/build28-windows
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-RGCube-build28-CANDIDATE
+          run-id: 48558322242
+          github-token: ${{ github.token }}
+          path: test-results/build28-android
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-build28-stage-evidence
+          run-id: 48558322242
+          github-token: ${{ github.token }}
+          path: test-results/approved-stage
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-build28-predecessor
+          run-id: 48558322242
+          github-token: ${{ github.token }}
+          path: test-results
+      - name: Reverify exact staged packages
+        run: |
+          node tools/stage-native-release-v2.cjs
+          node -e "require('node:assert/strict').deepEqual(require('./test-results/build28-stage.json'),require('./test-results/approved-stage/build28-stage.json'))"
+      - name: Sign and upload verified native packages
+        run: node tools/publish-native-v2.cjs prepare
+        env:
+          BBTK_UPDATE_SIGNING_KEY: ${{ secrets.BBTK_UPDATE_SIGNING_KEY }}
+      - name: Activate and verify actual signed feed and update discovery
+        run: node tools/publish-native-v2.cjs activate-native-only
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BBTK-build28-native-publication-evidence
+          path: |
+            test-results/build28-stage.json
+            test-results/build28-public-native-proof.json
+            test-results/build28-native-release-status.json
+            test-results/published-build28.json
+          if-no-files-found: warn
+  publish-web:
+    if: github.repository == 'ronvotri/BBTK' && github.event_name == 'push' && github.ref == 'refs/heads/release/build28-owner-approved-20261210' && github.event.head_commit.message == 'release owner-approved Build28 schema2 successor and independent publication'
+    needs: verify-approved
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: read
+      actions: read
+      deployments: write
+    concurrency:
+      group: bbtk-production-web
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-build28-web-tested
+          run-id: 48558322242
+          github-token: ${{ github.token }}
+          path: dist
+      - name: Fetch exact verified Build27 publication evidence
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p test-results/previous-publication
+          curl --fail --silent --show-error --location --retry 2 -H "Authorization: Bearer $GITHUB_TOKEN" -H 'Accept: application/vnd.github+json' 'https://api.github.com/repos/ronvotri/BBTK/actions/artifacts/16371637375/zip' -o /tmp/build27-live.zip
+          echo 'cf4118ae04829070d95144c81e3b85826a31915a999695ea3609123070a05ef2  /tmp/build27-live.zip' | sha256sum -c -
+          unzip -q /tmp/build27-live.zip -d test-results/previous-publication
+      - name: Reconcile production without overriding unknown deployment
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CF_TOKEN" && test -n "$CF_ACCOUNT"
+          node tools/verify-build28-production-preflight.cjs
+      - uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=bbtk-web --branch=main
+          gitHubToken: ${{ github.token }}
+      - run: node tools/verify-release-live-web.cjs
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Verify actual production Web Audio activation and PCM
+        env:
+          BBTK_AUDIO_TEST_URL: https://bbtk-web.pages.dev/
+        run: node tests/web-audio-unlock-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BBTK-build28-web-publication-evidence
+          path: |
+            test-results/build28-production-preflight.json
+            test-results/build28-live-web.json
+            test-results/web-audio-unlock-live.json
+          if-no-files-found: warn

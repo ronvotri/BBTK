@@ -123,11 +123,11 @@
   if(this.distance(this.pet,target)>range||!this.lineOfSight(this.pet,target))return false;
   this.pendingCast=null;this.cooldowns[index]=this.clock+(move.cd||12)*1000;this.beginActorAction(this.pet,move,650,target);
   if(move.kind==='transform'){
-   this.transform=target.name;this.cooldowns=this.combatBank();this.message('Ditto biến hình thành '+this.form().name+'.');return true;
+   if(this.beginDittoTransform)return this.beginDittoTransform(target);this.transform=target.name;this.cooldowns=this.combatBank();this.message('Ditto biến hình thành '+this.form().name+'.');return true;
   }
   if(move.kind==='control')target.slowUntil=this.clock+3000;
   const base=power[norm(move.move)]??(move.kind==='control'?3:8);
-  const damage=cap(Math.round((this.form().atk+member.level)*.18-this.catalog[target.name].def*.05+base),move.kind==='control'?3:6,42);
+  const damage=cap(Math.round(((this.dittoCombatStat?.('atk',this.form().atk)??this.form().atk)+member.level)*.18-this.catalog[target.name].def*.05+base),move.kind==='control'?3:6,42);
   this.damage(target,damage,move.type);this.message(`${move.move} · ${damage} HP${move.kind==='control'?' · làm chậm 3 giây':''}.`);return true;
  };
  W.prototype.damage=function(target,amount,type){

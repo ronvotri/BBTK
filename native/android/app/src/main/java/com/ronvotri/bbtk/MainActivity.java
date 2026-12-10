@@ -17,7 +17,7 @@ public class MainActivity extends Activity implements InputManager.InputDeviceLi
  private NativeUpdater updater;private volatile boolean immersive=true;private WebView web;private android.widget.FrameLayout shell;private volatile String safeArea="{\"top\":0,\"right\":0,\"bottom\":0,\"left\":0}"; private final Handler ui=new Handler(Looper.getMainLooper());
  private final Set<Integer> keys=new HashSet<>();
  private final Map<String,String> allowed=new HashMap<>();private InputDevice device;private long sequence=0;
- private volatile String rendererIdentity="{}";private boolean focused=false,loaded=false;private android.webkit.ValueCallback<Uri[]> chooser;
+ private volatile String rendererIdentity="{}";private boolean focused=false,loaded=false,resumed=false;private android.webkit.ValueCallback<Uri[]> chooser;
  private String pendingExport;private final Runnable heartbeat=new Runnable(){public void run(){emit();ui.postDelayed(this,200);}};
  @Override public void onCreate(Bundle state){super.onCreate(state);
   if(Build.VERSION.SDK_INT>=30)getWindow().setDecorFitsSystemWindows(false);
@@ -67,7 +67,27 @@ public class MainActivity extends Activity implements InputManager.InputDeviceLi
   // Keep the map behind the cutout in immersive mode, not the interactive HUD.
   view.setPadding(immersive?0:left,immersive?0:top,immersive?0:right,immersive?0:bottom);
   float density=getResources().getDisplayMetrics().density;
-  String next="{\"left\":"+(immersive?left/density:0)+",\"top\":"+(immersive?top/density:0)+",\"right\":"+(immersive?right/density:0)+",\"bottom\":"+(immersive?bottom/density:0)+"}";
+  String next;
+  try{
+   JSONObject geometry=new JSONObject();
+   geometry.put("left",immersive?left/density:0);geometry.put("top",immersive?top/density:0);
+   geometry.put("right",immersive?right/density:0);geometry.put("bottom",immersive?bottom/density:0);
+   // Optional precise cutout metadata. The JS layout falls back to the
+   // full safe inset unless the native geometry agrees with its viewport.
+   if(immersive&&top>0&&Build.VERSION.SDK_INT>=28&&view.getWidth()>0){
+    DisplayCutout cutout=insets.getDisplayCutout();
+    if(cutout!=null&&(Build.VERSION.SDK_INT<30||cutout.getWaterfallInsets().top==0)){
+     JSONArray bounds=new JSONArray();int maxBottom=0;boolean complete=true;
+     for(android.graphics.Rect rect:cutout.getBoundingRects()){
+      if(rect.top>=top||rect.bottom<=0)continue;
+      if(rect.top<0||rect.bottom<=rect.top||rect.bottom>top||rect.left<0||rect.right>view.getWidth()||rect.right<=rect.left){complete=false;break;}
+      JSONObject r=new JSONObject();r.put("left",rect.left/density);r.put("right",rect.right/density);r.put("top",rect.top/density);r.put("bottom",rect.bottom/density);bounds.put(r);maxBottom=Math.max(maxBottom,rect.bottom);
+     }
+     if(complete&&bounds.length()>0&&maxBottom==top){geometry.put("viewportWidth",view.getWidth()/density);geometry.put("topCutouts",bounds);}
+    }
+   }
+   next=geometry.toString();
+  }catch(JSONException e){next="{\"left\":"+(immersive?left/density:0)+",\"top\":"+(immersive?top/density:0)+",\"right\":"+(immersive?right/density:0)+",\"bottom\":"+(immersive?bottom/density:0)+"}";}
   if(!next.equals(safeArea)){safeArea=next;emitSafeArea();}
  }
  private void emitSafeArea(){if(loaded&&web!=null)web.evaluateJavascript("window.dispatchEvent(new CustomEvent('bbtk-native-safe-area',{detail:"+safeArea+"}))",null);}
@@ -75,13 +95,14 @@ public class MainActivity extends Activity implements InputManager.InputDeviceLi
  private void applyFullscreen(){
   View decor=getWindow().getDecorView();
   if(Build.VERSION.SDK_INT>=28){WindowManager.LayoutParams attrs=getWindow().getAttributes();int mode=immersive?(Build.VERSION.SDK_INT>=30?WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS:WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES):WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT;if(attrs.layoutInDisplayCutoutMode!=mode){attrs.layoutInDisplayCutoutMode=mode;getWindow().setAttributes(attrs);}}
-  if(Build.VERSION.SDK_INT>=30){WindowInsetsController controller=getWindow().getInsetsController();if(controller!=null){controller.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);if(immersive)controller.hide(WindowInsets.Type.systemBars());else controller.show(WindowInsets.Type.systemBars());}}
+  if(Build.VERSION.SDK_INT>=30){WindowInsetsController controller=getWindow().getInsetsController();if(controller!=null){controller.setSystemBarsBehavior(immersive?WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE:WindowInsetsController.BEHAVIOR_DEFAULT);if(immersive)controller.hide(WindowInsets.Type.systemBars());else controller.show(WindowInsets.Type.systemBars());}}
   else{int layout=View.SYSTEM_UI_FLAG_LAYOUT_STABLE|View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN|View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION;decor.setSystemUiVisibility(layout|(immersive?View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY|View.SYSTEM_UI_FLAG_FULLSCREEN|View.SYSTEM_UI_FLAG_HIDE_NAVIGATION:0));}
   decor.requestApplyInsets();if(shell!=null)shell.requestApplyInsets();
  }
- @Override public void onWindowFocusChanged(boolean hasFocus){super.onWindowFocusChanged(hasFocus);focused=hasFocus;if(hasFocus)applyFullscreen();if(!hasFocus){keys.clear();}emit();}
- @Override protected void onPause(){focused=false;keys.clear();emit();super.onPause();if(web!=null)web.onPause();}
- @Override protected void onResume(){super.onResume();applyFullscreen();if(web!=null)web.onResume();}
+ private void emitAudioLifecycle(boolean foreground){if(loaded&&web!=null)web.evaluateJavascript("window.dispatchEvent(new CustomEvent('bbtk-native-audio-lifecycle',{detail:{foreground:"+foreground+"}}))",null);}
+ @Override public void onWindowFocusChanged(boolean hasFocus){super.onWindowFocusChanged(hasFocus);focused=hasFocus;if(hasFocus){applyFullscreen();if(resumed)emitAudioLifecycle(true);}if(!hasFocus){keys.clear();}emit();}
+ @Override protected void onPause(){resumed=false;emitAudioLifecycle(false);focused=false;keys.clear();emit();super.onPause();if(web!=null)web.onPause();}
+ @Override protected void onResume(){super.onResume();resumed=true;applyFullscreen();if(web!=null){web.onResume();emitAudioLifecycle(true);}}
  @Override public void onInputDeviceRemoved(int id){if(device!=null&&device.getId()==id){keys.clear();device=null;emit();}}
  @Override public void onInputDeviceAdded(int id){} @Override public void onInputDeviceChanged(int id){onInputDeviceRemoved(id);}
  @Override protected void onDestroy(){if(updater!=null)updater.close();ui.removeCallbacks(heartbeat);((InputManager)getSystemService(INPUT_SERVICE)).unregisterInputDeviceListener(this);if(web!=null){web.removeJavascriptInterface("BBTKNativeHost");web.destroy();}super.onDestroy();}

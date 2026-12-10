@@ -1,18 +1,20 @@
-let currentPanel='pokemon';
-function openMenu(panel='pokemon'){
+let currentPanel='settings';
+function openMenu(panel='settings'){
+ if(panel==='pokemon'){openPokemonInfo();return;}
+ if(panel==='bag'){openBag();return;}
+ if(panel!=='journey'&&panel!=='settings')panel='settings';
  const resetScroll=currentPanel!==panel||!mobileMenuOpen;currentPanel=panel;for(const section of document.querySelectorAll('[data-panel]'))section.hidden=section.dataset.panel!==panel;
- for(const tab of document.querySelectorAll('[data-tab]'))tab.setAttribute('aria-pressed',String(tab.dataset.tab===panel));
  $('menuTitle').textContent={pokemon:'Pokémon đồng hành',bag:'Túi đồ',journey:'Nhiệm vụ',settings:'Cài đặt & bản lưu'}[panel];
  if(!mobileMenuOpen)toggleMobileMenu();
  if(resetScroll)document.querySelector('[data-panel="'+panel+'"]').scrollTop=0;
  if(panel==='journey')renderJourney();
 }
-$('menuButton').onclick=()=>mobileMenuOpen?closeMobileMenu():openMenu();
+$('menuButton').onclick=()=>mobileMenuOpen&&currentPanel==='settings'?closeMobileMenu():openMenu('settings');
+$('menuButton').setAttribute('aria-label','Mở cài đặt');
 $('closeMenu').onclick=closeMobileMenu;
-for(const tab of document.querySelectorAll('[data-tab]'))tab.onclick=()=>openMenu(tab.dataset.tab);
 function renderCompactHUD(){
  const member=world.team[world.active],species=world.form(),passive=world.passiveStats();
- $('allyPortrait').src=portrait(species);$('allyName').textContent=species.name;$('allyHP').style.width=member.hp+'%';$('allyStatus').textContent=`Cấp ${member.level} · HP ${Math.ceil(member.hp)}%`;
+ $('allyPortrait').src=portrait(species);$('allyName').textContent=species.name;$('allyHP').style.width=member.hp+'%';const copy=world.dittoCopyInfo?.();$('allyStatus').textContent=`Cấp ${member.level} · HP ${Math.ceil(member.hp)}%`+(copy?' · '+copy.percent+'% · '+Math.ceil(copy.minutes/60)+'h game':'');
  $('targetHUD').hidden=!world.target||(!world.target.alive&&!world.isCatchable(world.target));
  $('bagInfo').textContent=`${world.balls} Pokéball · ${world.coins} xu`;
  updateStablePanel('activeSummary',world.activeMoves().map((m,i)=>`<div class="abilityRow ${m.lvl>member.level?'locked':''}"><b>${i+1}. ${escape(m.move)}</b><span>Cấp ${m.lvl} · ${m.cd||12}s</span></div>`).join(''));

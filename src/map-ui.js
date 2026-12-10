@@ -68,7 +68,7 @@ async function buildOverview(floor){
 }
 function fitOverview(){const base=mapBitmaps.get(Number($('mapFloor').value));if(!base)return;const box=$('mapViewport'),b=base.worldBounds,left=Math.min(b.x,world.player.x-8),top=Math.min(b.y,world.player.y-8),w=Math.max(b.x+base.width,world.player.x+8)-left,h=Math.max(b.y+base.height,world.player.y+8)-top;mapScale=Math.min(box.clientWidth/w,box.clientHeight/h)*.94;mapOffsetX=(box.clientWidth-w*mapScale)/2+(b.x-left)*mapScale;mapOffsetY=(box.clientHeight-h*mapScale)/2+(b.y-top)*mapScale;paintOverview();}
 function paintMapPlaceNames(g,floor){
- const c=$('fullMap'),cr=c.getBoundingClientRect(),obstacles=[...$('worldMap').querySelectorAll('button,select')].map(el=>el.getBoundingClientRect()).filter(r=>r.width&&r.height).map(r=>({x:r.left-cr.left,y:r.top-cr.top,w:r.width,h:r.height}));
+ const c=$('fullMap'),cr=c.getBoundingClientRect(),obstacles=[...$('worldMap').querySelectorAll('button,select,#mapWeatherStatus')].map(el=>el.getBoundingClientRect()).filter(r=>r.width&&r.height).map(r=>({x:r.left-cr.left,y:r.top-cr.top,w:r.width,h:r.height}));
  const overlap=(a,b)=>a.x<b.x+b.w+4&&a.x+a.w+4>b.x&&a.y<b.y+b.h+4&&a.y+a.h+4>b.y;
  const placed=[];g.save();g.font='600 13px "Segoe UI"';g.textAlign='center';g.textBaseline='middle';g.globalAlpha=.70;
  for(const p of world.discoveredMapPlaces(floor)){const x=mapOffsetX+(p.x-mapBounds.x)*mapScale,y=mapOffsetY+(p.y-mapBounds.y)*mapScale,isTown=p.kind!=='service',w=isTown?Math.ceil(g.measureText(p.text).width)+4:18,h=18;if(x<0||x>c.width||y<0||y>c.height)continue;let box=null;for(const dy of (isTown?[-24,12,-44]:[-9,13,-31])){const candidate={x:Math.round(x-w/2),y:Math.round(y+dy),w,h};if(candidate.x<4||candidate.y<4||candidate.x+w>c.width-4||candidate.y+h>c.height-4||obstacles.some(r=>overlap(candidate,r))||placed.some(r=>overlap(candidate,r)))continue;box=candidate;break;}if(!box)continue;
@@ -105,7 +105,7 @@ async function showMapFloor(){
  else fitOverview();
 }
 function zoomOverview(factor,x=$('fullMap').width/2,y=$('fullMap').height/2){const next=Math.max(.05,Math.min(8,mapScale*factor)),ratio=next/mapScale;mapOffsetX=x+(mapOffsetX-x)*ratio;mapOffsetY=y+(mapOffsetY-y)*ratio;mapScale=next;paintOverview();}
-function openWorldMap(point=null){world.revealMap();closeBag();closeMobileMenu();if($('dex').open)closeDex();if($('npcDialog').open)closeNpc();armedBallSlot=null;questMapPoint=point;$('mapFloor').value=String(point?.z??7);document.body.classList.add('map-open');$('worldMap').showModal();syncOverlayPause();showMapFloor();}
+function openWorldMap(point=null){world.revealMap();closeBag();closeMobileMenu();if($('dex').open)closeDex();if($('npcDialog').open)closeNpc();armedBallSlot=null;questMapPoint=point;$('mapFloor').value=String(point?.z??(world.storyState().underwater?world.player.z:7));document.body.classList.add('map-open');$('worldMap').showModal();syncOverlayPause();if(typeof renderMapWeather==='function')renderMapWeather();showMapFloor();}
 for(let z=0;z<16;z++){const option=document.createElement('option');option.value=z;option.textContent=BBTKGameClock.floorLabel(z);$('mapFloor').append(option);}
 $('miniMapButton').onclick=()=>openWorldMap();$('closeMap').onclick=closeWorldMap;$('worldMap').addEventListener('cancel',e=>{e.preventDefault();closeWorldMap();});$('mapFloor').onchange=()=>showMapFloor();
 $('mapZoomIn').onclick=()=>zoomOverview(1.5);$('mapZoomOut').onclick=()=>zoomOverview(1/1.5);$('mapFit').onclick=fitOverview;

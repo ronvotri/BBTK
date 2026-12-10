@@ -1,0 +1,75 @@
+name: BBTK portrait HUD flow candidate QA
+on:
+  push:
+    branches: ['fix/portrait-hud-flow-20261209']
+permissions:
+  contents: read
+concurrency:
+  group: bbtk-portrait-hud-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  BBTK_NATIVE_BUILD: '19'
+  BBTK_REQUIRE_AUDIO_PILOT: '1'
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: ./.github/actions/prepare-shiny-assets
+      - run: npm ci
+      - run: npm test
+      - run: npm run test:native
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/touch-layout-browser.cjs
+      - run: node tests/settings-layout-browser.cjs
+      - run: node tests/mobile.cjs
+      - run: node tests/hud-browser.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BBTK-portrait-hud-candidate
+          path: dist/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BBTK-portrait-hud-browser-evidence
+          path: test-results/
+          if-no-files-found: ignore
+  android-compile:
+    needs: browser
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v4
+        with:
+          cmdline-tools-version: '12266719'
+          log-accepted-android-sdk-licenses: 'false'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-portrait-hud-candidate
+          path: dist
+      - run: node tools/prepare-native-packages.cjs android
+      - run: gradle -p native/android --no-daemon assembleDebug lintDebug
