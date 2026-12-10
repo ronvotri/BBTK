@@ -44,8 +44,8 @@
   return 'open';
  }
  function exposedTile(w,x,y,z=w?.player?.z){return exposureAt(w,x,y,z)==='open';}
- function profileAt(w){
-  const p=w?.player;if(!p||p.z!==7)return 'temperate';
+ function profileAt(w,p=w?.player){
+  if(!p||p.z!==7)return 'temperate';
   const terrain=w.terrainAt?.(p.x,p.y,p.z)||[];
   // Only existing explicit terrain tags. Never infer desert from beaches.
   if(terrain.includes('snow'))return 'snow';
@@ -64,17 +64,43 @@
   return Math.min(base,Math.max(Math.round(255*(1-cap(Number(influence)||0,0,1))),Math.round(base-loss)));
  }
  function ambience(state){if(!state?.exposed&&!state?.covered)return null;const a=state.amounts;if(a.rain+a.storm>=.5)return 'rain';if(state.exposed&&a.snow+a.cloudy+a.fog>=.65)return 'wind';return null;}
- // Unapproved balance candidate. Read-only calculator, not connected to
- // combat or UI damage. Explicit activation is a later owner-approved change.
- const draftBattleRules=Object.freeze({water:Object.freeze({rain:.1,storm:.1}),fire:Object.freeze({rain:-.1,storm:-.1}),electric:Object.freeze({storm:.1}),ice:Object.freeze({snow:.1})});
- function draftBattleFactor(w,type,caster,target){
-  if(!w?.player||typeof w.gameCalendar!=='function'||!caster||!target||caster.z!==target.z||caster.z!==w.player.z||instance(w)||caster.gym||caster.arena||caster.campaign||target.gym||target.arena||target.campaign)return 1;
-  const rule=Object.hasOwn(draftBattleRules,type)?draftBattleRules[type]:null;if(!rule)return 1;
-  if(w.safe?.(caster)||w.safe?.(target)||!exposedTile(w,caster.x,caster.y,caster.z)||!exposedTile(w,target.x,target.y,target.z))return 1;
-  const state=resolve(w);let delta=0;
-  for(const [kind,amount]of Object.entries(rule))delta+=amount*state.amounts[kind];
-  return cap(1+delta,.9,1.1);
+ // Natural environmental balance, separate from move-created Sunny Day /
+ // Rain Dance support buffs and unrelated to cosmetic settings.
+ const freezeRules=rules=>Object.freeze(Object.fromEntries(Object.entries(rules).map(([k,v])=>[k,Object.freeze(v)])));
+ const battleRules=freezeRules({
+  clear:{grass:.1,fire:.1,ghost:-.1,ice:-.1,water:-.1},
+  cloudy:{},
+  rain:{water:.1,electric:.1,grass:.05,fire:-.1},
+  storm:{electric:.2,water:.1,fire:-.15,flying:-.1},
+  snow:{ice:.15,grass:-.1},
+  fog:{ghost:.1,psychic:.05,flying:-.05},
+  night:{ghost:.1,dark:.1,grass:-.1}
+ });
+ const smooth=t=>{t=cap(t,0,1);return t*t*(3-2*t);};
+ function daylight(minute){
+  const c=root.BBTKLighting?.referenceConfig||{sunrise:300,sunriseEnd:420,sunset:1050,sunsetEnd:1170};
+  if(!Number.isFinite(minute))return 1;
+  const m=((minute%1440)+1440)%1440;
+  if(m<c.sunrise||m>=c.sunsetEnd)return 0;
+  if(m<c.sunriseEnd)return smooth((m-c.sunrise)/(c.sunriseEnd-c.sunrise));
+  if(m<c.sunset)return 1;
+  return 1-smooth((m-c.sunset)/(c.sunsetEnd-c.sunset));
  }
- const api={SLOT_MINUTES,FADE_MINUTES,profiles,labels,icons,hash,choose,forecast,at,instance,exposureAt,exposedTile,profileAt,resolve,ambient,ambience,draftBattleRules,draftBattleFactor};
+ function typeDelta(table,type){return Object.hasOwn(table,type)?table[type]:0;}
+ function damageFactor(state,type){
+  if(!state?.amounts||!Number.isFinite(state.minute))return 1;
+  const sun=daylight(state.minute);let delta=typeDelta(battleRules.night,type)*(1-sun);
+  for(const kind of ['clear','cloudy','rain','storm','snow','fog'])delta+=typeDelta(battleRules[kind],type)*(state.amounts[kind]||0)*(kind==='clear'?sun:1);
+  return cap(1+delta,.8,1.2);
+ }
+ function battleFactor(w,type,caster,target){
+  if(!w?.player||typeof w.gameCalendar!=='function'||!caster||!target||caster.z!==target.z||caster.z!==w.player.z||instance(w)||w.travelState?.()||w.playerBattle?.active||caster.gym||caster.arena||caster.campaign||target.gym||target.arena||target.campaign)return 1;
+  // Read loaded original geometry only. No new RNG, decoding, save or HP
+  // writes. Unmapped, roofed, underground and protected encounters are neutral.
+  if(!Object.values(battleRules).some(rule=>Object.hasOwn(rule,type)))return 1;
+  if(w.safe?.(caster)||w.safe?.(target)||!exposedTile(w,caster.x,caster.y,caster.z)||!exposedTile(w,target.x,target.y,target.z))return 1;
+  return damageFactor(at(w.gameCalendar(),profileAt(w,caster),root.BBTKLighting?.referenceConfig?.periodMs||3600000),type);
+ }
+ const api={SLOT_MINUTES,FADE_MINUTES,profiles,labels,icons,hash,choose,forecast,at,instance,exposureAt,exposedTile,profileAt,resolve,ambient,ambience,battleRules,daylight,damageFactor,battleFactor};
  root.BBTKWeather=Object.freeze(api);if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
