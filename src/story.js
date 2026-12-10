@@ -20,6 +20,24 @@
   const species=this.data.species.find(s=>61000+s.id===Number(id));if(species&&this.seen.has(species.key))return 1;
   return Number(id)===99999?2:Number(id)===60001?1:-1;
  };
+ // changegold.lua, original archive: 2148 -> 2152 -> 2160 -> 2157.
+ // Lua NPC money uses 100 minor units per dollar. The last ID also serves
+ // the existing offline Casino adapter; do not redeem it until its original
+ // engine/API semantics are reviewed. Keep the established coins save field.
+ const cashWorth=Object.freeze({2148:1,2152:100,2160:10000}),walletLimit=99999999;
+ W.prototype.sourceMoneyWorth=function(id){return this.data.content&&Object.hasOwn(cashWorth,Number(id))?cashWorth[Number(id)]:0;};
+ W.prototype.walletMinor=function(){const remainder=this.storyState().walletCents;return this.coins*100+(Number.isInteger(remainder)&&remainder>=0&&remainder<100?remainder:0);};
+ W.prototype.walletDisplay=function(){const cents=this.walletMinor(),whole=Math.floor(cents/100),left=cents%100;return whole.toLocaleString('vi-VN')+' dollars'+(left?' · '+left+' cents':'');};
+ W.prototype.changeWalletMinor=function(delta){if(!Number.isSafeInteger(delta))return false;const next=this.walletMinor()+delta;if(!Number.isSafeInteger(next)||next<0||next>walletLimit)return false;this.coins=Math.floor(next/100);this.storyState().walletCents=next%100;return true;};
+ W.prototype.redeemSourceMoney=function(id,count=this.itemCount(id)){
+  id=Number(id);const worth=this.sourceMoneyWorth(id),owned=this.itemCount(id);
+  if(!worth||!Number.isSafeInteger(count)||count<1||count>owned)return false;
+  const n=Math.min(count,Math.floor((walletLimit-this.walletMinor())/worth));
+  if(n<1){this.message('Ví đã đầy. Tiền gốc vẫn còn trong túi.');return false;}
+  if(!this.removeItem(id,n))return false;
+  if(!this.changeWalletMinor(n*worth)){this.addItem(id,n);return false;}
+  this.message('Đã đổi '+n+' tiền gốc vào ví · '+this.walletDisplay()+'.');return true;
+ };
  W.prototype.itemCount=function(id){return Number(id)===2147?this.balls:this.storyState().inventory[id]||0;};
  W.prototype.addItem=function(id,count=1){
   id=Number(id);count=Math.floor(Number(count));if(!Number.isInteger(id)||id<1||!Number.isFinite(count)||count<1||count>999999)throw Error('Số lượng vật phẩm không hợp lệ.');
@@ -110,7 +128,7 @@
    const functions={
     selfSay:say,doPlayerSendTextMessage:(_,__,text)=>say(text),getPlayerStorageValue:(_,id)=>world.storageValue(id),setPlayerStorageValue:(_,id,v)=>{if(id===50010&&(v===3||v===6))world.storyState().huntCounts={};storage()[id]=v;return true;},
     getDistanceToCreature:()=>world.distance(world.player,npc),getNpcId:()=>2,getNpcName:()=>npc.name,getCreatureName:id=>id===2?npc.name:id===3?world.form().name:'Bạn',getPlayerName:()=>'Bạn',getPlayerLevel:()=>member().level,getPlayerSkillLevel:()=>member().level,
-    getPlayerMoney:()=>world.coins*100,doPlayerRemoveMoney:(_,n)=>{const amount=money(n);if(world.coins<amount)return false;world.coins-=amount;return true;},doPlayerAddMoney:(_,n)=>{world.coins=clamp(world.coins+money(n),0,999999);return true;},
+    getPlayerMoney:()=>world.walletMinor(),doPlayerRemoveMoney:(_,n)=>{const amount=Number(n);return Number.isSafeInteger(amount)&&amount>=0&&world.changeWalletMinor(-amount);},doPlayerAddMoney:(_,n)=>{const amount=Number(n);return Number.isSafeInteger(amount)&&amount>=0&&world.changeWalletMinor(amount);},
     getPlayerItemCount:(_,id)=>world.itemCount(id),doPlayerAddItem:(_,id,count)=>world.addItem(id,count||1),doPlayerRemoveItem:(_,id,count)=>world.removeItem(id,count||1),
     getCreatureSummons:()=>world.summoned?[3]:[],isCreature:id=>[1,2,3].includes(id),getThingPos:id=>({...id===2?npc:id===3?world.pet:world.player}),getTilePzInfo:p=>world.safe(p),
     getCreatureMaxHealth:()=>100,getCreatureHealth:id=>id===3?member().hp:world.player.hp,doCreatureAddHealth:(id,hp)=>{if(id===3)member().hp=clamp(member().hp+hp,0,100);else world.player.hp=clamp(world.player.hp+hp,0,100);return true;},getCreatureMana:()=>0,

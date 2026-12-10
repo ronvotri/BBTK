@@ -43,7 +43,7 @@ function renderShop(){
  $('shopCategory').hidden=pokemon||shopSide!=='buy';
  $('shopBoxPager').hidden=true;
  if(pokemon){renderPokemonShop();return;}
- const entries=shopEntries();if(!entries.some(i=>i.id===shopItemId))shopItemId=entries[0]?.id??null;$('shopWallet').textContent=world.coins.toLocaleString('vi-VN')+' xu';$('shopBuy').setAttribute('aria-pressed',String(shopSide==='buy'));$('shopSell').setAttribute('aria-pressed',String(shopSide==='sell'));
+ const entries=shopEntries();if(!entries.some(i=>i.id===shopItemId))shopItemId=entries[0]?.id??null;$('shopWallet').textContent=world.walletDisplay();$('shopBuy').setAttribute('aria-pressed',String(shopSide==='buy'));$('shopSell').setAttribute('aria-pressed',String(shopSide==='sell'));
  $('shopGrid').replaceChildren();for(const item of entries){const b=document.createElement('button');b.className='shopItem'+(item.id===shopItemId?' selected':'');b.dataset.item=item.id;b.innerHTML=itemIcon(item)+`<span><b>${escape(item.name)}</b><small>${item.price} xu / món · Có ${item.owned}</small></span>`;b.onclick=()=>{shopItemId=item.id;shopQuantity=1;renderShop();};$('shopGrid').append(b);}
  const item=entries.find(i=>i.id===shopItemId),detail=$('shopDetail');detail.replaceChildren();if(!item){detail.textContent=shopSide==='sell'?'Trong túi chưa có nguyên liệu Mark thu mua.':'Chưa có hàng trong nhóm này.';return;}
  const description=item.kind==='potion'?'Hồi '+item.heal+'% HP cho Pokémon đang ra sân. Hồi dùng 8 giây.':item.kind==='ball'?'Bóng cấp '+item.ballRate+' · Dùng lên Pokémon hoang dã đã xỉu.':item.kind==='bag'?'Túi trang bị · '+item.capacity+' ô hiển thị.':shopSide==='sell'?'Nguyên liệu trong túi có thể bán cho Mark.':'';

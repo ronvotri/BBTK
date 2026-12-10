@@ -40,3 +40,12 @@ for path,hits in rows.items():
     if re.search(r'(money|coin|dollar|change|mark|buy pkm|casino|hugh)\.lua',path,re.I) or any(re.search(r'\b(?:2148|2152|2160)\b',r['text']) for r in hits):
         print('BUILD29_CURRENCY_SOURCE',path,json.dumps(hits[:18],ensure_ascii=False)[:4500])
 print('PASS original monetary metadata and source Lua audited; no conversion inferred')
+
+# Independent, hash-pinned registered source (exact original raw bytes).
+reg=json.loads(gzip.decompress(base64.b64decode((root/'assets/source-item-actions-036/registered-source.json.gz.b64').read_bytes())))
+row=next(x for x in reg['files'] if x['path']=='data/actions/scripts/changegold.lua')
+raw=base64.b64decode(row['rawBase64']);assert hashlib.sha256(raw).hexdigest()==row['sha256']=='2a3d76fc6c17a2e1de1f0b959fe36ccd2a8738f906f17d324d3e2742803b2fe9'
+assert all(x in raw for x in (b'[2148] = {to = 2152}',b'[2152] = {to = 2160, back = 2148}',b'[2160] = {to = 2157, back = 2152}',b'ITEMCOUNT_MAX'))
+report['changegold']={'path':row['path'],'sha256':row['sha256'],'source':raw.decode('ascii'),'runtimeRedeemMinor':{'2148':1,'2152':100,'2160':10000},'hold2157':'Original exchange chain also includes 2157; existing offline Casino uses this ID. Do not redeem until native/API semantics reconciled.'}
+(out/'build29-currency-source.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf8')
+print('BUILD29_CHANGEGOLD',json.dumps(report['changegold'],ensure_ascii=False))

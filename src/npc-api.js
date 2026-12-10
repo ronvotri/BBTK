@@ -73,8 +73,8 @@
     }
     const result=world.addItem(Number(id),Number(n));session.lastItemGrant={id:Number(id),count:Number(n)};return result;
    },
-   doPlayerRemoveMoney:(_,raw)=>{const amount=Math.round(Number(raw)/100);if(!Number.isSafeInteger(amount)||amount<0||world.coins<amount)throw Error('Không đủ tiền.');world.coins-=amount;return true;},
-   doPlayerAddMoney:(_,raw)=>{const n=Math.round(Number(raw)/100);if(!Number.isFinite(n)||n<0||world.coins+n>999999)throw Error('Ví đã đạt giới hạn hoặc tiền thưởng không hợp lệ.');world.coins+=n;return true;},
+   doPlayerRemoveMoney:(_,raw)=>{const amount=Number(raw);if(!Number.isSafeInteger(amount)||amount<0||!world.changeWalletMinor(-amount))throw Error('Không đủ tiền.');return true;},
+   doPlayerAddMoney:(_,raw)=>{const amount=Number(raw);if(!Number.isSafeInteger(amount)||amount<0||!world.changeWalletMinor(amount))throw Error('Ví đã đạt giới hạn hoặc tiền thưởng không hợp lệ.');return true;},
    doSetCreatureOutfit:(id,outfit,duration)=>{if(id===2){const npc=world.npcs.find(n=>n.id===session.npc.id);if(!world.setNpcOutfit(npc,Number(outfit?.lookType),Number(duration)))throw Error('Tư thế NPC chưa có dữ liệu gốc.');return true;}if(id!==1)return true;if(Number(duration)>0)world.previewOutfit={id:Number(outfit?.lookType)||159,until:Date.now()+Number(duration)};else world.storyState().outfit=Number(outfit?.lookType)||null;return true;},getCreatureOutfit:()=>({lookType:world.trainerOutfit()||159}),
    doPlayerSetTown:(_,id)=>world.registerSourceTown(id),getPlayerTown:()=>world.storyState().town||1,getTownTemplePosition:id=>world.sourceTemple(id??world.storyState().town??1),
    getPlayerVocation:()=>world.storyState().vocation||1,doPlayerSetVocation:(_,rank)=>{const type=masteryTypes[Number(rank)];if(session.npc.script==='bill.lua'&&!world.data.sourceProBox?.order?.some(row=>row.type===type))throw Error('Hệ này chưa có hộp Pokémon phù hợp. Tiến trình được giữ nguyên.');world.storyState().vocation=Number(rank);world.storyState().masterType=Number(rank);return true;},getPlayerVocationName:()=>world.masteryName(),

@@ -39,6 +39,13 @@ function renderBagDetail(){
  const text=document.createElement('p');text.className='itemDescription';text.textContent=item.kind==='potion'?`Hồi ${item.heal}% HP cho Pokémon đang ra sân. Hồi dùng 8 giây; không dùng trong gym.`:item.kind==='ball'?'Dùng lên Pokémon hoang dã đã xỉu. Mỗi Pokémon có một lần thử bắt.':'Nguyên liệu hoặc vật phẩm nhiệm vụ. Giữ lại để giao cho NPC khi cần.';box.append(text);
  if(item.legacyClientItem)text.textContent=item.placeholder?'Ô trang bị trống của client gốc. Giữ nguyên số lượng khi nhập save.':'Vật phẩm từ client gốc. Các thao tác Pokédex, bản đồ, huy hiệu và lệnh Pokémon đã có trên giao diện; vật phẩm này được giữ nguyên để tương thích save.';
  const bound=world.boundBall?.(item.id);if(bound){const note=document.createElement('p');note.className='itemDescription';note.dataset.boundBall='true';note.textContent=bound.count+' quả có dấu sở hữu · Pokémon bắt bằng những quả này không thể bán.';box.append(note);}
+ const worth=world.sourceMoneyWorth(item.id);
+ if(worth){
+  const total=worth*item.count,major=Math.floor(total/100),minor=total%100;
+  head.querySelector('.itemKind').textContent='TIỀN GỐC';
+  text.textContent='Giá trị: '+major.toLocaleString('vi-VN')+' dollars'+(minor?' · '+minor+' cents':'')+'. Đổi vào ví để mua bán; phần lẻ được giữ chính xác.';
+  const use=document.createElement('button');use.type='button';use.id='redeemSourceMoney';use.className='useBagItem';use.textContent='Đổi vào ví';use.disabled=world.walletMinor()+worth>99999999;use.onclick=()=>{if(world.redeemSourceMoney(item.id)){save();bagSignature='';renderBagWidgets();renderUI();}};box.append(use);
+ }
  if(world.quickItemAllowed(item.id)){
   if(item.kind==='potion'){const use=document.createElement('button');use.className='useBagItem';use.textContent='Dùng '+item.name;use.disabled=item.count<1;use.onclick=()=>{world.useBagItem(item.id);save();closeBag();renderUI();};box.append(use);}
   const caption=document.createElement('p');caption.className='bagAssignCaption';caption.textContent='Đưa vào ô dùng nhanh';box.append(caption);
@@ -51,7 +58,7 @@ for(const button of document.querySelectorAll('[data-bag-filter]'))button.onclic
 function renderBagWidgets(){
  const starterGranted=freshBagWorld===world&&world.grantStarterBag();
  if(freshBagWorld===world)freshBagWorld=null;
- if(world.initializeBag()||starterGranted)save();const state=world.itemsState(),bag=world.bagEquipment();$('bagCurrency').innerHTML='<span aria-hidden="true">◉</span> '+world.coins.toLocaleString('vi-VN')+' xu';
+ if(world.initializeBag()||starterGranted)save();const state=world.itemsState(),bag=world.bagEquipment();$('bagCurrency').textContent=world.walletDisplay();
  quickButtons.forEach((b,i)=>{const id=state.quickSlots[i],item=D.itemCatalog[id],icon=b.querySelector('.quickIcon');if(b.dataset.item!==String(id)){icon.innerHTML=item?itemIcon(item):'+';b.dataset.item=String(id);}const count=id?world.itemCount(id):0;b.querySelector('.quickCount').textContent=id?count:'';b.classList.toggle('depleted',!!id&&!count);b.title=item?item.name+' · giữ để đổi':'Gán vật phẩm';const cd=item?.kind==='potion'?Math.max(0,world.potionReadyAt-world.clock):0,overlay=b.querySelector('.quickCooldown');overlay.hidden=cd<=0;overlay.textContent=Math.ceil(cd/1000);});
  if(!$('bagDialog').open)return;
  const space=world.bagCapacityState();$('bagInfo').textContent=(bag?.kind==='bag'?bag.name:'Hành trang')+' · '+space.used+'/'+space.capacity+' ô'+(space.overflow?' · vượt '+space.overflow+' ô':space.free===0?' · Đầy':'');$('bagInfo').title=space.overflow?'Đồ vượt sức chứa vẫn được giữ. Hãy gửi kho, bán đồ hoặc nâng cấp túi.':space.free===0?world.bagFullMessage():'';

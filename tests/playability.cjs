@@ -42,3 +42,18 @@ assert.equal(w.resolveTrainerSex({sex:0,outfit:159}),1);assert.equal(w.resolveTr
 // A cycling target is a preview, not permission to attack. Two Down presses
 // stop combat then clear the selection, and a real skill commits the preview.
 w=fixture();w.wild=[];w.summoned=true;w.team[0].level=100;w.pet={x:11,y:10,z:7};w.nextPetStep=Infinity;w.nextBasic=0;const preview=w.spawnLocal('rattata',15,{x:12,y:10,z:7},{peaceful:true});preview.hp=preview.maxHp=1000;assert(w.cycleTarget());assert(w.manualTargetHeld());const previewHp=preview.hp;w.tickPet();assert.equal(preview.hp,previewHp,'D-pad preview cannot basic attack');assert(w.startManualAttack());w.tickPet();assert(preview.hp<previewHp,'explicit attack starts basic hits');assert(w.stopOrClearManualAttack());assert(w.manualTargetHeld()&&w.target===preview);const stoppedHp=preview.hp;w.clock+=2000;w.tickPet();assert.equal(preview.hp,stoppedHp,'Down stops basic attack without clearing target');assert(w.stopOrClearManualAttack()&&!w.target);assert(w.cycleTarget()&&w.manualTargetHeld());assert(w.cast(0));assert(!w.manualTargetHeld(),'accepted offensive cast commits selected target');console.log('PASS selection-only combat intent and two-stage cancel');
+
+// Legacy physical cash is distinct from the save's existing whole-dollar wallet.
+{
+ const cash=fixture();cash.coins=4632;cash.storyState().inventory[2148]=75;cash.storyState().inventory[2152]=30;cash.storyState().inventory[2160]=7;cash.storyState().inventory[2157]=9;
+ assert.equal(cash.walletMinor(),463200);
+ for(const id of [2148,2152,2160])assert(cash.redeemSourceMoney(id));
+ assert.equal(cash.walletMinor(),536275);assert.equal(cash.coins,5362);assert.equal(cash.storyState().walletCents,75);
+ assert.equal(cash.itemCount(2157),9);assert(!cash.redeemSourceMoney(2157));assert(!cash.redeemSourceMoney(2152));
+ const loaded=fixture('pikachu',cash.save());assert.equal(loaded.walletMinor(),536275);assert(!loaded.redeemSourceMoney(2148));
+ assert(loaded.changeWalletMinor(-50));assert.equal(loaded.walletMinor(),536225);
+ assert(loaded.changeWalletMinor(75));assert.equal(loaded.walletMinor(),536300);
+ assert(!loaded.changeWalletMinor(-536301));assert.equal(loaded.walletMinor(),536300);
+ loaded.coins=999998;loaded.storyState().walletCents=99;loaded.addItem(2152,4);assert(loaded.redeemSourceMoney(2152));assert.equal(loaded.walletMinor(),99999999);assert.equal(loaded.itemCount(2152),3);assert(!loaded.redeemSourceMoney(2152));assert.equal(loaded.itemCount(2152),3);
+ console.log('PASS legacy physical cash redemption, exact cents, old wallet preservation, save/reload, cap retention and Casino isolation');
+}
