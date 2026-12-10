@@ -199,6 +199,7 @@
   if(data.itemCatalog[13143]&&!content.itemMetadata?.[13143]&&!content.images?.[13143])data.itemCatalog[13143].unresolvedSourceLoot=true;
   for(const [id,image]of Object.entries(data.sourceNpcRewards?.images||{}))if(!content.images[id])content.images[id]=image;
   const peaceTable=content.scripts['creaturescripts/scripts/mspawn.lua']?.match(/local\s+peace\s*=\s*\{([^}]+)\}/)?.[1];if(peaceTable)content.peace=Array.from(peaceTable.matchAll(/(['"])(.*?)\1/g),m=>m[2]);
+  content.peace=[...new Set((content.peace||[]).map(name=>String(name).trim().toLowerCase()))];
   data.content=content;captureEffectIds(content);compileSourceVisuals(content);
   const species=Object.fromEntries(data.species.map(s=>[s.key,s]));
   for(const s of data.species){s.dexBase=s.key;for(const move of s.moves)move.originalRule=content.moves[move.move.toLowerCase()==='sleep powder'?'sleep power':move.move.toLowerCase()]||data.sourceSpells?.[move.move.toLowerCase()]?.rule||null;}
