@@ -28,20 +28,39 @@ roof.clear();assert.deepEqual(A.mix(w,'day'),{scene:'rain',gain:1});loaded.delet
 w.safe=()=>true;assert.equal(A.resolve(w,'day'),'rain');w.player.z=8;assert.equal(A.resolve(w,'day'),null);
 assert.deepEqual(w.story,{});console.log('PASS weather exact weights, deterministic calendar/reload, transitions, loaded roof/instance/biome guards, ambience, light cap, no save or RNG changes',counts);
 
- // Candidate factors are not applied by combat. Exact forecast, roof and
- // isolated-encounter rules are independently reviewable before activation.
+
+ // Full elemental rules, natural day/night blending, exact bounds and no
+ // mutation. Test every weather at noon and midnight independently of RNG.
  const actorA={x:10,y:10,z:7},actorB={x:11,y:10,z:7};
- w.player.z=7;w.safe=()=>false;w.story={};w.terrainAt=()=>[];
- function forceWeather(type,profile='temperate'){let slot=0;while(W.forecast(slot,profile)!==type)slot++;w.gameCalendar=()=>cal(Math.floor(slot/4)+1,slot%4*360+60);w.terrainAt=()=>profile==='snow'?['snow']:[];}
  const near=(a,b)=>assert(Math.abs(a-b)<1e-9,String(a)+' != '+b);
- for(const kind of ['rain','storm']){forceWeather(kind);near(W.draftBattleFactor(w,'water',actorA,actorB),1.1);near(W.draftBattleFactor(w,'fire',actorA,actorB),.9);near(W.draftBattleFactor(w,'electric',actorA,actorB),kind==='storm'?1.1:1);near(W.draftBattleFactor(w,'basic',actorA,actorB),1);}
- forceWeather('snow','snow');near(W.draftBattleFactor(w,'ice',actorA,actorB),1.1);
- for(const kind of ['clear','cloudy','fog']){forceWeather(kind);for(const type of ['water','fire','electric','ice'])near(W.draftBattleFactor(w,type,actorA,actorB),1);}
- forceWeather('rain');roof.add('11,10,6');near(W.draftBattleFactor(w,'water',actorA,actorB),1);roof.clear();
- loaded.delete('0,0,6');near(W.draftBattleFactor(w,'water',actorA,actorB),1);loaded.set('0,0,6',new Map());
- w.gymBattle={};near(W.draftBattleFactor(w,'water',actorA,actorB),1);w.gymBattle=null;
- near(W.draftBattleFactor(w,'water',actorA,{...actorB,z:8}),1);near(W.draftBattleFactor(w,'water',actorA,{...actorB,campaign:true}),1);
- let transition=1;while(W.forecast(transition)!=='rain'||['rain','storm'].includes(W.forecast(transition-1)))transition++;
- w.gameCalendar=()=>cal(Math.floor(transition/4)+1,transition%4*360+10);
- near(W.draftBattleFactor(w,'water',actorA,actorB),1.05);near(W.draftBattleFactor(w,'fire',actorA,actorB),.95);
- assert.deepEqual(w.story,{});console.log('PASS unactivated weather battle draft, exact blends, exposure, encounter isolation, no RNG/save writes');
+ const sample=(kind,minute)=>({minute,amounts:{[kind]:1}});
+ const expected={
+  clear:{grass:1.1,fire:1.1,ghost:.9,ice:.9,water:.9},cloudy:{},
+  rain:{water:1.1,electric:1.1,grass:1.05,fire:.9},
+  storm:{electric:1.2,water:1.1,fire:.85,flying:.9},
+  snow:{ice:1.15,grass:.9},fog:{ghost:1.1,psychic:1.05,flying:.95}
+ };
+ const types=['normal','basic','fire','water','grass','electric','ice','fighting','poison','ground','flying','psychic','bug','rock','ghost','dragon','dark','steel','fairy'];
+ for(const [kind,rules]of Object.entries(expected))for(const type of types){
+  near(W.damageFactor(sample(kind,720),type),rules[type]??1);
+  const night={ghost:.1,dark:.1,grass:-.1}[type]||0,base=kind==='clear'?1:(rules[type]??1);
+  near(W.damageFactor(sample(kind,0),type),Math.min(1.2,Math.max(.8,base+night)));
+ }
+ near(W.daylight(300),0);near(W.daylight(360),.5);near(W.daylight(420),1);near(W.daylight(1050),1);near(W.daylight(1110),.5);near(W.daylight(1170),0);
+ near(W.damageFactor(sample('clear',360),'grass'),1);
+ near(W.damageFactor(sample('clear',1110),'ghost'),1);
+ near(W.damageFactor({minute:720,amounts:{rain:.5,storm:.5}},'electric'),1.15);
+ near(W.damageFactor(sample('fog',0),'ghost'),1.2);near(W.damageFactor(sample('snow',0),'grass'),.8);
+ w.player.z=7;w.safe=()=>false;w.story={};w.terrainAt=()=>[];
+ let slot=0;while(W.forecast(slot)!=='storm'||slot%4!==2)slot++;
+ w.gameCalendar=()=>cal(Math.floor(slot/4)+1,slot%4*360+120);
+ near(W.battleFactor(w,'electric',actorA,actorB),1.2);
+ roof.add('11,10,6');near(W.battleFactor(w,'electric',actorA,actorB),1);roof.clear();
+ loaded.delete('0,0,6');near(W.battleFactor(w,'electric',actorA,actorB),1);loaded.set('0,0,6',new Map());
+ w.gymBattle={};near(W.battleFactor(w,'electric',actorA,actorB),1);w.gymBattle=null;
+ w.story.arena={active:true};near(W.battleFactor(w,'electric',actorA,actorB),1);w.story={};
+ w.travelState=()=>({mode:'fly'});near(W.battleFactor(w,'electric',actorA,actorB),1);delete w.travelState;
+ w.safe=()=>true;near(W.battleFactor(w,'electric',actorA,actorB),1);w.safe=()=>false;
+ near(W.battleFactor(w,'electric',actorA,{...actorB,z:8}),1);near(W.battleFactor(w,'electric',actorA,{...actorB,campaign:true}),1);
+ near(W.battleFactor(w,'electric',actorA,null),1);
+ assert.deepEqual(w.story,{});console.log('PASS natural weather all types, day/night, smooth transition, +/-20% cap, exposure and isolation, no RNG/save writes');

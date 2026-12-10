@@ -97,15 +97,16 @@
   let state=roomCache.get(pack);if(!state){state=new Map();roomCache.set(pack,state);}
   let rows=state.get(id);
   if(!rows){
-   const byY=new Map();for(const room of pack.rooms){if(room.pos[2]!==z||!room.always&&!day)continue;
+   const byY=new Map(),art=new Map();for(const room of pack.rooms){if(room.pos[2]!==z||!room.always&&!day)continue;
     for(const [x,y]of room.cells){let xs=byY.get(y);if(!xs){xs=new Set();byY.set(y,xs);}xs.add(x);}
+    for(const [x,y,k]of room.wallArt||[])art.set([x,y,k].join(':'),[x,y,k]);
    }
-   rows=[];for(const [y,xs]of byY){const sorted=[...xs].sort((a,b)=>a-b);let start=null,last=null;for(const x of sorted){if(start===null){start=last=x;continue;}if(x===last+1){last=x;continue;}rows.push([start,y,last-start+1]);start=last=x;}if(start!==null)rows.push([start,y,last-start+1]);}state.set(id,rows);
+   rows=[];for(const [y,xs]of byY){const sorted=[...xs].sort((a,b)=>a-b);let start=null,last=null;for(const x of sorted){if(start===null){start=last=x;continue;}if(x===last+1){last=x;continue;}rows.push([start,y,last-start+1]);start=last=x;}if(start!==null)rows.push([start,y,last-start+1]);}rows={runs:rows,wallArt:[...art.values()]};state.set(id,rows);
   }
   // Avoid room-mask work when no room intersects the visible area. Clip the
   // list using the exact frame width/height at the call site, not map decodes.
-  const radius=64,near=rows.filter(([x,y,n])=>y>=view.y-radius&&y<=view.y+radius&&x+n>=view.x-radius&&x<=view.x+radius);
-  const value=near.length?Object.freeze({key:[id,view.x,view.y,zoom].join(':'),runs:Object.freeze(near.map(row=>Object.freeze(row.slice()))) }):null;
+  const radius=64,near=rows.runs.filter(([x,y,n])=>y>=view.y-radius&&y<=view.y+radius&&x+n>=view.x-radius&&x<=view.x+radius),wallArt=rows.wallArt.filter(([x,y])=>Math.abs(x-view.x)<=radius+4&&Math.abs(y-view.y)<=radius+4);
+  const value=near.length?Object.freeze({key:[id,view.x,view.y,zoom].join(':'),runs:Object.freeze(near.map(row=>Object.freeze(row.slice()))),wallArt:Object.freeze(wallArt.map(row=>Object.freeze(row.slice()))) }):null;
   roomViewCache.set(w,{pack,id,x:view.x,y:view.y,zoom,value});return value;
  }
  if(root.BBTKCore){const W=root.BBTKCore.World;

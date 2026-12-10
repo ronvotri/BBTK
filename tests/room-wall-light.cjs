@@ -1,0 +1,12 @@
+'use strict';
+const a=require('node:assert/strict'),zlib=require('node:zlib'),P=require('../tools/pack-service-rooms.cjs'),L=require('../src/living-world.js');
+const ground='0:1220:0:0',wall='0:999:0:0',tree='0:998:0:0',outside='0:1:0:0',short='0:997:0:0';
+const palette=[[[ground],1],[[ground,wall],4],[[outside,wall],4],[[outside,tree],4],[[outside],1],[[ground,short],1]];
+const tiles=[[10,10,7,0],[11,10,7,1],[10,11,7,5],[11,11,7,0],[10,9,7,2],[9,10,7,2],[10,9,6,4],[9,10,6,4],[9,11,7,3],[12,10,7,3],[10,12,7,4]];
+const rows={};for(const [x,y,z,i]of tiles)(rows['0,0,'+z]??=[]).push(y*32+x,i);
+const source={npcs:[{id:'mark',name:'Mark',x:10,y:10,z:7}],palette,images:{[ground]:{w:32,h:32,dx:0,dy:0,ground:true},[wall]:{w:64,h:64,dx:0,dy:0,ground:false},[tree]:{w:64,h:96,dx:0,dy:0,ground:false},[short]:{w:32,h:32,dx:0,dy:0,ground:false}},chunks:Object.fromEntries(Object.entries(rows).map(([k,v])=>[k,zlib.gzipSync(JSON.stringify(v)).toString('base64')]))};
+const pack=P.pack(source),room=pack.rooms.find(x=>x.id==='mark');a(room);a.equal(room.cells.length,4);
+a.deepEqual(room.wallArt.sort(),[[9,10,wall],[10,9,wall],[11,10,wall]].sort());a(!room.wallArt.some(x=>x[2]===tree||x[2]===short));
+const w={data:{serviceRooms:pack},player:{x:10,y:10,z:7},story:{},gameCalendar:()=>({minute:1200})},v={x:10,y:10};
+const r=L.roomRects(w,v,1);a.deepEqual(r.wallArt,room.wallArt);a.strictEqual(L.roomRects(w,v,1),r);a.notStrictEqual(L.roomRects(w,{...v,x:10.5},1),r);a.equal(L.roomRects(w,{x:500,y:500},1),null);
+console.log('PASS source room floor unchanged, true wall overhangs and roofed solid N/W edges only, outside tree/ground excluded, stable cache');

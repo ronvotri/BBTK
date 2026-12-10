@@ -36,15 +36,15 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
   await p.waitForFunction(()=>BBTKAudioPilot.stats().pending===0);
   const result=await p.evaluate(()=>{
    const e=world.captureEffects.at(-1),t=BBTKCaptureFeedback;
-   const marks=[],old=ctx.fillText;ctx.fillText=function(text,x,y,...rest){if(text==='!'||text==='...')marks.push({text,x,y});return old.call(this,text,x,y,...rest);};
+   const marks=[],old=ctx.drawImage;ctx.drawImage=function(im,...args){const key=im===spriteImages['capture:successTrainer']?'successTrainer':im===spriteImages['capture:failureTrainer']?'failureTrainer':null;if(key&&args.length===8)marks.push({text:key==='successTrainer'?'!':'...',x:args[4]+args[6]/2,y:args[5]+20,frame:args[0]/args[2]});return old.call(this,im,...args);};
    try{
     world.clock=e.born+t.result-1;motion.clear();draw();marks.length=0;drawCaptureReactions();const before=marks.length,early=BBTKAudioPilot.stats().received;
     world.clock=e.born+t.result;drawCaptureReactions();const first=marks[0],stats=BBTKAudioPilot.stats();
     drawCaptureReactions();const twice=BBTKAudioPilot.stats().received;
-    const pet=motion.sample('pet',world.pet,world.clock),[x,y]=screen(pet.x,pet.y,world.pet.z),expected={x:x+16,y:creatureNameY(world.pet,world.form(),'pet',y)-14.5};
+    const pet=motion.sample('pet',world.pet,world.clock),[x,y]=screen(pet.x,pet.y,world.pet.z),expected={x:x+16,y:creatureNameY(world.pet,world.form(),'pet',y)-15};
     world.clock=e.born+t.result+t.reaction;const n=marks.length;drawCaptureReactions();
     return{before,early,first,expected,at:stats.received,last:stats.lastEvent,twice,expired:marks.length===n,actorIsPet:t.actor(world)===world.pet,diagnostic:{player:{...world.player},pet:{...world.pet},effectFloor:e.z,hidden:document.hidden,viewport:[width/zoom,height/zoom],summoned:world.summoned,head:expected}};
-   }finally{ctx.fillText=old;}
+   }finally{ctx.drawImage=old;}
   });
   a.equal(result.before,0);a.equal(result.early,thrown.received);a(result.first,'Expected actual visible capture marker '+JSON.stringify(result.diagnostic));a.equal(result.first.text,success?'!':'...');a(result.actorIsPet);a(Math.abs(result.first.x-result.expected.x)<.1&&Math.abs(result.first.y-result.expected.y)<.1,'Marker follows actual pet head');a.equal(result.at,thrown.received+1);a.equal(result.last,event);a.equal(result.twice,result.at);a(result.expired);
   await p.waitForFunction(event=>BBTK_AUDIO_PACK.routes[event].includes(BBTKAudioPilot.stats().lastPlayed?.id),event,{timeout:1500});

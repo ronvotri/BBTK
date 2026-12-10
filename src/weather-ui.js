@@ -8,8 +8,9 @@ const weatherStats={frames:0,particles:0,roofChecks:0,active:false,kind:'clear'}
 const weatherSeeds=Array.from({length:120},(_,i)=>[BBTKWeather.hash(i+701)/4294967296,BBTKWeather.hash(i+1701)/4294967296,BBTKWeather.hash(i+2701)/4294967296]);
 const weatherBadge=document.createElement('span');weatherBadge.id='weatherBadge';weatherBadge.setAttribute('aria-hidden','true');$('miniMapButton').append(weatherBadge);
 const weatherStatus=document.createElement('p');weatherStatus.id='weatherStatus';weatherStatus.className='muted';
+const weatherCombatStatus=document.createElement('p');weatherCombatStatus.id='weatherCombatStatus';weatherCombatStatus.className='muted';
 const weatherToggle=document.createElement('button');weatherToggle.id='weatherToggle';weatherToggle.type='button';
-const weatherSetting=document.createElement('div');weatherSetting.className='settingsField';weatherSetting.append(weatherStatus,weatherToggle);
+const weatherSetting=document.createElement('div');weatherSetting.className='settingsField';weatherSetting.append(weatherStatus,weatherCombatStatus,weatherToggle);
 $('settingsLight').append(weatherSetting);
 function syncWeatherToggle(){weatherToggle.setAttribute('aria-pressed',String(weatherVisuals));weatherToggle.textContent=weatherVisuals?'Tắt hiệu ứng thời tiết':'Bật hiệu ứng thời tiết';}
 weatherToggle.onclick=()=>{weatherVisuals=!weatherVisuals;try{localStorage.setItem(weatherPreferenceKey,weatherVisuals?'on':'off');}catch{}syncWeatherToggle();};
@@ -18,6 +19,7 @@ function weatherBegin(){
  weatherFrame=BBTKWeather.resolve(world);
  const s=weatherFrame,label=BBTKWeather.labels[s.type],text=label+(s.exposed?' · Ngoài trời':' · Có mái / khu trong nhà');
  if(weatherText!==text){weatherText=text;weatherBadge.textContent=BBTKWeather.icons[s.type];weatherBadge.title=text;weatherStatus.textContent=text;$('miniMapButton').setAttribute('aria-label','Mở bản đồ lớn · '+text);}
+ const typeNames={grass:'Cỏ',fire:'Lửa',water:'Nước',electric:'Điện',ghost:'Ma',dark:'Bóng tối',ice:'Băng',flying:'Bay',psychic:'Siêu linh'};const changes=s.exposed?Object.entries(typeNames).map(([type,label])=>[label,Math.round((BBTKWeather.damageFactor(s,type)-1)*100)]).filter(([,n])=>n!==0).map(([label,n])=>label+' '+(n>0?'+':'')+n+'%'):[];const combatText='Sát thương môi trường: '+(changes.join(' · ')||'Bình thường');if(weatherCombatStatus.textContent!==combatText)weatherCombatStatus.textContent=combatText;
  weatherBadge.hidden=!s.exposed;weatherStats.kind=s.type;weatherStats.active=false;weatherStats.particles=0;
 }
 function weatherTileOpen(sx,sy){

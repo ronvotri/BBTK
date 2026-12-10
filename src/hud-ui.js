@@ -58,12 +58,16 @@ function drawCaptureReactions(){
  const effects=(world.captureEffects||[]).filter(e=>BBTKCaptureFeedback.visible(world,e));if(!effects.length)return;
  const actor=BBTKCaptureFeedback.actor(world),pet=actor===world.pet,id=pet?'pet':'player',species=pet?world.form():null,smooth=pet?motion.sample('pet',actor,world.clock):viewPlayer;
  const [x,y]=screen(smooth.x,smooth.y,actor.z),head=creatureNameY(actor,species,id,y)-15;
- ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 14px "Segoe UI",sans-serif';
+ ctx.save();ctx.imageSmoothingEnabled=false;
  for(let i=0;i<effects.length;i++){
   const e=effects[i],cx=x+16+(i-(effects.length-1)/2)*25,cy=head;
   if(cx+12<0||cx-12>width/zoom||cy+10<0||cy-10>height/zoom)continue;
-  ctx.fillStyle='#162332';ctx.strokeStyle=e.success?'#ffe38a':'#afbdd2';ctx.lineWidth=1.5;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(cx-11,cy-9,22,18,5);else ctx.rect(cx-11,cy-9,22,18);ctx.fill();ctx.stroke();
-  ctx.fillStyle=e.success?'#ffe38a':'#e2e8f0';ctx.fillText(e.success?'!':'...',cx,cy+.5);
+  const key=e.success?'successTrainer':'failureTrainer',meta=D.catchEffects[key],im=spriteImages['capture:'+key];
+  if(!meta||!im?.complete||!im.naturalWidth)continue;
+  const t=(world.clock-e.born-BBTKCaptureFeedback.result)/BBTKCaptureFeedback.reaction,frame=Math.min(meta.frames-1,Math.floor(t*meta.frames));
+  // Original 195/196 bubble sheets, transparent below the top-aligned 32px
+  // bubble; use the actual rendered actor head, never draw a new icon.
+  ctx.drawImage(im,frame*meta.w,0,meta.w,meta.h,cx-meta.w/2,cy-20,meta.w,meta.h);
   BBTKCaptureFeedback.reveal(world,e,()=>{try{globalThis.BBTKAudioPilot?.captureResult(world,e,actor);}catch{}});
  }
  ctx.restore();
