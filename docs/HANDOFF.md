@@ -1,3 +1,15 @@
+## Map Studio continuation — 2026-12-11 (Build28 integration)
+
+Active branch: `integration/studio-build28-map-20261211`, based on the approved Build28 release `62f5fcf5cec4efe698b68c6180706d7b1023c174`. Do not publish the superseded Build18 Studio preview. Run48603449836 was deliberately cancelled before deployment after detecting the newer live gameplay. Git main remains unchanged.
+
+The current full edited-map candidate is `E:/BBTK-Map-Studio/Builds/build-test-92f2b962efea43bbabbe5c3ada589cee`. Source export/reconciliation and npm logic passed; the full93 browser command suite is still running at this checkpoint. Publication remains pending until exact successful CI and live verification are recorded. No native packages/feed are changed by this map batch.
+
+Retain full151 PMD Shiny assets (SpriteCollab4492902b), original Build28 owner tool PNGs, weather/audio/UI/quests, and all17 approved music tracks. `prepare-studio-assets` restores exact approved music from successful Build28 run48558322242 with pinned member hashes and validates full PMD assets. It requires actions:read. Windows/Linux gzip metadata is canonicalized without changing decoded pixels. Music validation requires its exact source audit; do not substitute or re-encode tracks. Local generated assets remain ignored.
+
+Authored Mark moved one tile from1170,727,7 to1169,727,7. Market identity now resolves a unique nearby original city anchor on the same floor (max8), retaining badge-gated stock and field-tool quests. Exact legacy placement, ambiguous/far/cross-floor guards remain. New regression covers these cases. Local GitHub HTTP now uses Windows trusted TLS via PowerShell, credentials on stdin only; no certificate verification bypass.
+
+Original maps/source remain untouched. Only source-backed actors/level/radius/timer and existing-art bare-ground additions are supported; broader terrain/item/UID/teleport/quest editing is still blocked. See MAP-STUDIO-PORTABLE-2.md for actor and portable provenance. Do not claim physical RG Cube or DME private-client GPU QA from headless browser tests.
+
 ## Map Studio Portable 2.0 — active checkpoint 2026-12-09
 
 Read [MAP-STUDIO-PORTABLE-2.md](MAP-STUDIO-PORTABLE-2.md) first. Active code is integration/studio-portable-v2-20261209, retaining verified Build18 + Safari Ditto. Actual map/source on E:; Source/Server-Editable is the writable source copy, originals stay read-only. Three-action Vietnamese launcher is BBTK-Map-Studio.cmd; preserve Cloud's 02-Cap-Nhat-Game-Local.cmd build/update behavior. Native Editor27ce9b8 PASS15/15 and installed separately. Local Python95 PASS; full updated-map browser/CI/publication are pending until recorded below. Owner authorized Web update after tests, not Git main merge/tag/version or unverified native package release. See the detailed document for failed candidate evidence, exact source/actor/portable guards and unsupported broader terrain edits.
