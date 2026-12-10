@@ -59,6 +59,8 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
  await p.evaluate(()=>{world.swapUntil=0;openPokemonInfo(0);});assert(!(await p.locator('#infoActionStatus').isVisible()));
  await p.locator('#closePokemonInfo').tap();await neutral();
  await p.setViewportSize({width:844,height:390});await p.evaluate(()=>openPokemonInfo(0));await neutral();await p.waitForFunction(()=>padState.menuScope===$('pokemonInfo'));await press(15);assert.equal(await p.evaluate(()=>document.activeElement.id),'infoMoves');const leftBefore=await p.evaluate(()=>$('infoLeftPane').scrollTop);await press(13,700);assert(await p.evaluate(()=>$('infoMoves').scrollTop>0),'Right skills pane scrolls by controller');await press(12,1700);assert(await p.evaluate(()=>$('infoMoves').scrollTop<=1),'Right skills pane returns to top');assert.equal(await p.evaluate(()=>$('infoLeftPane').scrollTop),leftBefore);
+ // Re-enter the info dialog after the long upward hold, which may legitimately focus the header at the scroll boundary.
+ await p.locator('#closePokemonInfo').tap();await neutral();await p.evaluate(()=>openPokemonInfo(0));await neutral();await press(15);assert.equal(await p.evaluate(()=>document.activeElement.id),'infoMoves');
  await press(13,700);assert(await p.evaluate(()=>$('infoMoves').scrollTop>0));await press(7);
  assert.deepEqual(await p.evaluate(()=>({index:inspectedMember,active:world.active,left:$('infoLeftPane').scrollTop,right:$('infoMoves').scrollTop,focus:document.activeElement.id})),{index:1,active:0,left:0,right:0,focus:'infoLeftPane'});
  await press(6);assert.equal(await p.evaluate(()=>inspectedMember),0);
