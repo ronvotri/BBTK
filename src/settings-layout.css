@@ -7,7 +7,7 @@
 #allyPortrait{flex:none}
 #allyName{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Keep title, Close and navigation outside the scroll area. */
-body.menu-open #sidePanel{display:grid;grid-template-rows:auto auto minmax(0,1fr);overflow:hidden;gap:8px}
+body.menu-open #sidePanel{display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden;gap:8px}
 #sidePanel>.menuHead{min-width:0}
 #sidePanel>.menuHead h2{white-space:normal;overflow:visible;line-height:1.25}
 #sidePanel>#menuTabs{margin:0 0 4px;min-width:0;grid-template-columns:repeat(3,minmax(0,1fr))}
