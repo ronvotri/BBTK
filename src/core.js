@@ -33,7 +33,7 @@
       this.message('Đánh xỉu rồi dùng Pokéball để bắt · F1–F6 dùng chiêu · 1–6 dùng vật phẩm.');
       if(shore)this.message('Đã đưa bạn về bờ gần nhất từ vị trí nước trong bản lưu cũ.');
       if(mapLanding)this.message('Vị trí cũ đã thay đổi trên bản đồ. Đã đưa bạn đến ô an toàn gần nhất.');
-      root.BBTKOwnership?.restore(this);this.initializeDittoTransform?.();
+      root.BBTKOwnership?.restore(this);this.initializeDittoTransform?.();this.restoreDexCaptures?.(saved);
     }
     savedMapPosition(p){
       // This adapter is for a verified imported map. Keep native mount/shore
@@ -294,7 +294,7 @@
       const sourcePlan=this.sourceCatchPlan?.(t,ball);if(sourcePlan?.blocked){this.message(sourcePlan.blocked);return false;}
       if(this.removeItem)this.removeItem(ballId,1);else this.balls--;t.fainted=false;t.faintUntil=0;this.pendingCast=null;this.cancelTarget();
       const species=this.wildSpecies?.(t)||this.catalog[t.name],chance=ball?.master?1:clamp(clamp(.65-((species.hp||45)+(species.def||40)-80)*.0025,.25,.75)*Math.sqrt(ball?.ballRate||1),.25,.95);
-      if(sourcePlan?this.rollSourceCatch(sourcePlan,random):random()<chance){const member={key:species.key,...(this.wildShinyPower?.(t)?{shinyPower:this.wildShinyPower(t)}:{}),...(this.data.pokemonSizes?{sizeScale:root.BBTKSize?.clean(t.sizeScale)??1}:{}),level:t.level||sourcePlan?.level||5,xp:0,hp:100,caughtBall:ballId},boxed=this.team.length>=6;if(boxed){this.story=this.story||{};(this.story.box||(this.story.box=[])).push(member);}else this.team.push(member);this.captures++;this.seen.add(t.name);this.seen.add(species.key);this.message('Đã bắt được '+species.name+(boxed?' · Đã gửi về PC trên lầu nhà Oak.':'!'));return true;}
+      if(sourcePlan?this.rollSourceCatch(sourcePlan,random):random()<chance){const member={key:species.key,...(this.wildShinyPower?.(t)?{shinyPower:this.wildShinyPower(t)}:{}),...(this.data.pokemonSizes?{sizeScale:root.BBTKSize?.clean(t.sizeScale)??1}:{}),level:t.level||sourcePlan?.level||5,xp:0,hp:100,caughtBall:ballId},boxed=this.team.length>=6;if(boxed){this.story=this.story||{};(this.story.box||(this.story.box=[])).push(member);}else this.team.push(member);this.captures++;this.recordDexCapture?.(species.key);this.seen.add(t.name);this.seen.add(species.key);this.message('Đã bắt được '+species.name+(boxed?' · Đã gửi về PC trên lầu nhà Oak.':'!'));return true;}
       this.message('Bắt thất bại. Pokémon đã biến mất; hãy tìm một Pokémon khác.');return false;
     }
     toggleSummon(){const member=this.team[this.active];if(this.summoned&&member.hp>0)this.playBallVisual?.(member,this.pet,'recall');this.summoned=!this.summoned;this.transform=null;this.cancelTarget();this.placePet();if(this.summoned&&member.hp>0)this.playBallVisual?.(member,this.pet,'release');this.message(this.summoned?'Đã gọi '+this.species().name+'.':'Đã thu Pokémon về Pokéball.');}
