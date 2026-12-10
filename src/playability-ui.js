@@ -40,12 +40,9 @@ function trainerEquipmentIcon(kind,label){
 }
 function renderTrainerTools(){
  $('wardrobeButton').innerHTML=trainerEquipmentIcon('wardrobe','Trang phục');
- $('trainerRope').innerHTML=itemIcon(D.itemCatalog[2120]);
- $('trainerRope').disabled=world.itemCount(2120)<1;
  $('trainerBag').innerHTML=trainerEquipmentIcon('bag','Túi đồ');$('trainerBag').title='Hành trang · '+(world.storyState().bagCapacity||30)+' ô';
  $('trainerToolStatus').textContent='';
  renderEquippedBagSlot();
 }
 $('wardrobeButton').onclick=()=>{closeTrainer();openWardrobe();};
-$('trainerRope').onclick=()=>{if(world.itemCount(2120)<1)return;closeTrainer();armOtherOrder('rope');renderUI();};
 $('trainerBag').onclick=()=>{closeTrainer();openBag();};
