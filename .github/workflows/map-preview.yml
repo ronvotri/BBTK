@@ -41,6 +41,14 @@ jobs:
       - run: npm test
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser
+      - name: Preserve Build28 actual audio and travel behavior
+        run: |
+          node tests/web-audio-unlock-browser.cjs
+          node tests/environment-music-browser.cjs
+          node tests/audio-pilot-browser.cjs
+          node tests/sound-design-browser.cjs
+          node tests/touch-layout-browser.cjs
+          node tests/travel-map-access-browser.cjs
       - uses: actions/upload-artifact@v4
         with:
           name: BBTK-Map-Preview

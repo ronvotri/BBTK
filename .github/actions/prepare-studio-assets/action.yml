@@ -18,3 +18,9 @@ runs:
         path: .studio-build28/qa
     - shell: bash
       run: python tools/restore-studio-music.py --web .studio-build28/web --qa .studio-build28/qa
+    - shell: bash
+      run: |
+        echo 'BBTK_REQUIRE_AUDIO_PILOT=1' >> "$GITHUB_ENV"
+        echo 'BBTK_REQUIRE_MUSIC=1' >> "$GITHUB_ENV"
+        echo 'BBTK_REQUIRE_MUSIC_SOURCE_PIN=1' >> "$GITHUB_ENV"
+        echo "BBTK_MUSIC_SOURCE_AUDIT=$GITHUB_WORKSPACE/assets/music-runtime/source-proof.json" >> "$GITHUB_ENV"
