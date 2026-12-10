@@ -1,13 +1,13 @@
 'use strict';
 const a=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{pathToFileURL}=require('node:url'),{chromium}=require('./gameplay-browser.cjs');
 (async()=>{const b=await chromium.launch({headless:true,...(process.env.BBTK_BROWSER?{executablePath:process.env.BBTK_BROWSER}:{})});try{
- const p=await b.newPage({viewport:{width:1100,height:720}}),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(pathToFileURL(path.resolve('dist/index.html')).href);await p.waitForFunction(()=>document.body.dataset.ready==='true'&&!document.querySelector('#characterDialog')?.open,null,{timeout:90000});
+ const p=await b.newPage({viewport:{width:390,height:844}}),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(pathToFileURL(path.resolve('dist/index.html')).href);await p.waitForFunction(()=>document.body.dataset.ready==='true'&&!document.querySelector('#characterDialog')?.open,null,{timeout:90000});
  const result=await p.evaluate(async()=>{
   const check=(v,m)=>{if(!v)throw Error(m);};
-  const room=D.serviceRooms.rooms.find(r=>r.kind==='shop'&&r.always&&r.wallArt?.length&&r.pos[2]===7);check(room,'No actual room with source wall art');
+  const room=D.serviceRooms.rooms.find(r=>r.kind==='shop'&&r.always&&r.wallArt?.length&&r.pos.join(',')==='1006,1029,7');check(room,'No actual room with source wall art');
   const save1=world.save(),cfg=BBTKLighting.referenceConfig,minute=1200;save1.story.gameClockDay=1;save1.story.gameClockPhaseMs=((minute-cfg.initialMinute+1440)%1440)*cfg.periodMs/1440;save1.story.lightingSettings={enabled:true,ambient:'50',revision:2};
   await D.world.around(...room.pos);world=new BBTKCore.World(D,save1);world.wild=[];world.tick=()=>{};
-  const inside=room.cells.find(([x,y])=>world.canWalk(x,y,room.pos[2])&&!world.occupiedNpc(x,y,room.pos[2]));check(inside,'Walkable actual room');
+  const inside=room.cells.filter(([x,y])=>world.canWalk(x,y,room.pos[2])&&!world.occupiedNpc(x,y,room.pos[2])).sort((a,b)=>a[0]-b[0]||a[1]-b[1])[0];check(inside,'Walkable actual room');
   Object.assign(world.player,{x:inside[0],y:inside[1],z:room.pos[2]});world.placePet();motion.clear();lightingSync();draw();
   lightingFrame=new BBTKLighting.Frame(width,height,zoom,world.player.z);lightingFinish();
   const mask=BBTKLivingWorld.roomRects(world,viewPlayer,zoom);check(mask?.wallArt?.length,'Actual wall mask');

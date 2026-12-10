@@ -4,10 +4,12 @@ const a=require('node:assert/strict'),fs=require('node:fs'),path=require('node:p
  const p=await b.newPage({viewport:{width:1100,height:720}}),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(pathToFileURL(path.resolve('dist/index.html')).href);await p.waitForFunction(()=>document.body.dataset.ready==='true'&&!document.querySelector('#characterDialog')?.open,null,{timeout:90000});
  const result=await p.evaluate(async()=>{
   const check=(ok,msg)=>{if(!ok)throw Error(msg);};const W=BBTKWeather,cfg=BBTKLighting.referenceConfig;
-  await D.world.around(...D.start);
-  const w=new BBTKCore.World(D);w.wild=[];w.team[0].key='pikachu';w.team[0].level=50;w.team[0].hp=100;w.team[0].sizeScale=1;w.active=0;w.summoned=true;
+  await D.world.around(1011,995,7);
+  // Explicitly load known roof chunks in the shore fixture, not just floors rendered by the camera.
+  const loads=[];for(let cy=30;cy<=32;cy++)for(let cx=30;cx<=33;cx++)for(let z=0;z<=7;z++){const key=[cx,cy,z].join(',');if(D.world.pack.chunks[key]&&!D.world.loaded.has(key))loads.push(D.world.load(key));}await Promise.all(loads);
+  const w=new BBTKCore.World(D);w.wild=[];w.team[0].key='pikachu';w.team[0].level=50;w.team[0].hp=100;w.team[0].sizeScale=1;w.active=0;w.summoned=true;w.storyState().underwater=false;Object.assign(w.player,{x:1011,y:995,z:7});
   let from=null,to=null;const open=(x,y,z)=>w.canWalk(x,y,z)&&!w.occupiedNpc(x,y,z)&&!w.safe({x,y,z})&&W.exposedTile(w,x,y,z);
-  for(let dy=-24;dy<=24&&!from;dy++)for(let dx=-24;dx<=24;dx++){const x=D.start[0]+dx,y=D.start[1]+dy,z=7;if(open(x,y,z)&&open(x+1,y,z)){from={x,y,z};to={x:x+1,y,z};break;}}
+  for(let dy=-24;dy<=24&&!from;dy++)for(let dx=-24;dx<=24;dx++){const x=1011+dx,y=995+dy,z=7;if(open(x,y,z)&&open(x+1,y,z)){from={x,y,z};to={x:x+1,y,z};break;}}
   check(from,'Need real exposed non-safe outdoor tile pair');Object.assign(w.player,from);Object.assign(w.pet,from);
   const target=w.spawnLocal('pidgey',50,to);check(target,'Real wild target');target.sizeScale=1;target.maxHp=500;target.hp=500;target.shinyKey=null;
   const weather=kind=>{let slot=0;while(W.forecast(slot)!==kind||slot%4!==2)slot++;const minute=slot%4*360+120;w.gameCalendar=()=>({day:Math.floor(slot/4)+1,minute,dayMs:minute*cfg.periodMs/1440});};
