@@ -88,7 +88,7 @@ function padMenuFocus(el){
 function padMenuDefault(scope){
  if(scope===quantityKeypad)return $('quantityKeypadGrid').children[quantityFocusIndex]||$('quantityKeypadGrid').firstElementChild;
  if(quantityReturnFocus&&scope.contains(quantityReturnFocus)){const el=quantityReturnFocus;quantityReturnFocus=null;if(padIsFocusable(el,scope))return el;}
- if(scope.id==='sidePanel')return padButtons(scope).find(el=>!el.closest('.menuHead'))||$('closeMenu');
+ if(scope.id==='sidePanel'){const controls=$('keybindButton');return currentPanel==='settings'&&padIsFocusable(controls,scope)?controls:padButtons(scope).find(el=>!el.closest('.menuHead'))||$('closeMenu');}
  if(scope.id==='keybindDialog')return scope.querySelector('#controlTabs [aria-selected=true]')||padButtons(scope)[0];
  if(scope.id==='calendarDialog')return scope.querySelector('[data-calendar-day][aria-pressed=true]')||padButtons(scope)[0];
  if(scope.id==='campDialog')return scope.querySelector('#campOptions button:not(:disabled)')||$('closeCamp');
@@ -109,7 +109,9 @@ function padMenuCycle(nodes,delta){
 function padMenuShoulder(scope,direction,trigger){
  if(scope.id==='calendarDialog'&&!trigger){calendarChangeMonth(direction,true);return true;}
  if(trigger&&scope.id==='pokemonInfo'){if(world.team.length>1)padMenuActivate($(direction<0?'infoPrevious':'infoNext'));return true;}
- if(scope.id==='sidePanel'){const panel=scope.querySelector('[data-panel]:not([hidden])');padMenuCycle(panel?padButtons(panel):[],direction);return true;}
+ // Settings and Journal no longer have tabs. Shoulders must never activate
+ // arbitrary update, save, external link or quest controls. D-pad moves focus.
+ if(scope.id==='sidePanel')return true;
  if(scope.id==='keybindDialog'){padMenuCycle(scope.querySelectorAll(trigger?'#controlCategories button':'#controlTabs button'),direction);return true;}
  if(scope.id==='shopDialog'){
   if(trigger&&!world.isPokemonBuyer(shopNpcId))padMenuCycle(scope.querySelectorAll('#shopCategories button'),direction);
