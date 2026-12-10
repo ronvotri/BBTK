@@ -30,7 +30,7 @@ $('touchQuest').onclick=()=>{const npc=world.nearestNpc();if(npc&&!paused)openNp
 const shopCategory=item=>item.kind==='ball'?'ball':item.kind==='bag'?'bag':item.kind==='material'?'material':['potion','medicine','revive'].includes(item.kind)?'recovery':['rod','rope','bike'].includes(item.kind)?'gear':'other';
 function shopEntries(unfiltered=false){
  const category=$('shopCategory').value;
- return Object.keys(D.services.shop[shopSide]).map(id=>({...D.itemCatalog[id],id:Number(id),price:world.shopPrice(shopSide,id),owned:world.itemCount(id)}))
+ return Object.keys(D.services.shop[shopSide]).map(id=>({...D.itemCatalog[id],id:Number(id),price:world.shopPrice(shopSide,id,shopNpcId),owned:world.itemCount(id)}))
   .filter(item=>item.name&&item.price!==null&&(shopSide!=='sell'||item.owned>0)&&(unfiltered||((category==='all'||shopCategory(item)===category)&&commerceMatches(item.name+' '+item.id))))
   .sort((a,b)=>['ball','recovery','bag','gear','material','other'].indexOf(shopCategory(a))-['ball','recovery','bag','gear','material','other'].indexOf(shopCategory(b))||a.price-b.price||a.id-b.id);
 }

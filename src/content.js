@@ -213,7 +213,10 @@
   for(const [id,bag]of Object.entries(data.sourceNpcRewards?.bags||{}))add(id,'bag','Túi '+String(content.itemMetadata[id]?.name||id).split(/\s+/).slice(1).join(' '),{capacity:bag.capacity});
   for(const [id,meta]of Object.entries(content.images))if(!data.itemCatalog[id])add(id,'material');for(const id of content.furnitureIds||[])add(id,'furniture');for(const id of [3924,3925,3926])add(id,'package','Kiện nội thất');
   for(const [id,cost]of Object.entries(content.shopBuy||{}))if(data.itemCatalog[id])data.services.shop.buy[id]=cost;
-  data.services.shop.buy[13156]=12000;data.services.shop.buy[2361]=25000;Object.assign(data.itemCatalog[2361],{unlockStorage:50005,unlockValue:5});for(const [id,price]of [[13088,1000],[13089,5000],[13090,12000],[13091,50000]])data.services.shop.buy[id]=price;
+  data.services.shop.buy[13156]=12000;data.services.shop.buy[2361]=25000;Object.assign(data.itemCatalog[2361],{unlockStorage:50005,unlockValue:5});// Quest-only field tools. Local bait namespace must not collide with source.
+  for(const id of [2120,13088,13089,13090,13091])delete data.services.shop.buy[id];
+  const bait=65001;if(data.itemCatalog[bait]&&!data.itemCatalog[bait].offlineFieldTool||content.itemMetadata?.[bait])throw Error('Reserved offline bait ID conflicts with source');
+  data.itemCatalog[bait]={id:bait,kind:'material',name:'Mồi câu',price:5,offlineFieldTool:true};data.services.shop.buy[bait]=5;
   for(const [k,items]of Object.entries(content.mapItems)){if(items.some(i=>i.sid>=2631&&i.sid<=2638||i.sid===12639||i.sid===12640)){const [x,y,z]=k.split(',').map(Number);if(!data.services.pcs.some(p=>p.x===x&&p.y===y&&p.z===z))data.services.pcs.push({id:'native-pc-'+k,name:'PC Pokémon',x,y,z});}}
   content.paletteTerrain={};for(const [kind,cids]of Object.entries(content.terrain))for(const cid of cids)(content.paletteTerrain[cid]||(content.paletteTerrain[cid]=[])).push(kind);
   // Fishing-water ground includes the six legacy sea variants (client629–634).
