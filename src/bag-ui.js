@@ -2,7 +2,18 @@ let pickerSlot=0,selectedBagItem=2147,bagSignature='';
  // Do not infer fresh character status from missing fields in imported save1.
  let freshBagWorld=null;
  try{if(saved===null&&localStorage.getItem(STORAGE)===null)freshBagWorld=world;}catch{}
-function itemIcon(item){return item.src?`<img src="${item.src}" alt="">`:'<span class="itemFallback">◆</span>';}
+// New original transparent inventory illustrations; keep source pixels and IDs intact.
+const fieldToolDisplayIcons=new Map();
+function fieldToolDisplayIcon(id){
+ id=Number(id);if(![2120,13088,13089,13090,13091].includes(id))return null;
+ if(fieldToolDisplayIcons.has(id))return fieldToolDisplayIcons.get(id);
+ const rodColors={13088:['#926035','#dcb17a'],13089:['#2c715a','#80c79c'],13090:['#395e9a','#8dbff0'],13091:['#a64542','#efb34f']};
+ let art;
+ if(id===2120)art='<path d="M8 23V12Q8 5 18 5Q26 5 26 12V23Q26 28 16 28Q6 28 6 22Q6 16 16 16Q23 16 23 22Q23 25 16 25Q12 25 12 21V11Q12 8 18 8Q22 8 22 12V17" fill="none" stroke="#563820" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 23V12Q8 5 18 5Q26 5 26 12V23Q26 28 16 28Q6 28 6 22Q6 16 16 16Q23 16 23 22Q23 25 16 25Q12 25 12 21V11Q12 8 18 8Q22 8 22 12V17" fill="none" stroke="#d8a15c" stroke-width="2.8" stroke-linecap="round"/><path d="M18 4V1M22 4V1" stroke="#fff2ad" stroke-width="1.5"/>';
+ else {const [dark,light]=rodColors[id];art='<path d="M6 27L24 5 28 4" stroke="#302d2a" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M6 27L24 5 28 4" stroke="'+dark+'" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M8 24L24 5 28 4" stroke="'+light+'" stroke-width="1" fill="none"/><path d="M28 4V21" stroke="#e9f0f2" stroke-width="1.5"/><path d="M26 17H30V23H26Z" fill="#522b30"/><path d="M27 17H29V20H27Z" fill="#f05e53"/><path d="M27 20H29V22H27Z" fill="#fff6df"/><path d="M6 27L12 20" stroke="#e4c29a" stroke-width="4" stroke-linecap="round"/><circle cx="12" cy="23" r="3" fill="#323a41"/><circle cx="12" cy="23" r="1.5" fill="#b6c9c7"/>';}
+ const uri='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">'+art+'</svg>');fieldToolDisplayIcons.set(id,uri);return uri;
+}
+function itemIcon(item){const src=fieldToolDisplayIcon(item.id)||item.src;return src?`<img src="${src}" alt="">`:'<span class="itemFallback">◆</span>';}
 function closeItemPicker(){$('itemPicker').close();syncOverlayPause();}
 function openItemPicker(slot){
  pickerSlot=slot;armedBallSlot=null;closeBag();closeMobileMenu();if($('dex').open)closeDex();if($('npcDialog').open)closeNpc();

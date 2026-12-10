@@ -66,11 +66,11 @@ test('footstep 60% reduction is per asset, previews and playback share gain; com
  assert(await m.play('hit'));assert.equal(m.stats().lastPlayed.gain,1);assert.equal(m.buses.combat.gain.value,.8);await m.close();
 });
 
-test('music has independent calm asset gain and 2.5-second crossfade; ambience and combat stay unchanged',async()=>{
+test('music has independent calm asset gain and 0.65-second crossfade; ambience and combat stay unchanged',async()=>{
  const {m,ctx}=fixture();await m.unlock();const before=ctx.currentTime;
  const params=[],old=ctx.createGain;ctx.createGain=()=>{const n=old();const ramp=n.gain.linearRampToValueAtTime;n.gain.linearRampToValueAtTime=function(v,t){params.push([v,t]);return ramp.call(this,v,t);};return n;};
- assert(await m.setLoop('music','music'));assert(params.some(([v,t])=>v===1&&t===before+2.5));
- assert(await m.setLoop('music',null));assert(params.some(([v,t])=>v===0&&t===before+2.5));
+ assert(await m.setLoop('music','music'));assert(params.some(([v,t])=>v===1&&t===before+.65));
+ assert(await m.setLoop('music',null));assert(params.some(([v,t])=>v===0&&t===before+.65));
  assert.equal(m.buses.music.gain.value,.5);assert.equal(m.buses.ambience.gain.value,.9);assert.equal(m.buses.combat.gain.value,.8);await m.close();
 });
 

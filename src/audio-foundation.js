@@ -175,13 +175,13 @@
    }
    const buffer=await this._buffer(id);
    if(!buffer||gen!==this.generation||token!==this.tokens[bus]||!this._running())return false;
-   const voice=this._voice(id,entry,buffer,{loop:true,gain:target,fade:bus==='music'?2.5:.35});if(!voice)return false;
+   const voice=this._voice(id,entry,buffer,{loop:true,gain:target,fade:bus==='music'?.65:.35});if(!voice)return false;
    voice.sceneGain=sceneGain;
    this._retire(bus,this.loops.get(bus));this.loops.set(bus,voice);this.loopStarts++;return true;
   }
   _retire(bus,old){
    if(!old)return;
-   this._stop(this.outgoing.get(bus));this.loops.delete(bus);this.outgoing.set(bus,old);this._stop(old,bus==='music'?2.5:.35);
+   this._stop(this.outgoing.get(bus));this.loops.delete(bus);this.outgoing.set(bus,old);this._stop(old,bus==='music'?.65:.35);
   }
   stopAll(){
    this.generation++;this.tokens.music++;this.tokens.ambience++;

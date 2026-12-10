@@ -39,5 +39,5 @@ test('wild fights retain environmental music; actual field duel and PvP are dist
  a.equal(r(),'music-field');
 });
 test('stable area hysteresis prevents rapid restarts and resets across worlds',()=>{
- const g=new M.Gate(1800),w={};a.equal(g.choose(w,'music-field',0),'music-field');a.equal(g.choose(w,'music-town',100),'music-field');a.equal(g.choose(w,'music-field',150),'music-field');a.equal(g.choose(w,'music-cave',200),'music-field');a.equal(g.choose(w,'music-cave',1999),'music-field');a.equal(g.choose(w,'music-cave',2000),'music-cave');a.equal(g.choose({},'music-town',2001),'music-town');
+ const fast=new M.Gate(),first={};a.equal(fast.choose(first,'music-town',0),'music-town');a.equal(fast.choose(first,'music-field',100),'music-town');a.equal(fast.choose(first,'music-field',549),'music-town');a.equal(fast.choose(first,'music-field',550),'music-field');const g=new M.Gate(1800),w={};a.equal(g.choose(w,'music-field',0),'music-field');a.equal(g.choose(w,'music-town',100),'music-field');a.equal(g.choose(w,'music-field',150),'music-field');a.equal(g.choose(w,'music-cave',200),'music-field');a.equal(g.choose(w,'music-cave',1999),'music-field');a.equal(g.choose(w,'music-cave',2000),'music-cave');a.equal(g.choose({},'music-town',2001),'music-town');
 });
