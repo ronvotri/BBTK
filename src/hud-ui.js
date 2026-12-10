@@ -64,7 +64,7 @@ function drawCaptureReactions(){
   if(cx+12<0||cx-12>width/zoom||cy+10<0||cy-10>height/zoom)continue;
   const key=e.success?'successTrainer':'failureTrainer',meta=D.catchEffects[key],im=spriteImages['capture:'+key];
   if(!meta||!im?.complete||!im.naturalWidth)continue;
-  const t=(world.clock-e.born-BBTKCaptureFeedback.result)/BBTKCaptureFeedback.reaction,frame=Math.min(meta.frames-1,Math.floor(t*meta.frames));
+  const t=(world.clock-e.born-BBTKCaptureFeedback.result)/BBTKCaptureFeedback.reaction,frame=Math.min(meta.frames-3,2+Math.floor(t*(meta.frames-4))); // Original symbol-bearing frames; reveal sound and visible symbol coincide.
   // Original 195/196 bubble sheets, transparent below the top-aligned 32px
   // bubble; use the actual rendered actor head, never draw a new icon.
   ctx.drawImage(im,frame*meta.w,0,meta.w,meta.h,cx-meta.w/2,cy-20,meta.w,meta.h);

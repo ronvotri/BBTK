@@ -73,7 +73,7 @@
   if(s){if(!valid(this,s))this.cancelFishing('Đã dừng câu do thay đổi vị trí hoặc trạng thái.');else if(this.fishingState()==='missed')this.cancelFishing('Cá đã chạy mất!');else if(this.fishingState()==='bite'&&!s.biteShown){s.biteShown=true;this.nativeEffect(this.data.sourceMovements.fishing.effect,s.water);this.message('Cá cắn câu! Giật cần ngay!');}}return result;
  };
  const campaign=root.BBTKCampaign;if(campaign){const previous=campaign.objectives;campaign.objectives=function(w){
-  const rows=previous(w);for(const q of quests){const giver=w.npcs.find(n=>w.marketAt(n.id)?.rank===q.rank),v=info(w,q);
+  const rows=previous(w),givers=new Map();for(const n of w.npcs){if(n.role!=='shop'&&n.name!=='Mark')continue;const m=root.BBTKMarkets.townMarkets[[n.x,n.y,n.z].join(',')];if(m&&n.role!=='pokemonBuyer')givers.set(m.rank,n);}for(const q of quests){const giver=givers.get(q.rank),v=info(w,q);
    if(!giver||v.status==='new'&&!v.available)continue;
    rows.push({key:'field-tool-'+q.key,title:q.title,status:v.status,giver,...(v.status==='done'?{text:'Đã có công cụ.'}:{npc:giver,text:v.status==='new'?'Gặp Mark để nhận nhiệm vụ.':v.ready?'Quay lại Mark nhận '+w.data.itemCatalog[q.reward].name+'.':q.goal+' '+v.progress+'/'+q.count+' · '+w.data.itemCatalog[q.reward].name})});
   }return rows;

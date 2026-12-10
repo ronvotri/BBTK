@@ -9,7 +9,7 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
  a.equal(await p.evaluate(()=>BBTKAudioPilot.stats().context),'not-started');
  await p.evaluate(()=>{openMenu('settings');$('settingsAudio').open=true;});await p.locator('#audioUnlock').click();await p.waitForFunction(()=>BBTKAudioPilot.stats().context==='running');
  await p.evaluate(()=>{closeMobileMenu();closeOwnedWindows();});
- await p.waitForFunction(()=>!!BBTKAudioPilot.stats().music);
+ const hasMusic=await p.evaluate(()=>typeof BBTK_AUDIO_PACK!=='undefined'&&Object.keys(BBTK_AUDIO_PACK.music||{}).length>0||BBTKAudioPilot.stats().musicCount>0);if(process.env.BBTK_REQUIRE_MUSIC==='1')a(hasMusic,'Required release music pack absent');if(hasMusic)await p.waitForFunction(()=>!!BBTKAudioPilot.stats().music);
  const before=await p.evaluate(()=>BBTKAudioPilot.stats());
  await p.evaluate(()=>{window.__qaHidden=true;Object.defineProperty(document,'hidden',{configurable:true,get:()=>window.__qaHidden});document.dispatchEvent(new Event('visibilitychange'));});
  await p.waitForFunction(()=>BBTKAudioPilot.stats().context==='suspended');
@@ -52,6 +52,6 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
  }
  a.equal(await p.evaluate(()=>{world.summoned=false;return BBTKCaptureFeedback.actor(world)===world.player;}),true);
  a.deepEqual(errors,[]);
- fs.writeFileSync('test-results/touch-audio-capture-browser.json',JSON.stringify({wakeMs,retainedMusic:true,actualBrowserAudio:true,outcomes,physicalAndroid:false},null,2));
- console.log('PASS native/browser wake without a new gesture, retained music, real KO capture success/failure, marker on pet, one-shot audio at reveal '+JSON.stringify({wakeMs,outcomes}));
+ fs.writeFileSync('test-results/touch-audio-capture-browser.json',JSON.stringify({wakeMs,retainedMusic:hasMusic,actualBrowserAudio:true,outcomes,physicalAndroid:false},null,2));
+ console.log('PASS native/browser wake without a new gesture, music checked when packaged, real KO capture success/failure, marker on pet, one-shot audio at reveal '+JSON.stringify({wakeMs,outcomes}));
  }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
