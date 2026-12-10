@@ -3,7 +3,7 @@ const {World,key}=require('../src/core.js');for(const f of ['combat','world','st
 const content=JSON.parse(zlib.gunzipSync(Buffer.from(fs.readFileSync(path.resolve(__dirname,'../assets/content.json.gz.b64'),'utf8'),'base64'))),scope={};vm.createContext(scope);vm.runInContext(fs.readFileSync(path.resolve(__dirname,'../assets/data.js'),'utf8')+';this.data=GAME_DATA',scope);const species=scope.data.species;
 function fixture(keyName='pikachu',saved){const tiles={};for(let x=0;x<24;x++)for(let y=0;y<24;y++)tiles[key(x,y,7)]={walk:true,art:['0:106:0:0']};const D={tiles,species:JSON.parse(JSON.stringify(species)),start:[10,10,7],spawns:[{x:13,y:10,z:7,name:'pidgey',sourceName:'Pidgey 5-10'}],itemCatalog:JSON.parse(JSON.stringify(require('../assets/items.json'))),services:JSON.parse(JSON.stringify(require('../assets/services.json'))),fieldActions:require('../assets/field-actions.json'),images:{},world:{pack:{loot:{},transitions:{},gymTeams:{}},around:async()=>{}},npcs:[]};BBTKContent.install(D,content);const w=new World(D,saved);w.team[0].key=keyName;return w;}
 
-require('../src/playability.js');require('../src/town-services.js');
+require('../src/playability.js');require('../src/town-services.js');require('../src/owner-services.js');
 (async()=>{
  let w=fixture();w.wild=[];w.npcs=[{id:'near',role:'heal',x:13,y:10,z:7},{id:'reachable',script:'heal.lua',x:5,y:10,z:7}];for(let x=12;x<=14;x++)for(let y=9;y<=11;y++)w.data.tiles[key(x,y,7)]={walk:false,solid:true,art:['0:106:0:0']};w.data.world.load=async()=>null;
  let plan=await w.planNearestService('heal');assert.equal(plan.npcId,'reachable','Choose nearest reachable, not Euclidean-only NPC');
