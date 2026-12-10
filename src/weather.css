@@ -1,25 +1,27 @@
-/* Independent status button overlays the edge, not the map's center. */
+/* Small weather control outside the map hit area. */
 #mapHub #miniMapCluster{position:relative;width:100%;height:100%;min-width:0;pointer-events:auto}
 #mapHub #miniMapCluster #miniMapButton{position:absolute;inset:0;width:100%;height:100%;margin:0}
-body.touch-portrait-v2 #mapHub #miniMapCluster{grid-column:2;grid-row:1;width:var(--portrait-map-size);height:var(--portrait-map-size);margin-top:var(--portrait-corner-top-right);align-self:start;justify-self:end}
-#mapHub #weatherInfoButton{position:absolute;z-index:3;top:1px;right:0;width:100%;min-width:39px;height:clamp(16px,2.4vw,24px);min-height:0;display:flex;align-items:center;justify-content:center;gap:1px;padding:0 1px;border:1px solid #b6d3d4aa;border-radius:9px;background:#10283bea;color:#fff5cd;box-shadow:0 1px 4px #0005;font-size:clamp(8px,1.05vw,13px);line-height:1;pointer-events:auto;white-space:nowrap;overflow:visible}
+body.touch-portrait-v2 #mapHub #miniMapCluster{grid-column:2;grid-row:1;width:var(--portrait-map-size);height:calc(var(--portrait-map-size) + 20px);margin-top:var(--portrait-corner-top-right);align-self:start;justify-self:end}
+body.touch-portrait-v2 #mapHub #miniMapCluster #miniMapButton{height:var(--portrait-map-size)}
+#mapHub #weatherInfoButton{position:absolute;z-index:3;top:calc(100% + 2px);right:calc(100% - 8px);width:max-content;min-width:0;height:18px;min-height:18px;display:flex;align-items:center;justify-content:center;gap:2px;padding:1px 4px;border:1px solid #b6d3d4aa;border-radius:8px;background:#10283be8;color:#fff5cd;box-shadow:0 1px 3px #0005;font-size:10px;line-height:1;pointer-events:auto;white-space:nowrap}
 #weatherInfoButton #weatherBadge,#weatherInfoButton #dayPhaseBadge{display:inline-block;flex:none;line-height:1;font-size:1em;pointer-events:none}
-#mapHub #weatherInfoButton #miniFloor{position:static;inset:auto;flex:none;font-size:1em;color:#fff;font-variant-numeric:tabular-nums;text-shadow:none;pointer-events:none}
-body.touch-portrait-v2 #mapHub #weatherInfoButton{top:auto;bottom:2px;right:0;min-height:26px;font-size:12px}
-@media(min-width:1000px) and (min-height:600px){body:not(.touch-layout):not(.square-ui) #mapHub #weatherInfoButton{top:auto;bottom:2px;min-height:28px;font-size:15px}}
-@media(max-width:420px){body.square-ui #mapHub #weatherInfoButton{font-size:7px;height:15px;min-width:37px;gap:0}}
+#mapHub #weatherInfoButton #miniFloor{position:static;inset:auto;flex:none;width:auto;height:auto;padding:0;border:0;background:none;font-size:.9em;color:#fff;font-variant-numeric:tabular-nums;text-shadow:none;pointer-events:none}
+body.touch-portrait-v2 #mapHub #weatherInfoButton{top:auto;bottom:0;right:0}
+@media(min-width:1000px) and (min-height:600px){body:not(.touch-layout):not(.square-ui) #mapHub #weatherInfoButton{font-size:12px;height:22px;min-height:22px}}
+@media(max-width:420px){body.square-ui #mapHub #weatherInfoButton{font-size:8px;height:16px;min-height:16px;gap:1px;padding:1px 3px}}
 #weatherInfoButton:focus-visible{outline:2px solid #ffe1a3;outline-offset:1px}
-#weatherInfoDialog{box-sizing:border-box;width:min(490px,calc(100vw - 16px));max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow:auto;padding:12px;color:#eaf3f6}
-#weatherInfoDialog .modalhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
-#weatherInfoTitle{font-size:17px;margin:0}
-#closeWeatherInfo{min-height:36px;min-width:48px;padding:5px 9px}
-#weatherInfoNow{font-size:14px;font-weight:700;margin:10px 0 4px}
-#weatherInfoContext,#weatherInfoNeutral,.weatherInfoNote{font-size:12px;color:#c2d4dd;line-height:1.45;margin:5px 0 9px}
-#weatherInfoTable{border-collapse:collapse;width:100%;table-layout:auto;font-size:12px;font-variant-numeric:tabular-nums}
-#weatherInfoTable th,#weatherInfoTable td{padding:7px 4px;border-bottom:1px solid #36566a;text-align:right;white-space:nowrap}
-#weatherInfoTable th:first-child{text-align:left}
-#weatherInfoTable td[data-component=total]{font-weight:bold}
-#weatherInfoTable .weatherBuff{color:#a8ed9d}#weatherInfoTable .weatherNerf{color:#ffb5ae}#weatherInfoTable .weatherNeutral{color:#c1cbd1}
+#weatherInfoDialog{box-sizing:border-box;width:min(250px,calc(100vw - 20px));max-width:calc(100vw - 20px);height:auto;max-height:45dvh;overflow:auto;padding:9px 11px;background:#10283bf5;color:#eaf3f6;border:1px solid #a5c0bf;border-radius:12px}
+#weatherInfoDialog .weatherInfoHead{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#weatherInfoTitle{font-size:13px;margin:0;color:#f5f8fa}
+#weatherInfoDialog #closeWeatherInfo{width:28px;min-width:28px;height:28px;min-height:28px;padding:0;font-size:18px;line-height:1;background:#264457;color:white}
+#weatherInfoNow{font-size:11px;font-weight:650;margin:4px 0 8px;line-height:1.4;color:#eaf3f6}
+#weatherInfoTable{display:grid;gap:5px;font-size:11px}
+.weatherChange{display:flex;align-items:center;flex-wrap:wrap;gap:3px 6px;line-height:1.35}
+.weatherChange b{flex:none;font-size:10px;min-width:28px}
+.weatherChange span{white-space:nowrap}
+#weatherInfoTable .weatherBuff{color:#b1eea4}#weatherInfoTable .weatherNerf{color:#ffb8ac}
+#weatherInfoNeutral{font-size:11px;color:#d2e0e6;line-height:1.4;margin:3px 0}
 #weatherInfoTable[hidden],#weatherInfoNeutral[hidden]{display:none!important}
 #weatherStatus{margin:5px 0;line-height:1.35}
 #weatherToggle{width:100%;min-height:36px}
+#hudShortcuts #settingsButton[hidden]{display:none!important}

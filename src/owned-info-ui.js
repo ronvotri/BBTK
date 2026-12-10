@@ -1,4 +1,4 @@
-/* Real walking-frame helper retained for source animation parity QA. Owner UI now displays the face portrait. */
+/* Owned detail dialog displays real animated full-body Walk. HUD/party/Dex faces and PC body thumbnails remain unchanged. */
 const ownedWalkFrames=new Map();
 function ownedWalkingPortrait(species,age){
  if(species.shinyFallbackKey)return shinyFallbackWalkPortrait(species,age);
@@ -17,5 +17,20 @@ function renderOwnedSkillRows(member,species,profile){
  const container=$('infoMoves');container.replaceChildren();container.dataset.combatSpecies=species.key;const copied=member.key!==species.key&&!!world.dittoCopyInfo?.();
  for(const [title,moves,active]of [['Chiêu kích hoạt',profile.active,true],['Bị động',profile.passive,false]]){const heading=document.createElement('h3');heading.textContent=title;container.append(heading);for(const move of moves){const row=document.createElement('p');row.className='infoMoveRow';row.dataset.moveName=move.move;row.dataset.moveKind=active?'active':'passive';row.classList.toggle('locked',member.level<move.lvl);const icon=document.createElement('img');icon.className='infoMoveIcon';icon.src=ownedSkillIcon(move,species);icon.alt='';icon.draggable=false;icon.dataset.sourceIcon=move.icon||'species';const text=document.createElement('span');text.className='infoMoveText';const name=document.createElement('strong');name.textContent=copied?move.move:member.moveNames?.[move.index+1]||move.move;const detail=document.createElement('small');detail.textContent='Cấp '+move.lvl+(active?' · '+(world.shinyPower?.(member)?Number((world.sourceCooldownMs(move.cd,member)/1000).toFixed(2)):move.cd)+'s':'')+(member.level<move.lvl?' · Chưa mở':!active?(world.ownedSourcePassiveRule?.(species,move)?' · Tự kích hoạt theo source':move.effect?' · Cơ chế cũ, chờ phục dựng':' · Chờ phục dựng kích hoạt'):'');text.append(name,detail);row.append(icon,text);container.append(row);}}
 }
-const infoBeforeWalking=renderPokemonInfo;renderPokemonInfo=function(){infoBeforeWalking();const member=world.team[inspectedMember],species=world.catalog[member.key],combat=inspectedCombat(member);renderOwnedSkillRows(member,combat.species,combat.profile);if(BBTKOwnership.unique(member)!==null)$('infoSummary').textContent+=' · Không thể bán';$('infoPortrait').alt=species.name;};
-$('pokemonInfo').addEventListener('close',()=>{if(!$('pokemonInfo').open)ownedWalkFrames.clear();});
+let ownedWalkRaf=0,ownedWalkStarted=0,ownedWalkLast=-Infinity;
+function stopOwnedWalk(){if(ownedWalkRaf)cancelAnimationFrame(ownedWalkRaf);ownedWalkRaf=0;ownedWalkFrames.clear();}
+function updateOwnedWalk(now){
+ ownedWalkRaf=0;if(!$('pokemonInfo').open)return;
+ if(!document.hidden&&now-ownedWalkLast>=60){
+  ownedWalkLast=now;const member=world.team[inspectedMember],species=member&&world.catalog[member.key],img=$('infoPortrait');
+  if(species){const frame=ownedWalkingPortrait(species,now-ownedWalkStarted);if(frame){if(img.getAttribute('src')!==frame.url)img.src=frame.url;img.dataset.walkFrame=String(frame.frame);img.dataset.walkKey=frame.key;}}
+ }
+ ownedWalkRaf=requestAnimationFrame(updateOwnedWalk);
+}
+const infoBeforeWalking=renderPokemonInfo;renderPokemonInfo=function(){
+ infoBeforeWalking();const member=world.team[inspectedMember],species=world.catalog[member.key],combat=inspectedCombat(member);
+ renderOwnedSkillRows(member,combat.species,combat.profile);if(BBTKOwnership.unique(member)!==null)$('infoSummary').textContent+=' · Không thể bán';
+ stopOwnedWalk();const img=$('infoPortrait');img.alt=species.name;img.src=pokemonBodySprite(species)||portrait(species);delete img.dataset.walkFrame;delete img.dataset.walkKey;
+ ownedWalkStarted=performance.now();ownedWalkLast=-Infinity;ownedWalkRaf=requestAnimationFrame(updateOwnedWalk);
+};
+$('pokemonInfo').addEventListener('close',()=>{if(!$('pokemonInfo').open)stopOwnedWalk();});
