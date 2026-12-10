@@ -30,14 +30,9 @@ def api(repository, endpoint, body=None):
     token = fields.get('password')
     if not token:
         raise ValueError('GitHub credential missing')
-    request = urllib.request.Request(API + endpoint,
-        data=None if body is None else json.dumps(body).encode(),
-        headers={'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json',
-                 'Content-Type': 'application/json', 'User-Agent': 'BBTK-Map-Studio'})
     try:
-        with urllib.request.urlopen(request, timeout=30) as response:
-            raw = response.read()
-            return json.loads(raw) if raw else {}
+        from map_sync.github_http import request
+        return request(API + endpoint,token,body)
     finally:
         token = None
         fields.clear()
