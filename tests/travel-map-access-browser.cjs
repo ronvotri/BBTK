@@ -62,8 +62,17 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
   else await p.setViewportSize({width:844,height:390});
   await p.locator('#miniMapButton').tap();await verify('touch');
   await p.evaluate(()=>{if(!qaPads.length)qaPads=[{index:0,id:'Xbox Wireless Controller',connected:true,mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))}];qaPads[0].buttons.forEach(b=>{b.pressed=false;b.value=0;});});
-  await p.waitForFunction(()=>padState.index===0&&!padState.blocked&&!padState.previous.some(Boolean),null,{timeout:15000});
-  await p.evaluate(()=>{const i=padBindings().map;qaPads[0].buttons[i]={pressed:true,value:1};});await p.waitForFunction(()=>$('worldMap').open,null,{timeout:15000});
+  // A closed DOM dialog is not sufficient: wait until the gamepad poll has
+  // observed the modal transition and re-armed on a neutral controller.
+  // Otherwise a press can race the intentional release-to-rearm guard.
+  const padSnapshot=()=>p.evaluate(()=>({dialog:padState.dialog?.id||null,openDialogs:[...document.querySelectorAll('dialog[open]')].map(d=>d.id),paused,focus:padState.focus,hidden:document.hidden,blocked:padState.blocked,index:padState.index,sameWorld:padState.world===world,previous:padState.previous,mapBinding:padBindings().map,mapButton:qaPads[0].buttons[padBindings().map],mode:world.travelState()?.mode||null,underwater:!!world.storyState().underwater}));
+  let armed;
+  try{
+   await p.waitForFunction(()=>padState.index===0&&padState.world===world&&padState.focus&&!document.hidden&&!paused&&!padState.dialog&&!padState.blocked&&padState.previous.length>0&&!padState.previous.some(Boolean)&&!document.querySelector('dialog[open]'),null,{timeout:15000});
+   armed=await padSnapshot();
+   await p.evaluate(()=>{const i=padBindings().map;qaPads[0].buttons[i]={pressed:true,value:1};});
+   await p.waitForFunction(()=>$('worldMap').open,null,{timeout:15000});
+  }catch(error){console.error('TRAVEL_MAP_CONTROLLER_FAILURE',JSON.stringify({mode,armed,after:await padSnapshot()}));throw error;}
   await p.evaluate(()=>qaPads[0].buttons.forEach(b=>{b.pressed=false;b.value=0;}));await verify('controller');
  }
  a.equal(cases.length,15);a.deepEqual(errors,[]);fs.mkdirSync('test-results',{recursive:true});fs.writeFileSync('test-results/travel-map-access-browser.json',JSON.stringify({cases,sites,physicalDevice:false},null,2));
