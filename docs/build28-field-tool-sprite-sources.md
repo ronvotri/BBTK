@@ -22,3 +22,7 @@ Owner supplied four transparent WebP sprites. Three 512x512 rods and one 160x160
 | 13089 | image(20261210-071110).webp | `49dda86d75134206615a5586b257bf64c7f1c20d2e1f3147db60140ea3d22585` |
 | 13090 | download.webp | `a8d8ea48c0c60fb5b1ab187e6c8536eb07842753e413deaedfb818142d8e1e02` |
 | 2120 | download(1).webp | `80fe23da8bc53db53e649802b7b71cc6cbe6d9032cb2b63972b4034d12a425e9` |
+
+## Master Rod owner replacement
+
+The owner subsequently supplied `image(20261210-071553).webp` (360x360 RGBA), explicitly chosen for Master Rod. Normalized to 32x32 RGBA PNG using nearest-neighbor, transparent pixels normalized; no redrawing. Supersedes the earlier temporary Fishing Rod icon. Runtime SHA-256: `922c2883088bbd1da9e7c6482b7cbcfaece43e9196c4803557ed8cd80ab0f0b5`. All five tools now use owner-supplied sprites.
