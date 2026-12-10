@@ -159,3 +159,11 @@ Shader preview: exact owner-supplied OTClient/data/shaders map/outfit default an
 
 
 Pokemon canonical Kanto height/weight facts: PokeAPI pokemon.csv (https://github.com/PokeAPI/pokeapi/blob/master/data/v2/csv/pokemon.csv), snapshotted with SHA256 in assets/pokemon-sizes.json. Official Dragonite height cross-check: https://ph.portal-pokemon.com/pokedex/0149/. Pokemon names/art remain credited to their respective owners. Individual size/stat tradeoffs and a1.7m trainer reference are the project owner's offline design, not an original BBTK server mechanic.
+
+
+### Build 28 field-tool inventory icons
+Authentic Pokémon inventory PNGs sourced from https://github.com/PokeAPI/sprites/tree/master/sprites/items (escape-rope, old-rod, good-rod, super-rod, fishing-rod). The original artwork belongs to its respective rights holders. Fishing Rod is used as the visual for BBTK's custom Master Rod tier. No game runtime downloads.
+
+Build 28 owner replacement: Rope and Old/Good/Super Rod icons are now owner-supplied images, normalized to 32x32 PNG. Master Rod still uses the previously credited PokeAPI Fishing Rod sprite. No change to underlying item IDs.
+
+Master Rod owner replacement: `image(20261210-071553).webp` normalized to 32x32 transparent PNG. All five displayed field tool icons are now owner-supplied; earlier PokeAPI display choices are historical.

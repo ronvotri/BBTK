@@ -5,7 +5,7 @@ function openBag(){
  $('bagDialog').showModal();bagSignature='';syncOverlayPause();renderBagWidgets();
 }
 $('bagButton').onclick=openBag;$('closeBag').onclick=closeBag;$('bagDialog').addEventListener('cancel',e=>{e.preventDefault();closeBag();});
-const menuWithoutBag=openMenu;openMenu=function(panel='pokemon'){closeBag();menuWithoutBag(panel);};
+const menuWithoutBag=openMenu;openMenu=function(panel='settings'){closeBag();menuWithoutBag(panel);};
 $('journalButton').onclick=()=>openMenu('journey');$('settingsButton').onclick=()=>openMenu('settings');
 $('allyHUD').onclick=()=>openMenu('pokemon');$('allyHUD').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openMenu('pokemon');}};
 const icons={trainerButton:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M4 21v-3c0-5 16-5 16 0v3',bagButton:'M6 8h12v12H6z M9 8V5h6v3 M6 13h12 M10 13v3h4v-3',dexButton:'M4 5h7v15H4z M13 5h7v15h-7 M7 9h1 M16 9h1 M7 13h1 M16 13h1',journalButton:'M6 4h12v16H6z M9 12l2 2 4-5',settingsButton:'M12 3v3 M12 18v3 M3 12h3 M18 12h3 M5.6 5.6l2.1 2.1 M16.3 16.3l2.1 2.1 M5.6 18.4l2.1-2.1 M16.3 7.7l2.1-2.1 M16 12a4 4 0 1 0-8 0 4 4 0 0 0 8 0'};

@@ -111,7 +111,7 @@
   if(current===id)return;
   musicJob=mixer.setLoop('music',id).catch(()=>false).finally(()=>{musicJob=null;});
  }
- const timer=setInterval(()=>{chooseAmbience();chooseMusic();if(audioFold.open&&mobileMenuOpen&&currentPanel==='settings')sync();},600);
+ const timer=setInterval(()=>{chooseAmbience();chooseMusic();if(audioFold.open&&mobileMenuOpen&&currentPanel==='settings')sync();},250);
  function receiveAudioEvent(name,context){
   if(document.hidden||!mixer.settings.enabled)return;
   syncAudioWorld();

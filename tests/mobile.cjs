@@ -45,7 +45,7 @@ const OUT=path.resolve(__dirname,'../dist'),REPORTS=path.resolve(__dirname,'../t
     }
     await page.locator('#menuButton').tap();assert(await page.evaluate(()=>mobileMenuOpen&&paused));const clock=await page.evaluate(()=>world.clock);await page.waitForTimeout(120);assert.equal(await page.evaluate(()=>world.clock),clock);
     if(name==='phone-portrait'){
-     await page.locator('[data-tab="settings"]').tap();
+     
      const downloadPromise=page.waitForEvent('download');await page.locator('#mobileSave').tap();const download=await downloadPromise;assert(download.suggestedFilename().endsWith('.json'));
      const imported=await page.evaluate(()=>({...world.save(),coins:37}));await page.locator('#saveFile').setInputFiles({name:'save.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(imported))});await page.waitForFunction(()=>world.coins===37);
     }else await page.locator('#drawerShade').tap({position:{x:3,y:3}});

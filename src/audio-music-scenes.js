@@ -56,7 +56,7 @@
   return 'music-field';
  }
  class Gate{
-  constructor(delay=1800){this.delay=delay;this.world=null;this.current=null;this.pending=null;this.since=0;}
+  constructor(delay=450){this.delay=delay;this.world=null;this.current=null;this.pending=null;this.since=0;}
   reset(){this.world=null;this.current=null;this.pending=null;this.since=0;}
   choose(world,id,now){
    if(this.world!==world){this.world=world;this.current=id;this.pending=id;this.since=now;return id;}

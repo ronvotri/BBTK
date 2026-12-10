@@ -37,7 +37,7 @@ for(const [id,close]of [['partyDialog',closeParty],['pokemonInfo',closePokemonIn
 $('allyHUD').onclick=()=>openPokemonInfo();$('allyHUD').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openPokemonInfo();}};
 $('inspectPet').onclick=()=>openPokemonInfo();
 const collectionHUD=renderCompactHUD;renderCompactHUD=function(){collectionHUD();const facing=facingOwnPokemon();$('inspectPet').hidden=!facing||armedBallSlot!==null;if(facing)$('touchTalk').hidden=true;};
-const menuBeforeParty=openMenu;openMenu=function(panel='pokemon'){closeParty();closePokemonInfo();menuBeforeParty(panel);};
+const menuBeforeParty=openMenu;openMenu=function(panel='settings'){closeParty();closePokemonInfo();menuBeforeParty(panel);};
 const bagBeforeParty=openBag;openBag=function(){closeParty();closePokemonInfo();bagBeforeParty();};$('bagButton').onclick=openBag;
 
 $('partyDialog').addEventListener('click',e=>{if(e.target!==$('partyDialog'))return;const r=$('partyDialog').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeParty();});

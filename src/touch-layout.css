@@ -43,7 +43,7 @@ body.touch-layout.touch-portrait-v2 #hudShortcuts button{
  width:var(--portrait-shortcut);height:var(--portrait-shortcut);min-width:var(--portrait-shortcut);min-height:var(--portrait-shortcut);
  padding:7px;border:1px solid #b5cfda66;border-radius:50%;pointer-events:auto;
 }
-body.touch-portrait-v2 #hudShortcuts #settingsButton{display:grid;place-items:center}
+body.touch-portrait-v2 #hudShortcuts #settingsButton{display:none!important}
 body.touch-portrait-v2 #hudShortcuts button[hidden]{display:none!important}
 body.touch-portrait-v2 #mapHub #menuButton{
  grid-column:2;grid-row:3;position:static;pointer-events:auto;justify-self:center;
