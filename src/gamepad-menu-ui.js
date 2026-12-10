@@ -158,7 +158,7 @@ function padPokemonInfoPointerScroll(x,y,ry,dt){
  const dialog=$('pokemonInfo');if(!dialog.open||Math.abs(ry)<.5)return;
  const landscape=document.body.classList.contains('landscape-layout'),panes=landscape?[$('infoLeftPane'),$('infoMoves')]:[dialog],header=dialog.querySelector('.modalhead').getBoundingClientRect();
  for(const pane of panes){const r=pane.getBoundingClientRect(),top=landscape?r.top:Math.max(r.top,header.bottom),bottom=r.bottom,edge=Math.min(40,Math.max(18,(bottom-top)*.15));
-  if(x<r.left||x>r.right||y<top-edge||y>bottom+edge)continue;
+  if(x<r.left||x>r.right)continue;
   if((ry<0&&y<=top+edge)||(ry>0&&y>=bottom-edge))pane.scrollTop+=ry*Math.max(1,dt)*.32;
  }
 }
