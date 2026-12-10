@@ -16,6 +16,7 @@ weatherInfoButton.append(weatherBadge,dayPhaseBadge,$('miniFloor'));miniMapClust
 const weatherInfoDialog=document.createElement('dialog');weatherInfoDialog.id='weatherInfoDialog';weatherInfoDialog.setAttribute('aria-labelledby','weatherInfoTitle');
 weatherInfoDialog.innerHTML='<header class="weatherInfoHead"><h2 id="weatherInfoTitle">Thời tiết</h2><button type="button" id="closeWeatherInfo" aria-label="Đóng thông tin thời tiết">×</button></header><p id="weatherInfoNow"></p><div id="weatherInfoTable"></div><p id="weatherInfoNeutral" hidden></p>';
 document.body.append(weatherInfoDialog);
+const mapWeatherStatus=document.createElement('div');mapWeatherStatus.id='mapWeatherStatus';mapWeatherStatus.setAttribute('aria-label','Thời tiết và giờ hiện tại');$('worldMap').append(mapWeatherStatus);
 const weatherTypeNames=Object.freeze({grass:'Cỏ',fire:'Lửa',water:'Nước',electric:'Điện',ghost:'Ma',dark:'Bóng tối',ice:'Băng',flying:'Bay',psychic:'Siêu linh',ground:'Đất',steel:'Thép',bug:'Bọ'});
 const weatherPhaseNames=Object.freeze({day:'Ban ngày',night:'Ban đêm',sunrise:'Bình minh',sunset:'Hoàng hôn'});
 const weatherPhaseIcons=Object.freeze({day:'☀',night:'☾',sunrise:'🌅',sunset:'🌇'});
@@ -36,7 +37,7 @@ function renderWeatherInfo(s=BBTKWeather.resolve(world)){
   for(const r of list){const cell=document.createElement('span');cell.dataset.type=r.type;cell.dataset.component='total';cell.dataset.value=String(Math.round(r.total*100));cell.textContent=r.label+' '+weatherPercent(r.total);line.append(cell);}
   body.append(line);
  }
- const neutral=$('weatherInfoNeutral');neutral.textContent=context.active?'Không tăng / giảm sát thương.':context.reason;
+ const neutral=$('weatherInfoNeutral');neutral.textContent='Bình thường';
  body.hidden=!rows.length;neutral.hidden=!!rows.length;
 }
 function closeWeatherInfo(){if(weatherInfoDialog.open)weatherInfoDialog.close();syncOverlayPause();}
@@ -55,9 +56,10 @@ $('settingsLight').append(weatherSetting);
 function syncWeatherToggle(){weatherToggle.setAttribute('aria-pressed',String(weatherVisuals));weatherToggle.textContent=weatherVisuals?'Tắt hiệu ứng thời tiết':'Bật hiệu ứng thời tiết';}
 weatherToggle.onclick=()=>{weatherVisuals=!weatherVisuals;try{localStorage.setItem(weatherPreferenceKey,weatherVisuals?'on':'off');}catch{}syncWeatherToggle();};
 syncWeatherToggle();
+function renderMapWeather(s=BBTKWeather.resolve(world)){const phase=BBTKWeather.phaseAt(s.minute),text=BBTKWeather.icons[s.type]+' '+BBTKWeather.labels[s.type]+' · '+weatherPhaseIcons[phase]+' '+BBTKGameClock.formatMinute(s.minute);if(mapWeatherStatus.textContent!==text)mapWeatherStatus.textContent=text;}
 function weatherBegin(){
  weatherFrame=BBTKWeather.resolve(world);
- const s=weatherFrame,phase=BBTKWeather.phaseAt(s.minute),context=BBTKWeather.combatContext(world,s),text=weatherName(s)+' · '+weatherPhaseNames[phase]+' · '+context.reason;
+ const s=weatherFrame,phase=BBTKWeather.phaseAt(s.minute),context=BBTKWeather.combatContext(world,s),text=weatherName(s)+' · '+weatherPhaseNames[phase]+' · '+context.reason;if($('worldMap').open)renderMapWeather(s);
  const icon=BBTKWeather.icons[s.mix<.5?s.previous:s.type];if(weatherBadge.textContent!==icon)weatherBadge.textContent=icon;
  if(weatherText!==text){weatherText=text;dayPhaseBadge.textContent=weatherPhaseIcons[phase];weatherInfoButton.title=text;weatherInfoButton.setAttribute('aria-label','Xem thời tiết và thời điểm: '+text);weatherStatus.textContent=text;}
  weatherBadge.hidden=false;dayPhaseBadge.hidden=false;

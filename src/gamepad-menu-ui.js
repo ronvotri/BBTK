@@ -82,13 +82,14 @@ function padMenuFocus(el){
  if(quantityKeypad.open&&el.closest('#quantityKeypadGrid'))quantityFocusIndex=[...$('quantityKeypadGrid').children].indexOf(el);
  if(padState.menuFocused!==el){padState.menuFocused?.classList.remove('padMenuFocus');padState.menuFocused=el;el.classList.add('padMenuFocus');}
  if(el.tabIndex<0)el.tabIndex=0;
- el.focus({preventScroll:true});el.scrollIntoView({block:'nearest',inline:'nearest'});
+ el.focus({preventScroll:true});if(!el.matches('#infoLeftPane,#infoMoves'))el.scrollIntoView({block:'nearest',inline:'nearest'});
  padState.menuKey=padMenuKey(el);padState.menuPointer=false;padCursor.hidden=true;return true;
 }
 function padMenuDefault(scope){
  if(scope===quantityKeypad)return $('quantityKeypadGrid').children[quantityFocusIndex]||$('quantityKeypadGrid').firstElementChild;
  if(quantityReturnFocus&&scope.contains(quantityReturnFocus)){const el=quantityReturnFocus;quantityReturnFocus=null;if(padIsFocusable(el,scope))return el;}
  if(scope.id==='sidePanel'){const controls=$('keybindButton');return currentPanel==='settings'&&padIsFocusable(controls,scope)?controls:padButtons(scope).find(el=>!el.closest('.menuHead'))||$('closeMenu');}
+ if(scope.id==='pokemonInfo')return $('infoLeftPane');
  if(scope.id==='keybindDialog')return scope.querySelector('#controlTabs [aria-selected=true]')||padButtons(scope)[0];
  if(scope.id==='calendarDialog')return scope.querySelector('[data-calendar-day][aria-pressed=true]')||padButtons(scope)[0];
  if(scope.id==='campDialog')return scope.querySelector('#campOptions button:not(:disabled)')||$('closeCamp');
@@ -128,6 +129,39 @@ function padMenuShoulder(scope,direction,trigger){
  }
  const tabs=scope.querySelectorAll('[role=tab],[data-bag-filter],.dexTabs button');if(tabs.length){padMenuCycle(tabs,direction);return true;}return false;
 }
+/* Pokémon information is mostly read-only content. Moving focus between its
+ * few buttons cannot reliably scroll that content, especially behind a sticky
+ * header. Scroll the actual pane and keep an explicit, reversible focus path. */
+function padPokemonInfoPane(){
+ const dialog=$('pokemonInfo');
+ if(!document.body.classList.contains('landscape-layout'))return dialog;
+ return document.activeElement?.closest('#infoMoves')?$('infoMoves'):$('infoLeftPane');
+}
+function padPokemonInfoDirection(dx,dy){
+ const dialog=$('pokemonInfo'),left=$('infoLeftPane'),right=$('infoMoves'),header=dialog.querySelector('.modalhead');
+ const landscape=document.body.classList.contains('landscape-layout'),current=document.activeElement,headerButtons=padButtons(header),inHeader=header.contains(current);
+ if(dy){
+  const pane=padPokemonInfoPane(),before=pane.scrollTop,step=Math.max(38,Math.round(pane.clientHeight*.24));
+  if(dy<0&&before<=1){pane.scrollTop=0;if(!inHeader)padMenuFocus(headerButtons[0]||$('closePokemonInfo'));return;}
+  if(inHeader||!left.contains(current)&&!right.contains(current)){padMenuFocus(pane===right?right:left);}
+  pane.scrollTop=Math.max(0,Math.min(pane.scrollHeight-pane.clientHeight,before+dy*step));return;
+ }
+ if(!dx)return;
+ if(inHeader&&headerButtons.length){const at=headerButtons.indexOf(current);padMenuFocus(headerButtons[(at+dx+headerButtons.length)%headerButtons.length]);return;}
+ if(landscape){
+  if(dx>0&&current!==right&&!right.contains(current)){padMenuFocus(right);return;}
+  if(dx<0&&(current===right||right.contains(current))){padMenuFocus(left);return;}
+ }
+ padMenuFocus(headerButtons[0]||$('closePokemonInfo'));
+}
+function padPokemonInfoPointerScroll(x,y,ry,dt){
+ const dialog=$('pokemonInfo');if(!dialog.open||Math.abs(ry)<.5)return;
+ const landscape=document.body.classList.contains('landscape-layout'),panes=landscape?[$('infoLeftPane'),$('infoMoves')]:[dialog],header=dialog.querySelector('.modalhead').getBoundingClientRect();
+ for(const pane of panes){const r=pane.getBoundingClientRect(),top=landscape?r.top:Math.max(r.top,header.bottom),bottom=r.bottom,edge=Math.min(40,Math.max(18,(bottom-top)*.15));
+  if(x<r.left||x>r.right||y<top-edge||y>bottom+edge)continue;
+  if((ry<0&&y<=top+edge)||(ry>0&&y>=bottom-edge))pane.scrollTop+=ry*Math.max(1,dt)*.32;
+ }
+}
 function padMenuConfirm(scope){
  if(scope===quantityKeypad){const key=$('quantityKeypadGrid').children[quantityFocusIndex];if(key)quantityKeyAction(key.dataset.quantityKey);return;}
  const el=padIsFocusable(document.activeElement,scope)?document.activeElement:padMenuDefault(scope);if(!el)return;
@@ -162,6 +196,7 @@ function padNavigateModal(scope,dialog,down,edge,ax,ay,b,now){
  const repeat=padState.menuRepeat,key=dx+','+dy;if(repeat?.key===key&&now<repeat.next)return;
  padState.menuRepeat={key,next:now+(repeat?.key===key?140:360)};
  if(scope===quantityKeypad){quantityPadDirection(dx,dy);return;}
+ if(scope.id==='pokemonInfo'){padPokemonInfoDirection(dx,dy);return;}
  const current=document.activeElement;
  if(current?.type==='number'&&!isQuantityField(current)&&dx){const min=Number(current.min||0),max=current.max?Number(current.max):999999;current.value=Math.max(min,Math.min(max,Number(current.value||min)+dx*Number(current.step||1)));current.dispatchEvent(new Event('input',{bubbles:true}));current.dispatchEvent(new Event('change',{bubbles:true}));padMenuFocus(current);return;}
  padMenuDirection(scope,dx,dy);

@@ -32,3 +32,14 @@ body #weatherInfoDialog{box-sizing:border-box;width:min(250px,calc(100vw - 20px)
 #weatherStatus{margin:5px 0;line-height:1.35}
 #weatherToggle{width:100%;min-height:36px}
 #hudShortcuts #settingsButton[hidden]{display:none!important}
+
+/* Explicit high-contrast appearance overrides the light-theme generic buttons. */
+body #mapHub #weatherInfoButton{background:#10283b!important;color:#fff5cd!important;border-color:#8daebd!important;box-shadow:0 1px 4px #0008!important}
+body #mapHub #weatherInfoButton span,body #mapHub #weatherInfoButton #miniFloor{color:#fff5cd!important}
+body #weatherInfoDialog{width:min(224px,calc(100vw - 20px))!important;height:fit-content!important;max-height:min(168px,45dvh,var(--weather-info-max-height,45vh))!important;padding:7px 9px!important;box-shadow:0 3px 14px #0007!important}
+body #weatherInfoDialog .weatherInfoHead{gap:4px}
+body #weatherInfoDialog #closeWeatherInfo{background:#264457!important;color:#fff!important;border:1px solid #91b0ba!important;width:24px;min-width:24px;height:24px;min-height:24px}
+#weatherInfoNow{margin:2px 0 5px;font-size:11px;line-height:1.3}
+#weatherInfoTable{gap:3px}
+#weatherInfoDialog .weatherChange{gap:2px 5px;line-height:1.2}
+#worldMap #mapWeatherStatus{position:absolute;z-index:3;left:14px;top:calc(max(12px,env(safe-area-inset-top,0px)) + 44px);max-width:calc(100% - 28px);padding:5px 9px;background:#10283bf5;color:#fff5cd;border:1px solid #88aab9;border-radius:8px;font-size:12px;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;font-variant-numeric:tabular-nums;box-shadow:0 1px 4px #0008}
