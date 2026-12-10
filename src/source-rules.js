@@ -33,7 +33,7 @@
  W.prototype.rollSourceCatch=function(plan,random){
   const chance=this.sourceCatchChance(plan);return chance===1||(chance>0&&random()<chance);
  };
- W.prototype.readyEvolutions=function(index=this.active){const m=this.team[index];if(!m||m.hp<=0||this.gymBattle||this.travelState?.())return [];return this.evolutionOptions(index).filter(r=>this.catalog[r.target]&&(!r.level||m.level>=r.level)&&(!r.trigger||this.itemCount(r.trigger)>0)&&r.items.every(([id,n])=>this.itemCount(id)>=n));};
+ W.prototype.readyEvolutions=function(index=this.active){const m=this.team[index];if(!m||index!==this.active||!this.summoned||m.hp<=0||this.gymBattle||this.travelState?.())return [];return this.evolutionOptions(index).filter(r=>this.catalog[r.target]&&(!r.level||m.level>=r.level)&&(!r.trigger||this.itemCount(r.trigger)>0)&&r.items.every(([id,n])=>this.itemCount(id)>=n));};
  W.prototype.exploredMapState=function(){const s=this.storyState();if(!s.exploredMap||typeof s.exploredMap!=='object'||Array.isArray(s.exploredMap))s.exploredMap={};return s.exploredMap;};
  const chunk=(x,y,z)=>Math.floor(x/16)+','+Math.floor(y/16)+','+z;
  const decode=hex=>/^[a-f0-9]{64}$/.test(hex||'')?Uint8Array.from(hex.match(/../g).map(v=>parseInt(v,16))):new Uint8Array(32);
