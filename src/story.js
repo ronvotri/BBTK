@@ -8,9 +8,11 @@
   6:Object.freeze({gyarados:100,magmar:85,electabuzz:70,lapras:55,scyther:40,kangaskhan:40})
  });
  W.prototype.shikoHuntGoals=function(){return shikoHunts[this.storageValue(50010)];};
+ W.prototype.resolveTrainerSex=function(state){const raw=state?.sex,sex=raw===0||raw==='0'?0:raw===1||raw==='1'?1:null,look=Number(state?.outfit),pairs=[{male:159,female:160},...(this.data.content?.clothes||[])],male=look>0&&pairs.some(o=>Number(o.male)===look),female=look>0&&pairs.some(o=>Number(o.female)===look);if(state?.trainerGenderVersion===1&&sex!==null)return sex;if(male!==female)return male?1:0;return sex??1;};
  W.prototype.storyState=function(){
-  if(!this.story)this.story={storage:{},inventory:{},counts:{},box:[],trainerXp:0,sex:0};
-  for(const [k,v]of Object.entries({storage:{},inventory:{},counts:{},box:[],trainerXp:0,sex:0}))if(this.story[k]===undefined)this.story[k]=v;
+  if(!this.story)this.story={storage:{},inventory:{},counts:{},box:[],trainerXp:0,sex:1};
+  for(const [k,v]of Object.entries({storage:{},inventory:{},counts:{},box:[],trainerXp:0}))if(this.story[k]===undefined)this.story[k]=v;
+  if(this.story.trainerGenderVersion!==1||![0,1].includes(this.story.sex)){this.story.sex=this.resolveTrainerSex(this.story);this.story.trainerGenderVersion=1;}
   return this.story;
  };
  W.prototype.storageValue=function(id){

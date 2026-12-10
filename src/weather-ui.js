@@ -16,7 +16,7 @@ weatherInfoButton.append(weatherBadge,dayPhaseBadge,$('miniFloor'));miniMapClust
 const weatherInfoDialog=document.createElement('dialog');weatherInfoDialog.id='weatherInfoDialog';weatherInfoDialog.setAttribute('aria-labelledby','weatherInfoTitle');
 weatherInfoDialog.innerHTML='<header class="weatherInfoHead"><h2 id="weatherInfoTitle">Thời tiết</h2><button type="button" id="closeWeatherInfo" aria-label="Đóng thông tin thời tiết">×</button></header><p id="weatherInfoNow"></p><div id="weatherInfoTable"></div><p id="weatherInfoNeutral" hidden></p>';
 document.body.append(weatherInfoDialog);
-const mapWeatherStatus=document.createElement('div');mapWeatherStatus.id='mapWeatherStatus';mapWeatherStatus.setAttribute('aria-label','Thời tiết và giờ hiện tại');$('worldMap').append(mapWeatherStatus);
+const mapWeatherStatus=document.createElement('button');mapWeatherStatus.type='button';mapWeatherStatus.id='mapWeatherStatus';mapWeatherStatus.setAttribute('aria-haspopup','dialog');mapWeatherStatus.setAttribute('aria-label','Xem tăng giảm sát thương theo thời tiết và giờ');$('worldMap').append(mapWeatherStatus);
 const weatherTypeNames=Object.freeze({grass:'Cỏ',fire:'Lửa',water:'Nước',electric:'Điện',ghost:'Ma',dark:'Bóng tối',ice:'Băng',flying:'Bay',psychic:'Siêu linh',ground:'Đất',steel:'Thép',bug:'Bọ'});
 const weatherPhaseNames=Object.freeze({day:'Ban ngày',night:'Ban đêm',sunrise:'Bình minh',sunset:'Hoàng hôn'});
 const weatherPhaseIcons=Object.freeze({day:'☀',night:'☾',sunrise:'🌅',sunset:'🌇'});
@@ -40,12 +40,12 @@ function renderWeatherInfo(s=BBTKWeather.resolve(world)){
  const neutral=$('weatherInfoNeutral');neutral.textContent='Bình thường';
  body.hidden=!rows.length;neutral.hidden=!!rows.length;
 }
-function closeWeatherInfo(){if(weatherInfoDialog.open)weatherInfoDialog.close();syncOverlayPause();}
+function closeWeatherInfo(){if(weatherInfoDialog.open)weatherInfoDialog.close();syncOverlayPause();if($('worldMap').open)mapWeatherStatus.focus({preventScroll:true});}
 function sizeWeatherInfo(){const h=Math.min(window.innerHeight,window.visualViewport?.height||window.innerHeight);weatherInfoDialog.style.setProperty('--weather-info-max-height',Math.floor(h*.45)+'px');}
-function openWeatherInfo(){if(weatherInfoDialog.open)return;closeOwnedWindows();sizeWeatherInfo();renderWeatherInfo();weatherInfoDialog.showModal();syncOverlayPause();$('closeWeatherInfo').focus({preventScroll:true});}
+function openWeatherInfo(fromMap=false){if(weatherInfoDialog.open)return;if(fromMap!==true||!$('worldMap').open)closeOwnedWindows();sizeWeatherInfo();renderWeatherInfo();weatherInfoDialog.showModal();syncOverlayPause();$('closeWeatherInfo').focus({preventScroll:true});}
 window.addEventListener('resize',()=>{if(weatherInfoDialog.open)sizeWeatherInfo();});
 window.visualViewport?.addEventListener('resize',()=>{if(weatherInfoDialog.open)sizeWeatherInfo();});
-weatherInfoButton.onclick=openWeatherInfo;$('closeWeatherInfo').onclick=closeWeatherInfo;
+weatherInfoButton.onclick=()=>openWeatherInfo();mapWeatherStatus.onclick=()=>openWeatherInfo(true);$('closeWeatherInfo').onclick=closeWeatherInfo;
 weatherInfoDialog.addEventListener('cancel',e=>{e.preventDefault();closeWeatherInfo();});
 let weatherHudSignature='';
 const weatherStatus=document.createElement('p');weatherStatus.id='weatherStatus';weatherStatus.className='muted';

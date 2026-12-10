@@ -7,6 +7,9 @@
  async function prepare(data){
   if(!data.content||data._townServicesPrepared)return;data._townServicesPrepared=true;
   const buyer=data.npcs.find(n=>n.script==='buy pkm.lua');if(!buyer||buyer.name!=='Heather')throw Error('Thiếu NPC Heather gốc');
+  // Map Studio placements named Heather are the original Pokémon buyer service.
+  // Restore only the service binding; do not move NPCs or change owner art.
+  for(const n of data.npcs)if(String(n.name).trim().toLowerCase()==='heather'||n.script==='buy pkm.lua'){n.role='pokemonBuyer';n.script='buy pkm.lua';}
   data.serviceTiles={};data.serviceBuildings=[];const groups=new Map();for(const n of data.npcs.filter(n=>n.name==='Mark')){const k=n.x+','+n.y;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(n);}
   for(const [position,group]of groups){
    group.sort((a,b)=>b.z-a.z);const lower=group[0],z=lower.z-1;lower.role='shop';for(const upper of group.slice(1))upper.role='pokemonBuyer';
@@ -37,7 +40,7 @@
  W.prototype.canTalkFrom=function(id,from){const n=this.npcs.find(n=>n.id===id);return !!n&&!(!n.script&&/^Nurse (Chansey|Blissey)$/.test(n.name))&&this.distance(from,n)<=this.npcTalkRange(n)&&this.lineOfSight(from,n);};
  W.prototype.canTalk=function(id){return this.canTalkFrom(id,this.player);};
  const canShop=W.prototype.canShop;W.prototype.canShop=function(id='mark'){return !this.isPokemonBuyer(id)&&canShop.call(this,id);};
- W.prototype.isPokemonBuyer=function(id){return this.npcs.find(n=>n.id===id)?.role==='pokemonBuyer';};
+ W.prototype.isPokemonBuyer=function(id){const n=this.npcs.find(n=>n.id===id);return !!n&&(n.role==='pokemonBuyer'||n.script==='buy pkm.lua'||String(n.name).trim().toLowerCase()==='heather');};
  W.prototype.canPokemonShop=function(id){return this.isPokemonBuyer(id)&&this.canTalk(id)&&!this.gymBattle&&!this.travelling&&!this.travelState?.();};
  // Use the source quote (765/catchRate * level² dollars), converted to local xu.
  // Source confirmation incorrectly looks up the catch rate of "yes" and pays a different amount.
@@ -64,13 +67,16 @@
   this.message('Đã bán '+this.catalog[member.key].name+' cho Heather · +'+price.toLocaleString('vi-VN')+' xu.');return true;
  };
  class Heap{constructor(){this.q=[];}push(n){const q=this.q;q.push(n);let i=q.length-1;while(i){const p=(i-1)>>1;if(q[p].cost<=n.cost)break;q[i]=q[p];i=p;}q[i]=n;}pop(){const q=this.q,first=q[0],last=q.pop();if(q.length){let i=0;while(i*2+1<q.length){let j=i*2+1;if(j+1<q.length&&q[j+1].cost<q[j].cost)j++;if(q[j].cost>=last.cost)break;q[i]=q[j];i=j;}q[i]=last;}return first;}}
+ W.prototype.serviceRouteGround=function(x,y,z){const tile=this._landTile?.(x,y,z)||(!this.travelState?.()?this.tileAt(x,y,z):null);return !!tile?.walk&&!tile.solid&&!tile.air&&!this.terrainAt(x,y,z).some(t=>['air','water','underwater'].includes(t))&&this.canWalk(x,y,z,this.player);};
+ W.prototype.canStartServiceRoute=function(){const t=this.travelState?.();return !this.travelling&&!this.gymBattle&&!this.story?.arena?.active&&!this.story?.underwater&&(!t||(['fly','ride','bike'].includes(t.mode)&&this.serviceRouteGround(this.player.x,this.player.y,this.player.z)));};
  W.prototype.planNearestService=async function(kind,{limit=50000,cancelled=()=>false,npcId=null}={}){
-  if(!['heal','shop'].includes(kind)||this.travelState?.()||this.gymBattle)return null;
+  if(!['heal','shop'].includes(kind)||!this.canStartServiceRoute())return null;
+  const mounted=!!this.travelState?.();
   const npcs=this.npcs.filter(n=>(!this.npcAvailable||this.npcAvailable(n))&&(npcId?n.id===npcId:kind==='heal'?n.role==='heal'||n.script==='heal.lua':n.role==='shop'||n.name==='Mark'&&n.role!=='pokemonBuyer'));if(!npcs.length)return null;
   const start={...this.player},heap=new Heap(),costs=new Map([[K(start.x,start.y,start.z),0]]),parents=new Map(),chunks=new Set(),occupied=new Set(this.npcs.map(n=>K(n.x,n.y,n.z)));
   for(const a of this.wild||[])if(a.alive)occupied.add(K(a.x,a.y,a.z));
   const load=async(x,y,z)=>{const ck=K(Math.floor(x/32),Math.floor(y/32),z);if(!chunks.has(ck)){chunks.add(ck);await this.data.world.load(ck);}};
-  const clear=async(x,y,z)=>{await load(x,y,z);return !occupied.has(K(x,y,z))&&this.canWalk(x,y,z,this.player);};
+  const clear=async(x,y,z)=>{await load(x,y,z);return !occupied.has(K(x,y,z))&&(mounted?this.serviceRouteGround(x,y,z):this.canWalk(x,y,z,this.player));};
   heap.push({...start,cost:0});let visited=0;
   while(heap.q.length&&visited<limit){
    if(cancelled())return null;const p=heap.pop(),key=K(p.x,p.y,p.z);if(p.cost!==costs.get(key))continue;visited++;
@@ -81,7 +87,7 @@
    for(const [dx,dy]of [[0,-1],[1,0],[0,1],[-1,0],[1,-1],[1,1],[-1,1],[-1,-1]]){
     const x=p.x+dx,y=p.y+dy,z=p.z;if(x<1||y<1||x>=4096||y>=4096)continue;await load(x,y,z);
     const destination=this.data.fieldActions?.stairs?.[K(x,y,z)]?.destination||this.data.world.pack.transitions[K(x,y,z)],portal=destination&&(!dx||!dy);
-    if(dx&&dy){await load(p.x+dx,p.y,z);await load(p.x,p.y+dy,z);if(destination||!this.diagonalClear(p,dx,dy,this.player,occupied))continue;}
+    if(dx&&dy){await load(p.x+dx,p.y,z);await load(p.x,p.y+dy,z);if(destination||!this.diagonalClear(p,dx,dy,this.player,occupied)||mounted&&(!this.serviceRouteGround(p.x+dx,p.y,z)||!this.serviceRouteGround(p.x,p.y+dy,z)))continue;}
     let end={x,y,z};if(portal){if(occupied.has(K(x,y,z))||!await clear(...destination))continue;end={x:destination[0],y:destination[1],z:destination[2]};}else if(!await clear(x,y,z))continue;
     const next=K(end.x,end.y,end.z),cost=p.cost+Math.hypot(dx,dy);if(cost>=(costs.get(next)??Infinity))continue;costs.set(next,cost);parents.set(next,{from:key,step:{x,y,z,...(portal?{destination:[...destination]}:{})}});heap.push({...end,cost});
    }
