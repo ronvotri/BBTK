@@ -40,7 +40,10 @@ function renderWeatherInfo(s=BBTKWeather.resolve(world)){
  body.hidden=!rows.length;neutral.hidden=!!rows.length;
 }
 function closeWeatherInfo(){if(weatherInfoDialog.open)weatherInfoDialog.close();syncOverlayPause();}
-function openWeatherInfo(){if(weatherInfoDialog.open)return;closeOwnedWindows();renderWeatherInfo();weatherInfoDialog.showModal();syncOverlayPause();$('closeWeatherInfo').focus({preventScroll:true});}
+function sizeWeatherInfo(){const h=Math.min(window.innerHeight,window.visualViewport?.height||window.innerHeight);weatherInfoDialog.style.setProperty('--weather-info-max-height',Math.floor(h*.45)+'px');}
+function openWeatherInfo(){if(weatherInfoDialog.open)return;closeOwnedWindows();sizeWeatherInfo();renderWeatherInfo();weatherInfoDialog.showModal();syncOverlayPause();$('closeWeatherInfo').focus({preventScroll:true});}
+window.addEventListener('resize',()=>{if(weatherInfoDialog.open)sizeWeatherInfo();});
+window.visualViewport?.addEventListener('resize',()=>{if(weatherInfoDialog.open)sizeWeatherInfo();});
 weatherInfoButton.onclick=openWeatherInfo;$('closeWeatherInfo').onclick=closeWeatherInfo;
 weatherInfoDialog.addEventListener('cancel',e=>{e.preventDefault();closeWeatherInfo();});
 let weatherHudSignature='';

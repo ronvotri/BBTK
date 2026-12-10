@@ -10,7 +10,10 @@ body.touch-portrait-v2 #mapHub #weatherInfoButton{top:auto;bottom:0;right:0}
 @media(min-width:1000px) and (min-height:600px){body:not(.touch-layout):not(.square-ui) #mapHub #weatherInfoButton{font-size:12px;height:22px;min-height:22px}}
 @media(max-width:420px){body.square-ui #mapHub #weatherInfoButton{font-size:8px;height:16px;min-height:16px;gap:1px;padding:1px 3px}}
 #weatherInfoButton:focus-visible{outline:2px solid #ffe1a3;outline-offset:1px}
-#weatherInfoDialog{box-sizing:border-box;width:min(250px,calc(100vw - 20px));max-width:calc(100vw - 20px);height:auto;max-height:45dvh;overflow:auto;padding:9px 11px;background:#10283bf5;color:#eaf3f6;border:1px solid #a5c0bf;border-radius:12px}
+/* Weather is a compact read-only pop-up, not a full-size game dialog.
+ * Override generic touch/square dialog sizing; use the measured visible viewport
+ * as an additional bound during orientation changes and native viewport resizing. */
+body #weatherInfoDialog{box-sizing:border-box;width:min(250px,calc(100vw - 20px))!important;min-width:0!important;max-width:calc(100vw - 20px)!important;height:auto!important;min-height:0!important;max-height:min(45dvh,var(--weather-info-max-height,45vh))!important;overflow:auto;overscroll-behavior:contain;padding:9px 11px;background:#10283bf5;color:#eaf3f6;border:1px solid #a5c0bf;border-radius:12px}
 #weatherInfoDialog .weatherInfoHead{display:flex;align-items:center;justify-content:space-between;gap:6px}
 #weatherInfoTitle{font-size:13px;margin:0;color:#f5f8fa}
 #weatherInfoDialog #closeWeatherInfo{width:28px;min-width:28px;height:28px;min-height:28px;padding:0;font-size:18px;line-height:1;background:#264457;color:white}
