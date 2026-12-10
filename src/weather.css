@@ -1,6 +1,6 @@
 /* Small weather control outside the map hit area. */
 #mapHub #miniMapCluster{position:relative;width:100%;height:100%;min-width:0;pointer-events:auto}
-#mapHub #miniMapCluster #miniMapButton{position:absolute;inset:0;width:100%;height:100%;margin:0}
+#mapHub #miniMapCluster #miniMapButton{position:absolute;inset:0;box-sizing:border-box;width:100%;height:100%;min-width:0;min-height:0;margin:0;padding:0}
 body.touch-portrait-v2 #mapHub #miniMapCluster{grid-column:2;grid-row:1;width:var(--portrait-map-size);height:calc(var(--portrait-map-size) + 20px);margin-top:var(--portrait-corner-top-right);align-self:start;justify-self:end}
 body.touch-portrait-v2 #mapHub #miniMapCluster #miniMapButton{height:var(--portrait-map-size)}
 #mapHub #weatherInfoButton{position:absolute;z-index:3;top:calc(100% + 2px);right:calc(100% - 8px);width:max-content;min-width:0;height:18px;min-height:18px;display:flex;align-items:center;justify-content:center;gap:2px;padding:1px 4px;border:1px solid #b6d3d4aa;border-radius:8px;background:#10283be8;color:#fff5cd;box-shadow:0 1px 3px #0005;font-size:10px;line-height:1;pointer-events:auto;white-space:nowrap}
@@ -8,7 +8,11 @@ body.touch-portrait-v2 #mapHub #miniMapCluster #miniMapButton{height:var(--portr
 #mapHub #weatherInfoButton #miniFloor{position:static;inset:auto;flex:none;width:auto;height:auto;padding:0;border:0;background:none;font-size:.9em;color:#fff;font-variant-numeric:tabular-nums;text-shadow:none;pointer-events:none}
 body.touch-portrait-v2 #mapHub #weatherInfoButton{top:auto;bottom:0;right:0}
 @media(min-width:1000px) and (min-height:600px){body:not(.touch-layout):not(.square-ui) #mapHub #weatherInfoButton{font-size:12px;height:22px;min-height:22px}}
-@media(max-width:420px){body.square-ui #mapHub #weatherInfoButton{font-size:8px;height:16px;min-height:16px;gap:1px;padding:1px 3px}}
+/* Square handheld: put weather to the left of the separate menu button,
+ * below the map's actual bounds. A 36px minimap must not inherit the generic
+ * mobile button's 40px minimum or overlap the weather control. */
+body.square-ui #mapHub #weatherInfoButton{top:calc(100% + 6px);right:28px;bottom:auto;box-sizing:border-box;max-width:calc(var(--ui-width) - 44px)}
+@media(max-width:420px){body.square-ui #mapHub #weatherInfoButton{font-size:9px;height:18px;min-height:18px;gap:1px;padding:1px 4px}}
 #weatherInfoButton:focus-visible{outline:2px solid #ffe1a3;outline-offset:1px}
 /* Weather is a compact read-only pop-up, not a full-size game dialog.
  * Override generic touch/square dialog sizing; use the measured visible viewport
