@@ -233,7 +233,7 @@
       this.popups.push({x:target.x,y:target.y,z:target.z,text:'-'+Math.round(effectiveAmount*10)/10,born:this.clock,until:this.clock+900,color:'#ffd788'});
       this.effects.push({from:{...this.pet},x:target.x,y:target.y,z:target.z,type,born:this.clock,until:this.clock+450});
       if(target.hp===0){
-        target.alive=false;target.fainted=!target.gym;target.faintUntil=target.gym?0:this.clock+45000;target.respawn=this.clock+60000;target.attackAt=0;this.pendingCast=null;const revealed=this.revealSafariDitto?.(target);this.wins++;this.coins=clamp(this.coins+5,0,999999);
+        target.alive=false;target.fainted=!target.gym;target.faintUntil=target.gym?0:this.clock+45000;target.respawn=this.clock+(this.data.world?.pack.studioActors&&Number.isSafeInteger(target.spawnTimeSeconds)&&target.spawnTimeSeconds>=0?target.spawnTimeSeconds*1000:60000);target.attackAt=0;this.pendingCast=null;const revealed=this.revealSafariDitto?.(target);this.wins++;this.coins=clamp(this.coins+5,0,999999);
         const member=this.team[this.active];member.xp+=20;this.message((this.wildSpecies?.(target)||this.catalog[target.name]).name+(target.gym?' đã bị đánh bại.':revealed?' đã xỉu · dùng Safari Ball trong 45 giây.':' đã xỉu · dùng Pokéball trong 45 giây.')+' +20 EXP.');
         if(member.level<100&&member.xp>=member.level*20){member.xp-=member.level*20;member.level++;this.message('Pokémon lên cấp '+member.level+'!');}
       }
@@ -310,7 +310,7 @@
           if(this.data.content&&this.returnWildHome?.(w))continue;
           w.wanderAt=this.clock+1200+Math.floor(this.random()*1400);const start=Math.floor(this.random()*4);
           for(let i=0;i<4;i++){const [dx,dy]=DIRS[(start+i)%4],x=w.x+dx,y=w.y+dy;
-            if(Math.max(Math.abs(x-w.homeX),Math.abs(y-w.homeY))>3||!this.canWalk(x,y,w.z,w)||this.safe({x,y,z:w.z})||this.occupiedNpc(x,y,w.z)||this.data.world?.pack.transitions[key(x,y,w.z)]||this.wild.some(other=>other!==w&&other.alive&&other.x===x&&other.y===y&&other.z===w.z)||(this.player.x===x&&this.player.y===y&&this.player.z===w.z)||(this.summoned&&this.pet.x===x&&this.pet.y===y&&this.pet.z===w.z))continue;
+            if(Math.max(Math.abs(x-(this.data.world?.pack.studioActors?w.spawnCenter?.[0]??w.homeX:w.homeX)),Math.abs(y-(this.data.world?.pack.studioActors?w.spawnCenter?.[1]??w.homeY:w.homeY)))>(this.data.world?.pack.studioActors?w.spawnRadius??3:3)||!this.canWalk(x,y,w.z,w)||this.safe({x,y,z:w.z})||this.occupiedNpc(x,y,w.z)||this.data.world?.pack.transitions[key(x,y,w.z)]||this.wild.some(other=>other!==w&&other.alive&&other.x===x&&other.y===y&&other.z===w.z)||(this.player.x===x&&this.player.y===y&&this.player.z===w.z)||(this.summoned&&this.pet.x===x&&this.pet.y===y&&this.pet.z===w.z))continue;
             w.stepDuration=420;this.stepActor(w,[[x,y]]);break;
           }
         }

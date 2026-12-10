@@ -1,3 +1,185 @@
+## VERIFIED Web map checkpoint — 2026-12-11
+
+Current branch: `integration/studio-build28-map-20261211`, PR86 https://github.com/ronvotri/BBTK/pull/86 (base approved Build28 release). The existing production URL https://bbtk-web.pages.dev/ and map-test preview now serve map commit **43aa9dc70389da4671714cc0792e857fa9c2d7bf**, world SHA256 **21512f4a703e80a5753c0d327343ebe14de2acf402bf137412735bbeb9eb3ec9**. Source gameplay base62d5fb8 includes approved Build28; do not return to old Build18 Studio previews or old17b17f86 world.
+
+CI: full PR48610703517 PASS; Windows/Ubuntu95 Python + logic safety48610692131 PASS; Shiny review48610703556 PASS. Exact preview48610779171 PASS all93 browser commands plus6 actual audio/touch/travel checks and clean production build. Production48614869645 PASS, reusing the same tested artifact without rebuilding. Artifact16437970791 (56,751,932 bytes) ZIP SHA256 b6881e046896b5c4e49c99bc1e65b528336d97d595c5d8a5aa283cfb25436ff3. Live preview and production each matched all27 served file hashes from that exact ZIP. Prior Build28 predecessor was independently matched at27 files on canonical deployment and production alias before promotion; the new workflow also guards production ancestry.
+
+Local candidate E:/BBTK-Map-Studio/Builds/build-test-92f2b962efea43bbabbe5c3ada589cee passed export/reconciliation/npm logic/all93 browser/build and activated managed Local-Test-Game. Independent extra copy passed8 audio/touch/travel/LAN commands. Actual final local/HTTPS browser proofs confirm Chansey65-75 at1043,728,7 and1085,660,7; Clefable respawn100 seconds at1355,872,2 and1364,844,2; all86 source NPCs (8 Heather/6 Mark), no converted/cloned services; exact existing save1 member fields survive reload. Authorized empty-tile Aerodactyl1428,666,1 is absent; original1437,679,8 remains. Zero page errors on preview/production. Production HTTPS WebAudio passed actual nonzero master/music/SFX output, trusted desktop/touch unlock, blocked-resume recovery, high-rate context and mute-preservation checks (headless, not physical listening). Proofs/screenshots/logs are under E:/BBTK-Map-Studio/Maintenance and Logs. Tests are isolated/headless, not owner-save or physical-device testing.
+
+The source-audited full151 PMD pack is now frozen as four public tracked files with credits and cell/action/source hash report. CI validates it instead of regenerating PNGs with a different Pillow version. CI/local compressed JS filenames differ due Node gzip encoding, but independent decoding proved all151 sprite/action payloads and all other gameplay content identical; copied license/credit/vendor text differences are line endings. Online verification uses the SHA256-verified successful CI artifact. All17 approved music recordings and gains are byte-identical to Build28; only canonical JSON ordering changes their JS wrapper hash. No source art/quality/timing/capture balance was changed.
+
+Git main remains2ab650959c1e6edeb63ba98b60c2fede20f3d839, version0.1.35; no main merge/tag/native package/feed/signing/save-origin change. Both original D:/ and old E:/ poke.otbm remain SHA256dbb51b8fd94ee19023af3ab997d7fe6e369eef158f226c3c476d5cd1c8ccd25c. Working map/source/backups retained. Use E:/BBTK-Map-Studio/BBTK-Map-Studio.cmd:1 Editor,2 update Local,3 update Online then explicit PHAT HANH. Mo-Game-Thu.cmd opens the current verified local game without rebuilding. Cloud's02-Cap-Nhat-Game-Local.cmd build/update semantics are preserved.
+
+**Remaining (not claimed complete):** broader existing terrain/item/room/stair/UID/teleport/quest import still needs source-aware policies, collision/special binding and real route QA; unsupported changes remain blocked. Current policy supports source-backed actor add/remove/move, level/radius/respawn and simple existing-art bare-ground additions. Do not disable guards or call Portable2 fully complete. Future native packaging must retain this approved world and reuse exact verified public dependencies/artifact, never silently regenerate a different Shiny proof or revert to an older map. No APK/PC/feed publication in this map batch. Native Editor27ce9b8 remains separately certified15/15; private-client foreground/GPU and physical RG Cube tests are unverified.
+
+Older entries below are historical and may show pending/superseded checkpoints.
+
+## Map Studio continuation — 2026-12-11 (Build28 integration)
+
+Active branch: `integration/studio-build28-map-20261211`, based on the approved Build28 release `62f5fcf5cec4efe698b68c6180706d7b1023c174`. Do not publish the superseded Build18 Studio preview. Run48603449836 was deliberately cancelled before deployment after detecting the newer live gameplay. Git main remains unchanged.
+
+The current full edited-map candidate is `E:/BBTK-Map-Studio/Builds/build-test-92f2b962efea43bbabbe5c3ada589cee`. Source export/reconciliation and npm logic passed; the full93 browser command suite is still running at this checkpoint. Publication remains pending until exact successful CI and live verification are recorded. No native packages/feed are changed by this map batch.
+
+Retain full151 PMD Shiny assets (SpriteCollab4492902b), original Build28 owner tool PNGs, weather/audio/UI/quests, and all17 approved music tracks. `prepare-studio-assets` restores exact approved music from successful Build28 run48558322242 with pinned member hashes and validates full PMD assets. It requires actions:read. Windows/Linux gzip metadata is canonicalized without changing decoded pixels. Music validation requires its exact source audit; do not substitute or re-encode tracks. Local generated assets remain ignored.
+
+Authored Mark moved one tile from1170,727,7 to1169,727,7. Market identity now resolves a unique nearby original city anchor on the same floor (max8), retaining badge-gated stock and field-tool quests. Exact legacy placement, ambiguous/far/cross-floor guards remain. New regression covers these cases. Local GitHub HTTP now uses Windows trusted TLS via PowerShell, credentials on stdin only; no certificate verification bypass.
+
+Original maps/source remain untouched. Only source-backed actors/level/radius/timer and existing-art bare-ground additions are supported; broader terrain/item/UID/teleport/quest editing is still blocked. See MAP-STUDIO-PORTABLE-2.md for actor and portable provenance. Do not claim physical RG Cube or DME private-client GPU QA from headless browser tests.
+
+## Map Studio Portable 2.0 — active checkpoint 2026-12-09
+
+Read [MAP-STUDIO-PORTABLE-2.md](MAP-STUDIO-PORTABLE-2.md) first. Active code is integration/studio-portable-v2-20261209, retaining verified Build18 + Safari Ditto. Actual map/source on E:; Source/Server-Editable is the writable source copy, originals stay read-only. Three-action Vietnamese launcher is BBTK-Map-Studio.cmd; preserve Cloud's 02-Cap-Nhat-Game-Local.cmd build/update behavior. Native Editor27ce9b8 PASS15/15 and installed separately. Local Python95 PASS; full updated-map browser/CI/publication are pending until recorded below. Owner authorized Web update after tests, not Git main merge/tag/version or unverified native package release. See the detailed document for failed candidate evidence, exact source/actor/portable guards and unsupported broader terrain edits.
+
+Older entries below describe their original checkpoints and may contain obsolete paths/bases or earlier publication scope.
+
+## 2026-12-09 — Ready separate editor + managed local test game
+
+Verified code: game d57a4ae996ea10cf87a318659d3bd5c387eee69b; editor fe07ea2572edb6d298dbc505b41b301ec7e7699d. Later documentation commits do not alter those binaries/runtime checks.
+
+- Game64 Python safety regressions on Windows/Ubuntu + npm test PASS: https://github.com/ronvotri/BBTK/actions/runs/48105510135 . Full logic/build/all84 browser commands PASS: https://github.com/ronvotri/BBTK/actions/runs/48105525838 . Deploy SKIPPED.
+- Editor15/15 native/QML Windows PASS: https://github.com/ronvotri/DewralMapEditor/actions/runs/48112295794 . Focused7/7 PASS: https://github.com/ronvotri/DewralMapEditor/actions/runs/48112306707 . Exact Save→build→activate and unsaved-map cancellation assertions retained; wait for the whole asynchronous chain and write fixture logs in binary LF. Earlier f666dc6/cf94720 failures were Windows text-log CRLF mismatches; neither failed artifact was delivered as certified.
+- Artifact16191873089 SHA2569abc899d3c3163888e9532679f706304fa3af2dddf5e58074eb0679d877070f0 downloaded/read back/extracted into NEW Editor-fe07ea2. Corresponding source/LICENSE/NOTICE preserved. Private catalog copied exactly, profile JSON readback checked. No foreground app or user mouse operation; no manual private-client/GPU QA claim.
+- Local delivery: C:/Users/win/Documents/Codex/BBTK-MapSync-QA-20261208/Mo-BBTK-Editor-Sync.cmd ; Mo-Game-Thu.cmd ; HUONG-DAN-SYNC-LOCAL.txt ; private-editor-fe07ea2-receipt.json. Original E: editor/shortcut and old88069f4/A0 launchers/maps preserved. Recovery/profile files are separate.
+- In THIS prepared private profile, autoBuild and autoActivate are ON per the requested Save→test-update workflow. General application defaults remain OFF. Full export/logic/84-browser/build is slow (roughly15–20 minutes depending on machine); user can disable automatic options and build once per batch. Newer queued saves/dirty maps prevent stale automatic activation. Nothing publishes online or forces a running game page to reload.
+- Managed root is NEW Local-Test-Game, outside protected source/repository/working/baseline/game roots. Stable game/index.html, verified staging/version reuse, exclusive writer lock, interruption journal, dead-PID recovery and OS-owned recovery lock. Modified/extra files, corrupt archives and redirected paths block without deletion. Prior versions can roll back safely.
+- Fresh Build-09-Managed PASS all six export/npm-ci/logic/browser-runtime/84-browser/production steps; exact OTBM/two sidecars bound in receipt. Actual live-map activation PASS, other map rejected without state change; repeated activation creates no duplicate copies. Actual Windows crashes before/after full artifact swaps recover correctly. Same-URL A→B→A browser preserves HP77/team/PC/quest/economy, monotonic exploration and bounded startup time; removed added tile1000,1161,6 safely lands1001,1161,6, zero page errors. Disposable saves only.
+- Local-Test-Game initially seeded from verified Build-02 only after all three Working-World files matched its frozen backup. Rechecked after packaging: still exact. Original D:/ and E:/ poke.otbm both still SHA256dbb51b8fd94ee19023af3ab997d7fe6e369eef158f226c3c476d5cd1c8ccd25c. Original gameplay checkout stays clean at5f9f184. No merge/tag/version change/deploy.
+
+Overall Map Sync is NOT100%: broader terrain/item/NPC/quest edits, changed spawn definitions/parameters/native scheduler semantics, remaining region population/density tools and broad edited-route coverage still require implementation/certification. Current policies support lossless content, same-Spawn/floor existing monster XY changes and bare walkable existing-art ground additions only. Unsupported imports stay BLOCKED. Original native scheduler engine source has not been found; do not invent parity or treat editor-only definitions as new gameplay species.
+
+## Verified continuation — 2026-12-08
+
+Game81b7ba6:49 Python safety Windows/Ubuntu and full84-browser CI PASS. Editor88069f4:15 native/QML suites PASS. Combined Build-08 full pipeline, restore24 hashes, extra real walking/Pidgey/99-NPC check PASS. Shared caches verified via two offline npm installs, two no-download browser installs and actual game launch. New separate launcher Mo-BBTK-Editor-Moi.cmd/profile/recovery prepared; originals unchanged. See first HANDOFF section for exact CI/artifacts. Prior pending entries below are historical.
+
+Continue broader terrain/item/NPC/quest reconciliation, spawn definition edits/runtime semantics, region hunting tools, mounted save coverage and active Sync/rollback. Current four policies add bare existing-art ground and/or move existing Pokémon inside existing Spawn/floor, preserving old terrain/definitions/quests. Manual private-client/GPU QA remains unperformed; do not relabel offscreen failure as PASS. No merge/main/tag/version/deploy or automatic public web publishing.
+
+## Latest continuation — 2026-12-08
+
+Gameba17b02, editor88069f4. Read the first HANDOFF section. Local47 Python checks and Windows/Ubuntu safety CI48069926855 PASS; ground-only Build-06 full logic/84 browser/final build PASS. Combined Build-08 is still running browser tests after a real Nurse-proof-loader fix (no assertion removed). Check game CI48069941550 and editor CI48069170640 actual conclusions, then restore/verify and prepare latest private package. Do not call Build-07 usable or replace the A0 launcher before native certification. Previous game63ff24a full CI47889099098 is confirmed PASS.
+
+New policies add bare walkable ground without changing any existing terrain/actors, or combine it with same-Spawn/floor Pokémon movement. Source NPC search footprints are derived/pinned; changing an adapter requires explicit review. Existing terrain modifications, new palettes/items/NPC/quest data, runtime scheduling and active Sync/rollback remain unfinished. No original source/map/editor changes, merge, tag, version change or deploy.
+
+## Current continuation — 2026-12-08
+
+Read current HANDOFF and MAP-SYNC-COMPLETION first; older pause instructions are historical. Current game63ff24a, editora0ed7ad. Native15/15 and safety Windows/Ubuntu PASS; Build-05 changed-map full84 browser/logic/export/build and restore PASS, plus final99-NPC overlap/save1 regression PASS. Check full game CI47889099098 exact result before marking it green. All map/editor work remains separate, original game checkout clean.
+
+Next substantive work: broader terrain/item/NPC policies and overlay reconcile (do not disable fingerprints), runtime use of source radius/respawn with native-vs-offline distinction, remaining region population/density tools, then atomic local active-runtime Sync/rollback. Current auto Save creates isolated test builds only; users can build terrain in editor, but unsupported imports stay BLOCKED. Local new launcher/profile is ready, manual private-map/GPU QA incomplete; local offscreen dialog had1x1 geometry/exit7 despite Windows native CI passing. Do not replace original E: shortcut blindly. No merge/main/tag/version/deploy.
+
+## Đã tiếp tục — 2026-12-08
+
+Yêu cầu hiện tại là tiếp tục hoàn thiện; xem đầu HANDOFF.md mới nhất. Chờ native d31209a và pipeline C:/Users/win/Documents/Codex/BBTK-MapSync-QA-20261208/Build-02, sửa lỗi thực tế. Game16752ea có safe landing/save1 và gate collision; chưa hỗ trợ nhập map có chỉnh nội dung. Không nhầm các kết quả local/QML với chứng nhận portable mới hoặc tự Sync đã xong.
+
+## Tạm dừng để chủ dự án xây map — checkpoint bàn giao
+
+Chủ dự án yêu cầu dừng phát triển tạm thời để tiết kiệm tín dụng; phiên Cloud tiếp theo chỉ hướng dẫn xây map. Prompt đầy đủ: [CLOUD-MAP-BUILDING-GUIDE-20261207.md](CLOUD-MAP-BUILDING-GUIDE-20261207.md).
+
+Editor branch feature/bbtk-editor đã push checkpoint7bec549; latest portable mới CHƯA được chứng nhận. Run47858847110 dừng ở lỗi trùng tên biến fixture portrait trong test C++; đã đổi tên fixture, chưa chạy lại. Local palette QML44/44 PASS; model/QML focused run47856455640 PASS5 suite. Bản source24a3cde đã PASS đầy đủ13 suite trước các bổ sung mới. Không thay shortcut đang dùng bằng mã mới chưa kiểm đủ.
+
+Giữ shortcut hiện tại (f5ccd98 → Verified-GUI-World); hướng dẫn tạo bản sao riêng để xây. Cửa sổ QA8512f2f có thể đang mở Lock-GUI-World; không đóng/ghi đè mất công việc người dùng. Không có chứng cứ GUI khóa terrain mới vì thao tác bị ngắt khi người dùng tương tác. Build-Test-GUI-Lineage-05 và restore đã PASS trên lossless GUI save; map có chỉnh nội dung vẫn chưa được tự Sync vào game. Không merge, tag, tăng version hay deploy. Không cần gửi email.
+
+## Import bản lưu GUI đã qua toàn tuyến — 2026-12-07
+
+Code import `2652ac2` đã PASS CI logic + 83 lệnh browser: https://github.com/ronvotri/BBTK/actions/runs/47835735848 . Safety PASS trên Windows/Ubuntu: https://github.com/ronvotri/BBTK/actions/runs/47835723337 . Local 36 bài Python PASS. Test heal-repair bổ sung SHA256 bytes thực đã chạy riêng trên baseline và candidate GUI; không thay source manifests hoặc nới điều kiện Nurse.
+
+`Build-Test-GUI-Lineage-05` chạy bằng map đã lưu thật qua DME: freeze/backup → Analyze → export → reconcile 1.159.315 đối tượng → npm ci → full npm test → 83 lệnh browser → production build cuối, tất cả exit 0. Hash map/spawn/house thực: c76f2990… / e17c2ba2… / 1af47515…; bằng chứng nguồn dbb51b8f… / b5160566… / 71a924cf… giữ bất biến. Certificate ràng buộc pack và file binding. Đã restore 24 file artifact vào `E:/BBTK-Edition-Sync/Verified-Web-Preview-05` và kiểm hash; artifact không có qa.html. Nguồn thử đã khôi phục đúng bytes của receipt sau test bổ sung, dist không bị sửa.
+
+Editor `43d0ef1` PASS 11 CTest: https://github.com/ronvotri/DewralMapEditor/actions/runs/47833083502 . Đúng portable đã thử GUI Save → Build Test → Cancel: nút/trường khóa khi chạy, hủy giữ INCOMPLETE và không có receipt. App đã đóng sau lưu. Khóa terrain `8512f2f`, manager duplicate/range `35de821`, favorites/recent `e225f60` đang qua CI; chưa coi là portable đã chứng nhận.
+
+Policy hiện tại chỉ là **lossless-editor-save-v1**: đổi tile/actor/quest/opaque metadata thực tế vẫn bị chặn. Còn nhóm variants, bulk preview/undo, chọn cha Spawn chồng lấn, đầy đủ adapter NPC/quest, runtime radius/respawn, vị trí save cũ và Sync/rollback runtime đang dùng. Không merge main, tăng version, tạo tag hoặc deploy. Checkout gameplay gốc vẫn sạch tại `5f9f184`.
+
+## Đang kiểm chứng import lossless — 2026-12-07
+
+Code mới đối chiếu toàn bộ semantic inventory và runtime export trước khi chứng nhận một lần lưu DME không đổi nội dung. Không thay hash lịch sử trong source manifests. Certificate gắn với SHA256 world pack, hash map/XML thực tế và mọi file binding đã kiểm; build và runtime kiểm lại. Tile, actor, town, house hoặc opaque metadata đổi vẫn bị chặn bởi policy này.
+
+Đã kiểm local: 35 bài Python PASS (gồm hủy worker Windows, giữ source/private save, restore artifact, chống alias/hash lỗi); full `npm test` baseline PASS; runtime xuất mới đã PASS full logic sau sửa dependency Node. Exporter dùng `assets/legacy-font-map.json`, sửa lỗi đường dẫn máy cũ làm hỏng dấu lời thoại. Full pipeline riêng + browser candidate và Windows editor CI đang chạy, chưa coi là checkpoint hoàn tất.
+
+CLI có `build-test` (freeze/backup → Analyze → export → reconcile → copy tracked public inputs → npm ci/test/browser → production build) và `restore-build` (chỉ khôi phục artifact đã kiểm vào thư mục MỚI). Không đổi active runtime, origin hoặc save schema; không merge/deploy. Build Test hiện chỉ hỗ trợ lossless save, không phải nhập mọi thay đổi map.
+
+## Map Editor / Map Sync — checkpoint đã xác minh, 2026-12-07
+
+Phạm vi là hai nhánh công cụ riêng. Checkout gameplay gốc vẫn ở `5f9f184`, sạch; không merge main, tạo tag, tăng version hay deploy. Hash map nguồn D:, map/XML gốc E: và Working đã được kiểm tra lại, không đổi.
+
+- Game code `ed31880`: 28 bài Python, `npm test` và toàn bộ 83 lệnh browser CI PASS. [CI đầy đủ](https://github.com/ronvotri/BBTK/actions/runs/47695561382), [CI Map Sync](https://github.com/ronvotri/BBTK/actions/runs/47695556644).
+- Editor code `f5ccd98`: cả 11 suite native/QML/service/format/selection PASS. [CI Windows](https://github.com/ronvotri/DewralMapEditor/actions/runs/47694493164). Đo sau khi mở cửa sổ thật: dialog 760×640, content 744×607, form rộng 744, valid=1. Chốt từ chối lưu Original Source/baseline được test bằng file tạm.
+- Đúng gói portable đó đã chạy GUI Save Map → Backup Map → Analyze Changes trên bản sao mới. Backup trực tiếp và backup của Analyze đều kiểm đủ hash 3 file. Báo cáo: cấu trúc/XML PASS, 270 tên nguồn, 254 điểm liên kết, 9 cảnh báo fingerprint cần rebase, chỉ 1 metadata đổi. `runtimeWritten=false`, `runtimeReady=false`.
+- Kéo Pokémon thật, lưu rồi Undo/lưu đã được đối chiếu toàn map: chỉ Pokémon đổi vị trí; sau Undo không còn khác biệt semantic. Bằng chứng ở các checkpoint dưới.
+- Runtime thử riêng với world pack mới: 83 lệnh browser PASS, nhưng full logic suite vẫn FAIL tại assertion fingerprint Nurse không đổi. Không được gọi candidate đó là bản phát hành đạt chuẩn.
+- Artifact editor SHA256: `80a75867d69da208235ea9c2eed2bab3326fcafd9a7ba69a578fe6dea5628b25`. Có source/LICENSE/NOTICE tương ứng; client/profile local không nằm trong artifact công khai. Xem `docs/BBTK-EDITOR-VI.md`.
+
+Còn thiếu: khóa terrain; chọn cha khi đặt cọ trong Spawn chồng lấn; palette nhóm/yêu thích, manager và bulk tools; reconcile overlay đầy đủ; kiểm định gameplay/sprite/collision/đường quest; runtime radius/respawn; vị trí save cũ; Sync/Build Test và rollback runtime. Các mục bên dưới là lịch sử, không thay thế trạng thái Map Sync mới nhất này. Bản cập nhật tài liệu không đổi các cây code đã test.
+
+## Real GUI editing and isolated runtime QA checkpoint (2026-12-07)
+
+Actual editore0ac752on a restored copy: drag Pidgey40-45from1263,902,7to1264,902,7in Pokémon Only; save and inventory the full map. Exactly1monster is removed and1added. No tile, Spawn, NPC, House or Town changes. Undo once, save and compare again: ZERO semantic changes. OriginalDsource and existingEMap/Working hashes remain unchanged.
+
+Isolated tracked-code archive with the staged exported world pack: build succeeds, full npm test still FAILS at the unchanged heal-repair fingerprint assertion.16subsequent logic/audit commands passed independently. Entire83-command browser suite passed headlessly on this staged pack, including source routes/save1/shops/Gym/clan/controller fixtures; no physical-device claim. This remains a BLOCKED QA candidate, not a released runtime.
+
+Restore-copy additionally refuses Windows case aliases before creating a destination.28Python tests pass locally. Editor geometry/baseline-save follow-up is still awaiting final native CI and repeat actual GUI analysis; see the fork handoff. Runtime reconciliation remains pending; original source evidence must not be rewritten to make tests pass.
+
+## Manifest fingerprint review and staged-runtime QA (2026-12-07)
+
+An isolated runtime archive with the newly exported world pack builds, but npm test correctly FAILS at tests/heal-repair.cjs: the edited map hashc76f does not equal the original source proofdbb51. No assertion was changed. All16remaining logic/audit commands were also run independently and passed; this does not turn the failing full suite into PASS. This candidate must not be imported/deployed.
+
+Binding analysis now also discovers declared map/spawn/house proofs in source manifests/evidence/placements. Actual-map review reads20structured files, checks9source proofs and254coordinate anchors, and flags9rebase requirements (including Nurse map+spawn proofs).27Python tests pass. Preserve original source evidence: a future reconciliation certificate must distinguish Original Source from Editable World, not overwrite historical fingerprints or disable healer/chest guards. Runtime Sync/Build Test remains disabled.
+
+## Structured runtime-binding preflight (2026-12-07)
+
+Analyze now checks254 actual structured bindings from collision overrides, depots, source containers and PC service points. It verifies each provider's source-map fingerprint against the chosen baseline, compares every bound tile semantically, and reports changed/deleted protected tiles as BLOCKED. A changed raw map hash with unchanged anchors is WARNING/rebase-required. No fingerprint or overlay is rewritten. Wrong baseline is BLOCKED, even when the map copies happen to have equivalent terrain.
+
+Real map: original dbb51 baseline to the DME-saved c76f candidate retains all254 anchor tiles; three provider fingerprints need rebase. Choosing c76f as baseline against providers tied to dbb51 correctly produces three baseline mismatches.26 Python tests and npm test pass locally. Source XML checks and runtime binding checks are separate: this is not full overlay reconciliation, collision/reachability, runtime Sync, old-save migration or Build Test certification. Unicode en-dash explicit level ranges are now parsed without changing sourceName.
+
+## Exact source-definition validation (2026-12-07)
+
+Analyze checks monster names against monsters.xml registrations and the referenced XML files. NPCs resolve by exact XML filename alias first, then unambiguous display name. Missing/malformed/wrong-root definitions and unsafe paths are findings, never guessed aliases. Newly introduced failures are BLOCKED; inherited failures remain WARNING. A missing source catalogue is explicitly not-checked. Source hashes are checked during/after validation; no source writes.
+
+On the actual map copies:270 distinct used names,276 XML source files read, PASS with no structural/source-definition findings. This validates source XML references only, not availability of a new species in the offline runtime, DAT/SPR appearance or NPC quest-handler parity.24 Python tests pass locally. Runtime Sync/Build/rollback/save migration remain unfinished and disabled.
+
+## Structural preflight checkpoint (2026-12-07)
+
+Analyze now scans both complete semantic snapshots for duplicate UID, removed UID, missing teleport destination, actor on a missing tile, actor outside its recorded parent, and opaque unsupported tile/item payloads. New failures are BLOCKED with exact coordinates; identical baseline defects are WARNING and resolved baseline defects are counted. Any removed UID requires review rather than guessing its quest purpose. Reports retain full severity counts with bounded detail.
+
+This does not prove walkability, definitions/sprites, stairs, quest reachability, overlay reconciliation or save compatibility. runtimeReady remains false; no Sync/Build/Deploy or source writes were enabled. Actual read-only validation of the map copies (1,153,893 tiles) returned PASS with no structural findings in 8.69 seconds; this is not a performance benchmark. 21 synthetic tests and npm test passed locally. Previous c1638ee also passed full GitHub browser CI.
+
+## Map Editor / Map Sync — trạng thái hiện tại,2026-12-07
+
+Hai worktree tách biệt: game feature/map-sync-pipeline (PR#17), fork editor
+ronvotri/DewralMapEditor feature/bbtk-editor (PR#1). Gameplay integration giữ
+nguyên5f9f184; không sửa nguồn gốc, thay editor cũ, merge/tag/version/deploy.
+
+Map Sync:18Python tests PASS local, gồm CLI subprocess, inventory/diff, immutable
+backup, restore-copy chống hỏng/traversal/ghi đè và stable NPC IDs. Analyze tự
+backup đúng sidecar rồi so baseline với bản đóng băng, xuất JSON/text; runtimeReady
+vẫn false. Thử lệnh Analyze trên map thật chỉ khác một metadata root, không đổi
+terrain/spawn/NPC/house. Restore backup thật đủ3file/hash, chỉ vào thư mục mới.
+
+Exporter staging: nhận --map/--output-root riêng, đúng tên XML tham chiếu, sửa
+attribute widths, giữ nativeAttributes, parent/radius/respawn/childZ. Xuất map thật
+1153893tile/1990chunk/3097monster/83NPC, không unknown attrs. Readback SHA pack
+PASS. Stable NPC IDs giữ83/83 khi đảo thứ tự/XML alias và export lại; không tự đoán
+NPC đã di chuyển. Không thay assets/runtime. Các số này là evidence, không giới hạn.
+
+Editor6e979b3 PASS Windows build/portable và7native tests:
+https://github.com/ronvotri/DewralMapEditor/actions/runs/47682802647 . Có typed
+selection/group ownership/clipboard/undo, search mọi tầng, bảo vệ definition đang
+dùng trong mọi map mở. GUI đã kiểm dropdown và Ctrl+S trên bản sao thật; OTBM và
+actors giữ nguyên nhưng phát hiện71house size tự đổi98→172 etc. Fix đã PASS native
+(size/metadata/geometry/undo/recovery) và lặp GUI Ctrl+S trên bản sao mới: ZERO semantic
+diff toàn bộ OTBM/Spawn/NPC/House/Town; đã xác minh sửa lỗi trên map thật.
+
+Editor8902f7f PASS build/native/dialog/subprocess; đã có BBTK→Sync Map: Save Map bảo vệ Original Source,
+Backup/Analyze chạy Python bằng exact argv, local report, config settings riêng;
+smoke dialog, source-save guard và subprocess PASS. Bản mới hơn đang kiểm thêm
+QML Enter-search trước giới hạn10000, hit-test sprite và parent của standalone paste.
+Game d171b19 safety CI PASS; full browser đợt mới đang chạy. Mốc ab611ee đã PASS
+npm test/full browser: https://github.com/ronvotri/BBTK/actions/runs/47681313140 .
+Các commit sau đó phải đối chiếu CI riêng; không gán PASS cũ cho code mới.
+
+Còn thiếu: terrain lock, sprite hit-test/bulk preview/manager đầy đủ, ownership
+placement mới; runtime dùng radius/respawn; overlay/fingerprint reconcile và ID
+NPC mới/đã di chuyển; validation definitions/collision/quest/portals; save1 safe
+landing; Build Test/open/rollback runtime/watcher và GUI QA đầy đủ. Không gọi công
+cụ hoàn thiện hoặc cho Sync ghi runtime trước các kiểm tra đó. Xem docs/MAP-SYNC.md.
+
 ## Native icons + public Android naming —2026-12-06
 
 Runtime3593afc1cc2a/internal7 passed all jobs and published: https://github.com/ronvotri/BBTK/actions/runs/47643984508 (83 browser commands; Android offline/install-over7→8 and launcher-resource assertion; Windows actual portable smoke; signed metadata/publication).
@@ -167,11 +349,9 @@ Mở **Nhân vật → Clan nguyên tố**. Có9 clan, rank1–5/36 lần thăng
 
 Nine offline-reference clan paths/36 promotions are implemented in clans.js/clan-quests-036.json with explicit join confirmation, earned rank1/rank5 source styles, atomic actual-loot payments, fresh KO-first captures/PC handling, required-owned-species typed/level hunts, guarded two-team timed sandbox trials and save1/journal pinning. This is new PXG-inspired Kanto content, not recovered BBTK-native Lua or invented native NPC placements. Source availability checks cover every capture/fee/hunt tier; Clefable lacks natural placement, so Gardestrike catches Clefairy and uses existing Clefable evolution. Above100 gates clamp to the owned cap; Wingeon's final Dragonite, converted costs/quotas and scaled native Gym trials are declared adapters. No guessed combat buffs, Bill vocation edits, native sprite size changes or extra skills. See CLAN-QUESTS-OFFLINE-036.md for exact source/adaptation/test boundaries. Full final local/CI/publication results are recorded after validation, not inferred from previous Web publication. Cinnabar and remaining map/placement gaps stay in MAP-EDITOR-BACKLOG.md for the owner's later editor work.
 
-
 ## Owner map-edit backlog —2026-12-05
 
 Owner will edit missing map content later. Record actionable gaps in [MAP-EDITOR-BACKLOG.md](MAP-EDITOR-BACKLOG.md); do not fabricate towns/NPCs/chests or edit the original server. Cinnabar is owner-reported missing; current nine town nodes and teleport aliases do not name it, but generic City1–4 names do not establish terrain absence. No coordinate or replacement island has been invented. Preserve existing coordinates/town IDs/UIDs/save1; re-export/verify source fingerprints, especially Venom, after a future map edit. Clan implementation continues separately.
-
 
 ## Verified Coliseum and practice Web publication —2026-12-05
 
@@ -179,13 +359,11 @@ Runtime9195448ff2c7c67cfe909aa0e6ee7f2198948482 passed local npm test/all70 brow
 
 The source15-wave rules and native loot rolls are implemented with the documented personal25-minute offline session, companion-level gate, immediate completion return and simple Coliseum statistic. Native doPlayerAddSkillTry gives1 try; full custom-engine skill-try→skill-level thresholds are not certified. NPC practice is an isolated offline adapter using four verified lineups, not native multiplayer or proof of eight Gyms. Continue clan rank1–5, additional Gyms/League and actual LAN PvP; do not mark the whole original game100% restored.
 
-
 ## Source Coliseum continuation —2026-12-05 (candidate)
 
 See [COLISEUM-036.md](COLISEUM-036.md). New sessions restore15 source waves,14 single-player spawn attempts, native wave levels/exclusions, exact KO points/drop/skill rolls and the five original gate cells. They opt into registered wild XML AI/helpers rather than the owned six-slot pool; old10-wave saves/Gym/campaign remain isolated. Offline adapter: personal25-minute simulation-time session with explicit menu, pause, timer/enemy/size save1 resume and retryable return. Blackout clears session storage; successful entry ends Safari/PvP state as in Lua. Native rare diamond icons have a separate asset branch/manifest. Full validation/CI/publication evidence is recorded after the final runtime checks, never inferred from the previous checkpoint.
 
 Fresh1146-file data/mods Lua/XML inventory is in generated/feature-source-recheck-036.json. Local has4 Gym teams/vocations0–19 and no literal writers found for clan outfit111–128; lexical absence is not binary/dynamic proof. User permits PokeXGames reference when local is absent, but current PXG tasks/League differ and include non-Kanto content. NPC practice now uses4 verified native Gym teams in a separate World with real-save1/registry/export isolation, fresh copied HP and no permanent rewards or wallet loss. F1/touch, win/loss/exit/retry/reload and small mobile bounds are tested. This is an offline practice adapter, not native multiplayer. Clan rank1–5,4 additional Gyms/League Champion and actual two-player LAN remain unfinished. Do not confuse Coliseum work or source PvP portals with those features. Preserve Git main/version/tag, save1 and existing gameplay. Latest owner authorization permits updating the old Web URL after exact-head verification, without merging Git main.
-
 
 ## Verified Web test publication —2026-12-05
 
@@ -201,27 +379,21 @@ The owner now authorizes updating the existing bbtk-web.pages.dev URL after chec
 
 Follow-up to bd506c7 (CI5 PASS: https://github.com/ronvotri/BBTK/actions/runs/47407338525). Original `lib/bbtk function.lua:isEnemy` redirects10018 follower allegiance to its owner; original area helper libraries keep follower-centred geometry. Linked target reflection now consumes its marker without hitting its owner. Immediate, control and timed area copies use owner faction while retaining the real wild caster, death/recall/floor/link-expiry checks and shared20-point relay budget. Protection/Emergency Call/Healarea affect the owning pet only inside the exact rounded7x7 area; direct Harden/Recover/Rest stay actor-local. Focus remains consumed on the actual caster. Outgoing copied damage/healing still use documented offline normalization, not native server coefficients. New logic and source-map browser regressions cover this distinction. Final local npm test and all68 browser suites PASS on the frozen follow-up build, including real source-map faction regression. An earlier attempt timed out loading HUD while the build was being refreshed; HUD passed separately and the full frozen-build rerun passed without changing assertions. Exact follow-up CI must be verified before publication. No main merge/deploy/version/tag; independent Follow Me/Shredder Team creation replays remain unsupported.
 
-
 ## Native reference, relay routing and Rest/AOE slots —2026-12-05 (unreleased)
 
 See NATIVE-RELAYS-SKILL-ORDER-036.md and generated/native-schedule-reference-036.json. Local Run.exe PE version0.3.6 matches the selected official historical TFS family; binary equivalence is not claimed. Lua jobs now honor50ms reference minimum, deadline/registration order and identity guards; default defenses use2000ms reference with offline damage caps. XML staticattack90 is bounded legal dancing; all378 targetchange chances are0. Native-only Demon Puncher/Kicker, Evasion and Foresight are polled independently from owned slots, with source intervals/conditions and bounded budgets. All265 literal relay bindings are checked against original raw archive bytes. Target and area callbacks differ; support/control cannot become fake damage, one-shot reflect and existing Follow/clone callbacks retain caps/save/Shiny guards. Independent creation replays for Follow Me/Shredder Team are explicitly unsupported and do not consume entitlement. Rest is visual slot6 in all9 eligible species/forms; stable AOE tails end at6, or5 before Rest. Audit covers220 profiles/199 AOE tails; original cooldown indexes and save1 remain unchanged. Snorlax Sleep Talk stays passive and Dragonite choices remain intact. Final npm test and all68 browser suites PASS locally, including the2414-step ship route,111-step Venom route, actual F6/touch Rest,265 raw-source checksum/call checks and native/relay guards. See generated/native-relay-validation-036.json. Exact pushed-commit CI is checked separately by the integration-only workflow. Continue on integration/cloud-gameplay-036-20261204; no main merge, deploy, version/tag.
-
 
 ## Wild helpers/defenses and absolute size percentages —2026-12-05 (unreleased)
 
 Continue on integration/cloud-gameplay-036-20261204. See WILD-HELPERS-DEFENSE-036.md and generated/wild-helper-local-evidence-036.json:41 allowlisted original files read only; XML hp/Snore/Splash defenses, sleeping Sleep Talk, actor-local support banks, Hide, bounded self/team defense/healing, source integer helper chances and actual-caster immunity handling. Owned info now shows absolute90/100/110% size/HP and inverse speed rather than signed deltas/0%. Save1/native art/owned6+4/private capability and existing balance are preserved. Native scheduler defaults and every cross-actor relay combination remain unverified; do not claim100% engine parity. Final npm test and all67 browser suites PASS locally, including the actual source-map ship/Poison routes, new helper/defense cases and90/100/110% owned-info assertions. Portrait/landscape preview checked; source inventory378/378 has0 missing/drift. See generated/wild-helper-validation-036.json. The integration-only workflow runs on push; verify its exact commit before any later publication. No main merge, deployment, version or tag change.
 
-
-
 ## Cloud integration —2026-12-05 (verified; not deployed)
 
 Owner's latest handoff: CLOUD-TO-CODEX-20261204.md. Separate integration/cloud-gameplay-036-20261204 preserves74e83d0 and integrates verified wild-ai, isolated joystick repair and quest/bag/Dex work. See CLOUD-INTEGRATION-20261204.md for reproduced failures, source-backed ranged/basic/pool changes, original legacy item icons, private Ultra Bag request and remaining source limits. Verified2026-12-05: runtime0127a1d0bf002e20c6a73b0e4d39089e097acaec / treeb3e903a0c7a6e56bf60c7faa084bac867e5ee155 passes npm test and all67 browser suites locally, and exact-head no-deploy CI3 (https://github.com/ronvotri/BBTK/actions/runs/47384907608) is Success,10m17s. Atomic quota checks now test both registry-write and active-save-write failures in one browser turn, preserving both storage keys and in-memory registry; earlier CI2 failed a live-autosave race across separate snapshots. Three-minute live-RAF smoke PASS180009ms/29718frames/18moves/4casts/3regions/36samples/reload. Actual source-template Abra40–50 resolves base AI while preserving original40–50 level range. Source-map ship route2414 steps and Venom111 steps pass with explicit approach/level/supplies/accelerated-clock fixtures. Fifteen legacy icons decode and real depot transfers/save1 conserve counts. Private Ultra Bag40 JSON stays outside Git/Web/CI; scoped GM one-time equip preserves a current played save and refuses ordinary profiles/larger bags. No real phone or full-original-parity claim. Main/version/tag/shared Web remain unchanged. See generated/cloud-integration-validation-036.json. Git transport was unavailable; the GitHub connector uploaded an identical verified tree and local pre-upload history remains at local/cloud-gameplay-before-api-sync-036-20261204. Later documentation-only commits do not change this tested runtime. No shared deploy/main merge/version/tag. Earlier published90828d1/c7fb3711 remains live. Email request cancelled by owner.
 
-
 ## Latest owner corrections —2026-12-04 (published and verified)
 
 Use SOURCE-SIZE-KEYS-036.md for final decisions: original native sprite pixel sizes,90–110% individuals,3x Fly, no flight/KO shadows, player marker on every map floor, configurable F-key/item/context controls and private-save-only GM. Earlier metre-based rendering/x2/±15%/altitude-shadow notes are superseded. QUEST-SOURCE-RECHECK-036.md records the fresh415-file/1146-inventory/7-mission crosswalk and11 focused quest-browser PASS results. CLOUD-PARALLEL-036.md isolates concurrent Cloud work. Runtime **90828d14ee12b0e9f8d213ce4e69d6a29c9942c2** passed frozen local `npm test`, all **60 browser suites**, and exact-head [CI175](https://github.com/ronvotri/BBTK/actions/runs/47247421484). Published to https://bbtk-web.pages.dev/ as **c7fb3711** (https://c7fb3711.bbtk-web.pages.dev/). All23 public file hashes match dist; actual-host source-size/Fly/no-shadow, cross-floor map, keyboard/remap/manual capture/private-capability GM, movement/skill/mobile Dex/depot checks PASS with zero page errors. Public GM checks use synthetic capability fixtures, never the private owner JSON. The updated private save is outside Git/Web/CI and requires explicit import; no name-based grant or existing-profile overwrite. A3-minute real-RAF smoke on the candidate before final text/alias fixes passed180005ms/28285frames/18moves/4casts/3regions/36samples/reload. No physical-phone or full-original-parity certification. Git main remains2ab650959c1e6edeb63ba98b60c2fede20f3d839/v0.1.35, PR15 draft/unmerged; no version/tag. See generated/source-size-keys-validation-036.json. Later documentation-only commits do not change this tested runtime.
-
 
 ## Owner physique, speed, skill and mobile UI batch —2026-12-04
 
@@ -237,21 +409,17 @@ Owner requested equal-size equipment tiles and clearer icons. Owner refined this
 
 Owner clarified the worn Pokebag must be a real character slot, not a duplicate inventory entry. World.equipBag consumes one bag, replacement discards old equipment and preserves all other contents; bagEquipmentVersion1 migrates old worn/inventory duplication once without granting missing inventory. Character slot opens an owned-bag chooser; worn bag name remains in inventory header even though its item count is0. Extra unworn copies can be deposited independently. Rejected/stale/same-type equips do not consume copies. Depot panels now use bounded flex layout so header/transfer controls remain inside the viewport. Real touch/native-icon, legacy repeated reload, spare/depot separation and old source/buyer regressions passed. Existing catalog capacities are unchanged; seven-tier balance/default starter/shop stock still go to Cloud. CI156 passed the prior tools-grid patch plus strict viewport-synchronized layout assertions; source155 failure was a premature resize measurement and was not deployed. CI157 exposed two historical NPC reward assertions that still required a nonconsumable equipped inventory copy. Updated them to check real equipment identity, exactly-one consumption, repeated-use rejection and save1 reload; all235 source NPC reward checks pass locally. Product source/capacities are unchanged by this test correction. The later compact-icon runtime below supersedes this checkpoint; CI160 and actual-host publication are verified in the latest section.
 
-
 ## Depot character-tool grid correction --2026-12-04
 
 Owner noticed evolution book/rope still shown in the item-vault inventory grid. Bag and depot now share isInventoryGridItem; evolution/rope entries (including explicit13156/2120 fallbacks) are hidden, and new depot deposits are rejected. Old depot holdings are preserved and can be explicitly recovered through a conditional button using the real guarded withdrawal API; no silent deletion/migration. Character rope and owned-Pokemon evolution still read the real inventory counts. npm test and focused deposit/recovery/rope/reload regressions passed; full browser/CI/publication follow after push. Heather's landscape left party/PC rail was already published by460e474/CI153/Productiond65621a8. Bag redesign remains deferred to Cloud.
-
 
 ## Mark categories and Heather sale UI --2026-12-04
 
 Owner requests visible Mark item-category tabs and easier Pokemon selling. Mark now exposes stock-counted categories and name/ID search; Heather has global party/PC search, sorting, eligibility filters, clear restriction/price cards and cancellable explicit quote confirmation. Transaction backends/prices/save1 remain unchanged. Landscape uses three columns: Mark category rail or Heather party/PC rail on the left, stock/member grid in the center and pinned quote/transaction controls on the right. Mark buy/sell is in the header; portrait layout restores its top tabs. Action areas remain visible with independently scrolling descriptions. Source NPC approach fixtures and a96-member PC test cover actual trades and mobile layouts; see COMMERCE-TABS-036.md. Bag mechanics are explicitly deferred to Cloud: approved tiers Pokebag10, Great20, Super30, Ultra40, Scyther60 (diamonds), Dragonite80 (diamonds), Mew100 (quest). Do not use earlier proposed tier numbers. Current bag capacities/consumption are not changed by this commerce batch. Local npm test/full browser suite passed; final rail layouts and existing services/Heather regressions passed. See generated/commerce-tabs-validation-036.json; Runtime460e4740c60ce71fd7458638cb67b14bf7c4d0cd passed exact-head CI153 (47160454867) and was published to the existing URL as Productiond65621a8. All23 public hashes match; actual-host Mark category/search/buy/sell and Heather96-member search/sort/protected/direct-PC-sale plus landscape source rail/portrait/reload checks passed with zero page errors. No Git main merge/version/tag.
 
-
 ## Character chooser, private save and item depots --2026-12-03
 
 Current batch adds independent save1 character profiles and startup name/sex/level selection; original save remains archived when importing another. Full exploration is only in the privately converted owner save, never a global switch. The source Pokemon already supports Fly. Private save/database/account fields are not bundled in Git/Web/CI. Red SID2589 terminals now expose per-character item storage at51 source placements, separate from Pokemon PC; range/art/fingerprint/collision/quantity/equipped-bag/source-ownership guards apply. Owner follow-up changes both storage windows to parallel panes with desktop double-click/native drag and CDP-tested touch double-tap/drag, retaining guarded quantities, source ownership and last-member safety. Full source-based Gym/geography recheck and dynamic reward-table exporter avoid treating the old fixed Web registry as complete server history. Owner confirms Safari and Fighting Tower are Fuchsia; exact tower placement/source-revision reconciliation remains open. See CHARACTERS-DEPOT-036.md and GYM-GEOGRAPHY-RECHECK-036.md. Owner now authorizes publishing the tested batch to the existing Web URL; Git main/version/tag remain unchanged. Full local npm test and npm run test:browser passed; focused mouse/CDP touch/vertical-scroll and private-save import/export/reload passed. See generated/characters-depot-validation-036.json. Runtime a101595ca2ead02c51b56330be12713d391f441b passed exact-head CI151 (47150019089) and was published to the owner-authorized existing URL via Production796a1e0f. All23 public hashes match; actual-host character selection, mouse/CDP touch transfers and private save import/export/reload/Fly passed with zero page errors. Main remains unmerged. Owner subsequently changed the proposed starter bag to10 slots and requested the full27-bag inventory before redesign; those new bag rules are not applied in this published runtime. Read BAG-DESIGN-036.md before changing capacities/consumption/stock.
-
 
 ## Wardrobe sex-specific names --2026-12-03
 
@@ -280,7 +448,6 @@ Started from 58c4cf5, which passed [CI134](https://github.com/ronvotri/BBTK/acti
 ## Cloud Boost Machine gate and debit — 2026-12-03
 
 Baseline 2f3194b4 passed CI133 (47023369154), npm test/browser and build artifacts; deploy skipped. The original action registers SIDs8684–8686 but only8686 upgrades. Validate the live map ref and exact ready SID before using existing Boost logic; require a successful one-stone debit before mutation. Preserve Eltie stage5, +1/cap50, Gym/travel/proximity, current active-member adapter, effect29 and save1. The focused fixture reproduced8 failed assertions on the baseline and passes40/40 with the changes. Added exact-source unit checks and built-browser map inventory/use checks; new HEAD CI and actual-map placement results pending. See BOOST-MACHINE-036.md. No source writes, invented map coordinates, main merge, version bump, tag or deployment.
-
 
 ## Cloud item effect restoration — 2026-12-03
 
@@ -378,71 +545,57 @@ Parent9cb1e7f passed CI98, deploy skipped. See [NPC-TRANSACTIONS-036.md](NPC-TRA
 
 Read [LOCAL-SOURCE-036.md](LOCAL-SOURCE-036.md) with the authoritative Cloud handoff. Parent53521f0 passed CI97; local full baseline/Flash128-source tests passed. Original OTBM scan confirms no item UID/AID55003; no replacement placement invented.14 client/global-event source files recovered, four shader registrations/two Rainbow bindings now validated by the build.24 outfit gates remain locked; exact52 level/13 stone Kanto evolution boundary tests added with no rule changes. This follow-up needs its own CI. Main/version0.1.35 and draft PR15 release gate remain unchanged; no merge/deploy authorization.
 
-
 ## Authoritative handoff — 2026-12-02
 
 **Read [CLOUD-TO-CODEX-036.md](CLOUD-TO-CODEX-036.md) first** (machine summary: [CLOUD-TO-CODEX-036.json](CLOUD-TO-CODEX-036.json)). CI #96 on be0bf93 PASS and Endurance #1 on 345c230 PASS (1,800,003ms wall, 99,535 frames, 15 regions, 177 steps, 40 casts, 359 samples, reload). New Flash priority 767138e descendant integrated for Codex handoff, pending full CI. Older sections below are historical; use current head/run status rather than stale "pending" notes. Main remains released v0.1.35, candidate unreleased, save1, no merge/deploy.
-
 
 ## Candidate follow-up — preserve Flash in dense light scenes (CI pending)
 
 Independent 30-minute endurance workflow #1 (46847673773) on 345c230 still running when this checkpoint was prepared. Keep that immutable run and verified PR #15 be0bf93 intact. This descendant adds one correctness safeguard to the opt-in light collector: visible player-activated Flash takes priority over nearest-only decorative sources at the unchanged 128-source cap; coincident rounded light is promoted to Flash without duplicate additive brightness, retaining its exact center. Ordinary lights retain nearest-only policy; floor and viewport rejection unchanged. Pure and browser fixtures cover saturation, later ordinary-source insertion, coincident promotion, bounded keys, actual compositor flag and offscreen/floor guards. This is a local rendering policy, not an original-server behavior claim. No save/gameplay/clock/shader changes, merge, deploy or physical-device measurement. Separate branch feature/flash-priority-036, full CI required after endurance gate.
 
-
 ## Candidate follow-up — wall-clock endurance QA
 
 CI #96 (46838705617), be0bf93, PASS full suite; Seed Bomb/Water Sport/Rain Dance each before=0/after=1/offscreen=0/reentered=1, damage and target retained. Render-only crowd 152 checked/149 culled/one magic, shot, wall lookup; PMD lifecycle 5 tracked actual preloads, expired released, hot/team retained, orphan removed, replacement protected. No physical FPS/RAM certification. New standalone real-wall-time 30-minute Playwright endurance test runs on dedicated feature/endurance-036 push workflow with no deployment; live RAF, original map QA relocation and actual local movement, alternating isolated real source skill casts, rotation, lighting, sampled bounded caches/queues/errors, save/reload. Does not claim an unbroken walking route, natural dense battle, or physical phone test. No production game code or save/version change. Parent PR #15 remains at verified CI #96 until endurance validated; next step review JSON and logs, then fast-forward test/docs if appropriate.
-
 
 ## Candidate follow-up — deterministic projectile viewport regression
 
 CI #95 (46835798712), a6ed080, npm test PASS; browser stopped at tests/seed-rain-browser.cjs:11 assert(r.after>0). Earlier browser checks passed through native-world; new crowd and shader checks not reached. Direct projectile renderer calls after relocating the player bypass draw() camera refresh, so newly added culling makes the prior camera-dependent assertion invalid when the shot is outside the stale viewport. This is the diagnosed fixture risk, not yet a proven runtime fix. Test now explicitly centers the camera on actual interpolated projectile at a valid in-flight time, asserts no pre-birth draw, visible draw, no offscreen draw, visible reentry without queue mutation, preserves original damage/target checks, restores view/clock/queue. No production culling relaxation or skill changes. Combined previously staged animation checkpoint ec2e080 (not yet CI tested) as parent, preserving its work; next full CI must verify both. No merge/deploy or save/version changes. 30-minute endurance not yet run.
 
-
 ## Candidate follow-up — animation cache lifetime (CI pending)
 
 CI #94 (46833237168), 45bf5d0, PASS full suite; 12 ready requests/0 new decodes, corruption retry/shared load passed; actual atlas crop stress 384 entries/1,572,864 RGBA bytes, hot retained/released/recrop exact. Combat culling a6ed080 fast-forwarded to PR #15 and CI #95 (46835798712) running at authoring. This next checkpoint repairs PMD fallback animation lifetime: startup-preloaded sheets now enter the usage registry, expired unused sheets detach source and handlers, orphan timestamps cleaned, stale callbacks cannot evict newer replacements. Preserve existing 60s expiry/10s scan, team, nearby living/fainted-catchable species, and protect the summoned transformed form. No change to original native outfit renderer, image resolution, preload policy, cast timing, save, or game simulation. Browser lifecycle fixture uses synthetic Image entries for deterministic expiration and checks actual tracked preloads if present; no physical memory or FPS claims. New CI required; stage separately while CI #95 runs, no merge or deploy.
-
 
 ## Candidate follow-up — combat viewport culling (CI pending)
 
 Parent 45bf5d0 / CI #94 npm test PASS, browser in progress at authoring. This follow-up skips image/crop requests for native magic, moving projectiles and source walls only when their actual bottom-right-anchored/displaced rectangle is entirely outside the canvas (1px guard), and their DAT light cannot reach the viewport. Same clock, animation frame, caster/floor guards, damage, queue, collision, cap and save1. Capture/field/clone art and generic fallback traces unchanged. Add pure geometry tests and a browser render-only crowd fixture (40 magic, 96 projectiles, 16 walls: 152 records, target 149 culled / 3 image/crop requests), preserving queues and light overlap. Fixture measures avoided requests, not device FPS or a real dense combat benchmark. New CI required; no gameplay/save/version change, merge or deploy. If parent browser still running, retain candidate on separate feature/combat-render-culling-036 branch, then fast-forward PR #15 after parent CI completes (no force).
 
-
 ## Candidate follow-up — map loading and atlas crop cache (CI pending)
 
 CI #93 (46832455566), head f995c79, PASS full npm test/browser/artifacts; deploy skipped. Actual browser repeated 12 identical light scenes: 12 reuses, 12 avoided bubble draws, unchanged pixel; movement/ambient/removal invalidation passed. Follow-up skips async chunk-load calls for already decoded and absent chunks, retains full 3x3 neighborhood and visible floors, clears failed in-flight decode entries for retry, preserves concurrent decode sharing and existing eviction policy. Runtime counters and tests verify 12 ready-region requests with zero new decompressions plus corruption/retry and concurrent dedup. Base map atlas crop cache now uses existing LRU with 384 entries / 8 MiB decoded RGBA budget, releases evicted canvas backing stores and preserves pixel-exact crop on re-decode. Browser tests stress actual original 32px crops, hot entry retention and memory accounting. Does not change map/collision, sprite resolution, spawn density, combat, save1, version, merge or deployment. Large original atlases still load at startup; PMD/native effect memory and full-device FPS remain unmeasured. New CI required.
-
 
 ## Candidate follow-up — exact lightbuffer reuse (CI pending)
 
 CI #92 (46829897786), head d81b1f3, PASS full npm test and browser, deploy skipped. Shader audit across 587 source records: 13 archived client assets (8 GLSL, 5 PNG), zero client module sources, zero lexical binding candidates. Four unbound PNGs remain reference-only; no invented registration. Default outfit palette matches and all four real shader mask pixels passed. This follow-up reduces redundant lightbuffer redraws without lowering image quality: one previous completed frame retained, reuse only on exact viewport/floor/zoom/ambient and ordered source geometry/color match (including fractional movement); multiply onto freshly rendered canvas every frame. Rebuild on changes, release cached frame on off/failure; existing 128-source, 512px, 24-texture caps remain. Avoid repeated clock text formatting when immutable sample/cave state unchanged. Unit and browser tests target 12 repeated frames with zero additional rebuilds/bubble draws and unchanged pixel, plus movement/ambient/removal invalidation. No actual FPS or physical device claim, no gameplay/save/version change, merge or deploy. New CI required.
 
-
 ## Candidate follow-up — shader preview lifecycle and binding evidence (CI pending)
 
 CI #90 (46813639502) on fdd4e20 PASS full logic/browser/artifacts, deploy skipped. Day/night remains optional reference only. Full 050-function.lua helper returns {hours = hours, minutes = minutes} with original while minutes > 60; no consumers outside definition found by lexical scan. Related clock hits were duplicate condition constants, not game gates. No original BBTK clock producer or shader registration yet. Follow-up adds actual trainer palette matrix for the original default outfit shader (Rainbow math unchanged), closes/release preview resources on drawer close, tab switch and document hide, and checks actual visibility before allocating WebGL. Tests cover all four original mask channels, real UI close/reopen, no new save changes. Extended audit across all four verified packs for shader names and client module sources; output test-results/shader-binding-source-audit.json. No automatic gameplay shader, invented entitlements, additional textures in browser payload, merge or deployment. New CI pending.
-
 
 ## Candidate follow-up — optional OpenTibia reference day/night (CI pending)
 
 CI #89 (46812712325) on 4489537 PASS full npm test, browser (including Flash and shader previews), artifact upload; deploy skipped. Clock audit counted 117 original-library, 283 spell, 157 packed gameplay and 30 packed NPC source records (587 including overlapping archives); 5 direct and 6 related lexical hits, no archived C/C++ engine files. No source evidence for actual BBTK world light schedule. Added explicitly optional Settings preview mode for historical OpenTibia reference cycle, based on pinned opentibia/server 33a81ef95a9b407533e0a7ce48aff12204b4f3b1. 60 real active-play minutes, discrete 10s steps/4 game minutes, 250/40 light levels, thresholds 430/1305, bounded 360 samples. Runtime world.clock drives it, no wall clock, timers, save state or gameplay gating. Existing manual modes and default-off preserved; cave 64% local ambient remains. Added deterministic full-cycle, pixel and UI tests and more source context logging; new CI pending. See WORLD-CLOCK-SOURCE-036.md. No claim of original BBTK day/night, no merge/deploy.
 
-
 ## Candidate follow-up — fix World Clock archive source (CI pending)
 
 CI #87 (46811702201) npm test PASS; browser cancelled when the next head superseded it. CI #88 (46812031171) passed earlier gameplay and graphics logic checks but failed the new audit at `packed NPC Lua`: base data does not own originalScripts. Actual runtime src/world.js prepare assigns data.originalScripts = pack.scripts from world-parts. Follow-up changes only audit input: checksum-verified 31-part world pack, actual NPC registry and known Time Maker/Ronny strings asserted; records real NPC count and world hash. No relaxed assertion, no gameplay/save/version change. Earlier CI logged source order.lua Flash and 050-function.lua getTibiaTime() with getWorldTime() followed by a while(minutes > 60) conversion; exact helper tail and server time scheduler still need review. Full browser and audit results must be verified on the new head. Keep draft, no merge/deploy; avoid superseding active full CI.
-
 
 ## Candidate follow-up — world clock evidence (CI pending)
 
 CI #87 on 0e1381ed: npm test PASS, browser still in progress at inspection; do not mark full Flash parity yet. Added independent `npm run audit:world-clock` to the normal test chain, covering raw original-library Lua/XML, all 283 archived spells, packed gameplay scripts, and packed NPC dialogue. Verifies existing archive checksums, separates real-time os.time/date from world-time APIs, logs the known helper and prioritized direct source contexts, writes test-results/world-clock-source-audit.json. Duplicate paths across distinct packs retain provenance. No invented engine constants, no runtime/day-night change, no new payload, save/version change, merge or deploy. See [WORLD-CLOCK-SOURCE-036.md](WORLD-CLOCK-SOURCE-036.md). Verify CI #87 and next head independently, then review source clock consumers and obtain original C++/OTClient module evidence or explicitly label any future reference-only mode.
 
-
 ## Candidate follow-up — creature-bound Flash (CI pending)
 
 CI #86 (46808064830), head 36ef857a, completed successfully. Draft PR #15 remains open; no deployment. See [FLASH-LIGHT-036.md](FLASH-LIGHT-036.md). Replaced legacy saved story.flash camera-vignette toggle with runtime-only creature light [8,215], no timer, source order.lua literal -1. Both Other paths share one guarded action; retain local toggle-off convenience, target lock and six active slots. Actor/member/form replacement, KO, recall and reload do not inherit light; actor replacement on stairs/relocation is a conservative local lifecycle choice, not verified source parity. Gameplay cave compositor runs independently of Settings; 64% cave ambient is explicitly local, DAT lights remain opt-in, old cave vignette remains fallback. Added source assertion/context report plus logic and browser checks. Full CI required; world clock, ambient protocol, exact recall lifetime, real cave map and physical phone remain unresolved. No save schema, version, merge or deploy.
-
 
 ## Candidate follow-up — original GLSL preview (CI pending)
 
@@ -478,11 +631,9 @@ See [TIME-MAKER-036.md](TIME-MAKER-036.md). CI #79 on 010e95e completed successf
 
 See [QUEST-RETURN-036.md](QUEST-RETURN-036.md) and [WARDROBE-UNLOCK-AUDIT-036.md](WARDROBE-UNLOCK-AUDIT-036.md). CI #78 passed npm test but failed browser at Venom UID 55003, absent from the current exported map despite a registered Lua script. Browser tests now distinguish that explicit source blocker from actual placed chest regression tests; Venom logic coverage is retained. All 24 quest-only outfit storage gates have been inventoried (110–132, 137); no verified award route in the available sources, keep locked. Shiko's existing Rapper storage 102 reward is separately tested. Main remains 0.1.35. Check the new head's CI and old-save behavior; inspect original poke.otbm for Venom. Do not merge/deploy or call full quest parity verified while the source gap is unresolved.
 
-
 ## Current checkpoint 0.1.35
 
 Read RESTORATION-035.md before older plans. Native appearance assets are separately traceable on feature/native-appearance-assets. Full XML44 wardrobe pairs and genuine color masks are connected with source ownership gates. Three active fallbacks now use actual spells/scripts source; Transform remains custom. Archive assets/source-spells contains283 source files and registrations with original bytes. The next work is source-confirmed quest/unlock behavior and lighting/nondefault shader review; do not invent missing addon/swim frames, source stats or soundtrack. Preserve all34 invariants. Check35 own CI/deploy/live/save before release; prior34 main bef0a1a/CI75 including Wrangler/live/save were verified.
-
 
 Original source acquisition: assets/original-library has61977 original sprites in61 lossless atlases, complete DAT indices/attributes and130 additional gameplay/shader source files; assets/source-spells has283 spell files. All are source reference excluded from dist, with raw-byte/PNG checksums. Cloud can review source without D:. Read RESTORATION-035.md; acquisition is not a claim that every archived script has a working runtime adapter.
 
@@ -490,24 +641,19 @@ Original source acquisition: assets/original-library has61977 original sprites i
 
 Includes the full33 binding batch and thin pale-red ground target. A reproduced KO→respawn leak is fixed by clearing wild statuses/immunity at the actual core respawn boundary; no player/party save reset. New logic/browser tests exercise this lifecycle. Read SOURCE-PARITY-033.md for scope and explicit adapter limits. Both local34 logic and full browser suites passed. Check34 own CI/deploy/live/save verification;33 PR12/CI72, main CI/deploy73 including Wrangler, and fresh live33 boot were verified.
 
-
 ## Current checkpoint0.1.33
 
 The requested32 pending rules plus Rock n'Rock now have executable adapters; source inventory265 and89 projectile bindings are recorded in SOURCE-PARITY-033.md/generated/source-parity-coverage.json. Zero old inventory pending means bindings, not whole-server equivalence. Read Charm fallback, source defects, finite DOT/clone budgets and geometry exceptions. Sleep Powder reaches verified Sleep Power source via alias. Four active names remain outside moves.lua (three fallback moves and the existing custom Transform); whole-game port limits remain explicit. Target is now the owner-requested pale-red translucent ground ellipse, superseding older circle wording. Run/check33 own full tests, CI, deploy and live save check;32 deploy71 was verified. Historical plans/counts below are superseded.
-
 
 ## Current skill batch0.1.32
 
 SOURCE-BEAMS-032.md records ten new source mappings:232/264,32 pending,198/212 active covered. Projectile/helper inventories remain75/76 pending. Continue active pending rules using actual Lua, including Sand Attack, Sleep Talk, Elemental Hands/Punch, Roar, Venoshock and Metronome. Charm helper definition is absent from supplied Lua; do not invent behavior. Preserve31 UI/source rules. Check32 own tests/CI/deploy; prior31 main a3ee85f passed deploy68/live/save import. Historical counts below are superseded.
 
-
 ## Current checkpoint
 
 0.1.31 source/UI batch supersedes older bag/level/map/catch wording. Read latest HANDOFF and SOURCE-GAMEPLAY-031.md; keep explored-only60% map/save1, party levels/hero-side arrows/header evolution replacing summon, blue-pink genders, bag upgrade inventory and eligible info evolution, source179 blockers/four genuine badges, uniform wild level respawns, quote-aware peace parsing and discrete capture. Verify its actual CI/deploy before calling released. Skill mapping remains222/264,42 pending.
 
-
 Owner correction0.1.30: upstairs Heather buys player Pokémon, not Mark selling Magikarp/Eevee. Current feature has source look160/script identity, consistent quoted payout and explicit guarded confirmation. See latest HANDOFF/TRAINER-CAPTURE-SERVICES.0.1.29 was verified main15d5dff/CI64/live/save update; check0.1.30's own CI/deploy before reporting release. Historical0.1.29 shop-stock wording below is superseded.
-
 
 Verified gameplay release0.1.28: main aa14b6ed36a6637006055f0054229eb0402c7fd9, CI/deploy#58 (46672952117) success, live boot and optional production update preserving save confirmed. Current0.1.29 trainer/capture/services feature is documented in TRAINER-CAPTURE-SERVICES.md and HANDOFF.md; check its own CI/deploy before calling released. Source skill mapping222/264,42 pending; native258 animated items and37 projectile entries (3 reviewed rules rendered). Pelipper local audit exists; no new mod art imported. Exact Android stripe is still unconfirmed.
 
@@ -571,16 +717,13 @@ Follow docs/CODEX-ASSET-HANDOFF.md:
 
 For each coherent batch, add deterministic source-evidence + runtime tests (both real active-slot and wild where applicable), verify full npm test and headless browser suite, inspect coverage audit and visual artifacts. Report tested names, source lines, actual mapping count, pending counts, projectile/helper gaps, physical-phone vs emulated distinction. Update HANDOFF.md checkpoint, README, package.json/package-lock version only for gameplay release, and relevant audits; don't change approved splash or release version for documentation alone. Commit small coherent changes and push to GitHub non-force after checking remote; owner had authorized main release with automated CI. Use feature branch and PR/checks for new work; only merge reviewed changes, main CI must build/browser PASS before production deploy. Verify deploy job and live build/version when possible. Do not report pending CI as PASS. If blocked, record exact error/evidence and next action, not a fabricated success. Continue locally without waiting for Cloud; pause only for material design choices, missing rights/resources or irreconcilable conflicts.
 
-
 ## Native animation update0.1.25
 
 Owner clarified that the aquarium is only an example: native map/content animation and NPC motion apply across all referenced assets. This runtime work is documented in [NATIVE-WORLD-ANIMATION.md](NATIVE-WORLD-ANIMATION.md), with a machine inventory at docs/generated/native-world-coverage.json. Item/outfit packs now load and precache; do not re-extract or redo them. Continue pending skill batches and reviewed projectile/helper integration; counts remain215/264,49 pending, not complete parity.
 
-
 ## Source corrections and progress0.1.26
 
 Seed Bomb/Water Sport/Rain Dance now have reviewed snapshot/live logic and native projectile0/1 rendering;37 projectile entries load offline,3 rendered rules,75 older pending rules remain. Mapping218/264,46 pending; see SEED-RAIN.md. Source investigation overrides the earlier Emergency Call cooldown-reset assumption:10001–10007 are status storages, move CD is41000+index. Verify actual semantics before support batch. Charm helper is missing from the available Lua definitions; do not invent canonical attack-down.
-
 
 ## Source support0.1.27
 
@@ -597,6 +740,5 @@ Do not revert persistent single-type ball selection/manual Throw button, charact
 ## Newly found source inventory omission
 
 A quote-aware read of `moves.lua` finds265 named `moves` branches, but the existing exported metadata/compiler/auditor inventories contain264. The omitted branch is `Rock n'Rock` (double-quoted Lua name with apostrophe); old parsing also merges its effect166/confusion/power9 metadata into Roar. The empty `params` check is not a move and must be excluded. Thus232/264 and32 pending above describe the existing exported inventory only: there is additionally one unexported/unmapped source rule (33 named rules without a mapping). Fix the exporter, compiler and audit together on the next reviewed batch, add a regression for quote matching and branch boundaries, and import corrected packed metadata separately from native art. Do not guess Roar from its contaminated old metadata. This batch leaves pending Roar gameplay unchanged.
-
 
 CI102 follow-up: full earlier logic checks passed but the new inventory hash assertion failed because Windows export used CRLF while Git checkout on Linux used LF. Exporter now writes explicit UTF-8/LF bytes; .gitattributes pins chest JSON to LF. Exact checksum assertion retained, with an added no-CR regression. Source payload and gameplay unchanged; new head requires its own CI.

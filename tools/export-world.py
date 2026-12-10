@@ -6,7 +6,11 @@ from pathlib import Path
 import argparse,base64,collections,gzip,hashlib,io,json,re,struct,xml.etree.ElementTree as ET
 from PIL import Image
 
-parser=argparse.ArgumentParser();parser.add_argument('game',type=Path);args=parser.parse_args()
+parser=argparse.ArgumentParser();parser.add_argument('game',type=Path)
+parser.add_argument('--map',type=Path,help='Editable OTBM; sidecars are resolved from its references')
+parser.add_argument('--output-root',type=Path,help='New isolated staging directory (never an existing runtime)')
+parser.add_argument('--studio-actors',action='store_true')
+args=parser.parse_args()
 ROOT=Path(__file__).resolve().parents[1];GAME=args.game
 def nodes(b):
     roots=[];stack=[];i=4
@@ -73,6 +77,18 @@ def art(cid,x=0,y=0,cat=0):
     images[key]=dict(w=w*32,h=h*32,dx=disp[0],dy=disp[1],ground=0 in t['attrs'] or 1 in t['attrs'],slot=len(slots));slots.append(im)
     return key
 
+from map_sync.otbm import sidecars, resolve_sidecar
+from map_sync.export_support import runtime_attributes, spawn_records, prepare_staging, reference_world, reference_original_world, StableNpcIds
+MAP=(args.map or GAME/'data/world/poke.otbm').resolve()
+if args.map and not args.output_root:
+    raise ValueError('--map requires a separate --output-root')
+initial_map_hash=hashlib.sha256(MAP.read_bytes()).hexdigest()
+source_paths={'map':MAP,**{k:resolve_sidecar(MAP,v) for k,v in sidecars(MAP).items()}}
+source_hashes={k:hashlib.sha256(p.read_bytes()).hexdigest() for k,p in source_paths.items()}
+if source_hashes['map']!=initial_map_hash:
+    raise ValueError('Map changed while resolving sidecars; retry after Save completes')
+OUTPUT=prepare_staging(args.output_root,GAME,MAP,ROOT) if args.output_root else ROOT
+
 constants=(GAME/'data/lib/000-constant.lua').read_bytes().decode('latin1')
 door_text=re.search(r'^doors\s*=\s*\{([^\n]+)',constants,re.M)
 doors={int(a):int(b) for a,b in re.findall(r'\[(\d+)\]\s*=\s*(\d+)',door_text[1] if door_text else '')}
@@ -85,18 +101,13 @@ for item in ET.fromstring((GAME/'data/items/items.xml').read_bytes()):
         for sid in range(begin,end+1):floor_items[sid]=changes
 chunks=collections.defaultdict(list);palette=[];palette_index={};transitions={};specials={};unknown=collections.Counter();floors=collections.Counter();walk_count=0
 def attr(raw,p,kind):
-    out={}
-    while p<len(raw):
-        a=raw[p];p+=1
-        if a==3:out['flags']=struct.unpack_from('<I',raw,p)[0];p+=4
-        elif a in (4,5,9,22):out[{4:'aid',5:'uid',9:'ground',22:'depot'}[a]]=u16(raw,p);p+=2
-        elif a==8:out['destination']=list(struct.unpack_from('<HHB',raw,p));p+=5
-        elif a in (6,7):n=u16(raw,p);p+=2+n
-        elif a in (15,16,17,18,19,20,23):p+=4
-        elif a in (10,14,21):p+=1
-        else:unknown[f'{kind}:{a}']+=1;break
-    return out
-root=nodes((GAME/'data/world/poke.otbm').read_bytes())[0]
+    try:return runtime_attributes(raw[p:])
+    except ValueError as error:
+        unknown[f'{kind}:{error}']+=1
+        # Preserve evidence in staging/report. Unknown boundaries cannot be
+        # interpreted safely; an isolated export is BLOCKED before publication.
+        return {'nativeOpaque':raw[p:].hex()}
+root=nodes(MAP.read_bytes())[0]
 for raw,children in root[1][0][1]:
     if raw[0]!=4:continue
     ax,ay,z=struct.unpack_from('<HHB',raw,1)
@@ -124,6 +135,8 @@ for raw,children in root[1][0][1]:
         floors[z]+=1;walk_count+=walk
 print('All map tiles:',sum(floors.values()),'palettes:',len(palette),'art:',len(images),flush=True)
 del root
+if unknown and args.output_root:
+    raise ValueError('Unsupported map attributes: '+json.dumps(dict(unknown)))
 cache.clear()
 walkable=set()
 for ck,rows in chunks.items():
@@ -138,7 +151,7 @@ for k,s in specials.items():
     destination=next((p for p in choices if p in walkable),None)
     if destination:transitions[k]=list(destination)
 del walkable
-# Tight shelf atlases; original image keys coexist with the v005 Pokémon icons.
+# Tight shelf atlases; original image keys coexist with the v005 PokÃƒÂ©mon icons.
 atlases=[];size=2048;x=y=row=0;sheet=Image.new('RGBA',(size,size))
 for key,meta in sorted(images.items(),key=lambda kv:(-kv[1]['h'],-kv[1]['w'])):
     im=slots[meta.pop('slot')];w,h=im.size
@@ -147,12 +160,7 @@ for key,meta in sorted(images.items(),key=lambda kv:(-kv[1]['h'],-kv[1]['w'])):
     sheet.alpha_composite(im,(x,y));meta.update(atlas=len(atlases),x=x,y=y);x+=w;row=max(row,h)
 atlases.append(uri(sheet));del slots,sheet
 
-legacy={}
-mapping=ROOT.parents[1]/'outputs/PokeBBTK-PXG-Thu-v001/game/OTClient/modules/gamelib/vn_font_map.lua'
-if mapping.exists():
-    for encoded,num in re.findall(r'\["([\\0-9]+)"\] = string.char\((\d+)\)',mapping.read_text()):
-        char=bytes(int(v) for v in encoded.split('\\') if v).decode('utf8')
-        if ord(char)>255 or ord(char)!=int(num):legacy[int(num)]=char.lower()
+legacy={int(k):v for k,v in json.loads((ROOT/'assets/legacy-font-map.json').read_text(encoding='utf8')).items()}
 def decode(b):
     try:return b.decode('utf8')
     except UnicodeDecodeError:return ''.join(legacy.get(c,chr(c)) for c in b)
@@ -168,23 +176,28 @@ for p in sorted((GAME/'data/npc').glob('*.xml')):
     definitions[name]=npc
     definitions.setdefault(p.stem,npc)
 spawns=[];npcs=[];unsupported=collections.Counter()
-for spawn in ET.fromstring((GAME/'data/world/spawn.xml').read_bytes()):
-    ax,ay,z=int(spawn.get('centerx')),int(spawn.get('centery')),int(spawn.get('centerz'))
-    for child in spawn:
-        x,y=ax+int(child.get('x')),ay+int(child.get('y'));name=child.get('name','')
-        if child.tag=='monster':spawns.append(dict(x=x,y=y,z=z,name=re.sub(r'\s+\d.*','',name).lower(),sourceName=name))
-        elif child.tag=='npc':
-            if name not in definitions:missing.append('npc/'+name+'.xml');continue
-            npc=dict(definitions[name],id='original-'+str(len(npcs)),x=x,y=y,z=z,role='original')
-            t=things[1].get(npc['look'])
-            if t:
-                w,h=t['w'],t['h'];im=Image.new('RGBA',(w*32,h*32))
-                for sy in range(h):
-                    for sx in range(w):
-                        ix=((2%t['px'])*t['layers']*h+sy)*w+sx
-                        im.alpha_composite(sprite(t['sprites'][ix]),((w-sx-1)*32,(h-sy-1)*32))
-                npc.update(src=uri(im),w=w*32,h=h*32)
-            npcs.append(npc)
+reference=reference_original_world(ROOT) if args.output_root else None
+npc_ids=StableNpcIds(reference.get('npcs',[])) if reference else None
+for creature_kind,placement in (spawn_records(source_paths['spawn']) if 'spawn' in source_paths else []):
+    name=placement['sourceName'];x,y,z=placement['x'],placement['y'],placement['z']
+    if creature_kind=='monster':spawns.append(dict(placement,name=re.sub(r'\s+\d.*','',name).lower()))
+    else:
+        if name not in definitions:missing.append('npc/'+name+'.xml');continue
+        npc=dict(definitions[name],**placement,role='original')
+        npc['id']=npc_ids.assign(npc) if npc_ids else 'original-'+str(len(npcs))
+        t=things[1].get(npc['look'])
+        if t:
+            w,h=t['w'],t['h'];im=Image.new('RGBA',(w*32,h*32))
+            for sy in range(h):
+                for sx in range(w):
+                    ix=((2%t['px'])*t['layers']*h+sy)*w+sx
+                    im.alpha_composite(sprite(t['sprites'][ix]),((w-sx-1)*32,(h-sy-1)*32))
+            npc.update(src=uri(im),w=w*32,h=h*32)
+        npcs.append(npc)
+if reference:
+    from map_sync.export_support import preserve_actor_order
+    npcs=preserve_actor_order(reference['npcs'],npcs,'npc')
+    spawns=preserve_actor_order(reference['spawns'],spawns,'monster')
 quests=[]
 for q in ET.fromstring((GAME/'data/XML/quests.xml').read_bytes()):
     quests.append(dict(q.attrib,missions=[dict(m.attrib,states=[dict(s.attrib) for s in m]) for m in q]))
@@ -204,12 +217,26 @@ for line in (GAME/'data/lib/gym lib.lua').read_bytes().decode('latin1').splitlin
     match=re.match(r'\["([^"]+)"\]\s*=.*',line)
     team=[dict(name=n.lower(),level=int(l)) for n,l in re.findall(r"name\s*=\s*'([^']+)'.*?level\s*=\s*(\d+)",line)]
     if match and team:gym_teams[match[1]]=team
-report=dict(tiles=sum(floors.values()),walkable=walk_count,floors=dict(floors),chunks=len(chunks),palettes=len(palette),art=len(images),atlases=len(atlases),spawns=len(spawns),npc_placements=len(npcs),npc_definitions=len(set(id(v) for v in definitions.values())),npc_scripts=len(scripts),quest_chains=len(quests),missions=sum(len(q['missions']) for q in quests),missing_files=sorted(set(missing)),unknown_attributes=dict(unknown),journal_without_npc=['Elite Four: Lance, Bruno, Agatha, Lorelei','Athena: Fighter\'s Tower'],source_sha256={str(p.relative_to(GAME)):hashlib.sha256(p.read_bytes()).hexdigest() for p in [GAME/'data/world/poke.otbm',GAME/'data/world/spawn.xml',GAME/'data/XML/quests.xml']})
+report=dict(tiles=sum(floors.values()),walkable=walk_count,floors=dict(floors),chunks=len(chunks),palettes=len(palette),art=len(images),atlases=len(atlases),spawns=len(spawns),npc_placements=len(npcs),npc_definitions=len(set(id(v) for v in definitions.values())),npc_scripts=len(scripts),quest_chains=len(quests),missions=sum(len(q['missions']) for q in quests),missing_files=sorted(set(missing)),unknown_attributes=dict(unknown),journal_without_npc=['Elite Four: Lance, Bruno, Agatha, Lorelei','Athena: Fighter\'s Tower'],source_sha256={'data/world/poke.otbm':source_hashes['map'],**({'data/world/spawn.xml':source_hashes['spawn']} if 'spawn' in source_hashes else {}),'data/XML/quests.xml':hashlib.sha256((GAME/'data/XML/quests.xml').read_bytes()).hexdigest()})
+if npc_ids:report['npcIdentityChanges']=npc_ids.report()
 packed={k:base64.b64encode(gzip.compress(compact(v).encode(),mtime=0)).decode() for k,v in chunks.items()}
 payload=dict(chunkSize=32,chunks=packed,palette=palette,images=images,atlases=atlases,transitions=transitions,specials=specials,npcs=npcs,spawns=spawns,quests=quests,scripts=scripts,itemNames=item_names,loot=loot,gymTeams=gym_teams,report=report)
-encoded=base64.b64encode(gzip.compress(compact(payload).encode(),mtime=0)).decode();parts=[];out=ROOT/'assets/world-parts';out.mkdir(exist_ok=True)
+if args.studio_actors:
+    from map_sync.source_variants import variant_plan
+    runtime_names=set(json.loads(gzip.decompress(base64.b64decode((ROOT/'assets/content.json.gz.b64').read_bytes())))['monsterDefinitions'])
+    variants,repairs=variant_plan(GAME,[a['sourceName'] for a in spawns],runtime_names=runtime_names)
+    if repairs:raise ValueError('Source registrations must be repaired before export')
+    payload.update(studioActors=True,sourceVariants=variants,npcAuthority=sorted({n['name'] for n in reference['npcs']}|{n['name'] for n in npcs}))
+encoded=base64.b64encode(gzip.compress(compact(payload).encode(),mtime=0)).decode();parts=[];out=OUTPUT/'assets/world-parts';out.mkdir(parents=True,exist_ok=True)
+(OUTPUT/'docs/generated').mkdir(parents=True,exist_ok=True)
+if any(hashlib.sha256(p.read_bytes()).hexdigest()!=source_hashes[k] for k,p in source_paths.items()):
+    raise ValueError('Map or sidecar changed during export; candidate remains incomplete')
 for i in range(0,len(encoded),480000):
     name=f'{i//480000:03d}.b64';(out/name).write_text(encoded[i:i+480000]);parts.append(name)
-(ROOT/'assets/world-parts.json').write_text(compact(dict(parts=parts,sha256=hashlib.sha256(compact(payload).encode()).hexdigest())))
-(ROOT/'docs/generated/world-import.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+(OUTPUT/'assets/world-parts.json').write_text(compact(dict(parts=parts,sha256=hashlib.sha256(compact(payload).encode()).hexdigest())))
+(OUTPUT/'docs/generated/world-import.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
 print(json.dumps(report,indent=2));print('world payload',len(encoded),'base64 chars',flush=True)
+
+if args.output_root:
+    (OUTPUT/'export-inputs.json').write_text(json.dumps({'files':{k:{'name':p.name,'sha256':source_hashes[k]} for k,p in source_paths.items()},'validatedRuntime':False},indent=2),encoding='utf8')
+    (OUTPUT/'INCOMPLETE.txt').unlink()

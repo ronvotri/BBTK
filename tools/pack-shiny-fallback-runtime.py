@@ -108,7 +108,12 @@ def pack(source,destination):
             credits[prefix+"portrait-credits.txt"]=portrait_credits
             credits[prefix+"AnimData.xml"]=xml
         raw=encode_json(payload)
-        encoded=base64.b64encode(gzip.compress(raw,compresslevel=9,mtime=0))
+        # Python3.12 delegates mtime=0 to zlib, whose gzip OS byte differs
+        # on Windows (10) and Linux (3). Canonicalize that metadata byte;
+        # DEFLATE content, CRC, source pixels and decoded pin stay unchanged.
+        compressed=bytearray(gzip.compress(raw,compresslevel=9,mtime=0))
+        compressed[9]=255
+        encoded=base64.b64encode(compressed)
         manifest={"schema":1,"scope":"Offline fallback asset pack; no runtime installation by this tool","source":audit["source"],"species":len(payload["byBase"]),"animations":len(payload["byBase"])*4,"directions":8,"frameCells":cells,"overlappingWhiteAnchors":white_anchors,"payload":{"file":"runtime.json.gz.b64","sha256":sha(encoded),"decodedSha256":sha(raw),"bytes":len(encoded)},"sourceAuditSha256":sha(audit_bytes),"credits":{name:sha(data) for name,data in sorted(credits.items())}}
         files={"assets/shiny-fallback/runtime.json.gz.b64":encoded,"assets/shiny-fallback/manifest.json":json.dumps(manifest,indent=2,ensure_ascii=False).encode("utf-8")+b"\n",**{"assets/shiny-fallback/credits/"+name:data for name,data in credits.items()}}
         with zipfile.ZipFile(destination,"w",compression=zipfile.ZIP_DEFLATED,compresslevel=9) as out:

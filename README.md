@@ -1,5 +1,7 @@
 # Bửu Bối Thần Kỳ — Web offline 0.1.35
 
+Nhánh công cụ đang phát triển có **BBTK Map Editor / Map Sync** riêng: [hướng dẫn và phạm vi kiểm thử](docs/BBTK-EDITOR-VI.md). Save/Backup/Analyze đã được thử trên bản sao; Sync/Build runtime còn khóa chờ reconcile. Checkpoint này không phát hành web mới.
+
 Bản web thử nghiệm [bbtk-web.pages.dev](https://bbtk-web.pages.dev/) đã cập nhật runtime **9dbf67d**, [CI18 PASS](https://github.com/ronvotri/BBTK/actions/runs/47513043204), deployment **26049f48**. Thêm **cài đặt điều khiển trực quan** cho bàn phím và tay cầm Switch/Xbox/PS: cần phải trỏ chuột, ZR item, ZL phím tắt, giữ L3 chọn Pokémon. Sửa tiếp cận Nurse/Heather, khựng tầng trên và lối đi chéo hẹp. `npm test` +74 bộ browser PASS;23 file public khớp build, save cũ và reload offline đã kiểm trên host thật. [Bố cục nút, ảnh UI và giới hạn kiểm thử](docs/CONTROLLER-CLINICS-036.md). **Chưa merge Git main, tăng version hay tạo tag; chưa thử tay cầm/điện thoại vật lý.**
 
 Checkpoint trước: [bbtk-web.pages.dev](https://bbtk-web.pages.dev/) — runtime **5a51731**, [CI PASS](https://github.com/ronvotri/BBTK/actions/runs/47466323618), deployment **a28f4b7d**. Đã tích hợp gameplay Cloud, hoàn thiện hai nhánh tạo nhóm relay Follow Me/Shredder Team độc lập, Rest ô6 và AOE cuối. `npm test` +68 bộ browser PASS;23 file public khớp build và save cũ/cache offline đã kiểm trên host thật. [Phạm vi/bằng chứng](docs/INDEPENDENT-RELAYS-WEB-036.md). **Chưa merge Git main, tăng version hay tạo tag.** Các ghi chú “chưa deploy” bên dưới thuộc checkpoint cũ.

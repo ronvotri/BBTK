@@ -6,20 +6,23 @@
  };
  async function prepare(data){
   if(!data.content||data._townServicesPrepared)return;data._townServicesPrepared=true;
-  const buyer=data.npcs.find(n=>n.script==='buy pkm.lua');if(!buyer||buyer.name!=='Heather')throw Error('Thiếu NPC Heather gốc');
+  const buyer=data.npcs.find(n=>n.script==='buy pkm.lua');if((!buyer||buyer.name!=='Heather')&&!data.world.pack.studioActors)throw Error('Thiếu NPC Heather gốc');
+  const authored=data.world.pack.studioActors===true,usedBuyers=new Set();
+  if(authored)for(const n of data.npcs){if(n.script==='buy pkm.lua')n.role='pokemonBuyer';else if(n.name==='Mark')n.role='shop';}
   data.serviceTiles={};data.serviceBuildings=[];const groups=new Map();for(const n of data.npcs.filter(n=>n.name==='Mark')){const k=n.x+','+n.y;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(n);}
   for(const [position,group]of groups){
-   group.sort((a,b)=>b.z-a.z);const lower=group[0],z=lower.z-1;lower.role='shop';for(const upper of group.slice(1))upper.role='pokemonBuyer';
-   lower.markUniform=markUniforms[position];
+   group.sort((a,b)=>b.z-a.z);const lower=group[0];let z=lower.z-1;lower.role='shop';if(!authored)for(const upper of group.slice(1))upper.role='pokemonBuyer';
+   const uniformPosition=Object.keys(markUniforms).find(k=>{const [x,y]=k.split(',').map(Number);return Math.max(Math.abs(x-lower.x),Math.abs(y-lower.y))<=8;});lower.markUniform=markUniforms[position]??markUniforms[uniformPosition];
    await data.world.around(lower.x,lower.y,z);const walk=(x,y,floor)=>{const t=data.tiles[K(x,y,floor)];return !!t?.walk&&!t.solid&&!data.npcs.some(n=>n.x===x&&n.y===y&&n.z===floor)&&!data.world.pack.transitions[K(x,y,floor)];};
-   let upper=group.find(n=>n.z===z);if(!upper){let spot=null;for(let r=0;r<=5&&!spot;r++)for(let dy=-r;dy<=r&&!spot;dy++)for(let dx=-r;dx<=r;dx++)if(walk(lower.x+dx,lower.y+dy,z)){spot={x:lower.x+dx,y:lower.y+dy};break;}if(!spot)throw Error('Chưa có tầng trên shop '+lower.id);upper={...lower,...spot,z,id:'pokemon-'+lower.id,role:'pokemonBuyer'};data.npcs.push(upper);}
-   const connected=Object.entries(data.world.pack.transitions).some(([k,d])=>{const [x,y,f]=k.split(',').map(Number);return f===lower.z&&d[2]===z&&Math.abs(x-lower.x)<=10&&Math.abs(y-lower.y)<=10;});
+   let upper=authored?data.npcs.filter(n=>n.script==='buy pkm.lua'&&(n.z===z||n.z===lower.z)&&Math.max(Math.abs(n.x-lower.x),Math.abs(n.y-lower.y))<=8&&!usedBuyers.has(n.id)).sort((a,b)=>Math.hypot(a.x-lower.x,a.y-lower.y)-Math.hypot(b.x-lower.x,b.y-lower.y))[0]:group.find(n=>n.z===z);if(authored&&!upper)continue;if(!upper){let spot=null;for(let r=0;r<=5&&!spot;r++)for(let dy=-r;dy<=r&&!spot;dy++)for(let dx=-r;dx<=r;dx++)if(walk(lower.x+dx,lower.y+dy,z)){spot={x:lower.x+dx,y:lower.y+dy};break;}if(!spot)throw Error('Chưa có tầng trên shop '+lower.id);upper={...lower,...spot,z,id:'pokemon-'+lower.id,role:'pokemonBuyer'};data.npcs.push(upper);}
+   if(authored)z=upper.z;
+   const connected=z===lower.z||Object.entries(data.world.pack.transitions).some(([k,d])=>{const [x,y,f]=k.split(',').map(Number);return f===lower.z&&d[2]===z&&Math.abs(x-lower.x)<=10&&Math.abs(y-lower.y)<=10;});
    let addedStair=null;if(!connected){
     let spot=null;for(let r=2;r<=6&&!spot;r++)for(let dy=-r;dy<=r&&!spot;dy++)for(let dx=-r;dx<=r;dx++){const x=lower.x+dx,y=lower.y+dy;if([z,lower.z].every(f=>walk(x,y,f)&&walk(x,y+1,f))){spot={x,y};break;}}
     if(!spot||!data.content.images[1386]||!data.content.images[1385])throw Error('Không đặt được cầu thang shop '+lower.id);
     const {x,y}=spot;data.fieldActions.stairs[K(x,y,lower.z)]={destination:[x,y+1,z],serverId:1386};data.fieldActions.stairs[K(x,y,z)]={destination:[x,y+1,lower.z],serverId:1385};data.serviceTiles[K(x,y,lower.z)]=1386;data.serviceTiles[K(x,y,z)]=1385;addedStair=[x,y];
    }
-   Object.assign(upper,{...buyer,id:upper.id,x:upper.x,y:upper.y,z:upper.z,role:'pokemonBuyer',markUniform:undefined});
+   if(authored)usedBuyers.add(upper.id);else Object.assign(upper,{...buyer,id:upper.id,x:upper.x,y:upper.y,z:upper.z,role:'pokemonBuyer',markUniform:undefined});
    data.serviceBuildings.push({itemNpc:lower.id,pokemonNpc:upper.id,lower:lower.z,upper:z,addedStair});
   }
  }

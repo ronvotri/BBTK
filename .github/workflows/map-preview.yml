@@ -1,0 +1,170 @@
+name: BBTK tested map preview and explicit promotion
+on:
+  push:
+    branches: ['map-preview/**']
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [preview, production]
+        default: preview
+      confirm:
+        type: string
+        default: ''
+      expectedCommit:
+        type: string
+        required: true
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: bbtk-map-preview
+  cancel-in-progress: false
+jobs:
+  build:
+    if: startsWith(github.ref, 'refs/heads/map-preview/') && inputs.mode != 'production'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify explicit promotion identity
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          EXPECTED: ${{ inputs.expectedCommit }}
+          ACTUAL: ${{ github.sha }}
+        run: test "$EXPECTED" = "$ACTUAL"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: ./.github/actions/prepare-studio-assets
+      - run: npm ci
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
+      - name: Preserve Build28 actual audio and travel behavior
+        run: |
+          node tests/web-audio-unlock-browser.cjs
+          node tests/environment-music-browser.cjs
+          node tests/audio-pilot-browser.cjs
+          node tests/sound-design-browser.cjs
+          node tests/touch-layout-browser.cjs
+          node tests/travel-map-access-browser.cjs
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BBTK-Map-Preview
+          path: dist/
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-Map-Preview
+          path: dist
+      - name: Verify production branch before any deployment
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          node --input-type=module - <<'JS'
+          const account=process.env.CLOUDFLARE_ACCOUNT_ID,token=process.env.CLOUDFLARE_API_TOKEN;
+          if(!account||!token)throw Error('Cloudflare authorization missing');
+          const response=await fetch('https://api.cloudflare.com/client/v4/accounts/'+encodeURIComponent(account)+'/pages/projects/bbtk-web',{headers:{Authorization:'Bearer '+token}});
+          const data=await response.json();
+          if(!response.ok||!data.success||data.result?.production_branch!=='main')throw Error('Unexpected Pages production branch; deployment blocked');
+          await import('node:fs').then(fs=>fs.writeFileSync(process.env.RUNNER_TEMP+'/bbtk-production-before.json',JSON.stringify({id:data.result.canonical_deployment?.id})));
+          console.log('Verified production=main; map-test is a separate preview branch.');
+          JS
+      - name: Deploy preview only
+        if: github.event_name == 'push' || inputs.mode == 'preview'
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=bbtk-web --branch=map-test --commit-hash=${{ github.sha }}
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+      - name: Ensure preview did not replace production
+        if: github.event_name == 'push' || inputs.mode == 'preview'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          node --input-type=module - <<'JS'
+          import fs from 'node:fs';
+          const before=JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP+'/bbtk-production-before.json','utf8'));
+          const response=await fetch('https://api.cloudflare.com/client/v4/accounts/'+encodeURIComponent(process.env.CLOUDFLARE_ACCOUNT_ID)+'/pages/projects/bbtk-web',{headers:{Authorization:'Bearer '+process.env.CLOUDFLARE_API_TOKEN}});
+          const data=await response.json();
+          if(!response.ok||!data.success||!before.id||data.result?.canonical_deployment?.id!==before.id)throw Error('Production changed while preview deployed; inspect before promoting');
+          console.log('Preview deployed; production deployment unchanged.');
+          JS
+
+  promote:
+    if: github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/map-preview/') && inputs.mode == 'production' && inputs.confirm == 'bbtk-web.pages.dev'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      deployments: write
+    steps:
+      - name: Retrieve exact successful preview artifact with SHA256 validation
+        uses: actions/github-script@v7
+        env:
+          EXPECTED_COMMIT: ${{ inputs.expectedCommit }}
+        with:
+          script: |
+            const fs=require('fs'),crypto=require('crypto');
+            if(context.sha!==process.env.EXPECTED_COMMIT)throw Error('Invalid approved source');
+            const {owner,repo}=context.repo;
+            const {data:runs}=await github.rest.actions.listWorkflowRuns({owner,repo,workflow_id:'map-preview.yml',head_sha:context.sha,event:'push',per_page:20});
+            const r=runs.workflow_runs.find(x=>x.head_sha===context.sha&&x.head_branch===context.ref.replace('refs/heads/','')&&x.conclusion==='success');
+            if(!r)throw Error('No successful exact preview');
+            const run_id=r.id;
+            if(r.head_sha!==context.sha||r.head_branch!==context.ref.replace('refs/heads/','')||r.event!=='push'||r.path!=='.github/workflows/map-preview.yml'||r.conclusion!=='success')throw Error('Exact preview did not pass');
+            const {data:a}=await github.rest.actions.listWorkflowRunArtifacts({owner,repo,run_id});
+            const rows=a.artifacts.filter(x=>x.name==='BBTK-Map-Preview'&&!x.expired);
+            if(rows.length!==1||!/^sha256:[a-f0-9]{64}$/.test(rows[0].digest||''))throw Error('Missing immutable tested artifact digest');
+            const {data}=await github.rest.actions.downloadArtifact({owner,repo,artifact_id:rows[0].id,archive_format:'zip'});
+            const bytes=Buffer.from(data),digest='sha256:'+crypto.createHash('sha256').update(bytes).digest('hex');
+            if(digest!==rows[0].digest)throw Error('Tested artifact ZIP digest mismatch');
+            fs.writeFileSync(process.env.RUNNER_TEMP+'/map-tested.zip',bytes);
+            console.log('Verified exact tested artifact',rows[0].id,digest);
+      - name: Extract verified public Web only
+        run: |
+          python - <<'PY'
+          import zipfile,os
+          from pathlib import Path
+          root=Path('dist').resolve();root.mkdir()
+          with zipfile.ZipFile(Path(os.environ['RUNNER_TEMP'])/'map-tested.zip') as z:
+              for e in z.infolist():
+                  p=(root/e.filename).resolve()
+                  if not p.is_relative_to(root) or e.filename.startswith(('/', '\\')) or (e.external_attr>>16)&0o170000==0o120000:
+                      raise ValueError('Unsafe artifact path')
+              z.extractall(root)
+          for n in ('index.html','sw.js','CREDITS.md'):
+              assert (root/n).is_file(),n
+          PY
+      - name: Guard production ancestry immediately before promotion
+        uses: actions/github-script@v7
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        with:
+          script: |
+            const r=await fetch('https://api.cloudflare.com/client/v4/accounts/'+encodeURIComponent(process.env.CF_ACCOUNT)+'/pages/projects/bbtk-web',{headers:{Authorization:'Bearer '+process.env.CF_TOKEN}});
+            const d=await r.json(),p=d.result,previous=p?.canonical_deployment?.deployment_trigger?.metadata?.commit_hash;
+            if(!r.ok||!d.success||p?.production_branch!=='main'||!previous||!/^[a-f0-9]{40}$/.test(previous))throw Error('Production identity missing');
+            const {owner,repo}=context.repo;
+            const {data:comparison}=await github.rest.repos.compareCommitsWithBasehead({owner,repo,basehead:previous+'...'+context.sha});
+            if(!['ahead','identical'].includes(comparison.status))throw Error('Newer/unrelated production must be integrated and tested first');
+            console.log('Production predecessor is included in the tested snapshot',previous);
+      - name: Promote exact previously tested bytes without rebuilding
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=bbtk-web --branch=main --commit-hash=${{ github.sha }}
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
