@@ -109,7 +109,7 @@ function padMenuCycle(nodes,delta){
 }
 function padMenuShoulder(scope,direction,trigger){
  if(scope.id==='calendarDialog'&&!trigger){calendarChangeMonth(direction,true);return true;}
- if(trigger&&scope.id==='pokemonInfo'){if(world.team.length>1)padMenuActivate($(direction<0?'infoPrevious':'infoNext'));return true;}
+ if(trigger&&scope.id==='pokemonInfo'){if(browsePokemonInfo(direction))padMenuFocus($('infoLeftPane'));return true;}
  // Settings and Journal no longer have tabs. Shoulders must never activate
  // arbitrary update, save, external link or quest controls. D-pad moves focus.
  if(scope.id==='sidePanel')return true;

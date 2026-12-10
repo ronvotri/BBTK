@@ -42,8 +42,29 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
  await neutral();await p.waitForFunction(()=>padState.menuScope===$('pokemonInfo'));assert.equal(await p.evaluate(()=>document.activeElement.id),'infoLeftPane');
  const squareBefore=await p.evaluate(()=>$('pokemonInfo').scrollTop);await press(13,900);const squareDown=await p.evaluate(()=>$('pokemonInfo').scrollTop);assert(squareDown>squareBefore+30,'D-pad scroll down from info pane');await press(12,1700);assert(await p.evaluate(()=>$('pokemonInfo').scrollTop<=1),'D-pad can return all the way to hero');
  await press(13,900);const pointerBefore=await p.evaluate(()=>$('pokemonInfo').scrollTop);assert(pointerBefore>30);await p.evaluate(()=>{const r=$('pokemonInfo').getBoundingClientRect();padState.cursor={x:r.left+r.width/2,y:r.top+r.height/2};qaPads[0].axes[3]=-1;});await p.waitForFunction(()=>$('pokemonInfo').scrollTop===0,null,{timeout:10000});await neutral();assert(await p.evaluate(()=>padState.menuPointer),'Right stick can scroll back without activating a button');
- await p.screenshot({path:'test-results/build28-owner-square-scroll-top.png'});await p.locator('#closePokemonInfo').tap();await neutral();
- await p.setViewportSize({width:844,height:390});await p.evaluate(()=>openPokemonInfo(0));await neutral();await p.waitForFunction(()=>padState.menuScope===$('pokemonInfo'));await press(15);assert.equal(await p.evaluate(()=>document.activeElement.id),'infoMoves');const leftBefore=await p.evaluate(()=>$('infoLeftPane').scrollTop);await press(13,700);assert(await p.evaluate(()=>$('infoMoves').scrollTop>0),'Right skills pane scrolls by controller');await press(12,1700);assert(await p.evaluate(()=>$('infoMoves').scrollTop<=1),'Right skills pane returns to top');assert.equal(await p.evaluate(()=>$('infoLeftPane').scrollTop),leftBefore);await p.locator('#closePokemonInfo').tap();await neutral();
+ await p.screenshot({path:'test-results/build28-owner-square-scroll-top.png'});
+ // Build29: browsing another creature must not inherit scroll, move focus
+ // to a stale pager, summon a reserve, or mutate the game clock/cooldown.
+ await p.evaluate(()=>{world.givePokemon('charizard',30);});assert.equal(await p.evaluate(()=>world.team.length),2);
+ await press(13,900);assert(await p.evaluate(()=>$('pokemonInfo').scrollTop>30));
+ await press(7);assert.deepEqual(await p.evaluate(()=>({index:inspectedMember,active:world.active,scroll:$('pokemonInfo').scrollTop,focus:document.activeElement.id})),{index:1,active:0,scroll:0,focus:'infoLeftPane'});
+ await press(6);assert.deepEqual(await p.evaluate(()=>({index:inspectedMember,scroll:$('pokemonInfo').scrollTop,focus:document.activeElement.id})),{index:0,scroll:0,focus:'infoLeftPane'});
+ // A reserve summon attempted while the simulation is paused at a swap
+ // cooldown is rejected with a small inline explanation, not a fake update.
+ await p.evaluate(()=>{world.swapUntil=world.clock+1000;openPokemonInfo(1);});
+ await p.locator('#infoSummon').tap();
+ assert.equal(await p.evaluate(()=>world.active),0);
+ assert(await p.locator('#pokemonInfo').isVisible());
+ assert((await p.locator('#infoActionStatus').textContent()).includes('thời gian chờ đổi'));
+ await p.evaluate(()=>{world.swapUntil=0;openPokemonInfo(0);});assert(!(await p.locator('#infoActionStatus').isVisible()));
+ await p.locator('#closePokemonInfo').tap();await neutral();
+ await p.setViewportSize({width:844,height:390});await p.evaluate(()=>openPokemonInfo(0));await neutral();await p.waitForFunction(()=>padState.menuScope===$('pokemonInfo'));await press(15);assert.equal(await p.evaluate(()=>document.activeElement.id),'infoMoves');const leftBefore=await p.evaluate(()=>$('infoLeftPane').scrollTop);await press(13,700);assert(await p.evaluate(()=>$('infoMoves').scrollTop>0),'Right skills pane scrolls by controller');await press(12,1700);assert(await p.evaluate(()=>$('infoMoves').scrollTop<=1),'Right skills pane returns to top');assert.equal(await p.evaluate(()=>$('infoLeftPane').scrollTop),leftBefore);
+ // Re-enter the info dialog after the long upward hold, which may legitimately focus the header at the scroll boundary.
+ await p.locator('#closePokemonInfo').tap();await neutral();await p.evaluate(()=>openPokemonInfo(0));await neutral();await press(15);assert.equal(await p.evaluate(()=>document.activeElement.id),'infoMoves');
+ await press(13,700);assert(await p.evaluate(()=>$('infoMoves').scrollTop>0));await press(7);
+ assert.deepEqual(await p.evaluate(()=>({index:inspectedMember,active:world.active,left:$('infoLeftPane').scrollTop,right:$('infoMoves').scrollTop,focus:document.activeElement.id})),{index:1,active:0,left:0,right:0,focus:'infoLeftPane'});
+ await press(6);assert.equal(await p.evaluate(()=>inspectedMember),0);
+ await p.locator('#closePokemonInfo').tap();await neutral();
  await p.evaluate(()=>{world.team[0].key='metapod';world.team[0].level=world.evolutionOptions(0).find(r=>r.level).level;world.addItem(13097,1);world.summoned=false;openPokemonInfo(0);});assert.equal(await p.locator('#infoEvolution button').count(),0);assert(await p.locator('#infoSummon').isVisible());await p.evaluate(()=>{world.summoned=true;world.placePet();renderPokemonInfo();});assert(await p.locator('#infoEvolution button').first().isVisible());await p.locator('#closePokemonInfo').tap();
- assert.deepEqual(errors,[]);fs.mkdirSync('test-results',{recursive:true});fs.writeFileSync('test-results/build28-owner-polish.json',JSON.stringify({animations,leash,icons:icons.map(({src,...x})=>x),squareControllerScroll:{down:squareDown,returnedToTop:true,rightStickReturnedToTop:true},landscapeIndependentScroll:true,summonedEvolutionUI:true,physicalDevice:false},null,2));console.log('PASS owner polish: actual Normal/Shiny Walk, HUD/PC parity, viewport leash, new distinct tool icons and hamburger settings');
+ assert.deepEqual(errors,[]);fs.mkdirSync('test-results',{recursive:true});fs.writeFileSync('test-results/build28-owner-polish.json',JSON.stringify({animations,leash,icons:icons.map(({src,...x})=>x),squareControllerScroll:{down:squareDown,returnedToTop:true,rightStickReturnedToTop:true},landscapeIndependentScroll:true,browseResetsBothPanes:true,swapCooldownInlineFeedback:true,summonedEvolutionUI:true,physicalDevice:false},null,2));console.log('PASS owner polish: actual Normal/Shiny Walk, HUD/PC parity, viewport leash, new distinct tool icons and hamburger settings');
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
