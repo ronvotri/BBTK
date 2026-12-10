@@ -6,7 +6,43 @@ let weatherFrame=null,weatherText='',weatherMask={world:null,tick:-1,cells:new M
 const weatherReduced=matchMedia('(prefers-reduced-motion: reduce)');
 const weatherStats={frames:0,particles:0,roofChecks:0,active:false,kind:'clear'};
 const weatherSeeds=Array.from({length:120},(_,i)=>[BBTKWeather.hash(i+701)/4294967296,BBTKWeather.hash(i+1701)/4294967296,BBTKWeather.hash(i+2701)/4294967296]);
-const weatherBadge=document.createElement('span');weatherBadge.id='weatherBadge';weatherBadge.setAttribute('aria-hidden','true');$('miniMapButton').append(weatherBadge);
+// Separate weather/time and map buttons, no nested interactive elements.
+const miniMapCluster=document.createElement('div');miniMapCluster.id='miniMapCluster';
+const originalMapButton=$('miniMapButton');originalMapButton.before(miniMapCluster);miniMapCluster.append(originalMapButton);
+const weatherInfoButton=document.createElement('button');weatherInfoButton.id='weatherInfoButton';weatherInfoButton.type='button';weatherInfoButton.setAttribute('aria-haspopup','dialog');
+const weatherBadge=document.createElement('span');weatherBadge.id='weatherBadge';weatherBadge.setAttribute('aria-hidden','true');
+const dayPhaseBadge=document.createElement('span');dayPhaseBadge.id='dayPhaseBadge';dayPhaseBadge.setAttribute('aria-hidden','true');
+weatherInfoButton.append(weatherBadge,dayPhaseBadge,$('miniFloor'));miniMapCluster.append(weatherInfoButton);
+const weatherInfoDialog=document.createElement('dialog');weatherInfoDialog.id='weatherInfoDialog';weatherInfoDialog.setAttribute('aria-labelledby','weatherInfoTitle');
+weatherInfoDialog.innerHTML='<header class="modalhead"><h2 id="weatherInfoTitle">Thời tiết &amp; thời điểm</h2><button type="button" id="closeWeatherInfo" aria-label="Đóng thông tin thời tiết">Đóng</button></header><p id="weatherInfoNow"></p><p id="weatherInfoContext"></p><table id="weatherInfoTable"><thead><tr><th scope="col">Hệ</th><th scope="col">Thời tiết</th><th scope="col">Ngày/đêm</th><th scope="col">Tổng</th></tr></thead><tbody></tbody></table><p id="weatherInfoNeutral" hidden>Không có thay đổi sát thương đang áp dụng.</p><p class="weatherInfoNote">Cộng dồn tối đa +25% / giảm tối đa −20%. Chỉ sát thương trực tiếp; không đổi tỷ lệ bắt, Shiny, hồi máu hay Passive. Khu vực bảo hộ và có mái che không áp dụng. Tắt hiệu ứng hình ảnh không tắt cân bằng này.</p>';
+document.body.append(weatherInfoDialog);
+const weatherTypeNames=Object.freeze({grass:'Cỏ',fire:'Lửa',water:'Nước',electric:'Điện',ghost:'Ma',dark:'Bóng tối',ice:'Băng',flying:'Bay',psychic:'Siêu linh',ground:'Đất',steel:'Thép',bug:'Bọ'});
+const weatherPhaseNames=Object.freeze({day:'Ban ngày',night:'Ban đêm',sunrise:'Bình minh',sunset:'Hoàng hôn'});
+const weatherPhaseIcons=Object.freeze({day:'☀',night:'☾',sunrise:'🌅',sunset:'🌇'});
+const weatherPercent=n=>{const v=Math.round(n*100);return v===0?'0%':(v>0?'+':'−')+Math.abs(v)+'%';};
+function weatherRows(s,context){
+ if(!context.active)return [];
+ return BBTKWeather.battleTypes.map(type=>({type,label:weatherTypeNames[type]||type,...BBTKWeather.damageBreakdown(s,type)})).filter(r=>[r.weather,r.time,r.total].some(v=>Math.round(v*100)!==0));
+}
+function weatherName(s){return s.previous!==s.type&&s.mix<1?BBTKWeather.labels[s.previous]+' → '+BBTKWeather.labels[s.type]:BBTKWeather.labels[s.type];}
+function renderWeatherInfo(s=BBTKWeather.resolve(world)){
+ const context=BBTKWeather.combatContext(world,s),rows=weatherRows(s,context),phase=BBTKWeather.phaseAt(s.minute);
+ $('weatherInfoNow').textContent=weatherName(s)+' · '+weatherPhaseNames[phase]+' · '+BBTKGameClock.formatMinute(s.minute);
+ $('weatherInfoContext').textContent=context.reason;
+ const body=$('weatherInfoTable').tBodies[0];body.replaceChildren();
+ for(const r of rows){
+  const tr=document.createElement('tr');tr.dataset.type=r.type;
+  const th=document.createElement('th');th.scope='row';th.textContent=r.label;tr.append(th);
+  for(const key of ['weather','time','total']){const td=document.createElement('td'),v=Math.round(r[key]*100);td.dataset.component=key;td.dataset.value=String(v);td.textContent=weatherPercent(r[key]);td.className=v>0?'weatherBuff':v<0?'weatherNerf':'weatherNeutral';tr.append(td);}
+  body.append(tr);
+ }
+ $('weatherInfoTable').hidden=!rows.length;$('weatherInfoNeutral').hidden=!!rows.length;
+}
+function closeWeatherInfo(){if(weatherInfoDialog.open)weatherInfoDialog.close();syncOverlayPause();}
+function openWeatherInfo(){if(weatherInfoDialog.open)return;closeOwnedWindows();renderWeatherInfo();weatherInfoDialog.showModal();syncOverlayPause();$('closeWeatherInfo').focus({preventScroll:true});}
+weatherInfoButton.onclick=openWeatherInfo;$('closeWeatherInfo').onclick=closeWeatherInfo;
+weatherInfoDialog.addEventListener('cancel',e=>{e.preventDefault();closeWeatherInfo();});
+let weatherHudSignature='';
 const weatherStatus=document.createElement('p');weatherStatus.id='weatherStatus';weatherStatus.className='muted';
 const weatherCombatStatus=document.createElement('p');weatherCombatStatus.id='weatherCombatStatus';weatherCombatStatus.className='muted';
 const weatherToggle=document.createElement('button');weatherToggle.id='weatherToggle';weatherToggle.type='button';
@@ -17,10 +53,13 @@ weatherToggle.onclick=()=>{weatherVisuals=!weatherVisuals;try{localStorage.setIt
 syncWeatherToggle();
 function weatherBegin(){
  weatherFrame=BBTKWeather.resolve(world);
- const s=weatherFrame,label=BBTKWeather.labels[s.type],text=label+(s.exposed?' · Ngoài trời':' · Có mái / khu trong nhà');
- if(weatherText!==text){weatherText=text;weatherBadge.textContent=BBTKWeather.icons[s.type];weatherBadge.title=text;weatherStatus.textContent=text;$('miniMapButton').setAttribute('aria-label','Mở bản đồ lớn · '+text);}
- const typeNames={grass:'Cỏ',fire:'Lửa',water:'Nước',electric:'Điện',ghost:'Ma',dark:'Bóng tối',ice:'Băng',flying:'Bay',psychic:'Siêu linh'};const changes=s.exposed?Object.entries(typeNames).map(([type,label])=>[label,Math.round((BBTKWeather.damageFactor(s,type)-1)*100)]).filter(([,n])=>n!==0).map(([label,n])=>label+' '+(n>0?'+':'')+n+'%'):[];const combatText='Sát thương môi trường: '+(changes.join(' · ')||'Bình thường');if(weatherCombatStatus.textContent!==combatText)weatherCombatStatus.textContent=combatText;
- weatherBadge.hidden=!s.exposed;weatherStats.kind=s.type;weatherStats.active=false;weatherStats.particles=0;
+ const s=weatherFrame,phase=BBTKWeather.phaseAt(s.minute),context=BBTKWeather.combatContext(world,s),text=weatherName(s)+' · '+weatherPhaseNames[phase]+' · '+context.reason;
+ const icon=BBTKWeather.icons[s.mix<.5?s.previous:s.type];if(weatherBadge.textContent!==icon)weatherBadge.textContent=icon;
+ if(weatherText!==text){weatherText=text;dayPhaseBadge.textContent=weatherPhaseIcons[phase];weatherInfoButton.title=text;weatherInfoButton.setAttribute('aria-label','Xem thời tiết và thời điểm: '+text);weatherStatus.textContent=text;}
+ weatherBadge.hidden=false;dayPhaseBadge.hidden=false;
+ const sig=[Math.floor(s.minute),s.day,s.type,s.previous,s.profile,context.active,context.reason].join('|');
+ if(sig!==weatherHudSignature){weatherHudSignature=sig;const changes=weatherRows(s,context).filter(r=>Math.round(r.total*100)!==0).map(r=>r.label+' '+weatherPercent(r.total));weatherCombatStatus.textContent='Sát thương môi trường: '+(changes.join(' · ')||'Bình thường');if(weatherInfoDialog.open)renderWeatherInfo(s);}
+ weatherStats.kind=s.type;weatherStats.active=false;weatherStats.particles=0;
 }
 function weatherTileOpen(sx,sy){
  const x=Math.floor((sx/zoom-centerX)/32+viewPlayer.x),y=Math.floor((sy/zoom-centerY)/32+viewPlayer.y),key=x+','+y;

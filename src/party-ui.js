@@ -1,7 +1,7 @@
 let inspectedMember=0;
 function closeParty(){if($('partyDialog').open)$('partyDialog').close();syncOverlayPause();}
 function closePokemonInfo(){if($('pokemonInfo').open)$('pokemonInfo').close();syncOverlayPause();}
-function closeOwnedWindows(){if($('campDialog')?.open)closeCamp();if($('calendarDialog')?.open)closeCalendar();closeBag();closeParty();closePokemonInfo();closeMobileMenu();if($('dex').open)closeDex();if($('npcDialog').open)closeNpc();if($('worldMap').open)closeWorldMap();if($('itemPicker').open)closeItemPicker();armedBallSlot=null;}
+function closeOwnedWindows(){if($('weatherInfoDialog')?.open)closeWeatherInfo();if($('campDialog')?.open)closeCamp();if($('calendarDialog')?.open)closeCalendar();closeBag();closeParty();closePokemonInfo();closeMobileMenu();if($('dex').open)closeDex();if($('npcDialog').open)closeNpc();if($('worldMap').open)closeWorldMap();if($('itemPicker').open)closeItemPicker();armedBallSlot=null;}
 function summonMember(index){
  if(index!==world.active&&!world.choose(index)){renderUI();return false;}
  if(!world.summoned)world.toggleSummon();motion.entries.delete('pet');save();closeParty();closePokemonInfo();renderUI();return true;

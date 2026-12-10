@@ -16,7 +16,7 @@ const a=require('node:assert/strict'),fs=require('node:fs'),path=require('node:p
   const move={move:'Thunder Bolt',type:'electric',kind:'range',distance:4,balance:{power:12,chance:0}};
   weather('cloudy');const base=w.balancedMoveAmount(move,target),incoming=w.incomingDamage(16,true,'electric',target);
   weather('storm');const storm=w.balancedMoveAmount(move,target),stormIncoming=w.incomingDamage(16,true,'electric',target);
-  check(W.battleFactor(w,'electric',w.pet,target)===1.2,'actual outdoor storm factor');check(storm===Math.round(base*1.2),'outgoing budget once');check(stormIncoming===Math.round(incoming*1.2),'incoming budget once');
+  check(W.battleFactor(w,'electric',w.pet,target)===1.15,'actual outdoor storm factor');check(storm===Math.round(base*1.15),'outgoing budget once');check(stormIncoming===Math.round(incoming*1.15),'incoming budget once');
   weather('rain');const rain=w.balancedMoveAmount(move,target);check(rain===Math.round(base*1.1),'rain electric +10%');
   weather('storm');const before=target.hp;const landed=w.hitBalancedMove(move,target,true,null,false);check(landed>0&&Math.abs(before-target.hp-landed)<1e-8,'actual HP damage');check(Math.abs(landed-storm)<1e-8,'no duplicate weather multiplier at hit');
   w.gymBattle={};check(w.balancedMoveAmount(move,target)===base,'Gym neutral');w.gymBattle=null;

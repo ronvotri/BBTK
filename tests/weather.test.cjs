@@ -35,26 +35,32 @@ assert.deepEqual(w.story,{});console.log('PASS weather exact weights, determinis
  const near=(a,b)=>assert(Math.abs(a-b)<1e-9,String(a)+' != '+b);
  const sample=(kind,minute)=>({minute,amounts:{[kind]:1}});
  const expected={
-  clear:{grass:1.1,fire:1.1,ghost:.9,ice:.9,water:.9},cloudy:{},
-  rain:{water:1.1,electric:1.1,grass:1.05,fire:.9},
-  storm:{electric:1.2,water:1.1,fire:.85,flying:.9},
-  snow:{ice:1.15,grass:.9},fog:{ghost:1.1,psychic:1.05,flying:.95}
+  clear:{grass:.1,fire:.1,ghost:-.1,ice:-.1},cloudy:{},
+  rain:{water:.1,electric:.1,fire:-.1,ground:-.05},
+  storm:{electric:.15,water:.1,ghost:.1,fire:-.1,flying:-.1},
+  snow:{ice:.15,steel:.05,grass:-.1,bug:-.1},
+  fog:{ghost:.15,dark:.1,psychic:-.1,flying:-.05}
  };
+ const dayRules={grass:.1,fire:.05,ghost:-.1,dark:-.05},nightRules={ghost:.15,dark:.1,psychic:.05,grass:-.1};
  const types=['normal','basic','fire','water','grass','electric','ice','fighting','poison','ground','flying','psychic','bug','rock','ghost','dragon','dark','steel','fairy'];
- for(const [kind,rules]of Object.entries(expected))for(const type of types){
-  near(W.damageFactor(sample(kind,720),type),rules[type]??1);
-  const night={ghost:.1,dark:.1,grass:-.1}[type]||0,base=kind==='clear'?1:(rules[type]??1);
-  near(W.damageFactor(sample(kind,0),type),Math.min(1.2,Math.max(.8,base+night)));
+ const limit=n=>Math.min(.25,Math.max(-.2,n));
+ for(const [kind,rules]of Object.entries(expected))for(const type of types)for(const [minute,timeRules]of [[720,dayRules],[0,nightRules]]){
+  const weather=rules[type]??0,time=timeRules[type]??0,d=W.damageBreakdown(sample(kind,minute),type);
+  near(d.weather,weather);near(d.time,time);near(d.total,limit(weather+time));near(W.damageFactor(sample(kind,minute),type),1+limit(weather+time));
  }
+ assert.deepEqual(W.damageLimits,{min:-.2,max:.25});
  near(W.daylight(300),0);near(W.daylight(360),.5);near(W.daylight(420),1);near(W.daylight(1050),1);near(W.daylight(1110),.5);near(W.daylight(1170),0);
- near(W.damageFactor(sample('clear',360),'grass'),1);
- near(W.damageFactor(sample('clear',1110),'ghost'),1);
- near(W.damageFactor({minute:720,amounts:{rain:.5,storm:.5}},'electric'),1.15);
- near(W.damageFactor(sample('fog',0),'ghost'),1.2);near(W.damageFactor(sample('snow',0),'grass'),.8);
+ assert.deepEqual([0,360,720,1110].map(W.phaseAt),['night','sunrise','day','sunset']);
+ near(W.damageFactor(sample('clear',360),'grass'),1.1);
+ near(W.damageFactor(sample('clear',1110),'ghost'),.925);
+ near(W.damageFactor({minute:720,amounts:{rain:.5,storm:.5}},'electric'),1.125);
+ near(W.damageFactor(sample('fog',0),'ghost'),1.25);near(W.damageFactor(sample('snow',0),'grass'),.8);
+ near(W.damageFactor(sample('clear',720),'ghost'),.8);near(W.damageFactor(sample('clear',720),'grass'),1.2);
+ near(W.damageFactor(sample('storm',720),'electric'),1.15);near(W.damageFactor(sample('fog',0),'psychic'),.95);
  w.player.z=7;w.safe=()=>false;w.story={};w.terrainAt=()=>[];
  let slot=0;while(W.forecast(slot)!=='storm'||slot%4!==2)slot++;
  w.gameCalendar=()=>cal(Math.floor(slot/4)+1,slot%4*360+120);
- near(W.battleFactor(w,'electric',actorA,actorB),1.2);
+ near(W.battleFactor(w,'electric',actorA,actorB),1.15);
  roof.add('11,10,6');near(W.battleFactor(w,'electric',actorA,actorB),1);roof.clear();
  loaded.delete('0,0,6');near(W.battleFactor(w,'electric',actorA,actorB),1);loaded.set('0,0,6',new Map());
  w.gymBattle={};near(W.battleFactor(w,'electric',actorA,actorB),1);w.gymBattle=null;
@@ -63,4 +69,4 @@ assert.deepEqual(w.story,{});console.log('PASS weather exact weights, determinis
  w.safe=()=>true;near(W.battleFactor(w,'electric',actorA,actorB),1);w.safe=()=>false;
  near(W.battleFactor(w,'electric',actorA,{...actorB,z:8}),1);near(W.battleFactor(w,'electric',actorA,{...actorB,campaign:true}),1);
  near(W.battleFactor(w,'electric',actorA,null),1);
- assert.deepEqual(w.story,{});console.log('PASS natural weather all types, day/night, smooth transition, +/-20% cap, exposure and isolation, no RNG/save writes');
+ assert.deepEqual(w.story,{});console.log('PASS natural weather all types, day/night, smooth transition, -20%/+25% cap, exposure and isolation, no RNG/save writes');

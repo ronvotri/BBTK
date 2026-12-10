@@ -67,15 +67,19 @@
  // Natural environmental balance, separate from move-created Sunny Day /
  // Rain Dance support buffs and unrelated to cosmetic settings.
  const freezeRules=rules=>Object.freeze(Object.fromEntries(Object.entries(rules).map(([k,v])=>[k,Object.freeze(v)])));
+ // Final owner-restored Cloud table: independent natural weather and time.
  const battleRules=freezeRules({
-  clear:{grass:.1,fire:.1,ghost:-.1,ice:-.1,water:-.1},
+  clear:{grass:.1,fire:.1,ghost:-.1,ice:-.1},
   cloudy:{},
-  rain:{water:.1,electric:.1,grass:.05,fire:-.1},
-  storm:{electric:.2,water:.1,fire:-.15,flying:-.1},
-  snow:{ice:.15,grass:-.1},
-  fog:{ghost:.1,psychic:.05,flying:-.05},
-  night:{ghost:.1,dark:.1,grass:-.1}
+  rain:{water:.1,electric:.1,fire:-.1,ground:-.05},
+  storm:{electric:.15,water:.1,ghost:.1,fire:-.1,flying:-.1},
+  snow:{ice:.15,steel:.05,grass:-.1,bug:-.1},
+  fog:{ghost:.15,dark:.1,psychic:-.1,flying:-.05},
+  day:{grass:.1,fire:.05,ghost:-.1,dark:-.05},
+  night:{ghost:.15,dark:.1,psychic:.05,grass:-.1}
  });
+ const battleTypes=Object.freeze([...new Set(Object.values(battleRules).flatMap(Object.keys))]);
+ const damageLimits=Object.freeze({min:-.2,max:.25});
  const smooth=t=>{t=cap(t,0,1);return t*t*(3-2*t);};
  function daylight(minute){
   const c=root.BBTKLighting?.referenceConfig||{sunrise:300,sunriseEnd:420,sunset:1050,sunsetEnd:1170};
@@ -87,20 +91,36 @@
   return 1-smooth((m-c.sunset)/(c.sunsetEnd-c.sunset));
  }
  function typeDelta(table,type){return Object.hasOwn(table,type)?table[type]:0;}
- function damageFactor(state,type){
-  if(!state?.amounts||!Number.isFinite(state.minute))return 1;
-  const sun=daylight(state.minute);let delta=typeDelta(battleRules.night,type)*(1-sun);
-  for(const kind of ['clear','cloudy','rain','storm','snow','fog'])delta+=typeDelta(battleRules[kind],type)*(state.amounts[kind]||0)*(kind==='clear'?sun:1);
-  return cap(1+delta,.8,1.2);
+ function phaseAt(minute){
+  const c=root.BBTKLighting?.referenceConfig||{sunrise:300,sunriseEnd:420,sunset:1050,sunsetEnd:1170};
+  const m=((minute%1440)+1440)%1440;
+  return m<c.sunrise||m>=c.sunsetEnd?'night':m<c.sunriseEnd?'sunrise':m<c.sunset?'day':'sunset';
+ }
+ function damageBreakdown(state,type){
+  if(!state?.amounts||!Number.isFinite(state.minute))return {weather:0,time:0,total:0};
+  const sun=daylight(state.minute);
+  const time=typeDelta(battleRules.day,type)*sun+typeDelta(battleRules.night,type)*(1-sun);
+  let weather=0;
+  for(const kind of ['clear','cloudy','rain','storm','snow','fog'])weather+=typeDelta(battleRules[kind],type)*(state.amounts[kind]||0);
+  return {weather,time,total:cap(weather+time,damageLimits.min,damageLimits.max)};
+ }
+ function damageFactor(state,type){return 1+damageBreakdown(state,type).total;}
+ function combatContext(w,state){
+  if(instance(w)||w.travelState?.()||w.playerBattle?.active)return {active:false,reason:'Chế độ đặc biệt · không áp dụng'};
+  if(w.player?.z!==7)return {active:false,reason:'Khác tầng mặt đất · không áp dụng'};
+  if(state?.covered)return {active:false,reason:'Trong nhà · không áp dụng'};
+  if(!state?.exposed)return {active:false,reason:'Địa hình chưa xác định · không áp dụng'};
+  if(w.safe?.(w.player))return {active:false,reason:'Khu an toàn · không áp dụng'};
+  return {active:true,reason:'Ngoài trời · cả hai Pokémon phải ở nơi không có mái che'};
  }
  function battleFactor(w,type,caster,target){
   if(!w?.player||typeof w.gameCalendar!=='function'||!caster||!target||caster.z!==target.z||caster.z!==w.player.z||instance(w)||w.travelState?.()||w.playerBattle?.active||caster.gym||caster.arena||caster.campaign||target.gym||target.arena||target.campaign)return 1;
   // Read loaded original geometry only. No new RNG, decoding, save or HP
   // writes. Unmapped, roofed, underground and protected encounters are neutral.
-  if(!Object.values(battleRules).some(rule=>Object.hasOwn(rule,type)))return 1;
+  if(!battleTypes.includes(type))return 1;
   if(w.safe?.(caster)||w.safe?.(target)||!exposedTile(w,caster.x,caster.y,caster.z)||!exposedTile(w,target.x,target.y,target.z))return 1;
   return damageFactor(at(w.gameCalendar(),profileAt(w,caster),root.BBTKLighting?.referenceConfig?.periodMs||3600000),type);
  }
- const api={SLOT_MINUTES,FADE_MINUTES,profiles,labels,icons,hash,choose,forecast,at,instance,exposureAt,exposedTile,profileAt,resolve,ambient,ambience,battleRules,daylight,damageFactor,battleFactor};
+ const api={SLOT_MINUTES,FADE_MINUTES,profiles,labels,icons,hash,choose,forecast,at,instance,exposureAt,exposedTile,profileAt,resolve,ambient,ambience,battleRules,battleTypes,damageLimits,daylight,phaseAt,damageBreakdown,damageFactor,combatContext,battleFactor};
  root.BBTKWeather=Object.freeze(api);if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
