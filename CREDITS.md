@@ -163,3 +163,5 @@ Pokemon canonical Kanto height/weight facts: PokeAPI pokemon.csv (https://github
 
 ### Build 28 field-tool inventory icons
 Authentic Pokémon inventory PNGs sourced from https://github.com/PokeAPI/sprites/tree/master/sprites/items (escape-rope, old-rod, good-rod, super-rod, fishing-rod). The original artwork belongs to its respective rights holders. Fishing Rod is used as the visual for BBTK's custom Master Rod tier. No game runtime downloads.
+
+Build 28 owner replacement: Rope and Old/Good/Super Rod icons are now owner-supplied images, normalized to 32x32 PNG. Master Rod still uses the previously credited PokeAPI Fishing Rod sprite. No change to underlying item IDs.
