@@ -7,11 +7,12 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
  await p.reload();await p.waitForFunction(()=>document.body.dataset.ready==='true'&&!document.querySelector('#characterDialog')?.open);
  assert.deepEqual(await p.evaluate(()=>[world.bagEquipment()?.id,world.itemCount(1994),world.itemCount(2274)]),[1994,0,3]);
  await p.evaluate(async()=>{
-  const npc=world.npcs.find(n=>n.name==='Mark'||n.id==='mark');if(!npc)throw Error('Source Mark missing');
+  const npc=world.npcs.find(n=>n.role==='shop'&&world.marketAt(n.id)?.rank===0);if(!npc)throw Error('Source Mark missing');
   await D.world.around(npc.x,npc.y,npc.z);
   const pos=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]].map(([dx,dy])=>({x:npc.x+dx,y:npc.y+dy,z:npc.z})).find(q=>world.canWalk(q.x,q.y,q.z)&&!world.occupiedNpc(q.x,q.y,q.z));
   if(!pos)throw Error('No legal approach fixture');
   world=new BBTKCore.World(D,{version:1,player:pos,team:[{key:'pikachu',level:10,hp:100}],coins:10000,balls:25,story:{inventory:{2274:3},storage:{},box:[],bagInitialized:true,bagEquipmentVersion:1}});
+  if(world.marketAt(npc.id)?.bag!==1994||world.shopPrice('buy',1994,npc.id)===null)throw Error('First Town Mark stock or one-time purchase fixture invalid');
   motion.clear();renderUI();if(!openShop(npc.id))throw Error('Mark interaction failed');
  });
  await p.locator('#shopCategories [data-category=bag]').tap();await p.locator('#shopGrid [data-item="1994"]').tap();
@@ -23,12 +24,12 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
  await p.evaluate(()=>openBag());assert((await p.locator('#bagInfo').textContent()).includes('/10'));assert.equal(await p.locator('#bagGrid [data-item="1994"]').count(),0);
  await p.screenshot({path:'test-results/cloud-bag-tiers-portrait.png'});
  await p.evaluate(()=>{closeBag();save();});await p.reload();await p.waitForFunction(()=>document.body.dataset.ready==='true'&&!document.querySelector('#characterDialog')?.open);
- assert.deepEqual(await p.evaluate(()=>[world.bagEquipment()?.id,world.bagCapacityState().capacity,world.shopPrice('buy',1994),world.save().version]),[1994,10,null,1]);// Use genuine Mark UI on the restored character. Fill the last eight slots
+ assert.deepEqual(await p.evaluate(()=>[world.bagEquipment()?.id,world.bagCapacityState().capacity,world.shopPrice('buy',1994,world.npcs.find(n=>n.role==='shop'&&world.marketAt(n.id)?.rank===0).id),world.save().version]),[1994,10,null,1]);// Use genuine Mark UI on the restored character. Fill the last eight slots
  // with synthetic material grants, then verify both money and capacity gates.
  await p.evaluate(()=>{
   for(const i of Object.values(D.itemCatalog))if(i.kind==='material'&&world.isInventoryGridItem(i.id)&&world.itemCount(i.id)===0&&world.bagCapacityState().free>0)world.addItem(i.id,1);
   if(world.bagCapacityState().free!==0)throw Error('Full fixture incomplete');
-  const npc=world.npcs.find(n=>n.name==='Mark'||n.id==='mark');if(!openShop(npc.id))throw Error('Mark reload approach failed');
+  const npc=world.npcs.find(n=>n.role==='shop'&&world.marketAt(n.id)?.rank===0);if(!openShop(npc.id))throw Error('Mark reload approach failed');
  });
  await p.locator('#shopGrid [data-item="2275"]').tap();
  assert(await p.locator('#shopConfirm').isDisabled());assert((await p.locator('#shopTotal').textContent()).includes('Túi đã đầy'));
@@ -59,5 +60,5 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
  assert.deepEqual(await p.evaluate(()=>[world.itemCount(2642),world.depotItemCount(2642),world.boundBall(2642).count,world.bagCapacityState().used]),[4,0,3,10]);
  await p.evaluate(()=>{closeDepot();save();});await p.reload();await p.waitForFunction(()=>document.body.dataset.ready==='true'&&!document.querySelector('#characterDialog')?.open);
  assert.deepEqual(await p.evaluate(()=>[world.itemCount(2642),world.boundBall(2642).count,world.bagCapacityState().used]),[4,3,10]);assert.deepEqual(errors,[]);
- console.log('PASS actual Mark one-time stock/quantity UI,bag display,equip,full-slot Mark/depot rejection,stacking,bound-ball conservation and reload on headless portrait. Synthetic approach; no physical phone.');
+ console.log('PASS actual First Town Mark geographic and one-time stock/quantity UI,bag display,equip,full-slot Mark/depot rejection,stacking,bound-ball conservation and reload on headless portrait. Synthetic approach; no physical phone.');
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1});
