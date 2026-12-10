@@ -1,0 +1,29 @@
+'use strict';
+const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs'),{pathToFileURL}=require('node:url');
+(async()=>{const b=await chromium.launch({headless:true,...(process.env.BBTK_BROWSER?{executablePath:process.env.BBTK_BROWSER}:{})});try{
+ const p=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true}),errors=[];
+ p.on('pageerror',e=>errors.push(e.message));await p.goto(pathToFileURL(path.resolve('dist/index.html')).href);await p.waitForFunction(()=>document.body.dataset.ready==='true'&&!$('characterDialog').open);
+ const keys=await p.evaluate(()=>{world.tick=()=>{};world.wild=[];world.active=0;world.summoned=true;return ['paras',D.shinyRules.covered.find(r=>r.key==='paras').shiny];});
+ const animations=[];
+ for(const key of keys){
+  await p.evaluate(key=>{closeOwnedWindows();world.team[0].key=key;world.team[0].hp=100;world.placePet();renderUI();openPokemonInfo(0);},key);
+  await p.waitForFunction(()=>!!$('infoPortrait').dataset.walkKey,null,{timeout:15000});
+  const start=await p.evaluate(()=>$('infoPortrait').dataset.walkKey);
+  await p.waitForFunction(start=>$('infoPortrait').dataset.walkKey!==start,start,{timeout:15000});
+  const view=await p.evaluate(()=>({walk:$('infoPortrait').dataset.walkKey,face:$('allyPortrait').src===portrait(world.form()),body:pcCard(world.team[0],0).querySelector('img').src===pokemonBodySprite(world.catalog[world.team[0].key])}));
+  assert(view.face&&view.body,'HUD faces and PC bodies must not change');animations.push({key,...view});
+  await p.locator('#closePokemonInfo').tap();
+  await p.waitForFunction(()=>!$('pokemonInfo').open&&!ownedWalkRaf);
+ }
+ const leash=await p.evaluate(()=>{
+  const player={...world.player},pet=world.pet,member=world.team[0];member.hp=43;world.cooldowns={0:123456};
+  const far={x:player.x+8,y:player.y,z:player.z};const limited=!world.companionWithinPresence(far);Object.assign(pet,far);
+  const pulled=world.enforceCompanionPresence();
+  return {limited,pulled,actor:world.pet===pet,near:world.distance(world.player,pet)<=1,hp:member.hp,cd:world.cooldowns[0]};
+ });
+ assert.deepEqual(leash,{limited:true,pulled:true,actor:true,near:true,hp:43,cd:123456});
+ const icons=await p.evaluate(async()=>{const result=[];for(const id of [2120,13088,13089,13090,13091]){const item=D.itemCatalog[id],holder=document.createElement('div');holder.innerHTML=itemIcon(item);const im=holder.querySelector('img');await im.decode();result.push({id,new:im.src!==item.src,width:im.naturalWidth,height:im.naturalHeight,src:im.src});}return result;});
+ assert(icons.every(x=>x.new&&x.width===32&&x.height===32));assert.equal(new Set(icons.map(x=>x.src)).size,5);
+ assert(!(await p.locator('#settingsButton').isVisible()));await p.locator('#menuButton').tap();await p.locator('[data-tab=settings]').tap();assert(await p.locator('[data-panel=settings]').isVisible());await p.locator('#closeMenu').tap();
+ assert.deepEqual(errors,[]);fs.mkdirSync('test-results',{recursive:true});fs.writeFileSync('test-results/build28-owner-polish.json',JSON.stringify({animations,leash,icons:icons.map(({src,...x})=>x),physicalDevice:false},null,2));console.log('PASS owner polish: actual Normal/Shiny Walk, HUD/PC parity, viewport leash, new distinct tool icons and hamburger settings');
+}finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

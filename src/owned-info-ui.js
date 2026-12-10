@@ -4,9 +4,9 @@ function ownedWalkingPortrait(species,age){
  if(species.shinyFallbackKey)return shinyFallbackWalkPortrait(species,age);
  let im,meta,frame,sx,sy,scale,dx,dy,key;
  const look=species.shinyPmdKey?null:species.sourceLook,entry=look&&(D.appearance?.entries[look]||D.nativeWorld?.outfits[look]),native=look&&D.content?.outfits[look];
- if(entry&&entry.meta.frames>1){meta=entry.meta;frame=1+Math.floor(age/125)%(meta.frames-1);im=worldNativeSheet('info-outfit',look,entry,0);const cell=BBTKNativeWorld.rect(meta,frame,2);sx=cell.sx;sy=cell.sy;scale=Math.min(1.8,58/meta.w,58/meta.h);dx=32-meta.w*scale/2;dy=62-meta.h*scale;key='native:'+look+':'+frame;}
- else if(native&&native.n>1){meta=native;frame=1+Math.floor(age/125)%(meta.n-1);im=nativeImage('outfits',look);sx=frame*meta.w;sy=2*meta.h;scale=Math.min(1.8,58/meta.w,58/meta.h);dx=32-meta.w*scale/2;dy=62-meta.h*scale;key='native:'+look+':'+frame;}
- else if(!look&&D.pkmsvvSprites?.[species.id]?.Walk){meta=D.pkmsvvSprites[species.id].Walk;frame=BBTKMotion.frameAt(meta,age,true);im=pmdCreatureTexture(species,'Walk');sx=frame*meta.w;sy=0;scale=Math.min(1.8,54/Math.max(meta.ay,24));dx=32-meta.ax*scale;dy=57-meta.ay*scale;key=(species.shinyPmdKey?'shiny-pmd:':'pmd:')+species.id+':'+frame;}
+ if(entry&&entry.meta.frames>1){meta=entry.meta;frame=meta.frames>2?1+Math.floor(age/125)%(meta.frames-1):Math.floor(age/125)%meta.frames;im=worldNativeSheet('info-outfit',look,entry,0);const cell=BBTKNativeWorld.rect(meta,frame,2);sx=cell.sx;sy=cell.sy;scale=Math.min(1.8,58/meta.w,58/meta.h);dx=32-meta.w*scale/2;dy=62-meta.h*scale;key='native:'+look+':'+frame;}
+ else if(native&&native.n>1){meta=native;frame=meta.n>2?1+Math.floor(age/125)%(meta.n-1):Math.floor(age/125)%meta.n;im=nativeImage('outfits',look);sx=frame*meta.w;sy=2*meta.h;scale=Math.min(1.8,58/meta.w,58/meta.h);dx=32-meta.w*scale/2;dy=62-meta.h*scale;key='native:'+look+':'+frame;}
+ else if(D.pkmsvvSprites?.[species.id]?.Walk){meta=D.pkmsvvSprites[species.id].Walk;frame=BBTKMotion.frameAt(meta,age,true);im=pmdCreatureTexture(species,'Walk');sx=frame*meta.w;sy=0;scale=Math.min(1.8,54/Math.max(meta.ay,24));dx=32-meta.ax*scale;dy=57-meta.ay*scale;key=(species.shinyPmdKey?'shiny-pmd:':'pmd:')+species.id+':'+frame;}
  else return null;
  if(!im?.complete||!im.naturalWidth)return null;
  if(ownedWalkFrames.has(key))return {url:ownedWalkFrames.get(key),frame,key};
