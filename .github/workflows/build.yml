@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: bbtk-${{ github.ref }}
   cancel-in-progress: true
@@ -18,7 +19,7 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-      - uses: ./.github/actions/prepare-shiny-assets
+      - uses: ./.github/actions/prepare-studio-assets
       - run: npm ci
       - run: npm test
       - run: npx playwright install --with-deps chromium

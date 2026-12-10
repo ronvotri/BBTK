@@ -284,7 +284,9 @@ def inspect(source, output):
     if len(forms) == 151 and not report["pending"]:
         payload = {"schema":1,"source":report["source"],"normalDataSha256":datahash,"byBase":forms}
         raw = jsonbytes(payload)
-        encoded = base64.b64encode(gzip.compress(raw, compresslevel=9, mtime=0))
+        compressed = bytearray(gzip.compress(raw, compresslevel=9, mtime=0))
+        compressed[9] = 255  # Stable gzip metadata across Windows/Linux.
+        encoded = base64.b64encode(compressed)
         (output/"runtime.json.gz.b64").write_bytes(encoded)
         credit_bytes = jsonbytes(credits)
         (output/"manifest.json").write_bytes(jsonbytes({"schema":1,"species":151,

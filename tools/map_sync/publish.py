@@ -53,15 +53,10 @@ def validate_publication(build, map_path, repository):
     for name, expected in proofs.items():
         if not name.startswith('assets/') or '..' in name or '\\' in name:
             raise ValueError('Unsafe public binding proof')
-        if name == 'assets/shiny-fallback/manifest.json':
-            # This one generated dependency is rebuilt by the pinned CI
-            # action, rather than tracked in Git. Validate its full art,
-            # credits and decoded checksum using the same build loader;
-            # still require exact receipt/proof bytes below.
-            check = subprocess.run(['node', '-e', "const p=require('./docs/shiny-candidate-plan-20261207.json');require('./tools/pack-shiny-fallback.cjs').load(process.cwd(),p)"],
-                                   cwd=repository, capture_output=True)
-            if check.returncode:
-                raise ValueError('Pinned generated Shiny dependency failed validation')
+        if name in ('assets/shiny-fallback/manifest.json','assets/shiny-pmd/manifest.json'):
+            from .generated_assets import validated_generated
+            if name not in validated_generated(repository):
+                raise ValueError('Unverified generated proof dependency')
             raw = (repository / name).read_bytes()
             if receipt.get('inputFiles', {}).get(name) != expected:
                 raise ValueError('Generated proof was not frozen in this successful build')
@@ -76,7 +71,7 @@ def validate_publication(build, map_path, repository):
     inputs = receipt.get('inputFiles', {})
     if not {'src/core.js', 'src/app.js', 'tools/build.mjs', 'package.json'}.issubset(required):
         raise ValueError('Not a BBTK source repository')
-    required.update(name for name in inputs if name.startswith('assets/shiny-fallback/'))
+    required.update(name for name in inputs if name.startswith(('assets/shiny-fallback/','assets/shiny-pmd/','assets/music-runtime/')))
     if required != {name for name in inputs if public_input(name)}:
         raise ValueError('Public code/assets changed since Build Test; rebuild first')
     for name in sorted(required):

@@ -37,3 +37,5 @@ assets/shiny-pmd/
 # Deterministic optional CC0 environment soundtrack build inputs/outputs
 .music-source/
 assets/music-runtime/
+
+.studio-build28/

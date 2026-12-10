@@ -14,7 +14,8 @@ from . import process_guard
 
 def build_environment(output, environment=None, protected=()):
     """Reuse only tool caches between sibling candidates; keep runtimes separate."""
-    result = dict(os.environ if environment is None else environment)
+    from .generated_assets import generated_environment
+    result = generated_environment(Path(output).resolve()/"runtime", environment)
     cache = Path(output).resolve().parent / '.bbtk-map-sync-cache'
     for owned in (cache, cache / 'npm', cache / 'playwright'):
         if owned.resolve() != owned:
@@ -53,24 +54,11 @@ def copy_runtime(repository, destination):
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(raw)
         hashes[name] = hashlib.sha256(raw).hexdigest()
-    # Build 18 art is intentionally generated/ignored by Git, but is still a
-    # checksum-pinned, mandatory build input. Copy only its validated manifest,
-    # payload and attribution files; never enumerate private source/cache data.
-    if (repository / 'tools/pack-shiny-fallback.cjs').is_file():
-        check = subprocess.run(['node', '-e', "const p=require('./docs/shiny-candidate-plan-20261207.json');require('./tools/pack-shiny-fallback.cjs').load(process.cwd(),p)"],
-                               cwd=repository, capture_output=True)
-        if check.returncode:
-            raise ValueError('Pinned Shiny build assets unavailable/invalid; run prepare-shiny-assets.py: '+check.stderr.decode('utf8',errors='replace')[-500:])
-        prefix = 'assets/shiny-fallback/'
-        manifest = json.loads((repository / prefix / 'manifest.json').read_text(encoding='utf8'))
-        external = ['manifest.json', manifest['payload']['file']] + ['credits/'+n for n in manifest['credits']]
-        for relative in external:
-            name = prefix + relative
-            source, target = (repository / name).resolve(), destination / name
-            if not source.is_relative_to(repository / prefix) or not source.is_file():
-                raise ValueError('Unsafe pinned build asset')
-            raw = source.read_bytes();target.parent.mkdir(parents=True, exist_ok=True);target.write_bytes(raw)
-            hashes[name] = hashlib.sha256(raw).hexdigest()
+    from .generated_assets import validated_generated
+    for name in validated_generated(repository):
+        source,target=repository/name,destination/name
+        raw=source.read_bytes();target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(raw)
+        hashes[name]=hashlib.sha256(raw).hexdigest()
     for name, expected in hashes.items():
         if hashlib.sha256((repository / name).read_bytes()).hexdigest() != expected or hashlib.sha256((destination / name).read_bytes()).hexdigest() != expected:
             raise ValueError('Tracked build input changed during copy: ' + name)

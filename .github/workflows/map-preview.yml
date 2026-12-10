@@ -16,6 +16,7 @@ on:
         required: true
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: bbtk-map-preview
   cancel-in-progress: false
@@ -35,7 +36,7 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-      - uses: ./.github/actions/prepare-shiny-assets
+      - uses: ./.github/actions/prepare-studio-assets
       - run: npm ci
       - run: npm test
       - run: npx playwright install --with-deps chromium

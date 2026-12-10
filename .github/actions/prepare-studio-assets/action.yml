@@ -1,0 +1,20 @@
+name: Prepare exact current Studio gameplay dependencies
+description: Preserve Build28 sprites and approved music in map-only builds.
+runs:
+  using: composite
+  steps:
+    - uses: ./.github/actions/prepare-shiny-assets
+    - uses: actions/download-artifact@v4
+      with:
+        name: BBTK-build28-web-tested
+        run-id: 48558322242
+        github-token: ${{ github.token }}
+        path: .studio-build28/web
+    - uses: actions/download-artifact@v4
+      with:
+        name: BBTK-build28-web-qa-evidence
+        run-id: 48558322242
+        github-token: ${{ github.token }}
+        path: .studio-build28/qa
+    - shell: bash
+      run: python tools/restore-studio-music.py --web .studio-build28/web --qa .studio-build28/qa
