@@ -3,7 +3,18 @@ description: Preserve Build28 sprites and approved music in map-only builds.
 runs:
   using: composite
   steps:
-    - uses: ./.github/actions/prepare-shiny-assets
+    - name: Validate frozen full151 Shiny art against exact normal sprites
+      shell: bash
+      run: |
+        node - <<'JS'
+        const fs=require('fs'),z=require('zlib'),c=require('crypto');
+        const m=JSON.parse(fs.readFileSync('assets/data-parts.json'));
+        const raw=z.gunzipSync(Buffer.from(m.parts.map(n=>fs.readFileSync('assets/data-parts/'+n,'utf8')).join(''),'base64'));
+        if(c.createHash('sha256').update(raw).digest('hex')!==m.sha256)throw Error('Normal source hash');
+        const d=JSON.parse(raw.toString('utf8').trim().replace(/^const GAME_DATA=/,'').replace(/;$/,''));
+        const r=require('./tools/pack-shiny-pmd.cjs').load(process.cwd(),d,m.sha256);
+        console.log('Verified frozen full151 Shiny pack',r.report);
+        JS
     - uses: actions/download-artifact@v4
       with:
         name: BBTK-build28-web-tested

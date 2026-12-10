@@ -1,3 +1,7 @@
+## Reproducible sprite dependency correction — 2026-12-11
+
+CI48607400892/48607520498 rejected the Shiny manifest as designed. The runner installed Pillow13.0.0 while local source audit used12.3.0; PNG re-encoding changed the byte-level audit and payload despite the same upstream commit. Do not rebind the certificate to a different generated pack or drop assertions. This integration freezes the exact locally source-audited full151 pack (four public files under assets/shiny-pmd, about14MB), with credits and complete cell/action/source hash report. CI loads it through the existing full151 validator against exact normal data and source pins instead of re-encoding PNGs. No image pixels, quality, timing or original sprite archives are edited. Future intentional art changes require a new audited pack and map certificate. This also avoids repeated sparse-source downloads during ordinary map publication. The failed preview must not be promoted.
+
 ## Map Studio continuation â€” 2026-12-11 (Build28 integration)
 
 Active branch: `integration/studio-build28-map-20261211`, based on the approved Build28 release `62f5fcf5cec4efe698b68c6180706d7b1023c174`. Do not publish the superseded Build18 Studio preview. Run48603449836 was deliberately cancelled before deployment after detecting the newer live gameplay. Git main remains unchanged.

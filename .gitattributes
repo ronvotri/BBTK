@@ -24,3 +24,6 @@ assets/coliseum-native-036/*.json text eol=lf
 # Map import proof JSON must have identical bytes on Windows and GitHub Linux.
 assets/*.json text eol=lf
 assets/**/*.json text eol=lf
+
+# Frozen verified PMD PNG payload; preserve exact bytes across OS.
+assets/shiny-pmd/*.b64 -text
