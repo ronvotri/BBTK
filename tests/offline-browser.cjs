@@ -37,7 +37,7 @@ const fs=require('fs'),path=require('path'),http=require('http'),assert=require(
   assert.equal(await page.locator('#loading').count(),0);
   await page.setViewportSize({width:1280,height:720});
   console.log('PASS first-load owner artwork, preload, full viewport, contain portrait/landscape, no baked or UI progress bar, removal after ready');
-  await page.locator('#menuButton').click();await page.locator('[data-tab=settings]').click();await page.locator('#offlineButton').click();await page.waitForFunction(()=>document.getElementById('offlineStatus').textContent.startsWith('Đã sẵn sàng'),null,{timeout:30000});
+  await page.locator('#menuButton').click();assert(await page.locator('[data-panel=settings]').isVisible());await page.locator('#offlineButton').click();await page.waitForFunction(()=>document.getElementById('offlineStatus').textContent.startsWith('Đã sẵn sàng'),null,{timeout:30000});
   await page.evaluate(()=>checkGameUpdate());assert((await page.locator('#updateStatus').textContent()).includes('v'+require('../package.json').version),'Update status must use the current app version');
   assert(await page.evaluate(async name=>{const response=await caches.match('./'+name);return !!response&&response.ok&&(await response.arrayBuffer()).byteLength===352656;},splashName),'Loading artwork missing from offline cache');
   await page.evaluate(()=>{world.coins=37;save();});await context.setOffline(true);await page.reload();await page.waitForFunction(()=>document.body.dataset.ready==='true');assert.equal(await page.evaluate(()=>world.coins),37);assert.equal(await page.locator('#skills .skill').count(),6);assert.equal(errors.length,0,errors.join('\n'));assert.equal(await page.locator('#loading').count(),0);
