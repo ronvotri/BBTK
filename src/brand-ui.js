@@ -4,7 +4,7 @@ $('otherButton').innerHTML=svgIcon('M9 12V4a1.5 1.5 0 0 1 3 0v7-3a1.5 1.5 0 0 1 
 $('autoAttackButton').innerHTML=svgIcon('m5 3 11 11m-1 2 4 4m-5-1 5-5M19 3 8 14m1 2-4 4m5-1-5-5M4 3h3M17 3h3');
 $('autoAttackButton').setAttribute('aria-label','Bật hoặc tắt tự động đánh');
 function armOtherOrder(mode='point'){
- otherArmed=true;armedBallSlot=null;world.ropeArmed=mode==='rope';world.blinkArmed=mode==='blink';world.prepareOtherOrder();
+ world.cancelFishing?.('Đã dừng câu để ra lệnh.');otherArmed=true;armedBallSlot=null;world.ropeArmed=mode==='rope';world.blinkArmed=mode==='blink';world.prepareOtherOrder();
  world.message(mode==='blink'?'Blink: chọn điểm đến.':mode==='rope'?'Chọn điểm dây thừng ở cửa hang.':'Other: chọn cây, đá hoặc đất trống để ra lệnh Pokémon.');
 }
 function disarmOtherOrder(){otherArmed=false;world.ropeArmed=false;world.blinkArmed=false;}

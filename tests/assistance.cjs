@@ -22,3 +22,7 @@ w=fixture();w.pet={x:11,y:10,z:7};assert(w.setAutoAttack(true));const hp=w.wild[
 for(const roll of [0,1]){w=fixture();const target=w.wild[0];w.damage(target,999);w.selectTarget(0);const balls=w.balls;assert.equal(w.catchTarget(()=>roll),roll===0);assert.equal(w.balls,balls-1);assert.equal(w.captureEffects.length,1);assert.equal(w.captureEffects[0].success,roll===0);w.catchTarget(()=>roll);assert.equal(w.captureEffects.length,1,'Duplicate capture animation');}
 const fx=require('../assets/catch-effects.json');assert.equal(fx.success.serverId,3);assert.equal(fx.failure.serverId,4);assert.equal(fx.success.frames,43);assert.equal(fx.failure.frames,41);
 console.log('PASS eight-direction routes/corner guards, continuous-step interpolation, defeat-only dex persistence, opt-in auto/shiny pre-hit stop and original success/failure capture events');
+
+// Fractional frame clocks: subtraction can yield 3999.9999999999995 at the exact reveal boundary.
+for(const born of [96.311,96.722,97.681,1234.567,12345678.123]){const w=fixture(),t=BBTKCaptureFeedback,e={born,z:w.player.z};let count=0;w.clock=born+t.result-.001;assert(!t.visible(w,e));w.clock=born+t.result;assert(t.visible(w,e));assert(t.reveal(w,e,()=>count++));assert(!t.reveal(w,e,()=>count++));assert.equal(count,1);w.clock=born+t.result+t.reaction;assert(!t.visible(w,e));}
+console.log('PASS exact fractional-clock capture reveal/expiry and one-shot reaction');

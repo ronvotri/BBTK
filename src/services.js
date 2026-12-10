@@ -4,19 +4,39 @@
  const markBagIds=new Set([1994,1997,1999,2003]);
  W.prototype.markBagSinglePurchase=function(id){return !!this.data.content&&markBagIds.has(Number(id))&&this.data.itemCatalog?.[id]?.kind==='bag';};
  W.prototype.markBagPurchased=function(id){return this.markBagSinglePurchase(id)&&this.storyState().bagPurchases?.[Number(id)]===true;};
+ // Verified source lower Mark placements. Rare balls and bags retain their sources.
+ const townMarkets=Object.freeze({
+  '1006,1029,7':{rank:0,name:'Thị trấn khởi đầu',ball:2147,bag:1994},
+  '1114,930,5':{rank:1,name:'Thành phố 1',ball:2642,bag:1997},
+  '1208,846,7':{rank:2,name:'Thành phố 2',ball:2645,bag:1999},
+  '989,810,7':{rank:3,name:'Thành phố 3',ball:2146,bag:2003},
+  '1170,727,7':{rank:4,name:'Thị trấn Linh Hồn',ball:2146,bag:2003},
+  '1261,689,6':{rank:5,name:'Thành phố 4',ball:2146,bag:2003}
+ });
+ const questTools=new Set([2120,13088,13089,13090,13091]),ordinaryBalls=new Set([2147,2642,2645,2146]),BAIT=65001;
+ W.prototype.marketAt=function(npcId='mark'){
+  const n=this.npcs.find(a=>a.id===npcId);return n&&(n.role==='shop'||n.name==='Mark')&&n.role!=='pokemonBuyer'?townMarkets[[n.x,n.y,n.z].join(',')]||null:null;
+ };
+ root.BBTKMarkets=Object.freeze({townMarkets,BAIT});
  const stockByBadge=[
-  [2147,2274,2275,1994,13088],
-  [2642,2273,1997,13089],
-  [2645,2272,2269,13090],
+  [2147,2274,2275,1994],
+  [2642,2273,1997],
+  [2645,2272,2269],
   [2146,2271,1999,13156],
-  [2270,2003,13091]
+  [2270,2003]
  ];
- W.prototype.shopPrice=function(side,id){
+ W.prototype.shopPrice=function(side,id,npcId='mark'){
   id=Number(id);
   const item=this.data.itemCatalog?.[id],price=this.data.services?.shop?.[side]?.[id];
   if(!item||!price||!['buy','sell'].includes(side))return null;
   if(side==='sell'||!this.data.content)return price;
-  if(this.markBagPurchased(id))return null;
+  if(questTools.has(id)||this.markBagPurchased(id))return null;
+  const market=this.marketAt(npcId);
+  if(market){
+   if(ordinaryBalls.has(id))return id===market.ball?price:null;
+   if(markBagIds.has(id))return id===market.bag?price:null;
+   if(id===BAIT)return price;
+  }else if(this.data.serviceBuildings?.length&&(ordinaryBalls.has(id)||markBagIds.has(id)||id===BAIT))return null;
   if(item.unlockStorage&&Number(this.storageValue(item.unlockStorage))<item.unlockValue)return null;
   if(id===2361)return price;
   const badgeCount=[13504,13505,13506,13507].filter(badge=>this.itemCount(badge)>0).length;
@@ -28,7 +48,7 @@
   const fail=text=>{this.message(text);return false;};id=Number(id);
   if(!this.canShop(npcId))return fail('Hãy đến gần Mark để giao dịch.');
   if(!Number.isSafeInteger(count)||count<1||count>999999)return fail('Số lượng không hợp lệ.');
-  const price=this.shopPrice(side,id),item=this.data.itemCatalog?.[id];if(price===null)return fail('Mark chưa giao dịch vật phẩm này.');
+  const price=this.shopPrice(side,id,npcId),item=this.data.itemCatalog?.[id];if(price===null)return fail('Mark chưa giao dịch vật phẩm này.');
   const total=price*count;if(!Number.isSafeInteger(total))return fail('Số lượng không hợp lệ.');
   if(side==='buy'){
    const singleBag=this.markBagSinglePurchase(id);
@@ -44,6 +64,7 @@
   }
   this.message((side==='buy'?'Đã mua ':'Đã bán ')+count+' '+item.name+' · '+total+' xu.');return true;
  };
+ const buyBalls=W.prototype.buyBalls;W.prototype.buyBalls=function(count,id='mark'){return this.data.content?this.shopTrade('buy',2147,count,id):buyBalls.call(this,count,id);};
  W.prototype.pcAt=function(x,y,z){return this.data.services?.pcs?.find(p=>p.x===x&&p.y===y&&p.z===z)||null;};
  W.prototype.nearestPc=function(){return (this.data.services?.pcs||[]).filter(p=>this.distance(this.player,p)<=2&&this.lineOfSight(this.player,p)).sort((a,b)=>this.distance(this.player,a)-this.distance(this.player,b))[0]||null;};
  W.prototype.canUsePc=function(){return !!this.nearestPc()&&!this.gymBattle&&!this.travelling;};

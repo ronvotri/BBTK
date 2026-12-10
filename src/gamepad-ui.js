@@ -59,6 +59,7 @@ function activatePadQuickSlot(slot){
 }
 function handlePadBattleDirection(b,edge){
  const direction=edge(b.targetPrev)?-1:edge(b.targetNext)?1:0,up=edge(b.context0),down=edge(b.context1);if(!direction&&!up&&!down)return false;
+ if(world.fishingSession&&(up||down)){if(down)world.cancelFishing('Đã dừng câu.');else world.reelFishing();save();renderUI();return true;}
  if(armedBallSlot!==null){if(direction)cycleCaptureTarget(direction);else if(down){armedBallSlot=null;world.cancelTarget();}else if(up){if(captureTargets().includes(world.target))throwArmedBall(world.target);else{cycleCaptureTarget(1);world.message('Chọn Pokémon đã xỉu rồi nhấn lên để ném.');}}renderUI();return true;}
  if(direction){disarmOtherOrder();world.cycleTarget(direction);renderUI();return true;}
  if(down&&world.stopOrClearManualAttack()){renderUI();return true;}

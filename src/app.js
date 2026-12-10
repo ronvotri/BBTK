@@ -340,7 +340,8 @@ function handleMapTap(clientX,clientY,touch=false,pressedActor=null){
   if(otherArmed){executeOther(x,y);disarmOtherOrder();save();renderUI();return;}
   if(world.placingFurniture){world.placeFurniture(world.placingFurniture,{x,y,z:world.player.z});save();renderUI();return;}
   if(world.ropeArmed){world.ropeArmed=false;world.useRope({x,y,z:world.player.z});renderUI();return;}
-  if(world.fishingRod){world.fishAt(x,y);save();renderUI();return;}
+  if(world.fishingSession){world.cancelFishing('Đã dừng câu.');save();renderUI();return;}
+  if(world.fishingRod){world.fishingRod=null;return;}
   if(armedBallSlot!==null){const at=w=>canPickWild(w)&&w.x===x&&w.y===y,target=exact||world.wild.find(w=>at(w)&&world.isCatchable(w))||world.wild.find(w=>at(w)&&w.alive)||near();throwArmedBall(target||null);return;}
   if(pressedActor){selectWild(pressedActor);return;}
   if(exact&&selectWild(exact))return;
