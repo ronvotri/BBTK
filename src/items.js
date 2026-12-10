@@ -9,7 +9,14 @@
   if(!data.content)return;
   for(const [id,capacity] of tierEntries){const item=data.itemCatalog?.[id];if(item?.kind==='bag'&&item.capacity!==capacity)item.capacity=capacity;}
  }
- W.prototype.isInventoryGridItem=function(id){return !this.data.itemCatalog?.[id]?.unresolvedSourceLoot&&![13156,2120].includes(Number(id))&&!['evolution','rope'].includes(this.data.itemCatalog?.[id]?.kind);};
+ // Assigned tools are a UI view of existing owned stacks, never a second inventory.
+ W.prototype.isQuickTool=function(id){id=Number(id);const kind=this.data.itemCatalog?.[id]?.kind;return id===2120&&kind==='rope'||[13088,13089,13090,13091].includes(id)&&kind==='rod';};
+ W.prototype.quickItemAllowed=function(id){return this.isQuickTool(id)||['ball','potion','revive','medicine'].includes(this.data.itemCatalog?.[id]?.kind);};
+ W.prototype.isQuickToolAssigned=function(id){return this.isQuickTool(id)&&Array.isArray(this.story?.quickSlots)&&this.story.quickSlots.some(slot=>Number(slot)===Number(id));};
+ // Keep the old capacity/depot rules independent of the temporary bag view.
+ W.prototype.isCapacityGridItem=function(id){return !this.data.itemCatalog?.[id]?.unresolvedSourceLoot&&![13156,2120].includes(Number(id))&&!['evolution','rope'].includes(this.data.itemCatalog?.[id]?.kind);};
+ W.prototype.isDepotGridItem=function(id){return this.isCapacityGridItem(id);};
+ W.prototype.isInventoryGridItem=function(id){return this.isQuickTool(id)?!this.isQuickToolAssigned(id)&&!this.data.itemCatalog?.[id]?.unresolvedSourceLoot:this.isCapacityGridItem(id);};
  W.prototype.bagEquipment=function(){
   applyBagTiers(this.data);
   const s=this.storyState(),bag=this.data.itemCatalog?.[s.equippedBag],equipped=bag?.kind==='bag'?bag:null;
@@ -21,7 +28,7 @@
  W.prototype.bagCapacityState=function(){
   this.bagEquipment();const s=this.storyState(),capacity=Number.isSafeInteger(s.bagCapacity)&&s.bagCapacity>0?s.bagCapacity:30;
   const ids=new Set([2147,...Object.keys(s.inventory).map(Number)]);
-  const used=[...ids].filter(id=>Number.isSafeInteger(id)&&id>0&&this.isInventoryGridItem(id)&&this.itemCount(id)>0).length;
+  const used=[...ids].filter(id=>Number.isSafeInteger(id)&&id>0&&this.isCapacityGridItem(id)&&this.itemCount(id)>0).length;
   return {capacity,used,free:Math.max(0,capacity-used),overflow:Math.max(0,used-capacity)};
  };
  // A slot represents one distinct visible item ID, not one unit.
@@ -32,7 +39,7 @@
   if(!this.data.content||this.data.itemCatalog?.[1994]?.kind!=='bag')return true;
   id=Number(id);if(!Number.isSafeInteger(id)||id<1||id>65535)return false;
   const space=this.bagCapacityState(),item=this.data.itemCatalog?.[id];
-  if(!this.isInventoryGridItem(id)||this.itemCount(id)>0||space.free>0)return true;
+  if(!this.isCapacityGridItem(id)||this.itemCount(id)>0||space.free>0)return true;
   return allowUpgrade&&item?.kind==='bag'&&Number.isInteger(item.capacity)&&item.capacity>space.capacity;
  };
  W.prototype.bagFullMessage=function(){return 'Túi đã đầy. Hãy gửi bớt đồ vào kho, bán đồ hoặc nâng cấp túi.';};
@@ -62,11 +69,11 @@
   const s=this.storyState();if(!this._itemsLoaded){this._itemsLoaded=true;this.potionReadyAt=this.clock+Math.max(0,Math.min(8000,Number(s.potionCooldown)||0));}
   this.bagEquipment();
   if(!Array.isArray(s.quickSlots))s.quickSlots=Array(root.BBTKCore.QUICK_SLOTS).fill(null);
-  s.quickSlots=Array.from({length:root.BBTKCore.QUICK_SLOTS},(_,i)=>{const id=Number(s.quickSlots[i]);return ['ball','potion','revive','medicine'].includes(this.data.itemCatalog?.[id]?.kind)?id:null;});return s;
+  const tools=new Set();s.quickSlots=Array.from({length:root.BBTKCore.QUICK_SLOTS},(_,i)=>{const id=Number(s.quickSlots[i]);if(!this.quickItemAllowed(id))return null;if(this.isQuickTool(id)){if(tools.has(id)||this.itemCount(id)<1)return null;tools.add(id);}return id;});return s;
  };
  W.prototype.initializeBag=function(){const s=this.itemsState();if(s.bagInitialized)return false;s.bagInitialized=true;this.addItem(2274,3);return true;};
  W.prototype.bagEntries=function(){this.itemsState();const ids=new Set([2147,...Object.keys(this.storyState().inventory).map(Number)]);return [...ids].filter(id=>!this.data.itemCatalog?.[id]?.unresolvedSourceLoot&&(id===2147||this.itemCount(id)>0)).map(id=>({...this.data.itemCatalog?.[id],id,name:this.data.itemCatalog?.[id]?.name||this.data.world?.pack.itemNames[id]||'Vật phẩm '+id,kind:this.data.itemCatalog?.[id]?.kind||'material',count:this.itemCount(id)})).sort((a,b)=>a.id===2147?-1:b.id===2147?1:a.kind.localeCompare(b.kind)||a.id-b.id);};
- W.prototype.assignQuickItem=function(slot,id){if(!Number.isInteger(slot)||slot<0||slot>=root.BBTKCore.QUICK_SLOTS)return false;const s=this.itemsState();if(id===null){s.quickSlots[slot]=null;return true;}id=Number(id);if(!['potion','ball','revive','medicine'].includes(this.data.itemCatalog?.[id]?.kind)||this.itemCount(id)<1)return false;s.quickSlots[slot]=id;return true;};
+ W.prototype.assignQuickItem=function(slot,id){if(!Number.isInteger(slot)||slot<0||slot>=root.BBTKCore.QUICK_SLOTS)return false;const s=this.itemsState();if(id===null){s.quickSlots[slot]=null;return true;}id=Number(id);if(!this.quickItemAllowed(id)||this.itemCount(id)<1)return false;if(this.isQuickTool(id))for(let i=0;i<s.quickSlots.length;i++)if(i!==slot&&s.quickSlots[i]===id)s.quickSlots[i]=null;s.quickSlots[slot]=id;return true;};
  W.prototype.useBagItem=function(id){
   const item=this.data.itemCatalog?.[id];if(!item||this.itemCount(id)<1){this.message('Vật phẩm đã hết.');return false;}
   if(item.kind==='ball')return this.catchTarget(undefined,Number(id));

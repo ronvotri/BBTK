@@ -27,3 +27,21 @@ roof.add('10,10,6');assert.equal(W.resolve(w).covered,true);assert(!W.resolve(w)
 roof.clear();assert.deepEqual(A.mix(w,'day'),{scene:'rain',gain:1});loaded.delete('0,0,6');assert.deepEqual(A.mix(w,'day'),{scene:null,gain:1});loaded.set('0,0,6',new Map());
 w.safe=()=>true;assert.equal(A.resolve(w,'day'),'rain');w.player.z=8;assert.equal(A.resolve(w,'day'),null);
 assert.deepEqual(w.story,{});console.log('PASS weather exact weights, deterministic calendar/reload, transitions, loaded roof/instance/biome guards, ambience, light cap, no save or RNG changes',counts);
+
+ // Candidate factors are not applied by combat. Exact forecast, roof and
+ // isolated-encounter rules are independently reviewable before activation.
+ const actorA={x:10,y:10,z:7},actorB={x:11,y:10,z:7};
+ w.player.z=7;w.safe=()=>false;w.story={};w.terrainAt=()=>[];
+ function forceWeather(type,profile='temperate'){let slot=0;while(W.forecast(slot,profile)!==type)slot++;w.gameCalendar=()=>cal(Math.floor(slot/4)+1,slot%4*360+60);w.terrainAt=()=>profile==='snow'?['snow']:[];}
+ const near=(a,b)=>assert(Math.abs(a-b)<1e-9,String(a)+' != '+b);
+ for(const kind of ['rain','storm']){forceWeather(kind);near(W.draftBattleFactor(w,'water',actorA,actorB),1.1);near(W.draftBattleFactor(w,'fire',actorA,actorB),.9);near(W.draftBattleFactor(w,'electric',actorA,actorB),kind==='storm'?1.1:1);near(W.draftBattleFactor(w,'basic',actorA,actorB),1);}
+ forceWeather('snow','snow');near(W.draftBattleFactor(w,'ice',actorA,actorB),1.1);
+ for(const kind of ['clear','cloudy','fog']){forceWeather(kind);for(const type of ['water','fire','electric','ice'])near(W.draftBattleFactor(w,type,actorA,actorB),1);}
+ forceWeather('rain');roof.add('11,10,6');near(W.draftBattleFactor(w,'water',actorA,actorB),1);roof.clear();
+ loaded.delete('0,0,6');near(W.draftBattleFactor(w,'water',actorA,actorB),1);loaded.set('0,0,6',new Map());
+ w.gymBattle={};near(W.draftBattleFactor(w,'water',actorA,actorB),1);w.gymBattle=null;
+ near(W.draftBattleFactor(w,'water',actorA,{...actorB,z:8}),1);near(W.draftBattleFactor(w,'water',actorA,{...actorB,campaign:true}),1);
+ let transition=1;while(W.forecast(transition)!=='rain'||['rain','storm'].includes(W.forecast(transition-1)))transition++;
+ w.gameCalendar=()=>cal(Math.floor(transition/4)+1,transition%4*360+10);
+ near(W.draftBattleFactor(w,'water',actorA,actorB),1.05);near(W.draftBattleFactor(w,'fire',actorA,actorB),.95);
+ assert.deepEqual(w.story,{});console.log('PASS unactivated weather battle draft, exact blends, exposure, encounter isolation, no RNG/save writes');
