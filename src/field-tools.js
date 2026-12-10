@@ -10,7 +10,7 @@
   {key:'master-rod',title:'Bậc thầy câu cá',rank:5,reward:13091,previous:13090,count:15,metric:'fish',goal:'Câu thành công'}
  ].map(Object.freeze));
  const integer=n=>Number.isSafeInteger(n)&&n>=0?n:0;
- function owned(w,id){return w.itemCount(id)>0||(w.depotItemCount?.(id)||0)>0;}
+ function owned(w,id){return w.itemCount(id)>0||(Number(w.story?.itemDepot?.inventory?.[id])||0)>0;}
  function hasReward(w,q){if(q.reward===2120)return owned(w,2120);return RODS.slice(RODS.indexOf(q.reward)).some(id=>owned(w,id));}
  function metric(w,q){return q.metric==='fish'?integer(w.story?.fieldFishingTotal):integer(w[q.metric]);}
  function info(w,q){
@@ -37,7 +37,7 @@
   this.message('Đã nhận '+this.data.itemCatalog[q.reward].name+'!');return true;
  };
  function eligible(w,rod,position){
-  return RODS.includes(rod)&&w.itemCount(rod)>0&&w.data.sourceMovements?.fishing?.pools?.[rod]?.length&&w.summoned&&w.team[w.active]?.hp>0&&!w.gymBattle&&!w._practice&&!w.travelling&&!w.travelState?.()&&!w.controlledWild&&!w.story?.arena?.active&&!w.story?.safariOrigin&&!w.story?.digitalRealmOrigin&&!w.story?.underwater&&Number(w.storageValue(60008))<0&&!w.safe(position)&&!w.terrainAt(position.x,position.y,position.z).some(t=>['water','air','underwater'].includes(t));
+  return RODS.includes(rod)&&w.itemCount(rod)>0&&w.data.sourceMovements?.fishing?.pools?.[rod]?.length&&!w.target?.alive&&!w.pendingCast&&w.summoned&&w.team[w.active]?.hp>0&&!w.gymBattle&&!w._practice&&!w.travelling&&!w.travelState?.()&&!w.controlledWild&&!w.story?.arena?.active&&!w.story?.safariOrigin&&!w.story?.digitalRealmOrigin&&!w.story?.underwater&&Number(w.storageValue(60008))<0&&!w.safe(position)&&!w.terrainAt(position.x,position.y,position.z).some(t=>['water','air','underwater'].includes(t));
  }
  function water(w,p,q){return q.z===p.z&&w.distance(p,q)<=5&&w.terrainAt(q.x,q.y,q.z).includes('fishingWater')&&w.lineOfSight(p,q,true);}
  W.prototype.findFishingWater=function(){

@@ -16,12 +16,12 @@ $('closeItemPicker').onclick=closeItemPicker;$('itemPicker').addEventListener('c
 $('clearQuickItem').onclick=()=>{world.assignQuickItem(pickerSlot,null);save();closeItemPicker();renderBagWidgets();};
 // The same field action from bag, Other menu, touch/keyboard and controller.
  // Rod activation starts auto-water/reaction flow, or reels the active cast.
- function useQuickFieldTool(id){
+ function useQuickFieldTool(id,options={}){
   if(!world.isQuickTool(id)||world.itemCount(id)<1||world.gymBattle||world.travelState?.()||world.travelling)return false;
   if(world.fishingSession){if(Number(id)===world.fishingSession.rod)return world.reelFishing();world.cancelFishing('Đã đổi công cụ.');}
   disarmOtherOrder();armedBallSlot=null;world.fishingRod=null;world.placingFurniture=null;
   if(Number(id)===2120){armOtherOrder('rope');return true;}
-  return world.startFishing(Number(id));
+  return world.startFishing(Number(id),options);
  }
  function activateQuickSlot(slot){if(paused)return;const id=world.itemsState().quickSlots[slot];if(!id)openItemPicker(slot);else if(D.itemCatalog[id]?.kind==='ball')armBall(slot);else{if(world.isQuickTool(id))useQuickFieldTool(id);else world.useQuickItem(slot);save();renderUI();}}
 const quickButtons=[];

@@ -15,7 +15,7 @@
  });
  const questTools=new Set([2120,13088,13089,13090,13091]),ordinaryBalls=new Set([2147,2642,2645,2146]),BAIT=65001;
  W.prototype.marketAt=function(npcId='mark'){
-  const n=this.npcs.find(a=>a.id===npcId);return n&&n.role!=='pokemonBuyer'?townMarkets[[n.x,n.y,n.z].join(',')]||null:null;
+  const n=this.npcs.find(a=>a.id===npcId);return n&&(n.role==='shop'||n.name==='Mark')&&n.role!=='pokemonBuyer'?townMarkets[[n.x,n.y,n.z].join(',')]||null:null;
  };
  root.BBTKMarkets=Object.freeze({townMarkets,BAIT});
  const stockByBadge=[

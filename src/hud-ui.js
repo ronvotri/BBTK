@@ -20,7 +20,7 @@ function cycleCaptureTarget(direction=1){const list=captureTargets();if(!list.le
 function armBall(slot){
  if(D.itemCatalog[world.itemsState().quickSlots[slot]]?.kind!=='ball'||world.itemCount(world.itemsState().quickSlots[slot])<1){armedBallSlot=null;world.message('Ô bóng đã hết loại bóng này.');renderUI();return;}
  if(armedBallSlot===slot){armedBallSlot=null;renderUI();return;}
- world.fishingRod=null;world.placingFurniture=null;world.holdManualCombat?.();armedBallSlot=slot;world.pendingCast=null;
+ world.cancelFishing?.('Đã dừng câu để ném bóng.');world.fishingRod=null;world.placingFurniture=null;world.holdManualCombat?.();armedBallSlot=slot;world.pendingCast=null;
  if(!world.isCatchable(world.target))world.cancelTarget();world.message('Chạm Pokémon đã xỉu hoặc nhấn Ném bóng. Loại bóng này giữ hoạt động đến khi hủy, đổi hoặc hết.');renderUI();
 }
 function throwArmedBall(target=captureButtonTarget()){
@@ -42,7 +42,7 @@ const cleanHUD=renderCompactHUD;renderCompactHUD=function(){
 };
 function drawCaptureEffects(){
  for(const e of world.captureEffects||[]){
-  if(e.z!==world.player.z)continue;const age=world.clock-e.born;if(age>=BBTKCaptureFeedback.result)continue;const [x,y]=screen(e.x,e.y,e.z),[sx,sy]=screen(e.from.x,e.from.y,e.from.z);
+  if(e.z!==world.player.z)continue;const age=world.clock-e.born;if(world.clock>=e.born+BBTKCaptureFeedback.result)continue;const [x,y]=screen(e.x,e.y,e.z),[sx,sy]=screen(e.from.x,e.from.y,e.from.z);
   if(age<BBTKCaptureFeedback.flight){const t=age/BBTKCaptureFeedback.flight,ball=spriteImages['ball:'+(e.ballId||2147)]||(D.content?nativeImage('images',e.ballId):null);if(ball){ctx.drawImage(ball,sx+16+(x-sx)*t-6,sy+16+(y-sy)*t-Math.sin(t*Math.PI)*24-6,12,12);continue;}ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(sx+16+(x-sx)*t,sy+16+(y-sy)*t-Math.sin(t*Math.PI)*24,4,0,Math.PI*2);ctx.fill();ctx.fillStyle='#e65753';ctx.beginPath();ctx.arc(sx+16+(x-sx)*t,sy+16+(y-sy)*t-Math.sin(t*Math.PI)*24,4,Math.PI,Math.PI*2);ctx.fill();continue;}
   if(D.content&&[2644,12645,12646].includes(e.ballId)&&age<BBTKCaptureFeedback.result){const rule=D.content.ballRules[e.ballId],id=e.success?rule.oncatch:rule.onfail,meta=D.content.effects[id],im=nativeImage('effects',id);if(meta&&im?.complete&&im.naturalWidth){const frame=Math.min(meta.frames-1,Math.floor((age-300)/3700*meta.frames));ctx.drawImage(im,frame*meta.w,0,meta.w,meta.h,x+32-meta.w,y+32-meta.h,meta.w,meta.h);lightingAt('magic',id,x,y,e.z);}continue;}
   const prefix=({2642:'great',2645:'super',2146:'ultra'})[e.ballId]||'',name=prefix?(prefix+(e.success?'Success':'Failure')):(e.success?'success':'failure'),meta=D.catchEffects[name],im=spriteImages['capture:'+name];if(!meta||!im)continue;
@@ -64,7 +64,7 @@ function drawCaptureReactions(){
   if(cx+12<0||cx-12>width/zoom||cy+10<0||cy-10>height/zoom)continue;
   const key=e.success?'successTrainer':'failureTrainer',meta=D.catchEffects[key],im=spriteImages['capture:'+key];
   if(!meta||!im?.complete||!im.naturalWidth)continue;
-  const t=(world.clock-e.born-BBTKCaptureFeedback.result)/BBTKCaptureFeedback.reaction,frame=Math.min(meta.frames-3,2+Math.floor(t*(meta.frames-4))); // Original symbol-bearing frames; reveal sound and visible symbol coincide.
+  const t=Math.max(0,(world.clock-(e.born+BBTKCaptureFeedback.result))/BBTKCaptureFeedback.reaction),frame=Math.min(meta.frames-3,2+Math.floor(t*(meta.frames-4))); // Original symbol-bearing frames; reveal sound and visible symbol coincide.
   // Original 195/196 bubble sheets, transparent below the top-aligned 32px
   // bubble; use the actual rendered actor head, never draw a new icon.
   ctx.drawImage(im,frame*meta.w,0,meta.w,meta.h,cx-meta.w/2,cy-20,meta.w,meta.h);

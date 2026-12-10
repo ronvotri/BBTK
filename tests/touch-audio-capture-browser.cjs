@@ -25,7 +25,7 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
  const outcomes=[];
  for(const success of [true,false]){
   const thrown=await p.evaluate(success=>{
-   world.captureEffects=[];world.wild=[];const spots=[];
+   world.captureEffects=[];world.wild=[];world.clock=96.311;const spots=[];
    for(let y=993;y<=997;y++)for(let x=1009;x<=1013;x++)if(world.canWalk(x,y,7)&&!world.safe({x,y,z:7})&&(x!==1011||y!==995)&&!(x===world.pet.x&&y===world.pet.y))spots.push({x,y,z:7});
    const t=world.spawnLocal(success?'pidgey':'caterpie',5,spots[0]);world.damage(t,999);world.selectTarget(t.id);
    const balls=world.itemCount(2147),result=world.catchTarget(()=>success?0:1,2147),e=world.captureEffects.at(-1),stats=BBTKAudioPilot.stats();
@@ -43,10 +43,10 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
     drawCaptureReactions();const twice=BBTKAudioPilot.stats().received;
     const pet=motion.sample('pet',world.pet,world.clock),[x,y]=screen(pet.x,pet.y,world.pet.z),expected={x:x+16,y:creatureNameY(world.pet,world.form(),'pet',y)-15};
     world.clock=e.born+t.result+t.reaction;const n=marks.length;drawCaptureReactions();
-    return{before,early,first,expected,at:stats.received,last:stats.lastEvent,twice,expired:marks.length===n,actorIsPet:t.actor(world)===world.pet,diagnostic:{player:{...world.player},pet:{...world.pet},effectFloor:e.z,hidden:document.hidden,viewport:[width/zoom,height/zoom],summoned:world.summoned,head:expected}};
+    return{before,early,first,expected,at:stats.received,last:stats.lastEvent,twice,expired:marks.length===n,actorIsPet:t.actor(world)===world.pet,diagnostic:{player:{...world.player},pet:{...world.pet},effectFloor:e.z,hidden:document.hidden,viewport:[width/zoom,height/zoom],summoned:world.summoned,head:expected,born:e.born,meta:D.catchEffects[e.success?'successTrainer':'failureTrainer']?.frames,image:spriteImages['capture:'+(e.success?'successTrainer':'failureTrainer')]?.naturalWidth}};
    }finally{ctx.drawImage=old;}
   });
-  a.equal(result.before,0);a.equal(result.early,thrown.received);a(result.first,'Expected actual visible capture marker '+JSON.stringify(result.diagnostic));a.equal(result.first.text,success?'!':'...');a(result.actorIsPet);a(Math.abs(result.first.x-result.expected.x)<.1&&Math.abs(result.first.y-result.expected.y)<.1,'Marker follows actual pet head');a.equal(result.at,thrown.received+1);a.equal(result.last,event);a.equal(result.twice,result.at);a(result.expired);
+  a.equal(result.before,0);a.equal(result.early,thrown.received);a(result.first,'Expected actual visible capture marker '+JSON.stringify(result.diagnostic));a.equal(result.first.text,success?'!':'...');a.equal(result.first.frame,2,'First visible frame must contain the original symbol');a(result.actorIsPet);a(Math.abs(result.first.x-result.expected.x)<.1&&Math.abs(result.first.y-result.expected.y)<.1,'Marker follows actual pet head');a.equal(result.at,thrown.received+1);a.equal(result.last,event);a.equal(result.twice,result.at);a(result.expired);
   await p.waitForFunction(event=>BBTK_AUDIO_PACK.routes[event].includes(BBTKAudioPilot.stats().lastPlayed?.id),event,{timeout:1500});
   outcomes.push({success,marker:result.first.text,event,oneShot:true});
  }

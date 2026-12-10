@@ -103,7 +103,7 @@ function openFieldCommands(townOnly=false){closeOwnedWindows();const dialog=$('f
  if(world.hasHM('Flash'))add(world.flashLight()?'Tắt Flash':'Dùng Flash',()=>world.toggleFlash(),world.canUseFlash());
  if(world.hasHM('Blink')){const cd=world.storyState().blinkCooldown||0;add('Blink đến điểm chọn'+hmCooldownLabel(cd),()=>armOtherOrder('blink'),cd<=0);}
  appendTownTeleportCommands(add);
- for(const entry of world.bagEntries().filter(i=>i.kind==='rod'&&i.count>0)){add('Câu bằng '+entry.name,()=>useQuickFieldTool(entry.id));if(world.itemCount(65001)>0)add('Câu không mồi · '+entry.name,()=>world.startFishing(entry.id,{bait:false}));}
+ for(const entry of world.bagEntries().filter(i=>i.kind==='rod'&&i.count>0)){add('Câu bằng '+entry.name,()=>useQuickFieldTool(entry.id));if(world.itemCount(65001)>0)add('Câu không mồi · '+entry.name,()=>useQuickFieldTool(entry.id,{bait:false}));}
  if(world.itemCount(2120)>0)add('Dùng dây thừng',()=>useQuickFieldTool(2120));
  $('fieldDialog').showModal();syncOverlayPause();
 }
