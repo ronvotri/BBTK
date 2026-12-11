@@ -318,6 +318,32 @@ def commit_geometry(package,source_map,source_profile,target_map,target_profile,
             shutil.rmtree(stage)
 
 
+def verify_transaction_tree(directory, expected, map_name):
+    """Check recorded hashes and safe paths before parsing any restored OTBM."""
+    directory=directory.resolve(strict=True)
+    if not isinstance(expected,dict) or map_name not in expected or not expected:
+        raise ValueError('Invalid transaction file manifest')
+    for name,sha in expected.items():
+        if not isinstance(name,str) or not name or '\\' in name or ':' in name:
+            raise ValueError('Invalid transaction relative path')
+        rel=PurePosixPath(name)
+        if rel.is_absolute() or '..' in rel.parts or rel.as_posix()!=name:
+            raise ValueError('Unsafe transaction relative path')
+        try:
+            path=(directory/name).resolve(strict=True)
+            if not path.is_relative_to(directory) or not path.is_file() or sha_file(path)!=sha:
+                raise ValueError('Transaction files changed; refusing rollback')
+        except OSError as exc:
+            raise ValueError('Transaction files changed or missing; refusing rollback') from exc
+    try:
+        actual=related_files(directory/map_name)
+        if file_manifest(actual)!=expected or any(not p.is_relative_to(directory) for p in actual.values()):
+            raise ValueError('Transaction files changed; refusing rollback')
+    except (OSError,ValueError) as exc:
+        raise ValueError('Transaction files changed or invalid; refusing rollback') from exc
+    return actual
+
+
 def rollback_geometry(transaction,output_root):
     """Make a separate verified restored copy, never overwrite/delete candidate."""
     tx=Path(transaction).resolve(strict=True)
@@ -330,14 +356,13 @@ def rollback_geometry(transaction,output_root):
     name=manifest['mapName']
     if not isinstance(name,str) or Path(name).name!=name or '/' in name or '\\' in name or not name.lower().endswith('.otbm'):
         raise ValueError('Invalid transaction map filename')
-    backup=related_files(tx/'backup'/name)
-    candidate=related_files(tx/'candidate'/name)
-    if file_manifest(backup)!=manifest['backupFiles'] or file_manifest(candidate)!=manifest['candidateFiles']:
-        raise ValueError('Transaction files changed; refusing rollback')
+    if (tx/'backup').resolve(strict=True)!=tx/'backup' or (tx/'candidate').resolve(strict=True)!=tx/'candidate':
+        raise ValueError('Transaction directories changed; refusing rollback')
+    backup=verify_transaction_tree(tx/'backup',manifest['backupFiles'],name)
+    candidate=verify_transaction_tree(tx/'candidate',manifest['candidateFiles'],name)
     root=Path(output_root).resolve(strict=True)
-    # Allow the original scratch root or another scratch root, but not any
-    # folder inside the transaction itself. Source/target provenance contains
-    # no writable paths; the output is always a new random directory.
+    # Only the original scratch root is permitted, not a folder inside
+    # the transaction. The output is always a new random directory.
     repo=Path(__file__).resolve().parents[2]
     if not root.is_dir() or root != tx.parent or root.is_relative_to(tx) or overlaps_path(root,repo):
         raise ValueError('Rollback must use the original transaction scratch root')

@@ -390,9 +390,18 @@ class RegionTests(unittest.TestCase):
         self.assertEqual((tx/'candidate'/dest.name).read_bytes(),candidate)
         self.assertEqual(before,{p:sha_file(p) for p in before})
         self.assertFalse(any(p.name.startswith('.bbtk-region-') for p in scratch.iterdir()))
+        # Tampering must be rejected by hash before attempting to parse
+        # the deliberately invalid OTBM or creating any restored output.
+        existing=set(scratch.iterdir())
         (tx/'backup'/dest.name).write_bytes(b'tampered')
         with self.assertRaisesRegex(ValueError,'changed'):
             rollback_geometry(tx,scratch)
+        self.assertEqual(set(scratch.iterdir()),existing)
+        (tx/'backup'/dest.name).write_bytes(original)
+        (tx/'candidate'/'spawn.xml').unlink()
+        with self.assertRaisesRegex(ValueError,'changed'):
+            rollback_geometry(tx,scratch)
+        self.assertEqual(set(scratch.iterdir()),existing)
 
     def test_geometry_rejects_stale_overlap_cross_profile_and_protected_root(self):
         source,dest,prof,scratch,package,anchor,plan=self.geometry_fixture()
