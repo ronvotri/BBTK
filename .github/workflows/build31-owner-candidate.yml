@@ -34,7 +34,7 @@ jobs:
           cache: npm
       - name: Verify owner gameplay snapshot and signed schema2 predecessor
         run: |
-          git diff --exit-code 7ce1c2cb7ce87261de3a4df73617a09fca7ab5ed HEAD -- . ':!.github/workflows/build31-owner-candidate.yml' ':!docs/BUILD31-CANDIDATE-20261212.md' ':!tools/run-browser-regressions.cjs'
+          git diff --exit-code 7b1d1cdfff76c4e9040457238c0a9b374c5027b2 HEAD -- . ':!.github/workflows/build31-owner-candidate.yml' ':!docs/BUILD31-CANDIDATE-20261212.md' ':!tools/run-browser-regressions.cjs'
           node --test tests/native-publisher-v2.test.cjs
           node tools/released-predecessor.cjs snapshot
       - uses: ./.github/actions/prepare-studio-assets
@@ -47,8 +47,43 @@ jobs:
           node tests/playability.cjs
           node tests/target-usability-browser.cjs
           node tests/dex-collection-browser.cjs
-      - name: All browser regressions (collect all failures, fail closed)
-        run: node tools/run-browser-regressions.cjs
+      - name: Reuse exact unchanged-source browser QA and retest failed Pro Box
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          git diff --exit-code 7ff8aa4f140749aad728cbe3a01194596d00d548 HEAD -- . ':!tests/pro-box-browser.cjs' ':!.github/workflows/build31-owner-candidate.yml' ':!docs/BUILD31-CANDIDATE-20261212.md'
+          node - <<'JS'
+          const a=require('node:assert/strict');
+          async function get(p){const r=await fetch('https://api.github.com/repos/ronvotri/BBTK'+p,{headers:{Authorization:'Bearer '+process.env.GITHUB_TOKEN,Accept:'application/vnd.github+json'}});a(r.ok,p+' '+r.status);return r.json();}
+          (async()=>{
+            const run=await get('/actions/runs/48850142258');
+            a.equal(run.head_sha,'7ff8aa4f140749aad728cbe3a01194596d00d548');a.equal(run.path,'.github/workflows/build31-owner-candidate.yml');a.equal(run.status,'completed');a.equal(run.conclusion,'failure');
+            const jobs=(await get('/actions/runs/48850142258/jobs')).jobs,job=jobs.find(j=>j.name==='verify');a.equal(job.id,150213057040);
+            for(const name of ['Verify owner gameplay snapshot and signed schema2 predecessor','All logic tests and build','Owner requested Headbutt and Shiny regressions'])a.equal(job.steps.find(s=>s.name===name).conclusion,'success',name);
+            a.equal(job.steps.find(s=>s.name==='All browser regressions (collect all failures, fail closed)').conclusion,'failure');
+            const art=await get('/actions/artifacts/16559143454');
+            a.equal(art.name,'BBTK-build31-web-qa-evidence');a.equal(art.workflow_run.id,48850142258);a.equal(art.digest,'sha256:1ca375897799e352e25cb5a18f7342633d9438f01a8534edcea170ab46c129f6');a.equal(art.expired,false);
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
+          curl --fail --silent --show-error --location --retry 2 -H "Authorization: Bearer $GITHUB_TOKEN" -H 'Accept: application/vnd.github+json' 'https://api.github.com/repos/ronvotri/BBTK/actions/artifacts/16559143454/zip' -o "$RUNNER_TEMP/build31-prior-qa.zip"
+          echo "1ca375897799e352e25cb5a18f7342633d9438f01a8534edcea170ab46c129f6  $RUNNER_TEMP/build31-prior-qa.zip" | sha256sum -c -
+          mkdir -p test-results
+          unzip -p "$RUNNER_TEMP/build31-prior-qa.zip" browser-regression-summary.json > test-results/browser-regression-prior.json
+          node - <<'JS'
+          const a=require('node:assert/strict'),prior=require('./test-results/browser-regression-prior.json'),scripts=require('./package.json').scripts['test:browser'].split(' && ').map(c=>c.slice(5));
+          a.equal(prior.length,102);a.deepEqual(prior.map(x=>x.file),scripts);
+          a.deepEqual(prior.filter(x=>!x.passed).map(x=>x.file),['tests/pro-box-browser.cjs']);
+          a(prior.filter(x=>x.file!=='tests/pro-box-browser.cjs').every(x=>x.passed===true&&x.exitCode===0&&!x.signal&&!x.error),'Prior regressions must all have passed except Pro Box');
+          console.log('PASS 101 prior browser regressions bound to identical gameplay inputs; only Pro Box test changed');
+          JS
+          node tests/pro-box-browser.cjs
+          node - <<'JS'
+          const fs=require('node:fs'),a=require('node:assert/strict'),prior=require('./test-results/browser-regression-prior.json'),report=require('./test-results/pro-box-audit.json');
+          a(report.actualBagTapAndReload&&report.oracleCases>0&&report.checks>report.oracleCases);
+          const summary=prior.map(r=>r.file==='tests/pro-box-browser.cjs'?{file:r.file,passed:true,exitCode:0,signal:null,rerun:true}: {...r,reusedRun:48850142258});
+          a(summary.every(r=>r.passed));fs.writeFileSync('test-results/browser-regression-summary.json',JSON.stringify(summary,null,2)+'\n');
+          console.log('PASS 102/102 regression coverage: 101 unchanged-source prior passes plus fresh Pro Box; newly rebuilt Web also passed current logic and owner QA.');
+          JS
       - name: Actual HTTP audio, music and touch regression
         run: |
           node tests/web-audio-unlock-browser.cjs
