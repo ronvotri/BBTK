@@ -65,6 +65,7 @@
     species(){return this.catalog[this.team[this.active].key];}
     form(){return this.catalog[this.transform]||this.species();}
     hpPercent(actor){return clamp(Math.ceil(actor.hp/(actor.maxHp||100)*100),0,100);}
+    nextWildId(minimum=1){const last=this.wild.reduce((n,w)=>Number.isSafeInteger(w.id)?Math.max(n,w.id):n,Math.max(this._wildIdHighWater||0,minimum-1));return this._wildIdHighWater=last+1;}
     isCatchable(actor){return !!actor&&!actor.gym&&!actor.alive&&actor.fainted&&actor.faintUntil>this.clock&&this.safariDittoCaptureAllowed?.(actor)!==false;}
     nearestFainted(){return this.wild.filter(w=>this.isCatchable(w)&&this.distance(this.player,w)<=5&&this.lineOfSight(this.player,w)).sort((a,b)=>this.distance(this.player,a)-this.distance(this.player,b))[0]||null;}
     message(text){this.events.push(text);if(this.events.length>6)this.events.shift();}
@@ -238,7 +239,7 @@
       this.popups.push({x:target.x,y:target.y,z:target.z,text:'-'+Math.round(effectiveAmount*10)/10,born:this.clock,until:this.clock+900,color:'#ffd788'});
       this.effects.push({from:{...this.pet},x:target.x,y:target.y,z:target.z,type,born:this.clock,until:this.clock+450});
       if(target.hp===0){
-        target.alive=false;target.fainted=!target.gym;target.faintUntil=target.gym?0:this.clock+45000;target.respawn=this.clock+(this.data.world?.pack.studioActors&&Number.isSafeInteger(target.spawnTimeSeconds)&&target.spawnTimeSeconds>=0?target.spawnTimeSeconds*1000:60000);target.attackAt=0;this.pendingCast=null;const revealed=this.revealSafariDitto?.(target);this.wins++;this.coins=clamp(this.coins+5,0,999999);
+        target.alive=false;target.fainted=!target.gym;target.faintUntil=target.gym?0:this.clock+45000;target.respawn=target.headbuttTree?Infinity:this.clock+(this.data.world?.pack.studioActors&&Number.isSafeInteger(target.spawnTimeSeconds)&&target.spawnTimeSeconds>=0?target.spawnTimeSeconds*1000:60000);target.attackAt=0;this.pendingCast=null;const revealed=this.revealSafariDitto?.(target);this.wins++;this.coins=clamp(this.coins+5,0,999999);
         const member=this.team[this.active];member.xp+=20;this.message((this.wildSpecies?.(target)||this.catalog[target.name]).name+(target.gym?' đã bị đánh bại.':revealed?' đã xỉu · dùng Safari Ball trong 45 giây.':' đã xỉu · dùng Pokéball trong 45 giây.')+' +20 EXP.');
         if(member.level<100&&member.xp>=member.level*20){member.xp-=member.level*20;member.level++;this.message('Pokémon lên cấp '+member.level+'!');}
       }
@@ -310,7 +311,7 @@
       this.enforceCompanionPresence();this.tickPet();
       for(const w of this.wild){
         if(w.fainted&&this.clock>=w.faintUntil){w.fainted=false;if(this.target===w)this.cancelTarget();}
-        if(!w.alive&&this.clock>=w.respawn){w.alive=true;w.fainted=false;w.statuses={};w.statusImmuneUntil=0;this.resetSafariDittoLife?.(w);if(this.sourceWildRange?.(w))w.level=this.rollSourceWildLevel(w);this.rerollPokemonSize?.(w);this.rollSafariDittoLife?.(w,true);this.rollWildShiny?.(w);w.hp=w.maxHp||100;w.x=w.homeX;w.y=w.homeY;w.attackAt=0;w.hurtUntil=0;w.wanderAt=this.clock+1000;if(this.data.content&&this.isNaturalWild?.(w)){w.nextSkillAt=0;w.nextHealAt=0;w.wildMoveReady={};w._nativeDanceAt=0;}}
+        if(!w.headbuttTree&&!w.alive&&this.clock>=w.respawn){w.alive=true;w.fainted=false;w.statuses={};w.statusImmuneUntil=0;this.resetSafariDittoLife?.(w);if(this.sourceWildRange?.(w))w.level=this.rollSourceWildLevel(w);this.rerollPokemonSize?.(w);this.rollSafariDittoLife?.(w,true);this.rollWildShiny?.(w);w.hp=w.maxHp||100;w.x=w.homeX;w.y=w.homeY;w.attackAt=0;w.hurtUntil=0;w.wanderAt=this.clock+1000;if(this.data.content&&this.isNaturalWild?.(w)){w.nextSkillAt=0;w.nextHealAt=0;w.wildMoveReady={};w._nativeDanceAt=0;}}
         if(w.alive&&!w.gym&&!w.attackAt&&(w.z===this.player.z||(this.player.z<7&&w.z>this.player.z&&w.z<=7))&&Math.max(Math.abs(w.x-this.player.x),Math.abs(w.y-this.player.y))<=18&&this.clock>=w.wanderAt){
           if(this.data.content&&this.returnWildHome?.(w))continue;
           w.wanderAt=this.clock+1200+Math.floor(this.random()*1400);const start=Math.floor(this.random()*4);

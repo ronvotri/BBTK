@@ -63,3 +63,62 @@ w=fixture();w.wild=[];w.summoned=true;w.team[0].level=100;w.pet={x:11,y:10,z:7};
  const restored=fixture('pikachu',migrated.save());assert.equal(restored.itemCount(2157),7);assert.equal(restored.itemCount(65002),13);assert.equal(restored.itemCount(65003),0);
  console.log('PASS original four denominations, exact cents, old wallet, explicit legacy 2157 classification, independent Casino balance and save/reload');
 }
+
+// Shiny is excluded from implicit farming, not the explicit manual selector.
+{
+ const x=fixture();x.wild=[];x.team[0].level=100;x.pet={x:11,y:10,z:7};x.nextPetStep=Infinity;x.nextBasic=0;
+ const s=x.spawnLocal('pidgey',10,{x:12,y:10,z:7},{shiny:true,peaceful:true});s.wanderAt=Infinity;
+ assert(x.isShiny(s)&&!x.farmTargets().includes(s));assert(x.manualTargets().includes(s));
+ // Simulate an Auto frame before its next Shiny detection. User selection
+ // must stop Auto without dropping the requested lock.
+ x.autoAttack=true;assert(x.selectTarget(s.id));assert(!x.autoAttack&&x.target===s&&x.manualTargetHeld());
+ const hp=s.hp;x.tickPet();assert.equal(s.hp,hp,'Selecting Shiny is not an attack');
+ assert(!x.setAutoAttack(true)&&x.target===s,'Attempting Auto keeps an explicitly held Shiny target');
+ assert(x.startManualAttack());x.tickPet();assert(s.hp<hp,'Manual attack on Shiny works');
+ x.cancelTarget();assert(x.cycleTarget());assert(x.target===s&&x.manualTargetHeld());
+ x.cancelTarget();delete s.shiny;s.variant='shiny';assert(x.manualTargets().includes(s));assert(x.cycleTarget()&&x.target===s);
+ x.cancelTarget();delete s.variant;x.catalog['shiny pidgey']={...x.catalog.pidgey,key:'shiny pidgey',shiny:true};s.shinyKey='shiny pidgey';assert(x.isShiny(s));assert(!x.isFarmTarget(s));assert(x.cycleTarget()&&x.target===s);
+ console.log('PASS Shiny manual lock, explicit attack, controller/Tab cycle and Auto protection across all variant representations');
+}
+// Headbutt uses its own persisted 15-minute timer and one-shot encounter.
+{
+ const make=saved=>{
+  const w=fixture('pikachu',saved);w.wild=[];w.team[0].level=10;
+  w.catalog.pikachu.dex={...w.catalog.pikachu.dex,hm:'Headbutt'};
+  const clientId=Object.keys(w.data.fieldActions.actions).find(k=>w.data.fieldActions.actions[k].ability==='Headbutt');
+  assert(clientId);const tree={clientId,art:['headbutt-tree-used'],walk:false,solid:false};
+  w.data.fieldActions={...w.data.fieldActions,targets:{...w.data.fieldActions.targets,'13,10,7':tree,'10,13,7':{...tree}}};
+  for(const k of ['13,10,7','10,13,7'])w.data.tiles[k]={walk:false,solid:true,art:['headbutt-tree']};
+  w.pet={x:12,y:10,z:7};w.nextBasic=Infinity;w.random=()=>.99;
+  return w;
+ };
+ const id='13,10,7',other='10,13,7',w=make();
+ assert(w.orderPet(13,10));w.tickPet();const encounter=w.wild[0];
+ assert(encounter&&encounter.name==='ekans');assert.equal(encounter.headbuttTree,id);assert.equal(w.storyState().fieldChanges[id],900000);
+ assert(!w.orderPet(13,10));assert(w.fieldTarget(10,13,7),'Other tree remains usable');assert(!w.storyState().fieldChanges[other]);
+ // Two different trees can be used immediately by the SAME member.
+ // Exercise actual order + completion, not merely the fieldTarget query.
+ const independent=make();assert(independent.orderPet(13,10));independent.tickPet();
+ const member=independent.team[independent.active],firstActor=independent.wild[0],startClock=independent.clock;
+ independent.pet={x:10,y:12,z:7};assert(independent.orderPet(10,13));independent.tickPet();
+ assert.equal(independent.team[independent.active],member);assert.equal(independent.clock,startClock);
+ assert.equal(independent.storyState().fieldChanges[id],900000);
+ assert.equal(independent.storyState().fieldChanges[other],900000);
+ assert.equal(independent.wild.length,2);assert(independent.wild.some(a=>a.headbuttTree===other&&a!==firstActor));
+ assert(!independent.orderPet(13,10));assert(!independent.orderPet(10,13));
+ const restored=make(JSON.parse(JSON.stringify(w.save())));assert.equal(restored.storyState().fieldChanges[id],900000);assert(!restored.orderPet(13,10));assert.equal(restored.wild.length,0,'Temporary wild actors are not saved');
+ // KO keeps the 45s catch window; no resurrection even if stale respawn
+ // metadata is supplied. The regular spawn path is unchanged.
+ w.damage(encounter,99999);assert(!encounter.alive&&w.isCatchable(encounter));assert.equal(encounter.respawn,Infinity);
+ encounter.respawn=w.clock;w.tick(250);assert(!encounter.alive&&w.isCatchable(encounter));
+ w.clock=encounter.faintUntil;w.tick(1);assert(!w.wild.includes(encounter));assert.equal(w._headbuttEncounters.size,0);
+ for(let i=0;i<4;i++)w.tick(250);assert(!w.wild.some(x=>x.headbuttTree===id),'No spontaneous repeated Headbutt spawn');
+ // Boundary: 1 ms remaining cannot cast; exact expiry permits reuse.
+ w.storyState().fieldChanges[id]=1;assert(!w.orderPet(13,10));w.tick(1);assert(w.fieldTarget(13,10,7));
+ w.pet={x:12,y:10,z:7};assert(w.orderPet(13,10));w.tickPet();const second=w.wild.find(x=>x.headbuttTree===id);assert(second&&second.id>encounter.id);
+ w.damage(second,99999);assert(w.selectTarget(second.id));assert(w.catchTarget(()=>0));w.tick(1);assert(!w.wild.includes(second),'Caught one-shot is removed');assert(w.dexHasCaptured('ekans'));
+ const normal=w.spawnLocal('ekans',5,{x:11,y:11,z:7},{peaceful:true});assert(normal);w.damage(normal,99999);normal.respawn=w.clock;w.tick(1);assert(normal.alive,'Ordinary wildlife still respawns');
+ const failed=make();assert(failed.orderPet(13,10));failed.spawnLocal=()=>null;failed.tickPet();assert(!failed.storyState().fieldChanges?.[id]);assert.equal(failed.wild.length,0,'Blocked spawn does not waste tree cooldown');
+ const live=make();assert(live.orderPet(13,10));live.tickPet();const first=live.wild[0];delete live.storyState().fieldChanges[id];assert(!live.orderPet(13,10),'No second encounter while previous one remains');assert(live.wild[0]===first);
+ console.log('PASS 15-minute per-tree Headbutt, saved cooldown, one-shot KO/catch/cleanup, unique spawn IDs, blocked spawn retry, ordinary respawn preserved');
+}

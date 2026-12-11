@@ -1,6 +1,28 @@
 /* Other is an environmental order, separate from the six combat slots. */
 (function(root){
  const W=root.BBTKCore.World,K=root.BBTKCore.key;
+ const HEADBUTT_MS=15*60*1000,FIELD_MS=15000;
+ function headbuttActive(world,id){
+  const w=world._headbuttEncounters?.get(id);
+  return !!(w&&world.wild.includes(w)&&(w.alive||w.fainted&&w.faintUntil>world.clock||world.controlledWild?.target===w));
+ }
+ function headbuttDenied(world,id){
+  const remaining=world.story?.fieldChanges?.[id];
+  if(remaining>0){const seconds=Math.ceil(remaining/1000);return 'Cây Headbutt đang hồi · '+Math.floor(seconds/60)+' phút '+seconds%60+' giây.';}
+  return headbuttActive(world,id)?'Hãy xử lý Pokémon đã rơi ra từ cây này trước khi Headbutt lần nữa.':null;
+ }
+ function spawnHeadbutt(world,order,id){
+  if(typeof world.spawnLocal!=='function')return null;
+  const level=world.team[world.active].level,list=level>=65?['scyther','butterfree','beedrill','primeape']:level>=30?['butterfree','beedrill','arbok','fearow','pidgeot','primeape']:['metapod','weedle','kakuna','mankey','ekans'];
+  const name=list[Math.min(list.length-1,Math.floor(world.random()*list.length))],wildLevel=Math.max(1,level-5+Math.floor(world.random()*11));
+  for(const [dx,dy]of [[0,0],[0,1],[1,0],[-1,0],[0,-1]]){
+   const p={x:order.x+dx,y:order.y+dy,z:order.z};
+   if(!world.canWalk(p.x,p.y,p.z)||world.safe(p)||world.occupiedNpc(p.x,p.y,p.z)||world.distance(world.player,p)===0||world.distance(world.pet,p)===0||world.wild.some(w=>world.distance(w,p)===0&&(w.alive||world.isCatchable(w))))continue;
+   const w=world.spawnLocal(name,wildLevel,p,{headbuttTree:id});
+   if(w){(world._headbuttEncounters||(world._headbuttEncounters=new Map())).set(id,w);return w;}
+  }
+  return null;
+ }
  const tile=W.prototype.tileAt;
  W.prototype.fieldChanges=function(){this.story=this.story||{};return this.story.fieldChanges||(this.story.fieldChanges={});};
  W.prototype.tileAt=function(x,y,z){const base=tile.call(this,x,y,z),id=K(x,y,z),change=this.story?.fieldChanges?.[id],target=this.data.fieldActions?.targets[id];return base&&change>0&&target?{...base,...target,sourceBlocked:false}:base;};
@@ -40,6 +62,8 @@
   const denied=this.fieldOrderDenied();if(denied){this.message(denied);return false;}
   if(!this.summoned||this.team[this.active].hp<=0||this.gymBattle||!Number.isInteger(x)||!Number.isInteger(y)||this.distance(this.player,{x,y,z})>8){this.message('Gọi Pokémon và chọn điểm trong 8 ô trên cùng tầng.');return false;}
   if(!this.companionWithinPresence({x,y,z})){this.message('Hãy chọn điểm trong tầm hiện diện của Pokémon.');return false;}
+  const id=K(x,y,z),raw=this.data.fieldActions?.targets[id],rawAction=raw&&this.data.fieldActions.actions[raw.clientId];
+  if(rawAction?.ability==='Headbutt'){const reason=headbuttDenied(this,id);if(reason){this.message(reason);return false;}}
   const object=this.fieldTarget(x,y,z),action=object&&this.data.fieldActions.actions[object.clientId];
   if(action&&!String(this.form().dex?.hm||'').split(/\r?\n/).map(s=>s.trim()).includes(action.ability)){this.message(this.form().name+' không có '+action.ability+'.');return false;}
   const goal=(a,b)=>action?this.distance({x:a,y:b,z},{x,y,z})===1&&(!(a!==x&&b!==y)||(this.canWalk(a,y,z)&&this.canWalk(x,b,z))):this.canWalk(a,b,z)&&a===x&&b===y;
@@ -54,19 +78,33 @@
   if(!this.summoned||this.team[this.active].hp<=0||this.distance(this.player,o)>12||this.pet.z!==o.z){this.petOrder=null;return tickPet.call(this);}
   if(!o.goal(this.pet.x,this.pet.y)){if(this.clock>=this.nextPetStep){const path=this.findPathFrom(this.pet,o.x,o.y,o.z,4000,o.goal);if(!path.length||!this.stepActor(this.pet,path)){this.petOrder=null;this.message('Đường của Pokémon bị chặn.');}}return;}
   if(o.action){
-   const id=K(o.x,o.y,o.z);this.fieldChanges()[id]=15000;this.beginActorAction(this.pet,{target:true,distance:1},650,o);
+   const id=K(o.x,o.y,o.z),headbutt=o.action.ability==='Headbutt';
+   if(headbutt){
+    const reason=headbuttDenied(this,id);
+    if(reason||!spawnHeadbutt(this,o,id)){this.petOrder=null;this.message(reason||'Không có ô trống để Pokémon rơi ra. Hãy thử lại.');return;}
+   }
+   this.fieldChanges()[id]=headbutt?HEADBUTT_MS:FIELD_MS;this.beginActorAction(this.pet,{target:true,distance:1},650,o);
    this.fieldEffects=this.fieldEffects||[];this.fieldEffects.push({x:o.x,y:o.y,z:o.z,ability:o.action.ability,born:this.clock,until:this.clock+800});
-   if(o.action.ability==='Headbutt'&&this.spawnLocal){const level=this.team[this.active].level,list=level>=65?['scyther','butterfree','beedrill','primeape']:level>=30?['butterfree','beedrill','arbok','fearow','pidgeot','primeape']:['metapod','weedle','kakuna','mankey','ekans'],name=list[Math.min(list.length-1,Math.floor(this.random()*list.length))];let point=null;for(const [dx,dy]of [[0,0],[0,1],[1,0],[-1,0],[0,-1]]){const p={x:o.x+dx,y:o.y+dy,z:o.z};if(this.canWalk(p.x,p.y,p.z)&&this.distance(this.player,p)>0&&this.distance(this.pet,p)>0){point=p;break;}}if(point)this.spawnLocal(name,Math.max(1,level-5+Math.floor(this.random()*11)),point);}
    this.message(this.form().name+' dùng '+o.action.ability+'.');this.petOrder=null;
   }else if(!this.safe(this.player)&&!this.safe(this.pet))for(const wild of this.wild)if(wild.alive&&!wild.gym&&!wild.attackAt&&this.distance(this.pet,wild)<=2&&!this.safe(wild)&&this.lineOfSight(this.pet,wild))wild.attackAt=this.clock+900;
  };
  const tick=W.prototype.tick;
  W.prototype.tick=function(ms){
   const dt=Math.max(0,Math.min(250,ms));for(const [id,remaining]of Object.entries(this.story?.fieldChanges||{})){
+   // Occupancy matters only at the end of regrowth. Long Headbutt timers
+   // must not scan every wild actor on every frame.
+   if(remaining>dt+500){this.story.fieldChanges[id]=remaining-dt;continue;}
    const [x,y,z]=id.split(',').map(Number),occupied=[this.player,...(this.summoned?[this.pet]:[]),...this.wild.filter(w=>w.alive)].some(a=>a.x===x&&a.y===y&&a.z===z);
    if(remaining<=dt&&!occupied)delete this.story.fieldChanges[id];else this.story.fieldChanges[id]=Math.max(occupied?500:0,remaining-dt);
   }
-  tick.call(this,ms);this.flashLight();if(this.fieldEffects)this.fieldEffects=this.fieldEffects.filter(e=>e.until>this.clock);
+  tick.call(this,ms);
+  if(this._headbuttEncounters)for(const [id,w]of this._headbuttEncounters){
+   if(headbuttActive(this,id))continue;
+   const index=this.wild.indexOf(w);if(index>=0)this.wild.splice(index,1);
+   if(this.target===w)this.cancelTarget();
+   this._headbuttEncounters.delete(id);
+  }
+  this.flashLight();if(this.fieldEffects)this.fieldEffects=this.fieldEffects.filter(e=>e.until>this.clock);
  };
  for(const name of ['cancelTarget','selectTarget','cast']){const original=W.prototype[name];W.prototype[name]=function(...args){this.petOrder=null;return original.apply(this,args);};}
  W.prototype.useStairAt=function(x,y,z=this.player.z){const stair=this.data.fieldActions?.stairs[K(x,y,z)];if(!stair||this.distance(this.player,{x,y,z})>1||this.travelling)return false;this.path=[];return this.travelThrough(stair.destination);};

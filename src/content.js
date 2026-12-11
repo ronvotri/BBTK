@@ -244,7 +244,7 @@
  W.prototype.spawnLocal=function(name,level,position,options={}){
   const species=this.catalog[String(name).toLowerCase()];if(!species||!this.canWalk(position.x,position.y,position.z)||this.occupiedNpc(position.x,position.y,position.z)||this.wild.some(w=>w.alive&&this.distance(w,position)===0))return null;
   const l=Math.max(1,Math.min(100,Math.floor(level))),maxHp=Math.max(30,Math.min(280,Math.round((species.hp||45)*.72+(species.def||40)*.12+12)*(1+Math.max(0,l-10)*.012)));
-  const w={...position,name:species.key,peaceful:this.data.content.peace.includes(species.key),_sourceReady:true,id:this.wild.reduce((m,w)=>Math.max(m,w.id),0)+1,level:l,maxHp,hp:maxHp,alive:true,fainted:false,homeX:position.x,homeY:position.y,respawn:Infinity,attackAt:0,stepAt:0,wanderAt:this.clock+1500,dir:2,...options};this.wild.push(w);return w;
+  const w={...position,name:species.key,peaceful:this.data.content.peace.includes(species.key),_sourceReady:true,id:this.nextWildId(),level:l,maxHp,hp:maxHp,alive:true,fainted:false,homeX:position.x,homeY:position.y,respawn:Infinity,attackAt:0,stepAt:0,wanderAt:this.clock+1500,dir:2,...options};this.wild.push(w);return w;
  };
  // Archived data/actions/scripts/goback.lua, SHA256
  // 40a1442aeca014af08c03173575450f905dc5b5e10c5f589a3e9ad5625292e6d

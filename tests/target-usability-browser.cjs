@@ -73,6 +73,18 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
  assert.deepEqual(retention,{kept:true,recovered:true,released:true});
  await p.setViewportSize({width:844,height:390});await p.evaluate(()=>{draw();renderUI();});assert(await p.locator('#cycleTarget').isVisible());
  await p.keyboard.press('Tab');assert(await p.evaluate(()=>world.target===__targetActor),'Keyboard still selects singleton');
+ // Use the actual installed Shiny skin and renderer, not just a flag.
+ const shinyPoint=await p.evaluate(()=>{
+  world.cancelTarget();const a=__targetActor,key=D.shinyRules.byBase[a.name];
+  if(!key||!world.catalog[key]?.shiny)throw Error('Missing installed Shiny target skin');
+  a.shiny=true;a.shinyKey=key;a.shinyPower=20;Object.assign(a,__targetPair[0]);motion.clear();draw();renderUI();
+  if(!world.manualTargets().includes(a)||world.farmTargets().includes(a))throw Error('Shiny manual/auto target classification');
+  const h=renderedWildHits.find(h=>h.actor===a),r=canvas.getBoundingClientRect();if(!h)throw Error('Missing rendered Shiny');
+  return {x:r.left+h.cx*zoom*r.width/canvas.width,y:r.top+(h.body.top+h.body.bottom)/2*zoom*r.height/canvas.height};
+ });
+ await p.touchscreen.tap(shinyPoint.x,shinyPoint.y);assert(await p.evaluate(()=>world.target===__targetActor&&world.manualTargetHeld()&&!world.autoAttack),'Actual Shiny touch lock');
+ await p.evaluate(()=>{world.cancelTarget();renderUI();});await p.keyboard.press('Tab');assert(await p.evaluate(()=>world.target===__targetActor&&world.manualTargetHeld()),'Actual Shiny Tab lock');
+ await p.evaluate(()=>{world.cancelTarget();renderUI();});await p.locator('#cycleTarget').tap();assert(await p.evaluate(()=>world.target===__targetActor&&world.manualTargetHeld()),'Actual Shiny HUD lock');
  await p.screenshot({path:'test-results/target-usability-landscape.png'});assert.deepEqual(errors,[]);
  console.log(JSON.stringify({singleTargetButton:true,spawnBeforeNextDraw:true,interpolatedSpriteTap:true,joystickSecondaryTouch:true,actorMovedDuringTap:true,dragReturnRejected:true,temporaryOcclusionRetention:true,floorRelease:true,keyboard:true,physicalPhone:false,fixture:'Source map approach; isolated actor motion/input'}));
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

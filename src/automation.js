@@ -3,11 +3,11 @@
  const W=root.BBTKCore.World,tick=W.prototype.tick,catchTarget=W.prototype.catchTarget;
  const timing=Object.freeze({flight:300,result:4000,reaction:1100}),revealed=new WeakSet();
  root.BBTKCaptureFeedback=Object.freeze({...timing,visible(w,e){return e.z===w.player.z&&w.clock>=e.born+timing.result&&w.clock<e.born+timing.result+timing.reaction;},actor(w){return w.summoned&&w.team[w.active]?.hp>0&&w.pet?.z===w.player.z?w.pet:w.player;},reveal(w,e,emit){if(!this.visible(w,e)||revealed.has(e))return false;revealed.add(e);emit(e);return true;}});
- W.prototype.isShiny=function(actor){return !!actor&&(actor.shiny===true||actor.variant==='shiny'||/^shiny[ _-]/i.test(actor.name)||this.catalog[actor.name]?.shiny===true);};
+ W.prototype.isShiny=function(actor){return !!actor&&(actor.shiny===true||actor.variant==='shiny'||!!this.catalog[actor.shinyKey]?.shiny||/^shiny[ _-]/i.test(actor.name)||this.catalog[actor.name]?.shiny===true);};
  W.prototype.detectShiny=function(){return this.wild.find(a=>a.alive&&this.distance(this.player,a)<=14&&this.isShiny(a))||null;};
  W.prototype.setAutoAttack=function(enabled,{keepTarget=false}={}){
   this.autoAttack=!!enabled;
-  const shiny=this.autoAttack&&this.detectShiny();if(shiny){this.autoAttack=false;this.cancelTarget();this.message('Phát hiện Shiny! Đã dừng tự đánh để bạn xử lý.');return false;}
+  const shiny=this.autoAttack&&this.detectShiny();if(shiny){this.autoAttack=false;if(this.target&&this.isShiny(this.target)&&this.manualTargetHeld?.())this.holdManualCombat();else this.cancelTarget();this.message('Phát hiện Shiny! Đã dừng tự đánh để bạn xử lý.');return false;}
   if(!enabled){if(keepTarget)this.pendingCast=null;else this.cancelTarget();this.message('Đã tắt tự đánh.');}
   else this.petOrder=null; // Explicitly resuming auto combat exits a held Other order.
   return this.autoAttack;
