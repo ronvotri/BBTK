@@ -34,7 +34,7 @@ jobs:
           cache: npm
       - name: Verify owner gameplay snapshot and signed schema2 predecessor
         run: |
-          git diff --exit-code 569a9471d9962155fab0fc71bdc6f3e58da31b46 HEAD -- . ':!.github/workflows/build31-owner-candidate.yml' ':!docs/BUILD31-CANDIDATE-20261212.md'
+          git diff --exit-code 7ce1c2cb7ce87261de3a4df73617a09fca7ab5ed HEAD -- . ':!.github/workflows/build31-owner-candidate.yml' ':!docs/BUILD31-CANDIDATE-20261212.md' ':!tools/run-browser-regressions.cjs'
           node --test tests/native-publisher-v2.test.cjs
           node tools/released-predecessor.cjs snapshot
       - uses: ./.github/actions/prepare-studio-assets
@@ -47,8 +47,8 @@ jobs:
           node tests/playability.cjs
           node tests/target-usability-browser.cjs
           node tests/dex-collection-browser.cjs
-      - name: All browser regressions
-        run: npm run test:browser
+      - name: All browser regressions (collect all failures, fail closed)
+        run: node tools/run-browser-regressions.cjs
       - name: Actual HTTP audio, music and touch regression
         run: |
           node tests/web-audio-unlock-browser.cjs
