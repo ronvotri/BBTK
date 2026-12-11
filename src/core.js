@@ -132,8 +132,9 @@
     // Assist only manual input. Strict move()/pathfinding remain grid based.
     manualSpecial(x,y,z){
       const k=key(x,y,z),kinds=this.terrainAt?.(x,y,z)||[];
+      const action=this.mapActionAt?.(x,y,z);
       return !!(this.data.world?.pack?.transitions?.[k]||this.data.fieldActions?.stairs?.[k]||
-        this.story?.fieldChanges?.[k]||this.mapActionAt?.(x,y,z)||
+        this.story?.fieldChanges?.[k]||(action&&action.binding.value!=='@read-object')||
         this.data.content?.mapItems?.[k]?.some(i=>i.aid||i.uid)||
         kinds.some(t=>['water','air','underwater'].includes(t)));
     }

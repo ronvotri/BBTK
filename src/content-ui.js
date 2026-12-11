@@ -115,6 +115,8 @@ function executeOther(x,y){const p={x,y,z:world.player.z};
  if(world.distance(world.player,p)===0&&!world.ropeArmed&&!world.travelState()&&world.summoned&&world.team[world.active]?.hp>0&&world.hasHM('Teleport')){world.blinkArmed=false;return openFieldCommands(true);}
  if(world.blinkArmed){world.blinkArmed=false;return world.blink?.(p);}
  if(world.ropeArmed){world.ropeArmed=false;return world.useRope?.(p);}
+ const readable=world.mapActionAt(x,y,p.z);
+ if(readable?.binding.value==='@read-object')return navigateMapAction(readable);
  const f=world.furnitureAt(x,y,p.z);if(f)return world.pickFurniture(f);
  if(world.distance(world.player,p)===0){if(world.travelState())return world.endTravel();return world.beginTravel(D.content.mounts.fly[world.form().key]?'fly':'ride');}
  if(world.summoned&&world.distance(world.pet,p)===0){if(world.hasHM('Flash'))return world.toggleFlash();return false;}

@@ -1,3 +1,9 @@
+## Readable map objects candidate
+
+The map runtime reads OTBM Text tag 6 from preserved native attributes, including legacy world specials. Existing scripted actions take priority. Explicit click, touch or Other displays multiline text in the event log. Description is independent. This introduces no new export schema or save fields.
+
+Focused browser QA passed original sign 1434 and an in-memory authored 1429 Unicode fixture with touch and controller cursor dispatch. Native editor branch feature/bbtk-editor carries catalog sign recognition, Unicode preview and server-ID variant selection. Full pipeline and installation evidence should be recorded separately before activation. Production requires owner approval.
+
 ## VERIFIED LIVE world-authoring checkpoint — 2026-12-11
 
 Existing production https://bbtk-web.pages.dev/ and fixed preview https://map-test.bbtk-web.pages.dev/ now serve tested map snapshot **228dedf9cbaa16d1e0889daf39393b3742c6b7b0**, world SHA256 **21ed0a95298f307153fd61f23a2cacf2a375b24a60e696ec5f61cf408f799c71**. Production canonical https://18fef536.bbtk-web.pages.dev , deployment8463381538. Source gameplay code **b0bb343333ed5b5d3cbd6ed359cd77ac3f37c5d7** on feature/studio-terrain-uid-20261211; draft PR88 https://github.com/ronvotri/BBTK/pull/88 targets the previous Build28/map integration. Later checkpoint commits change documentation only. Main remains2ab650959c1e6edeb63ba98b60c2fede20f3d839; no merge/tag/version/native/feed/signing change.

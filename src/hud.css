@@ -48,3 +48,5 @@ body.map-open #map{filter:blur(4px)}
 
 /* Readable queued-cast feedback; no extra controls or dock reflow. */
 .skill .skillQueued:not([hidden]){position:absolute;left:0;right:0;bottom:0;padding:2px 0;background:#583c13e8;color:#ffe7a2;font-size:9px;font-weight:700;line-height:11px;text-align:center;pointer-events:none}.skill .skillQueued[hidden]{display:none}#target .targetCastStatus{margin-top:5px!important;padding:4px 5px;border-radius:5px;background:#fff1cd;color:#69410b;font-size:11px;font-weight:650;line-height:1.35;overflow-wrap:anywhere}
+
+#mobileToast { white-space: pre-wrap; overflow-wrap: anywhere; }

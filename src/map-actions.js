@@ -1,9 +1,24 @@
 /* Action IDs and unique IDs retain their original map identity and save-v1 gates. */
 (function(root){
  const W=root.BBTKCore.World,K=root.BBTKCore.key;
+ function readObjectText(item){
+  const hex=item.nativeAttributes?.['6'];
+  if(typeof hex!=='string'||!/^(?:[0-9a-f]{2})+$/i.test(hex))return '';
+  const bytes=Uint8Array.from(hex.match(/../g),pair=>parseInt(pair,16));
+  try{return new TextDecoder('utf-8',{fatal:true}).decode(bytes);}
+  catch{return Array.from(bytes,byte=>String.fromCharCode(byte)).join('');}
+ }
  W.prototype.mapActionAt=function(x,y,z=this.player.z){
   const k=K(x,y,z),objects=this.data.content?.mapItems[k]||[];
-  for(const item of objects){const token=k+':'+item.sid+':'+(item.uid||item.aid||0);if(this.story?.mapRemoved?.[token])continue;const binding=this.data.content.actions.find(a=>item.uid&&a.uniqueid.includes(item.uid))||this.data.content.actions.find(a=>item.aid&&a.actionid.includes(item.aid))||this.data.content.actions.find(a=>a.itemid.includes(item.sid));if(binding)return {x,y,z,k,token,item,binding};}return null;
+  for(const item of objects){const token=k+':'+item.sid+':'+(item.uid||item.aid||0);if(this.story?.mapRemoved?.[token])continue;const binding=this.data.content.actions.find(a=>item.uid&&a.uniqueid.includes(item.uid))||this.data.content.actions.find(a=>item.aid&&a.actionid.includes(item.aid))||this.data.content.actions.find(a=>a.itemid.includes(item.sid));if(binding)return {x,y,z,k,token,item,binding};}
+  const authored=this.data.world?.pack?.studioWorld;
+  const readable=authored?objects:(this.data.world?.pack?.specials?.[k]?.items||objects);
+  for(const item of readable){
+   if(!item.nativeAttributes?.['6']||item.uid||item.aid)continue;
+   const token=k+':'+item.sid+':read';
+   if(!this.story?.mapRemoved?.[token])return {x,y,z,k,token,item,binding:{value:'@read-object'}};
+  }
+  return null;
  };
  W.prototype.editMap=function(ref,to){const s=this.storyState();s.mapEdits=s.mapEdits||{};s.mapEdits[ref.k]={from:ref.item.sid,to};if(to===0){s.mapRemoved=s.mapRemoved||{};s.mapRemoved[ref.token]=true;}};
  W.prototype.mapGateAllowed=function(item,actor=null){const aid=Number(item?.aid)||0,player=!actor||actor===this.player;if(!aid||[100,189,190].includes(aid))return true;if(aid>=191&&aid<=193)return aid===(player?191:192);if(aid>=194&&aid<=196)return aid!==(player?194:195);if(aid>=186&&aid<=188)return (this.storyState().sex||0)===aid-186;if(aid>=180&&aid<=185)return aid===180;if(aid>=150&&aid<180)return aid<=151;if(aid>100&&aid<150)return (this.storyState().vocation||1)===aid-100;if(aid>=1000&&aid<=50000)return (this.team?.[this.active]?.level||this._restoreLevel||10)>=aid-1000;return Number(this.storageValue(aid))>0;};
@@ -56,6 +71,14 @@
  };
  W.prototype.useMapAction=async function(ref){
   if(!ref||this.travelling||this.distance(this.player,ref)>1)return false;const live=this.mapActionAt(ref.x,ref.y,ref.z);if(!live||live.token!==ref.token)return false;
+  if(live.binding.value==='@read-object'){
+   const text=readObjectText(live.item);
+   if(!text.trim())return false;
+   if(this.lastReadable?.token===live.token&&this.clock-this.lastReadable.clock<900)return false;
+   this.lastReadable={token:live.token,clock:this.clock};
+   this.message('[Biển báo]\n'+text);
+   return true;
+  }
   const {sid,aid}=ref.item,script=ref.binding.value,s=this.storyState(),fail=t=>{this.message(t);return false;};
   if(ref.item.uid&&script.startsWith('quest/'))return this.questChest(ref);
   if(script==='quest/dark abra.lua'){
