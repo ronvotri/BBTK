@@ -1,4 +1,4 @@
-"""Phase 2C: disposable, same-profile geometry-only paste transaction.
+"""Phase 2C/3A: disposable geometry-only paste transaction.
 
 Creates a NEW isolated transaction directory. Never edits original maps,
 catalogues, existing Working-World, save data, or release configuration.
@@ -18,6 +18,7 @@ from .otbm import attributes, records, sidecars, resolve_sidecar
 from .region_catalog import Catalogue, digest, profile, sha_file
 from .region_package import compact
 from .region_paste_plan import plan_paste, snapshot
+from .region_remap import existing_remap, apply_static_mapping
 
 SCHEMA = 'bbtk-disposable-geometry-v1'
 GATES = {'SOURCE_RIGHTS_REVIEW_REQUIRED','COLLISION_AND_FLOORCHANGE_QA_REQUIRED',
@@ -230,7 +231,7 @@ def map_inventory(path):
 
 
 def commit_geometry(package,source_map,source_profile,target_map,target_profile,anchor,
-                    output_root,expected_plan_sha,*,confirm_geometry_only=False):
+                    output_root,expected_plan_sha,*,confirm_geometry_only=False,allow_equivalent_remap=False):
     if confirm_geometry_only is not True:
         raise ValueError('Explicit disposable geometry-only and source-rights confirmation required')
     source_map=Path(source_map).resolve(strict=True)
@@ -251,8 +252,6 @@ def commit_geometry(package,source_map,source_profile,target_map,target_profile,
         raise ValueError('Blocked geometry transaction: '+', '.join(plan['blockers']))
     source=Catalogue(sf)
     target=Catalogue(tf)
-    if source.hashes!=target.hashes:
-        raise ValueError('Phase 2C requires identical source/target catalogue bytes')
     if source.provenance()!=plan['source']['sourceProfile'] or target.provenance()!=plan['target']['profile']:
         raise ValueError('Catalogue changed after preview')
     source_data=source_map.read_bytes()
@@ -263,7 +262,15 @@ def commit_geometry(package,source_map,source_profile,target_map,target_profile,
     target_header,insert=legacy_layout(target_data)
     if (source_header[0],*source_header[3:])!=(target_header[0],*target_header[3:]):
         raise ValueError('Source and target legacy map version/OTB header must match')
-    tiles=static_geometry(package,source,anchor,target_header[1:3])
+    source_tiles=static_geometry(package,source,anchor,target_header[1:3])
+    dependencies=Counter(item[1] for tile in source_tiles.values() for item in tile[3])
+    mapping,mapping_proof=existing_remap(source,target,dependencies,
+                                        allow_equivalent_remap=allow_equivalent_remap)
+    tiles=apply_static_mapping(source_tiles,mapping,source,target)
+    # Receipt includes every mapping (not the preview's bounded samples).
+    # Keep its size bounded before any scratch output is created.
+    if len(compact(mapping_proof).encode('ascii'))>8*1024*1024:
+        raise ValueError('Mapping proof exceeds 8 MiB; select a smaller region')
     additions=encode_areas(tiles)
     candidate=target_data[:insert]+additions+target_data[insert:]
     # Exact byte proof: no rewriting of any original target node or attribute.
@@ -302,7 +309,9 @@ def commit_geometry(package,source_map,source_profile,target_map,target_profile,
                   'planSha256':plan['planSha256'],'anchor':list(anchor),'addedTiles':len(tiles),
                   'source':plan['source'],'target':plan['target'],'backupFiles':target_original,
                   'candidateFiles':actual,'sourceRightsConfirmedByOperator':True,
-                  'limits':['Same-profile simple geometry only. No runtime/renderer certification.',
+                  'assetPolicy':'REUSE_EXISTING_STATIC' if source.hashes!=target.hashes else 'IDENTICAL_PROFILE',
+                  'assetMapping':mapping_proof,'assetMappingSha256':digest(mapping_proof),
+                  'limits':['Simple geometry only; existing static assets with explicit cross-profile opt-in. No runtime/renderer certification.',
                             'No asset writes, active map writes or metadata import.',
                             'Rollback creates a separate restored copy. Original inputs remain unchanged.']}
         receipt={**manifest,'manifestSha256':digest(manifest)}

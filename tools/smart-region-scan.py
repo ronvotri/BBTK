@@ -21,11 +21,12 @@ def main():
     modes.add_argument('--package', action='store_true', help='Create inert selected-region package on stdout')
     modes.add_argument('--verify-package', help='Check a saved Smart Copy JSON package (read-only)')
     modes.add_argument('--plan-paste', help='Plan placement of a Smart Copy JSON package (read-only)')
-    modes.add_argument('--stage-geometry', help='Create a NEW disposable same-profile geometry candidate from a package')
+    modes.add_argument('--stage-geometry', help='Create a NEW disposable geometry candidate from a package')
     modes.add_argument('--restore-geometry', help='Create a separate restored backup copy from a transaction directory')
     parser.add_argument('--scratch-root', help='Existing isolated output directory')
     parser.add_argument('--expected-plan-sha', help='Exact plan SHA256 from Smart Paste Preview')
     parser.add_argument('--confirm-geometry-only', action='store_true', help='Confirm rights and disposable simple-geometry-only scope')
+    parser.add_argument('--allow-equivalent-remap', action='store_true', help='Explicitly permit existing static equivalent assets across 854 profiles; no asset creation')
     parser.add_argument('--target-map', help='Existing destination OTBM (read-only)')
     parser.add_argument('--anchor', type=int, nargs=3, metavar=('X','Y','Z'), help='Destination anchor at top selected floor')
     parser.add_argument('--rect', type=int, nargs=4, metavar=('X1', 'Y1', 'X2', 'Y2'))
@@ -37,14 +38,14 @@ def main():
                 raise ValueError('Geometry staging requires package, source/target maps and profiles, anchor, scratch root and exact plan hash')
             print(compact(commit_geometry(read_package(args.stage_geometry),args.map,args.source_profile,
                 args.target_map,args.target_profile,args.anchor,args.scratch_root,args.expected_plan_sha,
-                confirm_geometry_only=args.confirm_geometry_only)))
+                confirm_geometry_only=args.confirm_geometry_only,allow_equivalent_remap=args.allow_equivalent_remap)))
             return 0
         if args.restore_geometry:
-            if args.scratch_root is None or any(v is not None for v in (args.map,args.source_profile,args.target_map,args.target_profile,args.anchor,args.rect,args.floors,args.expected_plan_sha)) or args.confirm_geometry_only:
+            if args.scratch_root is None or any(v is not None for v in (args.map,args.source_profile,args.target_map,args.target_profile,args.anchor,args.rect,args.floors,args.expected_plan_sha)) or args.confirm_geometry_only or args.allow_equivalent_remap:
                 raise ValueError('Restore takes only transaction directory and original scratch root')
             print(compact(rollback_geometry(args.restore_geometry,args.scratch_root)))
             return 0
-        if args.scratch_root is not None or args.expected_plan_sha is not None or args.confirm_geometry_only:
+        if args.scratch_root is not None or args.expected_plan_sha is not None or args.confirm_geometry_only or args.allow_equivalent_remap:
             raise ValueError('Transaction arguments require a transaction mode')
         if args.plan_paste:
             if not all(v is not None for v in (args.map,args.source_profile,args.target_map,args.target_profile,args.anchor)) or args.rect is not None or args.floors is not None:

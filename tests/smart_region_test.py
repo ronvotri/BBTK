@@ -15,6 +15,7 @@ from map_sync.region_preview import preview
 from map_sync.region_package import build_package, compact, read_package, verify_package
 from map_sync.region_paste_plan import plan_paste
 from map_sync.region_transaction import commit_geometry, rollback_geometry, legacy_layout
+from map_sync.region_remap import existing_remap, ensure_static
 from map_sync.otbm import records
 from unittest.mock import patch
 from map_sync.region_catalog import digest
@@ -438,6 +439,85 @@ class RegionTests(unittest.TestCase):
                                 confirm_geometry_only=True)
         self.assertEqual(list(scratch.iterdir()),[])
         self.assertEqual(before,{p:sha_file(p) for p in self.root.rglob('*') if p.is_file()})
+
+    def make_remap_profile(self,root,*,ambiguous=False,wall_flags=1,wall_xml=None):
+        # Source ground SID100/CID100/sprite1 -> target SID300/CID101/sprite2.
+        # Source wall SID254/CID101/sprite2 -> target SID301/CID102/sprite1.
+        # Old source SID100 already means something else in target.
+        rows=[(100,100,3,0,b'','other'),(300,101,2,0,b'\0\x64\0','ground'),
+              (301,102,1,wall_flags,b'','wall')]
+        if ambiguous:
+            rows.append((302,103,1,wall_flags,b'','wall'))
+        prof=write_profile(root,rows,[(80,80,80),(0,100,0),(220,20,20)])
+        otb=prof.parent/'items.otb'
+        def otb_row(sid,cid,group,flags):
+            props=struct.pack('<BHH',16,2,sid)+struct.pack('<BHH',17,2,cid)
+            return node(bytes([group])+struct.pack('<I',flags)+props)
+        otb.write_bytes(b'\0'*4+node(b'\0',[otb_row(r[0],r[1],1 if r[0]==300 else 0,r[3]) for r in rows]))
+        if wall_xml is not None:
+            xml=prof.parent/'items.xml'
+            xml.write_text(xml.read_text(encoding='utf-8').replace('<item id="301" name="wall"/>',wall_xml),encoding='utf-8')
+        return prof
+
+    def test_cross_profile_geometry_remap_and_rollback(self):
+        source,dest,prof,scratch,package,anchor,_=self.geometry_fixture()
+        target=self.make_remap_profile(self.root/'cross-catalogue',wall_flags=0)
+        # Target's existing tile uses SID100 for a different object. Its
+        # raw bytes must remain intact; only inserted tile stacks are remapped.
+        plan=plan_paste(package,source,prof,dest,target,anchor)
+        self.assertEqual(plan['assetSummary'],{'EQUIVALENT_REMAP':2})
+        before={p:sha_file(p) for p in self.root.rglob('*') if p.is_file()}
+        args=(package,source,prof,dest,target,anchor,scratch,plan['planSha256'])
+        with self.assertRaisesRegex(ValueError,'explicit opt-in'):
+            commit_geometry(*args,confirm_geometry_only=True)
+        receipt=commit_geometry(*args,confirm_geometry_only=True,allow_equivalent_remap=True)
+        self.assertFalse(receipt['readyToActivate'])
+        self.assertEqual(receipt['assetPolicy'],'REUSE_EXISTING_STATIC')
+        mapping=receipt['assetMapping']
+        self.assertEqual([(r['sourceServerId'],r['targetServerId']) for r in mapping],[(100,300),(254,301)])
+        self.assertEqual(mapping[0]['sourceSpriteIds'],[1])
+        self.assertEqual(mapping[0]['targetSpriteIds'],[2])
+        self.assertEqual(mapping[0]['targetClientId'],101)
+        self.assertEqual(receipt['assetMappingSha256'],digest(mapping))
+        tx=Path(receipt['directory'])
+        rows={key:value for kind,key,value in records(tx/'candidate'/dest.name) if kind=='tile'}
+        self.assertEqual([i[1] for i in rows['300,400,3'][3]],[300,301])
+        self.assertEqual([i[1] for i in rows['301,400,5'][3]],[300])
+        self.assertEqual([i[1] for i in rows['900,900,7'][3]],[100])
+        self.assertEqual(set(rows),{'300,400,3','301,400,5','900,900,7'})
+        restored=rollback_geometry(tx,scratch)
+        self.assertEqual((Path(restored['directory'])/'restored'/dest.name).read_bytes(),dest.read_bytes())
+        self.assertEqual(before,{p:sha_file(p) for p in before})
+        repeat=commit_geometry(*args,confirm_geometry_only=True,allow_equivalent_remap=True)
+        self.assertEqual(repeat['assetMapping'],mapping)
+        self.assertEqual(repeat['candidateFiles'],receipt['candidateFiles'])
+
+    def test_cross_profile_rejects_ambiguity_and_semantic_difference(self):
+        source,dest,prof,scratch,package,anchor,_=self.geometry_fixture()
+        for name,options in [('ambiguous',{'ambiguous':True,'wall_flags':0}),
+                             ('collision',{'wall_flags':1}),
+                             ('reference',{'wall_flags':0,'wall_xml':'<item id="301" name="wall"><attribute key="transformto" value="100"/></item>'})]:
+            target=self.make_remap_profile(self.root/name,**options)
+            plan=plan_paste(package,source,prof,dest,target,anchor)
+            with self.subTest(name=name),self.assertRaisesRegex(ValueError,'Blocked'):
+                commit_geometry(package,source,prof,dest,target,anchor,scratch,plan['planSha256'],
+                                confirm_geometry_only=True,allow_equivalent_remap=True)
+        self.assertEqual(list(scratch.iterdir()),[])
+
+    def test_cross_profile_rejects_identical_dynamic_metadata(self):
+        source,dest,prof,scratch,package,anchor,_=self.geometry_fixture()
+        target=self.make_remap_profile(self.root/'dynamic',wall_flags=0,
+            wall_xml='<item id="301" name="wall"><attribute key="transformto" value="100"/></item>')
+        xml=prof.parent/'items.xml'
+        xml.write_text(xml.read_text(encoding='utf-8').replace('<item id="254" name="wall"/>',
+            '<item id="254" name="wall"><attribute key="transformto" value="100"/></item>'),encoding='utf-8')
+        package=build_package(source,Selection((100,200,101,200),(5,7)),prof)
+        plan=plan_paste(package,source,prof,dest,target,anchor)
+        self.assertEqual(plan['unresolvedAssets'],0)
+        with self.assertRaisesRegex(ValueError,'unsupported behavior or references'):
+            commit_geometry(package,source,prof,dest,target,anchor,scratch,plan['planSha256'],
+                            confirm_geometry_only=True,allow_equivalent_remap=True)
+        self.assertEqual(list(scratch.iterdir()),[])
 
     def test_invalid_selection(self):
         for rect, floors in [((2,1,1,2),(5,)),((0,0,65535,65535),(5,)),((0,0,1,1),(16,)),
