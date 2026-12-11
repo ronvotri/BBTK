@@ -7,3 +7,7 @@
 @media(orientation:landscape) and (max-height:460px){#dex{padding:10px;gap:6px}#dex .modalhead{padding-bottom:5px}#dex .modalhead h2{font-size:16px}#dex .filters input,#dex .filters select,#dex .filters button{min-height:32px;height:32px;padding:4px 7px}#dexBody{grid-template-columns:170px minmax(0,1fr);gap:10px}#dexList button{height:58px;min-height:58px}.dexHero{padding:8px;gap:10px}.dexHero>img{width:64px!important;height:64px!important}#dexDetail h2{font-size:20px}.dexMoveList{grid-template-columns:minmax(0,1fr)}}
 
 #dexDetail .dexMoveList img{position:static;float:none;width:32px;height:32px;flex:none}
+
+/* Collection status shares the existing compact filter row and controller focus path. */
+#dexCount{white-space:normal;line-height:1.35;min-width:0}#dex .modalhead h2{min-width:0}#dexCaptureFilter{min-width:0;width:145px;font-size:12px;min-height:38px;padding:6px}
+@media(max-width:600px) and (orientation:portrait){#dex .modalhead{gap:5px}#dexCount{font-size:10px}#dexFound,#dexCaptureFilter,#dexType{flex:1 1 0;min-width:0;width:0;padding:4px 4px;font-size:11px}#dex .filters{gap:5px}#dex .modalhead .spacer{min-width:0;flex:0 1 4px}#closeDex{flex:none}}
