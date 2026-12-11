@@ -13,6 +13,7 @@ from map_sync.region_catalog import Catalogue, compare, profile, sha_file
 from map_sync.smart_region import Selection, analyze, scan
 from map_sync.region_preview import preview
 from map_sync.region_package import build_package, compact, read_package, verify_package
+from map_sync.region_paste_plan import plan_paste
 from map_sync.region_catalog import digest
 import copy
 import subprocess
@@ -245,6 +246,88 @@ class RegionTests(unittest.TestCase):
             area(5,[tile(0,0,[item(100,b'\x99')])])])]))
         with self.assertRaisesRegex(ValueError,'Opaque'):
             build_package(opaque,Selection((100,200,100,200),(5,)),self.source)
+
+    def make_paste_target(self):
+        root=self.root/'destination'
+        root.mkdir()
+        path=root/'target.otbm'
+        metadata=b'\x02'+string(11,'spawn.xml')
+        def at(x,y,z,tiles):
+            return node(b'\x04'+struct.pack('<HHB',x,y,z),tiles)
+        uid=b'\x05'+struct.pack('<H',55000)
+        path.write_bytes(b'OTBM'+node(b'\x00',[node(metadata,[
+            at(300,400,3,[tile(0,0,[item(100)])]),
+            at(300,400,4,[tile(1,0,[item(100)])]),
+            at(900,900,7,[tile(0,0,[item(100,uid)])]),
+        ])]))
+        path.with_name('spawn.xml').write_text(
+            '<spawns><spawn centerx="299" centery="400" centerz="3" radius="2">'
+            '<npc name="TargetNPC" x="1" y="0" z="3"/></spawn></spawns>',encoding='utf-8')
+        return path
+
+    def test_paste_plan_overlap_ids_and_gaps(self):
+        dest=self.make_paste_target()
+        package=build_package(self.map,Selection((100,200,101,200),(5,7)),self.source)
+        before={p:sha_file(p) for p in self.root.rglob('*') if p.is_file()}
+        plan=plan_paste(package,self.map,self.source,dest,self.target,(300,400,3))
+        self.assertFalse(plan['readyToImport'])
+        self.assertEqual(plan['status'],'BLOCKED')
+        self.assertEqual(plan['placement']['delta'],[200,200,-2])
+        self.assertEqual(plan['placement']['floors'],[3,5])
+        self.assertEqual(plan['placement']['selectedTiles'],2)
+        self.assertEqual(plan['placement']['occupiedTiles'],1)
+        self.assertEqual(plan['placement']['unoccupiedTilePositions'],1)
+        self.assertEqual(plan['destinationAudit']['actorOverlaps']['count'],1)
+        self.assertEqual(plan['destinationAudit']['spawnEnvelopeWarnings']['count'],1)
+        self.assertEqual(plan['destinationAudit']['globalIdCollisionEvidence']['samples'][0]['position'],(900,900,7))
+        self.assertIn('SOURCE_METADATA_ID_CONFLICT',plan['blockers'])
+        self.assertEqual(plan['assetSummary'],{'EXACT_MATCH':1,'EQUIVALENT_REMAP':1,'ID_CONFLICT':1,'MISSING_DEPENDENCY':1})
+        self.assertEqual(plan['unresolvedAssets'],2)
+        self.assertEqual(plan['assetCandidates']['samples'][1]['preferredCandidate']['serverId'],201)
+        self.assertEqual(plan['assetCandidates']['samples'][2]['preferredCandidate'],None)
+        self.assertEqual(plan['planSha256'],digest({k:v for k,v in plan.items() if k!='planSha256'}))
+        self.assertEqual(plan,plan_paste(package,self.map,self.source,dest,self.target,(300,400,3)))
+        self.assertEqual(before,{p:sha_file(p) for p in self.root.rglob('*') if p.is_file()})
+
+    def test_paste_plan_teleports_empty_and_bounds(self):
+        dest=self.make_paste_target()
+        package=build_package(self.map,Selection((100,200,101,200),(5,6,7)),self.source)
+        plan=plan_paste(package,self.map,self.source,dest,self.target,(500,600,10))
+        self.assertEqual(plan['placement']['occupiedTiles'],0)
+        self.assertEqual(plan['placement']['unoccupiedTilePositions'],4)
+        links=plan['teleportPreview']['samples']
+        self.assertEqual(links[0]['candidateInternalLink'],(500,600,12))
+        self.assertIsNone(links[1]['candidateInternalLink'])
+        self.assertTrue(all(r['activation']=='DISABLED_PENDING_POLICY' for r in links))
+        self.assertIn('PASTE_TRANSACTION_NOT_IMPLEMENTED',plan['blockers'])
+        for anchor in ((65535,600,10),(500,600,14),(-1,0,0)):
+            with self.subTest(anchor=anchor),self.assertRaisesRegex(ValueError,'bounds|anchor'):
+                plan_paste(package,self.map,self.source,dest,self.target,anchor)
+
+    def test_paste_plan_rejects_rehashed_or_stale_package(self):
+        dest=self.make_paste_target()
+        package=build_package(self.map,Selection((100,200,101,200),(5,7)),self.source)
+        fake=copy.deepcopy(package)
+        fake['payload']['pendingMetadata']['npc'][0]['name']='OtherNPC'
+        fake['sha256']=digest(fake['payload'])
+        with self.assertRaisesRegex(ValueError,'no longer matches'):
+            plan_paste(fake,self.map,self.source,dest,self.target,(300,400,3))
+        spawn=self.map.with_name('spawn.xml')
+        spawn.write_text(spawn.read_text().replace('Nurse','Changed'),encoding='utf-8')
+        with self.assertRaisesRegex(ValueError,'no longer matches'):
+            plan_paste(package,self.map,self.source,dest,self.target,(300,400,3))
+
+    def test_paste_plan_cli(self):
+        dest=self.make_paste_target()
+        package=build_package(self.map,Selection((100,200,101,200),(5,7)),self.source)
+        path=self.root/'region.json'
+        path.write_text(compact(package),encoding='utf-8')
+        script=Path(__file__).resolve().parents[1]/'tools'/'smart-region-scan.py'
+        result=subprocess.run([sys.executable,'-B',str(script),'--plan-paste',str(path),
+            '--map',str(self.map),'--source-profile',str(self.source),'--target-map',str(dest),
+            '--target-profile',str(self.target),'--anchor','300','400','3'],
+            capture_output=True,text=True,check=True)
+        self.assertEqual(json.loads(result.stdout)['phase'],'read-only-paste-plan')
 
     def test_invalid_selection(self):
         for rect, floors in [((2,1,1,2),(5,)),((0,0,65535,65535),(5,)),((0,0,1,1),(16,)),
