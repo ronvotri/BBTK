@@ -114,7 +114,6 @@ function drawCreature(position,species,label,hp,color,selected=false,id='player'
   const [x,y]=screen(smooth.x,smooth.y,position.z),key=species?.outfit?.[position.dir??2];
   if(species||id==='player'){const shadow=creatureShadowGeometry(position,species,id,smooth);if(shadow){ctx.fillStyle='rgba(6,16,28,'+shadow.alpha+')';ctx.beginPath();ctx.ellipse(shadow.x,shadow.y,shadow.rx,shadow.ry,0,0,Math.PI*2);ctx.fill();}}
   if(selected){const catching=armedBallSlot!==null&&world.isCatchable(position);ctx.save();ctx.strokeStyle=catching?'rgba(255,214,70,.95)':'rgba(230,115,125,.55)';ctx.fillStyle=catching?'rgba(255,214,70,.14)':'rgba(245,135,145,.06)';ctx.lineWidth=catching?2:1;ctx.beginPath();ctx.ellipse(x+16,y+28,17,6,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();}
-  if(species?.shiny&&!muted&&!position.fainted)drawShinyAura(position,species,id,x,y);
   ctx.save();applyCreatureSize(position,species,id,x,y);
   const animations=species&&D.pkmsvvSprites?.[species.id];
   const nativeLook=species?.shinyPmdKey?null:(world.sourceVisualOutfit?.(position)||species?.sourceLook||(id==='player'?world.trainerOutfit?.():null));
@@ -125,6 +124,7 @@ function drawCreature(position,species,label,hp,color,selected=false,id='player'
     ctx.drawImage(trainerImage,frame*meta.w,(position.dir??2)*meta.h,meta.w,meta.h,x+32-meta.w,y+32-meta.h,meta.w,meta.h);lightingActor(nativeLook,x,y,position);
   }else{if(art(D.trainer[position.dir??2],x,y))lightingActor(nativeLook,x,y,position,D.trainer[position.dir??2]);}
   ctx.restore();
+  if(species?.shiny&&!muted&&!position.fainted)drawShinyAura(position,species,id,x,y);
   if(muted)return;
   const nameY=creatureNameY(position,species,id,y);
   rememberWildHit(position,species,id,x,y,nameY,label);
@@ -224,7 +224,7 @@ function makeSkills(){
     b.innerHTML=`<span class="key">${i+1}</span>${move.icon?`<img src="${image(move.icon)}" alt="">`:'<span style="font-size:22px">↻</span>'}<small>${escape(move.move)}</small><span class="cd" id="cd${i}" hidden></span><span class="skillQueued" hidden aria-hidden="true">CHỜ</span>`;
     b.onclick=()=>{armedBallSlot=null;disarmOtherOrder();requestCombatSkill(i);renderUI();};$('skills').append(b);
   }
-  $('dockTitle').textContent=`${species.name.toUpperCase()} · CẤP ${member.level} · ${world.summoned?'F1–F6 / BẤM ĐỂ DÙNG CHIÊU':'SPACE ĐỂ GỌI POKÉMON'}`;
+  $('dockTitle').textContent=`${pokemonDisplayName(species).toUpperCase()} · CẤP ${member.level} · ${world.summoned?'F1–F6 / BẤM ĐỂ DÙNG CHIÊU':'SPACE ĐỂ GỌI POKÉMON'}`;
 }
 // These three generated panels have a single owner. Avoid replacing identical
 // markup (including its descendants) on every 100ms UI refresh.
@@ -357,9 +357,10 @@ function handleMapTap(clientX,clientY,touch=false,pressedActor=null){
   const action=world.mapActionAt(x,y);if(action&&action.binding.value!=='computer.lua'){navigateMapAction(action);return;}
   if(world.useStairAt(x,y)){return;}
   if(world.summoned&&x===world.pet.x&&y===world.pet.y){openPokemonInfo();return;}
-  pendingTalk=null;pendingPc=null;pendingDepot=null;const depot=world.depotAt(x,y,world.player.z);if(depot){navigateDepot(depot);return;}const pc=world.pcAt(x,y,world.player.z);if(pc){navigatePC(pc);return;}const npc=world.npcs.find(n=>world.npcAvailable(n)&&n.x===x&&n.y===y&&n.z===world.player.z);if(npc){navigateNpc(npc.id);return;}
+  pendingTalk=null;pendingPc=null;pendingDepot=null;const depot=world.depotAt(x,y,world.player.z);if(depot){navigateDepot(depot);return;}const pc=world.pcAt(x,y,world.player.z);if(pc){navigatePC(pc);return;}const npc=world.npcs.find(n=>n.x===x&&n.y===y&&n.z===world.player.z);if(npc){navigateNpc(npc.id);return;}
   const target=world.wild.find(w=>w.x===x&&w.y===y&&canPickWild(w));
   if(selectWild(target||near()))return;
+  const sign=world.mapSignAt?.(x,y,world.player.z);if(sign){navigateMapSign(sign);return;}
   world.path=world.findPath(x,y);if(!world.path.length)world.message('Không tìm được lối đi tới ô đó.');renderUI();
 }
 // Secondary touches (while the joystick finger is down) often never emit a

@@ -54,7 +54,8 @@ function shinyFallbackWalkPortrait(species,age){
  g.drawImage(im,frame*meta.w,row*meta.h,meta.w,meta.h,32-((b[0]+b[2])/2-idleAnchor[0]+anchor[0])*scale,60-(b[3]-idleAnchor[1]+anchor[1])*scale,meta.w*scale,meta.h*scale);
  const url=c.toDataURL();ownedWalkFrames.set(key,url);while(ownedWalkFrames.size>48)ownedWalkFrames.delete(ownedWalkFrames.keys().next().value);return {url,frame,key};
 }
-/* One cached palette sample per genuine Shiny outfit; inexpensive ground aura. */
+/* One cached palette sample per genuine Shiny outfit. Variant keys remain unchanged; only display names and visual aura change. */
+function pokemonDisplayName(species){return species?.shiny?(world.catalog[species.dexBase]?.name||String(species.name).replace(/^Shiny[ _-]+/i,'')):species?.name||'';}
 const shinyAuraColors=new Map();
 let shinyPaletteSampleAt=-1;
 function shinyAuraColor(species){
@@ -80,11 +81,12 @@ function shinyAuraColor(species){
  const css='rgb('+color.join(',')+')';shinyAuraColors.set(look,css);return css;
 }
 function drawShinyAura(position,species,id,x,y){
- const color=shinyAuraColor(species);if(!color)return;
- const geom=creatureSizeGeometry(position,species,id),r=Math.max(10,Math.min(34,(geom?.width||32)*.53)),cy=y+29,cx=x+16,phase=world.clock*.002+(position.id||0)*.7;
- ctx.save();ctx.strokeStyle=color;ctx.fillStyle=color;
- ctx.globalAlpha=.14;ctx.beginPath();ctx.ellipse(cx,cy,r+3,Math.max(4,r*.32)+2,0,0,Math.PI*2);ctx.fill();
- ctx.globalAlpha=.68;ctx.lineWidth=1.4;ctx.beginPath();ctx.ellipse(cx,cy,r,Math.max(4,r*.32),0,0,Math.PI*2);ctx.stroke();
- for(let i=0;i<3;i++){const a=phase+i*Math.PI*2/3,px=cx+Math.cos(a)*r,py=cy+Math.sin(a)*r*.34-4;ctx.globalAlpha=.5+.25*Math.sin(a);ctx.fillRect(Math.round(px),Math.round(py),2,2);}
+ const color=shinyAuraColor(species)||'#ffe7a3',geom=creatureSizeGeometry(position,species,id);
+ const rx=Math.max(9,Math.min(44,(geom?.width||32)*.52+4)),height=Math.max(15,Math.min(90,geom?.height||32)),cx=x+16,cy=y+30-height*.55;
+ const seed=String(id).split('').reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,0),phase=world.clock*.0018+(seed%31)*.23;
+ ctx.save();
+ // Four small points around the actual body. No ellipse, ground ring,
+ // blur, shader, per-frame palette read or heavy particle system.
+ for(let i=0;i<4;i++){const a=phase*.62+i*Math.PI/2,px=Math.round(cx+Math.cos(a)*rx),py=Math.round(cy+Math.sin(a)*height*.42),pulse=(Math.sin(phase*2.3+i*2.17)+1)/2;if(pulse<.28)continue;const r=pulse>.75?3:2;ctx.globalAlpha=.35+pulse*.5;ctx.fillStyle=i%2?color:'#fff6c9';ctx.beginPath();ctx.moveTo(px,py-r);ctx.lineTo(px+1,py-1);ctx.lineTo(px+r,py);ctx.lineTo(px+1,py+1);ctx.lineTo(px,py+r);ctx.lineTo(px-1,py+1);ctx.lineTo(px-r,py);ctx.lineTo(px-1,py-1);ctx.closePath();ctx.fill();}
  ctx.restore();
 }

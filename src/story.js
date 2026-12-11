@@ -8,15 +8,45 @@
   6:Object.freeze({gyarados:100,magmar:85,electabuzz:70,lapras:55,scyther:40,kangaskhan:40})
  });
  W.prototype.shikoHuntGoals=function(){return shikoHunts[this.storageValue(50010)];};
+ W.prototype.resolveTrainerSex=function(state){const raw=state?.sex,sex=raw===0||raw==='0'?0:raw===1||raw==='1'?1:null,look=Number(state?.outfit),pairs=[{male:159,female:160},...(this.data.content?.clothes||[])],male=look>0&&pairs.some(o=>Number(o.male)===look),female=look>0&&pairs.some(o=>Number(o.female)===look);if(state?.trainerGenderVersion===1&&sex!==null)return sex;if(male!==female)return male?1:0;return sex??1;};
  W.prototype.storyState=function(){
-  if(!this.story)this.story={storage:{},inventory:{},counts:{},box:[],trainerXp:0,sex:0};
-  for(const [k,v]of Object.entries({storage:{},inventory:{},counts:{},box:[],trainerXp:0,sex:0}))if(this.story[k]===undefined)this.story[k]=v;
+  if(!this.story)this.story={storage:{},inventory:{},counts:{},box:[],trainerXp:0,sex:1};
+  for(const [k,v]of Object.entries({storage:{},inventory:{},counts:{},box:[],trainerXp:0}))if(this.story[k]===undefined)this.story[k]=v;
+  if(this.story.trainerGenderVersion!==1||![0,1].includes(this.story.sex)){this.story.sex=this.resolveTrainerSex(this.story);this.story.trainerGenderVersion=1;}
+  if(this.data.content&&this.story.walletCurrencyVersion!==1){
+   // Old offline builds reused 2157 for two unrelated balances. Preserve every
+   // unit in a separate, explicitly labelled stack instead of guessing its origin.
+   for(const inv of [this.story.inventory,this.story.itemDepot?.inventory])if(inv&&Number.isSafeInteger(inv[2157])&&inv[2157]>0){inv[65003]=(Number(inv[65003])||0)+inv[2157];delete inv[2157];}
+   this.story.walletCurrencyVersion=1;
+  }
   return this.story;
  };
  W.prototype.storageValue=function(id){
   const storage=this.storyState().storage;if(Object.hasOwn(storage,id))return storage[id];
   const species=this.data.species.find(s=>61000+s.id===Number(id));if(species&&this.seen.has(species.key))return 1;
   return Number(id)===99999?2:Number(id)===60001?1:-1;
+ };
+ // All four values are verified against the original itemMetadata worth.
+ const cashWorth=Object.freeze({2148:1,2152:100,2160:10000,2157:1000000}),walletLimit=99999999;
+ root.BBTKCurrency=Object.freeze({worth:cashWorth,CASINO:65002,LEGACY:65003,limit:walletLimit});
+ W.prototype.sourceMoneyWorth=function(id){const value=cashWorth[Number(id)];return value&&Number(this.data.content?.itemMetadata?.[id]?.worth)===value?value:0;};
+ W.prototype.classifyLegacyCash=function(kind,count){
+  const id=kind==='td'?2157:kind==='casino'?65002:0,owned=this.itemCount(65003);
+  if(!id||!Number.isSafeInteger(count)||count<1||count>owned||this.itemCount(id)+count>999999)return false;
+  if(count<owned&&!this.canReceiveBagStack(id)){this.message(this.bagFullMessage());return false;}
+  if(!this.removeItem(65003,count))return false;this.addItem(id,count);return true;
+ };
+ W.prototype.walletMinor=function(){const remainder=this.storyState().walletCents;return this.coins*100+(Number.isInteger(remainder)&&remainder>=0&&remainder<100?remainder:0);};
+ W.prototype.walletDisplay=function(){const cents=this.walletMinor(),whole=Math.floor(cents/100),left=cents%100;return whole.toLocaleString('vi-VN')+' dollars'+(left?' · '+left+' cents':'');};
+ W.prototype.changeWalletMinor=function(delta){if(!Number.isSafeInteger(delta))return false;const next=this.walletMinor()+delta;if(!Number.isSafeInteger(next)||next<0||next>walletLimit)return false;this.coins=Math.floor(next/100);this.storyState().walletCents=next%100;return true;};
+ W.prototype.redeemSourceMoney=function(id,count=this.itemCount(id)){
+  id=Number(id);const worth=this.sourceMoneyWorth(id),owned=this.itemCount(id);
+  if(!worth||!Number.isSafeInteger(count)||count<1||count>owned)return false;
+  const n=Math.min(count,Math.floor((walletLimit-this.walletMinor())/worth));
+  if(n<1){this.message('Ví đã đầy. Tiền gốc vẫn còn trong túi.');return false;}
+  if(!this.removeItem(id,n))return false;
+  if(!this.changeWalletMinor(n*worth)){this.addItem(id,n);return false;}
+  this.message('Đã đổi '+n+' tiền gốc vào ví · '+this.walletDisplay()+'.');return true;
  };
  W.prototype.itemCount=function(id){return Number(id)===2147?this.balls:this.storyState().inventory[id]||0;};
  W.prototype.addItem=function(id,count=1){
@@ -97,6 +127,13 @@
   if(value==null)lua.lua_pushnil(L);else if(typeof value==='boolean')lua.lua_pushboolean(L,value);else if(typeof value==='number'){if(Number.isInteger(value)&&value>=-2147483648&&value<=2147483647)lua.lua_pushinteger(L,value);else lua.lua_pushnumber(L,value);}else if(typeof value==='string')lua.lua_pushstring(L,ls(value));
   else{lua.lua_newtable(L);for(const [k,v]of Object.entries(value)){if(Array.isArray(value))lua.lua_pushinteger(L,Number(k)+1);else if(/^\d+$/.test(k))lua.lua_pushinteger(L,Number(k));else lua.lua_pushstring(L,ls(k));push(L,v);lua.lua_settable(L,-3);}}
  }
+ // Owner Build30: substitute only the old Casino prize, without editing the archive.
+ function npcDialogueSource(world,npc){
+  const raw=world.data.originalScripts?.[npc.script];
+  if(!world.data.content||npc.script!=='casino.lua'||!raw)return raw;
+  if(!/\bdratini\b/i.test(raw)||!/\bporygon\b/i.test(raw)||!/\b30000\b/.test(raw))throw Error('Casino reward source changed; review Eevee substitution.');
+  return raw.replace(/\bdratini\b/gi,word=>word===word.toUpperCase()?'EEVEE':word[0]===word[0].toUpperCase()?'Eevee':'eevee');
+ }
  class Session{
   constructor(world,npc){
    this.world=world;this.npc=npc;this.messages=[];this.items={};this.nextUid=1000;this.pendingTravel=null;
@@ -108,7 +145,7 @@
    const functions={
     selfSay:say,doPlayerSendTextMessage:(_,__,text)=>say(text),getPlayerStorageValue:(_,id)=>world.storageValue(id),setPlayerStorageValue:(_,id,v)=>{if(id===50010&&(v===3||v===6))world.storyState().huntCounts={};storage()[id]=v;return true;},
     getDistanceToCreature:()=>world.distance(world.player,npc),getNpcId:()=>2,getNpcName:()=>npc.name,getCreatureName:id=>id===2?npc.name:id===3?world.form().name:'Bạn',getPlayerName:()=>'Bạn',getPlayerLevel:()=>member().level,getPlayerSkillLevel:()=>member().level,
-    getPlayerMoney:()=>world.coins*100,doPlayerRemoveMoney:(_,n)=>{const amount=money(n);if(world.coins<amount)return false;world.coins-=amount;return true;},doPlayerAddMoney:(_,n)=>{world.coins=clamp(world.coins+money(n),0,999999);return true;},
+    getPlayerMoney:()=>world.walletMinor(),doPlayerRemoveMoney:(_,n)=>{const amount=Number(n);return Number.isSafeInteger(amount)&&amount>=0&&world.changeWalletMinor(-amount);},doPlayerAddMoney:(_,n)=>{const amount=Number(n);return Number.isSafeInteger(amount)&&amount>=0&&world.changeWalletMinor(amount);},
     getPlayerItemCount:(_,id)=>world.itemCount(id),doPlayerAddItem:(_,id,count)=>world.addItem(id,count||1),doPlayerRemoveItem:(_,id,count)=>world.removeItem(id,count||1),
     getCreatureSummons:()=>world.summoned?[3]:[],isCreature:id=>[1,2,3].includes(id),getThingPos:id=>({...id===2?npc:id===3?world.pet:world.player}),getTilePzInfo:p=>world.safe(p),
     getCreatureMaxHealth:()=>100,getCreatureHealth:id=>id===3?member().hp:world.player.hp,doCreatureAddHealth:(id,hp)=>{if(id===3)member().hp=clamp(member().hp+hp,0,100);else world.player.hp=clamp(world.player.hp+hp,0,100);return true;},getCreatureMana:()=>0,
@@ -119,7 +156,7 @@
     getPlayerSlotItem:(_,slot)=>slot===8?{uid:900,itemid:2222}:slot===3?{uid:901,itemid:1988}:{uid:0,itemid:0},getItemsInContainerByName:()=>[],getItemName:uid=>uid===900?'poke ball':world.data.world.pack.itemNames[item(uid).itemid]||'emty ball',getItemNameById:id=>world.data.world.pack.itemNames[id]||String(id),
     getPokeName:()=>world.form().key,getPokeMoves:()=>world.form().moves,getBoostLevel:()=>0,getBallInfo:()=>({level:member().level,name:world.form().name}),getBallStatu:()=>'Pokémon đồng hành',doAddGender:()=>true,doAddStart:()=>true,doBallSetLevel:(uid,level)=>{item(uid).attributes.level=level;return true;},
     getTileItemById:(_,id)=>({uid:id,itemid:id}),doRemoveItem:uid=>world.removeItem(uid,1),doTeleportThing:(id,p)=>{if(id===1)this.pendingTravel={x:p.x,y:p.y,z:p.z};return true;},
-    doBattleGym:()=>world.startGym(npc),doBattleGYM:()=>world.startGym(npc),getPlayerCoin:()=>world.itemCount(2157),doPlayerRemoveCoin:(_,n)=>world.removeItem(2157,n),doPlayerAddCoin:(_,n)=>world.addItem(2157,n),
+    doBattleGym:()=>world.startGym(npc),doBattleGYM:()=>world.startGym(npc),getPlayerCoin:()=>world.itemCount(65002),doPlayerRemoveCoin:(_,n)=>world.removeItem(65002,n),doPlayerAddCoin:(_,n)=>world.addItem(65002,n),
     doNpcSetCreatureFocus:()=>true,selfTurn:()=>true,doSendMagicEffect:()=>true,doSetCreatureOutfit:()=>true,doPlayerSetTown:()=>true,doChangeItem:()=>true,addEvent:()=>true
    };
    functions.doPlayerSetStorageValue=functions.setPlayerStorageValue;functions.getPlayetName=functions.getPlayerName;
@@ -135,7 +172,7 @@
    for(const [name,fn]of Object.entries(functions))register(name,fn);
    const helpers=`CONST_SLOT_FEET=8; CONST_SLOT_BACKPACK=3; PLAYERSEX_FEMALE=0; PLAYERSEX_MALE=1; TRUE=true; FALSE=false; MESSAGE_INFO_DESCR=22; MESSAGE_STATUS_CONSOLE_BLUE=27; exhaustion={set=function() end}; function msgcontains(msg,part) return string.find(string.lower(msg),string.lower(part),1,true)~=nil end; function isInArray(t,v) for _,x in pairs(t) do if x==v then return true end end return false end; function isNumber(v) return tonumber(v)~=nil end; function removevn(s) return s end; string.removevn=stripVietnamese or removevn; function string.proper(s) return s:gsub('^%l',string.upper) end; if not isDropableItem then function isDropableItem() return true end end; if not isLockItem then function isLockItem() return false end end`;
    if(lauxlib.luaL_dostring(L,ls(helpers))!==lua.LUA_OK)throw Error(js(lua.lua_tostring(L,-1)));
-   let source=world.data.originalScripts[npc.script];if(world.data.content&&npc.script==='heal.lua')source=source?.replace('doPlayerSetTown(cid, townpos[strpos].town)','if not townpos[strpos] then townpos[strpos]={town=getPlayerTown(cid),pos=pos} end; doPlayerSetTown(cid, townpos[strpos].town)');if(world.data.content&&npc.script==='helix.lua')source=source?.replace('CONST_SLOT_FEET).itemid >= 0','CONST_SLOT_FEET).itemid <= 0').replace("{'pokeball',","{'poke ball',");if(!source)throw Error('NPC này không có script hội thoại trong dữ liệu gốc.');
+   let source=npcDialogueSource(world,npc);if(world.data.content&&npc.script==='heal.lua')source=source?.replace('doPlayerSetTown(cid, townpos[strpos].town)','if not townpos[strpos] then townpos[strpos]={town=getPlayerTown(cid),pos=pos} end; doPlayerSetTown(cid, townpos[strpos].town)');if(world.data.content&&npc.script==='helix.lua')source=source?.replace('CONST_SLOT_FEET).itemid >= 0','CONST_SLOT_FEET).itemid <= 0').replace("{'pokeball',","{'poke ball',");if(!source)throw Error('NPC này không có script hội thoại trong dữ liệu gốc.');
    // City2's source heal table uses its temple instead of the actual NPC tile.
    // Alias only the source-proven healer to the original row; keep its machine data.
    const healerAlias=root.BBTKSourceMovements?.healRepair(world.data,npc);
@@ -223,5 +260,5 @@
    }catch(error){world.cancelLuaEvents?.(e=>e.session===this&&!eventCheckpoint.has(e));for(const k of fields)world[k]=snapshot[k];world.seen=seen;world.wild.length=wildLength;world.target=previousTarget;world.gymBattle=previousGym;return this.reject(error);}
   }
  }
- root.BBTKStory={Session};if(typeof module!=='undefined')module.exports=root.BBTKStory;
+ root.BBTKStory={Session,npcDialogueSource};if(typeof module!=='undefined')module.exports=root.BBTKStory;
 })(typeof globalThis!=='undefined'?globalThis:this);

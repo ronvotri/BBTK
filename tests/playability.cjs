@@ -34,8 +34,32 @@ assert(w.cooldownLeft(slot)>0&&!w.pendingCast&&w.distance(w.pet,meleeTarget)===1
 w=fixture();w.initializeGenders();const gender=w.team[0].gender;const restored=fixture('pikachu',JSON.parse(JSON.stringify(w.save())));restored.initializeGenders();assert.equal(restored.team[0].gender,gender);restored.givePokemon('chansey',10);assert.equal(restored.team.at(-1).gender,'female');restored.givePokemon('ditto',10);assert.equal(restored.team.at(-1).gender,'none');
 w=fixture();w.npcs.push({id:'clothes',x:11,y:10,z:7,script:'clothes.lua',role:'original'});w.coins=1500;assert(w.wardrobeEntries().some(o=>o.id===0));assert(!w.wearOutfit(100,1));assert(w.buyOutfit(100));assert.equal(w.coins,0);assert(!w.buyOutfit(100));assert(w.wearOutfit(100,1));assert.equal(w.trainerOutfit(),163);assert(w.wearOutfit(100,0));assert.equal(w.trainerOutfit(),162);const dressed=fixture('pikachu',JSON.parse(JSON.stringify(w.save())));assert.equal(dressed.trainerOutfit(),162);assert(dressed.wearOutfit(0,1));assert.equal(dressed.trainerOutfit(),159);
 w=fixture();while(w.team.length<5)w.givePokemon('pikachu',10);w.storyState().box.push({key:'pidgey',level:5,hp:100,xp:0,gender:'male'});let caughtBird=w.wild[0];caughtBird.gender='female';w.damage(caughtBird,999);w.selectTarget(caughtBird.id);assert(w.catchTarget(()=>0));assert.equal(w.team.length,6);assert.equal(w.team[5].gender,'female');assert.equal(w.story.box[0].gender,'male');caughtBird=w.spawnLocal('pidgey',5,{x:14,y:10,z:7});caughtBird.gender='female';w.damage(caughtBird,999);w.selectTarget(caughtBird.id);assert(w.catchTarget(()=>0));assert.equal(w.story.box.length,2);assert.equal(w.story.box[1].gender,'female');
-console.log('PASS skill retarget after KO, retaliation priority, manual cycling without cooldown reset, shiny safety, source gender migration/persistence and owned wardrobe purchase/equip/save');
+assert.equal(w.resolveTrainerSex({sex:0,outfit:159}),1);assert.equal(w.resolveTrainerSex({sex:1,outfit:160}),0);
+ assert.equal(w.resolveTrainerSex({sex:0}),0);assert.equal(w.resolveTrainerSex({}),1);
+ const oldMale=w.save();oldMale.story.sex=0;oldMale.story.outfit=159;delete oldMale.story.trainerGenderVersion;const migrated=fixture('pikachu',oldMale);assert.equal(migrated.storyState().sex,1);assert.equal(migrated.trainerOutfit(),159);
+ console.log('PASS skill retarget after KO, retaliation priority, manual cycling without cooldown reset, shiny safety, source gender migration/persistence and owned wardrobe purchase/equip/save');
 
 // A cycling target is a preview, not permission to attack. Two Down presses
 // stop combat then clear the selection, and a real skill commits the preview.
 w=fixture();w.wild=[];w.summoned=true;w.team[0].level=100;w.pet={x:11,y:10,z:7};w.nextPetStep=Infinity;w.nextBasic=0;const preview=w.spawnLocal('rattata',15,{x:12,y:10,z:7},{peaceful:true});preview.hp=preview.maxHp=1000;assert(w.cycleTarget());assert(w.manualTargetHeld());const previewHp=preview.hp;w.tickPet();assert.equal(preview.hp,previewHp,'D-pad preview cannot basic attack');assert(w.startManualAttack());w.tickPet();assert(preview.hp<previewHp,'explicit attack starts basic hits');assert(w.stopOrClearManualAttack());assert(w.manualTargetHeld()&&w.target===preview);const stoppedHp=preview.hp;w.clock+=2000;w.tickPet();assert.equal(preview.hp,stoppedHp,'Down stops basic attack without clearing target');assert(w.stopOrClearManualAttack()&&!w.target);assert(w.cycleTarget()&&w.manualTargetHeld());assert(w.cast(0));assert(!w.manualTargetHeld(),'accepted offensive cast commits selected target');console.log('PASS selection-only combat intent and two-stage cancel');
+
+// Legacy physical cash is distinct from the save's existing whole-dollar wallet.
+{
+ const cash=fixture();cash.coins=4632;cash.storyState().inventory[2148]=75;cash.storyState().inventory[2152]=30;cash.storyState().inventory[2160]=7;cash.storyState().inventory[2157]=9;
+ assert.equal(cash.walletMinor(),463200);
+ for(const id of [2148,2152,2160])assert(cash.redeemSourceMoney(id));
+ assert.equal(cash.walletMinor(),536275);assert.equal(cash.coins,5362);assert.equal(cash.storyState().walletCents,75);
+ assert.equal(cash.itemCount(2157),9);assert.equal(cash.sourceMoneyWorth(2157),1000000);assert(!cash.redeemSourceMoney(2152));
+ const loaded=fixture('pikachu',cash.save());assert.equal(loaded.walletMinor(),536275);assert(!loaded.redeemSourceMoney(2148));
+ assert(loaded.changeWalletMinor(-50));assert.equal(loaded.walletMinor(),536225);
+ assert(loaded.changeWalletMinor(75));assert.equal(loaded.walletMinor(),536300);
+ assert(!loaded.changeWalletMinor(-536301));assert.equal(loaded.walletMinor(),536300);
+ loaded.coins=999998;loaded.storyState().walletCents=99;loaded.addItem(2152,4);assert(loaded.redeemSourceMoney(2152));assert.equal(loaded.walletMinor(),99999999);assert.equal(loaded.itemCount(2152),3);assert(!loaded.redeemSourceMoney(2152));assert.equal(loaded.itemCount(2152),3);
+ const notes=fixture();notes.coins=4632;notes.addItem(2152,30);notes.addItem(2157,7);notes.addItem(65002,11);
+ assert(notes.redeemSourceMoney(2152));assert(notes.redeemSourceMoney(2157));assert.equal(notes.coins,74662);assert.equal(notes.itemCount(65002),11);assert(!notes.redeemSourceMoney(65002));
+ const legacy=notes.save();delete legacy.story.walletCurrencyVersion;legacy.story.inventory[2157]=9;legacy.story.itemDepot={inventory:{2157:4},boundBalls:{}};const migrated=fixture('pikachu',legacy);
+ assert.equal(migrated.itemCount(2157),0);assert.equal(migrated.itemCount(65003),9);assert.equal(migrated.storyState().itemDepot.inventory[65003],4);
+ assert(!migrated.redeemSourceMoney(65003));assert(migrated.classifyLegacyCash('td',7));assert(migrated.classifyLegacyCash('casino',2));assert.equal(migrated.itemCount(2157),7);assert.equal(migrated.itemCount(65002),13);assert.equal(migrated.itemCount(65003),0);
+ const restored=fixture('pikachu',migrated.save());assert.equal(restored.itemCount(2157),7);assert.equal(restored.itemCount(65002),13);assert.equal(restored.itemCount(65003),0);
+ console.log('PASS original four denominations, exact cents, old wallet, explicit legacy 2157 classification, independent Casino balance and save/reload');
+}

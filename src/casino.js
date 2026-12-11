@@ -33,9 +33,9 @@
    if(!Object.hasOwn(s.casinoLevers,live.k)&&Object.keys(s.casinoLevers).length>=64)return fail('Đã đạt giới hạn trạng thái máy Casino.');
    if(this.casinoLever(live)===3718){setLever(3719);this.message('Đã đẩy cần gạt Casino về vị trí ban đầu.');return true;}
    if(this.casinoPending())return fail('Lượt Casino trước chưa kết thúc hoặc còn phần thưởng chờ nhận.');
-   if(this.itemCount(2157)<r.bet)return fail('Cần '+r.bet.toLocaleString('vi-VN')+' Casino Coin để quay theo giá trị gốc.');
+   if(this.itemCount(65002)<r.bet)return fail('Cần '+r.bet.toLocaleString('vi-VN')+' Casino Coin để quay theo giá trị gốc.');
    const board=Array.from({length:9},()=>1+Math.min(7,Math.max(0,Math.floor(this.random()*8))));outcome(board,r);
-   if(!this.removeItem(2157,r.bet))return false;
+   if(!this.removeItem(65002,r.bet))return false;
    s.casinoSpin={version:1,key:live.k,paid:r.bet,board,remaining:r.times[3],stage:0,waiting:false};s.storage[60005]=1;setLever(3718);
    this.message('Đã cược '+r.bet.toLocaleString('vi-VN')+' Casino Coin. Máy đang quay.');return true;
   };
@@ -44,9 +44,9 @@
    const p=this.casinoPending();if(!p)return;const r=rules(this.data.content),s=this.storyState();p.remaining=Math.max(0,p.remaining-Math.max(0,delta));
    while(p.stage<3&&r.times[3]-p.remaining>=r.times[p.stage]){const row=p.stage++;this.message('Casino · '+p.board.slice(row*3,row*3+3).map(n=>r.symbols[n-1]).join(' · '));}
    if(p.remaining>0)return;const result=outcome(p.board,r);
-   if(this.itemCount(2157)+result.payout>999999){if(!p.waiting)this.message('Giải Casino đang chờ: hãy giải phóng chỗ cho '+result.payout.toLocaleString('vi-VN')+' Casino Coin.');p.waiting=true;return;}
+   if(this.itemCount(65002)+result.payout>999999){if(!p.waiting)this.message('Giải Casino đang chờ: hãy giải phóng chỗ cho '+result.payout.toLocaleString('vi-VN')+' Casino Coin.');p.waiting=true;return;}
    delete s.casinoSpin;s.storage[60005]=0;
-   if(result.payout){this.addItem(2157,result.payout,'Trúng thưởng');this.nativeEffect(28,this.player);this.message('Casino · trúng '+result.wins+' đường, nhận '+result.payout.toLocaleString('vi-VN')+' Casino Coin.');}
+   if(result.payout){this.addItem(65002,result.payout,'Trúng thưởng');this.nativeEffect(28,this.player);this.message('Casino · trúng '+result.wins+' đường, nhận '+result.payout.toLocaleString('vi-VN')+' Casino Coin.');}
    else this.message('Casino · chưa trúng thưởng.');
   };
   const use=W.prototype.useMapAction;W.prototype.useMapAction=function(ref){return this.data.content&&ref?.binding?.value==='casino.lua'?Promise.resolve(this.useCasinoMachine(ref)):use.call(this,ref);};
