@@ -1,0 +1,48 @@
+# Smart Region Import — Phase 1A / read-only scanner
+
+Development branch from Studio 4c99e526. Owner-approved Smart Region defaults supersede the original handoff defaults: ground, objects, collision, stairs/floorchange, NPC, House/Town and quest metadata on; Pokémon/Spawn and independent Teleport off. The scanner inventories all layers, not just enabled layers. Nothing is imported yet.
+
+## Run locally (no editor install required)
+
+Python 3.12 with Pillow (the existing terrain-source adapter imports Pillow). Create two private JSON profile files, outside the repository, choosing the exact source and BBTK client files. Example:
+
+```json
+{
+  "format": "legacy-854-rgb16",
+  "dat": "client/tibia.dat",
+  "spr": "client/tibia.spr",
+  "otb": "data/items/items.otb",
+  "xml": "data/items/items.xml"
+}
+```
+
+Paths may be absolute or relative to each profile JSON file. The explicit legacy-854-rgb16 adapter follows the existing Studio 854 DAT item layout, 16-bit sprite index, RGB SPR runs and OTB server/client mappings. It is not a general OT format detector. Do not declare another format compatible without evidence.
+
+```powershell
+python tools/smart-region-scan.py --map E:/OtherOT/data/world/poke.otbm --source-profile E:/OtherOT/source-profile.json --target-profile E:/BBTK-Map-Studio/target-profile.json --rect 100 200 140 240 --floors 5 6 7
+```
+
+Rectangle bounds inclusive; arbitrary explicit floors 0..15 with the same X/Y; maximum one million possible selected cells. The command prints JSON to stdout and exits nonzero on input errors. Redirect output only to a report file outside both original and editable map/catalogue directories. No map or catalogue files are written.
+
+## Evidence and limits
+
+- Reuses the existing OTBM normalizer and safe sidecar resolution. Counts actual tiles and nested item dependencies. Identifies opaque selected items, text/description presence, explicit teleport links, AID/UID, actors, partial houses, exits and linked towns. No player ownership fields or script execution.
+- SHA256 provenance of map, referenced sidecars and all four explicitly selected catalogue inputs, checked for changes during analysis.
+- Candidate matching uses all item frames, layers/patterns, decoded RGBA sprite hashes, raw DAT attributes, OTB group/full flags and properties except numeric identity, and normalized item XML. Same server ID is not sufficient. Exact and equivalent statuses are provisional; external Lua, runtime behavior and dependent IDs still need review. Missing/corrupt referenced sprites are unresolved, not silently blank.
+- Only legacy item format supported. Complex/unknown XML, missing sidecars, unsupported attributes and invalid data fail closed or are reported. No outfit/NPC assets or Lua/quest equivalence established. Scan does not validate actual destination walkability, overlap or floorchange paths. No catalogue extension or DAT/SPR writer. No UI or clipboard implementation yet.
+- No import is authorized: every report has readyToImport=false. Do not use this report to bypass world-v3 validation or apply IDs directly.
+
+## Acceptance checkpoints
+
+Phase 1A: scanner + profile reader + synthetic unit tests + focused Windows/Ubuntu CI.
+Phase 1B: DME source window and custom-floor selection UI, link CLI report, private profile format validation.
+Phase 2: same-profile copy/paste transaction on disposable map; no overwrite by default.
+Phase 3+: verified cross-profile remap, safe asset extension, metadata policies, library and runtime QA.
+
+Run:
+```
+python -m pip install Pillow
+python -m unittest discover -s tests -p smart_region_test.py
+```
+
+Do not publish or modify Build 30, original maps, Working-World, feeds or signing. CI status must be verified for the exact commit; this document does not claim PASS.
