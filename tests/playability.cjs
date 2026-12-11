@@ -96,6 +96,16 @@ w=fixture();w.wild=[];w.summoned=true;w.team[0].level=100;w.pet={x:11,y:10,z:7};
  assert(w.orderPet(13,10));w.tickPet();const encounter=w.wild[0];
  assert(encounter&&encounter.name==='ekans');assert.equal(encounter.headbuttTree,id);assert.equal(w.storyState().fieldChanges[id],900000);
  assert(!w.orderPet(13,10));assert(w.fieldTarget(10,13,7),'Other tree remains usable');assert(!w.storyState().fieldChanges[other]);
+ // Two different trees can be used immediately by the SAME member.
+ // Exercise actual order + completion, not merely the fieldTarget query.
+ const independent=make();assert(independent.orderPet(13,10));independent.tickPet();
+ const member=independent.team[independent.active],firstActor=independent.wild[0],startClock=independent.clock;
+ independent.pet={x:10,y:12,z:7};assert(independent.orderPet(10,13));independent.tickPet();
+ assert.equal(independent.team[independent.active],member);assert.equal(independent.clock,startClock);
+ assert.equal(independent.storyState().fieldChanges[id],900000);
+ assert.equal(independent.storyState().fieldChanges[other],900000);
+ assert.equal(independent.wild.length,2);assert(independent.wild.some(a=>a.headbuttTree===other&&a!==firstActor));
+ assert(!independent.orderPet(13,10));assert(!independent.orderPet(10,13));
  const restored=make(JSON.parse(JSON.stringify(w.save())));assert.equal(restored.storyState().fieldChanges[id],900000);assert(!restored.orderPet(13,10));assert.equal(restored.wild.length,0,'Temporary wild actors are not saved');
  // KO keeps the 45s catch window; no resurrection even if stale respawn
  // metadata is supplied. The regular spawn path is unchanged.
