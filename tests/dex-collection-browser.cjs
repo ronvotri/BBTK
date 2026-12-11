@@ -5,7 +5,9 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
  for(const viewport of [{width:320,height:568},{width:390,height:844},{width:844,height:390}]){
   const p=await browser.newPage({viewport,hasTouch:true,isMobile:true});
   p.on('pageerror',e=>errors.push(e.message));await p.goto(pathToFileURL(path.resolve('dist/index.html')).href);await p.waitForFunction(()=>document.body.dataset.ready==='true'&&!document.querySelector('#characterDialog')?.open);
-  await p.evaluate(()=>{const s=world.storyState();s.defeated={bulbasaur:true,dragonite:true};s.counts={};s.dexCaptured={};world.recordDexCapture('pikachu');world.recordDexCapture('pikachu');world.recordDexCapture('mew');openDex();});
+  // Freeze autonomous simulation for exact full-save read-only assertions.
+  // Dialog transitions can otherwise allow a RAF tick, advancing gameClockPhaseMs.
+  await p.evaluate(()=>{world.tick=()=>{};const s=world.storyState();s.defeated={bulbasaur:true,dragonite:true};s.counts={};s.dexCaptured={};world.recordDexCapture('pikachu');world.recordDexCapture('pikachu');world.recordDexCapture('mew');openDex();});
   const baseline=await p.evaluate(()=>JSON.stringify(world.save()));
   a.equal(await p.locator('#dexList button').count(),151);a.equal(await p.locator('#dexCount').textContent(),'Mở 4/151 · Bắt 2/151');
   await p.locator('#dexCaptureFilter').selectOption('caught');a.equal(await p.locator('#dexList button').count(),2);
