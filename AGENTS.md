@@ -210,3 +210,5 @@
 - Build31 habitat guide: use current verified canonical spawn placements and source-level ranges; never inspect mutable wild identities, invent points, reveal unexplored coordinates or bypass field/quest gates. Ditto/fossils remain special acquisition. Read-only map marker and no save schema changes; full QA before publication.
 
 - Owner Build31 Pokédex map marker follow-up: use the selected Pokémon's real standing body sprite at explored canonical spawn coordinates, no yellow habitat dots; one static frame per selection, current floor, viewport culling, preserve fog/other markers/map/save. Never paint all wild species or expose hidden Ditto/fossil locations without explicit design.
+
+- Build31 Clan guide: read-only active-task help from canonical source spawn/loot and verified per-spawn levels, discovered species only; show missing fees and remaining hunt groups, direct Pokédex entry (standing map sprite via existing flow), no automatic movement/credit/reward or change to fees, quotas, map or trial rules. Exact CI before packaging.

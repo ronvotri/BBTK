@@ -1,0 +1,18 @@
+'use strict';
+const a=require('node:assert/strict'),W=require('../src/core.js').World;
+require('../src/clan-guide.js');
+const w=Object.create(W.prototype);
+const species=[{id:1,key:'bulbasaur',name:'Bulbasaur',type1:'grass',type2:'poison'},{id:2,key:'ivysaur',name:'Ivysaur',type1:'grass',type2:'poison'},{id:25,key:'pikachu',name:'Pikachu',type1:'electric'},{id:25,key:'shiny-pikachu',name:'Shiny Pikachu',type1:'electric',shiny:true,dexBase:'pikachu'},{id:7,key:'squirtle',name:'Squirtle',type1:'water'}];
+w.catalog=Object.fromEntries(species.map(s=>[s.key,s]));
+const make=(name,x,level,z=7)=>({name,sourceName:name,x,y:10,z,range:level});
+w.data={spawns:[make('bulbasaur',10,[10,30]),make('bulbasaur',10,[20,40]),make('bulbasaur',11,[10,15]),make('ivysaur',12,[30,50]),make('pikachu',100,[60,80]),make('shiny-pikachu',13,[80,90]),make('squirtle',14,null),{...make('pikachu',15,[50,60]),sourceName:null}],itemCatalog:{1:{name:'Leaf'},2:{name:'Unresolved',unresolvedSourceLoot:true}},world:{pack:{loot:{bulbasaur:[{id:1,chance:100}],ivysaur:[{id:1,chance:10}],pikachu:[{id:1,chance:0},{id:2,chance:20}],squirtle:[{id:1,chance:-1}]}}}};
+w.story={exploredMap:{ok:true}};w.dexBaseKey=k=>w.catalog[k]?.dexBase||k;w.dexUnlocked=k=>['bulbasaur','pikachu','squirtle'].includes(k);w.sourceWildRange=p=>p.range;w.isMapExplored=(x,y,z)=>x<20;w.itemCount=()=>3;
+const task={capture:'ivysaur',fees:[{id:1,count:10},{id:2,count:8}],minimumWildLevel:30,hunts:[{type:'grass',count:9},{type:'electric',count:7}]},quest={phase:'collect',counts:{grass:2}};
+w.clanInfo=()=>({valid:true,task,quest});
+const before=JSON.stringify({story:w.story,quest,data:w.data});let g=w.clanGuide();
+a.equal(g.phase,'collect');a.deepEqual(g.groups[0],{kind:'loot',id:1,label:'Leaf',remaining:7,rows:[{key:'bulbasaur',id:1,name:'Bulbasaur',sites:2,explored:2,levels:[10,40]}],hidden:1,total:2});a.equal(g.groups[1].total,0);
+a.equal(JSON.stringify({story:w.story,quest,data:w.data}),before);
+quest.phase='capture';g=w.clanGuide();a.equal(g.groups[0].label,'Ivysaur');a.equal(g.groups[0].hidden,1);a.equal(g.groups[0].rows.length,0);
+quest.phase='hunt';g=w.clanGuide();a.equal(g.groups[0].remaining,7);a.equal(g.groups[0].minimum,30);a.deepEqual(g.groups[0].rows,[{key:'bulbasaur',id:1,name:'Bulbasaur',sites:1,explored:1,levels:[10,40]}]);a.equal(g.groups[0].hidden,1);a.equal(g.groups[1].total,1);a.equal(g.groups[1].rows[0].explored,0);a.equal(g.groups[1].rows[0].sites,1);a(!JSON.stringify(g).includes('"x":'),'No coordinate payload');
+quest.phase='trial';a.deepEqual(w.clanGuide(),{phase:null,groups:[]});
+console.log('PASS Clan guide source loot/type/level filters, canonical spawn dedupe, hidden species, fog counts, read-only task');

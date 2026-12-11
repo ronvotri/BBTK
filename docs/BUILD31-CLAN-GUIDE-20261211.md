@@ -1,0 +1,7 @@
+# Build31 — Hướng dẫn nguyên liệu và săn Clan
+Candidate stacked on fully tested Pokédex/standing-spawn sprite commit a165a269d5ea5885d0885f1aa98691fe5c01f098. Independently selected gameplay QoL after owner asked to continue; not a redesign of Clan progression.
+- Current active collection step: missing fee items show a collapsible guide of discovered ordinary Kanto species with positive, supported actual loot entries and canonical source spawn positions. No drop percentages or guaranteed drop claims.
+- Capture step: show the task's existing named target, and link to its Pokédex if already discovered.
+- Hunt step: show only species with correct type and at least one canonical source placement whose verified maximum level meets the task threshold. Deduplicate coordinates, show level range and explored-site count for qualifying placements. A species can have lower-level spawns; the Pokédex still shows all actual placements and each site's level. A guide is not automatic credit, routing, or guaranteed encounter.
+- Keep ordinary discovery/fog restrictions; no hidden species names, unknown coordinates, mutable wild actor guesses or synthetic spawn. Open the existing filtered Pokédex entry, then use existing map sprite layer. UI only; no alteration of clan capture/kill quota, fees, trials, rank rewards, source map, save schema or combat.
+- Pure fixture plus actual built browser tests for source loot/type/level filtering, real fee transaction, links, phase and portrait/landscape; QA pending. Preserve prior exact candidate and stable release.
