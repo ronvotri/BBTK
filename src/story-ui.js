@@ -16,7 +16,7 @@ async function showOriginalDialogue(npc){
  const choices=document.createElement('div');choices.className='dialogueChoices';$('npcActions').append(choices);
  if(!npc.script||['direction.lua','default.lua'].includes(npc.script)){history.textContent='Pokémon đang ở bên người huấn luyện của mình.';$('npcActions').replaceChildren();return;}
  try{originalSession=new BBTKStory.Session(world,npc);}catch(error){history.textContent='Chưa mở được hội thoại gốc cho nhân vật này.';console.warn(npc.script,error.message);return;}
- const source=D.originalScripts[npc.script]||'',ronny=npc.script==='ronny.lua',shirye=npc.script==='champion booster.lua';
+ const source=BBTKStory.npcDialogueSource(world,npc)||'',ronny=npc.script==='ronny.lua',shirye=npc.script==='champion booster.lua';
  const words=ronny?['offer','mega ball','sex','pokemon','yes','no','bye']:shirye?['tell more','yes','no','bye']:npc.script==='hugh.lua'?[]:npc.script==='lock ball.lua'?['lock','bye']:['help','yes','no','bye',...Array.from(source.matchAll(/msgcontains\(\s*(?:msg|string\.lower\(\s*msg\s*\))\s*,\s*['"]([^'"]+)['"]/g),m=>m[1])];
  let refreshOffers=()=>{};
  const send=async text=>{
@@ -26,7 +26,7 @@ async function showOriginalDialogue(npc){
 for(const button of $('npcActions').querySelectorAll('button'))button.disabled=false;refreshOffers();save();renderUI();
   if(world.gymBattle){closeNpc();world.message('Trận đấu bắt đầu. Hãy chọn chiêu hoặc đổi Pokémon trong menu.');}
  };
- for(const word of [...new Set(words)].filter(w=>w!=='hi').slice(0,18)){const button=document.createElement('button');button.type='button';button.textContent={'buy coin':'Mua Casino Coin','sell coin':'Bán Casino Coin',prize:'Đổi phần thưởng',porygon:'Porygon',dratini:'Dratini',lock:'Khóa Pokéball',change:npc.script==='suny.lua'?'Đổi biệt danh':'Đổi',help:'Hỏi nhiệm vụ',offer:'Hỏi cửa hàng',yes:'Đồng ý',no:'Từ chối',bye:'Tạm biệt',battle:'Thách đấu','mega ball':'Mua Mega Ball · 1 kim cương/quả',sex:'Đổi giới tính · 5 kim cương',pokemon:ronny?'Thuê Pokémon (chưa mở)':'Pokémon','tell more':shirye?'Nâng cấp Champion · 800.000 xu':'Tìm hiểu thêm'}[word]||word;button.onclick=()=>send(word);choices.append(button);}
+ for(const word of [...new Set(words)].filter(w=>w!=='hi').slice(0,18)){const button=document.createElement('button');button.type='button';button.textContent={'buy coin':'Mua Casino Coin','sell coin':'Bán Casino Coin',prize:'Đổi phần thưởng',porygon:'Porygon',eevee:'Eevee',lock:'Khóa Pokéball',change:npc.script==='suny.lua'?'Đổi biệt danh':'Đổi',help:'Hỏi nhiệm vụ',offer:'Hỏi cửa hàng',yes:'Đồng ý',no:'Từ chối',bye:'Tạm biệt',battle:'Thách đấu','mega ball':'Mua Mega Ball · 1 kim cương/quả',sex:'Đổi giới tính · 5 kim cương',pokemon:ronny?'Thuê Pokémon (chưa mở)':'Pokémon','tell more':shirye?'Nâng cấp Champion · 800.000 xu':'Tìm hiểu thêm'}[word]||word;button.onclick=()=>send(word);choices.append(button);}
 
  const options=new Set(Array.from(source.matchAll(/\[(['"])([^'"\n]{2,40})\1\]\s*=/g),m=>m[2]).filter(w=>!['m1','m2','Max','cost','name'].includes(w)));
  for(const match of source.matchAll(/name\s*=\s*\{([^}]+)\}/g)){const alias=[...match[1].matchAll(/(['"])(.*?)\1/g)][0]?.[2];if(alias)options.add(alias);}

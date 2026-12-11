@@ -127,6 +127,13 @@
   if(value==null)lua.lua_pushnil(L);else if(typeof value==='boolean')lua.lua_pushboolean(L,value);else if(typeof value==='number'){if(Number.isInteger(value)&&value>=-2147483648&&value<=2147483647)lua.lua_pushinteger(L,value);else lua.lua_pushnumber(L,value);}else if(typeof value==='string')lua.lua_pushstring(L,ls(value));
   else{lua.lua_newtable(L);for(const [k,v]of Object.entries(value)){if(Array.isArray(value))lua.lua_pushinteger(L,Number(k)+1);else if(/^\d+$/.test(k))lua.lua_pushinteger(L,Number(k));else lua.lua_pushstring(L,ls(k));push(L,v);lua.lua_settable(L,-3);}}
  }
+ // Owner Build30: substitute only the old Casino prize, without editing the archive.
+ function npcDialogueSource(world,npc){
+  const raw=world.data.originalScripts?.[npc.script];
+  if(!world.data.content||npc.script!=='casino.lua'||!raw)return raw;
+  if(!/\bdratini\b/i.test(raw)||!/\bporygon\b/i.test(raw)||!/\b30000\b/.test(raw))throw Error('Casino reward source changed; review Eevee substitution.');
+  return raw.replace(/\bdratini\b/gi,word=>word===word.toUpperCase()?'EEVEE':word[0]===word[0].toUpperCase()?'Eevee':'eevee');
+ }
  class Session{
   constructor(world,npc){
    this.world=world;this.npc=npc;this.messages=[];this.items={};this.nextUid=1000;this.pendingTravel=null;
@@ -165,7 +172,7 @@
    for(const [name,fn]of Object.entries(functions))register(name,fn);
    const helpers=`CONST_SLOT_FEET=8; CONST_SLOT_BACKPACK=3; PLAYERSEX_FEMALE=0; PLAYERSEX_MALE=1; TRUE=true; FALSE=false; MESSAGE_INFO_DESCR=22; MESSAGE_STATUS_CONSOLE_BLUE=27; exhaustion={set=function() end}; function msgcontains(msg,part) return string.find(string.lower(msg),string.lower(part),1,true)~=nil end; function isInArray(t,v) for _,x in pairs(t) do if x==v then return true end end return false end; function isNumber(v) return tonumber(v)~=nil end; function removevn(s) return s end; string.removevn=stripVietnamese or removevn; function string.proper(s) return s:gsub('^%l',string.upper) end; if not isDropableItem then function isDropableItem() return true end end; if not isLockItem then function isLockItem() return false end end`;
    if(lauxlib.luaL_dostring(L,ls(helpers))!==lua.LUA_OK)throw Error(js(lua.lua_tostring(L,-1)));
-   let source=world.data.originalScripts[npc.script];if(world.data.content&&npc.script==='heal.lua')source=source?.replace('doPlayerSetTown(cid, townpos[strpos].town)','if not townpos[strpos] then townpos[strpos]={town=getPlayerTown(cid),pos=pos} end; doPlayerSetTown(cid, townpos[strpos].town)');if(world.data.content&&npc.script==='helix.lua')source=source?.replace('CONST_SLOT_FEET).itemid >= 0','CONST_SLOT_FEET).itemid <= 0').replace("{'pokeball',","{'poke ball',");if(!source)throw Error('NPC này không có script hội thoại trong dữ liệu gốc.');
+   let source=npcDialogueSource(world,npc);if(world.data.content&&npc.script==='heal.lua')source=source?.replace('doPlayerSetTown(cid, townpos[strpos].town)','if not townpos[strpos] then townpos[strpos]={town=getPlayerTown(cid),pos=pos} end; doPlayerSetTown(cid, townpos[strpos].town)');if(world.data.content&&npc.script==='helix.lua')source=source?.replace('CONST_SLOT_FEET).itemid >= 0','CONST_SLOT_FEET).itemid <= 0').replace("{'pokeball',","{'poke ball',");if(!source)throw Error('NPC này không có script hội thoại trong dữ liệu gốc.');
    // City2's source heal table uses its temple instead of the actual NPC tile.
    // Alias only the source-proven healer to the original row; keep its machine data.
    const healerAlias=root.BBTKSourceMovements?.healRepair(world.data,npc);
@@ -253,5 +260,5 @@
    }catch(error){world.cancelLuaEvents?.(e=>e.session===this&&!eventCheckpoint.has(e));for(const k of fields)world[k]=snapshot[k];world.seen=seen;world.wild.length=wildLength;world.target=previousTarget;world.gymBattle=previousGym;return this.reject(error);}
   }
  }
- root.BBTKStory={Session};if(typeof module!=='undefined')module.exports=root.BBTKStory;
+ root.BBTKStory={Session,npcDialogueSource};if(typeof module!=='undefined')module.exports=root.BBTKStory;
 })(typeof globalThis!=='undefined'?globalThis:this);
