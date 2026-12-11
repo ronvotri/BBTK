@@ -1,4 +1,4 @@
-/* Internal symmetric direct-skill duel, deliberately separate from LAN v4.
+/* Internal symmetric skill and effect duel, deliberately separate from LAN v4.
  * A reviewed subset only. No live World, wild proxy, save, loot or EXP. */
 (function(root){
  'use strict';
@@ -9,6 +9,46 @@
  const int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
  const check=(ok,code)=>{if(!ok)throw Object.assign(Error(code),{code});};
  const copy=v=>structuredClone(v),other=r=>r==='host'?'guest':'host',clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+ const BUFFS=new Set(['rage','harden','defensecurl','calmmind','wardog','protect','agility']);
+ function buffSpec(move){
+  if(!move?.originalRule||!BUFFS.has(norm(move.move)))return null;
+  const s=sourceSpec(move),b=s?.supportBuffs;
+  if(!b||!Object.keys(b).length||!Object.entries(b).every(([k,v])=>['attack','defense','protect'].includes(k)&&Number.isFinite(v)&&v>0&&v<=.55)||!Number.isFinite(s.supportSeconds)||s.supportSeconds<=0||s.supportSeconds>60||s.special||s.timed||s.sequence||s.heal||s.sourceFollow||s.sourceCleanse||s.supportAreaEffect!==undefined||s.selfStatusArea||s.hitStatus||s.hitStatuses||s.supportFocusSeconds||s.helpers?.length)return null;
+  return {values:copy(b),ms:Math.round(s.supportSeconds*1000),requiresUnprotected:!!s.requiresUnprotected};
+ }
+ function statusSpec(move){
+  if(!move?.originalRule||norm(move.move)!=='hypnosis'||move.kind!=='control')return null;
+  const s=sourceSpec(move);
+  return s?.single&&s.statusOnly==='sleep'&&s.sourceStatusSeconds===3&&!s.timed&&!s.sequence&&!s.area&&!s.special&&!s.hitStatus&&!s.hitStatuses?{kind:'sleep',ms:3000}:null;
+ }
+ function classify(move){
+  if(reviewed(move))return {kind:'damage'};
+  const buff=buffSpec(move);if(buff)return {kind:'buff',...buff};
+  const status=statusSpec(move);return status?{kind:'status',status:status.kind,ms:status.ms}:null;
+ }
+ const buffValue=(m,k,now)=>m.buffs[k]?.until>now?m.buffs[k].value:0;
+ const statusView=(m,now)=>Object.fromEntries(Object.entries(m.statuses).filter(([,v])=>v.until>now).map(([k,v])=>[k,{remaining:v.until-now}]));
+ function effectContext(m,catalog,now){
+  const species=catalog[m.member.key],actor={statusImmuneUntil:m.immuneUntil};
+  const statuses=statusView(m,now),ctx={team:[m.member],active:0,pet:actor,form:()=>species,catalog,clock:now,actorStatuses:()=>statuses,sourceBuffValue:k=>buffValue(m,k,now)};
+  return {ctx,actor,statuses};
+ }
+ function blocked(m,catalog,now,action){
+  const {ctx,actor}=effectContext(m,catalog,now);return W.statusBlocked.call(ctx,actor,action);
+ }
+ function applyStatus(m,catalog,now,kind,ms){
+  if(m.hp<=0)return false;
+  const {ctx,actor,statuses}=effectContext(m,catalog,now);
+  if(!W.applyStatus.call(ctx,actor,kind,ms))return false;
+  m.statuses[kind]={until:now+statuses[kind].remaining};m.immuneUntil=actor.statusImmuneUntil;return true;
+ }
+ // Stable counter-derived 1..100 draws. No global Math.random, no client
+ // selected outcome, no secret/anti-cheat claim. Each role/slot/poll is independent.
+ function passiveRoll(digest,id,index,tick,draw){
+  let h=2166136261;for(const c of [digest,id,index,tick,draw].join(':'))h=Math.imul(h^c.charCodeAt(0),16777619);
+  h=Math.imul(h^(h>>>16),0x85ebca6b);h=Math.imul(h^(h>>>13),0xc2b2ae35);h^=h>>>16;
+  return 1+Math.floor((h>>>0)/4294967296*100);
+ }
  function reviewed(move){
   if(!move||move.kind!=='damage'||!DIRECT.has(norm(move.move))||!move.originalRule||!move.balance)return false;
   const s=sourceSpec(move),r=move.balance;
@@ -24,32 +64,44 @@
  function cooldown(member,species,catalog,move){
   return Math.ceil(W.sourceCooldownMs.call(facade(member,species,catalog),move.cd,member));
  }
- function directAmount(attacker,defender,catalog,move){
+ function directAmount(attacker,defender,catalog,move,effects={}){
   const a=catalog[attacker.key],d=catalog[defender.key],ctx=facade(attacker,a,catalog);
+  ctx.sourceBuffValue=k=>k==='attack'?(effects.attack||0):0;
   const base=W.balancedMoveAmount.call(ctx,move,{name:defender.key},true);
   if(base===0)return 0;
   // Provisional PvP defense layer. Base DEF and type multiplier already
   // appear in balancedMoveAmount; never apply them a second time.
   const target=facade(defender,d,catalog);
   const reduction=(1+target.sourceTraitValue('bonus_def',defender)/100)*(1+target.sourceTraitValue('bonus_hp',defender)/100)*(1+defender.boost*.002)*defender.sizeScale;
-  return Math.round(base/reduction*1000)/1000;
+  const guard=clamp(effects.defense||0,0,.55),protect=clamp(effects.protect||0,0,.55);
+  return Math.round(base/reduction*(1-guard)*(1-protect)*1000)/1000;
  }
- function createSkillDuel({match,arena,catalog,pokemonSizes,profile=root.BBTKCombat.profile}){
+ function createSkillDuel({match,arena,catalog,pokemonSizes,sourceOwnedPassives,profile=root.BBTKCombat.profile}){
+  if(sourceOwnedPassives)check(sourceOwnedPassives.schema===1&&sourceOwnedPassives.rules&&typeof W.ownedSourcePassiveRule==='function'&&typeof W.reviewedOwnedPassiveMove==='function','missing-passive-runtime');
+  const sourceData=sourceOwnedPassives?{sourceOwnedPassives:copy(sourceOwnedPassives)}:{},digest=match.digest;
   check(typeof W.balancedMoveAmount==='function'&&typeof W.sourceCooldownMs==='function'&&typeof sourceSpec==='function','missing-combat-runtime');
   const movement=createMovement({match,arena,catalog,pokemonSizes}),sides={};
   const tiles=arena.rows.slice(),los={tileAt:(x,y)=>tiles[y]?.[x]===undefined?null:{solid:tiles[y][x]!=='.'}};
   for(const role of ROLES){
    const s=match[role];
    sides[role]={seq:0,pending:null,castAt:0,swapAt:0,team:s.team.map(m=>{
-    const member=copy(m),species=catalog[m.key],moves=profile(species).active;
-    check(Array.isArray(moves)&&moves.length<=6&&JSON.stringify(moves.map(x=>x.index))===JSON.stringify(m.activeMoves),'invalid-active-plan');
-    return {member,hp:100,moves:moves.map(x=>({move:copy(x),supported:reviewed(x)})),recharge:{}};
+    const member=copy(m),species=catalog[m.key],p=profile(species),moves=p.active;
+    check(Array.isArray(moves)&&moves.length<=6&&JSON.stringify(moves.map(x=>x.index))===JSON.stringify(m.activeMoves)&&Array.isArray(p.passive)&&JSON.stringify(p.passive.map(x=>x.index))===JSON.stringify(m.passiveMoves),'invalid-active-plan');
+    const passive=[];
+    if(sourceOwnedPassives)for(const original of p.passive){
+     const ctx={data:sourceData,reviewedOwnedMove:W.reviewedOwnedMove},rule=W.ownedSourcePassiveRule.call(ctx,species,original);
+     if(rule?.dispatch!=='buff'||rule.variant||rule.condition!=='awake')continue;
+     const move=W.reviewedOwnedPassiveMove.call(ctx,original,rule),effect=buffSpec(move);
+     if(!effect||!int(rule.interval,1,120000)||!int(rule.chance,1,100)||!int(rule.innerChance,1,100))continue;
+     passive.push({move:copy(move),rule:copy(rule),effect});
+    }
+    return {member,hp:100,moves:moves.map(x=>({move:copy(x),effect:classify(x)})),passive,recharge:{},buffs:{},statuses:{},immuneUntil:0,poll:{}};
    })};
   }
   let closed=false,outcome=null;
   const active=(role,frame)=>sides[role].team[frame[role].slot];
   function snapshot(){
-   const frame=movement.snapshot(),view=role=>({...frame[role],lastSeq:sides[role].seq,hp:active(role,frame).hp,castAt:sides[role].castAt,swapAt:sides[role].swapAt,team:sides[role].team.map(m=>({id:m.member.id,hp:m.hp,recharge:copy(m.recharge)}))});
+   const frame=movement.snapshot(),view=role=>({...frame[role],lastSeq:sides[role].seq,hp:active(role,frame).hp,castAt:sides[role].castAt,swapAt:sides[role].swapAt,team:sides[role].team.map(m=>({id:m.member.id,hp:m.hp,recharge:copy(m.recharge),buffs:copy(m.buffs),statuses:copy(m.statuses),immuneUntil:m.immuneUntil,poll:copy(m.poll)}))});
    return {...frame,closed,outcome,host:view('host'),guest:view('guest')};
   }
   function submit(role,v){
@@ -57,7 +109,7 @@
    const frame=movement.snapshot(),s=sides[role],type=v?.type;
    if(!['move','switch','cast'].includes(type))return 'unsupported-intent';
    const keys=['digest','seq','member','type',...(type==='move'?['dx','dy']:['slot'])];
-   if(!exact(v,keys)||v.digest!==match.digest||!int(v.seq,1,Number.MAX_SAFE_INTEGER)||v.seq!==s.seq+1||v.member!==frame[role].member)return 'invalid-intent';
+   if(!exact(v,keys)||v.digest!==digest||!int(v.seq,1,Number.MAX_SAFE_INTEGER)||v.seq!==s.seq+1||v.member!==frame[role].member)return 'invalid-intent';
    if(type==='move'&&(!int(v.dx,-1,1)||!int(v.dy,-1,1)||Math.max(Math.abs(v.dx),Math.abs(v.dy))!==1))return 'invalid-direction';
    if(type==='switch'&&(!int(v.slot,0,s.team.length-1)||v.slot===frame[role].slot))return 'invalid-switch';
    if(type==='cast'&&!int(v.slot,0,5))return 'invalid-slot';
@@ -66,6 +118,7 @@
   function advance(){
    if(closed||outcome)return [];
    const before=movement.snapshot(),tickMs=before.clockMs+root.BBTKLANDuelMovement.TICK_MS,results=[],queued={},casts={};
+   for(const s of Object.values(sides))for(const m of s.team)for(const bank of [m.buffs,m.statuses])for(const [k,v]of Object.entries(bank))if(v.until<=tickMs)delete bank[k];
    for(const role of ROLES){
     const s=sides[role],v=s.pending;s.pending=null;if(!v)continue;
     const result={role,seq:v.seq,type:v.type,accepted:false,reason:'blocked'};results.push(result);
@@ -74,36 +127,76 @@
     if(v.type==='switch'&&s.team[v.slot].hp<=0){result.reason='fainted-member';continue;}
     if(v.type!=='switch'&&m.hp<=0){result.reason='fainted';continue;}
     if(v.type==='cast'){casts[role]={v,result};continue;}
+    if(v.type==='move'&&blocked(m,catalog,tickMs,'move')){result.reason='status-blocked';continue;}
     const status=movement.submit(role,{...v,seq:before[role].lastSeq+1});
     check(status==='queued','movement-invariant');queued[role]={v,result};
    }
    for(const r of movement.advance()){
     const q=queued[r.role];check(!!q,'movement-result-invariant');
     q.result.accepted=r.accepted;q.result.reason=r.reason;
-    if(r.accepted&&q.v.type==='switch')sides[r.role].swapAt=tickMs+root.BBTKLANDuelMovement.SWAP_MS;
+    if(r.accepted&&q.v.type==='switch'){
+     active(r.role,before).buffs={};sides[r.role].swapAt=tickMs+root.BBTKLANDuelMovement.SWAP_MS;
+    }
    }
    // Movement and switches resolve first. Both direct casts then read the
    // same position/member/HP snapshot; collect hits before applying either.
-   const frame=movement.snapshot(),hits=[];
+   const frame=movement.snapshot(),hits=[],effects=[];
    for(const role of ROLES){
     const c=casts[role];if(!c)continue;
     const {v,result}=c,s=sides[role],m=active(role,frame),target=active(other(role),frame),slot=m.moves[v.slot];
     if(m.hp<=0||target.hp<=0){result.reason='fainted';continue;}
+    if(blocked(m,catalog,tickMs,'act')){result.reason='status-blocked';continue;}
     if(!slot){result.reason='empty-slot';continue;}
     const move=slot.move;
     if(m.member.level<move.lvl){result.reason='level-locked';continue;}
-    if(!slot.supported){result.reason='unsupported-skill';continue;}
+    const effect=slot.effect;if(!effect){result.reason='unsupported-skill';continue;}
     if(tickMs<s.castAt||tickMs<s.swapAt||tickMs<(m.recharge[move.index]||0)){result.reason='cooldown';continue;}
     const a={x:frame[role].x,y:frame[role].y,z:0},b={x:frame[other(role)].x,y:frame[other(role)].y,z:0};
-    if(W.distance(a,b)>W.combatMoveRange(move)){result.reason='out-of-range';continue;}
-    if(!W.lineOfSight.call(los,a,b)){result.reason='line-of-sight';continue;}
-    const amount=directAmount(m.member,target.member,catalog,move),cd=cooldown(m.member,catalog[m.member.key],catalog,move);
-    check(Number.isFinite(amount)&&amount>=0&&int(cd,1,120000),'invalid-skill-arithmetic');
+    if(effect.kind!=='buff'){
+     if(W.distance(a,b)>W.combatMoveRange(move)){result.reason='out-of-range';continue;}
+     if(!W.lineOfSight.call(los,a,b)){result.reason='line-of-sight';continue;}
+    }
+    if(effect.requiresUnprotected&&buffValue(m,'protect',tickMs)>0){result.reason='protected';continue;}
+    const cd=cooldown(m.member,catalog[m.member.key],catalog,move);
+    check(int(cd,1,120000),'invalid-skill-arithmetic');
     m.recharge[move.index]=tickMs+cd;s.castAt=tickMs+450;
-    result.accepted=true;result.reason=amount?'ok':'immune';result.moveIndex=move.index;result.target=target.member.id;result.damage=Math.min(target.hp,amount);
-    hits.push({target,damage:result.damage});
+    result.accepted=true;result.reason='ok';result.moveIndex=move.index;result.target=effect.kind==='buff'?m.member.id:target.member.id;
+    if(effect.kind==='damage'){
+     const amount=directAmount(m.member,target.member,catalog,move,{attack:buffValue(m,'attack',tickMs),defense:buffValue(target,'defense',tickMs),protect:buffValue(target,'protect',tickMs)});
+     check(Number.isFinite(amount)&&amount>=0,'invalid-skill-arithmetic');
+     result.reason=amount?'ok':'immune';result.damage=Math.min(target.hp,amount);
+     hits.push({target,damage:result.damage});
+    }else effects.push({target:effect.kind==='buff'?m:target,effect,result});
+   }
+   // Source-owned self-buffs use only the installed XML/Lua rule and exact
+   // canonical passive slot. No generic passive stat or arbitrary fallback.
+   for(const role of ROLES){
+    const s=sides[role],m=active(role,frame),target=active(other(role),frame);
+    if(casts[role]||m.hp<=0||target.hp<=0||tickMs<s.castAt||tickMs<s.swapAt||blocked(m,catalog,tickMs,'act'))continue;
+    const a={x:frame[role].x,y:frame[role].y,z:0},b={x:frame[other(role)].x,y:frame[other(role)].y,z:0};
+    if(!W.lineOfSight.call(los,a,b))continue;
+    for(const {move,rule,effect} of m.passive){
+     if(m.member.level<move.lvl||tickMs<(m.recharge[move.index]||0))continue;
+     if(!Object.hasOwn(m.poll,move.index)){m.poll[move.index]=tickMs+rule.interval;continue;}
+     if(tickMs<m.poll[move.index])continue;
+     m.poll[move.index]=tickMs+rule.interval;
+     if(passiveRoll(digest,m.member.id,move.index,tickMs,0)>rule.chance||passiveRoll(digest,m.member.id,move.index,tickMs,1)>rule.innerChance)continue;
+     if((rule.requiresUnprotected||effect.requiresUnprotected)&&buffValue(m,'protect',tickMs)>0)continue;
+     const cd=cooldown(m.member,catalog[m.member.key],catalog,move);check(int(cd,1,120000),'invalid-passive-cooldown');
+     m.recharge[move.index]=tickMs+cd;s.castAt=tickMs+450;
+     const result={role,seq:null,type:'passive',accepted:true,reason:'ok',moveIndex:move.index,target:m.member.id};
+     results.push(result);effects.push({target:m,effect:{kind:'buff',...effect},result});break;
+    }
    }
    for(const hit of hits)hit.target.hp=Math.round(clamp(hit.target.hp-hit.damage,0,100)*1000)/1000;
+   // Commit effects only after all hits; neither player gets first-caster
+   // priority on a simultaneous tick. Buffs never survive KO or switching.
+   for(const {target,effect,result} of effects){
+    if(target.hp<=0){result.reason='target-fainted';continue;}
+    if(effect.kind==='buff')for(const [k,value]of Object.entries(effect.values))target.buffs[k]={value,until:tickMs+effect.ms};
+    else if(!applyStatus(target,catalog,tickMs,effect.status,effect.ms))result.reason='status-immune';
+   }
+   for(const s of Object.values(sides))for(const m of s.team)if(m.hp<=0){m.buffs={};m.statuses={};}
    const alive=role=>sides[role].team.some(m=>m.hp>0);
    if(!alive('host')||!alive('guest'))outcome=alive('host')?'host':alive('guest')?'guest':'draw';
    return results;
@@ -111,5 +204,5 @@
   function close(){closed=true;movement.close();for(const s of Object.values(sides))s.pending=null;}
   return Object.freeze({submit,advance,snapshot,close});
  }
- const api={reviewed,cooldown,directAmount,createSkillDuel};root.BBTKLANDirectCombat=api;if(typeof module!=='undefined')module.exports=api;
+ const api={reviewed,buffSpec,statusSpec,passiveRoll,cooldown,directAmount,createSkillDuel};root.BBTKLANDirectCombat=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
