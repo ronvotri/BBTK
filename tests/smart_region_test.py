@@ -14,6 +14,9 @@ from map_sync.smart_region import Selection, analyze, scan
 from map_sync.region_preview import preview
 from map_sync.region_package import build_package, compact, read_package, verify_package
 from map_sync.region_paste_plan import plan_paste
+from map_sync.region_transaction import commit_geometry, rollback_geometry, legacy_layout
+from map_sync.otbm import records
+from unittest.mock import patch
 from map_sync.region_catalog import digest
 import copy
 import subprocess
@@ -328,6 +331,104 @@ class RegionTests(unittest.TestCase):
             '--target-profile',str(self.target),'--anchor','300','400','3'],
             capture_output=True,text=True,check=True)
         self.assertEqual(json.loads(result.stdout)['phase'],'read-only-paste-plan')
+
+    def geometry_fixture(self):
+        source_dir=self.root/'geometry-source'
+        dest_dir=self.root/'geometry-target'
+        scratch=self.root/'scratch'
+        for p in (source_dir,dest_dir,scratch):
+            p.mkdir()
+        source=source_dir/'source.otbm'
+        dest=dest_dir/'target.otbm'
+        prof=write_profile(self.root/'geometry-catalogue',[
+            (100,100,1,0,b'\0\x64\0','ground'),
+            (254,101,2,0,b'','wall')],[(0,100,0),(80,80,80)])
+        # A legacy ground has both OTB group 1 and DAT ground attribute.
+        otb=prof.parent/'items.otb'
+        def otb_row(sid,cid,group):
+            props=struct.pack('<BHH',16,2,sid)+struct.pack('<BHH',17,2,cid)
+            return node(bytes([group])+struct.pack('<I',0)+props)
+        otb.write_bytes(b'\0'*4+node(b'\0',[otb_row(100,100,1),otb_row(254,101,0)]))
+        header=b'\0'+struct.pack('<IHHII',2,1024,1024,2,22)
+        def at(x,y,z,tiles):
+            return node(b'\x04'+struct.pack('<HHB',x,y,z),tiles)
+        source.write_bytes(b'OTBM'+node(header,[node(b'\x02',[
+            at(100,200,5,[tile(0,0,[item(100),item(254)])]),
+            at(100,200,7,[tile(1,0,[item(100)])])])]))
+        town=node(b'\x0d'+struct.pack('<I',9)+struct.pack('<H',4)+b'Town'+struct.pack('<HHB',900,900,7))
+        dest.write_bytes(b'\0'*4+node(header,[node(b'\x02'+string(11,'spawn.xml'),[
+            at(900,900,7,[tile(0,0,[item(100)])]),node(b'\x0c',[town])])]))
+        dest.with_name('spawn.xml').write_text('<spawns/>',encoding='utf-8')
+        package=build_package(source,Selection((100,200,101,200),(5,7)),prof)
+        anchor=(300,400,3)
+        plan=plan_paste(package,source,prof,dest,prof,anchor)
+        return source,dest,prof,scratch,package,anchor,plan
+
+    def test_geometry_transaction_and_restored_copy(self):
+        source,dest,prof,scratch,package,anchor,plan=self.geometry_fixture()
+        before={p:sha_file(p) for p in self.root.rglob('*') if p.is_file()}
+        args=(package,source,prof,dest,prof,anchor,scratch,plan['planSha256'])
+        with self.assertRaisesRegex(ValueError,'confirmation'):
+            commit_geometry(*args)
+        receipt=commit_geometry(*args,confirm_geometry_only=True)
+        tx=Path(receipt['directory'])
+        self.assertEqual(receipt['addedTiles'],2)
+        self.assertFalse(receipt['readyToActivate'])
+        self.assertEqual((tx/'backup'/dest.name).read_bytes(),dest.read_bytes())
+        self.assertEqual((tx/'candidate'/'spawn.xml').read_bytes(),dest.with_name('spawn.xml').read_bytes())
+        original=dest.read_bytes()
+        candidate=(tx/'candidate'/dest.name).read_bytes()
+        _,insertion=legacy_layout(original)
+        self.assertEqual(candidate[:insertion]+candidate[insertion+len(candidate)-len(original):],original)
+        rows={key:value for kind,key,value in records(tx/'candidate'/dest.name) if kind=='tile'}
+        self.assertEqual(set(rows),{'900,900,7','300,400,3','301,400,5'})
+        self.assertEqual(rows['300,400,3'][3][1][1],254)
+        restored=rollback_geometry(tx,scratch)
+        restored_dir=Path(restored['directory'])
+        self.assertEqual((restored_dir/'restored'/dest.name).read_bytes(),original)
+        self.assertEqual((restored_dir/'restored'/'spawn.xml').read_bytes(),dest.with_name('spawn.xml').read_bytes())
+        self.assertEqual((tx/'candidate'/dest.name).read_bytes(),candidate)
+        self.assertEqual(before,{p:sha_file(p) for p in before})
+        self.assertFalse(any(p.name.startswith('.bbtk-region-') for p in scratch.iterdir()))
+        (tx/'backup'/dest.name).write_bytes(b'tampered')
+        with self.assertRaisesRegex(ValueError,'changed'):
+            rollback_geometry(tx,scratch)
+
+    def test_geometry_rejects_stale_overlap_cross_profile_and_protected_root(self):
+        source,dest,prof,scratch,package,anchor,plan=self.geometry_fixture()
+        def run(p=plan,xy=anchor,out=scratch,target_profile=prof):
+            return commit_geometry(package,source,prof,dest,target_profile,xy,out,p['planSha256'],
+                                   confirm_geometry_only=True)
+        with self.assertRaisesRegex(ValueError,'stale'):
+            run({'planSha256':'0'*64})
+        overlap=(900,900,7)
+        blocked=plan_paste(package,source,prof,dest,prof,overlap)
+        with self.assertRaisesRegex(ValueError,'Blocked'):
+            run(blocked,overlap)
+        with self.assertRaisesRegex(ValueError,'Scratch root'):
+            run(out=dest.parent)
+        different=write_profile(self.root/'different-geometry',[
+            (100,100,1,0,b'\0\x64\0','ground'),(254,101,2,0,b'','wall')],
+            [(0,100,0),(80,80,80)])
+        # Copy OTB so item fingerprints match, but change otherwise-unused
+        # SPR signature: same pixels are not identical profile bytes.
+        (different.parent/'items.otb').write_bytes((prof.parent/'items.otb').read_bytes())
+        spr=different.parent/'client.spr'
+        spr.write_bytes(b'\x01'+spr.read_bytes()[1:])
+        cross=plan_paste(package,source,prof,dest,different,anchor)
+        with self.assertRaisesRegex(ValueError,'identical'):
+            run(cross,target_profile=different)
+        self.assertEqual(list(scratch.iterdir()),[])
+
+    def test_geometry_rollback_on_staging_error(self):
+        source,dest,prof,scratch,package,anchor,plan=self.geometry_fixture()
+        before={p:sha_file(p) for p in self.root.rglob('*') if p.is_file()}
+        with patch('map_sync.region_transaction.map_inventory',side_effect=OSError('injected validation failure')):
+            with self.assertRaisesRegex(OSError,'injected'):
+                commit_geometry(package,source,prof,dest,prof,anchor,scratch,plan['planSha256'],
+                                confirm_geometry_only=True)
+        self.assertEqual(list(scratch.iterdir()),[])
+        self.assertEqual(before,{p:sha_file(p) for p in self.root.rglob('*') if p.is_file()})
 
     def test_invalid_selection(self):
         for rect, floors in [((2,1,1,2),(5,)),((0,0,65535,65535),(5,)),((0,0,1,1),(16,)),
