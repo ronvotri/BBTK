@@ -13,6 +13,12 @@
   if(!this.story)this.story={storage:{},inventory:{},counts:{},box:[],trainerXp:0,sex:1};
   for(const [k,v]of Object.entries({storage:{},inventory:{},counts:{},box:[],trainerXp:0}))if(this.story[k]===undefined)this.story[k]=v;
   if(this.story.trainerGenderVersion!==1||![0,1].includes(this.story.sex)){this.story.sex=this.resolveTrainerSex(this.story);this.story.trainerGenderVersion=1;}
+  if(this.data.content&&this.story.walletCurrencyVersion!==1){
+   // Old offline builds reused 2157 for two unrelated balances. Preserve every
+   // unit in a separate, explicitly labelled stack instead of guessing its origin.
+   for(const inv of [this.story.inventory,this.story.itemDepot?.inventory])if(inv&&Number.isSafeInteger(inv[2157])&&inv[2157]>0){inv[65003]=(Number(inv[65003])||0)+inv[2157];delete inv[2157];}
+   this.story.walletCurrencyVersion=1;
+  }
   return this.story;
  };
  W.prototype.storageValue=function(id){
@@ -20,12 +26,16 @@
   const species=this.data.species.find(s=>61000+s.id===Number(id));if(species&&this.seen.has(species.key))return 1;
   return Number(id)===99999?2:Number(id)===60001?1:-1;
  };
- // changegold.lua, original archive: 2148 -> 2152 -> 2160 -> 2157.
- // Lua NPC money uses 100 minor units per dollar. The last ID also serves
- // the existing offline Casino adapter; do not redeem it until its original
- // engine/API semantics are reviewed. Keep the established coins save field.
- const cashWorth=Object.freeze({2148:1,2152:100,2160:10000}),walletLimit=99999999;
- W.prototype.sourceMoneyWorth=function(id){return this.data.content&&Object.hasOwn(cashWorth,Number(id))?cashWorth[Number(id)]:0;};
+ // All four values are verified against the original itemMetadata worth.
+ const cashWorth=Object.freeze({2148:1,2152:100,2160:10000,2157:1000000}),walletLimit=99999999;
+ root.BBTKCurrency=Object.freeze({worth:cashWorth,CASINO:65002,LEGACY:65003,limit:walletLimit});
+ W.prototype.sourceMoneyWorth=function(id){const value=cashWorth[Number(id)];return value&&Number(this.data.content?.itemMetadata?.[id]?.worth)===value?value:0;};
+ W.prototype.classifyLegacyCash=function(kind,count){
+  const id=kind==='td'?2157:kind==='casino'?65002:0,owned=this.itemCount(65003);
+  if(!id||!Number.isSafeInteger(count)||count<1||count>owned||this.itemCount(id)+count>999999)return false;
+  if(count<owned&&!this.canReceiveBagStack(id)){this.message(this.bagFullMessage());return false;}
+  if(!this.removeItem(65003,count))return false;this.addItem(id,count);return true;
+ };
  W.prototype.walletMinor=function(){const remainder=this.storyState().walletCents;return this.coins*100+(Number.isInteger(remainder)&&remainder>=0&&remainder<100?remainder:0);};
  W.prototype.walletDisplay=function(){const cents=this.walletMinor(),whole=Math.floor(cents/100),left=cents%100;return whole.toLocaleString('vi-VN')+' dollars'+(left?' · '+left+' cents':'');};
  W.prototype.changeWalletMinor=function(delta){if(!Number.isSafeInteger(delta))return false;const next=this.walletMinor()+delta;if(!Number.isSafeInteger(next)||next<0||next>walletLimit)return false;this.coins=Math.floor(next/100);this.storyState().walletCents=next%100;return true;};
@@ -139,7 +149,7 @@
     getPlayerSlotItem:(_,slot)=>slot===8?{uid:900,itemid:2222}:slot===3?{uid:901,itemid:1988}:{uid:0,itemid:0},getItemsInContainerByName:()=>[],getItemName:uid=>uid===900?'poke ball':world.data.world.pack.itemNames[item(uid).itemid]||'emty ball',getItemNameById:id=>world.data.world.pack.itemNames[id]||String(id),
     getPokeName:()=>world.form().key,getPokeMoves:()=>world.form().moves,getBoostLevel:()=>0,getBallInfo:()=>({level:member().level,name:world.form().name}),getBallStatu:()=>'Pokémon đồng hành',doAddGender:()=>true,doAddStart:()=>true,doBallSetLevel:(uid,level)=>{item(uid).attributes.level=level;return true;},
     getTileItemById:(_,id)=>({uid:id,itemid:id}),doRemoveItem:uid=>world.removeItem(uid,1),doTeleportThing:(id,p)=>{if(id===1)this.pendingTravel={x:p.x,y:p.y,z:p.z};return true;},
-    doBattleGym:()=>world.startGym(npc),doBattleGYM:()=>world.startGym(npc),getPlayerCoin:()=>world.itemCount(2157),doPlayerRemoveCoin:(_,n)=>world.removeItem(2157,n),doPlayerAddCoin:(_,n)=>world.addItem(2157,n),
+    doBattleGym:()=>world.startGym(npc),doBattleGYM:()=>world.startGym(npc),getPlayerCoin:()=>world.itemCount(65002),doPlayerRemoveCoin:(_,n)=>world.removeItem(65002,n),doPlayerAddCoin:(_,n)=>world.addItem(65002,n),
     doNpcSetCreatureFocus:()=>true,selfTurn:()=>true,doSendMagicEffect:()=>true,doSetCreatureOutfit:()=>true,doPlayerSetTown:()=>true,doChangeItem:()=>true,addEvent:()=>true
    };
    functions.doPlayerSetStorageValue=functions.setPlayerStorageValue;functions.getPlayetName=functions.getPlayerName;

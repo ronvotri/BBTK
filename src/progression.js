@@ -18,7 +18,7 @@
  const use=W.prototype.useBagItem;
  W.prototype.useBagItem=function(id,index=this.active){
   id=Number(id);const member=this.team[index],item=this.data.itemCatalog?.[id];if(!member||this.itemCount(id)<1)return false;
-  if(item?.kind==='currency'){const rate=({2148:.01,2152:1,2160:100})[id],stock=this.itemCount(id),count=Math.min(stock,Math.floor((999999-this.coins)/rate));if(!rate||count<1)return false;const cents=Math.round(count*rate*100)+(this.storyState().walletCents||0);this.removeItem(id,count);this.coins+=Math.floor(cents/100);this.storyState().walletCents=cents%100;this.message('Đã đổi tiền vào ví.');return true;}
+  if(item?.kind==='currency')return this.redeemSourceMoney(id);
   if(item?.kind==='evolution')return this.evolveMember(id,index);
   if(item?.kind==='medicine'){
    if(this.gymBattle)return false;const statuses=member.statuses||{};if(!Object.keys(statuses).length){this.message('Pokémon không có trạng thái bất lợi.');return false;}this.removeItem(id,1);this.clearMemberStatuses(member);this.nativeEffect(25,index===this.active&&this.summoned&&member.hp>0?this.pet:this.player);this.message('Đã chữa trạng thái cho '+this.catalog[member.key].name+'.');return true;

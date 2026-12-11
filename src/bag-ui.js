@@ -46,6 +46,13 @@ function renderBagDetail(){
   text.textContent='Giá trị: '+major.toLocaleString('vi-VN')+' dollars'+(minor?' · '+minor+' cents':'')+'. Đổi vào ví để mua bán; phần lẻ được giữ chính xác.';
   const use=document.createElement('button');use.type='button';use.id='redeemSourceMoney';use.className='useBagItem';use.textContent='Đổi vào ví';use.disabled=world.walletMinor()+worth>99999999;use.onclick=()=>{if(world.redeemSourceMoney(item.id)){save();bagSignature='';renderBagWidgets();renderUI();}};box.append(use);
  }
+ if(item.id===65002){head.querySelector('.itemKind').textContent='CASINO';text.textContent='Xu riêng của Casino, mua và bán theo luật NPC Casino. Không phải TD.';}
+ if(item.id===65003){
+  head.querySelector('.itemKind').textContent='TIỀN CŨ';
+  text.textContent='Bản cũ dùng chung ID 2157 cho TD và Casino Coin. Chọn đúng loại tiền ban đầu; không tự quy đổi hoặc nhân số lượng.';
+  const row=document.createElement('div');row.className='itemTargetRow';const count=document.createElement('input');count.type='number';count.min='1';count.max=String(item.count);count.step='1';count.value=String(item.count);count.setAttribute('aria-label','Số lượng tiền cũ cần phân loại');row.append(count);box.append(row);
+  for(const [kind,label] of [['td','Xác nhận là TD'],['casino','Xác nhận là Casino Coin']]){const b=document.createElement('button');b.type='button';b.dataset.classifyCash=kind;b.textContent=label;b.onclick=()=>{const n=Number(count.value);if(world.classifyLegacyCash(kind,n)){save();bagSignature='';renderBagWidgets();renderUI();}else world.message('Không thể phân loại số lượng này; tiền cũ vẫn được giữ.');};box.append(b);}
+ }
  if(world.quickItemAllowed(item.id)){
   if(item.kind==='potion'){const use=document.createElement('button');use.className='useBagItem';use.textContent='Dùng '+item.name;use.disabled=item.count<1;use.onclick=()=>{world.useBagItem(item.id);save();closeBag();renderUI();};box.append(use);}
   const caption=document.createElement('p');caption.className='bagAssignCaption';caption.textContent='Đưa vào ô dùng nhanh';box.append(caption);
