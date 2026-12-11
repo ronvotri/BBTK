@@ -14,3 +14,5 @@
 
 #dexBody{position:relative}#dexEmpty{display:none}#dexEmpty[hidden]{display:none!important}
 @media(max-width:600px) and (orientation:portrait){#dexEmpty:not([hidden]){display:block;position:absolute;inset:0 0 auto;margin:14px 5px;text-align:center;font-size:13px;line-height:1.5;color:#52685c;pointer-events:none}}
+
+.dexHabitat{margin:12px 0;padding:10px;border:1px solid #c1d8c8;border-radius:12px;background:#f1f7f3;min-width:0}.dexHabitat h3{margin:0 0 7px!important}.dexHabitat>p{margin:4px 0}.dexHabitat>small{display:block;color:#52685c;line-height:1.5}.dexHabitatSites{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));gap:6px;margin-top:8px}.dexHabitatSites:empty{display:none}.dexHabitatSites button{min-width:0;min-height:42px;text-align:left;padding:6px 9px;border-color:#b8cdbf;background:#fff;color:#355440;overflow-wrap:anywhere}.dexHabitatSites button b,.dexHabitatSites button small{display:block;font-size:12px;line-height:1.35}.dexHabitatSites button small{font-size:11px;color:#63776b}.dexHabitatSites .dexHabitatMore{grid-column:1/-1;text-align:center}

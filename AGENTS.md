@@ -206,3 +206,7 @@
 
 
 - Build31 first gameplay candidate: read-only distinct Kanto collection tracker and capture status filters, no new rewards, storage135 or fabricated acquisition. Preserve Build30 tested artifacts, original map/certificates, save1 capture ledger/migration and all existing catch behavior. Editor imports/Flight Zones remain a separate Map Studio task. No production publication without separate approval.
+
+- Build31 habitat guide: use current verified canonical spawn placements and source-level ranges; never inspect mutable wild identities, invent points, reveal unexplored coordinates or bypass field/quest gates. Ditto/fossils remain special acquisition. Read-only map marker and no save schema changes; full QA before publication.
+
+- Owner Build31 Pokédex map marker follow-up: use the selected Pokémon's real standing body sprite at explored canonical spawn coordinates, no yellow habitat dots; one static frame per selection, current floor, viewport culling, preserve fog/other markers/map/save. Never paint all wild species or expose hidden Ditto/fossil locations without explicit design.

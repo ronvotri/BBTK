@@ -23,6 +23,29 @@ function dexCatchInfo(key){
  }
  return {status:'eligible',rate:plan.rate,text:key==='ditto'?'Ditto có thể ngụy trang trong khu Safari khi đã mua vé. Hạ Pokémon để lộ nguyên hình rồi dùng Safari Ball.':'Được phép bắt khi gặp ngoài tự nhiên.'};
 }
+function renderDexHabitat(key){
+ const habitat=world.dexHabitat(key),section=document.createElement('section');section.className='dexHabitat';section.dataset.habitat=habitat.kind;
+ const h=document.createElement('h3');h.textContent='Nơi xuất hiện';section.append(h);
+ const line=document.createElement('p');
+ if(habitat.kind==='fossil')line.textContent='Không thu phục trực tiếp bằng Ball; xem hướng dẫn phục nguyên ở trên.';
+ else if(habitat.kind==='safari')line.textContent='Safari · Ditto có thể ngụy trang. Không có điểm spawn cố định để đánh dấu cá thể đang ngụy trang.';
+ else if(habitat.kind==='unplaced')line.textContent='Chưa có điểm xuất hiện tự nhiên được xác minh trong bản đồ hiện tại. Có thể cần nhận thưởng, tiến hóa hoặc cách khác.';
+ else if(habitat.kind==='wild')line.textContent=habitat.explored+'/'+habitat.total+' vị trí đã khám phá'+(habitat.levels?' · Cấp '+habitat.levels[0]+(habitat.levels[1]!==habitat.levels[0]?'–'+habitat.levels[1]:''):'')+'.';
+ else return section;
+ section.append(line);
+ if(habitat.kind==='wild'){
+  const note=document.createElement('small');note.textContent=habitat.explored?'Bản đồ hiện sprite đứng ở các điểm spawn đã khám phá của loài này. Điều kiện vào khu, thời tiết và hồi sinh vẫn áp dụng.':'Khám phá thêm bản đồ để hiện vị trí. Không tiết lộ tọa độ ngoài vùng đã mở.';section.append(note);
+  const list=document.createElement('div');list.className='dexHabitatSites';let visible=6;
+  const render=()=>{list.replaceChildren();for(const site of habitat.sites.slice(0,visible)){
+   const b=document.createElement('button');b.type='button';b.dataset.habitatPoint=[site.x,site.y,site.z].join(',');
+   const label=document.createElement('b');label.textContent=BBTKGameClock.floorLabel(site.z)+' · '+site.x+', '+site.y;
+   const detail=document.createElement('small');detail.textContent=site.levels?'Cấp '+site.levels[0]+(site.levels[1]!==site.levels[0]?'–'+site.levels[1]:''):'Chưa rõ cấp';
+   b.append(label,detail);b.onclick=()=>{const point=world.dexHabitatPoint(key,site);if(point)openWorldMap(point,key);};list.append(b);
+  }if(visible<habitat.sites.length){const more=document.createElement('button');more.type='button';more.className='dexHabitatMore';more.textContent='Xem thêm ('+(habitat.sites.length-visible)+')';more.onclick=()=>{visible+=12;render();list.querySelectorAll('[data-habitat-point]')[visible-12]?.focus();};list.append(more);}};
+  render();section.append(list);
+ }
+ return section;
+}
 function renderDexCatchInfo(key){
  const info=dexCatchInfo(key),section=document.createElement('section');
  section.className='dexCatchInfo';section.dataset.status=info.status;
@@ -41,7 +64,7 @@ dexDetail=function(key){
  for(const button of $('dexList').children)button.setAttribute('aria-pressed',String(Number(button.dataset.dexid)===s.id));
  if(!world.dexUnlocked(key)){const h=document.createElement('h2');h.textContent='#'+String(s.id).padStart(3,'0')+' · Chưa mở';const p=document.createElement('p');p.textContent='Hạ Pokémon này để mở dữ liệu Pokédex.';host.append(h,p);return;}
  const size=D.pokemonSizes.species[s.id],hero=document.createElement('section');hero.className='dexHero';hero.innerHTML='<img class="dexWalkSprite" src="'+(pokemonBodySprite(s)||portrait(s))+'" alt="'+escape(s.name)+'"><div><small>#'+String(s.id).padStart(3,'0')+'</small><h2>'+escape(s.name)+'</h2><p>'+[s.type1,s.type2].filter(t=>t&&t!=='none').map(t=>escape(TYPE[t]||t)).join(' / ')+'</p><p class="dexDimensions">'+(size?(pokemonBodyAxis(s)==='length'?'Dài ':'Cao ')+size.heightMeters+' m · '+size.weightKg+' kg':'')+'</p></div>';host.append(hero);const caught=dexCaughtIcon(s);if(caught)hero.querySelector('h2').append(caught);startDexWalk();
- const description=document.createElement('p');description.className='dexDescription';description.textContent=s.dex?.info||'';host.append(description,renderDexCatchInfo(key));const h=document.createElement('h3');h.textContent='Chỉ số cơ bản';const stats=document.createElement('div');stats.className='statGrid dexStatGrid';for(const [label,value]of [['HP',s.hp],['ATK',s.atk],['DEF',s.def],['SP.ATK',s.spatk],['SP.DEF',s.spdef],['SPEED',size?.baseSpeed||s.speed]]){const cell=document.createElement('span');cell.textContent=label;const number=document.createElement('b');number.textContent=value;cell.append(number);stats.append(cell);}host.append(h,stats);
+ const description=document.createElement('p');description.className='dexDescription';description.textContent=s.dex?.info||'';host.append(description,renderDexCatchInfo(key),renderDexHabitat(key));const h=document.createElement('h3');h.textContent='Chỉ số cơ bản';const stats=document.createElement('div');stats.className='statGrid dexStatGrid';for(const [label,value]of [['HP',s.hp],['ATK',s.atk],['DEF',s.def],['SP.ATK',s.spatk],['SP.DEF',s.spdef],['SPEED',size?.baseSpeed||s.speed]]){const cell=document.createElement('span');cell.textContent=label;const number=document.createElement('b');number.textContent=value;cell.append(number);stats.append(cell);}host.append(h,stats);
  const profile=BBTKCombat.profile(s);for(const [title,moves,passive]of [['Chiêu chủ động',profile.active,false],['Bị động',profile.passive,true]]){if(!moves.length)continue;const heading=document.createElement('h3');heading.textContent=title;const list=document.createElement('div');list.className='dexMoveList';for(const move of moves){const button=document.createElement('button');button.type='button';button.innerHTML='<img src="'+ownedSkillIcon(move,s)+'" alt=""><span><b>'+escape(move.move)+'</b><small>Cấp '+move.lvl+(passive?'':' · '+move.cd+'s')+'</small></span>';button.onclick=()=>showSkillInfo(move,passive,s);list.append(button);}host.append(heading,list);}
  if(s.dex?.hm){const heading=document.createElement('h3');heading.textContent='Khả năng di chuyển';const p=document.createElement('p');p.textContent=s.dex.hm.split(/\r?\n/).join(' · ');host.append(heading,p);}if(s.dex?.evolve){const heading=document.createElement('h3');heading.textContent='Tiến hóa';const p=document.createElement('p');p.className='dexEvolution';p.textContent=s.dex.evolve;host.append(heading,p);}syncDexLayout();
 };

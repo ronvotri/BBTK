@@ -15,8 +15,96 @@ function renderMiniMap(){
  g.fillStyle='#8bf2ef';g.beginPath();g.moveTo(56,50);g.lineTo(52,60);g.lineTo(60,60);g.closePath();g.fill();const calendar=world.gameCalendar(),clockText=BBTKGameClock.text(world);$('miniFloor').textContent=clockText;$('miniFloor').title='Ngày '+calendar.day+' · '+BBTKCalendarDates.label(calendar.day)+' · '+clockText;const label=$('worldCalendarStatus');if(label){const text='Ngày '+calendar.day+' · '+clockText+' · '+BBTKCalendarDates.shortLabel(calendar.day);if(label.textContent!==text)label.textContent=text;}
 }
 let mapOffsetX=0,mapOffsetY=0,questMapPoint=null;const mapScene=document.createElement('canvas'),mapFog=document.createElement('canvas');
+// A single selected species gets a static standing-sprite overlay. One decoded
+// frame is shared by every visible spawn; no per-spawn images or animation loop.
+let mapHabitatOverlay=null;
+const mapLegend=$('worldMap').querySelector('.mapLegend'),defaultMapLegend=mapLegend.textContent;
+function clearMapHabitat(){
+ const old=mapHabitatOverlay;mapHabitatOverlay=null;
+ if(old?.image){old.image.onload=old.image.onerror=null;old.image.removeAttribute('src');}
+ if(old?.sprite){old.sprite.width=old.sprite.height=0;}
+ const d=$('fullMap').dataset;delete d.habitatSpecies;delete d.habitatSpriteState;delete d.habitatMarkerCount;
+ mapLegend.textContent=defaultMapLegend;
+}
+function habitatStandingSources(species){
+ const candidates=[],look=species.sourceLook;
+ const native=look&&D.nativeWorld?.outfits?.[look];
+ if(native?.sheets?.[0]&&native.meta){
+  const cell=BBTKNativeWorld.rect(native.meta,0,2);
+  candidates.push({src:native.sheets[0],x:cell.sx,y:cell.sy,w:cell.w,h:cell.h,kind:'native-idle'});
+ }
+ const legacy=look&&D.content?.outfits?.[look];
+ if(legacy?.src)candidates.push({src:legacy.src,x:0,y:2*legacy.h,w:legacy.w,h:legacy.h,kind:'legacy-idle'});
+ const pmd=D.pkmsvvSprites?.[species.id]?.Idle;
+ if(pmd?.src)candidates.push({src:pmd.src,x:0,y:0,w:pmd.w,h:pmd.h,kind:'pmd-idle'});
+ const body=ordinaryPmdUiArt(species)?.normalBody?.src;
+ if(body)candidates.push({src:body,x:0,y:0,kind:'normal-body'});
+ return candidates;
+}
+function cropHabitatStanding(image,source){
+ const w=source.w??image.naturalWidth,h=source.h??image.naturalHeight;
+ if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w>512||h>512||source.x<0||source.y<0||source.x+w>image.naturalWidth||source.y+h>image.naturalHeight)return null;
+ const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=false;g.drawImage(image,source.x,source.y,w,h,0,0,w,h);
+ const data=g.getImageData(0,0,w,h).data;let left=w,top=h,right=-1,bottom=-1;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(data[(y*w+x)*4+3]){
+  left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);
+ }
+ if(right<left||bottom<top)return null;
+ const out=document.createElement('canvas');out.width=right-left+1;out.height=bottom-top+1;
+ const ctx=out.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(c,left,top,out.width,out.height,0,0,out.width,out.height);
+ c.width=c.height=0;return out;
+}
+function beginMapHabitat(key){
+ clearMapHabitat();
+ const base=world.dexBaseKey(key),species=world.catalog[base],h=world.dexHabitat(key);
+ if(!species||h.kind!=='wild'||!h.sites.length)return;
+ const overlay={world,key:base,name:species.name,sites:h.sites,sprite:null,image:null,state:'loading',sourceKind:null};
+ mapHabitatOverlay=overlay;
+ const d=$('fullMap').dataset;d.habitatSpecies=base;d.habitatSpriteState='loading';d.habitatMarkerCount='0';
+ mapLegend.textContent='Xanh: Bạn · Vàng: NPC · Sprite '+species.name+': điểm spawn đã khám phá (không phải vị trí quái đang sống).';
+ const sources=habitatStandingSources(species),active=()=>mapHabitatOverlay===overlay&&world===overlay.world&&$('worldMap').open;
+ const refresh=()=>{if(active()&&$('fullMap').dataset.viewFloor===$('mapFloor').value&&!$('mapStatus').dataset.loading)paintOverview();};
+ function next(i){
+  if(!active())return;
+  if(i>=sources.length){overlay.state='unavailable';d.habitatSpriteState=overlay.state;refresh();return;}
+  const source=sources[i],im=new Image();overlay.image=im;
+  const done=()=>{im.onload=im.onerror=null;if(overlay.image===im)overlay.image=null;};
+  im.onload=()=>{
+   done();if(!active())return;
+   let sprite=null;try{sprite=cropHabitatStanding(im,source);}catch{}
+   if(!sprite){next(i+1);return;}
+   overlay.sprite=sprite;overlay.sourceKind=source.kind;overlay.state='ready';d.habitatSpriteState='ready';refresh();
+  };
+  im.onerror=()=>{done();if(active())next(i+1);};
+  im.src=source.src;
+ }
+ next(0);
+}
+function paintMapHabitat(g,floor){
+ const overlay=mapHabitatOverlay,c=$('fullMap');
+ if(!overlay||overlay.world!==world||!$('worldMap').open)return 0;
+ const sites=overlay.sites.filter(p=>p.z===floor),im=overlay.sprite;let drawn=0;
+ if(im?.width&&im?.height){
+  const size=Math.max(12,Math.min(38,Math.round(10+mapScale*6))),scale=size/Math.max(im.width,im.height);
+  const w=Math.max(1,Math.round(im.width*scale)),h=Math.max(1,Math.round(im.height*scale));
+  // Selected tile is painted last; dense areas can be inspected by zooming in.
+  const chosen=questMapPoint?.z===floor?questMapPoint:null,selected=p=>chosen&&p.x===chosen.x&&p.y===chosen.y;
+  const draw=p=>{
+   const x=mapOffsetX+(p.x+.5-mapBounds.x)*mapScale,y=mapOffsetY+(p.y+.5-mapBounds.y)*mapScale;
+   const left=Math.round(x-w/2),top=Math.round(y-h);
+   if(left+w<=0||left>=c.width||top+h<=0||top>=c.height)return;
+   g.drawImage(im,left,top,w,h);drawn++;
+  };
+  g.save();g.globalAlpha=1;g.imageSmoothingEnabled=false;
+  for(const p of sites)if(!selected(p))draw(p);
+  if(chosen){const p=sites.find(selected);if(p)draw(p);}
+  g.restore();
+ }
+ c.dataset.habitatMarkerCount=String(drawn);
+ return sites.length;
+}
 function closeWorldMap(){
- $('worldMap').close();questMapPoint=null;document.body.classList.remove('map-open');mapBuildToken++;
+ clearMapHabitat();$('worldMap').close();questMapPoint=null;document.body.classList.remove('map-open');mapBuildToken++;
  delete $('mapStatus').dataset.loading;mapPointers.clear();mapPinch=0;syncOverlayPause();
 }
 function releaseOverview(base){if(base){base.width=base.height=0;mapOverviewStats.released++;}}
@@ -88,9 +176,12 @@ function paintOverview(){
  // Quest givers are intentionally visible through map fog and all floors.
  g.save();for(const npc of availableQuestMarkers()){const x=mapOffsetX+(npc.x+.5-mapBounds.x)*mapScale,y=mapOffsetY+(npc.y+.5-mapBounds.y)*mapScale;if(x>=8&&y>=8&&x<=c.width-8&&y<=c.height-8)drawQuestMarker(g,x,y,16);}g.restore();
  const objective=questMapPoint?.z===floor?questMapPoint:null;
- if(objective)dot(objective.x+.5,objective.y+.5,'#ffd06c',6);
- dot(world.player.x,world.player.y,'#7df7f0',5);c.dataset.playerFloor=world.player.z;c.dataset.viewFloor=floor;
- $('mapStatus').textContent=BBTKGameClock.floorLabel(floor)+' · '+(objective?objective.name+' · '+objective.x+', '+objective.y:'Vị trí của bạn: '+world.player.x+', '+world.player.y+' · '+BBTKGameClock.floorLabel(world.player.z));
+ const habitat=mapHabitatOverlay?.world===world?mapHabitatOverlay:null;
+ if(objective&&!habitat)dot(objective.x+.5,objective.y+.5,'#ffd06c',6);
+ dot(world.player.x,world.player.y,'#7df7f0',5);
+ const habitatSites=habitat?paintMapHabitat(g,floor):0;
+ c.dataset.playerFloor=world.player.z;c.dataset.viewFloor=floor;
+ $('mapStatus').textContent=BBTKGameClock.floorLabel(floor)+' · '+(habitat?'Nơi xuất hiện · '+habitat.name+' · '+habitatSites+' điểm đã khám phá'+(objective?' · '+objective.x+', '+objective.y:'')+(habitat.state==='loading'?' · Đang tải sprite':habitat.state==='unavailable'?' · Chưa có sprite đứng':''):objective?objective.name+' · '+objective.x+', '+objective.y:'Vị trí của bạn: '+world.player.x+', '+world.player.y+' · '+BBTKGameClock.floorLabel(world.player.z));
 }
 function focusPlayer(base,zoomOut=false){if(zoomOut)mapScale=Math.max(1.5,Math.min(6,$('mapViewport').clientWidth/320));mapOffsetX=$('mapViewport').clientWidth/2-(world.player.x-base.worldBounds.x)*mapScale;mapOffsetY=$('mapViewport').clientHeight/2-(world.player.y-base.worldBounds.y)*mapScale;paintOverview();}
 async function showMapFloor(){
@@ -105,9 +196,9 @@ async function showMapFloor(){
  else fitOverview();
 }
 function zoomOverview(factor,x=$('fullMap').width/2,y=$('fullMap').height/2){const next=Math.max(.05,Math.min(8,mapScale*factor)),ratio=next/mapScale;mapOffsetX=x+(mapOffsetX-x)*ratio;mapOffsetY=y+(mapOffsetY-y)*ratio;mapScale=next;paintOverview();}
-function openWorldMap(point=null){world.revealMap();closeBag();closeMobileMenu();if($('dex').open)closeDex();if($('npcDialog').open)closeNpc();armedBallSlot=null;questMapPoint=point;$('mapFloor').value=String(point?.z??(world.storyState().underwater?world.player.z:7));document.body.classList.add('map-open');$('worldMap').showModal();syncOverlayPause();if(typeof renderMapWeather==='function')renderMapWeather();showMapFloor();}
+function openWorldMap(point=null,habitatKey=null){if(typeof habitatKey==='string'){point=world.dexHabitatPoint(habitatKey,point);if(!point)return false;}clearMapHabitat();world.revealMap();closeBag();closeMobileMenu();if($('dex').open)closeDex();if($('npcDialog').open)closeNpc();armedBallSlot=null;questMapPoint=point;$('mapFloor').value=String(point?.z??(world.storyState().underwater?world.player.z:7));document.body.classList.add('map-open');$('worldMap').showModal();if(typeof habitatKey==='string')beginMapHabitat(habitatKey);syncOverlayPause();if(typeof renderMapWeather==='function')renderMapWeather();showMapFloor();}
 for(let z=0;z<16;z++){const option=document.createElement('option');option.value=z;option.textContent=BBTKGameClock.floorLabel(z);$('mapFloor').append(option);}
-$('miniMapButton').onclick=()=>openWorldMap();$('closeMap').onclick=closeWorldMap;$('worldMap').addEventListener('cancel',e=>{e.preventDefault();closeWorldMap();});$('mapFloor').onchange=()=>showMapFloor();
+$('worldMap').addEventListener('close',()=>{if(!$('worldMap').open)clearMapHabitat();});$('miniMapButton').onclick=()=>openWorldMap();$('closeMap').onclick=closeWorldMap;$('worldMap').addEventListener('cancel',e=>{e.preventDefault();closeWorldMap();});$('mapFloor').onchange=()=>showMapFloor();
 $('mapZoomIn').onclick=()=>zoomOverview(1.5);$('mapZoomOut').onclick=()=>zoomOverview(1/1.5);$('mapFit').onclick=fitOverview;
 $('mapCenter').onclick=async()=>{const floor=world.player.z;$('mapFloor').value=String(floor);const pending=buildOverview(floor),token=mapBuildToken,base=await pending;if(!base||!currentOverviewRequest(token,floor))return;focusPlayer(base,true);};
 const mapPointers=new Map();let mapPinch=0;
