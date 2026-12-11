@@ -20,7 +20,7 @@ function pokemonShopRows(){
  return rows;
 }
 function arrangeCommerceLayout(){
- const dialog=$('shopDialog'),landscape=innerWidth>innerHeight&&!(innerWidth<=900&&innerWidth/innerHeight<=1.25),pokemon=world.isPokemonBuyer(shopNpcId),wide=!pokemon&&landscape,head=dialog.querySelector('.modalhead'),tabs=dialog.querySelector('.serviceTabs');dialog.classList.toggle('markWide',wide);dialog.classList.toggle('buyerWide',pokemon&&landscape);
+ const dialog=$('shopDialog'),landscape=innerWidth>innerHeight&&!(innerWidth<=900&&innerWidth/innerHeight<=1.25),pokemon=world.isPokemonBuyer(shopNpcId),merchant=typeof npcCommerceNpc==='function'&&!!npcCommerceNpc(shopNpcId),wide=!pokemon&&!merchant&&landscape,head=dialog.querySelector('.modalhead'),tabs=dialog.querySelector('.serviceTabs');dialog.classList.toggle('markWide',wide);dialog.classList.toggle('buyerWide',(pokemon||merchant)&&landscape);
  if(wide){if(tabs.parentElement!==head)head.insertBefore(tabs,$('shopWallet'));}else if(tabs.parentElement===head)head.after(tabs);
 }
 window.addEventListener('resize',()=>{if($('shopDialog').open)arrangeCommerceLayout();});
