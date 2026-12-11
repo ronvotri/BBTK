@@ -1,13 +1,13 @@
-name: BBTK Build29 verified internal Android PC Web candidates
+name: BBTK Build29 owner-feedback verified internal Android PC Web candidates
 on:
   push:
-    branches: ['candidate/build29-info-qa-20261210']
+    branches: ['candidate/build29-owner-feedback-r2-20261211']
   workflow_dispatch:
 permissions:
   contents: read
   actions: read
 concurrency:
-  group: bbtk-build29-owner-test
+  group: bbtk-build29-owner-feedback-candidate
   cancel-in-progress: true
 env:
   BBTK_NATIVE_BUILD: '29'
@@ -19,8 +19,37 @@ env:
   BBTK_REQUIRE_FAST: '1'
   BBTK_ENABLE_POKEMON_CRIES: '0'
 jobs:
+  qa-gate:
+    if: github.repository == 'ronvotri/BBTK' && github.ref == 'refs/heads/candidate/build29-owner-feedback-r2-20261211'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Require successful exact owner-feedback PR QA before packaging
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          node - <<'JS'
+          const a=require('node:assert/strict');
+          (async()=>{
+           const end=Date.now()+35*60*1000;
+           while(Date.now()<end){
+            const r=await fetch('https://api.github.com/repos/ronvotri/BBTK/actions/runs/48731879616',{headers:{Authorization:'Bearer '+process.env.GITHUB_TOKEN,Accept:'application/vnd.github+json'}});
+            a(r.ok,'PR QA query '+r.status);
+            const q=await r.json();
+            a.equal(q.head_sha,'64d1665d50bb705acbf11b0319105cd556e8c7ac');
+            a.equal(q.head_branch,'feature/build29-owner-feedback-20261211');
+            a.equal(q.event,'pull_request');
+            a.equal(q.path,'.github/workflows/build.yml');
+            if(q.status==='completed'){a.equal(q.conclusion,'success','PR QA must pass before packaging');console.log('PASS exact owner-feedback PR QA');return;}
+            console.log('PR QA status: '+q.status);
+            await new Promise(resolve=>setTimeout(resolve,30000));
+           }
+           throw Error('Exact PR QA did not complete within gate deadline; no packages built.');
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
   verify:
-    if: github.repository == 'ronvotri/BBTK' && github.ref == 'refs/heads/candidate/build29-info-qa-20261210'
+    needs: qa-gate
+    if: github.repository == 'ronvotri/BBTK' && github.ref == 'refs/heads/candidate/build29-owner-feedback-r2-20261211'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -42,9 +71,9 @@ jobs:
           const a=require('node:assert/strict'),cp=require('node:child_process');
           async function get(route){const r=await fetch('https://api.github.com/repos/ronvotri/BBTK'+route,{headers:{Authorization:'Bearer '+process.env.GITHUB_TOKEN,Accept:'application/vnd.github+json'}});a(r.ok,route+' '+r.status);return r.json();}
           (async()=>{
-           const tested='0f3a30620ce2d5e83fcbe8ce00cc57048d9fa506',qa=await get('/actions/runs/48583869367');a.equal(qa.head_sha,tested);a.equal(qa.status,'completed');a.equal(qa.conclusion,'success');
+           const tested='64d1665d50bb705acbf11b0319105cd556e8c7ac',qa=await get('/actions/runs/48731879616');a.equal(qa.head_sha,tested);a.equal(qa.head_branch,'feature/build29-owner-feedback-20261211');a.equal(qa.event,'pull_request');a.equal(qa.path,'.github/workflows/build.yml');a.equal(qa.status,'completed');a.equal(qa.conclusion,'success');
            const changes=cp.execFileSync('git',['diff','--name-only',tested,'HEAD'],{encoding:'utf8'}).trim().split('\n').filter(Boolean).sort();
-           a.deepEqual(changes,['.github/workflows/build29-info-candidate.yml','tools/build29-verified-assets.cjs']);
+           a.deepEqual(changes,['.github/workflows/build29-info-candidate.yml']);
            const prior='dd2a2373f2bb8ba5edd17c5adb0bb5588758cb34',run=await get('/actions/runs/48558322242');a.equal(run.head_sha,prior);a.equal(run.status,'completed');a.equal(run.conclusion,'success');
            const jobs=(await get('/actions/runs/48558322242/jobs?per_page=100')).jobs;
            for(const name of ['verify','android','windows','stage-candidate'])a.equal(jobs.find(j=>j.name===name)?.conclusion,'success',name);
