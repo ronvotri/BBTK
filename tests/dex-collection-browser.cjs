@@ -11,8 +11,8 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
   await p.locator('#dexCaptureFilter').selectOption('caught');a.equal(await p.locator('#dexList button').count(),2);
   a.deepEqual(await p.locator('#dexList button').evaluateAll(bs=>bs.map(b=>Number(b.dataset.dexid))),[25,151]);a.equal(await p.locator('#dexList .dexCaughtBall').count(),2);
   await p.locator('#dexSearch').fill('#025');a.equal(await p.locator('#dexList button').count(),1);
-  await p.locator('#dexSearch').fill('bulbasaur');a.equal(await p.locator('#dexList button').count(),0);a.equal(await p.evaluate(()=>selectedDex),null);
-  await p.locator('#dexSearch').fill('');
+  await p.locator('#dexSearch').fill('bulbasaur');a.equal(await p.locator('#dexList button').count(),0);a.equal(await p.evaluate(()=>selectedDex),null);if(viewport.height>viewport.width)a(await p.locator('#dexEmpty').isVisible(),'visible mobile empty result');else a.match(await p.locator('#dexDetail').textContent(),/Không có Pokémon phù hợp/);
+  await p.locator('#dexSearch').fill('');a.equal(await p.locator('#dexEmpty').getAttribute('hidden'),'');
   await p.locator('#dexCaptureFilter').selectOption('uncaught');a.equal(await p.locator('#dexList button').count(),149);a.equal(await p.locator('#dexList .dexCaughtBall').count(),0);
   await p.locator('#dexFound').tap();a.deepEqual(await p.locator('#dexList button').evaluateAll(bs=>bs.map(b=>Number(b.dataset.dexid))),[1,149]);
   await p.locator('#dexType').selectOption('grass');a.equal(await p.locator('#dexList button').count(),1);

@@ -11,3 +11,6 @@
 /* Collection status shares the existing compact filter row and controller focus path. */
 #dexCount{white-space:normal;line-height:1.35;min-width:0}#dex .modalhead h2{min-width:0}#dexCaptureFilter{min-width:0;width:145px;font-size:12px;min-height:38px;padding:6px}
 @media(max-width:600px) and (orientation:portrait){#dex .modalhead{gap:5px}#dexCount{font-size:10px}#dexFound,#dexCaptureFilter,#dexType{flex:1 1 0;min-width:0;width:0;padding:4px 4px;font-size:11px}#dex .filters{gap:5px}#dex .modalhead .spacer{min-width:0;flex:0 1 4px}#closeDex{flex:none}}
+
+#dexBody{position:relative}#dexEmpty{display:none}#dexEmpty[hidden]{display:none!important}
+@media(max-width:600px) and (orientation:portrait){#dexEmpty:not([hidden]){display:block;position:absolute;inset:0 0 auto;margin:14px 5px;text-align:center;font-size:13px;line-height:1.5;color:#52685c;pointer-events:none}}
