@@ -6,6 +6,36 @@ function clanAvatar(save){const canvas=characterAvatar({save});let attempts=0;fu
 function clanText(parent,text,tag='p'){const p=document.createElement(tag);p.textContent=text;parent.append(p);return p;}
 function clanAction(text,fn,disabled=false){const b=document.createElement('button');b.textContent=text;b.disabled=disabled;b.onclick=fn;$('clanActions').append(b);return b;}
 function clanMutate(fn){if(!fn())world.message('Chưa đủ điều kiện thực hiện bước này.');save();renderClan();renderUI();}
+// The guide only opens Pokédex; its existing fog/standing-sprite map rules
+// remain authoritative. Do not silently auto-travel to a quest target.
+function openClanGuideDex(key){
+ const s=world.catalog[key];if(!s||!world.dexUnlocked(key))return;
+ closeClan();openDex();$('dexCaptureFilter').value='all';$('dexFound').setAttribute('aria-pressed','false');$('dexType').value='';$('dexSearch').value=String(s.id);dexList();chooseDexEntry(key);
+}
+function renderClanGuide(parent,group){
+ if(!group)return;
+ const details=document.createElement('details');details.className='clanGuide';details.dataset.guideKind=group.kind;details.dataset.guideId=String(group.id);
+ const heading=document.createElement('summary');heading.textContent=group.kind==='loot'?'Tìm nguyên liệu · '+group.rows.length+' loài đã phát hiện':group.kind==='hunt'?'Quái phù hợp · '+group.rows.length+' loài đã phát hiện':'Tìm Pokémon cần bắt';
+ details.append(heading);
+ const note=document.createElement('small');note.className='clanGuideNote';
+ note.textContent=group.kind==='hunt'?'Chỉ gồm loài có spawn đạt cấp '+group.minimum+' trở lên. Cùng loài có thể có điểm cấp thấp hơn; kiểm tra cấp tại điểm spawn trước khi săn.':group.kind==='loot'?'Có trong bảng rơi đồ đang dùng của game; không bảo đảm rơi mỗi lần hạ.':'Bắt mới theo đúng nhiệm vụ, không tính Pokémon có sẵn.';
+ details.append(note);
+ if(!group.rows.length)clanText(details,group.hidden?'Hãy phát hiện Pokémon phù hợp để mở hướng dẫn trong Pokédex.':'Chưa có điểm spawn phù hợp được xác minh.');
+ const list=document.createElement('div');list.className='clanGuideRows';let visible=6;
+ function render(){
+  list.replaceChildren();
+  for(const r of group.rows.slice(0,visible)){
+   const b=document.createElement('button');b.type='button';b.dataset.guideSpecies=r.key;
+   const text=document.createElement('b');text.textContent=r.name;
+   const sub=document.createElement('small');sub.textContent=r.explored+'/'+r.sites+' điểm đã khám phá'+(r.levels?' · Lv.'+r.levels[0]+(r.levels[1]!==r.levels[0]?'–'+r.levels[1]:''):'');
+   b.append(text,sub);b.title='Xem '+r.name+' trong Pokédex';b.onclick=()=>openClanGuideDex(r.key);list.append(b);
+  }
+  if(visible<group.rows.length){const more=document.createElement('button');more.type='button';more.className='clanGuideMore';more.textContent='Xem thêm ('+(group.rows.length-visible)+')';more.onclick=()=>{const from=visible;visible+=12;render();list.querySelectorAll('[data-guide-species]')[from]?.focus();};list.append(more);}
+ }
+ render();details.append(list);
+ if(group.hidden){const p=document.createElement('small');p.className='clanGuideNote';p.textContent='Còn '+group.hidden+' loài chưa phát hiện.';details.append(p);}
+ parent.append(details);
+}
 function renderClan(){
  const info=world.clanInfo(),catalog=world.clanCatalog();if(!catalog.some(c=>c.id===selectedClanId))selectedClanId=info.clan?.id||catalog[0]?.id;
  const choices=$('clanChoices');choices.replaceChildren();for(const c of catalog){const b=document.createElement('button');b.dataset.clan=c.id;b.textContent=c.name;b.setAttribute('aria-pressed',String(c.id===selectedClanId));b.onclick=()=>{selectedClanId=c.id;clanConfirmId=null;renderClan();};choices.append(b);}
@@ -25,12 +55,13 @@ function renderClan(){
  const t=info.task,q=info.quest,ready=world.clanActionAllowed();clanText(detail,'Lần thăng hạng tiếp theo cần Pokémon đồng hành cấp '+t.minimumLevel+'.');
  if(!q){clanText(detail,'Nhận nhiệm vụ rồi thực hiện lần lượt. Đồ đã nộp và tiến độ được lưu khi thoát game.');clanAction('Nhận nhiệm vụ rank'+(info.state.rank+1),()=>clanMutate(()=>world.beginClanTask()),!ready||info.level<t.minimumLevel);return;}
  detail.dataset.phase=q.phase;
+ const guide=world.clanGuide();
  if(q.phase==='collect'){
-  clanText(detail,'Bước1 · Thu thập','h4');for(const f of t.fees){const item=D.itemCatalog[f.id],row=document.createElement('div');row.className='clanFee';const im=document.createElement('img');im.src=item.src;im.alt='';row.append(im);clanText(row,item.name+' · '+world.itemCount(f.id).toLocaleString('vi-VN')+' / '+f.count.toLocaleString('vi-VN'),'span');detail.append(row);}clanAction('Nộp vật phẩm',()=>clanMutate(()=>world.advanceClanTask()),!ready||!t.fees.every(f=>world.itemCount(f.id)>=f.count));
+  clanText(detail,'Bước1 · Thu thập','h4');for(const f of t.fees){const item=D.itemCatalog[f.id],row=document.createElement('div');row.className='clanFee';const im=document.createElement('img');im.src=item.src;im.alt='';row.append(im);clanText(row,item.name+' · '+world.itemCount(f.id).toLocaleString('vi-VN')+' / '+f.count.toLocaleString('vi-VN'),'span');detail.append(row);if(world.itemCount(f.id)<f.count)renderClanGuide(detail,guide.groups.find(g=>g.id===f.id));}clanAction('Nộp vật phẩm',()=>clanMutate(()=>world.advanceClanTask()),!ready||!t.fees.every(f=>world.itemCount(f.id)>=f.count));
  }else if(q.phase==='capture'){
-  clanText(detail,'Bước2 · Bắt mới '+world.catalog[t.capture].name,'h4');clanText(detail,'Đánh xỉu rồi tự ném bóng. Pokémon đã sở hữu trước bước này không thay thế lần bắt mới; đội đầy sẽ gửi vào PC.');if(t.huntWith)clanText(detail,'Sau đó tiến hóa thành '+world.catalog[t.huntWith].name+' để đi săn.');
+  clanText(detail,'Bước2 · Bắt mới '+world.catalog[t.capture].name,'h4');clanText(detail,'Đánh xỉu rồi tự ném bóng. Pokémon đã sở hữu trước bước này không thay thế lần bắt mới; đội đầy sẽ gửi vào PC.');if(t.huntWith)clanText(detail,'Sau đó tiến hóa thành '+world.catalog[t.huntWith].name+' để đi săn.');renderClanGuide(detail,guide.groups[0]);
  }else if(q.phase==='hunt'){
-  clanText(detail,'Bước3 · Dùng '+world.catalog[t.huntWith||t.capture].name+' để đi săn','h4');clanText(detail,'Chỉ tính quái hoang dã từ cấp '+t.minimumWildLevel+'. Có thể dùng một Pokémon khác cùng loài trong đội. Mỗi KO chỉ cộng một mục; Gym, đấu trường và đấu tập không tính.');for(const h of t.hunts)clanText(detail,clanTypeNames[h.type]+' · '+Math.min(h.count,Number(q.counts[h.type])||0)+' / '+h.count);clanAction('Hoàn tất cuộc săn',()=>clanMutate(()=>world.advanceClanTask()),!ready||!t.hunts.every(h=>(q.counts[h.type]||0)>=h.count));
+  clanText(detail,'Bước3 · Dùng '+world.catalog[t.huntWith||t.capture].name+' để đi săn','h4');clanText(detail,'Chỉ tính quái hoang dã từ cấp '+t.minimumWildLevel+'. Có thể dùng một Pokémon khác cùng loài trong đội. Mỗi KO chỉ cộng một mục; Gym, đấu trường và đấu tập không tính.');for(const h of t.hunts){clanText(detail,clanTypeNames[h.type]+' · '+Math.min(h.count,Number(q.counts[h.type])||0)+' / '+h.count);const group=guide.groups.find(g=>g.id===h.type);if(group?.remaining>0)renderClanGuide(detail,group);}clanAction('Hoàn tất cuộc săn',()=>clanMutate(()=>world.advanceClanTask()),!ready||!t.hunts.every(h=>(q.counts[h.type]||0)>=h.count));
  }else if(q.phase==='trial'){
   clanText(detail,'Bước4 · Vượt hai đội khác nhau','h4');clanText(detail,'Mỗi thử thách có20 phút, đội đối thủ cấp '+t.trialLevel+'. Dùng bản sao đội đã hồi phục; đồ, HP và tiền thật được giữ nguyên. Chỉ chiến thắng thử thách từ bảng này được ghi vào clan.');
   for(const opponent of world.practiceOpponents()){const done=q.trials.includes(opponent.name);clanAction((done?'✓ ':'')+opponent.name,async()=>{for(const b of $('clanActions').children)b.disabled=true;const original=world,next=await original.createClanTrial(opponent.name);if(next&&world===original){save();closeClan();world=next;practiceResetControls();renderUI();}else renderClan();},!ready||done);}
