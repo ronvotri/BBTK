@@ -109,7 +109,7 @@ function padMenuCycle(nodes,delta){
 }
 function padMenuShoulder(scope,direction,trigger){
  if(scope.id==='calendarDialog'&&!trigger){calendarChangeMonth(direction,true);return true;}
- if(trigger&&scope.id==='pokemonInfo'){if(world.team.length>1)padMenuActivate($(direction<0?'infoPrevious':'infoNext'));return true;}
+ if(trigger&&scope.id==='pokemonInfo'){if(browsePokemonInfo(direction))padMenuFocus($('infoLeftPane'));return true;}
  // Settings and Journal no longer have tabs. Shoulders must never activate
  // arbitrary update, save, external link or quest controls. D-pad moves focus.
  if(scope.id==='sidePanel')return true;
@@ -117,7 +117,7 @@ function padMenuShoulder(scope,direction,trigger){
  if(scope.id==='shopDialog'){
   if(trigger&&!world.isPokemonBuyer(shopNpcId))padMenuCycle(scope.querySelectorAll('#shopCategories button'),direction);
   else if(trigger&&world.isPokemonBuyer(shopNpcId)&&shopSide==='sell')padMenuActivate($(direction<0?'shopBoxPrev':'shopBoxNext'));
-  else padMenuCycle([$('shopBuy'),$('shopSell')],direction);
+  else padMenuCycle(scope.querySelectorAll('.serviceTabs button:not([hidden])'),direction);
   padMenuFocus(scope.querySelector('#shopGrid .selected')||padMenuDefault(scope));return true;
  }
  if(scope.id==='depotDialog'){
@@ -165,7 +165,7 @@ function padPokemonInfoPointerScroll(x,y,ry,dt){
 function padMenuConfirm(scope){
  if(scope===quantityKeypad){const key=$('quantityKeypadGrid').children[quantityFocusIndex];if(key)quantityKeyAction(key.dataset.quantityKey);return;}
  const el=padIsFocusable(document.activeElement,scope)?document.activeElement:padMenuDefault(scope);if(!el)return;
- if(el.matches('#shopGrid .shopItem')){padMenuActivate(el);padMenuFocus($('shopQuantity')||$('shopPokemonConfirm')||padMenuDefault(scope));return;}
+ if(el.matches('#shopGrid .shopItem')){padMenuActivate(el);padMenuFocus($('shopQuantity')||$('shopPokemonConfirm')||$('shopConfirm')||padMenuDefault(scope));return;}
  if(el.matches('#dexList button')){padMenuActivate(el);padMenuFocus($('dexDetail').querySelector('button'));return;}
  if(el.matches('#bagGrid .bagItem')){padMenuActivate(el);padMenuFocus(padButtons($('bagDetail'))[0]||document.querySelector('#bagGrid .selected'));return;}
  if(el.matches('#depotGrid button,#depotVaultGrid button')){padMenuActivate(el);padMenuFocus($('depotQuantity'));return;}

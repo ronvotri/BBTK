@@ -20,7 +20,7 @@ function pokemonShopRows(){
  return rows;
 }
 function arrangeCommerceLayout(){
- const dialog=$('shopDialog'),landscape=innerWidth>innerHeight&&!(innerWidth<=900&&innerWidth/innerHeight<=1.25),pokemon=world.isPokemonBuyer(shopNpcId),wide=!pokemon&&landscape,head=dialog.querySelector('.modalhead'),tabs=dialog.querySelector('.serviceTabs');dialog.classList.toggle('markWide',wide);dialog.classList.toggle('buyerWide',pokemon&&landscape);
+ const dialog=$('shopDialog'),landscape=innerWidth>innerHeight&&!(innerWidth<=900&&innerWidth/innerHeight<=1.25),pokemon=world.isPokemonBuyer(shopNpcId),merchant=typeof npcCommerceNpc==='function'&&!!npcCommerceNpc(shopNpcId),wide=!pokemon&&!merchant&&landscape,head=dialog.querySelector('.modalhead'),tabs=dialog.querySelector('.serviceTabs');dialog.classList.toggle('markWide',wide);dialog.classList.toggle('buyerWide',(pokemon||merchant)&&landscape);
  if(wide){if(tabs.parentElement!==head)head.insertBefore(tabs,$('shopWallet'));}else if(tabs.parentElement===head)head.after(tabs);
 }
 window.addEventListener('resize',()=>{if($('shopDialog').open)arrangeCommerceLayout();});
@@ -36,7 +36,7 @@ const shopBeforeCategories=renderShop;renderShop=function(){const key=[shopNpcId
 function renderPokemonShop(){
  const fromBox=shopSide==='sell',source=fromBox?'box':'party',rows=pokemonShopRows(),perPage=30,pages=Math.max(1,Math.ceil(rows.length/perPage));shopBoxPage=Math.max(0,Math.min(shopBoxPage,pages-1));
  const visible=rows.slice(shopBoxPage*perPage,(shopBoxPage+1)*perPage);if(!visible.some(r=>r.member===shopItemId))shopItemId=visible[0]?.member??null;
- $('shopWallet').textContent=world.coins.toLocaleString('vi-VN')+' xu';$('shopBuy').setAttribute('aria-pressed',String(!fromBox));$('shopSell').setAttribute('aria-pressed',String(fromBox));$('shopBoxPager').hidden=!fromBox||pages<=1;$('shopBoxPage').textContent=(shopBoxPage+1)+' / '+pages;$('shopBoxPrev').disabled=shopBoxPage===0;$('shopBoxNext').disabled=shopBoxPage+1>=pages;
+ $('shopWallet').textContent=world.walletDisplay();$('shopBuy').setAttribute('aria-pressed',String(!fromBox));$('shopSell').setAttribute('aria-pressed',String(fromBox));$('shopBoxPager').hidden=!fromBox||pages<=1;$('shopBoxPage').textContent=(shopBoxPage+1)+' / '+pages;$('shopBoxPrev').disabled=shopBoxPage===0;$('shopBoxNext').disabled=shopBoxPage+1>=pages;
  const grid=$('shopGrid'),detail=$('shopDetail');grid.replaceChildren();detail.replaceChildren();
  for(const {member,index,species,price}of visible){const reason=pokemonSaleBlock(member,source),button=document.createElement('button');button.type='button';button.className='shopItem pokemonSaleCard'+(member===shopItemId?' selected':'');button.dataset.member=index;button.dataset.sellable=String(!reason);button.innerHTML=(species?'<img src="'+portrait(species)+'" alt="">':'')+'<span><b>'+escape(member.nickname||species?.name||member.key)+'</b><small>Cấp '+member.level+' · HP '+Math.ceil(member.hp)+'%</small><strong class="salePrice">'+(price===null?'Chưa có giá':price.toLocaleString('vi-VN')+' xu')+'</strong>'+(reason?'<small class="saleRestriction">'+escape(reason)+'</small>':'')+'</span>';button.onclick=()=>{shopItemId=member;renderShop();};grid.append(button);}
  const selected=shopItemId;if(!selected){detail.innerHTML='<p>Không có Pokémon phù hợp'+(fromBox?' trong PC.':' trong đội.')+'</p><button id="shopPokemonConfirm" disabled>Bán Pokémon</button>';return;}

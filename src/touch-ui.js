@@ -91,7 +91,7 @@ function renderTouchControls(){
   const mobile=innerWidth<=900;
   if(mobile){$('dockTitle').textContent=`${world.form().name.toUpperCase()} · CẤP ${world.team[world.active].level} · ${world.summoned?'CHẠM CHIÊU ĐỂ DÙNG':'GỌI POKÉMON ĐỂ CHIẾN ĐẤU'}`;}
   const latest=world.events.at(-1)||'';
-  if(latest!==toastSignature){toastSignature=latest;toastUntil=performance.now()+3000;$('mobileToast').textContent=latest.startsWith('Tab chọn đích:')?'Giữ cần để di chuyển. Chọn đích rồi chạm chiêu để tấn công.':latest;}
+  if(latest!==toastSignature){toastSignature=latest;toastUntil=performance.now()+(latest.startsWith('Bảng thông báo · ')?Math.min(20000,Math.max(7000,latest.length*70)):3000);$('mobileToast').textContent=latest.startsWith('Tab chọn đích:')?'Giữ cần để di chuyển. Chọn đích rồi chạm chiêu để tấn công.':latest;}
   $('mobileToast').hidden=performance.now()>toastUntil;
 }
 const mobileMedia=window.matchMedia('(max-width:900px)');
