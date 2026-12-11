@@ -143,3 +143,12 @@ console.log('PASS source HP/Snore/Sleep Talk gates, Hide, actor-local defense/ex
  assert(!JSON.stringify(w.save()).includes('wildMoveReady'),'no new persisted field');
  console.log('PASS source wild launch transaction '+JSON.stringify({species:actor.name,move:move.move,sourceAttack:move.sourceAttack,rejectedRetryMs:350,committedCooldown:actor.wildMoveReady[norm]-w.clock}));
 }
+
+// Read the original mspawn peace table and registered XML, not guessed types.
+{
+ const source=content.scripts['creaturescripts/scripts/mspawn.lua'],body=source.match(/local\s+peace\s*=\s*\{([^}]+)\}/)?.[1];assert(body,'Original peace table must exist');
+ const exact=new Set([...body.matchAll(/(['"])(.*?)\1/g)].map(m=>m[2].trim().toLowerCase())),w=fixture(),rows=[];
+ for(const s of w.data.species){w.wild=[];const actor=w.spawnLocal(s.key,10,{x:20,y:20,z:7});assert(actor);assert.equal(actor.peaceful,exact.has(s.key),'Original disposition '+s.key);const profile=w.sourceWildProfile(actor);rows.push({name:s.key,peaceful:actor.peaceful,source:profile?.source||null,preferredDistance:profile?.preferredDistance??null,basic:profile?.basic??null});}
+ fs.mkdirSync('test-results',{recursive:true});fs.writeFileSync('test-results/build29-wild-disposition.json',JSON.stringify({source:'creaturescripts/scripts/mspawn.lua',peace:[...exact],rows,offlineDetection:3,offlineVictimLeash:8,offlineTrainerLeash:14,offlineHomeLeash:10,nativeEngineVerified:false},null,2));
+ console.log('BUILD29_WILD_DISPOSITION '+JSON.stringify({species:rows.length,peaceful:rows.filter(r=>r.peaceful).map(r=>r.name),aggressive:rows.filter(r=>!r.peaceful).length,preferredDistances:[...new Set(rows.map(r=>r.preferredDistance))],sourceBasicRanges:[...new Set(rows.map(r=>r.basic?.range??null))]}));
+}

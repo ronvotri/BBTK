@@ -52,6 +52,11 @@ out = root / 'test-results'
 out.mkdir(exist_ok=True)
 (out / 'wild-ai-source-inventory.json').write_text(json.dumps({'summary': summary, 'definitions': records, 'mspawn_lua': spawn}, ensure_ascii=False, indent=2), encoding='utf-8')
 print('WILD_AI_SOURCE_SUMMARY', json.dumps(summary, ensure_ascii=False))
+print('BUILD29_ORIGINAL_PEACE', json.dumps(content['peace'], ensure_ascii=False))
+print('BUILD29_EXPLICIT_BASIC_RANGES', json.dumps({name: [a['attributes'] for a in row['attacks'] if a['attributes'].get('name','').lower() in ('atk','range') and 'range' in a['attributes']] for name,row in records.items() if any(a['attributes'].get('name','').lower() in ('atk','range') and 'range' in a['attributes'] for a in row['attacks'])}, ensure_ascii=False))
+for rel in ['creaturescripts/scripts/wild rechange.lua','spells/scripts/passive/range.lua','spells/scripts/passive/atk.lua']:
+    source=content['scripts'].get(rel,'')
+    print('BUILD29_SOURCE_DISTANCE_LINES', rel, json.dumps([(i,line.strip()) for i,line in enumerate(source.splitlines(),1) if re.search(r'distance|range|follow|target|chase|spectat|attack|passive',line,re.I)], ensure_ascii=False)[:6000])
 for species in ('rattata', 'pidgey', 'gastly', 'abra', 'onix', 'charizard', 'snorlax', 'mewtwo'):
     names = [n for n in records if n == species or n.startswith(species + ' ')]
     if names:

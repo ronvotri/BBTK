@@ -199,6 +199,7 @@
   if(data.itemCatalog[13143]&&!content.itemMetadata?.[13143]&&!content.images?.[13143])data.itemCatalog[13143].unresolvedSourceLoot=true;
   for(const [id,image]of Object.entries(data.sourceNpcRewards?.images||{}))if(!content.images[id])content.images[id]=image;
   const peaceTable=content.scripts['creaturescripts/scripts/mspawn.lua']?.match(/local\s+peace\s*=\s*\{([^}]+)\}/)?.[1];if(peaceTable)content.peace=Array.from(peaceTable.matchAll(/(['"])(.*?)\1/g),m=>m[2]);
+  content.peace=[...new Set((content.peace||[]).map(name=>String(name).trim().toLowerCase()))];
   data.content=content;captureEffectIds(content);compileSourceVisuals(content);
   const species=Object.fromEntries(data.species.map(s=>[s.key,s]));
   for(const s of data.species){s.dexBase=s.key;for(const move of s.moves)move.originalRule=content.moves[move.move.toLowerCase()==='sleep powder'?'sleep power':move.move.toLowerCase()]||data.sourceSpells?.[move.move.toLowerCase()]?.rule||null;}
@@ -207,7 +208,7 @@
   const lee=species.hitmonlee;if(lee)data.extraSpecies.push({...lee,key:'tyrogue',name:'Tyrogue',id:236,hp:35,atk:35,def:35,spatk:35,spdef:35,sourceLook:627,dexBase:'tyrogue',type1:'fighting',type2:'none',moves:lee.moves.slice(0,6).map((m,i)=>({...m,lvl:Math.min(m.lvl,1+i*5)})),dex:{hm:'Headbutt',info:'Pokémon phần thưởng của thử thách Athena.',evolve:'Luyện tập để phát triển thành một võ sĩ.'}});
   const add=(id,kind,name,extra={})=>{const art=content.images[id];if(!art)return;data.itemCatalog[id]={...data.itemCatalog[id],id:Number(id),kind,name:name||content.itemMetadata[id]?.name||String(id),src:art.src,...extra};};
   for(const [id,rule]of Object.entries(content.ballRules||{}))add(id,'ball',({2147:'Pokéball',2642:'Great Ball',2645:'Super Ball',2146:'Ultra Ball',2644:'Safari Ball',12645:'Mega Ball',12646:'Master Ball'})[id],{ballRate:rule.ballrate,master:Number(id)===12646,oncatch:rule.oncatch,onfail:rule.onfail});
-  for(const [id,kind,name]of [[2269,'revive','Revive'],[2275,'medicine','Medicine'],[13097,'evolution','Sách tiến hóa'],[2361,'boost','Boost Stone'],[6569,'candy','Rare Candy'],[2331,'box','Hộp Pokémon'],[805,'bike','Xe đạp'],[803,'bike','Xe đạp'],[2120,'rope','Dây thừng'],[2148,'currency','Tiền lẻ'],[2152,'currency','Tiền xu'],[2160,'currency','Tiền trăm'],[13156,'evolution','Trade Item'],[13088,'rod','Old Rod'],[13089,'rod','Good Rod'],[13090,'rod','Super Rod'],[13091,'rod','Master Rod']])add(id,kind,name);
+  for(const [id,kind,name]of [[2269,'revive','Revive'],[2275,'medicine','Medicine'],[13097,'evolution','Sách tiến hóa'],[2361,'boost','Boost Stone'],[6569,'candy','Rare Candy'],[2331,'box','Hộp Pokémon'],[805,'bike','Xe đạp'],[803,'bike','Xe đạp'],[2120,'rope','Dây thừng'],[2148,'currency','Cent'],[2152,'currency','Dollar'],[2160,'currency','Hundred Dollar (HD)'],[2157,'currency','Ten Thousand Dollar (TD)'],[13156,'evolution','Trade Item'],[13088,'rod','Old Rod'],[13089,'rod','Good Rod'],[13090,'rod','Super Rod'],[13091,'rod','Master Rod']])add(id,kind,name);
   const stones=new Set(Object.values(content.evolution.stone).flatMap(r=>[r.item1,r.item2]).filter(n=>n>0));for(const id of stones)add(id,'evolution');
   for(const id of [1994,1997,1999,2003])add(id,'bag',({1994:'Pokébag',1997:'Great Bag',1999:'Super Bag',2003:'Ultra Bag'})[id],{capacity:({1994:40,1997:60,1999:90,2003:120})[id]});
   for(const [id,bag]of Object.entries(data.sourceNpcRewards?.bags||{}))add(id,'bag','Túi '+String(content.itemMetadata[id]?.name||id).split(/\s+/).slice(1).join(' '),{capacity:bag.capacity});
@@ -215,6 +216,7 @@
   for(const [id,cost]of Object.entries(content.shopBuy||{}))if(data.itemCatalog[id])data.services.shop.buy[id]=cost;
   data.services.shop.buy[13156]=12000;data.services.shop.buy[2361]=25000;Object.assign(data.itemCatalog[2361],{unlockStorage:50005,unlockValue:5});// Quest-only field tools. Local bait namespace must not collide with source.
   for(const id of [2120,13088,13089,13090,13091])delete data.services.shop.buy[id];
+  for(const [id,name,kind] of [[65002,'Casino Coin','casinoCoin'],[65003,'Tiền cũ chưa phân loại (2157)','legacyCash']]){if(content.itemMetadata?.[id]||data.itemCatalog[id]&&!data.itemCatalog[id].offlineCurrency)throw Error('Reserved offline currency ID collision '+id);data.itemCatalog[id]={id,name,kind,offlineCurrency:true};}
   const bait=65001;if(data.itemCatalog[bait]&&!data.itemCatalog[bait].offlineFieldTool||content.itemMetadata?.[bait])throw Error('Reserved offline bait ID conflicts with source');
   data.itemCatalog[bait]={id:bait,kind:'material',name:'Mồi câu',price:5,offlineFieldTool:true};data.services.shop.buy[bait]=5;
   for(const [k,items]of Object.entries(content.mapItems)){if(items.some(i=>i.sid>=2631&&i.sid<=2638||i.sid===12639||i.sid===12640)){const [x,y,z]=k.split(',').map(Number);if(!data.services.pcs.some(p=>p.x===x&&p.y===y&&p.z===z))data.services.pcs.push({id:'native-pc-'+k,name:'PC Pokémon',x,y,z});}}

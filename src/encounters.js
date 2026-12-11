@@ -51,7 +51,7 @@
   const basic=attacks.find(a=>['atk','range'].includes(a.name?.toLowerCase())&&Number(a.interval)>0);
   const defenses=[...(raw?.match(/<defenses\b[^>]*>([\s\S]*?)<\/defenses>/i)?.[1]||'').matchAll(/<defense\b([^>]*?)(?:\/?>)/gi)].map(m=>xmlAttrs(m[1]));
   const sourceMaxHp=Number(xmlAttrs(raw?.match(/<health\b([^>]*)/i)?.[1]||'').max)||0;
-  const result={source,attacks,defenses,sourceMaxHp,staticAttackChance:Math.max(0,Math.min(100,Number(definition.flags.staticattack??95))),preferredDistance:Math.max(1,Math.min(8,Number(definition.flags.targetdistance)||1)),basic:basic?{kind:basic.name.toLowerCase(),interval:Number(basic.interval),range:basic.name.toLowerCase()==='range'?6:1,type:basic.name.toLowerCase()==='range'?'psychic':'normal'}:null};
+  const result={source,attacks,defenses,sourceMaxHp,staticAttackChance:Math.max(0,Math.min(100,Number(definition.flags.staticattack??95))),preferredDistance:Math.max(1,Math.min(8,Number(definition.flags.targetdistance)||1)),basic:basic?{kind:basic.name.toLowerCase(),interval:Number(basic.interval),range:Number.isFinite(Number(basic.range))&&Number(basic.range)>0?Number(basic.range):basic.name.toLowerCase()==='range'?6:1,type:basic.name.toLowerCase()==='range'?'psychic':'normal'}:null};
   cache.set(source,result);return result;
  };
  W.prototype.naturalWildBasic=function(w){return this.isNaturalWild(w)?this.sourceWildProfile(w)?.basic:null;};

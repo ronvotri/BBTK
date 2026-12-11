@@ -3,7 +3,7 @@
 #mapHub #miniMapCluster #miniMapButton{position:absolute;inset:0;box-sizing:border-box;width:100%;height:100%;min-width:0;min-height:0;margin:0;padding:0}
 body.touch-portrait-v2 #mapHub #miniMapCluster{grid-column:2;grid-row:1;width:var(--portrait-map-size);height:calc(var(--portrait-map-size) + 20px);margin-top:var(--portrait-corner-top-right);align-self:start;justify-self:end}
 body.touch-portrait-v2 #mapHub #miniMapCluster #miniMapButton{height:var(--portrait-map-size)}
-#mapHub #weatherInfoButton{position:absolute;z-index:3;top:calc(100% + 2px);right:calc(100% - 8px);width:max-content;min-width:0;height:18px;min-height:18px;display:flex;align-items:center;justify-content:center;gap:2px;padding:1px 4px;border:1px solid #b6d3d4aa;border-radius:8px;background:#10283be8;color:#fff5cd;box-shadow:0 1px 3px #0005;font-size:10px;line-height:1;pointer-events:auto;white-space:nowrap}
+#mapHub #weatherInfoButton{position:absolute;z-index:3;top:calc(100% + 2px);right:0;width:max-content;min-width:0;height:18px;min-height:18px;display:flex;align-items:center;justify-content:center;gap:2px;padding:1px 4px;border:1px solid #b6d3d4aa;border-radius:8px;background:#10283be8;color:#fff5cd;box-shadow:0 1px 3px #0005;font-size:10px;line-height:1;pointer-events:auto;white-space:nowrap}
 #weatherInfoButton #weatherBadge,#weatherInfoButton #dayPhaseBadge{display:inline-block;flex:none;line-height:1;font-size:1em;pointer-events:none}
 #mapHub #weatherInfoButton #miniFloor{position:static;inset:auto;flex:none;width:auto;height:auto;padding:0;border:0;background:none;font-size:.9em;color:#fff;font-variant-numeric:tabular-nums;text-shadow:none;pointer-events:none}
 body.touch-portrait-v2 #mapHub #weatherInfoButton{top:auto;bottom:0;right:0}
@@ -42,4 +42,12 @@ body #weatherInfoDialog #closeWeatherInfo{background:#264457!important;color:#ff
 #weatherInfoNow{margin:2px 0 5px;font-size:11px;line-height:1.3}
 #weatherInfoTable{gap:3px}
 #weatherInfoDialog .weatherChange{gap:2px 5px;line-height:1.2}
-#worldMap #mapWeatherStatus{position:absolute;z-index:3;left:14px;top:calc(max(12px,env(safe-area-inset-top,0px)) + 44px);max-width:calc(100% - 28px);padding:5px 9px;background:#10283bf5;color:#fff5cd;border:1px solid #88aab9;border-radius:8px;font-size:12px;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;font-variant-numeric:tabular-nums;box-shadow:0 1px 4px #0008}
+#worldMap #mapWeatherStatus{position:absolute;z-index:3;left:14px;top:calc(max(12px,env(safe-area-inset-top,0px)) + 44px);max-width:calc(100% - 28px);padding:5px 9px;background:#10283bf5;color:#fff5cd;border:1px solid #88aab9;border-radius:8px;font-size:12px;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:auto;cursor:pointer;min-height:0;min-width:0;width:max-content;font-variant-numeric:tabular-nums;box-shadow:0 1px 4px #0008}
+
+/* Desktop and landscape: the small clock belongs directly below the map, not to its left. Move the separate menu one row down. On the smallest square panels, align the clock's right edge with the minimap to keep it on-screen. */
+body:not(.touch-portrait-v2) #mapHub #weatherInfoButton{right:0;top:calc(100% + 3px);bottom:auto}
+body:not(.touch-portrait-v2) #mapHub #menuButton{top:calc(100% + 27px);bottom:auto;right:0}
+@media(min-width:1000px) and (min-height:600px){body:not(.touch-layout):not(.square-ui) #mapHub #menuButton{top:calc(100% + 29px)}}
+body:not(.touch-portrait-v2):not(.square-ui) #mapHub #weatherInfoButton{right:50%;transform:translateX(50%)}
+#worldMap #mapWeatherStatus:hover{border-color:#e7dbae}
+#worldMap #mapWeatherStatus:focus-visible{outline:2px solid #ffe1a3;outline-offset:1px}
