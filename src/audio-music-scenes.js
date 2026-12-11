@@ -61,7 +61,7 @@
   if(battle==='field-duel'&&!w.safe?.(p)&&!mode&&!w.story?.underwater)return 'music-battle';
   if(context.service==='shop')return 'music-shop';
   if(context.service==='pc')return 'music-pc';
-  const room=serviceRoom(w);if(room==='shop')return 'music-shop';if(room==='pc')return 'music-pc';
+  const room=!mode&&!w.story?.underwater?serviceRoom(w):null;if(room==='shop')return 'music-shop';if(room==='pc')return 'music-pc';
   if(w.story?.underwater||terrain.includes('underwater'))return 'music-water';
   if(mode==='fly'||terrain.includes('air'))return 'music-sky';
   if(mode==='surf'||terrain.includes('water'))return 'music-beach';

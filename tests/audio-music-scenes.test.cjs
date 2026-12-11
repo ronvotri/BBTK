@@ -50,5 +50,5 @@ test('one fixed theme per settlement and shared PC/Mark room themes',()=>{
  w.data.serviceRooms={rooms:[{kind:'shop',pos:[100,100,7],cells:[[100,100],[101,100]]},{kind:'shop',pos:[200,100,6],cells:[[200,100]]},{kind:'heal',pos:[300,100,7],cells:[[300,100]]},{kind:'heal',pos:[400,100,7],cells:[[400,100]]}]};
  w.safe=()=>false;
  for(const [x,z,id]of [[100,7,'music-shop'],[101,7,'music-shop'],[200,6,'music-shop'],[300,7,'music-pc'],[400,7,'music-pc'],[100,8,'music-cave'],[102,7,'music-field']]){Object.assign(w.player,{x,y:100,z});a.equal(M.resolve(w,day),id);a.equal(M.resolve(w,night),id==='music-field'?'music-dusk':id);}
- w.player={x:100,y:100,z:7};w.gymBattle={};a.equal(M.resolve(w,day),'music-arena');
+ w.player={x:100,y:100,z:7};w.travelState=()=>({mode:'fly'});a.equal(M.resolve(w,day),'music-sky');w.travelState=()=>null;w.gymBattle={};a.equal(M.resolve(w,day),'music-arena');
 });
