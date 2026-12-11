@@ -10,7 +10,9 @@ parser=argparse.ArgumentParser();parser.add_argument('game',type=Path)
 parser.add_argument('--map',type=Path,help='Editable OTBM; sidecars are resolved from its references')
 parser.add_argument('--output-root',type=Path,help='New isolated staging directory (never an existing runtime)')
 parser.add_argument('--studio-actors',action='store_true')
+parser.add_argument('--studio-world-baseline',type=Path)
 args=parser.parse_args()
+if args.studio_world_baseline:args.studio_actors=True
 ROOT=Path(__file__).resolve().parents[1];GAME=args.game
 def nodes(b):
     roots=[];stack=[];i=4
@@ -227,6 +229,10 @@ if args.studio_actors:
     variants,repairs=variant_plan(GAME,[a['sourceName'] for a in spawns],runtime_names=runtime_names)
     if repairs:raise ValueError('Source registrations must be repaired before export')
     payload.update(studioActors=True,sourceVariants=variants,npcAuthority=sorted({n['name'] for n in reference['npcs']}|{n['name'] for n in npcs}))
+if args.studio_world_baseline:
+    from map_sync.terrain_world import export_bindings
+    payload['studioWorld']=export_bindings(MAP,args.studio_world_baseline,GAME,ROOT)
+    payload['transitions']=payload['studioWorld']['transitions']
 encoded=base64.b64encode(gzip.compress(compact(payload).encode(),mtime=0)).decode();parts=[];out=OUTPUT/'assets/world-parts';out.mkdir(parents=True,exist_ok=True)
 (OUTPUT/'docs/generated').mkdir(parents=True,exist_ok=True)
 if any(hashlib.sha256(p.read_bytes()).hexdigest()!=source_hashes[k] for k,p in source_paths.items()):

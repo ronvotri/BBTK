@@ -3,7 +3,7 @@
  const W=root.BBTKCore.World,source=typeof DEPOT_PLACES==='undefined'?null:DEPOT_PLACES;
  root.BBTKDepotPlaces=source;
  W.prototype.depotAt=function(x,y,z=this.player.z){
-  const places=this.data.depotPlaces||source;if(!places||places.sourceMapSha256!==this.data.sourceRules?.source?.['data/world/poke.otbm'])return null;
+  const places=this.data.depotPlaces||source,original=this.data.sourceRules?.source?.['data/world/poke.otbm'];if(!places||!(places.sourceMapSha256===original||(this.data.mapImport?.policy==='studio-world-v3'&&root.BBTKMapImport?.matches(this.data.world?.pack,this.data.mapImport,'map',original)&&places.sourceMapSha256===root.BBTKMapImport.sourceHashes(this.data.world.pack)['data/world/poke.otbm'])))return null;
   const row=places.depots.find(r=>r.pos[0]===x&&r.pos[1]===y&&r.pos[2]===z);if(!row)return null;
   const tile=this.tileAt(x,y,z);if(!tile?.art.some(a=>a.startsWith('0:'+row.clientId+':')||a==='native:'+row.sid))return null;
   return {x,y,z,sid:row.sid};

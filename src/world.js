@@ -73,6 +73,7 @@
   if(!data.world){
    const pack=await unzip(encoded,data.mapImport?.worldSha256),original=data.tiles,loaded=new Map(),loading=new Map(),size=32;
    if(data.mapImport)mapImport.validate(data.mapImport,pack,data.mapImport.worldSha256,data.mapImportProofs);
+   mapImport.installWorld(data,pack);
    // Runtime-only counters: distinguish ready-region requests from actual decodes.
    const stats={regionRequests:0,readyRegions:0,chunkDecodes:0,sharedDecodes:0,chunkErrors:0};
    if(typeof STORY_RULES!=='undefined')pack.loot={...pack.loot,...STORY_RULES.loot};
@@ -102,7 +103,7 @@
    for(const [k,m]of Object.entries(pack.images))data.images[k]={...m,atlas:m.atlas+offset};
    data.npcs=canonicalNpcRoles(pack.npcs,data.start);
    if(pack.studioActors){
-    if(!data.mapImport||data.mapImport.policy!=='studio-actors-v2')throw Error('Uncertified map-authored actors');
+    if(!data.mapImport||!['studio-actors-v2','studio-world-v3'].includes(data.mapImport.policy))throw Error('Uncertified map-authored actors');
     installSourceVariants(data,pack.sourceVariants);
    }
    const catalog=new Set(data.species.map(s=>s.key));data.spawns=pack.spawns.filter(s=>catalog.has(s.name));

@@ -91,12 +91,12 @@ def _build_test(map_path, baseline, output, backups, original_source, repository
             raise ValueError(label + ' failed. Complete output: ' + str(log))
 
     source_files = None
-    if policy == 'studio-actors-v2':
+    if policy in ('studio-actors-v2','studio-world-v3'):
         from .source_variants import repair_registry, source_hashes
         stage('Checking/repairing exact source level registrations with immutable backups...')
         repair_registry(original_source, map_path, backups)
         source_files = source_hashes(original_source)
-    report = analyze(map_path, baseline, output / 'analysis', backups, original_source, stage, repository)
+    report = analyze(map_path, baseline, output / 'analysis', backups, original_source, stage, repository, policy=policy)
     if report['status'] == 'BLOCKED':
         raise ValueError('Map analysis blocked the build; inspect ' + report['report'])
     analysis = json.loads(Path(report['report']).read_text(encoding='utf8'))
@@ -104,7 +104,7 @@ def _build_test(map_path, baseline, output, backups, original_source, repository
     backup_manifest = json.loads((saved / 'backup.json').read_text(encoding='utf8'))
     frozen = saved / backup_manifest['map']
     run('export-world', [sys.executable, str(repository / 'tools/export-world.py'), str(Path(original_source).resolve()),
-                        '--map', str(frozen), '--output-root', str(output / 'world')] + (['--studio-actors'] if policy == 'studio-actors-v2' else []), repository)
+                        '--map', str(frozen), '--output-root', str(output / 'world')] + (['--studio-actors'] if policy in ('studio-actors-v2','studio-world-v3') else []) + (['--studio-world-baseline',str(output/'analysis/baseline.sqlite')] if policy=='studio-world-v3' else []), repository)
     stage('Checking exported collision and gameplay species adapters at every actor placement...')
     from .export_support import reference_world, reference_original_world
     from .runtime_validation import validate_runtime
@@ -151,7 +151,7 @@ def _build_test(map_path, baseline, output, backups, original_source, repository
                    worldFiles={p.relative_to(output / 'world/assets').as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
                                for p in (output / 'world/assets').rglob('*') if p.is_file()},
                    existingRuntimeWritten=False, originalSourceWritten=False, saveSchemaChanged=False,
-                   limitations=['Only edits covered by the selected policy; changing/removing old terrain, items, NPCs and quest data remains blocked.',
+                   limitations=[('Source-backed terrain, rooms, stairs, services and implemented UID actions only; unknown scripts, incomplete rewards and destructive quest UID deletion are blocked.' if policy == 'studio-world-v3' else 'Only edits covered by the selected policy; changing/removing old terrain, items, NPCs and quest data remains blocked.'),
                                 'Headless desktop/mobile browser emulation, not physical device testing.'])
     if source_files is not None:
         receipt.update(sourceRoot=str(Path(original_source).resolve()), sourceFiles=source_files,

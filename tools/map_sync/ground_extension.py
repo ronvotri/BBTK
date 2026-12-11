@@ -10,9 +10,9 @@ from .runtime_validation import RuntimeTiles
 # A future gameplay change needs an explicit footprint review, not a silent
 # assumption that the old search bounds still describe its behavior.
 ADAPTER_HASHES = {
-    'src/world.js': '0b9fd3d618f4e4c94250db18d1f052783258338c15c3920436fbe1780e3c2719',
+    'src/world.js': 'be7d1745b698814235c108a80a8736453f5e0a43c0c46671b5dddea69fbded42',
     'src/campaign.js': '2b7e17df7d237515a8f210c7c400a886a22cce1cc845b515a38519db678154a5',
-    'src/town-services.js': 'd688a2473be334a47dc326991da8fa04fc42201d8c3b9d827864ac6f5ff0ea80',
+    'src/town-services.js': 'a202d86aaa83f02d3c6aca3091fed1272b6a88905d19b354312748b82497503a',
 }
 
 
