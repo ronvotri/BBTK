@@ -588,7 +588,11 @@ class RegionTests(unittest.TestCase):
         # catalogue to make a separate disposable map candidate.
         plan2=plan_paste(package,source,prof,dest,new,anchor)
         self.assertEqual(plan2['unresolvedAssets'],0)
-        staged=commit_geometry(package,source,prof,dest,new,anchor,scratch,plan2['planSha256'],
+        # The new profile is an input: keep map staging in a sibling
+        # scratch root, never an ancestor of the candidate asset catalogue.
+        map_scratch=self.root/'map-scratch'
+        map_scratch.mkdir()
+        staged=commit_geometry(package,source,prof,dest,new,anchor,map_scratch,plan2['planSha256'],
                                confirm_geometry_only=True,allow_equivalent_remap=True)
         rows={key:value for kind,key,value in records(Path(staged['directory'])/'candidate'/dest.name) if kind=='tile'}
         self.assertEqual([i[1] for i in rows['300,400,3'][3]],[300,601])
