@@ -17,14 +17,20 @@
  W.prototype.manualTargets=function(){
   if(!this.summoned||this.team[this.active].hp<=0||this.safe(this.player)||this.travelState?.()||this.travelling)return [];
   const arena=!!this.storyState().arena?.active,gym=!!this.gymBattle,visible=this.manualViewportContains||this.farmViewportContains;
-  return this.wild.filter(w=>w.alive&&(!this.isShiny(w)||!!w.shinyKey&&!this.autoAttack)&&w.z===this.player.z&&this.distance(this.player,w)<=MANUAL_PICK_RADIUS&&!this.safe(w)&&this.lineOfSight(this.player,w)&&(!visible||visible(w))&&(gym?!!w.gym:arena?!!w.arena:!w.gym&&!w.arena)).sort((a,b)=>Number(this.isRetaliationTarget(b))-Number(this.isRetaliationTarget(a))||this.distance(this.player,a)-this.distance(this.player,b)||a.id-b.id);
+  return this.wild.filter(w=>w.alive&&w.z===this.player.z&&this.distance(this.player,w)<=MANUAL_PICK_RADIUS&&!this.safe(w)&&this.lineOfSight(this.player,w)&&(!visible||visible(w))&&(gym?!!w.gym:arena?!!w.arena:!w.gym&&!w.arena)).sort((a,b)=>Number(this.isRetaliationTarget(b))-Number(this.isRetaliationTarget(a))||this.distance(this.player,a)-this.distance(this.player,b)||a.id-b.id);
  };
  const select=W.prototype.selectTarget,cancel=W.prototype.cancelTarget;
  W.prototype.selectTarget=function(id){
   // Re-tapping the same actor is idempotent; do not discard a queued cast.
   const same=this.target?.id===id&&this.isRetainedTarget(this.target);
   const ok=same||select.call(this,id);
-  if(ok){this._farmSelectedId=null;this._autoPickedTarget=null;if(same)this.petOrder=null;else this._manualHeldTarget=null;}
+  if(ok){
+   this._farmSelectedId=null;this._autoPickedTarget=null;
+   if(same)this.petOrder=null;else this._manualHeldTarget=null;
+   // Explicit pointer/keyboard/pad selection may lock any Shiny. A fresh
+   // Shiny lock is a preview, never permission for auto/basic/passive hits.
+   if(this.isShiny(this.target)&&(!same||this.autoAttack))this.holdManualCombat();
+  }
   return ok;
  };
  W.prototype.cancelTarget=function(){this._manualHeldTarget=null;this._farmSelectedId=null;this._autoPickedTarget=null;return cancel.call(this);};
