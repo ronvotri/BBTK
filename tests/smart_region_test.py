@@ -16,6 +16,7 @@ from map_sync.region_package import build_package, compact, read_package, verify
 from map_sync.region_paste_plan import plan_paste
 from map_sync.region_transaction import commit_geometry, rollback_geometry, legacy_layout
 from map_sync.region_remap import existing_remap, ensure_static
+from map_sync.region_asset_sync import plan_asset_sync, stage_asset_sync, append_sprites, append_xml
 from map_sync.otbm import records
 from unittest.mock import patch
 from map_sync.region_catalog import digest
@@ -518,6 +519,126 @@ class RegionTests(unittest.TestCase):
             commit_geometry(package,source,prof,dest,target,anchor,scratch,plan['planSha256'],
                             confirm_geometry_only=True,allow_equivalent_remap=True)
         self.assertEqual(list(scratch.iterdir()),[])
+
+    def asset_sync_fixture(self,*,reuse_sprite=False):
+        source,dest,prof,scratch,package,anchor,_=self.geometry_fixture()
+        # Target has equivalent ground (new SID/CID), but its SID254 is
+        # unrelated to the source wall. Reserve another SID via XML only.
+        colors=[(220,20,20),(0,100,0)]
+        if reuse_sprite:
+            colors.append((80,80,80))  # existing unreferenced sprite
+        target=write_profile(self.root/'asset-target',[
+            (100,100,1,0,b'','old target object'),
+            (300,101,2,0,b'\0\x64\0','ground'),
+            (254,102,1,0,b'','other target wall')],colors)
+        otb=target.parent/'items.otb'
+        def otb_row(sid,cid,group):
+            props=struct.pack('<BHH',16,2,sid)+struct.pack('<BHH',17,2,cid)
+            return node(bytes([group])+struct.pack('<I',0)+props)
+        otb.write_bytes(b'\0'*4+node(b'\0',[otb_row(100,100,0),otb_row(300,101,1),otb_row(254,102,0)]))
+        xp=target.parent/'items.xml'
+        xp.write_bytes(xp.read_bytes().replace(b'</items>',b'<item id="600" name="reserved"/><!-- keep me --></items>'))
+        # Other categories follow the item section. The writer must leave
+        # their header counts and exact bytes alone (item-only validation).
+        dp=target.parent/'client.dat'
+        raw=bytearray(dp.read_bytes())
+        struct.pack_into('<H',raw,6,1)
+        tail=b'\xff'+bytes([1,1,1,1,1,1,1])+struct.pack('<H',1)
+        dp.write_bytes(bytes(raw)+tail)
+        return source,dest,prof,target,scratch,package,anchor,tail
+
+    def test_asset_sync_append_and_remap(self):
+        source,dest,prof,target,scratch,package,anchor,tail=self.asset_sync_fixture()
+        before={p:sha_file(p) for p in self.root.rglob('*') if p.is_file()}
+        args=(package,source,prof,dest,target)
+        plan=plan_asset_sync(*args)
+        self.assertEqual(plan,plan_asset_sync(*args))
+        self.assertEqual(plan['newItems'],1)
+        self.assertEqual(plan['newSprites'],1)
+        self.assertEqual(plan['reusedItems'],1)
+        self.assertEqual([(r['sourceServerId'],r['targetServerId']) for r in plan['assetMapping']],[(100,300),(254,601)])
+        self.assertFalse(plan['readyToActivate'])
+        self.assertEqual(list(scratch.iterdir()),[])
+        with self.assertRaisesRegex(ValueError,'confirmation'):
+            stage_asset_sync(*args,scratch,plan['planSha256'])
+        with self.assertRaisesRegex(ValueError,'stale'):
+            stage_asset_sync(*args,scratch,'0'*64,confirm_asset_sync=True)
+        self.assertEqual(list(scratch.iterdir()),[])
+        receipt=stage_asset_sync(*args,scratch,plan['planSha256'],confirm_asset_sync=True)
+        tx=Path(receipt['directory'])
+        new=tx/'candidate'/'profile.json'
+        old=Catalogue(profile(target))
+        cat=Catalogue(profile(new))
+        self.assertEqual(cat.fingerprint(601)['fingerprint'],Catalogue(profile(prof)).fingerprint(254)['fingerprint'])
+        self.assertEqual(cat.items[254],old.items[254])
+        self.assertEqual(cat.dat[102],old.dat[102])
+        self.assertEqual(cat.count,3)
+        self.assertTrue((new.parent/'client.dat').read_bytes().endswith(tail))
+        self.assertEqual((new.parent/'client.dat').read_bytes()[6:12],(target.parent/'client.dat').read_bytes()[6:12])
+        self.assertIn(b'<!-- keep me -->',(new.parent/'items.xml').read_bytes())
+        self.assertEqual(Catalogue(profile(tx/'backup'/'profile.json')).hashes,old.hashes)
+        self.assertEqual(before,{p:sha_file(p) for p in before})
+        self.assertFalse(any(p.suffix=='.otbm' for p in tx.rglob('*')))
+        # Replanning against the extended candidate adds nothing.
+        repeat=plan_asset_sync(package,source,prof,dest,new)
+        self.assertEqual(repeat['newItems'],0)
+        self.assertEqual(repeat['newSprites'],0)
+        self.assertEqual([(r['sourceServerId'],r['targetServerId']) for r in repeat['assetMapping']],[(100,300),(254,601)])
+        # Independent existing remap transaction can use the extended
+        # catalogue to make a separate disposable map candidate.
+        plan2=plan_paste(package,source,prof,dest,new,anchor)
+        self.assertEqual(plan2['unresolvedAssets'],0)
+        staged=commit_geometry(package,source,prof,dest,new,anchor,scratch,plan2['planSha256'],
+                               confirm_geometry_only=True,allow_equivalent_remap=True)
+        rows={key:value for kind,key,value in records(Path(staged['directory'])/'candidate'/dest.name) if kind=='tile'}
+        self.assertEqual([i[1] for i in rows['300,400,3'][3]],[300,601])
+        self.assertEqual([i[1] for i in rows['900,900,7'][3]],[100])
+        self.assertEqual(before,{p:sha_file(p) for p in before})
+
+    def test_asset_sync_reuses_unreferenced_sprite(self):
+        source,dest,prof,target,scratch,package,anchor,_=self.asset_sync_fixture(reuse_sprite=True)
+        args=(package,source,prof,dest,target)
+        plan=plan_asset_sync(*args)
+        self.assertEqual(plan['newItems'],1)
+        self.assertEqual(plan['newSprites'],0)
+        receipt=stage_asset_sync(*args,scratch,plan['planSha256'],confirm_asset_sync=True)
+        world=Path(receipt['directory'])/'candidate'
+        self.assertEqual((world/'client.spr').read_bytes(),(target.parent/'client.spr').read_bytes())
+        self.assertEqual(plan['assetMapping'][1]['targetSpriteIds'],[3])
+
+    def test_asset_sync_rejects_unsafe_and_failed_staging(self):
+        source,dest,prof,target,scratch,package,anchor,_=self.asset_sync_fixture()
+        args=(package,source,prof,dest,target)
+        plan=plan_asset_sync(*args)
+        before={p:sha_file(p) for p in self.root.rglob('*') if p.is_file()}
+        with patch('map_sync.region_asset_sync.verify_candidate',side_effect=OSError('injected asset validation failure')):
+            with self.assertRaisesRegex(OSError,'injected'):
+                stage_asset_sync(*args,scratch,plan['planSha256'],confirm_asset_sync=True)
+        self.assertEqual(list(scratch.iterdir()),[])
+        self.assertEqual(before,{p:sha_file(p) for p in before})
+        with self.assertRaisesRegex(ValueError,'Scratch root'):
+            stage_asset_sync(*args,target.parent,plan['planSha256'],confirm_asset_sync=True)
+        xml=prof.parent/'items.xml'
+        xml.write_text(xml.read_text(encoding='utf-8').replace('<item id="254" name="wall"/>',
+            '<item id="254" name="wall"><attribute key="transformto" value="100"/></item>'),encoding='utf-8')
+        package=build_package(source,Selection((100,200,101,200),(5,7)),prof)
+        with self.assertRaisesRegex(ValueError,'unsupported behavior'):
+            plan_asset_sync(package,source,prof,dest,target)
+        self.assertEqual(list(scratch.iterdir()),[])
+
+    def test_asset_sync_cli(self):
+        source,dest,prof,target,scratch,package,anchor,_=self.asset_sync_fixture()
+        path=self.root/'asset-package.json'
+        path.write_text(compact(package),encoding='utf-8')
+        cli=Path(__file__).resolve().parents[1]/'tools'/'smart-region-assets.py'
+        cmd=[sys.executable,'-B',str(cli),'--package',str(path),'--map',str(source),
+             '--source-profile',str(prof),'--target-map',str(dest),'--target-profile',str(target)]
+        plan=json.loads(subprocess.run(cmd+['--plan'],capture_output=True,text=True,check=True).stdout)
+        result=json.loads(subprocess.run(cmd+['--stage','--scratch-root',str(scratch),
+            '--expected-plan-sha',plan['planSha256'],'--confirm-asset-sync'],
+            capture_output=True,text=True,check=True).stdout)
+        self.assertEqual(result['phase'],'disposable-asset-candidate')
+        self.assertFalse(result['readyToActivate'])
 
     def test_invalid_selection(self):
         for rect, floors in [((2,1,1,2),(5,)),((0,0,65535,65535),(5,)),((0,0,1,1),(16,)),

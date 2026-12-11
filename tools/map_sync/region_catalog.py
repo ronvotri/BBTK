@@ -79,7 +79,7 @@ def otb_items(raw):
     return result
 
 
-def dat_items(raw):
+def dat_items(raw, *, with_end=False):
     if len(raw) < 12:
         raise ValueError('Truncated DAT header')
     last = struct.unpack_from('<H', raw, 4)[0]
@@ -118,7 +118,7 @@ def dat_items(raw):
                        'attributes': {str(k): v for k, v in attrs.items()},
                        'sprites': sprites}
     # Other DAT categories are intentionally outside this item-only adapter.
-    return result
+    return (result, at) if with_end else result
 
 
 def xml_items(path):
