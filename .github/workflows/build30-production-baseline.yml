@@ -1,0 +1,103 @@
+name: Build30 read-only production reconciliation
+on:
+  push:
+    branches: ['audit/build30-production-baseline-20261211']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  reconcile:
+    if: github.repository == 'ronvotri/BBTK' && github.ref == 'refs/heads/audit/build30-production-baseline-20261211'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Pin the exact approved Studio preview and production promotion
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          node - <<'JS'
+          const a=require('node:assert/strict'),cp=require('node:child_process');
+          const api=async p=>{const r=await fetch('https://api.github.com/repos/ronvotri/BBTK'+p,{headers:{Authorization:'Bearer '+process.env.GITHUB_TOKEN,Accept:'application/vnd.github+json'}});a(r.ok,p+' '+r.status);return r.json();};
+          (async()=>{
+            const commit='228dedf9cbaa16d1e0889daf39393b3742c6b7b0';
+            for(const [id,event] of [[48690444176,'push'],[48722237409,'workflow_dispatch']]){
+              const q=await api('/actions/runs/'+id);a.equal(q.head_sha,commit);a.equal(q.event,event);a.equal(q.conclusion,'success');a.equal(q.path,'.github/workflows/map-preview.yml');
+            }
+            const jobs=(await api('/actions/runs/48722237409/jobs')).jobs;a.equal(jobs.find(j=>j.name==='promote').conclusion,'success');
+            const art=await api('/actions/artifacts/16477222386');a.equal(art.name,'BBTK-Map-Preview');a.equal(art.workflow_run.id,48690444176);a.equal(art.digest,'sha256:6e0715ccc7aa5de1b304c0e2feb871a30f8b74da24ba6f207806477009ca289c');a.equal(art.expired,false);
+            const cert=require('./assets/map-import-lineage.json');a.equal(cert.policy,'studio-world-v3');a.equal(cert.worldSha256,'21ed0a95298f307153fd61f23a2cacf2a375b24a60e696ec5f61cf408f799c71');
+            cp.execFileSync('git',['diff','--exit-code',commit,'HEAD','--','assets/world-parts.json','assets/world-parts',...Object.keys(cert.adapterProofs),...Object.keys(cert.proofFiles)]);
+            console.log('PASS promoted Studio baseline and identical certified map assets in Build30');
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
+      - name: Download only the previously approved public Web artifact
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          curl --fail --silent --show-error --location --retry 2 -H "Authorization: Bearer $GITHUB_TOKEN" -H 'Accept: application/vnd.github+json' 'https://api.github.com/repos/ronvotri/BBTK/actions/artifacts/16477222386/zip' -o "$RUNNER_TEMP/studio-web.zip"
+          echo "6e0715ccc7aa5de1b304c0e2feb871a30f8b74da24ba6f207806477009ca289c  $RUNNER_TEMP/studio-web.zip" | sha256sum -c -
+          python - <<'PY'
+          import zipfile,os
+          from pathlib import Path
+          root=Path('previous-web').resolve();root.mkdir()
+          with zipfile.ZipFile(Path(os.environ['RUNNER_TEMP'])/'studio-web.zip') as z:
+              for e in z.infolist():
+                  p=(root/e.filename).resolve()
+                  if not p.is_relative_to(root) or e.filename.startswith(('/', '\\')) or (e.external_attr>>16)&0o170000==0o120000:
+                      raise ValueError('Unsafe artifact path')
+              z.extractall(root)
+          for n in ('index.html','sw.js','CREDITS.md'):
+              assert (root/n).is_file(),n
+          PY
+      - name: Compare all live production files to exact approved bytes without deploying
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          node - <<'JS'
+          const a=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+          const previous='228dedf9cbaa16d1e0889daf39393b3742c6b7b0',origin='https://bbtk-web.pages.dev',host='https://18fef536.bbtk-web.pages.dev',map=require('./assets/world-parts.json').sha256;
+          const report={schema:1,readOnly:true,previousCommit:previous,artifactId:16477222386,artifactDigest:'sha256:6e0715ccc7aa5de1b304c0e2feb871a30f8b74da24ba6f207806477009ca289c',mapSha:map,origin,canonical:null,checked:{},probes:[]};
+          const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
+          const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(d,e.name)):[path.join(d,e.name)]);
+          async function canonical(){
+            a(process.env.CF_TOKEN&&process.env.CF_ACCOUNT,'Missing production read authorization');
+            const r=await fetch('https://api.cloudflare.com/client/v4/accounts/'+encodeURIComponent(process.env.CF_ACCOUNT)+'/pages/projects/bbtk-web',{headers:{Authorization:'Bearer '+process.env.CF_TOKEN,Accept:'application/json'},signal:AbortSignal.timeout(30000)});
+            a(r.ok,'Cloudflare metadata read '+r.status);const j=await r.json(),p=j.result,d=p?.canonical_deployment;
+            a(j.success&&p?.name==='bbtk-web'&&p.production_branch==='main'&&d?.environment==='production','Unexpected production project');
+            return {id:d.id,url:new URL(d.url).origin,commit:d.deployment_trigger?.metadata?.commit_hash};
+          }
+          async function check(base,n,expected,bytes){
+            const url=base+'/'+(n==='index.html'?'':n.split('/').map(encodeURIComponent).join('/'))+'?bbtk-baseline='+previous.slice(0,12);
+            const r=await fetch(url,{headers:{'Cache-Control':'no-cache','Pragma':'no-cache'},redirect:'follow',signal:AbortSignal.timeout(60000)});a(r.ok&&new URL(r.url).origin===base,'Unexpected response '+n);
+            const h=crypto.createHash('sha256');let size=0;for await(const b of r.body){size+=b.length;a(size<=bytes,'Unexpected response length '+n);h.update(b);}
+            const digest=h.digest('hex');report.probes.push({base,name:n,digest,bytes:size});a.equal(size,bytes,n+' length');a.equal(digest,expected,n+' hash from '+base);
+          }
+          (async()=>{
+            report.canonical=await canonical();
+            a.equal(report.canonical.url,host,'Production deployment has changed; reconcile new identity instead of overwriting');
+            a.equal(report.canonical.commit,previous,'Production source has changed');
+            for(const f of walk('previous-web').sort()){
+              const n=path.relative('previous-web',f).split(path.sep).join('/');
+              if(n.startsWith('.')||n==='_headers'||n==='_redirects')continue;
+              const bytes=fs.readFileSync(f),digest=sha(bytes);
+              await check(host,n,digest,bytes.length);await check(origin,n,digest,bytes.length);report.checked[n]=digest;
+            }
+            a(report.checked['index.html']&&report.checked['sw.js']&&report.checked['CREDITS.md']&&Object.keys(report.checked).some(n=>/^world\./.test(n)));
+            a.deepEqual(await canonical(),report.canonical,'Production changed during reconciliation');
+            report.verified=true;console.log('PASS_BUILD30_PRODUCTION_BASELINE '+JSON.stringify({canonical:report.canonical,files:Object.keys(report.checked).length,mapSha:map,index:report.checked['index.html']}));
+          })().catch(e=>{report.failure=e.message;console.error(e.message);process.exitCode=1;}).finally(()=>{fs.mkdirSync('test-results',{recursive:true});fs.writeFileSync('test-results/build30-production-baseline.json',JSON.stringify(report,null,2));});
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BBTK-build30-production-baseline
+          path: test-results/build30-production-baseline.json
+          if-no-files-found: warn
