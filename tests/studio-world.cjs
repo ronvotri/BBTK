@@ -18,6 +18,13 @@ function data(){return {mapImport:structuredClone(cert),content:{mapItems:{'1,1,
  d.mapImport.changedTiles=12;a.throws(()=>M.installWorld(d,pack),/Uncertified/,'A changed certificate must be validated again');
 }
 {const d=data();delete d.content;M.validate(d.mapImport,pack,h('e'),proofs);M.installWorld(d,pack);a.equal(d.content,undefined,'World preparation must defer content until its real definitions install');}
+{
+ class Stub{};const scope={BBTKCore:{World:Stub},BBTKMapImport:M};vm.createContext(scope);vm.runInContext(fs.readFileSync('src/depot.js','utf8'),scope);
+ const d=data();M.validate(d.mapImport,pack,h('e'),proofs);M.installWorld(d,pack);d.world={pack};const w=new Stub();w.data=d;w.player={z:7};w.tileAt=()=>({art:['native:2589']});
+ a(w.depotAt(9,9,7),'Certified map-authored depot is usable');
+ d.sourceRules.source['data/world/poke.otbm']=h('c');a.equal(w.depotAt(9,9,7),null,'A different baseline source cannot inherit the depot');
+ d.sourceRules.source['data/world/poke.otbm']=h('a');d.depotPlaces.sourceMapSha256=h('c');a.equal(w.depotAt(9,9,7),null,'A different current map cannot inherit the depot');
+}
 for(const update of [{removedTiles:0},{mapAuthoredTerrain:false},{changedTiles:9},{adapterProofs:{}},{checkedWorldBindings:5}])a.throws(()=>M.validate({...cert,...update},pack,h('e'),proofs));
 for(const change of [{changedTiles:['__proto__']},{blocked:{'1,1,7':1}},{stairs:{'1,1,99':{}}}])a.throws(()=>M.validate(cert,{...pack,studioWorld:{...bindings,...change}},h('e'),proofs));
 
