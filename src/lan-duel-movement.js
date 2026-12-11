@@ -28,7 +28,8 @@
   check(point(input.host,w,h)&&point(input.guest,w,h)&&!same(input.host,input.guest)&&tile(input.host)==='.'&&tile(input.guest)==='.', 'invalid-arena-start');
   return {tile,host:copy(input.host),guest:copy(input.guest)};
  }
- function createMovement({match,arena,catalog,pokemonSizes}){
+ function createMovement({match,arena,catalog,pokemonSizes,stepFactor=()=>1}){
+  check(typeof stepFactor==='function','invalid-step-factor');
   check(match&&match.schema===1&&validDigest(match.digest)&&typeof match.room==='string'&&/^[a-f0-9]{32}$/.test(match.room)&&catalog&&typeof catalog==='object','invalid-match');
   const field=makeArena(arena),digest=match.digest,sides={};
   for(const role of ROLES){
@@ -103,7 +104,7 @@
     const s=sides[role],action=actions[role];if(!action)continue;
     const {v,to,result}=action;
     if(v.type==='switch'){s.active=v.slot;s.nextAt=now()+SWAP_MS;}
-    else{s.pos=to;s.nextAt=now()+Math.ceil(active(s).stepMs*Math.hypot(v.dx,v.dy));}
+    else{const factor=stepFactor(role,active(s).id,now());check(Number.isFinite(factor)&&factor>=1&&factor<=4,'invalid-step-factor');s.pos=to;s.nextAt=now()+Math.ceil(active(s).stepMs*Math.hypot(v.dx,v.dy)*factor);}
     result.accepted=true;result.reason='ok';
    }
    return results;
