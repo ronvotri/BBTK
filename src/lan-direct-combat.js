@@ -21,10 +21,35 @@
   const s=sourceSpec(move);
   return s?.single&&s.statusOnly==='sleep'&&s.sourceStatusSeconds===3&&!s.timed&&!s.sequence&&!s.area&&!s.special&&!s.hitStatus&&!s.hitStatuses?{kind:'sleep',ms:3000}:null;
  }
+ // Deliberately limited source handlers: no generic name-derived status.
+ const AREA_STATUS=new Set(['poisonpowder','taunt']);
+ const SEQUENCES=new Set(['firefang','firepunch','icepunch','thunderfang','triplekick']);
+ function reviewedHelper(s){
+  const list=s.hitStatuses||(s.hitStatus?[s.hitStatus]:[]);
+  if(list.length>1)return null;
+  if(!list.length)return [];
+  const e=list[0];
+  if(!['burn','poison','freeze','slow','silence'].includes(e.kind)||!int(e.seconds,1,60)||e.chance!==1||e.kind==='slow'&&e.speedFactor!==.5||e.element&&!['electric','ground'].includes(e.element))return null;
+  return [{kind:e.kind,ms:e.seconds*1000,...(e.speedFactor?{speedFactor:e.speedFactor}:{}),...(e.element?{element:e.element}:{})}];
+ }
+ function extraEffect(move){
+  if(!move?.originalRule||!move.balance)return null;
+  const name=norm(move.move);
+  if(!AREA_STATUS.has(name)&&!SEQUENCES.has(name))return null;
+  const s=sourceSpec(move),r=move.balance;
+  if(!s||s.timed||s.special||s.supportBuffs||s.heal||s.sourceElement||s.helperGeometry||s.sourceDrain||s.wakeSleep||s.sleepStrike||s.rootEach||s.randomHits||s.typedSequence||s.distancePower||s.helpers?.length||r.drain||r.recoil||r.selfDestruct)return null;
+  const helpers=reviewedHelper(s);if(!helpers)return null;
+  if(AREA_STATUS.has(name)&&s.area&&!s.sequence&&s.statusOnly&&helpers.length===1&&helpers[0].kind===s.statusOnly&&s.sourceStatusSeconds*1000===helpers[0].ms)
+   return {kind:'area-status',status:helpers[0]};
+  if(!SEQUENCES.has(name)||!s.single||s.area||s.statusOnly||!Array.isArray(s.sequence)||s.sequence.length>8||!s.sequence.every(p=>int(p.delay,0,3000)&&['hit','flash'].includes(p.kind)&&(p.kind==='flash'||int(p.weight,1,100))))return null;
+  const impacts=s.sequence.filter(p=>p.kind==='hit');
+  if(!impacts.length||impacts[0].delay!==0||impacts.some((p,i)=>i>0&&p.delay<=impacts[i-1].delay))return null;
+  return {kind:'sequence',hits:impacts.map(p=>({delay:p.delay,weight:p.weight})),helper:helpers[0]||null};
+ }
  function classify(move){
   if(reviewed(move))return {kind:'damage'};
   const buff=buffSpec(move);if(buff)return {kind:'buff',...buff};
-  const status=statusSpec(move);return status?{kind:'status',status:status.kind,ms:status.ms}:null;
+  const status=statusSpec(move);return status?{kind:'status',status:status.kind,ms:status.ms}:extraEffect(move);
  }
  const buffValue=(m,k,now)=>m.buffs[k]?.until>now?m.buffs[k].value:0;
  const statusView=(m,now)=>Object.fromEntries(Object.entries(m.statuses).filter(([,v])=>v.until>now).map(([k,v])=>[k,{remaining:v.until-now}]));
@@ -36,11 +61,27 @@
  function blocked(m,catalog,now,action){
   const {ctx,actor}=effectContext(m,catalog,now);return W.statusBlocked.call(ctx,actor,action);
  }
- function applyStatus(m,catalog,now,kind,ms){
+ function applyStatus(m,catalog,now,kind,ms,helper=null){
   if(m.hp<=0)return false;
   const {ctx,actor,statuses}=effectContext(m,catalog,now);
+  const species=catalog[m.member.key];
+  if(helper&&(statuses[kind]||kind==='freeze'&&statuses.sleep||helper.element==='electric'&&[species.type1,species.type2].includes('ground')||helper.element==='ground'&&[species.type1,species.type2].includes('flying')))return false;
   if(!W.applyStatus.call(ctx,actor,kind,ms))return false;
-  m.statuses[kind]={until:now+statuses[kind].remaining};m.immuneUntil=actor.statusImmuneUntil;return true;
+  m.statuses[kind]={until:now+statuses[kind].remaining,...(helper?.speedFactor?{speedFactor:helper.speedFactor}:{}),...(['burn','poison'].includes(kind)?{dotBudget:10,dotTicks:ms/1000,dotIndex:0,nextAt:now+1000}:{})};
+  m.immuneUntil=actor.statusImmuneUntil;return true;
+ }
+ function tickEffects(m,now){
+  let dot=0;
+  for(const [kind,v] of Object.entries(m.statuses)){
+   if(v.dotBudget!==undefined&&v.nextAt<=now&&v.nextAt<=v.until){
+    const prior=v.dotIndex;v.dotIndex++;
+    dot+=Math.floor(v.dotBudget*v.dotIndex/v.dotTicks)-Math.floor(v.dotBudget*prior/v.dotTicks);v.nextAt+=1000;
+   }
+   if(v.until<=now)delete m.statuses[kind];
+  }
+  for(const [k,v]of Object.entries(m.buffs))if(v.until<=now)delete m.buffs[k];
+  if(m.hp>0&&dot>0){const before=m.hp;m.hp=Math.round(Math.max(0,m.hp-dot/m.member.sizeScale)*1000)/1000;return Math.round((before-m.hp)*1000)/1000;}
+  return 0;
  }
  // Stable counter-derived 1..100 draws. No global Math.random, no client
  // selected outcome, no secret/anti-cheat claim. Each role/slot/poll is independent.
@@ -80,11 +121,11 @@
   if(sourceOwnedPassives)check(sourceOwnedPassives.schema===1&&sourceOwnedPassives.rules&&typeof W.ownedSourcePassiveRule==='function'&&typeof W.reviewedOwnedPassiveMove==='function','missing-passive-runtime');
   const sourceData=sourceOwnedPassives?{sourceOwnedPassives:copy(sourceOwnedPassives)}:{},digest=match.digest;
   check(typeof W.balancedMoveAmount==='function'&&typeof W.sourceCooldownMs==='function'&&typeof sourceSpec==='function','missing-combat-runtime');
-  const movement=createMovement({match,arena,catalog,pokemonSizes}),sides={};
+  const sides={},movement=createMovement({match,arena,catalog,pokemonSizes,stepFactor:(role,id,now)=>{const m=sides[role].team.find(x=>x.member.id===id),slow=m?.statuses.slow;return slow?.until>now?1/(slow.speedFactor||.5):1;}});
   const tiles=arena.rows.slice(),los={tileAt:(x,y)=>tiles[y]?.[x]===undefined?null:{solid:tiles[y][x]!=='.'}};
   for(const role of ROLES){
    const s=match[role];
-   sides[role]={seq:0,pending:null,castAt:0,swapAt:0,team:s.team.map(m=>{
+   sides[role]={seq:0,pending:null,castAt:0,swapAt:0,timeline:null,team:s.team.map(m=>{
     const member=copy(m),species=catalog[m.key],p=profile(species),moves=p.active;
     check(Array.isArray(moves)&&moves.length<=6&&JSON.stringify(moves.map(x=>x.index))===JSON.stringify(m.activeMoves)&&Array.isArray(p.passive)&&JSON.stringify(p.passive.map(x=>x.index))===JSON.stringify(m.passiveMoves),'invalid-active-plan');
     const passive=[];
@@ -101,7 +142,7 @@
   let closed=false,outcome=null;
   const active=(role,frame)=>sides[role].team[frame[role].slot];
   function snapshot(){
-   const frame=movement.snapshot(),view=role=>({...frame[role],lastSeq:sides[role].seq,hp:active(role,frame).hp,castAt:sides[role].castAt,swapAt:sides[role].swapAt,team:sides[role].team.map(m=>({id:m.member.id,hp:m.hp,recharge:copy(m.recharge),buffs:copy(m.buffs),statuses:copy(m.statuses),immuneUntil:m.immuneUntil,poll:copy(m.poll)}))});
+   const frame=movement.snapshot(),view=role=>({...frame[role],lastSeq:sides[role].seq,hp:active(role,frame).hp,castAt:sides[role].castAt,swapAt:sides[role].swapAt,timeline:copy(sides[role].timeline),team:sides[role].team.map(m=>({id:m.member.id,hp:m.hp,recharge:copy(m.recharge),buffs:copy(m.buffs),statuses:copy(m.statuses),immuneUntil:m.immuneUntil,poll:copy(m.poll)}))});
    return {...frame,closed,outcome,host:view('host'),guest:view('guest')};
   }
   function submit(role,v){
@@ -118,7 +159,11 @@
   function advance(){
    if(closed||outcome)return [];
    const before=movement.snapshot(),tickMs=before.clockMs+root.BBTKLANDuelMovement.TICK_MS,results=[],queued={},casts={};
-   for(const s of Object.values(sides))for(const m of s.team)for(const bank of [m.buffs,m.statuses])for(const [k,v]of Object.entries(bank))if(v.until<=tickMs)delete bank[k];
+   for(const role of ROLES)for(const m of sides[role].team){
+    const damage=tickEffects(m,tickMs);
+    if(damage>0)results.push({role,seq:null,type:'dot',accepted:true,reason:'ok',target:m.member.id,damage});
+    if(m.hp<=0){m.buffs={};m.statuses={};}
+   }
    for(const role of ROLES){
     const s=sides[role],v=s.pending;s.pending=null;if(!v)continue;
     const result={role,seq:v.seq,type:v.type,accepted:false,reason:'blocked'};results.push(result);
@@ -135,12 +180,32 @@
     const q=queued[r.role];check(!!q,'movement-result-invariant');
     q.result.accepted=r.accepted;q.result.reason=r.reason;
     if(r.accepted&&q.v.type==='switch'){
-     active(r.role,before).buffs={};sides[r.role].swapAt=tickMs+root.BBTKLANDuelMovement.SWAP_MS;
+     active(r.role,before).buffs={};sides[r.role].timeline=null;sides[r.role].swapAt=tickMs+root.BBTKLANDuelMovement.SWAP_MS;
     }
    }
    // Movement and switches resolve first. Both direct casts then read the
    // same position/member/HP snapshot; collect hits before applying either.
    const frame=movement.snapshot(),hits=[],effects=[];
+   const pair=role=>[{x:frame[role].x,y:frame[role].y,z:0},{x:frame[other(role)].x,y:frame[other(role)].y,z:0}];
+   // A target sequence binds the original two member identities and launch
+   // budget. Switching or KO cancels remaining impacts; a moving target may
+   // evade individual impacts by leaving range/LOS, not by changing IDs.
+   function runTimeline(role){
+    const s=sides[role],t=s.timeline;if(!t)return;
+    const m=active(role,frame),target=active(other(role),frame);
+    if(t.member!==m.member.id||t.target!==target.member.id||m.hp<=0||target.hp<=0){s.timeline=null;return;}
+    const [a,b]=pair(role);
+    while(t.hits.length&&t.hits[0].at<=tickMs){
+     const p=t.hits.shift();
+     const valid=W.distance(a,b)<=t.range&&W.lineOfSight.call(los,a,b);
+     const result={role,seq:null,type:'impact',accepted:valid,reason:valid?'ok':'evaded',moveIndex:t.index,target:t.target,damage:valid?Math.min(target.hp,p.amount):0};
+     results.push(result);if(!valid)continue;
+     hits.push({target,damage:result.damage});
+     if(t.helper&&!t.statusRolled){t.statusRolled=true;effects.push({target,effect:{...t.helper,kind:'helper',statusKind:t.helper.kind},result});}
+    }
+    if(!t.hits.length)s.timeline=null;
+   }
+   for(const role of ROLES)runTimeline(role);
    for(const role of ROLES){
     const c=casts[role];if(!c)continue;
     const {v,result}=c,s=sides[role],m=active(role,frame),target=active(other(role),frame),slot=m.moves[v.slot];
@@ -150,29 +215,37 @@
     const move=slot.move;
     if(m.member.level<move.lvl){result.reason='level-locked';continue;}
     const effect=slot.effect;if(!effect){result.reason='unsupported-skill';continue;}
-    if(tickMs<s.castAt||tickMs<s.swapAt||tickMs<(m.recharge[move.index]||0)){result.reason='cooldown';continue;}
+    if(s.timeline||tickMs<s.castAt||tickMs<s.swapAt||tickMs<(m.recharge[move.index]||0)){result.reason='cooldown';continue;}
     const a={x:frame[role].x,y:frame[role].y,z:0},b={x:frame[other(role)].x,y:frame[other(role)].y,z:0};
     if(effect.kind!=='buff'){
      if(W.distance(a,b)>W.combatMoveRange(move)){result.reason='out-of-range';continue;}
      if(!W.lineOfSight.call(los,a,b)){result.reason='line-of-sight';continue;}
+     if(effect.kind==='area-status'&&!root.BBTKBalance.sourceAreaCells(move,a,b)?.some(p=>p.x===b.x&&p.y===b.y&&p.z===b.z)){result.reason='outside-area';continue;}
     }
     if(effect.requiresUnprotected&&buffValue(m,'protect',tickMs)>0){result.reason='protected';continue;}
     const cd=cooldown(m.member,catalog[m.member.key],catalog,move);
     check(int(cd,1,120000),'invalid-skill-arithmetic');
     m.recharge[move.index]=tickMs+cd;s.castAt=tickMs+450;
     result.accepted=true;result.reason='ok';result.moveIndex=move.index;result.target=effect.kind==='buff'?m.member.id:target.member.id;
-    if(effect.kind==='damage'){
+    if(effect.kind==='damage'||effect.kind==='sequence'){
      const amount=directAmount(m.member,target.member,catalog,move,{attack:buffValue(m,'attack',tickMs),defense:buffValue(target,'defense',tickMs),protect:buffValue(target,'protect',tickMs)});
      check(Number.isFinite(amount)&&amount>=0,'invalid-skill-arithmetic');
-     result.reason=amount?'ok':'immune';result.damage=Math.min(target.hp,amount);
-     hits.push({target,damage:result.damage});
-    }else effects.push({target:effect.kind==='buff'?m:target,effect,result});
+     result.reason=amount?'ok':'immune';
+     if(effect.kind==='sequence'){
+      // Split the full launch damage in integer milli-HP using the existing
+      // source weights, keeping the total identical with no per-hit inflation.
+      const amounts=root.BBTKBalance.splitDamageBudget(Math.round(amount*1000),effect.hits.map(p=>p.weight));
+      s.timeline={member:m.member.id,target:target.member.id,index:move.index,range:W.combatMoveRange(move),helper:effect.helper,statusRolled:false,hits:effect.hits.map((p,i)=>({at:tickMs+p.delay,amount:amounts[i]/1000}))};
+      runTimeline(role);
+     }else{result.damage=Math.min(target.hp,amount);hits.push({target,damage:result.damage});}
+    }else if(effect.kind==='area-status')effects.push({target,effect:{...effect.status,kind:'helper',statusKind:effect.status.kind},result});
+    else effects.push({target:effect.kind==='buff'?m:target,effect,result});
    }
    // Source-owned self-buffs use only the installed XML/Lua rule and exact
    // canonical passive slot. No generic passive stat or arbitrary fallback.
    for(const role of ROLES){
     const s=sides[role],m=active(role,frame),target=active(other(role),frame);
-    if(casts[role]||m.hp<=0||target.hp<=0||tickMs<s.castAt||tickMs<s.swapAt||blocked(m,catalog,tickMs,'act'))continue;
+    if(casts[role]||s.timeline||m.hp<=0||target.hp<=0||tickMs<s.castAt||tickMs<s.swapAt||blocked(m,catalog,tickMs,'act'))continue;
     const a={x:frame[role].x,y:frame[role].y,z:0},b={x:frame[other(role)].x,y:frame[other(role)].y,z:0};
     if(!W.lineOfSight.call(los,a,b))continue;
     for(const {move,rule,effect} of m.passive){
@@ -194,15 +267,17 @@
    for(const {target,effect,result} of effects){
     if(target.hp<=0){result.reason='target-fainted';continue;}
     if(effect.kind==='buff')for(const [k,value]of Object.entries(effect.values))target.buffs[k]={value,until:tickMs+effect.ms};
+    else if(effect.kind==='helper'){if(!applyStatus(target,catalog,tickMs,effect.statusKind,effect.ms,effect))result.reason='status-immune';}
     else if(!applyStatus(target,catalog,tickMs,effect.status,effect.ms))result.reason='status-immune';
    }
    for(const s of Object.values(sides))for(const m of s.team)if(m.hp<=0){m.buffs={};m.statuses={};}
+   for(const role of ROLES)if(sides[role].timeline&&(active(role,frame).hp<=0||active(other(role),frame).hp<=0||sides[role].timeline.target!==active(other(role),frame).member.id))sides[role].timeline=null;
    const alive=role=>sides[role].team.some(m=>m.hp>0);
-   if(!alive('host')||!alive('guest'))outcome=alive('host')?'host':alive('guest')?'guest':'draw';
+   if(!alive('host')||!alive('guest')){outcome=alive('host')?'host':alive('guest')?'guest':'draw';for(const s of Object.values(sides)){s.timeline=null;s.pending=null;}}
    return results;
   }
-  function close(){closed=true;movement.close();for(const s of Object.values(sides))s.pending=null;}
+  function close(){closed=true;movement.close();for(const s of Object.values(sides)){s.pending=null;s.timeline=null;}}
   return Object.freeze({submit,advance,snapshot,close});
  }
- const api={reviewed,buffSpec,statusSpec,passiveRoll,cooldown,directAmount,createSkillDuel};root.BBTKLANDirectCombat=api;if(typeof module!=='undefined')module.exports=api;
+ const api={reviewed,buffSpec,statusSpec,extraEffect,passiveRoll,cooldown,directAmount,createSkillDuel};root.BBTKLANDirectCombat=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

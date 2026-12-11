@@ -1,0 +1,48 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+for(const f of ['core','combat','content','balance','source-traits','lan-duel-movement','lan-battle-contract','lan-direct-combat'])require('../src/'+f+'.js');
+const {createContract}=BBTKLANBattle,{createSkillDuel,extraEffect,directAmount}=BBTKLANDirectCombat;
+const ctx={};vm.createContext(ctx);vm.runInContext(fs.readFileSync('assets/data.js','utf8')+';this.D=GAME_DATA;',ctx);
+const species=JSON.parse(JSON.stringify(ctx.D.species)).find(s=>s.key==='pikachu');
+const move=(name,type='normal',distance=1)=>({move:name,lvl:1,type,distance,cd:12,target:true,originalRule:{sourcePower:[10],mechanics:[]}});
+const mk=(key,moves,extra={})=>({...species,key,moves,...extra});
+const catalog={
+ attacker:mk('attacker',[move('Fire Fang','fire'),move('Ice Punch','ice'),move('Thunder Fang','electric'),move('Triple Kick','fighting'),move('Poison Powder','poison',4),move('Taunt','dark',4)]),
+ target:mk('target',[move('Quick Attack')],{type1:'normal',type2:'none'}),
+ ground:mk('ground',[move('Quick Attack')],{type1:'ground',type2:'none'}),
+ poison:mk('poison',[move('Quick Attack')],{type1:'poison',type2:'none'}),
+ fire:mk('fire',[move('Quick Attack')],{type1:'fire',type2:'none'})
+};
+const profile=BBTKCombat.profile,rules='a'.repeat(64),room='b'.repeat(32),c=createContract({rules,catalog,profile});
+const slot=name=>profile(catalog.attacker).active.findIndex(m=>m.move===name);
+const fire=slot('Fire Fang'),ice=slot('Ice Punch'),thunder=slot('Thunder Fang'),triple=slot('Triple Kick'),poison=slot('Poison Powder'),taunt=slot('Taunt');
+assert([fire,ice,thunder,triple,poison,taunt].every(x=>x>=0));
+for(const m of profile(catalog.attacker).active)assert(extraEffect(m),m.move);
+const arena={rows:['.......','.......','.......','.......','.......','.......','.......'],host:{x:2,y:3},guest:{x:3,y:3}};
+const send=(s,role,type,fields)=>{const f=s.snapshot();assert.equal(s.submit(role,{digest:f.digest,seq:f[role].lastSeq+1,member:f[role].member,type,...fields}),'queued');};
+const cast=(s,slot)=>send(s,'host','cast',{slot}),member=(s,r='guest',i=0)=>s.snapshot()[r].team[i];
+const wait=(s,ms)=>{const out=[];while(s.snapshot().clockMs<ms&&!s.snapshot().outcome)out.push(...s.advance());return out;};
+(async()=>{
+ async function make(key='target',grid=arena){
+  const h=c.project('Host',[{key:'attacker',level:50}]),g=c.project('Guest',[{key,level:50},{key:'target',level:50}]),p=await c.propose(room,h,g),match=await c.lock(room,h,g,{host:p.digest,guest:p.digest});
+  return {match,s:createSkillDuel({match,arena:grid,catalog,profile})};
+ }
+ const a=await make(),s=a.s,before=JSON.stringify(a.match);cast(s,triple);let impacts=s.advance().filter(r=>r.type==='impact');assert.equal(impacts.length,1);
+ assert.equal(s.snapshot().host.timeline.hits.length,2);impacts.push(...wait(s,350).filter(r=>r.type==='impact'));assert.equal(impacts.length,3);assert.equal(s.snapshot().host.timeline,null);
+ const attack=profile(catalog.attacker).active[triple],total=directAmount(a.match.host.team[0],a.match.guest.team[0],catalog,attack);
+ assert.equal(Math.round(impacts.reduce((n,r)=>n+r.damage,0)*1000),Math.round(total*1000));assert.equal(Math.round((100-member(s).hp)*1000),Math.round(total*1000));
+ assert.equal(JSON.stringify(a.match),before);
+ const dodged=(await make()).s;cast(dodged,triple);dodged.advance();send(dodged,'guest','move',{dx:1,dy:0});assert(dodged.advance()[0].accepted);assert(wait(dodged,350).filter(r=>r.type==='impact').every(r=>r.reason==='evaded'&&r.damage===0));
+ const switched=(await make()).s;cast(switched,triple);switched.advance();send(switched,'guest','switch',{slot:1});switched.advance();wait(switched,350);assert.equal(member(switched,'guest',1).hp,100);assert.equal(switched.snapshot().host.timeline,null);
+ const frozen=(await make()).s;cast(frozen,ice);frozen.advance();assert.equal(member(frozen).statuses.freeze.until,5050);send(frozen,'guest','move',{dx:0,dy:1});assert.equal(frozen.advance()[0].reason,'status-blocked');wait(frozen,5050);assert(!member(frozen).statuses.freeze);
+ const slow=(await make()).s;cast(slow,thunder);slow.advance();assert.deepEqual(member(slow).statuses.slow,{until:10050,speedFactor:.5});send(slow,'guest','move',{dx:0,dy:1});assert(slow.advance()[0].accepted);assert.equal(slow.snapshot().guest.nextAt,850);
+ const immune=(await make('ground')).s;cast(immune,thunder);immune.advance();assert.equal(member(immune).hp,100);assert(!member(immune).statuses.slow);
+ const burned=(await make()).s;cast(burned,fire);burned.advance();const initial=member(burned).hp;assert.equal(member(burned).statuses.burn.dotTicks,20);wait(burned,20050);assert.equal(Math.round((initial-member(burned).hp)*1000),10000);assert(!member(burned).statuses.burn);
+ const fireImmune=(await make('fire')).s;cast(fireImmune,fire);fireImmune.advance();assert(!member(fireImmune).statuses.burn);
+ const poisoned=(await make()).s;cast(poisoned,poison);poisoned.advance();assert.equal(member(poisoned).hp,100);assert.equal(member(poisoned).statuses.poison.dotTicks,15);send(poisoned,'guest','switch',{slot:1});poisoned.advance();wait(poisoned,15050);assert.equal(member(poisoned).hp,90);assert.equal(member(poisoned,'guest',1).hp,100);
+ const poisonImmune=(await make('poison')).s;cast(poisonImmune,poison);poisonImmune.advance();assert(!member(poisonImmune).statuses.poison);
+ const outside=(await make('target',{...arena,guest:{x:5,y:3}})).s;cast(outside,poison);assert.equal(outside.advance()[0].reason,'outside-area');
+ const silenced=(await make()).s;cast(silenced,taunt);silenced.advance();assert.equal(member(silenced).statuses.silence.until,10050);send(silenced,'guest','cast',{slot:0});assert.equal(silenced.advance()[0].reason,'status-blocked');send(silenced,'guest','move',{dx:0,dy:1});assert(silenced.advance()[0].accepted);
+ const replay=createSkillDuel({match:a.match,arena,catalog,profile});cast(replay,triple);replay.advance();wait(replay,350);assert.deepEqual(replay.snapshot(),s.snapshot());
+ console.log('PASS source status area geometry, burn/poison DOT budget and expiry, elemental immunity, freeze/slow/silence, Triple Kick 0/150/300ms impacts, evasion, switch cancellation and deterministic replay');
+})().catch(e=>{console.error(e);process.exitCode=1;});
