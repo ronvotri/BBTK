@@ -1,4 +1,7 @@
 import json
+import base64
+import io
+from PIL import Image
 from pathlib import Path
 import struct
 import sys
@@ -8,6 +11,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 from map_sync.region_catalog import Catalogue, compare, profile, sha_file
 from map_sync.smart_region import Selection, analyze, scan
+from map_sync.region_preview import preview
 
 
 def node(raw, children=()):
@@ -138,6 +142,30 @@ class RegionTests(unittest.TestCase):
         self.assertEqual({r['classification'] for r in report['teleports']}, {'INTERNAL_PRESENT','EXTERNAL'})
         disjoint = scan(self.map, Selection((100,200,101,200),(5,7)))
         self.assertEqual(disjoint['counts']['tiles'], 2)
+
+    def test_source_preview(self):
+        paths = sorted(p for p in self.root.rglob('*') if p.is_file())
+        before = {p:sha_file(p) for p in paths}
+        report = preview(self.map, Selection((100,200,101,201),(6,)), self.source)
+        self.assertFalse(report['readyToImport'])
+        self.assertEqual(report['visibleTiles'],2)
+        self.assertEqual(report['floorBounds'],[100,200,101,200])
+        self.assertEqual(report['towns'][0]['name'],'Town')
+        self.assertEqual(report['missingServerIds'],[])
+        im = Image.open(io.BytesIO(base64.b64decode(report['pngBase64'])))
+        self.assertEqual(im.size,(32,32))
+        # Top teleport art and ground use the source catalogue, not target IDs.
+        self.assertEqual(im.getpixel((8,8)),(220,20,20,255))
+        self.assertEqual(im.getpixel((24,8)),(0,100,0,255))
+        self.assertEqual(im.getpixel((24,24)),(26,30,34,255))
+        bad = preview(self.map, Selection((100,200,100,200),(8,)), self.source)
+        self.assertEqual(bad['missingServerIds'],[999])
+        self.assertEqual(bad['warningTiles'],1)
+        self.assertEqual(before,{p:sha_file(p) for p in sorted(q for q in self.root.rglob('*') if q.is_file())})
+        with self.assertRaisesRegex(ValueError,'one floor'):
+            preview(self.map,Selection((100,200,101,201),(5,6)),self.source)
+        with self.assertRaisesRegex(ValueError,'64 x 64'):
+            preview(self.map,Selection((0,0,64,1),(6,)),self.source)
 
     def test_invalid_selection(self):
         for rect, floors in [((2,1,1,2),(5,)),((0,0,65535,65535),(5,)),((0,0,1,1),(16,)),

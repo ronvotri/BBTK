@@ -46,3 +46,7 @@ python -m unittest discover -s tests -p smart_region_test.py
 ```
 
 Do not publish or modify Build 30, original maps, Working-World, feeds or signing. CI status must be verified for the exact commit; this document does not claim PASS.
+
+## Bounded source preview (Phase 1C)
+
+Use the same CLI with `--preview`, a single Z and at most 64 × 64 cells; no target profile required. Example: `python -B tools/smart-region-scan.py --preview --map source.otbm --source-profile source.json --rect 100 200 147 247 --floors 7`. Output is a read-only JSON envelope containing a 16-pixel-per-tile PNG, floor bounds, town anchors and unresolved item diagnostics. Native source item sprite pixels are used; the preview is approximate (first frame, basic coordinate patterns, no actor art, subtype variants, elevation, lighting or native renderer parity). Pink marks unresolved/opaque anchors. No map or asset writes. Run actual region analysis afterward; preview is not import authorization. Real private-profile QA remains required.

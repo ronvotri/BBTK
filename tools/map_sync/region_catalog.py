@@ -173,10 +173,13 @@ class Catalogue:
             for key, value in self.hashes.items()}}
 
     def _sprite_hash(self, sid):
+        return hashlib.sha256(self.sprite_rgba(sid)).hexdigest()
+
+    def sprite_rgba(self, sid):
         # Index 0 is the explicit empty sprite reference in this layout.
         rgba = bytearray(32 * 32 * 4)
         if sid == 0:
-            return hashlib.sha256(rgba).hexdigest()
+            return bytes(rgba)
         if not 1 <= sid <= self.count:
             raise ValueError('Missing SPR sprite ' + str(sid))
         at = struct.unpack_from('<I', self.spr, 6 + 4 * (sid - 1))[0]
@@ -199,7 +202,7 @@ class Catalogue:
                 rgba[pixel * 4:pixel * 4 + 4] = self.spr[at:at + 3] + b'\xff'
                 pixel += 1
                 at += 3
-        return hashlib.sha256(rgba).hexdigest()
+        return bytes(rgba)
 
     def _fingerprint(self, sid):
         row = self.items.get(sid)
