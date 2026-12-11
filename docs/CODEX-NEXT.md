@@ -1,3 +1,19 @@
+## ENABLED Local world-authoring checkpoint — 2026-12-11
+
+World-authoring code b0bb343333ed5b5d3cbd6ed359cd77ac3f37c5d7 on `feature/studio-terrain-uid-20261211`, draft PR88 https://github.com/ronvotri/BBTK/pull/88. Full CI48687356798 PASS all94 browser commands and logic; safety48687350326 PASS110 Python tests and logic on Windows/Ubuntu. Final clean local Build Test `E:/BBTK-Map-Studio/Builds/studio-world-current-04` PASS source export/independent verification/npm logic/all94 browser/clean production build; activated managed Local-Test-Game. No failed room/current01-03 candidate was activated. Headless check of the actual retained C:/ compatibility game URL PASS map policy/world, all86 source NPCs (8 Heather/6 Mark), both source Chansey/Clefable variants/timers and exact save1 member reload; no page errors. Private user save never loaded.
+
+Root studio-config now uses **studio-world-v3** and side-by-side **Editor/Versions/b16f002/DewralMapEditor-windows-x64**. The new native editor's15 tests PASS run48623863160; copied private profile/catalogue verified, old27ce9b8 kept. Editor/source original maps and save origin remain intact; no foreground/GPU or physical-device certification.
+
+Real world SHA256 **21ed0a95298f307153fd61f23a2cacf2a375b24a60e696ec5f61cf408f799c71**.1,153,895 tiles,3,529 native images,3,094 monsters,86 NPCs,126 source variants,1,152 authored action bindings,46 manual source stairs,118 PC tiles and51 item depots. Static dry-foot route regression covers93 objectives; it is not full gate/Surf/Fly difficulty parity. Disposable63-tile room independently audited and played through actual stairs/walls/PC/depot/teleport/movedUID55000/save1 at3 viewports. Its browser coverage is explicitly split: first60 commands before isolated depot provenance fix and all34 remaining after it; final actual owner-map pipeline is a fresh full94 PASS.549 public code/test inputs matched the final room QA runtime. The room was NEVER placed in Working-World or production.
+
+**Web pending:** tested snapshot228dedf9cbaa16d1e0889daf39393b3742c6b7b0 pushed through the actual Studio Publish command to map-preview/20261211-012820-fa32960b; preview/full-audio/travel run48690444176 is running. Existing production still43aa9dc.54 exact old served file checks matched its verified CI artifact on production+canonical602d6a4d before promotion. Do not say world3 is online until exact preview/production artifact and live proofs are recorded.
+
+Owner: open E:/BBTK-Map-Studio/BBTK-Map-Studio.cmd →1 Editor, Save →2 Local or3 Online. Online waits for a matching PASS/CI and explicit PHAT HANH; Save alone never publishes. No manual code edits for supported original-source terrain/rooms/stairs/teleports/PC/depot/known UID placements. Missing/incomplete scripts, UID1000 rewards, nested-loot edits and fixed-coordinate quest-door relocation remain explicit errors; see MAP-STUDIO-WORLD-3.md. Both map and source fingerprints are required for depots/virtual Venom; negative regressions retained. Quest guidance follows current certified UID positions without rewriting archived source evidence.
+
+Main2ab650959c1e6edeb63ba98b60c2fede20f3d839/version0.1.35 unchanged. No merge/tag/APK/PC/feed/signing/schema/origin changes. Native packages are not part of this Map Studio checkpoint.
+
+Older entries below are historical.
+
 ## World-authoring candidate — 2026-12-11 (QA running; not activated/published)
 
 Branch `feature/studio-terrain-uid-20261211`, based on07d227e and retaining approved Build28/live-map ancestry43aa9dc. See [MAP-STUDIO-WORLD-3.md](MAP-STUDIO-WORLD-3.md) for supported source-backed terrain, rooms, manual/automatic stairs, teleports, PC/depot and implemented UID actions. Original maps, Working-World, baseline, source evidence, save1/origin and main are preserved. Native APK/PC/feed are outside this batch.
