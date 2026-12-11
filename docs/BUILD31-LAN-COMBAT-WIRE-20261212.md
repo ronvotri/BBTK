@@ -1,0 +1,10 @@
+# Build 31 — internal LAN v5 combat wire
+
+Base: #105 with the corrected starter regression (ba268e0b1123a5f0ee0c94a77cf4e5ba3fcd4264; rerun pending). Earlier #102/#103/#104 exact heads completed logic and browser QA.
+
+- New incompatible wire version 5, reusing reliable direct-only WebRTC, v4 host clock, bounded frame ACK/backpressure and v3 deterministic peer replay. Both locked participants activate against a second SHA-256 fingerprint of the detached local species/profile/source specs, source passive rules, numeric movement rates, arena and caller-provided complete build rules digest. The adapter still depends on a trusted caller to fingerprint all runtime bytes; no production package adapter yet.
+- Host ticks the reviewed skill kernel; guest submits only a role-bound move/switch/six-slot cast intent, never damage, HP, RNG, cooldown or result. Guest replays inputs and checks the exact state/results before ACK. Existing statuses/passive/timeline behavior now crosses this internal transport. Packet size limits remain 8192 bytes; large/invalid frames fail closed, full worst-case 6v6 source catalog validation still pending.
+- Final frame stops simulation. Guest verifies and ACKs, host confirms ACK before finish, both retain detached outcome and clear engine/timers. At most one valid late in-flight guest intent is canceled by the terminal frame; no post-KO action, new tick or repeated final frame. Missing final ACK closes the session. No rewards or save mutation, rematch requires new session.
+- Tests: deterministic clock/fault-injection, actual two-context WebRTC combat fixture (canonical Quick Attack and Hypnosis source handler fixtures) with damage, KO, member switch and final winner; compare frame histories and unchanged storage. No production UI or real arena; no full-skill parity or physical-device certification. Full QA pending.
+
+Remaining actual installed source skill coverage and complete package fingerprint, more complex skills and Ditto, actual arena and playable controls, larger-team/network stress and physical devices. No map/editor changes, package or release/feed changes.
