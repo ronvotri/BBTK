@@ -10,8 +10,9 @@
   const rule=this.evolutionOptions(index).find(r=>r.trigger===Number(id)||r.items.some(([item])=>item===Number(id)));
   if(!rule||!this.catalog[rule.target]||this.itemCount(id)<1)return fail('Vật phẩm không phù hợp với Pokémon này.');if(rule.level&&member.level<rule.level)return fail('Cần cấp '+rule.level+' để tiến hóa.');
   if(rule.items.some(([item,n])=>this.itemCount(item)<n))return fail('Chưa đủ đá tiến hóa.');
-  for(const [item,n]of rule.items)this.removeItem(item,n);const before=this.catalog[member.key].name;member.key=rule.target;member.hp=100;member.xp=0;this.clearMemberStatuses(member);this.seen.add(member.key);
+  for(const [item,n]of rule.items)this.removeItem(item,n);const priorKey=member.key,before=this.catalog[priorKey].name;member.key=rule.target;member.hp=100;member.xp=0;this.clearMemberStatuses(member);this.seen.add(member.key);
   if(index===this.active){this.transform=null;this._combatBanks=undefined;this.cooldowns=this.combatBank();this.cancelTarget();this.placePet();this.nativeEffect(32,this.pet);}
+  this.recordDexCapture?.(priorKey);this.recordDexCapture?.(member.key);
   this.message(before+' đã tiến hóa thành '+this.catalog[member.key].name+'!');return true;
  };
  W.prototype.boostMember=function(index=this.active){const member=this.team[index];if(!member||this.gymBattle||this.travelState?.()||this.storageValue(50005)!==5){this.message('Hoàn thành nghiên cứu của Eltie trước khi dùng máy Boost.');return false;}if((member.boost||0)>=50||this.itemCount(2361)<1){this.message('Cần Boost Stone; mức Boost tối đa là 50.');return false;}if(!this.removeItem(2361,1))return false;member.boost=(member.boost||0)+1;this.nativeEffect(29,this.player);this.message(this.catalog[member.key].name+' · Boost +'+member.boost);return true;};

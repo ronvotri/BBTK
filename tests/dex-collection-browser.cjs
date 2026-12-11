@@ -5,6 +5,20 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
  for(const viewport of [{width:320,height:568},{width:390,height:844},{width:844,height:390}]){
   const p=await browser.newPage({viewport,hasTouch:true,isMobile:true});
   p.on('pageerror',e=>errors.push(e.message));await p.goto(pathToFileURL(path.resolve('dist/index.html')).href);await p.waitForFunction(()=>document.body.dataset.ready==='true'&&!document.querySelector('#characterDialog')?.open);
+  if(reports.length===0){
+   const owned=await p.evaluate(()=>{
+    const fresh=new BBTKCore.World(D),seed=fresh.save();
+    const starter={captured:fresh.dexHasCaptured(fresh.team[0].key),unlocked:fresh.dexUnlocked(fresh.team[0].key),count:fresh.dexCollectionSummary().captured,catches:fresh.captures};
+    seed.team=[{key:'bulbasaur',level:50,hp:100}];seed.story.dexCaptured={};seed.story.box=[];seed.seen=['mew'];
+    const alternate=new BBTKCore.World(D,seed);
+    alternate.addItem(13097,1);const ok=alternate.evolveMember(13097,0),newKey=alternate.team[0].key;
+    const evolved={ok,newKey,old:alternate.dexHasCaptured('bulbasaur'),next:alternate.dexHasCaptured(newKey),unlocked:alternate.dexUnlocked(newKey),unrelated:alternate.dexHasCaptured('mew'),starter:alternate.dexHasCaptured('pikachu')};
+    const restored=new BBTKCore.World(D,alternate.save());
+    return {starter,evolved,reload:restored.dexHasCaptured('bulbasaur')&&restored.dexHasCaptured(newKey)};
+   });
+   a.deepEqual(owned.starter,{captured:true,unlocked:true,count:1,catches:0});
+   a.deepEqual(owned.evolved,{ok:true,newKey:'ivysaur',old:true,next:true,unlocked:true,unrelated:false,starter:false});a(owned.reload);
+  }
   // Freeze autonomous simulation for exact full-save read-only assertions.
   // Dialog transitions can otherwise allow a RAF tick, advancing gameClockPhaseMs.
   await p.evaluate(()=>{world.tick=()=>{};const s=world.storyState();s.defeated={bulbasaur:true,dragonite:true};s.counts={};s.dexCaptured={};world.recordDexCapture('pikachu');world.recordDexCapture('pikachu');world.recordDexCapture('mew');openDex();});

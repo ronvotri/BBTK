@@ -25,7 +25,7 @@
   const offer=this.fossilRestoreOptions(npcId).find(row=>row.id===itemId);
   if(!offer?.available)return fail('Hóa thạch này chưa được hỗ trợ.');
   if(offer.stock<1)return fail('Bạn chưa có hóa thạch tương ứng.');
-  const state=this.storyState(),boxed=this.team.length>=6,box=state.box,list=boxed?box:this.team,length=list.length,inventory=state.inventory,stock=inventory[itemId],seen=new Set(this.seen),events=this.events.slice(),oldDex=state.fossilRestored;
+  const state=this.storyState(),boxed=this.team.length>=6,box=state.box,list=boxed?box:this.team,length=list.length,inventory=state.inventory,stock=inventory[itemId],seen=new Set(this.seen),events=this.events.slice(),oldDex=state.fossilRestored,oldCaptured=state.dexCaptured;
   try{
    const random=()=>this.shinyRandomValue?.()??Math.random();
    const shiny=offer.variant&&random()<offer.shinyChance,key=shiny?offer.variant:offer.key;
@@ -44,6 +44,7 @@
    if(stock===undefined)delete inventory[itemId];else inventory[itemId]=stock;
    this.seen=seen;this.events.splice(0,this.events.length,...events);
    if(oldDex===undefined)delete state.fossilRestored;else state.fossilRestored=oldDex;
+   if(oldCaptured===undefined)delete state.dexCaptured;else state.dexCaptured=oldCaptured;
    return fail('Phục nguyên chưa thành công. Hóa thạch được giữ nguyên.');
   }
  };
