@@ -1,3 +1,17 @@
+## World-authoring candidate — 2026-12-11 (QA running; not activated/published)
+
+Branch `feature/studio-terrain-uid-20261211`, based on07d227e and retaining approved Build28/live-map ancestry43aa9dc. See [MAP-STUDIO-WORLD-3.md](MAP-STUDIO-WORLD-3.md) for supported source-backed terrain, rooms, manual/automatic stairs, teleports, PC/depot and implemented UID actions. Original maps, Working-World, baseline, source evidence, save1/origin and main are preserved. Native APK/PC/feed are outside this batch.
+
+Independent real-map audit:1,153,895 tiles (2 empty additions),3,529 exact source atlas images,3,094 monsters,86 NPCs,126 source variants,1,152 action bindings,93 dry-foot route objectives. Python110 tests PASS. Disposable full-source room exercise passed actual walk/Other stairs, wall collision, PC/depot, explicit teleport, moved original UID55000 reward, no duplicate after save1 reload and3 mobile viewports. Full real-map Build Test and full disposable-room browser regression are still running; do not treat focused passes as complete QA.
+
+Regression discovered and fixed source-fingerprint bypass in virtual Venom recognition. Keep the negative different-map assertion. Also update quest guidance placements from certified current map UIDs, retaining frozen source asset evidence; browser container-count assertions now follow all actual map containers instead of six fixed historical locations. Failed candidates room01/02/current02 remain retained as FAIL, never activated. Final clean real-map candidate is `E:/BBTK-Map-Studio/Builds/studio-world-current-03`; fixture regression runtime is separate `studio-world-debug-02`, not publishable/owner map.
+
+DME candidate b16f002 (world-v3 policy selector) passed15 native CTest suites: run48623863160, artifact16444049309, ZIP SHA2564168f40bb52c94512f7cff8654bc9ca8867d34dc91c3595e68639bb135936c1d. Installed side by side under Editor/Versions/b16f002/DewralMapEditor-windows-x64 with exact copied private catalogue/profile, original27ce9b8 retained. Root config staysv2 until final full game QA PASS. Foreground/private-client GPU and physical device QA are unverified.
+
+Next: complete all browser gates, commit/push checkpoint and full CI, activate verified real-map Local+world-v3 editor/config, then promote exact tested CI artifact to the existing Web only after production ancestry preflight. Do not publish disposable room, merge main, alter native feed/signing, or claim arbitrary new Lua/missing reward data is implemented. Unknown/incomplete quests, nested loot changes and coordinate-dependent quest-door relocation remain explicit errors.
+
+Older entries below are historical.
+
 ## VERIFIED Web map checkpoint — 2026-12-11
 
 Current branch: `integration/studio-build28-map-20261211`, PR86 https://github.com/ronvotri/BBTK/pull/86 (base approved Build28 release). The existing production URL https://bbtk-web.pages.dev/ and map-test preview now serve map commit **43aa9dc70389da4671714cc0792e857fa9c2d7bf**, world SHA256 **21512f4a703e80a5753c0d327343ebe14de2acf402bf137412735bbeb9eb3ec9**. Source gameplay base62d5fb8 includes approved Build28; do not return to old Build18 Studio previews or old17b17f86 world.

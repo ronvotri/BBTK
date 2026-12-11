@@ -13,6 +13,11 @@
     constructor(data,saved){
       this.data=data;this.catalog=Object.fromEntries([...data.species,...(data.extraSpecies||[])].map(s=>[s.key,s]));this.clock=0;this.events=[];this.target=null;this.npcs=(data.npcs||[]).map(n=>({...n}));
       this.story=saved?.story&&typeof saved.story==='object'&&!Array.isArray(saved.story)?JSON.parse(JSON.stringify(saved.story)):null;
+      if(!this.story&&data.mapImport?.policy==='studio-world-v3')this.story={mapRevision:data.mapImport.worldSha256};
+      if(this.story&&data.mapImport?.policy==='studio-world-v3'&&this.story.mapRevision!==data.mapImport.worldSha256){
+        for(const k of data.world.pack.studioWorld.changedTiles){if(this.story.fieldChanges)delete this.story.fieldChanges[k];if(this.story.mapEdits)delete this.story.mapEdits[k];}
+        this.story.mapRevision=data.mapImport.worldSha256;
+      }
       this._restoreLevel=Number(saved?.team?.[Number(saved?.active)||0]?.level)||10;let p=saved?.player;const coordinatesValid=p&&Number.isInteger(p.x)&&Number.isInteger(p.y)&&Number.isInteger(p.z),shore=coordinatesValid&&!this.canWalk(p.x,p.y,p.z)?this.savedShorePosition?.(p):null;if(shore)p=shore;const mapLanding=coordinatesValid&&this.data.mapImport&&(!this.canWalk(p.x,p.y,p.z)||this.occupiedNpc(p.x,p.y,p.z))?this.savedMapPosition(p):null;if(mapLanding)p=mapLanding;const valid=coordinatesValid&&this.canWalk(p.x,p.y,p.z)&&(!this.data.mapImport||!this.occupiedNpc(p.x,p.y,p.z));
       this.player=valid?{x:p.x,y:p.y,z:p.z,dir:clamp(Number.isInteger(p.dir)?p.dir:2,0,3),hp:clamp(Number(p.hp)||100,1,100)}:{x:data.start[0],y:data.start[1],z:data.start[2],dir:2,hp:this.data.mapImport&&coordinatesValid?clamp(Number(p.hp)||100,1,100):100};
       this.player.facing8=valid&&Number.isInteger(p.facing8)?clamp(p.facing8,0,7):[4,2,0,6][this.player.dir];

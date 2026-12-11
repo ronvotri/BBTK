@@ -6,7 +6,7 @@ import json
 import sqlite3
 
 
-def check_bindings(previous, current, repository, limit=2000):
+def check_bindings(previous, current, repository, limit=2000, allow_terrain=False):
     repository = Path(repository).resolve()
     old = sqlite3.connect(f'file:{Path(previous).resolve().as_posix()}?mode=ro', uri=True)
     new = sqlite3.connect(f'file:{Path(current).resolve().as_posix()}?mode=ro', uri=True)
@@ -134,7 +134,7 @@ def check_bindings(previous, current, repository, limit=2000):
             old_tile = old.execute("SELECT digest FROM objects WHERE kind='tile' AND identity=?", (identity,)).fetchone()
             new_tile = new.execute("SELECT digest FROM objects WHERE kind='tile' AND identity=?", (identity,)).fetchone()
             if old_tile != new_tile:
-                report('BLOCKED', 'BOUND_TILE_CHANGED_REQUIRES_REVIEW', source,
+                report('WARNING' if allow_terrain else 'BLOCKED', 'BOUND_TILE_SOURCE_REVALIDATION' if allow_terrain else 'BOUND_TILE_CHANGED_REQUIRES_REVIEW', source,
                        identifier=identifier, position=identity, removed=new_tile is None)
             elif old_tile is None:
                 report('WARNING', 'BINDING_TILE_ABSENT_IN_BASELINE', source, identifier=identifier, position=identity)

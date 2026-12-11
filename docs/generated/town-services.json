@@ -1,6 +1,6 @@
 {
   "version": "0.1.35",
-  "originalNpcPlacements": 83,
+  "originalNpcPlacements": 86,
   "service": {
     "npc": "Heather",
     "script": "buy pkm.lua",
@@ -10,7 +10,7 @@
   "buildings": [
     {
       "itemNpc": "original-30",
-      "pokemonNpc": "original-19",
+      "pokemonNpc": "mapnpc-5d775ac1bcfc58770f46",
       "lower": 5,
       "upper": 4,
       "addedStair": null,
@@ -27,7 +27,7 @@
     },
     {
       "itemNpc": "original-35",
-      "pokemonNpc": "original-27",
+      "pokemonNpc": "mapnpc-75b79d3f2c29baea0513",
       "lower": 6,
       "upper": 5,
       "addedStair": null,
@@ -43,45 +43,8 @@
       ]
     },
     {
-      "itemNpc": "original-62",
-      "pokemonNpc": "original-38",
-      "lower": 7,
-      "upper": 6,
-      "addedStair": null,
-      "itemPosition": [
-        1208,
-        846,
-        7
-      ],
-      "pokemonPosition": [
-        1208,
-        846,
-        6
-      ]
-    },
-    {
-      "itemNpc": "original-43",
-      "pokemonNpc": "pokemon-original-43",
-      "lower": 7,
-      "upper": 6,
-      "addedStair": [
-        1169,
-        727
-      ],
-      "itemPosition": [
-        1170,
-        727,
-        7
-      ],
-      "pokemonPosition": [
-        1170,
-        727,
-        6
-      ]
-    },
-    {
       "itemNpc": "original-58",
-      "pokemonNpc": "pokemon-original-58",
+      "pokemonNpc": "mapnpc-bfb022779bc7304ebb4e",
       "lower": 7,
       "upper": 6,
       "addedStair": null,
@@ -92,13 +55,30 @@
       ],
       "pokemonPosition": [
         989,
-        810,
+        812,
+        6
+      ]
+    },
+    {
+      "itemNpc": "original-62",
+      "pokemonNpc": "mapnpc-210e80a523c99375c22e",
+      "lower": 7,
+      "upper": 6,
+      "addedStair": null,
+      "itemPosition": [
+        1208,
+        846,
+        7
+      ],
+      "pokemonPosition": [
+        1208,
+        846,
         6
       ]
     },
     {
       "itemNpc": "mark",
-      "pokemonNpc": "pokemon-mark",
+      "pokemonNpc": "mapnpc-4417f9615d68dcf5edb0",
       "lower": 7,
       "upper": 6,
       "addedStair": null,
@@ -109,29 +89,27 @@
       ],
       "pokemonPosition": [
         1006,
-        1029,
-        6
-      ]
-    }
-  ],
-  "stairs": [
-    {
-      "position": "1169,727,7",
-      "serverId": 1386,
-      "destination": [
-        1169,
-        728,
+        1030,
         6
       ]
     },
     {
-      "position": "1169,727,6",
-      "serverId": 1385,
-      "destination": [
+      "itemNpc": "mapnpc-5095fbd88a90a5e7ae63",
+      "pokemonNpc": "mapnpc-7c4e0884335b7b78d0cc",
+      "lower": 7,
+      "upper": 7,
+      "addedStair": null,
+      "itemPosition": [
         1169,
-        728,
+        727,
+        7
+      ],
+      "pokemonPosition": [
+        1170,
+        727,
         7
       ]
     }
-  ]
+  ],
+  "stairs": []
 }

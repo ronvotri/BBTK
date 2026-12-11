@@ -24,7 +24,7 @@
     },
     "nativeOutfitIds": 473,
     "alwaysIdleOutfits": 87,
-    "originalNpcPlacements": 83,
+    "originalNpcPlacements": 86,
     "npcPlacementsMissingSprite": [],
     "originalNpcWalking": "source speed>0 + walkinterval; offline one-tile home cap and approach pause",
     "nativeBundles": [

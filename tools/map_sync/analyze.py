@@ -7,7 +7,7 @@ from .validate import validate
 from .bindings import check_bindings
 
 
-def analyze(map_path, baseline, output, backups, original_source, progress=None, repository=None):
+def analyze(map_path, baseline, output, backups, original_source, progress=None, repository=None, policy='lossless-editor-save-v1'):
     map_path, baseline, output, original = [Path(p).resolve() for p in (map_path, baseline, output, original_source)]
     if (output.is_relative_to(original) or output.is_relative_to(Path(__file__).resolve().parents[2])
             or output.is_relative_to(map_path.parent)
@@ -35,11 +35,11 @@ def analyze(map_path, baseline, output, backups, original_source, progress=None,
     stage('Comparing semantic objects and writing the change report...')
     result = diff(output / 'baseline.sqlite', output / 'edited.sqlite')
     stage('Checking UID preservation, teleport destinations, spawn structure and source XML definitions...')
-    validation = validate(output / 'baseline.sqlite', output / 'edited.sqlite', original_source=original)
+    validation = validate(output / 'baseline.sqlite', output / 'edited.sqlite', original_source=original, allow_uid_removal=policy=='studio-world-v3')
     bindings = None
     if repository is not None:
         stage('Checking structured runtime bindings without changing fingerprints or overlays...')
-        bindings = check_bindings(output / 'baseline.sqlite', output / 'edited.sqlite', repository)
+        bindings = check_bindings(output / 'baseline.sqlite', output / 'edited.sqlite', repository, allow_terrain=policy=='studio-world-v3')
     blocked = validation['status'] == 'BLOCKED' or (bindings is not None and bindings['status'] == 'BLOCKED')
     result.update(status='BLOCKED' if blocked else 'WARNING', validation=validation, bindings=bindings,
                   runtimeWritten=False, runtimeReady=False,

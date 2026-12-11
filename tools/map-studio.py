@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from map_sync.studio_support import load_config, environment, prepare_editor
 from map_sync.build_test import build_test
 from map_sync.managed_runtime import activate_build, _verify_live_map, relocate_runtime
-from map_sync.publish import publish_build
+from map_sync.publish import publish_build, validate_publication
 
 API = 'https://api.github.com/repos/ronvotri/BBTK/'
 
@@ -44,7 +44,9 @@ def latest_build(config):
         try:
             receipt = json.loads(path.read_text(encoding='utf8'))
             if receipt.get('status') == 'PASS' and receipt.get('worldFiles'):
-                if config.get('policy') == 'studio-actors-v2' and not receipt.get('sourceFiles'):
+                if config.get('policy') and receipt.get('policy')!=config['policy']:
+                    continue
+                if config.get('policy') in ('studio-actors-v2','studio-world-v3') and not receipt.get('sourceFiles'):
                     continue
                 from map_sync.source_variants import verify_source
                 location = receipt.get('sourceRelativeToMap')
@@ -52,10 +54,11 @@ def latest_build(config):
                     continue
                 verify_source(receipt, config.get('source'))
                 _verify_live_map(receipt, config['map'])
+                validate_publication(path.parent, config['map'], config['repository'])
                 return path.parent
         except (OSError, ValueError):
             continue
-    raise ValueError('No new PASS build matches the current map. Save and run Build Test first.')
+    raise ValueError('No new PASS build matches the current map, policy and source code. Save and run Build Test first.')
 
 
 def latest_publication(config):

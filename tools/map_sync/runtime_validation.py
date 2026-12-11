@@ -10,10 +10,11 @@ import json
 
 
 class RuntimeTiles:
-    def __init__(self, pack):
+    def __init__(self, pack, cache_limit=64):
         if pack.get('chunkSize') != 32:
             raise ValueError('Runtime currently requires 32-tile chunks')
         self.pack, self.cache = pack, collections.OrderedDict()
+        self.cache_limit = cache_limit
 
     def value(self, x, y, z):
         chunk = f'{x // 32},{y // 32},{z}'
@@ -35,7 +36,7 @@ class RuntimeTiles:
                     raise ValueError('Invalid runtime palette flags')
                 cells[cell] = value
             self.cache[chunk] = cells
-            if len(self.cache) > 64:
+            if len(self.cache) > self.cache_limit:
                 self.cache.popitem(last=False)
         self.cache.move_to_end(chunk)
         return self.cache[chunk].get((y % 32) * 32 + x % 32)
@@ -78,7 +79,7 @@ def validate_runtime(previous, current, species, blocked_tiles=None, limit=2000)
                 flags = tiles.flags(x, y, z)
                 if flags is None:
                     codes.append('RUNTIME_ACTOR_TILE_MISSING')
-                elif not flags & 1 or blocked_tiles.get(position) == 0:
+                elif not flags & 1 or pack.get('studioWorld',{}).get('blocked',blocked_tiles).get(position) == 0:
                     codes.append('RUNTIME_ACTOR_FOOT_TILE_BLOCKED')
                 if kind == 'monster' and actor.get('name') not in catalog:
                     codes.append('RUNTIME_SPECIES_ADAPTER_MISSING')

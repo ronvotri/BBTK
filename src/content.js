@@ -225,6 +225,7 @@
   root.BBTKShiny?.install(data,content);
   root.BBTKShinyUpgrade?.install(data,content);
   root.BBTKCombat?.installSourceSelfBuffSlots?.(data);
+  if(data.world?.pack?.studioWorld)root.BBTKMapImport.installWorld(data,data.world.pack);
   return data;
  }
  const W=root.BBTKCore.World;

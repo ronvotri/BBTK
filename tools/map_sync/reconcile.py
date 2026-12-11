@@ -39,7 +39,7 @@ def metadata(value):
     return [raw.hex(), children]
 
 
-POLICIES = ('lossless-editor-save-v1', 'monster-placement-v1', 'ground-extension-v1', 'ground-and-monsters-v1', 'source-monsters-v1', 'studio-actors-v2')
+POLICIES = ('lossless-editor-save-v1', 'monster-placement-v1', 'ground-extension-v1', 'ground-and-monsters-v1', 'source-monsters-v1', 'studio-actors-v2', 'studio-world-v3')
 MONSTER_PLACEMENT_POLICIES = {'monster-placement-v1', 'ground-and-monsters-v1'}
 GROUND_EXTENSION_POLICIES = {'ground-extension-v1', 'ground-and-monsters-v1', 'source-monsters-v1', 'studio-actors-v2'}
 
@@ -137,18 +137,22 @@ def equivalence(previous, current, policy='lossless-editor-save-v1'):
                     monster_signature(json.loads(payload), check_bounds=True)
         if policy == 'source-monsters-v1':
             check_source_copies(*connections)
-        if policy == 'studio-actors-v2':
+        if policy in ('studio-actors-v2', 'studio-world-v3'):
             from .authored_actors import check_authored
             check_authored(*connections)
         ground_count = 0
         if policy in GROUND_EXTENSION_POLICIES:
             from .ground_extension import additions
-            _, ground_count, _ = additions(previous, current, allow_empty=policy in ('source-monsters-v1', 'studio-actors-v2'))
+            _, ground_count, _ = additions(previous, current, allow_empty=policy in ('source-monsters-v1', 'studio-actors-v2', 'studio-world-v3'))
+        if policy == 'studio-world-v3':
+            from .terrain_world import tile_changes
+            terrain_counts, _ = tile_changes(previous,current)
+            ground_count = terrain_counts.get('checkedTiles',0)
         excluded = []
-        if policy in GROUND_EXTENSION_POLICIES: excluded.append("'tile'")
+        if policy in GROUND_EXTENSION_POLICIES or policy == 'studio-world-v3': excluded.append("'tile'")
         if policy in MONSTER_PLACEMENT_POLICIES: excluded.append("'monster'")
         if policy == 'source-monsters-v1': excluded.extend(["'monster'", "'spawn'"])
-        if policy == 'studio-actors-v2': excluded.extend(["'monster'", "'spawn'", "'npc'"])
+        if policy in ('studio-actors-v2', 'studio-world-v3'): excluded.extend(["'monster'", "'spawn'", "'npc'"])
         where = ' WHERE kind NOT IN (' + ','.join(excluded) + ')' if excluded else ''
         cursors = [db.execute('SELECT kind,identity,payload,digest FROM objects' + where + ' ORDER BY kind,identity') for db in connections]
         count = 0
@@ -167,7 +171,7 @@ def equivalence(previous, current, policy='lossless-editor-save-v1'):
             if values[0] != values[1]:
                 raise ValueError('Map object changed; review required: ' + rows[0][0] + '/' + rows[0][1])
             count += 1
-        authored = connections[1].execute("SELECT COUNT(*) FROM objects WHERE kind IN ('monster','spawn')").fetchone()[0] if policy in ('source-monsters-v1', 'studio-actors-v2') else 0
+        authored = connections[1].execute("SELECT COUNT(*) FROM objects WHERE kind IN ('monster','spawn')").fetchone()[0] if policy in ('source-monsters-v1', 'studio-actors-v2', 'studio-world-v3') else 0
         return manifests, count + ground_count + authored + (sum(monster_counts[0].values()) if monster_counts else 0)
     finally:
         for db in connections:
@@ -245,12 +249,12 @@ def reconcile(previous, current, staged, repository, output, policy='lossless-ed
     if output.exists():
         raise ValueError('Reconciliation certificate already exists; use a new output')
     manifests, count = equivalence(previous, current, policy)
-    bindings = check_bindings(previous, current, repository)
+    bindings = check_bindings(previous, current, repository, allow_terrain=policy=='studio-world-v3')
     if bindings['status'] == 'BLOCKED':
         raise ValueError('Runtime source bindings failed; certificate refused')
     candidate = reference_world(staged)
     baseline = reference_original_world(repository)
-    if policy == 'studio-actors-v2':
+    if policy in ('studio-actors-v2', 'studio-world-v3'):
         if authoring_source is None:
             raise ValueError('Authored actor certificate requires exact source definitions')
         from .source_variants import variant_plan
@@ -261,7 +265,7 @@ def reconcile(previous, current, staged, repository, output, policy='lossless-ed
         if candidate.get('studioActors') is not True:
             raise ValueError('Missing authored actor payload declaration')
 
-    if policy in MONSTER_PLACEMENT_POLICIES or policy in ('source-monsters-v1', 'studio-actors-v2'):
+    if policy in MONSTER_PLACEMENT_POLICIES or policy in ('source-monsters-v1', 'studio-actors-v2', 'studio-world-v3'):
         from .runtime_validation import validate_runtime
         from .export_support import reference_data
         data = reference_data(repository)
@@ -295,13 +299,20 @@ def reconcile(previous, current, staged, repository, output, policy='lossless-ed
     # Even a lossless OTBM can be exported incorrectly. Preserve every runtime
     # field except the provenance report; this catches ID churn and lost art.
     old_runtime = runtime_projection(baseline, previous)
-    new_runtime = runtime_projection(candidate, current, require_provenance=policy in MONSTER_PLACEMENT_POLICIES or policy in ('source-monsters-v1', 'studio-actors-v2'))
+    new_runtime = runtime_projection(candidate, current, require_provenance=policy in MONSTER_PLACEMENT_POLICIES or policy in ('source-monsters-v1', 'studio-actors-v2', 'studio-world-v3'))
+    terrain_proof = None
+    if policy == 'studio-world-v3':
+        from .terrain_world import verify
+        terrain_proof = verify(previous,current,baseline,candidate,authoring_source,repository)
+        for pack in (old_runtime,new_runtime):
+            for name in ('chunks','palette','images','atlases','transitions','specials'):pack.pop(name)
+        new_runtime.pop('studioWorld')
     ground_proof = None
     if policy in GROUND_EXTENSION_POLICIES:
         from .ground_extension import additions, verify_runtime, overlay_footprints, ADAPTER_HASHES
-        before, after, added = additions(previous, current, allow_empty=policy in ('source-monsters-v1', 'studio-actors-v2'))
+        before, after, added = additions(previous, current, allow_empty=policy in ('source-monsters-v1', 'studio-actors-v2', 'studio-world-v3'))
         footprints = overlay_footprints(repository, baseline)
-        verify_runtime(baseline, candidate, before, after, added, footprints, allow_empty=policy in ('source-monsters-v1', 'studio-actors-v2'))
+        verify_runtime(baseline, candidate, before, after, added, footprints, allow_empty=policy in ('source-monsters-v1', 'studio-actors-v2', 'studio-world-v3'))
         ground_proof = dict(baselineTiles=before, checkedTiles=after, addedTiles=len(added),
                             checkedOverlayFootprints=len(footprints), adapterProofs=dict(ADAPTER_HASHES))
         old_runtime.pop('chunks'); new_runtime.pop('chunks')
@@ -326,7 +337,7 @@ def reconcile(previous, current, staged, repository, output, policy='lossless-ed
         if any(canonical(p) not in old_palette and p != [[],0] for p in new_runtime['palette']):
             raise ValueError('New palette/art is not an existing source type')
         old_runtime.pop('palette'); new_runtime.pop('palette')
-    if policy == 'studio-actors-v2':
+    if policy in ('studio-actors-v2', 'studio-world-v3'):
         from .authored_actors import runtime_signature
         from .source_variants import level_name
         for kind, plural in [('monster', 'spawns'), ('npc', 'npcs')]:
@@ -343,22 +354,30 @@ def reconcile(previous, current, staged, repository, output, policy='lossless-ed
         new_runtime.pop('studioActors', None)
         new_runtime.pop('npcAuthority', None)
         new_runtime.pop('sourceVariants', None)
-        old_palette = {canonical(p) for p in old_runtime['palette']}
-        if any(canonical(p) not in old_palette and p != [[],0] for p in new_runtime['palette']):
-            raise ValueError('New terrain art needs a reviewed terrain policy')
-        old_runtime.pop('palette'); new_runtime.pop('palette')
+        if policy != 'studio-world-v3':
+            old_palette = {canonical(p) for p in old_runtime['palette']}
+            if any(canonical(p) not in old_palette and p != [[],0] for p in new_runtime['palette']):
+                raise ValueError('New terrain art needs a reviewed terrain policy')
+            old_runtime.pop('palette'); new_runtime.pop('palette')
     if old_runtime != new_runtime:
         raise ValueError('Lossless map export changed runtime payload; certificate refused')
     certificate = dict(schema=1, policy=policy, worldSha256=pack_manifest['sha256'],
                        baselineSource=source, candidateSource=target, checkedObjects=count,
                        proofFiles=bindings['files'], checkedAnchors=bindings['checkedAnchors'],
                        checkedSourceProofs=bindings['checkedSourceProofs'])
-    if policy in MONSTER_PLACEMENT_POLICIES or policy in ('source-monsters-v1', 'studio-actors-v2'):
+    if policy in MONSTER_PLACEMENT_POLICIES or policy in ('source-monsters-v1', 'studio-actors-v2', 'studio-world-v3'):
         certificate['checkedMonsterPlacements'] = len(candidate['spawns'])
     if policy == 'source-monsters-v1':
         certificate['sourcePrototypeCopies'] = True
-    if policy == 'studio-actors-v2':
+    if policy in ('studio-actors-v2', 'studio-world-v3'):
         certificate.update(mapAuthoredActors=True, checkedNpcPlacements=len(candidate['npcs']), checkedSourceVariants=len(candidate['sourceVariants']))
+    if terrain_proof is not None:
+        certificate.update(terrain_proof)
+        certificate['mapAuthoredTerrain'] = True
+        from .ground_extension import ADAPTER_HASHES
+        for name,expected in ADAPTER_HASHES.items():
+            if hashlib.sha256((repository/name).read_text(encoding='utf8').encode()).hexdigest()!=expected:raise ValueError('Terrain adapter source changed: '+name)
+        certificate['adapterProofs'] = dict(ADAPTER_HASHES)
     if ground_proof is not None:
         certificate.update(ground_proof)
     output.parent.mkdir(parents=True, exist_ok=True)

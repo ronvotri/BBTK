@@ -69,7 +69,7 @@ def scan(path, definitions=None):
         db.close()
 
 
-def validate(previous, current, limit=2000, original_source=None):
+def validate(previous, current, limit=2000, original_source=None, allow_uid_removal=False):
     from .definitions import SourceDefinitions
     definitions = SourceDefinitions(original_source) if original_source is not None else None
     old, old_uids = scan(previous, definitions)
@@ -88,7 +88,7 @@ def validate(previous, current, limit=2000, original_source=None):
         append(dict(finding, severity='WARNING' if inherited else 'BLOCKED',
                     provenance='baseline' if inherited else 'introduced'))
     for uid in sorted(old_uids.keys() - new_uids.keys()):
-        append(dict(code='UID_REMOVED_REQUIRES_REVIEW', identity=str(uid), severity='BLOCKED',
+        append(dict(code='UID_REMOVED_REQUIRES_REVIEW', identity=str(uid), severity='WARNING' if allow_uid_removal else 'BLOCKED',
                     provenance='introduced', previousPlacements=old_uids[uid]))
     if definitions is not None and not definitions.available:
         append(dict(code='SOURCE_DEFINITION_CATALOG_UNAVAILABLE', identity='source', severity='WARNING', provenance='not-checked'))

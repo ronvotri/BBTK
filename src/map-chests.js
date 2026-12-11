@@ -11,7 +11,7 @@
   const action=originalAt.call(this,x,y,z);if(action)return action;
   const k=K(x,y,z),row=at(this.data,k);if(!row)return null;
   const tile=this.tileAt(x,y,z);if(!tile?.art.some(a=>a.startsWith('0:'+row.clientId+':')||a==='native:'+row.sid))return null;
-  if(k===venom.pos.join(',')&&row.sid===venom.sid&&this.data.mapChestSource.sourceMapSha256===venom.sourceMapSha256){
+  if(k===venom.pos.join(',')&&row.sid===venom.sid&&!this.data.world?.pack?.studioWorld?.explicitVenom&&(this.data.mapChestSource.sourceMapSha256===venom.sourceMapSha256||(this.data.mapImport?.policy==='studio-world-v3'&&this.data.mapChestSource.sourceMapSha256===root.BBTKMapImport?.sourceHashes(this.data.world.pack)['data/world/poke.otbm']&&root.BBTKMapImport.matches(this.data.world.pack,this.data.mapImport,'map',venom.sourceMapSha256)))){
    const token=k+':'+row.sid+':owner-quest:'+venom.uid;if(this.story?.mapRemoved?.[token])return null;
    return {x,y,z,k,token,item:{sid:row.sid,uid:venom.uid},binding:{kind:'owner-confirmed-quest',value:venom.script},provenance:venom.provenance};
   }

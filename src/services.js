@@ -74,7 +74,7 @@
  W.prototype.canUsePc=function(){return !!this.nearestPc()&&!this.gymBattle&&!this.travelling;};
  W.prototype.refreshPcParty=function(active){this.active=Math.max(0,Math.min(this.team.length-1,active));this._combatBanks=undefined;this.cooldowns=this.combatBank();this.autoAttack=false;this.transform=null;this.guardUntil=0;this.swapUntil=this.clock+1000;this.cancelTarget();this.path=[];this.placePet();};
  W.prototype.pcTransfer=function(mode,partyIndex,boxIndex){
-  const fail=text=>{this.message(text);return false;};if(!this.canUsePc())return fail('Dùng máy tính trên lầu tại nhà hoặc phòng lab Oak để mở PC.');
+  const fail=text=>{this.message(text);return false;};if(!this.canUsePc())return fail('Đến gần máy tính PC Pokémon để mở kho.');
   const box=this.storyState().box,validParty=Number.isInteger(partyIndex)&&partyIndex>=0&&partyIndex<this.team.length,validBox=Number.isInteger(boxIndex)&&boxIndex>=0&&boxIndex<box.length&&this.catalog[box[boxIndex]?.key];
   if(mode==='deposit'&&(!validParty||this.team.length<=1))return fail('Cần giữ ít nhất một Pokémon trong đội.');
   if(mode==='withdraw'&&(!validBox||this.team.length>=6))return fail('Đội đã đủ 6 Pokémon; hãy đổi hoặc gửi một con trước.');
