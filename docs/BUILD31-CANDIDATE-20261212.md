@@ -1,0 +1,3 @@
+# Build31 candidate — owner requested rebuild
+
+Source pin: 569a9471d9962155fab0fc71bdc6f3e58da31b46 (PR107 corrected tests). Web QA, then PC and Android packaging in parallel from identical verified dist, then native payload parity. The current signed schema2 predecessor must verify as Build29; actual public packages are used for upgrade validation. Existing approved Studio asset restore, full logic/browser suite, HTTP audio, native update and emulator tests retained. One signed APK and one PC Fast ZIP, internal build31; no release uploads, production deployments or feed changes in this workflow. The separate experimental LAN v5 branch PR106 is excluded. No new map edits or unrecognized map promotions. Candidate-only until build and release evidence verified.
