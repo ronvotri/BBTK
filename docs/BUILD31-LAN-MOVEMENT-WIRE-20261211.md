@@ -1,0 +1,9 @@
+# Build31 — internal LAN v3 movement transport
+
+Stacked on PR #99 4f684b922e05944e1570180b3048588d1a7d86b9. Separate protocol v3; v1/v2 remain separately tested. This is still an internal fixture arena, no player-accessible game.
+
+- Both peers first approve/lock the same battle roster as before, then independently activate movement. Match the exact normalized arena rows/spawns and captured numeric step rates/fixed step/switch settings in a separate SHA-256 setup fingerprint. Does not yet establish full production combat byte compatibility.
+- Only host advances the fixed-step movement kernel, one tick per trusted caller invocation. Both sides send at most one pending intent; guest cannot claim host/member/position, advance time or send state frames. Bound one outstanding guest input until host acknowledges it in a frame, fail closed on invalid or duplicate input, mismatched setup or delayed ACK timeout. Host includes processed commands and results; guest independently replays the kernel and rejects any divergent frame or invented guest input. Replay is deterministic verification, not client authority or anti-cheat certification.
+- Close/disconnect clears both isolated engines, pending inputs, frames and timers. Actual WebRTC test uses two independent browser contexts and manual host ticks; no real physical network or autonomous game loop claim. Unit fault injection covers collision, delayed delivery, switch, wrong role, setup mismatch, command flood, tampered frame, fabricated guest input, timeout and cancellation. No production bundle, authored map, save, package/feed or release change.
+
+Remaining: real-time host scheduler/latency handling, full production combat rules and actual arena, reviewed symmetric skill/passive/status/damage/KO simulation, UI, physical-device tests. QA pending.
