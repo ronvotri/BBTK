@@ -2,7 +2,7 @@
 
 The map runtime reads OTBM Text tag 6 from preserved native attributes, including legacy world specials. Existing scripted actions take priority. Explicit click, touch or Other displays multiline text in the event log. Description is independent. This introduces no new export schema or save fields.
 
-Focused browser QA passed original sign 1434 and an in-memory authored 1429 Unicode fixture with touch and controller cursor dispatch. Native editor branch feature/bbtk-editor carries catalog sign recognition, Unicode preview and server-ID variant selection. Full pipeline and installation evidence should be recorded separately before activation. Production requires owner approval.
+Focused browser QA passed original sign 1434 and an in-memory authored 1429 Unicode fixture with touch and controller cursor dispatch. Native editor branch feature/bbtk-editor carries catalog sign recognition, Unicode preview and server-ID variant selection. Local candidate `Builds/readable-world-01` passed source export/reconciliation, logic, all 95 browser commands and production build, and was activated. A separate disposable OTBM with two different SID1429 labels verified exact Vietnamese bytes and line breaks in the exported world. Studio Publish pushed preview snapshot a706e50a7a5ecc29ff4bbc696e33791c1abcf632, awaiting preview CI. Editor commit 3dbb967 passed Windows native CI run 48764524921. The browser regression tests the original beach sign on the verified baseline and uses a disposable runtime label on later edited maps so owners can move or replace the sign. Production requires owner approval.
 
 ## VERIFIED LIVE world-authoring checkpoint — 2026-12-11
 
