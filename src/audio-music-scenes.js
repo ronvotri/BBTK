@@ -3,11 +3,38 @@
  'use strict';
  const near=(p,anchor,radius,sameFloor=true)=>Array.isArray(anchor)&&anchor.length===3&&(!sameFloor||p.z===anchor[2])&&Math.max(Math.abs(p.x-anchor[0]),Math.abs(p.y-anchor[1]))<=radius;
  const region=(w,id,radius=12,below=false)=>(w.data?.sourcePlaces?.regions||[]).some(a=>a.id===id&&(below?w.player.z>=a.pos[2]&&near(w.player,a.pos,radius,false):near(w.player,a.pos,radius)));
+ // Fixed owner listening choices, using the already approved 17 recordings.
+ // Each known settlement has a single loop day/night. Routes remain based
+ // on named source anchors, not fabricated city boundaries.
+ const cityThemes=Object.freeze({1:'music-town',3:'music-city',4:'music-field',5:'music-beach',6:'music-dusk',7:'music-quiet',9:'music-underground'});
+ const cityRadius=24,roomIndex=new WeakMap();
+ function townTheme(w){
+  const data=w.data?.sourcePlaces||{},p=w.player;let best=null;
+  for(const t of data.towns||[]){
+   if(!Object.hasOwn(cityThemes,t.id))continue;
+   for(const anchor of [t.pos,...(data.boatAnchors||[]).filter(a=>a.townId===t.id).map(a=>a.pos)]){
+    if(!near(p,anchor,cityRadius))continue;
+    const distance=Math.max(Math.abs(p.x-anchor[0]),Math.abs(p.y-anchor[1]));
+    if(!best||distance<best.distance||distance===best.distance&&t.id<best.id)best={id:t.id,distance};
+   }
+  }
+  return best?cityThemes[best.id]:null;
+ }
  function modernTown(w){
-  // These are verified named city anchors, NOT measured city boundaries.
-  // First listening candidate: only safe tiles within 24 tiles on matching floor.
   const data=w.data?.sourcePlaces||{},cities=(data.towns||[]).filter(t=>/^city [1-4]$/i.test(t.sourceName||''));
-  return cities.some(c=>[c.pos,...(data.boatAnchors||[]).filter(a=>a.townId===c.id).map(a=>a.pos)].some(p=>near(w.player,p,24)));
+  return cities.some(c=>[c.pos,...(data.boatAnchors||[]).filter(a=>a.townId===c.id).map(a=>a.pos)].some(p=>near(w.player,p,cityRadius)));
+ }
+ function serviceRoom(w){
+  const pack=w.data?.serviceRooms,p=w.player;
+  if(!pack||!Array.isArray(pack.rooms))return null;
+  let index=roomIndex.get(pack);
+  if(!index){index=new Map();for(const r of pack.rooms){
+   if(!['shop','heal'].includes(r.kind)||!Array.isArray(r.pos)||!Array.isArray(r.cells))continue;
+   for(const [x,y] of r.cells){const k=[x,y,r.pos[2]].join(','),kind=r.kind==='heal'?'pc':'shop',old=index.get(k);
+    if(old===undefined)index.set(k,kind);else if(old!==kind)index.set(k,null);
+   }
+  }roomIndex.set(pack,index);}
+  return index.get([p.x,p.y,p.z].join(','))||null;
  }
  function beach(w,terrain){
   if(terrain.includes('beach'))return true;
@@ -34,13 +61,13 @@
   if(battle==='field-duel'&&!w.safe?.(p)&&!mode&&!w.story?.underwater)return 'music-battle';
   if(context.service==='shop')return 'music-shop';
   if(context.service==='pc')return 'music-pc';
+  const room=serviceRoom(w);if(room==='shop')return 'music-shop';if(room==='pc')return 'music-pc';
   if(w.story?.underwater||terrain.includes('underwater'))return 'music-water';
   if(mode==='fly'||terrain.includes('air'))return 'music-sky';
   if(mode==='surf'||terrain.includes('water'))return 'music-beach';
   if(w.story?.safariOrigin)return 'music-safari';
   if(w.safe?.(p)){
-   if(modernTown(w))return 'music-city';
-   return night?'music-quiet':'music-town';
+   return townTheme(w)||'music-town';
   }
   if(terrain.includes('pyramid')||region(w,'pyramid',12,true))return 'music-pyramid';
   if(terrain.includes('poison')||terrain.includes('toxic')||region(w,'poison',12,true))return 'music-underground';
@@ -65,5 +92,5 @@
    return this.current;
   }
  }
- const api=Object.freeze({resolve,Gate,playerBattleMode,modernTown,beach});root.BBTKMusicScenes=api;if(typeof module!=='undefined')module.exports=api;
+ const api=Object.freeze({resolve,Gate,playerBattleMode,modernTown,beach,townTheme,serviceRoom,cityThemes});root.BBTKMusicScenes=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
