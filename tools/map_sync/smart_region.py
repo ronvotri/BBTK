@@ -40,7 +40,7 @@ def int_attr(attrs, key):
     return int.from_bytes(bytes.fromhex(attrs[key]), 'little') if key in attrs else 0
 
 
-def scan(map_path, selection):
+def scan(map_path, selection, *, capture_tiles=False):
     path = Path(map_path).resolve(strict=True)
     before = sha_file(path)
     refs = sidecars(path)
@@ -48,6 +48,7 @@ def scan(map_path, selection):
     side_hashes = {key: sha_file(value) for key, value in paths.items()}
     tiles, counts, items, issues = set(), Counter(), Counter(), []
     house_all, house_selected = Counter(), Counter()
+    captured = []
     towns, waypoints, links, quests = {}, [], [], []
 
     def visit(item, pos, slot):
@@ -97,6 +98,8 @@ def scan(map_path, selection):
             raise ValueError('Duplicate selected tile: ' + identity)
         tiles.add(pos)
         counts['tiles'] += 1
+        if capture_tiles:
+            captured.append((pos, value))
         if value[0] != 'tile':
             issues.append({'code': 'OPAQUE_TILE', 'position': pos})
             continue
@@ -172,7 +175,8 @@ def scan(map_path, selection):
         issues.append({'code': 'MISSING_TOWN_DEFINITION', 'townId': tid})
     if before != sha_file(path) or any(side_hashes[k] != sha_file(p) for k, p in paths.items()):
         raise ValueError('Source map/sidecar changed during scan')
-    return {'map': {'name': path.name, 'sha256': before},
+    return {**({'sourceTiles': captured} if capture_tiles else {}),
+            'map': {'name': path.name, 'sha256': before},
             'sidecars': {k: {'name': p.name, 'sha256': side_hashes[k]} for k, p in paths.items()},
             'selection': {'rect': selection.rect, 'floors': selection.floors,
                           'coordinateMode': 'same-xy-on-all-floors',

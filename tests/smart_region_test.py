@@ -12,6 +12,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 from map_sync.region_catalog import Catalogue, compare, profile, sha_file
 from map_sync.smart_region import Selection, analyze, scan
 from map_sync.region_preview import preview
+from map_sync.region_package import build_package, compact, read_package, verify_package
+from map_sync.region_catalog import digest
+import copy
+import subprocess
 
 
 def node(raw, children=()):
@@ -166,6 +170,81 @@ class RegionTests(unittest.TestCase):
             preview(self.map,Selection((100,200,101,201),(5,6)),self.source)
         with self.assertRaisesRegex(ValueError,'64 x 64'):
             preview(self.map,Selection((0,0,64,1),(6,)),self.source)
+
+    def test_smart_copy_package(self):
+        selection=Selection((100,200,101,200),(5,7))
+        files=sorted(p for p in self.root.rglob('*') if p.is_file())
+        before={p:sha_file(p) for p in files}
+        package=build_package(self.map,selection,self.source)
+        self.assertEqual(package,build_package(self.map,selection,self.source))
+        p=package['payload']
+        self.assertEqual(p['selection']['anchor'],[100,200,5])
+        self.assertEqual([r['offset'] for r in p['sourceTiles']],[[0,0,0],[0,0,2]])
+        self.assertEqual(p['sourceTiles'][0]['sourceTile'][3][1][2]['6'],
+                         'Đảo hóa thạch\nXin chào!'.encode().hex())
+        self.assertEqual(p['sourceTiles'][0]['sourceTile'][3][2][3][0][1],103)
+        self.assertEqual(p['pendingMetadata']['quests'][0]['uid'],55000)
+        self.assertEqual(p['pendingMetadata']['npc'][0]['name'],'Nurse')
+        self.assertTrue(p['pendingMetadata']['houses'][0]['partial'])
+        self.assertNotIn('owner',p['pendingMetadata']['houses'][0]['metadata'])
+        self.assertFalse(p['readyToImport'])
+        self.assertFalse(p['policy']['requestedLayers']['pokemonSpawn'])
+        self.assertFalse(p['policy']['requestedLayers']['teleport'])
+        self.assertEqual(verify_package(package)['unresolvedAssets'],1)
+        self.assertEqual(before,{p:sha_file(p) for p in files})
+        self.assertEqual(files,sorted(p for p in self.root.rglob('*') if p.is_file()))
+        # Disabled teleport links remain inert source evidence; Pokémon actor
+        # metadata is not included even where that actor falls in the selection.
+        complete=build_package(self.map,Selection((100,200,101,200),(5,6,7)),self.source)
+        self.assertEqual(complete['payload']['excludedCounts'],{'pokemonSpawnActors':1,'teleportLinks':2})
+        self.assertNotIn('Pikachu',compact(complete))
+        self.assertEqual(complete['payload']['pendingMetadata']['teleportEvidence'][0]['classification'],'INTERNAL_PRESENT')
+        self.assertEqual(complete['payload']['pendingMetadata']['teleportEvidence'][1]['classification'],'EXTERNAL')
+
+    def test_package_validation(self):
+        package=build_package(self.map,Selection((100,200,101,200),(5,7)),self.source)
+        path=self.root/'region.json'
+        path.write_text(compact(package),encoding='utf-8')
+        self.assertEqual(read_package(path)['sha256'],package['sha256'])
+        tampered=copy.deepcopy(package)
+        tampered['payload']['sourceTiles'][0]['offset'][0]=1
+        with self.assertRaisesRegex(ValueError,'checksum'):
+            verify_package(tampered)
+        for edit in (
+            lambda p:p['sourceTiles'][0].update(offset=[0,0,1]),
+            lambda p:p['sourceTiles'].append(copy.deepcopy(p['sourceTiles'][0])),
+            lambda p:p['assets'][0].update(occurrences=123),
+            lambda p:p.update(readyToImport=True),
+            lambda p:p['sourceTiles'][0].update(sourceTile=['opaque-tile',5,'',[]]),
+        ):
+            invalid=copy.deepcopy(package)
+            edit(invalid['payload'])
+            invalid['sha256']=digest(invalid['payload'])
+            with self.assertRaises(ValueError):
+                verify_package(invalid)
+        path.write_text('{"phase":"one","phase":"two"}',encoding='utf-8')
+        with self.assertRaisesRegex(ValueError,'Duplicate JSON'):
+            read_package(path)
+
+    def test_package_cli_and_empty_or_opaque(self):
+        script=Path(__file__).resolve().parents[1]/'tools'/'smart-region-scan.py'
+        result=subprocess.run([sys.executable,'-B',str(script),'--package','--map',str(self.map),
+            '--source-profile',str(self.source),'--rect','100','200','101','200',
+            '--floors','5','7'],capture_output=True,text=True,check=True)
+        package=json.loads(result.stdout)
+        self.assertEqual(package['phase'],'smart-copy-package')
+        path=self.root/'clipboard.json'
+        path.write_text(result.stdout,encoding='utf-8')
+        checked=subprocess.run([sys.executable,'-B',str(script),'--verify-package',str(path)],
+                               capture_output=True,text=True,check=True)
+        self.assertFalse(json.loads(checked.stdout)['readyToImport'])
+        with self.assertRaisesRegex(ValueError,'no tiles'):
+            build_package(self.map,Selection((0,0,1,1),(5,)),self.source)
+        opaque=self.root/'opaque.otbm'
+        opaque.write_bytes(b'OTBM'+node(b'\x00',[node(b'\x02',[
+            area(5,[tile(0,0,[item(100,b'\x99')])])])]))
+        with self.assertRaisesRegex(ValueError,'Opaque'):
+            build_package(opaque,Selection((100,200,100,200),(5,)),self.source)
 
     def test_invalid_selection(self):
         for rect, floors in [((2,1,1,2),(5,)),((0,0,65535,65535),(5,)),((0,0,1,1),(16,)),
