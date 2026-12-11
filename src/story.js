@@ -57,7 +57,7 @@
  W.prototype.givePokemon=function(name,level=5){
   const key=name.toLowerCase(),species=this.catalog[key];if(!species)throw Error('Dạng Pokémon chưa chuyển: '+name);
   const boxed=this.team.length>=6,t={key,level:clamp(Number(level)||5,1,100),xp:0,hp:100};if(!boxed)this.team.push(t);else this.storyState().box.push(t);
-  this.seen.add(key);this.message('Đã nhận '+species.name+(boxed?' · Đã gửi về PC trên lầu nhà Oak.':'.'));return true;
+  this.recordDexCapture?.(key);this.seen.add(key);this.message('Đã nhận '+species.name+(boxed?' · Đã gửi về PC trên lầu nhà Oak.':'.'));return true;
  };
  const save=W.prototype.save,damage=W.prototype.damage,tick=W.prototype.tick,safe=W.prototype.safe,catchTarget=W.prototype.catchTarget;
  W.prototype.save=function(){const s=save.call(this);s.story=clone(this.storyState());return s;};

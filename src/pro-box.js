@@ -15,14 +15,14 @@
    this._openingProBox=true;let snapshot;
    try{
     const key=pick(r,type,()=>this.random()),gender=root.BBTKOriginalAPI.sourceGiftGender(this.data.content,key,'make',()=>this.random()),traits=root.BBTKSourceTraits.roll(this.data.content,key,()=>this.random());
-    snapshot={team:[...this.team],box:[...s.box],seen:new Set(this.seen),events:this.events.length,types:[...boxes],typed:s.proBoxes!==undefined};
+    snapshot={team:[...this.team],box:[...s.box],seen:new Set(this.seen),events:this.events.length,dexCaptured:s.dexCaptured,types:[...boxes],typed:s.proBoxes!==undefined};
     const full=this.team.length>=6,ok=this.givePokemon(key,r.level,traits),gift=full?s.box.at(-1):this.team.at(-1);
     if(!ok||!gift||gift.key!==key||gift.level!==r.level||(full?s.box.length!==snapshot.box.length+1:this.team.length!==snapshot.team.length+1))throw Error('Không thể nhận Pokémon từ hộp.');
     gift.gender=gender;gift.genderAssigned=true;
     if(!this.removeItem(2331,1))throw Error('Hộp Pokémon không còn trong túi.');
     if(boxes.length)boxes.shift();this.nativeEffect(r.effect,this.player);return true;
    }catch(error){
-    if(snapshot){this.team=snapshot.team;s.box=snapshot.box;this.seen=snapshot.seen;s.inventory[2331]=stock;if(snapshot.typed)s.proBoxes=snapshot.types;else delete s.proBoxes;this.events.splice(snapshot.events);}
+    if(snapshot){this.team=snapshot.team;s.box=snapshot.box;this.seen=snapshot.seen;s.inventory[2331]=stock;if(snapshot.dexCaptured===undefined)delete s.dexCaptured;else s.dexCaptured=snapshot.dexCaptured;if(snapshot.typed)s.proBoxes=snapshot.types;else delete s.proBoxes;this.events.splice(snapshot.events);}
     return fail('Chưa mở được hộp Pokémon: '+error.message);
    }finally{this._openingProBox=false;}
   };

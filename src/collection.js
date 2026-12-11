@@ -1,11 +1,22 @@
 (function(root){
  const W=root.BBTKCore.World,damage=W.prototype.damage;
- W.prototype.dexBaseKey=function(key){const species=this.catalog[key];return species?.dexBase||species?.key||null;};
- W.prototype.recordDexCapture=function(key){const base=this.dexBaseKey(key);if(!base||!this.catalog[base])return false;const s=this.storyState();s.dexCaptured=s.dexCaptured||{};s.dexCaptured[base]=true;return true;};
- W.prototype.dexHasCaptured=function(key){const base=this.dexBaseKey(key);return !!base&&this.storyState().dexCaptured?.[base]===true;};
- // Legacy saves do not distinguish gifted/previously released specimens. Only
- // recover species still in the team/PC and already discovered; never use KO counts alone.
- W.prototype.restoreDexCaptures=function(saved){const s=this.storyState();if(s.dexCaptured&&typeof s.dexCaptured==='object'&&!Array.isArray(s.dexCaptured))return;s.dexCaptured={};if(!saved)return;for(const m of [...this.team,...(s.box||[])]){const k=this.dexBaseKey(m.key);if(k&&(s.defeated?.[k]||Number(s.counts?.[k])>0||s.fossilRestored?.[k]))this.recordDexCapture(k);}};
+ const ledger=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+ W.prototype.dexBaseKey=function(key){if(typeof key!=='string'||!Object.hasOwn(this.catalog,key))return null;const species=this.catalog[key];return species?.dexBase||species?.key||null;};
+ W.prototype.recordDexCapture=function(key){
+  const base=this.dexBaseKey(key);if(!base||!Object.hasOwn(this.catalog,base))return false;
+  const s=this.storyState(),prior=ledger(s.dexCaptured)?s.dexCaptured:{};
+  // Copy-on-write so failed item grants can restore the exact prior ledger.
+  if(!Object.hasOwn(prior,base)||prior[base]!==true)s.dexCaptured={...prior,[base]:true};
+  return true;
+ };
+ W.prototype.dexHasCaptured=function(key){const base=this.dexBaseKey(key),captured=this.storyState().dexCaptured;return !!base&&ledger(captured)&&Object.hasOwn(captured,base)&&captured[base]===true;};
+ // Owning a real specimen is sufficient collection evidence. This runs on
+ // every World construction, including new characters and existing ledgers.
+ // Never infer ownership from a sighting, defeated count or evolution tree.
+ W.prototype.restoreDexCaptures=function(){
+  const s=this.storyState();if(!ledger(s.dexCaptured))s.dexCaptured={};
+  for(const m of [...(Array.isArray(this.team)?this.team:[]),...(Array.isArray(s.box)?s.box:[])])if(m?.key)this.recordDexCapture(m.key);
+ };
  // One ordinary Kanto species per national Dex number; normal and Shiny share the existing capture ledger.
  W.prototype.dexCollectionRows=function(){
   const ids=new Set(),rows=[];
