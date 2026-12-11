@@ -20,7 +20,7 @@
  function encode(value){const raw=JSON.stringify(value);return 'BBTKLAN'+value.v+':'+root.btoa(raw);}
  function decode(code,type,version=VERSION){
   const prefix='BBTKLAN'+version+':';
-  if(![1,2,3].includes(version)||typeof code!=='string'||code.length>MAX_CODE||!code.startsWith(prefix))throw fail('invalid-pairing-code');
+  if(![1,2,3,4].includes(version)||typeof code!=='string'||code.length>MAX_CODE||!code.startsWith(prefix))throw fail('invalid-pairing-code');
   let v;try{v=JSON.parse(root.atob(code.slice(prefix.length)));}catch{throw fail('invalid-pairing-code');}
   if(!exact(v,['v','room','rules','type','sdp'])||v.v!==version||!token(v.room)||typeof v.rules!=='string'||!/^[a-f0-9]{64}$/.test(v.rules)||v.type!==type||typeof v.sdp!=='string'||!v.sdp.startsWith('v=0\r\n')||v.sdp.length>45000)throw fail('invalid-pairing-code');
   // Only direct host candidates. Reject codes offering Internet relay routes.

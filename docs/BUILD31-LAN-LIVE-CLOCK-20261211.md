@@ -1,0 +1,7 @@
+# Build31 — automatic LAN movement clock v4
+
+Stacked on #100 2decb4dda10a12aadbd686c5cb8ffee4fbeeb33a; #98/#99/#100 full logic and browser CI passed on exact heads. Separate version 4. Both peers still approve and activate the same locked match and fixture arena. Initial frame must be replayed and acknowledged before the host begins advancing automatically at 50 ms per fixed tick.
+
+Guest independently verifies each frame and then sends exact sequential ACK (setup fingerprint + tick). Maximum eight unacknowledged frames: host pauses ticking under backpressure, resumes without skipping or catching up. No burst after event-loop delay. Default three seconds without frame/ACK progress or a suspended host callback closes the isolated session. These thresholds are engineering defaults, not previously agreed gameplay rules. No host migration or reconnect yet. No autonomous movement prediction. Host timer, guest watchdog, outstanding command timer and detached match cleanup on close. Unit tests use deterministic delayed-clock/fault harness; browser test exercises actual two-context WebRTC with no manual tick calls. Full CI pending.
+
+Remaining: source-authored arena and complete runtime fingerprint; real combat dispatcher with symmetric skill, cooldown, status, passive, HP and KO; input UI, real devices. Do not expose production PvP before review. No authored map, editor, game save, production UI, packaging, release or stable feed changes.
