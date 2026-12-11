@@ -259,11 +259,12 @@ function save(download=false){
   else if(!stored)world.message('Trình duyệt không cho lưu tự động. Dùng nút Lưu game để xuất file.');
 }
 function dexList(){
-  const query=$('dexSearch').value.toLowerCase().trim(),type=$('dexType').value;
-  const found=D.species.filter(s=>($('dexFound').getAttribute('aria-pressed')!=='true'||world.dexUnlocked(s.key))&&(!type||(world.dexUnlocked(s.key)&&(s.type1===type||s.type2===type)))&&(!query||(world.dexUnlocked(s.key)&&s.key.includes(query))||String(s.id)===query.replace('#','')));
-  $('dexCount').textContent=`${D.species.filter(s=>world.dexUnlocked(s.key)).length} / 151 đã mở`;$('dexList').innerHTML='';
+  const query=$('dexSearch').value.toLowerCase().trim(),type=$('dexType').value,captureFilter=$('dexCaptureFilter').value;
+  const found=D.species.filter(s=>($('dexFound').getAttribute('aria-pressed')!=='true'||world.dexUnlocked(s.key))&&(captureFilter==='all'||(captureFilter==='caught'?world.dexHasCaptured(s.key):!world.dexHasCaptured(s.key)))&&(!type||(world.dexUnlocked(s.key)&&(s.type1===type||s.type2===type)))&&(!query||(world.dexUnlocked(s.key)&&(s.key.toLowerCase().includes(query)||s.name.toLowerCase().includes(query)))||(/^(?:#)?\d{1,3}$/.test(query)&&s.id===Number(query.replace('#','')))));
+  const summary=world.dexCollectionSummary();$('dexCount').textContent=`Mở ${summary.discovered}/${summary.total} · Bắt ${summary.captured}/${summary.total}`;$('dexCount').setAttribute('aria-label',`Đã phát hiện ${summary.discovered} loài; đã thu phục ${summary.captured} loài trên ${summary.total}`);$('dexList').innerHTML='';
   for(const s of found){const b=document.createElement('button');b.dataset.dexid=s.id;b.innerHTML=world.dexUnlocked(s.key)?`<img class="portrait" src="${portrait(s)}" alt=""><span>#${String(s.id).padStart(3,'0')}<br>${escape(s.name)}</span>`:`<span class="lockedPortrait">?</span><span>#${String(s.id).padStart(3,'0')}<br>Chưa mở</span>`;b.onclick=()=>dexDetail(s.key);$('dexList').append(b);}
-  if(found.length)dexDetail(found.some(s=>s.key===selectedDex)?selectedDex:found[0].key);else $('dexDetail').textContent='Không có kết quả. Hãy thử tên hoặc hệ khác.';
+  $('dexEmpty').hidden=found.length!==0;
+  if(found.length)dexDetail(found.some(s=>s.key===selectedDex)?selectedDex:found[0].key);else {selectedDex=null;$('dexDetail').textContent='Không có Pokémon phù hợp. Hãy đổi bộ lọc.';}
 }
 function dexDetail(key){
   selectedDex=key;const s=world.catalog[key],dex=s.dex;if(!world.dexUnlocked(key)){$('dexDetail').innerHTML='<h2>#'+String(s.id).padStart(3,'0')+' · Chưa mở</h2><p>Hạ Pokémon này để mở dữ liệu Pokédex.</p>';return;}

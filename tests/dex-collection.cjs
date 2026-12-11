@@ -1,0 +1,14 @@
+'use strict';
+const a=require('node:assert/strict');
+const W=require('../src/core.js').World;
+require('../src/collection.js');
+const species=[{id:1,key:'bulbasaur'},{id:25,key:'pikachu'},{id:25,key:'shiny-pikachu',shiny:true,dexBase:'pikachu'},{id:132,key:'ditto'},{id:151,key:'mew'},{id:152,key:'chikorita'},{id:25,key:'duplicate'},{id:0,key:'invalid'}];
+const w=Object.create(W.prototype);w.data={species};w.catalog=Object.fromEntries(species.map(s=>[s.key,s]));w.story={defeated:{bulbasaur:true},counts:{pikachu:1},dexCaptured:{},box:[]};w.storyState=()=>w.story;
+const before=JSON.stringify(w.story);
+a.deepEqual(w.dexCollectionSummary(),{total:4,captured:0,discovered:2,uncaptured:4,undiscovered:2,discoveredUncaptured:2});a.equal(JSON.stringify(w.story),before);
+a(w.recordDexCapture('shiny-pikachu'));a(w.recordDexCapture('pikachu'));a(w.recordDexCapture('mew'));a(w.recordDexCapture('chikorita'));
+a.deepEqual(w.dexCollectionSummary(),{total:4,captured:2,discovered:3,uncaptured:2,undiscovered:1,discoveredUncaptured:1});
+a.deepEqual(w.dexCollectionRows().map(r=>[r.id,r.captured,r.discovered]),[[1,false,true],[25,true,true],[132,false,false],[151,true,true]]);
+w.team=[];w.story.box=[];w.story=JSON.parse(JSON.stringify(w.story));a.equal(w.dexCollectionSummary().captured,2,'capture history survives sale/reload');
+w.story.dexCaptured.mew='true';a.equal(w.dexCollectionSummary().captured,1,'truthy invalid capture does not count');
+console.log('PASS distinct Kanto capture ledger, no Shiny duplicates, no KO/gift credit from discovery alone, no save mutation, persisted history');

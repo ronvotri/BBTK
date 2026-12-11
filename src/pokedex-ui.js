@@ -6,8 +6,8 @@ function startDexWalk(){stopDexWalk();dexWalkStarted=performance.now();dexWalkLa
 $('dex').addEventListener('close',()=>{stopDexWalk();ownedWalkFrames.clear();});
 function syncDexLayout(){ $('dex').classList.toggle('dexDetailMode',dexShowDetail); }
 function chooseDexEntry(key){dexShowDetail=true;dexDetail(key);syncDexLayout();}
-function dexNavigate(delta){const ids=[...$('dexList').children].map(b=>Number(b.dataset.dexid)),current=world.catalog[selectedDex]?.id,i=ids.indexOf(current),next=ids[(i+delta+ids.length)%ids.length],species=D.species.find(s=>s.id===next);if(species)chooseDexEntry(species.key);}
-const renderDexBeforeMobile=dexList;dexList=function(){renderDexBeforeMobile();for(const button of $('dexList').children){const species=D.species.find(s=>s.id===Number(button.dataset.dexid));button.onclick=()=>chooseDexEntry(species.key);button.setAttribute('aria-pressed',String(species.key===selectedDex));if(world.dexUnlocked(species.key)){const icon=dexCaughtIcon(species),label=button.querySelector('span');if(icon&&label){const name=document.createElement('span');name.className='dexSpeciesName';name.textContent=species.name;name.append(icon);label.replaceChildren(document.createTextNode('#'+String(species.id).padStart(3,'0')),document.createElement('br'),name);}}}syncDexLayout();};
+function dexNavigate(delta){const ids=[...$('dexList').children].map(b=>Number(b.dataset.dexid));if(!ids.length)return;const current=world.catalog[selectedDex]?.id,i=ids.indexOf(current),next=ids[(Math.max(i,0)+delta+ids.length)%ids.length],species=D.species.find(s=>s.id===next);if(species)chooseDexEntry(species.key);}
+const renderDexBeforeMobile=dexList;dexList=function(){renderDexBeforeMobile();if(!$('dexList').children.length){stopDexWalk();dexShowDetail=false;}for(const button of $('dexList').children){const species=D.species.find(s=>s.id===Number(button.dataset.dexid));button.onclick=()=>chooseDexEntry(species.key);button.setAttribute('aria-pressed',String(species.key===selectedDex));button.dataset.captureState=world.dexHasCaptured(species.key)?'caught':world.dexUnlocked(species.key)?'discovered':'unknown';if(world.dexUnlocked(species.key)){const icon=dexCaughtIcon(species),label=button.querySelector('span');if(icon&&label){const name=document.createElement('span');name.className='dexSpeciesName';name.textContent=species.name;name.append(icon);label.replaceChildren(document.createTextNode('#'+String(species.id).padStart(3,'0')),document.createElement('br'),name);}}}syncDexLayout();};
 // Read-only species eligibility from the same runtime path as a real throw.
 // Level 1 is only a valid sentinel to resolve the source rate; never display a
 // level-1 probability or imply a natural spawn exists on the current map.
@@ -48,4 +48,4 @@ dexDetail=function(key){
 const openDexBeforeMobile=openDex;openDex=function(){dexShowDetail=false;openDexBeforeMobile();syncDexLayout();};$('dexButton').onclick=openDex;
 $('closeDex').textContent='✕';$('closeDex').setAttribute('aria-label','Đóng Pokédex');$('dexSearch').setAttribute('aria-label','Tìm tên hoặc số Pokédex');$('dexType').setAttribute('aria-label','Lọc hệ Pokémon');
 
-$('dexSearch').oninput=dexList;$('dexType').onchange=dexList;
+$('dexSearch').oninput=dexList;$('dexType').onchange=dexList;$('dexCaptureFilter').onchange=()=>{dexShowDetail=false;dexList();$('dexList').scrollTop=0;};

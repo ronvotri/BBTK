@@ -203,3 +203,6 @@
 
 
 - Build30 integration must preserve certified studio-world-v3 pack and adapter proof bytes. Keep original map and all existing gameplay, save1 and soundtrack assets. No production deployment before candidate QA.
+
+
+- Build31 first gameplay candidate: read-only distinct Kanto collection tracker and capture status filters, no new rewards, storage135 or fabricated acquisition. Preserve Build30 tested artifacts, original map/certificates, save1 capture ledger/migration and all existing catch behavior. Editor imports/Flight Zones remain a separate Map Studio task. No production publication without separate approval.
