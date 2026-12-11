@@ -154,7 +154,7 @@ function manualViewportContains(actor){
 function draw(){
   weatherBegin();
   lightingBegin();
-  renderedWildHits=[];renderedWildActors.clear();renderedWildWorld=world;
+  renderedWildHits=[];renderedWildActors.clear();renderedWildWorld=world;resetNpcHits();
   world.farmViewportContains=farmViewportContains;
   world.manualViewportContains=manualViewportContains;
   viewPlayer=motion.sample('player',world.player,world.clock);
@@ -357,7 +357,7 @@ function handleMapTap(clientX,clientY,touch=false,pressedActor=null){
   const action=world.mapActionAt(x,y);if(action&&action.binding.value!=='computer.lua'){navigateMapAction(action);return;}
   if(world.useStairAt(x,y)){return;}
   if(world.summoned&&x===world.pet.x&&y===world.pet.y){openPokemonInfo();return;}
-  pendingTalk=null;pendingPc=null;pendingDepot=null;const depot=world.depotAt(x,y,world.player.z);if(depot){navigateDepot(depot);return;}const pc=world.pcAt(x,y,world.player.z);if(pc){navigatePC(pc);return;}const npc=world.npcs.find(n=>n.x===x&&n.y===y&&n.z===world.player.z);if(npc){navigateNpc(npc.id);return;}
+  pendingTalk=null;pendingPc=null;pendingDepot=null;const depot=world.depotAt(x,y,world.player.z);if(depot){navigateDepot(depot);return;}const pc=world.pcAt(x,y,world.player.z);if(pc){navigatePC(pc);return;}const npc=world.npcs.find(n=>n.x===x&&n.y===y&&n.z===world.player.z)||pickRenderedNpc(px,py);if(npc){navigateNpc(npc.id);return;}
   const target=world.wild.find(w=>w.x===x&&w.y===y&&canPickWild(w));
   if(selectWild(target||near()))return;
   const sign=world.mapSignAt?.(x,y,world.player.z);if(sign){navigateMapSign(sign);return;}

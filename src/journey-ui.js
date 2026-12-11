@@ -118,6 +118,9 @@ function renderJourney(){
   }
   const npc=world.nearestNpc();$('interactPrompt').hidden=!npc;$('interactPrompt').textContent=npc?(innerWidth<=900?'Nói chuyện với ':'E · Nói chuyện với ')+npc.name:'';
 }
+let renderedNpcHits=[],renderedNpcWorld=null;
+function resetNpcHits(){renderedNpcHits=[];renderedNpcWorld=world;}
+function pickRenderedNpc(px,py){if(renderedNpcWorld!==world)return null;const contains=r=>px>=r.x&&px<=r.x+r.w&&py>=r.y&&py<=r.y+r.h;return renderedNpcHits.slice().reverse().find(h=>h.npc.z===world.player.z&&world.npcAvailable(h.npc)&&(contains(h.body)||contains(h.label)))?.npc||null;}
 function drawTownNpcs(depth,floor=world.player.z,muted=false){
   for(const npc of world.npcs){
     if(!world.npcAvailable(npc)||npc.z!==floor||Math.max(Math.abs(npc.x-world.player.x),Math.abs(npc.y-world.player.y))>24)continue;
@@ -128,7 +131,7 @@ function drawTownNpcs(depth,floor=world.player.z,muted=false){
       const nativeOutfitAction=world.npcOutfitAction(npc),look=nativeOutfitAction?.look||npc.look;
       const drawn=look&&drawNativeCreature(look,x,y,{...npc,dir,nativeOutfitAction},smooth.moving);if(!drawn&&image){ctx.drawImage(image,x+32-npc.w,y+32-npc.h,npc.w,npc.h);lightingActor(npc.look,x,y,npc);}
       if(muted)return;
-      ctx.font='9px "Segoe UI"';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#06101c';ctx.strokeText(npc.name,x+16,y-12);ctx.fillStyle='#a6dced';ctx.fillText(npc.name,x+16,y-12);
+      ctx.font='9px "Segoe UI"';const labelWidth=ctx.measureText(npc.name).width+6,nw=npc.w||32,nh=npc.h||32;renderedNpcHits.push({npc,body:{x:x+32-nw,y:y+32-nh,w:nw,h:nh},label:{x:x+16-labelWidth/2,y:y-23,w:labelWidth,h:14}});ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#06101c';ctx.strokeText(npc.name,x+16,y-12);ctx.fillStyle='#a6dced';ctx.fillText(npc.name,x+16,y-12);
     }});
   }
 }
