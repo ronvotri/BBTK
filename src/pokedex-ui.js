@@ -34,13 +34,13 @@ function renderDexHabitat(key){
  else return section;
  section.append(line);
  if(habitat.kind==='wild'){
-  const note=document.createElement('small');note.textContent=habitat.explored?'Chỉ đánh dấu điểm đã mở sương mù. Điều kiện vào khu, thời tiết và thời gian hồi sinh vẫn áp dụng.':'Khám phá thêm bản đồ để hiện vị trí. Không tiết lộ tọa độ ngoài vùng đã mở.';section.append(note);
+  const note=document.createElement('small');note.textContent=habitat.explored?'Bản đồ hiện sprite đứng ở các điểm spawn đã khám phá của loài này. Điều kiện vào khu, thời tiết và hồi sinh vẫn áp dụng.':'Khám phá thêm bản đồ để hiện vị trí. Không tiết lộ tọa độ ngoài vùng đã mở.';section.append(note);
   const list=document.createElement('div');list.className='dexHabitatSites';let visible=6;
   const render=()=>{list.replaceChildren();for(const site of habitat.sites.slice(0,visible)){
    const b=document.createElement('button');b.type='button';b.dataset.habitatPoint=[site.x,site.y,site.z].join(',');
    const label=document.createElement('b');label.textContent=BBTKGameClock.floorLabel(site.z)+' · '+site.x+', '+site.y;
    const detail=document.createElement('small');detail.textContent=site.levels?'Cấp '+site.levels[0]+(site.levels[1]!==site.levels[0]?'–'+site.levels[1]:''):'Chưa rõ cấp';
-   b.append(label,detail);b.onclick=()=>{const point=world.dexHabitatPoint(key,site);if(point)openWorldMap(point);};list.append(b);
+   b.append(label,detail);b.onclick=()=>{const point=world.dexHabitatPoint(key,site);if(point)openWorldMap(point,key);};list.append(b);
   }if(visible<habitat.sites.length){const more=document.createElement('button');more.type='button';more.className='dexHabitatMore';more.textContent='Xem thêm ('+(habitat.sites.length-visible)+')';more.onclick=()=>{visible+=12;render();list.querySelectorAll('[data-habitat-point]')[visible-12]?.focus();};list.append(more);}};
   render();section.append(list);
  }

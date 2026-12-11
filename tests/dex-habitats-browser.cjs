@@ -15,11 +15,29 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
  const section=p.locator('.dexHabitat');a.equal(await section.getAttribute('data-habitat'),'wild');a.match(await section.textContent(),new RegExp(sample.explored+'/'+sample.total));a(await section.evaluate(e=>e.scrollWidth<=e.clientWidth+1),'portrait habitat fits');
  const button=section.locator('[data-habitat-point]').first();a.equal(await button.getAttribute('data-habitat-point'),[sample.first.x,sample.first.y,sample.first.z].join(','));
  await button.tap();a(await p.locator('#worldMap').isVisible());a.equal(await p.locator('#mapFloor').inputValue(),String(sample.first.z));await p.waitForFunction(()=>document.querySelector('#fullMap').dataset.viewFloor===document.querySelector('#mapFloor').value);
+ await p.waitForFunction(()=>document.querySelector('#fullMap').dataset.habitatSpriteState==='ready'&&Number(document.querySelector('#fullMap').dataset.habitatMarkerCount)>0);
  a.match(await p.locator('#mapStatus').textContent(),/Nơi xuất hiện · Pikachu/);
+ const spriteAudit=await p.evaluate(()=>{
+  const c=$('fullMap'),g=c.getContext('2d'),overlay=mapHabitatOverlay,im=overlay.sprite,draws=[],arcs=[],orig=g.drawImage,arc=g.arc;
+  // Observe actual draws without replacing any artwork or skipping drawing.
+  g.drawImage=function(src,...args){if(src===im)draws.push(args);return orig.call(this,src,...args);};
+  g.arc=function(...args){arcs.push(args);return arc.apply(this,args);};
+  try{paintOverview();}finally{g.drawImage=orig;g.arc=arc;}
+  const floor=Number($('mapFloor').value),pixels=im.getContext('2d').getImageData(0,0,im.width,im.height).data;
+  const opaque=Array.from({length:pixels.length/4},(_,i)=>pixels[i*4+3]).some(a=>a>0);
+  const size=Math.max(12,Math.min(38,Math.round(10+mapScale*6))),scale=size/Math.max(im.width,im.height),w=Math.max(1,Math.round(im.width*scale)),h=Math.max(1,Math.round(im.height*scale));
+  const expected=overlay.sites.filter(p=>p.z===floor).map(p=>[Math.round(mapOffsetX+(p.x+.5-mapBounds.x)*mapScale-w/2),Math.round(mapOffsetY+(p.y+.5-mapBounds.y)*mapScale-h),w,h]).filter(([x,y,w,h])=>x+w>0&&x<c.width&&y+h>0&&y<c.height);
+  return {key:overlay.key,sourceKind:overlay.sourceKind,opaque,actual:draws.map(JSON.stringify).sort(),expected:expected.map(JSON.stringify).sort(),oldDot:arcs.some(a=>a[2]===6),count:Number(c.dataset.habitatMarkerCount)};
+ });
+ a.equal(spriteAudit.key,'pikachu');a(spriteAudit.opaque);a(['native-idle','legacy-idle','pmd-idle','normal-body'].includes(spriteAudit.sourceKind));a.deepEqual(spriteAudit.actual,spriteAudit.expected,'Standing sprites cover every on-screen explored spawn at its real tile');a.equal(spriteAudit.oldDot,false,'Habitat does not draw the old gold objective dot');a.equal(spriteAudit.count,spriteAudit.actual.length);a(spriteAudit.count>0);
+ await p.locator('#mapZoomIn').tap();a.equal(await p.locator('#fullMap').getAttribute('data-habitat-sprite-state'),'ready');
+ a(Number(await p.locator('#fullMap').getAttribute('data-habitat-marker-count'))>0);
+ fs.mkdirSync('test-results',{recursive:true});await p.screenshot({path:'test-results/dex-habitat-standing-sprites.png'});
+
  const point=await p.evaluate(()=>({point:questMapPoint,player:{x:world.player.x,y:world.player.y,z:world.player.z},save:JSON.stringify(world.save())}));a.deepEqual(point.player,sample.origin);a.deepEqual([point.point.x,point.point.y,point.point.z],[sample.first.x,sample.first.y,sample.first.z]);a.equal(point.save,sample.save,'map guide did not move or change save');
- await p.locator('#closeMap').tap();await p.evaluate(()=>{world.storyState().defeated.ditto=true;world.storyState().defeated.omanyte=true;openDex();$('dexSearch').value='132';$('dexSearch').dispatchEvent(new Event('input'));chooseDexEntry('ditto');});
+ await p.locator('#closeMap').tap();a.equal(await p.locator('#fullMap').getAttribute('data-habitat-species'),null);a.equal(await p.evaluate(()=>mapHabitatOverlay),null);await p.evaluate(()=>{world.storyState().defeated.ditto=true;world.storyState().defeated.omanyte=true;openDex();$('dexSearch').value='132';$('dexSearch').dispatchEvent(new Event('input'));chooseDexEntry('ditto');});
  a.equal(await section.getAttribute('data-habitat'),'safari');a.equal(await section.locator('[data-habitat-point]').count(),0);
  await p.evaluate(()=>{$('dexSearch').value='138';$('dexSearch').dispatchEvent(new Event('input'));chooseDexEntry('omanyte');});
  a.equal(await section.getAttribute('data-habitat'),'fossil');a.equal(await section.locator('[data-habitat-point]').count(),0);
- a.deepEqual(errors,[]);fs.mkdirSync('test-results',{recursive:true});fs.writeFileSync('test-results/dex-habitats-browser.json',JSON.stringify({sample:{...sample,save:undefined},fog:true,actualMapPoint:true,fixture:'temporary synthetic discovery and actual canonical spawn',physicalPhone:false},null,2));console.log('PASS real authored Pikachu sites, exploration privacy, exact map marker/no teleport and Safari/fossil routes');
+ a.deepEqual(errors,[]);fs.mkdirSync('test-results',{recursive:true});fs.writeFileSync('test-results/dex-habitats-browser.json',JSON.stringify({sample:{...sample,save:undefined},fog:true,actualMapPoint:true,standingSprite:{...spriteAudit,actual:undefined,expected:undefined},fixture:'temporary synthetic discovery and actual canonical spawn',physicalPhone:false},null,2));console.log('PASS real authored Pikachu sites, exploration privacy, exact map marker/no teleport and Safari/fossil routes');
  }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1});
