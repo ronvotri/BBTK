@@ -1,5 +1,7 @@
 # Map Studio — source-backed world import (studio-world-v3)
 
+Enabled locally and verified on the existing production URL on2026-12-11. Tested map snapshot228dedf; exact evidence is at the top of HANDOFF.md.
+
 This extends actor-only v2. It does not execute arbitrary Lua or invent missing quest rewards. Original maps/client/retained baselines stay read-only. Only Working-World is the owner editing target. Unsupported edits stop the candidate, retaining the previously activated game.
 
 ## Owner workflow
