@@ -65,6 +65,10 @@ async function main(){
    catch(e){console.error('ZONE_TEST_STARTUP',await page.evaluate(()=>({loading:document.getElementById('loading')?.textContent,ready:document.body.dataset.ready})).catch(()=>null));throw e;}
   };
   await ready();
+  // Enter the real active character instead of programmatically dismissing
+  // the startup modal. This also initializes its separate character registry.
+  await page.locator('#characterList .characterCard[data-active="true"]').click();
+  await page.waitForFunction(()=>!$('characterDialog').open&&!paused);
   const sites=await page.evaluate(async ({zone,payloadSha256,storageKey,sentinels})=>{
    const check=(v,m)=>{if(!v)throw Error(m);};
    check(document.body.dataset.zoneTest===payloadSha256,'Zone Test bootstrap attached');
@@ -72,8 +76,13 @@ async function main(){
    check(Object.entries(sentinels).every(([k,v])=>localStorage.getItem(k)===v),'Stable data isolated');
    check($('updateButton').disabled&&$('loadButton').disabled,'Update/import disabled');
    check(!navigator.serviceWorker.controller&&(await navigator.serviceWorker.getRegistrations()).length===0,'No service worker');
-   for(const d of document.querySelectorAll('dialog[open]'))d.close();
-   syncOverlayPause();world.tick=()=>{};
+   check(!paused&&!$('characterDialog').open,'Entered the active test character');
+   world.tick=()=>{};
+   // Capture actual calls and results, not the transient last toast.
+   const originalLand=world.landFlight,originalMessage=world.message;
+   window.zoneFlightQA={started:0,completed:0,result:null,messages:[]};
+   world.message=function(text){zoneFlightQA.messages.push(String(text));return originalMessage.call(this,text);};
+   world.landFlight=async function(...args){zoneFlightQA.started++;try{const ok=await originalLand.apply(this,args);zoneFlightQA.result=ok;return ok;}finally{zoneFlightQA.completed++;}};
    const [x1,y1,x2,y2]=zone.rect;
    await D.world.around(1023,1022,5);
    const valid=(x,y)=>{
@@ -98,18 +107,30 @@ async function main(){
    Object.assign(world.player,spot);world.placePet();if(!world.beginTravel('fly'))throw Error(world.events.at(-1));
    if(!await world.changeAltitude(-1))throw Error('Fixture ascent failed');
    motion.clear();keys.clear();syncOverlayPause();renderUI();draw();
+   // No gameplay click: explicitly direct keyboard input away from any
+   // focused settings/character form left behind by the dialog.
+   document.body.tabIndex=-1;document.body.focus();
+   if(paused||$('travelLand').disabled||$('travelControls').hidden)throw Error('Flight HUD not ready');
   },spot);
   const state=()=>page.evaluate(()=>({pos:[world.player.x,world.player.y,world.player.z],travel:JSON.stringify(world.travelState()),summoned:world.summoned,team:JSON.stringify(world.team),path:JSON.stringify(world.path)}));
+  async function landing(input,expected){
+   const count=await page.evaluate(()=>zoneFlightQA.completed);
+   await page.evaluate(()=>{zoneFlightQA.messages=[];zoneFlightQA.result=null;});
+   if(input==='keyboard')await page.keyboard.press('F3');else await page.locator('#travelLand').tap();
+   try{
+    await page.waitForFunction(n=>zoneFlightQA.completed===n+1&&!altitudeBusy&&!world.travelling,count,{timeout:15000});
+    const actual=await page.evaluate(()=>({...zoneFlightQA,messages:zoneFlightQA.messages.slice()}));
+    assert.equal(actual.result,expected,input+' actual landing result '+JSON.stringify(actual));
+    if(!expected)assert(actual.messages.some(m=>m.includes('không cho hạ cánh')),'Expected exact No Landing denial '+JSON.stringify(actual));
+   }catch(e){console.error('ZONE_LANDING_FAILURE',JSON.stringify(await page.evaluate(()=>({qa:zoneFlightQA,events:world.events,player:world.player,travel:world.travelState(),paused,altitudeBusy,travelling:world.travelling,focus:document.activeElement?.tagName,focusId:document.activeElement?.id,openDialogs:[...document.querySelectorAll('dialog[open]')].map(d=>d.id),landDisabled:$('travelLand').disabled,zone:BBTKZoneRuntime.noLandingAt(D,world.player.x,world.player.y,7),key:gameKeyBindings().travelLand})),null,2));throw e;}
+  }
   await prepare(sites.inside);const blocked=await state();
-  await page.keyboard.press('F3');
-  await page.waitForFunction(()=>!altitudeBusy&&!world.travelling&&world.events.at(-1)?.includes('không cho hạ cánh'));
+  await landing('keyboard',false);
   assert.deepEqual(await state(),blocked,'Keyboard denied landing preserves mount, altitude and team');
-  await page.evaluate(()=>world.message('CI touch attempt'));
-  await page.locator('#travelLand').tap();
-  await page.waitForFunction(()=>!altitudeBusy&&!world.travelling&&world.events.at(-1)?.includes('không cho hạ cánh'));
+  await landing('touch',false);
   assert.deepEqual(await state(),blocked,'Touch denied landing is atomic');
   await prepare(sites.outside);
-  await page.keyboard.press('F3');
+  await landing('keyboard',true);
   await page.waitForFunction(()=>!world.travelState()&&!world.travelling&&!altitudeBusy);
   assert.deepEqual((await state()).pos,[sites.outside.x,sites.outside.y,7]);
   const saved=await page.evaluate(({storageKey,sentinels})=>{
