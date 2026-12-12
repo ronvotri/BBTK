@@ -7,7 +7,7 @@
  const reasons={'out-of-range':'Ngoài tầm đánh','line-of-sight':'Bị chắn tầm nhìn','outside-area':'Ngoài vùng tác dụng','status-blocked':'Đang bị khống chế','cooldown':'Đang hồi chiêu','fainted-member':'Pokémon đã ngất','unsupported-skill':'Skill chưa hỗ trợ','level-locked':'Chưa đủ cấp','fainted':'Pokémon đã ngất','immune':'Mục tiêu miễn nhiễm','protected':'Đang được bảo vệ'};
  const other=r=>r==='host'?'guest':'host';
  const percent=n=>Math.max(0,Math.min(100,Math.ceil(n)));
- function mount({container,arena,catalog,send,sprite,sheet,moveFor,fxSheet,projectileCell}){
+ function mount({container,arena,catalog,send,sprite,sheet,moveFor,passiveMoveFor,fxSheet,projectileCell}){
   const doc=container.ownerDocument,rows=structuredClone(arena.rows),h=rows.length,w=rows[0].length;
   container.innerHTML=`<style>
    .lan-arena-board{position:relative;width:min(100%,520px);aspect-ratio:var(--board-aspect);margin:8px auto;overflow:hidden;border:1px solid #7e9080;border-radius:8px;background:#e4eadc}
@@ -44,16 +44,24 @@
   board.style.setProperty('--tile-width',100/w+'%');board.style.setProperty('--tile-height',100/h+'%');
   canvas.width=w*16;canvas.height=h*16;
   const magic=q('.lan-magic'),mg=magic.getContext('2d');magic.width=w*32;magic.height=h*32;mg.imageSmoothingEnabled=false;
-  let fxTick=-1,fxDigest=null;const magicEvents=[],missiles=[];
-  function clearFX(){fxTick=-1;fxDigest=null;magicEvents.length=0;missiles.length=0;mg.clearRect(0,0,magic.width,magic.height);magic.dataset.effect='';magic.dataset.projectile='';}
+  let fxTick=-1,fxDigest=null;const magicEvents=[],missiles=[],sequences=root.BBTKArenaSourceFX.createSequenceFX(),support=root.BBTKArenaSourceFX.createSupportFX();
+  function clearFX(){fxTick=-1;fxDigest=null;sequences.reset();support.reset();magicEvents.length=0;missiles.length=0;mg.clearRect(0,0,magic.width,magic.height);magic.dataset.effect='';magic.dataset.projectile='';}
   function updateFX(f,results){
    if(fxDigest!==f.digest||f.tick<fxTick){clearFX();fxDigest=f.digest;}
-   if(f.tick!==fxTick){fxTick=f.tick;for(const r of results){
-    if(!r.accepted||r.type!=='cast'||!['host','guest'].includes(r.role))continue;
-    const a=f[r.role],b=f[other(r.role)],m=moveFor(a.key,r.moveIndex);
-    const plan=root.BBTKArenaSourceFX.plan(m,{x:a.x,y:a.y,z:0},{x:b.x,y:b.y,z:0});if(!plan)continue;
-    for(const e of plan.magic){if(magicEvents.length>=32)magicEvents.shift();magicEvents.push({...e,born:f.clockMs,start:null});}
-    for(const e of plan.projectiles){if(missiles.length>=16)missiles.shift();missiles.push({...e,born:f.clockMs,start:null});}
+   if(f.tick!==fxTick){fxTick=f.tick;
+    const queue=p=>{
+     for(const e of p.magic){if(magicEvents.length>=32)magicEvents.shift();magicEvents.push({...e,born:f.clockMs+(e.delay||0),start:null});}
+     for(const e of p.projectiles){if(missiles.length>=16)missiles.shift();missiles.push({...e,born:f.clockMs+(e.delay||0),start:null});}
+    };
+    queue(sequences.update(f,results,moveFor));
+    queue(support.update(f,results,moveFor,passiveMoveFor));
+    queue(root.BBTKArenaSourceFX.confirmedAreaFX(results));
+    for(const r of results){
+    if(!r.accepted||!['cast','passive'].includes(r.type)||!['host','guest'].includes(r.role))continue;
+    const a=f[r.role],b=f[other(r.role)],m=r.type==='passive'?passiveMoveFor?.(a.key,r.moveIndex):moveFor(a.key,r.moveIndex);
+    const plan=root.BBTKArenaSourceFX.plan(m,{x:a.x,y:a.y,z:0},{x:b.x,y:b.y,z:0});
+    if(!plan||plan.kind==='buff'&&(r.type==='passive'||r.reason==='target-fainted'))continue;
+    queue(plan);
    }}
    mg.clearRect(0,0,magic.width,magic.height);const rendered=[],shots=[];
    for(let i=magicEvents.length-1;i>=0;i--){const e=magicEvents[i],{meta,image}=fxSheet(e.id)??{};
@@ -62,7 +70,10 @@
     if(!image?.complete||!image.naturalWidth)continue;
     mg.drawImage(image,n*meta.w,0,meta.w,meta.h,(e.x+1)*32-meta.w,(e.y+1)*32-meta.h,meta.w,meta.h);rendered.push(e.id);
    }
-   for(let i=missiles.length-1;i>=0;i--){const e=missiles[i],cell=projectileCell?.(e.id,e.from,e.to);
+   for(let i=missiles.length-1;i>=0;i--){const e=missiles[i];
+    if(e.start===null&&e.owner&&(f[e.owner.role].member!==e.owner.member||f[other(e.owner.role)].member!==e.owner.target||f[e.owner.role].hp<=0)){missiles.splice(i,1);continue;}
+    if(f.clockMs<e.born)continue;
+    const cell=projectileCell?.(e.id,e.from,e.to);
     if(e.start===null){if(f.clockMs-e.born>1500){missiles.splice(i,1);continue;}if(!cell?.image)continue;e.start=f.clockMs;}
     const duration=root.BBTKProjectiles.duration(e.from,e.to),t=(f.clockMs-e.start)/duration;
     if(t>=1){missiles.splice(i,1);continue;}if(!cell?.image)continue;
@@ -141,7 +152,7 @@
    if(disposed)return;
    state=v;const f=v?.frame,show=!!f&&!v.closed;container.hidden=!show;
    if(!show){release();visuals.reset();clearFX();lastSentTick=-1;lastMessageTick=-1;q('.lan-feedback').textContent='';return;}
-   const local=v.role,enemy=other(local),ready=active(),own=f[local],now=f.clockMs,poses=visuals.update(f,results,moveFor);
+   const local=v.role,enemy=other(local),ready=active(),own=f[local],now=f.clockMs,poses=visuals.update(f,results,moveFor,passiveMoveFor);
    for(const [role,node] of Object.entries(actors)){
     const side=f[role];node.style.left=side.x*100/w+'%';node.style.top=side.y*100/h+'%';node.dataset.x=String(side.x);node.dataset.y=String(side.y);node.dataset.key=side.key;node.dataset.ko=String(side.hp<=0);node.dataset.local=String(role===local);
     const img=node.querySelector('img'),spriteCanvas=node.querySelector('canvas'),pose=poses[role],rendered=root.BBTKLANVisual.draw(spriteCanvas,catalog[side.key],pose,sheet);

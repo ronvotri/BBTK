@@ -26,7 +26,7 @@ for(const row of Object.values(evidence)){row.literalMagic=[...new Set(row.liter
   await p.addScriptTag({content:bundle});
   const report=await p.evaluate(async evidence=>{
    paused=true;world.tick=()=>{};const before=JSON.stringify(world.save());
-   const check=(ok,n)=>{if(!ok)throw Error(n);},norm=s=>{const n=BBTKCombat.norm(s);return n==='sleeppower'?'sleeppowder':n;},catalog=world.catalog,profile=BBTKCombat.profile;
+   const check=(ok,n)=>{if(!ok)throw Error(n);},norm=s=>{const n=BBTKCombat.norm(s);return n==='sleeppower'?'sleeppowder':n;},catalog=world.catalog,profile=BBTKCombat.profile,pokemonSizes=D.pokemonSizes;
    const species=Object.values(catalog).filter(s=>Number.isInteger(s.id)&&s.id>=1&&s.id<=151&&(!s.dexBase||s.dexBase===s.key)&&!s.shiny&&!/^shiny[ _-]/i.test(s.key));
    check(new Set(species.map(s=>s.id)).size===151&&species.length===151,'All canonical Kanto species');
    const baseKeys=new Set(species.map(s=>s.key)),allSpecies=Object.values(catalog).sort((a,b)=>a.id-b.id||a.key.localeCompare(b.key)),rows=[],unique=new Map(),positions=[[0,-1],[1,0],[0,1],[-1,0]];
@@ -47,7 +47,10 @@ for(const row of Object.values(evidence)){row.literalMagic=[...new Set(row.liter
     const missingMagic=[...expectedIds].filter(id=>!D.content.effects[id]),reservedMagic=[...expectedIds].filter(id=>world.isCaptureEffect(id));
     const missingProjectile=projectileIds.filter(id=>!D.nativeWorld.projectiles[id]),missingPose=poseIds.filter(id=>!D.nativeWorld.outfits[id]&&!D.content.outfits[id]&&!D.appearance?.entries[id]&&!D.npcActions?.entries[id]);
     const plans=kind==='active'&&k.supported?positions.map(([dx,dy])=>BBTKArenaSourceFX.plan(m,{x:4,y:4,z:0},{x:4+dx,y:4+dy,z:0})).filter(Boolean):[];
-    const arenaMagic=[...new Set(plans.flatMap(p=>p.magic.map(x=>x.id)))],arenaProjectile=[...new Set(plans.flatMap(p=>p.projectiles.map(x=>x.id)))];
+    const passivePlan=kind==='passive'&&k.supported?BBTKArenaSourceFX.plan(reviewed,{x:4,y:4,z:0},{x:5,y:4,z:0}):null;
+    const sequence=kind==='active'&&k.supported?BBTKArenaSourceFX.sequencePlan(m,{x:4,y:4,z:0},{x:5,y:4,z:0}):null;
+    const timed=kind==='active'&&k.supported?positions.flatMap(([dx,dy])=>BBTKLANDirectCombat.fixedAreaPlan(m,{x:4,y:4,z:0},{x:4+dx,y:4+dy,z:0})??[]):[];
+    const arenaMagic=[...new Set([...plans.flatMap(p=>p.magic.map(x=>x.id)),...(passivePlan?.magic??[]).map(x=>x.id),...timed.flatMap(x=>[x.effect,x.impact]).filter(Number.isInteger),...(sequence?[...sequence.hits,...sequence.flashes].map(x=>x.effect).filter(Number.isInteger):[])])],arenaProjectile=[...new Set([...plans.flatMap(p=>p.projectiles.map(x=>x.id)),...(passivePlan?.projectiles??[]).map(x=>x.id),...(Number.isInteger(sequence?.projectile)?[sequence.projectile]:[])])];
     const flags=[];
     if(!src&&!ownedRule&&!transform)flags.push('source-name-unmatched');
     if(route==='fallback-unreviewed')flags.push('no-reviewed-pve-spec');
@@ -58,16 +61,16 @@ for(const row of Object.values(evidence)){row.literalMagic=[...new Set(row.liter
     if(src?.flags.magic&&!ids.length)flags.push('source-magic-path-review');
     if(spec?.helpers?.length)flags.push('helper-review');
     if(!k.supported)flags.push('shared-engine-unsupported');
-    else if(!plans.length)flags.push('shared-fx-adapter-pending');
+    else if(!plans.length&&!sequence&&!passivePlan&&!timed.length)flags.push('shared-fx-adapter-pending');
     if(plans.length&&!arenaMagic.length&&!arenaProjectile.length)flags.push('shared-immediate-plan-empty');
-    const row={species:s.key,base:s.dexBase??s.key,baseKanto:baseKeys.has(s.key),dex:s.id,slot,index:m.index,kind,name:m.move,normalized:name,level:m.lvl,pveRoute:route,ownedPassive:ownedRule?{dispatch:ownedRule.dispatch,variant:ownedRule.variant??null,source:ownedRule.script??null}:null,poseIds,missingPose,source:src,sourcePlan:spec?{timed:spec.timed?.pattern??null,sequence:spec.sequence?.length??0,area:!!spec.area,special:spec.special??null,helpers:spec.helpers??[],projectileReviewed:!!spec.projectileReviewed}:null,magic:ids,missingMagic,reservedMagic,projectiles:projectileIds,missingProjectile,sharedEngine:k.supported,sharedImmediatePlan:!!plans.length,arenaMagic,arenaProjectile,flags};
+    const row={species:s.key,base:s.dexBase??s.key,baseKanto:baseKeys.has(s.key),dex:s.id,slot,index:m.index,kind,name:m.move,normalized:name,level:m.lvl,pveRoute:route,ownedPassive:ownedRule?{dispatch:ownedRule.dispatch,variant:ownedRule.variant??null,source:ownedRule.script??null}:null,poseIds,missingPose,source:src,sourcePlan:spec?{timed:spec.timed?.pattern??null,sequence:spec.sequence?.length??0,area:!!spec.area,special:spec.special??null,helpers:spec.helpers??[],projectileReviewed:!!spec.projectileReviewed}:null,magic:ids,missingMagic,reservedMagic,projectiles:projectileIds,missingProjectile,sharedEngine:k.supported,sharedImmediatePlan:!!plans.length,sharedSequencePlan:!!sequence,sharedTimedPlan:!!timed.length,sharedPassivePlan:!!passivePlan,sharedRepeat:!!spec?.supportRepeat&&!!(passivePlan||plans.some(p=>p.kind==='buff')),arenaMagic,arenaProjectile,flags};
     rows.push(row);
     const u=unique.get(name)??{name:m.move,slots:0,active:0,passive:0,sharedEngineSlots:0,sharedImmediatePlanSlots:0,flags:new Set(),species:new Set()};
     u.slots++;u[kind]++;u.sharedEngineSlots+=Number(k.supported);u.sharedImmediatePlanSlots+=Number(!!plans.length);row.flags.forEach(f=>u.flags.add(f));u.species.add(s.key);unique.set(name,u);
    }
    for(const s of allSpecies){const p=profile(s),kit=BBTKLANDirectCombat.describeCombatKit(s,{profile,sourceOwnedPassives:D.sourceOwnedPassives,level:255});for(const kind of ['active','passive'])p[kind].forEach((m,i)=>inspect(s,i,m,kind,kit[kind][i]));}
    const uniqueRows=[...unique.values()].map(r=>({...r,flags:[...r.flags].sort(),species:[...r.species].sort()})).sort((a,b)=>b.slots-a.slots||a.name.localeCompare(b.name));
-   const summarize=(rr,count)=>{const n={species:count,slots:rr.length,active:rr.filter(r=>r.kind==='active').length,passive:rr.filter(r=>r.kind==='passive').length,uniqueNames:new Set(rr.map(r=>r.normalized)).size,sourceMatchedSlots:rr.filter(r=>!!r.source||!!r.ownedPassive||r.pveRoute==='transform-adapter').length,pveSpecSlots:rr.filter(r=>!!r.sourcePlan||r.pveRoute==='transform-adapter').length,pvePassiveEnabled:rr.filter(r=>r.pveRoute==='source-passive').length,sharedActive:rr.filter(r=>r.kind==='active'&&r.sharedEngine).length,sharedPassive:rr.filter(r=>r.kind==='passive'&&r.sharedEngine).length,sharedImmediatePlan:rr.filter(r=>r.sharedImmediatePlan).length,flags:{}};for(const row of rr)for(const flag of row.flags)n.flags[flag]=(n.flags[flag]??0)+1;return n;};
+   const summarize=(rr,count)=>{const n={species:count,slots:rr.length,active:rr.filter(r=>r.kind==='active').length,passive:rr.filter(r=>r.kind==='passive').length,uniqueNames:new Set(rr.map(r=>r.normalized)).size,sourceMatchedSlots:rr.filter(r=>!!r.source||!!r.ownedPassive||r.pveRoute==='transform-adapter').length,pveSpecSlots:rr.filter(r=>!!r.sourcePlan||r.pveRoute==='transform-adapter').length,pvePassiveEnabled:rr.filter(r=>r.pveRoute==='source-passive').length,sharedActive:rr.filter(r=>r.kind==='active'&&r.sharedEngine).length,sharedPassive:rr.filter(r=>r.kind==='passive'&&r.sharedEngine).length,sharedImmediatePlan:rr.filter(r=>r.sharedImmediatePlan).length,sharedSequencePlan:rr.filter(r=>r.sharedSequencePlan).length,sharedTimedPlan:rr.filter(r=>r.sharedTimedPlan).length,sharedPassivePlan:rr.filter(r=>r.sharedPassivePlan).length,sharedRepeat:rr.filter(r=>r.sharedRepeat).length,flags:{}};for(const row of rr)for(const flag of row.flags)n.flags[flag]=(n.flags[flag]??0)+1;return n;};
    const counts=summarize(rows.filter(r=>r.baseKanto),species.length),allCounts=summarize(rows,allSpecies.length);
    check(new Set(rows.map(r=>r.species)).size===allSpecies.length,'Every installed pet must have a skill row');
    // Decode only referenced source art, independently of production LRU.
@@ -87,7 +90,7 @@ for(const row of Object.values(evidence)){row.literalMagic=[...new Set(row.liter
    probe.width=probe.height=0;
    const badMagic=new Set(assets.filter(a=>a.kind==='magic'&&!a.ok).map(a=>a.id)),badShots=new Set(assets.filter(a=>a.kind==='projectile'&&!a.ok).map(a=>a.id));
    for(const r of rows){if(r.magic.some(id=>badMagic.has(id))||r.projectiles.some(id=>badShots.has(id)))r.flags.push('asset-decode-or-empty-review');}
-   const perPet=allSpecies.map(s=>{const rr=rows.filter(r=>r.species===s.key),active=rr.filter(r=>r.kind==='active');return {species:s.key,dex:s.id,base:s.dexBase??s.key,baseKanto:baseKeys.has(s.key),active:active.length,passive:rr.length-active.length,activeWithArt:active.filter(r=>r.magic.length||r.projectiles.length||r.poseIds.length).length,activeFallback:active.filter(r=>r.pveRoute==='fallback-unreviewed').map(r=>r.name),pendingPassive:rr.filter(r=>r.pveRoute==='passive-disabled').map(r=>r.name),sharedActive:active.filter(r=>r.sharedEngine).length,sharedImmediatePlan:active.filter(r=>r.sharedImmediatePlan).length,assetReview:rr.filter(r=>r.flags.some(f=>f==='referenced-asset-missing'||f==='asset-decode-or-empty-review')).map(r=>r.name)};});
+   const perPet=allSpecies.map(s=>{const rr=rows.filter(r=>r.species===s.key),active=rr.filter(r=>r.kind==='active');return {species:s.key,dex:s.id,base:s.dexBase??s.key,baseKanto:baseKeys.has(s.key),active:active.length,passive:rr.length-active.length,activeWithArt:active.filter(r=>r.magic.length||r.projectiles.length||r.poseIds.length).length,activeFallback:active.filter(r=>r.pveRoute==='fallback-unreviewed').map(r=>r.name),pendingPassive:rr.filter(r=>r.pveRoute==='passive-disabled').map(r=>r.name),sharedActive:active.filter(r=>r.sharedEngine).length,sharedImmediatePlan:active.filter(r=>r.sharedImmediatePlan).length,sharedSequencePlan:active.filter(r=>r.sharedSequencePlan).length,sharedTimedPlan:active.filter(r=>r.sharedTimedPlan).length,sharedPassivePlan:rr.filter(r=>r.sharedPassivePlan).length,sharedRepeat:rr.filter(r=>r.sharedRepeat).length,assetReview:rr.filter(r=>r.flags.some(f=>f==='referenced-asset-missing'||f==='asset-decode-or-empty-review')).map(r=>r.name)};});
    const basePending=rows.filter(r=>r.baseKanto&&r.pveRoute==='passive-disabled');check(!basePending.some(r=>r.normalized==='selfdestruction')&&basePending.some(r=>r.species==='jynx'&&r.normalized==='frostbreath'),'Selfdestruction is manual; retain missing original Frost Breath registration');
    check(rows.filter(r=>r.normalized==='selfdestruction').every(r=>r.kind==='active'),'Every installed Selfdestruction slot is active');
    check(rows.some(r=>r.normalized==='rocknroll'&&r.ownedPassive?.variant==='nativeRockRoll')&&rows.some(r=>r.normalized==='substitute'&&r.ownedPassive?.variant==='nativeSubstitute'),'Special passive adapters are recognized');
@@ -125,24 +128,171 @@ for(const row of Object.values(evidence)){row.literalMagic=[...new Set(row.liter
     for(let i=0;i<100;i++)panel.update(view(),engine.advance());
     check(!c.dataset.effect&&!c.dataset.projectile,'Transient original FX expire');
    }finally{panel.destroy();container.remove();engine.close();}
+
+   // Confirmed multi-hit source FX, not speculative time-based damage.
+   const seqNames=[...new Set(rows.filter(r=>r.sharedSequencePlan).map(r=>r.normalized))];
+   check(seqNames.length>0&&seqNames.includes('thunderbolt')&&seqNames.includes('razorleaf'),'Reviewed fixed target sequence coverage');
+   const seqSpecies=Object.values(catalog).find(s=>profile(s).active.some(m=>norm(m.move)==='thunderbolt'&&BBTKLANDirectCombat.extraEffect(m)?.kind==='sequence'));
+   check(seqSpecies,'Real Thunderbolt species');
+   const local2=contract.project('Sequence',[{key:seqSpecies.key,level:100}]),remote2=contract.project('Opponent',[{key:'rattata',level:100}]);
+   const plan2=await contract.propose(room,local2,remote2),match2=await contract.lock(room,local2,remote2,{host:plan2.digest,guest:plan2.digest});
+   const duel=BBTKLANDirectCombat.createSkillDuel({match:match2,arena:field,catalog,profile,sourceOwnedPassives:D.sourceOwnedPassives,pokemonSizes:D.pokemonSizes});
+   const slot2=profile(seqSpecies).active.findIndex(m=>norm(m.move)==='thunderbolt'),move2=profile(seqSpecies).active[slot2],moveFor=(key,index)=>profile(catalog[key]).active.find(m=>m.index===index);
+   const fx=BBTKArenaSourceFX.createSequenceFX();let accepted=0,magicCount=0,shotCount=0;
+   const first=duel.snapshot();check(duel.submit('host',{type:'cast',slot:slot2,digest:first.digest,member:first.host.member,seq:1})==='queued','Actual sequence intent');
+   for(let i=0;i<12;i++){
+    const events=duel.advance(),f=duel.snapshot(),visual=fx.update(f,events,moveFor);
+    accepted+=events.filter(e=>e.role==='host'&&e.type==='impact'&&e.accepted).length;
+    magicCount+=visual.magic.filter(e=>e.id===125).length;shotCount+=visual.projectiles.filter(e=>e.id===33).length;
+    for(const e of visual.magic)check(e.x===f.guest.x&&e.y===f.guest.y,'Confirmed live impact anchor');
+    for(const e of visual.projectiles)if(e.delay===200)check(e.from.x===f.guest.x-10&&e.to.x===f.guest.x,'Original sky return geometry');
+    check(!fx.update(f,events,moveFor).magic.length,'Duplicate confirmed tick suppressed');
+   }
+   check(accepted===2&&magicCount===2&&shotCount===4,'Actual two Thunderbolt impacts and two original sky legs per hit');
+   duel.close();
+   // Evaded first hit consumes the ordinal: Double Slap's second hit has
+   // no explicit magic, and must not replay the first-hit sprite.
+   const slap=Object.values(catalog).flatMap(s=>profile(s).active).find(m=>norm(m.move)==='doubleslap'&&BBTKLANDirectCombat.extraEffect(m)?.kind==='sequence');
+   check(slap,'Actual Double Slap source');
+   const model={digest:'fx-test',tick:1,clockMs:50,host:{member:'a',key:'a',x:1,y:1,hp:100},guest:{member:'b',key:'b',x:2,y:1,hp:100}},tracker=BBTKArenaSourceFX.createSequenceFX(),lookup=()=>slap;
+   const ev={role:'host',type:'impact',moveIndex:slap.index,target:'b'};
+   check(!tracker.update(model,[{...ev,type:'cast',accepted:true},{...ev,accepted:false}],lookup).magic.length,'Evaded impact does not draw');
+   check(!tracker.update({...model,tick:5,clockMs:250},[{...ev,accepted:true}],lookup).magic.length,'Null second hit does not replay first sprite');
+   const swapTracker=BBTKArenaSourceFX.createSequenceFX(),cast={role:'host',type:'cast',accepted:true,moveIndex:move2.index,target:'b'},impact={...cast,type:'impact'};
+   swapTracker.update(model,[cast,impact],()=>move2);
+   check(!swapTracker.update({...model,tick:7,clockMs:350,guest:{...model.guest,member:'c'}},[impact],()=>move2).magic.length,'No ghost impact after switch');
+
+   // All source-reviewed arena buff passives now have an initial plan.
+   const passiveRows=rows.filter(r=>r.baseKanto&&r.kind==='passive'&&r.sharedEngine);
+   check(passiveRows.length>0&&passiveRows.every(r=>r.sharedPassivePlan),'All supported Kanto passive slots have source visuals');
+   const areaNames=['poisonpowder','taunt'];
+   const supportSmoke={passiveSlots:passiveRows.length,area:[],repeat:false};
+   for(const skill of areaNames){
+    const pet=Object.values(catalog).find(s=>profile(s).active.some(m=>norm(m.move)===skill&&BBTKLANDirectCombat.extraEffect(m)?.kind==='area-status'));
+    check(pet,'Actual area status '+skill);
+    const m=profile(pet).active.find(m=>norm(m.move)===skill),origin={x:4,y:4,z:0},victim={x:5,y:4,z:0},p=BBTKArenaSourceFX.plan(m,origin,victim),spec=BBTKBalance.sourceSpec(m);
+    check(p?.kind==='area-status'&&p.magic.length>0,'Area source plan '+skill);
+    if(skill==='taunt')check(p.magic.length===1&&p.magic[0].id===192&&p.magic[0].x===origin.x&&p.magic[0].y===origin.y,'Taunt source caster anchor');
+    if(skill==='poisonpowder')check(p.magic.every(e=>e.id===26)&&p.magic.length===BBTKBalance.sourceAreaCells(m,origin,victim).length,'Poison Powder source cells');
+    const helper=spec.hitStatuses[0],frame={digest:'status-test',tick:1,clockMs:50,host:{key:pet.key,member:'a',x:4,y:4,hp:100,slot:0,team:[{buffs:{},statuses:{}}]},guest:{key:'rattata',member:'b',x:5,y:4,hp:100,slot:0,team:[{buffs:{},statuses:{[helper.kind]:{until:50+helper.seconds*1000}}}]}};
+    const event={role:'host',type:'cast',accepted:true,reason:'ok',target:'b',moveIndex:m.index},support=BBTKArenaSourceFX.createSupportFX();
+    check(support.update(frame,[event],()=>m).magic.some(e=>e.id===helper.effect&&e.x===5),'Confirmed victim helper art');
+    check(!support.update(frame,[event],()=>m).magic.length,'Replay is idempotent');
+    support.reset();check(!support.update(frame,[{...event,reason:'status-immune'}],()=>m).magic.length,'No immune victim helper art');
+    supportSmoke.area.push(skill);
+   }
+   // Use an actual catalog passive and engine-approved rule. Confirm the
+   // display follows the real bank and replays at the original 1000ms cadence.
+   const choice=passiveRows.find(r=>r.sharedRepeat);check(choice,'Real repeated passive source buff');
+   const s=catalog[choice.species],passive=BBTKLANDirectCombat.reviewedPassivePlan(s,profile(s).passive,D.sourceOwnedPassives).find(p=>p.move.index===choice.index);
+   check(passive,'Same reviewed passive resolver as the engine');
+   const m=passive.move,spec=BBTKBalance.sourceSpec(m),buff=passive.effect,bank=Object.fromEntries(Object.entries(buff.values).map(([k,value])=>[k,{value,until:50+buff.ms}]));
+   const host={key:s.key,member:'a',x:2,y:3,hp:100,slot:0,team:[{buffs:bank,statuses:{}}]},guest={key:'rattata',member:'b',x:4,y:3,hp:100,slot:0,team:[{buffs:{},statuses:{}}]};
+   const frame={digest:'passive-test',tick:1,clockMs:50,host,guest},event={role:'host',type:'passive',accepted:true,reason:'ok',target:'a',moveIndex:m.index};
+   const support=BBTKArenaSourceFX.createSupportFX(),passiveLookup=(key,index)=>key===s.key&&index===m.index?m:null;
+   check(support.update(frame,[event],()=>null,passiveLookup).magic.some(e=>e.id===spec.caster),'Confirmed passive initial art');
+   check(!support.update({...frame,tick:20,clockMs:1000},[],()=>null,passiveLookup).magic.length,'No early repeat');
+   const moved={...host,x:3};check(support.update({...frame,tick:21,clockMs:1050,host:moved},[],()=>null,passiveLookup).magic.some(e=>e.id===spec.caster&&e.x===3),'Repeat follows current confirmed position');
+   check(!support.update({...frame,tick:41,clockMs:2050,host:{...moved,member:'c'}},[],()=>null,passiveLookup).magic.length,'No repeat after member switch');
+   support.reset();support.update(frame,[event],()=>null,passiveLookup);
+   check(!support.update({...frame,tick:21,clockMs:1050,host:{...host,hp:0}},[],()=>null,passiveLookup).magic.length,'No repeat after KO');
+   support.reset();support.update(frame,[event],()=>null,passiveLookup);
+   check(!support.update({...frame,tick:Math.ceil((50+buff.ms)/50),clockMs:50+buff.ms},[],()=>null,passiveLookup).magic.length,'No repeat at expiry');
+   supportSmoke.repeat=true;supportSmoke.passive=choice.name;
+
+   const beamSmoke=[],offensivePassiveSmoke={};
+   {
+    const beamNames=['hyperbeam','watergun','flamethrower','chargebeam'];
+    for(const name of beamNames){
+     const owner=Object.values(catalog).find(s=>profile(s).active.some(m=>norm(m.move)===name&&BBTKLANDirectCombat.extraEffect(m)?.kind==='area-damage'));
+     check(owner,'Installed active area damage '+name);
+     const slot=profile(owner).active.findIndex(m=>norm(m.move)===name),m=profile(owner).active[slot],spec=BBTKBalance.sourceSpec(m);
+     for(const [dx,dy] of positions){
+      const origin={x:4,y:4,z:0},victim={x:4+dx,y:4+dy,z:0},p=BBTKArenaSourceFX.plan(m,origin,victim),[id,ox,oy]=spec.directions[BBTKBalance.facingFor(origin,victim)];
+      check(p?.kind==='area-damage'&&p.magic.some(e=>e.id===id&&e.x===origin.x+ox&&e.y===origin.y+oy),'Source beam anchor '+name);
+      if(Number.isInteger(spec.area.impact))check(p.magic.filter(e=>e.id===spec.area.impact&&e.x===victim.x&&e.y===victim.y).length===1,'One creature impact '+name);
+     }
+     const h=contract.project('Beam',[{key:owner.key,level:100}]),g=contract.project('Opponent',[{key:'rattata',level:100}]),p=await contract.propose(room,h,g),match=await contract.lock(room,h,g,{host:p.digest,guest:p.digest});
+     const fire=grid=>{const e=BBTKLANDirectCombat.createSkillDuel({match,arena:grid,catalog,profile,pokemonSizes}),f=e.snapshot();check(e.submit('host',{type:'cast',slot,digest:f.digest,member:f.host.member,seq:1})==='queued','Beam intent');const events=e.advance(),after=e.snapshot();e.close();return {r:events.find(r=>r.role==='host'&&r.type==='cast'),after};};
+     const near={rows:Array(7).fill('.......'),host:{x:2,y:3},guest:{x:3,y:3}},result=fire(near);
+     check(result.r.accepted&&result.r.damage>0&&result.after.guest.hp<100,'Actual source beam damage '+name);
+     if(name==='flamethrower')check(result.after.guest.team[0].statuses.burn?.until===10050,'Source burn duration');
+     if(name==='chargebeam')check(result.after.guest.team[0].statuses.slow?.until===5050,'Source slow duration');
+     const wall={...near,rows:['.......','.......','.......','...#...','.......','.......','.......'],guest:{x:4,y:3}};
+     const blocked=fire(wall);check(!blocked.r.accepted&&blocked.after.guest.hp===100&&['line-of-sight','out-of-range'].includes(blocked.r.reason),'Wall or range guard '+name);
+     const diagonal=fire({...near,guest:{x:3,y:4}});
+     if(name!=='flamethrower')check(!diagonal.r.accepted&&diagonal.after.guest.hp===100,'Narrow beam must not hit off-axis '+name);
+     beamSmoke.push({name,owner:owner.key,damage:result.r.damage});
+    }
+    const directRows=passiveRows.filter(r=>r.ownedPassive?.dispatch==='direct');check(directRows.length>0,'Installed direct passive coverage');
+    const candidate=directRows.find(r=>r.normalized==='tackle'||r.normalized==='quickattack'||r.normalized==='thundershock')??directRows[0],pet=catalog[candidate.species];
+    const entry=BBTKLANDirectCombat.reviewedPassivePlan(pet,profile(pet).passive,D.sourceOwnedPassives).find(p=>p.move.index===candidate.index);
+    check(entry&&['damage','area-damage'].includes(entry.effect.kind),'Reviewed direct passive adapter');
+    const dataKey=pet.dexBase||pet.key,only={schema:1,rules:{[dataKey]:{[candidate.normalized]:entry.rule}}};
+    const h=contract.project('Passive',[{key:pet.key,level:100}]),g=contract.project('Opponent',[{key:'rattata',level:100}]);
+    let match=null;const at=50+Math.ceil(entry.rule.interval/50)*50;
+    for(let n=0;n<1024&&!match;n++){
+     const room2=n.toString(16).padStart(32,'0'),p=await contract.propose(room2,h,g);
+     if(BBTKLANDirectCombat.passiveRoll(p.digest,'host:0',entry.move.index,at,0)>entry.rule.chance||BBTKLANDirectCombat.passiveRoll(p.digest,'host:0',entry.move.index,at,1)>entry.rule.innerChance)continue;
+     match=await contract.lock(room2,h,g,{host:p.digest,guest:p.digest});
+    }
+    check(match,'Deterministic room for exact registered passive gates');
+    const arena={rows:Array(7).fill('.......'),host:{x:2,y:3},guest:{x:3,y:3}},params={match,arena,catalog,profile,pokemonSizes,sourceOwnedPassives:only};
+    const e1=BBTKLANDirectCombat.createSkillDuel(params),e2=BBTKLANDirectCombat.createSkillDuel(params);let proc=null;
+    while(e1.snapshot().clockMs<at){const a=e1.advance(),b=e2.advance();check(JSON.stringify(a)===JSON.stringify(b)&&JSON.stringify(e1.snapshot())===JSON.stringify(e2.snapshot()),'Deterministic passive replay');proc=a.find(r=>r.role==='host'&&r.type==='passive')??proc;}
+    check(proc?.accepted&&proc.damage>0&&e1.snapshot().guest.hp<100&&proc.target===e1.snapshot().guest.member,'Real registered offensive passive hits opponent');
+    check(e1.snapshot().host.team[0].recharge[entry.move.index]>at,'Passive consumes its own cooldown');
+    Object.assign(offensivePassiveSmoke,{slots:directRows.length,pet:pet.key,skill:candidate.name,damage:proc.damage,replay:true});
+    e1.close();e2.close();
+   }
+
+   const timedAreaSmoke=[];
+   {
+    // Exact production plan for every admitted source slot. The installed
+    // source catalog, not the list of names, determines actual support.
+    const choices=[...new Map(rows.filter(r=>r.baseKanto&&r.sharedTimedPlan).map(r=>[r.normalized,r])).values()];
+    for(const row of choices){
+     const owner=catalog[row.species],m=profile(owner).active[row.slot],spec=BBTKBalance.sourceSpec(m),a={x:2,y:4,z:0},b={x:4,y:4,z:0};
+     const expected=BBTKBalance.sourceTimedPlan(m,a,b),p=BBTKLANDirectCombat.fixedAreaPlan(m,a,b);
+     check(JSON.stringify(p)===JSON.stringify(expected),'Exact installed source sweep '+row.name);
+     const h=contract.project('Wave',[{key:owner.key,level:100}]),g=contract.project('Opponent',[{key:'rattata',level:100}]),proposal=await contract.propose(room,h,g),match=await contract.lock(room,h,g,{host:proposal.digest,guest:proposal.digest});
+     const grid={rows:Array(12).fill('.'.repeat(12)),host:{x:2,y:4},guest:{x:4,y:4}};
+     const factory=(arena=grid)=>BBTKLANDirectCombat.createSkillDuel({match,arena,catalog,profile,pokemonSizes});
+     const submit=(duel,role,type,args)=>{const f=duel.snapshot();check(duel.submit(role,{digest:f.digest,seq:f[role].lastSeq+1,member:f[role].member,type,...args})==='queued','Sweep intent');};
+     // Respect actual source range; test from one tile when a species is
+     // explicitly limited to melee range.
+     if(world.combatMoveRange(m)<2)grid.guest={x:3,y:4};
+     const duel=factory();submit(duel,'host','cast',{slot:row.slot});
+     let events=duel.advance(),cast=events.find(r=>r.type==='cast');check(cast?.accepted,'Accepted installed sweep '+row.name);
+     const phases=events.filter(r=>r.type==='area-phase');
+     for(let n=0;n<32&&duel.snapshot().host.timeline;n++)phases.push(...duel.advance().filter(r=>r.type==='area-phase'));
+     check(!duel.snapshot().host.timeline,'Sweep expires '+row.name);
+     check(phases.filter(r=>r.damage>0).length===1&&duel.snapshot().guest.hp<100,'One hit per target '+row.name);
+     const magic=BBTKArenaSourceFX.confirmedAreaFX(phases).magic;
+     check(magic.length>0&&magic.every(e=>!!D.content.effects[e.id]&&!world.isCaptureEffect(e.id)),'Source-only phase art '+row.name);
+     timedAreaSmoke.push({name:row.name,owner:row.species,phases:phases.length,damage:phases.reduce((a,r)=>a+r.damage,0),magic:magic.length});
+     duel.close();
+    }
+    check(choices.length>0,'At least one installed fixed sweep');
+   }
    check(JSON.stringify(world.save())===before,'Read-only audit and isolated duel');
-   return {scope:'All installed pets and forms; base Kanto counts separate; source runtime metadata, real passive routes, referenced sheet decode and one accepted arena render smoke; not exhaustive visual cast parity',counts,allCounts,assets,perPet,basePending:rows.filter(r=>r.baseKanto&&r.pveRoute==='passive-disabled').map(r=>({species:r.species,skill:r.name,index:r.index})),priority:uniqueRows.filter(r=>r.flags.some(f=>!['shared-engine-unsupported','shared-fx-adapter-pending'].includes(f))).slice(0,25),unique:uniqueRows,rows,renderSmoke:{actualCast:true,magic:125,projectile:33,nonemptyPixels:true,expiry:true,saveIsolation:true}};
+   return {scope:'All installed pets and forms; base Kanto counts separate; source runtime metadata, real passive routes, referenced sheet decode and one accepted arena render smoke; not exhaustive visual cast parity',counts,allCounts,assets,perPet,basePending:rows.filter(r=>r.baseKanto&&r.pveRoute==='passive-disabled').map(r=>({species:r.species,skill:r.name,index:r.index})),priority:uniqueRows.filter(r=>r.flags.some(f=>!['shared-engine-unsupported','shared-fx-adapter-pending'].includes(f))).slice(0,25),unique:uniqueRows,rows,timedAreaSmoke,beamSmoke,offensivePassiveSmoke,supportSmoke,sequenceSmoke:{names:seqNames,accepted,magicCount,shotCount,evade:true,switchIsolation:true},renderSmoke:{actualCast:true,magic:125,projectile:33,nonemptyPixels:true,expiry:true,saveIsolation:true}};
   },evidence);
   a.deepEqual(errors,[]);fs.mkdirSync('test-results',{recursive:true});fs.writeFileSync('test-results/kanto-combat-fx-audit.json',JSON.stringify(report,null,2)+'\n');
   const {rows,perPet,assets}=report;
-  const rank=r=>r.flags.some(f=>['referenced-asset-missing','asset-decode-or-empty-review'].includes(f))?0:r.pveRoute==='fallback-unreviewed'?1:r.pveRoute==='passive-disabled'?2:!r.sharedEngine?3:!r.sharedImmediatePlan?4:5;
+  const rank=r=>r.flags.some(f=>['referenced-asset-missing','asset-decode-or-empty-review'].includes(f))?0:r.pveRoute==='fallback-unreviewed'?1:r.pveRoute==='passive-disabled'?2:!r.sharedEngine?3:!r.sharedImmediatePlan&&!r.sharedSequencePlan&&!r.sharedPassivePlan&&!r.sharedTimedPlan?4:5;
   const label=['P0 asset review','P1 PvE unreviewed route','P2 PvE passive trigger','P3 shared engine','P4 shared FX adapter','P5 per-cast visual verification'];
   const sorted=rows.map(r=>({...r,priority:rank(r)})).sort((a,b)=>a.priority-b.priority||a.dex-b.dex||a.species.localeCompare(b.species)||a.kind.localeCompare(b.kind)||a.slot-b.slot);
   const csv=(head,data)=>head.join(',')+'\n'+data.map(row=>row.map(x=>'"'+String(x??'').replaceAll('"','""')+'"').join(',')).join('\n')+'\n';
-  fs.writeFileSync('test-results/combat-fx-backlog.csv',csv(['priority','pokemon','dex','base','kind','slot','skill','pve_route','magic_ids','projectiles','poses','shared_engine','shared_fx','flags'],sorted.map(r=>[label[r.priority],r.species,r.dex,r.base,r.kind,r.slot+1,r.name,r.pveRoute,r.magic.join(';'),r.projectiles.join(';'),r.poseIds.join(';'),r.sharedEngine,r.sharedImmediatePlan,r.flags.join(';')])));
-  fs.writeFileSync('test-results/combat-fx-by-pet.csv',csv(['pokemon','dex','base','active','passive','active_with_art_refs','pve_fallback','pending_passive','pvp_active','pvp_immediate_fx','asset_review'],perPet.map(p=>[p.species,p.dex,p.base,p.active,p.passive,p.activeWithArt,p.activeFallback.join(';'),p.pendingPassive.join(';'),p.sharedActive,p.sharedImmediatePlan,p.assetReview.join(';')])));
+  fs.writeFileSync('test-results/combat-fx-backlog.csv',csv(['priority','pokemon','dex','base','kind','slot','skill','pve_route','magic_ids','projectiles','poses','shared_engine','shared_immediate_fx','shared_sequence_fx','shared_timed_fx','shared_passive_fx','shared_repeat_fx','flags'],sorted.map(r=>[label[r.priority],r.species,r.dex,r.base,r.kind,r.slot+1,r.name,r.pveRoute,r.magic.join(';'),r.projectiles.join(';'),r.poseIds.join(';'),r.sharedEngine,r.sharedImmediatePlan,r.sharedSequencePlan,r.sharedTimedPlan,r.sharedPassivePlan,r.sharedRepeat,r.flags.join(';')])));
+  fs.writeFileSync('test-results/combat-fx-by-pet.csv',csv(['pokemon','dex','base','active','passive','active_with_art_refs','pve_fallback','pending_passive','pvp_active','pvp_immediate_fx','pvp_sequence_fx','pvp_timed_fx','pvp_passive_fx','pvp_repeat_fx','asset_review'],perPet.map(p=>[p.species,p.dex,p.base,p.active,p.passive,p.activeWithArt,p.activeFallback.join(';'),p.pendingPassive.join(';'),p.sharedActive,p.sharedImmediatePlan,p.sharedSequencePlan,p.sharedTimedPlan,p.sharedPassivePlan,p.sharedRepeat,p.assetReview.join(';')])));
   const grouped=new Map();for(const r of sorted){const k=r.normalized+'|'+r.priority,g=grouped.get(k)??{name:r.name,priority:r.priority,slots:0,pets:new Set()};g.slots++;g.pets.add(r.species);grouped.set(k,g);}
   const groups=[...grouped.values()].sort((a,b)=>a.priority-b.priority||b.slots-a.slots||a.name.localeCompare(b.name));
   const md=['# BBTK combat FX backlog','Scope: every installed catalog key, including Shiny and regional/extra forms. Base Kanto counts are separate.','P0-P4 need investigation or implementation. P5 is visual verification, not a confirmed defect. One original art reference does not prove a complete animation.','| Priority | Skill | Slots | Pets |','|---|---|---:|---|',...groups.map(g=>'| '+label[g.priority]+' | '+g.name.replaceAll('|','/')+' | '+g.slots+' | '+[...g.pets].sort().join(', ')+' |'),'','See combat-fx-by-pet.csv and combat-fx-backlog.csv for every slot.'];
   fs.writeFileSync('test-results/combat-fx-backlog.md',md.join('\n')+'\n');
   const art={sheets:assets.length,passed:assets.filter(a=>a.ok).length,review:assets.filter(a=>!a.ok)};
-  console.log('ALL_PET_FX_BACKLOG '+JSON.stringify({base:report.counts,all:report.allCounts,art,basePending:report.basePending,zeroActiveArt:perPet.filter(p=>p.activeWithArt===0).map(p=>p.species),zeroSharedActive:perPet.filter(p=>p.baseKanto&&p.sharedActive===0).map(p=>p.species),priorityCounts:label.map((name,i)=>({name,slots:sorted.filter(r=>r.priority===i).length})),renderSmoke:report.renderSmoke}));
+  console.log('ALL_PET_FX_BACKLOG '+JSON.stringify({base:report.counts,all:report.allCounts,art,basePending:report.basePending,zeroActiveArt:perPet.filter(p=>p.activeWithArt===0).map(p=>p.species),zeroSharedActive:perPet.filter(p=>p.baseKanto&&p.sharedActive===0).map(p=>p.species),priorityCounts:label.map((name,i)=>({name,slots:sorted.filter(r=>r.priority===i).length})),timedAreaSmoke:report.timedAreaSmoke,beamSmoke:report.beamSmoke,offensivePassiveSmoke:report.offensivePassiveSmoke,supportSmoke:report.supportSmoke,sequenceSmoke:report.sequenceSmoke,renderSmoke:report.renderSmoke}));
   console.log('ALL_PET_FX_PRIORITY '+JSON.stringify(groups.filter(g=>g.priority<=2).map(g=>({name:g.name,priority:label[g.priority],slots:g.slots,pets:[...g.pets].sort()}))));
-  console.log('KANTO_COMBAT_FX_AUDIT '+JSON.stringify({scope:report.scope,counts:report.counts,renderSmoke:report.renderSmoke}));
+  console.log('KANTO_COMBAT_FX_AUDIT '+JSON.stringify({scope:report.scope,counts:report.counts,timedAreaSmoke:report.timedAreaSmoke,beamSmoke:report.beamSmoke,offensivePassiveSmoke:report.offensivePassiveSmoke,supportSmoke:report.supportSmoke,sequenceSmoke:report.sequenceSmoke,renderSmoke:report.renderSmoke}));
  }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

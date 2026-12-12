@@ -50,7 +50,7 @@
     if(s.shinyPmdKey){const art=shinyPmdArt(s);return {meta:art?.animations?.[name],image:shinyPmdImage(s,name),variant:'shiny-pmd'};}
     if(s.shiny)return null; // never substitute a normal sheet for a Shiny.
     return {meta:D.pkmsvvSprites?.[s.id]?.[name],image:pmdImage(s.id,name),variant:'normal'};
-   },moveFor:(key,index)=>root.BBTKCombat.profile(world.catalog[key]).active.find(m=>m.index===index),fxSheet:id=>world.isCaptureEffect(id)?null:{meta:D.content?.effects?.[id],image:nativeImage('effects',id)},
+   },moveFor:(key,index)=>root.BBTKCombat.profile(world.catalog[key]).active.find(m=>m.index===index),passiveMoveFor:(key,index)=>root.BBTKLANDirectCombat.reviewedPassivePlan(world.catalog[key],root.BBTKCombat.profile(world.catalog[key]).passive,D.sourceOwnedPassives).find(p=>p.move.index===index)?.move,fxSheet:id=>world.isCaptureEffect(id)?null:{meta:D.content?.effects?.[id],image:nativeImage('effects',id)},
    projectileCell:(id,from,to)=>{const entry=D.nativeWorld?.projectiles[id];if(!entry)return null;const [px,py]=root.BBTKProjectiles.pattern(from,to);return {meta:entry.meta,image:worldNativeCell('projectiles',String(id),entry,root.BBTKNativeWorld.rect(entry.meta,0,px,py))};}});
   const picked=()=>Array.from($('choices').querySelectorAll('input:checked'),n=>Number(n.value));
   world.team.forEach((m,i)=>{const label=el('label'),input=el('input');input.type='checkbox';input.value=String(i);input.checked=true;input.dataset.testid='slot-'+i;label.append(input,doc.createTextNode(' '+nameOf(m.key)+' · Lv '+m.level));$('choices').append(label);});

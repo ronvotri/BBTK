@@ -39,6 +39,21 @@
  W.prototype.manualTargetHeld=function(){return !!(this.target&&this._manualHeldTarget===this.target&&!this.autoAttack);};
  W.prototype.holdManualCombat=function(){if(this.autoAttack)this.setAutoAttack(false,{keepTarget:true});this.pendingCast=null;this._blockedCast=null;this.petOrder=null;if(this._timedMoves)this._timedMoves=this._timedMoves.filter(e=>!e.companion);this._manualHeldTarget=this.target||null;};
  W.prototype.startManualAttack=function(){const t=this.target,m=this.team[this.active];if(!t?.alive||!m||m.hp<=0||!this.summoned||this.travelling||this.travelState?.()||this.pet.z!==this.player.z||!this.isRetainedTarget(t))return false;this.petOrder=null;this._manualHeldTarget=null;return true;};
+ // Explicit skill input while that skill is cooling down starts ordinary
+ // basic attacks. Never enable global farming, auto-select a Shiny, or
+ // discard a selected catchable KO. Auto rotation only calls ready skills.
+ W.prototype.requestCooldownBasic=function(slot){
+  const m=this.activeMoves()[slot],member=this.team[this.active];
+  if(!m||!member||member.hp<=0||member.level<m.lvl||this.cooldownLeft(slot)<=0||!this.summoned||this.travelling||this.travelState?.()||this.statusBlocked?.(this.pet)||this.safe(this.player)||this.safe(this.pet)||(this.swapUntil||0)>this.clock||(this.form().dexBase||this.form().key)==='ditto')return false;
+  if(this.target&&!this.target.alive)return false;
+  if(!this.target){
+   const chosen=this.selectNearest();if(!chosen?.alive||this.isShiny(chosen))return false;
+  }
+  if(!this.startManualAttack())return false;
+  // Cancel a different queued cast; preserve already launched timelines
+  // and the original basic attack timer, never reset damage or cooldown.
+  this.pendingCast=null;this._blockedCast=null;return true;
+ };
  W.prototype.stopOrClearManualAttack=function(){if(!this.target){if(this.autoAttack){this.setAutoAttack(false);return true;}return false;}if(this.target.alive&&!this.manualTargetHeld()){this.holdManualCombat();this.message('Dừng đánh · nhấn xuống lần nữa để bỏ mục tiêu.');return true;}this.cancelTarget();this.message('Đã bỏ mục tiêu.');return true;};
  W.prototype.selectFarmTarget=function(w){if(!this.isFarmTarget(w)||!this.selectTarget(w.id))return false;this._farmSelectedId=w.id;return true;};
  const nearest=W.prototype.selectNearest;

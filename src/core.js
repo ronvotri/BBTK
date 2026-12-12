@@ -33,7 +33,7 @@
       this.coins=int(saved?.coins,20);this.captures=int(saved?.captures,Math.max(0,this.team.length-1));
       const q=saved?.quest;this.quest={state:['active','claimed'].includes(q?.state)?q.state:'new',baselineWins:int(q?.baselineWins,this.wins)};
       this.random=Math.random;
-      this.wild=data.spawns.filter(s=>this.catalog[s.name]).map((s,i)=>{const c=this.catalog[s.name],maxHp=clamp(Math.round((c.hp||45)*.72+(c.def||40)*.12+12),30,140);return {...s,peaceful:data.content?data.content.peace.includes(s.name):undefined,homeX:s.x,homeY:s.y,id:i,maxHp,hp:maxHp,alive:true,fainted:false,respawn:0,attackAt:0,stepAt:0,wanderAt:1000+(i%7)*230,dir:2};});
+      this.wild=data.spawns.filter(s=>this.catalog[s.name]).map((s,i)=>{const c=this.catalog[s.name],maxHp=clamp(Math.round((c.hp||45)*.72+(c.def||40)*.12+12),30,140);return {...s,peaceful:data.content?(s.peaceful??root.BBTKContent?.sourceWildDisposition(data,s.name,s.sourceName)?.peaceful??data.content.peace.includes(s.name)):undefined,homeX:s.x,homeY:s.y,id:i,maxHp,hp:maxHp,alive:true,fainted:false,respawn:0,attackAt:0,stepAt:0,wanderAt:1000+(i%7)*230,dir:2};});
       this.initializePokemonSizes?.();this.initializeSafariDitto?.();this.initializeWildShiny?.();
       this.message('Đánh xỉu rồi dùng Pokéball để bắt · F1–F6 dùng chiêu · 1–6 dùng vật phẩm.');
       if(shore)this.message('Đã đưa bạn về bờ gần nhất từ vị trí nước trong bản lưu cũ.');
@@ -324,7 +324,7 @@
         const victim=this.summoned?this.pet:this.player;
         if(this.safe(this.player)||this.safe(victim)){w.attackAt=0;continue;}
         const wildBasic=this.data.content?this.naturalWildBasic?.(w):null;
-        if(this.clock>=w.stepAt&&this.distance(w,victim)<=8&&!(this.data.content&&this.approachNaturalWild?.(w,victim))&&this.distance(w,victim)>1){
+        if(this.clock>=w.stepAt&&this.distance(w,victim)<=(this.data.content&&this.isNaturalWild?.(w)?this.naturalWildViewRange?.()??8:8)&&!(this.data.content&&this.approachNaturalWild?.(w,victim))&&this.distance(w,victim)>1){
           w.stepAt=this.clock+350;w.stepDuration=350;
           const path=this.findPathFrom(w,victim.x,victim.y,w.z,500,(x,y)=>this.distance({x,y,z:w.z},victim)<=1&&!this.safe({x,y,z:w.z})&&Math.max(Math.abs(x-w.homeX),Math.abs(y-w.homeY))<=10);
           this.stepActor(w,path);

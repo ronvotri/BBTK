@@ -191,6 +191,30 @@
   visualAuditCache.set(content,report);return report;
  }
  function sourceVisualForRule(rule){return rule&&visualRuleCache.get(rule)||null;}
+ // Pokemon names never contain a comma; use complete comma-delimited
+ // literals rather than stopping at an internal apostrophe (Farfetch'd).
+ function sourcePeaceNames(lua){
+  const body=String(lua||'').match(/local\s+peace\s*=\s*\{([^}]+)\}/)?.[1];if(!body)return [];
+  return [...new Set(body.split(',').map(token=>token.trim()).filter(Boolean).map(token=>{
+   const q=token[0];if((q!=="'"&&q!=='"')||token.at(-1)!==q)return '';
+   const name=token.slice(1,-1).replace(/\\(['"\\])/g,'$1').trim().toLowerCase();
+   return /^[a-z0-9][a-z0-9 .'-]*$/.test(name)?name:'';
+  }).filter(Boolean))];
+ }
+ const peaceSets=new WeakMap();
+ function sourceWildDisposition(data,name,sourceName){
+  const content=data.content;if(!content)return null;
+  const key=String(name||'').toLowerCase(),sourceKey=String(sourceName||name||'').toLowerCase(),def=content.monsterDefinitions?.[sourceKey],base=content.monsterDefinitions?.[key];
+  const registered=def&&/^level\//i.test(def.source)&&base&&def.look?.type===base.look?.type?base:def;
+  let set=peaceSets.get(content);if(!set||set.list!==content.peace){set={list:content.peace,names:new Set(content.peace||[])};peaceSets.set(content,set);}
+  const identity=registered?.name?.trim().toLowerCase()||key;
+  // Explicit source identity takes priority; level templates use the base
+  // identity. Keep the apostrophe alias from older exports for Farfetch'd.
+  const aliases=[identity,sourceKey===key||registered===base||!registered?key:null].filter(Boolean);
+  if(aliases.includes("farfetch'd"))aliases.push('farfetch');
+  const listed=aliases.some(n=>set.names.has(n)),hostile=registered?.flags?.hostile;
+  return {peaceful:listed||hostile==='0'||hostile===0||hostile===false,reason:listed?'source-peace':hostile==='0'||hostile===0||hostile===false?'xml-nonhostile':registered?'xml-hostile':'unregistered-fallback',identity,source:registered?.source??null,hostile:hostile??null};
+ }
  function install(data,content){
   Object.assign(data.itemCatalog,data.coliseumItems||{});
   // Original addoption.lua lists 13143, but the imported source has neither
@@ -198,8 +222,9 @@
   // loot ID without rewriting source tables or removing existing save stock.
   if(data.itemCatalog[13143]&&!content.itemMetadata?.[13143]&&!content.images?.[13143])data.itemCatalog[13143].unresolvedSourceLoot=true;
   for(const [id,image]of Object.entries(data.sourceNpcRewards?.images||{}))if(!content.images[id])content.images[id]=image;
-  const peaceTable=content.scripts['creaturescripts/scripts/mspawn.lua']?.match(/local\s+peace\s*=\s*\{([^}]+)\}/)?.[1];if(peaceTable)content.peace=Array.from(peaceTable.matchAll(/(['"])(.*?)\1/g),m=>m[2]);
-  content.peace=[...new Set((content.peace||[]).map(name=>String(name).trim().toLowerCase()))];
+  const parsed=sourcePeaceNames(content.scripts['creaturescripts/scripts/mspawn.lua']);
+  if(parsed.length)content.peace=parsed;
+  else content.peace=[...new Set((content.peace||[]).map(name=>String(name).trim().toLowerCase()).filter(name=>/^[a-z0-9][a-z0-9 .'-]*$/.test(name)))];
   data.content=content;if(data._studioSourceVariants)root.BBTKWorld.installSourceVariants(data,data._studioSourceVariants);captureEffectIds(content);compileSourceVisuals(content);
   const species=Object.fromEntries(data.species.map(s=>[s.key,s]));
   for(const s of data.species){s.dexBase=s.key;for(const move of s.moves)move.originalRule=content.moves[move.move.toLowerCase()==='sleep powder'?'sleep power':move.move.toLowerCase()]||data.sourceSpells?.[move.move.toLowerCase()]?.rule||null;}
@@ -244,7 +269,7 @@
  W.prototype.spawnLocal=function(name,level,position,options={}){
   const species=this.catalog[String(name).toLowerCase()];if(!species||!this.canWalk(position.x,position.y,position.z)||this.occupiedNpc(position.x,position.y,position.z)||this.wild.some(w=>w.alive&&this.distance(w,position)===0))return null;
   const l=Math.max(1,Math.min(100,Math.floor(level))),maxHp=Math.max(30,Math.min(280,Math.round((species.hp||45)*.72+(species.def||40)*.12+12)*(1+Math.max(0,l-10)*.012)));
-  const w={...position,name:species.key,peaceful:this.data.content.peace.includes(species.key),_sourceReady:true,id:this.nextWildId(),level:l,maxHp,hp:maxHp,alive:true,fainted:false,homeX:position.x,homeY:position.y,respawn:Infinity,attackAt:0,stepAt:0,wanderAt:this.clock+1500,dir:2,...options};this.wild.push(w);return w;
+  const w={...position,name:species.key,peaceful:sourceWildDisposition(this.data,species.key,options.sourceName)?.peaceful??false,_sourceReady:true,id:this.nextWildId(),level:l,maxHp,hp:maxHp,alive:true,fainted:false,homeX:position.x,homeY:position.y,respawn:Infinity,attackAt:0,stepAt:0,wanderAt:this.clock+1500,dir:2,...options};this.wild.push(w);return w;
  };
  // Archived data/actions/scripts/goback.lua, SHA256
  // 40a1442aeca014af08c03173575450f905dc5b5e10c5f589a3e9ad5625292e6d
@@ -283,8 +308,8 @@
  const tick=W.prototype.tick;
  W.prototype.tick=function(ms){
   if(this.data.content&&!this._sourceMonsters){
-   this._sourceMonsters=true;const peace=new Set(this.data.content.peace);
-   for(const w of this.wild){if(w._sourceReady)continue;w._sourceReady=true;const def=this.sourceDefinition(w),look=def?.look,low=Math.max(1,Number(look?.legs)||1),high=Math.max(low,Number(look?.feet)||low);w.level=w.level||this.rollSourceWildLevel?.(w)||low+((w.x*31+w.y*17+w.z)%Math.max(1,high-low+1));w.peaceful=peace.has(w.name);w.sourceLook=Number(look?.type)||null;w.maxHp=Math.max(30,Math.min(280,Math.round((w._shinyBaseHp??w.maxHp)*(1+Math.max(0,w.level-10)*.012))));w.hp=w.maxHp;this.refreshWildShinyHp?.(w,w.maxHp);}
+   this._sourceMonsters=true;
+   for(const w of this.wild){if(w._sourceReady)continue;w._sourceReady=true;const def=this.sourceDefinition(w),look=def?.look,low=Math.max(1,Number(look?.legs)||1),high=Math.max(low,Number(look?.feet)||low);w.level=w.level||this.rollSourceWildLevel?.(w)||low+((w.x*31+w.y*17+w.z)%Math.max(1,high-low+1));if(!w.gym&&!w.arena&&!w.campaign)w.peaceful=sourceWildDisposition(this.data,w.name,w.sourceName)?.peaceful??false;w.sourceLook=Number(look?.type)||null;w.maxHp=Math.max(30,Math.min(280,Math.round((w._shinyBaseHp??w.maxHp)*(1+Math.max(0,w.level-10)*.012))));w.hp=w.maxHp;this.refreshWildShinyHp?.(w,w.maxHp);}
   }
   tick.call(this,ms);if(this.ballVisuals?.length)this.ballVisuals=this.ballVisuals.filter(e=>e.until>this.clock);if(this.nativeEffects)this.nativeEffects=this.nativeEffects.filter(e=>{
    if(e.until<=this.clock)return false;
@@ -293,5 +318,5 @@
    return true;
   });
  };
- root.BBTKContent={install,captureEffectIds,compileSourceVisuals,parseDirectVisualBlock,sourceVisualForRule,parseAreaVisualBlock,parseStatusAreaVisualBlock,parseMultiTargetVisualBlock,sourceAreaMatrices,areaOffsets};if(typeof module!=='undefined')module.exports=root.BBTKContent;
+ root.BBTKContent={install,sourcePeaceNames,sourceWildDisposition,captureEffectIds,compileSourceVisuals,parseDirectVisualBlock,sourceVisualForRule,parseAreaVisualBlock,parseStatusAreaVisualBlock,parseMultiTargetVisualBlock,sourceAreaMatrices,areaOffsets};if(typeof module!=='undefined')module.exports=root.BBTKContent;
 })(typeof globalThis!=='undefined'?globalThis:this);

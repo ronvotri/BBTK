@@ -10,7 +10,7 @@
  function create(){
   let previous=null,poses={};
   function reset(){previous=null;poses={};}
-  function update(frame,results=[],moveFor=()=>null){
+  function update(frame,results=[],moveFor=()=>null,passiveMoveFor=()=>null){
    if(!frame){reset();return {};}
    if(previous&&(frame.digest!==previous.digest||frame.tick<previous.tick))reset();
    const fresh=!previous||frame.tick!==previous.tick,now=frame.clockMs;
@@ -25,8 +25,8 @@
      if(s.hp<old.hp){p.hurtBorn=now;p.hurtUntil=now+300;p.loss=Math.round((old.hp-s.hp)*1000)/1000;}
     }
     if(fresh&&s.hp>0){
-     const cast=results.find(r=>r.role===role&&r.type==='cast'&&r.accepted===true);
-     if(cast){const m=moveFor(s.key,cast.moveIndex);p.direction=facing(opp.x-s.x,opp.y-s.y,p.direction);p.action={name:(m?.distance||1)>1||m?.kind==='support'?'Shoot':'Attack',born:now,until:now+450};}
+     const cast=results.find(r=>r.role===role&&['cast','passive'].includes(r.type)&&r.accepted===true);
+     if(cast){const m=(cast.type==='passive'?passiveMoveFor:moveFor)(s.key,cast.moveIndex);p.direction=facing(opp.x-s.x,opp.y-s.y,p.direction);p.action={name:(m?.distance||1)>1||m?.kind==='support'?'Shoot':'Attack',born:now,until:now+450};}
     }
    }
    previous=structuredClone(frame);

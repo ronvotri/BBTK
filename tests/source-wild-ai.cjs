@@ -144,11 +144,61 @@ console.log('PASS source HP/Snore/Sleep Talk gates, Hide, actor-local defense/ex
  console.log('PASS source wild launch transaction '+JSON.stringify({species:actor.name,move:move.move,sourceAttack:move.sourceAttack,rejectedRetryMs:350,committedCooldown:actor.wildMoveReady[norm]-w.clock}));
 }
 
-// Read the original mspawn peace table and registered XML, not guessed types.
+// Independent original table and XML oracle, then actual spawn and combat behavior.
 {
  const source=content.scripts['creaturescripts/scripts/mspawn.lua'],body=source.match(/local\s+peace\s*=\s*\{([^}]+)\}/)?.[1];assert(body,'Original peace table must exist');
- const exact=new Set([...body.matchAll(/(['"])(.*?)\1/g)].map(m=>m[2].trim().toLowerCase())),w=fixture(),rows=[];
- for(const s of w.data.species){w.wild=[];const actor=w.spawnLocal(s.key,10,{x:20,y:20,z:7});assert(actor);assert.equal(actor.peaceful,exact.has(s.key),'Original disposition '+s.key);const profile=w.sourceWildProfile(actor);rows.push({name:s.key,peaceful:actor.peaceful,source:profile?.source||null,preferredDistance:profile?.preferredDistance??null,basic:profile?.basic??null});}
- fs.mkdirSync('test-results',{recursive:true});fs.writeFileSync('test-results/build29-wild-disposition.json',JSON.stringify({source:'creaturescripts/scripts/mspawn.lua',peace:[...exact],rows,offlineDetection:3,offlineVictimLeash:8,offlineTrainerLeash:14,offlineHomeLeash:10,nativeEngineVerified:false},null,2));
- console.log('BUILD29_WILD_DISPOSITION '+JSON.stringify({species:rows.length,peaceful:rows.filter(r=>r.peaceful).map(r=>r.name),aggressive:rows.filter(r=>!r.peaceful).length,preferredDistances:[...new Set(rows.map(r=>r.preferredDistance))],sourceBasicRanges:[...new Set(rows.map(r=>r.basic?.range??null))]}));
+ const exact=new Set(body.split(',').map(x=>x.trim()).filter(x=>x.length>=2&&["'",'"'].includes(x[0])&&x.at(-1)===x[0]).map(x=>x.slice(1,-1).trim().toLowerCase()).filter(x=>/^[a-z0-9][a-z0-9 .'-]*$/.test(x)));
+ assert(exact.has("farfetch'd")&&exact.has('doduo'),'apostrophe and names following it must survive');
+ assert.deepEqual(new Set(BBTKContent.sourcePeaceNames(source)),exact);
+ const w=fixture(),rows=[];
+ for(const s of Object.values(w.catalog)){
+  w.wild=[];const actor=w.spawnLocal(s.key,10,{x:20,y:20,z:7});assert(actor);
+  const d=w.sourceDefinition(actor),identity=d?.name?.trim().toLowerCase()||s.key;
+  const expected=exact.has(identity)||exact.has(s.key)||(s.key==="farfetch'd"&&exact.has('farfetch'))||String(d?.flags?.hostile)==='0';
+  assert.equal(actor.peaceful,expected,'Original disposition '+s.key);
+  const profile=w.sourceWildProfile(actor);rows.push({name:s.key,peaceful:actor.peaceful,source:profile?.source||null,preferredDistance:profile?.preferredDistance??null,basic:profile?.basic??null,disposition:BBTKContent.sourceWildDisposition(w.data,s.key)});
+ }
+ fs.mkdirSync('test-results',{recursive:true});fs.writeFileSync('test-results/build29-wild-disposition.json',JSON.stringify({source:'creaturescripts/scripts/mspawn.lua',peace:[...exact],rows,referenceView:11,offlineTrainerLeash:14,offlineHomeLeash:10,nativeBinaryVerified:false},null,2));
+ console.log('BUILD32_WILD_DISPOSITION '+JSON.stringify({species:rows.length,peaceful:rows.filter(r=>r.peaceful).map(r=>r.name),aggressive:rows.filter(r=>!r.peaceful).length,preferredDistances:[...new Set(rows.map(r=>r.preferredDistance))],sourceBasicRanges:[...new Set(rows.map(r=>r.basic?.range??null))],referenceView:11}));
+}
+{
+ const w=fixture();w.clock=1000;w.random=()=>.99;
+ const peaceful=w.spawnLocal('doduo',10,{x:17,y:12,z:7}),hostile=w.spawnLocal('rattata',10,{x:23,y:12,z:7}),outside=w.spawnLocal('rattata',10,{x:25,y:12,z:7}),otherFloor={...hostile,id:9999,z:6,attackAt:1000};
+ w.wild.push(otherFloor);
+ for(const a of w.wild){a.stepAt=Infinity;a.wanderAt=Infinity;a.nextSkillAt=Infinity;}
+ assert(peaceful.peaceful&&!hostile.peaceful);w.tick(0);
+ assert.equal(peaceful.attackAt,0,'Peaceful waits for provocation');assert(hostile.attackAt>0,'Hostile sees target ten tiles away');assert.equal(outside.attackAt,0,'Outside eleven-tile view');assert.equal(otherFloor.attackAt,0,'No other-floor chase');
+ w.damage(peaceful,1);assert(peaceful.attackAt>0,'Peaceful retaliates after damage');
+ w.player.x=2;w.pet.x=3;w.tick(0);assert.equal(hostile.attackAt,0,'Lost target leaves pursuit');
+ console.log('PASS source-reference wildlife view11, disposition, retaliation, floor and leash');
+}
+
+ 
+// A widened detection radius must not let missing XML bypass the natural
+// wildlife path budget, including on the real World.tick path.
+{
+ const w=fixture();w.clock=1000;const actors=[];
+ for(let i=0;i<12;i++){
+  const a=w.spawnLocal('rattata',10,{x:18+i%6,y:10+Math.floor(i/6),z:7},i%2?{sourceName:'unregistered test form'}:{});
+  assert(a);assert.equal(!!w.sourceWildProfile(a),i%2===0);
+  a.attackAt=Infinity;a.nextSkillAt=Infinity;a.wanderAt=Infinity;a.stepAt=0;actors.push(a);
+ }
+ const original=w.findPathFrom.bind(w),calls=[];
+ w.findPathFrom=(actor,...args)=>{if(actors.includes(actor)){calls.push(actor.id);return [];}return original(actor,...args);};
+ w.tick(0);assert.equal(calls.length,8,'Shared natural path budget including missing XML');
+ assert.equal(new Set(calls).size,8);w.tick(1);
+ assert.equal(calls.length,12,'Deferred wildlife receives next-tick path slots');assert.equal(new Set(calls).size,12);
+ console.log('PASS dense natural wildlife shared path budget, registered and fallback actors');
+}
+{
+ const w=fixture(),a=w.spawnLocal('rattata',10,{x:18,y:12,z:7},{sourceName:'unregistered test form'});
+ w.clock=1000;a.attackAt=Infinity;a.nextSkillAt=Infinity;
+ const forbidden=key(17,12,7);w.data.world.pack.transitions[forbidden]=[17,12,6];
+ w.findPathFrom=()=>[[17,12]];
+ assert(w.approachNaturalWild(a,w.pet));assert.equal(a.x,18,'Fallback cannot enter floor transition');
+ delete w.data.world.pack.transitions[forbidden];w.data.tiles[forbidden].safe=true;w.clock=1400;
+ assert(w.approachNaturalWild(a,w.pet));assert.equal(a.x,18,'Fallback cannot enter protected tile');
+ w.data.tiles[forbidden].safe=false;w.clock=1800;
+ assert(w.approachNaturalWild(a,w.pet));assert.equal(a.x,17,'Fallback can take ordinary legal step');
+ console.log('PASS missing XML fallback keeps transition and safe-tile guards');
 }
