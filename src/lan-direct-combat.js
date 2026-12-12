@@ -68,22 +68,24 @@
  const FIXED_LINES=new Map([
   ['energyball',{type:'grass',timed:{pattern:'line',count:7,interval:150,areaEffect:null,flash:189,flashEvery:2,impact:175}}],
   ['psyshock',{type:'psychic',timed:{pattern:'line',count:7,interval:150,areaEffect:198,flash:null}}],
-  ['ancientpower',{type:'rock',timed:{pattern:'line',count:6,interval:200,areaEffect:134,flash:32,width:3,impact:172}}]
+  ['ancientpower',{type:'rock',timed:{pattern:'line',count:6,interval:200,areaEffect:134,flash:32,width:3,impact:172}}],
+  ['hydrocannon',{type:'water',timed:{pattern:'line',count:6,interval:200,areaEffect:174,flash:[41,42,43,44],width:3,hydro:true,impact:174}}]
  ]);
  function fixedAreaSpec(move){
   if(!move?.originalRule||!move.balance||move.kind!=='damage')return null;
+  if(root.BBTKBalance.muddyWaterGeometry(move))return {kind:'timed-area',liveHelper:{statusKind:'slow',ms:7000,fx:141,element:'ground',speedFactor:.5}};
   const expected=FIXED_LINES.get(norm(move.move)),s=sourceSpec(move),r=move.balance;
   if(!expected||move.type!==expected.type||!s||!s.timed||Object.keys(s).some(k=>k!=='timed')||r.status||r.drain||r.recoil||r.selfDestruct)return null;
   const t=s.timed,e=expected.timed;
-  if(Object.keys(t).length!==Object.keys(e).length||Object.entries(e).some(([k,v])=>t[k]!==v))return null;
+  if(Object.keys(t).length!==Object.keys(e).length||Object.entries(e).some(([k,v])=>JSON.stringify(t[k])!==JSON.stringify(v)))return null;
   return {kind:'timed-area'};
  }
  function fixedAreaPlan(move,caster,target,individual=null,tier=null){
   if(!fixedAreaSpec(move))return null;
-  const B=root.BBTKBalance,q=B.ancientPowerGeometry(move,individual?.species,individual?.member,individual?.sizes);
+  const B=root.BBTKBalance,q=B.reviewedLineGeometry(move,individual?.species,individual?.member,individual?.sizes,individual?.species?.name||caster.sourceName||caster.name||caster.key||'');
   if(tier&&!q)return null;
-  const pulses=q?B.ancientPowerPlan(move,caster,target,tier??q.tier):B.sourceTimedPlan(move,caster,target);
-  if(!pulses?.length||pulses.length>(q?36:32)||pulses.some(p=>!int(p.delay,0,2000)||!Number.isInteger(p.x)||!Number.isInteger(p.y)||p.z!==caster.z||p.effect!==null&&!Number.isInteger(p.effect)||p.impact!==undefined&&p.impact!==null&&!Number.isInteger(p.impact)))return null;
+  const pulses=q?B.reviewedLinePlan(move,caster,target,tier??q.tier):B.sourceTimedPlan(move,caster,target);
+  if(!pulses?.length||pulses.length>(root.BBTKBalance.muddyWaterGeometry(move)?60:q?42:32)||pulses.some(p=>!int(p.delay,0,2000)||!Number.isInteger(p.x)||!Number.isInteger(p.y)||p.z!==caster.z||p.effect!==null&&!Number.isInteger(p.effect)||p.impact!==undefined&&p.impact!==null&&!Number.isInteger(p.impact)))return null;
   return pulses;
  }
 
@@ -243,10 +245,11 @@
   const ctx={data:{sourceOwnedPassives},reviewedOwnedMove:W.reviewedOwnedMove};
   for(const original of passives){
    const rule=W.ownedSourcePassiveRule.call(ctx,species,original);
-   if(!rule||!['buff','direct'].includes(rule.dispatch)||rule.variant||rule.condition!=='awake'||rule.wakeSleep)continue;
+   if(!rule||!['buff','direct','timed'].includes(rule.dispatch)||rule.variant||rule.condition!=='awake'||rule.wakeSleep)continue;
    const move=W.reviewedOwnedPassiveMove.call(ctx,original,rule);
    const direct=rule.dispatch==='direct'&&classify(move),buff=rule.dispatch==='buff'&&buffSpec(move);
-   const effect=buff?{kind:'buff',...buff}:direct&&['damage','area-damage'].includes(direct.kind)?direct:null;
+   const timed=rule.dispatch==='timed'&&rule.helper==='water'&&['hydrocannon','muddywater'].includes(norm(move.move))?fixedAreaSpec(move):null;
+   const effect=buff?{kind:'buff',...buff}:direct&&['damage','area-damage'].includes(direct.kind)?direct:timed;
    if(!effect||!int(rule.interval,1,120000)||!int(rule.chance,1,100)||!int(rule.innerChance,1,100))continue;
    result.push({move:copy(move),rule:copy(rule),effect});
   }
@@ -418,9 +421,10 @@
     if(t.mode==='fixed-area'){
      // Match source World.runTimedPulse: coordinates stay at launch; each
      // target is damaged at most once. No art or damage through blocked cells.
-     // Ancient Power stores only the confirmed origin/facing/tier/cursor.
-     // Reconstruct its bounded plan rather than serializing 36 events per side.
-     const compact=!!t.widthTier,move=compact?m.moves.find(v=>v.move.index===t.index)?.move:null,pulses=compact?fixedAreaPlan(move,{...t.origin,dir:t.dir},null,null,t.widthTier):t.pulses;
+     // Reviewed width sweeps store only the origin/facing/tier/cursor.
+     // Reconstruct their bounded plan rather than serializing 42 events per side.
+     const compact=!!t.widthTier,move=compact?(t.passive?m.passive:m.moves).find(v=>v.move.index===t.index)?.move:null,pulses=compact?fixedAreaPlan(move,{...t.origin,dir:t.dir},null,null,t.widthTier):t.pulses;
+     const helper=compact?fixedAreaSpec(move)?.liveHelper:null;
      if(!pulses){s.timeline=null;return;}
      const head=()=>compact?pulses[t.next]:pulses[0],when=p=>compact?t.born+p.delay:p.at,take=()=>compact?pulses[t.next++]:pulses.shift();
      while(head()&&when(head())<=tickMs){
@@ -433,7 +437,10 @@
        t.hit=true;landed=true;damage=Math.min(target.hp,t.amount);hits.push({target,damage});
        if(Number.isInteger(p.impact)&&p.impact!==p.effect)magic.push({id:p.impact,x:b.x,y:b.y,z:0,delay:0});
       }
-      results.push({role,seq:null,type:'area-phase',accepted:true,reason:landed?'ok':'area',moveIndex:t.index,target:t.target,damage,magic});
+      const result={role,seq:null,type:'area-phase',accepted:true,reason:landed?'ok':'area',moveIndex:t.index,target:t.target,damage,magic};
+      results.push(result);
+      if(helper&&!(target.statuses.slow?.until>tickMs)&&![catalog[target.member.key].type1,catalog[target.member.key].type2].includes('flying')&&tiles[b.y]?.[b.x]==='.'&&W.lineOfSight.call(los,a,b)&&root.BBTKBalance.muddyWaterHelperCells(move,a,t.dir)?.some(p=>p.x===b.x&&p.y===b.y&&p.z===b.z))
+       effects.push({target,effect:{...helper,kind:'helper',point:b},result});
      }
      if(!head())s.timeline=null;
      return;
@@ -466,8 +473,8 @@
      if((effect.kind==='area-status'||effect.kind==='area-damage')&&!root.BBTKBalance.sourceAreaCells(move,a,b)?.some(p=>p.x===b.x&&p.y===b.y&&p.z===b.z)){result.reason='outside-area';continue;}
     }
     const quake=effect.kind==='recurrent-area'?root.BBTKBalance.quakeGeometry(move,catalog[m.member.key],m.member,pokemonSizes):null,storm=effect.kind==='storm-area'?root.BBTKBalance.reviewedStormGeometry(move,catalog[m.member.key],m.member,pokemonSizes):null;
-    const ancient=effect.kind==='timed-area'?root.BBTKBalance.ancientPowerGeometry(move,catalog[m.member.key],m.member,pokemonSizes):null;
-    const areaPlan=effect.kind==='timed-area'?fixedAreaPlan(move,a,b,null,ancient?.tier):effect.kind==='charged-area'?chargedAreaPlan(move,a,b):effect.kind==='recurrent-area'?quakeCells(move,a,catalog[m.member.key].name,null,quake?.tier):effect.kind==='storm-area'?stormCells(move,a,null,storm?.tier):null;
+    const line=effect.kind==='timed-area'?root.BBTKBalance.reviewedLineGeometry(move,catalog[m.member.key],m.member,pokemonSizes):null;
+    const areaPlan=effect.kind==='timed-area'?fixedAreaPlan(move,a,b,null,line?.tier):effect.kind==='charged-area'?chargedAreaPlan(move,a,b):effect.kind==='recurrent-area'?quakeCells(move,a,catalog[m.member.key].name,null,quake?.tier):effect.kind==='storm-area'?stormCells(move,a,null,storm?.tier):null;
     if(['timed-area','charged-area','recurrent-area','storm-area'].includes(effect.kind)&&!areaPlan?.some(p=>p.kind!=='flash'&&p.x===b.x&&p.y===b.y)){result.reason='outside-area';continue;}
     if(effect.requiresUnprotected&&buffValue(m,'protect',tickMs)>0){result.reason='protected';continue;}
     const cd=cooldown(m.member,catalog[m.member.key],catalog,move);
@@ -494,7 +501,7 @@
      result.reason=amount?'ok':'immune';
 
      if(effect.kind==='timed-area'){
-      const timing=ancient?{widthTier:ancient.tier,dir:root.BBTKBalance.facingFor(a,b),born:tickMs,next:0}:{pulses:areaPlan.map(p=>({...p,at:tickMs+p.delay}))};
+      const timing=line?{widthTier:line.tier,dir:root.BBTKBalance.facingFor(a,b),born:tickMs,next:0}:{pulses:areaPlan.map(p=>({...p,at:tickMs+p.delay}))};
       s.timeline={mode:'fixed-area',member:m.member.id,target:target.member.id,index:move.index,origin:a,amount,hit:false,...timing};
       runTimeline(role);
      }else if(effect.kind==='sequence'){
@@ -521,6 +528,8 @@
      if(m.member.level<move.lvl||tickMs<(m.recharge[move.index]||0))continue;
      const offensive=effect.kind!=='buff';
      if(offensive&&(W.distance(a,b)>W.combatMoveRange(move)||effect.kind==='area-damage'&&!root.BBTKBalance.sourceAreaCells(move,a,b)?.some(p=>p.x===b.x&&p.y===b.y&&p.z===b.z)))continue;
+     const line=effect.kind==='timed-area'?root.BBTKBalance.reviewedLineGeometry(move,catalog[m.member.key],m.member,pokemonSizes):null;
+     if(effect.kind==='timed-area'&&(!line||!fixedAreaPlan(move,a,b,null,line.tier)?.some(p=>p.kind!=='flash'&&p.x===b.x&&p.y===b.y&&p.z===b.z)))continue;
      if(!Object.hasOwn(m.poll,move.index)){m.poll[move.index]=tickMs+rule.interval;continue;}
      if(tickMs<m.poll[move.index])continue;
      m.poll[move.index]=tickMs+rule.interval;
@@ -533,8 +542,14 @@
      if(offensive){
       const amount=directAmount(m.member,target.member,catalog,move,{attack:buffValue(m,'attack',tickMs),defense:buffValue(target,'defense',tickMs),protect:buffValue(target,'protect',tickMs)});
       check(Number.isFinite(amount)&&amount>=0,'invalid-passive-arithmetic');
-      result.reason=amount?'ok':'immune';result.damage=Math.min(target.hp,amount);hits.push({target,damage:result.damage});
-      if(effect.helper&&amount>0)effects.push({target,effect:{...effect.helper,kind:'helper',statusKind:effect.helper.kind},result});
+      result.reason=amount?'ok':'immune';
+      if(line){
+       s.timeline={mode:'fixed-area',member:m.member.id,target:target.member.id,index:move.index,origin:a,amount,hit:false,widthTier:line.tier,dir:root.BBTKBalance.facingFor(a,b),born:tickMs,next:0,passive:true};
+       runTimeline(role);
+      }else{
+       result.damage=Math.min(target.hp,amount);hits.push({target,damage:result.damage});
+       if(effect.helper&&amount>0)effects.push({target,effect:{...effect.helper,kind:'helper',statusKind:effect.helper.kind},result});
+      }
      }else effects.push({target:m,effect,result});
      break;
     }

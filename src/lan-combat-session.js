@@ -38,8 +38,8 @@
    const profile=s=>plans[s.key],sourceOwnedPassives=copy(this.passiveData);
    const rates=ROLES.map(r=>this.match[r].team.map(m=>baseStepMs(m,catalog[m.key],this.pokemonSizes)));
    const resolved=entries.map(([k,s,p])=>[k,s,p,[...p.active,...p.passive].map(m=>root.BBTKBalance.sourceSpec(m))]);
-   const geometry=ROLES.map(r=>this.match[r].team.map(m=>[m.id,...profile(catalog[m.key]).active.flatMap(move=>{
-    const B=root.BBTKBalance,s=catalog[m.key],q=B.quakeGeometry(move,s,m,this.pokemonSizes),ice=B.reviewedStormGeometry(move,s,m,this.pokemonSizes),line=B.ancientPowerGeometry(move,s,m,this.pokemonSizes);
+   const geometry=ROLES.map(r=>this.match[r].team.map(m=>[m.id,...[...profile(catalog[m.key]).active,...root.BBTKLANDirectCombat.reviewedPassivePlan(catalog[m.key],profile(catalog[m.key]).passive,sourceOwnedPassives).filter(p=>p.effect.kind==='timed-area').map(p=>p.move)].flatMap(move=>{
+    const B=root.BBTKBalance,s=catalog[m.key],q=B.quakeGeometry(move,s,m,this.pokemonSizes),ice=B.reviewedStormGeometry(move,s,m,this.pokemonSizes),line=B.reviewedLineGeometry(move,s,m,this.pokemonSizes);
     return q||ice||line?[[move.index,(q||ice||line).tier]]:[];
    })]));
    const runtime=['LAN-combat-v1',this.rules,TICK_MS,SWAP_MS,rates,resolved,sourceOwnedPassives??null,geometry];
