@@ -389,6 +389,62 @@
  const sourceSpec=move=>{if(move?._sourceSpec)return move._sourceSpec;if(!move?.originalRule||typeof move.move!=='string')return null;const name=norm(move.move)==='sleeppowder'?'sleeppower':norm(move.move),base=reviewedFX[name]||root.BBTKContent.sourceVisualForRule(move.originalRule);if(!base)return null;let bucket=sourceSpecCache.get(base);if(!bucket){bucket=new Map();sourceSpecCache.set(base,bucket);}if(bucket.has(name))return bucket.get(name);let bound={...base};if(name==='stunspore'&&base.statusOnly==='paralyze')bound.statusOnly='slow';if(name==='icywind')bound.helperGeometry={matrix:[[1,0,1,0,1],[0,1,1,1,0],[0,1,1,1,0],[0,0,1,0,0],[0,0,2,0,0]],directional:false,when:'cast'};if(name==='muddywater')bound.helperGeometry={matrix:[[1,3,1]],directional:true,when:'pulse'};if(base.projectile!==undefined||base.projectiles?.length)bound.projectileReviewed=true;if(['furiouslegs','ultimatechampion','fighterspirit'].includes(name)){bound.supportBuffs={...base.supportBuffs,passiveChance:.5};bound.reviewedHelpers=base.helpers||[];bound.helpers=[];}if(['jumpkick','hijumpkick','hurricane','rollout','irondefenses','invisible','triattack'].includes(name)){bound.reviewedHelpers=base.helpers||[];bound.helpers=[];}if(sourceHelperBindings[name]){bound.hitStatuses=sourceHelperBindings[name];if(bound.statusOnly&&bound.hitStatuses.length===1&&bound.hitStatuses[0].kind===bound.statusOnly)bound.sourceStatusSeconds=bound.hitStatuses[0].seconds;bound.reviewedHelpers=base.helpers||[];bound.helpers=[];}bucket.set(name,bound);return bound;};
  function facingFor(caster,target){const dx=target.x-caster.x,dy=target.y-caster.y;return dx||dy?(Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0)):(caster.dir??2);}
  function sourceAreaCells(move,caster,target=null){const area=sourceSpec(move)?.area;if(!area)return null;const dir=target?facingFor(caster,target):caster.dir??2,origin=area.anchor==='target'?target:caster;if(!origin||origin.z!==caster.z)return [];return root.BBTKContent.areaOffsets(area.matrix,area.directional,dir,area.maxCells||64).map(([dx,dy])=>({x:origin.x+dx,y:origin.y+dy,z:origin.z}));}
+
+ // Geometry pilot. These authored nested masks retain the source center,
+ // never round scaled coordinates or stretch a native multi-tile sprite.
+ const quakeCompact=[[0,0,1,0,0],[0,1,1,1,0],[1,1,2,1,1],[0,1,1,1,0],[0,0,1,0,0]];
+ // Wide contains every standard cell and stays below Big Onix's 36.
+ const quakeWideMask=[[0,0,1,1,1,0,0],[0,0,1,1,1,0,0],[0,1,1,1,1,1,0],[1,1,1,2,1,1,1],[0,1,1,1,1,1,0],[0,0,1,1,1,0,0],[0,0,1,1,1,0,0]];
+ function areaOffenseStat(category,member,species,baseOverride,bonusOverride){
+  const stat=category==='physical'?'atk':category==='special'?'spatk':null;
+  if(!stat)return null;
+  const base=baseOverride??(species?.[stat]||(stat==='spatk'?species?.atk:0));
+  if(!Number.isFinite(base)||base<=0)return null;
+  const shiny=member?.shinyPower,trait=member?.sourceTraits?.bonus_atk;
+  const bonus=bonusOverride??(Number.isInteger(shiny)&&shiny>=10&&shiny<=30?shiny:Number.isFinite(trait)?clamp(trait,0,25):0);
+  const boost=Number.isFinite(member?.boost)?clamp(member.boost,0,50):0;
+  return base*(root.BBTKNature?.multiplier(member,stat)??1)*(1+clamp(bonus,0,30)/100)*(1+boost*.004);
+ }
+ function skillAreaScale(category,member,species,sizes,offense=undefined){
+  if(sizes?.skillGeometryVersion!==1||!member||!species||!['physical','special'].includes(category))return 1;
+  const value=offense??areaOffenseStat(category,member,species);
+  if(!Number.isFinite(value)||value<=0)return 1;
+  const stat=Math.sqrt(value/100);
+  if(category==='special')return clamp(stat,.8,1.3);
+  const base=sizes.species?.[species.id]||sizes.extraSpecies?.[species.id];
+  if(!Number.isFinite(base?.weightKg)||base.weightKg<=0)return 1;
+  const size=Number.isFinite(member.sizeScale)?clamp(member.sizeScale,.9,1.1):1;
+  const body=clamp(Math.cbrt(base.weightKg/80)*size,.65,1.5);
+  return clamp(.6*body+.4*stat,.8,1.3);
+ }
+ function quakeMatrix(move,tier){
+  if(norm(move?.move||'')!=='earthquake'||!move?.originalRule||move.type!=='ground')return null;
+  const t=sourceSpec(move)?.timed;
+  if(t?.pattern!=='moving'||!t.bigOnix||!t.repeat||!t.recur||t.phases?.length!==1||t.phases[0].effect!==154)return null;
+  return tier==='big'?movingMatrices.area_3x3:tier==='compact'?quakeCompact:tier==='wide'?quakeWideMask:t.phases[0].matrix;
+ }
+ function quakeGeometry(move,species,member,sizes,name=species?.name||'',offense=undefined){
+  if(!quakeMatrix(move,'standard'))return null;
+  if(norm(name)==='bigonix')return {tier:'big',scale:null,matrix:quakeMatrix(move,'big')};
+  const eligible=moveDamageClass(move).effective==='physical'&&!move._sourceRelaySide&&!move._sourceRelayAlly&&!move._sourceRelayOwner;
+  const scale=eligible?skillAreaScale('physical',member,species,sizes,offense):1;
+  const tier=scale<.9?'compact':scale>1.1?'wide':'standard';
+  return {tier,scale,matrix:quakeMatrix(move,tier)};
+ }
+ function quakeAreaCells(move,caster,tier='standard'){
+  const matrix=quakeMatrix(move,tier);
+  return matrix?root.BBTKContent.areaOffsets(matrix,false,0,64).map(([dx,dy])=>({x:caster.x+dx,y:caster.y+dy,z:caster.z})):null;
+ }
+ W.prototype.sourceQuakeGeometry=function(move,caster){
+  if(norm(move?.move||'')!=='earthquake')return null;
+  const name=this.sourceCasterName(caster),owned=caster===this.pet||!(caster.name||caster.sourceName||caster.key);
+  const member=owned?this.team[this.active]:caster,species=owned?this.form():this.catalog[caster.name];
+  if(this.data.pokemonSizes?.skillGeometryVersion!==1||!member||!species)return quakeGeometry(move,null,null,null,name);
+  const base=owned?(this.dittoCombatStat?.('atk',species.atk)??species.atk):species.atk;
+  const bonus=owned?(this.sourceTraitValue?.('bonus_atk',member)||0):(this.wildShinyPower?.(caster)||0);
+  const attack=areaOffenseStat('physical',member,species,base,bonus);
+  return quakeGeometry(move,species,member,this.data.pokemonSizes,name,attack);
+ };
  function timedVariant(spec,name){
   const n=norm(String(name||''));
   if(spec.timed.hydro&&['blastoise','shinyblastoise'].includes(n))return 'twin';
@@ -401,12 +457,12 @@
   if(raw==='bigonix'||raw==='shinyblastoise')return caster.sourceName;
   return this.catalog[caster.name]?.name||caster.name||caster.sourceName||caster.key;
  };
- function movingPhases(spec,variant='',count=undefined){
+ function movingPhases(spec,variant='',count=undefined,matrixOverride=null){
   const t=spec.timed;
   if(t.rain)return Array.from({length:count??6},(_,i)=>({...t.phases[0],delay:i*800}));
   count=count??(t.recurMin||17)+2;
   if(!t.recur)return t.phases;
-  const base=t.phases[0],matrix=variant==='big'&&t.bigOnix?movingMatrices.area_3x3:base.matrix;
+  const base=t.phases[0],matrix=matrixOverride||(variant==='big'&&t.bigOnix?movingMatrices.area_3x3:base.matrix);
   return Array.from({length:count},(_,i)=>({...base,matrix,delay:i*(t.recurInterval||500)}));
  }
  function movingOffsets(spec,p,dir){
@@ -501,6 +557,8 @@
  W.prototype.sourceCastPosition=function(move,caster,target){
   const spec=sourceSpec(move);
   if(spec?.area?.anchor==='target')return caster.z===target.z;
+  const quake=this.sourceQuakeGeometry(move,caster);
+  if(quake)return caster.z===target.z&&quakeAreaCells(move,caster,quake.tier).some(p=>p.x===target.x&&p.y===target.y);
   if(spec?.timed)return caster.z===target.z&&timedOffsets(spec,facingFor(caster,target),timedVariant(spec,this.sourceCasterName(caster))).some(p=>p.kind!=='flash'&&p.x===target.x-caster.x&&p.y===target.y-caster.y);
   const cells=sourceAreaCells(move,caster,target);return !cells||cells.some(p=>p.x===target.x&&p.y===target.y&&p.z===target.z);
  };
@@ -866,7 +924,10 @@
   // Choose the equivalent bounded count distribution once at launch.
   const min=moving?.timed.recurMin||17;
   const count=moving?.timed.rain?randInt(()=>this.random(),6,9):moving?.timed.statusOnly?randInt(()=>this.random(),min,min+2):moving?.timed.recur?(min+(this.random()<1/3?0:this.random()<2/3?1:2)):min+2;
-  const pulses=targetPulses||(storm?(storm.timed.pattern!=='storm'?[{kind:'stormAcquire',delay:0}]:[...stormArtPlan(caster,storm,()=>this.random()),{kind:'stormAcquire',delay:400}].sort((a,b)=>a.delay-b.delay)):moving?movingPhases(moving,timedVariant(moving,name),count).map((p,index)=>({...p,index})):sourceTimedPlan(move,caster,null,name));if(!pulses?.length)return false;
+  // Freeze the reviewed geometry at launch; every live-origin pulse shares
+  // that exact authored mask even if buffs or equipment change mid-cast.
+  const quake=moving?this.sourceQuakeGeometry(move,caster):null;
+  const pulses=targetPulses||(storm?(storm.timed.pattern!=='storm'?[{kind:'stormAcquire',delay:0}]:[...stormArtPlan(caster,storm,()=>this.random()),{kind:'stormAcquire',delay:400}].sort((a,b)=>a.delay-b.delay)):moving?movingPhases(moving,timedVariant(moving,name),count,quake?.matrix).map((p,index)=>({...p,index})):sourceTimedPlan(move,caster,null,name));if(!pulses?.length)return false;
   const companion=move._sourceRelaySide??(caster===this.pet||!!move._sourceRelayAlly);
   // Validate replacement before committing it. A rejected launch must not
   // erase a still-running sequence, even from the same caster.
@@ -875,7 +936,7 @@
   if(!companion&&retained.length>=63)return false;
   const e={move,caster,primary,companion,pet:this.pet,member:this.team[this.active],form:this.form().key,origin:{x:caster.x,y:caster.y,z:caster.z},gym:this.gymBattle,arena:!!this.storyState().arena?.active,targetGym:!!primary?.gym,targetArena:!!primary?.arena,targetCampaign:!!primary?.campaign,auto:companion&&!!this.autoAttack,farm:companion&&(this._farmSelectedId===primary?.id||!!this.autoAttack),pulses,born:this.clock,next:0,hit:new Set(),direction:primary?facingFor(caster,primary):(caster.dir??2)};
   if(storm){e.storm=storm;e.direction=primary?facingFor(caster,primary):(caster.dir??2);}
-  if(moving){e.moving=moving;e.direction=caster.dir??(primary?facingFor(caster,primary):2);e.weights=pulses.map(p=>p.weight);e.budgets=new Map();e.statusActors=new Set();}
+  if(moving){e.moving=moving;if(quake)e.quakeTier=quake.tier;e.direction=caster.dir??(primary?facingFor(caster,primary):2);e.weights=pulses.map(p=>p.weight);e.budgets=new Map();e.statusActors=new Set();}
   if(!this.timedMoveValid(e))return false;
   if(targetPulses){
    e.sequence=true;e.range=companion?(move.kind==='control'?Math.max(4,move.distance||1):move.target===false?4:move.distance||1):move.distance||1;
@@ -1125,5 +1186,5 @@
   this.tickSourceBuffs();this.advanceTimedMoves();
   if(member.hp<=0&&this.summoned){this.summoned=false;this.cancelTarget();this.message(this.form().name+' đã xỉu. Đổi Pokémon hoặc dùng Revive.');}
  };
- root.BBTKBalance={effectiveness,recipe,moveDamageClass,specialDamage,profile:balancedProfile,reviewedFX,sourceVisualPlan,sourceSpec,sourceAreaCells,sourceTimedPlan,sourceTargetPlan,splitDamageBudget,facingFor,movingMatrices,movingPhases,stormArea,stormArtPlan,triAttackRoll,shootArea,twisterArt};if(typeof module!=='undefined')module.exports=root.BBTKBalance;
+ root.BBTKBalance={effectiveness,recipe,moveDamageClass,specialDamage,areaOffenseStat,skillAreaScale,quakeGeometry,quakeAreaCells,profile:balancedProfile,reviewedFX,sourceVisualPlan,sourceSpec,sourceAreaCells,sourceTimedPlan,sourceTargetPlan,splitDamageBudget,facingFor,movingMatrices,movingPhases,stormArea,stormArtPlan,triAttackRoll,shootArea,twisterArt};if(typeof module!=='undefined')module.exports=root.BBTKBalance;
 })(typeof globalThis!=='undefined'?globalThis:this);

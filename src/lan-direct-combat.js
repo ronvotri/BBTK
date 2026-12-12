@@ -115,10 +115,11 @@
   if(h?.length!==1||h[0].kind!=='slow'||h[0].seconds!==3||h[0].chance!==1||h[0].effect!==141||h[0].element!=='stun'||h[0].speedFactor!==.5)return null;
   return {kind:'recurrent-area'};
  }
- function quakeCells(move,caster,speciesName=''){
+ function quakeCells(move,caster,speciesName='',individual=null,tier=null){
   if(!quakeSpec(move))return null;
-  const matrix=norm(speciesName)==='bigonix'?root.BBTKBalance.movingMatrices.area_3x3:sourceSpec(move).timed.phases[0].matrix;
-  return root.BBTKContent.areaOffsets(matrix,false,0,64).map(([dx,dy])=>({x:caster.x+dx,y:caster.y+dy,z:caster.z}));
+  const B=root.BBTKBalance;
+  const geometry=B.quakeGeometry(move,individual?.species,individual?.member,individual?.sizes,speciesName);
+  return B.quakeAreaCells(move,caster,tier??geometry?.tier);
  }
  function quakeCount(digest,id,index,tick){
   return 17+(counterRandom(digest,id,index,tick,20)<1/3?0:counterRandom(digest,id,index,tick,21)<2/3?1:2);
@@ -315,7 +316,7 @@
     if(t.mode==='recurrent-area'){
      if(['sleep','freeze','fear','root'].some(k=>m.statuses[k]?.until>tickMs)){s.timeline=null;return;}
      if(t.at>tickMs)return;
-     const move=m.moves.find(v=>v.move.index===t.index)?.move,cells=quakeCells(move,a,catalog[m.member.key].name);
+     const move=m.moves.find(v=>v.move.index===t.index)?.move,cells=quakeCells(move,a,catalog[m.member.key].name,null,t.quakeTier);
      if(!cells){s.timeline=null;return;}
      const legal=cells.filter(p=>tiles[p.y]?.[p.x]==='.'&&W.lineOfSight.call(los,a,p));
      const magic=legal.map(p=>({id:154,...p,delay:0})),landed=legal.some(p=>p.x===b.x&&p.y===b.y);
@@ -408,7 +409,8 @@
      if(!W.lineOfSight.call(los,a,b)){result.reason='line-of-sight';continue;}
      if((effect.kind==='area-status'||effect.kind==='area-damage')&&!root.BBTKBalance.sourceAreaCells(move,a,b)?.some(p=>p.x===b.x&&p.y===b.y&&p.z===b.z)){result.reason='outside-area';continue;}
     }
-    const areaPlan=effect.kind==='timed-area'?fixedAreaPlan(move,a,b):effect.kind==='charged-area'?chargedAreaPlan(move,a,b):effect.kind==='recurrent-area'?quakeCells(move,a,catalog[m.member.key].name):null;
+    const quake=effect.kind==='recurrent-area'?root.BBTKBalance.quakeGeometry(move,catalog[m.member.key],m.member,pokemonSizes):null;
+    const areaPlan=effect.kind==='timed-area'?fixedAreaPlan(move,a,b):effect.kind==='charged-area'?chargedAreaPlan(move,a,b):effect.kind==='recurrent-area'?quakeCells(move,a,catalog[m.member.key].name,null,quake?.tier):null;
     if(['timed-area','charged-area','recurrent-area'].includes(effect.kind)&&!areaPlan?.some(p=>p.kind!=='flash'&&p.x===b.x&&p.y===b.y)){result.reason='outside-area';continue;}
     if(effect.requiresUnprotected&&buffValue(m,'protect',tickMs)>0){result.reason='protected';continue;}
     const cd=cooldown(m.member,catalog[m.member.key],catalog,move);
@@ -417,7 +419,7 @@
     result.accepted=true;result.reason='ok';result.moveIndex=move.index;result.target=effect.kind==='buff'?m.member.id:target.member.id;
     if(effect.kind==='recurrent-area'){
      const count=quakeCount(digest,m.member.id,move.index,tickMs);
-     s.timeline={mode:'recurrent-area',member:m.member.id,target:target.member.id,index:move.index,count,pulse:0,at:tickMs,budget:null,statusRolled:false};
+     s.timeline={mode:'recurrent-area',member:m.member.id,target:target.member.id,index:move.index,quakeTier:quake?.tier??'standard',count,pulse:0,at:tickMs,budget:null,statusRolled:false};
      runTimeline(role);
     }else if(effect.kind==='charged-area'){
      s.timeline={mode:'charged-area',member:m.member.id,target:target.member.id,index:move.index,dir:root.BBTKBalance.facingFor(a,b),at:tickMs+effect.delay};

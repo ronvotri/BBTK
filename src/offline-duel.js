@@ -22,7 +22,7 @@
     engine=root.BBTKLANDirectCombat.createSkillDuel({match,arena:field,catalog,profile,sourceOwnedPassives,pokemonSizes});state='locked';emit('locked');return true;
    }finally{approving=false;}
   }
-  const trainer=root.BBTKOfflineTrainer.create({catalog,profile,arena:field,kit:remoteKit});
+  const trainer=root.BBTKOfflineTrainer.create({catalog,profile,arena:field,kit:remoteKit,pokemonSizes,team:remote.team});
   function send(role,action){
    const s=frame[role],intent={...action,digest:frame.digest,member:s.member,seq:s.lastSeq+1};
    return engine.submit(role,intent)==='queued';

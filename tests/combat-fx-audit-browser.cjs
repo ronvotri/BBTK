@@ -307,13 +307,21 @@ for(const row of Object.values(evidence)){row.literalMagic=[...new Set(row.liter
     check(api.quakeCells(move,center,owner.name).length===20,'Normal source mask');
     check(api.quakeCells(move,center,'Big Onix').length===36,'Big Onix source mask');
     const h=contract.project('Quake',[{key:owner.key,level:100},{key:owner.key,level:100}]),g=contract.project('Victim',[{key:'snorlax',level:100},{key:'snorlax',level:100}]),p=await contract.propose(room,h,g),match=await contract.lock(room,h,g,{host:p.digest,guest:p.digest});
-    const grid={rows:Array(13).fill('.'.repeat(13)),host:{x:5,y:5},guest:{x:6,y:5}};
+    const grid={rows:Array(13).fill('.'.repeat(13)),host:{x:5,y:5},guest:{x:6,y:5}},B=BBTKBalance,geometry=B.quakeGeometry(move,owner,match.host.team[0],pokemonSizes),expected=B.quakeAreaCells(move,center,geometry.tier);
+    check(pokemonSizes.skillGeometryVersion===1&&[12,20,28,36].includes(expected.length),'Installed geometry pilot');
+    // Actual source World uses the same individual mask for pursuit and the
+    // frozen launch phases. Use a detached facade, never alter player save.
+    const W=BBTKCore.World.prototype,facade=Object.create(W);
+    Object.assign(facade,{data:{pokemonSizes},catalog,team:[match.host.team[0]],active:0,pet:center,form:()=>owner,sourceTraitValue:()=>0,dittoCombatStat:(k,v)=>v});
+    check(facade.sourceQuakeGeometry(move,center).tier===geometry.tier,'PvE and LAN geometry parity');
+    const baseCells=B.quakeAreaCells(move,center,'standard'),outside={x:8,y:5,z:0};
+    check(facade.sourceCastPosition(move,center,outside)===expected.some(c=>c.x===outside.x&&c.y===outside.y),'PvE acquisition uses actual mask');
     const make=()=>api.createSkillDuel({match,arena:grid,catalog,profile,pokemonSizes});
     const send=(e,role,type,args)=>{const f=e.snapshot();check(e.submit(role,{digest:f.digest,seq:f[role].lastSeq+1,member:f[role].member,type,...args})==='queued','Quake intent');};
     const a=make(),b=make();for(const e of [a,b])send(e,'host','cast',{slot:row.slot});
     const first=a.advance(),firstB=b.advance();check(JSON.stringify(first)===JSON.stringify(firstB),'Recurrent first tick replay');
     const count=api.quakeCount(match.digest,'host:0',move.index,50),phase=first.find(r=>r.type==='area-phase');
-    check(count>=17&&count<=19&&phase&&phase.damage>0&&phase.magic.filter(e=>e.id===154).length===20,'Confirmed first quake pulse');
+    check(count>=17&&count<=19&&phase&&phase.damage>0&&phase.magic.filter(e=>e.id===154).length===expected.length,'Confirmed first quake pulse');
     check(a.snapshot().guest.team[0].statuses.slow?.until===3050&&phase.magic.some(e=>e.id===141),'Confirmed source stun, three seconds');
     const phases=[phase],times=[a.snapshot().clockMs];
     while(a.snapshot().host.timeline&&!a.snapshot().outcome){
@@ -326,11 +334,12 @@ for(const row of Object.values(evidence)){row.literalMagic=[...new Set(row.liter
     check(phases.slice(1).every(r=>!r.magic.some(e=>e.id===141)),'No repeated slow refresh after first valid hit');
     const moving=make();send(moving,'host','cast',{slot:row.slot});moving.advance();send(moving,'host','move',{dx:-1,dy:0});check(moving.advance().some(r=>r.type==='move'&&r.accepted),'Quake follows caster');
     let next=[];while(moving.snapshot().clockMs<550)next=moving.advance();
-    const wave=next.find(r=>r.type==='area-phase');check(wave&&wave.magic.some(e=>e.id===154&&e.x===2&&e.y===5)&&!wave.magic.some(e=>e.id===154&&e.x===7&&e.y===5),'Area origin moved');
+    const wave=next.find(r=>r.type==='area-phase'),moved=B.quakeAreaCells(move,{x:4,y:5,z:0},geometry.tier),coords=xs=>xs.map(p=>p.x+','+p.y).sort().join(';');
+    check(wave&&coords(wave.magic.filter(e=>e.id===154))===coords(moved),'Area origin moved, frozen mask');
     send(moving,'guest','switch',{slot:1});check(moving.advance().some(r=>r.type==='switch'&&r.accepted),'Guest swap');
     check(!moving.snapshot().host.timeline&&moving.snapshot().guest.hp===100,'No recurrent damage on replacement target');
     for(const e of [a,b,moving])e.close();
-    Object.assign(quakeSmoke,{owner:owner.key,count,interval:500,damage:amount,liveOrigin:true,sourceSlow:true,replay:true,swapCancellation:true});
+    Object.assign(quakeSmoke,{owner:owner.key,count,interval:500,damage:amount,geometryTier:geometry.tier,geometryCells:expected.length,geometryScale:geometry.scale,pveLanGeometry:true,liveOrigin:true,sourceSlow:true,replay:true,swapCancellation:true});
    }
    check(JSON.stringify(world.save())===before,'Read-only audit and isolated duel');
    return {scope:'All installed pets and forms; base Kanto counts separate; source runtime metadata, real passive routes, referenced sheet decode and one accepted arena render smoke; not exhaustive visual cast parity',counts,allCounts,assets,perPet,basePending:rows.filter(r=>r.baseKanto&&r.pveRoute==='passive-disabled').map(r=>({species:r.species,skill:r.name,index:r.index})),priority:uniqueRows.filter(r=>r.flags.some(f=>!['shared-engine-unsupported','shared-fx-adapter-pending'].includes(f))).slice(0,25),unique:uniqueRows,rows,quakeSmoke,solarSmoke,timedAreaSmoke,beamSmoke,offensivePassiveSmoke,supportSmoke,sequenceSmoke:{names:seqNames,accepted,magicCount,shotCount,evade:true,switchIsolation:true},renderSmoke:{actualCast:true,magic:125,projectile:33,nonemptyPixels:true,expiry:true,saveIsolation:true}};
