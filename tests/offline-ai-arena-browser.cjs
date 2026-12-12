@@ -10,7 +10,8 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
   await p.addScriptTag({content:bundle});p.on('request',r=>{if(/^https?:/.test(r.url()))network.push(r.url());});
   const report=await p.evaluate(async()=>{
    paused=true;world.tick=()=>{};const before=JSON.stringify(world.save());
-   const arena={rows:['.......','.......','.......','.......','.......'],host:{x:1,y:2},guest:{x:5,y:2}};
+   // Start outside normal skill range so the AI must move before attacking.
+   const arena={rows:Array(5).fill('.'.repeat(21)),host:{x:1,y:2},guest:{x:19,y:2}};
    const fixture=new BBTKCore.World(D,{team:[{key:'rattata',level:100,hp:67}],active:0}),saved=JSON.stringify(fixture.save());
    globalThis.RTCPeerConnection=class{constructor(){throw Error('offline-duel-created-peer');}};
    const opponent={name:'Huấn luyện viên AI',team:[{key:'mew',level:100},{key:'pikachu',level:100}]};
