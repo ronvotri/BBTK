@@ -52,7 +52,8 @@
     if(!r.accepted||r.type!=='cast'||!['host','guest'].includes(r.role))continue;
     const a=f[r.role],b=f[other(r.role)],m=moveFor(a.key,r.moveIndex);
     if(root.BBTKCombat.norm(m?.move??'')!=='vinewhip')continue;
-    for(const e of root.BBTKBalance.sourceVisualPlan(m,{x:a.x,y:a.y,z:0},{x:b.x,y:b.y,z:0})??[]){
+    const from={x:a.x,y:a.y,z:0},to={x:b.x,y:b.y,z:0};from.dir=root.BBTKBalance.facingFor(from,to);
+    for(const e of root.BBTKBalance.sourceVisualPlan(m,from,to)??[]){
      if(e.id<79||e.id>82)continue;if(vines.length>=4)vines.shift();vines.push({...e,born:f.clockMs,start:null});
     }
    }}

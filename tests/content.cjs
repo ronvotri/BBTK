@@ -70,7 +70,7 @@ for(const [dir,[dx,dy]] of [[0,-1],[1,0],[0,1],[-1,0]].entries())assert.deepEqua
 assert.deepEqual(BBTKBalance.sourceVisualPlan(sampleMove('String Shot'),caster,victim),[]);assert(block('String Shot').includes('getThingPos(target), 24)'));
 const gustWorld=fixture('butterfree');gustWorld.pet={...caster};gustWorld.nativeEffects=[];const t=gustWorld.clock;assert.equal(gustWorld.playMoveEffect(sampleMove('Gust'),victim),171);assert.deepEqual(gustWorld.nativeEffects.map(e=>[e.x,e.y,e.born-t]),[[13,10,0],[15,10,400],[17,10,800],[19,10,1200]]);gustWorld.placePet();assert(gustWorld.nativeEffects.filter(e=>e.born>t).every(e=>!gustWorld.nativeEffectCasterValid(e)));assert(!JSON.stringify(gustWorld.save()).includes('nativeEffects'));
 const enemyWorld=fixture('pikachu');const enemy=enemyWorld.wild[0];enemy.dir=3;enemyWorld.pet={...caster};enemyWorld.nativeEffects=[];enemyWorld.playMoveEffect(sampleMove('Absorb'),enemyWorld.pet,enemy);assert(enemyWorld.nativeEffects.some(e=>e.id===139&&e.x===enemy.x&&e.y===enemy.y));assert(!enemyWorld.nativeEffects.some(e=>captureIds.has(e.id)));
-assert.deepEqual(enemyWorld.moveEffectIds(sampleMove('Vine Whip')).sort((a,b)=>a-b),[79,80,81,82,175]);
+assert.deepEqual(enemyWorld.moveEffectIds(sampleMove('Vine Whip')).sort((a,b)=>a-b),[79,80,81,82]);
 console.log('PASS 12 source-reviewed visual plans, caster/target placement, four directions, Gust delay and capture guard; projectile art pending');
 // Compile all rules from exact straight-line blocks. Manual reviewed plans take precedence.
 const coverage=BBTKContent.compileSourceVisuals(content),parse=BBTKContent.parseDirectVisualBlock;

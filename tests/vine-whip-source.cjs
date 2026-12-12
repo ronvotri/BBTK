@@ -15,7 +15,7 @@ a.equal(spec.area.impact,null);a.deepEqual(BBTKLANDirectCombat.extraEffect(m),{k
 const center={x:3,y:3,z:0,dir:2},directions=[[0,-1,79,1,-1],[1,0,80,2,1],[0,1,81,1,2],[-1,0,82,-1,1]],rules='a'.repeat(64),room='b'.repeat(32);
 (async()=>{const c=BBTKLANBattle.createContract({catalog,profile,rules}),h=c.project('Host',[{key:'attacker',level:50}]),g=c.project('Guest',[{key:'target',level:50}]),p=await c.propose(room,h,g),match=await c.lock(room,h,g,{host:p.digest,guest:p.digest});
  for(const [dx,dy,id,ox,oy] of directions){
-  const t={x:3+dx,y:3+dy,z:0};a.deepEqual(BBTKBalance.sourceVisualPlan(m,center,t),[{id,x:3+ox,y:3+oy,z:0,delay:0}]);
+  const t={x:3+dx,y:3+dy,z:0};a.deepEqual(BBTKBalance.sourceVisualPlan(m,{...center,dir:BBTKBalance.facingFor(center,t)},t),[{id,x:3+ox,y:3+oy,z:0,delay:0}]);
   const s=BBTKLANDirectCombat.createSkillDuel({match,arena:{rows:Array(7).fill('.......'),host:{x:3,y:3},guest:{x:t.x,y:t.y}},catalog,profile});
   const f=s.snapshot();a.equal(s.submit('host',{type:'cast',slot:0,digest:f.digest,member:f.host.member,seq:1}),'queued');const r=s.advance().find(x=>x.type==='cast');a(r.accepted&&r.damage>0);a(s.snapshot().guest.hp<100);s.close();
  }
