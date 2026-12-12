@@ -59,7 +59,7 @@
    sourcePolicies.set(species,{eligible,reviewedIndexes});
   }
  }
- function profile(species){
+ function profileBeforeManualActive(species){
   const before=baselineProfile(species),policy=sourcePolicies.get(species);
   if(!policy?.eligible.size||(species.dexBase||species.key)==='ditto')return before;
   const moved=before.active.filter(m=>policy.eligible.has(m.index));
@@ -79,6 +79,24 @@
   const active=[...ordered.filter(m=>!isAreaMove(m)),...ordered.filter(isAreaMove),...(rest?[rest]:[])];
   const passive=[...before.passive.filter(m=>!promoted.includes(m.index)),...moved.map(m=>({...m,kind:'support',passive:true,migratedSelfBuff:true}))];
   return {active,passive,reserve:[],migration:{demoted:moved.map(m=>m.index),promoted}};
+ }
+ // Owner policy: Selfdestruction is a deliberate command, never an
+ // automatic rotation or passive proc. Keep the original recharge index.
+ const manualOnly=m=>/^(selfdestruction|explosion)$/.test(norm(m?.move||''));
+ function profile(species){
+  const before=profileBeforeManualActive(species);
+  const bomb=before.passive.find(m=>norm(m.move)==='selfdestruction'&&root.BBTKBalance?.sourceSpec(m)?.special==='selfdestruction');
+  const already=before.active.map(m=>manualOnly(m)?{...m,manualOnly:true}:m);
+  if(!bomb)return {...before,active:already};
+  const policy=sourcePolicies.get(species),early=already.filter(m=>m.kind==='damage'&&!manualOnly(m)).sort((a,b)=>a.lvl-b.lvl||a.index-b.index)[0];
+  const options=already.filter(m=>m!==early&&m.kind==='damage'&&!manualOnly(m));
+  // Prefer an existing positive source registration, then redundant area
+  // damage, then later unlock. Do not remove early/control/support skills.
+  options.sort((a,b)=>Number(!!policy?.reviewedIndexes.has(b.index))-Number(!!policy?.reviewedIndexes.has(a.index))||Number(isAreaMove(b))-Number(isAreaMove(a))||b.lvl-a.lvl||b.index-a.index);
+  const demoted=already.length>=ACTIVE?(options[0]??already.filter(m=>m!==early&&!manualOnly(m)).at(-1)):null;
+  if(already.length>=ACTIVE&&!demoted)return {...before,active:already};
+  const {passive,effect,formerReserve,...clean}=bomb,selected=[...already.filter(m=>m!==demoted),{...clean,manualOnly:true}],rest=selected.find(m=>norm(m.move)==='rest'),ordered=selected.filter(m=>m!==rest);
+  return {...before,active:[...ordered.filter(m=>!isAreaMove(m)),...ordered.filter(isAreaMove),...(rest?[rest]:[])],passive:[...before.passive.filter(m=>m.index!==bomb.index),...(demoted?[{...demoted,passive:true,migratedManualActive:true}]:[])],manualMigration:{promoted:bomb.index,demoted:demoted?.index??null}};
  }
  W.prototype.combatProfile=function(){return profile(this.form());};
  W.prototype.activeMoves=function(){return this.combatProfile().active;};
@@ -152,5 +170,5 @@
  W.prototype.resetMemberCooldowns=function(index=this.active){if(!Number.isInteger(index)||!this.team[index])return false;this.combatBank();this.team[index].recharge={};this._combatBanks[index]={};if(index===this.active)this.cooldowns=this.combatBank();return true;};
  W.prototype.healCooldowns=function(){this._combatBanks=this.team.map(()=>({}));this.cooldowns=this.combatBank();};
  const originalHeal=W.prototype.healAt;W.prototype.healAt=function(id){const ok=originalHeal.call(this,id);if(ok)this.healCooldowns();return ok;};
- root.BBTKCombat={profile,baselineProfile,installSourceSelfBuffSlots,norm,isAreaMove};if(typeof module!=='undefined')module.exports=root.BBTKCombat;
+ root.BBTKCombat={profile,baselineProfile,profileBeforeManualActive,installSourceSelfBuffSlots,norm,isAreaMove,manualOnly};if(typeof module!=='undefined')module.exports=root.BBTKCombat;
 })(typeof globalThis!=='undefined'?globalThis:this);
