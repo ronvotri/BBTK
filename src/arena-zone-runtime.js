@@ -3,25 +3,22 @@
    Definitions/room receipts are runtime-only, never restored from a save. */
 (function(root){
  'use strict';
- const indexes=new WeakMap(),receipts=new WeakMap(),sandboxes=new WeakMap();
+ const indexes=new WeakMap(),receipts=new WeakMap(),sandboxes=new WeakMap(),zoneGeometry=()=>root.BBTKZoneGeometry||(typeof require==='function'?require('./zone-geometry.js'):null);
  const key=(x,y,z)=>[x,y,z].join(','),slug=k=>typeof k==='string'&&/^bbtk\.zone\.[a-z0-9][a-z0-9-]{0,47}$/.test(k);
  const point=p=>p&&[p.x,p.y,p.z].every((n,i)=>Number.isInteger(n)&&n>=0&&n<=(i===2?15:65535));
  const same=(a,b)=>a.x===b.x&&a.y===b.y&&a.z===b.z;
  const verified=(data,sha)=>!!(data?.world?.pack?.studioWorld&&root.BBTKMapImport?.isVerified(data.mapImport,sha));
- const inside=(r,p)=>point(p)&&r.floors.includes(p.z)&&p.x>=r.rect[0]&&p.x<=r.rect[2]&&p.y>=r.rect[1]&&p.y<=r.rect[3];
+ const inside=(r,p)=>point(p)&&r.geometry.contains(p.x,p.y,p.z);
  function installReviewedArenaZones(data,rows,worldSha256){
   if(!verified(data,worldSha256)||!Array.isArray(rows)||rows.length>512)throw Error('Verified Studio world and bounded Arena definitions required');
-  const byKey=new Map(),byFloor=Array.from({length:16},()=>[]);let total=0;
+  const byKey=new Map(),byFloor=Array.from({length:16},()=>[]),occupied=new Set();let total=0;
   for(const row of rows){
-   if(!row||Object.keys(row).sort().join(',')!=='floors,key,rect'||!slug(row.key)||byKey.has(row.key)
-    ||!Array.isArray(row.rect)||row.rect.length!==4||!row.rect.every(n=>Number.isInteger(n)&&n>=0&&n<=65535)
-    ||!Array.isArray(row.floors)||!row.floors.length||!row.floors.every((n,i)=>Number.isInteger(n)&&n>=0&&n<=15&&(!i||n>row.floors[i-1])))
-    throw Error('Invalid Arena definition');
-   const [x1,y1,x2,y2]=row.rect,cells=(x2-x1+1)*(y2-y1+1)*row.floors.length;
-   if(x1>x2||y1>y2||cells>65536||(total+=cells)>262144)throw Error('Arena cell budget exceeded');
-   const entry=Object.freeze({key:row.key,rect:Object.freeze(row.rect.slice()),floors:Object.freeze(row.floors.slice())});
-   for(const z of row.floors){
-    if(byFloor[z].some(r=>x1<=r.rect[2]&&x2>=r.rect[0]&&y1<=r.rect[3]&&y2>=r.rect[1]))throw Error('Conflicting Arena definitions on same floor');
+   if(!row||!['floors,key,rect','brushRuns,floors,key,rect'].includes(Object.keys(row).sort().join(','))||!slug(row.key)||byKey.has(row.key))throw Error('Invalid Arena definition');
+   const g=zoneGeometry().compile(row);
+   if((total+=g.total)>262144)throw Error('Arena cell budget exceeded');
+   const entry=Object.freeze({key:row.key,rect:g.rect,floors:g.floors,geometry:g});
+   for(const z of g.floors){
+    for(const [x,y]of g.cells(z)){const k=key(x,y,z);if(occupied.has(k))throw Error('Conflicting Arena definitions on same floor');occupied.add(k);}
     byFloor[z].push(entry);
    }
    byKey.set(entry.key,entry);
@@ -43,7 +40,7 @@
    for(let cy=y1>>5;cy<=y2>>5;cy++)for(let cx=x1>>5;cx<=x2>>5;cx++)await map.load(key(cx,cy,z));
    if(indexes.get(data)!==index||!verified(data,index.worldSha256)||!same(w.player,origin)||w._practice||w.travelState()||w.travelling||w.gymBattle)return null;
    const valid=new Set();
-   for(let y=y1;y<=y2;y++)for(let x=x1;x<=x2;x++){
+   for(const [x,y]of room.geometry.cells(z)){
     const k=key(x,y,z),tile=w._landTile?.(x,y,z)||w.tileAt(x,y,z),terrain=w.terrainAt?.(x,y,z)||[];
     if(!tile?.walk||tile.solid||tile.sourceBlocked||tile.safe||tile.air||!w.canWalk(x,y,z)||w.occupiedNpc(x,y,z)
        ||map.pack.transitions?.[k]||data.fieldActions?.stairs?.[k]||w.manualSpecial?.(x,y,z)

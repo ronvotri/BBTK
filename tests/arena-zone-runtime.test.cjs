@@ -93,3 +93,13 @@ test('normal fixed practice remains available without installed custom zones',as
  const {w}=fixture();const p=await w.createPracticeWorld('Brock');
  a.ok(p);a.equal(p.player.x,1168);a.equal(p.player.z,13);a.equal(p.canWalk(11,12,7),false);
 });
+
+test('painted Arena excludes gaps and independent floors, permits overlapping bounds only',async()=>{
+ const {w,data}=fixture(),painted={key:'bbtk.zone.paint',rect:[10,10,16,16],floors:[7],brushRuns:[[7,10,10,13],[7,11,10,13],[7,12,10,13],[7,13,10,13],[7,14,10,13],[7,15,10,13],[7,16,10,13],[7,16,16,16]]};
+ const gap={key:'bbtk.zone.gap',rect:[14,12,15,14],floors:[7]};
+ a.equal(R.installReviewedArenaZones(data,[painted,gap],H),2);
+ a.equal(R.arenaAt(data,14,11,7),null);a.equal(R.arenaAt(data,14,12,7),gap.key);
+ const p=await w.createPracticeWorld('Brock',painted.key);a.ok(p);
+ a.equal(p.canWalk(14,12,7),false);a.equal(p.canWalk(16,16,7),false);a.equal(p.canWalk(11,12,5),false);
+ a.equal(p.canWalk(12,13,7),true);
+});

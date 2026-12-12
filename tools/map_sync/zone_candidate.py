@@ -52,7 +52,7 @@ def prepare_candidate(document,map_path,world,certificate,*,world_sha,
         require(report['map']==source and report['reviewSha256']==zone['reviewSha256']
             and not report['blockingTiles'] and report['counts']['decisions'].get('OVERLAY_CANDIDATE'),
             kind+' review no longer matches saved map: '+zone['key'])
-        row={k:zone[k] for k in ('key','rect','floors')}
+        row={k:zone[k] for k in ('key','rect','floors','brushRuns') if k in zone}
         if kind=='arena':
             x1,y1,x2,y2=row['rect']
             require((x2-x1+1)*(y2-y1+1)<=4096,'Arena practice exceeds 4096 cells per floor: '+zone['key'])
@@ -63,6 +63,8 @@ def prepare_candidate(document,map_path,world,certificate,*,world_sha,
     runtime={'schema':'bbtk-no-landing-runtime-v1','activation':'REVIEWED_CANDIDATE','zones':rows}
     if include_arena:
         runtime={'schema':'bbtk-zone-runtime-v2','activation':'REVIEWED_CANDIDATE','zones':rows,'arenas':arenas}
+    if any('brushRuns' in row for row in rows+arenas):
+        runtime={'schema':'bbtk-zone-runtime-v3','activation':'REVIEWED_CANDIDATE','zones':rows,'arenas':arenas}
     require(snapshot(map_path)[0]==source,'Saved map changed during candidate export')
     payload={'schema':SCHEMA,'status':'TEST_ONLY','readyToActivate':False,
         'worldSha256':world_sha,'librarySha256':expected_library_sha,'source':source,

@@ -9,9 +9,10 @@ import re
 from .region_catalog import digest
 from .region_paste_plan import snapshot
 from .smart_region import Selection
-from .zone_editor import KEY, MAX_CELLS, cells, zone_review
+from .zone_editor import KEY, MAX_CELLS, BrushSelection, cells, zone_review, selection_document
 
 SCHEMA='bbtk-zone-library-v1'
+MASK_SCHEMA='bbtk-zone-library-v2'
 HASH=re.compile(r'[0-9a-f]{64}\Z')
 MAX_ZONES=512
 MAX_TOTAL_CELLS=262144
@@ -24,26 +25,37 @@ def valid_hash(value):
 
 
 def seal(source,zones):
-    body={'schema':SCHEMA,'status':'REVIEWED_CANDIDATE','readyToActivate':False,
+    body={'schema':MASK_SCHEMA if any('brushRuns' in row for row in zones) else SCHEMA,'status':'REVIEWED_CANDIDATE','readyToActivate':False,
           'source':source,'zones':sorted(zones,key=lambda row:row['key'])}
     return {**body,'librarySha256':digest(body)}
 
 
 def selection_of(row):
+    if 'brushRuns' in row:
+        if not isinstance(row['brushRuns'],list) or not all(isinstance(r,list) for r in row['brushRuns']):
+            raise ValueError('Invalid brush runs')
+        return BrushSelection(tuple(row['rect']),tuple(row['floors']),tuple(tuple(r) for r in row['brushRuns']))
     return Selection(tuple(row['rect']),tuple(row['floors']))
 
 
 def overlaps(a,b):
     ax,ay,ax2,ay2=a['rect']
     bx,by,bx2,by2=b['rect']
-    return bool(set(a['floors'])&set(b['floors'])) and ax<=bx2 and bx<=ax2 and ay<=by2 and by<=ay2
+    if not (set(a['floors'])&set(b['floors']) and ax<=bx2 and bx<=ax2 and ay<=by2 and by<=ay2):
+        return False
+    sa,sb=selection_of(a),selection_of(b)
+    if isinstance(sa,BrushSelection):
+        return any(sb.contains(p) for p in sa._positions)
+    if isinstance(sb,BrushSelection):
+        return any(sa.contains(p) for p in sb._positions)
+    return True
 
 
 def validate_library(document,source):
     if not isinstance(document,dict) or set(document)!={
             'schema','status','readyToActivate','source','zones','librarySha256'}:
         raise ValueError('Invalid zone library envelope')
-    if (document['schema']!=SCHEMA or document['status']!='REVIEWED_CANDIDATE'
+    if (document['schema'] not in (SCHEMA,MASK_SCHEMA) or document['status']!='REVIEWED_CANDIDATE'
             or document['readyToActivate'] is not False):
         raise ValueError('Zone library must remain a reviewed candidate')
     if document['source']!=source:
@@ -54,12 +66,13 @@ def validate_library(document,source):
     rows=document['zones']
     if not isinstance(rows,list) or len(rows)>MAX_ZONES:
         raise ValueError('Zone library exceeds definition budget')
+    if document['schema']!=(MASK_SCHEMA if any(isinstance(r,dict) and 'brushRuns' in r for r in rows) else SCHEMA):
+        raise ValueError('Zone library schema/geometry mismatch')
     seen=set()
     total=0
     arenas=[]
     for row in rows:
-        if not isinstance(row,dict) or set(row)!={
-                'key','kind','policy','rect','floors','reviewSha256'}:
+        if not isinstance(row,dict) or set(row)!={'key','kind','policy','rect','floors','reviewSha256'}|({'brushRuns'} if 'brushRuns' in row else set()):
             raise ValueError('Invalid zone definition')
         key=row['key']
         kind=row['kind']
@@ -120,7 +133,7 @@ def edit_library(map_path,*,operation,key,kind=None,selection=None,previous=None
         if report['blockingTiles'] or not report['counts']['decisions'].get('OVERLAY_CANDIDATE'):
             raise ValueError('Blocked or all-void overlay selection')
         rows.append({'key':full_key,'kind':kind,'policy':POLICIES[kind],
-                     'rect':list(selection.rect),'floors':list(selection.floors),
+                     **selection_document(selection),
                      'reviewSha256':expected_review_sha})
     elif operation=='remove':
         if any(v is not None for v in (kind,selection,expected_review_sha)) or not existing:

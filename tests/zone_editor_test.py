@@ -367,8 +367,8 @@ class ZoneEditorTests(unittest.TestCase):
             back=rollback_geometry(tx['directory'],scratch)
             self.assertEqual((Path(back['directory'])/'restored'/self.map.name).read_bytes(),before)
         self.assertEqual(self.map.read_bytes(),before)
-        with self.assertRaisesRegex(ValueError,'Brush currently supports'):
-            zone_review(self.map,s,kind='arena',operation='add',zone_key='brush-test')
+        arena=zone_review(self.map,s,kind='arena',operation='add',zone_key='brush-test')
+        self.assertEqual(arena['counts']['cells'],2)
 
     def test_brush_gaps_not_filled_and_invalid_geometry_refused(self):
         from map_sync.zone_editor import selection_from_cli
@@ -380,3 +380,32 @@ class ZoneEditorTests(unittest.TestCase):
                      '5,200,100,102;5,200,102,102','6,200,100,102','5,200,100,101','5,200,99,102']:
             with self.assertRaises(ValueError):
                 selection_from_cli([100,200,102,200],[5],mask)
+
+    def test_brushed_overlay_library_round_trip_and_exact_overlap(self):
+        from map_sync.zone_editor import selection_from_cli
+        from map_sync.zone_library import edit_library, selection_of, overlaps
+        from map_sync.zone_candidate import prepare_candidate
+        from map_sync.region_paste_plan import snapshot
+        s=selection_from_cli([100,200,101,200],[5,7],'5,200,100,100;7,200,101,101')
+        r=zone_review(self.map,s,kind='no-landing',operation='add',zone_key='painted')
+        # Existing fixture may have opaque/blocked at 101,200,7. Use a
+        # known plain cell and another known floor; preserve the exact mask.
+        s=selection_from_cli([100,200,100,200],[5,7],'5,200,100,100;7,200,100,100')
+        r=zone_review(self.map,s,kind='no-landing',operation='add',zone_key='painted')
+        doc=edit_library(self.map,operation='add',key='painted',kind='no-landing',selection=s,
+                         expected_review_sha=r['reviewSha256'],confirm=True)
+        self.assertEqual(doc['schema'],'bbtk-zone-library-v2')
+        self.assertEqual(selection_of(doc['zones'][0]),s)
+        self.assertEqual(doc['zones'][0]['brushRuns'],r['selection']['brushRuns'])
+        source=snapshot(self.map)[0]
+        hashes={'data/world/poke.otbm':source['map']['sha256'],'data/world/spawn.xml':source['sidecars']['spawn']['sha256']}
+        world={'studioActors':True,'studioWorld':{},'report':{'source_sha256':hashes}}
+        cert={'schema':1,'policy':'studio-world-v3','worldSha256':'f'*64,'candidateSource':{'map':hashes['data/world/poke.otbm'],'spawn':hashes['data/world/spawn.xml']}}
+        payload=json.loads(prepare_candidate(doc,self.map,world,cert,world_sha='f'*64,
+                    expected_library_sha=doc['librarySha256'],confirm_test_only=True)['payloadJson'])
+        self.assertEqual(payload['runtime']['schema'],'bbtk-zone-runtime-v3')
+        self.assertEqual(payload['runtime']['zones'][0]['brushRuns'],r['selection']['brushRuns'])
+        a={'rect':[100,200,102,200],'floors':[5],'brushRuns':[[5,200,100,100],[5,200,102,102]]}
+        self.assertFalse(overlaps(a,{'rect':[101,200,101,200],'floors':[5]}))
+        self.assertTrue(overlaps(a,{'rect':[102,200,102,200],'floors':[5]}))
+        self.assertFalse(overlaps(a,{'rect':[102,200,102,200],'floors':[7]}))

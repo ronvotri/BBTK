@@ -105,8 +105,6 @@ def tile_evidence(value):
 def zone_review(map_path, selection, *, kind=None, operation=None, zone_key=None):
     if not isinstance(selection,Selection) or cells(selection)>MAX_CELLS:
         raise ValueError('Zone selection exceeds 65536 cells')
-    if isinstance(selection,BrushSelection) and kind not in (None,'protection'):
-        raise ValueError('Brush currently supports inspection and native Protection Zone only')
     if kind is None:
         if operation is not None or zone_key is not None:
             raise ValueError('Scan does not take zone draft fields')

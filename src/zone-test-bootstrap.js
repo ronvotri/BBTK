@@ -21,7 +21,7 @@
  function createWorld(data,saved){
   verifyData(data);
   try{
-   const runtime=settings.runtime,v2=runtime?.schema==='bbtk-zone-runtime-v2';
+   const runtime=settings.runtime,v2=['bbtk-zone-runtime-v2','bbtk-zone-runtime-v3'].includes(runtime?.schema);
    if((!v2&&runtime?.schema!=='bbtk-no-landing-runtime-v1')||runtime.activation!=='REVIEWED_CANDIDATE'||!Array.isArray(runtime.zones)||(v2&&!Array.isArray(runtime.arenas)))
     throw Error('Invalid admitted zone runtime');
    if(v2)root.BBTKArenaZones.installReviewedArenaZones(data,runtime.arenas,settings.worldSha256);

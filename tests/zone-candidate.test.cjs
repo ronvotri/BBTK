@@ -68,3 +68,19 @@ test('Arena admission rejects missing tile, native PZ, insufficient floor and ov
  inputs.worldBytes=Buffer.from(JSON.stringify(pack));inputs.certificate.worldSha256=sha(inputs.worldBytes);payload.worldSha256=inputs.certificate.worldSha256;
  a.throws(()=>admit(payload,inputs),/Protection Zone/);
 });
+
+test('v3 brush admission visits exact painted tiles and not PZ in gaps',()=>{
+ const {payload,inputs,pack}=arenaFixture();
+ // 100,101,102,103,104 where 101 is protected and not painted.
+ pack.chunks={'3,6,7':gzipSync(JSON.stringify([260,0,261,2,262,0,263,0,264,0])).toString('base64')};
+ pack.palette.push([[],3]);pack.report.tiles=5;pack.studioWorld.tileCount=5;
+ inputs.certificate.checkedTiles=5;inputs.certificate.baselineTiles=5;
+ inputs.worldBytes=Buffer.from(JSON.stringify(pack));inputs.certificate.worldSha256=sha(inputs.worldBytes);payload.worldSha256=inputs.certificate.worldSha256;
+ payload.runtime.schema='bbtk-zone-runtime-v3';
+ payload.runtime.arenas=[{key:'bbtk.zone.painted',rect:[100,200,104,200],floors:[7],brushRuns:[[7,200,100,100],[7,200,102,104]]}];
+ a.equal(admit(payload,inputs).arenas[0].selectedCells,4);
+ payload.runtime.arenas[0].brushRuns=[[7,200,100,104]];
+ a.throws(()=>admit(payload,inputs),/Protection Zone/);
+ payload.runtime.schema='bbtk-zone-runtime-v2';
+ a.throws(()=>admit(payload,inputs),/geometry/);
+});

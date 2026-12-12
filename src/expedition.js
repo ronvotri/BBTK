@@ -3,24 +3,22 @@
  const W=root.BBTKCore.World,K=root.BBTKCore.key;
  // Runtime-only reviewed overlays. No draft or native flag is activated automatically.
  // Index per world data, not per save; installation is explicit and atomic.
- const landingIndexes=new WeakMap();
+ const landingIndexes=new WeakMap(),zoneGeometry=()=>root.BBTKZoneGeometry||(typeof require==='function'?require('./zone-geometry.js'):null);
  function installNoLandingZones(data,rows){
   if(!data||typeof data!=='object'||!Array.isArray(rows)||rows.length>512)throw Error('Invalid No Landing collection');
   const floors=Array.from({length:16},()=>[]),keys=new Set();let cells=0;
   for(const row of rows){
-   if(!row||typeof row.key!=='string'||!/^bbtk\.zone\.[a-z0-9][a-z0-9-]{0,47}$/.test(row.key)||keys.has(row.key)
-     ||!Array.isArray(row.rect)||row.rect.length!==4||!row.rect.every(v=>Number.isInteger(v)&&v>=0&&v<=65535)
-     ||!Array.isArray(row.floors)||!row.floors.length||!row.floors.every((v,i)=>Number.isInteger(v)&&v>=0&&v<=15&&(!i||v>row.floors[i-1])))throw Error('Invalid No Landing definition');
-   const [x1,y1,x2,y2]=row.rect,n=(x2-x1+1)*(y2-y1+1)*row.floors.length;
-   if(x1>x2||y1>y2||n>65536||(cells+=n)>262144)throw Error('No Landing selection exceeds budget');
-   keys.add(row.key);const entry=Object.freeze({key:row.key,x1,y1,x2,y2});
-   for(const z of row.floors)floors[z].push(entry);
+   if(!row||typeof row.key!=='string'||!/^bbtk\.zone\.[a-z0-9][a-z0-9-]{0,47}$/.test(row.key)||keys.has(row.key))throw Error('Invalid No Landing definition');
+   const g=zoneGeometry().compile(row);
+   if((cells+=g.total)>262144)throw Error('No Landing selection exceeds budget');
+   keys.add(row.key);const entry=Object.freeze({key:row.key,geometry:g});
+   for(const z of g.floors)floors[z].push(entry);
   }
   landingIndexes.set(data,floors);return keys.size;
  }
  function noLandingAt(data,x,y,z){
   if(!Number.isInteger(x)||!Number.isInteger(y)||!Number.isInteger(z)||z<0||z>15)return null;
-  return landingIndexes.get(data)?.[z].find(r=>x>=r.x1&&x<=r.x2&&y>=r.y1&&y<=r.y2)?.key||null;
+  return landingIndexes.get(data)?.[z].find(r=>r.geometry.contains(x,y,z))?.key||null;
  }
  root.BBTKZoneRuntime=Object.freeze({installNoLandingZones,noLandingAt});
  W.prototype.travelState=function(){const t=this.story?.travel;return t&&['surf','fly','ride','bike'].includes(t.mode)?t:null;};

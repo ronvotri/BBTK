@@ -96,3 +96,14 @@ test('active Gym rejects automatic landing without state mutation',async()=>{
  const w=new World(make(),'fly',{x:9,y:20,z:4});w.gymBattle={active:true};
  const before=snapshot(w);assert.equal(await w.landFlight(),false);assert.equal(snapshot(w),before);
 });
+
+test('brushed No Landing preserves gaps, independent floors and copies geometry',async()=>{
+ const data=make(),row={key:'bbtk.zone.brush',rect:[10,20,12,20],floors:[5,7],brushRuns:[[5,20,10,10],[7,20,12,12]]};
+ Z.installNoLandingZones(data,[row]);
+ row.brushRuns[0][2]=11;
+ assert.equal(Z.noLandingAt(data,10,20,5),row.key);
+ assert.equal(Z.noLandingAt(data,11,20,5),null);assert.equal(Z.noLandingAt(data,10,20,7),null);
+ assert.equal(Z.noLandingAt(data,12,20,7),row.key);
+ const w=new World(data,'fly',{x:10,y:20,z:7});assert.equal(await w.landFlight(),true);
+ const blocked=new World(data,'fly',{x:12,y:20,z:7});assert.equal(await blocked.landFlight(),false);
+});

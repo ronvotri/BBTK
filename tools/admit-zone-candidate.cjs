@@ -1,7 +1,7 @@
 /* Independent test-only No Landing / Arena package admission; no World attachment. */
 'use strict';
 const {createHash}=require('node:crypto'),{gunzipSync}=require('node:zlib');
-const mapImport=require('../src/map-import.js');
+const mapImport=require('../src/map-import.js'),geometry=require('../src/zone-geometry.js');
 const SCHEMA='bbtk-zone-candidate-envelope-v1',MAX=1024*1024;
 const sha=b=>createHash('sha256').update(b).digest('hex'),hash=s=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s);
 const shape=(v,ks)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===ks.length&&ks.every(k=>Object.hasOwn(v,k));
@@ -23,12 +23,12 @@ function admitZoneCandidate(bytes,expectedSha,{worldBytes,certificate,proofs}){
   demand(shape(row,['name','sha256'])&&typeof row.name==='string'&&hash(row.sha256)&&row.sha256===lineage[kind]&&row.sha256===actual[name],'Zone source mismatch: '+kind);
  if(source.sidecars.house||lineage.house)demand(hash(source.sidecars.house?.sha256)&&source.sidecars.house.sha256===lineage.house,'Zone house source mismatch');
  const r=p.runtime;
- const v2=r?.schema==='bbtk-zone-runtime-v2';
+ const v3=r?.schema==='bbtk-zone-runtime-v3',v2=v3||r?.schema==='bbtk-zone-runtime-v2';
  demand((v2?shape(r,['schema','activation','zones','arenas']):shape(r,['schema','activation','zones'])&&r.schema==='bbtk-no-landing-runtime-v1')&&r.activation==='REVIEWED_CANDIDATE'&&Array.isArray(r.zones)&&(!v2||Array.isArray(r.arenas)),'Invalid reviewed Zone runtime');
  const arenas=v2?r.arenas:[],count=r.zones.length+arenas.length;
  demand(count>0&&count<=512,'Invalid reviewed zone definition count');
- demand(Array.isArray(p.excludedArenaKeys)&&p.excludedArenaKeys.length+count<=512&&(!v2||p.excludedArenaKeys.length===0)&&Array.isArray(p.pending)&&p.pending.includes('TEST_BUILD_ADMISSION'),'Invalid inert Arena evidence');
- const seen=new Set(),chunks=new Map(),evidence=[],arenaEvidence=[],arenaFloors=Array.from({length:16},()=>[]);let total=0;
+ demand(Array.isArray(p.excludedArenaKeys)&&p.excludedArenaKeys.length+count<=512&&(!v2||v3&&!arenas.length||p.excludedArenaKeys.length===0)&&Array.isArray(p.pending)&&p.pending.includes('TEST_BUILD_ADMISSION'),'Invalid inert Arena evidence');
+ const seen=new Set(),chunks=new Map(),evidence=[],arenaEvidence=[],arenaCells=new Set();let total=0;
  function flags(x,y,z){
   const k=[x>>5,y>>5,z].join(',');
   if(!chunks.has(k)){
@@ -50,21 +50,17 @@ function admitZoneCandidate(bytes,expectedSha,{worldBytes,certificate,proofs}){
   return chunks.get(k).get((y%32)*32+x%32);
  }
  for(const [row,isArena] of [...r.zones.map(row=>[row,false]),...arenas.map(row=>[row,true])]){
-  demand(shape(row,['key','rect','floors'])&&key(row.key)&&!seen.has(row.key)&&Array.isArray(row.rect)&&row.rect.length===4&&row.rect.every(v=>Number.isInteger(v)&&v>=0&&v<=65535)&&Array.isArray(row.floors)&&row.floors.length>0&&row.floors.every((v,i)=>Number.isInteger(v)&&v>=0&&v<=15&&(!i||v>row.floors[i-1])),'Invalid Zone geometry');
-  seen.add(row.key);const [x1,y1,x2,y2]=row.rect,n=(x2-x1+1)*(y2-y1+1)*row.floors.length;
-  demand(x1<=x2&&y1<=y2&&n<=65536&&(total+=n)<=262144,'Zone cell budget exceeded');
-  if(isArena){
-   demand((x2-x1+1)*(y2-y1+1)<=4096,'Arena exceeds 4096 cells per floor');
-   for(const z of row.floors){
-    demand(!arenaFloors[z].some(a=>x1<=a[2]&&x2>=a[0]&&y1<=a[3]&&y2>=a[1]),'Conflicting Arena definitions');
-    arenaFloors[z].push(row.rect);
-   }
-  }
+  const painted=row&&Object.hasOwn(row,'brushRuns');
+  demand(shape(row,painted?['key','rect','floors','brushRuns']:['key','rect','floors'])&&key(row.key)&&!seen.has(row.key)&&(!painted||v3),'Invalid Zone geometry');
+  const g=geometry.compile(row,{allowBrush:v3}),[x1,y1,x2,y2]=g.rect,n=g.total;
+  seen.add(row.key);demand((total+=n)<=262144,'Zone cell budget exceeded');
+  if(isArena)demand((x2-x1+1)*(y2-y1+1)<=4096,'Arena exceeds 4096 cells per floor');
   let present=0,walkFlag=0;
   const floorEvidence=[];
   for(const z of row.floors){
    let floorWalk=0;
-   for(let y=y1;y<=y2;y++)for(let x=x1;x<=x2;x++){
+   for(const [x,y]of g.cells(z)){
+    if(isArena){const k=[x,y,z].join(',');demand(!arenaCells.has(k),'Conflicting Arena definitions');arenaCells.add(k);}
     const f=flags(x,y,z);
     if(isArena)demand(f!==undefined&&!(f&2),'Arena overlaps void or native Protection Zone: '+row.key);
     if(f===undefined)continue;present++;
