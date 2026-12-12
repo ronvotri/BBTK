@@ -15,6 +15,7 @@ from map_sync.region_preview import preview
 from map_sync.region_package import build_package, compact, read_package, verify_package
 from map_sync.region_paste_plan import plan_paste
 from map_sync.region_metadata import plan_metadata, allocate_ids
+from map_sync.region_quest_reference import quest_reference
 from map_sync.region_house_transaction import stage_house_town
 from map_sync.inventory import xml
 from map_sync.region_transaction import commit_geometry, rollback_geometry, legacy_layout
@@ -825,6 +826,94 @@ class RegionTests(unittest.TestCase):
             '--expected-metadata-sha',report['metadataPlanSha256'],'--confirm-house-town-only'],
             capture_output=True,text=True,check=True)
         self.assertEqual(json.loads(result.stdout)['transactionKind'],'HOUSE_TOWN')
+
+    def quest_reference_fixture(self):
+        source,dest,prof,scratch,_,anchor,_=self.geometry_fixture()
+        header=b'\0'+struct.pack('<IHHII',2,1024,1024,2,22)
+        uid=b'\x05'+struct.pack('<H',55000)
+        aid=b'\x04'+struct.pack('<H',20)
+        def at(x,y,z,tiles):
+            return node(b'\x04'+struct.pack('<HHB',x,y,z),tiles)
+        # Include a second occurrence of the same UID outside selection,
+        # plus a nested reference. No numeric ID gets automatically assigned.
+        source.write_bytes(b'OTBM'+node(header,[node(b'\x02',[
+            at(100,200,5,[tile(0,0,[item(100),item(254,aid+uid,[item(254,aid)])])]),
+            at(900,900,7,[tile(0,0,[item(100),item(254,uid)])])])]))
+        dest.write_bytes(b'OTBM'+node(header,[node(b'\x02',[
+            at(900,900,7,[tile(0,0,[item(100),item(254,uid),item(254,aid)])])])]))
+        sr=self.root/'reference-source'; tr=self.root/'reference-target'
+        for folder in (sr,tr):
+            (folder/'data/actions/scripts/quest').mkdir(parents=True)
+            (folder/'data/XML').mkdir()
+        (sr/'data/actions/actions.xml').write_text(
+            '<actions><action uniqueid="55000" event="script" value="quest/demo.lua"/>'
+            '<action fromaid="20" toaid="22" script="../outside.lua"/></actions>',encoding='utf-8')
+        (sr/'data/actions/scripts/quest/demo.lua').write_text(
+            'doPlayerSetStorageValue(cid, 50005, 2)\n-- PRIVATE_SCRIPT_TEXT',encoding='utf-8')
+        (sr/'data/XML/quests.xml').write_text(
+            '<quests><quest name="Danger Room"><mission name="Thử thách" storageid="50005" startvalue="1" endvalue="2">'
+            '<missionstate id="1" description="Vào phòng"/><missionstate id="2" description="Hoàn thành"/>'
+            '</mission><mission name="Numeric only" storageid="55000" startvalue="0" endvalue="1"/></quest></quests>',encoding='utf-8')
+        (tr/'data/actions/actions.xml').write_text(
+            '<actions><action fromuid="54990" touid="55010" script="existing.lua"/>'
+            '<action actionid="20;21" script="existing.lua"/></actions>',encoding='utf-8')
+        package=build_package(source,Selection((100,200,100,200),(5,)),prof)
+        return source,dest,prof,scratch,package,anchor,sr,tr
+
+    def test_quest_reference_full_collisions_and_journal_evidence(self):
+        source,dest,prof,scratch,p,anchor,sr,tr=self.quest_reference_fixture()
+        before={path:sha_file(path) for path in self.root.rglob('*') if path.is_file()}
+        args=(p,source,prof,dest,prof,anchor)
+        report=quest_reference(*args,source_root=sr,target_root=tr)
+        self.assertEqual(report,quest_reference(*args,source_root=sr,target_root=tr))
+        self.assertEqual(report['counts']['references'],2)
+        self.assertFalse(report['readyToImport'])
+        row,nested=report['references']
+        self.assertEqual(row['candidatePosition'],[300,400,3])
+        self.assertEqual(row['sourceUid'],55000)
+        self.assertEqual(row['sourceOccurrences']['UID']['count'],2)
+        self.assertEqual(row['targetCollisions']['UID']['count'],1)
+        self.assertEqual(row['targetCollisions']['UID']['samples'][0]['position'],[900,900,7])
+        self.assertEqual(row['targetActions']['count'],2)
+        self.assertEqual(row['sourceActions']['count'],2)
+        self.assertIn('BBTK_EXISTING_ONE_TIME_UID',row['blockers'])
+        self.assertIn('DUPLICATE_SOURCE_UID',row['blockers'])
+        self.assertEqual([m['association'] for m in row['questJournal']['samples']],
+                         ['LEXICAL_SCRIPT_HINT','NUMERIC_MATCH_ONLY'])
+        self.assertEqual(row['questJournal']['samples'][0]['states'][0]['description'],'Vào phòng')
+        self.assertEqual(row['sourceActions']['samples'][1]['handler']['status'],'UNSUPPORTED_SCRIPT_PATH')
+        self.assertEqual(nested['slot'],[1,0])
+        self.assertIsNone(row['rewards'])
+        self.assertIsNone(row['conditions'])
+        self.assertEqual(row['activation'],'NONE')
+        self.assertNotIn('PRIVATE_SCRIPT_TEXT',compact(report))
+        self.assertEqual(report['referenceSha256'],digest({k:v for k,v in report.items() if k!='referenceSha256'}))
+        self.assertEqual(before,{path:sha_file(path) for path in before})
+        self.assertEqual(list(scratch.iterdir()),[])
+
+    def test_quest_reference_missing_registry_and_stable_id(self):
+        source,dest,prof,scratch,p,anchor,sr,tr=self.quest_reference_fixture()
+        one=quest_reference(p,source,prof,dest,prof,anchor)
+        two=quest_reference(p,source,prof,dest,prof,(500,600,8))
+        self.assertEqual([r['referenceId'] for r in one['references']],
+                         [r['referenceId'] for r in two['references']])
+        self.assertIn('SOURCE_REGISTRY_UNAVAILABLE',one['references'][0]['blockers'])
+        self.assertIn('TARGET_RESERVATIONS_INCOMPLETE',one['references'][0]['blockers'])
+        (sr/'data/actions/actions.xml').write_text('<!DOCTYPE actions><actions/>',encoding='utf-8')
+        with self.assertRaisesRegex(ValueError,'DTD'):
+            quest_reference(p,source,prof,dest,prof,anchor,source_root=sr)
+        self.assertEqual(list(scratch.iterdir()),[])
+
+    def test_quest_reference_cli(self):
+        source,dest,prof,scratch,p,anchor,sr,tr=self.quest_reference_fixture()
+        path=self.root/'quest-reference-package.json'
+        path.write_text(compact(p),encoding='utf-8')
+        script=Path(__file__).resolve().parents[1]/'tools'/'smart-region-scan.py'
+        output=subprocess.run([sys.executable,'-B',str(script),'--quest-reference',str(path),
+            '--map',str(source),'--source-profile',str(prof),'--target-map',str(dest),
+            '--target-profile',str(prof),'--anchor','300','400','3','--source-root',str(sr),
+            '--target-root',str(tr)],capture_output=True,text=True,check=True)
+        self.assertEqual(json.loads(output.stdout)['phase'],'quest-reference-library')
 
     def test_invalid_selection(self):
         for rect, floors in [((2,1,1,2),(5,)),((0,0,65535,65535),(5,)),((0,0,1,1),(16,)),

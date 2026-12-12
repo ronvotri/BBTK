@@ -10,6 +10,7 @@ from map_sync.region_package import build_package, compact, read_package, verify
 from map_sync.region_paste_plan import plan_paste
 from map_sync.region_transaction import commit_geometry, rollback_geometry
 from map_sync.region_metadata import plan_metadata
+from map_sync.region_quest_reference import quest_reference
 from map_sync.region_house_transaction import stage_house_town
 
 
@@ -24,6 +25,9 @@ def main():
     modes.add_argument('--verify-package', help='Check a saved Smart Copy JSON package (read-only)')
     modes.add_argument('--plan-paste', help='Plan placement of a Smart Copy JSON package (read-only)')
     modes.add_argument('--plan-metadata', help='Plan House/Town/NPC metadata for an existing package (read-only)')
+    modes.add_argument('--quest-reference', help='Inspect Quest/AID/UID source evidence and target collisions for a package')
+    parser.add_argument('--source-root', help='Optional explicit OT source root for actions and quest XML references')
+    parser.add_argument('--target-root', help='Optional explicit target OT source root for registration review')
     modes.add_argument('--stage-geometry', help='Create a NEW disposable geometry candidate from a package')
     modes.add_argument('--stage-house-town', help='Create a NEW disposable House/Town map candidate from a package')
     modes.add_argument('--restore-geometry', help='Create a separate restored backup copy from a transaction directory')
@@ -39,6 +43,8 @@ def main():
     parser.add_argument('--floors', type=int, nargs='+', help='Explicit Z values, 0..15')
     args = parser.parse_args()
     try:
+        if (args.source_root is not None or args.target_root is not None) and not args.quest_reference:
+            raise ValueError('Reference roots require --quest-reference')
         if args.stage_house_town:
             if not all(v is not None for v in (args.map,args.source_profile,args.target_map,args.target_profile,args.anchor,args.scratch_root,args.expected_metadata_sha)) or args.rect is not None or args.floors is not None or args.expected_plan_sha is not None or args.confirm_geometry_only or args.allow_equivalent_remap:
                 raise ValueError('House/Town stage requires package, map/profile inputs, anchor, scratch root and metadata plan hash')
@@ -60,6 +66,11 @@ def main():
             return 0
         if args.scratch_root is not None or args.expected_plan_sha is not None or args.confirm_geometry_only or args.allow_equivalent_remap:
             raise ValueError('Transaction arguments require a transaction mode')
+        if args.quest_reference:
+            if not all(v is not None for v in (args.map,args.source_profile,args.target_map,args.target_profile,args.anchor)) or args.rect is not None or args.floors is not None:
+                raise ValueError('Quest reference requires package, source/target maps and profiles and destination anchor')
+            print(compact(quest_reference(read_package(args.quest_reference),args.map,args.source_profile,args.target_map,args.target_profile,args.anchor,source_root=args.source_root,target_root=args.target_root)))
+            return 0
         if args.plan_metadata:
             if not all(v is not None for v in (args.map,args.source_profile,args.target_map,args.target_profile,args.anchor)) or args.rect is not None or args.floors is not None:
                 raise ValueError('Metadata plan requires package, source/target maps and profiles and destination anchor')
