@@ -9,6 +9,7 @@ from map_sync.region_preview import preview
 from map_sync.region_package import build_package, compact, read_package, verify_package
 from map_sync.region_paste_plan import plan_paste
 from map_sync.region_transaction import commit_geometry, rollback_geometry
+from map_sync.region_metadata import plan_metadata
 
 
 def main():
@@ -21,6 +22,7 @@ def main():
     modes.add_argument('--package', action='store_true', help='Create inert selected-region package on stdout')
     modes.add_argument('--verify-package', help='Check a saved Smart Copy JSON package (read-only)')
     modes.add_argument('--plan-paste', help='Plan placement of a Smart Copy JSON package (read-only)')
+    modes.add_argument('--plan-metadata', help='Plan House/Town/NPC metadata for an existing package (read-only)')
     modes.add_argument('--stage-geometry', help='Create a NEW disposable geometry candidate from a package')
     modes.add_argument('--restore-geometry', help='Create a separate restored backup copy from a transaction directory')
     parser.add_argument('--scratch-root', help='Existing isolated output directory')
@@ -47,6 +49,11 @@ def main():
             return 0
         if args.scratch_root is not None or args.expected_plan_sha is not None or args.confirm_geometry_only or args.allow_equivalent_remap:
             raise ValueError('Transaction arguments require a transaction mode')
+        if args.plan_metadata:
+            if not all(v is not None for v in (args.map,args.source_profile,args.target_map,args.target_profile,args.anchor)) or args.rect is not None or args.floors is not None:
+                raise ValueError('Metadata plan requires package, source/target maps and profiles and destination anchor')
+            print(compact(plan_metadata(read_package(args.plan_metadata),args.map,args.source_profile,args.target_map,args.target_profile,args.anchor)))
+            return 0
         if args.plan_paste:
             if not all(v is not None for v in (args.map,args.source_profile,args.target_map,args.target_profile,args.anchor)) or args.rect is not None or args.floors is not None:
                 raise ValueError('Paste plan requires package, actual source map/profile, target map/profile and anchor; selection comes from package')

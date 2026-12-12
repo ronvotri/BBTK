@@ -14,6 +14,7 @@ from map_sync.smart_region import Selection, analyze, scan
 from map_sync.region_preview import preview
 from map_sync.region_package import build_package, compact, read_package, verify_package
 from map_sync.region_paste_plan import plan_paste
+from map_sync.region_metadata import plan_metadata, allocate_ids
 from map_sync.region_transaction import commit_geometry, rollback_geometry, legacy_layout
 from map_sync.region_remap import existing_remap, ensure_static
 from map_sync.region_asset_sync import plan_asset_sync, stage_asset_sync, append_sprites, append_xml
@@ -643,6 +644,96 @@ class RegionTests(unittest.TestCase):
             capture_output=True,text=True,check=True).stdout)
         self.assertEqual(result['phase'],'disposable-asset-candidate')
         self.assertFalse(result['readyToActivate'])
+
+    def metadata_fixture(self,*,partial=False,external=False,duplicate_door=False,npc_conflict=False):
+        source,dest,prof,scratch,_,anchor,_=self.geometry_fixture()
+        header=b'\0'+struct.pack('<IHHII',2,1024,1024,2,22)
+        def at(x,y,z,tiles):
+            return node(b'\x04'+struct.pack('<HHB',x,y,z),tiles)
+        def town(tid,name,pos):
+            raw=name.encode('utf-8')
+            return node(b'\x0d'+struct.pack('<IH',tid,len(raw))+raw+struct.pack('<HHB',*pos))
+        door=b'\x0e\x01'
+        metadata=b'\x02'+string(11,'spawn.xml')+string(13,'houses.xml')
+        source.write_bytes(b'OTBM'+node(header,[node(metadata,[
+            at(100,200,5,[tile(0,0,[item(100),item(254,door)],8)]),
+            at(100,200,7,[tile(1,0,[item(100),item(254,b'\x0e'+bytes([1 if duplicate_door else 2]))],8)]),
+            node(b'\x0c',[town(9,'Đảo mới',(900,900,7) if external else (101,200,7))])])]))
+        source.with_name('houses.xml').write_text('<houses><house houseid="8" name="Nhà mới" townid="9" rent="500" entryx="100" entryy="200" entryz="5" owner="PRIVATE_OWNER"/></houses>',encoding='utf-8')
+        source.with_name('spawn.xml').write_text('<spawns><spawn centerx="100" centery="200" centerz="5" radius="2"><npc name="Mark" x="0" y="0" z="5"/>'+('<npc name="Fake" x="0" y="0" z="5"/>' if npc_conflict else '')+'<monster name="PrivatePokemon" x="1" y="0" z="5"/></spawn></spawns>',encoding='utf-8')
+        dest.write_bytes(b'\0'*4+node(header,[node(metadata,[
+            at(900,900,7,[tile(0,0,[item(100)],8)]),
+            node(b'\x0c',[town(9,'Existing Town',(900,900,7))])])]))
+        dest.with_name('houses.xml').write_text('<houses><house houseid="8" name="Existing" townid="9"/><house houseid="12" name="Reserved" townid="9"/></houses>',encoding='utf-8')
+        package=build_package(source,Selection((100,200,101,200),(5,) if partial else (5,7)),prof)
+        return source,dest,prof,scratch,package,anchor
+
+    def test_metadata_id_remap_and_translated_anchors(self):
+        source,dest,prof,scratch,package,anchor=self.metadata_fixture()
+        before={p:sha_file(p) for p in self.root.rglob('*') if p.is_file()}
+        report=plan_metadata(package,source,prof,dest,prof,anchor)
+        self.assertEqual(report,plan_metadata(package,source,prof,dest,prof,anchor))
+        self.assertFalse(report['readyToImport'])
+        self.assertEqual(report['counts'],{'houses':1,'towns':1,'npc':1,'doors':2,'orphanDoors':0})
+        house,town,npc=report['houses'][0],report['towns'][0],report['npc'][0]
+        self.assertEqual((house['sourceHouseId'],house['targetHouseId']),(8,13))
+        self.assertEqual((town['sourceTownId'],town['targetTownId']),(9,10))
+        self.assertEqual(house['targetTownId'],10)
+        self.assertEqual(house['targetEntry'],[300,400,3])
+        self.assertEqual(town['targetTemple'],[301,400,5])
+        self.assertEqual(house['targetFloors'],[3,5])
+        self.assertEqual([d['targetDoorId'] for d in house['doors']],[1,2])
+        self.assertEqual(house['doors'][1]['targetPosition'],[301,400,5])
+        self.assertEqual(house['status'],'PENDING_REVIEW')
+        self.assertEqual(npc['serviceHint']['service'],'shop')
+        self.assertEqual(npc['activation'],'NONE')
+        self.assertEqual(npc['targetPosition'],[300,400,3])
+        self.assertNotIn('PRIVATE_OWNER',compact(report))
+        self.assertNotIn('PrivatePokemon',compact(report))
+        self.assertEqual(report['metadataPlanSha256'],digest({k:v for k,v in report.items() if k!='metadataPlanSha256'}))
+        self.assertEqual(before,{p:sha_file(p) for p in before})
+        self.assertEqual(list(scratch.iterdir()),[])
+
+    def test_metadata_partial_house_external_temple_and_duplicate_door(self):
+        for options,code in [({'partial':True},'PARTIAL_HOUSE'),({'external':True},'HOUSE_TOWN_REQUIRES_REVIEW'),
+                             ({'duplicate_door':True},'HOUSE_DOOR_CONFLICT')]:
+            with self.subTest(options=options),tempfile.TemporaryDirectory() as folder:
+                old=self.root
+                try:
+                    self.root=Path(folder)
+                    source,dest,prof,scratch,package,anchor=self.metadata_fixture(**options)
+                    report=plan_metadata(package,source,prof,dest,prof,anchor)
+                    self.assertIn(code,report['houses'][0]['blockers'])
+                    self.assertEqual(report['houses'][0]['status'],'BLOCKED')
+                    if options.get('external'):
+                        self.assertIsNone(report['towns'][0]['targetTemple'])
+                finally:
+                    self.root=old
+
+    def test_metadata_npc_conflict_and_stale_source(self):
+        source,dest,prof,scratch,package,anchor=self.metadata_fixture(npc_conflict=True)
+        report=plan_metadata(package,source,prof,dest,prof,anchor)
+        self.assertTrue(all(n['activation']=='NONE' and 'SOURCE_ACTOR_POSITION_CONFLICT' in n['blockers']
+                            for n in report['npc']))
+        self.assertIsNone(report['npc'][1]['serviceHint'])
+        xp=source.with_name('houses.xml')
+        xp.write_text(xp.read_text(encoding='utf-8').replace('500','600'),encoding='utf-8')
+        with self.assertRaisesRegex(ValueError,'no longer matches'):
+            plan_metadata(package,source,prof,dest,prof,anchor)
+        self.assertEqual(list(scratch.iterdir()),[])
+
+    def test_metadata_allocator_and_cli(self):
+        self.assertEqual(allocate_ids({2,3,5},{2,4},'House'),{2:6,3:3,5:5})
+        with self.assertRaisesRegex(ValueError,'exhausted'):
+            allocate_ids({2**32-1},{2**32-1},'House')
+        source,dest,prof,scratch,package,anchor=self.metadata_fixture()
+        path=self.root/'metadata-package.json'
+        path.write_text(compact(package),encoding='utf-8')
+        script=Path(__file__).resolve().parents[1]/'tools'/'smart-region-scan.py'
+        output=subprocess.run([sys.executable,'-B',str(script),'--plan-metadata',str(path),
+            '--map',str(source),'--source-profile',str(prof),'--target-map',str(dest),
+            '--target-profile',str(prof),'--anchor','300','400','3'],capture_output=True,text=True,check=True)
+        self.assertEqual(json.loads(output.stdout)['phase'],'read-only-metadata-plan')
 
     def test_invalid_selection(self):
         for rect, floors in [((2,1,1,2),(5,)),((0,0,65535,65535),(5,)),((0,0,1,1),(16,)),
