@@ -39,7 +39,8 @@
    <section id="arenaPanel" hidden></section>
   </dialog>`;
   const $=id=>shadow.getElementById(id),dialog=shadow.querySelector('dialog');
-  let lobby=null,busy=false,disposed=false,code='',notice='',reason='';
+  let lobby=null,busy=false,disposed=false,code='',notice='',reason='',restorePad=()=>{};
+  let padFocus=true;
   const el=(tag,value)=>{const n=doc.createElement(tag);if(value!==undefined)n.textContent=String(value);return n;};
   const nameOf=key=>world.catalog?.[key]?.name??key;
   const arenaPanel=root.BBTKLANArenaUI.mount({container:$('arenaPanel'),arena,catalog:world.catalog,send:(kind,...args)=>lobby?.[kind](...args),sprite:s=>{if(!s)return '';return (typeof pokemonBodySprite==='function'&&pokemonBodySprite(s))||(typeof portrait==='function'?portrait(s):'');}});
@@ -84,7 +85,7 @@
   function clear(){
    const old=lobby;lobby=null;code='';reason='';notice='';$('answerIn').value='';$('offerIn').value='';old?.close();render();
   }
-  function destroy(){if(disposed)return;disposed=true;arenaPanel.destroy();const old=lobby;lobby=null;old?.close();dialog.close();host.remove();}
+  function destroy(){if(disposed)return;disposed=true;restorePad();arenaPanel.destroy();const old=lobby;lobby=null;old?.close();dialog.close();host.remove();}
   async function run(action){
    if(busy||disposed)return;busy=true;notice='';render();
    try{await action();}catch(e){if(!disposed)notice=errors[e.code]??'Không thể thực hiện thao tác ('+String(e.code??e.message??'lỗi')+').';}
@@ -111,7 +112,17 @@
   dialog.addEventListener('keydown',e=>{arenaPanel.keydown(e);e.stopPropagation();});
   dialog.addEventListener('keyup',e=>{arenaPanel.keyup(e);e.stopPropagation();});
   dialog.addEventListener('keypress',e=>e.stopPropagation());
-  parent.append(host);dialog.showModal();render();
+  parent.append(host);dialog.showModal();
+  // The installed game polls gamepads even while paused. Explicit preview
+  // ownership intercepts that exact poll, including the lobby before battle.
+  // No production code changes; restore the original and neutral gate on exit.
+  if(typeof pollGamepad==='function'&&typeof padConfig==='function'&&typeof padReset==='function'){
+   const original=pollGamepad,blur=()=>{padFocus=false;arenaPanel.release();},focus=()=>{padFocus=true;arenaPanel.release();};
+   const takeover=()=>{let pads=[];try{pads=Array.from(root.navigator.getGamepads?.()??[]);}catch{}arenaPanel.pollPad(pads,padConfig(),padFocus);};
+   padReset();pollGamepad=takeover;root.addEventListener('blur',blur);root.addEventListener('focus',focus);
+   restorePad=()=>{root.removeEventListener('blur',blur);root.removeEventListener('focus',focus);if(pollGamepad===takeover){pollGamepad=original;padReset();}};
+  }
+  render();
   return Object.freeze({destroy});
  }
  root.BBTKLANLobbyUI=Object.freeze({mount});

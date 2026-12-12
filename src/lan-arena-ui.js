@@ -34,7 +34,7 @@
    <div class="lan-side-grid"><section class="lan-side" data-side="own"><strong></strong><progress class="lan-hp" max="100" value="100"></progress><p></p></section><section class="lan-side" data-side="other"><strong></strong><progress class="lan-hp" max="100" value="100"></progress><p></p></section></div>
    <div class="lan-arena-board" aria-label="Đấu trường thử nghiệm"><canvas></canvas><div class="lan-actor" data-role="host"><img alt=""><small></small></div><div class="lan-actor" data-role="guest"><img alt=""><small></small></div></div>
    <p class="lan-result" role="status"></p><p class="lan-feedback"></p>
-   <div class="lan-controls"><div class="lan-dpad" aria-label="Di chuyển"></div><small>Phím mũi tên / WASD<br>Skill: phím 1–6</small></div>
+   <div class="lan-controls"><div class="lan-dpad" aria-label="Di chuyển"></div><small>Phím mũi tên / WASD · Skill 1–6<br>Cần trái · nút Skill · giữ cò phím tắt + Skill để đổi Pokémon<br><span class="lan-pad-state"></span></small></div>
    <div class="lan-skill-grid" aria-label="Sáu kỹ năng"></div>
    <div class="lan-party-grid" aria-label="Đổi Pokémon"></div>`;
   const q=s=>container.querySelector(s),board=q('.lan-arena-board'),canvas=q('canvas'),ctx=canvas.getContext('2d');
@@ -42,7 +42,8 @@
   board.style.setProperty('--tile-width',100/w+'%');board.style.setProperty('--tile-height',100/h+'%');
   canvas.width=w*16;canvas.height=h*16;
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){ctx.fillStyle=rows[y][x]==='#'?'#78867a':rows[y][x]==='X'?'#aa8c82':(x+y)%2?'#dce6d5':'#e4eadc';ctx.fillRect(x*16,y*16,16,16);ctx.strokeStyle='#0000000c';ctx.strokeRect(x*16,y*16,16,16);}
-  let state=null,held=null,disposed=false,lastMessageTick=-1,lastSentTick=-1;
+  let state=null,held=null,disposed=false,lastMessageTick=-1,lastSentTick=-1,padMove=[0,0],pendingPad=null;
+  const padReader=root.BBTKLANPad.create();
   const pressed=new Map(),actors={host:q('[data-role=host]'),guest:q('[data-role=guest]')},skillButtons=[],partyButtons=[],moveButtons=[];
   const button=(label,where)=>{const b=doc.createElement('button');b.type='button';b.textContent=label;where.append(b);return b;};
   const name=key=>catalog[key]?.name??key;
@@ -60,15 +61,28 @@
   function movement(){
    if(held)return held;
    let dx=0,dy=0;for(const v of pressed.values()){dx+=v[0];dy+=v[1];}
-   return [Math.sign(dx),Math.sign(dy)];
+   return dx||dy?[Math.sign(dx),Math.sign(dy)]:padMove;
   }
   function drive(){
    if(!active())return;
    const f=state.frame,side=f[state.role],d=movement();
+   if(pendingPad){const a=pendingPad,button=a.kind==='cast'?skillButtons[a.slot]:partyButtons[a.slot];
+    if(a.member!==side.member||f.clockMs>a.until||button.disabled||button.hidden)pendingPad=null;
+    else {if(lastSentTick===f.tick)return;if(command(a.kind,a.slot)){lastSentTick=f.tick;pendingPad=null;}return;}
+   }
    if((!d[0]&&!d[1])||side.hp<=0||f.clockMs+50<side.nextAt||lastSentTick===f.tick)return;
    if(command('move',...d))lastSentTick=f.tick;
   }
-  function release(){held=null;pressed.clear();}
+  function release(){held=null;pressed.clear();padMove=[0,0];pendingPad=null;padReader.reset();}
+  function pollPad(pads,config,focused){
+   const r=padReader.sample(pads,config,!!active()&&focused&&!doc.hidden);padMove=r.move;
+   q('.lan-pad-state').textContent=r.connected?(r.armed?'Tay cầm đã kết nối':'Thả nút và cần để bắt đầu'):'Không dùng tay cầm';
+   if(!r.connected||!r.armed){pendingPad=null;return;}
+   if(r.action&&active()){const a=r.action,button=a.kind==='cast'?skillButtons[a.slot]:partyButtons[a.slot],f=state.frame;
+    if(!pendingPad&&!button.disabled&&!button.hidden)pendingPad={...a,member:f[state.role].member,until:f.clockMs+350};
+   }
+   drive();
+  }
   function keydown(e){
    if(!active()||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName??''))return;
    const key=e.key.length===1?e.key.toLowerCase():e.key;
@@ -125,7 +139,7 @@
    if(ready)drive();else release();
   }
   function destroy(){if(disposed)return;disposed=true;release();root.removeEventListener('blur',release);doc.removeEventListener('visibilitychange',release);state=null;container.replaceChildren();}
-  return Object.freeze({update,keydown,keyup,release,destroy});
+  return Object.freeze({update,keydown,keyup,pollPad,release,destroy});
  }
  root.BBTKLANArenaUI=Object.freeze({mount});
 })(typeof globalThis!=='undefined'?globalThis:this);
