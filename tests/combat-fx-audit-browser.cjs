@@ -47,7 +47,8 @@ for(const row of Object.values(evidence)){row.literalMagic=[...new Set(row.liter
     const missingMagic=[...expectedIds].filter(id=>!D.content.effects[id]),reservedMagic=[...expectedIds].filter(id=>world.isCaptureEffect(id));
     const missingProjectile=projectileIds.filter(id=>!D.nativeWorld.projectiles[id]),missingPose=poseIds.filter(id=>!D.nativeWorld.outfits[id]&&!D.content.outfits[id]&&!D.appearance?.entries[id]&&!D.npcActions?.entries[id]);
     const plans=kind==='active'&&k.supported?positions.map(([dx,dy])=>BBTKArenaSourceFX.plan(m,{x:4,y:4,z:0},{x:4+dx,y:4+dy,z:0})).filter(Boolean):[];
-    const passivePlan=kind==='passive'&&k.supported?BBTKArenaSourceFX.plan(reviewed,{x:4,y:4,z:0},{x:5,y:4,z:0}):null;
+    const timedPassive=kind==='passive'&&k.supported&&ownedRule?.dispatch==='timed'?BBTKLANDirectCombat.fixedAreaPlan(reviewed,{x:4,y:4,z:0},{x:5,y:4,z:0},{species:s}):null;
+    const passivePlan=kind==='passive'&&k.supported?(BBTKArenaSourceFX.plan(reviewed,{x:4,y:4,z:0},{x:5,y:4,z:0})||(timedPassive?.length?{magic:timedPassive.flatMap(p=>[p.effect,p.impact].filter(Number.isInteger).map(id=>({id}))).concat(BBTKBalance.muddyWaterGeometry(reviewed)?[{id:141}]:[]),projectiles:[]}:null)):null;
     const sequence=kind==='active'&&k.supported?BBTKArenaSourceFX.sequencePlan(m,{x:4,y:4,z:0},{x:5,y:4,z:0}):null;
     const timed=kind==='active'&&k.supported?positions.flatMap(([dx,dy])=>BBTKLANDirectCombat.fixedAreaPlan(m,{x:4,y:4,z:0},{x:4+dx,y:4+dy,z:0})??[]):[];
     const charged=kind==='active'&&k.supported?positions.flatMap(([dx,dy])=>BBTKLANDirectCombat.chargedAreaPlan(m,{x:4,y:4,z:0},{x:4+dx,y:4+dy,z:0})??[]):[];
@@ -274,7 +275,7 @@ for(const row of Object.values(evidence)){row.literalMagic=[...new Set(row.liter
      check(phases.filter(r=>r.damage>0).length===1&&duel.snapshot().guest.hp<100,'One hit per target '+row.name);
      const magic=BBTKArenaSourceFX.confirmedAreaFX(phases).magic;
      check(magic.length>0&&magic.every(e=>!!D.content.effects[e.id]&&!world.isCaptureEffect(e.id)),'Source-only phase art '+row.name);
-     if(geometry){const area=spec.timed.areaEffect,flash=spec.timed.flash,flashIds=Array.isArray(flash)?flash:[flash];check(magic.filter(x=>x.id===area).length===geometry.width*geometry.length&&magic.filter(x=>flashIds.includes(x.id)).length===geometry.length*(geometry.tier==='twin'?2:1),'Exact installed individual width '+row.name);}
+     if(geometry){const area=spec.timed.areaEffect,flash=spec.timed.flash,flashIds=Array.isArray(flash)?flash:[flash];check(magic.filter(x=>x.id===area).length===geometry.width*geometry.length&&magic.filter(x=>flashIds.includes(x.id)).length===geometry.length*(geometry.tier==='twin'?2:spec.timed.flashEach?geometry.width:1),'Exact installed individual width '+row.name);}
      timedAreaSmoke.push({name:row.name,owner:row.species,phases:phases.length,damage:phases.reduce((a,r)=>a+r.damage,0),magic:magic.length,...(geometry?{width:geometry.width,cells:geometry.width*geometry.length,tier:geometry.tier}:{})});
      duel.close();
     }
