@@ -137,7 +137,7 @@
  // simulation time. This local schedule contains no authority over damage.
  // The source launch coordinates and source projectile namespace are retained.
  function createStormFX(rows){
-  const roles=['host','guest'],other=r=>r==='host'?'guest':'host',W=root.BBTKCore.World.prototype;
+  const roles=['host','guest'],other=r=>r==='host'?'guest':'host',W=root.BBTKCore.World.prototype,positionFor=a=>({x:a.x,y:a.y,z:0});
   const los={tileAt:(x,y)=>rows[y]?.[x]===undefined?null:{solid:rows[y][x]!=='.'}};
   let digest=null,lastTick=-1,active={};
   function reset(){digest=null;lastTick=-1;active={};}
@@ -163,6 +163,10 @@
        }
        events.sort((x,y)=>x.at-y.at);active[role]={member:a.member,target:b.member,events,next:0};
       }
+     }else if(C.twisterSpec(move)&&cast.target===b.member&&a.hp>0&&b.hp>0){
+      const origin=positionFor(a),target=positionFor(b),shots=C.twisterShots(move,origin,target);
+      const events=(shots||[]).filter(p=>rows[p.to.y]?.[p.to.x]==='.'&&W.lineOfSight.call(los,origin,p.to)).map(p=>({at:now+p.delay,shot:{...p,delay:0,storm:true,owner:{role,member:a.member,target:b.member}}}));
+      if(events.length)active[role]={member:a.member,target:b.member,events,next:0};
      }
     }
     const r=active[role];if(!r||!valid(r))continue;

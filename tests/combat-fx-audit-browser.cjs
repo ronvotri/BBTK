@@ -54,7 +54,7 @@ for(const row of Object.values(evidence)){row.literalMagic=[...new Set(row.liter
     const charged=kind==='active'&&k.supported?positions.flatMap(([dx,dy])=>BBTKLANDirectCombat.chargedAreaPlan(m,{x:4,y:4,z:0},{x:4+dx,y:4+dy,z:0})??[]):[];
     const recurrent=kind==='active'&&k.supported&&BBTKLANDirectCombat.quakeCells(m,{x:4,y:4,z:0},s.name);
     const storm=kind==='active'&&k.supported&&BBTKLANDirectCombat.stormCells(m,{x:4,y:4,z:0}),stormRule=storm?.length?BBTKLANDirectCombat.stormSpec(m):null;
-    const arenaMagic=[...new Set([...plans.flatMap(p=>p.magic.map(x=>x.id)),...(passivePlan?.magic??[]).map(x=>x.id),...[...timed,...charged].flatMap(x=>[x.effect,x.impact]).filter(Number.isInteger),...(recurrent?.length?[154,141]:[]),...(kind==='active'&&k.supported&&BBTKBalance.sludgeWaveGeometry(m)?[145]:[]),...(kind==='active'&&k.supported&&BBTKBalance.muddyWaterGeometry(m)?[141]:[]),...(stormRule?[stormRule.art,stormRule.impact,...(stormRule.helper?[stormRule.helper.fx]:[])]:[]),...(sequence?[...sequence.hits,...sequence.flashes].map(x=>x.effect).filter(Number.isInteger):[])])],arenaProjectile=[...new Set([...plans.flatMap(p=>p.projectiles.map(x=>x.id)),...(passivePlan?.projectiles??[]).map(x=>x.id),...(Number.isInteger(sequence?.projectile)?[sequence.projectile]:[]),...(stormRule?[stormRule.projectile]:[])])];
+    const arenaMagic=[...new Set([...plans.flatMap(p=>p.magic.map(x=>x.id)),...(passivePlan?.magic??[]).map(x=>x.id),...[...timed,...charged].flatMap(x=>[x.effect,x.impact]).filter(Number.isInteger),...(recurrent?.length?[154,141]:[]),...(kind==='active'&&k.supported&&BBTKBalance.sludgeWaveGeometry(m)?[145]:[]),...(kind==='active'&&k.supported&&BBTKBalance.muddyWaterGeometry(m)?[141]:[]),...(stormRule?[stormRule.art,stormRule.impact,...(stormRule.helper?[stormRule.helper.fx]:[])]:[]),...(sequence?[...sequence.hits,...sequence.flashes].map(x=>x.effect).filter(Number.isInteger):[])])],arenaProjectile=[...new Set([...plans.flatMap(p=>p.projectiles.map(x=>x.id)),...(passivePlan?.projectiles??[]).map(x=>x.id),...(Number.isInteger(sequence?.projectile)?[sequence.projectile]:[]),...(stormRule?[stormRule.projectile]:[]),...(kind==='active'&&k.supported&&BBTKLANDirectCombat.twisterSpec(m)?[8,3]:[])])];
     const flags=[];
     if(!src&&!ownedRule&&!transform)flags.push('source-name-unmatched');
     if(route==='fallback-unreviewed')flags.push('no-reviewed-pve-spec');
@@ -266,7 +266,7 @@ for(const row of Object.values(evidence)){row.literalMagic=[...new Set(row.liter
      const submit=(duel,role,type,args)=>{const f=duel.snapshot();check(duel.submit(role,{digest:f.digest,seq:f[role].lastSeq+1,member:f[role].member,type,...args})==='queued','Sweep intent');};
      // Respect actual source range; test from one tile when a species is
      // explicitly limited to melee range.
-     if(world.combatMoveRange(m)<2)grid.guest={x:3,y:4};
+     if(world.combatMoveRange(m)<2||BBTKLANDirectCombat.twisterSpec(m))grid.guest={x:3,y:4};
      const duel=factory();submit(duel,'host','cast',{slot:row.slot});
      let events=duel.advance(),cast=events.find(r=>r.type==='cast');check(cast?.accepted,'Accepted installed sweep '+row.name);
      const phases=events.filter(r=>r.type==='area-phase');
