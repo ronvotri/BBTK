@@ -120,6 +120,7 @@
    if(row.error)return {status:'blocked',reason:row.error};
    const {q,entry,status,state}=row;
    return {key,title:q.title,status,step:entry?.step??0,progress:entry?.progress??0,totalSteps:q.objectives.length,
+     offerBlocker:status==='new'?(!int(save.team?.[save.active]?.level,1,255)||save.team[save.active].level<q.minimumPartnerLevel?'PARTNER_LEVEL_REQUIRED':!prerequisites(q,state)?'PREREQUISITES_REQUIRED':Object.keys(state.entries).length>=MAX_ENTRIES?'QUEST_LEDGER_FULL':null):null,
      readyToClaim:status==='active'&&entry.step===q.objectives.length&&prerequisites(q,state),
      objective:status==='active'&&q.objectives[entry.step]?clone(q.objectives[entry.step]):null};
   }

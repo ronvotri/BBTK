@@ -91,12 +91,15 @@
   story.customQuests=next.story.customQuests;
   return {ok:true,code:result.code};
  }
- function context(w,s,key,which,npcId){
+ function boundActor(w,s,key,which){
   const b=s.anchors.get(key+':'+which);
-  const matched=b&&b.id===npcId&&w.npcs.filter(n=>n.id===npcId).length===1&&w.npcs.includes(b.actor)
-    &&b.actor.name===b.anchor.npcName&&same(xyz(b.actor),b.anchor.position);
+  return b&&w.npcs.filter(n=>n.id===b.id).length===1&&w.npcs.includes(b.actor)
+    &&b.actor.name===b.anchor.npcName&&same(xyz(b.actor),b.anchor.position)?b.actor:null;
+ }
+ function context(w,s,key,which,npcId){
+  const actor=boundActor(w,s,key,which),matched=actor&&actor.id===npcId;
   return {mode:gameMode(w),canTalk:!!(matched&&w.canTalk(npcId)),
-    npc:matched?{name:b.actor.name,position:xyz(b.actor)}:null};
+    npc:matched?{name:actor.name,position:xyz(actor)}:null};
  }
  function capacity(w){
   // Mirror existing bagEquipment/bagCapacityState rules without invoking
@@ -156,7 +159,61 @@
  }
  function recordDefeat(w,target,before){record(w,target,'hunt',target?.name,before);}
  function recordCapture(w,target,speciesKey,before){record(w,target,'catch',speciesKey,before);}
- const api=Object.freeze({attach,inspect,accept,advanceCollection,claim,recordDefeat,recordCapture});
+ // Read-only projection into existing journey and quest marker conventions.
+ function views(w){
+  const s=usable(w);
+  if(!s||gameMode(w)!=='field')return [];
+  const save=snapshot(w,true),available=n=>!!n&&(!w.npcAvailable||w.npcAvailable(n));
+  const itemName=id=>w.data.itemCatalog?.[id]?.name||'Vật phẩm '+id;
+  const cost=o=>{
+   const raw=o.itemId===2147?save.balls:save.story.inventory?.[o.itemId];
+   const count=integer(raw,0,999999)?raw:0;
+   const bound=save.story.boundBalls!==undefined&&(!plain(save.story.boundBalls)||own(save.story.boundBalls,String(o.itemId)));
+   return {itemId:o.itemId,name:itemName(o.itemId),count,required:o.count,bound,ready:count>=o.count&&!bound};
+  };
+  return s.definitions.map(q=>{
+   const state=s.runtime.inspect(save,q.key),start=boundActor(w,s,q.key,'start'),end=boundActor(w,s,q.key,'turnIn');
+   const o=state.objective,costs=q.objectives.filter(o=>o.type==='collect').map(cost),allCosts=costs.every(c=>c.ready);
+   let status=state.status==='claimed'?'done':['revision-review','blocked'].includes(state.status)?'review':state.status;
+   if(status==='new'&&(state.offerBlocker||!available(start)))status='locked';
+   const row={key:q.key,title:q.title,status,custom:true,minimumPartnerLevel:q.minimumPartnerLevel,
+    step:state.step??0,totalSteps:q.objectives.length,progress:state.progress??0,objective:o||null,
+    offerBlocker:state.offerBlocker||null,readyToClaim:!!state.readyToClaim,
+    startNpcId:start?.id??null,returnNpcId:end?.id??null,
+    canAccept:status==='new'&&!!start&&w.canTalk(start.id),
+    canClaim:status==='active'&&!!state.readyToClaim&&allCosts&&available(end)&&w.canTalk(end.id),
+    canAdvanceCollection:status==='active'&&o?.type==='collect'&&cost(o).ready,
+    costs,dialogue:copy(q.dialogue),reward:{trainerXp:q.reward.trainerXp,coins:q.reward.coins,
+      items:q.reward.items.map(r=>({...r,name:itemName(r.itemId)}))}};
+   const step='Bước '+Math.min(row.step+1,row.totalSteps)+'/'+row.totalSteps;
+   if(status==='review')row.text='Dữ liệu nhiệm vụ cần kiểm tra lại.';
+   else if(status==='done')row.text='Đã nhận thưởng.';
+   else if(status==='new'||status==='locked'){
+    row.text=status==='new'?'Gặp '+q.start.npcName+' để nhận nhiệm vụ.':
+      state.offerBlocker==='PARTNER_LEVEL_REQUIRED'?'Cần Pokémon đồng hành cấp '+q.minimumPartnerLevel+'.':
+      state.offerBlocker==='PREREQUISITES_REQUIRED'?'Cần hoàn thành nhiệm vụ tiên quyết.':'NPC hoặc điều kiện nhận nhiệm vụ chưa sẵn sàng.';
+    if(status==='new'){row.npc=start;row.givers=[start];}
+   }else if(row.readyToClaim){
+    row.short=q.title+' · Trả nhiệm vụ';
+    row.text=allCosts?'Quay lại '+q.turnIn.npcName+' để nhận thưởng.':
+     'Cần bổ sung: '+costs.filter(c=>!c.ready).map(c=>c.name+' '+Math.min(c.count,c.required)+'/'+c.required+(c.bound?' (có dấu sở hữu)':'')).join(' · ')+'.';
+    if(available(end)){row.npc=end;if(allCosts)row.givers=[end];}
+   }else if(o?.type==='collect'){
+    const c=cost(o);row.short=q.title+' · '+Math.min(c.count,c.required)+'/'+c.required;
+    row.text=step+' · Thu thập '+c.name+' '+Math.min(c.count,c.required)+'/'+c.required+(c.bound?' · Không dùng đồ có dấu sở hữu.':'.')+' Chỉ trừ vật phẩm khi trả nhiệm vụ.';
+   }else if(o?.type==='hunt'||o?.type==='catch'){
+    row.short=q.title+' · '+row.progress+'/'+o.count;
+    row.text=step+' · '+(o.type==='hunt'?'Hạ ':'Bắt mới ')+(w.catalog[o.species]?.name||o.species)+' '+row.progress+'/'+o.count+' (cấp '+o.minimumWildLevel+' trở lên).';
+    if(o.region){
+     const [x1,y1,x2,y2]=o.region.rect;
+     row.point={x:Math.floor((x1+x2)/2),y:Math.floor((y1+y2)/2),z:o.region.floor,name:'Vùng nhiệm vụ: '+q.title};
+     row.text+=' Khu vực X'+x1+'–'+x2+', Y'+y1+'–'+y2+', Z'+o.region.floor+'.';
+    }
+   }else row.text='Đang chờ bước nhiệm vụ hợp lệ.';
+   return row;
+  });
+ }
+ const api=Object.freeze({attach,inspect,accept,advanceCollection,claim,recordDefeat,recordCapture,views});
  root.BBTKCustomQuestWorld=api;
  if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

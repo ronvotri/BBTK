@@ -115,3 +115,51 @@ test('malformed quest ledger stops candidate credit without breaking old combat'
  knock(w,w.wild[0]);assert.equal(w.wins,1);assert.equal(w.story.customQuests.schema,99);
  assert.equal(Q.inspect(w,K).reason,'INVALID_CUSTOM_QUEST_LEDGER');
 });
+
+test('read-only quest view: locked offers, region, stock and return marker',()=>{
+ const w=fixture();Q.attach(w,bundle(),H('e'));
+ w.team[0].level=9;const locked=Q.views(w)[0];
+ assert.equal(locked.status,'locked');assert.equal(locked.offerBlocker,'PARTNER_LEVEL_REQUIRED');assert(!locked.givers);
+ w.team[0].level=20;const before=clone(w.save()),offer=Q.views(w)[0];
+ assert.equal(offer.status,'new');assert.equal(offer.givers[0],w.npcs[0]);assert(offer.canAccept);assert.deepEqual(w.save(),before);
+ assert(Q.accept(w,K,'mark').ok);
+ const hunt=Q.views(w)[0];assert.equal(hunt.status,'active');assert.deepEqual(hunt.point,{x:105,y:205,z:5,name:'Vùng nhiệm vụ: Field test'});
+ knock(w,w.wild[0]);knock(w,w.wild[1]);knock(w,w.wild[2]);w.target=w.wild[2];assert(w.catchTarget(()=>0));
+ assert(Q.views(w)[0].canAdvanceCollection);
+ w.story.inventory[1294]=4;assert(!Q.views(w)[0].canAdvanceCollection);
+ w.story.inventory[1294]=5;assert(Q.advanceCollection(w,K).ok);
+ let row=Q.views(w)[0];assert(row.readyToClaim&&row.canClaim);assert.equal(row.givers[0],w.npcs[1]);
+ w.story.inventory[1294]=4;row=Q.views(w)[0];assert(row.readyToClaim&&!row.canClaim&&!row.givers);assert.match(row.text,/4\/5/);
+ w.story.inventory[1294]=5;w.npcs[1].x++;assert(!Q.views(w)[0].canClaim);w.npcs[1].x--;
+ w._practice={};assert.deepEqual(Q.views(w),[]);delete w._practice;
+ assert(Q.claim(w,K,'joy').ok);assert.equal(Q.views(w)[0].status,'done');assert(!Q.views(w)[0].givers);
+});
+test('explicit candidate UI routes dialogue, original service, tracker and reward',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),w=fixture();Q.attach(w,bundle(),H('e'));
+ class El{
+  constructor(tag){this.tagName=tag;this.children=[];this.dataset={};this.open=false;this.disabled=false;this.hidden=false;this.textContent='';}
+  append(...n){this.children.push(...n);}replaceChildren(...n){this.children=n;}removeAttribute(k){delete this[k];}
+  showModal(){this.open=true;}close(){this.open=false;}querySelector(k){return this.fields?.[k];}
+ }
+ const ids=new Map(),$=id=>{if(!ids.has(id))ids.set(id,new El('div'));return ids.get(id);};
+ let saved=0,original=0,map=null;
+ const ctx={world:w,document:{createElement:t=>new El(t)},$,keys:new Set(),paused:false,activeNpc:null,pendingTalk:null,
+  BBTKCustomQuestWorld:Q,BBTKCampaign:{objectives:()=>[{key:'oak',status:'new',giver:{id:'oak'}}]},
+  openNpc:()=>{original++;return true;},closeNpc:()=>{$('npcDialog').close();ctx.activeNpc=null;},closeOwnedWindows(){},closeMobileMenu(){},resetTouch(){},syncOverlayPause(){},
+  save(){saved++;},renderUI(){},openWorldMap:p=>{map=p;},renderQuestDetail:(entry,stage)=>{entry.querySelector('.questNavigate').hidden=!stage.point&&!stage.npc;}};
+ vm.createContext(ctx);vm.runInContext(fs.readFileSync(require.resolve('../src/custom-quest-ui.js'),'utf8'),ctx);
+ assert(ctx.BBTKCustomQuestUI.install());assert(!ctx.BBTKCustomQuestUI.install());
+ const nodes=e=>[e,...e.children.flatMap(nodes)],find=label=>nodes($('npcText')).concat(nodes($('npcActions'))).find(e=>e.tagName==='button'&&e.textContent===label);
+ assert.equal(ctx.BBTKCampaign.objectives(w).length,2);
+ assert(ctx.openNpc('mark'));find('Hội thoại / dịch vụ gốc').onclick();assert.equal(original,1);
+ assert(ctx.openNpc('mark'));assert(!find('Nhận nhiệm vụ').disabled);find('Nhận nhiệm vụ').onclick();assert.equal(saved,1);
+ const entry=new El('details'),nav=new El('button');entry.fields={'.questNavigate':nav};
+ ctx.renderQuestDetail(entry,Q.views(w)[0]);assert.equal(nav.textContent,'Xem vùng nhiệm vụ');nav.onclick();assert.deepEqual(JSON.parse(JSON.stringify(map)),{x:105,y:205,z:5,name:'Vùng nhiệm vụ: Field test'});
+ knock(w,w.wild[0]);knock(w,w.wild[1]);knock(w,w.wild[2]);w.target=w.wild[2];assert(w.catchTarget(()=>0));
+ w.story.inventory[1294]=4;ctx.renderQuestDetail(entry,Q.views(w)[0]);assert(nav.disabled);
+ ctx.renderQuestDetail(entry,{key:'oak',point:{x:1,y:1,z:5}});assert(!nav.disabled);
+ w.story.inventory[1294]=5;ctx.renderQuestDetail(entry,Q.views(w)[0]);nav.onclick();assert.equal(saved,2);
+ assert(ctx.openNpc('joy'));assert(!find('Nhận phần thưởng').disabled);find('Nhận phần thưởng').onclick();assert.equal(saved,3);
+ assert.equal(Q.inspect(w,K).status,'claimed');assert(!find('Nhận phần thưởng'));assert(ctx.openNpc('joy'));assert.equal(original,2);
+ assert.equal(ctx.BBTKCampaign.objectives(fixture()).length,1);
+});
