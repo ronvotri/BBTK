@@ -47,7 +47,8 @@ for(const row of Object.values(evidence)){row.literalMagic=[...new Set(row.liter
     const missingMagic=[...expectedIds].filter(id=>!D.content.effects[id]),reservedMagic=[...expectedIds].filter(id=>world.isCaptureEffect(id));
     const missingProjectile=projectileIds.filter(id=>!D.nativeWorld.projectiles[id]),missingPose=poseIds.filter(id=>!D.nativeWorld.outfits[id]&&!D.content.outfits[id]&&!D.appearance?.entries[id]&&!D.npcActions?.entries[id]);
     const plans=kind==='active'&&k.supported?positions.map(([dx,dy])=>BBTKArenaSourceFX.plan(m,{x:4,y:4,z:0},{x:4+dx,y:4+dy,z:0})).filter(Boolean):[];
-    const arenaMagic=[...new Set(plans.flatMap(p=>p.magic.map(x=>x.id)))],arenaProjectile=[...new Set(plans.flatMap(p=>p.projectiles.map(x=>x.id)))];
+    const sequence=kind==='active'&&k.supported?BBTKArenaSourceFX.sequencePlan(m,{x:4,y:4,z:0},{x:5,y:4,z:0}):null;
+    const arenaMagic=[...new Set([...plans.flatMap(p=>p.magic.map(x=>x.id)),...(sequence?[...sequence.hits,...sequence.flashes].map(x=>x.effect).filter(Number.isInteger):[])])],arenaProjectile=[...new Set([...plans.flatMap(p=>p.projectiles.map(x=>x.id)),...(Number.isInteger(sequence?.projectile)?[sequence.projectile]:[])])];
     const flags=[];
     if(!src&&!ownedRule&&!transform)flags.push('source-name-unmatched');
     if(route==='fallback-unreviewed')flags.push('no-reviewed-pve-spec');
@@ -58,16 +59,16 @@ for(const row of Object.values(evidence)){row.literalMagic=[...new Set(row.liter
     if(src?.flags.magic&&!ids.length)flags.push('source-magic-path-review');
     if(spec?.helpers?.length)flags.push('helper-review');
     if(!k.supported)flags.push('shared-engine-unsupported');
-    else if(!plans.length)flags.push('shared-fx-adapter-pending');
+    else if(!plans.length&&!sequence)flags.push('shared-fx-adapter-pending');
     if(plans.length&&!arenaMagic.length&&!arenaProjectile.length)flags.push('shared-immediate-plan-empty');
-    const row={species:s.key,base:s.dexBase??s.key,baseKanto:baseKeys.has(s.key),dex:s.id,slot,index:m.index,kind,name:m.move,normalized:name,level:m.lvl,pveRoute:route,ownedPassive:ownedRule?{dispatch:ownedRule.dispatch,variant:ownedRule.variant??null,source:ownedRule.script??null}:null,poseIds,missingPose,source:src,sourcePlan:spec?{timed:spec.timed?.pattern??null,sequence:spec.sequence?.length??0,area:!!spec.area,special:spec.special??null,helpers:spec.helpers??[],projectileReviewed:!!spec.projectileReviewed}:null,magic:ids,missingMagic,reservedMagic,projectiles:projectileIds,missingProjectile,sharedEngine:k.supported,sharedImmediatePlan:!!plans.length,arenaMagic,arenaProjectile,flags};
+    const row={species:s.key,base:s.dexBase??s.key,baseKanto:baseKeys.has(s.key),dex:s.id,slot,index:m.index,kind,name:m.move,normalized:name,level:m.lvl,pveRoute:route,ownedPassive:ownedRule?{dispatch:ownedRule.dispatch,variant:ownedRule.variant??null,source:ownedRule.script??null}:null,poseIds,missingPose,source:src,sourcePlan:spec?{timed:spec.timed?.pattern??null,sequence:spec.sequence?.length??0,area:!!spec.area,special:spec.special??null,helpers:spec.helpers??[],projectileReviewed:!!spec.projectileReviewed}:null,magic:ids,missingMagic,reservedMagic,projectiles:projectileIds,missingProjectile,sharedEngine:k.supported,sharedImmediatePlan:!!plans.length,sharedSequencePlan:!!sequence,arenaMagic,arenaProjectile,flags};
     rows.push(row);
     const u=unique.get(name)??{name:m.move,slots:0,active:0,passive:0,sharedEngineSlots:0,sharedImmediatePlanSlots:0,flags:new Set(),species:new Set()};
     u.slots++;u[kind]++;u.sharedEngineSlots+=Number(k.supported);u.sharedImmediatePlanSlots+=Number(!!plans.length);row.flags.forEach(f=>u.flags.add(f));u.species.add(s.key);unique.set(name,u);
    }
    for(const s of allSpecies){const p=profile(s),kit=BBTKLANDirectCombat.describeCombatKit(s,{profile,sourceOwnedPassives:D.sourceOwnedPassives,level:255});for(const kind of ['active','passive'])p[kind].forEach((m,i)=>inspect(s,i,m,kind,kit[kind][i]));}
    const uniqueRows=[...unique.values()].map(r=>({...r,flags:[...r.flags].sort(),species:[...r.species].sort()})).sort((a,b)=>b.slots-a.slots||a.name.localeCompare(b.name));
-   const summarize=(rr,count)=>{const n={species:count,slots:rr.length,active:rr.filter(r=>r.kind==='active').length,passive:rr.filter(r=>r.kind==='passive').length,uniqueNames:new Set(rr.map(r=>r.normalized)).size,sourceMatchedSlots:rr.filter(r=>!!r.source||!!r.ownedPassive||r.pveRoute==='transform-adapter').length,pveSpecSlots:rr.filter(r=>!!r.sourcePlan||r.pveRoute==='transform-adapter').length,pvePassiveEnabled:rr.filter(r=>r.pveRoute==='source-passive').length,sharedActive:rr.filter(r=>r.kind==='active'&&r.sharedEngine).length,sharedPassive:rr.filter(r=>r.kind==='passive'&&r.sharedEngine).length,sharedImmediatePlan:rr.filter(r=>r.sharedImmediatePlan).length,flags:{}};for(const row of rr)for(const flag of row.flags)n.flags[flag]=(n.flags[flag]??0)+1;return n;};
+   const summarize=(rr,count)=>{const n={species:count,slots:rr.length,active:rr.filter(r=>r.kind==='active').length,passive:rr.filter(r=>r.kind==='passive').length,uniqueNames:new Set(rr.map(r=>r.normalized)).size,sourceMatchedSlots:rr.filter(r=>!!r.source||!!r.ownedPassive||r.pveRoute==='transform-adapter').length,pveSpecSlots:rr.filter(r=>!!r.sourcePlan||r.pveRoute==='transform-adapter').length,pvePassiveEnabled:rr.filter(r=>r.pveRoute==='source-passive').length,sharedActive:rr.filter(r=>r.kind==='active'&&r.sharedEngine).length,sharedPassive:rr.filter(r=>r.kind==='passive'&&r.sharedEngine).length,sharedImmediatePlan:rr.filter(r=>r.sharedImmediatePlan).length,sharedSequencePlan:rr.filter(r=>r.sharedSequencePlan).length,flags:{}};for(const row of rr)for(const flag of row.flags)n.flags[flag]=(n.flags[flag]??0)+1;return n;};
    const counts=summarize(rows.filter(r=>r.baseKanto),species.length),allCounts=summarize(rows,allSpecies.length);
    check(new Set(rows.map(r=>r.species)).size===allSpecies.length,'Every installed pet must have a skill row');
    // Decode only referenced source art, independently of production LRU.
@@ -125,24 +126,57 @@ for(const row of Object.values(evidence)){row.literalMagic=[...new Set(row.liter
     for(let i=0;i<100;i++)panel.update(view(),engine.advance());
     check(!c.dataset.effect&&!c.dataset.projectile,'Transient original FX expire');
    }finally{panel.destroy();container.remove();engine.close();}
+
+   // Confirmed multi-hit source FX, not speculative time-based damage.
+   const seqNames=[...new Set(rows.filter(r=>r.sharedSequencePlan).map(r=>r.normalized))];
+   check(seqNames.length>0&&seqNames.includes('thunderbolt')&&seqNames.includes('razorleaf'),'Reviewed fixed target sequence coverage');
+   const seqSpecies=Object.values(catalog).find(s=>profile(s).active.some(m=>norm(m.move)==='thunderbolt'&&BBTKLANDirectCombat.extraEffect(m)?.kind==='sequence'));
+   check(seqSpecies,'Real Thunderbolt species');
+   const local2=contract.project('Sequence',[{key:seqSpecies.key,level:100}]),remote2=contract.project('Opponent',[{key:'rattata',level:100}]);
+   const plan2=await contract.propose(room,local2,remote2),match2=await contract.lock(room,local2,remote2,{host:plan2.digest,guest:plan2.digest});
+   const duel=BBTKLANDirectCombat.createSkillDuel({match:match2,arena:field,catalog,profile,sourceOwnedPassives:D.sourceOwnedPassives,pokemonSizes:D.pokemonSizes});
+   const slot2=profile(seqSpecies).active.findIndex(m=>norm(m.move)==='thunderbolt'),move2=profile(seqSpecies).active[slot2],moveFor=(key,index)=>profile(catalog[key]).active.find(m=>m.index===index);
+   const fx=BBTKArenaSourceFX.createSequenceFX();let accepted=0,magicCount=0,shotCount=0;
+   const first=duel.snapshot();check(duel.submit('host',{type:'cast',slot:slot2,digest:first.digest,member:first.host.member,seq:1})==='queued','Actual sequence intent');
+   for(let i=0;i<12;i++){
+    const events=duel.advance(),f=duel.snapshot(),visual=fx.update(f,events,moveFor);
+    accepted+=events.filter(e=>e.role==='host'&&e.type==='impact'&&e.accepted).length;
+    magicCount+=visual.magic.filter(e=>e.id===125).length;shotCount+=visual.projectiles.filter(e=>e.id===33).length;
+    for(const e of visual.magic)check(e.x===f.guest.x&&e.y===f.guest.y,'Confirmed live impact anchor');
+    for(const e of visual.projectiles)if(e.delay===200)check(e.from.x===f.guest.x-10&&e.to.x===f.guest.x,'Original sky return geometry');
+    check(!fx.update(f,events,moveFor).magic.length,'Duplicate confirmed tick suppressed');
+   }
+   check(accepted===2&&magicCount===2&&shotCount===4,'Actual two Thunderbolt impacts and two original sky legs per hit');
+   duel.close();
+   // Evaded first hit consumes the ordinal: Double Slap's second hit has
+   // no explicit magic, and must not replay the first-hit sprite.
+   const slap=Object.values(catalog).flatMap(s=>profile(s).active).find(m=>norm(m.move)==='doubleslap'&&BBTKLANDirectCombat.extraEffect(m)?.kind==='sequence');
+   check(slap,'Actual Double Slap source');
+   const model={digest:'fx-test',tick:1,clockMs:50,host:{member:'a',key:'a',x:1,y:1,hp:100},guest:{member:'b',key:'b',x:2,y:1,hp:100}},tracker=BBTKArenaSourceFX.createSequenceFX(),lookup=()=>slap;
+   const ev={role:'host',type:'impact',moveIndex:slap.index,target:'b'};
+   check(!tracker.update(model,[{...ev,type:'cast',accepted:true},{...ev,accepted:false}],lookup).magic.length,'Evaded impact does not draw');
+   check(!tracker.update({...model,tick:5,clockMs:250},[{...ev,accepted:true}],lookup).magic.length,'Null second hit does not replay first sprite');
+   const swapTracker=BBTKArenaSourceFX.createSequenceFX(),cast={role:'host',type:'cast',accepted:true,moveIndex:move2.index,target:'b'},impact={...cast,type:'impact'};
+   swapTracker.update(model,[cast,impact],()=>move2);
+   check(!swapTracker.update({...model,tick:7,clockMs:350,guest:{...model.guest,member:'c'}},[impact],()=>move2).magic.length,'No ghost impact after switch');
    check(JSON.stringify(world.save())===before,'Read-only audit and isolated duel');
-   return {scope:'All installed pets and forms; base Kanto counts separate; source runtime metadata, real passive routes, referenced sheet decode and one accepted arena render smoke; not exhaustive visual cast parity',counts,allCounts,assets,perPet,basePending:rows.filter(r=>r.baseKanto&&r.pveRoute==='passive-disabled').map(r=>({species:r.species,skill:r.name,index:r.index})),priority:uniqueRows.filter(r=>r.flags.some(f=>!['shared-engine-unsupported','shared-fx-adapter-pending'].includes(f))).slice(0,25),unique:uniqueRows,rows,renderSmoke:{actualCast:true,magic:125,projectile:33,nonemptyPixels:true,expiry:true,saveIsolation:true}};
+   return {scope:'All installed pets and forms; base Kanto counts separate; source runtime metadata, real passive routes, referenced sheet decode and one accepted arena render smoke; not exhaustive visual cast parity',counts,allCounts,assets,perPet,basePending:rows.filter(r=>r.baseKanto&&r.pveRoute==='passive-disabled').map(r=>({species:r.species,skill:r.name,index:r.index})),priority:uniqueRows.filter(r=>r.flags.some(f=>!['shared-engine-unsupported','shared-fx-adapter-pending'].includes(f))).slice(0,25),unique:uniqueRows,rows,sequenceSmoke:{names:seqNames,accepted,magicCount,shotCount,evade:true,switchIsolation:true},renderSmoke:{actualCast:true,magic:125,projectile:33,nonemptyPixels:true,expiry:true,saveIsolation:true}};
   },evidence);
   a.deepEqual(errors,[]);fs.mkdirSync('test-results',{recursive:true});fs.writeFileSync('test-results/kanto-combat-fx-audit.json',JSON.stringify(report,null,2)+'\n');
   const {rows,perPet,assets}=report;
-  const rank=r=>r.flags.some(f=>['referenced-asset-missing','asset-decode-or-empty-review'].includes(f))?0:r.pveRoute==='fallback-unreviewed'?1:r.pveRoute==='passive-disabled'?2:!r.sharedEngine?3:!r.sharedImmediatePlan?4:5;
+  const rank=r=>r.flags.some(f=>['referenced-asset-missing','asset-decode-or-empty-review'].includes(f))?0:r.pveRoute==='fallback-unreviewed'?1:r.pveRoute==='passive-disabled'?2:!r.sharedEngine?3:!r.sharedImmediatePlan&&!r.sharedSequencePlan?4:5;
   const label=['P0 asset review','P1 PvE unreviewed route','P2 PvE passive trigger','P3 shared engine','P4 shared FX adapter','P5 per-cast visual verification'];
   const sorted=rows.map(r=>({...r,priority:rank(r)})).sort((a,b)=>a.priority-b.priority||a.dex-b.dex||a.species.localeCompare(b.species)||a.kind.localeCompare(b.kind)||a.slot-b.slot);
   const csv=(head,data)=>head.join(',')+'\n'+data.map(row=>row.map(x=>'"'+String(x??'').replaceAll('"','""')+'"').join(',')).join('\n')+'\n';
-  fs.writeFileSync('test-results/combat-fx-backlog.csv',csv(['priority','pokemon','dex','base','kind','slot','skill','pve_route','magic_ids','projectiles','poses','shared_engine','shared_fx','flags'],sorted.map(r=>[label[r.priority],r.species,r.dex,r.base,r.kind,r.slot+1,r.name,r.pveRoute,r.magic.join(';'),r.projectiles.join(';'),r.poseIds.join(';'),r.sharedEngine,r.sharedImmediatePlan,r.flags.join(';')])));
+  fs.writeFileSync('test-results/combat-fx-backlog.csv',csv(['priority','pokemon','dex','base','kind','slot','skill','pve_route','magic_ids','projectiles','poses','shared_engine','shared_immediate_fx','shared_sequence_fx','flags'],sorted.map(r=>[label[r.priority],r.species,r.dex,r.base,r.kind,r.slot+1,r.name,r.pveRoute,r.magic.join(';'),r.projectiles.join(';'),r.poseIds.join(';'),r.sharedEngine,r.sharedImmediatePlan,r.sharedSequencePlan,r.flags.join(';')])));
   fs.writeFileSync('test-results/combat-fx-by-pet.csv',csv(['pokemon','dex','base','active','passive','active_with_art_refs','pve_fallback','pending_passive','pvp_active','pvp_immediate_fx','asset_review'],perPet.map(p=>[p.species,p.dex,p.base,p.active,p.passive,p.activeWithArt,p.activeFallback.join(';'),p.pendingPassive.join(';'),p.sharedActive,p.sharedImmediatePlan,p.assetReview.join(';')])));
   const grouped=new Map();for(const r of sorted){const k=r.normalized+'|'+r.priority,g=grouped.get(k)??{name:r.name,priority:r.priority,slots:0,pets:new Set()};g.slots++;g.pets.add(r.species);grouped.set(k,g);}
   const groups=[...grouped.values()].sort((a,b)=>a.priority-b.priority||b.slots-a.slots||a.name.localeCompare(b.name));
   const md=['# BBTK combat FX backlog','Scope: every installed catalog key, including Shiny and regional/extra forms. Base Kanto counts are separate.','P0-P4 need investigation or implementation. P5 is visual verification, not a confirmed defect. One original art reference does not prove a complete animation.','| Priority | Skill | Slots | Pets |','|---|---|---:|---|',...groups.map(g=>'| '+label[g.priority]+' | '+g.name.replaceAll('|','/')+' | '+g.slots+' | '+[...g.pets].sort().join(', ')+' |'),'','See combat-fx-by-pet.csv and combat-fx-backlog.csv for every slot.'];
   fs.writeFileSync('test-results/combat-fx-backlog.md',md.join('\n')+'\n');
   const art={sheets:assets.length,passed:assets.filter(a=>a.ok).length,review:assets.filter(a=>!a.ok)};
-  console.log('ALL_PET_FX_BACKLOG '+JSON.stringify({base:report.counts,all:report.allCounts,art,basePending:report.basePending,zeroActiveArt:perPet.filter(p=>p.activeWithArt===0).map(p=>p.species),zeroSharedActive:perPet.filter(p=>p.baseKanto&&p.sharedActive===0).map(p=>p.species),priorityCounts:label.map((name,i)=>({name,slots:sorted.filter(r=>r.priority===i).length})),renderSmoke:report.renderSmoke}));
+  console.log('ALL_PET_FX_BACKLOG '+JSON.stringify({base:report.counts,all:report.allCounts,art,basePending:report.basePending,zeroActiveArt:perPet.filter(p=>p.activeWithArt===0).map(p=>p.species),zeroSharedActive:perPet.filter(p=>p.baseKanto&&p.sharedActive===0).map(p=>p.species),priorityCounts:label.map((name,i)=>({name,slots:sorted.filter(r=>r.priority===i).length})),sequenceSmoke:report.sequenceSmoke,renderSmoke:report.renderSmoke}));
   console.log('ALL_PET_FX_PRIORITY '+JSON.stringify(groups.filter(g=>g.priority<=2).map(g=>({name:g.name,priority:label[g.priority],slots:g.slots,pets:[...g.pets].sort()}))));
-  console.log('KANTO_COMBAT_FX_AUDIT '+JSON.stringify({scope:report.scope,counts:report.counts,renderSmoke:report.renderSmoke}));
+  console.log('KANTO_COMBAT_FX_AUDIT '+JSON.stringify({scope:report.scope,counts:report.counts,sequenceSmoke:report.sequenceSmoke,renderSmoke:report.renderSmoke}));
  }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
