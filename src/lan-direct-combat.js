@@ -23,7 +23,10 @@
  }
  // Deliberately limited source handlers: no generic name-derived status.
  const AREA_STATUS=new Set(['poisonpowder','taunt']);
- const SEQUENCES=new Set(['firefang','firepunch','icepunch','thunderfang','triplekick']);
+ // Fixed, source-reviewed target timelines only. No generated fallback for
+ // unknown skills, random hits, movement, typed branches or area effects.
+ const PURE_SEQUENCES=new Set(["thunderbolt","magicalleaf","iciclespear","swift","rockslide","razorleaf","bubblebeam","shadowpunch","doubleslap","triplepunch","furyswipes"]);
+ const SEQUENCES=new Set(['firefang','firepunch','icepunch','thunderfang','triplekick',...PURE_SEQUENCES]);
  function reviewedHelper(s){
   const list=s.hitStatuses||(s.hitStatus?[s.hitStatus]:[]);
   if(list.length>1)return null;
@@ -39,6 +42,7 @@
   const s=sourceSpec(move),r=move.balance;
   if(!s||s.timed||s.special||s.supportBuffs||s.heal||s.sourceElement||s.helperGeometry||s.sourceDrain||s.wakeSleep||s.sleepStrike||s.rootEach||s.randomHits||s.typedSequence||s.distancePower||s.helpers?.length||r.drain||r.recoil||r.selfDestruct)return null;
   const helpers=reviewedHelper(s);if(!helpers)return null;
+  if(PURE_SEQUENCES.has(name)&&(move.kind!=='damage'||r.status||r.aoe||helpers.length||s.reviewedHelpers?.length||s.dash||s.sourceInvisible||s.projectiles?.length))return null;
   if(AREA_STATUS.has(name)&&s.area&&!s.sequence&&s.statusOnly&&helpers.length===1&&helpers[0].kind===s.statusOnly&&s.sourceStatusSeconds*1000===helpers[0].ms)
    return {kind:'area-status',status:helpers[0]};
   if(!SEQUENCES.has(name)||!s.single||s.area||s.statusOnly||!Array.isArray(s.sequence)||s.sequence.length>8||!s.sequence.every(p=>int(p.delay,0,3000)&&['hit','flash'].includes(p.kind)&&(p.kind==='flash'||int(p.weight,1,100))))return null;
