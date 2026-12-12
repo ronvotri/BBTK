@@ -239,9 +239,12 @@
       this.popups.push({x:target.x,y:target.y,z:target.z,text:'-'+Math.round(effectiveAmount*10)/10,born:this.clock,until:this.clock+900,color:'#ffd788'});
       this.effects.push({from:{...this.pet},x:target.x,y:target.y,z:target.z,type,born:this.clock,until:this.clock+450});
       if(target.hp===0){
-        target.alive=false;target.fainted=!target.gym;target.faintUntil=target.gym?0:this.clock+45000;target.respawn=this.clock+(this.data.world?.pack.studioActors&&Number.isSafeInteger(target.spawnTimeSeconds)&&target.spawnTimeSeconds>=0?target.spawnTimeSeconds*1000:60000);target.attackAt=0;this.pendingCast=null;const revealed=this.revealSafariDitto?.(target);this.wins++;this.coins=clamp(this.coins+5,0,999999);
+        target.alive=false;target.fainted=!target.gym;target.faintUntil=target.gym?0:this.clock+45000;target.respawn=this.clock+(this.data.world?.pack.studioActors&&Number.isSafeInteger(target.spawnTimeSeconds)&&target.spawnTimeSeconds>=0?target.spawnTimeSeconds*1000:60000);target.attackAt=0;this.pendingCast=null;const revealed=this.revealSafariDitto?.(target);const priorWins=this.wins;this.wins++;this.coins=clamp(this.coins+5,0,999999);
         const member=this.team[this.active];member.xp+=20;this.message((this.wildSpecies?.(target)||this.catalog[target.name]).name+(target.gym?' đã bị đánh bại.':revealed?' đã xỉu · dùng Safari Ball trong 45 giây.':' đã xỉu · dùng Pokéball trong 45 giây.')+' +20 EXP.');
         if(member.level<100&&member.xp>=member.level*20){member.xp-=member.level*20;member.level++;this.message('Pokémon lên cấp '+member.level+'!');}
+        // Optional, explicitly attached custom quest candidate; not loaded by
+        // the normal build. Credit only the actual successful core action.
+        root.BBTKCustomQuestWorld?.recordDefeat(this,target,priorWins);
       }
     }
     stepActor(actor,path){
@@ -300,7 +303,7 @@
       const sourcePlan=this.sourceCatchPlan?.(t,ball);if(sourcePlan?.blocked){this.message(sourcePlan.blocked);return false;}
       if(this.removeItem)this.removeItem(ballId,1);else this.balls--;t.fainted=false;t.faintUntil=0;this.pendingCast=null;this.cancelTarget();
       const species=this.wildSpecies?.(t)||this.catalog[t.name],chance=ball?.master?1:clamp(clamp(.65-((species.hp||45)+(species.def||40)-80)*.0025,.25,.75)*Math.sqrt(ball?.ballRate||1),.25,.95);
-      if(sourcePlan?this.rollSourceCatch(sourcePlan,random):random()<chance){const member={key:species.key,...(this.wildShinyPower?.(t)?{shinyPower:this.wildShinyPower(t)}:{}),...(this.data.pokemonSizes?{sizeScale:root.BBTKSize?.clean(t.sizeScale)??1}:{}),level:t.level||sourcePlan?.level||5,xp:0,hp:100,caughtBall:ballId},boxed=this.team.length>=6;if(boxed){this.story=this.story||{};(this.story.box||(this.story.box=[])).push(member);}else this.team.push(member);this.captures++;this.recordDexCapture?.(species.key);this.seen.add(t.name);this.seen.add(species.key);this.message('Đã bắt được '+species.name+(boxed?' · Đã gửi về PC trên lầu nhà Oak.':'!'));return true;}
+      if(sourcePlan?this.rollSourceCatch(sourcePlan,random):random()<chance){const member={key:species.key,...(this.wildShinyPower?.(t)?{shinyPower:this.wildShinyPower(t)}:{}),...(this.data.pokemonSizes?{sizeScale:root.BBTKSize?.clean(t.sizeScale)??1}:{}),level:t.level||sourcePlan?.level||5,xp:0,hp:100,caughtBall:ballId},boxed=this.team.length>=6;if(boxed){this.story=this.story||{};(this.story.box||(this.story.box=[])).push(member);}else this.team.push(member);const priorCaptures=this.captures;this.captures++;this.recordDexCapture?.(species.key);this.seen.add(t.name);this.seen.add(species.key);this.message('Đã bắt được '+species.name+(boxed?' · Đã gửi về PC trên lầu nhà Oak.':'!'));root.BBTKCustomQuestWorld?.recordCapture(this,t,species.key,priorCaptures);return true;}
       this.message('Bắt thất bại. Pokémon đã biến mất; hãy tìm một Pokémon khác.');return false;
     }
     toggleSummon(){const member=this.team[this.active];if(this.summoned&&member.hp>0)this.playBallVisual?.(member,this.pet,'recall');this.summoned=!this.summoned;this.transform=null;this.cancelTarget();this.placePet();if(this.summoned&&member.hp>0)this.playBallVisual?.(member,this.pet,'release');this.message(this.summoned?'Đã gọi '+this.species().name+'.':'Đã thu Pokémon về Pokéball.');}

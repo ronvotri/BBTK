@@ -1,0 +1,117 @@
+const {test}=require('node:test'),assert=require('node:assert/strict');
+const {World,key}=require('../src/core.js');
+const M=require('../src/map-import.js');
+require('../src/story.js');require('../src/items.js');require('../src/custom-quests.js');
+const Q=require('../src/custom-quest-world.js');
+const H=c=>c.repeat(64),K='bbtk.custom.field-test';
+const clone=v=>JSON.parse(JSON.stringify(v));
+function bundle(){
+ return {schema:'bbtk-custom-quests-runtime-v1',activation:'REVIEWED_CANDIDATE',quests:[{
+  key:K,title:'Field test',referenceId:null,minimumPartnerLevel:10,prerequisites:[],repeatPolicy:'once',
+  start:{npcName:'Mark',position:[100,200,5]},turnIn:{npcName:'Nurse Joy',position:[101,200,5]},
+  dialogue:{offer:'Start',progress:'Continue',complete:'Finish'},objectives:[
+   {key:'hunt',type:'hunt',species:'pikachu',count:2,minimumWildLevel:5,region:{rect:[100,200,110,210],floor:5}},
+   {key:'catch',type:'catch',species:'onix',count:1,minimumWildLevel:5,region:null},
+   {key:'collect',type:'collect',itemId:1294,count:5}],
+  reward:{trainerXp:1000,coins:100,items:[{itemId:2147,count:5},{itemId:2270,count:1}]}
+ }]};
+}
+function fixture(saved,verified=true){
+ const tiles={};for(let x=96;x<112;x++)for(let y=195;y<212;y++)tiles[key(x,y,5)]={walk:true,solid:false,safe:false,art:[]};
+ const npcs=[{id:'mark',name:'Mark',x:100,y:200,z:5,role:'shop'},{id:'joy',name:'Nurse Joy',x:101,y:200,z:5,role:'heal'}];
+ const spawns=[
+  {name:'pikachu',x:102,y:201,z:5,level:10,sourceName:'Pikachu 10'},
+  {name:'pikachu',x:103,y:201,z:5,level:10,sourceName:'Pikachu 10'},
+  {name:'onix',x:104,y:201,z:5,level:10,sourceName:'Onix 10'},
+  {name:'onix',x:105,y:201,z:5,level:10,sourceName:'Onix 10'}];
+ const adapters=Object.fromEntries(['src/world.js','src/campaign.js','src/town-services.js'].map(n=>[n,H('d')]));
+ const pack={report:{tiles:1,source_sha256:{'data/world/poke.otbm':H('b'),'data/world/spawn.xml':H('c')}},studioActors:true,sourceVariants:{},spawns,npcs,loot:{},
+  studioWorld:{schema:1,tileCount:1,mapItems:{},blocked:{},stairs:{},fieldTargets:{},changedTiles:[],containers:[],pcs:[],depots:[]}};
+ const cert={schema:1,policy:'studio-world-v3',worldSha256:H('e'),baselineSource:{map:H('a'),spawn:H('c')},candidateSource:{map:H('b'),spawn:H('c')},
+  checkedObjects:1,checkedAnchors:1,checkedSourceProofs:1,proofFiles:{'assets/source-rules.json':H('f')},adapterProofs:adapters,checkedMonsterPlacements:4,mapAuthoredActors:true,
+  checkedNpcPlacements:2,checkedSourceVariants:0,mapAuthoredTerrain:true,baselineTiles:1,checkedTiles:1,addedTiles:0,removedTiles:0,modifiedTiles:0,checkedTerrainImages:0,checkedWorldBindings:0,changedTiles:0};
+ if(verified)M.validate(cert,pack,H('e'),{'assets/source-rules.json':H('f'),...adapters});
+ const data={species:[{key:'pikachu',name:'Pikachu',id:25,hp:45,def:40,moves:[]},{key:'onix',name:'Onix',id:95,hp:45,def:40,moves:[]}],
+  start:[100,201,5],tiles,spawns,npcs,images:{},world:{pack},mapImport:cert,itemCatalog:{1294:{kind:'material'},2147:{kind:'ball'},2270:{kind:'potion'}}};
+ const w=new World(data,saved);w.team[w.active].level=20;w.storyState();
+ if(!saved){w.story.storage[55000]=1;w.story.clan={rank:2};w.story.inventory[1294]=5;w.story.trainerXp=200;w.story.bagCapacity=10;}
+ return w;
+}
+function knock(w,t){w.damage(t,10000);assert.equal(t.alive,false);}
+test('candidate requires actual validated world identity, exact NPCs and inert drafts cannot attach',()=>{
+ const unverified=fixture(undefined,false);assert.throws(()=>Q.attach(unverified,bundle(),H('e')),/Verified Studio World/);
+ const w=fixture();assert.throws(()=>Q.attach(w,bundle(),H('a')),/Verified Studio World/);
+ const changed=bundle();changed.quests[0].start.position=[100,201,5];
+ assert.throws(()=>Q.attach(w,changed,H('e')),/NPC anchor/);
+ const draft=bundle();draft.schema='bbtk-quest-drafts-v1';draft.activation='NONE';
+ assert.throws(()=>Q.attach(w,draft,H('e')),/Reviewed runtime candidate/);
+ assert.deepEqual(Q.attach(w,bundle(),H('e')),{quests:1,authoredWild:4,worldSha256:H('e')});
+ assert.throws(()=>Q.attach(w,bundle(),H('e')),/already attached/);
+ assert.equal(Q.accept(w,K,'joy').code,'START_NPC_REQUIRED');
+ w.player.x=110;assert.equal(Q.accept(w,K,'mark').code,'START_NPC_REQUIRED');
+ w.player.x=100;assert(Q.accept(w,K,'mark').ok);
+ w.data.mapImport.modifiedTiles=3;assert.equal(Q.inspect(w,K).reason,'NO_VERIFIED_CANDIDATE');
+});
+test('ordinary World remains unchanged when candidate is not attached',()=>{
+ const w=fixture();knock(w,w.wild[0]);w.target=w.wild[0];assert(w.catchTarget(()=>0));
+ assert.equal(w.wins,1);assert.equal(w.captures,1);assert(!Object.hasOwn(w.story,'customQuests'));
+});
+test('real damage/catch, exact fallback catch target, collection and save round trip',()=>{
+ let w=fixture();Q.attach(w,bundle(),H('e'));assert(Q.accept(w,K,'mark').ok);
+ knock(w,w.wild[0]);assert.equal(Q.inspect(w,K).progress,1);
+ // Core cannot credit a second KO on the same fainted actor.
+ w.damage(w.wild[0],10000);assert.equal(Q.inspect(w,K).progress,1);
+ Q.recordDefeat(w,w.wild[0],w.wins-1);assert.equal(Q.inspect(w,K).progress,1);
+ knock(w,w.wild[1]);assert.equal(Q.inspect(w,K).step,1);
+ // An unsuccessful actual catch must not credit the objective.
+ knock(w,w.wild[2]);w.target=w.wild[2];assert(!w.catchTarget(()=>1));
+ assert.equal(Q.inspect(w,K).step,1);
+ knock(w,w.wild[3]);w.target=w.wild[3];assert(w.catchTarget(()=>0));
+ assert.equal(Q.inspect(w,K).step,2);
+ assert(Q.advanceCollection(w,K).ok);assert.equal(w.story.inventory[1294],5);
+ const previous=w.save();
+ w=fixture(previous);Q.attach(w,bundle(),H('e'));
+ assert(Q.inspect(w,K).readyToClaim);
+ w.story.inventory[1294]=4;
+ const before=clone(w.save());
+ assert.equal(Q.claim(w,K,'joy').code,'COLLECTION_REQUIRED');
+ assert.deepEqual(w.save(),before);
+ w.story.inventory[1294]=5;w.story.bagCapacity=1;
+ const full=clone(w.save());
+ assert.equal(Q.claim(w,K,'joy').code,'BAG_FULL');assert.deepEqual(w.save(),full);
+ w.story.bagCapacity=10;const coins=w.coins,balls=w.balls,storage=clone(w.story.storage),clan=clone(w.story.clan);
+ const story=w.story;assert(Q.claim(w,K,'joy').ok);
+ assert.equal(w.story,story);assert.equal(w.story.inventory[1294],0);assert.equal(w.story.inventory[2270],1);
+ assert.equal(w.coins,coins+100);assert.equal(w.balls,balls+5);assert.equal(w.story.trainerXp,1200);
+ assert.deepEqual(w.story.storage,storage);assert.deepEqual(w.story.clan,clan);
+ w=fixture(w.save());Q.attach(w,bundle(),H('e'));
+ assert.equal(Q.inspect(w,K).status,'claimed');assert(!Q.claim(w,K,'joy').ok);
+});
+test('excludes dynamic/replacement actors, practice, arena, control and special modes',()=>{
+ const w=fixture();Q.attach(w,bundle(),H('e'));assert(Q.accept(w,K,'mark').ok);
+ const fake={...w.wild[0],id:1000,gmSpawn:true};w.wild.push(fake);knock(w,fake);
+ assert.equal(Q.inspect(w,K).progress,0);
+ const replaced={...w.wild[0]};w.wild[0]=replaced;knock(w,replaced);
+ assert.equal(Q.inspect(w,K).progress,0);
+ const t=w.wild[1];
+ for(const flag of ['_practice','gymBattle','controlledWild','_healthCostActor','travelling']){
+  t.alive=true;t.hp=t.maxHp;w[flag]={};knock(w,t);delete w[flag];
+  assert.equal(Q.inspect(w,K).progress,0,flag);
+ }
+ for(const field of ['arena','safariOrigin','digitalRealmOrigin','underwater']){
+  t.alive=true;t.hp=t.maxHp;w.story[field]=field==='arena'?{active:true}:true;knock(w,t);delete w.story[field];
+  assert.equal(Q.inspect(w,K).progress,0,field);
+ }
+ t.alive=true;t.hp=t.maxHp;knock(w,t);assert.equal(Q.inspect(w,K).progress,1);
+});
+test('actual nearestFainted fallback counts only the captured base species',()=>{
+ const w=fixture(),b=bundle();b.quests[0].objectives=[{key:'catch',type:'catch',species:'pikachu',count:1,minimumWildLevel:5,region:null}];
+ Q.attach(w,b,H('e'));assert(Q.accept(w,K,'mark').ok);
+ knock(w,w.wild[0]);w.target=null;assert(w.catchTarget(()=>0));assert.equal(Q.inspect(w,K).step,1);
+});
+test('malformed quest ledger stops candidate credit without breaking old combat',()=>{
+ const w=fixture();Q.attach(w,bundle(),H('e'));assert(Q.accept(w,K,'mark').ok);
+ w.story.customQuests.schema=99;
+ knock(w,w.wild[0]);assert.equal(w.wins,1);assert.equal(w.story.customQuests.schema,99);
+ assert.equal(Q.inspect(w,K).reason,'INVALID_CUSTOM_QUEST_LEDGER');
+});
