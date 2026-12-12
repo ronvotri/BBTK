@@ -10,6 +10,7 @@ from map_sync.region_package import build_package, compact, read_package, verify
 from map_sync.region_paste_plan import plan_paste
 from map_sync.region_transaction import commit_geometry, rollback_geometry
 from map_sync.region_metadata import plan_metadata
+from map_sync.region_house_transaction import stage_house_town
 
 
 def main():
@@ -24,10 +25,13 @@ def main():
     modes.add_argument('--plan-paste', help='Plan placement of a Smart Copy JSON package (read-only)')
     modes.add_argument('--plan-metadata', help='Plan House/Town/NPC metadata for an existing package (read-only)')
     modes.add_argument('--stage-geometry', help='Create a NEW disposable geometry candidate from a package')
+    modes.add_argument('--stage-house-town', help='Create a NEW disposable House/Town map candidate from a package')
     modes.add_argument('--restore-geometry', help='Create a separate restored backup copy from a transaction directory')
     parser.add_argument('--scratch-root', help='Existing isolated output directory')
     parser.add_argument('--expected-plan-sha', help='Exact plan SHA256 from Smart Paste Preview')
     parser.add_argument('--confirm-geometry-only', action='store_true', help='Confirm rights and disposable simple-geometry-only scope')
+    parser.add_argument('--expected-metadata-sha', help='Exact SHA256 from House/Town/NPC metadata plan')
+    parser.add_argument('--confirm-house-town-only', action='store_true', help='Confirm rights and isolated House/Town scope; NPC remains pending')
     parser.add_argument('--allow-equivalent-remap', action='store_true', help='Explicitly permit existing static equivalent assets across 854 profiles; no asset creation')
     parser.add_argument('--target-map', help='Existing destination OTBM (read-only)')
     parser.add_argument('--anchor', type=int, nargs=3, metavar=('X','Y','Z'), help='Destination anchor at top selected floor')
@@ -35,6 +39,13 @@ def main():
     parser.add_argument('--floors', type=int, nargs='+', help='Explicit Z values, 0..15')
     args = parser.parse_args()
     try:
+        if args.stage_house_town:
+            if not all(v is not None for v in (args.map,args.source_profile,args.target_map,args.target_profile,args.anchor,args.scratch_root,args.expected_metadata_sha)) or args.rect is not None or args.floors is not None or args.expected_plan_sha is not None or args.confirm_geometry_only or args.allow_equivalent_remap:
+                raise ValueError('House/Town stage requires package, map/profile inputs, anchor, scratch root and metadata plan hash')
+            print(compact(stage_house_town(read_package(args.stage_house_town),args.map,args.source_profile,args.target_map,args.target_profile,args.anchor,args.scratch_root,args.expected_metadata_sha,confirm_house_town_only=args.confirm_house_town_only)))
+            return 0
+        if args.expected_metadata_sha is not None or args.confirm_house_town_only:
+            raise ValueError('House/Town arguments require --stage-house-town')
         if args.stage_geometry:
             if not all(v is not None for v in (args.map,args.source_profile,args.target_map,args.target_profile,args.anchor,args.scratch_root,args.expected_plan_sha)) or args.rect is not None or args.floors is not None:
                 raise ValueError('Geometry staging requires package, source/target maps and profiles, anchor, scratch root and exact plan hash')

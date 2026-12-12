@@ -15,6 +15,8 @@ from map_sync.region_preview import preview
 from map_sync.region_package import build_package, compact, read_package, verify_package
 from map_sync.region_paste_plan import plan_paste
 from map_sync.region_metadata import plan_metadata, allocate_ids
+from map_sync.region_house_transaction import stage_house_town
+from map_sync.inventory import xml
 from map_sync.region_transaction import commit_geometry, rollback_geometry, legacy_layout
 from map_sync.region_remap import existing_remap, ensure_static
 from map_sync.region_asset_sync import plan_asset_sync, stage_asset_sync, append_sprites, append_xml
@@ -734,6 +736,86 @@ class RegionTests(unittest.TestCase):
             '--map',str(source),'--source-profile',str(prof),'--target-map',str(dest),
             '--target-profile',str(prof),'--anchor','300','400','3'],capture_output=True,text=True,check=True)
         self.assertEqual(json.loads(output.stdout)['phase'],'read-only-metadata-plan')
+
+    def test_house_town_stage_and_rollback(self):
+        source,dest,prof,scratch,package,anchor=self.metadata_fixture()
+        # Reserve a Town ID by an orphan target house reference. The
+        # imported town must not accidentally resolve that old reference.
+        house=dest.with_name('houses.xml')
+        house.write_text(house.read_text(encoding='utf-8').replace('</houses>',
+            '<house houseid="15" townid="10" name="Orphan"/><!-- unchanged --></houses>'),encoding='utf-8')
+        report=plan_metadata(package,source,prof,dest,prof,anchor)
+        self.assertEqual(report['towns'][0]['targetTownId'],11)
+        self.assertEqual(report['houses'][0]['targetHouseId'],16)
+        before={p:sha_file(p) for p in self.root.rglob('*') if p.is_file()}
+        args=(package,source,prof,dest,prof,anchor,scratch,report['metadataPlanSha256'])
+        with self.assertRaisesRegex(ValueError,'confirmation'):
+            stage_house_town(*args)
+        receipt=stage_house_town(*args,confirm_house_town_only=True)
+        self.assertFalse(receipt['readyToActivate'])
+        self.assertEqual(receipt['transactionKind'],'HOUSE_TOWN')
+        self.assertEqual((receipt['addedTiles'],receipt['addedHouses'],receipt['addedTowns']),(2,1,1))
+        self.assertEqual(receipt['pendingNpc'][0]['name'],'Mark')
+        self.assertEqual(receipt['pendingNpc'][0]['activation'],'NONE')
+        tx=Path(receipt['directory'])
+        world=tx/'candidate'
+        rows={key:value for kind,key,value in records(world/dest.name) if kind=='tile'}
+        self.assertEqual(set(rows),{'900,900,7','300,400,3','301,400,5'})
+        self.assertEqual(rows['900,900,7'][1],8)
+        self.assertEqual(rows['300,400,3'][1],16)
+        self.assertEqual(rows['301,400,5'][1],16)
+        self.assertEqual(rows['300,400,3'][3][1][2],{'14':'01'})
+        self.assertEqual(rows['301,400,5'][3][1][2],{'14':'02'})
+        towns={key:value for kind,key,value in records(world/dest.name) if kind=='town'}
+        self.assertEqual(set(towns),{'9','11'})
+        self.assertEqual(towns['11']['name'],'Đảo mới')
+        self.assertEqual([towns['11'][k] for k in ('x','y','z')],[301,400,5])
+        houses={r.attrib['houseid']:r.attrib for r in xml(world/'houses.xml')}
+        self.assertEqual(houses['16'],{'houseid':'16','name':'Nhà mới','townid':'11','rent':'500',
+                                      'entryx':'300','entryy':'400','entryz':'3'})
+        self.assertIn(b'<!-- unchanged -->',(world/'houses.xml').read_bytes())
+        self.assertNotIn(b'PRIVATE_OWNER',(world/'houses.xml').read_bytes())
+        self.assertEqual((world/'spawn.xml').read_bytes(),dest.with_name('spawn.xml').read_bytes())
+        self.assertEqual((tx/'backup'/'houses.xml').read_bytes(),house.read_bytes())
+        restored=rollback_geometry(tx,scratch)
+        restored_dir=Path(restored['directory'])/'restored'
+        self.assertEqual((restored_dir/dest.name).read_bytes(),dest.read_bytes())
+        self.assertEqual((restored_dir/'houses.xml').read_bytes(),house.read_bytes())
+        self.assertEqual(before,{p:sha_file(p) for p in before})
+
+    def test_house_town_rejects_partial_and_stale(self):
+        source,dest,prof,scratch,package,anchor=self.metadata_fixture(partial=True)
+        report=plan_metadata(package,source,prof,dest,prof,anchor)
+        args=(package,source,prof,dest,prof,anchor,scratch,report['metadataPlanSha256'])
+        with self.assertRaisesRegex(ValueError,'Blocked House/Town metadata'):
+            stage_house_town(*args,confirm_house_town_only=True)
+        with self.assertRaisesRegex(ValueError,'stale'):
+            stage_house_town(*args[:-1],'0'*64,confirm_house_town_only=True)
+        self.assertEqual(list(scratch.iterdir()),[])
+
+    def test_house_town_stage_failure_cleans_scratch(self):
+        source,dest,prof,scratch,package,anchor=self.metadata_fixture()
+        report=plan_metadata(package,source,prof,dest,prof,anchor)
+        before={p:sha_file(p) for p in self.root.rglob('*') if p.is_file()}
+        with patch('map_sync.region_house_transaction.map_inventory',side_effect=OSError('injected map validation error')):
+            with self.assertRaisesRegex(OSError,'injected'):
+                stage_house_town(package,source,prof,dest,prof,anchor,scratch,report['metadataPlanSha256'],
+                                 confirm_house_town_only=True)
+        self.assertEqual(list(scratch.iterdir()),[])
+        self.assertEqual(before,{p:sha_file(p) for p in before})
+
+    def test_house_town_cli(self):
+        source,dest,prof,scratch,package,anchor=self.metadata_fixture()
+        report=plan_metadata(package,source,prof,dest,prof,anchor)
+        path=self.root/'house-package.json'
+        path.write_text(compact(package),encoding='utf-8')
+        script=Path(__file__).resolve().parents[1]/'tools'/'smart-region-scan.py'
+        result=subprocess.run([sys.executable,'-B',str(script),'--stage-house-town',str(path),
+            '--map',str(source),'--source-profile',str(prof),'--target-map',str(dest),
+            '--target-profile',str(prof),'--anchor','300','400','3','--scratch-root',str(scratch),
+            '--expected-metadata-sha',report['metadataPlanSha256'],'--confirm-house-town-only'],
+            capture_output=True,text=True,check=True)
+        self.assertEqual(json.loads(result.stdout)['transactionKind'],'HOUSE_TOWN')
 
     def test_invalid_selection(self):
         for rect, floors in [((2,1,1,2),(5,)),((0,0,65535,65535),(5,)),((0,0,1,1),(16,)),

@@ -185,7 +185,13 @@ def plan_metadata(package,source_map,source_profile,target_map,target_profile,an
         return 'TRANSLATED_TILE_PRESENT'
     house_ids={positive_id(r['houseId'],'House ID') for r in pending['houses']}
     town_ids={positive_id(r['id'],'Town ID') for r in pending['towns']}
-    town_map=allocate_ids(town_ids,set(target['towns']),'Town')
+    # Reserve even orphan references from existing house definitions. A
+    # newly allocated Town ID must not suddenly resolve a pre-existing link.
+    target_town_ids=set(target['towns'])
+    for definition in target['definitions'].values():
+        if 'townid' in definition and definition['townid']!='0':
+            target_town_ids.add(positive_id(definition['townid'],'Existing house Town ID'))
+    town_map=allocate_ids(town_ids,target_town_ids,'Town')
     house_map=allocate_ids(house_ids,set(target['houses'])|set(target['definitions']),'House')
     towns=[]
     target_names={r['name'].casefold() for r in target['towns'].values()}
@@ -213,7 +219,7 @@ def plan_metadata(package,source_map,source_profile,target_map,target_profile,an
         towns.append({'sourceTownId':tid,'targetTownId':town_map[tid],
                       'name':name,'sourceTemple':list(pos),
                       'targetTemple':translated(pos) if state=='TRANSLATED_TILE_PRESENT' else None,
-                      'idCollision':tid in target['towns'],'status':'BLOCKED' if reasons else 'PENDING_REVIEW',
+                      'idCollision':tid in target_town_ids,'status':'BLOCKED' if reasons else 'PENDING_REVIEW',
                       'blockers':reasons})
     town_status={r['sourceTownId']:r for r in towns}
     houses=[]

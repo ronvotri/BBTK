@@ -58,7 +58,7 @@ def encode_node(raw, children=()):
     return b'\xfe'+bytes(escaped)+b''.join(children)+b'\xff'
 
 
-def legacy_layout(data):
+def legacy_layout(data, *, town_slot=False):
     """Return validated root version/size/catalogue and safe area insertion.
 
     Keep all existing bytes verbatim. Only permit the legacy root and a single
@@ -70,6 +70,7 @@ def legacy_layout(data):
     root=None
     map_count=0
     insert=None
+    town_ends=[]
     finished=False
     at=4
     while at<len(data):
@@ -108,6 +109,10 @@ def legacy_layout(data):
                     raise ValueError('Unsupported legacy map-data child')
                 if kind in (12,15) and insert is None:
                     insert=frame['start']
+                if kind==12:
+                    if town_slot and (len(raw)!=1 or frame.get('children') and len(town_ends)>0):
+                        raise ValueError('Unsupported or duplicate Towns container')
+                    town_ends.append(pos)
             # Other legacy descendants are retained exactly; independent
             # records() and the planner reject unsupported semantic objects.
         else:
@@ -124,6 +129,10 @@ def legacy_layout(data):
     version,w,h,major,minor=root
     if version not in (0,1,2,3) or w==0 or h==0:
         raise ValueError('Unsupported legacy OTBM version or extent')
+    if town_slot:
+        if len(town_ends)!=1:
+            raise ValueError('House/Town transaction requires exactly one existing Towns container')
+        return root,insert,town_ends[0]
     return root,insert
 
 
