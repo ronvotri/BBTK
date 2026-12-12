@@ -1,0 +1,28 @@
+name: Zone Test local web smoke (disposable CI fixture)
+on:
+  push:
+    branches: ['feature/smart-region-scan-*']
+    paths:
+      - 'tools/build.mjs'
+      - 'tools/zone-test-build.cjs'
+      - 'tools/serve-zone-test.cjs'
+      - 'tools/admit-zone-candidate.cjs'
+      - 'src/zone-test-bootstrap.js'
+      - 'src/expedition.js'
+      - 'tests/zone-test-web-smoke.cjs'
+      - '.github/workflows/zone-test-web-qa.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  local-web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 28
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install --with-deps chromium
+      - run: node --max-old-space-size=6144 tests/zone-test-web-smoke.cjs

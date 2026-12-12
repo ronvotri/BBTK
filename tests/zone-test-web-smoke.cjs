@@ -1,0 +1,132 @@
+/* CI-only generated fixture. NOT an operator-approved native map review.
+   Uses actual tracked exported asset bytes to exercise the local build.
+   All generated files, profile and server are disposable. Never publish. */
+'use strict';
+const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),assert=require('node:assert/strict');
+const {createHash}=require('node:crypto'),{gunzipSync}=require('node:zlib'),{spawnSync}=require('node:child_process');
+const {chromium}=require('playwright'),{serverFor}=require('../tools/serve-zone-test.cjs');
+const root=path.resolve(__dirname,'..'),read=n=>fs.readFileSync(path.join(root,n)),sha=b=>createHash('sha256').update(b).digest('hex');
+function unpack(name){
+ const manifest=JSON.parse(read('assets/'+name+'-parts.json'));
+ const bytes=gunzipSync(Buffer.from(manifest.parts.map(p=>read('assets/'+name+'-parts/'+p).toString()).join(''),'base64'));
+ assert.equal(sha(bytes),manifest.sha256);
+ return bytes;
+}
+function currentFile(name){const p=path.join(root,name);return fs.existsSync(p)?sha(fs.readFileSync(p)):null;}
+function directoryEntries(name){
+ const p=path.join(root,name);
+ if(!fs.existsSync(p))return null;
+ // Hash contents too, so an existing audit file overwritten with the same
+ // filename is not mistaken for untouched production output.
+ function walk(dir){
+  const entries={};
+  for(const entry of fs.readdirSync(dir,{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name))){
+   const file=path.join(dir,entry.name);
+   entries[entry.name]=entry.isDirectory()?walk(file):entry.isFile()?sha(fs.readFileSync(file)):'NONREGULAR';
+  }
+  return entries;
+ }
+ return walk(p);
+}
+async function main(){
+ const scratch=fs.mkdtempSync(path.join(os.tmpdir(),'bbtk-zone-web-ci-'));
+ let server,browser;
+ try{
+  const worldBytes=unpack('world'),pack=JSON.parse(worldBytes),cert=JSON.parse(read('assets/map-import-lineage.json'));
+  assert.equal(cert.policy,'studio-world-v3');assert.equal(cert.worldSha256,sha(worldBytes));
+  // Synthetic zone on an actual exported outdoor-map neighborhood; not a saved OTBM review.
+  const zone={key:'bbtk.zone.ci-fixture',rect:[1000,1000,1023,1045],floors:[7]};
+  const source={map:{name:'poke.otbm',sha256:cert.candidateSource.map},sidecars:{spawn:{name:'spawn.xml',sha256:cert.candidateSource.spawn}}};
+  if(cert.candidateSource.house)source.sidecars.house={name:'houses.xml',sha256:cert.candidateSource.house};
+  const schema='bbtk-zone-candidate-envelope-v1',payload={schema,status:'TEST_ONLY',readyToActivate:false,worldSha256:sha(worldBytes),
+   librarySha256:sha('CI_ONLY_SYNTHETIC_ZONE:'+JSON.stringify(zone)),source,runtime:{schema:'bbtk-no-landing-runtime-v1',activation:'REVIEWED_CANDIDATE',zones:[zone]},
+   excludedArenaKeys:['bbtk.zone.ci-arena-reference'],pending:['TEST_BUILD_ADMISSION','CI_SYNTHETIC_FIXTURE_NOT_OWNER_REVIEW']};
+  const payloadJson=JSON.stringify(payload),payloadSha256=sha(payloadJson),file=path.join(scratch,'ci-fixture.json');
+  fs.writeFileSync(file,JSON.stringify({schema,payloadJson,payloadSha256}));
+  const before={data:currentFile('assets/data.js'),dist:directoryEntries('dist'),audit:directoryEntries('test-results')};
+  const build=spawnSync(process.execPath,['--max-old-space-size=6144','tools/build.mjs','--zone-test','--zone-package',file,'--expected-zone-sha',payloadSha256,'--zone-scratch',scratch],
+   {cwd:root,encoding:'utf8',maxBuffer:24*1024*1024,timeout:12*60*1000});
+  if(build.status!==0){console.error(build.stdout?.slice(-8000),build.stderr?.slice(-8000));throw build.error||Error('Zone test build failed '+build.status);}
+  const match=build.stdout.split('\n').find(s=>s.startsWith('ZONE_TEST_LOCAL '));assert(match,'Missing local Zone Test receipt');
+  const out=JSON.parse(match.slice('ZONE_TEST_LOCAL '.length)).directory;
+  assert.deepEqual({data:currentFile('assets/data.js'),dist:directoryEntries('dist'),audit:directoryEntries('test-results')},before,'Normal build outputs changed');
+  const local=serverFor(out);server=local.server;
+  assert.equal(local.record.excludedArenaCount,1);assert.equal(local.record.zones[0].key,zone.key);
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  browser=await chromium.launch({headless:true});
+  const page=await browser.newPage({viewport:{width:844,height:390},hasTouch:true,isMobile:true}),errors=[];
+  page.on('pageerror',e=>{errors.push(e.message);console.error('BROWSER_PAGE_ERROR',e.message);});
+  const sentinels={'pokebbtk-standalone-v001':'{"ciSentinel":"stable save"}','pokebbtk-standalone-v001-characters-v1':'{"ciSentinel":"stable registry"}'};
+  await page.addInitScript(values=>{for(const [key,value]of Object.entries(values))if(localStorage.getItem(key)===null)localStorage.setItem(key,value);},sentinels);
+  const url='http://127.0.0.1:'+server.address().port+local.record.route+'index.html';
+  await page.goto(url,{timeout:120000});
+  const ready=async()=>{
+   try{await page.waitForFunction(()=>document.body.dataset.ready==='true',null,{timeout:180000});}
+   catch(e){console.error('ZONE_TEST_STARTUP',await page.evaluate(()=>({loading:document.getElementById('loading')?.textContent,ready:document.body.dataset.ready})).catch(()=>null));throw e;}
+  };
+  await ready();
+  const sites=await page.evaluate(async ({zone,payloadSha256,storageKey,sentinels})=>{
+   const check=(v,m)=>{if(!v)throw Error(m);};
+   check(document.body.dataset.zoneTest===payloadSha256,'Zone Test bootstrap attached');
+   check(STORAGE===storageKey&&CHARACTER_STORAGE===storageKey+'-characters-v1','Separate save and registry');
+   check(Object.entries(sentinels).every(([k,v])=>localStorage.getItem(k)===v),'Stable data isolated');
+   check($('updateButton').disabled&&$('loadButton').disabled,'Update/import disabled');
+   check(!navigator.serviceWorker.controller&&(await navigator.serviceWorker.getRegistrations()).length===0,'No service worker');
+   for(const d of document.querySelectorAll('dialog[open]'))d.close();
+   syncOverlayPause();world.tick=()=>{};
+   const [x1,y1,x2,y2]=zone.rect;
+   await D.world.around(1023,1022,5);
+   const valid=(x,y)=>{
+    const b=world._landTile(x,y,7);
+    return b?.walk&&!b.solid&&!b.sourceBlocked&&world.canWalk(x,y,7)&&!world.terrainAt(x,y,7).some(t=>['water','air','underwater'].includes(t))&&!world._landTile(x,y,6)&&!world._landTile(x,y,5)&&!world.occupiedNpc(x,y,7)&&!world.wild.some(w=>w.alive&&w.x===x&&w.y===y&&w.z===7)&&!world.manualSpecial(x,y,7);
+   };
+   let inside=null,outside=null;
+   for(let y=y1;y<=y2;y++)for(let x=x1;x<=x2+20;x++){
+    if(inside&&outside)break;if(!valid(x,y))continue;
+    const pos={x,y,z:7};if(x<=x2&&!inside)inside=pos;if(x>x2&&!outside)outside=pos;
+   }
+   check(inside&&outside,'Real legal flight columns required inside and outside fixture zone');
+   check(BBTKZoneRuntime.noLandingAt(D,inside.x,inside.y,7)===zone.key,'Exact floor rule installed');
+   check(BBTKZoneRuntime.noLandingAt(D,inside.x,inside.y,6)===null,'Other floor independent');
+   check(BBTKZoneRuntime.noLandingAt(D,outside.x,outside.y,7)===null,'Outside unaffected');
+   return {inside,outside};
+  },{zone,payloadSha256,storageKey:local.record.storageKey,sentinels});
+  const prepare=spot=>page.evaluate(async spot=>{
+   await D.world.around(spot.x,spot.y,spot.z);
+   world.storyState().travel=null;world.storyState().underwater=false;world.storyState().storage[60008]=-1;world.storyState().storage[60004]=-1;
+   world.active=0;Object.assign(world.team[0],{key:'dragonite',level:70,hp:100});world.summoned=true;world.petOrder=null;
+   Object.assign(world.player,spot);world.placePet();if(!world.beginTravel('fly'))throw Error(world.events.at(-1));
+   if(!await world.changeAltitude(-1))throw Error('Fixture ascent failed');
+   motion.clear();keys.clear();syncOverlayPause();renderUI();draw();
+  },spot);
+  const state=()=>page.evaluate(()=>({pos:[world.player.x,world.player.y,world.player.z],travel:JSON.stringify(world.travelState()),summoned:world.summoned,team:JSON.stringify(world.team),path:JSON.stringify(world.path)}));
+  await prepare(sites.inside);const blocked=await state();
+  await page.keyboard.press('F3');
+  await page.waitForFunction(()=>!altitudeBusy&&!world.travelling&&world.events.at(-1)?.includes('không cho hạ cánh'));
+  assert.deepEqual(await state(),blocked,'Keyboard denied landing preserves mount, altitude and team');
+  await page.evaluate(()=>world.message('CI touch attempt'));
+  await page.locator('#travelLand').tap();
+  await page.waitForFunction(()=>!altitudeBusy&&!world.travelling&&world.events.at(-1)?.includes('không cho hạ cánh'));
+  assert.deepEqual(await state(),blocked,'Touch denied landing is atomic');
+  await prepare(sites.outside);
+  await page.keyboard.press('F3');
+  await page.waitForFunction(()=>!world.travelState()&&!world.travelling&&!altitudeBusy);
+  assert.deepEqual((await state()).pos,[sites.outside.x,sites.outside.y,7]);
+  const saved=await page.evaluate(({storageKey,sentinels})=>{
+   save();const data=JSON.parse(localStorage.getItem(storageKey));
+   if(!Object.entries(sentinels).every(([k,v])=>localStorage.getItem(k)===v))throw Error('Stable data changed');
+   if(!localStorage.getItem(storageKey+'-characters-v1'))throw Error('Test registry missing');
+   return {player:data.player,version:data.version};
+  },{storageKey:local.record.storageKey,sentinels});
+  await page.reload({timeout:120000});await ready();
+  const reload=await page.evaluate(({site,key,sentinels,storageKey})=>({pos:[world.player.x,world.player.y,world.player.z],zone:BBTKZoneRuntime.noLandingAt(D,site.x,site.y,7),stable:Object.entries(sentinels).every(([k,v])=>localStorage.getItem(k)===v),version:JSON.parse(localStorage.getItem(storageKey)).version}),{site:sites.inside,key:zone.key,sentinels,storageKey:local.record.storageKey});
+  assert.deepEqual(reload,{pos:[sites.outside.x,sites.outside.y,7],zone:zone.key,stable:true,version:saved.version});
+  assert.deepEqual(errors,[]);
+  console.log('PASS Zone Test exported-world browser smoke '+JSON.stringify({sites,blockedInput:['keyboard F3','touch'],normalLanding:true,saveIsolation:true,ownerMapReviewed:false,physicalDevice:false}));
+ }finally{
+  if(browser)await browser.close();
+  if(server)await new Promise(resolve=>server.close(resolve));
+  fs.rmSync(scratch,{recursive:true,force:true});
+ }
+}
+main().catch(e=>{console.error(e);process.exitCode=1;});
