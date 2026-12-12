@@ -610,7 +610,7 @@
     const lateral=dx===0?[1,0]:[0,1],offset=t.flashOffset?lateral:[0,0];
     for(let i=1;i<=t.count;i++){
      const x=dx*i,y=dy*i,delay=(i-1)*t.interval,show=(i-1)%(t.flashEvery||1)===0;
-     const twin=t.hydro&&variant==='twin',span=twin?[-2,-1,0,1,2]:t.width===3?[-1,0,1]:[0];
+     const twin=t.hydro&&variant==='twin',span=twin||variant==='ancient-wide'?[-2,-1,0,1,2]:variant==='ancient-compact'?[0]:t.width===3?[-1,0,1]:[0];
      if(show&&twin){flash(x+lateral[0],y+lateral[1],delay,art);flash(x-lateral[0],y-lateral[1],delay,art);}
      else if(show&&!t.flashEach)flash(x+offset[0],y+offset[1],delay,art);
      for(const side of span){
@@ -628,6 +628,32 @@
   }
   events.sort((a,b)=>a.delay-b.delay);cache.set(key,events);return events;
  }
+
+ // First directional geometry candidate: only the exact six-pulse Ancient
+ // Power source. Preserve the central native flash and the source per-cell
+ // magic. Widen the authored lateral strips, never the forward length.
+ function ancientPowerGeometry(move,species,member,sizes,offense=undefined){
+  if(norm(move?.move||'')!=='ancientpower'||!move?.originalRule||move.kind!=='damage'||move.type!=='rock')return null;
+  const s=sourceSpec(move),t=s?.timed,r=move.balance||recipe(move);
+  const expected={pattern:'line',count:6,interval:200,areaEffect:134,flash:32,width:3,impact:172};
+  if(!s||Object.keys(s).length!==1||!t||Object.keys(t).length!==Object.keys(expected).length||Object.entries(expected).some(([k,v])=>t[k]!==v)||r.status||r.drain||r.recoil||r.selfDestruct)return null;
+  const eligible=moveDamageClass(move).effective==='special'&&!move._sourceRelaySide&&!move._sourceRelayAlly&&!move._sourceRelayOwner;
+  const scale=eligible?skillAreaScale('special',member,species,sizes,offense):1,tier=scale<.9?'compact':scale>1.1?'wide':'standard';
+  return {tier,scale,width:tier==='compact'?1:tier==='wide'?5:3,length:6};
+ }
+ function ancientPowerPlan(move,caster,target=null,tier='standard'){
+  if(!ancientPowerGeometry(move)||!['compact','standard','wide'].includes(tier))return null;
+  const spec=sourceSpec(move),dir=target?facingFor(caster,target):caster.dir??2,variant=tier==='compact'?'ancient-compact':tier==='wide'?'ancient-wide':'';
+  return timedOffsets(spec,dir,variant).map(p=>({...p,x:caster.x+p.x,y:caster.y+p.y,z:caster.z}));
+ }
+ W.prototype.sourceAncientPowerGeometry=function(move,caster){
+  if(norm(move?.move||'')!=='ancientpower')return null;
+  const owned=caster===this.pet||!(caster.name||caster.sourceName||caster.key),member=owned?this.team[this.active]:caster,species=owned?this.form():this.catalog[caster.name];
+  if(this.data.pokemonSizes?.skillGeometryVersion!==1||!member||!species)return ancientPowerGeometry(move);
+  const raw=species.spatk||species.atk,base=owned?(this.dittoCombatStat?.('spatk',raw)??raw):raw;
+  const bonus=owned?(this.sourceTraitValue?.('bonus_atk',member)||0):(this.wildShinyPower?.(caster)||0);
+  return ancientPowerGeometry(move,species,member,this.data.pokemonSizes,areaOffenseStat('special',member,species,base,bonus));
+ };
  function sourceTimedPlan(move,caster,target=null,name=caster.sourceName||caster.name||caster.key||''){
   const r=sourceSpec(move);if(!r?.timed)return null;
   const dir=target?facingFor(caster,target):caster.dir??2;
@@ -642,6 +668,8 @@
   if(blizzard)return caster.z===target.z&&blizzardCells(move,caster,blizzard.tier).some(p=>p.x===target.x&&p.y===target.y);
   const rockTomb=this.sourceRockTombGeometry(move,caster);
   if(rockTomb)return caster.z===target.z&&reviewedStormCells(move,caster,rockTomb.tier).some(p=>p.x===target.x&&p.y===target.y);
+  const ancient=this.sourceAncientPowerGeometry(move,caster);
+  if(ancient)return caster.z===target.z&&ancientPowerPlan(move,caster,target,ancient.tier).some(p=>p.kind!=='flash'&&p.x===target.x&&p.y===target.y);
   if(spec?.timed)return caster.z===target.z&&timedOffsets(spec,facingFor(caster,target),timedVariant(spec,this.sourceCasterName(caster))).some(p=>p.kind!=='flash'&&p.x===target.x-caster.x&&p.y===target.y-caster.y);
   const cells=sourceAreaCells(move,caster,target);return !cells||cells.some(p=>p.x===target.x&&p.y===target.y&&p.z===target.z);
  };
@@ -1007,8 +1035,8 @@
   const count=moving?.timed.rain?randInt(()=>this.random(),6,9):moving?.timed.statusOnly?randInt(()=>this.random(),min,min+2):moving?.timed.recur?(min+(this.random()<1/3?0:this.random()<2/3?1:2)):min+2;
   // Freeze the reviewed geometry at launch; every live-origin pulse shares
   // that exact authored mask even if buffs or equipment change mid-cast.
-  const quake=moving?this.sourceQuakeGeometry(move,caster):null,blizzard=storm?this.sourceBlizzardGeometry(move,caster):null,rockTomb=storm?this.sourceRockTombGeometry(move,caster):null,stormGeometry=blizzard||rockTomb;
-  const pulses=targetPulses||(storm?(storm.timed.pattern!=='storm'?[{kind:'stormAcquire',delay:0}]:[...stormArtPlan(caster,storm,()=>this.random(),stormGeometry?.matrix),{kind:'stormAcquire',delay:400}].sort((a,b)=>a.delay-b.delay)):moving?movingPhases(moving,timedVariant(moving,name),count,quake?.matrix).map((p,index)=>({...p,index})):sourceTimedPlan(move,caster,null,name));if(!pulses?.length)return false;
+  const quake=moving?this.sourceQuakeGeometry(move,caster):null,blizzard=storm?this.sourceBlizzardGeometry(move,caster):null,rockTomb=storm?this.sourceRockTombGeometry(move,caster):null,stormGeometry=blizzard||rockTomb,ancient=this.sourceAncientPowerGeometry(move,caster);
+  const pulses=targetPulses||(storm?(storm.timed.pattern!=='storm'?[{kind:'stormAcquire',delay:0}]:[...stormArtPlan(caster,storm,()=>this.random(),stormGeometry?.matrix),{kind:'stormAcquire',delay:400}].sort((a,b)=>a.delay-b.delay)):moving?movingPhases(moving,timedVariant(moving,name),count,quake?.matrix).map((p,index)=>({...p,index})):ancient?ancientPowerPlan(move,caster,null,ancient.tier):sourceTimedPlan(move,caster,null,name));if(!pulses?.length)return false;
   const companion=move._sourceRelaySide??(caster===this.pet||!!move._sourceRelayAlly);
   // Validate replacement before committing it. A rejected launch must not
   // erase a still-running sequence, even from the same caster.
@@ -1016,6 +1044,7 @@
   // Reserve one of the 64 slots for the player. One active sequence per actor.
   if(!companion&&retained.length>=63)return false;
   const e={move,caster,primary,companion,pet:this.pet,member:this.team[this.active],form:this.form().key,origin:{x:caster.x,y:caster.y,z:caster.z},gym:this.gymBattle,arena:!!this.storyState().arena?.active,targetGym:!!primary?.gym,targetArena:!!primary?.arena,targetCampaign:!!primary?.campaign,auto:companion&&!!this.autoAttack,farm:companion&&(this._farmSelectedId===primary?.id||!!this.autoAttack),pulses,born:this.clock,next:0,hit:new Set(),direction:primary?facingFor(caster,primary):(caster.dir??2)};
+  if(ancient)e.ancientPowerTier=ancient.tier;
   if(storm){e.storm=storm;if(stormGeometry)e.stormMatrix=stormGeometry.matrix;if(blizzard)e.blizzardTier=blizzard.tier;if(rockTomb)e.rockTombTier=rockTomb.tier;e.direction=primary?facingFor(caster,primary):(caster.dir??2);}
   if(moving){e.moving=moving;if(quake)e.quakeTier=quake.tier;e.direction=caster.dir??(primary?facingFor(caster,primary):2);e.weights=pulses.map(p=>p.weight);e.budgets=new Map();e.statusActors=new Set();}
   if(!this.timedMoveValid(e))return false;
@@ -1267,5 +1296,5 @@
   this.tickSourceBuffs();this.advanceTimedMoves();
   if(member.hp<=0&&this.summoned){this.summoned=false;this.cancelTarget();this.message(this.form().name+' đã xỉu. Đổi Pokémon hoặc dùng Revive.');}
  };
- root.BBTKBalance={effectiveness,recipe,moveDamageClass,specialDamage,areaOffenseStat,skillAreaScale,quakeGeometry,quakeAreaCells,blizzardGeometry,blizzardCells,blizzardArtPlan,rockTombGeometry,reviewedStormGeometry,reviewedStormCells,reviewedStormArtPlan,stormHitSchedule,profile:balancedProfile,reviewedFX,sourceVisualPlan,sourceSpec,sourceAreaCells,sourceTimedPlan,sourceTargetPlan,splitDamageBudget,facingFor,movingMatrices,movingPhases,stormArea,stormArtPlan,triAttackRoll,shootArea,twisterArt};if(typeof module!=='undefined')module.exports=root.BBTKBalance;
+ root.BBTKBalance={effectiveness,recipe,moveDamageClass,specialDamage,areaOffenseStat,skillAreaScale,quakeGeometry,quakeAreaCells,blizzardGeometry,blizzardCells,blizzardArtPlan,rockTombGeometry,reviewedStormGeometry,reviewedStormCells,reviewedStormArtPlan,stormHitSchedule,ancientPowerGeometry,ancientPowerPlan,profile:balancedProfile,reviewedFX,sourceVisualPlan,sourceSpec,sourceAreaCells,sourceTimedPlan,sourceTargetPlan,splitDamageBudget,facingFor,movingMatrices,movingPhases,stormArea,stormArtPlan,triAttackRoll,shootArea,twisterArt};if(typeof module!=='undefined')module.exports=root.BBTKBalance;
 })(typeof globalThis!=='undefined'?globalThis:this);

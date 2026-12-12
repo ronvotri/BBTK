@@ -78,10 +78,12 @@
   if(Object.keys(t).length!==Object.keys(e).length||Object.entries(e).some(([k,v])=>t[k]!==v))return null;
   return {kind:'timed-area'};
  }
- function fixedAreaPlan(move,caster,target){
+ function fixedAreaPlan(move,caster,target,individual=null,tier=null){
   if(!fixedAreaSpec(move))return null;
-  const pulses=root.BBTKBalance.sourceTimedPlan(move,caster,target);
-  if(!pulses?.length||pulses.length>32||pulses.some(p=>!int(p.delay,0,2000)||!Number.isInteger(p.x)||!Number.isInteger(p.y)||p.z!==caster.z||p.effect!==null&&!Number.isInteger(p.effect)||p.impact!==undefined&&p.impact!==null&&!Number.isInteger(p.impact)))return null;
+  const B=root.BBTKBalance,q=B.ancientPowerGeometry(move,individual?.species,individual?.member,individual?.sizes);
+  if(tier&&!q)return null;
+  const pulses=q?B.ancientPowerPlan(move,caster,target,tier??q.tier):B.sourceTimedPlan(move,caster,target);
+  if(!pulses?.length||pulses.length>(q?36:32)||pulses.some(p=>!int(p.delay,0,2000)||!Number.isInteger(p.x)||!Number.isInteger(p.y)||p.z!==caster.z||p.effect!==null&&!Number.isInteger(p.effect)||p.impact!==undefined&&p.impact!==null&&!Number.isInteger(p.impact)))return null;
   return pulses;
  }
 
@@ -416,10 +418,15 @@
     if(t.mode==='fixed-area'){
      // Match source World.runTimedPulse: coordinates stay at launch; each
      // target is damaged at most once. No art or damage through blocked cells.
-     while(t.pulses.length&&t.pulses[0].at<=tickMs){
-      const at=t.pulses[0].at,magic=[];let damage=0,landed=false;
-      while(t.pulses.length&&t.pulses[0].at===at){
-       const p=t.pulses.shift();
+     // Ancient Power stores only the confirmed origin/facing/tier/cursor.
+     // Reconstruct its bounded plan rather than serializing 36 events per side.
+     const compact=!!t.widthTier,move=compact?m.moves.find(v=>v.move.index===t.index)?.move:null,pulses=compact?fixedAreaPlan(move,{...t.origin,dir:t.dir},null,null,t.widthTier):t.pulses;
+     if(!pulses){s.timeline=null;return;}
+     const head=()=>compact?pulses[t.next]:pulses[0],when=p=>compact?t.born+p.delay:p.at,take=()=>compact?pulses[t.next++]:pulses.shift();
+     while(head()&&when(head())<=tickMs){
+      const at=when(head()),magic=[];let damage=0,landed=false;
+      while(head()&&when(head())===at){
+       const p=take();
        if(tiles[p.y]?.[p.x]!=='.'||!W.lineOfSight.call(los,t.origin,p))continue;
        if(Number.isInteger(p.effect))magic.push({id:p.effect,x:p.x,y:p.y,z:0,delay:0});
        if(p.kind==='flash'||t.hit||p.x!==b.x||p.y!==b.y)continue;
@@ -428,7 +435,7 @@
       }
       results.push({role,seq:null,type:'area-phase',accepted:true,reason:landed?'ok':'area',moveIndex:t.index,target:t.target,damage,magic});
      }
-     if(!t.pulses.length)s.timeline=null;
+     if(!head())s.timeline=null;
      return;
     }
     while(t.hits.length&&t.hits[0].at<=tickMs){
@@ -459,7 +466,8 @@
      if((effect.kind==='area-status'||effect.kind==='area-damage')&&!root.BBTKBalance.sourceAreaCells(move,a,b)?.some(p=>p.x===b.x&&p.y===b.y&&p.z===b.z)){result.reason='outside-area';continue;}
     }
     const quake=effect.kind==='recurrent-area'?root.BBTKBalance.quakeGeometry(move,catalog[m.member.key],m.member,pokemonSizes):null,storm=effect.kind==='storm-area'?root.BBTKBalance.reviewedStormGeometry(move,catalog[m.member.key],m.member,pokemonSizes):null;
-    const areaPlan=effect.kind==='timed-area'?fixedAreaPlan(move,a,b):effect.kind==='charged-area'?chargedAreaPlan(move,a,b):effect.kind==='recurrent-area'?quakeCells(move,a,catalog[m.member.key].name,null,quake?.tier):effect.kind==='storm-area'?stormCells(move,a,null,storm?.tier):null;
+    const ancient=effect.kind==='timed-area'?root.BBTKBalance.ancientPowerGeometry(move,catalog[m.member.key],m.member,pokemonSizes):null;
+    const areaPlan=effect.kind==='timed-area'?fixedAreaPlan(move,a,b,null,ancient?.tier):effect.kind==='charged-area'?chargedAreaPlan(move,a,b):effect.kind==='recurrent-area'?quakeCells(move,a,catalog[m.member.key].name,null,quake?.tier):effect.kind==='storm-area'?stormCells(move,a,null,storm?.tier):null;
     if(['timed-area','charged-area','recurrent-area','storm-area'].includes(effect.kind)&&!areaPlan?.some(p=>p.kind!=='flash'&&p.x===b.x&&p.y===b.y)){result.reason='outside-area';continue;}
     if(effect.requiresUnprotected&&buffValue(m,'protect',tickMs)>0){result.reason='protected';continue;}
     const cd=cooldown(m.member,catalog[m.member.key],catalog,move);
@@ -486,7 +494,8 @@
      result.reason=amount?'ok':'immune';
 
      if(effect.kind==='timed-area'){
-      s.timeline={mode:'fixed-area',member:m.member.id,target:target.member.id,index:move.index,origin:a,amount,hit:false,pulses:areaPlan.map(p=>({...p,at:tickMs+p.delay}))};
+      const timing=ancient?{widthTier:ancient.tier,dir:root.BBTKBalance.facingFor(a,b),born:tickMs,next:0}:{pulses:areaPlan.map(p=>({...p,at:tickMs+p.delay}))};
+      s.timeline={mode:'fixed-area',member:m.member.id,target:target.member.id,index:move.index,origin:a,amount,hit:false,...timing};
       runTimeline(role);
      }else if(effect.kind==='sequence'){
       // Split the full launch damage in integer milli-HP using the existing
