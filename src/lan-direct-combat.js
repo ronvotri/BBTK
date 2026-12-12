@@ -62,10 +62,32 @@
   if(!impacts.length||impacts[0].delay!==0||impacts.some((p,i)=>i>0&&p.delay<=impacts[i-1].delay))return null;
   return {kind:'sequence',hits:impacts.map(p=>({delay:p.delay,weight:p.weight})),helper:helpers[0]||null};
  }
+
+ // Fixed launch-origin sweeps, one damage budget per target identity.
+ // Only literal line rules with no additional mechanics are admitted here.
+ const FIXED_LINES=new Map([
+  ['energyball',{type:'grass',timed:{pattern:'line',count:7,interval:150,areaEffect:null,flash:189,flashEvery:2,impact:175}}],
+  ['psyshock',{type:'psychic',timed:{pattern:'line',count:7,interval:150,areaEffect:198,flash:null}}],
+  ['ancientpower',{type:'rock',timed:{pattern:'line',count:6,interval:200,areaEffect:134,flash:32,width:3,impact:172}}]
+ ]);
+ function fixedAreaSpec(move){
+  if(!move?.originalRule||!move.balance||move.kind!=='damage')return null;
+  const expected=FIXED_LINES.get(norm(move.move)),s=sourceSpec(move),r=move.balance;
+  if(!expected||move.type!==expected.type||!s||!s.timed||Object.keys(s).some(k=>k!=='timed')||r.status||r.drain||r.recoil||r.selfDestruct)return null;
+  const t=s.timed,e=expected.timed;
+  if(Object.keys(t).length!==Object.keys(e).length||Object.entries(e).some(([k,v])=>t[k]!==v))return null;
+  return {kind:'timed-area'};
+ }
+ function fixedAreaPlan(move,caster,target){
+  if(!fixedAreaSpec(move))return null;
+  const pulses=root.BBTKBalance.sourceTimedPlan(move,caster,target);
+  if(!pulses?.length||pulses.length>32||pulses.some(p=>!int(p.delay,0,2000)||!Number.isInteger(p.x)||!Number.isInteger(p.y)||p.z!==caster.z||p.effect!==null&&!Number.isInteger(p.effect)||p.impact!==undefined&&p.impact!==null&&!Number.isInteger(p.impact)))return null;
+  return pulses;
+ }
  function classify(move){
   if(reviewed(move))return {kind:'damage'};
   const buff=buffSpec(move);if(buff)return {kind:'buff',...buff};
-  const status=statusSpec(move);return status?{kind:'status',status:status.kind,ms:status.ms}:extraEffect(move);
+  const status=statusSpec(move);return status?{kind:'status',status:status.kind,ms:status.ms}:extraEffect(move)||fixedAreaSpec(move);
  }
  const buffValue=(m,k,now)=>m.buffs[k]?.until>now?m.buffs[k].value:0;
  const statusView=(m,now)=>Object.fromEntries(Object.entries(m.statuses).filter(([,v])=>v.until>now).map(([k,v])=>[k,{remaining:v.until-now}]));
@@ -245,6 +267,24 @@
     const m=active(role,frame),target=active(other(role),frame);
     if(t.member!==m.member.id||t.target!==target.member.id||m.hp<=0||target.hp<=0){s.timeline=null;return;}
     const [a,b]=pair(role);
+    if(t.mode==='fixed-area'){
+     // Match source World.runTimedPulse: coordinates stay at launch; each
+     // target is damaged at most once. No art or damage through blocked cells.
+     while(t.pulses.length&&t.pulses[0].at<=tickMs){
+      const at=t.pulses[0].at,magic=[];let damage=0,landed=false;
+      while(t.pulses.length&&t.pulses[0].at===at){
+       const p=t.pulses.shift();
+       if(tiles[p.y]?.[p.x]!=='.'||!W.lineOfSight.call(los,t.origin,p))continue;
+       if(Number.isInteger(p.effect))magic.push({id:p.effect,x:p.x,y:p.y,z:0,delay:0});
+       if(p.kind==='flash'||t.hit||p.x!==b.x||p.y!==b.y)continue;
+       t.hit=true;landed=true;damage=Math.min(target.hp,t.amount);hits.push({target,damage});
+       if(Number.isInteger(p.impact)&&p.impact!==p.effect)magic.push({id:p.impact,x:b.x,y:b.y,z:0,delay:0});
+      }
+      results.push({role,seq:null,type:'area-phase',accepted:true,reason:landed?'ok':'area',moveIndex:t.index,target:t.target,damage,magic});
+     }
+     if(!t.pulses.length)s.timeline=null;
+     return;
+    }
     while(t.hits.length&&t.hits[0].at<=tickMs){
      const p=t.hits.shift();
      const valid=W.distance(a,b)<=t.range&&W.lineOfSight.call(los,a,b);
@@ -272,16 +312,22 @@
      if(!W.lineOfSight.call(los,a,b)){result.reason='line-of-sight';continue;}
      if((effect.kind==='area-status'||effect.kind==='area-damage')&&!root.BBTKBalance.sourceAreaCells(move,a,b)?.some(p=>p.x===b.x&&p.y===b.y&&p.z===b.z)){result.reason='outside-area';continue;}
     }
+    const areaPlan=effect.kind==='timed-area'?fixedAreaPlan(move,a,b):null;
+    if(effect.kind==='timed-area'&&!areaPlan?.some(p=>p.kind!=='flash'&&p.x===b.x&&p.y===b.y)){result.reason='outside-area';continue;}
     if(effect.requiresUnprotected&&buffValue(m,'protect',tickMs)>0){result.reason='protected';continue;}
     const cd=cooldown(m.member,catalog[m.member.key],catalog,move);
     check(int(cd,1,120000),'invalid-skill-arithmetic');
     m.recharge[move.index]=tickMs+cd;s.castAt=tickMs+450;
     result.accepted=true;result.reason='ok';result.moveIndex=move.index;result.target=effect.kind==='buff'?m.member.id:target.member.id;
-    if(effect.kind==='damage'||effect.kind==='area-damage'||effect.kind==='sequence'){
+    if(effect.kind==='damage'||effect.kind==='area-damage'||effect.kind==='sequence'||effect.kind==='timed-area'){
      const amount=directAmount(m.member,target.member,catalog,move,{attack:buffValue(m,'attack',tickMs),defense:buffValue(target,'defense',tickMs),protect:buffValue(target,'protect',tickMs)});
      check(Number.isFinite(amount)&&amount>=0,'invalid-skill-arithmetic');
      result.reason=amount?'ok':'immune';
-     if(effect.kind==='sequence'){
+
+     if(effect.kind==='timed-area'){
+      s.timeline={mode:'fixed-area',member:m.member.id,target:target.member.id,index:move.index,origin:a,amount,hit:false,pulses:areaPlan.map(p=>({...p,at:tickMs+p.delay}))};
+      runTimeline(role);
+     }else if(effect.kind==='sequence'){
       // Split the full launch damage in integer milli-HP using the existing
       // source weights, keeping the total identical with no per-hit inflation.
       const amounts=root.BBTKBalance.splitDamageBudget(Math.round(amount*1000),effect.hits.map(p=>p.weight));
@@ -341,5 +387,5 @@
   function close(){closed=true;movement.close();for(const s of Object.values(sides)){s.pending=null;s.timeline=null;}}
   return Object.freeze({submit,advance,snapshot,close});
  }
- const api={reviewed,buffSpec,statusSpec,extraEffect,passiveRoll,cooldown,directAmount,reviewedPassivePlan,describeCombatKit,createSkillDuel};root.BBTKLANDirectCombat=api;if(typeof module!=='undefined')module.exports=api;
+ const api={reviewed,buffSpec,statusSpec,extraEffect,fixedAreaSpec,fixedAreaPlan,passiveRoll,cooldown,directAmount,reviewedPassivePlan,describeCombatKit,createSkillDuel};root.BBTKLANDirectCombat=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

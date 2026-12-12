@@ -55,6 +55,7 @@
     };
     queue(sequences.update(f,results,moveFor));
     queue(support.update(f,results,moveFor,passiveMoveFor));
+    queue(root.BBTKArenaSourceFX.confirmedAreaFX(results));
     for(const r of results){
     if(!r.accepted||!['cast','passive'].includes(r.type)||!['host','guest'].includes(r.role))continue;
     const a=f[r.role],b=f[other(r.role)],m=r.type==='passive'?passiveMoveFor?.(a.key,r.moveIndex):moveFor(a.key,r.moveIndex);

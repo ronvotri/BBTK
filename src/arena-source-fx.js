@@ -132,6 +132,15 @@
   }
   return Object.freeze({update,reset});
  }
- root.BBTKArenaSourceFX=Object.freeze({plan,sequencePlan,createSequenceFX,createSupportFX});
+
+ // Phase art is emitted by the deterministic engine and verified on both
+ // peers before the UI sees it. Rendering never schedules a damage event.
+ function confirmedAreaFX(results){
+  const magic=[];
+  for(const r of results)if(r.type==='area-phase'&&r.accepted&&['host','guest'].includes(r.role)&&Array.isArray(r.magic)&&r.magic.length<=8)
+   for(const e of r.magic)if(Number.isInteger(e.id)&&Number.isInteger(e.x)&&Number.isInteger(e.y)&&e.z===0&&e.delay===0)magic.push(e);
+  return {magic,projectiles:[]};
+ }
+ root.BBTKArenaSourceFX=Object.freeze({plan,sequencePlan,createSequenceFX,createSupportFX,confirmedAreaFX});
  if(typeof module!=='undefined')module.exports=root.BBTKArenaSourceFX;
 })(typeof globalThis!=='undefined'?globalThis:this);
