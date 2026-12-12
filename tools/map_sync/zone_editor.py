@@ -45,7 +45,7 @@ class BrushSelection(Selection):
                 raise ValueError('Brush runs must be sorted, disjoint and merged')
             total+=b-a+1
             previous=run
-        if total>MAX_CELLS or (x2-x1+1)*(y2-y1+1)*len(self.floors)>MAX_CELLS:
+        if len(';'.join(','.join(map(str,r)) for r in self.runs))>12000 or total>MAX_CELLS or (x2-x1+1)*(y2-y1+1)*len(self.floors)>MAX_CELLS:
             raise ValueError('Brush exceeds cell or bounding budget')
         if (min(r[2] for r in self.runs),min(r[1] for r in self.runs),
                 max(r[3] for r in self.runs),max(r[1] for r in self.runs))!=self.rect or tuple(sorted({r[0] for r in self.runs}))!=self.floors:

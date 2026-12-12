@@ -20,7 +20,7 @@ def main():
     p.add_argument('--map')
     p.add_argument('--rect',nargs=4,type=int,metavar=('X1','Y1','X2','Y2'))
     p.add_argument('--floors',nargs='+',type=int)
-    p.add_argument('--brush',help='Canonical painted runs z,y,x1,x2 separated by semicolons; inspect/PZ only')
+    p.add_argument('--brush',help='Canonical painted runs z,y,x1,x2 separated by semicolons; all zone kinds')
     p.add_argument('--scratch-root')
     p.add_argument('--expected-review-sha')
     p.add_argument('--confirm-protection-only',action='store_true')

@@ -66,10 +66,13 @@ async function main(){
   assert.equal(cert.policy,'studio-world-v3');assert.equal(cert.worldSha256,sha(worldBytes));
   // Synthetic zone on an actual exported outdoor-map neighborhood; not a saved OTBM review.
   const zone={key:'bbtk.zone.ci-fixture',rect:[1000,1000,1023,1045],floors:[7]},arena=fixtureArena(pack,JSON.parse(gunzipSync(Buffer.from(read('assets/content.json.gz.b64').toString(),'base64'))));
+  const [ax,ay,bx,by]=arena.rect;
+  arena.brushRuns=[];for(let y=ay;y<=by;y++){if(y===ay+1)arena.brushRuns.push([7,y,ax,ax],[7,y,ax+2,bx]);else arena.brushRuns.push([7,y,ax,bx]);}
+  zone.brushRuns=[[7,1000,1000,1000],[7,1045,1023,1023]];
   const source={map:{name:'poke.otbm',sha256:cert.candidateSource.map},sidecars:{spawn:{name:'spawn.xml',sha256:cert.candidateSource.spawn}}};
   if(cert.candidateSource.house)source.sidecars.house={name:'houses.xml',sha256:cert.candidateSource.house};
   const schema='bbtk-zone-candidate-envelope-v1',payload={schema,status:'TEST_ONLY',readyToActivate:false,worldSha256:sha(worldBytes),
-   librarySha256:sha('CI_ONLY_SYNTHETIC_ZONE:'+JSON.stringify([zone,arena])),source,runtime:{schema:'bbtk-zone-runtime-v2',activation:'REVIEWED_CANDIDATE',zones:[zone],arenas:[arena]},
+   librarySha256:sha('CI_ONLY_SYNTHETIC_ZONE:'+JSON.stringify([zone,arena])),source,runtime:{schema:'bbtk-zone-runtime-v3',activation:'REVIEWED_CANDIDATE',zones:[zone],arenas:[arena]},
    excludedArenaKeys:[],pending:['TEST_BUILD_ADMISSION','CI_SYNTHETIC_FIXTURE_NOT_OWNER_REVIEW']};
   const payloadJson=JSON.stringify(payload),payloadSha256=sha(payloadJson),file=path.join(scratch,'ci-fixture.json');
   fs.writeFileSync(file,JSON.stringify({schema,payloadJson,payloadSha256}));
@@ -119,16 +122,18 @@ async function main(){
     const b=world._landTile(x,y,7);
     return b?.walk&&!b.solid&&!b.sourceBlocked&&world.canWalk(x,y,7)&&!world.terrainAt(x,y,7).some(t=>['water','air','underwater'].includes(t))&&!world._landTile(x,y,6)&&!world._landTile(x,y,5)&&!world.occupiedNpc(x,y,7)&&!world.wild.some(w=>w.alive&&w.x===x&&w.y===y&&w.z===7)&&!world.manualSpecial(x,y,7);
    };
-   let inside=null,outside=null;
+   let inside=null,outside=null,gap=null;
+   const painted=(x,y)=>zone.brushRuns.some(([z,ry,a,b])=>z===7&&ry===y&&x>=a&&x<=b);
    for(let y=y1;y<=y2;y++)for(let x=x1;x<=x2+20;x++){
-    if(inside&&outside)break;if(!valid(x,y))continue;
-    const pos={x,y,z:7};if(x<=x2&&!inside)inside=pos;if(x>x2&&!outside)outside=pos;
+    if(inside&&outside&&gap)break;if(!valid(x,y))continue;
+    const pos={x,y,z:7};if(x<=x2&&painted(x,y)&&!inside)inside=pos;if(x<=x2&&!painted(x,y)&&!gap)gap=pos;if(x>x2&&!outside)outside=pos;
    }
-   check(inside&&outside,'Real legal flight columns required inside and outside fixture zone');
+   check(inside&&outside&&gap,'Real legal flight columns required in painted zone, gap and outside');
    check(BBTKZoneRuntime.noLandingAt(D,inside.x,inside.y,7)===zone.key,'Exact floor rule installed');
    check(BBTKZoneRuntime.noLandingAt(D,inside.x,inside.y,6)===null,'Other floor independent');
    check(BBTKZoneRuntime.noLandingAt(D,outside.x,outside.y,7)===null,'Outside unaffected');
-   return {inside,outside};
+   check(BBTKZoneRuntime.noLandingAt(D,gap.x,gap.y,7)===null,'Unpainted gap remains unrestricted');
+   return {inside,outside,gap};
   },{zone,payloadSha256,storageKey:local.record.storageKey,sentinels});
   const prepare=spot=>page.evaluate(async spot=>{
    await D.world.around(spot.x,spot.y,spot.z);
@@ -159,6 +164,9 @@ async function main(){
   assert.deepEqual(await state(),blocked,'Keyboard denied landing preserves mount, altitude and team');
   await landing('touch',false);
   assert.deepEqual(await state(),blocked,'Touch denied landing is atomic');
+  await prepare(sites.gap);
+  await landing('keyboard',true);
+  assert.deepEqual((await state()).pos,[sites.gap.x,sites.gap.y,7]);
   await prepare(sites.outside);
   await landing('keyboard',true);
   await page.waitForFunction(()=>!world.travelState()&&!world.travelling&&!altitudeBusy);
@@ -208,6 +216,7 @@ async function main(){
    check(arenaCreationQA&&arenaCreationQA.copyHP===100&&arenaCreationQA.originalHP===41&&!arenaCreationQA.sameMember&&arenaCreationQA.snapshot===arenaSaveQA,'Healed copy only: '+JSON.stringify({creation:arenaCreationQA&&{copyHP:arenaCreationQA.copyHP,originalHP:arenaCreationQA.originalHP,sameMember:arenaCreationQA.sameMember,sameSnapshot:arenaCreationQA.snapshot===arenaSaveQA},actualHP:world.team[world.active].hp,originalHP:arenaOriginalQA.team[arenaOriginalQA.active].hp}));
    check(arenaOriginalQA.team[arenaOriginalQA.active].hp===41,'Original HP unchanged after entry');
    check(!world.canWalk(arena.rect[0]-1,entry.y,entry.z)&&!world.canWalk(entry.x,entry.y,entry.z-1),'Arena bounds and floor');
+   const gap=[arena.rect[0]+1,arena.rect[1]+1,entry.z];check(!world.canWalk(...gap)&&BBTKArenaZones.allowsTile(world,...gap)===false,'Arena unpainted hole remains outside session');
    const enemies=world.wild.filter(w=>w.gym&&w.alive);
    check(enemies.length>0&&enemies.every(w=>BBTKArenaZones.allowsTile(world,w.x,w.y,w.z)===true),'Actual Gym enemy inside connected Arena');
    check(JSON.stringify(world.save())===arenaSaveQA,'Practice autosave returns original progress');
@@ -230,7 +239,7 @@ async function main(){
   const reload=await page.evaluate(({site,key,sentinels,storageKey})=>({pos:[world.player.x,world.player.y,world.player.z],zone:BBTKZoneRuntime.noLandingAt(D,site.x,site.y,7),stable:Object.entries(sentinels).every(([k,v])=>localStorage.getItem(k)===v),version:JSON.parse(localStorage.getItem(storageKey)).version}),{site:sites.inside,key:zone.key,sentinels,storageKey:local.record.storageKey});
   assert.deepEqual(reload,{pos:[arenaEntry.x,arenaEntry.y,arenaEntry.z],zone:zone.key,stable:true,version:saved.version});
   assert.deepEqual(errors,[]);
-  console.log('PASS Zone Test exported-world browser smoke '+JSON.stringify({sites,blockedInput:['keyboard F3','touch'],normalLanding:true,saveIsolation:true,ownerMapReviewed:false,physicalDevice:false}));
+  console.log('PASS Zone Test exported-world browser smoke '+JSON.stringify({sites,blockedInput:['keyboard F3','touch'],normalLanding:true,unpaintedGapLanding:true,arenaHoleBlocked:true,saveIsolation:true,ownerMapReviewed:false,physicalDevice:false}));
  }finally{
   if(browser)await browser.close();
   if(server)await new Promise(resolve=>server.close(resolve));
