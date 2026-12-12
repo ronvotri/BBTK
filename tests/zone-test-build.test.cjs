@@ -54,3 +54,14 @@ test('server permits only listed test files and rejects same-size tampering afte
  fs.writeFileSync(path.join(web,'index.html'),Buffer.alloc(body.length,65));a.equal((await fetch(base+route+'index.html')).status,409);
  a.throws(()=>B.readLocalBuild(temp),/hash changed/);
 });
+
+test('v2 Zone bootstrap attaches explicitly admitted Arena-only or mixed geometry',()=>{
+ const calls=[],data={mapImport:{worldSha256:h}},arenas=[{key:'bbtk.zone.arena',rect:[10,20,13,23],floors:[7]}];
+ const ctx={BBTK_ZONE_TEST_SETTINGS:{payloadSha256:h,worldSha256:h,runtime:{schema:'bbtk-zone-runtime-v2',activation:'REVIEWED_CANDIDATE',zones:[],arenas}},
+  location:{protocol:'http:',hostname:'127.0.0.1',pathname:B.route(h)+'index.html'},navigator:{},localStorage:{setItem(){},removeItem(){}},
+  BBTKMapImport:{isVerified:()=>true},BBTKArenaZones:{installReviewedArenaZones:(d,r,s)=>calls.push(['arena',d,r,s])},BBTKZoneRuntime:{installNoLandingZones:(d,r)=>calls.push(['landing',d,r])},
+  BBTKCore:{World:class{constructor(d,s){this.data=d;this.save=s;}}}};
+ vm.createContext(ctx);vm.runInContext(read('src/zone-test-bootstrap.js'),ctx);
+ const w=ctx.BBTKZoneTest.createWorld(data,null);a.equal(w.data,data);
+ a.deepEqual(calls,[['arena',data,arenas,h],['landing',data,ctx.BBTK_ZONE_TEST_SETTINGS.runtime.zones]]);
+});

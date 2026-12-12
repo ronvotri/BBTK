@@ -36,3 +36,35 @@ test('reject active package, all-void, solid-only, overlap keys and invalid floo
   [p=>p.excludedArenaKeys.push('bbtk.zone.roof'),/duplicate excluded/]
  ]){const {payload,inputs}=fixture();edit(payload);a.throws(()=>admit(payload,inputs),pattern);}
 });
+
+function arenaFixture(){
+ const {payload,inputs}=fixture(),pack=JSON.parse(inputs.worldBytes);
+ // Three legal cells plus a solid wall, exact same exported floor.
+ pack.chunks={'3,6,7':gzipSync(JSON.stringify([4+8*32,0,5+8*32,0,6+8*32,0,7+8*32,1])).toString('base64')};
+ pack.report.tiles=4;
+ inputs.worldBytes=Buffer.from(JSON.stringify(pack));inputs.certificate.worldSha256=sha(inputs.worldBytes);
+ payload.worldSha256=inputs.certificate.worldSha256;
+ payload.runtime={schema:'bbtk-zone-runtime-v2',activation:'REVIEWED_CANDIDATE',zones:[],arenas:[{key:'bbtk.zone.arena',rect:[100,200,103,200],floors:[7]}]};payload.excludedArenaKeys=[];
+ return {payload,inputs,pack};
+}
+test('opt-in Arena-only v2, exported per-floor geometry proof and mixed package',()=>{
+ const {payload,inputs}=arenaFixture();
+ const r=admit(payload,inputs);
+ a.deepEqual(r.zones,[]);a.deepEqual(r.arenas,[{key:'bbtk.zone.arena',selectedCells:4,presentTiles:4,walkFlagTiles:3,floors:[{z:7,walkFlagTiles:3}]}]);
+ a.equal(r.readyToActivate,false);a.ok(r.pending.includes('ARENA_PRACTICE_QA'));
+ payload.runtime.zones=[{key:'bbtk.zone.no-landing',rect:[100,200,100,200],floors:[7]}];
+ a.equal(admit(payload,inputs).zones.length,1);
+});
+test('Arena admission rejects missing tile, native PZ, insufficient floor and overlapping rooms',()=>{
+ for(const [edit,pattern] of [
+  [p=>p.runtime.arenas[0].rect=[100,200,104,200],/void/],
+  [p=>p.runtime.arenas[0].floors=[5,7],/void/],
+  [p=>p.runtime.arenas[0].rect=[100,200,101,200],/insufficient/],
+  [p=>p.runtime.arenas.push({...p.runtime.arenas[0],key:'bbtk.zone.overlap'}),/Conflicting Arena/],
+  [p=>p.excludedArenaKeys=['bbtk.zone.inert'],/inert Arena/],
+  [p=>p.runtime.arenas[0].rect=[0,0,100,100],/4096 cells/]
+ ]){const {payload,inputs}=arenaFixture();edit(payload);a.throws(()=>admit(payload,inputs),pattern);}
+ const {payload,inputs,pack}=arenaFixture();pack.palette[0][1]=3;
+ inputs.worldBytes=Buffer.from(JSON.stringify(pack));inputs.certificate.worldSha256=sha(inputs.worldBytes);payload.worldSha256=inputs.certificate.worldSha256;
+ a.throws(()=>admit(payload,inputs),/Protection Zone/);
+});

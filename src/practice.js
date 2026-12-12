@@ -10,16 +10,18 @@
   try{
    let room=null,entry=[1168,292,13];
    if(arenaKey!==null){
+    if(this.target?.alive||this.pendingCast||this.storyState().underwater)return null;
     room=await root.BBTKArenaZones?.preparePracticeRoom(this,arenaKey);
     if(!room){this.message('Khu Arena chưa được xác minh hoặc không có lối vào/sân đấu hợp lệ.');return null;}
     entry=room.entry;
    }else await this.data.world.around(...entry);
    if(member!==this.team[this.active]||this.gymBattle||this.storyState().arena?.active||this.storyState().arena?.pendingReturn||this.travelState()||this.travelling||this.controlledWild||!this.summoned||this.player.x!==origin.x||this.player.y!==origin.y||this.player.z!==origin.z)return null;
+   if(room&&(this.target?.alive||this.pendingCast||this.storyState().underwater))return null;
    const snapshot=copy(this.save()),seed=copy(snapshot);seed.player={x:entry[0],y:entry[1],z:entry[2],hp:100,dir:2};seed.story=seed.story||{};seed.story.arena=null;seed.story.travel=null;seed.story.underwater=false;seed.story.storage={...(seed.story.storage||{}),60002:-1,60003:-1,60008:-1,60009:-1};
    for(const m of seed.team){m.hp=100;m.statuses={};m.recharge={};}
-   const data={...this.data,spawns:[],npcs:[]},p=new W(data,seed);
+   const data={...this.data,spawns:[],npcs:[],...(room?{itemCatalog:copy(this.data.itemCatalog||{})}:{})},p=new W(data,seed);
    if(p.player.x!==entry[0]||p.player.y!==entry[1]||p.player.z!==entry[2])return null;
-   p._practice={original:this,snapshot,opponent:name,outcome:null};
+   p._practice={original:this,snapshot,opponent:name,outcome:null,...(room?{arenaKey:room.roomKey}:{})};
    if(room&&!root.BBTKArenaZones.bindPractice(this,p,room))return null;
    p._sourceMonsters=true;p.wild=[];p.path=[];p.setAutoAttack(false);p.clearMemberStatuses?.(p.team[p.active]);p.healCooldowns();p.placePet();p.events=[];
    p.startGym({id:'practice:'+name,name});

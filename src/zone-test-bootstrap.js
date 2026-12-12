@@ -21,9 +21,11 @@
  function createWorld(data,saved){
   verifyData(data);
   try{
-   if(settings.runtime?.schema!=='bbtk-no-landing-runtime-v1'||settings.runtime.activation!=='REVIEWED_CANDIDATE')
+   const runtime=settings.runtime,v2=runtime?.schema==='bbtk-zone-runtime-v2';
+   if((!v2&&runtime?.schema!=='bbtk-no-landing-runtime-v1')||runtime.activation!=='REVIEWED_CANDIDATE'||!Array.isArray(runtime.zones)||(v2&&!Array.isArray(runtime.arenas)))
     throw Error('Invalid admitted zone runtime');
-   root.BBTKZoneRuntime.installNoLandingZones(data,settings.runtime.zones);
+   if(v2)root.BBTKArenaZones.installReviewedArenaZones(data,runtime.arenas,settings.worldSha256);
+   root.BBTKZoneRuntime.installNoLandingZones(data,runtime.zones);
    return new root.BBTKCore.World(data,saved);
   }
   catch(error){
@@ -40,7 +42,7 @@
  function installUI(){
   document.title='BBTK — ZONE TEST (LOCAL ONLY)';
   document.body.dataset.zoneTest=settings.payloadSha256;
-  const note=document.createElement('div');note.id='zoneTestNotice';note.textContent='ZONE TEST · '+settings.runtime.zones.length+' vùng cấm đáp · Save riêng';
+  const note=document.createElement('div');note.id='zoneTestNotice';note.textContent='ZONE TEST · '+settings.runtime.zones.length+' vùng cấm đáp · '+(settings.runtime.arenas?.length||0)+' Arena · Save riêng';
   note.style.cssText='position:fixed;left:8px;bottom:8px;z-index:1900;pointer-events:none;padding:3px 8px;border-radius:5px;background:#352919;color:#ffe3ab;font:bold 11px sans-serif';
   document.body.append(note);
   const stop=()=>{

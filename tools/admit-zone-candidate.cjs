@@ -1,4 +1,4 @@
-/* Independent No Landing package admission; does not attach to a World. */
+/* Independent test-only No Landing / Arena package admission; no World attachment. */
 'use strict';
 const {createHash}=require('node:crypto'),{gunzipSync}=require('node:zlib');
 const mapImport=require('../src/map-import.js');
@@ -23,9 +23,12 @@ function admitZoneCandidate(bytes,expectedSha,{worldBytes,certificate,proofs}){
   demand(shape(row,['name','sha256'])&&typeof row.name==='string'&&hash(row.sha256)&&row.sha256===lineage[kind]&&row.sha256===actual[name],'Zone source mismatch: '+kind);
  if(source.sidecars.house||lineage.house)demand(hash(source.sidecars.house?.sha256)&&source.sidecars.house.sha256===lineage.house,'Zone house source mismatch');
  const r=p.runtime;
- demand(shape(r,['schema','activation','zones'])&&r.schema==='bbtk-no-landing-runtime-v1'&&r.activation==='REVIEWED_CANDIDATE'&&Array.isArray(r.zones)&&r.zones.length>0&&r.zones.length<=512,'Invalid reviewed No Landing definitions');
- demand(Array.isArray(p.excludedArenaKeys)&&p.excludedArenaKeys.length+r.zones.length<=512&&Array.isArray(p.pending)&&p.pending.includes('TEST_BUILD_ADMISSION'),'Invalid inert Arena evidence');
- const seen=new Set(),chunks=new Map(),evidence=[];let total=0;
+ const v2=r?.schema==='bbtk-zone-runtime-v2';
+ demand((v2?shape(r,['schema','activation','zones','arenas']):shape(r,['schema','activation','zones'])&&r.schema==='bbtk-no-landing-runtime-v1')&&r.activation==='REVIEWED_CANDIDATE'&&Array.isArray(r.zones)&&(!v2||Array.isArray(r.arenas)),'Invalid reviewed Zone runtime');
+ const arenas=v2?r.arenas:[],count=r.zones.length+arenas.length;
+ demand(count>0&&count<=512,'Invalid reviewed zone definition count');
+ demand(Array.isArray(p.excludedArenaKeys)&&p.excludedArenaKeys.length+count<=512&&(!v2||p.excludedArenaKeys.length===0)&&Array.isArray(p.pending)&&p.pending.includes('TEST_BUILD_ADMISSION'),'Invalid inert Arena evidence');
+ const seen=new Set(),chunks=new Map(),evidence=[],arenaEvidence=[],arenaFloors=Array.from({length:16},()=>[]);let total=0;
  function flags(x,y,z){
   const k=[x>>5,y>>5,z].join(',');
   if(!chunks.has(k)){
@@ -46,22 +49,37 @@ function admitZoneCandidate(bytes,expectedSha,{worldBytes,certificate,proofs}){
   }
   return chunks.get(k).get((y%32)*32+x%32);
  }
- for(const row of r.zones){
-  demand(shape(row,['key','rect','floors'])&&key(row.key)&&!seen.has(row.key)&&Array.isArray(row.rect)&&row.rect.length===4&&row.rect.every(v=>Number.isInteger(v)&&v>=0&&v<=65535)&&Array.isArray(row.floors)&&row.floors.length>0&&row.floors.every((v,i)=>Number.isInteger(v)&&v>=0&&v<=15&&(!i||v>row.floors[i-1])),'Invalid No Landing geometry');
+ for(const [row,isArena] of [...r.zones.map(row=>[row,false]),...arenas.map(row=>[row,true])]){
+  demand(shape(row,['key','rect','floors'])&&key(row.key)&&!seen.has(row.key)&&Array.isArray(row.rect)&&row.rect.length===4&&row.rect.every(v=>Number.isInteger(v)&&v>=0&&v<=65535)&&Array.isArray(row.floors)&&row.floors.length>0&&row.floors.every((v,i)=>Number.isInteger(v)&&v>=0&&v<=15&&(!i||v>row.floors[i-1])),'Invalid Zone geometry');
   seen.add(row.key);const [x1,y1,x2,y2]=row.rect,n=(x2-x1+1)*(y2-y1+1)*row.floors.length;
   demand(x1<=x2&&y1<=y2&&n<=65536&&(total+=n)<=262144,'Zone cell budget exceeded');
+  if(isArena){
+   demand((x2-x1+1)*(y2-y1+1)<=4096,'Arena exceeds 4096 cells per floor');
+   for(const z of row.floors){
+    demand(!arenaFloors[z].some(a=>x1<=a[2]&&x2>=a[0]&&y1<=a[3]&&y2>=a[1]),'Conflicting Arena definitions');
+    arenaFloors[z].push(row.rect);
+   }
+  }
   let present=0,walkFlag=0;
-  for(const z of row.floors)for(let y=y1;y<=y2;y++)for(let x=x1;x<=x2;x++){
-   const f=flags(x,y,z);if(f===undefined)continue;present++;
-   if((f&1)&&!(f&4)&&pack.studioWorld.blocked[[x,y,z].join(',')]!==0)walkFlag++;
+  const floorEvidence=[];
+  for(const z of row.floors){
+   let floorWalk=0;
+   for(let y=y1;y<=y2;y++)for(let x=x1;x<=x2;x++){
+    const f=flags(x,y,z);
+    if(isArena)demand(f!==undefined&&!(f&2),'Arena overlaps void or native Protection Zone: '+row.key);
+    if(f===undefined)continue;present++;
+    if((f&1)&&!(f&4)&&pack.studioWorld.blocked[[x,y,z].join(',')]!==0){walkFlag++;floorWalk++;}
+   }
+   if(isArena){demand(floorWalk>=3,'Arena floor has insufficient exported walk-flag tiles: '+row.key);floorEvidence.push({z,walkFlagTiles:floorWalk});}
   }
   demand(present>0&&walkFlag>0,'Zone has no exported walk-flag tile: '+row.key);
-  evidence.push({key:row.key,selectedCells:n,presentTiles:present,walkFlagTiles:walkFlag});
+  const item={key:row.key,selectedCells:n,presentTiles:present,walkFlagTiles:walkFlag};
+  if(isArena)arenaEvidence.push({...item,floors:floorEvidence});else evidence.push(item);
  }
  for(const k of p.excludedArenaKeys){demand(key(k)&&!seen.has(k),'Invalid or duplicate excluded Arena key');seen.add(k);}
  // A walk flag is not proof of safe terrain or a reachable entrance.
  return {schema:1,status:'VERIFIED_TEST_CANDIDATE',readyToActivate:false,payloadSha256:expectedSha,
-  worldSha256:p.worldSha256,librarySha256:p.librarySha256,zones:evidence,excludedArenaCount:p.excludedArenaKeys.length,
-  pending:['ISOLATED_RUNTIME_ATTACHMENT','REAL_MAP_FLIGHT_QA','RELEASE_APPROVAL_REQUIRED']};
+  worldSha256:p.worldSha256,librarySha256:p.librarySha256,zones:evidence,arenas:arenaEvidence,excludedArenaCount:p.excludedArenaKeys.length,
+  pending:['ISOLATED_RUNTIME_ATTACHMENT','REAL_MAP_FLIGHT_QA','RELEASE_APPROVAL_REQUIRED',...(arenaEvidence.length?['ARENA_PRACTICE_QA']:[])]};
 }
 module.exports={admitZoneCandidate};

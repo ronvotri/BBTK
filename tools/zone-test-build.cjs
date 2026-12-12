@@ -50,7 +50,7 @@ function begin(root,opt,inputs){
   }
   const record={schema:SCHEMA,status:'LOCAL_TEST_ONLY',releaseAuthorized:false,readyForLocalQA:true,
    directoryId:id,payloadSha256:receipt.payloadSha256,worldSha256:receipt.worldSha256,librarySha256:receipt.librarySha256,
-   storageKey:storageKey(receipt.payloadSha256),route:route(receipt.payloadSha256),zones:receipt.zones,excludedArenaCount:receipt.excludedArenaCount,
+   storageKey:storageKey(receipt.payloadSha256),route:route(receipt.payloadSha256),zones:receipt.zones,arenas:receipt.arenas,excludedArenaCount:receipt.excludedArenaCount,
    pending:receipt.pending,files};
   fs.writeFileSync(path.join(stage,'zone-test-receipt.json'),JSON.stringify(record,null,2),{flag:'wx'});
   requireThat(!fs.existsSync(final),'Zone test output already exists');

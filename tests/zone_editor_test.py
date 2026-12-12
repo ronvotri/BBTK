@@ -312,15 +312,26 @@ class ZoneEditorTests(unittest.TestCase):
         world={'studioActors':True,'studioWorld':{},'report':{'source_sha256':hashes}}
         cert={'schema':1,'policy':'studio-world-v3','worldSha256':'f'*64,
               'candidateSource':{'map':hashes['data/world/poke.otbm'],'spawn':hashes['data/world/spawn.xml']}}
-        def export(d=doc,c=cert,confirm=True):
+        def export(d=doc,c=cert,confirm=True,include_arena=False):
             return prepare_candidate(d,self.map,world,c,world_sha='f'*64,
-                expected_library_sha=d['librarySha256'],confirm_test_only=confirm)
+                expected_library_sha=d['librarySha256'],confirm_test_only=confirm,include_arena=include_arena)
         before={p:sha_file(p) for p in self.root.iterdir()}
         e=export()
         p=json.loads(e['payloadJson'])
         self.assertFalse(p['readyToActivate'])
         self.assertEqual(p['runtime']['zones'],[{'key':'bbtk.zone.boss-roof','rect':[100,200,100,200],'floors':[5,7]}])
         self.assertEqual(p['excludedArenaKeys'],['bbtk.zone.arena'])
+        both=json.loads(export(include_arena=True)['payloadJson'])
+        self.assertEqual(both['runtime']['schema'],'bbtk-zone-runtime-v2')
+        self.assertEqual(both['runtime']['zones'],p['runtime']['zones'])
+        self.assertEqual(both['runtime']['arenas'],[{'key':'bbtk.zone.arena','rect':[100,200,100,200],'floors':[7]}])
+        self.assertEqual(both['excludedArenaKeys'],[])
+        self.assertIn('ARENA_PRACTICE_QA',both['pending'])
+        only_arena=seal(source,[r for r in doc['zones'] if r['kind']=='arena'])
+        self.assertEqual(json.loads(export(d=only_arena,include_arena=True)['payloadJson'])['runtime']['zones'],[])
+        stale_arena=seal(source,[{**r,'reviewSha256':'a'*64} if r['kind']=='arena' else r for r in doc['zones']])
+        with self.assertRaisesRegex(ValueError,'arena review no longer matches'):
+            export(d=stale_arena,include_arena=True)
         self.assertEqual(e['payloadSha256'],hashlib.sha256(e['payloadJson'].encode()).hexdigest())
         with self.assertRaisesRegex(ValueError,'confirmation'):
             export(confirm=False)
