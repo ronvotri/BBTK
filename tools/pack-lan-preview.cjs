@@ -2,7 +2,7 @@
  * module bytes, without modifying dist, publishing or reading user saves. */
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
-const modules=Object.freeze(['lan-session','lan-battle-contract','lan-battle-session','lan-duel-movement','lan-duel-session','lan-live-session','lan-direct-combat','lan-combat-session','lan-lobby','lan-pad','lan-visual','lan-arena-ui','lan-lobby-ui'].map(n=>'src/'+n+'.js'));
+const modules=Object.freeze(['lan-session','lan-battle-contract','lan-battle-session','lan-duel-movement','lan-duel-session','lan-live-session','lan-direct-combat','lan-combat-session','lan-lobby','offline-trainer','offline-duel','lan-pad','lan-visual','lan-arena-ui','lan-lobby-ui'].map(n=>'src/'+n+'.js'));
 const hash=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
 const check=(ok,n)=>{if(!ok)throw Error(n);};
 function record(name,bytes){check(bytes.length>0,'Empty payload '+name);return {name,bytes:bytes.length,sha256:hash(bytes)};}
