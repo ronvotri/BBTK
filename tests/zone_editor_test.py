@@ -214,3 +214,81 @@ class ZoneEditorTests(unittest.TestCase):
                      '--scratch-root',scratch,'--confirm-protection-only']
             r=json.loads(subprocess.run(restore,capture_output=True,text=True,check=True).stdout)
             self.assertEqual((Path(r['directory'])/'restored'/self.map.name).read_bytes(),self.map.read_bytes())
+
+    def test_overlay_library_add_remove_and_exact_floors(self):
+        from map_sync.zone_library import edit_library, validate_library
+        from map_sync.region_paste_plan import snapshot
+        before={p:sha_file(p) for p in self.root.iterdir()}
+        def add(key,kind,selection,previous=None):
+            report=zone_review(self.map,selection,kind=kind,operation='add',zone_key=key)
+            return edit_library(self.map,operation='add',key=key,kind=kind,selection=selection,
+                previous=previous,expected_library_sha=previous['librarySha256'] if previous else None,
+                expected_review_sha=report['reviewSha256'],confirm=True)
+        a=add('gate','no-landing',Selection((100,200,101,200),(5,7)))
+        b=add('arena-a','arena',Selection((100,200,100,200),(7,)),a)
+        c=add('arena-b','arena',Selection((100,200,100,200),(5,)),b)
+        self.assertEqual([row['key'] for row in c['zones']],
+                         ['bbtk.zone.arena-a','bbtk.zone.arena-b','bbtk.zone.gate'])
+        self.assertEqual(c['zones'][2]['floors'],[5,7])
+        self.assertFalse(c['readyToActivate'])
+        self.assertEqual(c,validate_library(c,snapshot(self.map)[0]))
+        with self.assertRaisesRegex(ValueError,'Conflicting Arena'):
+            add('arena-c','arena',Selection((100,200,100,200),(7,)),c)
+        with self.assertRaisesRegex(ValueError,'already exists'):
+            add('gate','no-landing',Selection((100,200,100,200),(5,)),c)
+        with self.assertRaisesRegex(ValueError,'Blocked'):
+            add('unsafe','arena',Selection((101,200,101,200),(5,)),c)
+        with self.assertRaisesRegex(ValueError,'all-void'):
+            add('void','no-landing',Selection((106,200,106,200),(5,)),c)
+        d=edit_library(self.map,operation='remove',key='gate',previous=c,
+            expected_library_sha=c['librarySha256'],confirm=True)
+        self.assertEqual(len(d['zones']),2)
+        self.assertEqual(len(c['zones']),3)
+        self.assertEqual(before,{p:sha_file(p) for p in before})
+
+    def test_overlay_library_refuses_stale_tampered_or_unconfirmed_changes(self):
+        from copy import deepcopy
+        from map_sync.zone_library import edit_library, validate_library
+        from map_sync.region_paste_plan import snapshot
+        s=Selection((100,200,100,200),(5,))
+        report=zone_review(self.map,s,kind='no-landing',operation='add',zone_key='gate')
+        args=dict(operation='add',key='gate',kind='no-landing',selection=s,
+                  expected_review_sha=report['reviewSha256'])
+        with self.assertRaisesRegex(ValueError,'confirmation'):
+            edit_library(self.map,**args)
+        with self.assertRaisesRegex(ValueError,'Stale overlay'):
+            edit_library(self.map,**{**args,'expected_review_sha':'a'*64},confirm=True)
+        a=edit_library(self.map,**args,confirm=True)
+        with self.assertRaisesRegex(ValueError,'Stale expected'):
+            edit_library(self.map,operation='remove',key='gate',previous=a,
+                expected_library_sha='a'*64,confirm=True)
+        bad=deepcopy(a)
+        bad['zones'][0]['rect'][0]+=1
+        with self.assertRaisesRegex(ValueError,'integrity'):
+            validate_library(bad,snapshot(self.map)[0])
+        self.map.with_name('spawn.xml').write_text('<spawns> </spawns>')
+        with self.assertRaisesRegex(ValueError,'different saved map'):
+            edit_library(self.map,operation='remove',key='gate',previous=a,
+                expected_library_sha=a['librarySha256'],confirm=True)
+
+    def test_overlay_library_cli_round_trip_no_map_writes(self):
+        cli=Path(__file__).resolve().parents[1]/'tools/zone-library.py'
+        s=Selection((100,200,100,200),(5,))
+        r=zone_review(self.map,s,kind='no-landing',operation='add',zone_key='gate')
+        cmd=[sys.executable,'-B',str(cli),'--map',str(self.map)]
+        add=cmd+['--add','no-landing','--key','gate','--rect','100','200','100','200',
+                 '--floors','5','--expected-review-sha',r['reviewSha256']]
+        self.assertNotEqual(subprocess.run(add,capture_output=True).returncode,0)
+        raw=subprocess.run(add+['--confirm-candidate-only'],capture_output=True,text=True,check=True).stdout
+        saved=self.root/'zones.json'
+        saved.write_text(raw,encoding='utf-8')
+        before={p:sha_file(p) for p in self.root.iterdir()}
+        a=json.loads(raw)
+        b=json.loads(subprocess.run(cmd+['--inspect','--library',str(saved)],
+            capture_output=True,text=True,check=True).stdout)
+        self.assertEqual(a,b)
+        c=json.loads(subprocess.run(cmd+['--remove','--key','gate','--library',str(saved),
+            '--expected-library-sha',a['librarySha256'],'--confirm-candidate-only'],
+            capture_output=True,text=True,check=True).stdout)
+        self.assertEqual(c['zones'],[])
+        self.assertEqual(before,{p:sha_file(p) for p in before})

@@ -23,6 +23,7 @@ jobs:
       - run: python -m unittest discover -s tests -p quest_builder_test.py -v
       - run: python -m unittest discover -s tests -p zone_editor_test.py -v
       - run: python tools/zone-editor.py --help
+      - run: python tools/zone-library.py --help
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
