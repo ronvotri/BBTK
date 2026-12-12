@@ -10,6 +10,7 @@ import unittest
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
 from map_sync.quest_builder import (template,validate_document,review_map,strict_json,load_catalogue,authoring_choices)
 from map_sync.region_catalog import sha_file,digest
+from map_sync.quest_candidate import prepare_candidate
 from smart_region_test import node,tile,item,area,string
 
 
@@ -50,6 +51,71 @@ class QuestBuilderTests(unittest.TestCase):
             q['objectives'].append(obj)
         q['reward']={'trainerXp':50000,'coins':1000,'items':[{'itemId':2147,'count':10}]}
         return doc
+
+    def candidate_fixture(self):
+        doc=self.draft()
+        report=review_map(doc,self.map,self.catalogue)
+        source={k:row['sha256'] for k,row in report['map']['sidecars'].items()}
+        source['map']=report['map']['map']['sha256']
+        world={'studioActors':True,'studioWorld':{},'report':{'source_sha256':{
+            'data/world/poke.otbm':source['map'],'data/world/spawn.xml':source['spawn']}},
+            'npcs':[{'id':'mark','name':'Mark','x':100,'y':200,'z':5},
+                    {'id':'joy','name':'Nurse Joy','x':101,'y':200,'z':5}],
+            'spawns':[{'name':'pikachu','x':102,'y':200,'z':5}]}
+        cert={'schema':1,'policy':'studio-world-v3','worldSha256':'a'*64,'candidateSource':source}
+        kwargs=dict(world_sha='a'*64,data_sha='b'*64,items_sha='c'*64,item_rows=self.catalogue['items'],
+                    expected_review_sha=report['reviewSha256'],confirm_test_only=True)
+        return doc,world,cert,kwargs
+
+    def test_export_reviewed_candidate_and_hash_binding(self):
+        import hashlib
+        doc,world,cert,kwargs=self.candidate_fixture()
+        before={p:sha_file(p) for p in self.root.iterdir() if p.is_file()}
+        result=prepare_candidate(doc,self.map,self.catalogue,world,cert,**kwargs)
+        self.assertEqual(result,prepare_candidate(doc,self.map,self.catalogue,world,cert,**kwargs))
+        self.assertEqual(result['payloadSha256'],hashlib.sha256(result['payloadJson'].encode()).hexdigest())
+        payload=json.loads(result['payloadJson'])
+        self.assertFalse(payload['readyToActivate'])
+        self.assertEqual(payload['status'],'TEST_ONLY')
+        self.assertEqual(payload['runtime']['activation'],'REVIEWED_CANDIDATE')
+        self.assertEqual(payload['runtime']['quests'],doc['quests'])
+        self.assertEqual(payload['bindings'][0]['anchors']['start']['id'],'mark')
+        self.assertEqual(payload['bindings'][0]['objectives'][0]['exportedPlacementCount'],1)
+        self.assertEqual(before,{p:sha_file(p) for p in before})
+
+    def test_candidate_blocks_stale_map_review_and_unavailable_runtime_choices(self):
+        doc,world,cert,kwargs=self.candidate_fixture()
+        args=(doc,self.map,self.catalogue,world,cert)
+        def run(**changes):
+            return prepare_candidate(*args,**(kwargs|changes))
+        with self.assertRaisesRegex(ValueError,'confirmation'):
+            run(confirm_test_only=False)
+        with self.assertRaisesRegex(ValueError,'review changed'):
+            run(expected_review_sha='d'*64)
+        bad=copy.deepcopy(cert)
+        bad['candidateSource']['map']='f'*64
+        with self.assertRaisesRegex(ValueError,'exact exported world'):
+            prepare_candidate(doc,self.map,self.catalogue,world,bad,**kwargs)
+        badworld=copy.deepcopy(world)
+        badworld['npcs'][0]['name']='Mark alias'
+        with self.assertRaisesRegex(ValueError,'exported NPC'):
+            prepare_candidate(doc,self.map,self.catalogue,badworld,cert,**kwargs)
+        badworld=copy.deepcopy(world)
+        badworld['spawns']=[]
+        with self.assertRaisesRegex(ValueError,'exported matching wild'):
+            prepare_candidate(doc,self.map,self.catalogue,badworld,cert,**kwargs)
+        restricted=copy.deepcopy(self.catalogue['items'])
+        restricted['2147']['unlockStorage']=55000
+        with self.assertRaisesRegex(ValueError,'Unsupported runtime quest item'):
+            run(item_rows=restricted)
+        doc['quests'][0]['title']='Changed after approval'
+        with self.assertRaisesRegex(ValueError,'review changed'):
+            run()
+        doc,world,cert,kwargs=self.candidate_fixture()
+        doc['quests'][0]['objectives'][-1]['arena']['rect']=[0,0,103,201]
+        kwargs['expected_review_sha']=review_map(doc,self.map,self.catalogue)['reviewSha256']
+        with self.assertRaisesRegex(ValueError,'10 tiles'):
+            prepare_candidate(doc,self.map,self.catalogue,world,cert,**kwargs)
 
     def test_ordered_draft_and_exact_map_evidence(self):
         doc=self.draft()

@@ -24,7 +24,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/custom-quests.test.cjs tests/custom-quest-world.test.cjs
+      - run: node --test tests/custom-quests.test.cjs tests/custom-quest-world.test.cjs tests/quest-candidate.test.cjs
       - run: python tools/quest-builder.py --help
       - run: python tools/smart-region-scan.py --help
       - run: python tools/smart-region-assets.py --help
