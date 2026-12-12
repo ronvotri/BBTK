@@ -61,7 +61,7 @@ test('loopback server only serves verified listed files under candidate route',a
 
 test('every build audit write uses the selected normal or disposable audit directory',()=>{
  const source=fs.readFileSync(path.resolve(__dirname,'../tools/build.mjs'),'utf8');
- assert(source.includes("const auditDir=questTest?questTest.audit:path.join(root,'test-results')"));
+ assert(source.includes("const auditDir=localTest?localTest.audit:path.join(root,'test-results')"));
  // Covers the original slash-containing path spelling as well as a
  // separate path component. The normal default declaration is the only
  // direct reference to the checkout test-results directory.
