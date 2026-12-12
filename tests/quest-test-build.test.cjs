@@ -58,3 +58,17 @@ test('loopback server only serves verified listed files under candidate route',a
  assert.equal((await fetch(base+B.route(hash)+'index.html',{method:'POST'})).status,403);
  fs.writeFileSync(path.join(web,'index.html'),'tampered');assert.throws(()=>B.readLocalBuild(temp),/hash changed/);
 });
+
+test('every build audit write uses the selected normal or disposable audit directory',()=>{
+ const source=fs.readFileSync(path.resolve(__dirname,'../tools/build.mjs'),'utf8');
+ assert(source.includes("const auditDir=questTest?questTest.audit:path.join(root,'test-results')"));
+ // Covers the original slash-containing path spelling as well as a
+ // separate path component. The normal default declaration is the only
+ // direct reference to the checkout test-results directory.
+ const references=source.split('\n').filter(line=>line.includes('test-results'));
+ assert.equal(references.length,1,references.join('\n'));
+ for(const name of ['service-room-audit.json','camp-source-tent.png','camp-source-tent.json',
+ 'owned-passive-source-audit.json','shiny-selected-native-variants.json','shiny-native-source-audit.json',
+ 'shiny-unresolved-source-evidence.json','shiny-pmd-runtime-audit.json','environment-music-audit.json','pokemon-cry-audit.json'])
+  assert(source.includes("path.join(auditDir,'"+name+"')"),name);
+});

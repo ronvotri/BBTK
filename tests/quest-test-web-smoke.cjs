@@ -13,7 +13,21 @@ function unpack(name){
  return bytes;
 }
 function currentFile(name){const p=path.join(root,name);return fs.existsSync(p)?sha(fs.readFileSync(p)):null;}
-function directoryEntries(name){const p=path.join(root,name);return fs.existsSync(p)?fs.readdirSync(p).sort():null;}
+function directoryEntries(name){
+ const p=path.join(root,name);
+ if(!fs.existsSync(p))return null;
+ // Hash contents too, so an existing audit file overwritten with the same
+ // filename is not mistaken for untouched production output.
+ function walk(dir){
+  const entries={};
+  for(const entry of fs.readdirSync(dir,{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name))){
+   const file=path.join(dir,entry.name);
+   entries[entry.name]=entry.isDirectory()?walk(file):entry.isFile()?sha(fs.readFileSync(file)):'NONREGULAR';
+  }
+  return entries;
+ }
+ return walk(p);
+}
 async function main(){
  const scratch=fs.mkdtempSync(path.join(os.tmpdir(),'bbtk-quest-web-ci-'));
  let server,browser;
@@ -49,16 +63,25 @@ async function main(){
   const match=build.stdout.split('\n').find(s=>s.startsWith('QUEST_TEST_LOCAL '));assert(match,'Missing local build receipt');
   const out=JSON.parse(match.slice('QUEST_TEST_LOCAL '.length)).directory;
   assert.deepEqual({data:currentFile('assets/data.js'),dist:directoryEntries('dist'),audit:directoryEntries('test-results')},before,'Normal build outputs changed');
+  for(const name of ['service-room-audit.json','camp-source-tent.png','camp-source-tent.json',
+   'owned-passive-source-audit.json','shiny-selected-native-variants.json','shiny-native-source-audit.json',
+   'shiny-unresolved-source-evidence.json','shiny-pmd-runtime-audit.json'])
+    assert(fs.statSync(path.join(out,'audit',name)).size>0,'Missing isolated build audit: '+name);
   const local=serverFor(out);server=local.server;
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const url='http://127.0.0.1:'+server.address().port+local.record.route+'index.html';
   browser=await chromium.launch({headless:true});
   const page=await browser.newPage({viewport:{width:844,height:390},hasTouch:true,isMobile:true}),errors=[];
-  page.on('pageerror',e=>errors.push(e.message));
+  page.on('pageerror',e=>{errors.push(e.message);console.error('BROWSER_PAGE_ERROR',e.message);});
+  page.on('console',m=>{if(m.type()==='error')console.error('BROWSER_CONSOLE_ERROR',m.text().slice(0,2000));});
+  async function waitReady(){
+   try{await page.waitForFunction(()=>document.body.dataset.ready==='true',null,{timeout:180000});}
+   catch(e){console.error('QUEST_TEST_STARTUP',await page.evaluate(()=>({loading:document.getElementById('loading')?.textContent,error:document.body.dataset.error,ready:document.body.dataset.ready})).catch(()=>null));throw e;}
+  }
   const stableSentinel='{"ciSentinel":"do not load or change this save"}';
   await page.addInitScript(value=>{if(localStorage.getItem('pokebbtk-standalone-v001')===null)localStorage.setItem('pokebbtk-standalone-v001',value);},stableSentinel);
   await page.goto(url,{timeout:120000});
-  await page.waitForFunction(()=>document.body.dataset.ready==='true',null,{timeout:180000});
+  await waitReady();
   const result=await page.evaluate(async ({key,anchor,storageKey,stableSentinel,payloadSha256})=>{
    const check=(v,m)=>{if(!v)throw Error(m);};
    check(document.body.dataset.questTest===payloadSha256,'Test package attached');
@@ -97,7 +120,7 @@ async function main(){
    return {coins:stored.coins,balls:stored.balls};
   },{key,anchor,storageKey:local.record.storageKey,stableSentinel,payloadSha256});
   await page.reload({timeout:120000});
-  await page.waitForFunction(()=>document.body.dataset.ready==='true',null,{timeout:180000});
+  await waitReady();
   const reloaded=await page.evaluate(({key,stableSentinel})=>({status:BBTKCustomQuestWorld.inspect(world,key).status,coins:world.coins,balls:world.balls,stable:localStorage.getItem('pokebbtk-standalone-v001')===stableSentinel}),{key,stableSentinel});
   assert.deepEqual(reloaded,{status:'claimed',...result,stable:true});
   assert.deepEqual(errors,[]);

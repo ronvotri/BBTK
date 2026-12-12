@@ -66,27 +66,27 @@ if(hash(healRepairBytes)!==healRepairManifest.payload.sha256)throw Error('Healer
 browserData.mapImport=importCertificate;browserData.mapImportProofs=importProofs;
 browserData.nativeLighting=packLighting(root);
 browserData.serviceRooms=serviceRooms.pack(JSON.parse(world.bytes.toString('utf8')));
-fs.mkdirSync(auditDir,{recursive:true});fs.writeFileSync(path.join(root,'test-results/service-room-audit.json'),JSON.stringify(browserData.serviceRooms,null,2));
+fs.mkdirSync(auditDir,{recursive:true});fs.writeFileSync(path.join(auditDir,'service-room-audit.json'),JSON.stringify(browserData.serviceRooms,null,2));
 console.log('SERVICE_ROOM_MASKS '+JSON.stringify({rooms:browserData.serviceRooms.rooms.map(r=>({id:r.id,kind:r.kind,pos:r.pos,tiles:r.cells.length})),missing:browserData.serviceRooms.missing}));
 const tent=campArt.pack(root);browserData.campArt={...tent.meta,src:tent.src};
-fs.writeFileSync(path.join(root,'test-results/camp-source-tent.png'),tent.png);
-fs.writeFileSync(path.join(root,'test-results/camp-source-tent.json'),JSON.stringify(tent.meta,null,2));
+fs.writeFileSync(path.join(auditDir,'camp-source-tent.png'),tent.png);
+fs.writeFileSync(path.join(auditDir,'camp-source-tent.json'),JSON.stringify(tent.meta,null,2));
 console.log('CAMP_TENT_ART '+JSON.stringify(tent.meta));
 browserData.nativeShaders=packShaders(root);
 const packedContent=JSON.parse(gunzipSync(Buffer.from(contentEncoded,'base64')));
 const passiveEvidence=packOwnedPassives.pack(root,packedContent,browserData.species);
 browserData.sourceOwnedPassives={schema:passiveEvidence.schema,rules:passiveEvidence.rules};
-fs.mkdirSync(auditDir,{recursive:true});fs.writeFileSync(path.join(root,'test-results/owned-passive-source-audit.json'),JSON.stringify(passiveEvidence,null,2));
+fs.mkdirSync(auditDir,{recursive:true});fs.writeFileSync(path.join(auditDir,'owned-passive-source-audit.json'),JSON.stringify(passiveEvidence,null,2));
 console.log('OWNED_PASSIVE_SOURCE '+JSON.stringify({enabled:passiveEvidence.rules,registeredCandidates:passiveEvidence.audit.registered.length,scriptCandidates:Object.keys(passiveEvidence.audit.scriptCandidates).length,reviewedNames:passiveEvidence.audit.reviewed}));
 const shinyPlan=JSON.parse(read('docs/shiny-candidate-plan-20261207.json'));
 const shinyEvidence=packShinyOutfits.pack(root,browserData.species,packedContent,{nativeAlternates:shinyPlan,sourcePoses:true});
 console.log('SOURCE_SPELL_POSE_ART '+JSON.stringify(shinyEvidence.sourcePoses));
 const shinyAlternates=packedContent.shinyAlternateEvidence;
-fs.writeFileSync(path.join(root,'test-results/shiny-selected-native-variants.json'),JSON.stringify(shinyAlternates,null,2));
+fs.writeFileSync(path.join(auditDir,'shiny-selected-native-variants.json'),JSON.stringify(shinyAlternates,null,2));
 console.log('SHINY_SELECTED_NATIVE '+JSON.stringify({named:shinyEvidence.covered.length,projectAlternate:shinyAlternates.rows.length,nativeTotal:shinyEvidence.covered.length+shinyAlternates.rows.length,fallbackPending:shinyPlan.fallbackQueue.length,total:browserData.species.length}));
 const shinyResearch=packShinyOutfits.auditUnresolvedSources(root,browserData.species,packedContent,shinyEvidence);
-fs.writeFileSync(path.join(root,'test-results/shiny-native-source-audit.json'),JSON.stringify(shinyEvidence,null,2));
-fs.writeFileSync(path.join(root,'test-results/shiny-unresolved-source-evidence.json'),JSON.stringify(shinyResearch,null,2));
+fs.writeFileSync(path.join(auditDir,'shiny-native-source-audit.json'),JSON.stringify(shinyEvidence,null,2));
+fs.writeFileSync(path.join(auditDir,'shiny-unresolved-source-evidence.json'),JSON.stringify(shinyResearch,null,2));
 console.log('SHINY_UNRESOLVED_SOURCE_RESEARCH '+JSON.stringify({scannedLua:shinyResearch.scannedLua,unresolved:shinyResearch.unresolved,withReferences:shinyResearch.withReferences,withLiteralLookLeads:shinyResearch.withLiteralLookLeads,withoutReferences:shinyResearch.withoutReferences,leads:shinyResearch.rows.filter(r=>r.literalLookIds.length).map(r=>({key:r.key,looks:r.literalLookIds.map(l=>({id:l.id,file:l.file,line:l.line,importedName:l.importedName}))}))}));
 console.log('SHINY_NATIVE_SOURCE '+JSON.stringify({covered:shinyEvidence.covered.length,total:browserData.species.length,restored:shinyEvidence.covered.filter(x=>x.restored).length,missing:shinyEvidence.missing.map(x=>({name:x.name,reason:x.reason})),resolvedCanonical:shinyEvidence.covered.filter(x=>['canonical-registered-XML','canonical-archived-XML'].includes(x.method)).map(x=>({key:x.key,look:x.look})),conflicts:shinyEvidence.conflicts.map(x=>({key:x.key,candidates:x.candidates.map(y=>({id:y.id,evidence:y.evidence}))})),complete:shinyEvidence.complete}));
 const shinyPmd=packShinyPmd.load(root,browserData,hash(data.bytes));
@@ -105,7 +105,7 @@ const shinyParts=['a','b','c'].map((label,i)=>{
 });
 packedContent.shinyPmdManifest={...shinyIdentity,species:151,parts:shinyParts.map(({label,min,max,sha256,name})=>({label,min,max,sha256,name}))};
 console.log('SHINY_OFFLINE_PARTS '+JSON.stringify(shinyParts.map(({label,name,encoded,min,max})=>({label,name,bytes:encoded.length,species:max-min+1}))));
-fs.writeFileSync(path.join(root,'test-results/shiny-pmd-runtime-audit.json'),JSON.stringify(shinyPmd.report,null,2));
+fs.writeFileSync(path.join(auditDir,'shiny-pmd-runtime-audit.json'),JSON.stringify(shinyPmd.report,null,2));
 console.log('SHINY_FULL_ART_PACK '+JSON.stringify({...shinyPmd.report,kantoTotal:151,archiveRuntime:0}));
 contentEncoded=gzipSync(Buffer.from(JSON.stringify(packedContent),'utf8'),{level:9}).toString('base64');
 if(contentEncoded.length>=24*1024*1024)throw Error('Packed content exceeds offline/web single asset budget');
@@ -149,7 +149,7 @@ if(musicPack){
  const body='const NATIVE_MUSIC_PACK='+JSON.stringify(musicPack.runtime)+';',name='native-music.'+hash(body).slice(0,12)+'.js';
  if(Buffer.byteLength(body)>=15*1024*1024)throw Error('Music offline pack budget');
  nativeNames.push(name);fs.writeFileSync(path.join(output,name),body);
- fs.mkdirSync(auditDir,{recursive:true});fs.writeFileSync(path.join(root,'test-results/environment-music-audit.json'),JSON.stringify({tracks:musicPack.records,bytes:musicPack.bytes,file:name},null,2));
+ fs.mkdirSync(auditDir,{recursive:true});fs.writeFileSync(path.join(auditDir,'environment-music-audit.json'),JSON.stringify({tracks:musicPack.records,bytes:musicPack.bytes,file:name},null,2));
  console.log('MUSIC_OFFLINE_PACK '+JSON.stringify({tracks:musicPack.records.length,bytes:musicPack.bytes,file:name}));
 }
 // Explicit optional local/CI evaluation; never enabled by production workflows.
@@ -157,7 +157,7 @@ const pokemonCries=process.env.BBTK_ENABLE_POKEMON_CRIES==='1'?packPokemonCries.
 if(pokemonCries){
  if(!audioPilot)throw Error('Pokémon cries require the verified audio foundation');
  Object.assign(audioPilot.runtime.assets,pokemonCries.assets);audioPilot.runtime.cryByDex=pokemonCries.cryByDex;
- fs.mkdirSync(auditDir,{recursive:true});fs.writeFileSync(path.join(root,'test-results/pokemon-cry-audit.json'),JSON.stringify(pokemonCries.report,null,2));
+ fs.mkdirSync(auditDir,{recursive:true});fs.writeFileSync(path.join(auditDir,'pokemon-cry-audit.json'),JSON.stringify(pokemonCries.report,null,2));
  console.log('POKEMON_CRY_PACK '+JSON.stringify({count:pokemonCries.report.count,bytes:pokemonCries.report.bytes,commit:pokemonCries.report.commit,releaseAuthorized:false}));
 }
 const appAudio=audioPilot?'\nconst BBTK_AUDIO_PACK='+JSON.stringify(audioPilot.runtime)+';\n'+['audio-foundation.js','audio-events.js','audio-scenes.js','audio-music-scenes.js','audio-ui.js'].map(f=>read('src/'+f)).join('\n'):'';
