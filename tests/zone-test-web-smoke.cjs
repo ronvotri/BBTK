@@ -31,17 +31,27 @@ function directoryEntries(name){
 // Choose a CI-only rectangle of existing ordinary exported terrain near
 // the known flight fixture. No claim that this is a reviewed owner arena.
 // Independent admission also checks every tile and all selected floors.
-function fixtureArena(pack){
+function fixtureArena(pack,content){
+ const forbidden=new Set(['water','fishingWater','air','underwater','rope']);
+ const badGround=new Set(Object.entries(content.terrain||{}).filter(([kind])=>forbidden.has(kind)).flatMap(([,ids])=>ids));
+ const ordinary=palette=>{
+  const [art,flags]=pack.palette[palette];
+  if(!(flags&1)||(flags&6))return false;
+  const clients=art.map(a=>a.startsWith('native:')?content.images[a.split(':')[1]]?.clientId:a.startsWith('0:')?Number(a.split(':')[1]):undefined).filter(Number.isFinite);
+  // Conservative fixture selection: no bridge exception or special terrain.
+  const cid=clients.filter(c=>content.itemTraits?.[c]?.ground).at(-1)??clients[0];
+  return Number.isInteger(cid)&&!badGround.has(cid)&&!clients.some(c=>badGround.has(c));
+ };
  const candidates=Object.keys(pack.chunks).map(k=>k.split(',').map(Number)).filter(([x,y,z])=>z===7&&x>=29&&x<=34&&y>=29&&y<=34).sort((a,b)=>Math.abs(a[0]-32)+Math.abs(a[1]-31)-Math.abs(b[0]-32)-Math.abs(b[1]-31));
  const occupied=new Set([...(pack.npcs||[]),...(pack.spawns||[])].filter(p=>Number.isInteger(p.x)&&Number.isInteger(p.y)&&p.z===7).map(p=>[p.x,p.y,p.z].join(',')));
  for(const [cx,cy,z]of candidates){
   const pairs=JSON.parse(gunzipSync(Buffer.from(pack.chunks[[cx,cy,z].join(',')],'base64'))),tiles=new Map();
-  for(let i=0;i<pairs.length;i+=2)tiles.set(pairs[i],pack.palette[pairs[i+1]][1]);
+  for(let i=0;i<pairs.length;i+=2)tiles.set(pairs[i],pairs[i+1]);
   for(let y=1;y<=25;y++)for(let x=1;x<=25;x++){
    let clear=true;
    for(let dy=0;dy<7&&clear;dy++)for(let dx=0;dx<7;dx++){
     const f=tiles.get((y+dy)*32+x+dx),k=[cx*32+x+dx,cy*32+y+dy,z].join(',');
-    if(f===undefined||!(f&1)||(f&6)||pack.studioWorld.blocked[k]===0||pack.transitions?.[k]||pack.studioWorld.stairs?.[k]||occupied.has(k)){clear=false;break;}
+    if(f===undefined||!ordinary(f)||pack.studioWorld.blocked[k]===0||pack.transitions?.[k]||pack.studioWorld.stairs?.[k]||occupied.has(k)){clear=false;break;}
    }
    if(clear)return {key:'bbtk.zone.ci-arena',rect:[cx*32+x,cy*32+y,cx*32+x+6,cy*32+y+6],floors:[z]};
   }
@@ -55,7 +65,7 @@ async function main(){
   const worldBytes=unpack('world'),pack=JSON.parse(worldBytes),cert=JSON.parse(read('assets/map-import-lineage.json'));
   assert.equal(cert.policy,'studio-world-v3');assert.equal(cert.worldSha256,sha(worldBytes));
   // Synthetic zone on an actual exported outdoor-map neighborhood; not a saved OTBM review.
-  const zone={key:'bbtk.zone.ci-fixture',rect:[1000,1000,1023,1045],floors:[7]},arena=fixtureArena(pack);
+  const zone={key:'bbtk.zone.ci-fixture',rect:[1000,1000,1023,1045],floors:[7]},arena=fixtureArena(pack,JSON.parse(gunzipSync(Buffer.from(read('assets/content.json.gz.b64').toString(),'base64'))));
   const source={map:{name:'poke.otbm',sha256:cert.candidateSource.map},sidecars:{spawn:{name:'spawn.xml',sha256:cert.candidateSource.spawn}}};
   if(cert.candidateSource.house)source.sidecars.house={name:'houses.xml',sha256:cert.candidateSource.house};
   const schema='bbtk-zone-candidate-envelope-v1',payload={schema,status:'TEST_ONLY',readyToActivate:false,worldSha256:sha(worldBytes),

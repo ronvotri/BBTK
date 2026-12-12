@@ -5,7 +5,7 @@ import sys
 
 from map_sync.region_package import compact
 from map_sync.smart_region import Selection
-from map_sync.zone_editor import KINDS, zone_review
+from map_sync.zone_editor import KINDS, zone_review, selection_from_cli
 from map_sync.zone_transaction import stage_protection
 from map_sync.region_transaction import rollback_geometry
 
@@ -20,6 +20,7 @@ def main():
     p.add_argument('--map')
     p.add_argument('--rect',nargs=4,type=int,metavar=('X1','Y1','X2','Y2'))
     p.add_argument('--floors',nargs='+',type=int)
+    p.add_argument('--brush',help='Canonical painted runs z,y,x1,x2 separated by semicolons; inspect/PZ only')
     p.add_argument('--scratch-root')
     p.add_argument('--expected-review-sha')
     p.add_argument('--confirm-protection-only',action='store_true')
@@ -29,7 +30,7 @@ def main():
     try:
         if a.restore_protection:
             if not a.scratch_root or not a.confirm_protection_only or any(v is not None for v in
-                    (a.map,a.rect,a.floors,a.operation,a.key,a.expected_review_sha)):
+                    (a.map,a.rect,a.floors,a.brush,a.operation,a.key,a.expected_review_sha)):
                 raise ValueError('Restore requires original scratch root and explicit confirmation only')
             # Same verified rollback protocol. Accept only a PZ transaction
             # through this dedicated command, not geometry or house paste.
@@ -42,7 +43,7 @@ def main():
         else:
             if not a.map or not a.rect or not a.floors:
                 raise ValueError('Saved map, rectangle and exact floors required')
-            selection=Selection(tuple(a.rect),tuple(a.floors))
+            selection=selection_from_cli(a.rect,a.floors,a.brush)
             if a.stage_protection:
                 if not a.scratch_root or not a.expected_review_sha or not a.confirm_protection_only:
                     raise ValueError('Staging requires scratch root, fresh review SHA and explicit confirmation')

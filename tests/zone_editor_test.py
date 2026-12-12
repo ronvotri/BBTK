@@ -343,3 +343,40 @@ class ZoneEditorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'No reviewed'):
             export(d=seal(source,[r for r in doc['zones'] if r['kind']=='arena']))
         self.assertEqual(before,{p:sha_file(p) for p in before})
+
+    def test_brush_exact_cells_pz_apply_and_undo(self):
+        from map_sync.zone_editor import BrushSelection, selection_from_cli
+        from map_sync.zone_transaction import stage_protection
+        from map_sync.region_transaction import rollback_geometry
+        from map_sync.otbm import records
+        s=selection_from_cli([100,200,101,200],[5,7],'5,200,100,100;7,200,101,101')
+        r=zone_review(self.map,s,kind='protection',operation='add',zone_key='brush-test')
+        # The exact selected cells may include a fixture obstacle; use the
+        # known plain tiles on independent floors to test transactional apply.
+        s=BrushSelection((100,200,100,200),(5,7),((5,200,100,100),(7,200,100,100)))
+        r=zone_review(self.map,s,kind='protection',operation='add',zone_key='brush-test')
+        self.assertEqual(r['counts']['cells'],2)
+        self.assertEqual(r['selection']['brushRuns'],[[5,200,100,100],[7,200,100,100]])
+        before=self.map.read_bytes()
+        with tempfile.TemporaryDirectory() as scratch:
+            tx=stage_protection(self.map,s,'add','brush-test',scratch,r['reviewSha256'],confirm_protection_only=True)
+            self.assertEqual(tx['selection'],r['selection'])
+            staged=Path(tx['directory'])/'candidate'/self.map.name
+            other=Selection((101,200,101,200),(5,))
+            self.assertEqual(zone_review(staged,other)['runs'],zone_review(self.map,other)['runs'])
+            back=rollback_geometry(tx['directory'],scratch)
+            self.assertEqual((Path(back['directory'])/'restored'/self.map.name).read_bytes(),before)
+        self.assertEqual(self.map.read_bytes(),before)
+        with self.assertRaisesRegex(ValueError,'Brush currently supports'):
+            zone_review(self.map,s,kind='arena',operation='add',zone_key='brush-test')
+
+    def test_brush_gaps_not_filled_and_invalid_geometry_refused(self):
+        from map_sync.zone_editor import selection_from_cli
+        s=selection_from_cli([100,200,102,200],[5],'5,200,100,100;5,200,102,102')
+        r=zone_review(self.map,s)
+        self.assertEqual(r['counts']['cells'],2)
+        self.assertEqual([(a['x1'],a['x2']) for a in r['runs']],[(100,100),(102,102)])
+        for mask in ['5,200,100,100;5,200,101,102','5,200,102,102;5,200,100,100',
+                     '5,200,100,102;5,200,102,102','6,200,100,102','5,200,100,101','5,200,99,102']:
+            with self.assertRaises(ValueError):
+                selection_from_cli([100,200,102,200],[5],mask)

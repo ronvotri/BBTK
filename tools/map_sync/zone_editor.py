@@ -5,6 +5,7 @@ Arena and no-landing are explicit BBTK draft overlays, never inferred from
 unreviewed OT flags, AID/UID, houses, or source Lua. No map writes.
 """
 from collections import Counter
+from dataclasses import dataclass
 from pathlib import Path
 import re
 
@@ -22,7 +23,58 @@ KEY=re.compile(r'[a-z0-9][a-z0-9-]{0,47}\Z')
 PZ_BIT=1
 
 
+@dataclass(frozen=True)
+class BrushSelection(Selection):
+    """Canonical row intervals (z,y,x1,x2), not a filled bounding box."""
+    runs: tuple
+
+    def __post_init__(self):
+        super().__post_init__()
+        if not self.runs or len(self.runs)>512:
+            raise ValueError('Brush requires 1..512 canonical runs')
+        x1,y1,x2,y2=self.rect
+        previous=None
+        total=0
+        for run in self.runs:
+            if len(run)!=4 or any(type(n) is not int for n in run):
+                raise ValueError('Invalid brush run')
+            z,y,a,b=run
+            if z not in self.floors or not y1<=y<=y2 or not x1<=a<=b<=x2:
+                raise ValueError('Brush run outside exact selection')
+            if previous and (run<=previous or (run[:2]==previous[:2] and a<=previous[3]+1)):
+                raise ValueError('Brush runs must be sorted, disjoint and merged')
+            total+=b-a+1
+            previous=run
+        if total>MAX_CELLS or (x2-x1+1)*(y2-y1+1)*len(self.floors)>MAX_CELLS:
+            raise ValueError('Brush exceeds cell or bounding budget')
+        if (min(r[2] for r in self.runs),min(r[1] for r in self.runs),
+                max(r[3] for r in self.runs),max(r[1] for r in self.runs))!=self.rect or tuple(sorted({r[0] for r in self.runs}))!=self.floors:
+            raise ValueError('Brush bounds and floors must match painted cells exactly')
+        object.__setattr__(self,'_positions',frozenset((x,y,z) for z,y,a,b in self.runs for x in range(a,b+1)))
+
+    def contains(self,position):
+        return position in self._positions
+
+
+def selection_from_cli(rect,floors,brush=None):
+    if brush is None:
+        return Selection(tuple(rect),tuple(floors))
+    if not isinstance(brush,str) or len(brush)>12000 or not re.fullmatch(r'[0-9,;]+',brush):
+        raise ValueError('Invalid bounded brush encoding')
+    runs=tuple(tuple(int(n) for n in row.split(',')) for row in brush.split(';'))
+    return BrushSelection(tuple(rect),tuple(floors),runs)
+
+
+def selection_document(selection):
+    result={'rect':list(selection.rect),'floors':list(selection.floors)}
+    if isinstance(selection,BrushSelection):
+        result['brushRuns']=[list(r) for r in selection.runs]
+    return result
+
+
 def cells(selection):
+    if isinstance(selection,BrushSelection):
+        return len(selection._positions)
     x1,y1,x2,y2=selection.rect
     return (x2-x1+1)*(y2-y1+1)*len(selection.floors)
 
@@ -53,6 +105,8 @@ def tile_evidence(value):
 def zone_review(map_path, selection, *, kind=None, operation=None, zone_key=None):
     if not isinstance(selection,Selection) or cells(selection)>MAX_CELLS:
         raise ValueError('Zone selection exceeds 65536 cells')
+    if isinstance(selection,BrushSelection) and kind not in (None,'protection'):
+        raise ValueError('Brush currently supports inspection and native Protection Zone only')
     if kind is None:
         if operation is not None or zone_key is not None:
             raise ValueError('Scan does not take zone draft fields')
@@ -111,6 +165,9 @@ def zone_review(map_path, selection, *, kind=None, operation=None, zone_key=None
             last=None
             for x in range(x1,x2+1):
                 pos=(x,y,z)
+                if not selection.contains(pos):
+                    last=None
+                    continue
                 e=selected.get(pos,{'state':'MISSING','flags':None,'nativePzBit':None})
                 change,block=decision(pos,e)
                 counts[e['state']]+=1
@@ -132,7 +189,7 @@ def zone_review(map_path, selection, *, kind=None, operation=None, zone_key=None
     report={'schema':1,'phase':'zone-inspection' if kind is None else 'zone-draft-review',
             'readyToActivate':False,'map':before,'legacyHeader':{
                 'version':version,'width':width,'height':height,'major':major,'minor':minor},
-            'selection':{'rect':list(selection.rect),'floors':list(selection.floors)},
+            'selection':selection_document(selection),
             'draft':None if kind is None else {
                 'schema':'bbtk-zone-draft-v1','activation':'NONE','key':'bbtk.zone.'+zone_key,
                 'kind':kind,'operation':operation,
