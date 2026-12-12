@@ -2,7 +2,7 @@
 const a=require('node:assert/strict');
 require('../src/core.js');require('../src/combat.js');require('../src/content.js');require('../src/balance.js');require('../src/source-traits.js');require('../src/owned-passives.js');require('../src/lan-duel-movement.js');require('../src/lan-direct-combat.js');require('../src/source-parity.js');
 const B=BBTKBalance,C=BBTKLANDirectCombat,baseProfile=BBTKCombat.profile,W=BBTKCore.World.prototype;
-const raw={move:'Sludge Wave',type:'poison',lvl:1,distance:4,cd:12,target:false,originalRule:{sourcePower:[10],mechanics:['doFireArea']}};
+const raw={move:'Sludge Wave',type:'poison',lvl:1,distance:4,cd:60,target:false,originalRule:{sourcePower:[10],mechanics:['doFireArea']}};
 const strong={id:1,key:'muk',name:'Muk',type1:'poison',type2:'none',hp:65,atk:30,def:50,spatk:180,spdef:50,speed:60,moves:[raw]},small={...strong,id:2,key:'small',name:'Small',spatk:40},mid={...strong,id:3,key:'mid',name:'Mid',spatk:100},normal={...mid,id:4,key:'normal',name:'Normal',type1:'normal'},fire={...normal,key:'fire',name:'Fire',type1:'fire'},catalog={muk:strong,small,mid,normal,fire};
 const sizes={skillGeometryVersion:1,species:{1:{baseSpeed:60,weightKg:6},2:{baseSpeed:60,weightKg:400},3:{baseSpeed:60,weightKg:80},4:{baseSpeed:60,weightKg:80}},humanSpeedReference:60},m={sizeScale:1,nature:'hardy',boost:0,shinyPower:0},move=baseProfile(strong).active[0];
 a.equal(B.moveDamageClass(move).effective,'special');a.deepEqual(C.fixedAreaSpec(move).waveHelper,{statusKind:'burn',ms:5000,fx:145});
@@ -32,7 +32,7 @@ for(const [key,dy,expectBurn]of [['normal',0,true],['normal',2,false],['fire',0,
   for(const x of r){if(x.role==='host'&&x.type==='passive'&&x.accepted)launches++;if(x.role==='host'&&x.type==='area-phase'){damage+=x.damage;burnFX+=x.magic.filter(v=>v.id===145).length;impactFX+=x.magic.filter(v=>v.id===143).length;}if(x.role==='guest'&&x.type==='dot')dot+=x.damage;}
   const status=f.guest.team[0].statuses.burn;if(status){first??=status.until;a.equal(status.until,first);}a(!f.guest.team[0].statuses.poison);
  }
- const amount=C.directAmount(mt.host.team[0],mt.guest.team[0],catalog,plan[0].move);a.equal(launches,1);a.equal(damage,amount);a.equal(impactFX,1);a.equal(burnFX,expectBurn?1:0);a.equal(dot,expectBurn?10:0);a.equal(e.snapshot().guest.team[0].statuses.burn,undefined);
+ const amount=C.directAmount(mt.host.team[0],mt.guest.team[0],catalog,plan[0].move);a.equal(launches,1,'one launch');a.equal(damage,amount,'one damage');a.equal(impactFX,1,'impact');a.equal(burnFX,expectBurn?1:0,'burn art');a.equal(dot,expectBurn?10:0,'DOT budget');a.equal(e.snapshot().guest.team[0].statuses.burn,undefined);
  reports.push({key,dy,burnFX,dot,damage,maxPacket:max});
 }
 // A compact damage strip does not swallow the original fixed helper row.
