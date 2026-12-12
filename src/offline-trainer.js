@@ -1,0 +1,50 @@
+/* Basic offline trainer. Policy reads detached confirmed frames only.
+ * It submits the same three intent types as a network opponent. */
+(function(root){
+ 'use strict';
+ const dirs=[[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1]],same=(a,b)=>a.x===b.x&&a.y===b.y;
+ const point=p=>({x:p.x,y:p.y,z:0});
+ function pathTo(rows,from,enemy,goal){
+  const tile=p=>rows[p.y]?.[p.x],open=p=>tile(p)==='.'&&!same(p,enemy),seen=new Set([from.x+','+from.y]),queue=[{x:from.x,y:from.y,first:null}];
+  for(let i=0;i<queue.length;i++){
+   const p=queue[i];if(goal(p))return p.first;
+   for(const [dx,dy] of dirs){
+    const q={x:p.x+dx,y:p.y+dy};if(!open(q))continue;
+    if(dx&&dy){const a={x:p.x+dx,y:p.y},b={x:p.x,y:p.y+dy};if(same(a,enemy)||same(b,enemy)||!((tile(a)==='.'&&tile(b)==='.')||(tile(a)==='#'&&tile(b)==='#')))continue;}
+    const key=q.x+','+q.y;if(seen.has(key))continue;seen.add(key);queue.push({...q,first:p.first??{type:'move',dx,dy}});
+   }
+  }
+  return null;
+ }
+ function create({catalog,profile,arena,kit}){
+  const W=root.BBTKCore.World.prototype,los={tileAt:(x,y)=>arena.rows[y]?.[x]===undefined?null:{solid:arena.rows[y][x]!=='.'}};
+  const attack=m=>m.usable&&['damage','sequence','status','area-status'].includes(m.kind);
+  const ready=(side,m,now)=>m.usable&&now>=side.castAt&&now>=side.swapAt&&!side.timeline&&now>=(side.team[side.slot].recharge[m.index]||0);
+  const moves=(s,slot)=>kit[slot].active.map(m=>({...m,move:profile(catalog[s.key]).active[m.slot]}));
+  function choose(frame){
+   if(frame.outcome||frame.closed)return null;
+   const s=frame.guest,t=frame.host,now=frame.clockMs+50,alive=s.team.map((m,i)=>({i,hp:m.hp,canAttack:kit[i].active.some(attack)})).filter(m=>m.hp>0&&m.i!==s.slot);
+   const swap=()=>{const next=alive.find(m=>m.canAttack)??alive[0];return next&&now>=s.nextAt?{type:'switch',slot:next.i}:null;};
+   if(s.hp<=0)return swap();
+   if(t.hp<=0)return null;
+   const learned=moves(s,s.slot),offense=learned.filter(attack);
+   if(!offense.length&&alive.some(m=>m.canAttack))return swap();
+   const valid=(p,m)=>{
+    const a=point(p),b=point(t);
+    if(W.distance(a,b)>W.combatMoveRange(m.move)||!W.lineOfSight.call(los,a,b))return false;
+    if(m.kind==='area-status'&&!root.BBTKBalance.sourceAreaCells(m.move,a,b)?.some(c=>c.x===b.x&&c.y===b.y&&c.z===b.z))return false;
+    return true;
+   };
+   const priority=m=>m.kind==='damage'||m.kind==='sequence'?0:1;
+   const cast=offense.filter(m=>ready(s,m,now)&&valid(s,m)).sort((a,b)=>priority(a)-priority(b)||a.slot-b.slot)[0];
+   if(cast)return {type:'cast',slot:cast.slot};
+   const buff=learned.find(m=>m.kind==='buff'&&ready(s,m,now));
+   if(buff&&!Object.values(s.team[s.slot].buffs).some(b=>b.until>now))return {type:'cast',slot:buff.slot};
+   if(now<s.nextAt||!offense.length||offense.some(m=>valid(s,m)))return null;
+   return pathTo(arena.rows,s,t,p=>offense.some(m=>valid(p,m)));
+  }
+  return Object.freeze({choose});
+ }
+ root.BBTKOfflineTrainer=Object.freeze({create,pathTo});
+ if(typeof module!=='undefined')module.exports=root.BBTKOfflineTrainer;
+})(typeof globalThis!=='undefined'?globalThis:this);

@@ -4,7 +4,7 @@
  'use strict';
  const errors={'incompatible-rules':'Hai máy không cùng dữ liệu chiến đấu hoặc đấu trường.','pairing-timeout':'Quá thời gian kết nối.','connection-lost':'Mất kết nối.','peer-left':'Đối thủ đã rời phòng.','invalid-team-selection':'Hãy chọn từ 1 đến 6 Pokémon.','invalid-local-approval':'Đội hình đã thay đổi hoặc chưa sẵn sàng.'};
  const stateLabels={idle:'Chọn đội hình',pairing:'Đang kết nối',handshake:'Đang kiểm tra phiên bản',negotiating:'Đang kiểm tra đội hình',lobby:'Kiểm tra đội hình',locking:'Đang khóa đội hình',locked:'Đội hình đã khóa',closed:'Phòng đã đóng'};
- function mount({world,arena,parent=root.document.body}){
+ function mount({world,arena,opponent=null,parent=root.document.body}){
   if(!world?.team?.length||!root.BBTKLANLobby)throw Error('missing-preview-game');
   const doc=parent.ownerDocument,host=doc.createElement('section'),shadow=host.attachShadow({mode:'open'});
   host.dataset.bbtkLanPreview='true';
@@ -21,14 +21,14 @@
    #status{font-weight:700} #notice{min-height:1.4em} #exit{margin-left:auto}
    @media(max-width:480px){dialog{padding:12px}.grid{grid-template-columns:1fr}.row button{flex:1}#exit{flex:0 0 auto}}
   </style><dialog aria-labelledby="lanTitle">
-   <div class="row"><h2 id="lanTitle">PvP LAN · Thử nghiệm</h2><button id="exit" type="button">Đóng</button></div>
+   <div class="row"><h2 id="lanTitle">Đấu trường · Thử nghiệm</h2><button id="exit" type="button">Đóng</button></div>
    <p id="status" role="status" data-testid="lan-status">Chọn đội hình</p>
    <p id="notice" class="warning" role="alert"></p>
    <section id="setup">
     <label for="playerName">Tên huấn luyện viên</label><input id="playerName" type="text" maxlength="32" value="Huấn luyện viên" autocomplete="off">
     <fieldset><legend>Chọn 1–6 Pokémon</legend><div id="choices"></div></fieldset>
     <label for="offerIn">Mã phòng của chủ phòng (nếu tham gia)</label><textarea id="offerIn" spellcheck="false"></textarea>
-    <div class="row"><button id="host" type="button">Tạo phòng</button><button id="join" type="button">Tham gia phòng</button></div>
+    <div class="row"><button id="host" type="button">Tạo phòng</button><button id="join" type="button">Tham gia phòng</button><button id="ai" type="button" hidden>Đấu AI (offline)</button></div>
    </section>
    <section id="exchange" hidden>
     <label id="codeLabel" for="codeOut">Mã kết nối</label><textarea id="codeOut" readonly spellcheck="false"></textarea><button id="copy" type="button">Sao chép mã</button>
@@ -74,7 +74,8 @@
   function render(){
    if(disposed)return;
    const v=lobby?.view(),state=v?.state??'idle',phase=v?.phase??'idle',closed=!!v?.closed;
-   $('status').dataset.state=state;$('status').dataset.phase=phase;
+   $('status').dataset.state=state;$('status').dataset.phase=phase;$('status').dataset.mode=v?.mode??'lan';
+   $('lanTitle').textContent=v?.mode==='ai'?'Đấu trường AI · Offline':'Đấu trường · Thử nghiệm';
    $('status').textContent=closed?(errors[reason]??'Phòng đã đóng'):(phase==='active'?'Trận đấu đã bắt đầu':phase==='finished'?'Trận đấu kết thúc':phase==='waiting'||phase==='preparing'?'Chờ đối thủ bắt đầu':stateLabels[state]??state);
    $('notice').textContent=notice;
    $('setup').hidden=!!lobby;$('exchange').hidden=closed||!code||state!=='pairing';
@@ -82,11 +83,11 @@
    $('hostAnswer').hidden=v?.role!=='host';$('connect').disabled=busy;
    $('teams').hidden=!v||closed||state==='idle'||!!v.frame;$('actions').hidden=!v;
    $('approve').hidden=!!v?.frame;$('start').hidden=!!v?.frame;
-   if(v&&!closed&&!v.frame){team($('own'),v.local,v.localKit,v.localReady,'Đội của bạn');team($('other'),v.remote,v.remoteKit,v.remoteReady,'Đội đối thủ');}
+   if(v&&!closed&&!v.frame){team($('own'),v.local,v.localKit,v.localReady,'Đội của bạn');team($('other'),v.remote,v.remoteKit,v.remoteReady,v.mode==='ai'?'Đội AI':'Đội đối thủ');}
    else{$('own').replaceChildren();$('other').replaceChildren();}
    $('approve').disabled=busy||closed||state!=='lobby'||v.localReady||!v.digest;
    $('start').disabled=busy||closed||state!=='locked'||phase!=='idle';
-   $('reset').disabled=busy;$('host').disabled=busy;$('join').disabled=busy;
+   $('reset').disabled=busy;$('host').disabled=busy;$('join').disabled=busy;$('ai').hidden=!opponent;$('ai').disabled=busy;
    arenaPanel.update(v);
   }
   function clear(){
@@ -104,12 +105,12 @@
    if(!slots.length||slots.length>6)throw Object.assign(Error('invalid-team-selection'),{code:'invalid-team-selection'});
    if(!name)throw Error('Tên không được bỏ trống');
    if(role==='guest'&&!offer)throw Error('Chưa nhập mã phòng');
-   const next=await root.BBTKLANLobby.create({world,name,slots,arena,onEvent:event});
-   if(disposed){next.close();return;}lobby=next;render();
+   const next=await (role==='ai'?root.BBTKOfflineDuel.create({world,name,slots,arena,opponent,onEvent:event}):root.BBTKLANLobby.create({world,name,slots,arena,onEvent:event}));
+   if(disposed){next.close();return;}lobby=next;render();if(role==='ai')return;
    try{const result=role==='host'?await next.createOffer():await next.acceptOffer(offer);if(!disposed&&lobby===next&&!next.view().closed)code=result;}
    catch(e){if(!disposed&&lobby===next&&next.view().state==='idle'){lobby=null;next.close();reason='';}throw e;}
   }
-  $('host').onclick=()=>run(()=>pair('host'));$('join').onclick=()=>run(()=>pair('guest'));
+  $('host').onclick=()=>run(()=>pair('host'));$('join').onclick=()=>run(()=>pair('guest'));$('ai').onclick=()=>run(()=>pair('ai'));
   $('connect').onclick=()=>run(async()=>{const answer=$('answerIn').value.trim();if(!answer)throw Error('Chưa nhập mã phản hồi');await lobby.acceptAnswer(answer);});
   $('approve').onclick=()=>run(()=>lobby.approve(lobby.view().digest));
   $('start').onclick=()=>run(()=>lobby.start());

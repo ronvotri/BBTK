@@ -66,14 +66,17 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
   await h.mouse.up();await g.waitForFunction(()=>document.querySelector('[data-bbtk-lan-preview]').shadowRoot.querySelector('[data-local=false]').dataset.x==='0');
   // Standard Gamepad API sample drives the real UI without reaching the
   // installed single-player poll. Neutral gate before accepting stick/edge.
-  await h.evaluate(()=>window.dispatchEvent(new Event('focus')));
-  await h.locator('.lan-pad-state').filter({hasText:'Tay cầm đã kết nối'}).waitFor();
+  await h.bringToFront();
+  await h.evaluate(()=>{padFixture.axes=[0,0,0,0];padFixture.buttons=[];window.dispatchEvent(new Event('focus'));});
+  await h.waitForFunction(()=>!document.hidden&&document.querySelector('[data-bbtk-lan-preview]').shadowRoot.querySelector('.lan-pad-state').dataset.armed==='true');
   await h.evaluate(()=>{padFixture.axes=[0,-1,0,0];});
-  await h.waitForFunction(()=>Number(document.querySelector('[data-bbtk-lan-preview]').shadowRoot.querySelector('[data-local=true]').dataset.y)<2);
+  try{await h.waitForFunction(()=>Number(document.querySelector('[data-bbtk-lan-preview]').shadowRoot.querySelector('[data-local=true]').dataset.y)<2);}
+  catch(e){console.error('LAN_PAD_MOVE_DIAGNOSTIC',await h.evaluate(()=>{const s=document.querySelector('[data-bbtk-lan-preview]').shadowRoot,a=s.querySelector('[data-local=true]'),p=s.querySelector('.lan-pad-state');return {hidden:document.hidden,focus:document.hasFocus(),status:s.getElementById('status').textContent,position:{x:a.dataset.x,y:a.dataset.y},pad:{...p.dataset},axes:padFixture.axes};}));throw e;}
   await h.evaluate(()=>{padFixture.axes=[0,0,0,0];});
   await g.waitForFunction(()=>Number(document.querySelector('[data-bbtk-lan-preview]').shadowRoot.querySelector('[data-local=false]').dataset.y)<2);
-  await g.evaluate(()=>window.dispatchEvent(new Event('focus')));
-  await g.locator('.lan-pad-state').filter({hasText:'Tay cầm đã kết nối'}).waitFor();
+  await g.bringToFront();
+  await g.evaluate(()=>{padFixture.axes=[0,0,0,0];padFixture.buttons=[];window.dispatchEvent(new Event('focus'));});
+  await g.waitForFunction(()=>!document.hidden&&document.querySelector('[data-bbtk-lan-preview]').shadowRoot.querySelector('.lan-pad-state').dataset.armed==='true');
   await g.evaluate(()=>{const b=padConfig().bindings;padFixture.buttons=[b.modifier,b.skill1];});
   // A switch is a real synchronized command, not a DOM-only selection.
   await g.waitForFunction(()=>document.querySelector('[data-bbtk-lan-preview]').shadowRoot.querySelector('[data-local=true]').dataset.key==='mew');

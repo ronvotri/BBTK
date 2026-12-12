@@ -27,9 +27,9 @@
   check(point(value.host)&&point(value.guest)&&(value.host.x!==value.guest.x||value.host.y!==value.guest.y),'invalid-arena-start');
   return freeze({rows:value.rows.slice(),host:{x:value.host.x,y:value.host.y},guest:{x:value.guest.x,y:value.guest.y}});
  }
- async function create({world,name,slots,arena,onEvent=()=>{}}){
+ async function prepare({world,name,slots,arena}){
   validateIdentity();
-  check(world?.data?.sourceOwnedPassives?.schema===1&&world.data.pokemonSizes?.species&&world.catalog&&Array.isArray(world.team)&&typeof onEvent==='function','missing-installed-game');
+  check(world?.data?.sourceOwnedPassives?.schema===1&&world.data.pokemonSizes?.species&&world.catalog&&Array.isArray(world.team),'missing-installed-game');
   check(int(world.team.length,1,6),'invalid-owned-team');
   const selection=slots===undefined?world.team.map((_,i)=>i):copy(slots);
   check(Array.isArray(selection)&&int(selection.length,1,6)&&new Set(selection).size===selection.length&&selection.every(i=>int(i,0,world.team.length-1)),'invalid-team-selection');
@@ -54,8 +54,13 @@
   // rejects pairing even if a subset of rules would have been compatible.
   const rules=await fingerprint({runtime:encode(identity),arena:encode(field)});
   const contract=createContract({rules,catalog,profile}),local=contract.project(name,memberRows,active);
-  const session=new CombatSession({rules,catalog,profile,sourceOwnedPassives,pokemonSizes,local,arena:field,onEvent:e=>onEvent(copy(e))});
   const describe=roster=>roster?.team.map(m=>describeCombatKit(catalog[m.key],{profile,sourceOwnedPassives,level:m.level}))??null;
+  return Object.freeze({rules,catalog,profile,sourceOwnedPassives,pokemonSizes,local,arena:field,contract,describe});
+ }
+ async function create({world,name,slots,arena,onEvent=()=>{}}){
+  check(typeof onEvent==='function','invalid-event-handler');
+  const {rules,catalog,profile,sourceOwnedPassives,pokemonSizes,local,arena:field,describe}=await prepare({world,name,slots,arena});
+  const session=new CombatSession({rules,catalog,profile,sourceOwnedPassives,pokemonSizes,local,arena:field,onEvent:e=>onEvent(copy(e))});
   const localKit=describe(session.local);let remoteRef=null,remoteKit=null;
   function view(){
    if(session.remote!==remoteRef){remoteRef=session.remote;remoteKit=describe(remoteRef);}
@@ -69,5 +74,6 @@
    approve:digest=>session.approve(digest),start:()=>session.activateMovement(),move:(dx,dy)=>session.move(dx,dy),
    cast:slot=>session.cast(slot),switchMember:slot=>session.switchMember(slot),close:()=>session.close()});
  }
+ root.BBTKDuelRuntime=Object.freeze({prepare});
  root.BBTKLANLobby=Object.freeze({create});
 })(typeof globalThis!=='undefined'?globalThis:this);
