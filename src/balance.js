@@ -148,6 +148,12 @@
   }
   return events;
  }
+ function blizzardArtPlan(move,caster,tier,random){
+  if(!blizzardGeometry(move))return null;
+  if(!['compact','standard','wide'].includes(tier))return null;
+  const matrix=tier==='compact'?blizzardCompact:tier==='wide'?blizzardWide:stormArea;
+  return stormArtPlan(caster,sourceSpec(move),random,matrix);
+ }
  // Source storm impact timing depends on the ORIGINAL 9x9 matrix indices.
  // Keep the same index reference even when the compact mask removes cells.
  // The callback is independent of random decorative snow / projectiles.
@@ -1224,5 +1230,5 @@
   this.tickSourceBuffs();this.advanceTimedMoves();
   if(member.hp<=0&&this.summoned){this.summoned=false;this.cancelTarget();this.message(this.form().name+' đã xỉu. Đổi Pokémon hoặc dùng Revive.');}
  };
- root.BBTKBalance={effectiveness,recipe,moveDamageClass,specialDamage,areaOffenseStat,skillAreaScale,quakeGeometry,quakeAreaCells,blizzardGeometry,blizzardCells,stormHitSchedule,profile:balancedProfile,reviewedFX,sourceVisualPlan,sourceSpec,sourceAreaCells,sourceTimedPlan,sourceTargetPlan,splitDamageBudget,facingFor,movingMatrices,movingPhases,stormArea,stormArtPlan,triAttackRoll,shootArea,twisterArt};if(typeof module!=='undefined')module.exports=root.BBTKBalance;
+ root.BBTKBalance={effectiveness,recipe,moveDamageClass,specialDamage,areaOffenseStat,skillAreaScale,quakeGeometry,quakeAreaCells,blizzardGeometry,blizzardCells,blizzardArtPlan,stormHitSchedule,profile:balancedProfile,reviewedFX,sourceVisualPlan,sourceSpec,sourceAreaCells,sourceTimedPlan,sourceTargetPlan,splitDamageBudget,facingFor,movingMatrices,movingPhases,stormArea,stormArtPlan,triAttackRoll,shootArea,twisterArt};if(typeof module!=='undefined')module.exports=root.BBTKBalance;
 })(typeof globalThis!=='undefined'?globalThis:this);

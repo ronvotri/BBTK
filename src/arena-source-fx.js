@@ -133,6 +133,47 @@
   return Object.freeze({update,reset});
  }
 
+ // Storm decoration is replayed from an accepted cast on confirmed
+ // simulation time. This local schedule contains no authority over damage.
+ // The source launch coordinates and source projectile namespace are retained.
+ function createStormFX(rows){
+  const roles=['host','guest'],other=r=>r==='host'?'guest':'host',W=root.BBTKCore.World.prototype;
+  const los={tileAt:(x,y)=>rows[y]?.[x]===undefined?null:{solid:rows[y][x]!=='.'}};
+  let digest=null,lastTick=-1,active={};
+  function reset(){digest=null;lastTick=-1;active={};}
+  function update(f,results,moveFor){
+   if(digest!==f.digest||f.tick<lastTick){reset();digest=f.digest;}
+   const out={magic:[],projectiles:[]};if(f.tick===lastTick)return out;
+   lastTick=f.tick;const now=f.clockMs,C=root.BBTKLANDirectCombat;
+   for(const role of roles){
+    const a=f[role],b=f[other(role)],old=active[role],valid=r=>a.hp>0&&b.hp>0&&a.member===r.member&&b.member===r.target;
+    if(old&&!valid(old))delete active[role];
+    const cast=results.find(r=>r.type==='cast'&&r.role===role&&r.accepted);
+    if(cast){
+     delete active[role];
+     const s=cast.storm,move=moveFor(a.key,cast.moveIndex);
+     if(s&&s.born===now&&cast.target===b.member&&a.hp>0&&b.hp>0&&s.origin.x===a.x&&s.origin.y===a.y&&s.origin.z===0){
+      const art=C.stormArtSchedule(move,s.origin,s.tier,f.digest,a.member,cast.moveIndex,s.born);
+      if(art){
+       const events=[];
+       for(const p of art){
+        if(rows[p.y]?.[p.x]!=='.'||!W.lineOfSight.call(los,s.origin,p))continue;
+        const to={x:p.x,y:p.y,z:p.z};
+        events.push({at:s.born+p.launchDelay,shot:{id:p.projectile,from:{x:p.x-10,y:p.y-10,z:p.z},to,delay:0,storm:true,owner:{role,member:a.member,target:b.member}}},{at:s.born+p.delay,magic:{id:p.effect,...to,delay:0}});
+       }
+       events.sort((x,y)=>x.at-y.at);active[role]={member:a.member,target:b.member,events,next:0};
+      }
+     }
+    }
+    const r=active[role];if(!r||!valid(r))continue;
+    while(r.next<r.events.length&&r.events[r.next].at<=now){const p=r.events[r.next++];if(p.magic)out.magic.push(p.magic);else out.projectiles.push(p.shot);}
+    if(r.next>=r.events.length)delete active[role];
+   }
+   return out;
+  }
+  return Object.freeze({update,reset});
+ }
+
  // Fixed sweeps and live-facing charged phase art are emitted by the deterministic engine and verified on both
  // peers before the UI sees it. Rendering never schedules a damage event.
  function confirmedAreaFX(results){
@@ -141,6 +182,6 @@
    for(const e of r.magic)if(Number.isInteger(e.id)&&Number.isInteger(e.x)&&Number.isInteger(e.y)&&e.z===0&&e.delay===0)magic.push(e);
   return {magic,projectiles:[]};
  }
- root.BBTKArenaSourceFX=Object.freeze({plan,sequencePlan,createSequenceFX,createSupportFX,confirmedAreaFX});
+ root.BBTKArenaSourceFX=Object.freeze({plan,sequencePlan,createSequenceFX,createSupportFX,createStormFX,confirmedAreaFX});
  if(typeof module!=='undefined')module.exports=root.BBTKArenaSourceFX;
 })(typeof globalThis!=='undefined'?globalThis:this);

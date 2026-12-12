@@ -44,17 +44,24 @@
   board.style.setProperty('--tile-width',100/w+'%');board.style.setProperty('--tile-height',100/h+'%');
   canvas.width=w*16;canvas.height=h*16;
   const magic=q('.lan-magic'),mg=magic.getContext('2d');magic.width=w*32;magic.height=h*32;mg.imageSmoothingEnabled=false;
-  let fxTick=-1,fxDigest=null;const magicEvents=[],missiles=[],sequences=root.BBTKArenaSourceFX.createSequenceFX(),support=root.BBTKArenaSourceFX.createSupportFX();
-  function clearFX(){fxTick=-1;fxDigest=null;sequences.reset();support.reset();magicEvents.length=0;missiles.length=0;mg.clearRect(0,0,magic.width,magic.height);magic.dataset.effect='';magic.dataset.projectile='';}
+  let fxTick=-1,fxDigest=null;const magicEvents=[],missiles=[],sequences=root.BBTKArenaSourceFX.createSequenceFX(),support=root.BBTKArenaSourceFX.createSupportFX(),storms=root.BBTKArenaSourceFX.createStormFX(rows);
+  function clearFX(){fxTick=-1;fxDigest=null;sequences.reset();support.reset();storms.reset();magicEvents.length=0;missiles.length=0;mg.clearRect(0,0,magic.width,magic.height);magic.dataset.effect='';magic.dataset.projectile='';}
   function updateFX(f,results){
    if(fxDigest!==f.digest||f.tick<fxTick){clearFX();fxDigest=f.digest;}
    if(f.tick!==fxTick){fxTick=f.tick;
     const queue=p=>{
      for(const e of p.magic){if(magicEvents.length>=96)magicEvents.shift();magicEvents.push({...e,born:f.clockMs+(e.delay||0),start:null});}
-     for(const e of p.projectiles){if(missiles.length>=16)missiles.shift();missiles.push({...e,born:f.clockMs+(e.delay||0),start:null});}
+     for(const e of p.projectiles){
+      // Bounded independent storm pool; ordinary projectiles keep their
+      // existing 16 slots. Dropped decorative art never changes a hit.
+      const same=x=>!!x.storm===!!e.storm,limit=e.storm?64:16;
+      if(missiles.filter(same).length>=limit)missiles.splice(missiles.findIndex(same),1);
+      missiles.push({...e,born:f.clockMs+(e.delay||0),start:null});
+     }
     };
     queue(sequences.update(f,results,moveFor));
     queue(support.update(f,results,moveFor,passiveMoveFor));
+    queue(storms.update(f,results,moveFor));
     queue(root.BBTKArenaSourceFX.confirmedAreaFX(results));
     for(const r of results){
     if(!r.accepted||!['cast','passive'].includes(r.type)||!['host','guest'].includes(r.role))continue;
@@ -71,7 +78,7 @@
     mg.drawImage(image,n*meta.w,0,meta.w,meta.h,(e.x+1)*32-meta.w,(e.y+1)*32-meta.h,meta.w,meta.h);rendered.push(e.id);
    }
    for(let i=missiles.length-1;i>=0;i--){const e=missiles[i];
-    if(e.start===null&&e.owner&&(f[e.owner.role].member!==e.owner.member||f[other(e.owner.role)].member!==e.owner.target||f[e.owner.role].hp<=0)){missiles.splice(i,1);continue;}
+    if((e.start===null||e.storm)&&e.owner&&(f[e.owner.role].member!==e.owner.member||f[other(e.owner.role)].member!==e.owner.target||f[e.owner.role].hp<=0||e.storm&&f[other(e.owner.role)].hp<=0)){missiles.splice(i,1);continue;}
     if(f.clockMs<e.born)continue;
     const cell=projectileCell?.(e.id,e.from,e.to);
     if(e.start===null){if(f.clockMs-e.born>1500){missiles.splice(i,1);continue;}if(!cell?.image)continue;e.start=f.clockMs;}

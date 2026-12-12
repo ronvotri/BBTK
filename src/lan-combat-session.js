@@ -38,7 +38,11 @@
    const profile=s=>plans[s.key],sourceOwnedPassives=copy(this.passiveData);
    const rates=ROLES.map(r=>this.match[r].team.map(m=>baseStepMs(m,catalog[m.key],this.pokemonSizes)));
    const resolved=entries.map(([k,s,p])=>[k,s,p,[...p.active,...p.passive].map(m=>root.BBTKBalance.sourceSpec(m))]);
-   const runtime=['LAN-combat-v1',this.rules,TICK_MS,SWAP_MS,rates,resolved,sourceOwnedPassives??null];
+   const geometry=ROLES.map(r=>this.match[r].team.map(m=>[m.id,...profile(catalog[m.key]).active.flatMap(move=>{
+    const B=root.BBTKBalance,s=catalog[m.key],q=B.quakeGeometry(move,s,m,this.pokemonSizes),ice=B.blizzardGeometry(move,s,m,this.pokemonSizes);
+    return q||ice?[[move.index,(q||ice).tier]]:[];
+   })]));
+   const runtime=['LAN-combat-v1',this.rules,TICK_MS,SWAP_MS,rates,resolved,sourceOwnedPassives??null,geometry];
    const arena={rows:this.arena.rows.slice(),host:[this.arena.host.x,this.arena.host.y],guest:[this.arena.guest.x,this.arena.guest.y]};
    const engine=createSkillDuel({match:this.match,arena:this.arena,catalog,pokemonSizes:this.pokemonSizes,profile,sourceOwnedPassives});
    return {engine,runtime,arena};
