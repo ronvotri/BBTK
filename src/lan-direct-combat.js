@@ -98,7 +98,13 @@
  // Reuse the exact current owned source trait and cooldown helpers on a
  // read-only facade, never construct or tick a World or call its mutators.
  function facade(member,species,catalog){
-  const ctx={team:[member],active:0,form:()=>species,catalog,data:{},pet:{},shinyPower:m=>m.shinyPower||0,sourceBuffValue:()=>0,actorStatuses:()=>({})};
+  // A LAN member currently uses only its original, untransformed form.
+  // The installed Ditto adapter wraps sourceTraitValue even for ordinary
+  // species; supply the real read-only copy query with an explicitly null
+  // transform. Never import story/calendar state or simulate a World.
+  const ctx={team:[member],active:0,form:()=>species,catalog,data:{},pet:{},transform:null,summoned:false,shinyPower:m=>m.shinyPower||0,sourceBuffValue:()=>0,actorStatuses:()=>({})};
+  ctx.dittoCopyInfo=typeof W.dittoCopyInfo==='function'?W.dittoCopyInfo:()=>null;
+  if(typeof W.dittoCombatStat==='function')ctx.dittoCombatStat=W.dittoCombatStat;
   ctx.sourceTraitValue=W.sourceTraitValue;ctx.sourceDamageMultiplier=W.sourceDamageMultiplier;
   return ctx;
  }
