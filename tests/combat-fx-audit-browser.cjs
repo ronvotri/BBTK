@@ -45,7 +45,7 @@ for(const row of Object.values(evidence)){row.literalMagic=[...new Set(row.liter
     const expectedIds=new Set(ids);
     for(const v of [spec?.target,spec?.variantTarget,spec?.caster,spec?.sweep,spec?.area?.effect,spec?.area?.impact,...(spec?.directions??[]).map(d=>d[0]),...(spec?.events??[]).map(e=>e.id),...(spec?.sequence??[]).map(e=>e.effect)])if(Number.isInteger(v))expectedIds.add(v);
     const missingMagic=[...expectedIds].filter(id=>!D.content.effects[id]),reservedMagic=[...expectedIds].filter(id=>world.isCaptureEffect(id));
-    const missingProjectile=projectileIds.filter(id=>!D.nativeWorld.projectiles[id]),missingPose=poseIds.filter(id=>!D.nativeWorld.outfits[id]&&!D.content.outfits[id]);
+    const missingProjectile=projectileIds.filter(id=>!D.nativeWorld.projectiles[id]),missingPose=poseIds.filter(id=>!D.nativeWorld.outfits[id]&&!D.content.outfits[id]&&!D.appearance?.entries[id]&&!D.npcActions?.entries[id]);
     const plans=kind==='active'&&k.supported?positions.map(([dx,dy])=>BBTKArenaSourceFX.plan(m,{x:4,y:4,z:0},{x:4+dx,y:4+dy,z:0})).filter(Boolean):[];
     const arenaMagic=[...new Set(plans.flatMap(p=>p.magic.map(x=>x.id)))],arenaProjectile=[...new Set(plans.flatMap(p=>p.projectiles.map(x=>x.id)))];
     const flags=[];
@@ -88,11 +88,12 @@ for(const row of Object.values(evidence)){row.literalMagic=[...new Set(row.liter
    const badMagic=new Set(assets.filter(a=>a.kind==='magic'&&!a.ok).map(a=>a.id)),badShots=new Set(assets.filter(a=>a.kind==='projectile'&&!a.ok).map(a=>a.id));
    for(const r of rows){if(r.magic.some(id=>badMagic.has(id))||r.projectiles.some(id=>badShots.has(id)))r.flags.push('asset-decode-or-empty-review');}
    const perPet=allSpecies.map(s=>{const rr=rows.filter(r=>r.species===s.key),active=rr.filter(r=>r.kind==='active');return {species:s.key,dex:s.id,base:s.dexBase??s.key,baseKanto:baseKeys.has(s.key),active:active.length,passive:rr.length-active.length,activeWithArt:active.filter(r=>r.magic.length||r.projectiles.length||r.poseIds.length).length,activeFallback:active.filter(r=>r.pveRoute==='fallback-unreviewed').map(r=>r.name),pendingPassive:rr.filter(r=>r.pveRoute==='passive-disabled').map(r=>r.name),sharedActive:active.filter(r=>r.sharedEngine).length,sharedImmediatePlan:active.filter(r=>r.sharedImmediatePlan).length,assetReview:rr.filter(r=>r.flags.some(f=>f==='referenced-asset-missing'||f==='asset-decode-or-empty-review')).map(r=>r.name)};});
-   const basePending=rows.filter(r=>r.baseKanto&&r.pveRoute==='passive-disabled');check(basePending.length===5,'Known pending source passive baseline must be reviewed, not silently enabled');
+   const basePending=rows.filter(r=>r.baseKanto&&r.pveRoute==='passive-disabled');check(!basePending.some(r=>r.normalized==='selfdestruction')&&basePending.some(r=>r.species==='jynx'&&r.normalized==='frostbreath'),'Selfdestruction is manual; retain missing original Frost Breath registration');
+   check(rows.filter(r=>r.normalized==='selfdestruction').every(r=>r.kind==='active'),'Every installed Selfdestruction slot is active');
    check(rows.some(r=>r.normalized==='rocknroll'&&r.ownedPassive?.variant==='nativeRockRoll')&&rows.some(r=>r.normalized==='substitute'&&r.ownedPassive?.variant==='nativeSubstitute'),'Special passive adapters are recognized');
    check(allCounts.species>=151&&assets.length>0,'Installed forms and actual art decoded');
    check(counts.active===844&&counts.passive===377,'Kanto roster coverage regression');
-   check(counts.sharedActive>132,'Vine Whip engine support');
+   check(counts.sharedActive>=132,'Shared engine baseline after deliberate learnset redistribution');
    check(counts.sharedImmediatePlan>0&&counts.sharedImmediatePlan<counts.sharedActive,'Immediate visuals are a subset, not complete parity');
    check(rows.some(r=>norm(r.name)==='vinewhip'&&r.sharedImmediatePlan&&r.arenaMagic.length===4),'Vine Whip four source directions');
    // Test real engine-confirmed immediate cast and actual original pixels

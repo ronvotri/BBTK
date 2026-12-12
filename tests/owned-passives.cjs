@@ -37,7 +37,7 @@ assert(!skyWorld.tickOwnedSourcePassives(),'passive does not interrupt a live ti
 const coverage=[],baselineAudit=[],migratedRows=[];
 for(const s of Object.values(skyWorld.catalog)){
  if(s.dexBase!==s.key)continue;
- const before=BBTKCombat.baselineProfile(s),after=BBTKCombat.profile(s),oldActive=new Set(before.active.map(m=>m.index)),newActive=new Set(after.active.map(m=>m.index));
+ const before=BBTKCombat.baselineProfile(s),after=BBTKCombat.profileBeforeManualActive(s),oldActive=new Set(before.active.map(m=>m.index)),newActive=new Set(after.active.map(m=>m.index));
  assert.equal(after.active.length+after.passive.length,before.active.length+before.passive.length,s.key+' learnset retained');
  for(const m of before.passive)baselineAudit.push({species:s.key,move:m.move,index:m.index,formerReserve:!!m.formerReserve,enabled:!!skyWorld.ownedSourcePassiveRule(s,m)});
  for(const m of before.active.filter(m=>!newActive.has(m.index))){

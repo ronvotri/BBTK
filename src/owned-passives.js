@@ -24,7 +24,7 @@
   return {...reviewed,_sourceOwnedPassive:true,...(Number.isFinite(variant?.sourcePower)?{balance:{...reviewed.balance,power:Math.min(18,variant.sourcePower),status:variant.hitStatus?.kind||null}}:{})};
  };
  W.prototype.ownedSourcePassiveRule=function(species,move){
-  if(!species||!move||typeof move.move!=='string')return null;
+  if(!species||!move||typeof move.move!=='string'||norm(move.move)==='selfdestruction')return null;
   const rule=this.data.sourceOwnedPassives?.rules?.[species.dexBase||species.key]?.[norm(move.move)],variant=variants[rule?.variant],spec=variant||B.sourceSpec(move);
   // Rock n'Roll is registered in the archived monster XML/Lua independently
   // of the different "Rock n Rock" learned source key. A pinned native variant

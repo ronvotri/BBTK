@@ -23,7 +23,7 @@
      if(localFarm){const target=this.farmTargets()[0];if(target&&this.selectFarmTarget(target))this._autoPickedTarget=target;else this.cancelTarget();}
      else{const target=this.wild.filter(a=>a.alive&&!a.gym&&this.distance(this.player,a)<=8&&!this.isShiny(a)&&!this.safe(a)&&this.lineOfSight(this.player,a)).sort((a,b)=>this.distance(this.player,a)-this.distance(this.player,b))[0];if(target&&this.selectTarget(target.id))this._autoPickedTarget=target;else this.cancelTarget();}
     }
-    if(this.target?.alive&&!this.pendingCast){const slot=this.activeMoves().findIndex((m,i)=>m.kind!=='transform'&&m.kind!=='support'&&m.lvl<=this.team[this.active].level&&this.cooldownLeft(i)<=0);if(slot>=0)this.cast(slot);}
+    if(this.target?.alive&&!this.pendingCast){const slot=this.activeMoves().findIndex((m,i)=>m.kind!=='transform'&&m.kind!=='support'&&!root.BBTKCombat?.manualOnly(m)&&m.lvl<=this.team[this.active].level&&this.cooldownLeft(i)<=0);if(slot>=0)this.cast(slot);}
    }
   }
   tick.call(this,ms);this.captureEffects=(this.captureEffects||[]).filter(e=>e.until>this.clock);
