@@ -12,6 +12,9 @@
   if(!buff&&!direct&&!status&&!area&&!areaStatus)return null;
   const from={...caster,dir:B.facingFor(caster,target)},to=buff||areaStatus?from:target;
   const magic=(B.sourceVisualPlan(move,from,to)??[]).filter(e=>Number.isInteger(e.id)&&e.delay===0);
+
+  // Creature impact is separate from the original launch art.
+  if(area&&Number.isInteger(s.area?.impact)&&s.area.impact!==s.area.effect&&B.sourceAreaCells(move,from,target)?.some(p=>p.x===target.x&&p.y===target.y&&p.z===target.z))magic.push({id:s.area.impact,x:target.x,y:target.y,z:target.z,delay:0});
   const projectiles=Number.isInteger(s.projectile)&&s.projectileReviewed===true&&!buff?[{id:s.projectile,from:{x:from.x,y:from.y,z:from.z},to:{x:to.x,y:to.y,z:to.z}}]:[];
   return {kind:buff?'buff':status?'status':area?'area-damage':areaStatus?'area-status':'damage',magic,projectiles};
  }
@@ -111,11 +114,11 @@
      if(!kinds.some(k=>bank[k]?.until===now+buff.ms&&bank[k].value===buff.values[k]))continue;
      if(passive){const p=plan(m,pos(a),pos(b));if(p?.kind==='buff')out.magic.push(...p.magic);}
      if(spec.supportRepeat&&Number.isInteger(spec.caster))repeat[role].set(spec.caster,{member:a.member,kinds,next:now+1000,until:now+buff.ms});
-    }else if(!passive&&r.target===b.member&&b.hp>0&&C.extraEffect(m)?.kind==='area-status'){
+    }else if(r.target===b.member&&b.hp>0&&['area-status','area-damage'].includes(C.extraEffect(m)?.kind)){
      // Match the status actually applied on this tick; immunity/KO/failed
      // application cannot create the victim helper effect.
      const states=b.team[b.slot]?.statuses||{},helper=spec.hitStatuses?.[0]??spec.hitStatus;
-     if(helper&&Number.isInteger(helper.effect)&&states[helper.kind]?.until===now+helper.seconds*1000)out.magic.push({id:helper.effect,...pos(b),delay:0});
+     if(helper&&Number.isInteger(helper.effect)&&helper.effect!==spec.area?.impact&&states[helper.kind]?.until===now+helper.seconds*1000)out.magic.push({id:helper.effect,...pos(b),delay:0});
     }
    }
    for(const role of roles){

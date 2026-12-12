@@ -56,9 +56,10 @@
     queue(sequences.update(f,results,moveFor));
     queue(support.update(f,results,moveFor,passiveMoveFor));
     for(const r of results){
-    if(!r.accepted||r.type!=='cast'||!['host','guest'].includes(r.role))continue;
-    const a=f[r.role],b=f[other(r.role)],m=moveFor(a.key,r.moveIndex);
-    const plan=root.BBTKArenaSourceFX.plan(m,{x:a.x,y:a.y,z:0},{x:b.x,y:b.y,z:0});if(!plan||plan.kind==='buff'&&r.reason==='target-fainted')continue;
+    if(!r.accepted||!['cast','passive'].includes(r.type)||!['host','guest'].includes(r.role))continue;
+    const a=f[r.role],b=f[other(r.role)],m=r.type==='passive'?passiveMoveFor?.(a.key,r.moveIndex):moveFor(a.key,r.moveIndex);
+    const plan=root.BBTKArenaSourceFX.plan(m,{x:a.x,y:a.y,z:0},{x:b.x,y:b.y,z:0});
+    if(!plan||plan.kind==='buff'&&(r.type==='passive'||r.reason==='target-fainted'))continue;
     queue(plan);
    }}
    mg.clearRect(0,0,magic.width,magic.height);const rendered=[],shots=[];
@@ -150,7 +151,7 @@
    if(disposed)return;
    state=v;const f=v?.frame,show=!!f&&!v.closed;container.hidden=!show;
    if(!show){release();visuals.reset();clearFX();lastSentTick=-1;lastMessageTick=-1;q('.lan-feedback').textContent='';return;}
-   const local=v.role,enemy=other(local),ready=active(),own=f[local],now=f.clockMs,poses=visuals.update(f,results,moveFor);
+   const local=v.role,enemy=other(local),ready=active(),own=f[local],now=f.clockMs,poses=visuals.update(f,results,moveFor,passiveMoveFor);
    for(const [role,node] of Object.entries(actors)){
     const side=f[role];node.style.left=side.x*100/w+'%';node.style.top=side.y*100/h+'%';node.dataset.x=String(side.x);node.dataset.y=String(side.y);node.dataset.key=side.key;node.dataset.ko=String(side.hp<=0);node.dataset.local=String(role===local);
     const img=node.querySelector('img'),spriteCanvas=node.querySelector('canvas'),pose=poses[role],rendered=root.BBTKLANVisual.draw(spriteCanvas,catalog[side.key],pose,sheet);

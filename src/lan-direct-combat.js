@@ -23,6 +23,8 @@
  }
  // Deliberately limited source handlers: no generic name-derived status.
  const AREA_STATUS=new Set(['poisonpowder','taunt']);
+ // Source-backed directional damage, not an arbitrary area fallback.
+ const AREA_DAMAGE=new Map([['hyperbeam',{type:'normal',impact:null,helper:null}],['watergun',{type:'water',impact:174,helper:null}],['flamethrower',{type:'fire',impact:null,helper:'burn'}],['chargebeam',{type:'electric',impact:125,helper:'slow'}]]);
  // Fixed, source-reviewed target timelines only. No generated fallback for
  // unknown skills, random hits, movement, typed branches or area effects.
  const PURE_SEQUENCES=new Set(["thunderbolt","magicalleaf","iciclespear","swift","rockslide","razorleaf","bubblebeam","shadowpunch","doubleslap","triplepunch","furyswipes"]);
@@ -38,11 +40,20 @@
  function extraEffect(move){
   if(!move?.originalRule||!move.balance)return null;
   const name=norm(move.move);
-  if(name!=='vinewhip'&&!AREA_STATUS.has(name)&&!SEQUENCES.has(name))return null;
+  if(name!=='vinewhip'&&!AREA_STATUS.has(name)&&!AREA_DAMAGE.has(name)&&!SEQUENCES.has(name))return null;
   const s=sourceSpec(move),r=move.balance;
   if(!s||s.timed||s.special||s.supportBuffs||s.heal||s.sourceElement||s.helperGeometry||s.sourceDrain||s.wakeSleep||s.sleepStrike||s.rootEach||s.randomHits||s.typedSequence||s.distancePower||s.helpers?.length||r.drain||r.recoil||r.selfDestruct)return null;
   const helpers=reviewedHelper(s);if(!helpers)return null;
   if(name==='vinewhip')return move.kind==='damage'&&move.type==='grass'&&!r.status&&!helpers.length&&!s.reviewedHelpers?.length&&!s.statusOnly&&!s.sequence&&!s.single&&s.area?.directional===true&&s.area.element==='grass'&&s.area.impact===null&&JSON.stringify(s.area.matrix)==='[[1,1,1],[1,1,1],[1,1,1],[0,2,0]]'?{kind:'area-damage'}:null;
+
+  const beam=AREA_DAMAGE.get(name);
+  if(beam){
+   const a=s.area,expected=beam.helper;
+   if(move.kind!=='damage'||move.type!==beam.type||s.single||s.sequence||s.statusOnly||s.sourceStatusSeconds||s.dash||s.sourceInvisible||s.projectile!==undefined||s.projectiles?.length||s.outfit||s.specialOutfits||s.extraAreaEffects||!a||a.directional!==true||a.element!==beam.type||a.anchor||a.chance||a.effect!==null||a.impact!==beam.impact||!Array.isArray(s.directions)||s.directions.length!==4||!s.directions.every(d=>d.length===3&&d.every(Number.isInteger)))return null;
+   const matrix=name==='flamethrower'?[[1,1,1],[1,1,1],[1,1,1],[0,2,0]]:[[1],[1],[1],[1],[1],[1],[2]];
+   if(JSON.stringify(a.matrix)!==JSON.stringify(matrix)||r.status&&r.status!==expected||helpers.length!==Number(!!expected)||expected&&helpers[0].kind!==expected||!expected&&s.reviewedHelpers?.length)return null;
+   return {kind:'area-damage',helper:helpers[0]??null};
+  }
   if(PURE_SEQUENCES.has(name)&&(move.kind!=='damage'||r.status||r.aoe||helpers.length||s.reviewedHelpers?.length||s.dash||s.sourceInvisible||s.projectiles?.length))return null;
   if(AREA_STATUS.has(name)&&s.area&&!s.sequence&&s.statusOnly&&helpers.length===1&&helpers[0].kind===s.statusOnly&&s.sourceStatusSeconds*1000===helpers[0].ms)
    return {kind:'area-status',status:helpers[0]};
@@ -146,8 +157,10 @@
   const ctx={data:{sourceOwnedPassives},reviewedOwnedMove:W.reviewedOwnedMove};
   for(const original of passives){
    const rule=W.ownedSourcePassiveRule.call(ctx,species,original);
-   if(rule?.dispatch!=='buff'||rule.variant||rule.condition!=='awake')continue;
-   const move=W.reviewedOwnedPassiveMove.call(ctx,original,rule),effect=buffSpec(move);
+   if(!rule||!['buff','direct'].includes(rule.dispatch)||rule.variant||rule.condition!=='awake'||rule.wakeSleep)continue;
+   const move=W.reviewedOwnedPassiveMove.call(ctx,original,rule);
+   const direct=rule.dispatch==='direct'&&classify(move),buff=rule.dispatch==='buff'&&buffSpec(move);
+   const effect=buff?{kind:'buff',...buff}:direct&&['damage','area-damage'].includes(direct.kind)?direct:null;
    if(!effect||!int(rule.interval,1,120000)||!int(rule.chance,1,100)||!int(rule.innerChance,1,100))continue;
    result.push({move:copy(move),rule:copy(rule),effect});
   }
@@ -157,9 +170,9 @@
   check(species&&typeof species.key==='string'&&int(level,1,255),'invalid-combat-kit');
   const p=profile(species);
   check(Array.isArray(p.active)&&p.active.length<=6&&Array.isArray(p.passive),'invalid-active-plan');
-  const reviewed=new Set(reviewedPassivePlan(species,p.passive,sourceOwnedPassives).map(x=>x.move.index));
+  const reviewed=new Map(reviewedPassivePlan(species,p.passive,sourceOwnedPassives).map(x=>[x.move.index,x.effect.kind]));
   const row=(m,slot,kind)=>({slot,index:m.index,name:m.move,level:m.lvl,kind,supported:kind!==null,learned:level>=m.lvl,usable:kind!==null&&level>=m.lvl});
-  return {key:species.key,active:p.active.map((m,i)=>row(m,i,classify(m)?.kind??null)),passive:p.passive.map((m,i)=>row(m,i,reviewed.has(m.index)?'buff':null))};
+  return {key:species.key,active:p.active.map((m,i)=>row(m,i,classify(m)?.kind??null)),passive:p.passive.map((m,i)=>row(m,i,reviewed.get(m.index)??null))};
  }
  function createSkillDuel({match,arena,catalog,pokemonSizes,sourceOwnedPassives,profile=root.BBTKCombat.profile}){
   if(sourceOwnedPassives)check(sourceOwnedPassives.schema===1&&sourceOwnedPassives.rules&&typeof W.ownedSourcePassiveRule==='function'&&typeof W.reviewedOwnedPassiveMove==='function','missing-passive-runtime');
@@ -274,12 +287,15 @@
       const amounts=root.BBTKBalance.splitDamageBudget(Math.round(amount*1000),effect.hits.map(p=>p.weight));
       s.timeline={member:m.member.id,target:target.member.id,index:move.index,range:W.combatMoveRange(move),helper:effect.helper,statusRolled:false,hits:effect.hits.map((p,i)=>({at:tickMs+p.delay,amount:amounts[i]/1000}))};
       runTimeline(role);
-     }else{result.damage=Math.min(target.hp,amount);hits.push({target,damage:result.damage});}
+     }else{
+      result.damage=Math.min(target.hp,amount);hits.push({target,damage:result.damage});
+      if(effect.helper&&amount>0)effects.push({target,effect:{...effect.helper,kind:'helper',statusKind:effect.helper.kind},result});
+     }
     }else if(effect.kind==='area-status')effects.push({target,effect:{...effect.status,kind:'helper',statusKind:effect.status.kind},result});
     else effects.push({target:effect.kind==='buff'?m:target,effect,result});
    }
-   // Source-owned self-buffs use only the installed XML/Lua rule and exact
-   // canonical passive slot. No generic passive stat or arbitrary fallback.
+   // Source-owned buffs and reviewed direct attacks use the exact
+   // installed XML/Lua rule and canonical passive slot. No generic fallback.
    for(const role of ROLES){
     const s=sides[role],m=active(role,frame),target=active(other(role),frame);
     if(casts[role]||s.timeline||m.hp<=0||target.hp<=0||tickMs<s.castAt||tickMs<s.swapAt||blocked(m,catalog,tickMs,'act'))continue;
@@ -287,6 +303,8 @@
     if(!W.lineOfSight.call(los,a,b))continue;
     for(const {move,rule,effect} of m.passive){
      if(m.member.level<move.lvl||tickMs<(m.recharge[move.index]||0))continue;
+     const offensive=effect.kind!=='buff';
+     if(offensive&&(W.distance(a,b)>W.combatMoveRange(move)||effect.kind==='area-damage'&&!root.BBTKBalance.sourceAreaCells(move,a,b)?.some(p=>p.x===b.x&&p.y===b.y&&p.z===b.z)))continue;
      if(!Object.hasOwn(m.poll,move.index)){m.poll[move.index]=tickMs+rule.interval;continue;}
      if(tickMs<m.poll[move.index])continue;
      m.poll[move.index]=tickMs+rule.interval;
@@ -294,8 +312,15 @@
      if((rule.requiresUnprotected||effect.requiresUnprotected)&&buffValue(m,'protect',tickMs)>0)continue;
      const cd=cooldown(m.member,catalog[m.member.key],catalog,move);check(int(cd,1,120000),'invalid-passive-cooldown');
      m.recharge[move.index]=tickMs+cd;s.castAt=tickMs+450;
-     const result={role,seq:null,type:'passive',accepted:true,reason:'ok',moveIndex:move.index,target:m.member.id};
-     results.push(result);effects.push({target:m,effect:{kind:'buff',...effect},result});break;
+     const result={role,seq:null,type:'passive',accepted:true,reason:'ok',moveIndex:move.index,target:offensive?target.member.id:m.member.id};
+     results.push(result);
+     if(offensive){
+      const amount=directAmount(m.member,target.member,catalog,move,{attack:buffValue(m,'attack',tickMs),defense:buffValue(target,'defense',tickMs),protect:buffValue(target,'protect',tickMs)});
+      check(Number.isFinite(amount)&&amount>=0,'invalid-passive-arithmetic');
+      result.reason=amount?'ok':'immune';result.damage=Math.min(target.hp,amount);hits.push({target,damage:result.damage});
+      if(effect.helper&&amount>0)effects.push({target,effect:{...effect.helper,kind:'helper',statusKind:effect.helper.kind},result});
+     }else effects.push({target:m,effect,result});
+     break;
     }
    }
    for(const hit of hits)hit.target.hp=Math.round(clamp(hit.target.hp-hit.damage,0,100)*1000)/1000;
