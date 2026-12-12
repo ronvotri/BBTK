@@ -137,7 +137,7 @@
  // peers before the UI sees it. Rendering never schedules a damage event.
  function confirmedAreaFX(results){
   const magic=[];
-  for(const r of results)if(r.type==='area-phase'&&r.accepted&&['host','guest'].includes(r.role)&&Array.isArray(r.magic)&&r.magic.length<=8)
+  for(const r of results)if(r.type==='area-phase'&&r.accepted&&['host','guest'].includes(r.role)&&Array.isArray(r.magic)&&r.magic.length<=40)
    for(const e of r.magic)if(Number.isInteger(e.id)&&Number.isInteger(e.x)&&Number.isInteger(e.y)&&e.z===0&&e.delay===0)magic.push(e);
   return {magic,projectiles:[]};
  }
