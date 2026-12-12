@@ -117,6 +117,30 @@
   const guard=clamp(effects.defense||0,0,.55),protect=clamp(effects.protect||0,0,.55);
   return Math.round(base/reduction*(1-guard)*(1-protect)*1000)/1000;
  }
+ // Shared with the future roster/skill UI. These are the exact same
+ // reviewed handlers used by the simulation, not a second allowlist.
+ function reviewedPassivePlan(species,passives,sourceOwnedPassives){
+  const result=[];
+  if(!sourceOwnedPassives)return result;
+  check(sourceOwnedPassives.schema===1&&sourceOwnedPassives.rules&&typeof W.ownedSourcePassiveRule==='function'&&typeof W.reviewedOwnedPassiveMove==='function','missing-passive-runtime');
+  const ctx={data:{sourceOwnedPassives},reviewedOwnedMove:W.reviewedOwnedMove};
+  for(const original of passives){
+   const rule=W.ownedSourcePassiveRule.call(ctx,species,original);
+   if(rule?.dispatch!=='buff'||rule.variant||rule.condition!=='awake')continue;
+   const move=W.reviewedOwnedPassiveMove.call(ctx,original,rule),effect=buffSpec(move);
+   if(!effect||!int(rule.interval,1,120000)||!int(rule.chance,1,100)||!int(rule.innerChance,1,100))continue;
+   result.push({move:copy(move),rule:copy(rule),effect});
+  }
+  return result;
+ }
+ function describeCombatKit(species,{profile=root.BBTKCombat.profile,sourceOwnedPassives,level=255}={}){
+  check(species&&typeof species.key==='string'&&int(level,1,255),'invalid-combat-kit');
+  const p=profile(species);
+  check(Array.isArray(p.active)&&p.active.length<=6&&Array.isArray(p.passive),'invalid-active-plan');
+  const reviewed=new Set(reviewedPassivePlan(species,p.passive,sourceOwnedPassives).map(x=>x.move.index));
+  const row=(m,slot,kind)=>({slot,index:m.index,name:m.move,level:m.lvl,kind,supported:kind!==null,learned:level>=m.lvl,usable:kind!==null&&level>=m.lvl});
+  return {key:species.key,active:p.active.map((m,i)=>row(m,i,classify(m)?.kind??null)),passive:p.passive.map((m,i)=>row(m,i,reviewed.has(m.index)?'buff':null))};
+ }
  function createSkillDuel({match,arena,catalog,pokemonSizes,sourceOwnedPassives,profile=root.BBTKCombat.profile}){
   if(sourceOwnedPassives)check(sourceOwnedPassives.schema===1&&sourceOwnedPassives.rules&&typeof W.ownedSourcePassiveRule==='function'&&typeof W.reviewedOwnedPassiveMove==='function','missing-passive-runtime');
   const sourceData=sourceOwnedPassives?{sourceOwnedPassives:copy(sourceOwnedPassives)}:{},digest=match.digest;
@@ -128,14 +152,7 @@
    sides[role]={seq:0,pending:null,castAt:0,swapAt:0,timeline:null,team:s.team.map(m=>{
     const member=copy(m),species=catalog[m.key],p=profile(species),moves=p.active;
     check(Array.isArray(moves)&&moves.length<=6&&JSON.stringify(moves.map(x=>x.index))===JSON.stringify(m.activeMoves)&&Array.isArray(p.passive)&&JSON.stringify(p.passive.map(x=>x.index))===JSON.stringify(m.passiveMoves),'invalid-active-plan');
-    const passive=[];
-    if(sourceOwnedPassives)for(const original of p.passive){
-     const ctx={data:sourceData,reviewedOwnedMove:W.reviewedOwnedMove},rule=W.ownedSourcePassiveRule.call(ctx,species,original);
-     if(rule?.dispatch!=='buff'||rule.variant||rule.condition!=='awake')continue;
-     const move=W.reviewedOwnedPassiveMove.call(ctx,original,rule),effect=buffSpec(move);
-     if(!effect||!int(rule.interval,1,120000)||!int(rule.chance,1,100)||!int(rule.innerChance,1,100))continue;
-     passive.push({move:copy(move),rule:copy(rule),effect});
-    }
+    const passive=reviewedPassivePlan(species,p.passive,sourceData.sourceOwnedPassives);
     return {member,hp:100,moves:moves.map(x=>({move:copy(x),effect:classify(x)})),passive,recharge:{},buffs:{},statuses:{},immuneUntil:0,poll:{}};
    })};
   }
@@ -279,5 +296,5 @@
   function close(){closed=true;movement.close();for(const s of Object.values(sides)){s.pending=null;s.timeline=null;}}
   return Object.freeze({submit,advance,snapshot,close});
  }
- const api={reviewed,buffSpec,statusSpec,extraEffect,passiveRoll,cooldown,directAmount,createSkillDuel};root.BBTKLANDirectCombat=api;if(typeof module!=='undefined')module.exports=api;
+ const api={reviewed,buffSpec,statusSpec,extraEffect,passiveRoll,cooldown,directAmount,describeCombatKit,createSkillDuel};root.BBTKLANDirectCombat=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
