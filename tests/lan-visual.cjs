@@ -1,0 +1,16 @@
+'use strict';
+const a=require('node:assert/strict'),{create,facing}=require('../src/lan-visual.js');
+const visual=create(),side=(member,key,x,y,hp=100,nextAt=0)=>({member,key,x,y,hp,nextAt});
+const frame=(tick,h,g)=>({digest:'match',tick,clockMs:tick*50,host:h,guest:g});
+let h=side('host:0','pikachu',1,2),g=side('guest:0','rattata',3,2);
+let p=visual.update(frame(0,h,g));a.equal(p.host.name,'Idle');a.equal(p.host.direction,2);a.equal(p.guest.direction,6);
+h={...h,x:2,nextAt:300};p=visual.update(frame(1,h,g));a.equal(p.host.name,'Walk');a.equal(p.host.age,0);
+p=visual.update(frame(2,h,g),[{role:'host',type:'cast',accepted:false}]);a.equal(p.host.name,'Walk');
+g={...g,hp:80};p=visual.update(frame(3,h,g),[{role:'host',type:'cast',accepted:true,moveIndex:1}],()=>({distance:4}));a.equal(p.host.name,'Shoot');a.equal(p.host.age,0);a.equal(p.guest.name,'Hurt');a.equal(p.guest.loss,20);
+p=visual.update(frame(4,h,g));a.equal(p.host.age,50);a.equal(p.guest.age,50);
+p=visual.update(frame(4,h,g),[{role:'host',type:'cast',accepted:true,moveIndex:1}]);a.equal(p.host.age,50);
+g=side('guest:1','mew',3,2);p=visual.update(frame(5,h,g));a.equal(p.guest.name,'Idle');a.equal(p.guest.loss,0);
+g={...g,hp:0};p=visual.update(frame(6,h,g));a.equal(p.guest.fainted,true);a.equal(p.guest.age,0);
+p=visual.update(frame(7,h,g));a.equal(p.guest.age,0);
+visual.reset();p=visual.update(frame(0,h,g));a.equal(p.guest.loss,0);a.equal(facing(-1,-1),5);
+console.log('PASS LAN_VISUAL confirmed cast, movement direction, damage, KO, duplicate tick and switch reset');

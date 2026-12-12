@@ -55,10 +55,14 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
   }
   const ownActor=h.locator('#arenaPanel [data-local=true]'),remoteActor=g.locator('#arenaPanel [data-local=false]');
   a.equal(await ownActor.getAttribute('data-x'),'1');a.equal(await remoteActor.getAttribute('data-x'),'1');
+  await h.waitForFunction(()=>{const a=document.querySelector('[data-bbtk-lan-preview]').shadowRoot.querySelector('[data-local=true]');return a.dataset.spriteVariant==='normal'&&a.dataset.spriteFrame!==''&&!a.querySelector('canvas').hidden;});
+  await h.waitForFunction(()=>{const a=document.querySelector('[data-bbtk-lan-preview]').shadowRoot.querySelector('[data-local=true]');return a.dataset.pose==='Idle'&&Number(a.dataset.spriteFrame)>0;});
+  a.equal(await ownActor.getAttribute('data-facing'),'2');
   await h.locator('#arenaPanel [data-dx="-1"][data-dy="0"]').scrollIntoViewIfNeeded();
   const left=h.locator('#arenaPanel [data-dx="-1"][data-dy="0"]');
   const leftBox=await left.boundingBox();await h.mouse.move(leftBox.x+leftBox.width/2,leftBox.y+leftBox.height/2);await h.mouse.down();
   await h.waitForFunction(()=>document.querySelector('[data-bbtk-lan-preview]').shadowRoot.querySelector('[data-local=true]').dataset.x==='0');
+  a.equal(await ownActor.getAttribute('data-facing'),'6');
   await h.mouse.up();await g.waitForFunction(()=>document.querySelector('[data-bbtk-lan-preview]').shadowRoot.querySelector('[data-local=false]').dataset.x==='0');
   // Standard Gamepad API sample drives the real UI without reaching the
   // installed single-player poll. Neutral gate before accepting stick/edge.
@@ -85,7 +89,7 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
    a(await p.evaluate(()=>JSON.stringify(world.save())===liveBefore&&JSON.stringify(fixture.save())===fixtureBefore));
   }
   a.deepEqual(errors,[]);fs.mkdirSync('test-results',{recursive:true});
-  const report={mobilePortrait:true,desktop:true,actualRosterSelection:true,manualOfferAnswer:true,unsupportedSkillWarning:true,independentApprovals:true,independentStart:true,arenaFramePositions:true,arenaSixSkills:true,arenaMove:true,arenaSwitch:true,gamepadMove:true,gamepadPartyChord:true,singlePlayerPadIsolation:true,gamepadPollRestored:true,unsupportedSkillDisabled:true,leaveCleanup:true,unchangedSave:true};
+  const report={mobilePortrait:true,desktop:true,actualRosterSelection:true,manualOfferAnswer:true,unsupportedSkillWarning:true,independentApprovals:true,independentStart:true,arenaFramePositions:true,arenaSixSkills:true,arenaMove:true,arenaSwitch:true,animatedInstalledSheet:true,confirmedDirection:true,gamepadMove:true,gamepadPartyChord:true,singlePlayerPadIsolation:true,gamepadPollRestored:true,unsupportedSkillDisabled:true,leaveCleanup:true,unchangedSave:true};
   fs.writeFileSync('test-results/lan-lobby-ui.json',JSON.stringify(report,null,2)+'\n');console.log('PASS LAN_LOBBY_UI '+JSON.stringify(report));
  }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

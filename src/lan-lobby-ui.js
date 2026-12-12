@@ -43,7 +43,14 @@
   let padFocus=true;
   const el=(tag,value)=>{const n=doc.createElement(tag);if(value!==undefined)n.textContent=String(value);return n;};
   const nameOf=key=>world.catalog?.[key]?.name??key;
-  const arenaPanel=root.BBTKLANArenaUI.mount({container:$('arenaPanel'),arena,catalog:world.catalog,send:(kind,...args)=>lobby?.[kind](...args),sprite:s=>{if(!s)return '';return (typeof pokemonBodySprite==='function'&&pokemonBodySprite(s))||(typeof portrait==='function'?portrait(s):'');}});
+  const arenaPanel=root.BBTKLANArenaUI.mount({container:$('arenaPanel'),arena,catalog:world.catalog,send:(kind,...args)=>lobby?.[kind](...args),sprite:s=>{if(!s)return '';return (typeof pokemonBodySprite==='function'&&pokemonBodySprite(s))||(!s.shiny&&typeof portrait==='function'?portrait(s):'');},
+   sheet:(s,name)=>{
+    if(!s)return null;
+    if(s.shinyFallbackKey){const art=shinyFallbackArt(s),n=name==='Shoot'?'Attack':name;return {meta:art?.animations?.[n],image:shinyFallbackImage(s,n),variant:'shiny-fallback'};}
+    if(s.shinyPmdKey){const art=shinyPmdArt(s);return {meta:art?.animations?.[name],image:shinyPmdImage(s,name),variant:'shiny-pmd'};}
+    if(s.shiny)return null; // never substitute a normal sheet for a Shiny.
+    return {meta:D.pkmsvvSprites?.[s.id]?.[name],image:pmdImage(s.id,name),variant:'normal'};
+   },moveFor:(key,index)=>root.BBTKCombat.profile(world.catalog[key]).active.find(m=>m.index===index)});
   const picked=()=>Array.from($('choices').querySelectorAll('input:checked'),n=>Number(n.value));
   world.team.forEach((m,i)=>{const label=el('label'),input=el('input');input.type='checkbox';input.value=String(i);input.checked=true;input.dataset.testid='slot-'+i;label.append(input,doc.createTextNode(' '+nameOf(m.key)+' · Lv '+m.level));$('choices').append(label);});
   function team(node,roster,kit,ready,title){

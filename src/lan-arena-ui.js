@@ -7,14 +7,15 @@
  const reasons={'out-of-range':'Ngoài tầm đánh','line-of-sight':'Bị chắn tầm nhìn','outside-area':'Ngoài vùng tác dụng','status-blocked':'Đang bị khống chế','cooldown':'Đang hồi chiêu','fainted-member':'Pokémon đã ngất','unsupported-skill':'Skill chưa hỗ trợ','level-locked':'Chưa đủ cấp','fainted':'Pokémon đã ngất','immune':'Mục tiêu miễn nhiễm','protected':'Đang được bảo vệ'};
  const other=r=>r==='host'?'guest':'host';
  const percent=n=>Math.max(0,Math.min(100,Math.ceil(n)));
- function mount({container,arena,catalog,send,sprite}){
+ function mount({container,arena,catalog,send,sprite,sheet,moveFor}){
   const doc=container.ownerDocument,rows=structuredClone(arena.rows),h=rows.length,w=rows[0].length;
   container.innerHTML=`<style>
    .lan-arena-board{position:relative;width:min(100%,520px);aspect-ratio:var(--board-aspect);margin:8px auto;overflow:hidden;border:1px solid #7e9080;border-radius:8px;background:#e4eadc}
-   .lan-arena-board canvas{position:absolute;width:100%;height:100%;image-rendering:pixelated}
+   .lan-arena-board > canvas{position:absolute;width:100%;height:100%;image-rendering:pixelated}
    .lan-actor{position:absolute;width:var(--tile-width);height:var(--tile-height);display:flex;align-items:center;justify-content:center;pointer-events:none}
-   .lan-actor img{width:95%;height:95%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 2px 1px #0004)}
-   .lan-actor[data-ko=true] img{opacity:.5;transform:rotate(80deg)}
+   .lan-actor img,.lan-actor canvas{width:95%;height:95%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 2px 1px #0004)}
+   .lan-actor[data-ko=true] img,.lan-actor[data-ko=true] canvas{opacity:.65;transform:rotate(90deg);filter:none}
+   .lan-loss{position:absolute;top:0;left:50%;transform:translate(-50%,-20%);font-size:13px;font-weight:bold;color:#9f2222;text-shadow:0 0 2px white;z-index:2;white-space:nowrap}
    .lan-actor small{position:absolute;bottom:0;left:50%;transform:translate(-50%,85%);white-space:nowrap;background:#fff;color:#222;border-radius:4px;padding:1px 3px;font-size:10px;z-index:1}
    .lan-actor[data-local=true] small{background:#dcebdc}.lan-actor[data-local=false] small{background:#f8d9d4}
    .lan-side-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -32,7 +33,7 @@
    @media(max-width:400px){.lan-skill-grid button,.lan-party-grid button{font-size:10px;padding:2px}.lan-side-grid{gap:5px}}
   </style>
    <div class="lan-side-grid"><section class="lan-side" data-side="own"><strong></strong><progress class="lan-hp" max="100" value="100"></progress><p></p></section><section class="lan-side" data-side="other"><strong></strong><progress class="lan-hp" max="100" value="100"></progress><p></p></section></div>
-   <div class="lan-arena-board" aria-label="Đấu trường thử nghiệm"><canvas></canvas><div class="lan-actor" data-role="host"><img alt=""><small></small></div><div class="lan-actor" data-role="guest"><img alt=""><small></small></div></div>
+   <div class="lan-arena-board" aria-label="Đấu trường thử nghiệm"><canvas></canvas><div class="lan-actor" data-role="host"><img alt=""><canvas width="64" height="64" hidden></canvas><small></small><span class="lan-loss" hidden></span></div><div class="lan-actor" data-role="guest"><img alt=""><canvas width="64" height="64" hidden></canvas><small></small><span class="lan-loss" hidden></span></div></div>
    <p class="lan-result" role="status"></p><p class="lan-feedback"></p>
    <div class="lan-controls"><div class="lan-dpad" aria-label="Di chuyển"></div><small>Phím mũi tên / WASD · Skill 1–6<br>Cần trái · nút Skill · giữ cò phím tắt + Skill để đổi Pokémon<br><span class="lan-pad-state"></span></small></div>
    <div class="lan-skill-grid" aria-label="Sáu kỹ năng"></div>
@@ -43,7 +44,7 @@
   canvas.width=w*16;canvas.height=h*16;
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){ctx.fillStyle=rows[y][x]==='#'?'#78867a':rows[y][x]==='X'?'#aa8c82':(x+y)%2?'#dce6d5':'#e4eadc';ctx.fillRect(x*16,y*16,16,16);ctx.strokeStyle='#0000000c';ctx.strokeRect(x*16,y*16,16,16);}
   let state=null,held=null,disposed=false,lastMessageTick=-1,lastSentTick=-1,padMove=[0,0],pendingPad=null;
-  const padReader=root.BBTKLANPad.create();
+  const padReader=root.BBTKLANPad.create(),visuals=root.BBTKLANVisual.create();
   const pressed=new Map(),actors={host:q('[data-role=host]'),guest:q('[data-role=guest]')},skillButtons=[],partyButtons=[],moveButtons=[];
   const button=(label,where)=>{const b=doc.createElement('button');b.type='button';b.textContent=label;where.append(b);return b;};
   const name=key=>catalog[key]?.name??key;
@@ -105,11 +106,16 @@
   function update(v,results=[]){
    if(disposed)return;
    state=v;const f=v?.frame,show=!!f&&!v.closed;container.hidden=!show;
-   if(!show){release();lastSentTick=-1;lastMessageTick=-1;q('.lan-feedback').textContent='';return;}
-   const local=v.role,enemy=other(local),ready=active(),own=f[local],now=f.clockMs;
+   if(!show){release();visuals.reset();lastSentTick=-1;lastMessageTick=-1;q('.lan-feedback').textContent='';return;}
+   const local=v.role,enemy=other(local),ready=active(),own=f[local],now=f.clockMs,poses=visuals.update(f,results,moveFor);
    for(const [role,node] of Object.entries(actors)){
     const side=f[role];node.style.left=side.x*100/w+'%';node.style.top=side.y*100/h+'%';node.dataset.x=String(side.x);node.dataset.y=String(side.y);node.dataset.key=side.key;node.dataset.ko=String(side.hp<=0);node.dataset.local=String(role===local);
-    setImage(node.querySelector('img'),side.key);node.querySelector('small').textContent=name(side.key);
+    const img=node.querySelector('img'),spriteCanvas=node.querySelector('canvas'),pose=poses[role],rendered=root.BBTKLANVisual.draw(spriteCanvas,catalog[side.key],pose,sheet);
+    spriteCanvas.hidden=!rendered;img.hidden=!!rendered;
+    if(!rendered)setImage(img,side.key);
+    node.dataset.pose=pose.name;node.dataset.facing=String(pose.direction);node.dataset.spriteFrame=rendered?String(rendered.frame):'';node.dataset.spriteVariant=rendered?.variant??'fallback';
+    const loss=node.querySelector('.lan-loss');loss.hidden=!(pose.loss>0);loss.textContent=pose.loss>0?'-'+pose.loss:'';
+    node.querySelector('small').textContent=name(side.key);
    }
    for(const [label,role] of [['own',local],['other',enemy]]){
     const side=f[role],node=q('[data-side='+label+']'),member=side.team[side.slot],roster=role===local?v.local:v.remote;
