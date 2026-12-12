@@ -84,11 +84,11 @@ for(const row of Object.values(evidence)){row.literalMagic=[...new Set(row.liter
     const events=engine.advance();check(events.some(r=>r.type==='cast'&&r.accepted),'Actual accepted cast');
     panel.update(view(),events);
     check(c.dataset.effect.split(',').includes('125')&&c.dataset.projectile.split(',').includes('33'),'Original source IDs drawn from confirmed cast');
+    panel.update(view(),events); // replay exactly the same confirmed tick.
+    check(c.dataset.effect.split(',').filter(x=>x==='125').length===1&&c.dataset.projectile.split(',').filter(x=>x==='33').length===1,'No duplicate render');
     let visible=c.getContext('2d').getImageData(0,0,c.width,c.height).data.some((n,i)=>i%4===3&&n>0);
     for(let i=0;i<5&&!visible;i++){panel.update(view(),engine.advance());visible=c.getContext('2d').getImageData(0,0,c.width,c.height).data.some((n,i)=>i%4===3&&n>0);}
     check(visible,'Original source sprite pixels rendered');
-    panel.update(view(),events); // duplicate same tick must not enqueue again.
-    check(c.dataset.effect.split(',').filter(x=>x==='125').length<=1,'No duplicate render');
     for(let i=0;i<100;i++)panel.update(view(),engine.advance());
     check(!c.dataset.effect&&!c.dataset.projectile,'Transient original FX expire');
    }finally{panel.destroy();container.remove();engine.close();}
