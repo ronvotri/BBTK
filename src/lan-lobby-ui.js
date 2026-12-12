@@ -1,0 +1,115 @@
+/* Explicitly mounted internal preview; never injected into production HTML.
+ * Caller owns gameplay pause/input isolation; no world mutation or save writes. */
+(function(root){
+ 'use strict';
+ const errors={'incompatible-rules':'Hai máy không cùng dữ liệu chiến đấu hoặc đấu trường.','pairing-timeout':'Quá thời gian kết nối.','connection-lost':'Mất kết nối.','peer-left':'Đối thủ đã rời phòng.','invalid-team-selection':'Hãy chọn từ 1 đến 6 Pokémon.','invalid-local-approval':'Đội hình đã thay đổi hoặc chưa sẵn sàng.'};
+ const stateLabels={idle:'Chọn đội hình',pairing:'Đang kết nối',handshake:'Đang kiểm tra phiên bản',negotiating:'Đang kiểm tra đội hình',lobby:'Kiểm tra đội hình',locking:'Đang khóa đội hình',locked:'Đội hình đã khóa',closed:'Phòng đã đóng'};
+ function mount({world,arena,parent=root.document.body}){
+  if(!world?.team?.length||!root.BBTKLANLobby)throw Error('missing-preview-game');
+  const doc=parent.ownerDocument,host=doc.createElement('section'),shadow=host.attachShadow({mode:'open'});
+  host.dataset.bbtkLanPreview='true';
+  shadow.innerHTML=`<style>
+   *{box-sizing:border-box} [hidden]{display:none!important}
+   dialog{color:#222;background:#fafafa;border:1px solid #aaa;border-radius:14px;padding:16px;width:min(680px,94vw);max-width:94vw;max-height:90dvh;overflow:auto;font:14px/1.45 system-ui,sans-serif}
+   dialog::backdrop{background:rgba(0,0,0,.55)} h2,h3,p{margin:0 0 8px} h2{font-size:20px}h3{font-size:15px}
+   .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}.row>*{min-width:0}
+   .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.team{background:white;border:1px solid #ccc;border-radius:8px;padding:8px;overflow-wrap:anywhere}
+   .member{padding:5px 0;border-top:1px solid #ddd}.skill{font-size:12px;color:#565656}.warning{color:#8a4f00}
+   label{display:block;font-weight:600;margin:5px 0}input,textarea,button{font:inherit;border:1px solid #aaa;border-radius:6px;padding:8px;color:#222;background:white}
+   input[type=text],textarea{width:100%;min-width:0}textarea{resize:vertical;min-height:65px}button{min-height:44px;cursor:pointer}button:disabled{opacity:.45;cursor:default}
+   fieldset{margin:8px 0;border:1px solid #ccc;border-radius:8px;padding:8px}legend{font-weight:600}input[type=checkbox]{width:19px;height:19px;vertical-align:middle}
+   #status{font-weight:700} #notice{min-height:1.4em} #exit{margin-left:auto}
+   @media(max-width:480px){dialog{padding:12px}.grid{grid-template-columns:1fr}.row button{flex:1}#exit{flex:0 0 auto}}
+  </style><dialog aria-labelledby="lanTitle">
+   <div class="row"><h2 id="lanTitle">PvP LAN · Thử nghiệm</h2><button id="exit" type="button">Đóng</button></div>
+   <p id="status" role="status" data-testid="lan-status">Chọn đội hình</p>
+   <p id="notice" class="warning" role="alert"></p>
+   <section id="setup">
+    <label for="playerName">Tên huấn luyện viên</label><input id="playerName" type="text" maxlength="32" value="Huấn luyện viên" autocomplete="off">
+    <fieldset><legend>Chọn 1–6 Pokémon</legend><div id="choices"></div></fieldset>
+    <label for="offerIn">Mã phòng của chủ phòng (nếu tham gia)</label><textarea id="offerIn" spellcheck="false"></textarea>
+    <div class="row"><button id="host" type="button">Tạo phòng</button><button id="join" type="button">Tham gia phòng</button></div>
+   </section>
+   <section id="exchange" hidden>
+    <label id="codeLabel" for="codeOut">Mã kết nối</label><textarea id="codeOut" readonly spellcheck="false"></textarea><button id="copy" type="button">Sao chép mã</button>
+    <section id="hostAnswer" hidden><label for="answerIn">Mã phản hồi từ khách</label><textarea id="answerIn" spellcheck="false"></textarea><button id="connect" type="button">Kết nối</button></section>
+   </section>
+   <div id="teams" class="grid" hidden><section id="own" class="team"></section><section id="other" class="team"></section></div>
+   <div class="row" id="actions" hidden><button id="approve" type="button">Xác nhận đội hình</button><button id="start" type="button">Bắt đầu trận</button><button id="reset" type="button">Rời phòng / Chọn lại</button></div>
+   <p id="arenaNote" hidden>Đấu trường và điều khiển sẽ được bổ sung trong đợt tiếp theo. Không sử dụng save chơi đơn.</p>
+  </dialog>`;
+  const $=id=>shadow.getElementById(id),dialog=shadow.querySelector('dialog');
+  let lobby=null,busy=false,disposed=false,code='',notice='',reason='';
+  const el=(tag,value)=>{const n=doc.createElement(tag);if(value!==undefined)n.textContent=String(value);return n;};
+  const nameOf=key=>world.catalog?.[key]?.name??key;
+  const picked=()=>Array.from($('choices').querySelectorAll('input:checked'),n=>Number(n.value));
+  world.team.forEach((m,i)=>{const label=el('label'),input=el('input');input.type='checkbox';input.value=String(i);input.checked=true;input.dataset.testid='slot-'+i;label.append(input,doc.createTextNode(' '+nameOf(m.key)+' · Lv '+m.level));$('choices').append(label);});
+  function team(node,roster,kit,ready,title){
+   node.replaceChildren(el('h3',title+' · '+(ready?'Đã xác nhận':'Chưa xác nhận')));
+   if(!roster){node.append(el('p','Chờ đối thủ'));return;}
+   node.append(el('p',roster.name));
+   roster.team.forEach((m,i)=>{
+    const item=el('div');item.className='member';item.append(el('strong',nameOf(m.key)+' · Lv '+m.level+(m.boost?' · Boost '+m.boost:'')+(i===roster.active?' · Đang chọn':'')));
+    const moves=kit?.[i],active=moves?.active??[],passive=moves?.passive??[],summary=el('div','Active '+active.filter(x=>x.usable).length+'/'+active.length+' · Passive '+passive.filter(x=>x.usable).length+'/'+passive.length);
+    summary.className='skill';item.append(summary);
+    for(const [label,rows] of [['Active',active],['Passive',passive]]){
+     if(!rows.length)continue;
+     const detail=el('details');detail.append(el('summary',label));
+     for(const skill of rows){const row=el('div',skill.name+' · '+(!skill.supported?'Chưa hỗ trợ PvP':!skill.learned?'Chưa học (Lv '+skill.level+')':'Có thể dùng'));row.className='skill'+(!skill.usable?' warning':'');detail.append(row);}
+     item.append(detail);
+    }
+    if(!active.some(x=>x.usable)){const warning=el('p','Chưa có active skill dùng được trong PvP.');warning.className='skill warning';item.append(warning);}
+    node.append(item);
+   });
+  }
+  function render(){
+   if(disposed)return;
+   const v=lobby?.view(),state=v?.state??'idle',phase=v?.phase??'idle',closed=!!v?.closed;
+   $('status').dataset.state=state;$('status').dataset.phase=phase;
+   $('status').textContent=closed?(errors[reason]??'Phòng đã đóng'):(phase==='active'?'Trận đấu đã bắt đầu':phase==='finished'?'Trận đấu kết thúc':phase==='waiting'||phase==='preparing'?'Chờ đối thủ bắt đầu':stateLabels[state]??state);
+   $('notice').textContent=notice;
+   $('setup').hidden=!!lobby;$('exchange').hidden=closed||!code||state!=='pairing';
+   $('codeOut').value=code;$('codeLabel').textContent=v?.role==='host'?'Mã phòng gửi cho khách':'Mã phản hồi gửi cho chủ phòng';
+   $('hostAnswer').hidden=v?.role!=='host';$('connect').disabled=busy;
+   $('teams').hidden=!v||closed||state==='idle';$('actions').hidden=!v;
+   if(v&&!closed){team($('own'),v.local,v.localKit,v.localReady,'Đội của bạn');team($('other'),v.remote,v.remoteKit,v.remoteReady,'Đội đối thủ');}
+   else{$('own').replaceChildren();$('other').replaceChildren();}
+   $('approve').disabled=busy||closed||state!=='lobby'||v.localReady||!v.digest;
+   $('start').disabled=busy||closed||state!=='locked'||phase!=='idle';
+   $('reset').disabled=busy;$('host').disabled=busy;$('join').disabled=busy;
+   $('arenaNote').hidden=!v||phase==='idle'||closed;
+  }
+  function clear(){
+   const old=lobby;lobby=null;code='';reason='';notice='';$('answerIn').value='';$('offerIn').value='';old?.close();render();
+  }
+  function destroy(){if(disposed)return;disposed=true;const old=lobby;lobby=null;old?.close();dialog.close();host.remove();}
+  async function run(action){
+   if(busy||disposed)return;busy=true;notice='';render();
+   try{await action();}catch(e){if(!disposed)notice=errors[e.code]??'Không thể thực hiện thao tác ('+String(e.code??e.message??'lỗi')+').';}
+   finally{busy=false;render();}
+  }
+  function event(e){if(disposed)return;if(e.type==='closed')reason=e.reason;if(e.type!=='movement-frame')render();}
+  async function pair(role){
+   const slots=picked(),name=$('playerName').value.trim(),offer=$('offerIn').value.trim();
+   if(!slots.length||slots.length>6)throw Object.assign(Error('invalid-team-selection'),{code:'invalid-team-selection'});
+   if(!name)throw Error('Tên không được bỏ trống');
+   if(role==='guest'&&!offer)throw Error('Chưa nhập mã phòng');
+   const next=await root.BBTKLANLobby.create({world,name,slots,arena,onEvent:event});
+   if(disposed){next.close();return;}lobby=next;render();
+   try{const result=role==='host'?await next.createOffer():await next.acceptOffer(offer);if(!disposed&&lobby===next&&!next.view().closed)code=result;}
+   catch(e){if(!disposed&&lobby===next&&next.view().state==='idle'){lobby=null;next.close();reason='';}throw e;}
+  }
+  $('host').onclick=()=>run(()=>pair('host'));$('join').onclick=()=>run(()=>pair('guest'));
+  $('connect').onclick=()=>run(async()=>{const answer=$('answerIn').value.trim();if(!answer)throw Error('Chưa nhập mã phản hồi');await lobby.acceptAnswer(answer);});
+  $('approve').onclick=()=>run(()=>lobby.approve(lobby.view().digest));
+  $('start').onclick=()=>run(()=>lobby.start());
+  $('reset').onclick=clear;$('exit').onclick=destroy;
+  $('copy').onclick=()=>run(async()=>{try{await root.navigator.clipboard.writeText(code);notice='Đã sao chép mã.';}catch{$('codeOut').focus();$('codeOut').select();notice='Mã đã được chọn, hãy sao chép thủ công.';}});
+  dialog.addEventListener('cancel',e=>{e.preventDefault();destroy();});
+  // No keyboard shortcuts in this preview. Do not propagate text-entry events.
+  for(const type of ['keydown','keyup','keypress'])dialog.addEventListener(type,e=>e.stopPropagation());
+  parent.append(host);dialog.showModal();render();
+  return Object.freeze({destroy});
+ }
+ root.BBTKLANLobbyUI=Object.freeze({mount});
+})(typeof globalThis!=='undefined'?globalThis:this);
