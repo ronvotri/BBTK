@@ -19,19 +19,19 @@
   }catch{this.message('Chưa tải được sân đấu tập. Tiến trình được giữ nguyên.');return null;}finally{this._practiceEntryPending=false;}
  };
  W.prototype.returnFromPractice=async function(){
-  const p=this._practice;if(!p||p.returning)return null;p.returning=true;
-  try{const original=p.original;await original.data.world.around(original.player.x,original.player.y,original.player.z);return original;}
+  const p=this._practice;if(!p||p.returning)return null;p.returning=true;root.BBTKCustomQuestBoss?.returnStarted(this);
+  try{const original=p.original;await original.data.world.around(original.player.x,original.player.y,original.player.z);root.BBTKCustomQuestBoss?.returned(this,original);return original;}
   catch{this.message('Chưa tải được nơi trở về. Bấm Kết thúc đấu tập để thử lại.');return null;}finally{p.returning=false;}
  };
  const save=W.prototype.save;W.prototype.save=function(){return this._practice?copy(this._practice.snapshot):save.call(this);};
  const next=W.prototype.nextGymOpponent;W.prototype.nextGymOpponent=function(){
-  if(this._practice&&this.gymBattle?.index>=this.gymBattle?.team.length){this._practice.outcome='win';this.gymBattle=null;this.cancelTarget();return;}
+  if(this._practice&&this.gymBattle?.index>=this.gymBattle?.team.length){this._practice.outcome=root.BBTKCustomQuestBoss?.observeVictory(this,this.gymBattle)===false?'cancelled':'win';this.gymBattle=null;this.cancelTarget();return;}
   return next.call(this);
  };
  const blackout=W.prototype.blackout;W.prototype.blackout=async function(){if(!this._practice)return blackout.call(this);this._practice.outcome='loss';this.gymBattle=null;this.cancelTarget();this.setAutoAttack(false);for(const w of this.wild)w.alive=false;return true;};
- const tick=W.prototype.tick;W.prototype.tick=function(ms){if(this._practice?.outcome)return;const result=tick.call(this,ms);if(this._practice&&!this.gymBattle&&!this._practice.outcome)this._practice.outcome='cancelled';return result;};
+ const tick=W.prototype.tick;W.prototype.tick=function(ms){root.BBTKCustomQuestBoss?.expire(this);if(this._practice?.outcome)return;const result=tick.call(this,ms);root.BBTKCustomQuestBoss?.expire(this);if(this._practice&&!this.gymBattle&&!this._practice.outcome)this._practice.outcome='cancelled';return result;};
  const campaign=W.prototype.campaignEncounter;W.prototype.campaignEncounter=function(){if(!this._practice)return campaign.call(this);};
- const walk=W.prototype.canWalk;W.prototype.canWalk=function(x,y,z,...args){if(this._practice&&(z!==13||Math.abs(x-1168)>10||Math.abs(y-292)>10))return false;return walk.call(this,x,y,z,...args);};
+ const walk=W.prototype.canWalk;W.prototype.canWalk=function(x,y,z,...args){if(this._practice){const custom=root.BBTKCustomQuestBoss?.allowsTile(this,x,y,z);if(custom===false||(custom===undefined&&(z!==13||Math.abs(x-1168)>10||Math.abs(y-292)>10)))return false;}return walk.call(this,x,y,z,...args);};
  const field=W.prototype.fieldOrderDenied;W.prototype.fieldOrderDenied=function(){return this._practice?'Kết thúc đấu tập trước khi dùng lệnh môi trường.':field.call(this);};
  const relocate=W.prototype.relocate;W.prototype.relocate=function(...args){return this._practice?Promise.resolve(false):relocate.apply(this,args);};
  const travel=W.prototype.travelThrough;W.prototype.travelThrough=function(...args){return this._practice?false:travel.apply(this,args);};

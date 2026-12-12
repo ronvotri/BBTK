@@ -32,7 +32,9 @@
   // forms may count as their known base species.
   const species=Object.fromEntries((w.data.species||[]).map(s=>[s.key,s.name]));
   const catalogue={species,items:w.data.itemCatalog||{}};
-  const runtime=root.BBTKCustomQuestCandidate.createRuntime(bundle,catalogue,{isGridItem:id=>w.isCapacityGridItem(id)});
+  const boss=root.BBTKCustomQuestBoss;
+  const runtime=root.BBTKCustomQuestCandidate.createRuntime(bundle,catalogue,{isGridItem:id=>w.isCapacityGridItem(id),
+   verifyBossVictory:boss?(key,step,proof)=>boss.consumeVictory(w,key,step,proof):undefined});
   const definitions=copy(bundle.quests);
   const anchors=new Map();
   for(const q of definitions)for(const field of ['start','turnIn']){
@@ -123,6 +125,17 @@
   const s=usable(w);if(!s)return failure('NO_VERIFIED_CANDIDATE');
   return apply(w,s.runtime.accept(snapshot(w),key,context(w,s,key,'start',npcId)));
  }
+ function bossObjective(w,key){
+  const s=usable(w);
+  if(!s||gameMode(w)!=='field')return null;
+  const state=s.runtime.inspect(snapshot(w),key);
+  return state.status==='active'&&state.objective?.type==='boss'?state:null;
+ }
+ function completeBoss(w,key,step,proof){
+  const s=usable(w);
+  if(!s)return failure('NO_VERIFIED_CANDIDATE');
+  return apply(w,s.runtime.advanceBoss(snapshot(w),key,step,proof,{mode:gameMode(w)}));
+ }
  function advanceCollection(w,key){
   const s=usable(w);if(!s)return failure('NO_VERIFIED_CANDIDATE');
   return apply(w,s.runtime.advanceCollection(snapshot(w,true),key,{mode:gameMode(w)}));
@@ -209,11 +222,17 @@
      row.point={x:Math.floor((x1+x2)/2),y:Math.floor((y1+y2)/2),z:o.region.floor,name:'Vùng nhiệm vụ: '+q.title};
      row.text+=' Khu vực X'+x1+'–'+x2+', Y'+y1+'–'+y2+', Z'+o.region.floor+'.';
     }
+   }else if(o?.type==='boss'){
+    const [x,y,z]=o.entry;
+    row.short=q.title+' · Thử thách Boss';
+    row.point={x,y,z,name:'Cửa vào: '+q.title};
+    row.canStartBoss=root.BBTKCustomQuestBoss?.canStart(w,q.key)===true;
+    row.text=step+' · Vượt '+o.team.map(m=>(w.catalog[m.species]?.name||m.species)+' Lv'+m.level).join(', ')+' trong '+Math.ceil(o.durationSeconds/60)+' phút. Đến đúng cửa vào X'+x+' Y'+y+' Z'+z+' để bắt đầu.';
    }else row.text='Đang chờ bước nhiệm vụ hợp lệ.';
    return row;
   });
  }
- const api=Object.freeze({attach,inspect,accept,advanceCollection,claim,recordDefeat,recordCapture,views});
+ const api=Object.freeze({attach,inspect,accept,advanceCollection,claim,recordDefeat,recordCapture,views,bossObjective,completeBoss});
  root.BBTKCustomQuestWorld=api;
  if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

@@ -51,11 +51,11 @@
   for(let radius=2;radius<=5&&!spot;radius++)for(let dy=-radius;dy<=radius&&!spot;dy++)for(let dx=-radius;dx<=radius;dx++)if(this.canWalk(p.x+dx,p.y+dy,p.z)&&!this.occupiedNpc(p.x+dx,p.y+dy,p.z)&&!this.wild.some(w=>w.alive&&w.x===p.x+dx&&w.y===p.y+dy&&w.z===p.z)){spot={x:p.x+dx,y:p.y+dy,z:p.z};break;}
   if(!spot||!this.catalog[entry.name]){this.gymBattle=null;throw Error('Không có vị trí hợp lệ để bắt đầu trận đấu.');}
   const enemy={...spot,id:100000+this.wild.length,name:entry.name,level:entry.level,hp:100,alive:true,homeX:spot.x,homeY:spot.y,respawn:Infinity,attackAt:this.clock+1800,stepAt:0,dir:2,gym:true};
-  this.wild.push(enemy);this.selectTarget(enemy.id);this.message(battle.name+' gọi '+this.catalog[enemy.name].name+' cấp '+entry.level+'.');
+  this.wild.push(enemy);root.BBTKCustomQuestBoss?.observeSpawn(this,battle,enemy);this.selectTarget(enemy.id);this.message(battle.name+' gọi '+this.catalog[enemy.name].name+' cấp '+entry.level+'.');
  };
  W.prototype.damage=function(target,amount,type){
   const alive=target.alive;damage.call(this,target,amount,type);if(!alive||target.alive)return;
-  if(target.gym){target.respawn=Infinity;if(this.gymBattle){this.gymBattle.index++;this._nextGym=true;}return;}
+  if(target.gym){target.respawn=Infinity;if(this.gymBattle){root.BBTKCustomQuestBoss?.observeDefeat(this,this.gymBattle,target);this.gymBattle.index++;this._nextGym=true;}return;}
   const state=this.storyState();state.counts[target.name]=(state.counts[target.name]||0)+1;
   const drops=this.data.world?.pack.loot[target.name]||[];
   for(const drop of drops)if(!this.data.itemCatalog?.[drop.id]?.unresolvedSourceLoot&&Math.random()*100000<Number(drop.chance||0)){

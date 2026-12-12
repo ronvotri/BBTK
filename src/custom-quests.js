@@ -30,7 +30,7 @@
  function inside(p,r){return pos(p)&&(!r||p[2]===r.floor&&p[0]>=r.rect[0]&&p[0]<=r.rect[2]&&p[1]>=r.rect[1]&&p[1]<=r.rect[3]);}
  function anchorValid(v){return shape(v,['npcName','position'])&&validText(v.npcName,128)&&pos(v.position);}
  function atAnchor(c,a){return normal(c)&&c.canTalk===true&&c.npc?.name===a.npcName&&samePos(c.npc.position,a.position);}
- function createRuntime(bundle,catalogue,{isGridItem}={}){
+ function createRuntime(bundle,catalogue,{isGridItem,verifyBossVictory}={}){
   // Explicit separate format. A Quest Builder draft cannot be passed here.
   demand(shape(bundle,['schema','activation','quests'])&&bundle.schema===SCHEMA&&bundle.activation==='REVIEWED_CANDIDATE','Reviewed runtime candidate required');
   demand(object(catalogue?.species)&&object(catalogue?.items)&&typeof isGridItem==='function','Trusted runtime catalogue and grid policy required');
@@ -59,7 +59,16 @@
     }else if(o.type==='collect'){
      demand(shape(o,['key','type','itemId','count'])&&!collects.has(o.itemId),'Invalid or duplicate collect objective');
      item(o.itemId,o.count);collects.add(o.itemId);
-    }else throw Error('Boss and other objective adapters are not implemented in this runtime candidate');
+    }else if(o.type==='boss'){
+     demand(typeof verifyBossVictory==='function','Boss adapter not implemented or not loaded');
+     demand(shape(o,['key','type','team','arena','entry','durationSeconds'])&&validRegion(o.arena)&&inside(o.entry,o.arena)
+       &&int(o.durationSeconds,60,3600)&&Array.isArray(o.team)&&o.team.length>=1&&o.team.length<=6,'Invalid boss objective');
+     // First adapter reuses the normal Gym combat radius. Refuse larger
+     // rooms rather than silently clipping the designer's rectangle.
+     const [a,b,c,d]=o.arena.rect,[x,y]=o.entry;
+     demand(x-a<=10&&c-x<=10&&y-b<=10&&d-y<=10,'Boss arena must fit within 10 tiles of its entry');
+     for(const m of o.team)demand(shape(m,['species','level'])&&typeof m.species==='string'&&own(catalogue.species,m.species)&&int(m.level,1,100),'Invalid boss team member');
+    }else throw Error('Objective adapter not implemented');
    }
    const r=q.reward;
    demand(shape(r,['trainerXp','coins','items'])&&int(r.trainerXp,0,100000000)&&int(r.coins,0,999999)&&Array.isArray(r.items)&&r.items.length<=32,'Invalid reward');
@@ -94,7 +103,7 @@
        ||(e.status==='claimed'&&(e.step===0||e.progress!==0)))return null;
     if(e.status==='active'&&definitions.has(key)&&e.signature===signatures.get(key)){
      const q=definitions.get(key),o=q.objectives[e.step];
-     if(e.step>q.objectives.length||(!o&&e.progress!==0)||(o&&(o.type==='collect'?e.progress!==0:e.progress>=o.count)))return null;
+     if(e.step>q.objectives.length||(!o&&e.progress!==0)||(o&&(['collect','boss'].includes(o.type)?e.progress!==0:e.progress>=o.count)))return null;
     }
    }
    return state;
@@ -174,6 +183,18 @@
   function availableStock(save,id,count){
    return int(stock(save,id),0,itemCap(id))&&stock(save,id)>=count&&!bound(save,id);
   }
+  function advanceBoss(save,key,stepKey,proof,context){
+   const row=lookup(save,key);
+   if(row.error)return fail(save,row.error);
+   if(!normal(context)||row.status!=='active')return fail(save,'QUEST_NOT_ACTIVE');
+   const o=row.q.objectives[row.entry.step];
+   if(o?.type!=='boss'||o.key!==stepKey)return fail(save,'BOSS_STEP_REQUIRED');
+   if(typeof verifyBossVictory!=='function'||verifyBossVictory(key,stepKey,proof)!==true)
+    return fail(save,'BOSS_VICTORY_PROOF_REQUIRED');
+   const next=withState(save,row.state),e=next.story[STATE].entries[key];
+   e.step++;e.progress=0;
+   return ok(next,'BOSS_QUEST_WON');
+  }
   function advanceCollection(save,key,context){
    const row=lookup(save,key);
    if(row.error)return fail(save,row.error);
@@ -225,7 +246,7 @@
    next.story[STATE].entries[key].status='claimed';
    return ok(next,'QUEST_CLAIMED');
   }
-  return Object.freeze({inspect,accept,credit,advanceCollection,claim});
+  return Object.freeze({inspect,accept,credit,advanceCollection,advanceBoss,claim});
  }
  const api={SCHEMA,createRuntime};
  root.BBTKCustomQuestCandidate=api;

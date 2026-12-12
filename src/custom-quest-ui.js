@@ -67,6 +67,18 @@
    if(stage.objective?.type==='collect'&&stage.status==='active'){
     b.hidden=false;b.disabled=!stage.canAdvanceCollection;b.dataset.customQuestDisabled='true';b.textContent='Kiểm tra vật phẩm';
     const owner=world;b.onclick=()=>perform(owner,stage,'collect',null);
+   }else if(stage.objective?.type==='boss'&&stage.canStartBoss&&root.BBTKCustomQuestBoss){
+    const owner=world;
+    b.hidden=false;b.textContent='Bắt đầu thử thách';
+    b.onclick=async()=>{
+     if(world!==owner||!root.BBTKCustomQuestBoss.canStart(owner,stage.key))return;
+     b.disabled=true;b.dataset.customQuestDisabled='true';
+     const next=await root.BBTKCustomQuestBoss.begin(owner,stage.key);
+     if(!next){if(world===owner)renderUI();return;}
+     if(world!==owner){root.BBTKCustomQuestBoss.abandon(owner,next);return;}
+     closeOwnedWindows();closeMobileMenu();$('questTracker').open=false;
+     world=next;practiceResetControls();renderUI();
+    };
    }else if(stage.point&&!stage.npc){
     const owner=world;b.textContent='Xem vùng nhiệm vụ';
     b.onclick=()=>{if(world!==owner)return;$('questTracker').open=false;openWorldMap({...stage.point});};

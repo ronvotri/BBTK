@@ -2,6 +2,8 @@ const {test}=require('node:test'),assert=require('node:assert/strict');
 const {World,key}=require('../src/core.js');
 const M=require('../src/map-import.js');
 require('../src/story.js');require('../src/items.js');require('../src/custom-quests.js');
+require('../src/automation.js');require('../src/practice.js');
+const Boss=require('../src/custom-quest-boss.js');
 const Q=require('../src/custom-quest-world.js');
 const H=c=>c.repeat(64),K='bbtk.custom.field-test';
 const clone=v=>JSON.parse(JSON.stringify(v));
@@ -32,7 +34,7 @@ function fixture(saved,verified=true){
   checkedNpcPlacements:2,checkedSourceVariants:0,mapAuthoredTerrain:true,baselineTiles:1,checkedTiles:1,addedTiles:0,removedTiles:0,modifiedTiles:0,checkedTerrainImages:0,checkedWorldBindings:0,changedTiles:0};
  if(verified)M.validate(cert,pack,H('e'),{'assets/source-rules.json':H('f'),...adapters});
  const data={species:[{key:'pikachu',name:'Pikachu',id:25,hp:45,def:40,moves:[]},{key:'onix',name:'Onix',id:95,hp:45,def:40,moves:[]}],
-  start:[100,201,5],tiles,spawns,npcs,images:{},world:{pack},mapImport:cert,itemCatalog:{1294:{kind:'material'},2147:{kind:'ball'},2270:{kind:'potion'}}};
+  start:[100,201,5],tiles,spawns,npcs,images:{},world:{pack,around:async()=>{}},mapImport:cert,itemCatalog:{1294:{kind:'material'},2147:{kind:'ball'},2270:{kind:'potion'}}};
  const w=new World(data,saved);w.team[w.active].level=20;w.storyState();
  if(!saved){w.story.storage[55000]=1;w.story.clan={rank:2};w.story.inventory[1294]=5;w.story.trainerXp=200;w.story.bagCapacity=10;}
  return w;
@@ -162,4 +164,59 @@ test('explicit candidate UI routes dialogue, original service, tracker and rewar
  assert(ctx.openNpc('joy'));assert(!find('Nhận phần thưởng').disabled);find('Nhận phần thưởng').onclick();assert.equal(saved,3);
  assert.equal(Q.inspect(w,K).status,'claimed');assert(!find('Nhận phần thưởng'));assert(ctx.openNpc('joy'));assert.equal(original,2);
  assert.equal(ctx.BBTKCampaign.objectives(fixture()).length,1);
+});
+
+function bossBundle(two=false){
+ const b=bundle(),q=b.quests[0];
+ const o={key:'room-1',type:'boss',team:[{species:'onix',level:30},{species:'pikachu',level:40}],
+  arena:{rect:[98,198,108,208],floor:5},entry:[100,201,5],durationSeconds:60};
+ q.objectives=[o];if(two)q.objectives.push({...clone(o),key:'room-2'});
+ return b;
+}
+function enterBoss(w,b=bossBundle()){
+ Q.attach(w,b,H('e'));assert(Q.accept(w,K,'mark').ok);return Boss.begin(w,K);
+}
+function winBoss(p){
+ while(p.gymBattle){
+  const target=p.wild.find(a=>a.gym&&a.alive);assert(target);
+  p.damage(target,100000);
+  // Use actual story tick and practice nextGymOpponent. No manual win flag.
+  p.tick(1);
+ }
+ assert.equal(p._practice.outcome,'win');
+}
+test('boss quest requires real ordered victories and successful isolated return',async()=>{
+ const w=fixture();const p=await enterBoss(w,bossBundle(true));assert(p);
+ const before=clone(w.save());assert.deepEqual(p.save(),before);
+ assert.equal(p.gymBattle.team.length,2);assert(!p.canWalk(97,201,5));assert(!p.canWalk(100,201,6));assert(p.canWalk(103,202,5));
+ assert.equal(await Boss.begin(w,K),null);
+ assert.equal(Q.completeBoss(w,K,'room-1',p).code,'BOSS_VICTORY_PROOF_REQUIRED');
+ winBoss(p);assert.deepEqual(w.save(),before);assert.deepEqual(p.save(),before);
+ assert.equal(Boss.finish(w,p).code,'RETURN_NOT_READY');
+ assert.equal(await p.returnFromPractice(),w);
+ assert(Boss.finish(w,p).ok);assert.equal(Q.inspect(w,K).step,1);
+ assert.equal(Boss.finish(w,p),null);assert(!Q.completeBoss(w,K,'room-2',p).ok);
+ assert.equal(w.coins,before.coins);assert.equal(w.wins,before.wins);assert.deepEqual(w.team,before.team);
+ const p2=await Boss.begin(w,K);assert(p2);winBoss(p2);assert.equal(await p2.returnFromPractice(),w);assert(Boss.finish(w,p2).ok);
+ assert(Q.inspect(w,K).readyToClaim);assert(Q.claim(w,K,'joy').ok);assert(!Q.claim(w,K,'joy').ok);
+ const restored=fixture(w.save());Q.attach(restored,bossBundle(true),H('e'));assert.equal(Q.inspect(restored,K).status,'claimed');
+});
+test('boss abort, timeout, fake win, changed original and return load failure never grant progress',async()=>{
+ const w=fixture(),b=bossBundle();let p=await enterBoss(w,b);assert(p);
+ assert.equal(await p.returnFromPractice(),w);assert.equal(Boss.finish(w,p).code,'BOSS_CANCELLED');assert.equal(Q.inspect(w,K).step,0);
+ p=await Boss.begin(w,K);p.clock=60000;p.tick(1);assert.equal(p._practice.outcome,'timeout');await p.returnFromPractice();assert.equal(Boss.finish(w,p).code,'BOSS_TIMEOUT');
+ p=await Boss.begin(w,K);p._practice.outcome='win';await p.returnFromPractice();assert(!Boss.finish(w,p).ok);assert.equal(Q.inspect(w,K).step,0);
+ p=await Boss.begin(w,K);winBoss(p);const around=w.data.world.around;w.data.world.around=async()=>{throw Error('offline');};
+ assert.equal(await p.returnFromPractice(),null);assert.equal(Boss.finish(w,p).code,'RETURN_NOT_READY');
+ w.data.world.around=around;w.coins++;await p.returnFromPractice();assert(!Boss.finish(w,p).ok);assert.equal(Q.inspect(w,K).step,0);
+ p=await Boss.begin(w,K);assert(p);await p.blackout();await p.returnFromPractice();assert.equal(Boss.finish(w,p).code,'BOSS_LOST');assert.equal(Q.inspect(w,K).step,0);
+});
+test('boss arena review rejects oversize, wrong entry and disconnected maps',async()=>{
+ const w=fixture(),bad=bossBundle();bad.quests[0].objectives[0].arena.rect=[0,0,108,208];
+ assert.throws(()=>Q.attach(w,bad,H('e')),/10 tiles/);
+ const b=bossBundle();Q.attach(w,b,H('e'));assert(Q.accept(w,K,'mark').ok);
+ w.player.x++;assert(!Boss.canStart(w,K));assert.equal(await Boss.begin(w,K),null);w.player.x--;
+ assert(Q.views(w)[0].canStartBoss);
+ for(let y=198;y<=208;y++)for(let x=98;x<=108;x++)if(x!==100||y!==201)w.data.tiles[key(x,y,5)].walk=false;
+ assert.equal(await Boss.begin(w,K),null);assert.equal(Q.inspect(w,K).step,0);
 });
