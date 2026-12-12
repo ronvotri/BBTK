@@ -46,8 +46,9 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
    check(sourceMove,'Reviewed installed Pikachu direct skill required');
    const traits={bonus_atk:25,bonus_def:15,bonus_hp:35,bonus_cd:10,restype:'none',respoint:0};
    const models=[{...member('pikachu'),sourceTraits:traits},{...member(shinyPikachu.key),shinyPower:30},{...member('ditto'),sourceTraits:traits},{...member(shinyDitto.key),shinyPower:30}];
-   const raw=m=>Object.assign(Object.create(W),{team:[m],active:0,form:()=>catalog[m.key],catalog,data:{},pet:{},transform:null,summoned:false,shinyPower:x=>x.shinyPower||0,sourceBuffValue:()=>0,actorStatuses:()=>({})});
-   const traitAudit=[];
+   const raw=m=>Object.assign(Object.create(W),{team:[m],active:0,form:()=>catalog[m.key],catalog,data:{},pet:{},wild:[],transform:null,summoned:false,shinyPower:x=>x.shinyPower||0,sourceBuffValue:()=>0,actorStatuses:()=>({})});
+   const traitAudit=[],statusAudit=[];
+   check(typeof W.wildBuffValue==='function'&&typeof W.wildBuffBank==='function','Installed wild-status wrapper required');
    for(const model of models){
     const context=raw(model);
     check(context.dittoCopyInfo()===null,'Original form only '+model.key);
@@ -73,12 +74,30 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
       submit(s,'host','cast',{slot:m.slot});const result=s.advance().find(x=>x.role==='host'&&x.type==='cast'),f=s.snapshot();
       check(result,'Missing cast result '+r.key+'/'+m.name);
       if(!m.supported){check(!result.accepted&&result.reason==='unsupported-skill'&&Object.keys(f.host.team[0].recharge).length===0&&f.guest.hp===100,'Unsupported slot mutated combat '+r.key+'/'+m.name);unsupported++;}
-      else if(result.accepted){check(f.host.team[0].recharge[m.index]>f.clockMs,'Source cooldown missing '+r.key+'/'+m.name);accepted++;}
+      else if(result.accepted){
+       check(f.host.team[0].recharge[m.index]>f.clockMs,'Source cooldown missing '+r.key+'/'+m.name);accepted++;
+       // Cross-check real installed single/area status applications against
+       // the full production World prototype on a detached owned actor,
+       // with no wild registry. This includes the encounters.js wrapper.
+       const move=profile(catalog[r.key]).active[m.slot],single=api.statusSpec(move),extra=api.extraEffect(move),status=single||((extra?.kind==='area-status')?extra.status:null);
+       if(status){
+        const owner=match.guest.team[0],states={},actor={statusImmuneUntil:0},reference=raw(owner);
+        Object.assign(reference,{pet:actor,clock:f.clockMs,actorStatuses:()=>states});
+        const expected=W.applyStatus.call(reference,actor,status.kind,status.ms);
+        check(expected===!!f.guest.team[0].statuses[status.kind],'Actual installed status parity '+r.key+'/'+m.name);
+        if(expected){
+         check(f.guest.team[0].statuses[status.kind].until===f.clockMs+states[status.kind].remaining&&f.guest.team[0].immuneUntil===actor.statusImmuneUntil,'Status duration/immunity parity '+r.key+'/'+m.name);
+         check(reference.wildBuffValue(actor,'invisible')===0,'Owned actor must not borrow wild buff');
+        }
+        statusAudit.push({key:r.key,move:m.name,status:status.kind,accepted:expected});
+       }
+      }
       else {check(['out-of-range','outside-area','line-of-sight'].includes(result.reason),'Reviewed installed skill failed '+r.key+'/'+m.name+': '+result.reason);geometry++;}
      }finally{s.close();}
     }
    }
    check(accepted>0&&unsupported===counts.active-counts.supportedActive&&accepted+geometry===counts.supportedActive,'Complete active slot audit');
+   check(statusAudit.length>0&&statusAudit.some(r=>r.accepted),'Real installed status applications audited');
    // Pick actual usable source species with the largest reviewed kits. Mix
    // real shiny variants where present. The battle is isolated from World.
    const rank=r=>r.active.filter(m=>m.supported).length*10+r.passive.filter(m=>m.supported).length;
@@ -132,7 +151,7 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
     check(used.host.size===6&&used.guest.size===6,'All twelve roster slots must enter combat');
     check(max.bytes<limits&&same(H.view(),G.view())&&JSON.stringify(match)===matchBefore,'Bounded actual wire and immutable match');
     check(localStorage.getItem(sentinel)==='unchanged'&&JSON.stringify(world.save())===ownedBefore,'No World or save mutation');
-    return {catalog:counts,variants:rows.filter(r=>r.shiny).length,activeAudit:{accepted,unsupported,geometry},traitAudit,actual,host:host.team.map(m=>m.key),guest:guest.team.map(m=>m.key),switches,castRequests,frames:packets.frames,packets:packets.count,bytesByType:sizes,maxPacket:max,packetLimit:limits,outcome:final.outcome,clockMs:final.clockMs,rows,scope:'Actual installed catalog, isolated deterministic channel harness; not exhaustive worst-case or physical network'};
+    return {catalog:counts,variants:rows.filter(r=>r.shiny).length,activeAudit:{accepted,unsupported,geometry},traitAudit,statusAudit,actual,host:host.team.map(m=>m.key),guest:guest.team.map(m=>m.key),switches,castRequests,frames:packets.frames,packets:packets.count,bytesByType:sizes,maxPacket:max,packetLimit:limits,outcome:final.outcome,clockMs:final.clockMs,rows,scope:'Actual installed catalog, isolated deterministic channel harness; not exhaustive worst-case or physical network'};
    }finally{H.close();G.close();localStorage.removeItem(sentinel);}
   });
   a.deepEqual(errors,[]);fs.mkdirSync('test-results',{recursive:true});fs.writeFileSync('test-results/lan-real-roster-audit.json',JSON.stringify(report,null,2)+'\n');

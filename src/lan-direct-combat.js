@@ -55,7 +55,10 @@
  const statusView=(m,now)=>Object.fromEntries(Object.entries(m.statuses).filter(([,v])=>v.until>now).map(([k,v])=>[k,{remaining:v.until-now}]));
  function effectContext(m,catalog,now){
   const species=catalog[m.member.key],actor={statusImmuneUntil:m.immuneUntil};
-  const statuses=statusView(m,now),ctx={team:[m.member],active:0,pet:actor,form:()=>species,catalog,clock:now,actorStatuses:()=>statuses,sourceBuffValue:k=>buffValue(m,k,now)};
+  // Both LAN combatants are owned Pokemon, not natural wild actors.
+  // Use the same restricted source facade for status, traits and damage.
+  const statuses=statusView(m,now),ctx=facade(m.member,species,catalog);
+  Object.assign(ctx,{pet:actor,clock:now,actorStatuses:()=>statuses,sourceBuffValue:k=>buffValue(m,k,now)});
   return {ctx,actor,statuses};
  }
  function blocked(m,catalog,now,action){
@@ -105,6 +108,12 @@
   const ctx={team:[member],active:0,form:()=>species,catalog,data:{},pet:{},transform:null,summoned:false,shinyPower:m=>m.shinyPower||0,sourceBuffValue:()=>0,actorStatuses:()=>({})};
   ctx.dittoCopyInfo=typeof W.dittoCopyInfo==='function'?W.dittoCopyInfo:()=>null;
   if(typeof W.dittoCombatStat==='function')ctx.dittoCombatStat=W.dittoCombatStat;
+  // Installed encounters.js wraps applyStatus with a wild-invisibility
+  // guard. There is no wild actor or wild buff bank in this isolated duel;
+  // owned buffs still come from sourceBuffValue above. Reuse the installed
+  // reader against that explicitly empty bank, without creating a World.
+  ctx.wildBuffBank=()=>null;
+  ctx.wildBuffValue=typeof W.wildBuffValue==='function'?W.wildBuffValue:()=>0;
   ctx.sourceTraitValue=W.sourceTraitValue;ctx.sourceDamageMultiplier=W.sourceDamageMultiplier;
   return ctx;
  }

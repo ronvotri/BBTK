@@ -4,3 +4,6 @@ Base PR108 d38f2fcdc9af1c0f2b3feba1ac098baea28dd7ad, CI 48917984834 passed. This
 
 ## Installed runtime compatibility correction
 CI 48920103251 passed all unit tests, then the actual installed catalog browser audit caught a missing `dittoCopyInfo` dependency of the source trait wrapper. The isolated original-form LAN facade now calls the actual installed read-only query with null transform. This deliberately does not implement Transform, copy any single-player story/calendar, or change the owner's Ditto rule. Added actual original-form Pikachu/Ditto/Shiny trait, damage and cooldown parity; strengthened 6v6 QA to count accepted switches/casts and observed active slots rather than queued requests. Full QA pending.
+
+## Full installed status adapter
+CI 48920588294 passed unit/build and the new original-form trait checks, then caught `wildBuffValue` required by the installed encounters.js status wrapper. Both owned LAN actors now use the same restricted source facade; the production wild-buff reader receives an explicitly empty wild bank, while owned buffs still come from the member's battle state. The audit compares actual installed single/area status acceptance, duration and immunity with the full World prototype on detached owned actors; no offline status formula or map/source changes. QA remains mandatory.
