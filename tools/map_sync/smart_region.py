@@ -9,8 +9,12 @@ from .otbm import records, sidecars, resolve_sidecar
 from .region_catalog import Catalogue, compare, profile, sha_file
 
 MAX_CELLS = 1_000_000
+# Owner-approved Smart Region defaults, 2026-12-12. These describe
+# requested layers, not permission to write or activate them. The package
+# retains inert evidence even for off-by-default layers.
 DEFAULT_LAYERS = {'ground': True, 'objects': True, 'collision': True,
-                  'floorchange': True, 'npc': True, 'houseTown': True,
+                  'floorchange': True, 'protectionZone': True, 'arenaZone': True,
+                  'npc': True, 'houseTown': False,
                   'questMetadata': True, 'pokemonSpawn': False, 'teleport': False}
 
 

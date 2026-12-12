@@ -146,7 +146,7 @@ def verify_package(package):
     policy=p.get('policy',{})
     if policy!={'requestedLayers':DEFAULT_LAYERS,'activation':'NONE',
                 'assetMode':'REFERENCES_ONLY','sourceRights':'REVIEW_REQUIRED'}:
-        raise ValueError('Unsupported Smart Copy policy')
+        raise ValueError('Unsupported or outdated Smart Copy policy; prepare a fresh package with current defaults')
     sel=p['selection']
     if sel.get('coordinateMode')!='relative-to-selection-start':
         raise ValueError('Unsupported package coordinate mode')

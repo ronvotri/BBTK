@@ -197,6 +197,15 @@ class RegionTests(unittest.TestCase):
         self.assertTrue(p['pendingMetadata']['houses'][0]['partial'])
         self.assertNotIn('owner',p['pendingMetadata']['houses'][0]['metadata'])
         self.assertFalse(p['readyToImport'])
+        self.assertEqual(p['policy']['requestedLayers'],{
+            'ground':True,'objects':True,'collision':True,'floorchange':True,
+            'protectionZone':True,'arenaZone':True,'npc':True,'houseTown':False,
+            'questMetadata':True,'pokemonSpawn':False,'teleport':False})
+        # Disabled House/Town stays visible as source evidence, not an
+        # instruction to silently drop or activate metadata.
+        self.assertTrue(p['pendingMetadata']['houses'])
+        self.assertTrue(p['pendingMetadata']['quests'])
+        self.assertEqual(p['policy']['activation'],'NONE')
         self.assertFalse(p['policy']['requestedLayers']['pokemonSpawn'])
         self.assertFalse(p['policy']['requestedLayers']['teleport'])
         self.assertEqual(verify_package(package)['unresolvedAssets'],1)
