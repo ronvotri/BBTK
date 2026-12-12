@@ -50,7 +50,7 @@
    if(fxDigest!==f.digest||f.tick<fxTick){clearFX();fxDigest=f.digest;}
    if(f.tick!==fxTick){fxTick=f.tick;
     const queue=p=>{
-     for(const e of p.magic){if(magicEvents.length>=32)magicEvents.shift();magicEvents.push({...e,born:f.clockMs+(e.delay||0),start:null});}
+     for(const e of p.magic){if(magicEvents.length>=96)magicEvents.shift();magicEvents.push({...e,born:f.clockMs+(e.delay||0),start:null});}
      for(const e of p.projectiles){if(missiles.length>=16)missiles.shift();missiles.push({...e,born:f.clockMs+(e.delay||0),start:null});}
     };
     queue(sequences.update(f,results,moveFor));

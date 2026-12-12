@@ -18,7 +18,7 @@
  }
  function create({catalog,profile,arena,kit}){
   const W=root.BBTKCore.World.prototype,los={tileAt:(x,y)=>arena.rows[y]?.[x]===undefined?null:{solid:arena.rows[y][x]!=='.'}};
-  const attack=m=>m.usable&&['damage','area-damage','sequence','timed-area','charged-area','status','area-status'].includes(m.kind);
+  const attack=m=>m.usable&&['damage','area-damage','sequence','timed-area','charged-area','recurrent-area','status','area-status'].includes(m.kind);
   const ready=(side,m,now)=>m.usable&&now>=side.castAt&&now>=side.swapAt&&!side.timeline&&now>=(side.team[side.slot].recharge[m.index]||0);
   const moves=(s,slot)=>kit[slot].active.map(m=>({...m,move:profile(catalog[s.key]).active[m.slot]}));
   function choose(frame){
@@ -35,9 +35,10 @@
     if((m.kind==='area-status'||m.kind==='area-damage')&&!root.BBTKBalance.sourceAreaCells(m.move,a,b)?.some(c=>c.x===b.x&&c.y===b.y&&c.z===b.z))return false;
     if(m.kind==='timed-area'&&!root.BBTKLANDirectCombat.fixedAreaPlan(m.move,a,b)?.some(c=>c.kind!=='flash'&&c.x===b.x&&c.y===b.y&&c.z===b.z))return false;
     if(m.kind==='charged-area'&&!root.BBTKLANDirectCombat.chargedAreaPlan(m.move,a,b)?.some(c=>c.kind!=='flash'&&c.x===b.x&&c.y===b.y&&c.z===b.z))return false;
+    if(m.kind==='recurrent-area'&&!root.BBTKLANDirectCombat.quakeCells(m.move,a,catalog[s.key].name)?.some(c=>c.x===b.x&&c.y===b.y&&c.z===b.z))return false;
     return true;
    };
-   const priority=m=>['damage','area-damage','sequence','timed-area','charged-area'].includes(m.kind)?0:1;
+   const priority=m=>['damage','area-damage','sequence','timed-area','charged-area','recurrent-area'].includes(m.kind)?0:1;
    const cast=offense.filter(m=>ready(s,m,now)&&valid(s,m)).sort((a,b)=>priority(a)-priority(b)||a.slot-b.slot)[0];
    if(cast)return {type:'cast',slot:cast.slot};
    const buff=learned.find(m=>m.kind==='buff'&&ready(s,m,now));

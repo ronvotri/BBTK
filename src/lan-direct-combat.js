@@ -103,10 +103,30 @@
   if(!p||p.length!==25||p.filter(e=>e.delay===0&&e.kind==='flash'&&e.effect===189&&e.x===caster.x&&e.y===caster.y).length!==1||p.some(e=>![0,1000].includes(e.delay)||!Number.isInteger(e.x)||!Number.isInteger(e.y)||e.z!==caster.z||e.effect!==null&&!Number.isInteger(e.effect)))return null;
   return p;
  }
+
+ // Earthquake uses the caster's live position and one total damage budget.
+ function quakeSpec(move){
+  if(!move?.originalRule||!move.balance||move.kind!=='damage'||move.type!=='ground'||norm(move.move)!=='earthquake')return null;
+  const s=sourceSpec(move),t=s?.timed,r=move.balance,h=s?.hitStatuses;
+  if(!t||Object.keys(s).some(k=>!['timed','helpers','reviewedHelpers','hitStatuses'].includes(k))||s.helpers?.length||JSON.stringify(s.reviewedHelpers)!=='["doSlowArea"]'||r.status||r.drain||r.recoil||r.selfDestruct)return null;
+  if(Object.keys(t).length!==6||t.pattern!=='moving'||t.repeat!==true||t.recur!==true||t.bigOnix!==true||t.interrupt!==true||!Array.isArray(t.phases)||t.phases.length!==1)return null;
+  const p=t.phases[0];
+  if(p.delay!==0||p.type!=='ground'||p.weight!==2||p.effect!==154||p.impact!==null||JSON.stringify(p.matrix)!=='[[0,1,1,1,0],[1,1,1,1,1],[1,1,2,1,1],[1,1,1,1,1],[0,1,1,1,0]]')return null;
+  if(h?.length!==1||h[0].kind!=='slow'||h[0].seconds!==3||h[0].chance!==1||h[0].effect!==141||h[0].element!=='stun'||h[0].speedFactor!==.5)return null;
+  return {kind:'recurrent-area'};
+ }
+ function quakeCells(move,caster,speciesName=''){
+  if(!quakeSpec(move))return null;
+  const matrix=norm(speciesName)==='bigonix'?root.BBTKBalance.movingMatrices.area_3x3:sourceSpec(move).timed.phases[0].matrix;
+  return root.BBTKContent.areaOffsets(matrix,false,0,64).map(([dx,dy])=>({x:caster.x+dx,y:caster.y+dy,z:caster.z}));
+ }
+ function quakeCount(digest,id,index,tick){
+  return 17+(counterRandom(digest,id,index,tick,20)<1/3?0:counterRandom(digest,id,index,tick,21)<2/3?1:2);
+ }
  function classify(move){
   if(reviewed(move))return {kind:'damage'};
   const buff=buffSpec(move);if(buff)return {kind:'buff',...buff};
-  const status=statusSpec(move);return status?{kind:'status',status:status.kind,ms:status.ms}:extraEffect(move)||fixedAreaSpec(move)||chargedAreaSpec(move);
+  const status=statusSpec(move);return status?{kind:'status',status:status.kind,ms:status.ms}:extraEffect(move)||fixedAreaSpec(move)||chargedAreaSpec(move)||quakeSpec(move);
  }
  const buffValue=(m,k,now)=>m.buffs[k]?.until>now?m.buffs[k].value:0;
  const statusView=(m,now)=>Object.fromEntries(Object.entries(m.statuses).filter(([,v])=>v.until>now).map(([k,v])=>[k,{remaining:v.until-now}]));
@@ -145,11 +165,12 @@
  }
  // Stable counter-derived 1..100 draws. No global Math.random, no client
  // selected outcome, no secret/anti-cheat claim. Each role/slot/poll is independent.
- function passiveRoll(digest,id,index,tick,draw){
+ function counterRandom(digest,id,index,tick,draw){
   let h=2166136261;for(const c of [digest,id,index,tick,draw].join(':'))h=Math.imul(h^c.charCodeAt(0),16777619);
   h=Math.imul(h^(h>>>16),0x85ebca6b);h=Math.imul(h^(h>>>13),0xc2b2ae35);h^=h>>>16;
-  return 1+Math.floor((h>>>0)/4294967296*100);
+  return (h>>>0)/4294967296;
  }
+ function passiveRoll(digest,id,index,tick,draw){return 1+Math.floor(counterRandom(digest,id,index,tick,draw)*100);}
  function reviewed(move){
   if(!move||move.kind!=='damage'||!DIRECT.has(norm(move.move))||!move.originalRule||!move.balance)return false;
   const s=sourceSpec(move),r=move.balance;
@@ -290,6 +311,33 @@
     if(t.member!==m.member.id||t.target!==target.member.id||m.hp<=0||target.hp<=0){s.timeline=null;return;}
     const [a,b]=pair(role);
 
+
+    if(t.mode==='recurrent-area'){
+     if(['sleep','freeze','fear','root'].some(k=>m.statuses[k]?.until>tickMs)){s.timeline=null;return;}
+     if(t.at>tickMs)return;
+     const move=m.moves.find(v=>v.move.index===t.index)?.move,cells=quakeCells(move,a,catalog[m.member.key].name);
+     if(!cells){s.timeline=null;return;}
+     const legal=cells.filter(p=>tiles[p.y]?.[p.x]==='.'&&W.lineOfSight.call(los,a,p));
+     const magic=legal.map(p=>({id:154,...p,delay:0})),landed=legal.some(p=>p.x===b.x&&p.y===b.y);
+     const result={role,seq:null,type:'area-phase',accepted:true,reason:landed?'ok':'area',moveIndex:t.index,target:t.target,damage:0,magic};
+     if(landed){
+      // Latch the victim budget on the first actual hit, like movingDamagePart.
+      if(t.budget===null){
+       const amount=directAmount(m.member,target.member,catalog,move,{attack:buffValue(m,'attack',tickMs),defense:buffValue(target,'defense',tickMs),protect:buffValue(target,'protect',tickMs)});
+       check(Number.isFinite(amount)&&amount>=0,'invalid-quake-arithmetic');
+       t.budget=root.BBTKBalance.splitDamageBudget(Math.round(amount*1000),Array(t.count).fill(2));
+      }
+      result.damage=Math.min(target.hp,t.budget[t.pulse]/1000);hits.push({target,damage:result.damage});
+      if(!t.statusRolled){
+       // Source stun is independent of the ground damage multiplier.
+       if(t.budget.some(n=>n>0))t.statusRolled=true;
+       effects.push({target,effect:{kind:'helper',statusKind:'slow',ms:3000,element:'stun',speedFactor:.5,fx:141,point:b},result});
+      }
+     }
+     results.push(result);
+     t.pulse++;t.at+=500;if(t.pulse>=t.count)s.timeline=null;
+     return;
+    }
     if(t.mode==='charged-area'){
      if(t.at>tickMs)return;
      const origin={...a,dir:t.dir},move=m.moves.find(v=>v.move.index===t.index)?.move;
@@ -360,14 +408,18 @@
      if(!W.lineOfSight.call(los,a,b)){result.reason='line-of-sight';continue;}
      if((effect.kind==='area-status'||effect.kind==='area-damage')&&!root.BBTKBalance.sourceAreaCells(move,a,b)?.some(p=>p.x===b.x&&p.y===b.y&&p.z===b.z)){result.reason='outside-area';continue;}
     }
-    const areaPlan=effect.kind==='timed-area'?fixedAreaPlan(move,a,b):effect.kind==='charged-area'?chargedAreaPlan(move,a,b):null;
-    if(['timed-area','charged-area'].includes(effect.kind)&&!areaPlan?.some(p=>p.kind!=='flash'&&p.x===b.x&&p.y===b.y)){result.reason='outside-area';continue;}
+    const areaPlan=effect.kind==='timed-area'?fixedAreaPlan(move,a,b):effect.kind==='charged-area'?chargedAreaPlan(move,a,b):effect.kind==='recurrent-area'?quakeCells(move,a,catalog[m.member.key].name):null;
+    if(['timed-area','charged-area','recurrent-area'].includes(effect.kind)&&!areaPlan?.some(p=>p.kind!=='flash'&&p.x===b.x&&p.y===b.y)){result.reason='outside-area';continue;}
     if(effect.requiresUnprotected&&buffValue(m,'protect',tickMs)>0){result.reason='protected';continue;}
     const cd=cooldown(m.member,catalog[m.member.key],catalog,move);
     check(int(cd,1,120000),'invalid-skill-arithmetic');
     m.recharge[move.index]=tickMs+cd;s.castAt=tickMs+450;
     result.accepted=true;result.reason='ok';result.moveIndex=move.index;result.target=effect.kind==='buff'?m.member.id:target.member.id;
-    if(effect.kind==='charged-area'){
+    if(effect.kind==='recurrent-area'){
+     const count=quakeCount(digest,m.member.id,move.index,tickMs);
+     s.timeline={mode:'recurrent-area',member:m.member.id,target:target.member.id,index:move.index,count,pulse:0,at:tickMs,budget:null,statusRolled:false};
+     runTimeline(role);
+    }else if(effect.kind==='charged-area'){
      s.timeline={mode:'charged-area',member:m.member.id,target:target.member.id,index:move.index,dir:root.BBTKBalance.facingFor(a,b),at:tickMs+effect.delay};
      results.push({role,seq:null,type:'area-phase',accepted:true,reason:'area',moveIndex:move.index,target:target.member.id,damage:0,magic:[{id:189,x:a.x,y:a.y,z:0,delay:0}]});
     }else if(effect.kind==='damage'||effect.kind==='area-damage'||effect.kind==='sequence'||effect.kind==='timed-area'){
@@ -426,7 +478,10 @@
    for(const {target,effect,result} of effects){
     if(target.hp<=0){result.reason='target-fainted';continue;}
     if(effect.kind==='buff')for(const [k,value]of Object.entries(effect.values))target.buffs[k]={value,until:tickMs+effect.ms};
-    else if(effect.kind==='helper'){if(!applyStatus(target,catalog,tickMs,effect.statusKind,effect.ms,effect))result.reason='status-immune';}
+    else if(effect.kind==='helper'){
+     if(!applyStatus(target,catalog,tickMs,effect.statusKind,effect.ms,effect))result.reason='status-immune';
+     else if(effect.fx&&result.type==='area-phase'&&effect.point)result.magic.push({id:effect.fx,...effect.point,delay:0});
+    }
     else if(!applyStatus(target,catalog,tickMs,effect.status,effect.ms))result.reason='status-immune';
    }
    for(const s of Object.values(sides))for(const m of s.team)if(m.hp<=0){m.buffs={};m.statuses={};}
@@ -438,5 +493,5 @@
   function close(){closed=true;movement.close();for(const s of Object.values(sides)){s.pending=null;s.timeline=null;}}
   return Object.freeze({submit,advance,snapshot,close});
  }
- const api={reviewed,buffSpec,statusSpec,extraEffect,fixedAreaSpec,fixedAreaPlan,chargedAreaSpec,chargedAreaPlan,passiveRoll,cooldown,directAmount,reviewedPassivePlan,describeCombatKit,createSkillDuel};root.BBTKLANDirectCombat=api;if(typeof module!=='undefined')module.exports=api;
+ const api={reviewed,buffSpec,statusSpec,extraEffect,fixedAreaSpec,fixedAreaPlan,chargedAreaSpec,chargedAreaPlan,quakeSpec,quakeCells,quakeCount,passiveRoll,cooldown,directAmount,reviewedPassivePlan,describeCombatKit,createSkillDuel};root.BBTKLANDirectCombat=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
