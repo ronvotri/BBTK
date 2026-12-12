@@ -39,10 +39,14 @@
     return true;
    };
    const priority=m=>['damage','area-damage','sequence','timed-area','charged-area','recurrent-area'].includes(m.kind)?0:1;
-   const cast=offense.filter(m=>ready(s,m,now)&&valid(s,m)).sort((a,b)=>priority(a)-priority(b)||a.slot-b.slot)[0];
-   if(cast)return {type:'cast',slot:cast.slot};
+   const nature=s.team[s.slot].nature,range=m=>W.combatMoveRange(m.move);
+   const preference=m=>nature==='brave'?range(m):nature==='timid'?-range(m):0;
    const buff=learned.find(m=>m.kind==='buff'&&ready(s,m,now));
-   if(buff&&!Object.values(s.team[s.slot].buffs).some(b=>b.until>now))return {type:'cast',slot:buff.slot};
+   const canBuff=buff&&!Object.values(s.team[s.slot].buffs).some(b=>b.until>now);
+   if(nature==='calm'&&s.hp<=40&&canBuff)return {type:'cast',slot:buff.slot};
+   const cast=offense.filter(m=>ready(s,m,now)&&valid(s,m)).sort((a,b)=>priority(a)-priority(b)||preference(a)-preference(b)||a.slot-b.slot)[0];
+   if(cast)return {type:'cast',slot:cast.slot};
+   if(canBuff)return {type:'cast',slot:buff.slot};
    if(now<s.nextAt||!offense.length||offense.some(m=>valid(s,m)))return null;
    return pathTo(arena.rows,s,t,p=>offense.some(m=>valid(p,m)));
   }

@@ -6,7 +6,7 @@
  const SCHEMA=1,HEX=/^[a-f0-9]{64}$/,ROOM=/^[a-f0-9]{32}$/;
  const bounds={bonus_atk:25,bonus_def:15,bonus_hp:35,bonus_cd:10};
  const types=new Set(['none','fire','water','electric','grass','bug','rock','ground','psychic','ghost','dark','flying','fighting','poison','steel','dragon','normal','ice','all']);
- const memberKeys=['key','level','boost','sizeScale','gender','shinyPower','sourceTraits','activeMoves','passiveMoves'];
+ const memberKeys=['key','level','boost','sizeScale','gender','shinyPower','nature','sourceTraits','activeMoves','passiveMoves'];
  const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
  const exact=(v,keys)=>object(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));
  const int=(v,min,max)=>Number.isInteger(v)&&v>=min&&v<=max;
@@ -48,8 +48,9 @@
    const species=catalog[v.key],shiny=species.shiny===true||/^shiny[ _-]/i.test(v.key),plan=movePlan(species);
    check(int(v.level,1,255)&&int(v.boost,0,50)&&Number.isFinite(v.sizeScale)&&v.sizeScale>=.9&&v.sizeScale<=1.1&&Math.abs(v.sizeScale*1000-Math.round(v.sizeScale*1000))<1e-8&&['male','female','none'].includes(v.gender),'invalid-member');
    check(shiny?int(v.shinyPower,10,30):v.shinyPower===0,'invalid-shiny-power');
+   check(v.nature==='hardy'||root.BBTKNature?.valid(v.nature),'invalid-nature');
    check(same(v.activeMoves,plan.activeMoves)&&same(v.passiveMoves,plan.passiveMoves),'invalid-move-plan');
-   return {key:v.key,level:v.level,boost:v.boost,sizeScale:v.sizeScale,gender:v.gender,shinyPower:v.shinyPower,sourceTraits:traits(v.sourceTraits),...plan};
+   return {key:v.key,level:v.level,boost:v.boost,sizeScale:v.sizeScale,gender:v.gender,shinyPower:v.shinyPower,nature:v.nature,sourceTraits:traits(v.sourceTraits),...plan};
   }
   function validate(v){
    check(exact(v,['schema','name','active','team'])&&v.schema===SCHEMA&&typeof v.name==='string'&&v.name.length>=1&&v.name.length<=32&&!/[\u0000-\u001f\u007f]/.test(v.name)&&Array.isArray(v.team)&&v.team.length>=1&&v.team.length<=6&&int(v.active,0,v.team.length-1),'invalid-snapshot');
@@ -64,7 +65,7 @@
    return validate({schema:SCHEMA,name,active,team:Array.from(team,m=>{
     check(object(m)&&typeof m.key==='string'&&Object.hasOwn(catalog,m.key),'invalid-member');
     const species=catalog[m.key],shiny=species.shiny===true||/^shiny[ _-]/i.test(m.key);
-    return {key:m.key,level:m.level,boost:m.boost??0,sizeScale:m.sizeScale??1,gender:m.gender??'none',shinyPower:shiny?m.shinyPower:0,sourceTraits:m.sourceTraits??neutral(),...movePlan(species)};
+    return {key:m.key,level:m.level,boost:m.boost??0,sizeScale:m.sizeScale??1,gender:m.gender??'none',shinyPower:shiny?m.shinyPower:0,nature:root.BBTKNature?.clean(m.nature)??'hardy',sourceTraits:m.sourceTraits??neutral(),...movePlan(species)};
    })});
   }
   async function propose(room,host,guest){

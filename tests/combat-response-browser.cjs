@@ -29,7 +29,8 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
   renderUI();return{steps,range:world.distance(world.pet,a),cooldown:world.cooldownLeft(__approachSlot),same:world.target===a,pending:!!world.pendingCast,start};
  });
  assert(result.steps>0&&result.range===1&&result.cooldown>0&&result.same&&!result.pending);assert(!(await skill.locator('.skillQueued').isVisible()));
- await p.keyboard.press('F'+(setup.slot+1));assert(await p.evaluate(()=>world.events.at(-1).includes('Đang hồi chiêu')&&world.target===__approachEnemy));
+ await p.evaluate(()=>{world.setAutoAttack(false);world.holdManualCombat();window.__cooldownBefore=world.combatBank()[world.activeMoves()[__approachSlot].index];});
+ await p.keyboard.press('F'+(setup.slot+1));assert(await p.evaluate(()=>{const m=world.activeMoves()[__approachSlot];return world.target===__approachEnemy&&!world.manualTargetHeld()&&!world.autoAttack&&!world.pendingCast&&world.combatBank()[m.index]===__cooldownBefore;}),'Cooling skill resumes basic attack, target and cooldown preserved');
  // Second finger on skill while joystick is held must still reach the same
  // input pipeline once. Reset only QA cooldown/clock; no change to live rules.
  await p.evaluate(()=>{const m=world.activeMoves()[__approachSlot];world.combatBank()[m.index]=0;world.castReadyAt=0;world.nextBasic=Infinity;window.__pressCount=0;const cast=world.cast.bind(world);world.cast=slot=>{window.__pressCount++;return cast(slot);};renderUI();});

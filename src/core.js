@@ -9,6 +9,33 @@
     actor.facing8=dy<0?(dx<0?5:dx>0?3:4):dy>0?(dx<0?7:dx>0?1:0):(dx>0?2:6);
     actor.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0);
   }
+
+  // Nature is an individual's permanent identity, not its species temperament.
+  // Keep one canonical ID, use neutral Hardy for invalid/legacy saves.
+  const natureStats=['atk','def','spatk','spdef','speed'];
+  const natureMatrix=[
+   ['hardy','lonely','adamant','naughty','brave'],
+   ['bold','docile','impish','lax','relaxed'],
+   ['modest','mild','bashful','rash','quiet'],
+   ['calm','gentle','careful','quirky','sassy'],
+   ['timid','hasty','jolly','naive','serious']
+  ];
+  const natureNames={
+   hardy:'Kiên cường',lonely:'Cô độc',adamant:'Cứng cỏi',naughty:'Nghịch ngợm',brave:'Dũng cảm',
+   bold:'Táo bạo',docile:'Hiền lành',impish:'Lém lỉnh',lax:'Thoải mái',relaxed:'Thư thái',
+   modest:'Khiêm tốn',mild:'Dịu dàng',bashful:'E thẹn',rash:'Bốc đồng',quiet:'Trầm lặng',
+   calm:'Điềm tĩnh',gentle:'Nhẹ nhàng',careful:'Cẩn trọng',quirky:'Khác biệt',sassy:'Bướng bỉnh',
+   timid:'Nhút nhát',hasty:'Vội vàng',jolly:'Vui vẻ',naive:'Ngây thơ',serious:'Nghiêm túc'
+  };
+  const natures=Object.freeze(Object.fromEntries(natureMatrix.flatMap((row,i)=>row.map((id,j)=>[id,Object.freeze({id,name:id[0].toUpperCase()+id.slice(1),vi:natureNames[id],up:i===j?null:natureStats[i],down:i===j?null:natureStats[j]})]))));
+  const natureIds=Object.freeze(Object.keys(natures));
+  const validNature=id=>typeof id==='string'&&Object.hasOwn(natures,id);
+  const cleanNature=id=>validNature(id)?id:'hardy';
+  const natureInfo=member=>natures[cleanNature(member?.nature)];
+  function natureMultiplier(member,stat){const n=natureInfo(member);return stat===n.up?1.1:stat===n.down?.9:1;}
+  function rollNature(random=Math.random){const r=random();return natureIds[Math.max(0,Math.min(24,Math.floor((Number.isFinite(r)?r:0)*25)))];}
+  const natureAPI=Object.freeze({ids:natureIds,valid:validNature,clean:cleanNature,info:natureInfo,multiplier:natureMultiplier,roll:rollNature});
+  root.BBTKNature=natureAPI;
   class World {
     constructor(data,saved){
       this.data=data;this.catalog=Object.fromEntries([...data.species,...(data.extraSpecies||[])].map(s=>[s.key,s]));this.clock=0;this.events=[];this.target=null;this.npcs=(data.npcs||[]).map(n=>({...n}));
@@ -25,6 +52,7 @@
       if(this.occupiedNpc(this.player.x,this.player.y,this.player.z))for(const [dx,dy]of DIRS)if(this.canWalk(this.player.x+dx,this.player.y+dy,this.player.z)&&!this.occupiedNpc(this.player.x+dx,this.player.y+dy,this.player.z)){this.player.x+=dx;this.player.y+=dy;break;}
       const team=Array.isArray(saved?.team)?saved.team.filter(t=>this.catalog[t.key]).slice(0,6):[];
       this.team=team.length?team.map(t=>({key:t.key,...(Number.isFinite(t.shinyPower)?{shinyPower:t.shinyPower}:{}),...(data.pokemonSizes?{sizeScale:root.BBTKSize?.clean(t.sizeScale)??1}:{}),level:clamp(Math.floor(Number(t.level)||10),1,data.content?255:100),xp:Math.max(0,Number(t.xp)||0),caughtBall:Number(t.caughtBall)||2147,...(root.BBTKOwnership?.unique(t)!=null?{unique:root.BBTKOwnership.unique(t)}:{}),hp:clamp(Number.isFinite(Number(t.hp))?Number(t.hp):100,0,100),recharge:t.recharge&&typeof t.recharge==="object"?t.recharge:{},boost:clamp(Number(t.boost)||0,0,50),nickname:String(t.nickname||'').slice(0,32),gender:['male','female'].includes(t.gender)?t.gender:'none',locked:!!t.locked,statuses:t.statuses&&typeof t.statuses==='object'?t.statuses:{},...(this.data.content&&root.BBTKSourceTraits?.clean(t.sourceTraits)?{sourceTraits:root.BBTKSourceTraits.clean(t.sourceTraits)}:{}),ballStyle:Number(t.ballStyle)||0,moveNames:t.moveNames&&typeof t.moveNames==='object'?t.moveNames:{},lockUntil:Number(t.lockUntil)||0})):[{key:'pikachu',level:10,xp:0,hp:100}];
+      if(data.natureRules===1||team.some(t=>t.nature!==undefined)){for(let i=0;i<this.team.length;i++)this.team[i].nature=cleanNature(team[i]?.nature);for(const m of this.story?.box||[])if(m&&typeof m==='object')m.nature=cleanNature(m.nature);}
       this.initializeOwnedShiny?.();
       this.active=clamp(Math.floor(Number(saved?.active)||0),0,this.team.length-1);this.summoned=true;this.placePet();
       this.balls=clamp(Math.floor(Number(saved?.balls)||(saved?.balls===0?0:20)),0,9999);this.seen=new Set((Array.isArray(saved?.seen)?saved.seen:[]).filter(k=>this.catalog[k]));this.seen.add(this.team[0].key);
@@ -35,10 +63,15 @@
       this.random=Math.random;
       this.wild=data.spawns.filter(s=>this.catalog[s.name]).map((s,i)=>{const c=this.catalog[s.name],maxHp=clamp(Math.round((c.hp||45)*.72+(c.def||40)*.12+12),30,140);return {...s,peaceful:data.content?(s.peaceful??root.BBTKContent?.sourceWildDisposition(data,s.name,s.sourceName)?.peaceful??data.content.peace.includes(s.name)):undefined,homeX:s.x,homeY:s.y,id:i,maxHp,hp:maxHp,alive:true,fainted:false,respawn:0,attackAt:0,stepAt:0,wanderAt:1000+(i%7)*230,dir:2};});
       this.initializePokemonSizes?.();this.initializeSafariDitto?.();this.initializeWildShiny?.();
+      if(data.natureRules===1)for(const w of this.wild)this.initializeWildNature(w);
       this.message('Đánh xỉu rồi dùng Pokéball để bắt · F1–F6 dùng chiêu · 1–6 dùng vật phẩm.');
       if(shore)this.message('Đã đưa bạn về bờ gần nhất từ vị trí nước trong bản lưu cũ.');
       if(mapLanding)this.message('Vị trí cũ đã thay đổi trên bản đồ. Đã đưa bạn đến ô an toàn gần nhất.');
       root.BBTKOwnership?.restore(this);this.initializeDittoTransform?.();this.restoreDexCaptures?.(saved);
+    }
+    initializeWildNature(actor,reroll=false){
+      if(this.data.natureRules!==1||!actor)return;
+      if(reroll||!validNature(actor.nature))actor.nature=rollNature(this.natureRandom||Math.random);
     }
     savedMapPosition(p){
       // This adapter is for a verified imported map. Keep native mount/shore
@@ -230,7 +263,7 @@
       face(this.pet,target.x-this.pet.x,target.y-this.pet.y);this.pendingCast=null;
       if(transform){if(this.beginDittoTransform)return this.beginDittoTransform(target);this.transform=target.name;this.cooldowns={};this.message('Ditto biến hình thành '+this.catalog[target.name].name+'.');return true;}
       this.cooldowns[index]=this.clock+(move.cd||7)*1000;this.beginActorAction(this.pet,move,650,target);
-      const opponent=this.catalog[target.name],damage=clamp(Math.round((species.atk+member.level)*.24-opponent.def*.06+8),8,40);
+      const opponent=this.catalog[target.name],damage=clamp(Math.round((species.atk*natureMultiplier(member,'atk')+member.level)*.24-opponent.def*natureMultiplier(target,'def')*.06+8),8,40);
       this.damage(target,damage,move.type);this.message(`${species.name} dùng ${move.move}: -${damage} HP.`);return true;
     }
     damage(target,amount,type='normal'){
@@ -286,7 +319,7 @@
         if(this.pendingCast&&this.pendingCast.targetId===target.id)this.performCast(this.pendingCast.index,target);
         if(target.alive&&!this.safe(this.pet)&&this.distance(this.pet,target)<=1&&this.lineOfSight(this.pet,target)&&this.clock>=this.nextBasic&&(this.form().dexBase||this.form().key)!=='ditto'){
           this.nextBasic=this.clock+1400;this.beginActorAction(this.pet,{target:true,distance:1},450,target);
-          this.damage(target,clamp(Math.round(((this.dittoCombatStat?.('atk',this.form().atk)??this.form().atk)+this.team[this.active].level)*.08-this.catalog[target.name].def*.025),4,12),this.data.content?'basic':'normal');
+          this.damage(target,clamp(Math.round(((this.dittoCombatStat?.('atk',this.form().atk)??this.form().atk)*natureMultiplier(this.team[this.active],'atk')+this.team[this.active].level)*.08-this.catalog[target.name].def*natureMultiplier(target,'def')*.025),4,12),this.data.content?'basic':'normal');
         }
       }
     }
@@ -300,7 +333,7 @@
       const sourcePlan=this.sourceCatchPlan?.(t,ball);if(sourcePlan?.blocked){this.message(sourcePlan.blocked);return false;}
       if(this.removeItem)this.removeItem(ballId,1);else this.balls--;t.fainted=false;t.faintUntil=0;this.pendingCast=null;this.cancelTarget();
       const species=this.wildSpecies?.(t)||this.catalog[t.name],chance=ball?.master?1:clamp(clamp(.65-((species.hp||45)+(species.def||40)-80)*.0025,.25,.75)*Math.sqrt(ball?.ballRate||1),.25,.95);
-      if(sourcePlan?this.rollSourceCatch(sourcePlan,random):random()<chance){const member={key:species.key,...(this.wildShinyPower?.(t)?{shinyPower:this.wildShinyPower(t)}:{}),...(this.data.pokemonSizes?{sizeScale:root.BBTKSize?.clean(t.sizeScale)??1}:{}),level:t.level||sourcePlan?.level||5,xp:0,hp:100,caughtBall:ballId},boxed=this.team.length>=6;if(boxed){this.story=this.story||{};(this.story.box||(this.story.box=[])).push(member);}else this.team.push(member);this.captures++;this.recordDexCapture?.(species.key);this.seen.add(t.name);this.seen.add(species.key);this.message('Đã bắt được '+species.name+(boxed?' · Đã gửi về PC trên lầu nhà Oak.':'!'));return true;}
+      if(sourcePlan?this.rollSourceCatch(sourcePlan,random):random()<chance){const member={key:species.key,...(this.data.natureRules===1||t.nature!==undefined?{nature:cleanNature(t.nature)}:{}),...(this.wildShinyPower?.(t)?{shinyPower:this.wildShinyPower(t)}:{}),...(this.data.pokemonSizes?{sizeScale:root.BBTKSize?.clean(t.sizeScale)??1}:{}),level:t.level||sourcePlan?.level||5,xp:0,hp:100,caughtBall:ballId},boxed=this.team.length>=6;if(boxed){this.story=this.story||{};(this.story.box||(this.story.box=[])).push(member);}else this.team.push(member);this.captures++;this.recordDexCapture?.(species.key);this.seen.add(t.name);this.seen.add(species.key);this.message('Đã bắt được '+species.name+(boxed?' · Đã gửi về PC trên lầu nhà Oak.':'!'));return true;}
       this.message('Bắt thất bại. Pokémon đã biến mất; hãy tìm một Pokémon khác.');return false;
     }
     toggleSummon(){const member=this.team[this.active];if(this.summoned&&member.hp>0)this.playBallVisual?.(member,this.pet,'recall');this.summoned=!this.summoned;this.transform=null;this.cancelTarget();this.placePet();if(this.summoned&&member.hp>0)this.playBallVisual?.(member,this.pet,'release');this.message(this.summoned?'Đã gọi '+this.species().name+'.':'Đã thu Pokémon về Pokéball.');}
@@ -311,7 +344,7 @@
       this.enforceCompanionPresence();this.tickPet();
       for(const w of this.wild){
         if(w.fainted&&this.clock>=w.faintUntil){w.fainted=false;if(this.target===w)this.cancelTarget();}
-        if(!w.headbuttTree&&!w.alive&&this.clock>=w.respawn){w.alive=true;w.fainted=false;w.statuses={};w.statusImmuneUntil=0;this.resetSafariDittoLife?.(w);if(this.sourceWildRange?.(w))w.level=this.rollSourceWildLevel(w);this.rerollPokemonSize?.(w);this.rollSafariDittoLife?.(w,true);this.rollWildShiny?.(w);w.hp=w.maxHp||100;w.x=w.homeX;w.y=w.homeY;w.attackAt=0;w.hurtUntil=0;w.wanderAt=this.clock+1000;if(this.data.content&&this.isNaturalWild?.(w)){w.nextSkillAt=0;w.nextHealAt=0;w.wildMoveReady={};w._nativeDanceAt=0;}}
+        if(!w.headbuttTree&&!w.alive&&this.clock>=w.respawn){w.alive=true;w.fainted=false;w.statuses={};w.statusImmuneUntil=0;this.resetSafariDittoLife?.(w);if(this.sourceWildRange?.(w))w.level=this.rollSourceWildLevel(w);this.rerollPokemonSize?.(w);this.rollSafariDittoLife?.(w,true);this.initializeWildNature(w,true);this.rollWildShiny?.(w);w.hp=w.maxHp||100;w.x=w.homeX;w.y=w.homeY;w.attackAt=0;w.hurtUntil=0;w.wanderAt=this.clock+1000;if(this.data.content&&this.isNaturalWild?.(w)){w.nextSkillAt=0;w.nextHealAt=0;w.wildMoveReady={};w._nativeDanceAt=0;}}
         if(w.alive&&!w.gym&&!w.attackAt&&(w.z===this.player.z||(this.player.z<7&&w.z>this.player.z&&w.z<=7))&&Math.max(Math.abs(w.x-this.player.x),Math.abs(w.y-this.player.y))<=18&&this.clock>=w.wanderAt){
           if(this.data.content&&this.returnWildHome?.(w))continue;
           w.wanderAt=this.clock+1200+Math.floor(this.random()*1400);const start=Math.floor(this.random()*4);
