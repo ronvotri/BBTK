@@ -122,6 +122,50 @@ def load_catalogue(repository):
     return {'species':species,'items':items}
 
 
+def authoring_choices(map_path,catalogue):
+    """Exact NPC placements from a saved target; not runtime bindings.
+
+    Exclude ambiguous/opaque/missing anchors, and carry map/catalogue hashes
+    so a subsequent draft review cannot silently use a stale choice list.
+    """
+    before,files=snapshot(map_path)
+    actors=defaultdict(list)
+    if 'spawn' in files:
+        for kind,row in spawn_records(files['spawn']):
+            actors[(row['x'],row['y'],row['z'])].append((kind,row['sourceName']))
+    candidates={pos:rows[0][1] for pos,rows in actors.items()
+                if len(rows)==1 and rows[0][0]=='npc'}
+    if len(candidates)>20000:
+        raise ValueError('NPC choice budget exceeded')
+    present=set()
+    seen=set()
+    for kind,key,value in records(map_path):
+        if kind!='tile':
+            continue
+        pos=tuple(map(int,key.split(',')))
+        if pos not in candidates:
+            continue
+        if pos in seen:
+            raise ValueError('Duplicate tile at NPC choice anchor')
+        seen.add(pos)
+        if value[0]=='tile' and value[3]:
+            present.add(pos)
+    rows=[{'npcName':text(candidates[pos],128,'NPC name'),'position':list(pos)}
+          for pos in sorted(present,key=lambda pos:(candidates[pos].casefold(),pos))]
+    if snapshot(map_path)[0]!=before:
+        raise ValueError('Map or sidecar changed while listing NPC choices')
+    result={'schema':1,'phase':'quest-builder-choices','readyToActivate':False,
+            'map':before,'catalogueSha256':digest(catalogue),'catalogue':catalogue,
+            'npc':rows,'omittedNpcPlacements':sum(1 for group in actors.values()
+                for kind,_ in group if kind=='npc')-len(rows),
+            'limits':['Saved spawn placements and nonempty normalized tiles only.',
+                      'No proof of runtime NPC binding, interaction or walkability.',
+                      'Base species/item catalogue subset; no runtime activation.']}
+    if len(compact(result).encode('ascii'))>4*MAX_BYTES:
+        raise ValueError('Quest choices exceed output budget')
+    return result
+
+
 def template(kind):
     if kind not in KINDS:
         raise ValueError('Unsupported quest template')

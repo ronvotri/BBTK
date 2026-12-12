@@ -8,7 +8,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
-from map_sync.quest_builder import (template,validate_document,review_map,strict_json,load_catalogue)
+from map_sync.quest_builder import (template,validate_document,review_map,strict_json,load_catalogue,authoring_choices)
 from map_sync.region_catalog import sha_file,digest
 from smart_region_test import node,tile,item,area,string
 
@@ -132,6 +132,23 @@ class QuestBuilderTests(unittest.TestCase):
             self.assertEqual(doc['quests'][0]['objectives'][0]['type'],kind)
             validate_document(doc,self.catalogue)
 
+    def test_authoring_choices_and_conflicting_anchors(self):
+        result=authoring_choices(self.map,self.catalogue)
+        self.assertFalse(result['readyToActivate'])
+        self.assertEqual(result['phase'],'quest-builder-choices')
+        self.assertEqual(result['npc'],[{'npcName':'Mark','position':[100,200,5]},
+                                        {'npcName':'Nurse Joy','position':[101,200,5]}])
+        self.assertEqual(result['omittedNpcPlacements'],0)
+        self.assertEqual(result['catalogueSha256'],digest(self.catalogue))
+        sidecar=self.map.with_name('spawn.xml')
+        sidecar.write_text(sidecar.read_text(encoding='utf-8').replace(
+            '</spawn>','<npc name="Unplaced" x="3" y="0" z="5"/>'
+            '<monster name="Pikachu" x="0" y="0" z="5"/></spawn>'),encoding='utf-8')
+        result=authoring_choices(self.map,self.catalogue)
+        self.assertEqual(result['npc'],[{'npcName':'Nurse Joy','position':[101,200,5]}])
+        self.assertEqual(result['omittedNpcPlacements'],2)
+        self.assertEqual(result['map'],review_map(self.draft(),self.map,self.catalogue)['map'])
+
     def test_tracked_base_catalogue_and_cli(self):
         repo=Path(__file__).resolve().parents[1]
         catalogue=load_catalogue(repo)
@@ -148,3 +165,9 @@ class QuestBuilderTests(unittest.TestCase):
         result=json.loads(output.stdout)
         self.assertEqual(result['phase'],'quest-builder-draft-review')
         self.assertFalse(result['readyToActivate'])
+        choices=subprocess.run([sys.executable,'-B',str(script),'--choices','--map',str(self.map)],
+                               capture_output=True,text=True,check=True)
+        choices=json.loads(choices.stdout)
+        self.assertEqual(choices['map'],result['map'])
+        self.assertEqual(choices['catalogueSha256'],result['catalogueSha256'])
+        self.assertEqual(choices['npc'][0]['npcName'],'Mark')

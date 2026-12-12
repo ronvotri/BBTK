@@ -26,3 +26,7 @@ Use a separate reviewed custom quest state under save v1's existing story state,
 ## Remaining
 
 Editor authoring UI, stable persistent draft library, actual event/claim runtime, NPC binding, item acquisition/catch restrictions, arena creation and route QA are separate work. The base choice list intentionally omits source-derived catalogue extensions and cannot certify loot, capture availability or walkability. Preserve prior live game and map while testing.
+
+## Phase 6B — editor choice endpoint
+
+`--choices --map SAVED_TARGET.otbm` returns the same base catalogue as the validator plus exact NPC name/XYZ choices from the saved spawn sidecar. Omits ambiguous occupied actor anchors and missing/opaque/empty tiles. Report carries saved map/sidecar hashes and catalogueSha256, readyToActivate=false; the editor must compare those with subsequent validation and refresh if stale. This does not certify NPC behavior or reachability.
