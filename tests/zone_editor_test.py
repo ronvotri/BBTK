@@ -292,3 +292,43 @@ class ZoneEditorTests(unittest.TestCase):
             capture_output=True,text=True,check=True).stdout)
         self.assertEqual(c['zones'],[])
         self.assertEqual(before,{p:sha_file(p) for p in before})
+
+    def test_no_landing_export_is_map_bound_and_arena_inert(self):
+        from map_sync.zone_candidate import prepare_candidate
+        from map_sync.zone_library import edit_library, seal
+        from map_sync.region_paste_plan import snapshot
+        import hashlib
+        def add(key,kind,selection,previous=None):
+            r=zone_review(self.map,selection,kind=kind,operation='add',zone_key=key)
+            return edit_library(self.map,operation='add',key=key,kind=kind,selection=selection,
+                previous=previous,expected_library_sha=previous['librarySha256'] if previous else None,
+                expected_review_sha=r['reviewSha256'],confirm=True)
+        s=Selection((100,200,100,200),(5,7))
+        doc=add('boss-roof','no-landing',s)
+        doc=add('arena','arena',Selection((100,200,100,200),(7,)),doc)
+        source=snapshot(self.map)[0]
+        hashes={'data/world/poke.otbm':source['map']['sha256'],
+                'data/world/spawn.xml':source['sidecars']['spawn']['sha256']}
+        world={'studioActors':True,'studioWorld':{},'report':{'source_sha256':hashes}}
+        cert={'schema':1,'policy':'studio-world-v3','worldSha256':'f'*64,
+              'candidateSource':{'map':hashes['data/world/poke.otbm'],'spawn':hashes['data/world/spawn.xml']}}
+        def export(d=doc,c=cert,confirm=True):
+            return prepare_candidate(d,self.map,world,c,world_sha='f'*64,
+                expected_library_sha=d['librarySha256'],confirm_test_only=confirm)
+        before={p:sha_file(p) for p in self.root.iterdir()}
+        e=export()
+        p=json.loads(e['payloadJson'])
+        self.assertFalse(p['readyToActivate'])
+        self.assertEqual(p['runtime']['zones'],[{'key':'bbtk.zone.boss-roof','rect':[100,200,100,200],'floors':[5,7]}])
+        self.assertEqual(p['excludedArenaKeys'],['bbtk.zone.arena'])
+        self.assertEqual(e['payloadSha256'],hashlib.sha256(e['payloadJson'].encode()).hexdigest())
+        with self.assertRaisesRegex(ValueError,'confirmation'):
+            export(confirm=False)
+        with self.assertRaisesRegex(ValueError,'exact exported world'):
+            export(c={**cert,'candidateSource':{**cert['candidateSource'],'map':'a'*64}})
+        tampered=[{**r,'reviewSha256':'a'*64} if r['kind']=='no-landing' else r for r in doc['zones']]
+        with self.assertRaisesRegex(ValueError,'review no longer matches'):
+            export(d=seal(source,tampered))
+        with self.assertRaisesRegex(ValueError,'No reviewed'):
+            export(d=seal(source,[r for r in doc['zones'] if r['kind']=='arena']))
+        self.assertEqual(before,{p:sha_file(p) for p in before})
