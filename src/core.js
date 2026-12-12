@@ -34,7 +34,57 @@
   const natureInfo=member=>natures[cleanNature(member?.nature)];
   function natureMultiplier(member,stat){const n=natureInfo(member);return stat===n.up?1.1:stat===n.down?.9:1;}
   function rollNature(random=Math.random){const r=random();return natureIds[Math.max(0,Math.min(24,Math.floor((Number.isFinite(r)?r:0)*25)))];}
-  const natureAPI=Object.freeze({ids:natureIds,valid:validNature,clean:cleanNature,info:natureInfo,multiplier:natureMultiplier,roll:rollNature});
+
+  // Cosmetic individual habits: intentionally independent of combat RNG,
+  // step speed, action locks, AI hostility and persistent save data.
+  // Each nature has a reviewed gesture + cadence; Hardy remains neutral.
+  const natureHabits=Object.freeze(Object.fromEntries(Object.entries({
+    hardy:['still',0,0,'Đứng yên tự nhiên'],
+    lonely:['glance',10500,1000,'Thỉnh thoảng ngó quanh'],
+    adamant:['alert',9000,700,'Ưỡn mình đầy quyết tâm'],
+    naughty:['sway',5100,1000,'Lắc lư tinh nghịch'],
+    brave:['alert',6500,850,'Dáng đứng cảnh giác'],
+    bold:['alert',7400,950,'Ưỡn mình tự tin'],
+    docile:['rest',11200,1500,'Thư giãn nhẹ nhàng'],
+    impish:['sway',5900,850,'Nghiêng mình lém lỉnh'],
+    lax:['rest',13200,1900,'Thả lỏng khi rảnh'],
+    relaxed:['rest',14800,2200,'Nhún mình thư thái'],
+    modest:['rest',9800,1200,'Cử chỉ nhẹ và kín đáo'],
+    mild:['rest',11800,1600,'Thả lỏng dịu dàng'],
+    bashful:['shy',10400,950,'Rụt rè nghiêng nhẹ'],
+    rash:['hop',5600,650,'Nhún lên bất chợt'],
+    quiet:['glance',14200,850,'Quan sát yên lặng'],
+    calm:['rest',12400,2000,'Thư giãn điềm tĩnh'],
+    gentle:['rest',10800,1700,'Nhún nhẹ nhàng'],
+    careful:['glance',8200,1200,'Quan sát cẩn trọng'],
+    quirky:['sway',7700,1350,'Lắc lư khác thường'],
+    sassy:['sway',8900,800,'Lắc nhẹ đầy cá tính'],
+    timid:['shy',7100,1000,'Rụt rè, nhún nhẹ'],
+    hasty:['hop',4700,550,'Nhún nhanh khi chờ'],
+    jolly:['double-hop',4500,1100,'Nhún nhảy vui vẻ'],
+    naive:['hop',6300,950,'Nhún lên háo hức'],
+    serious:['alert',12500,650,'Giữ dáng nghiêm túc']
+  }).map(([id,[kind,period,duration,description]])=>[id,Object.freeze({kind,period,duration,description})])));
+  const natureHabit=member=>natureHabits[cleanNature(member?.nature)];
+  // Return only a pixel translation, never a tile movement or an action.
+  // At most three pixels; zero at start/end of every gesture.
+  function natureIdleOffset(member,elapsed){
+    const h=natureHabit(member);
+    if(!Number.isFinite(elapsed)||elapsed<3500||!h.period)return null;
+    const phase=(elapsed-3500)%h.period;
+    if(phase>=h.duration)return null;
+    const u=phase/h.duration,s=Math.sin(Math.PI*u);
+    let dx=0,dy=0;
+    if(h.kind==='double-hop')dy=-Math.round(3*Math.abs(Math.sin(2*Math.PI*u)));
+    else if(h.kind==='hop')dy=-Math.round(3*s);
+    else if(h.kind==='rest')dy=Math.round(s);
+    else if(h.kind==='alert')dy=-Math.round(2*s);
+    else if(h.kind==='glance')dx=Math.round(1.5*Math.sin(2*Math.PI*u));
+    else if(h.kind==='sway')dx=Math.round(2*Math.sin(2*Math.PI*u));
+    else if(h.kind==='shy'){dx=Math.round(Math.sin(2*Math.PI*u));dy=Math.round(s);}
+    return {kind:h.kind,dx,dy};
+  }
+  const natureAPI=Object.freeze({ids:natureIds,valid:validNature,clean:cleanNature,info:natureInfo,multiplier:natureMultiplier,roll:rollNature,habit:natureHabit,idleOffset:natureIdleOffset});
   root.BBTKNature=natureAPI;
   class World {
     constructor(data,saved){
@@ -342,6 +392,8 @@
       const dt=clamp(ms,0,250);this.clock+=dt;this.expireDittoTransform?.();this.popups=this.popups.filter(p=>p.until>this.clock);this.effects=this.effects.filter(e=>e.until>this.clock);
       if(this.safe(this.player)){this.player.hp=Math.min(100,this.player.hp+dt*.006);this.team[this.active].hp=Math.min(100,this.team[this.active].hp+dt*.01);}
       this.enforceCompanionPresence();this.tickPet();
+      const natureIdleCheck=this.data.natureIdleVersion===1;
+      let natureThreat=false;
       for(const w of this.wild){
         if(w.fainted&&this.clock>=w.faintUntil){w.fainted=false;if(this.target===w)this.cancelTarget();}
         if(!w.headbuttTree&&!w.alive&&this.clock>=w.respawn){w.alive=true;w.fainted=false;w.statuses={};w.statusImmuneUntil=0;this.resetSafariDittoLife?.(w);if(this.sourceWildRange?.(w))w.level=this.rollSourceWildLevel(w);this.rerollPokemonSize?.(w);this.rollSafariDittoLife?.(w,true);this.initializeWildNature(w,true);this.rollWildShiny?.(w);w.hp=w.maxHp||100;w.x=w.homeX;w.y=w.homeY;w.attackAt=0;w.hurtUntil=0;w.wanderAt=this.clock+1000;if(this.data.content&&this.isNaturalWild?.(w)){w.nextSkillAt=0;w.nextHealAt=0;w.wildMoveReady={};w._nativeDanceAt=0;}}
@@ -354,6 +406,7 @@
           }
         }
         if(!w.alive||!w.attackAt||this.distance(this.player,w)>14)continue;
+        if(natureIdleCheck)natureThreat=true;
         const victim=this.summoned?this.pet:this.player;
         if(this.safe(this.player)||this.safe(victim)){w.attackAt=0;continue;}
         const wildBasic=this.data.content?this.naturalWildBasic?.(w):null;
@@ -376,6 +429,33 @@
           else if((wasSummoned&&ally.hp===0)||this.player.hp===0){this.player.x=this.data.start[0];this.player.y=this.data.start[1];this.player.z=this.data.start[2];this.player.hp=100;ally.hp=100;this.placePet();this.path=[];this.cancelTarget();w.attackAt=0;this.message('Trở lại điểm xuất phát để hồi phục.');}
         }
       }
+      if(natureIdleCheck)this.updateNatureIdle(natureThreat);
+    }
+
+    natureIdleAllowed(){
+      const m=this.team[this.active],p=this.pet,player=this.player;
+      if(this.data.natureIdleVersion!==1||!this.summoned||!p||!m||m.hp<=0||player.hp<=0||this.target||this.pendingCast||this.petOrder||this.autoAttack||this.path?.length||this.gymBattle||this._practice||this.story?.arena?.active||this.travelling||this.travelState?.()||this.controlledWild||this.distance(p,player)!==1)return false;
+      if(!natureHabit(m).period||Math.max(p.actionUntil||0,p.hurtUntil||0,p.nativeOutfitAction?.until||0,player.actionUntil||0,player.hurtUntil||0,this.swapUntil||0,this.castReadyAt||0)>this.clock)return false;
+      if(Object.values(m.statuses||{}).some(s=>s?.remaining>0))return false;
+      if(this._timedMoves?.some(e=>e.caster===p)||this._sourceRests?.has(p)||this._sourceJobs?.some(j=>j.context?.caster===p))return false;
+      return true;
+    }
+    // Only one transient record for the summoned companion. Update on game
+    // ticks, never from draw, so pause, import, replay and render rate cannot
+    // advance or randomize personality. Position snapshots detect walking,
+    // switch/recall/teleport and manual input without changing movement.
+    updateNatureIdle(threat=false){
+      if(threat||!this.natureIdleAllowed()){this._natureIdle=null;return;}
+      const p=this.pet,m=this.team[this.active],a=this.player,form=this.form().key;
+      const s=this._natureIdle;
+      if(!s||s.pet!==p||s.member!==m||s.nature!==cleanNature(m.nature)||s.form!==form||s.px!==p.x||s.py!==p.y||s.pz!==p.z||s.ax!==a.x||s.ay!==a.y||s.az!==a.z||s.steps!==this.steps||this.clock<s.since){
+        this._natureIdle={pet:p,member:m,nature:cleanNature(m.nature),form,px:p.x,py:p.y,pz:p.z,ax:a.x,ay:a.y,az:a.z,steps:this.steps,since:this.clock};
+      }
+    }
+    natureIdlePose(moving=false){
+      const s=this._natureIdle,p=this.pet,a=this.player,m=this.team[this.active];
+      if(moving||!s||!this.natureIdleAllowed()||s.pet!==p||s.member!==m||s.nature!==cleanNature(m.nature)||s.form!==this.form().key||s.px!==p.x||s.py!==p.y||s.pz!==p.z||s.ax!==a.x||s.ay!==a.y||s.az!==a.z||s.steps!==this.steps)return null;
+      return natureIdleOffset(m,this.clock-s.since);
     }
     nearestNpc(){return this.npcs.filter(n=>this.canTalk(n.id)).sort((a,b)=>this.distance(this.player,a)-this.distance(this.player,b))[0]||null;}
     canTalk(id){const npc=this.npcs.find(n=>n.id===id);return !!npc&&this.distance(this.player,npc)<=2&&this.lineOfSight(this.player,npc);}
