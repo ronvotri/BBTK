@@ -37,24 +37,52 @@ test('invalid install is atomic; absent policy stays inert',()=>{
  assert.equal(Z.noLandingAt(data,10,20,7),definition.key);assert.equal(Z.noLandingAt({},10,20,7),null);
  Z.installNoLandingZones(data,[]);assert.equal(Z.noLandingAt(data,10,20,7),null);
 });
-test('all ordinary Fly exit entry points reject without mutating gameplay',()=>{
+test('all ordinary Fly exit entry points reject without mutating gameplay',async()=>{
  for(const action of ['endTravel','landFlight','toggleSummon']){
   const w=new World(make()),before=snapshot(w),target=w.target,travel=w.travelState();
-  assert.equal(w[action](),false,action);assert.equal(snapshot(w),before);assert.equal(w.target,target);assert.equal(w.travelState(),travel);assert.match(w.events.at(-1),/không cho hạ cánh/);
+  assert.equal(await w[action](),false,action);assert.equal(snapshot(w),before);assert.equal(w.target,target);assert.equal(w.travelState(),travel);assert.match(w.events.at(-1),/không cho hạ cánh/);
  }
 });
-test('outside zone and unselected floor land normally; other dismounts unaffected',()=>{
+test('outside zone and unselected floor land normally; other dismounts unaffected',async()=>{
  for(const [mode,p] of [['fly',{x:13,y:20,z:7}],['fly',{x:10,y:20,z:6}],['surf',{x:10,y:20,z:7}],['ride',{x:10,y:20,z:7}],['bike',{x:10,y:20,z:7}]]){
   const w=new World(make(),mode,p);assert.equal(w.endTravel(),true);assert.equal(w.travelState(),null);assert.equal(w.summoned,true);
  }
- assert.equal(new World({}).landFlight(),true);
+ assert.equal(await new World({world:{around:async()=>{}}}).landFlight(),true);
 });
 test('walk and overflight still work; generic relocation/recovery not blocked',async()=>{
  const walk=new World(make(),null,{x:9,y:20,z:7});assert.equal(walk.move(1,0),true);assert.equal(walk.player.x,10);
- const fly=new World(make(),'fly',{x:9,y:20,z:7});assert.equal(fly.move(1,0),true);assert.equal(fly.landFlight(),false);assert.equal(fly.move(-1,0),true);assert.equal(fly.landFlight(),true);
+ const fly=new World(make(),'fly',{x:9,y:20,z:7});assert.equal(fly.move(1,0),true);assert.equal(await fly.landFlight(),false);assert.equal(fly.move(-1,0),true);assert.equal(await fly.landFlight(),true);
  const recover=new World(make(),null,{x:9,y:20,z:7});assert.equal(await recover.relocate([10,20,7]),true);assert.equal(recover.player.x,10);
 });
-test('original terrain guard still rejects air and water; pending relocation cannot land',()=>{
- for(const terrain of ['air','water']){const w=new World(make(),'fly',{x:9,y:20,z:7});w.terrainAt=()=>[terrain];const before=snapshot(w);assert.equal(w.landFlight(),false);assert.equal(snapshot(w),before);}
- const w=new World(make(),'fly',{x:9,y:20,z:7});w.travelling=true;assert.equal(w.landFlight(),false);assert.equal(w.travelState().mode,'fly');
+test('original terrain guard still rejects air and water; pending relocation cannot land',async()=>{
+ for(const terrain of ['air','water']){const w=new World(make(),'fly',{x:9,y:20,z:7});w.terrainAt=()=>[terrain];const before=snapshot(w);assert.equal(await w.landFlight(),false);assert.equal(snapshot(w),before);}
+ const w=new World(make(),'fly',{x:9,y:20,z:7});w.travelling=true;assert.equal(await w.landFlight(),false);assert.equal(w.travelState().mode,'fly');
+});
+
+test('automatic descent lands on first legal real surface but never skips a restricted one',async()=>{
+ for(const [x,expected] of [[9,true],[10,false]]){
+  const w=new World(make(),'fly',{x,y:20,z:4});
+  w._landTile=(_x,_y,z)=>z>=7?{walk:true,art:[]}:undefined;
+  const before=snapshot(w);
+  assert.equal(await w.landFlight(),expected);
+  if(expected){assert.equal(w.player.z,7);assert.equal(w.travelState(),null);}
+  else {assert.equal(snapshot(w),before);assert.match(w.events.at(-1),/không cho hạ cánh/);}
+ }
+});
+test('descent does not tunnel through first blocked roof, water or occupied landing',async()=>{
+ for(const reason of ['roof','water','npc']){
+  const w=new World(make(),'fly',{x:9,y:20,z:4});
+  w._landTile=(_x,_y,z)=>z>=5?{walk:reason!=='roof'||z>5,art:[]}:undefined;
+  w.terrainAt=(_x,_y,z)=>reason==='water'&&z===5?['water']:[];
+  w.occupiedNpc=(_x,_y,z)=>reason==='npc'&&z===5;
+  const before=snapshot(w);assert.equal(await w.landFlight(),false);assert.equal(snapshot(w),before);
+ }
+});
+test('above-ground descent never searches below surface floor; changed travel cannot commit',async()=>{
+ const w=new World(make(),'fly',{x:9,y:20,z:4});
+ w._landTile=(_x,_y,z)=>z===8?{walk:true,art:[]}:undefined;
+ const before=snapshot(w);assert.equal(await w.landFlight(),false);assert.equal(snapshot(w),before);
+ const interrupted=new World(make(),'fly',{x:9,y:20,z:4});
+ interrupted.data.world.around=async()=>{interrupted.story.travel=null;};
+ assert.equal(await interrupted.landFlight(),false);assert.equal(interrupted.player.z,4);assert.equal(interrupted.travelling,false);
 });

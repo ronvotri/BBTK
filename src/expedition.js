@@ -35,9 +35,57 @@
   if(mode==='fly'&&Number(this.storageValue(60004))>0)return fail('Không bay trong thung lũng Charizard.');
   this.setAutoAttack(false);this.cancelTarget();this.path=[];this.storyState().travel={mode,key:this.form().key,outfit,origin:{x:this.player.x,y:this.player.y,z:this.player.z}};this.summoned=false;this.nativeEffect(21,this.player);this.message(mode==='fly'?'Đã bay · dùng nút lên/xuống để đổi độ cao.':mode==='ride'?'Đã cưỡi Pokémon.':'Đã sẵn sàng lướt trên mặt nước.');return true;
  };
- W.prototype.endTravel=function(){const t=this.travelState();if(!t)return false;if(t.mode==='fly'){if(this.travelling)return false;if(noLandingAt(this.data,this.player.x,this.player.y,this.player.z)){this.message('Khu vực này không cho hạ cánh. Hãy bay ra ngoài và đi qua lối vào.');return false;}}const base=this._landTile(this.player.x,this.player.y,this.player.z),terrain=this.terrainAt(this.player.x,this.player.y,this.player.z);if(!base?.walk||terrain.includes('water')||terrain.includes('air')){this.message('Đến nền đất có thể đứng để kết thúc.');return false;}this.storyState().travel=null;this.storyState().underwater=false;this.summoned=true;this.placePet();this.cancelTarget();this.path=[];this.message('Đã trở lại đi bộ.');return true;};
- // HUD calls landFlight; on this baseline landing is explicit at the current floor.
- W.prototype.landFlight=function(){return this.travelState()?.mode==='fly'&&this.endTravel();};
+ function finishTravel(w){w.storyState().travel=null;w.storyState().underwater=false;w.summoned=true;w.placePet();w.cancelTarget();w.path=[];w.message('Đã trở lại đi bộ.');return true;}
+ const zoneDenied='Khu vực này không cho hạ cánh. Hãy bay ra ngoài và đi qua lối vào.';
+ const groundDenied='Đến nền đất có thể đứng để kết thúc.';
+ function flightLandingDenied(w,x,y,z){
+  if(noLandingAt(w.data,x,y,z))return zoneDenied;
+  const base=w._landTile(x,y,z),terrain=w.terrainAt(x,y,z);
+  if(!base?.walk||base.solid||base.sourceBlocked||terrain.some(k=>['water','air','underwater'].includes(k))
+    ||!w.canWalk(x,y,z)||w.occupiedNpc(x,y,z)||w.wild?.some(a=>a.alive&&a.x===x&&a.y===y&&a.z===z))return groundDenied;
+  return null;
+ }
+ W.prototype.endTravel=function(){
+  const t=this.travelState();if(!t)return false;
+  if(t.mode==='fly'){
+   if(this.travelling)return false;
+   const denied=flightLandingDenied(this,this.player.x,this.player.y,this.player.z);if(denied){this.message(denied);return false;}
+  }else{
+   const base=this._landTile(this.player.x,this.player.y,this.player.z),terrain=this.terrainAt(this.player.x,this.player.y,this.player.z);
+   if(!base?.walk||terrain.includes('water')||terrain.includes('air')){this.message(groundDenied);return false;}
+  }
+  return finishTravel(this);
+ };
+ // F3 / HUD / pad landing: find the first real surface in the current column.
+ // Never skip a roof, water, a blocked ground or a restricted first surface.
+ // Inspect before committing; refused landing retains the original altitude.
+ W.prototype.landFlight=async function(){
+  const travel=this.travelState();if(travel?.mode!=='fly'||this.travelling)return false;
+  const {x,y,z}=this.player,member=this.team[this.active],map=this.data.world;
+  const unchanged=()=>this.travelState()===travel&&this.team[this.active]===member&&member?.hp>0&&this.player.x===x&&this.player.y===y&&this.player.z===z;
+  if(!map||!unchanged())return false;
+  this.travelling=true;let committed=false,loadedDestination=false;
+  try{
+   const limit=z<=7?7:15;
+   for(let floor=z;floor<=limit;floor++){
+    if(map.load)await map.load(K(x>>5,y>>5,floor));else await map.around(x,y,floor);
+    if(!unchanged())return false;
+    if(!this._landTile(x,y,floor))continue;
+    let denied=flightLandingDenied(this,x,y,floor);
+    if(denied){this.message(denied);return false;}
+    loadedDestination=true;await map.around(x,y,floor);
+    if(!unchanged())return false;
+    denied=flightLandingDenied(this,x,y,floor);
+    if(denied){this.message(denied);return false;}
+    this.player.z=floor;committed=true;return finishTravel(this);
+   }
+   this.message(groundDenied);return false;
+  }catch{this.message('Không đọc được điểm hạ cánh.');return false;}
+  finally{
+   if(!committed&&loadedDestination&&unchanged())try{await map.around(x,y,z);}catch{}
+   this.travelling=false;
+  }
+ };
  W.prototype.toggleBike=function(){const t=this.travelState();if(t?.mode==='bike')return this.endTravel();if(t||this.gymBattle||this.storyState().underwater||this.itemCount(805)+this.itemCount(803)<1)return false;const pvp=Number(this.storageValue(60008));if(this.storyState().arena?.active||pvp===0||pvp===1){this.message('Không dùng xe đạp trong đấu trường.');return false;}this.setAutoAttack(false);this.storyState().travel={mode:'bike',key:this.form().key,outfit:this.storyState().sex===1?811:810,origin:{...this.player}};this.summoned=false;this.cancelTarget();this.path=[];this.message('Đã lên xe đạp.');return true;};
  const tile=W.prototype.tileAt;W.prototype._landTile=function(x,y,z){const base=this.tileAt(x,y,z);return base?.air?undefined:base;};
  W.prototype.tileAt=function(x,y,z){const base=tile.call(this,x,y,z);if(!base&&this.travelState()?.mode==='fly'&&x>0&&y>0&&x<4096&&y<4096){const art=this.data.content.images[460];return art?{walk:true,solid:false,safe:false,art:['native:460'],air:true}:base;}return base;};
