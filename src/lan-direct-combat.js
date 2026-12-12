@@ -74,6 +74,7 @@
  function fixedAreaSpec(move){
   if(!move?.originalRule||!move.balance||move.kind!=='damage')return null;
   if(root.BBTKBalance.muddyWaterGeometry(move))return {kind:'timed-area',liveHelper:{statusKind:'slow',ms:7000,fx:141,element:'ground',speedFactor:.5}};
+  if(root.BBTKBalance.sludgeWaveGeometry(move))return {kind:'timed-area',waveHelper:{statusKind:'burn',ms:5000,fx:145}};
   const expected=FIXED_LINES.get(norm(move.move)),s=sourceSpec(move),r=move.balance;
   if(!expected||move.type!==expected.type||!s||!s.timed||Object.keys(s).some(k=>k!=='timed')||r.status||r.drain||r.recoil||r.selfDestruct)return null;
   const t=s.timed,e=expected.timed;
@@ -248,7 +249,7 @@
    if(!rule||!['buff','direct','timed'].includes(rule.dispatch)||rule.variant||rule.condition!=='awake'||rule.wakeSleep)continue;
    const move=W.reviewedOwnedPassiveMove.call(ctx,original,rule);
    const direct=rule.dispatch==='direct'&&classify(move),buff=rule.dispatch==='buff'&&buffSpec(move);
-   const timed=rule.dispatch==='timed'&&rule.helper==='water'&&['hydrocannon','muddywater'].includes(norm(move.move))?fixedAreaSpec(move):null;
+   const timed=rule.dispatch==='timed'&&(rule.helper==='water'&&['hydrocannon','muddywater'].includes(norm(move.move))||rule.helper==='poison'&&norm(move.move)==='sludgewave')?fixedAreaSpec(move):null;
    const effect=buff?{kind:'buff',...buff}:direct&&['damage','area-damage'].includes(direct.kind)?direct:timed;
    if(!effect||!int(rule.interval,1,120000)||!int(rule.chance,1,100)||!int(rule.innerChance,1,100))continue;
    result.push({move:copy(move),rule:copy(rule),effect});
@@ -424,7 +425,7 @@
      // Reviewed width sweeps store only the origin/facing/tier/cursor.
      // Reconstruct their bounded plan rather than serializing 42 events per side.
      const compact=!!t.widthTier,move=compact?(t.passive?m.passive:m.moves).find(v=>v.move.index===t.index)?.move:null,pulses=compact?fixedAreaPlan(move,{...t.origin,dir:t.dir},null,null,t.widthTier):t.pulses;
-     const helper=compact?fixedAreaSpec(move)?.liveHelper:null;
+     const source=compact?fixedAreaSpec(move):null,helper=source?.liveHelper,waveHelper=source?.waveHelper;
      if(!pulses){s.timeline=null;return;}
      const head=()=>compact?pulses[t.next]:pulses[0],when=p=>compact?t.born+p.delay:p.at,take=()=>compact?pulses[t.next++]:pulses.shift();
      while(head()&&when(head())<=tickMs){
@@ -441,6 +442,10 @@
       results.push(result);
       if(helper&&!(target.statuses.slow?.until>tickMs)&&![catalog[target.member.key].type1,catalog[target.member.key].type2].includes('flying')&&tiles[b.y]?.[b.x]==='.'&&W.lineOfSight.call(los,a,b)&&root.BBTKBalance.muddyWaterHelperCells(move,a,t.dir)?.some(p=>p.x===b.x&&p.y===b.y&&p.z===b.z))
        effects.push({target,effect:{...helper,kind:'helper',point:b},result});
+      if(waveHelper&&!t.waveStatusTried&&tiles[b.y]?.[b.x]==='.'&&W.lineOfSight.call(los,t.origin,b)&&root.BBTKBalance.sludgeWaveHelperCells(move,t.origin,t.dir,at-t.born)?.some(p=>p.x===b.x&&p.y===b.y&&p.z===b.z)){
+       t.waveStatusTried=true;
+       if(!(target.statuses.burn?.until>tickMs)&&catalog[target.member.key].type1!=='fire')effects.push({target,effect:{...waveHelper,kind:'helper',point:b},result});
+      }
      }
      if(!head())s.timeline=null;
      return;
