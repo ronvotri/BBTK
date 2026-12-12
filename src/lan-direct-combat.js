@@ -84,10 +84,29 @@
   if(!pulses?.length||pulses.length>32||pulses.some(p=>!int(p.delay,0,2000)||!Number.isInteger(p.x)||!Number.isInteger(p.y)||p.z!==caster.z||p.effect!==null&&!Number.isInteger(p.effect)||p.impact!==undefined&&p.impact!==null&&!Number.isInteger(p.impact)))return null;
   return pulses;
  }
+
+ // Solar Beam is deliberately not a fixed-origin sweep. The source emits
+ // charge art at 0ms and resolves the beam once at the live caster origin
+ // and facing at 1000ms. Admit only this exact two-phase source contract.
+ function chargedAreaSpec(move){
+  if(!move?.originalRule||!move.balance||move.kind!=='damage'||move.type!=='grass'||norm(move.move)!=='solarbeam')return null;
+  const s=sourceSpec(move),t=s?.timed,r=move.balance;
+  if(!t||Object.keys(s).some(k=>k!=='timed')||r.status||r.drain||r.recoil||r.selfDestruct)return null;
+  if(Object.keys(t).length!==6||t.pattern!=='moving'||t.solar!==true||t.liveDir!==true||t.directional!==true||JSON.stringify(t.extraEffects)!=='[189,53,54,55,56,57,58,59,60,61,62]'||!Array.isArray(t.phases)||t.phases.length!==2)return null;
+  const [charge,beam]=t.phases;
+  if(charge.delay!==0||charge.effect!==null||charge.type!==null||charge.weight!==1||charge.impact!==null||JSON.stringify(charge.matrix)!=='[[2]]'||beam.delay!==1000||beam.effect!==null||beam.type!=='grass'||beam.weight!==1||beam.impact!==175||JSON.stringify(beam.matrix)!=='[[1,1,1],[1,1,1],[1,1,1],[1,1,1],[1,1,1],[1,1,1],[0,2,0]]')return null;
+  return {kind:'charged-area',delay:1000};
+ }
+ function chargedAreaPlan(move,caster,target=null){
+  if(!chargedAreaSpec(move))return null;
+  const p=root.BBTKBalance.sourceTimedPlan(move,caster,target);
+  if(!p||p.length!==25||p.filter(e=>e.delay===0&&e.kind==='flash'&&e.effect===189&&e.x===caster.x&&e.y===caster.y).length!==1||p.some(e=>![0,1000].includes(e.delay)||!Number.isInteger(e.x)||!Number.isInteger(e.y)||e.z!==caster.z||e.effect!==null&&!Number.isInteger(e.effect)))return null;
+  return p;
+ }
  function classify(move){
   if(reviewed(move))return {kind:'damage'};
   const buff=buffSpec(move);if(buff)return {kind:'buff',...buff};
-  const status=statusSpec(move);return status?{kind:'status',status:status.kind,ms:status.ms}:extraEffect(move)||fixedAreaSpec(move);
+  const status=statusSpec(move);return status?{kind:'status',status:status.kind,ms:status.ms}:extraEffect(move)||fixedAreaSpec(move)||chargedAreaSpec(move);
  }
  const buffValue=(m,k,now)=>m.buffs[k]?.until>now?m.buffs[k].value:0;
  const statusView=(m,now)=>Object.fromEntries(Object.entries(m.statuses).filter(([,v])=>v.until>now).map(([k,v])=>[k,{remaining:v.until-now}]));
@@ -253,6 +272,9 @@
     q.result.accepted=r.accepted;q.result.reason=r.reason;
     if(r.accepted&&q.v.type==='switch'){
      active(r.role,before).buffs={};sides[r.role].timeline=null;sides[r.role].swapAt=tickMs+root.BBTKLANDuelMovement.SWAP_MS;
+    }else if(r.accepted&&q.v.type==='move'&&sides[r.role].timeline?.mode==='charged-area'){
+     const {dx,dy}=q.v;
+     sides[r.role].timeline.dir=root.BBTKBalance.facingFor({x:0,y:0},{x:dx,y:dy});
     }
    }
    // Movement and switches resolve first. Both direct casts then read the
@@ -267,6 +289,32 @@
     const m=active(role,frame),target=active(other(role),frame);
     if(t.member!==m.member.id||t.target!==target.member.id||m.hp<=0||target.hp<=0){s.timeline=null;return;}
     const [a,b]=pair(role);
+
+    if(t.mode==='charged-area'){
+     if(t.at>tickMs)return;
+     const origin={...a,dir:t.dir},move=m.moves.find(v=>v.move.index===t.index)?.move;
+     const pulses=chargedAreaPlan(move,origin);
+     s.timeline=null;
+     if(!pulses)return;
+     const magic=[];let landed=false;
+     for(const p of pulses){
+      if(p.delay!==1000||tiles[p.y]?.[p.x]!=='.'||!W.lineOfSight.call(los,origin,p))continue;
+      if(Number.isInteger(p.effect))magic.push({id:p.effect,x:p.x,y:p.y,z:0,delay:0});
+      if(p.kind==='flash'||p.x!==b.x||p.y!==b.y)continue;
+      landed=true;
+     }
+     // The visual beam geometry and damage geometry use distinct source
+     // events; only a confirmed living opponent in a legal damage cell hits.
+     let damage=0;
+     if(landed){
+      const amount=directAmount(m.member,target.member,catalog,move,{attack:buffValue(m,'attack',tickMs),defense:buffValue(target,'defense',tickMs),protect:buffValue(target,'protect',tickMs)});
+      check(Number.isFinite(amount)&&amount>=0,'invalid-charged-arithmetic');
+      damage=Math.min(target.hp,amount);hits.push({target,damage});
+      magic.push({id:175,x:b.x,y:b.y,z:0,delay:0});
+     }
+     results.push({role,seq:null,type:'area-phase',accepted:true,reason:landed?'ok':'area',moveIndex:t.index,target:t.target,damage,magic});
+     return;
+    }
     if(t.mode==='fixed-area'){
      // Match source World.runTimedPulse: coordinates stay at launch; each
      // target is damaged at most once. No art or damage through blocked cells.
@@ -312,14 +360,17 @@
      if(!W.lineOfSight.call(los,a,b)){result.reason='line-of-sight';continue;}
      if((effect.kind==='area-status'||effect.kind==='area-damage')&&!root.BBTKBalance.sourceAreaCells(move,a,b)?.some(p=>p.x===b.x&&p.y===b.y&&p.z===b.z)){result.reason='outside-area';continue;}
     }
-    const areaPlan=effect.kind==='timed-area'?fixedAreaPlan(move,a,b):null;
-    if(effect.kind==='timed-area'&&!areaPlan?.some(p=>p.kind!=='flash'&&p.x===b.x&&p.y===b.y)){result.reason='outside-area';continue;}
+    const areaPlan=effect.kind==='timed-area'?fixedAreaPlan(move,a,b):effect.kind==='charged-area'?chargedAreaPlan(move,a,b):null;
+    if(['timed-area','charged-area'].includes(effect.kind)&&!areaPlan?.some(p=>p.kind!=='flash'&&p.x===b.x&&p.y===b.y)){result.reason='outside-area';continue;}
     if(effect.requiresUnprotected&&buffValue(m,'protect',tickMs)>0){result.reason='protected';continue;}
     const cd=cooldown(m.member,catalog[m.member.key],catalog,move);
     check(int(cd,1,120000),'invalid-skill-arithmetic');
     m.recharge[move.index]=tickMs+cd;s.castAt=tickMs+450;
     result.accepted=true;result.reason='ok';result.moveIndex=move.index;result.target=effect.kind==='buff'?m.member.id:target.member.id;
-    if(effect.kind==='damage'||effect.kind==='area-damage'||effect.kind==='sequence'||effect.kind==='timed-area'){
+    if(effect.kind==='charged-area'){
+     s.timeline={mode:'charged-area',member:m.member.id,target:target.member.id,index:move.index,dir:root.BBTKBalance.facingFor(a,b),at:tickMs+effect.delay};
+     results.push({role,seq:null,type:'area-phase',accepted:true,reason:'area',moveIndex:move.index,target:target.member.id,damage:0,magic:[{id:189,x:a.x,y:a.y,z:0,delay:0}]});
+    }else if(effect.kind==='damage'||effect.kind==='area-damage'||effect.kind==='sequence'||effect.kind==='timed-area'){
      const amount=directAmount(m.member,target.member,catalog,move,{attack:buffValue(m,'attack',tickMs),defense:buffValue(target,'defense',tickMs),protect:buffValue(target,'protect',tickMs)});
      check(Number.isFinite(amount)&&amount>=0,'invalid-skill-arithmetic');
      result.reason=amount?'ok':'immune';
@@ -387,5 +438,5 @@
   function close(){closed=true;movement.close();for(const s of Object.values(sides)){s.pending=null;s.timeline=null;}}
   return Object.freeze({submit,advance,snapshot,close});
  }
- const api={reviewed,buffSpec,statusSpec,extraEffect,fixedAreaSpec,fixedAreaPlan,passiveRoll,cooldown,directAmount,reviewedPassivePlan,describeCombatKit,createSkillDuel};root.BBTKLANDirectCombat=api;if(typeof module!=='undefined')module.exports=api;
+ const api={reviewed,buffSpec,statusSpec,extraEffect,fixedAreaSpec,fixedAreaPlan,chargedAreaSpec,chargedAreaPlan,passiveRoll,cooldown,directAmount,reviewedPassivePlan,describeCombatKit,createSkillDuel};root.BBTKLANDirectCombat=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

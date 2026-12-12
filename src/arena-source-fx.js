@@ -133,7 +133,7 @@
   return Object.freeze({update,reset});
  }
 
- // Phase art is emitted by the deterministic engine and verified on both
+ // Fixed sweeps and live-facing charged phase art are emitted by the deterministic engine and verified on both
  // peers before the UI sees it. Rendering never schedules a damage event.
  function confirmedAreaFX(results){
   const magic=[];
