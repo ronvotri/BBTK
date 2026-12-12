@@ -82,9 +82,38 @@ function drawMagicTimeline(e){
  const frame=Math.min(m.frames-1,Math.max(0,Math.floor((world.clock-e.born)/(e.until-e.born)*m.frames)));
  if(drawMagicFrame(e.id,frame,x,y))lightingAt('magic',e.id,x,y,e.z);
 }
+// Source vines are large nine-frame animations. If a cold sheet is still
+// decoding, keep a small presentation-only queue instead of silently losing
+// the entire spell during its 675ms simulation lifetime. No combat delay.
+const vineFX=id=>Number(id)>=79&&Number(id)<=82;
+const vineVisuals=new Map();let vineSeen=new WeakSet(),vineWorld=null,vineFloor=null,vineClock=-1;
+function drawVineEffects(){
+ const now=world.clock,floor=world.player.z;
+ if(vineWorld!==world||vineFloor!==floor||now<vineClock){
+  vineVisuals.clear();vineSeen=new WeakSet();vineWorld=world;vineFloor=floor;
+ }
+ vineClock=now;
+ for(const e of world.nativeEffects||[]){
+  if(!vineFX(e.id)||vineSeen.has(e)||e.z!==floor||e.born>now||e.until<=now||!world.nativeEffectCasterValid(e)||world.isCaptureEffect(e.id))continue;
+  vineSeen.add(e);if(vineVisuals.size>=8)vineVisuals.delete(vineVisuals.keys().next().value);
+  const im=magicSheet(e.id),ready=im?.complete&&im.naturalWidth>0;
+  vineVisuals.set(e,{start:ready?e.born:null,visual:ready?e:null});
+ }
+ for(const [e,entry] of vineVisuals){
+  if(!world.nativeEffectCasterValid(e)||e.z!==floor){vineVisuals.delete(e);continue;}
+  if(entry.start===null){
+   if(now-e.born>1500){vineVisuals.delete(e);continue;}
+   const im=magicSheet(e.id);if(!im?.complete||!im.naturalWidth)continue;
+   entry.start=now;entry.visual={...e,born:now,until:now+(e.until-e.born)};
+  }
+  if(now>=entry.visual.until){vineVisuals.delete(e);continue;}
+  drawMagicTimeline(entry.visual);
+ }
+}
 const fieldEffects=drawCaptureEffects;drawCaptureEffects=function(){fieldEffects();
  for(const e of world.ballVisuals||[])drawMagicTimeline(e);
- for(const e of world.nativeEffects||[]){if(e.z!==world.player.z||e.born>world.clock||e.until<=world.clock||!world.nativeEffectCasterValid(e)||world.isCaptureEffect(e.id))continue;drawMagicTimeline(e);}
+ for(const e of world.nativeEffects||[]){if(vineFX(e.id)||e.z!==world.player.z||e.born>world.clock||e.until<=world.clock||!world.nativeEffectCasterValid(e)||world.isCaptureEffect(e.id))continue;drawMagicTimeline(e);}
+ drawVineEffects();
 };
 function closeFieldCommands(){if($('fieldDialog').open)$('fieldDialog').close();syncOverlayPause();}
 function hmCooldownLabel(ms){const seconds=Math.ceil(Math.max(0,Number(ms)||0)/1000);return seconds?' · Hồi '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'):'';}

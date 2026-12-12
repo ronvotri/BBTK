@@ -50,7 +50,7 @@
     if(s.shinyPmdKey){const art=shinyPmdArt(s);return {meta:art?.animations?.[name],image:shinyPmdImage(s,name),variant:'shiny-pmd'};}
     if(s.shiny)return null; // never substitute a normal sheet for a Shiny.
     return {meta:D.pkmsvvSprites?.[s.id]?.[name],image:pmdImage(s.id,name),variant:'normal'};
-   },moveFor:(key,index)=>root.BBTKCombat.profile(world.catalog[key]).active.find(m=>m.index===index)});
+   },moveFor:(key,index)=>root.BBTKCombat.profile(world.catalog[key]).active.find(m=>m.index===index),fxSheet:id=>({meta:D.content?.effects?.[id],image:nativeImage('effects',id)})});
   const picked=()=>Array.from($('choices').querySelectorAll('input:checked'),n=>Number(n.value));
   world.team.forEach((m,i)=>{const label=el('label'),input=el('input');input.type='checkbox';input.value=String(i);input.checked=true;input.dataset.testid='slot-'+i;label.append(input,doc.createTextNode(' '+nameOf(m.key)+' · Lv '+m.level));$('choices').append(label);});
   function team(node,roster,kit,ready,title){
