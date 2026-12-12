@@ -6,6 +6,7 @@ on:
       - 'tools/build.mjs'
       - 'tools/zone-test-build.cjs'
       - 'tools/serve-zone-test.cjs'
+      - 'tools/start-zone-test.cjs'
       - 'tools/admit-zone-candidate.cjs'
       - 'src/zone-test-bootstrap.js'
       - 'src/expedition.js'

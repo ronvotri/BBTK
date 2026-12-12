@@ -3,7 +3,7 @@
    All generated files, profile and server are disposable. Never publish. */
 'use strict';
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),assert=require('node:assert/strict');
-const {createHash}=require('node:crypto'),{gunzipSync}=require('node:zlib'),{spawnSync}=require('node:child_process');
+const {createHash}=require('node:crypto'),{gunzipSync}=require('node:zlib'),{buildLocal}=require('../tools/start-zone-test.cjs');
 const {chromium}=require('playwright'),{serverFor}=require('../tools/serve-zone-test.cjs');
 const root=path.resolve(__dirname,'..'),read=n=>fs.readFileSync(path.join(root,n)),sha=b=>createHash('sha256').update(b).digest('hex');
 function unpack(name){
@@ -77,11 +77,7 @@ async function main(){
   const payloadJson=JSON.stringify(payload),payloadSha256=sha(payloadJson),file=path.join(scratch,'ci-fixture.json');
   fs.writeFileSync(file,JSON.stringify({schema,payloadJson,payloadSha256}));
   const before={data:currentFile('assets/data.js'),dist:directoryEntries('dist'),audit:directoryEntries('test-results')};
-  const build=spawnSync(process.execPath,['--max-old-space-size=6144','tools/build.mjs','--zone-test','--zone-package',file,'--expected-zone-sha',payloadSha256,'--zone-scratch',scratch],
-   {cwd:root,encoding:'utf8',maxBuffer:24*1024*1024,timeout:12*60*1000});
-  if(build.status!==0){console.error(build.stdout?.slice(-8000),build.stderr?.slice(-8000));throw build.error||Error('Zone test build failed '+build.status);}
-  const match=build.stdout.split('\n').find(s=>s.startsWith('ZONE_TEST_LOCAL '));assert(match,'Missing local Zone Test receipt');
-  const out=JSON.parse(match.slice('ZONE_TEST_LOCAL '.length)).directory;
+  const {directory:out}=buildLocal({package:file,expectedSha:payloadSha256,scratch},{root});
   assert.deepEqual({data:currentFile('assets/data.js'),dist:directoryEntries('dist'),audit:directoryEntries('test-results')},before,'Normal build outputs changed');
   const local=serverFor(out);server=local.server;
   assert.equal(local.record.excludedArenaCount,0);assert.equal(local.record.zones[0].key,zone.key);assert.equal(local.record.arenas[0].key,arena.key);

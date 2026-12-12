@@ -68,3 +68,17 @@ Arena UI smoke #7 reached actual Arena practice after the terrain fixture correc
 Brush review now supports No Landing and Arena as well as native PZ. Libraries containing a brush use v2; pure rectangles retain v1, including after removal of the final brush. The candidate envelope stays v1, with runtime v3 when an included definition has brushRuns. Legacy runtime v1/v2 remain admitted. Geometry validation uses canonical exact row intervals; only painted tiles count toward selection and same-floor Arena overlap. Independent admission checks exported terrain and native protection only within the painted mask; Arena session entry uses the connected component of the mask and normal collision/terrain checks. Older editor builds reject the new geometry; an updated native bridge is required. No production activation.
 
 Mixed v3 browser smoke uses a two-run No Landing mask with a legal unpainted landing gap and a real exported 7x7 Arena with one internal unpainted cell. Actual F3/touch denial, gap landing, outside landing, explicit Arena UI entry/exit, mask containment, and stable save/registry sentinels must all pass together. The synthetic fixture remains distinct from owner map review.
+
+## Phase 9L — single-step local test launcher / owner QA checkpoint
+
+Confirmed exact browser run [#10](https://github.com/ronvotri/BBTK/actions/runs/48980372668) on 0a2ab7a: painted No Landing at (1000,1000,7) blocks F3/touch; unpainted gap (1001,1000,7) and outside (1024,1000,7) permit landing; actual Arena UI spawns Geodude within the connected mask, rejects the hole, preserves original HP/save and registry through return/reload. Smart Region #41 PASS Windows/Ubuntu. These are synthetic authored zones on the tracked exported world, not manual owner-map QA.
+
+Run the same strict local builder and loopback server with one command:
+
+```
+node tools/start-zone-test.cjs --zone-package "ABSOLUTE_CANDIDATE.json" --expected-zone-sha EXACT_PAYLOAD_SHA --zone-scratch "ABSOLUTE_EXISTING_SCRATCH" --port 8769
+````
+
+The explicit SHA is the Editor-displayed payload SHA, not the file SHA. The launcher verifies exactly one completed output marker, an output directory directly inside the approved scratch, receipt identity and file hashes before serving. It does not open a browser or publish; copy the printed localhost URL into a dedicated browser profile. Ctrl+C stops the test. Reuse the exact verified directory with serve-zone-test.cjs and the same port to preserve test storage; no need to rebuild. If the port is occupied, choose a free port or reuse the existing verified server only after checking its printed URL/hash. Production dist and Save1 are unchanged.
+
+Owner QA requires current matching Editor and BBTK tool checkout, private client profile, saved disposable OTBM and sidecars, exact Studio World v3 export from those bytes, and a separate scratch directory. Old libraries are bound to saved bytes: if PZ or terrain is modified, review/recreate the overlay library on the final saved/exported map, not the earlier version. Do not overwrite the existing editor, maps, profiles or game. See docs/ZONE-OWNER-QA-VI.md for the local acceptance steps.
