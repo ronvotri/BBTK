@@ -3,3 +3,5 @@ Reference: https://github.com/PokeAPI/pokeapi/blob/5787c890a4d0650e4c624bf1d17e5
 Follow-up: add one exact reviewed category Rock Tomb (rock, physical); special storm geometry framework now also supports physical storm masks. No bulk promotion of other names. Updated counts require installed CI audit.
 
 Add exact reviewed Hydro Cannon (water, special) from pinned class data and the six-pulse BBTK source adapter. Twin Blastoise source geometry overrides stat-driven area only; damage remains special. Muddy Water class and separate helper geometry not promoted in this candidate.
+
+Twister (dragon/special) exact source adapter added to the reviewed class pilot. Its authored sparse damage and art masks are fixed; no new radius scaling.

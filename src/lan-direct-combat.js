@@ -71,10 +71,26 @@
   ['ancientpower',{type:'rock',timed:{pattern:'line',count:6,interval:200,areaEffect:134,flash:32,width:3,impact:172}}],
   ['hydrocannon',{type:'water',timed:{pattern:'line',count:6,interval:200,areaEffect:174,flash:[41,42,43,44],width:3,hydro:true,impact:174}}]
  ]);
+
+ // Twister uses two source masks: area_shoot damages immediately, while
+ // the distant twister mask only produces paired projectiles and art.
+ // Admit the exact reviewed source; do not replace it with a solid cone.
+ function twisterSpec(move){
+  if(!move?.originalRule||!move.balance||norm(move.move)!=='twister'||move.kind!=='damage'||move.type!=='dragon')return null;
+  const s=sourceSpec(move),t=s?.timed,r=move.balance;
+  if(!s||Object.keys(s).some(k=>!['timed','projectile','projectileReviewed'].includes(k))||!t||Object.keys(t).length!==2||t.pattern!=='twister'||JSON.stringify(t.extraEffects)!=='[171,172]'||JSON.stringify(s.projectile)!=='[8,3]'||s.projectileReviewed!==true||r.status||r.drain||r.recoil||r.selfDestruct)return null;
+  return {kind:'timed-area',twister:true};
+ }
+ function twisterShots(move,caster,target){
+  if(!twisterSpec(move))return null;
+  const B=root.BBTKBalance,dir=target?B.facingFor(caster,target):caster.dir??2,from={x:caster.x,y:caster.y,z:caster.z};
+  return root.BBTKContent.areaOffsets(B.twisterArt,true,dir,64).flatMap(([dx,dy])=>[[8,0],[3,100]].map(([id,delay])=>({id,from:{...from},to:{x:from.x+dx,y:from.y+dy,z:from.z},delay}))).sort((a,b)=>a.delay-b.delay);
+ }
  function fixedAreaSpec(move){
   if(!move?.originalRule||!move.balance||move.kind!=='damage')return null;
   if(root.BBTKBalance.muddyWaterGeometry(move))return {kind:'timed-area',liveHelper:{statusKind:'slow',ms:7000,fx:141,element:'ground',speedFactor:.5}};
   if(root.BBTKBalance.sludgeWaveGeometry(move))return {kind:'timed-area',waveHelper:{statusKind:'burn',ms:5000,fx:145}};
+  const twister=twisterSpec(move);if(twister)return twister;
   const expected=FIXED_LINES.get(norm(move.move)),s=sourceSpec(move),r=move.balance;
   if(!expected||move.type!==expected.type||!s||!s.timed||Object.keys(s).some(k=>k!=='timed')||r.status||r.drain||r.recoil||r.selfDestruct)return null;
   const t=s.timed,e=expected.timed;
@@ -580,5 +596,5 @@
   function close(){closed=true;movement.close();for(const s of Object.values(sides)){s.pending=null;s.timeline=null;}}
   return Object.freeze({submit,advance,snapshot,close});
  }
- const api={reviewed,buffSpec,statusSpec,extraEffect,fixedAreaSpec,fixedAreaPlan,chargedAreaSpec,chargedAreaPlan,quakeSpec,quakeCells,quakeCount,stormSpec,stormCells,stormArtSchedule,passiveRoll,cooldown,directAmount,reviewedPassivePlan,describeCombatKit,createSkillDuel};root.BBTKLANDirectCombat=api;if(typeof module!=='undefined')module.exports=api;
+ const api={reviewed,buffSpec,statusSpec,extraEffect,twisterSpec,twisterShots,fixedAreaSpec,fixedAreaPlan,chargedAreaSpec,chargedAreaPlan,quakeSpec,quakeCells,quakeCount,stormSpec,stormCells,stormArtSchedule,passiveRoll,cooldown,directAmount,reviewedPassivePlan,describeCombatKit,createSkillDuel};root.BBTKLANDirectCombat=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
