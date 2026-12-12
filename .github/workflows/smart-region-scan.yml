@@ -1,0 +1,36 @@
+name: Smart Region read-only scanner QA
+on:
+  push:
+    branches: ['feature/smart-region-scan-*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  scanner:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow
+      - run: python -m unittest discover -s tests -p smart_region_test.py -v
+      - run: python -m unittest discover -s tests -p quest_builder_test.py -v
+      - run: python -m unittest discover -s tests -p zone_editor_test.py -v
+      - run: python tools/zone-editor.py --help
+      - run: python tools/zone-library.py --help
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/custom-quests.test.cjs tests/custom-quest-world.test.cjs tests/quest-candidate.test.cjs tests/quest-test-build.test.cjs
+      - run: node --test tests/no-landing-runtime.test.cjs tests/arena-zone-runtime.test.cjs
+      - run: node --test tests/zone-candidate.test.cjs tests/zone-test-build.test.cjs tests/start-zone-test.test.cjs
+      - run: python tools/zone-candidate.py --help
+      - run: python tools/quest-builder.py --help
+      - run: python tools/smart-region-scan.py --help
+      - run: python tools/smart-region-assets.py --help

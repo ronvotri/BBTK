@@ -51,6 +51,7 @@
   const quests=(data.mapChestSource?.quests||[]).map(q=>{const placements=Object.entries(b.mapItems).flatMap(([k,items])=>items.filter(i=>i.uid===q.uid).map(i=>({pos:k.split(',').map(Number),...i,contents:b.containers.find(r=>r.key===k&&r.uid===q.uid)?.contents||[]})));return {...q,placements,...(placements.length?{status:'PLACED'}:{})};});
   data.mapChestSource={...data.mapChestSource,sourceMapSha256:sha,containers:b.containers,quests};
  }
- const api={validate,matches,sourceHashes,installWorld};root.BBTKMapImport=api;
+ function isVerified(certificate,worldSha256){return !!(certificate&&digest(worldSha256)&&certificate.worldSha256===worldSha256&&verified.get(certificate)===JSON.stringify(certificate));}
+ const api={validate,matches,sourceHashes,installWorld,isVerified};root.BBTKMapImport=api;
  if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
