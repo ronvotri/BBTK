@@ -114,7 +114,12 @@ function drawCreature(position,species,label,hp,color,selected=false,id='player'
   const [x,y]=screen(smooth.x,smooth.y,position.z),key=species?.outfit?.[position.dir??2];
   if(species||id==='player'){const shadow=creatureShadowGeometry(position,species,id,smooth);if(shadow){ctx.fillStyle='rgba(6,16,28,'+shadow.alpha+')';ctx.beginPath();ctx.ellipse(shadow.x,shadow.y,shadow.rx,shadow.ry,0,0,Math.PI*2);ctx.fill();}}
   if(selected){const catching=armedBallSlot!==null&&world.isCatchable(position);ctx.save();ctx.strokeStyle=catching?'rgba(255,214,70,.95)':'rgba(230,115,125,.55)';ctx.fillStyle=catching?'rgba(255,214,70,.14)':'rgba(245,135,145,.06)';ctx.lineWidth=catching?2:1;ctx.beginPath();ctx.ellipse(x+16,y+28,17,6,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();}
-  ctx.save();applyCreatureSize(position,species,id,x,y);
+  ctx.save();
+  // Cosmetic only, on the actual companion sprite. Keep nameplate,
+  // shadow, selection hitbox, tile, lighting logic and native pose intact.
+  const naturePose=id==='pet'&&!muted?world.natureIdlePose?.(smooth.moving):null;
+  if(naturePose&&(naturePose.dx||naturePose.dy))ctx.translate(naturePose.dx,naturePose.dy);
+  applyCreatureSize(position,species,id,x,y);
   const animations=species&&D.pkmsvvSprites?.[species.id];
   const nativeLook=species?.shinyPmdKey?null:(world.sourceVisualOutfit?.(position)||species?.sourceLook||(id==='player'?world.trainerOutfit?.():null));
   if(nativeLook&&drawNativeCreature(nativeLook,x,y,position,smooth.moving)){}else if(species?.shinyFallbackKey){drawShinyFallbackCreature(species,x,y,position,smooth.moving);}else if(animations){
