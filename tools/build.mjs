@@ -55,7 +55,7 @@ const legacyItemBytes=fs.readFileSync(path.join(root,'assets/legacy-item-ui-036'
 if(hash(legacyItemBytes)!==legacyItemManifest.payload.sha256)throw Error('Legacy original item icon checksum mismatch');
 const legacyItems=JSON.parse(legacyItemBytes).items;
 for(const [id,item]of Object.entries(legacyItems)){const existing=browserData.itemCatalog[id];browserData.itemCatalog[id]={...item,...existing,src:existing?.src||item.src,legacyClientItem:!['rope','evolution'].includes(existing?.kind)};}
-browserData.pokemonSizes=JSON.parse(read('assets/pokemon-sizes.json'));browserData.natureRules=1;
+browserData.pokemonSizes=JSON.parse(read('assets/pokemon-sizes.json'));browserData.natureRules=1;browserData.pokemonSizes.skillGeometryVersion=1;
 browserData.appVersion=JSON.parse(read('package.json')).version;
 const healRepairManifest=JSON.parse(read('assets/source-movements-036/heal-repair-manifest.json')),healRepairBytes=fs.readFileSync(path.join(root,'assets/source-movements-036',healRepairManifest.payload.file));
 if(hash(healRepairBytes)!==healRepairManifest.payload.sha256)throw Error('Healer repair checksum mismatch');browserData.sourceHealRepair=JSON.parse(healRepairBytes);
