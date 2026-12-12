@@ -41,13 +41,34 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
   for(const p of pages)await status(p,'locked','idle');
   await button(h,'start').click();await status(h,'locked','waiting');a.equal(await g.locator('#status').getAttribute('data-phase'),'idle');
   await button(g,'start').click();for(const p of pages)await status(p,'locked','active');
+  // Use the real arena panel and session instead of direct engine calls.
+  for(const p of pages){
+   await p.locator('#arenaPanel').waitFor({state:'visible'});
+   a.equal(await p.locator('#arenaPanel [data-skill]').count(),6);
+   a.equal(await p.locator('#arenaPanel [data-role]').count(),2);
+   a.equal(await p.locator('#arenaPanel [data-side=own] progress').getAttribute('value'),'100');
+   const board=await p.locator('#arenaPanel .lan-arena-board').boundingBox(),viewport=p.viewportSize();
+   a(board&&board.x>=0&&board.x+board.width<=viewport.width+1);
+  }
+  const ownActor=h.locator('#arenaPanel [data-local=true]'),remoteActor=g.locator('#arenaPanel [data-local=false]');
+  a.equal(await ownActor.getAttribute('data-x'),'1');a.equal(await remoteActor.getAttribute('data-x'),'1');
+  await h.locator('#arenaPanel [data-dx="-1"][data-dy="0"]').scrollIntoViewIfNeeded();
+  const left=h.locator('#arenaPanel [data-dx="-1"][data-dy="0"]');
+  const leftBox=await left.boundingBox();await h.mouse.move(leftBox.x+leftBox.width/2,leftBox.y+leftBox.height/2);await h.mouse.down();
+  await h.waitForFunction(()=>document.querySelector('[data-bbtk-lan-preview]').shadowRoot.querySelector('[data-local=true]').dataset.x==='0');
+  await h.mouse.up();await g.waitForFunction(()=>document.querySelector('[data-bbtk-lan-preview]').shadowRoot.querySelector('[data-local=false]').dataset.x==='0');
+  // The remote side uses the same frame and an explicit party command.
+  await g.locator('#arenaPanel [data-party="1"]').click();
+  await h.waitForFunction(()=>document.querySelector('[data-bbtk-lan-preview]').shadowRoot.querySelector('[data-local=false]').dataset.key==='mew');
+  await g.waitForFunction(()=>document.querySelector('[data-bbtk-lan-preview]').shadowRoot.querySelector('[data-local=true]').dataset.key==='mew');
+  a.equal(await g.locator('#arenaPanel [data-skill]:enabled').count(),0);
   await button(g,'reset').click();await status(h,'closed');await status(g,'idle');
   for(const p of pages){
    await button(p,'exit').click();a.equal(await p.locator('[data-bbtk-lan-preview]').count(),0);
    a(await p.evaluate(()=>JSON.stringify(world.save())===liveBefore&&JSON.stringify(fixture.save())===fixtureBefore));
   }
   a.deepEqual(errors,[]);fs.mkdirSync('test-results',{recursive:true});
-  const report={mobilePortrait:true,desktop:true,actualRosterSelection:true,manualOfferAnswer:true,unsupportedSkillWarning:true,independentApprovals:true,independentStart:true,leaveCleanup:true,unchangedSave:true};
+  const report={mobilePortrait:true,desktop:true,actualRosterSelection:true,manualOfferAnswer:true,unsupportedSkillWarning:true,independentApprovals:true,independentStart:true,arenaFramePositions:true,arenaSixSkills:true,arenaMove:true,arenaSwitch:true,unsupportedSkillDisabled:true,leaveCleanup:true,unchangedSave:true};
   fs.writeFileSync('test-results/lan-lobby-ui.json',JSON.stringify(report,null,2)+'\n');console.log('PASS LAN_LOBBY_UI '+JSON.stringify(report));
  }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

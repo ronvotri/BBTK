@@ -36,12 +36,13 @@
    </section>
    <div id="teams" class="grid" hidden><section id="own" class="team"></section><section id="other" class="team"></section></div>
    <div class="row" id="actions" hidden><button id="approve" type="button">Xác nhận đội hình</button><button id="start" type="button">Bắt đầu trận</button><button id="reset" type="button">Rời phòng / Chọn lại</button></div>
-   <p id="arenaNote" hidden>Đấu trường và điều khiển sẽ được bổ sung trong đợt tiếp theo. Không sử dụng save chơi đơn.</p>
+   <section id="arenaPanel" hidden></section>
   </dialog>`;
   const $=id=>shadow.getElementById(id),dialog=shadow.querySelector('dialog');
   let lobby=null,busy=false,disposed=false,code='',notice='',reason='';
   const el=(tag,value)=>{const n=doc.createElement(tag);if(value!==undefined)n.textContent=String(value);return n;};
   const nameOf=key=>world.catalog?.[key]?.name??key;
+  const arenaPanel=root.BBTKLANArenaUI.mount({container:$('arenaPanel'),arena,catalog:world.catalog,send:(kind,...args)=>lobby?.[kind](...args),sprite:s=>{if(!s)return '';return (typeof pokemonBodySprite==='function'&&pokemonBodySprite(s))||(typeof portrait==='function'?portrait(s):'');}});
   const picked=()=>Array.from($('choices').querySelectorAll('input:checked'),n=>Number(n.value));
   world.team.forEach((m,i)=>{const label=el('label'),input=el('input');input.type='checkbox';input.value=String(i);input.checked=true;input.dataset.testid='slot-'+i;label.append(input,doc.createTextNode(' '+nameOf(m.key)+' · Lv '+m.level));$('choices').append(label);});
   function team(node,roster,kit,ready,title){
@@ -71,24 +72,25 @@
    $('setup').hidden=!!lobby;$('exchange').hidden=closed||!code||state!=='pairing';
    $('codeOut').value=code;$('codeLabel').textContent=v?.role==='host'?'Mã phòng gửi cho khách':'Mã phản hồi gửi cho chủ phòng';
    $('hostAnswer').hidden=v?.role!=='host';$('connect').disabled=busy;
-   $('teams').hidden=!v||closed||state==='idle';$('actions').hidden=!v;
-   if(v&&!closed){team($('own'),v.local,v.localKit,v.localReady,'Đội của bạn');team($('other'),v.remote,v.remoteKit,v.remoteReady,'Đội đối thủ');}
+   $('teams').hidden=!v||closed||state==='idle'||!!v.frame;$('actions').hidden=!v;
+   $('approve').hidden=!!v?.frame;$('start').hidden=!!v?.frame;
+   if(v&&!closed&&!v.frame){team($('own'),v.local,v.localKit,v.localReady,'Đội của bạn');team($('other'),v.remote,v.remoteKit,v.remoteReady,'Đội đối thủ');}
    else{$('own').replaceChildren();$('other').replaceChildren();}
    $('approve').disabled=busy||closed||state!=='lobby'||v.localReady||!v.digest;
    $('start').disabled=busy||closed||state!=='locked'||phase!=='idle';
    $('reset').disabled=busy;$('host').disabled=busy;$('join').disabled=busy;
-   $('arenaNote').hidden=!v||phase==='idle'||closed;
+   arenaPanel.update(v);
   }
   function clear(){
    const old=lobby;lobby=null;code='';reason='';notice='';$('answerIn').value='';$('offerIn').value='';old?.close();render();
   }
-  function destroy(){if(disposed)return;disposed=true;const old=lobby;lobby=null;old?.close();dialog.close();host.remove();}
+  function destroy(){if(disposed)return;disposed=true;arenaPanel.destroy();const old=lobby;lobby=null;old?.close();dialog.close();host.remove();}
   async function run(action){
    if(busy||disposed)return;busy=true;notice='';render();
    try{await action();}catch(e){if(!disposed)notice=errors[e.code]??'Không thể thực hiện thao tác ('+String(e.code??e.message??'lỗi')+').';}
    finally{busy=false;render();}
   }
-  function event(e){if(disposed)return;if(e.type==='closed')reason=e.reason;if(e.type!=='movement-frame')render();}
+  function event(e){if(disposed)return;if(e.type==='closed')reason=e.reason;if(e.type==='movement-frame'){arenaPanel.update(lobby?.view(),e.results??[]);}else render();}
   async function pair(role){
    const slots=picked(),name=$('playerName').value.trim(),offer=$('offerIn').value.trim();
    if(!slots.length||slots.length>6)throw Object.assign(Error('invalid-team-selection'),{code:'invalid-team-selection'});
@@ -106,8 +108,9 @@
   $('reset').onclick=clear;$('exit').onclick=destroy;
   $('copy').onclick=()=>run(async()=>{try{await root.navigator.clipboard.writeText(code);notice='Đã sao chép mã.';}catch{$('codeOut').focus();$('codeOut').select();notice='Mã đã được chọn, hãy sao chép thủ công.';}});
   dialog.addEventListener('cancel',e=>{e.preventDefault();destroy();});
-  // No keyboard shortcuts in this preview. Do not propagate text-entry events.
-  for(const type of ['keydown','keyup','keypress'])dialog.addEventListener(type,e=>e.stopPropagation());
+  dialog.addEventListener('keydown',e=>{arenaPanel.keydown(e);e.stopPropagation();});
+  dialog.addEventListener('keyup',e=>{arenaPanel.keyup(e);e.stopPropagation();});
+  dialog.addEventListener('keypress',e=>e.stopPropagation());
   parent.append(host);dialog.showModal();render();
   return Object.freeze({destroy});
  }
