@@ -1,19 +1,19 @@
 /* Source-backed visuals for the shared arena. Presentation only.
  * Immediate casts and confirmed fixed target-sequence impacts have separate
- * adapters; unsupported timed areas, special mechanisms and passive dispatch
- * are never guessed. */
+ * adapters; unsupported timed areas, special mechanisms and unreviewed
+ * passive dispatch are never guessed. */
 (function(root){
  'use strict';
  function plan(move,caster,target){
   if(!move)return null;
   const C=root.BBTKLANDirectCombat,B=root.BBTKBalance,s=B.sourceSpec(move);
   if(!s||s.timed||s.sequence||s.special||s.projectiles?.length)return null;
-  const buff=C.buffSpec(move),direct=C.reviewed(move),status=C.statusSpec(move),area=C.extraEffect(move)?.kind==='area-damage';
-  if(!buff&&!direct&&!status&&!area)return null;
-  const from={...caster,dir:B.facingFor(caster,target)},to=buff?from:target;
+  const buff=C.buffSpec(move),direct=C.reviewed(move),status=C.statusSpec(move),extra=C.extraEffect(move),area=extra?.kind==='area-damage',areaStatus=extra?.kind==='area-status';
+  if(!buff&&!direct&&!status&&!area&&!areaStatus)return null;
+  const from={...caster,dir:B.facingFor(caster,target)},to=buff||areaStatus?from:target;
   const magic=(B.sourceVisualPlan(move,from,to)??[]).filter(e=>Number.isInteger(e.id)&&e.delay===0);
   const projectiles=Number.isInteger(s.projectile)&&s.projectileReviewed===true&&!buff?[{id:s.projectile,from:{x:from.x,y:from.y,z:from.z},to:{x:to.x,y:to.y,z:to.z}}]:[];
-  return {kind:buff?'buff':status?'status':area?'area-damage':'damage',magic,projectiles};
+  return {kind:buff?'buff':status?'status':area?'area-damage':areaStatus?'area-status':'damage',magic,projectiles};
  }
 
  // Same fixed target sequences already approved by the shared combat engine.
@@ -88,6 +88,47 @@
   }
   return Object.freeze({update,reset});
  }
- root.BBTKArenaSourceFX=Object.freeze({plan,sequencePlan,createSequenceFX});
+
+ // Follow only confirmed buff banks, never UI wall time or a guessed proc.
+ // Initial active art comes from plan(); this tracker supplies initial
+ // passive art, source repeat pulses, and accepted area-status helper art.
+ function createSupportFX(){
+  const roles=['host','guest'],other=r=>r==='host'?'guest':'host';
+  const pos=a=>({x:a.x,y:a.y,z:0});
+  let digest=null,lastTick=-1,repeat={host:new Map(),guest:new Map()};
+  function reset(){digest=null;lastTick=-1;repeat={host:new Map(),guest:new Map()};}
+  function update(f,results,moveFor,passiveMoveFor=()=>null){
+   if(digest!==f.digest||f.tick<lastTick){reset();digest=f.digest;}
+   const out={magic:[],projectiles:[]};if(f.tick===lastTick)return out;
+   lastTick=f.tick;const now=f.clockMs,C=root.BBTKLANDirectCombat,B=root.BBTKBalance;
+   for(const r of results){
+    if(!r.accepted||r.reason!=='ok'||!roles.includes(r.role)||!['cast','passive'].includes(r.type))continue;
+    const role=r.role,a=f[role],b=f[other(role)],passive=r.type==='passive';
+    const m=(passive?passiveMoveFor:moveFor)(a.key,r.moveIndex);if(!m)continue;
+    const spec=B.sourceSpec(m),buff=C.buffSpec(m);
+    if(buff&&a.hp>0&&r.target===a.member){
+     const bank=a.team[a.slot]?.buffs||{},kinds=Object.keys(buff.values);
+     if(!kinds.some(k=>bank[k]?.until===now+buff.ms&&bank[k].value===buff.values[k]))continue;
+     if(passive){const p=plan(m,pos(a),pos(b));if(p?.kind==='buff')out.magic.push(...p.magic);}
+     if(spec.supportRepeat&&Number.isInteger(spec.caster))repeat[role].set(spec.caster,{member:a.member,kinds,next:now+1000,until:now+buff.ms});
+    }else if(!passive&&r.target===b.member&&b.hp>0&&C.extraEffect(m)?.kind==='area-status'){
+     // Match the status actually applied on this tick; immunity/KO/failed
+     // application cannot create the victim helper effect.
+     const states=b.team[b.slot]?.statuses||{},helper=spec.hitStatuses?.[0]??spec.hitStatus;
+     if(helper&&Number.isInteger(helper.effect)&&states[helper.kind]?.until===now+helper.seconds*1000)out.magic.push({id:helper.effect,...pos(b),delay:0});
+    }
+   }
+   for(const role of roles){
+    const a=f[role],bank=a.team[a.slot]?.buffs||{};
+    for(const [id,v]of repeat[role]){
+     if(a.hp<=0||a.member!==v.member||v.until<=now||!v.kinds.some(k=>bank[k]?.until>now)){repeat[role].delete(id);continue;}
+     if(v.next<=now){out.magic.push({id,...pos(a),delay:0});v.next=now+1000;}
+    }
+   }
+   return out;
+  }
+  return Object.freeze({update,reset});
+ }
+ root.BBTKArenaSourceFX=Object.freeze({plan,sequencePlan,createSequenceFX,createSupportFX});
  if(typeof module!=='undefined')module.exports=root.BBTKArenaSourceFX;
 })(typeof globalThis!=='undefined'?globalThis:this);
