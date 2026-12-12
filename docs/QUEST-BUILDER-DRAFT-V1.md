@@ -30,3 +30,7 @@ Editor authoring UI, stable persistent draft library, actual event/claim runtime
 ## Phase 6B — editor choice endpoint
 
 `--choices --map SAVED_TARGET.otbm` returns the same base catalogue as the validator plus exact NPC name/XYZ choices from the saved spawn sidecar. Omits ambiguous occupied actor anchors and missing/opaque/empty tiles. Report carries saved map/sidecar hashes and catalogueSha256, readyToActivate=false; the editor must compare those with subsequent validation and refresh if stale. This does not certify NPC behavior or reachability.
+
+## Phase 7A — isolated runtime transition candidate
+
+See [Custom Quest Runtime Candidate](CUSTOM-QUEST-RUNTIME-CANDIDATE.md). The standalone candidate now implements one-time hunt/catch/collect state transitions and detached save claims. It is not loaded by the game or an executable draft importer. Trusted admission, event hooks, boss and NPC/UI integration remain pending.
