@@ -178,6 +178,19 @@ async function main(){
    if(!receipt)throw Error('Synthetic Arena did not pass real terrain admission: '+JSON.stringify({arena,entry,tile:world.tileAt(entry.x,entry.y,z),terrain:world.terrainAt(entry.x,entry.y,z),npc:world.occupiedNpc(entry.x,entry.y,z),special:world.manualSpecial(entry.x,entry.y,z)}));
    world.team[world.active].hp=41;save();
    window.arenaOriginalQA=world;window.arenaSaveQA=JSON.stringify(world.save());
+   // Observe the real asynchronous constructor before the first frame runs.
+   // The original gameplay loop may legitimately damage the copied roster
+   // by the time Playwright resumes after the click.
+   const create=world.createPracticeWorld;
+   window.arenaCreationQA=null;
+   world.createPracticeWorld=async function(...args){
+    const p=await create.apply(this,args);
+    if(p){
+     arenaCreationQA={copyHP:p.team[p.active].hp,originalHP:this.team[this.active].hp,snapshot:JSON.stringify(p._practice.snapshot),sameMember:p.team[p.active]===this.team[this.active]};
+     p.tick=()=>{};
+    }
+    return p;
+   };
    openTrainer();
    return entry;
   },arena);
@@ -192,7 +205,8 @@ async function main(){
    check(world!==arenaOriginalQA&&world._practice.original===arenaOriginalQA,'Separate Arena World');
    check(world._practice.arenaKey===arena.key,'Exact Arena session key');
    check(world.player.x===entry.x&&world.player.y===entry.y&&world.player.z===entry.z,'Exact room entry');
-   check(world.team[world.active].hp===100&&arenaOriginalQA.team[arenaOriginalQA.active].hp===41,'Healed copy only');
+   check(arenaCreationQA&&arenaCreationQA.copyHP===100&&arenaCreationQA.originalHP===41&&!arenaCreationQA.sameMember&&arenaCreationQA.snapshot===arenaSaveQA,'Healed copy only: '+JSON.stringify({creation:arenaCreationQA&&{copyHP:arenaCreationQA.copyHP,originalHP:arenaCreationQA.originalHP,sameMember:arenaCreationQA.sameMember,sameSnapshot:arenaCreationQA.snapshot===arenaSaveQA},actualHP:world.team[world.active].hp,originalHP:arenaOriginalQA.team[arenaOriginalQA.active].hp}));
+   check(arenaOriginalQA.team[arenaOriginalQA.active].hp===41,'Original HP unchanged after entry');
    check(!world.canWalk(arena.rect[0]-1,entry.y,entry.z)&&!world.canWalk(entry.x,entry.y,entry.z-1),'Arena bounds and floor');
    const enemies=world.wild.filter(w=>w.gym&&w.alive);
    check(enemies.length>0&&enemies.every(w=>BBTKArenaZones.allowsTile(world,w.x,w.y,w.z)===true),'Actual Gym enemy inside connected Arena');
