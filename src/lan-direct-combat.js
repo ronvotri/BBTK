@@ -201,7 +201,7 @@
  function directAmount(attacker,defender,catalog,move,effects={}){
   const a=catalog[attacker.key],d=catalog[defender.key],ctx=facade(attacker,a,catalog);
   ctx.sourceBuffValue=k=>k==='attack'?(effects.attack||0):0;
-  const base=W.balancedMoveAmount.call(ctx,move,{name:defender.key},true);
+  const base=W.balancedMoveAmount.call(ctx,move,{name:defender.key,nature:defender.nature},true);
   if(base===0)return 0;
   // Provisional PvP defense layer. Base DEF and type multiplier already
   // appear in balancedMoveAmount; never apply them a second time.
@@ -254,7 +254,7 @@
   let closed=false,outcome=null;
   const active=(role,frame)=>sides[role].team[frame[role].slot];
   function snapshot(){
-   const frame=movement.snapshot(),view=role=>({...frame[role],lastSeq:sides[role].seq,hp:active(role,frame).hp,castAt:sides[role].castAt,swapAt:sides[role].swapAt,timeline:copy(sides[role].timeline),team:sides[role].team.map(m=>({id:m.member.id,hp:m.hp,recharge:copy(m.recharge),buffs:copy(m.buffs),statuses:copy(m.statuses),immuneUntil:m.immuneUntil,poll:copy(m.poll)}))});
+   const frame=movement.snapshot(),view=role=>({...frame[role],lastSeq:sides[role].seq,hp:active(role,frame).hp,castAt:sides[role].castAt,swapAt:sides[role].swapAt,timeline:copy(sides[role].timeline),team:sides[role].team.map(m=>({id:m.member.id,nature:root.BBTKNature?.clean(m.member.nature)??'hardy',hp:m.hp,recharge:copy(m.recharge),buffs:copy(m.buffs),statuses:copy(m.statuses),immuneUntil:m.immuneUntil,poll:copy(m.poll)}))});
    return {...frame,closed,outcome,host:view('host'),guest:view('guest')};
   }
   function submit(role,v){

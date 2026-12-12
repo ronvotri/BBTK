@@ -56,7 +56,7 @@
  W.prototype.removeItem=function(id,count=1){if(this.itemCount(id)<count||count<1)return false;if(Number(id)===2147)this.balls-=count;else this.storyState().inventory[id]-=count;return true;};
  W.prototype.givePokemon=function(name,level=5){
   const key=name.toLowerCase(),species=this.catalog[key];if(!species)throw Error('Dạng Pokémon chưa chuyển: '+name);
-  const boxed=this.team.length>=6,t={key,level:clamp(Number(level)||5,1,100),xp:0,hp:100};if(!boxed)this.team.push(t);else this.storyState().box.push(t);
+  const boxed=this.team.length>=6,t={key,level:clamp(Number(level)||5,1,100),xp:0,hp:100,...(this.data.natureRules===1?{nature:root.BBTKNature.roll(this.natureRandom||Math.random)}:{})};if(!boxed)this.team.push(t);else this.storyState().box.push(t);
   this.recordDexCapture?.(key);this.seen.add(key);this.message('Đã nhận '+species.name+(boxed?' · Đã gửi về PC trên lầu nhà Oak.':'.'));return true;
  };
  const save=W.prototype.save,damage=W.prototype.damage,tick=W.prototype.tick,safe=W.prototype.safe,catchTarget=W.prototype.catchTarget;

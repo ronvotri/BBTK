@@ -16,7 +16,7 @@
  function baseStepMs(member,species,sizes){
   const base=sizes?.species?.[species.id]||sizes?.extraSpecies?.[species.id];
   const reference=sizes?.humanSpeedReference||60,speed=base?.baseSpeed||60;
-  const ms=STEP_MS*reference/speed/(2-member.sizeScale);
+  const ms=STEP_MS*reference/speed/(2-member.sizeScale)/(root.BBTKNature?.multiplier(member,'speed')??1);
   check(Number.isFinite(ms)&&ms>0&&ms<=60000,'invalid-step-rate');
   return ms;
  }

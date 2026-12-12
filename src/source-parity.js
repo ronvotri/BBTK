@@ -56,7 +56,7 @@
   const cells=B.sourceAreaCells(resolved,caster,target),actors=context.companion?[target,...this.wild.filter(t=>t!==target)]:[this.pet];let count=0;
   this.playMoveEffect(resolved,target||caster,caster);
   for(const actor of actors){if(count>=8)break;if(!actor||!this.stormTargetValid(context,actor,caster)||cells&&!cells.some(p=>p.x===actor.x&&p.y===actor.y&&p.z===actor.z))continue;count++;
-   if(context.companion)this.hitBalancedMove(resolved,actor,actor===target);else{const amount=this.incomingDamage(4+(caster.level||1)*.065,(move.distance||1)>1,resolved.type,caster),landed=this.receiveSourceHit(amount,caster,resolved);if(landed>0)this.sourceStatuses(resolved,actor,caster);}
+   if(context.companion)this.hitBalancedMove(resolved,actor,actor===target);else{const amount=this.incomingDamage(4+(caster.level||1)*.065,B.specialDamage(resolved,(move.distance||1)>1),resolved.type,caster),landed=this.receiveSourceHit(amount,caster,resolved);if(landed>0)this.sourceStatuses(resolved,actor,caster);}
   }return true;
  };
  const sleepTalk=[['dark',132,6],['fighting',152,9.5],['normal',154,6],['normal',154,11],['normal',122,5],['normal',152,10]];

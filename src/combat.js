@@ -145,7 +145,7 @@
   }
   if(move.kind==='control')target.slowUntil=this.clock+3000;
   const base=power[norm(move.move)]??(move.kind==='control'?3:8);
-  const damage=cap(Math.round(((this.dittoCombatStat?.('atk',this.form().atk)??this.form().atk)+member.level)*.18-this.catalog[target.name].def*.05+base),move.kind==='control'?3:6,42);
+  const damage=cap(Math.round(((this.dittoCombatStat?.('atk',this.form().atk)??this.form().atk)*(root.BBTKNature?.multiplier(member,'atk')??1)+member.level)*.18-this.catalog[target.name].def*(root.BBTKNature?.multiplier(target,'def')??1)*.05+base),move.kind==='control'?3:6,42);
   this.damage(target,damage,move.type);this.message(`${move.move} · ${damage} HP${move.kind==='control'?' · làm chậm 3 giây':''}.`);return true;
  };
  W.prototype.damage=function(target,amount,type){
