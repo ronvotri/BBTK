@@ -15,7 +15,7 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
     globalThis.padFixture={axes:[0,0,0,0],buttons:[],connected:true};
     Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>padFixture.connected?[{index:0,id:'LAN QA standard',mapping:'standard',connected:true,axes:padFixture.axes,buttons:Array.from({length:17},(_,j)=>({pressed:padFixture.buttons.includes(j),value:padFixture.buttons.includes(j)?1:0}))}]:[]});
     const priorPoll=pollGamepad;globalThis.singlePadPolls=0;globalThis.sentinelPoll=(...args)=>{singlePadPolls++;return priorPoll(...args);};pollGamepad=sentinelPoll;
-    const keys=i?['rattata','mew']:['pikachu','bulbasaur'];
+    const keys=i?['rattata','ditto']:['pikachu','bulbasaur'];
     globalThis.fixture=new BBTKCore.World(D,{team:keys.map(key=>({key,level:100,hp:67,nickname:'local-private'})),active:0});
     globalThis.fixtureBefore=JSON.stringify(fixture.save());
     globalThis.preview=BBTKLANLobbyUI.mount({world:fixture,arena:{rows:['.....','.....','.....','.....','.....'],host:{x:1,y:2},guest:{x:2,y:2}}});
@@ -79,11 +79,11 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
   await g.waitForFunction(()=>!document.hidden&&document.querySelector('[data-bbtk-lan-preview]').shadowRoot.querySelector('.lan-pad-state').dataset.armed==='true');
   await g.evaluate(()=>{const b=padConfig().bindings;padFixture.buttons=[b.modifier,b.skill1];});
   // A switch is a real synchronized command, not a DOM-only selection.
-  await g.waitForFunction(()=>document.querySelector('[data-bbtk-lan-preview]').shadowRoot.querySelector('[data-local=true]').dataset.key==='mew');
+  await g.waitForFunction(()=>document.querySelector('[data-bbtk-lan-preview]').shadowRoot.querySelector('[data-local=true]').dataset.key==='ditto');
   await g.evaluate(()=>{padFixture.buttons=[];});
   for(const p of pages)a.equal(await p.evaluate(()=>singlePadPolls),0);
-  await h.waitForFunction(()=>document.querySelector('[data-bbtk-lan-preview]').shadowRoot.querySelector('[data-local=false]').dataset.key==='mew');
-  await g.waitForFunction(()=>document.querySelector('[data-bbtk-lan-preview]').shadowRoot.querySelector('[data-local=true]').dataset.key==='mew');
+  await h.waitForFunction(()=>document.querySelector('[data-bbtk-lan-preview]').shadowRoot.querySelector('[data-local=false]').dataset.key==='ditto');
+  await g.waitForFunction(()=>document.querySelector('[data-bbtk-lan-preview]').shadowRoot.querySelector('[data-local=true]').dataset.key==='ditto');
   a.equal(await g.locator('#arenaPanel [data-skill]:enabled').count(),0);
   await button(g,'reset').click();await status(h,'closed');await status(g,'idle');
   for(const p of pages){

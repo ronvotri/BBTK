@@ -33,7 +33,8 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
     for(const m of r.active){counts.active++;if(m.supported)counts.supportedActive++;const key=m.name,record=counts.moves[key]??={supported:0,unsupported:0};record[m.supported?'supported':'unsupported']++;}
     for(const m of r.passive){counts.passive++;if(m.supported)counts.supportedPassive++;}
    }
-   check(counts.supportedActive>0&&counts.supportedActive<counts.active,'Actual supported and unsupported slots must be represented');
+   check(counts.supportedActive>81&&counts.supportedActive<counts.active,'New reviewed sequence wave must increase actual base-species coverage');
+   const waveNames=new Set(["thunderbolt","magicalleaf","iciclespear","swift","rockslide","razorleaf","bubblebeam","shadowpunch","doubleslap","triplepunch","furyswipes"]),sequenceWave=baseRows.flatMap(r=>r.active.filter(m=>m.supported&&waveNames.has(BBTKCombat.norm(m.name))).map(m=>({key:r.key,name:m.name,slot:m.slot})));check(sequenceWave.length>0,'Installed sequence wave must cover real slots');
    const member=(key,level=100)=>({key,level,boost:0,sizeScale:1,gender:'none',shinyPower:rows.find(r=>r.key===key)?.shiny?20:0});
    // The built World prototype contains the Ditto adapter, unlike the
    // earlier lightweight fixtures. Compare real installed formulas in
@@ -151,7 +152,7 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
     check(used.host.size===6&&used.guest.size===6,'All twelve roster slots must enter combat');
     check(max.bytes<limits&&same(H.view(),G.view())&&JSON.stringify(match)===matchBefore,'Bounded actual wire and immutable match');
     check(localStorage.getItem(sentinel)==='unchanged'&&JSON.stringify(world.save())===ownedBefore,'No World or save mutation');
-    return {catalog:counts,variants:rows.filter(r=>r.shiny).length,activeAudit:{accepted,unsupported,geometry},traitAudit,statusAudit,actual,host:host.team.map(m=>m.key),guest:guest.team.map(m=>m.key),switches,castRequests,frames:packets.frames,packets:packets.count,bytesByType:sizes,maxPacket:max,packetLimit:limits,outcome:final.outcome,clockMs:final.clockMs,rows,scope:'Actual installed catalog, isolated deterministic channel harness; not exhaustive worst-case or physical network'};
+    return {catalog:counts,sequenceWave:{slots:sequenceWave.length,moves:[...new Set(sequenceWave.map(x=>x.name))].sort()},variants:rows.filter(r=>r.shiny).length,activeAudit:{accepted,unsupported,geometry},traitAudit,statusAudit,actual,host:host.team.map(m=>m.key),guest:guest.team.map(m=>m.key),switches,castRequests,frames:packets.frames,packets:packets.count,bytesByType:sizes,maxPacket:max,packetLimit:limits,outcome:final.outcome,clockMs:final.clockMs,rows,scope:'Actual installed catalog, isolated deterministic channel harness; not exhaustive worst-case or physical network'};
    }finally{H.close();G.close();localStorage.removeItem(sentinel);}
   });
   a.deepEqual(errors,[]);fs.mkdirSync('test-results',{recursive:true});fs.writeFileSync('test-results/lan-real-roster-audit.json',JSON.stringify(report,null,2)+'\n');

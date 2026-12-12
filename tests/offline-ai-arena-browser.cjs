@@ -14,7 +14,7 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
    const arena={rows:Array(5).fill('.'.repeat(21)),host:{x:1,y:2},guest:{x:19,y:2}};
    const fixture=new BBTKCore.World(D,{team:[{key:'rattata',level:100,hp:67}],active:0}),saved=JSON.stringify(fixture.save());
    globalThis.RTCPeerConnection=class{constructor(){throw Error('offline-duel-created-peer');}};
-   const opponent={name:'Huấn luyện viên AI',team:[{key:'mew',level:100},{key:'pikachu',level:100}]};
+   const opponent={name:'Huấn luyện viên AI',team:[{key:'ditto',level:100},{key:'pikachu',level:100}]};
    const events=[];const duel=await BBTKOfflineDuel.create({world:fixture,name:'Player',arena,opponent,manualClock:true,onEvent:e=>events.push(e)});
    const check=(ok,n)=>{if(!ok)throw Error(n);};
    check(duel.view().phase==='idle'&&duel.view().mode==='ai','Explicit offline lobby');
