@@ -12,6 +12,9 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
    await p.addScriptTag({content:bundle});
    await p.evaluate(i=>{
     paused=true;world.tick=()=>{};globalThis.liveBefore=JSON.stringify(world.save());
+    globalThis.padFixture={axes:[0,0,0,0],buttons:[],connected:true};
+    Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>padFixture.connected?[{index:0,id:'LAN QA standard',mapping:'standard',connected:true,axes:padFixture.axes,buttons:Array.from({length:17},(_,j)=>({pressed:padFixture.buttons.includes(j),value:padFixture.buttons.includes(j)?1:0}))}]:[]});
+    const priorPoll=pollGamepad;globalThis.singlePadPolls=0;globalThis.sentinelPoll=(...args)=>{singlePadPolls++;return priorPoll(...args);};pollGamepad=sentinelPoll;
     const keys=i?['rattata','mew']:['pikachu','bulbasaur'];
     globalThis.fixture=new BBTKCore.World(D,{team:keys.map(key=>({key,level:100,hp:67,nickname:'local-private'})),active:0});
     globalThis.fixtureBefore=JSON.stringify(fixture.save());
@@ -57,18 +60,32 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
   const leftBox=await left.boundingBox();await h.mouse.move(leftBox.x+leftBox.width/2,leftBox.y+leftBox.height/2);await h.mouse.down();
   await h.waitForFunction(()=>document.querySelector('[data-bbtk-lan-preview]').shadowRoot.querySelector('[data-local=true]').dataset.x==='0');
   await h.mouse.up();await g.waitForFunction(()=>document.querySelector('[data-bbtk-lan-preview]').shadowRoot.querySelector('[data-local=false]').dataset.x==='0');
-  // The remote side uses the same frame and an explicit party command.
-  await g.locator('#arenaPanel [data-party="1"]').click();
+  // Standard Gamepad API sample drives the real UI without reaching the
+  // installed single-player poll. Neutral gate before accepting stick/edge.
+  await h.evaluate(()=>window.dispatchEvent(new Event('focus')));
+  await h.locator('.lan-pad-state').filter({hasText:'Tay cầm đã kết nối'}).waitFor();
+  await h.evaluate(()=>{padFixture.axes=[0,-1,0,0];});
+  await h.waitForFunction(()=>Number(document.querySelector('[data-bbtk-lan-preview]').shadowRoot.querySelector('[data-local=true]').dataset.y)<2);
+  await h.evaluate(()=>{padFixture.axes=[0,0,0,0];});
+  await g.waitForFunction(()=>Number(document.querySelector('[data-bbtk-lan-preview]').shadowRoot.querySelector('[data-local=false]').dataset.y)<2);
+  await g.evaluate(()=>window.dispatchEvent(new Event('focus')));
+  await g.locator('.lan-pad-state').filter({hasText:'Tay cầm đã kết nối'}).waitFor();
+  await g.evaluate(()=>{const b=padConfig().bindings;padFixture.buttons=[b.modifier,b.skill1];});
+  // A switch is a real synchronized command, not a DOM-only selection.
+  await g.waitForFunction(()=>document.querySelector('[data-bbtk-lan-preview]').shadowRoot.querySelector('[data-local=true]').dataset.key==='mew');
+  await g.evaluate(()=>{padFixture.buttons=[];});
+  for(const p of pages)a.equal(await p.evaluate(()=>singlePadPolls),0);
   await h.waitForFunction(()=>document.querySelector('[data-bbtk-lan-preview]').shadowRoot.querySelector('[data-local=false]').dataset.key==='mew');
   await g.waitForFunction(()=>document.querySelector('[data-bbtk-lan-preview]').shadowRoot.querySelector('[data-local=true]').dataset.key==='mew');
   a.equal(await g.locator('#arenaPanel [data-skill]:enabled').count(),0);
   await button(g,'reset').click();await status(h,'closed');await status(g,'idle');
   for(const p of pages){
    await button(p,'exit').click();a.equal(await p.locator('[data-bbtk-lan-preview]').count(),0);
+   a(await p.evaluate(()=>pollGamepad===sentinelPoll));
    a(await p.evaluate(()=>JSON.stringify(world.save())===liveBefore&&JSON.stringify(fixture.save())===fixtureBefore));
   }
   a.deepEqual(errors,[]);fs.mkdirSync('test-results',{recursive:true});
-  const report={mobilePortrait:true,desktop:true,actualRosterSelection:true,manualOfferAnswer:true,unsupportedSkillWarning:true,independentApprovals:true,independentStart:true,arenaFramePositions:true,arenaSixSkills:true,arenaMove:true,arenaSwitch:true,unsupportedSkillDisabled:true,leaveCleanup:true,unchangedSave:true};
+  const report={mobilePortrait:true,desktop:true,actualRosterSelection:true,manualOfferAnswer:true,unsupportedSkillWarning:true,independentApprovals:true,independentStart:true,arenaFramePositions:true,arenaSixSkills:true,arenaMove:true,arenaSwitch:true,gamepadMove:true,gamepadPartyChord:true,singlePlayerPadIsolation:true,gamepadPollRestored:true,unsupportedSkillDisabled:true,leaveCleanup:true,unchangedSave:true};
   fs.writeFileSync('test-results/lan-lobby-ui.json',JSON.stringify(report,null,2)+'\n');console.log('PASS LAN_LOBBY_UI '+JSON.stringify(report));
  }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

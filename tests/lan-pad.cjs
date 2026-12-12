@@ -1,0 +1,24 @@
+'use strict';
+const a=require('node:assert/strict');
+require('../src/gamepad-input.js');require('../src/motion.js');
+const {create}=require('../src/lan-pad.js'),s=create();
+const bindings={...Object.fromEntries(Array.from({length:6},(_,i)=>['skill'+i,i])),modifier:6,itemModifier:7};
+const c={enabled:true,profile:'auto',deadzone:.22,bindings};
+function pad({axes=[0,0,0,0],buttons=[],id='Standard',index=0,mapping='standard'}={}){return {id,index,mapping,connected:true,axes,buttons:Array.from({length:17},(_,i)=>({pressed:buttons.includes(i),value:buttons.includes(i)?1:0}))};}
+const read=(p,enabled=true,config=c)=>s.sample(p?[p]:[],config,enabled);
+a.equal(read(pad({buttons:[0]})).armed,false);a.equal(read(pad()).armed,true);
+a.deepEqual(read(pad({buttons:[0],axes:[.9,-.9,0,0]})).action,{kind:'cast',slot:0});
+a.deepEqual(read(pad({buttons:[0],axes:[.9,-.9,0,0]})).move,[1,-1]);
+a.equal(read(pad()).action,null);
+a.deepEqual(read(pad({buttons:[6,3]})).action,{kind:'switchMember',slot:3});
+a.equal(read(pad({buttons:[6,3]})).action,null);read(pad());
+a.equal(read(pad({buttons:[7,2]})).action,null);
+a.equal(read(null).connected,false);a.equal(read(pad({buttons:[1]})).armed,false);read(pad());
+a.equal(read(pad({buttons:[1]}),false).connected,false);
+a.equal(read(pad({buttons:[1]})).armed,false);read(pad());
+const custom={...c,bindings:{...bindings,skill0:5,skill5:0}};
+a.equal(read(pad({buttons:[5]}),true,custom).armed,false);read(pad(),true,custom);
+a.deepEqual(read(pad({buttons:[5]}),true,custom).action,{kind:'cast',slot:0});
+const android={mapping:'',id:'Android',axes:[0,0,-1,0,0,-1]};read(pad(android));
+a.equal(read(pad({...android,axes:[0,0,1,0,0,-1],buttons:[2]})).action?.kind,'switchMember');
+console.log('PASS LAN_PAD neutral rearm, direction, edge only, remap, Android trigger, party chord, item suppression, disconnect');
