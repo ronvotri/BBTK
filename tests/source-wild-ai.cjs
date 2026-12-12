@@ -172,3 +172,33 @@ console.log('PASS source HP/Snore/Sleep Talk gates, Hide, actor-local defense/ex
  w.player.x=2;w.pet.x=3;w.tick(0);assert.equal(hostile.attackAt,0,'Lost target leaves pursuit');
  console.log('PASS source-reference wildlife view11, disposition, retaliation, floor and leash');
 }
+
+ 
+// A widened detection radius must not let missing XML bypass the natural
+// wildlife path budget, including on the real World.tick path.
+{
+ const w=fixture();w.clock=1000;const actors=[];
+ for(let i=0;i<12;i++){
+  const a=w.spawnLocal('rattata',10,{x:18+i%6,y:10+Math.floor(i/6),z:7},i%2?{sourceName:'unregistered test form'}:{});
+  assert(a);assert.equal(!!w.sourceWildProfile(a),i%2===0);
+  a.attackAt=Infinity;a.nextSkillAt=Infinity;a.wanderAt=Infinity;a.stepAt=0;actors.push(a);
+ }
+ const original=w.findPathFrom.bind(w),calls=[];
+ w.findPathFrom=(actor,...args)=>{if(actors.includes(actor)){calls.push(actor.id);return [];}return original(actor,...args);};
+ w.tick(0);assert.equal(calls.length,8,'Shared natural path budget including missing XML');
+ assert.equal(new Set(calls).size,8);w.tick(1);
+ assert.equal(calls.length,12,'Deferred wildlife receives next-tick path slots');assert.equal(new Set(calls).size,12);
+ console.log('PASS dense natural wildlife shared path budget, registered and fallback actors');
+}
+{
+ const w=fixture(),a=w.spawnLocal('rattata',10,{x:18,y:12,z:7},{sourceName:'unregistered test form'});
+ w.clock=1000;a.attackAt=Infinity;a.nextSkillAt=Infinity;
+ const forbidden=key(17,12,7);w.data.world.pack.transitions[forbidden]=[17,12,6];
+ w.findPathFrom=()=>[[17,12]];
+ assert(w.approachNaturalWild(a,w.pet));assert.equal(a.x,18,'Fallback cannot enter floor transition');
+ delete w.data.world.pack.transitions[forbidden];w.data.tiles[forbidden].safe=true;w.clock=1400;
+ assert(w.approachNaturalWild(a,w.pet));assert.equal(a.x,18,'Fallback cannot enter protected tile');
+ w.data.tiles[forbidden].safe=false;w.clock=1800;
+ assert(w.approachNaturalWild(a,w.pet));assert.equal(a.x,17,'Fallback can take ordinary legal step');
+ console.log('PASS missing XML fallback keeps transition and safe-tile guards');
+}

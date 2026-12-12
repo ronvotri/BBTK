@@ -98,10 +98,13 @@
   }
  };
  W.prototype.approachNaturalWild=function(w,victim){
-  const profile=this.isNaturalWild(w)&&this.sourceWildProfile(w);if(!profile?.basic)return false;
+  if(!this.isNaturalWild(w))return false;
+  const profile=this.sourceWildProfile(w);
   if(this.clock<(w.stepAt||0)||this.statusBlocked(w,'move'))return true;
-  const wanted=Math.min(profile.preferredDistance,profile.basic.range),distance=this.distance(w,victim);
-  if(distance===wanted&&this.lineOfSight(w,victim)){this.nativeWildDance(w,victim,profile);return true;}
+  // Unregistered variants / XML without a basic retain the existing melee
+  // fallback, but share the same path budget and protected-step checks.
+  const wanted=profile?.basic?Math.min(profile.preferredDistance,profile.basic.range):1,distance=this.distance(w,victim);
+  if(distance===wanted&&this.lineOfSight(w,victim)){if(profile?.basic)this.nativeWildDance(w,victim,profile);return true;}
   // Retry at the existing AI movement cadence; stepActor still applies actual
   // species Speed/size, diagonals and strict collision. Never teleport/flee by HP.
   if(!this.takeWildPathBudget())return true;
