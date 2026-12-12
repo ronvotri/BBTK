@@ -13,7 +13,13 @@ test('only explicit local test CLI enables candidate build',()=>{
 test('real app anchors produce candidate-only source without modifying production files',()=>{
  const app=fs.readFileSync(path.resolve(__dirname,'../src/app.js'),'utf8').replace(/\r\n/g,'\n').replace(/\/\* QA_START \*\/[\s\S]*?\/\* QA_END \*\//,'');
  const platform=fs.readFileSync(path.resolve(__dirname,'../src/platform-ui.js'),'utf8').replace(/\r\n/g,'\n');
- const result=B.appSource(app+'\n'+platform);
+ const builder=fs.readFileSync(path.resolve(__dirname,'../tools/build.mjs'),'utf8');
+ const order=builder.match(/const app=\[(.*?)\]\.map\(/s);
+ assert(order,'Actual app build order');
+ const names=order[1].split(',').map(s=>s.trim().replace(/^'|'$/g,''));
+ const combined=names.map(name=>fs.readFileSync(path.resolve(__dirname,'../src',name),'utf8').replace(/\r\n/g,'\n')).join('\n').replace(/\/\* QA_START \*\/[\s\S]*?\/\* QA_END \*\//,'');
+ const result=B.appSource(combined+'\n'+fs.readFileSync(path.resolve(__dirname,'../src/custom-quest-ui.js'),'utf8'));
+ new vm.Script(builder.match(/const app=/)?B.appSource(app+'\n'+platform):'');
  new vm.Script(result);
  assert(result.includes('const STORAGE=BBTKQuestTest.storageKey'));
  assert(result.includes('let world=BBTKQuestTest.createWorld(D,saved)'));

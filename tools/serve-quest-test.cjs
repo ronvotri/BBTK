@@ -12,7 +12,8 @@ function serverFor(directory){
   if(req.url===prefix){res.writeHead(302,{Location:prefix+'index.html','Cache-Control':'no-store'}).end();return;}
   const name=req.url.startsWith(prefix)?req.url.slice(prefix.length):'';
   if(!Object.hasOwn(record.files,name)){res.writeHead(404).end();return;}
-  const file=path.join(web,name),stat=fs.lstatSync(file);
+  const file=path.join(web,name);let stat;
+  try{stat=fs.lstatSync(file);}catch{res.writeHead(409).end();return;}
   if(!stat.isFile()||stat.size!==record.files[name].bytes){res.writeHead(409).end();return;}
   res.writeHead(200,{'Content-Type':mime[path.extname(name)]||'application/octet-stream','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Length':stat.size});
   if(req.method==='HEAD'){res.end();return;}
