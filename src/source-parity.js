@@ -21,7 +21,22 @@
  // A source helper can carry multiple statuses, rather than a generic name guess.
  const hit=W.prototype.hitBalancedMove;W.prototype.hitBalancedMove=function(move,target,primary,budget,rollStatus=true){const result=hit.call(this,move,target,primary,budget,rollStatus);if(result>0&&spec(move)?.sourceDrain)this.healSourceActor(this.pet,.1*(1+roll(this,2))*Math.min(2,B.effectiveness('grass',this.catalog[target.name])));return result;};
  W.prototype.applySourceHelperArea=function(move,caster,primary,dir){const s=spec(move),g=s.helperGeometry,context=this.sourceContext(caster,primary,move);if(!g||!this.timedMoveValid(context))return;const cells=new Set(root.BBTKContent.areaOffsets(g.matrix,g.directional,dir,64).map(([x,y])=>(caster.x+x)+','+(caster.y+y)));let n=0;for(const actor of context.companion?[primary,...this.wild.filter(w=>w!==primary)]:[this.pet]){if(n>=8)break;if(actor&&cells.has(actor.x+','+actor.y)&&this.stormTargetValid(context,actor,caster)){this.sourceStatuses(move,actor,caster,true);n++;}}};
- const helperPulse=W.prototype.runTimedPulse;W.prototype.runTimedPulse=function(e,p){if(spec(e.move)?.helperGeometry?.when==='pulse'&&p.kind!=='flash'&&e.helperAt!==p.delay){e.helperAt=p.delay;this.applySourceHelperArea(e.move,e.caster,e.primary,e.direction);}return helperPulse.call(this,e,p);};
+
+ // Sludge Wave's fire helper uses the original frozen per-pulse row,
+ // not the widened damage strip or the current caster position.
+ W.prototype.applySludgeWaveHelper=function(e,delay){
+  const cells=B.sludgeWaveHelperCells(e.move,e.origin,e.direction,delay);
+  if(!cells||!this.timedMoveValid(e))return;
+  const done=e.sludgeHelperActors||(e.sludgeHelperActors=new Set());
+  for(const actor of e.companion?this.wild:[this.pet]){
+   if(done.size>=8)break;
+   if(!actor||done.has(actor)||!cells.some(p=>p.x===actor.x&&p.y===actor.y&&p.z===actor.z)||this.safe(actor)||this.distance(this.player,actor)>12||!this.lineOfSight(e.origin,actor))continue;
+   if(e.companion&&(!actor.alive||this.isShiny(actor)&&(e.auto||actor!==e.primary)||!!actor.gym!==e.targetGym||!!actor.arena!==e.targetArena||!!actor.campaign!==e.targetCampaign||e.farm&&this.inFarmView&&!this.inFarmView(actor)))continue;
+   // One helper attempt per actor per cast, independent of damage hits.
+   done.add(actor);this.sourceStatuses(e.move,actor,e.caster,true);
+  }
+ };
+ const helperPulse=W.prototype.runTimedPulse;W.prototype.runTimedPulse=function(e,p){const g=spec(e.move)?.helperGeometry;if(g?.when==='pulse'&&p.kind!=='flash'&&e.helperAt!==p.delay){e.helperAt=p.delay;if(g.anchor==='wave')this.applySludgeWaveHelper(e,p.delay);else this.applySourceHelperArea(e.move,e.caster,e.primary,e.direction);}return helperPulse.call(this,e,p);};
  const play=W.prototype.playMoveEffect;
  W.prototype.playMoveEffect=function(move,target,caster=this.pet){
   const result=play.call(this,move,target,caster),s=spec(move);if(!s)return result;
