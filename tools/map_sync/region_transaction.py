@@ -395,11 +395,12 @@ def rollback_geometry(transaction,output_root):
             raise ValueError('Rollback hash verification failed')
         result={'schema':SCHEMA,'status':'RESTORED_COPY','readyToActivate':False,
                 'transactionId':tx.name,'sourceManifestSha256':proof,'restoredFiles':restored}
-        write_new(stage/'rollback.json',compact({**result,'sha256':digest(result)}).encode('ascii'))
+        receipt={**result,'sha256':digest(result)}
+        write_new(stage/'rollback.json',compact(receipt).encode('ascii'))
         if final.exists():
             raise ValueError('Rollback destination already exists')
         stage.rename(final)
-        return {**result,'directory':str(final)}
+        return {**receipt,'directory':str(final)}
     finally:
         if stage.exists():
             shutil.rmtree(stage)

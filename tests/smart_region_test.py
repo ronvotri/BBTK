@@ -400,6 +400,19 @@ class RegionTests(unittest.TestCase):
         self.assertEqual(rows['300,400,3'][3][1][1],254)
         restored=rollback_geometry(tx,scratch)
         restored_dir=Path(restored['directory'])
+        disk=json.loads((restored_dir/'rollback.json').read_text(encoding='utf-8'))
+        self.assertEqual(disk,{k:v for k,v in restored.items() if k!='directory'})
+        self.assertEqual(restored['sha256'],digest({k:v for k,v in disk.items() if k!='sha256'}))
+        # Exercise the actual CLI contract required by the native editor,
+        # not a mocked receipt that might accidentally include extra fields.
+        cli=Path(__file__).resolve().parents[1]/'tools/smart-region-scan.py'
+        proc=subprocess.run([sys.executable,'-B',str(cli),'--restore-geometry',str(tx),'--scratch-root',str(scratch)],capture_output=True,text=True,check=True)
+        cli_receipt=json.loads(proc.stdout)
+        cli_dir=Path(cli_receipt['directory'])
+        self.assertEqual(json.loads((cli_dir/'rollback.json').read_text(encoding='utf-8')),
+                         {k:v for k,v in cli_receipt.items() if k!='directory'})
+        self.assertEqual(cli_receipt['sha256'],restored['sha256'])
+        self.assertEqual((cli_dir/'restored'/dest.name).read_bytes(),original)
         self.assertEqual((restored_dir/'restored'/dest.name).read_bytes(),original)
         self.assertEqual((restored_dir/'restored'/'spawn.xml').read_bytes(),dest.with_name('spawn.xml').read_bytes())
         self.assertEqual((tx/'candidate'/dest.name).read_bytes(),candidate)
@@ -789,6 +802,9 @@ class RegionTests(unittest.TestCase):
         self.assertEqual((tx/'backup'/'houses.xml').read_bytes(),house.read_bytes())
         restored=rollback_geometry(tx,scratch)
         restored_dir=Path(restored['directory'])/'restored'
+        disk=json.loads((restored_dir.parent/'rollback.json').read_text(encoding='utf-8'))
+        self.assertEqual(disk,{k:v for k,v in restored.items() if k!='directory'})
+        self.assertEqual(disk['sha256'],digest({k:v for k,v in disk.items() if k!='sha256'}))
         self.assertEqual((restored_dir/dest.name).read_bytes(),dest.read_bytes())
         self.assertEqual((restored_dir/'houses.xml').read_bytes(),house.read_bytes())
         self.assertEqual(before,{p:sha_file(p) for p in before})
