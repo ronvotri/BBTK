@@ -105,20 +105,58 @@
  // explicit source mask uses cap72; existing automatic parser remains cap40.
  const stormArea=[[0,0,1,1,1,1,1,0,0],[0,1,1,1,1,1,1,1,0],[1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1],[1,1,1,1,2,1,1,1,1],[1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1],[0,1,1,1,1,1,1,1,0],[0,0,1,1,1,1,1,0,0]];
  const storm=(element,art,impact,projectile,helpers=[])=>({timed:{pattern:'storm',element,art,impact,extraEffects:[art,impact]},projectile,helpers});
- const stormOffsets=()=>root.BBTKContent.areaOffsets(stormArea,false,0,72);
+ // Authored nested special-area masks: all remain inside the original
+ // maximum four-tile range. The wider candidate fills the corners rather
+ // than extending range or stretching an original sprite.
+ const blizzardCompact=Array.from({length:7},(_,y)=>Array.from({length:7},(_,x)=>x===3&&y===3?2:1));
+ const blizzardWide=Array.from({length:9},(_,y)=>Array.from({length:9},(_,x)=>x===4&&y===4?2:1));
+ const stormOffsets=(matrix=stormArea)=>root.BBTKContent.areaOffsets(matrix,false,0,matrix===blizzardWide?80:72);
+ function blizzardGeometry(move,species,member,sizes,offense=undefined){
+  if(norm(move?.move||'')!=='blizzard'||!move?.originalRule||move.type!=='ice')return null;
+  const s=sourceSpec(move),t=s?.timed,h=s?.hitStatuses;
+  if(!t||Object.keys(t).length!==5||t.pattern!=='storm'||t.element!=='ice'||t.art!==170||t.impact!==169||JSON.stringify(t.extraEffects)!=='[170,169]'||s.projectile!==8||s.projectileReviewed!==true||s.helpers?.length||JSON.stringify(s.reviewedHelpers)!=='["doFreezeArea"]'||h?.length!==1||h[0].kind!=='freeze'||h[0].chance!==.2||h[0].seconds!==7||h[0].effect!==142)return null;
+  if(Object.keys(s).some(k=>!['timed','projectile','projectileReviewed','helpers','reviewedHelpers','hitStatuses'].includes(k)))return null;
+  const eligible=moveDamageClass(move).effective==='special'&&!move._sourceRelaySide&&!move._sourceRelayAlly&&!move._sourceRelayOwner;
+  const scale=eligible?skillAreaScale('special',member,species,sizes,offense):1;
+  const tier=scale<.9?'compact':scale>1.1?'wide':'standard';
+  return {tier,scale,matrix:tier==='compact'?blizzardCompact:tier==='wide'?blizzardWide:stormArea};
+ }
+ function blizzardCells(move,caster,tier='standard'){
+  if(!blizzardGeometry(move))return null;
+  const matrix=tier==='compact'?blizzardCompact:tier==='wide'?blizzardWide:stormArea;
+  return stormOffsets(matrix).map(([dx,dy])=>({x:caster.x+dx,y:caster.y+dy,z:caster.z}));
+ }
+ W.prototype.sourceBlizzardGeometry=function(move,caster){
+  if(norm(move?.move||'')!=='blizzard')return null;
+  const owned=caster===this.pet||!(caster.name||caster.sourceName||caster.key),member=owned?this.team[this.active]:caster,species=owned?this.form():this.catalog[caster.name];
+  if(this.data.pokemonSizes?.skillGeometryVersion!==1||!member||!species)return blizzardGeometry(move);
+  const raw=species.spatk||species.atk,base=owned?(this.dittoCombatStat?.('spatk',raw)??raw):raw;
+  const bonus=owned?(this.sourceTraitValue?.('bonus_atk',member)||0):(this.wildShinyPower?.(caster)||0);
+  return blizzardGeometry(move,species,member,this.data.pokemonSizes,areaOffenseStat('special',member,species,base,bonus));
+ };
  const randInt=(random,min,max)=>min+Math.min(max-min,Math.max(0,Math.floor(random()*(max-min+1))));
  function triAttackRoll(random){
   const branch=randInt(random,1,5),type=['fire','electric','ice','normal','normal'][branch-1];
   return {type,weight:randInt(random,5,branch<=3?8:10),status:({fire:'burn',electric:'paralyze',ice:'freeze'})[type]||null,chance:type==='ice'?.15:.25};
  }
- function stormArtPlan(caster,spec,random){
+ function stormArtPlan(caster,spec,random,matrix=stormArea){
   const events=[];
-  for(const [dx,dy]of stormOffsets()){
+  for(const [dx,dy]of stormOffsets(matrix)){
    const pos={x:caster.x+dx,y:caster.y+dy,z:caster.z},time=randInt(random,0,250);
    if(randInt(random,1,3)<2)events.push({...pos,delay:200+time,effect:spec.timed.art,kind:'stormFlash',projectile:spec.projectile,launchDelay:time});
    if(randInt(random,1,2)===1)events.push({...pos,delay:500+time,effect:spec.timed.art,kind:'stormFlash',projectile:spec.projectile,launchDelay:300+time});
   }
   return events;
+ }
+ // Source storm impact timing depends on the ORIGINAL 9x9 matrix indices.
+ // Keep the same index reference even when the compact mask removes cells.
+ // The callback is independent of random decorative snow / projectiles.
+ function stormHitSchedule(origin,target,random){
+  const x=target.x-origin.x+5,y=target.y-origin.y+5;
+  const time=5*(randInt(random,0,x)+randInt(random,0,y)+1)/2*randInt(random,1,5);
+  const repeat=randInt(random,1,4)===1,delays=[Math.round(400+time)];
+  if(repeat)delays.push(Math.round(400+2*time+randInt(random,100,250)));
+  return delays;
  }
  // Literal area_shoot and twister masks, rotated using the same Lua helper.
  const shootArea=[[0,1,0,1,0,1,0],[1,0,1,0,1,0,1],[0,1,0,1,0,1,0],[0,0,1,0,1,0,0],[0,0,0,1,0,0,0],[0,0,1,0,1,0,0],[0,0,0,1,0,0,0],[0,0,0,2,0,0,0]];
@@ -559,6 +597,8 @@
   if(spec?.area?.anchor==='target')return caster.z===target.z;
   const quake=this.sourceQuakeGeometry(move,caster);
   if(quake)return caster.z===target.z&&quakeAreaCells(move,caster,quake.tier).some(p=>p.x===target.x&&p.y===target.y);
+  const blizzard=this.sourceBlizzardGeometry(move,caster);
+  if(blizzard)return caster.z===target.z&&blizzardCells(move,caster,blizzard.tier).some(p=>p.x===target.x&&p.y===target.y);
   if(spec?.timed)return caster.z===target.z&&timedOffsets(spec,facingFor(caster,target),timedVariant(spec,this.sourceCasterName(caster))).some(p=>p.kind!=='flash'&&p.x===target.x-caster.x&&p.y===target.y-caster.y);
   const cells=sourceAreaCells(move,caster,target);return !cells||cells.some(p=>p.x===target.x&&p.y===target.y&&p.z===target.z);
  };
@@ -846,7 +886,7 @@
    if(spec.pattern==='shoot'){this.runShootAcquire(e,p,move);return;}
    if(spec.pattern==='composite'){this.runCompositeAcquire(e);return;}
    const origin={x:e.caster.x,y:e.caster.y,z:e.caster.z};
-   const cells=new Set(stormOffsets().map(([x,y])=>(origin.x+x)+','+(origin.y+y)));
+   const cells=new Set(stormOffsets(e.stormMatrix).map(([x,y])=>(origin.x+x)+','+(origin.y+y)));
    const actors=e.companion?[e.primary,...this.wild.filter(t=>t!==e.primary)]:[this.pet],hits=[],occupied=new Set();
    for(const t of actors){
     if(occupied.size>=8)break;
@@ -855,9 +895,7 @@
     occupied.add(cell);
     // Source helper uses 1-based matrix indices. The optional second callback
     // is scheduled at time+random(100,250), then delays its hit by time again.
-    const x=t.x-origin.x+5,y=t.y-origin.y+5,time=5*(randInt(random,0,x)+randInt(random,0,y)+1)/2*randInt(random,1,5);
-    const repeat=randInt(random,1,4)===1,delays=[Math.round(400+time)];
-    if(repeat)delays.push(Math.round(400+2*time+randInt(random,100,250)));
+    const delays=stormHitSchedule(origin,t,random);
     const statuses=this.actorStatuses(e.caster),weak=['weaken','blind','confusion'].some(k=>statuses[k]?.remaining>0)?.75:1;
     const budget=e.companion?this.balancedMoveAmount(move,t,t===e.primary):this.incomingDamage((4+(e.caster.level||1)*.065)*weak,specialDamage(move,(move.distance||1)>1),move.type,e.caster);
     const amounts=splitDamageBudget(budget,delays.map(()=>1));
@@ -926,8 +964,8 @@
   const count=moving?.timed.rain?randInt(()=>this.random(),6,9):moving?.timed.statusOnly?randInt(()=>this.random(),min,min+2):moving?.timed.recur?(min+(this.random()<1/3?0:this.random()<2/3?1:2)):min+2;
   // Freeze the reviewed geometry at launch; every live-origin pulse shares
   // that exact authored mask even if buffs or equipment change mid-cast.
-  const quake=moving?this.sourceQuakeGeometry(move,caster):null;
-  const pulses=targetPulses||(storm?(storm.timed.pattern!=='storm'?[{kind:'stormAcquire',delay:0}]:[...stormArtPlan(caster,storm,()=>this.random()),{kind:'stormAcquire',delay:400}].sort((a,b)=>a.delay-b.delay)):moving?movingPhases(moving,timedVariant(moving,name),count,quake?.matrix).map((p,index)=>({...p,index})):sourceTimedPlan(move,caster,null,name));if(!pulses?.length)return false;
+  const quake=moving?this.sourceQuakeGeometry(move,caster):null,blizzard=storm?this.sourceBlizzardGeometry(move,caster):null;
+  const pulses=targetPulses||(storm?(storm.timed.pattern!=='storm'?[{kind:'stormAcquire',delay:0}]:[...stormArtPlan(caster,storm,()=>this.random(),blizzard?.matrix),{kind:'stormAcquire',delay:400}].sort((a,b)=>a.delay-b.delay)):moving?movingPhases(moving,timedVariant(moving,name),count,quake?.matrix).map((p,index)=>({...p,index})):sourceTimedPlan(move,caster,null,name));if(!pulses?.length)return false;
   const companion=move._sourceRelaySide??(caster===this.pet||!!move._sourceRelayAlly);
   // Validate replacement before committing it. A rejected launch must not
   // erase a still-running sequence, even from the same caster.
@@ -935,7 +973,7 @@
   // Reserve one of the 64 slots for the player. One active sequence per actor.
   if(!companion&&retained.length>=63)return false;
   const e={move,caster,primary,companion,pet:this.pet,member:this.team[this.active],form:this.form().key,origin:{x:caster.x,y:caster.y,z:caster.z},gym:this.gymBattle,arena:!!this.storyState().arena?.active,targetGym:!!primary?.gym,targetArena:!!primary?.arena,targetCampaign:!!primary?.campaign,auto:companion&&!!this.autoAttack,farm:companion&&(this._farmSelectedId===primary?.id||!!this.autoAttack),pulses,born:this.clock,next:0,hit:new Set(),direction:primary?facingFor(caster,primary):(caster.dir??2)};
-  if(storm){e.storm=storm;e.direction=primary?facingFor(caster,primary):(caster.dir??2);}
+  if(storm){e.storm=storm;if(blizzard){e.stormMatrix=blizzard.matrix;e.blizzardTier=blizzard.tier;}e.direction=primary?facingFor(caster,primary):(caster.dir??2);}
   if(moving){e.moving=moving;if(quake)e.quakeTier=quake.tier;e.direction=caster.dir??(primary?facingFor(caster,primary):2);e.weights=pulses.map(p=>p.weight);e.budgets=new Map();e.statusActors=new Set();}
   if(!this.timedMoveValid(e))return false;
   if(targetPulses){
@@ -1186,5 +1224,5 @@
   this.tickSourceBuffs();this.advanceTimedMoves();
   if(member.hp<=0&&this.summoned){this.summoned=false;this.cancelTarget();this.message(this.form().name+' đã xỉu. Đổi Pokémon hoặc dùng Revive.');}
  };
- root.BBTKBalance={effectiveness,recipe,moveDamageClass,specialDamage,areaOffenseStat,skillAreaScale,quakeGeometry,quakeAreaCells,profile:balancedProfile,reviewedFX,sourceVisualPlan,sourceSpec,sourceAreaCells,sourceTimedPlan,sourceTargetPlan,splitDamageBudget,facingFor,movingMatrices,movingPhases,stormArea,stormArtPlan,triAttackRoll,shootArea,twisterArt};if(typeof module!=='undefined')module.exports=root.BBTKBalance;
+ root.BBTKBalance={effectiveness,recipe,moveDamageClass,specialDamage,areaOffenseStat,skillAreaScale,quakeGeometry,quakeAreaCells,blizzardGeometry,blizzardCells,stormHitSchedule,profile:balancedProfile,reviewedFX,sourceVisualPlan,sourceSpec,sourceAreaCells,sourceTimedPlan,sourceTargetPlan,splitDamageBudget,facingFor,movingMatrices,movingPhases,stormArea,stormArtPlan,triAttackRoll,shootArea,twisterArt};if(typeof module!=='undefined')module.exports=root.BBTKBalance;
 })(typeof globalThis!=='undefined'?globalThis:this);
