@@ -38,10 +38,11 @@
  function extraEffect(move){
   if(!move?.originalRule||!move.balance)return null;
   const name=norm(move.move);
-  if(!AREA_STATUS.has(name)&&!SEQUENCES.has(name))return null;
+  if(name!=='vinewhip'&&!AREA_STATUS.has(name)&&!SEQUENCES.has(name))return null;
   const s=sourceSpec(move),r=move.balance;
   if(!s||s.timed||s.special||s.supportBuffs||s.heal||s.sourceElement||s.helperGeometry||s.sourceDrain||s.wakeSleep||s.sleepStrike||s.rootEach||s.randomHits||s.typedSequence||s.distancePower||s.helpers?.length||r.drain||r.recoil||r.selfDestruct)return null;
   const helpers=reviewedHelper(s);if(!helpers)return null;
+  if(name==='vinewhip')return move.kind==='damage'&&move.type==='grass'&&!r.status&&!helpers.length&&!s.reviewedHelpers?.length&&!s.statusOnly&&!s.sequence&&!s.single&&s.area?.directional===true&&s.area.element==='grass'&&s.area.impact===null&&JSON.stringify(s.area.matrix)==='[[1,1,1],[1,1,1],[1,1,1],[0,2,0]]'?{kind:'area-damage'}:null;
   if(PURE_SEQUENCES.has(name)&&(move.kind!=='damage'||r.status||r.aoe||helpers.length||s.reviewedHelpers?.length||s.dash||s.sourceInvisible||s.projectiles?.length))return null;
   if(AREA_STATUS.has(name)&&s.area&&!s.sequence&&s.statusOnly&&helpers.length===1&&helpers[0].kind===s.statusOnly&&s.sourceStatusSeconds*1000===helpers[0].ms)
    return {kind:'area-status',status:helpers[0]};
@@ -256,14 +257,14 @@
     if(effect.kind!=='buff'){
      if(W.distance(a,b)>W.combatMoveRange(move)){result.reason='out-of-range';continue;}
      if(!W.lineOfSight.call(los,a,b)){result.reason='line-of-sight';continue;}
-     if(effect.kind==='area-status'&&!root.BBTKBalance.sourceAreaCells(move,a,b)?.some(p=>p.x===b.x&&p.y===b.y&&p.z===b.z)){result.reason='outside-area';continue;}
+     if((effect.kind==='area-status'||effect.kind==='area-damage')&&!root.BBTKBalance.sourceAreaCells(move,a,b)?.some(p=>p.x===b.x&&p.y===b.y&&p.z===b.z)){result.reason='outside-area';continue;}
     }
     if(effect.requiresUnprotected&&buffValue(m,'protect',tickMs)>0){result.reason='protected';continue;}
     const cd=cooldown(m.member,catalog[m.member.key],catalog,move);
     check(int(cd,1,120000),'invalid-skill-arithmetic');
     m.recharge[move.index]=tickMs+cd;s.castAt=tickMs+450;
     result.accepted=true;result.reason='ok';result.moveIndex=move.index;result.target=effect.kind==='buff'?m.member.id:target.member.id;
-    if(effect.kind==='damage'||effect.kind==='sequence'){
+    if(effect.kind==='damage'||effect.kind==='area-damage'||effect.kind==='sequence'){
      const amount=directAmount(m.member,target.member,catalog,move,{attack:buffValue(m,'attack',tickMs),defense:buffValue(target,'defense',tickMs),protect:buffValue(target,'protect',tickMs)});
      check(Number.isFinite(amount)&&amount>=0,'invalid-skill-arithmetic');
      result.reason=amount?'ok':'immune';

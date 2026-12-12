@@ -7,11 +7,12 @@
  const reasons={'out-of-range':'Ngoài tầm đánh','line-of-sight':'Bị chắn tầm nhìn','outside-area':'Ngoài vùng tác dụng','status-blocked':'Đang bị khống chế','cooldown':'Đang hồi chiêu','fainted-member':'Pokémon đã ngất','unsupported-skill':'Skill chưa hỗ trợ','level-locked':'Chưa đủ cấp','fainted':'Pokémon đã ngất','immune':'Mục tiêu miễn nhiễm','protected':'Đang được bảo vệ'};
  const other=r=>r==='host'?'guest':'host';
  const percent=n=>Math.max(0,Math.min(100,Math.ceil(n)));
- function mount({container,arena,catalog,send,sprite,sheet,moveFor}){
+ function mount({container,arena,catalog,send,sprite,sheet,moveFor,fxSheet}){
   const doc=container.ownerDocument,rows=structuredClone(arena.rows),h=rows.length,w=rows[0].length;
   container.innerHTML=`<style>
    .lan-arena-board{position:relative;width:min(100%,520px);aspect-ratio:var(--board-aspect);margin:8px auto;overflow:hidden;border:1px solid #7e9080;border-radius:8px;background:#e4eadc}
-   .lan-arena-board > canvas{position:absolute;width:100%;height:100%;image-rendering:pixelated}
+    .lan-arena-board > canvas{position:absolute;width:100%;height:100%;image-rendering:pixelated}
+   .lan-arena-board > .lan-magic{inset:0;z-index:3;pointer-events:none}
    .lan-actor{position:absolute;width:var(--tile-width);height:var(--tile-height);display:flex;align-items:center;justify-content:center;pointer-events:none}
    .lan-actor img,.lan-actor canvas{width:95%;height:95%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 2px 1px #0004)}
    .lan-actor[data-ko=true] img,.lan-actor[data-ko=true] canvas{opacity:.65;transform:rotate(90deg);filter:none}
@@ -33,7 +34,7 @@
    @media(max-width:400px){.lan-skill-grid button,.lan-party-grid button{font-size:10px;padding:2px}.lan-side-grid{gap:5px}}
   </style>
    <div class="lan-side-grid"><section class="lan-side" data-side="own"><strong></strong><progress class="lan-hp" max="100" value="100"></progress><p></p></section><section class="lan-side" data-side="other"><strong></strong><progress class="lan-hp" max="100" value="100"></progress><p></p></section></div>
-   <div class="lan-arena-board" aria-label="Đấu trường thử nghiệm"><canvas></canvas><div class="lan-actor" data-role="host"><img alt=""><canvas width="64" height="64" hidden></canvas><small></small><span class="lan-loss" hidden></span></div><div class="lan-actor" data-role="guest"><img alt=""><canvas width="64" height="64" hidden></canvas><small></small><span class="lan-loss" hidden></span></div></div>
+   <div class="lan-arena-board" aria-label="Đấu trường thử nghiệm"><canvas></canvas><div class="lan-actor" data-role="host"><img alt=""><canvas width="64" height="64" hidden></canvas><small></small><span class="lan-loss" hidden></span></div><div class="lan-actor" data-role="guest"><img alt=""><canvas width="64" height="64" hidden></canvas><small></small><span class="lan-loss" hidden></span></div><canvas class="lan-magic" aria-hidden="true"></canvas></div>
    <p class="lan-result" role="status"></p><p class="lan-feedback"></p>
    <div class="lan-controls"><div class="lan-dpad" aria-label="Di chuyển"></div><small>Phím mũi tên / WASD · Skill 1–6<br>Cần trái · nút Skill · giữ cò phím tắt + Skill để đổi Pokémon<br><span class="lan-pad-state"></span></small></div>
    <div class="lan-skill-grid" aria-label="Sáu kỹ năng"></div>
@@ -42,6 +43,28 @@
   board.style.setProperty('--board-aspect',w+' / '+h);
   board.style.setProperty('--tile-width',100/w+'%');board.style.setProperty('--tile-height',100/h+'%');
   canvas.width=w*16;canvas.height=h*16;
+  const magic=q('.lan-magic'),mg=magic.getContext('2d');magic.width=w*32;magic.height=h*32;mg.imageSmoothingEnabled=false;
+  let fxTick=-1,fxDigest=null;const vines=[];
+  function clearFX(){fxTick=-1;fxDigest=null;vines.length=0;mg.clearRect(0,0,magic.width,magic.height);magic.dataset.effect='';}
+  function updateFX(f,results){
+   if(fxDigest!==f.digest||f.tick<fxTick){clearFX();fxDigest=f.digest;}
+   if(f.tick!==fxTick){fxTick=f.tick;for(const r of results){
+    if(!r.accepted||r.type!=='cast'||!['host','guest'].includes(r.role))continue;
+    const a=f[r.role],b=f[other(r.role)],m=moveFor(a.key,r.moveIndex);
+    if(root.BBTKCombat.norm(m?.move??'')!=='vinewhip')continue;
+    for(const e of root.BBTKBalance.sourceVisualPlan(m,{x:a.x,y:a.y,z:0},{x:b.x,y:b.y,z:0})??[]){
+     if(e.id<79||e.id>82)continue;if(vines.length>=4)vines.shift();vines.push({...e,born:f.clockMs,start:null});
+    }
+   }}
+   mg.clearRect(0,0,magic.width,magic.height);const rendered=[];
+   for(let i=vines.length-1;i>=0;i--){const e=vines[i],{meta,image}=fxSheet(e.id)??{};
+    if(e.start===null){if(f.clockMs-e.born>1500){vines.splice(i,1);continue;}if(!meta||!image?.complete||!image.naturalWidth)continue;e.start=f.clockMs;}
+    const n=Math.floor((f.clockMs-e.start)/75);if(!meta||n>=meta.frames){vines.splice(i,1);continue;}
+    if(!image?.complete||!image.naturalWidth)continue;
+    mg.drawImage(image,n*meta.w,0,meta.w,meta.h,(e.x+1)*32-meta.w,(e.y+1)*32-meta.h,meta.w,meta.h);rendered.push(e.id);
+   }
+   magic.dataset.effect=rendered.join(',');
+  }
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){ctx.fillStyle=rows[y][x]==='#'?'#78867a':rows[y][x]==='X'?'#aa8c82':(x+y)%2?'#dce6d5':'#e4eadc';ctx.fillRect(x*16,y*16,16,16);ctx.strokeStyle='#0000000c';ctx.strokeRect(x*16,y*16,16,16);}
   let state=null,held=null,disposed=false,lastMessageTick=-1,lastSentTick=-1,padMove=[0,0],pendingPad=null;
   const padReader=root.BBTKLANPad.create(),visuals=root.BBTKLANVisual.create();
@@ -111,7 +134,7 @@
   function update(v,results=[]){
    if(disposed)return;
    state=v;const f=v?.frame,show=!!f&&!v.closed;container.hidden=!show;
-   if(!show){release();visuals.reset();lastSentTick=-1;lastMessageTick=-1;q('.lan-feedback').textContent='';return;}
+   if(!show){release();visuals.reset();clearFX();lastSentTick=-1;lastMessageTick=-1;q('.lan-feedback').textContent='';return;}
    const local=v.role,enemy=other(local),ready=active(),own=f[local],now=f.clockMs,poses=visuals.update(f,results,moveFor);
    for(const [role,node] of Object.entries(actors)){
     const side=f[role];node.style.left=side.x*100/w+'%';node.style.top=side.y*100/h+'%';node.dataset.x=String(side.x);node.dataset.y=String(side.y);node.dataset.key=side.key;node.dataset.ko=String(side.hp<=0);node.dataset.local=String(role===local);
@@ -122,6 +145,7 @@
     const loss=node.querySelector('.lan-loss');loss.hidden=!(pose.loss>0);loss.textContent=pose.loss>0?'-'+pose.loss:'';
     node.querySelector('small').textContent=name(side.key);
    }
+   updateFX(f,results);
    for(const [label,role] of [['own',local],['other',enemy]]){
     const side=f[role],node=q('[data-side='+label+']'),member=side.team[side.slot],roster=role===local?v.local:v.remote;
     node.querySelector('strong').textContent=(label==='own'?'Bạn: ':'Đối thủ: ')+name(side.key)+' · Lv '+roster.team[side.slot].level;

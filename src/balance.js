@@ -304,7 +304,8 @@
   poisonsting:{target:167,projectile:12,single:true},
   absorb:{caster:139,single:true},
   stringshot:{projectile:24,single:true},
-  vinewhip:{directions:[[79,1,-1],[80,2,1],[81,1,2],[82,-1,1]],area:{matrix:[[1,1,1],[1,1,1],[1,1,1],[0,2,0]],directional:true,effect:null,impact:175,element:'grass'}},
+  // Original Grass/vine whip.lua: four directional nine-frame sheets; damage helper uses 'none' (no extra impact art).
+  vinewhip:{directions:[[79,1,-1],[80,2,1],[81,1,2],[82,-1,1]],area:{matrix:[[1,1,1],[1,1,1],[1,1,1],[0,2,0]],directional:true,effect:null,impact:null,element:'grass'}},
   watergun:{directions:[[71,0,-1],[72,6,0],[71,0,6],[72,-1,0]],area:{matrix:[[1],[1],[1],[1],[1],[1],[2]],directional:true,effect:null,impact:174,element:'water'}},
   gust:{sweep:171,timed:{count:7,interval:200,visualEvery:2}},
   shadowpunch:sequence([hit(0,127,9),flash(200,152)]),
@@ -503,7 +504,8 @@
   if(r.events)return r.events.flatMap(e=>{const p=e.anchor==='caster'?caster:target;return p?[at(e.id,{x:p.x+(e.dx||0),y:p.y+(e.dy||0),z:p.z})]:[];});
   if(r.target!==undefined)return target?[at(r.variantNames?.includes(norm(String(name||'')))?r.variantTarget:r.target,target)]:[];
   if(r.caster!==undefined){const events=[at(r.caster,caster)];if(r.area?.effect!==null&&r.area?.effect!==undefined)events.push(...sourceAreaCells(move,caster,target).map(p=>at(r.area.effect,p)));return events;}
-  const dir=Number.isInteger(caster.dir)&&caster.dir>=0&&caster.dir<=3?caster.dir:2;
+  // Vine Whip must face the same target as its directional damage mask.
+  const dir=norm(move.move)==='vinewhip'&&target&&target.z===caster.z?facingFor(caster,target):Number.isInteger(caster.dir)&&caster.dir>=0&&caster.dir<=3?caster.dir:2;
   if(r.directions){const [id,dx,dy]=r.directions[dir],events=[at(id,{x:caster.x+dx,y:caster.y+dy,z:caster.z})];if(r.area?.effect!==null&&r.area?.effect!==undefined)events.push(...sourceAreaCells(move,caster,target).map(p=>at(r.area.effect,p)));return events;}
   if(r.area){const id=r.area.directionEffects?.[dir]??r.area.effect;return id===null?[]:sourceAreaCells(move,caster,r.area.anchor==='target'?target:null).map(p=>({...at(id,p),...(r.area.chance?{chance:r.area.chance}:{})}));}
   if(r.timed)return sourceTimedPlan(move,caster,null,name).filter(p=>p.effect!==null).map(p=>at(p.effect,p,p.delay));
