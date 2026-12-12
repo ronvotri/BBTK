@@ -6,9 +6,9 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
  await p.addScriptTag({content:pack().bundle});
  const report=await p.evaluate(async()=>{
   paused=true;world.tick=()=>{};const before=JSON.stringify(world.save()),check=(ok,n)=>{if(!ok)throw Error(n);},B=BBTKBalance,C=BBTKLANDirectCombat,catalog=world.catalog,profile=BBTKCombat.profile,pokemonSizes=D.pokemonSizes;
-  const owners=Object.values(catalog).filter(s=>profile(s).active.some(m=>C.stormSpec(m))&&!s.shiny&&!/^shiny[ _-]/i.test(s.key));
+  const owners=Object.values(catalog).filter(s=>profile(s).active.some(m=>BBTKCombat.norm(m.move)==='blizzard'&&C.stormSpec(m))&&!s.shiny&&!/^shiny[ _-]/i.test(s.key));
   const owner=owners.sort((a,b)=>b.spatk-a.spatk)[0];check(owner,'Installed Blizzard owner');
-  const slot=profile(owner).active.findIndex(m=>C.stormSpec(m)),move=profile(owner).active[slot],room='b'.repeat(32),contract=BBTKLANBattle.createContract({catalog,profile,rules:'a'.repeat(64)});
+  const slot=profile(owner).active.findIndex(m=>BBTKCombat.norm(m.move)==='blizzard'&&C.stormSpec(m)),move=profile(owner).active[slot],room='b'.repeat(32),contract=BBTKLANBattle.createContract({catalog,profile,rules:'a'.repeat(64)});
   const roster=Array.from({length:6},()=>({key:owner.key,level:100,boost:50,nature:'modest'})),h=contract.project('Host',roster),g=contract.project('Guest',roster),p=await contract.propose(room,h,g),match=await contract.lock(room,h,g,{host:p.digest,guest:p.digest});
   const arena={rows:Array(15).fill('.'.repeat(15)),host:{x:5,y:5},guest:{x:6,y:5}},make=()=>C.createSkillDuel({match,arena,catalog,profile,pokemonSizes});
   const x=make(),y=make(),art=BBTKArenaSourceFX.createStormFX(arena.rows),art2=BBTKArenaSourceFX.createStormFX(arena.rows),moveFor=(key,index)=>profile(catalog[key]).active.find(m=>m.index===index);

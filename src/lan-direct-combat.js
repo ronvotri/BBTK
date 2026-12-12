@@ -128,20 +128,22 @@
  // Only authoritative impact results travel over the channel. Never put
  // the potentially 160 art events in a frame or serialized timeline.
  function stormSpec(move){
-  if(!move?.originalRule||!move.balance||move.kind!=='damage'||norm(move.move)!=='blizzard'||move.type!=='ice')return null;
-  const r=move.balance;
-  if(r.status&&r.status!=='freeze'||r.drain||r.recoil||r.selfDestruct||!root.BBTKBalance.blizzardGeometry(move))return null;
-  return {kind:'storm-area'};
+  if(!move?.originalRule||!move.balance||move.kind!=='damage')return null;
+  const r=move.balance,B=root.BBTKBalance;
+  if(r.drain||r.recoil||r.selfDestruct)return null;
+  if(B.blizzardGeometry(move)&&(!r.status||r.status==='freeze'))return {kind:'storm-area',art:170,impact:169,projectile:8,helper:{statusKind:'freeze',ms:7000,chance:.2,fx:142}};
+  if(!r.status&&B.rockTombGeometry(move))return {kind:'storm-area',art:172,impact:172,projectile:7,helper:null};
+  return null;
  }
  function stormCells(move,caster,individual=null,tier=null){
   if(!stormSpec(move))return null;
-  const B=root.BBTKBalance,q=B.blizzardGeometry(move,individual?.species,individual?.member,individual?.sizes);
-  return B.blizzardCells(move,caster,tier??q.tier);
+  const B=root.BBTKBalance,q=B.reviewedStormGeometry(move,individual?.species,individual?.member,individual?.sizes);
+  return B.reviewedStormCells(move,caster,tier??q.tier);
  }
  function stormArtSchedule(move,origin,tier,digest,id,index,born){
   if(!stormSpec(move))return null;
   let draw=1000;
-  return root.BBTKBalance.blizzardArtPlan(move,origin,tier,()=>counterRandom(digest,id,index,born,draw++));
+  return root.BBTKBalance.reviewedStormArtPlan(move,origin,tier,()=>counterRandom(digest,id,index,born,draw++));
  }
  function classify(move){
   if(reviewed(move))return {kind:'damage'};
@@ -334,7 +336,7 @@
 
     if(t.mode==='storm-area'){
      const move=m.moves.find(v=>v.move.index===t.index)?.move,B=root.BBTKBalance;
-     if(!stormSpec(move)){s.timeline=null;return;}
+     const stormRule=stormSpec(move);if(!stormRule){s.timeline=null;return;}
      const valid=(origin)=>W.distance(a,b)<=4&&W.distance(origin,b)<=4&&tiles[b.y]?.[b.x]==='.'&&W.lineOfSight.call(los,a,b)&&W.lineOfSight.call(los,origin,b);
      if(!t.acquired&&tickMs>=t.born+400){
       t.acquired=true;
@@ -349,13 +351,13 @@
      }
      while(t.hits.length&&t.hits[0].at<=tickMs){
       const p=t.hits.shift(),landed=valid(t.acquireOrigin),damage=landed?Math.min(target.hp,p.amount):0;
-      const result={role,seq:null,type:'area-phase',accepted:landed,reason:landed?'ok':'evaded',moveIndex:t.index,target:t.target,damage,magic:landed?[{id:169,...b,delay:0}]:[]};
+      const result={role,seq:null,type:'area-phase',accepted:landed,reason:landed?'ok':'evaded',moveIndex:t.index,target:t.target,damage,magic:landed?[{id:stormRule.impact,...b,delay:0}]:[]};
       results.push(result);
       if(!landed)continue;
       hits.push({target,damage});
       // Exactly one first-impact roll; a missed first callback cannot
       // retry the freeze on an optional second callback.
-      if(p.rollStatus&&counterRandom(digest,t.member,t.index,t.born,3000)<.2)effects.push({target,effect:{kind:'helper',statusKind:'freeze',ms:7000,fx:142,point:b},result});
+      if(p.rollStatus&&stormRule.helper&&counterRandom(digest,t.member,t.index,t.born,3000)<stormRule.helper.chance)effects.push({target,effect:{...stormRule.helper,kind:'helper',point:b},result});
      }
      if(t.acquired&&!t.hits.length&&tickMs>=t.artUntil)s.timeline=null;
      return;
@@ -456,7 +458,7 @@
      if(!W.lineOfSight.call(los,a,b)){result.reason='line-of-sight';continue;}
      if((effect.kind==='area-status'||effect.kind==='area-damage')&&!root.BBTKBalance.sourceAreaCells(move,a,b)?.some(p=>p.x===b.x&&p.y===b.y&&p.z===b.z)){result.reason='outside-area';continue;}
     }
-    const quake=effect.kind==='recurrent-area'?root.BBTKBalance.quakeGeometry(move,catalog[m.member.key],m.member,pokemonSizes):null,storm=effect.kind==='storm-area'?root.BBTKBalance.blizzardGeometry(move,catalog[m.member.key],m.member,pokemonSizes):null;
+    const quake=effect.kind==='recurrent-area'?root.BBTKBalance.quakeGeometry(move,catalog[m.member.key],m.member,pokemonSizes):null,storm=effect.kind==='storm-area'?root.BBTKBalance.reviewedStormGeometry(move,catalog[m.member.key],m.member,pokemonSizes):null;
     const areaPlan=effect.kind==='timed-area'?fixedAreaPlan(move,a,b):effect.kind==='charged-area'?chargedAreaPlan(move,a,b):effect.kind==='recurrent-area'?quakeCells(move,a,catalog[m.member.key].name,null,quake?.tier):effect.kind==='storm-area'?stormCells(move,a,null,storm?.tier):null;
     if(['timed-area','charged-area','recurrent-area','storm-area'].includes(effect.kind)&&!areaPlan?.some(p=>p.kind!=='flash'&&p.x===b.x&&p.y===b.y)){result.reason='outside-area';continue;}
     if(effect.requiresUnprotected&&buffValue(m,'protect',tickMs)>0){result.reason='protected';continue;}
