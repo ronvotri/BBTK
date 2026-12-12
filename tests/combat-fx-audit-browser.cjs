@@ -29,36 +29,68 @@ for(const row of Object.values(evidence)){row.literalMagic=[...new Set(row.liter
    const check=(ok,n)=>{if(!ok)throw Error(n);},norm=s=>{const n=BBTKCombat.norm(s);return n==='sleeppower'?'sleeppowder':n;},catalog=world.catalog,profile=BBTKCombat.profile;
    const species=Object.values(catalog).filter(s=>Number.isInteger(s.id)&&s.id>=1&&s.id<=151&&(!s.dexBase||s.dexBase===s.key)&&!s.shiny&&!/^shiny[ _-]/i.test(s.key));
    check(new Set(species.map(s=>s.id)).size===151&&species.length===151,'All canonical Kanto species');
-   const rows=[],unique=new Map(),positions=[[0,-1],[1,0],[0,1],[-1,0]];
+   const baseKeys=new Set(species.map(s=>s.key)),allSpecies=Object.values(catalog).sort((a,b)=>a.id-b.id||a.key.localeCompare(b.key)),rows=[],unique=new Map(),positions=[[0,-1],[1,0],[0,1],[-1,0]];
    function inspect(s,slot,m,kind,k){
-    const reviewed=kind==='passive'&&m.originalRule?world.reviewedOwnedMove(m):m,spec=BBTKBalance.sourceSpec(reviewed),name=norm(m.move),src=evidence[name]??null,ids=world.moveEffectIds(reviewed);
-    const projectileIds=[...new Set([spec?.projectile,...(spec?.projectiles??[]).map(p=>p.id)].filter(Number.isInteger))];
-    const expectedIds=new Set();
+    const ownedRule=kind==='passive'?world.ownedSourcePassiveRule(s,m):null;
+    const reviewed=ownedRule?world.reviewedOwnedPassiveMove(m,ownedRule):kind==='passive'&&m.originalRule?world.reviewedOwnedMove(m):m,spec=BBTKBalance.sourceSpec(reviewed),name=norm(m.move),src=evidence[name]??null;
+    // Explicit adapter refs are grounded in the real production dispatcher.
+    // A reference proves availability, not that every cast emitted it.
+    const extraMagic=name==='transform'?[199]:spec?.special==='boneRush'?[155]:spec?.special==='teamSlice'?[128,22]:[];
+    const extraShots=spec?.special==='boneRush'?[5]:spec?.special==='teamSlice'?[18]:[];
+    const ids=[...new Set([...world.moveEffectIds(reviewed),...extraMagic,...[spec?.supportAreaEffect,spec?.hitStatus?.effect,...(spec?.hitStatuses??[]).map(x=>x.effect),...(spec?.extraAreaEffects??[])].filter(Number.isInteger)])];
+    const poseIds=[...new Set([spec?.outfit,...Object.values(spec?.specialOutfits??{}),...(spec?.special==='teamSlice'?[383]:[])].filter(Number.isInteger))];
+    const transform=m.kind==='transform'&&typeof world.beginDittoTransform==='function';
+    const route=kind==='passive'?(ownedRule?'source-passive':'passive-disabled'):transform?'transform-adapter':spec?.special?'special-adapter':spec?'source-plan':'fallback-unreviewed';
+    const projectileIds=[...new Set([...(Array.isArray(spec?.projectile)?spec.projectile:[spec?.projectile]),...(spec?.projectiles??[]).map(p=>p.id),...(spec?.timed?.layers??[]).map(p=>p.projectile),...extraShots].filter(Number.isInteger))];
+    const expectedIds=new Set(ids);
     for(const v of [spec?.target,spec?.variantTarget,spec?.caster,spec?.sweep,spec?.area?.effect,spec?.area?.impact,...(spec?.directions??[]).map(d=>d[0]),...(spec?.events??[]).map(e=>e.id),...(spec?.sequence??[]).map(e=>e.effect)])if(Number.isInteger(v))expectedIds.add(v);
     const missingMagic=[...expectedIds].filter(id=>!D.content.effects[id]),reservedMagic=[...expectedIds].filter(id=>world.isCaptureEffect(id));
-    const missingProjectile=projectileIds.filter(id=>!D.nativeWorld.projectiles[id]);
+    const missingProjectile=projectileIds.filter(id=>!D.nativeWorld.projectiles[id]),missingPose=poseIds.filter(id=>!D.nativeWorld.outfits[id]&&!D.content.outfits[id]);
     const plans=kind==='active'&&k.supported?positions.map(([dx,dy])=>BBTKArenaSourceFX.plan(m,{x:4,y:4,z:0},{x:4+dx,y:4+dy,z:0})).filter(Boolean):[];
     const arenaMagic=[...new Set(plans.flatMap(p=>p.magic.map(x=>x.id)))],arenaProjectile=[...new Set(plans.flatMap(p=>p.projectiles.map(x=>x.id)))];
     const flags=[];
-    if(!src)flags.push('source-name-unmatched');
-    if(!spec)flags.push('no-reviewed-pve-spec');
-    if(missingMagic.length||missingProjectile.length)flags.push('referenced-asset-missing');
+    if(!src&&!ownedRule&&!transform)flags.push('source-name-unmatched');
+    if(route==='fallback-unreviewed')flags.push('no-reviewed-pve-spec');
+    if(route==='passive-disabled')flags.push('pve-passive-trigger-pending');
+    if(missingMagic.length||missingProjectile.length||missingPose.length)flags.push('referenced-asset-missing');
     if(reservedMagic.length)flags.push('reserved-magic-reference-review');
-    if(src?.flags.projectile&&!spec?.projectileReviewed)flags.push('source-projectile-path-review');
+    if(src?.flags.projectile&&!spec?.projectileReviewed&&!extraShots.length)flags.push('source-projectile-path-review');
     if(src?.flags.magic&&!ids.length)flags.push('source-magic-path-review');
     if(spec?.helpers?.length)flags.push('helper-review');
     if(!k.supported)flags.push('shared-engine-unsupported');
     else if(!plans.length)flags.push('shared-fx-adapter-pending');
     if(plans.length&&!arenaMagic.length&&!arenaProjectile.length)flags.push('shared-immediate-plan-empty');
-    const row={species:s.key,dex:s.id,slot,kind,name:m.move,normalized:name,level:m.lvl,source:src,sourcePlan:spec?{timed:spec.timed?.pattern??null,sequence:spec.sequence?.length??0,area:!!spec.area,special:spec.special??null,helpers:spec.helpers??[],projectileReviewed:!!spec.projectileReviewed}:null,magic:ids,missingMagic,reservedMagic,projectiles:projectileIds,missingProjectile,sharedEngine:k.supported,sharedImmediatePlan:!!plans.length,arenaMagic,arenaProjectile,flags};
+    const row={species:s.key,base:s.dexBase??s.key,baseKanto:baseKeys.has(s.key),dex:s.id,slot,index:m.index,kind,name:m.move,normalized:name,level:m.lvl,pveRoute:route,ownedPassive:ownedRule?{dispatch:ownedRule.dispatch,variant:ownedRule.variant??null,source:ownedRule.script??null}:null,poseIds,missingPose,source:src,sourcePlan:spec?{timed:spec.timed?.pattern??null,sequence:spec.sequence?.length??0,area:!!spec.area,special:spec.special??null,helpers:spec.helpers??[],projectileReviewed:!!spec.projectileReviewed}:null,magic:ids,missingMagic,reservedMagic,projectiles:projectileIds,missingProjectile,sharedEngine:k.supported,sharedImmediatePlan:!!plans.length,arenaMagic,arenaProjectile,flags};
     rows.push(row);
     const u=unique.get(name)??{name:m.move,slots:0,active:0,passive:0,sharedEngineSlots:0,sharedImmediatePlanSlots:0,flags:new Set(),species:new Set()};
     u.slots++;u[kind]++;u.sharedEngineSlots+=Number(k.supported);u.sharedImmediatePlanSlots+=Number(!!plans.length);row.flags.forEach(f=>u.flags.add(f));u.species.add(s.key);unique.set(name,u);
    }
-   for(const s of species){const p=profile(s),kit=BBTKLANDirectCombat.describeCombatKit(s,{profile,sourceOwnedPassives:D.sourceOwnedPassives,level:255});for(const kind of ['active','passive'])p[kind].forEach((m,i)=>inspect(s,i,m,kind,kit[kind][i]));}
+   for(const s of allSpecies){const p=profile(s),kit=BBTKLANDirectCombat.describeCombatKit(s,{profile,sourceOwnedPassives:D.sourceOwnedPassives,level:255});for(const kind of ['active','passive'])p[kind].forEach((m,i)=>inspect(s,i,m,kind,kit[kind][i]));}
    const uniqueRows=[...unique.values()].map(r=>({...r,flags:[...r.flags].sort(),species:[...r.species].sort()})).sort((a,b)=>b.slots-a.slots||a.name.localeCompare(b.name));
-   const counts={species:species.length,slots:rows.length,active:rows.filter(r=>r.kind==='active').length,passive:rows.filter(r=>r.kind==='passive').length,uniqueNames:uniqueRows.length,sourceMatchedSlots:rows.filter(r=>!!r.source).length,pveSpecSlots:rows.filter(r=>!!r.sourcePlan).length,sharedActive:rows.filter(r=>r.kind==='active'&&r.sharedEngine).length,sharedPassive:rows.filter(r=>r.kind==='passive'&&r.sharedEngine).length,sharedImmediatePlan:rows.filter(r=>r.sharedImmediatePlan).length,flags:{}};
-   for(const row of rows)for(const flag of row.flags)counts.flags[flag]=(counts.flags[flag]??0)+1;
+   const summarize=(rr,count)=>{const n={species:count,slots:rr.length,active:rr.filter(r=>r.kind==='active').length,passive:rr.filter(r=>r.kind==='passive').length,uniqueNames:new Set(rr.map(r=>r.normalized)).size,sourceMatchedSlots:rr.filter(r=>!!r.source||!!r.ownedPassive||r.pveRoute==='transform-adapter').length,pveSpecSlots:rr.filter(r=>!!r.sourcePlan||r.pveRoute==='transform-adapter').length,pvePassiveEnabled:rr.filter(r=>r.pveRoute==='source-passive').length,sharedActive:rr.filter(r=>r.kind==='active'&&r.sharedEngine).length,sharedPassive:rr.filter(r=>r.kind==='passive'&&r.sharedEngine).length,sharedImmediatePlan:rr.filter(r=>r.sharedImmediatePlan).length,flags:{}};for(const row of rr)for(const flag of row.flags)n.flags[flag]=(n.flags[flag]??0)+1;return n;};
+   const counts=summarize(rows.filter(r=>r.baseKanto),species.length),allCounts=summarize(rows,allSpecies.length);
+   check(new Set(rows.map(r=>r.species)).size===allSpecies.length,'Every installed pet must have a skill row');
+   // Decode only referenced source art, independently of production LRU.
+   // Verify dimensions and at least one opaque/nontransparent pixel across
+   // the whole animation, not just the usually empty first frame.
+   const assets=[],probe=document.createElement('canvas'),pg=probe.getContext('2d',{willReadFrequently:true});
+   async function decode(kind,id,src,w,h){
+    try{if(!src)throw Error('no asset source');const im=new Image();im.src=src;await im.decode();
+     if(im.naturalWidth!==w||im.naturalHeight!==h)throw Error('dimensions '+im.naturalWidth+'x'+im.naturalHeight+' expected '+w+'x'+h);
+     probe.width=w;probe.height=h;pg.drawImage(im,0,0);const data=pg.getImageData(0,0,w,h).data;let visible=false;
+     for(let i=3;i<data.length;i+=4)if(data[i]){visible=true;break;}
+     assets.push({kind,id,width:w,height:h,ok:visible,reason:visible?null:'transparent sheet'});im.src='';
+    }catch(e){assets.push({kind,id,ok:false,reason:String(e.message??e)});}
+   }
+   for(const id of [...new Set(rows.flatMap(r=>r.magic))].sort((a,b)=>a-b)){const m=D.content.effects[id];if(m&&!world.isCaptureEffect(id))await decode('magic',id,m.src,m.w*m.frames,m.h);}
+   for(const id of [...new Set(rows.flatMap(r=>r.projectiles))].sort((a,b)=>a-b)){const e=D.nativeWorld.projectiles[id];if(e)for(const [i,src] of e.sheets.entries())await decode('projectile',id,src,e.meta.sheet[0],e.meta.sheet[1]);}
+   probe.width=probe.height=0;
+   const badMagic=new Set(assets.filter(a=>a.kind==='magic'&&!a.ok).map(a=>a.id)),badShots=new Set(assets.filter(a=>a.kind==='projectile'&&!a.ok).map(a=>a.id));
+   for(const r of rows){if(r.magic.some(id=>badMagic.has(id))||r.projectiles.some(id=>badShots.has(id)))r.flags.push('asset-decode-or-empty-review');}
+   const perPet=allSpecies.map(s=>{const rr=rows.filter(r=>r.species===s.key),active=rr.filter(r=>r.kind==='active');return {species:s.key,dex:s.id,base:s.dexBase??s.key,baseKanto:baseKeys.has(s.key),active:active.length,passive:rr.length-active.length,activeWithArt:active.filter(r=>r.magic.length||r.projectiles.length||r.poseIds.length).length,activeFallback:active.filter(r=>r.pveRoute==='fallback-unreviewed').map(r=>r.name),pendingPassive:rr.filter(r=>r.pveRoute==='passive-disabled').map(r=>r.name),sharedActive:active.filter(r=>r.sharedEngine).length,sharedImmediatePlan:active.filter(r=>r.sharedImmediatePlan).length,assetReview:rr.filter(r=>r.flags.some(f=>f==='referenced-asset-missing'||f==='asset-decode-or-empty-review')).map(r=>r.name)};});
+   const basePending=rows.filter(r=>r.baseKanto&&r.pveRoute==='passive-disabled');check(basePending.length===5,'Known pending source passive baseline must be reviewed, not silently enabled');
+   check(rows.some(r=>r.normalized==='rocknroll'&&r.ownedPassive?.variant==='nativeRockRoll')&&rows.some(r=>r.normalized==='substitute'&&r.ownedPassive?.variant==='nativeSubstitute'),'Special passive adapters are recognized');
+   check(allCounts.species>=151&&assets.length>0,'Installed forms and actual art decoded');
    check(counts.active===844&&counts.passive===377,'Kanto roster coverage regression');
    check(counts.sharedActive>132,'Vine Whip engine support');
    check(counts.sharedImmediatePlan>0&&counts.sharedImmediatePlan<counts.sharedActive,'Immediate visuals are a subset, not complete parity');
@@ -93,8 +125,23 @@ for(const row of Object.values(evidence)){row.literalMagic=[...new Set(row.liter
     check(!c.dataset.effect&&!c.dataset.projectile,'Transient original FX expire');
    }finally{panel.destroy();container.remove();engine.close();}
    check(JSON.stringify(world.save())===before,'Read-only audit and isolated duel');
-   return {scope:'151 installed base Kanto species; lexical Lua evidence, runtime metadata and immediate arena plan coverage; not visual parity or exhaustive casts',counts,priority:uniqueRows.filter(r=>r.flags.some(f=>!['shared-engine-unsupported','shared-fx-adapter-pending'].includes(f))).slice(0,25),unique:uniqueRows,rows,renderSmoke:{actualCast:true,magic:125,projectile:33,nonemptyPixels:true,expiry:true,saveIsolation:true}};
+   return {scope:'All installed pets and forms; base Kanto counts separate; source runtime metadata, real passive routes, referenced sheet decode and one accepted arena render smoke; not exhaustive visual cast parity',counts,allCounts,assets,perPet,basePending:rows.filter(r=>r.baseKanto&&r.pveRoute==='passive-disabled').map(r=>({species:r.species,skill:r.name,index:r.index})),priority:uniqueRows.filter(r=>r.flags.some(f=>!['shared-engine-unsupported','shared-fx-adapter-pending'].includes(f))).slice(0,25),unique:uniqueRows,rows,renderSmoke:{actualCast:true,magic:125,projectile:33,nonemptyPixels:true,expiry:true,saveIsolation:true}};
   },evidence);
-  a.deepEqual(errors,[]);fs.mkdirSync('test-results',{recursive:true});fs.writeFileSync('test-results/kanto-combat-fx-audit.json',JSON.stringify(report,null,2)+'\n');console.log('KANTO_COMBAT_FX_AUDIT '+JSON.stringify({scope:report.scope,counts:report.counts,priority:report.priority.slice(0,12).map(r=>({name:r.name,slots:r.slots,flags:r.flags})),renderSmoke:report.renderSmoke}));
+  a.deepEqual(errors,[]);fs.mkdirSync('test-results',{recursive:true});fs.writeFileSync('test-results/kanto-combat-fx-audit.json',JSON.stringify(report,null,2)+'\n');
+  const {rows,perPet,assets}=report;
+  const rank=r=>r.flags.some(f=>['referenced-asset-missing','asset-decode-or-empty-review'].includes(f))?0:r.pveRoute==='fallback-unreviewed'?1:r.pveRoute==='passive-disabled'?2:!r.sharedEngine?3:!r.sharedImmediatePlan?4:5;
+  const label=['P0 asset review','P1 PvE unreviewed route','P2 PvE passive trigger','P3 shared engine','P4 shared FX adapter','P5 per-cast visual verification'];
+  const sorted=rows.map(r=>({...r,priority:rank(r)})).sort((a,b)=>a.priority-b.priority||a.dex-b.dex||a.species.localeCompare(b.species)||a.kind.localeCompare(b.kind)||a.slot-b.slot);
+  const csv=(head,data)=>head.join(',')+'\n'+data.map(row=>row.map(x=>'"'+String(x??'').replaceAll('"','""')+'"').join(',')).join('\n')+'\n';
+  fs.writeFileSync('test-results/combat-fx-backlog.csv',csv(['priority','pokemon','dex','base','kind','slot','skill','pve_route','magic_ids','projectiles','poses','shared_engine','shared_fx','flags'],sorted.map(r=>[label[r.priority],r.species,r.dex,r.base,r.kind,r.slot+1,r.name,r.pveRoute,r.magic.join(';'),r.projectiles.join(';'),r.poseIds.join(';'),r.sharedEngine,r.sharedImmediatePlan,r.flags.join(';')])));
+  fs.writeFileSync('test-results/combat-fx-by-pet.csv',csv(['pokemon','dex','base','active','passive','active_with_art_refs','pve_fallback','pending_passive','pvp_active','pvp_immediate_fx','asset_review'],perPet.map(p=>[p.species,p.dex,p.base,p.active,p.passive,p.activeWithArt,p.activeFallback.join(';'),p.pendingPassive.join(';'),p.sharedActive,p.sharedImmediatePlan,p.assetReview.join(';')])));
+  const grouped=new Map();for(const r of sorted){const k=r.normalized+'|'+r.priority,g=grouped.get(k)??{name:r.name,priority:r.priority,slots:0,pets:new Set()};g.slots++;g.pets.add(r.species);grouped.set(k,g);}
+  const groups=[...grouped.values()].sort((a,b)=>a.priority-b.priority||b.slots-a.slots||a.name.localeCompare(b.name));
+  const md=['# BBTK combat FX backlog','Scope: every installed catalog key, including Shiny and regional/extra forms. Base Kanto counts are separate.','P0-P4 need investigation or implementation. P5 is visual verification, not a confirmed defect. One original art reference does not prove a complete animation.','| Priority | Skill | Slots | Pets |','|---|---|---:|---|',...groups.map(g=>'| '+label[g.priority]+' | '+g.name.replaceAll('|','/')+' | '+g.slots+' | '+[...g.pets].sort().join(', ')+' |'),'','See combat-fx-by-pet.csv and combat-fx-backlog.csv for every slot.'];
+  fs.writeFileSync('test-results/combat-fx-backlog.md',md.join('\n')+'\n');
+  const art={sheets:assets.length,passed:assets.filter(a=>a.ok).length,review:assets.filter(a=>!a.ok)};
+  console.log('ALL_PET_FX_BACKLOG '+JSON.stringify({base:report.counts,all:report.allCounts,art,basePending:report.basePending,zeroActiveArt:perPet.filter(p=>p.activeWithArt===0).map(p=>p.species),zeroSharedActive:perPet.filter(p=>p.baseKanto&&p.sharedActive===0).map(p=>p.species),priorityCounts:label.map((name,i)=>({name,slots:sorted.filter(r=>r.priority===i).length})),renderSmoke:report.renderSmoke}));
+  console.log('ALL_PET_FX_PRIORITY '+JSON.stringify(groups.filter(g=>g.priority<=2).map(g=>({name:g.name,priority:label[g.priority],slots:g.slots,pets:[...g.pets].sort()}))));
+  console.log('KANTO_COMBAT_FX_AUDIT '+JSON.stringify({scope:report.scope,counts:report.counts,renderSmoke:report.renderSmoke}));
  }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
