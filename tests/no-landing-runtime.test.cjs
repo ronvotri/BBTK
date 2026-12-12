@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict');
 class World {
  constructor(data={},mode='fly',p={x:10,y:20,z:7}){
   this.data=data;this.player={...p};this.story={travel:mode?{mode,origin:{x:3,y:3,z:7}}:null,underwater:false};this.summoned=!mode;
-  this.pet={x:1,y:1,z:7};this.target={id:1};this.path=[1];this.events=[];this.team=[{hp:100}];this.active=0;this.calls=[];
+  this.pet={x:1,y:1,z:7};this.target={id:1};this.path=[1];this.events=[];this.team=[{hp:100}];this.active=0;this.calls=[];this.wild=[];
  }
  storyState(){return this.story;}
  message(m){this.events.push(m);}
@@ -21,6 +21,11 @@ class World {
 }
 globalThis.BBTKCore={World,key:(x,y,z)=>[x,y,z].join(',')};
 require('../src/expedition.js');
+const landingEntry=World.prototype.landFlight;
+// Same relative order as tools/build.mjs: size module used to silently
+// overwrite the only guarded landing entry and mutate altitude on refusal.
+require('../src/pokemon-size.js');
+test('size module preserves the single flight landing implementation',()=>assert.equal(World.prototype.landFlight,landingEntry));
 const Z=globalThis.BBTKZoneRuntime,definition={key:'bbtk.zone.boss-room',rect:[10,20,12,22],floors:[5,7]};
 const make=()=>{const data={world:{around:async()=>{}}};assert.equal(Z.installNoLandingZones(data,[definition]),1);return data;};
 const snapshot=w=>JSON.stringify({player:w.player,story:w.story,summoned:w.summoned,pet:w.pet,target:w.target,path:w.path,team:w.team,calls:w.calls});
@@ -85,4 +90,9 @@ test('above-ground descent never searches below surface floor; changed travel ca
  const interrupted=new World(make(),'fly',{x:9,y:20,z:4});
  interrupted.data.world.around=async()=>{interrupted.story.travel=null;};
  assert.equal(await interrupted.landFlight(),false);assert.equal(interrupted.player.z,4);assert.equal(interrupted.travelling,false);
+});
+
+test('active Gym rejects automatic landing without state mutation',async()=>{
+ const w=new World(make(),'fly',{x:9,y:20,z:4});w.gymBattle={active:true};
+ const before=snapshot(w);assert.equal(await w.landFlight(),false);assert.equal(snapshot(w),before);
 });

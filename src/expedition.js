@@ -60,9 +60,9 @@
  // Never skip a roof, water, a blocked ground or a restricted first surface.
  // Inspect before committing; refused landing retains the original altitude.
  W.prototype.landFlight=async function(){
-  const travel=this.travelState();if(travel?.mode!=='fly'||this.travelling)return false;
+  const travel=this.travelState();if(travel?.mode!=='fly'||this.travelling||this.gymBattle)return false;
   const {x,y,z}=this.player,member=this.team[this.active],map=this.data.world;
-  const unchanged=()=>this.travelState()===travel&&this.team[this.active]===member&&member?.hp>0&&this.player.x===x&&this.player.y===y&&this.player.z===z;
+  const unchanged=()=>!this.gymBattle&&this.travelState()===travel&&this.team[this.active]===member&&member?.hp>0&&this.player.x===x&&this.player.y===y&&this.player.z===z;
   if(!map||!unchanged())return false;
   this.travelling=true;let committed=false,loadedDestination=false;
   try{

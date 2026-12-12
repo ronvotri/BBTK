@@ -9,6 +9,7 @@ on:
       - 'tools/admit-zone-candidate.cjs'
       - 'src/zone-test-bootstrap.js'
       - 'src/expedition.js'
+      - 'src/pokemon-size.js'
       - 'tests/zone-test-web-smoke.cjs'
       - '.github/workflows/zone-test-web-qa.yml'
   workflow_dispatch:
