@@ -198,8 +198,7 @@ function draw(){
 let skillPressNotice=null;
 function requestCombatSkill(slot){
  const move=world.activeMoves()[slot],member=world.team[world.active],before=world.events.at(-1),count=world.events.length;
- const unlocked=world.activeMoves().map((m,i)=>({m,i})).filter(({m})=>m.lvl<=member.level);
- if(move&&member.level>=move.lvl&&world.cooldownLeft(slot)>0&&unlocked.length&&unlocked.every(({i})=>world.cooldownLeft(i)>0)&&world.startManualAttack?.()){world.message('Đang hồi tất cả chiêu · đánh thường.');return true;}
+ if(world.requestCooldownBasic?.(slot)){world.message(move.move+' đang hồi · đánh thường.');return true;}
  const result=world.cast(slot);
  if(result||!move||(world.pendingCast?.index===move.index&&world.pendingCast?.targetId===world.target?.id))return result;
  const left=world.cooldownLeft(slot);

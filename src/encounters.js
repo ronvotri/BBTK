@@ -28,6 +28,11 @@
  // Natural wildlife only. Scripted opponents keep their authored scheduler
  // until the original monster attack registrations have been reviewed.
  W.prototype.isNaturalWild=function(w){return !!w&&!w.gym&&!w.arena&&!w.campaign;};
+ // TFS 0.3.6 pinned reference: Map::maxViewportX/Y=11,
+ // Creature::canSee() and Monster target-list retention. This is not a
+ // proven value from the unavailable original customized binary.
+ const SOURCE_VIEW=11,LOCAL_TRAINER_LEASH=14;
+ W.prototype.naturalWildViewRange=function(){return SOURCE_VIEW;};
  // XML is a source inventory, not an executable server scheduler. Parse once
  // per registered definition; absent variant attacks never inherit another form.
  const wildXmlCache=new WeakMap(),wildArchiveCache=new WeakMap(),wildMoveCache=new WeakMap(),wildPoolCache=new WeakMap();
@@ -51,7 +56,7 @@
   const basic=attacks.find(a=>['atk','range'].includes(a.name?.toLowerCase())&&Number(a.interval)>0);
   const defenses=[...(raw?.match(/<defenses\b[^>]*>([\s\S]*?)<\/defenses>/i)?.[1]||'').matchAll(/<defense\b([^>]*?)(?:\/?>)/gi)].map(m=>xmlAttrs(m[1]));
   const sourceMaxHp=Number(xmlAttrs(raw?.match(/<health\b([^>]*)/i)?.[1]||'').max)||0;
-  const result={source,attacks,defenses,sourceMaxHp,staticAttackChance:Math.max(0,Math.min(100,Number(definition.flags.staticattack??95))),preferredDistance:Math.max(1,Math.min(8,Number(definition.flags.targetdistance)||1)),basic:basic?{kind:basic.name.toLowerCase(),interval:Number(basic.interval),range:Number.isFinite(Number(basic.range))&&Number(basic.range)>0?Number(basic.range):basic.name.toLowerCase()==='range'?6:1,type:basic.name.toLowerCase()==='range'?'psychic':'normal'}:null};
+  const result={source,attacks,defenses,sourceMaxHp,staticAttackChance:Math.max(0,Math.min(100,Number(definition.flags.staticattack??95))),preferredDistance:Math.max(1,Math.min(SOURCE_VIEW,Number(definition.flags.targetdistance)||1)),basic:basic?{kind:basic.name.toLowerCase(),interval:Number(basic.interval),range:Number.isFinite(Number(basic.range))&&Number(basic.range)>0?Number(basic.range):basic.name.toLowerCase()==='range'?6:1,type:basic.name.toLowerCase()==='range'?'psychic':'normal'}:null};
   cache.set(source,result);return result;
  };
  W.prototype.naturalWildBasic=function(w){return this.isNaturalWild(w)?this.sourceWildProfile(w)?.basic:null;};
@@ -266,29 +271,29 @@
   if(this.controlledWild){this.controlledWild.remaining-=dt;if(this.controlledWild.remaining<=0||!this.summoned||this.distance(this.player,this.pet)>12)this.releaseControl();}
   if(!this._arenaRestored&&s.arena?.active){this._arenaRestored=true;for(const e of s.arena.enemies||[]){const w=this.spawnLocal(e.name,e.level,e,{arena:true});if(w){w.hp=Math.max(1,Math.min(w.maxHp,e.hp));w.attackAt=this.clock+1500;}}}
   if(this.data.content){for(const w of this.wild)if(w.alive){
-   const victim=this.summoned?this.pet:this.player,pd=this.distance(this.player,w),natural=this.isNaturalWild(w);
+   const victim=this.summoned?this.pet:this.player,pd=this.distance(this.player,w),natural=this.isNaturalWild(w),scan=natural?LOCAL_TRAINER_LEASH:10;
    const disengage=natural&&w.attackAt&&Number.isFinite(w.attackAt);
    // Check distant/inactive actors before any layered map tile lookup.
    // Finite natural threats still reset on distance/floor change, even
    // outside the active radius. Scripted and infinite clocks stay intact.
-   if(pd>10&&!disengage)continue;
-   if(disengage&&(pd>14||this.distance(w,victim)>8)){
+   if(pd>scan&&!disengage)continue;
+   if(disengage&&(pd>LOCAL_TRAINER_LEASH||this.distance(w,victim)>SOURCE_VIEW)){
     w.attackAt=0;
     if(Number.isFinite(w.wanderAt))w.wanderAt=Math.min(w.wanderAt,this.clock);
-    if(pd>10)continue;
+    if(pd>scan)continue;
    }
    // Read these per relevant actor, not once per frame: an earlier skill
    // may change the victim, position, protection or map state.
-   if(pd>10&&!w.attackAt)continue;
+   if(pd>scan&&!w.attackAt)continue;
    const safePlayer=this.safe(this.player),safeVictim=this.safe(victim);
    if(disengage&&w.attackAt&&(safePlayer||safeVictim||this.safe(w))){
     w.attackAt=0;
     if(Number.isFinite(w.wanderAt))w.wanderAt=Math.min(w.wanderAt,this.clock);
    }
-   if(safePlayer||safeVictim||pd>10)continue;
-   if(!w.peaceful&&!w.attackAt&&this.distance(w,victim)<=3&&!this.safe(w)&&this.lineOfSight(w,victim))w.attackAt=this.clock+1500;
+   if(safePlayer||safeVictim||pd>scan)continue;
+   if(!w.peaceful&&!w.attackAt&&this.distance(w,victim)<=(natural?SOURCE_VIEW:3)&&!this.safe(w)&&this.lineOfSight(w,victim))w.attackAt=this.clock+1500;
    if(natural&&w.attackAt&&!this.safe(w)&&!this.travelState())this.tickWildDefenses(w);
-   if(!w.attackAt||!this.summoned||this.safe(w)||this.distance(w,this.pet)>6||!this.lineOfSight(w,this.pet)||(w.nextSkillAt||0)>this.clock)continue;
+   if(!w.attackAt||!this.summoned||this.safe(w)||this.distance(w,this.pet)>(natural?SOURCE_VIEW:6)||!this.lineOfSight(w,this.pet)||(w.nextSkillAt||0)>this.clock)continue;
    const sourceMoves=natural?this.naturalWildMoves(w):null;
    const available=(sourceMoves||root.BBTKCombat.profile(this.catalog[w.name]).active).filter(m=>m.lvl<=(w.level||1));
    if(this.statusBlocked(w)&&(!natural||!available.some(m=>wildNorm(m.move)==='sleeptalk'&&this.wildMoveCondition(w,m))))continue;

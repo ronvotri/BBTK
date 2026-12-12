@@ -38,6 +38,16 @@ for name, meta in sorted(definitions.items()):
 spawn = content['scripts'].get('creaturescripts/scripts/mspawn.lua')
 if not spawn or not records:
     raise SystemExit('Missing original source archive')
+peace_body = re.search(r'local\s+peace\s*=\s*\{([^}]+)\}', spawn).group(1)
+peace_names = []
+for token in peace_body.split(','):
+    token = token.strip()
+    if len(token) >= 2 and token[0] in ("'", '"') and token[-1] == token[0]:
+        name = token[1:-1].strip().lower().replace("\\'", "'").replace('\\"','"')
+        if re.fullmatch(r"[a-z0-9][a-z0-9 .'\-]*", name) and name not in peace_names:
+            peace_names.append(name)
+if not peace_names or "farfetch'd" not in peace_names or 'doduo' not in peace_names:
+    raise SystemExit('Original peace table did not preserve Farfetch\'d and Doduo')
 summary = {'packed_sha256': hashlib.sha256(packed.read_bytes()).hexdigest(), 'archive_xml': len(archive),
            'registered': len(definitions), 'matched': len(records), 'missing': missing,
            'invalid': invalid, 'exported_flag_drift': flag_drift,
@@ -46,13 +56,13 @@ summary = {'packed_sha256': hashlib.sha256(packed.read_bytes()).hexdigest(), 'ar
            'registered_with_attacks': sum(bool(x['attacks']) for x in records.values()),
            'registered_with_target_rules': sum(bool(x['target_rules']) for x in records.values()),
            'spawn_lua_sha256_utf8': hashlib.sha256(spawn.encode()).hexdigest(),
-           'peace_count': len(content['peace']),
+           'peace_count': len(peace_names), 'legacy_packed_peace_count': len(content['peace']),
            'scope': 'Original XML and Lua data only. Native server scheduler implementation is not inferred.'}
 out = root / 'test-results'
 out.mkdir(exist_ok=True)
-(out / 'wild-ai-source-inventory.json').write_text(json.dumps({'summary': summary, 'definitions': records, 'mspawn_lua': spawn}, ensure_ascii=False, indent=2), encoding='utf-8')
+(out / 'wild-ai-source-inventory.json').write_text(json.dumps({'summary': summary, 'definitions': records, 'mspawn_lua': spawn, 'peace_names': peace_names}, ensure_ascii=False, indent=2), encoding='utf-8')
 print('WILD_AI_SOURCE_SUMMARY', json.dumps(summary, ensure_ascii=False))
-print('BUILD29_ORIGINAL_PEACE', json.dumps(content['peace'], ensure_ascii=False))
+print('BUILD29_ORIGINAL_PEACE', json.dumps(peace_names, ensure_ascii=False))
 print('BUILD29_EXPLICIT_BASIC_RANGES', json.dumps({name: [a['attributes'] for a in row['attacks'] if a['attributes'].get('name','').lower() in ('atk','range') and 'range' in a['attributes']] for name,row in records.items() if any(a['attributes'].get('name','').lower() in ('atk','range') and 'range' in a['attributes'] for a in row['attacks'])}, ensure_ascii=False))
 for rel in ['creaturescripts/scripts/wild rechange.lua','spells/scripts/passive/range.lua','spells/scripts/passive/atk.lua']:
     source=content['scripts'].get(rel,'')

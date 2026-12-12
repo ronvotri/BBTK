@@ -67,7 +67,16 @@ out['boxPools']={}
 for label,table_name in {'fire':'fire','water':'water','grass':'grass','electric':'thunder','rock':'rock','ground':'earth','ice':'ice','fighting':'fight','flying':'fly','dragon':'dragon','poison':'poison','bug':'bug','normal':'normal','psychic':'psychic','ghost':'ghost'}.items():out['boxPools'][label]=[v.lower() for _,v in re.findall(r'\[\d+\]\s*=\s*([\"\'])(.*?)\1',table(read('actions/scripts/item/pro box.lua'),table_name))]
 out['experience']={lvl:list(map(int,re.findall(r'\d+',values))) for lvl,values in re.findall(r'\[(\d+)\]\s*=\s*\{([\d, ]+)\}',table(exp,'exptable'))}
 out['catchRates']={name:int(value) for name,value in re.findall(r"\['([^']+)'\]\s*=\s*(\d+)",table(read('lib/game rate.lua'),'rate'))}
-out['peace']=[value for quote,value in re.findall(r"(['\"])(.*?)\1",table(read('creaturescripts/scripts/mspawn.lua'),'peace'))]
+# Source names contain apostrophes; parse complete comma-separated literals.
+def peace_names(body):
+ result=[]
+ for token in body.split(','):
+  token=token.strip()
+  if len(token)<2 or token[0] not in ("'",'"') or token[-1]!=token[0]:continue
+  name=token[1:-1].strip().lower().replace("\\'","'").replace('\\"','"')
+  if re.fullmatch(r"[a-z0-9][a-z0-9 .'\-]*",name) and name not in result:result.append(name)
+ return result
+out['peace']=peace_names(table(read('creaturescripts/scripts/mspawn.lua'),'peace'))
 move_source=read('actions/scripts/moves.lua')
 matches=list(re.finditer(r"(?:if|elseif)\s+moves\s*==\s*(['\"])(.*?)\1\s+then",move_source))
 for i,m in enumerate(matches):
