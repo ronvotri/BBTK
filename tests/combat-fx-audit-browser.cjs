@@ -260,7 +260,7 @@ for(const row of Object.values(evidence)){row.literalMagic=[...new Set(row.liter
      check(JSON.stringify(p)===JSON.stringify(expected),'Exact installed source sweep '+row.name);
      const h=contract.project('Wave',[{key:owner.key,level:100}]),g=contract.project('Opponent',[{key:'rattata',level:100}]),proposal=await contract.propose(room,h,g),match=await contract.lock(room,h,g,{host:proposal.digest,guest:proposal.digest});
      const grid={rows:Array(12).fill('.'.repeat(12)),host:{x:2,y:4},guest:{x:4,y:4}};
-     const geometry=BBTKBalance.ancientPowerGeometry(m,owner,match.host.team[0],pokemonSizes);
+     const geometry=BBTKBalance.reviewedLineGeometry(m,owner,match.host.team[0],pokemonSizes);
      const factory=(arena=grid)=>BBTKLANDirectCombat.createSkillDuel({match,arena,catalog,profile,pokemonSizes});
      const submit=(duel,role,type,args)=>{const f=duel.snapshot();check(duel.submit(role,{digest:f.digest,seq:f[role].lastSeq+1,member:f[role].member,type,...args})==='queued','Sweep intent');};
      // Respect actual source range; test from one tile when a species is
@@ -274,7 +274,7 @@ for(const row of Object.values(evidence)){row.literalMagic=[...new Set(row.liter
      check(phases.filter(r=>r.damage>0).length===1&&duel.snapshot().guest.hp<100,'One hit per target '+row.name);
      const magic=BBTKArenaSourceFX.confirmedAreaFX(phases).magic;
      check(magic.length>0&&magic.every(e=>!!D.content.effects[e.id]&&!world.isCaptureEffect(e.id)),'Source-only phase art '+row.name);
-     if(geometry)check(magic.filter(x=>x.id===134).length===geometry.width*geometry.length&&magic.filter(x=>x.id===32).length===geometry.length,'Exact installed Ancient Power individual width');
+     if(geometry){const area=spec.timed.areaEffect,flash=spec.timed.flash,flashIds=Array.isArray(flash)?flash:[flash];check(magic.filter(x=>x.id===area).length===geometry.width*geometry.length&&magic.filter(x=>flashIds.includes(x.id)).length===geometry.length*(geometry.tier==='twin'?2:1),'Exact installed individual width '+row.name);}
      timedAreaSmoke.push({name:row.name,owner:row.species,phases:phases.length,damage:phases.reduce((a,r)=>a+r.damage,0),magic:magic.length,...(geometry?{width:geometry.width,cells:geometry.width*geometry.length,tier:geometry.tier}:{})});
      duel.close();
     }
