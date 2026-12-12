@@ -27,6 +27,7 @@ jobs:
         with:
           node-version: '22'
       - run: node --test tests/custom-quests.test.cjs tests/custom-quest-world.test.cjs tests/quest-candidate.test.cjs tests/quest-test-build.test.cjs
+      - run: node --test tests/no-landing-runtime.test.cjs
       - run: python tools/quest-builder.py --help
       - run: python tools/smart-region-scan.py --help
       - run: python tools/smart-region-assets.py --help
