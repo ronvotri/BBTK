@@ -74,10 +74,10 @@
    if((!d[0]&&!d[1])||side.hp<=0||f.clockMs+50<side.nextAt||lastSentTick===f.tick)return;
    if(command('move',...d))lastSentTick=f.tick;
   }
-  function release(){held=null;pressed.clear();padMove=[0,0];pendingPad=null;padReader.reset();}
+  function release(){held=null;pressed.clear();padMove=[0,0];pendingPad=null;padReader.reset();const label=q('.lan-pad-state');label.dataset.armed='false';label.textContent='Thả nút và cần để bắt đầu';}
   function pollPad(pads,config,focused){
    const r=padReader.sample(pads,config,!!active()&&focused&&!doc.hidden);padMove=r.move;
-   q('.lan-pad-state').textContent=r.connected?(r.armed?'Tay cầm đã kết nối':'Thả nút và cần để bắt đầu'):'Không dùng tay cầm';
+   const label=q('.lan-pad-state');label.dataset.armed=String(r.armed);label.dataset.connected=String(r.connected);label.textContent=r.connected?(r.armed?'Tay cầm đã kết nối':'Thả nút và cần để bắt đầu'):'Không dùng tay cầm';
    if(!r.connected||!r.armed){pendingPad=null;return;}
    if(r.action&&active()){const a=r.action,button=a.kind==='cast'?skillButtons[a.slot]:partyButtons[a.slot],f=state.frame;
     if(!pendingPad&&!button.disabled&&!button.hidden)pendingPad={...a,member:f[state.role].member,until:f.clockMs+350};
@@ -102,6 +102,11 @@
    const b=button('',q('.lan-skill-grid'));b.dataset.skill=String(i);b.append(doc.createElement('strong'),doc.createElement('small'));b.onclick=()=>command('cast',i);skillButtons.push(b);
    const m=button('',q('.lan-party-grid'));m.dataset.party=String(i);m.append(doc.createElement('img'),doc.createElement('small'));m.onclick=()=>command('switchMember',i);partyButtons.push(m);
   }
+  const releasePointer=()=>{held=null;};
+  // A pointer may leave the shadow dialog or lose capture during a focus
+  // transition. Capture-level cleanup prevents a stale held D-pad overriding
+  // keyboard/gamepad movement even if the button never sees pointerup.
+  root.addEventListener('pointerup',releasePointer,true);root.addEventListener('pointercancel',releasePointer,true);
   root.addEventListener('blur',release);doc.addEventListener('visibilitychange',release);
   function update(v,results=[]){
    if(disposed)return;
@@ -144,7 +149,7 @@
    else if(lastMessageTick>=0&&f.tick-lastMessageTick>40){feedback.textContent='';lastMessageTick=-1;}
    if(ready)drive();else release();
   }
-  function destroy(){if(disposed)return;disposed=true;release();root.removeEventListener('blur',release);doc.removeEventListener('visibilitychange',release);state=null;container.replaceChildren();}
+  function destroy(){if(disposed)return;disposed=true;release();root.removeEventListener('pointerup',releasePointer,true);root.removeEventListener('pointercancel',releasePointer,true);root.removeEventListener('blur',release);doc.removeEventListener('visibilitychange',release);state=null;container.replaceChildren();}
   return Object.freeze({update,keydown,keyup,pollPad,release,destroy});
  }
  root.BBTKLANArenaUI=Object.freeze({mount});
