@@ -1,0 +1,104 @@
+name: BBTK Build32 independent owner-approved Web publication
+on:
+  push:
+    branches: ['release/build32-web-owner-approved-20261214']
+permissions:
+  contents: read
+  actions: read
+  deployments: write
+concurrency:
+  group: bbtk-production-web
+  cancel-in-progress: false
+env:
+  BBTK_NATIVE_BUILD: '32'
+  BBTK_NATIVE_COMMIT: '898a79c5af7e6b28192ab4903aad63dada6cccc7'
+jobs:
+  publish-web:
+    if: github.repository == 'ronvotri/BBTK' && github.event_name == 'push' && github.ref == 'refs/heads/release/build32-web-owner-approved-20261214' && github.event.head_commit.message == 'Publish owner-approved Build32 Web from immutable QA artifact'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Pin successful Web QA and previous verified production evidence
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          git diff --exit-code '898a79c5af7e6b28192ab4903aad63dada6cccc7' HEAD -- . ':!.github/workflows/build32-owner-web-publication.yml'
+          node - <<'JS'
+          const a=require('node:assert/strict'),cp=require('node:child_process');
+          async function get(route){const r=await fetch('https://api.github.com/repos/ronvotri/BBTK'+route,{headers:{Authorization:'Bearer '+process.env.GITHUB_TOKEN,Accept:'application/vnd.github+json'}});a(r.ok,route+' '+r.status);return r.json();}
+          (async()=>{
+            const r=await get('/actions/runs/49152057776');a.equal(r.head_sha,'898a79c5af7e6b28192ab4903aad63dada6cccc7');
+            const j=(await get('/actions/runs/49152057776/jobs?per_page=100')).jobs;a.equal(j.find(x=>x.name==='verify')?.conclusion,'success');
+            const prior=await get('/actions/runs/48859175432');a.equal(prior.head_sha,'ab7efc39e5afef3d54c42a574a9d2d890aee4205');a.equal(prior.conclusion,'success');
+            const pj=(await get('/actions/runs/48859175432/jobs?per_page=100')).jobs;a.equal(pj.find(x=>x.name==='publish-web')?.conclusion,'success');
+            for(const [id,name,digest,runId] of [[16693237207,'BBTK-build32-web-tested','sha256:6bc6948efd928a02fd436f5f55d690404d712bc407157ffdb0251c385cd5ee50',49152057776],[16561079108,'BBTK-build31-web-publication-evidence','sha256:4f11cd4275a043d1bccc93369e15de0febbd7b0cc02a4f1a4cb2b83a0ebc589a',48859175432]]){const art=await get('/actions/artifacts/'+id);a.equal(art.name,name);a.equal(art.workflow_run.id,runId);a.equal(art.digest,digest);a.equal(art.expired,false);}
+            const cert=require('./assets/map-import-lineage.json');a.equal(cert.worldSha256,'21ed0a95298f307153fd61f23a2cacf2a375b24a60e696ec5f61cf408f799c71');
+            cp.execFileSync('git',['diff','--exit-code','076cb3a8c8a07754d58c82d2df9d8456ff2b5163','HEAD','--','assets/world-parts.json','assets/world-parts','assets/map-import-lineage.json',...Object.keys(cert.adapterProofs),...Object.keys(cert.proofFiles)]);
+            console.log('PASS independent Web candidate and prior production evidence; no rebuild');
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
+          mkdir -p dist test-results
+          curl --fail --silent --show-error --location --retry 2 -H "Authorization: Bearer $GITHUB_TOKEN" -H 'Accept: application/vnd.github+json' 'https://api.github.com/repos/ronvotri/BBTK/actions/artifacts/16693237207/zip' -o "$RUNNER_TEMP/build32-web.zip"
+          echo "6bc6948efd928a02fd436f5f55d690404d712bc407157ffdb0251c385cd5ee50  $RUNNER_TEMP/build32-web.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/build32-web.zip" -d dist
+          curl --fail --silent --show-error --location --retry 2 -H "Authorization: Bearer $GITHUB_TOKEN" -H 'Accept: application/vnd.github+json' 'https://api.github.com/repos/ronvotri/BBTK/actions/artifacts/16561079108/zip' -o "$RUNNER_TEMP/build31-web-proof.zip"
+          echo "4f11cd4275a043d1bccc93369e15de0febbd7b0cc02a4f1a4cb2b83a0ebc589a  $RUNNER_TEMP/build31-web-proof.zip" | sha256sum -c -
+          unzip -p "$RUNNER_TEMP/build31-web-proof.zip" build31-live-web.json > test-results/build31-live-web.json
+      - name: Reconcile exact current canonical production and world before overwrite
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          node - <<'JS'
+          const a=require('node:assert/strict'),fs=require('node:fs'),crypto=require('node:crypto');
+          const old=require('./test-results/build31-live-web.json'),origin='https://bbtk-web.pages.dev',alias='https://3ad89dd6.bbtk-web.pages.dev',proof={prior:old.commit,expectedAlias:alias,verified:false,probes:[]};
+          const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
+          async function canonical(){
+            a(process.env.CF_TOKEN&&process.env.CF_ACCOUNT,'Missing Cloudflare authorization');
+            const r=await fetch('https://api.cloudflare.com/client/v4/accounts/'+encodeURIComponent(process.env.CF_ACCOUNT)+'/pages/projects/bbtk-web',{headers:{Authorization:'Bearer '+process.env.CF_TOKEN,Accept:'application/json'},signal:AbortSignal.timeout(30000)});a(r.ok,'Cloudflare project '+r.status);
+            const j=await r.json(),p=j.result,d=p?.canonical_deployment;a(j.success&&p?.name==='bbtk-web'&&p.production_branch==='main'&&d?.environment==='production','Unexpected Cloudflare project');
+            a.equal(new URL(d.url).origin,alias,'Production has changed since approved Build31; do not overwrite');
+            return {id:d.id,url:new URL(d.url).origin,commit:d.deployment_trigger?.metadata?.commit_hash??null};
+          }
+          (async()=>{
+            a.equal(old.build,31);a.equal(old.commit,'076cb3a8c8a07754d58c82d2df9d8456ff2b5163');a.equal(old.origin,origin);a.equal(old.preview,false);a.equal(Object.keys(old.checked).length,24);a(old.checked['index.html']&&old.checked['sw.js']);
+            const maps=Object.keys(old.checked).filter(n=>/^world\..*\.js$/.test(n)),newMaps=fs.readdirSync('dist').filter(n=>/^world\..*\.js$/.test(n));a.equal(maps.length,1);a.deepEqual(newMaps,maps);a.equal(sha(fs.readFileSync('dist/'+maps[0])),old.checked[maps[0]],'Candidate changed production world bytes');
+            proof.canonical=await canonical();
+            for(const [name,digest] of Object.entries(old.checked)){a(/^[a-zA-Z0-9_.-]+$/.test(name)&&/^[a-f0-9]{64}$/.test(digest));for(const base of [origin,alias]){
+              const r=await fetch(base+'/'+(name==='index.html'?'':encodeURIComponent(name))+'?bbtk-build32-preflight='+Date.now(),{headers:{'Cache-Control':'no-cache','Pragma':'no-cache'},redirect:'follow',signal:AbortSignal.timeout(60000)});
+              a(r.ok&&new URL(r.url).origin===base,'Unexpected response '+name);
+              const h=crypto.createHash('sha256');let bytes=0;for await(const b of r.body){bytes+=b.length;a(bytes<=26*1024*1024,'Unexpected response size');h.update(b);}const actual=h.digest('hex');a.equal(actual,digest,'Unknown '+name+' at '+base);proof.probes.push({base,name,digest:actual,bytes});
+            }}
+            a.deepEqual(await canonical(),proof.canonical,'Production changed during preflight');proof.verified=true;console.log('PASS exact Build31 production and unchanged world, safe to deploy tested Build32');
+          })().catch(e=>{proof.failure=e.message;console.error(e);process.exitCode=1}).finally(()=>fs.writeFileSync('test-results/build32-production-preflight.json',JSON.stringify(proof,null,2)));
+          JS
+      - uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=bbtk-web --branch=main
+          gitHubToken: ${{ github.token }}
+      - run: node tools/verify-release-live-web.cjs
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Verify production audio activation and PCM
+        env:
+          BBTK_AUDIO_TEST_URL: https://bbtk-web.pages.dev/
+        run: node tests/web-audio-unlock-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BBTK-build32-web-publication-evidence
+          path: |
+            test-results/build31-live-web.json
+            test-results/build32-production-preflight.json
+            test-results/build32-live-web.json
+            test-results/web-audio-unlock-live.json
+          if-no-files-found: warn
