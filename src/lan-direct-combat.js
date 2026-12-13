@@ -88,6 +88,25 @@
   if(JSON.stringify(s.sequence)!==JSON.stringify([100,600].map(delay=>({delay,effect:155,weight:7,kind:'hit'}))))return null;
   return {kind:'sequence',hits:s.sequence.map(p=>({delay:p.delay,weight:p.weight})),helper:null};
  }
+ // Bone Rush is an existing external-source PvE special, not a generic
+ // target spell. Admit only its exact installed adapter and Fury Attack's
+ // original variable callbacks; count is authoritative, never client input.
+ function multiHitSpec(move){
+  if(!move?.originalRule||!move.balance||move.kind!=='damage')return null;
+  const name=norm(move.move),s=sourceSpec(move),r=move.balance;
+  if(!s||r.status||r.drain||r.recoil||r.selfDestruct||r.aoe)return null;
+  if(name==='bonerush'&&move.type==='ground'&&Object.keys(s).length===4&&s.special==='boneRush'&&s.single===true&&s.sourceElement==='ground'&&s.forceKind==='damage')return {kind:'sequence',multi:'bone',helper:null};
+  if(name!=='furyattack'||move.type!=='normal'||Object.keys(s).some(k=>!['single','sequence','randomHits','maxHits','projectile','projectileReviewed','sequenceEffects'].includes(k))||s.single!==true||s.randomHits!=='fury'||s.maxHits!==5||s.projectile!==12||s.projectileReviewed!==true||JSON.stringify(s.sequenceEffects)!=='[120,121]')return null;
+  const expected=Array.from({length:5},(_,i)=>({delay:i*150,effect:i?null:121,weight:i?2:3,kind:'hit'}));
+  if(JSON.stringify(s.sequence)!==JSON.stringify(expected))return null;
+  return {kind:'sequence',multi:'fury',helper:null};
+ }
+ function multiHitCount(digest,id,index,born){return 2+Math.floor(counterRandom(digest,id,index,born,4200)*4);}
+ function multiHitEvents(move,caster,target,count=5){
+  const spec=multiHitSpec(move);
+  if(!spec||!int(count,2,5))return null;
+  return spec.multi==='bone'?Array.from({length:count},(_,i)=>({delay:i*300,effect:155,weight:4,kind:'hit'})):root.BBTKBalance.sourceTargetPlan(move,caster,target,count);
+ }
  function jumpKickPower(distance){return clamp(7+distance*2,4,18);}
  function jumpKickLook(move,key){if(!jumpKickSpec(move))return null;return ({hitmonlee:301,elitehitmonlee:527})[norm(key||'')]??null;}
  // Mirror PvE's sourceDash: search around the LAUNCH snapshot, then
@@ -105,7 +124,7 @@
   return cells[0]?{x:cells[0].x,y:cells[0].y}:null;
  }
  function extraEffect(move){
-  const jump=hiJumpSpec(move)||jumpKickSpec(move)||extremeSpeedSpec(move)||bonemerangSpec(move);if(jump)return jump;
+  const jump=hiJumpSpec(move)||jumpKickSpec(move)||extremeSpeedSpec(move)||bonemerangSpec(move)||multiHitSpec(move);if(jump)return jump;
   if(!move?.originalRule||!move.balance)return null;
   const name=norm(move.move);
   if(name!=='vinewhip'&&!AREA_STATUS.has(name)&&!AREA_DAMAGE.has(name)&&!SEQUENCES.has(name))return null;
@@ -645,8 +664,9 @@
      }else if(effect.kind==='sequence'){
       // Split the full launch damage in integer milli-HP using the existing
       // source weights, keeping the total identical with no per-hit inflation.
-      const count=effect.hiJump?hiJumpCount(digest,m.member.id,move.index,tickMs):effect.hits.length,phases=effect.hits.slice(0,count);
+      const count=effect.multi?multiHitCount(digest,m.member.id,move.index,tickMs):effect.hiJump?hiJumpCount(digest,m.member.id,move.index,tickMs):effect.hits.length,phases=effect.multi?multiHitEvents(move,a,b,count).filter(p=>p.kind==='hit'):effect.hits.slice(0,count);
       if(effect.hiJump)result.jumpCount=count;
+      if(effect.multi)result.multiCount=count;
       const amounts=root.BBTKBalance.splitDamageBudget(Math.round(amount*1000),phases.map(p=>p.weight));
       s.timeline={member:m.member.id,target:target.member.id,index:move.index,range:W.combatMoveRange(move),helper:effect.helper,statusRolled:false,...(effect.hiJump?{hiJump:true,born:tickMs}:{}),...(effect.jumpKick?{jumpKick:true,landAt:tickMs+(effect.landDelay??200),landOrigin:{...b}}:{}),hits:phases.map((p,i)=>({at:tickMs+p.delay,amount:amounts[i]/1000,...(effect.hiJump?{ordinal:i}:{})}))};
       runTimeline(role);
@@ -726,5 +746,5 @@
   function close(){closed=true;movement.close();for(const s of Object.values(sides)){s.pending=null;s.timeline=null;}}
   return Object.freeze({submit,advance,snapshot,close});
  }
- const api={reviewed,buffSpec,statusSpec,extraEffect,hiJumpSpec,hiJumpCount,jumpKickSpec,jumpKickPower,jumpKickLook,extremeSpeedSpec,bonemerangSpec,twisterSpec,twisterShots,fireAreaSpec,fixedAreaSpec,fixedAreaPlan,chargedAreaSpec,chargedAreaPlan,quakeSpec,quakeCells,quakeCount,spinSpec,spinLook,spinCount,recurrentCells,stormSpec,stormCells,stormArtSchedule,passiveRoll,cooldown,directAmount,reviewedPassivePlan,describeCombatKit,createSkillDuel};root.BBTKLANDirectCombat=api;if(typeof module!=='undefined')module.exports=api;
+ const api={reviewed,buffSpec,statusSpec,extraEffect,hiJumpSpec,hiJumpCount,jumpKickSpec,jumpKickPower,jumpKickLook,extremeSpeedSpec,bonemerangSpec,multiHitSpec,multiHitCount,multiHitEvents,twisterSpec,twisterShots,fireAreaSpec,fixedAreaSpec,fixedAreaPlan,chargedAreaSpec,chargedAreaPlan,quakeSpec,quakeCells,quakeCount,spinSpec,spinLook,spinCount,recurrentCells,stormSpec,stormCells,stormArtSchedule,passiveRoll,cooldown,directAmount,reviewedPassivePlan,describeCombatKit,createSkillDuel};root.BBTKLANDirectCombat=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

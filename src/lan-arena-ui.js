@@ -17,6 +17,7 @@
    .lan-actor img,.lan-actor canvas{width:95%;height:95%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 2px 1px #0004)}
    .lan-actor[data-ko=true] img,.lan-actor[data-ko=true] canvas{opacity:.65;transform:rotate(90deg);filter:none}
    .lan-loss{position:absolute;top:0;left:50%;transform:translate(-50%,-20%);font-size:13px;font-weight:bold;color:#9f2222;text-shadow:0 0 2px white;z-index:2;white-space:nowrap}
+   .lan-hit-count{position:absolute;top:-15px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:bold;color:#7c3c0c;text-shadow:0 0 2px white;z-index:2;white-space:nowrap;pointer-events:none}
    .lan-actor small{position:absolute;bottom:0;left:50%;transform:translate(-50%,85%);white-space:nowrap;background:#fff;color:#222;border-radius:4px;padding:1px 3px;font-size:10px;z-index:1}
    .lan-actor[data-local=true] small{background:#dcebdc}.lan-actor[data-local=false] small{background:#f8d9d4}
    .lan-side-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -34,7 +35,7 @@
    @media(max-width:400px){.lan-skill-grid button,.lan-party-grid button{font-size:10px;padding:2px}.lan-side-grid{gap:5px}}
   </style>
    <div class="lan-side-grid"><section class="lan-side" data-side="own"><strong></strong><progress class="lan-hp" max="100" value="100"></progress><p></p></section><section class="lan-side" data-side="other"><strong></strong><progress class="lan-hp" max="100" value="100"></progress><p></p></section></div>
-   <div class="lan-arena-board" aria-label="Đấu trường thử nghiệm"><canvas></canvas><div class="lan-actor" data-role="host"><img alt=""><canvas width="64" height="64" hidden></canvas><small></small><span class="lan-loss" hidden></span></div><div class="lan-actor" data-role="guest"><img alt=""><canvas width="64" height="64" hidden></canvas><small></small><span class="lan-loss" hidden></span></div><canvas class="lan-magic" aria-hidden="true"></canvas></div>
+   <div class="lan-arena-board" aria-label="Đấu trường thử nghiệm"><canvas></canvas><div class="lan-actor" data-role="host"><img alt=""><canvas width="64" height="64" hidden></canvas><small></small><span class="lan-loss" hidden></span><span class="lan-hit-count" hidden></span></div><div class="lan-actor" data-role="guest"><img alt=""><canvas width="64" height="64" hidden></canvas><small></small><span class="lan-loss" hidden></span><span class="lan-hit-count" hidden></span></div><canvas class="lan-magic" aria-hidden="true"></canvas></div>
    <p class="lan-result" role="status"></p><p class="lan-feedback"></p>
    <div class="lan-controls"><div class="lan-dpad" aria-label="Di chuyển"></div><small>Phím mũi tên / WASD · Skill 1–6<br>Cần trái · nút Skill · giữ cò phím tắt + Skill để đổi Pokémon<br><span class="lan-pad-state"></span></small></div>
    <div class="lan-skill-grid" aria-label="Sáu kỹ năng"></div>
@@ -167,6 +168,7 @@
     if(!rendered)setImage(img,side.key);
     node.dataset.pose=pose.name;node.dataset.facing=String(pose.direction);node.dataset.spriteFrame=rendered?String(rendered.frame):'';node.dataset.spriteVariant=rendered?.variant??'fallback';
     const loss=node.querySelector('.lan-loss');loss.hidden=!(pose.loss>0);loss.textContent=pose.loss>0?'-'+pose.loss:'';
+    const hitCount=node.querySelector('.lan-hit-count');hitCount.hidden=!(pose.hitCount>0);hitCount.textContent=pose.hitCount>0?pose.hitCount+' HITS':'';
     node.querySelector('small').textContent=name(side.key);
    }
    updateFX(f,results);

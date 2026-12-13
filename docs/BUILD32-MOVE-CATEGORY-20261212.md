@@ -13,3 +13,5 @@ Hi Jump Kick (original name alias highjumpkick): exact Fighting/physical source 
 Jump Kick: exact Fighting/physical pilot. Preserve distance power, delayed collision-safe landing and original sprite; no arbitrary radius scaling.
 
 Extreme Speed (Normal) and Bonemerang (Ground) exact source-reviewed physical pilots; distance-weighted single hit/delayed displacement and fixed two-hit target sequence respectively.
+
+Bone Rush (Ground) and Fury Attack (Normal) exact physical source pilots. Separate existing special adapter and source variable branch; one total launch budget with original relative hit weights.

@@ -35,9 +35,10 @@
     }
     if(fresh&&s.hp>0&&opp.hp>0&&results.some(r=>r.role===role&&r.type==='impact'&&r.accepted&&r.target===opp.member&&(root.BBTKLANDirectCombat?.hiJumpSpec(moveFor(s.key,r.moveIndex))||root.BBTKLANDirectCombat?.extremeSpeedSpec(moveFor(s.key,r.moveIndex)))))p.jumpHide={target:opp.member,until:now+50};
     if(p.jumpHide&&(p.jumpHide.target!==opp.member||s.hp<=0||opp.hp<=0||p.jumpHide.until<=now))p.jumpHide=null;
+    if(p.hitCount&&(p.hitCount.target!==opp.member||s.hp<=0||opp.hp<=0||p.hitCount.until<=now))p.hitCount=null;
     if(fresh&&s.hp>0){
      const cast=results.find(r=>r.role===role&&['cast','passive'].includes(r.type)&&r.accepted===true);
-     if(cast){const m=(cast.type==='passive'?passiveMoveFor:moveFor)(s.key,cast.moveIndex);p.direction=facing(opp.x-s.x,opp.y-s.y,p.direction);p.action={name:(m?.distance||1)>1||m?.kind==='support'?'Shoot':'Attack',born:now,until:now+450};const look=root.BBTKLANDirectCombat?.jumpKickLook(m,s.key);if(look&&opp.hp>0)p.spin={look,target:opp.member,born:now,until:now+500};}
+     if(cast){const m=(cast.type==='passive'?passiveMoveFor:moveFor)(s.key,cast.moveIndex);p.direction=facing(opp.x-s.x,opp.y-s.y,p.direction);p.action={name:(m?.distance||1)>1||m?.kind==='support'?'Shoot':'Attack',born:now,until:now+450};const look=root.BBTKLANDirectCombat?.jumpKickLook(m,s.key);if(look&&opp.hp>0)p.spin={look,target:opp.member,born:now,until:now+500};if(cast.type==='cast'&&root.BBTKLANDirectCombat?.multiHitSpec(m)?.multi==='fury'&&Number.isInteger(cast.multiCount)&&cast.multiCount>=2&&cast.multiCount<=5&&opp.hp>0)p.hitCount={target:opp.member,count:cast.multiCount,until:now+800};}
     }
    }
    previous=structuredClone(frame);
@@ -45,7 +46,7 @@
     const s=frame[role],p=poses[role],fainted=s.hp<=0;
     const hurt=p.hurtUntil>now&&(!p.action||p.action.until<=now||p.hurtBorn>=p.action.born);
     const visual=fainted?{name:'Hurt',age:0,loop:false}:hurt?{name:'Hurt',age:now-p.hurtBorn,loop:false}:p.action?.until>now?{name:p.action.name,age:now-p.action.born,loop:false}:p.walkUntil>now?{name:'Walk',age:now-p.walkBorn,loop:true}:{name:'Idle',age:now,loop:true};
-    return [role,{...visual,...(!fainted&&p.spin?{look:p.spin.look,lookAge:now-p.spin.born}:{}),...(!fainted&&p.jumpHide?{invisible:true}:{}),direction:p.direction,fainted,loss:p.hurtBorn+550>now?p.loss:0}];
+    return [role,{...visual,...(!fainted&&p.spin?{look:p.spin.look,lookAge:now-p.spin.born}:{}),...(!fainted&&p.jumpHide?{invisible:true}:{}),direction:p.direction,fainted,hitCount:!fainted&&p.hitCount?p.hitCount.count:0,loss:p.hurtBorn+550>now?p.loss:0}];
    }));
   }
   return Object.freeze({update,reset});
