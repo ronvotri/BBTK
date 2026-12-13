@@ -15,3 +15,5 @@ Jump Kick: exact Fighting/physical pilot. Preserve distance power, delayed colli
 Extreme Speed (Normal) and Bonemerang (Ground) exact source-reviewed physical pilots; distance-weighted single hit/delayed displacement and fixed two-hit target sequence respectively.
 
 Bone Rush (Ground) and Fury Attack (Normal) exact physical source pilots. Separate existing special adapter and source variable branch; one total launch budget with original relative hit weights.
+
+Wrap and Bind: Normal/physical exact installed source pilot, variable delayed target hits with per-positive-hit root; no area scaling.
