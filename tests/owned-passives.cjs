@@ -58,7 +58,7 @@ assert.deepEqual(wave4.map(r=>r.species+'/'+r.move).sort(),['hitmonchan/Ultimate
 for(const row of wave4){assert.equal(row.chance,50);assert.equal(row.interval,2000);assert.equal(row.innerChance,25);}
 assert(!packed.rules.tyrogue?.furiouslegs,'do not borrow XML for synthetic Tyrogue');
 const learnedWaveNames=new Set(['acidarmor','triflames','leafblade']);
-const stormDrainNames=new Set(['absorb','electricstorm','megahorn']);
+const stormDrainNames=new Set(['absorb','electricstorm','megahorn','mortalgas']);
 const nativeVariantNames=new Set(['hyperbeam','frostbreath','rocknroll','charm']);
 const specialWaveNames=new Set(['mimicwall','shredderteam','substitute']);
 assert.equal(baselineAudit.length,365);assert.equal(baselineAudit.filter(r=>r.enabled&&!wave2Names.has(r.move)&&r.move!=='Invisible'&&!wave4Names.has(r.move)&&r.move!=='Ice Punch'&&!learnedWaveNames.has(BBTKCombat.norm(r.move))&&!stormDrainNames.has(BBTKCombat.norm(r.move))&&!nativeVariantNames.has(BBTKCombat.norm(r.move))&&!specialWaveNames.has(BBTKCombat.norm(r.move))).length,326,'prior verified baseline');
@@ -225,6 +225,35 @@ for(const c of coverage.filter(c=>batchNames.has(BBTKCombat.norm(c.move)))){
   assert(!q._timedMoves.some(e=>e.caster===q.pet&&BBTKCombat.norm(e.move.move)===BBTKCombat.norm(c.move)),'timeline drained');
   if(electric){assert.equal(q.actorStatuses(foe).slow?.remaining,10000,'source electric slow');assert.equal(q.actorStatuses(foe).slow?.speedFactor,.5);assert(q.nativeEffects.some(e=>e.id===125),'native electric impact');}
  }
+ if(BBTKCombat.norm(c.move)==='mortalgas'){
+  const plan=BBTKBalance.sourceSpec(reviewed),start=q.clock;
+  assert.equal(c.species,'weezing','registered real Weezing slot');
+  assert.equal(r.sha256,'cb62c731b943b918ded6cc4d28e29c3cd8096a9b021d649f25c367bc5d482575');
+  assert.equal(r.innerChance,35);assert.equal(r.helper,'poison');assert.equal(r.dispatch,'timed');
+  assert.equal(plan.timed.pattern,'shoot');assert.equal(plan.timed.directional,false);assert.equal(plan.timed.speed,7);assert.equal(plan.timed.art,161);assert.equal(plan.timed.impact,143);assert.equal(plan.projectile,11);
+  assert.equal(BBTKBalance.sourceTimedPlan(reviewed,q.pet,foe).filter(p=>p.kind!=='flash').length,68);
+  assert.equal(foe.hp,hpBefore,'no early hit');
+  // The live renderer intentionally keeps at most 40 native effects.
+  // This radial cast can emit many more. Record only genuinely accepted
+  // nativeEffect calls at their actual position/time as the cast progresses.
+  // A final buffer scan would discard the early impact after later flashes.
+  const native=q.nativeEffect,emitted=[];
+  q.nativeEffect=function(id,pos,...args){const ok=native.call(this,id,pos,...args);if(ok)emitted.push({id:Number(id),x:pos.x,y:pos.y,z:pos.z,at:this.clock});return ok;};
+  try{for(let ms=50;ms<=2000;ms+=50){q.clock=start+ms;q.advanceTimedMoves();assert(q.nativeEffects.length<=40,'preserve bounded live art queue');}}finally{q.nativeEffect=native;}
+  assert(foe.hp<hpBefore&&hpBefore-foe.hp<=150,'actual bounded timed damage');
+  assert.equal(q.actorStatuses(foe).slow?.remaining,10000);assert.equal(q.actorStatuses(foe).slow?.speedFactor,.5);assert.equal(q.actorStatuses(foe).poison?.remaining,15000);
+  assert(emitted.some(e=>e.id===143&&e.x===foe.x&&e.y===foe.y&&e.z===foe.z&&e.at>start),'actual accepted source poison impact');
+  assert(emitted.some(e=>e.id===141&&e.x===foe.x&&e.y===foe.y),'actual accepted slow art');
+  assert(emitted.some(e=>e.id===161),'actual accepted radial source art');
+  assert(!q._timedMoves.some(e=>e.caster===q.pet&&BBTKCombat.norm(e.move.move)==='mortalgas'),'timeline drained');
+  assert(q.activeMoves().some(m=>m.move==='Selfdestruction'&&m.manualOnly),'manual self KO preserved');
+  for(const key of ['weezing','shiny weezing']){
+   const species=q.catalog[key];if(!species)continue;const m=q.combatProfile.call({...q,form:()=>species}).passive.find(x=>BBTKCombat.norm(x.move)==='mortalgas');
+   assert(m&&q.ownedSourcePassiveRule(species,m)?.sha256===r.sha256,'same source rule for installed form '+key);
+  }
+  assert.equal(q.save().version,1);
+  console.log('PASS MORTAL_GAS_PVE '+JSON.stringify({species:c.species,index:m.index,chance:r.chance,inner:r.innerChance,interval:r.interval,damage:hpBefore-foe.hp,cells:68,slow:10000,poison:15000,acceptedFX:emitted.length,retainedFX:q.nativeEffects.length}));
+ }
  if(BBTKCombat.norm(c.move)==='hyperbeam'){
   const plan=BBTKBalance.sourceSpec(reviewed),activePlan=BBTKBalance.sourceSpec(m);
   assert.equal(r.innerChance,40);assert.equal(r.helper,'ice');assert.equal(plan.sourceElement,'normal');
@@ -364,7 +393,10 @@ for(const name of specialWaveNames){
 }
 for(const slot of specialWaveSlots){const xml=packed.audit.registered.find(row=>row.species===slot.species&&row.canonicalMove===BBTKCombat.norm(slot.move)&&row.chance>0);assert(xml,'real source XML row');assert.equal(slot.chance,xml.chance);assert.equal(slot.interval,xml.interval);}
 console.log('OWNED_PASSIVE_SPECIAL_WAVE '+JSON.stringify({eligible:specialWaveSlots,exercised:exercised.filter(c=>specialWaveNames.has(BBTKCombat.norm(c.move)))}));
+// Evidence for remaining source-unregistered slot and legendary learnsets.
+const unresolvedRoster=['jynx','articuno','zapdos','moltres','ditto'].map(key=>{const s=skyWorld.catalog[key],profile=BBTKCombat.profile(s);return {key,source:content.monsterDefinitions?.[key]?.source??null,active:profile.active.map(m=>({move:m.move,index:m.index,level:m.lvl,registered:!!skyWorld.ownedSourcePassiveRule(s,m)})),passive:profile.passive.map(m=>({move:m.move,index:m.index,registered:!!skyWorld.ownedSourcePassiveRule(s,m)})),xml:require('../tools/pack-owned-passives.cjs').attackRows(content,key).map(x=>({name:x.name,chance:x.chance,interval:x.speed??x.interval}))};});console.log('UNRESOLVED_SOURCE_ROSTER '+JSON.stringify(unresolvedRoster));
 const pendingByName={};for(const slot of auditSlots.filter(x=>x.state!=='enabled')){const n=slot.move,e=pendingByName[n]||(pendingByName[n]={move:n,slots:0,registered:0,states:{}});e.slots++;if(slot.registered.length)e.registered++;e.states[slot.state]=(e.states[slot.state]||0)+1;}
+assert.deepEqual(Object.keys(pendingByName),['Frost Breath'],'all registered PvE passive slots enabled; unregistered Jynx Frost Breath remains explicitly excluded');
 console.log('OWNED_PASSIVE_PENDING_RANK '+JSON.stringify(Object.values(pendingByName).sort((a,b)=>b.registered-a.registered||b.slots-a.slots||a.move.localeCompare(b.move))));
 console.log('OWNED_PASSIVE_ALL_SLOTS '+JSON.stringify({total:auditSlots.length,enabled:auditSlots.filter(x=>x.state==='enabled').length,pending:auditSlots.filter(x=>x.state!=='enabled').length,pendingNames:[...new Set(auditSlots.filter(x=>x.state!=='enabled').map(x=>x.move))],exercised}));
 fs.writeFileSync(path.join(root,'test-results/owned-self-buff-review.json'),JSON.stringify(selfBuffReview,null,2));
