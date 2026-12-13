@@ -143,8 +143,24 @@
   if(!s||Object.keys(s).some(k=>!['area','sourceElement','projectile','helpers','projectileReviewed'].includes(k))||s.sourceElement!=='steel'||s.projectile!==24||s.projectileReviewed!==true||!Array.isArray(s.helpers)||s.helpers.length||r.status||r.drain||r.recoil||r.selfDestruct||!a||Object.keys(a).length!==6||a.anchor!=='target'||a.element!=='steel'||a.directional!==false||a.effect!==32||a.impact!==null||JSON.stringify(a.matrix)!=='[[1,1,1],[1,3,1],[1,1,1]]')return null;
   return {kind:'area-damage',magnetBomb:true,helper:null};
  }
+ // Exact directional beams with source helper, including their original
+ // different masks and chance. Do not loosen the generic direct allowlist.
+ function sourceBeamSpec(move){
+  if(!move?.originalRule||!move.balance||move.kind!=='damage')return null;
+  const n=norm(move.move),s=sourceSpec(move),r=move.balance,a=s?.area;
+  if(!['aurorabeam','zapcannon'].includes(n)||!s||Object.keys(s).some(k=>!['directions','area','sourceElement','hitStatus','reviewedHelpers'].includes(k))||!a||Object.keys(a).length!==5||a.directional!==true||r.drain||r.recoil||r.selfDestruct)return null;
+  const ice=n==='aurorabeam',type=ice?'ice':'electric',status=ice?'freeze':'slow';
+  if(move.type!==type||s.sourceElement!==type||a.element!==type||r.status&&r.status!==status||a.effect!==(ice?null:114)||a.impact!==(ice?169:125))return null;
+  const matrix=ice?[[1],[1],[1],[1],[1],[1],[2]]:[[1,1,1],[1,1,1],[1,1,1],[1,1,1],[1,1,1],[1,1,1],[0,2,0]];
+  const art=ice?[[63,1,-1],[64,6,1],[63,1,6],[64,-1,1]]:[[69,0,-1],[70,6,0],[69,0,6],[70,-1,0]];
+  const h=ice?{kind:'freeze',chance:.2,seconds:7,effect:142}:{kind:'slow',chance:1,seconds:5,effect:125,element:'electric',speedFactor:.5};
+  if(JSON.stringify(a.matrix)!==JSON.stringify(matrix)||JSON.stringify(s.directions)!==JSON.stringify(art)||JSON.stringify(s.hitStatus)!==JSON.stringify(h)||JSON.stringify(s.reviewedHelpers)!==JSON.stringify([ice?'doFreezeArea':'doSlowArea']))return null;
+  // Zap Cannon already emits impact 125. Never double-render it when slow
+  // succeeds. Aurora's distinct freeze art is confirmed by the engine.
+  return {kind:'area-damage',sourceBeam:true,helper:{kind:status,ms:h.seconds*1000,chance:h.chance,...(ice?{fx:142}:{element:'electric',speedFactor:.5})}};
+ }
  function extraEffect(move){
-  const jump=hiJumpSpec(move)||jumpKickSpec(move)||extremeSpeedSpec(move)||bonemerangSpec(move)||multiHitSpec(move)||grappleSpec(move)||magnetBombSpec(move);if(jump)return jump;
+  const jump=hiJumpSpec(move)||jumpKickSpec(move)||extremeSpeedSpec(move)||bonemerangSpec(move)||multiHitSpec(move)||grappleSpec(move)||magnetBombSpec(move)||sourceBeamSpec(move);if(jump)return jump;
   if(!move?.originalRule||!move.balance)return null;
   const name=norm(move.move);
   if(name!=='vinewhip'&&!AREA_STATUS.has(name)&&!AREA_DAMAGE.has(name)&&!SEQUENCES.has(name))return null;
@@ -442,6 +458,18 @@
  }
  // Shared with the future roster/skill UI. These are the exact same
  // reviewed handlers used by the simulation, not a second allowlist.
+ // These exact archive hashes were reviewed in the PvE passive registry.
+ // A name match alone never grants a new automatic cast.
+ const SHOOT_PASSIVE_RULES=new Map([
+  ['pinmissile',['bug','9d1b7fce0216be8c2e64e6f03188b95ac95e9578233ada092842c988b32f271f']],
+  ['petaldance',['grass','098bf6d2182f5875f91280c051efe74513ef5676877adbb5bb862c97768cba71']],
+  ['spikecannon',['normal','a382dd99dac545594b40428e72f7a620c98203e169305a285c1d9100d0f43c07']],
+  ['discharge',['electric','0560a1e735fe215f7b31c088e65f2dcec52a52fc9c5490be17d942cdd3019b46']]
+ ]);
+ function reviewedShootPassive(move,rule){
+  const expected=SHOOT_PASSIVE_RULES.get(norm(move.move));
+  return expected&&rule.dispatch==='timed'&&rule.helper===expected[0]&&rule.sha256===expected[1]?shootSpec(move):null;
+ }
  function reviewedPassivePlan(species,passives,sourceOwnedPassives){
   const result=[];
   if(!sourceOwnedPassives)return result;
@@ -454,7 +482,7 @@
    const direct=rule.dispatch==='direct'&&classify(move),buff=rule.dispatch==='buff'&&buffSpec(move);
    const timed=rule.dispatch==='timed'&&(rule.helper==='water'&&['hydrocannon','muddywater'].includes(norm(move.move))||rule.helper==='poison'&&norm(move.move)==='sludgewave'||rule.helper==='fire'&&norm(move.move)==='flamewheel'&&rule.sha256==='d7d6eb98197655886d43739c758b38666c710aef25236127fa1afd041c39ac21')?fixedAreaSpec(move):null;
    const venom=rule.dispatch==='timed'&&rule.helper==='poison'&&rule.sha256==='83d37e665d3030a37354e8ca2aa0013d3e3077438c76a607f98244b26279e9e8'?venoshockSpec(move):null;
-   const effect=buff?{kind:'buff',...buff}:direct&&['damage','area-damage'].includes(direct.kind)?direct:timed||venom;
+   const effect=buff?{kind:'buff',...buff}:direct&&['damage','area-damage'].includes(direct.kind)?direct:timed||venom||reviewedShootPassive(move,rule);
    if(!effect||!int(rule.interval,1,120000)||!int(rule.chance,1,100)||!int(rule.innerChance,1,100))continue;
    result.push({move:copy(move),rule:copy(rule),effect});
   }
@@ -537,6 +565,21 @@
    // A target sequence binds the original two member identities and launch
    // budget. Switching or KO cancels remaining impacts; a moving target may
    // evade individual impacts by leaving range/LOS, not by changing IDs.
+   function startShoot(role,m,target,move,amount,result,passive){
+    const s=sides[role],[a,b]=pair(role),dir=root.BBTKBalance.facingFor(a,b),plan=shootSchedule(move,a,dir,digest,m.member.id,move.index,tickMs);
+    check(Array.isArray(plan)&&plan.length<=72,'invalid-shoot-plan');
+    const cell=plan.find(p=>p.x===b.x&&p.y===b.y),range=W.combatMoveRange(move);
+    check(cell&&tiles[b.y]?.[b.x]==='.'&&W.lineOfSight.call(los,a,b),'invalid-shoot-acquisition');
+    const delays=cell.second===null?[cell.first]:[cell.first,cell.second],shares=root.BBTKBalance.splitDamageBudget(Math.round(amount*1000),delays.map(()=>1));
+    s.timeline={mode:'shoot-area',member:m.member.id,target:target.member.id,index:move.index,origin:a,range,artUntil:tickMs+Math.max(0,...plan.map(p=>p.second??p.first)),hits:delays.map((delay,i)=>({at:tickMs+delay,amount:shares[i]/1000})),...(passive?{passive:true}:{})};
+    result.shoot={origin:a,dir,born:tickMs};
+    runTimeline(role);
+   }
+   function queueDirectHelper(m,target,move,effect,amount,result,point){
+    const h=effect.helper;if(!h||amount<=0)return;
+    if(h.chance!==undefined&&counterRandom(digest,m.member.id,move.index,tickMs,6000)>=h.chance)return;
+    effects.push({target,effect:{...h,kind:'helper',statusKind:h.kind,...(h.fx?{point}: {})},result});
+   }
    function runTimeline(role){
     const s=sides[role],t=s.timeline;if(!t)return;
     const m=active(role,frame),target=active(other(role),frame);
@@ -545,7 +588,7 @@
 
 
     if(t.mode==='shoot-area'){
-     const move=m.moves.find(v=>v.move.index===t.index)?.move,rule=shootSpec(move);
+     const move=(t.passive?m.passive:m.moves).find(v=>v.move.index===t.index)?.move,rule=shootSpec(move);
      if(!rule){s.timeline=null;return;}
      while(t.hits.length&&t.hits[0].at<=tickMs){
       const pulse=t.hits.shift(),landed=W.distance(a,b)<=t.range&&W.distance(t.origin,b)<=t.range&&tiles[b.y]?.[b.x]==='.'&&W.lineOfSight.call(los,a,b)&&W.lineOfSight.call(los,t.origin,b),damage=landed?Math.min(target.hp,pulse.amount):0;
@@ -733,15 +776,7 @@
      result.reason=amount?'ok':'immune';
 
      if(effect.kind==='timed-area'&&effect.shoot){
-      const dir=root.BBTKBalance.facingFor(a,b),plan=shootSchedule(move,a,dir,digest,m.member.id,move.index,tickMs);
-      check(Array.isArray(plan)&&plan.length<=72,'invalid-shoot-plan');
-      const cell=plan.find(p=>p.x===b.x&&p.y===b.y),range=W.combatMoveRange(move);
-      check(cell&&tiles[b.y]?.[b.x]==='.'&&W.lineOfSight.call(los,a,b),'invalid-shoot-acquisition');
-      const delays=cell.second===null?[cell.first]:[cell.first,cell.second],shares=root.BBTKBalance.splitDamageBudget(Math.round(amount*1000),delays.map(()=>1));
-      const artUntil=tickMs+Math.max(0,...plan.map(p=>p.second??p.first));
-      s.timeline={mode:'shoot-area',member:m.member.id,target:target.member.id,index:move.index,origin:a,range,artUntil,hits:delays.map((delay,i)=>({at:tickMs+delay,amount:shares[i]/1000}))};
-      result.shoot={origin:a,dir,born:tickMs};
-      runTimeline(role);
+      startShoot(role,m,target,move,amount,result,false);
      }else if(effect.kind==='timed-area'){
       const timing=line?{widthTier:line.tier,dir:root.BBTKBalance.facingFor(a,b),born:tickMs,next:0}:{pulses:areaPlan.map(p=>({...p,at:tickMs+p.delay}))};
       s.timeline={mode:'fixed-area',member:m.member.id,target:target.member.id,index:move.index,origin:a,amount,hit:false,...timing};
@@ -758,7 +793,7 @@
       runTimeline(role);
      }else{
       result.damage=Math.min(target.hp,amount);hits.push({target,damage:result.damage});
-      if(effect.helper&&amount>0)effects.push({target,effect:{...effect.helper,kind:'helper',statusKind:effect.helper.kind},result});
+      queueDirectHelper(m,target,move,effect,amount,result,b);
      }
     }else if(effect.kind==='area-status')effects.push({target,effect:{...effect.status,kind:'helper',statusKind:effect.status.kind},result});
     else effects.push({target:effect.kind==='buff'?m:target,effect,result});
@@ -796,13 +831,15 @@
        check(Array.isArray(art)&&art.length<=160,'invalid-passive-storm-art');
        s.timeline={mode:'storm-area',member:m.member.id,target:target.member.id,index:move.index,tier,born:tickMs,artUntil:tickMs+Math.max(400,...art.map(p=>p.delay)),acquired:false,acquireOrigin:null,hits:[],passive:true};
        result.storm={tier,origin:a,born:tickMs};
+      }else if(effect.shoot){
+       startShoot(role,m,target,move,amount,result,true);
       }else if(timedPlan){
        const timing=line?{widthTier:line.tier,dir:root.BBTKBalance.facingFor(a,b),born:tickMs,next:0}:{pulses:timedPlan.map(p=>({...p,at:tickMs+p.delay}))};
        s.timeline={mode:'fixed-area',member:m.member.id,target:target.member.id,index:move.index,origin:a,amount,hit:false,...timing,passive:true};
        runTimeline(role);
       }else{
        result.damage=Math.min(target.hp,amount);hits.push({target,damage:result.damage});
-       if(effect.helper&&amount>0)effects.push({target,effect:{...effect.helper,kind:'helper',statusKind:effect.helper.kind},result});
+       queueDirectHelper(m,target,move,effect,amount,result,b);
       }
      }else effects.push({target:m,effect,result});
      break;
@@ -816,7 +853,7 @@
     if(effect.kind==='buff')for(const [k,value]of Object.entries(effect.values))target.buffs[k]={value,until:tickMs+effect.ms};
     else if(effect.kind==='helper'){
      if(!applyStatus(target,catalog,tickMs,effect.statusKind,effect.ms,effect))result.reason='status-immune';
-     else if(effect.fx&&result.type==='area-phase'&&effect.point)result.magic.push({id:effect.fx,...effect.point,delay:0});
+     else if(effect.fx&&effect.point&&['area-phase','cast','passive'].includes(result.type))(result.magic??=[]).push({id:effect.fx,...effect.point,delay:0});
     }
     else if(!applyStatus(target,catalog,tickMs,effect.status,effect.ms))result.reason='status-immune';
    }
@@ -838,5 +875,5 @@
   function close(){closed=true;movement.close();for(const s of Object.values(sides)){s.pending=null;s.timeline=null;}}
   return Object.freeze({submit,advance,snapshot,close});
  }
- const api={reviewed,buffSpec,statusSpec,extraEffect,hiJumpSpec,hiJumpCount,jumpKickSpec,jumpKickPower,jumpKickLook,extremeSpeedSpec,bonemerangSpec,multiHitSpec,multiHitCount,multiHitEvents,grappleSpec,grappleCount,magnetBombSpec,venoshockSpec,twisterSpec,twisterShots,fireAreaSpec,shootSpec,shootSchedule,fixedAreaSpec,fixedAreaPlan,chargedAreaSpec,chargedAreaPlan,quakeSpec,quakeCells,quakeCount,spinSpec,spinLook,spinCount,recurrentCells,stormSpec,stormCells,stormArtSchedule,passiveRoll,cooldown,directAmount,reviewedPassivePlan,describeCombatKit,createSkillDuel};root.BBTKLANDirectCombat=api;if(typeof module!=='undefined')module.exports=api;
+ const api={reviewed,buffSpec,statusSpec,extraEffect,hiJumpSpec,hiJumpCount,jumpKickSpec,jumpKickPower,jumpKickLook,extremeSpeedSpec,bonemerangSpec,multiHitSpec,multiHitCount,multiHitEvents,grappleSpec,grappleCount,magnetBombSpec,venoshockSpec,sourceBeamSpec,reviewedShootPassive,twisterSpec,twisterShots,fireAreaSpec,shootSpec,shootSchedule,fixedAreaSpec,fixedAreaPlan,chargedAreaSpec,chargedAreaPlan,quakeSpec,quakeCells,quakeCount,spinSpec,spinLook,spinCount,recurrentCells,stormSpec,stormCells,stormArtSchedule,passiveRoll,cooldown,directAmount,reviewedPassivePlan,describeCombatKit,createSkillDuel};root.BBTKLANDirectCombat=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
