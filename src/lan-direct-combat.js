@@ -227,8 +227,20 @@
   else if(!exact(s,['single','sequence','helpers','hitStatuses','reviewedHelpers'])||JSON.stringify(s.helpers)!=='[]'||JSON.stringify(s.reviewedHelpers)!=='["doSlow"]'||JSON.stringify(s.hitStatuses)!==JSON.stringify([{kind:'slow',seconds:10,chance:1,effect:125,element:'electric',speedFactor:.5}]))return null;
   return {kind:'sequence',hits:[{delay:0,weight:1}],helper:electric?{kind:'slow',ms:10000,speedFactor:.5,element:'electric'}:null};
  }
+ // The original three delayed target attacks use a single total damage
+ // budget. Projectile timing is separately reproduced by arena-source-fx.
+ function delayedSequenceSpec(move){
+  if(!move?.originalRule||!move.balance||move.kind!=='damage')return null;
+  const n=norm(move.move),s=sourceSpec(move),r=move.balance;
+  const e=({psypulse:['psychic',[100,300],136,4,2],psychiccut:['psychic',[100,250,400],124,3,2],meteormash:['steel',[100],152,12,25]})[n];
+  if(!Array.isArray(e)||move.type!==e[0]||r.status||r.drain||r.recoil||r.selfDestruct||!exact(s,['single','sequence','projectile','projectileReviewed'])||s.single!==true||s.projectile!==e[4]||s.projectileReviewed!==true)return null;
+  const hits=e[1].map(delay=>({delay,effect:e[2],weight:e[3],kind:'hit'}));
+  const expected=n==='meteormash'?[{delay:0,effect:27,anchor:'target',dx:0,dy:0,kind:'flash'},...hits]:hits;
+  if(JSON.stringify(s.sequence)!==JSON.stringify(expected))return null;
+  return {kind:'sequence',hits:hits.map(({delay,weight})=>({delay,weight})),helper:null};
+ }
  function extraEffect(move){
-  const jump=contactSequenceSpec(move)||hiJumpSpec(move)||jumpKickSpec(move)||extremeSpeedSpec(move)||bonemerangSpec(move)||multiHitSpec(move)||grappleSpec(move)||magnetBombSpec(move)||sourceBeamSpec(move)||basicTargetSpec(move)||priorityAreaSpec(move)||parsedPrioritySpec(move)||sourceBombSpec(move);if(jump)return jump;
+  const jump=delayedSequenceSpec(move)||contactSequenceSpec(move)||hiJumpSpec(move)||jumpKickSpec(move)||extremeSpeedSpec(move)||bonemerangSpec(move)||multiHitSpec(move)||grappleSpec(move)||magnetBombSpec(move)||sourceBeamSpec(move)||basicTargetSpec(move)||priorityAreaSpec(move)||parsedPrioritySpec(move)||sourceBombSpec(move);if(jump)return jump;
   if(!move?.originalRule||!move.balance)return null;
   const name=norm(move.move);
   if(name!=='vinewhip'&&!AREA_STATUS.has(name)&&!AREA_DAMAGE.has(name)&&!SEQUENCES.has(name))return null;

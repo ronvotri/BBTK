@@ -23,7 +23,8 @@
  // Same fixed target sequences already approved by the shared combat engine.
  // Source-parity.js distinguishes ordinary per-hit projectiles from the
  // two-leg sky route. Do not turn a source flash into an impact.
- const directShots=new Set(['magicalleaf','iciclespear','swift','razorleaf','bubblebeam','bonemerang','extremespeed']);
+ const directShots=new Set(['magicalleaf','iciclespear','swift','razorleaf','bubblebeam','bonemerang','extremespeed','psypulse']);
+ const launchShots=new Set(['psychiccut','meteormash']);
  const skyShots=new Set(['thunderbolt','rockslide']);
  function sequencePlan(move,caster,target,count=undefined){
   if(!move)return null;
@@ -36,8 +37,8 @@
   if(!s?.sequence)return null;
   const name=root.BBTKCombat.norm(move.move),jump=!!C.hiJumpSpec(move),dash=!!(C.jumpKickSpec(move)||C.extremeSpeedSpec(move)),p=B.sourceTargetPlan(move,caster,target);
   if(!p?.length||p.some(e=>!['hit','flash',...(dash?['dash']:[])].includes(e.kind)||e.kind==='flash'&&!['caster','target'].includes(e.anchor)))return null;
-  if(s.projectile!==undefined&&(!Number.isInteger(s.projectile)||!s.projectileReviewed||!directShots.has(name)&&!skyShots.has(name)&&!jump))return null;
-  return {hits:p.filter(e=>e.kind==='hit'),flashes:p.filter(e=>e.kind==='flash'&&Number.isInteger(e.effect)),projectile:s.projectile??null,sky:skyShots.has(name),...(jump?{hiJump:true}:{})};
+  if(s.projectile!==undefined&&(!Number.isInteger(s.projectile)||!s.projectileReviewed||!directShots.has(name)&&!skyShots.has(name)&&!launchShots.has(name)&&!jump))return null;
+  return {hits:p.filter(e=>e.kind==='hit'),flashes:p.filter(e=>e.kind==='flash'&&Number.isInteger(e.effect)),projectile:s.projectile??null,sky:skyShots.has(name),launchShot:launchShots.has(name),...(jump?{hiJump:true}:{})};
  }
  function createSequenceFX(){
   const roles=['host','guest'],other=r=>r==='host'?'guest':'host',position=a=>({x:a.x,y:a.y,z:0});
@@ -60,7 +61,7 @@
      if(!r.accepted)continue;
      const from=position(a),to=position(b);
      if(Number.isInteger(pulse.effect))output.magic.push({id:pulse.effect,...to,delay:0});
-     if(Number.isInteger(record.plan.projectile)&&!(record.plan.multi==='fury'&&pulse.delay===0)){
+     if(Number.isInteger(record.plan.projectile)&&!record.plan.launchShot&&!(record.plan.multi==='fury'&&pulse.delay===0)){
       const id=record.plan.projectile;
       if(record.plan.hiJump){
        const shot=r.jumpShot;if(shot?.id===21&&shot.delay===0&&shot.from?.z===0&&Number.isInteger(shot.from.x)&&Number.isInteger(shot.from.y)&&shot.to?.x===to.x&&shot.to?.y===to.y&&shot.to?.z===0)output.projectiles.push(shot);
@@ -85,7 +86,7 @@
      if(p&&cast.target===b.member&&(!grapple||Number.isInteger(cast.grappleCount)&&cast.grappleCount>=grapple.min&&cast.grappleCount<=grapple.max)&&(!multi||Number.isInteger(cast.multiCount)&&cast.multiCount>=2&&cast.multiCount<=5)&&(!p.hiJump||Number.isInteger(cast.jumpCount)&&cast.jumpCount>=2&&cast.jumpCount<=4)){
       if(p.hiJump)p.hits=p.hits.slice(0,cast.jumpCount);
       const record={member:a.member,target:b.member,index:cast.moveIndex,plan:p,born:f.clockMs,next:0,flash:0};
-      active[role]=record;consume(role,record);
+      active[role]=record;if(p.launchShot&&Number.isInteger(p.projectile))output.projectiles.push({id:p.projectile,from:position(a),to:position(b),delay:0});consume(role,record);
      }
     }
     const record=active[role];if(!record)continue;
