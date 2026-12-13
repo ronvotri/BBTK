@@ -24,6 +24,15 @@
      if(old.x!==s.x||old.y!==s.y){p.direction=facing(s.x-old.x,s.y-old.y,p.direction);p.walkBorn=now;p.walkUntil=Math.max(now,s.nextAt);}
      if(s.hp<old.hp){p.hurtBorn=now;p.hurtUntil=now+300;p.loss=Math.round((old.hp-s.hp)*1000)/1000;}
     }
+    // Refresh only on an authoritative pulse. A missed hit still spins;
+    // the local visual never changes HP or extends the combat timeline.
+    if(p.spin&&(p.spin.target!==opp.member||opp.hp<=0||s.hp<=0||p.spin.until<=now))p.spin=null;
+    if(fresh&&s.hp>0&&opp.hp>0){
+     const phase=results.find(r=>r.role===role&&r.type==='area-phase'&&r.accepted&&r.target===opp.member&&root.BBTKLANDirectCombat?.spinSpec(moveFor(s.key,r.moveIndex)));
+     if(phase){const move=moveFor(s.key,phase.moveIndex),look=root.BBTKLANDirectCombat.spinLook(move,s.key);
+      if(look)p.spin={look,target:opp.member,born:p.spin?.look===look?p.spin.born:now,until:now+1100};
+     }
+    }
     if(fresh&&s.hp>0){
      const cast=results.find(r=>r.role===role&&['cast','passive'].includes(r.type)&&r.accepted===true);
      if(cast){const m=(cast.type==='passive'?passiveMoveFor:moveFor)(s.key,cast.moveIndex);p.direction=facing(opp.x-s.x,opp.y-s.y,p.direction);p.action={name:(m?.distance||1)>1||m?.kind==='support'?'Shoot':'Attack',born:now,until:now+450};}
@@ -34,13 +43,22 @@
     const s=frame[role],p=poses[role],fainted=s.hp<=0;
     const hurt=p.hurtUntil>now&&(!p.action||p.action.until<=now||p.hurtBorn>=p.action.born);
     const visual=fainted?{name:'Hurt',age:0,loop:false}:hurt?{name:'Hurt',age:now-p.hurtBorn,loop:false}:p.action?.until>now?{name:p.action.name,age:now-p.action.born,loop:false}:p.walkUntil>now?{name:'Walk',age:now-p.walkBorn,loop:true}:{name:'Idle',age:now,loop:true};
-    return [role,{...visual,direction:p.direction,fainted,loss:p.hurtBorn+550>now?p.loss:0}];
+    return [role,{...visual,...(!fainted&&p.spin?{look:p.spin.look,lookAge:now-p.spin.born}:{}),direction:p.direction,fainted,loss:p.hurtBorn+550>now?p.loss:0}];
    }));
   }
   return Object.freeze({update,reset});
  }
- function draw(canvas,species,pose,sheet){
+ function draw(canvas,species,pose,sheet,outfitCell){
   if(!species||!pose)return null;
+  if(pose.look&&!pose.fainted&&outfitCell){
+   const cell=outfitCell(pose.look,pose.direction,pose.lookAge),meta=cell?.meta;
+   if(cell?.image&&meta?.w>0&&meta?.h>0){
+    const ctx=canvas.getContext('2d'),scale=Math.min(1.7,56/meta.w,56/meta.h);
+    ctx.clearRect(0,0,canvas.width,canvas.height);ctx.imageSmoothingEnabled=false;
+    ctx.drawImage(cell.image,Math.round(32-meta.w*scale/2),Math.round(58-meta.h*scale),Math.round(meta.w*scale),Math.round(meta.h*scale));
+    return {name:'SourcePose',row:cell.row,frame:cell.frame,variant:'native-outfit-'+pose.look};
+   }
+  }
   let visual=pose,name=pose.name,source=sheet(species,name);
   if(!source?.meta||!source.image?.complete||!source.image.naturalWidth){
    if(name==='Idle')return null;

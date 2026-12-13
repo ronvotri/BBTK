@@ -142,6 +142,30 @@
   const geometry=B.quakeGeometry(move,individual?.species,individual?.member,individual?.sizes,speciesName);
   return B.quakeAreaCells(move,caster,tier??geometry?.tier);
  }
+ // Exact source caster-centred Hurricane/Rollout pulses. Their outfit
+ // events are not additional damage, and have no inferred status helper.
+ const SPIN_LOOKS=Object.freeze({golem:288,shinygolem:746,electrode:286,voltorb:287,shinyelectrode:513,shinyvoltorb:514,sandslash:285,sandshrew:284,shinysandslash:783,shinysandshrew:887,omastar:935});
+ function spinSpec(move){
+  const n=norm(move?.move||''),type=n==='hurricane'?'flying':n==='rollout'?'rock':null;
+  if(!type||!move?.originalRule||!move.balance||move.kind!=='damage'||move.type!==type)return null;
+  const s=sourceSpec(move),t=s?.timed,r=move.balance,impact=n==='rollout'?172:null;
+  if(!s||!t||Object.keys(s).some(k=>!['timed','helpers','reviewedHelpers'].includes(k))||s.helpers?.length||JSON.stringify(s.reviewedHelpers)!=='["doSetCreatureOutfit"]'||r.status||r.drain||r.recoil||r.selfDestruct)return null;
+  if(Object.keys(t).length!==7||t.pattern!=='moving'||t.repeat!==true||t.recur!==true||t.recurMin!==10||t.recurInterval!==800||t.interrupt!==true||!Array.isArray(t.phases)||t.phases.length!==1)return null;
+  const p=t.phases[0];if(p.delay!==0||p.type!==type||p.weight!==2||p.effect!==null||p.impact!==impact||JSON.stringify(p.matrix)!=='[[1,1,1],[1,2,1],[1,1,1]]')return null;
+  return {kind:'recurrent-area',spin:true,impact};
+ }
+ function spinLook(move,speciesName){
+  if(!spinSpec(move))return null;
+  const n=norm(move.move),key=norm(String(speciesName||''));
+  return n==='hurricane'?889:Object.hasOwn(SPIN_LOOKS,key)?SPIN_LOOKS[key]:null;
+ }
+ function recurrentCells(move,caster,speciesName='',individual=null,tier=null){
+  if(!spinSpec(move))return quakeCells(move,caster,speciesName,individual,tier);
+  return root.BBTKContent.areaOffsets(sourceSpec(move).timed.phases[0].matrix,false,0,64).map(([dx,dy])=>({x:caster.x+dx,y:caster.y+dy,z:caster.z}));
+ }
+ function spinCount(digest,id,index,tick){
+  return 10+(counterRandom(digest,id,index,tick,20)<1/3?0:counterRandom(digest,id,index,tick,21)<2/3?1:2);
+ }
  function quakeCount(digest,id,index,tick){
   return 17+(counterRandom(digest,id,index,tick,20)<1/3?0:counterRandom(digest,id,index,tick,21)<2/3?1:2);
  }
@@ -169,7 +193,7 @@
  function classify(move){
   if(reviewed(move))return {kind:'damage'};
   const buff=buffSpec(move);if(buff)return {kind:'buff',...buff};
-  const status=statusSpec(move);return status?{kind:'status',status:status.kind,ms:status.ms}:extraEffect(move)||fixedAreaSpec(move)||chargedAreaSpec(move)||quakeSpec(move)||stormSpec(move);
+  const status=statusSpec(move);return status?{kind:'status',status:status.kind,ms:status.ms}:extraEffect(move)||fixedAreaSpec(move)||chargedAreaSpec(move)||quakeSpec(move)||spinSpec(move)||stormSpec(move);
  }
  const buffValue=(m,k,now)=>m.buffs[k]?.until>now?m.buffs[k].value:0;
  const statusView=(m,now)=>Object.fromEntries(Object.entries(m.statuses).filter(([,v])=>v.until>now).map(([k,v])=>[k,{remaining:v.until-now}]));
@@ -387,10 +411,10 @@
     if(t.mode==='recurrent-area'){
      if(['sleep','freeze','fear','root'].some(k=>m.statuses[k]?.until>tickMs)){s.timeline=null;return;}
      if(t.at>tickMs)return;
-     const move=m.moves.find(v=>v.move.index===t.index)?.move,cells=quakeCells(move,a,catalog[m.member.key].name,null,t.quakeTier);
+     const move=m.moves.find(v=>v.move.index===t.index)?.move,spin=spinSpec(move),cells=recurrentCells(move,a,catalog[m.member.key].name,null,t.quakeTier);
      if(!cells){s.timeline=null;return;}
      const legal=cells.filter(p=>tiles[p.y]?.[p.x]==='.'&&W.lineOfSight.call(los,a,p));
-     const magic=legal.map(p=>({id:154,...p,delay:0})),landed=legal.some(p=>p.x===b.x&&p.y===b.y);
+     const landed=legal.some(p=>p.x===b.x&&p.y===b.y),magic=spin?(landed&&spin.impact!==null?[{id:spin.impact,...b,delay:0}]:[]):legal.map(p=>({id:154,...p,delay:0}));
      const result={role,seq:null,type:'area-phase',accepted:true,reason:landed?'ok':'area',moveIndex:t.index,target:t.target,damage:0,magic};
      if(landed){
       // Latch the victim budget on the first actual hit, like movingDamagePart.
@@ -400,14 +424,14 @@
        t.budget=root.BBTKBalance.splitDamageBudget(Math.round(amount*1000),Array(t.count).fill(2));
       }
       result.damage=Math.min(target.hp,t.budget[t.pulse]/1000);hits.push({target,damage:result.damage});
-      if(!t.statusRolled){
+      if(!spin&&!t.statusRolled){
        // Source stun is independent of the ground damage multiplier.
        if(t.budget.some(n=>n>0))t.statusRolled=true;
        effects.push({target,effect:{kind:'helper',statusKind:'slow',ms:3000,element:'stun',speedFactor:.5,fx:141,point:b},result});
       }
      }
      results.push(result);
-     t.pulse++;t.at+=500;if(t.pulse>=t.count)s.timeline=null;
+     t.pulse++;t.at+=spin?800:500;if(t.pulse>=t.count)s.timeline=null;
      return;
     }
     if(t.mode==='charged-area'){
@@ -495,7 +519,7 @@
     }
     const quake=effect.kind==='recurrent-area'?root.BBTKBalance.quakeGeometry(move,catalog[m.member.key],m.member,pokemonSizes):null,storm=effect.kind==='storm-area'?root.BBTKBalance.reviewedStormGeometry(move,catalog[m.member.key],m.member,pokemonSizes):null;
     const line=effect.kind==='timed-area'?root.BBTKBalance.reviewedLineGeometry(move,catalog[m.member.key],m.member,pokemonSizes):null;
-    const areaPlan=effect.kind==='timed-area'?fixedAreaPlan(move,a,b,null,line?.tier):effect.kind==='charged-area'?chargedAreaPlan(move,a,b):effect.kind==='recurrent-area'?quakeCells(move,a,catalog[m.member.key].name,null,quake?.tier):effect.kind==='storm-area'?stormCells(move,a,null,storm?.tier):null;
+    const areaPlan=effect.kind==='timed-area'?fixedAreaPlan(move,a,b,null,line?.tier):effect.kind==='charged-area'?chargedAreaPlan(move,a,b):effect.kind==='recurrent-area'?recurrentCells(move,a,catalog[m.member.key].name,null,quake?.tier):effect.kind==='storm-area'?stormCells(move,a,null,storm?.tier):null;
     if(['timed-area','charged-area','recurrent-area','storm-area'].includes(effect.kind)&&!areaPlan?.some(p=>p.kind!=='flash'&&p.x===b.x&&p.y===b.y)){result.reason='outside-area';continue;}
     if(effect.requiresUnprotected&&buffValue(m,'protect',tickMs)>0){result.reason='protected';continue;}
     const cd=cooldown(m.member,catalog[m.member.key],catalog,move);
@@ -510,7 +534,7 @@
      s.timeline={mode:'storm-area',member:m.member.id,target:target.member.id,index:move.index,tier,born:tickMs,artUntil,acquired:false,acquireOrigin:null,hits:[]};
      result.storm={tier,origin:a,born:tickMs};
     }else if(effect.kind==='recurrent-area'){
-     const count=quakeCount(digest,m.member.id,move.index,tickMs);
+     const count=(spinSpec(move)?spinCount:quakeCount)(digest,m.member.id,move.index,tickMs);
      s.timeline={mode:'recurrent-area',member:m.member.id,target:target.member.id,index:move.index,quakeTier:quake?.tier??'standard',count,pulse:0,at:tickMs,budget:null,statusRolled:false};
      runTimeline(role);
     }else if(effect.kind==='charged-area'){
@@ -596,5 +620,5 @@
   function close(){closed=true;movement.close();for(const s of Object.values(sides)){s.pending=null;s.timeline=null;}}
   return Object.freeze({submit,advance,snapshot,close});
  }
- const api={reviewed,buffSpec,statusSpec,extraEffect,twisterSpec,twisterShots,fixedAreaSpec,fixedAreaPlan,chargedAreaSpec,chargedAreaPlan,quakeSpec,quakeCells,quakeCount,stormSpec,stormCells,stormArtSchedule,passiveRoll,cooldown,directAmount,reviewedPassivePlan,describeCombatKit,createSkillDuel};root.BBTKLANDirectCombat=api;if(typeof module!=='undefined')module.exports=api;
+ const api={reviewed,buffSpec,statusSpec,extraEffect,twisterSpec,twisterShots,fixedAreaSpec,fixedAreaPlan,chargedAreaSpec,chargedAreaPlan,quakeSpec,quakeCells,quakeCount,spinSpec,spinLook,spinCount,recurrentCells,stormSpec,stormCells,stormArtSchedule,passiveRoll,cooldown,directAmount,reviewedPassivePlan,describeCombatKit,createSkillDuel};root.BBTKLANDirectCombat=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
