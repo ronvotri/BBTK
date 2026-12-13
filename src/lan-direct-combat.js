@@ -86,11 +86,25 @@
   const B=root.BBTKBalance,dir=target?B.facingFor(caster,target):caster.dir??2,from={x:caster.x,y:caster.y,z:caster.z};
   return root.BBTKContent.areaOffsets(B.twisterArt,true,dir,64).flatMap(([dx,dy])=>[[8,0],[3,100]].map(([id,delay])=>({id,from:{...from},to:{x:from.x+dx,y:from.y+dy,z:from.z},delay}))).sort((a,b)=>a.delay-b.delay);
  }
+ // Exact archived fire attacks; the burn belongs to the visited ring cell,
+ // never the entire ring at cast time. Blaze Kick has no source burn helper.
+ function fireAreaSpec(move){
+  const n=norm(move?.move||'');
+  if(!['flamewheel','blazekick'].includes(n)||!move?.originalRule||!move.balance||move.kind!=='damage'||move.type!=='fire')return null;
+  const s=sourceSpec(move),t=s?.timed,r=move.balance;
+  if(!s||!t||r.drain||r.recoil||r.selfDestruct)return null;
+  if(n==='flamewheel'){
+   if(Object.keys(s).some(k=>!['timed','helpers','reviewedHelpers','hitStatuses'].includes(k))||s.helpers?.length||JSON.stringify(s.reviewedHelpers)!=='["doFireArea"]'||JSON.stringify(s.hitStatuses)!=='[{"kind":"burn","seconds":15,"chance":1,"effect":145}]'||r.status&&r.status!=='burn'||Object.keys(t).length!==3||t.pattern!=='ring'||t.interval!==100||t.areaEffect!==164)return null;
+   return {kind:'timed-area',cellHelper:{statusKind:'burn',ms:15000,fx:145}};
+  }
+  if(Object.keys(s).length!==1||r.status||Object.keys(t).length!==8||t.pattern!=='fixedArea'||t.element!=='fire'||t.areaEffect!==164||t.directional!==true||t.delay!==200||JSON.stringify(t.matrix)!=='[[1,0,1],[0,1,0],[1,2,1]]'||JSON.stringify(t.directionArt)!=='[[151,-1,0],[151,1,0],[151,0,1],[151,-1,0]]'||JSON.stringify(t.extraEffects)!=='[151]')return null;
+  return {kind:'timed-area'};
+ }
  function fixedAreaSpec(move){
   if(!move?.originalRule||!move.balance||move.kind!=='damage')return null;
   if(root.BBTKBalance.muddyWaterGeometry(move))return {kind:'timed-area',liveHelper:{statusKind:'slow',ms:7000,fx:141,element:'ground',speedFactor:.5}};
   if(root.BBTKBalance.sludgeWaveGeometry(move))return {kind:'timed-area',waveHelper:{statusKind:'burn',ms:5000,fx:145}};
-  const twister=twisterSpec(move);if(twister)return twister;
+  const twister=twisterSpec(move);if(twister)return twister;const fire=fireAreaSpec(move);if(fire)return fire;
   const expected=FIXED_LINES.get(norm(move.move)),s=sourceSpec(move),r=move.balance;
   if(!expected||move.type!==expected.type||!s||!s.timed||Object.keys(s).some(k=>k!=='timed')||r.status||r.drain||r.recoil||r.selfDestruct)return null;
   const t=s.timed,e=expected.timed;
@@ -289,7 +303,7 @@
    if(!rule||!['buff','direct','timed'].includes(rule.dispatch)||rule.variant||rule.condition!=='awake'||rule.wakeSleep)continue;
    const move=W.reviewedOwnedPassiveMove.call(ctx,original,rule);
    const direct=rule.dispatch==='direct'&&classify(move),buff=rule.dispatch==='buff'&&buffSpec(move);
-   const timed=rule.dispatch==='timed'&&(rule.helper==='water'&&['hydrocannon','muddywater'].includes(norm(move.move))||rule.helper==='poison'&&norm(move.move)==='sludgewave')?fixedAreaSpec(move):null;
+   const timed=rule.dispatch==='timed'&&(rule.helper==='water'&&['hydrocannon','muddywater'].includes(norm(move.move))||rule.helper==='poison'&&norm(move.move)==='sludgewave'||rule.helper==='fire'&&norm(move.move)==='flamewheel'&&rule.sha256==='d7d6eb98197655886d43739c758b38666c710aef25236127fa1afd041c39ac21')?fixedAreaSpec(move):null;
    const effect=buff?{kind:'buff',...buff}:direct&&['damage','area-damage'].includes(direct.kind)?direct:timed;
    if(!effect||!int(rule.interval,1,120000)||!int(rule.chance,1,100)||!int(rule.innerChance,1,100))continue;
    result.push({move:copy(move),rule:copy(rule),effect});
@@ -464,8 +478,8 @@
      // target is damaged at most once. No art or damage through blocked cells.
      // Reviewed width sweeps store only the origin/facing/tier/cursor.
      // Reconstruct their bounded plan rather than serializing 42 events per side.
-     const compact=!!t.widthTier,move=compact?(t.passive?m.passive:m.moves).find(v=>v.move.index===t.index)?.move:null,pulses=compact?fixedAreaPlan(move,{...t.origin,dir:t.dir},null,null,t.widthTier):t.pulses;
-     const source=compact?fixedAreaSpec(move):null,helper=source?.liveHelper,waveHelper=source?.waveHelper;
+     const compact=!!t.widthTier,move=(t.passive?m.passive:m.moves).find(v=>v.move.index===t.index)?.move,pulses=compact?fixedAreaPlan(move,{...t.origin,dir:t.dir},null,null,t.widthTier):t.pulses;
+     const source=fixedAreaSpec(move),helper=source?.liveHelper,waveHelper=source?.waveHelper,cellHelper=source?.cellHelper;
      if(!pulses){s.timeline=null;return;}
      const head=()=>compact?pulses[t.next]:pulses[0],when=p=>compact?t.born+p.delay:p.at,take=()=>compact?pulses[t.next++]:pulses.shift();
      while(head()&&when(head())<=tickMs){
@@ -480,6 +494,7 @@
       }
       const result={role,seq:null,type:'area-phase',accepted:true,reason:landed?'ok':'area',moveIndex:t.index,target:t.target,damage,magic};
       results.push(result);
+      if(cellHelper&&landed&&!(target.statuses.burn?.until>tickMs)&&catalog[target.member.key].type1!=='fire')effects.push({target,effect:{...cellHelper,kind:'helper',point:b},result});
       if(helper&&!(target.statuses.slow?.until>tickMs)&&![catalog[target.member.key].type1,catalog[target.member.key].type2].includes('flying')&&tiles[b.y]?.[b.x]==='.'&&W.lineOfSight.call(los,a,b)&&root.BBTKBalance.muddyWaterHelperCells(move,a,t.dir)?.some(p=>p.x===b.x&&p.y===b.y&&p.z===b.z))
        effects.push({target,effect:{...helper,kind:'helper',point:b},result});
       if(waveHelper&&!t.waveStatusTried&&tiles[b.y]?.[b.x]==='.'&&W.lineOfSight.call(los,t.origin,b)&&root.BBTKBalance.sludgeWaveHelperCells(move,t.origin,t.dir,at-t.born)?.some(p=>p.x===b.x&&p.y===b.y&&p.z===b.z)){
@@ -574,7 +589,8 @@
      const offensive=effect.kind!=='buff';
      if(offensive&&(W.distance(a,b)>W.combatMoveRange(move)||effect.kind==='area-damage'&&!root.BBTKBalance.sourceAreaCells(move,a,b)?.some(p=>p.x===b.x&&p.y===b.y&&p.z===b.z)))continue;
      const line=effect.kind==='timed-area'?root.BBTKBalance.reviewedLineGeometry(move,catalog[m.member.key],m.member,pokemonSizes):null;
-     if(effect.kind==='timed-area'&&(!line||!fixedAreaPlan(move,a,b,null,line.tier)?.some(p=>p.kind!=='flash'&&p.x===b.x&&p.y===b.y&&p.z===b.z)))continue;
+     const timedPlan=effect.kind==='timed-area'?fixedAreaPlan(move,a,b,null,line?.tier):null;
+     if(effect.kind==='timed-area'&&!timedPlan?.some(p=>p.kind!=='flash'&&p.x===b.x&&p.y===b.y&&p.z===b.z))continue;
      if(!Object.hasOwn(m.poll,move.index)){m.poll[move.index]=tickMs+rule.interval;continue;}
      if(tickMs<m.poll[move.index])continue;
      m.poll[move.index]=tickMs+rule.interval;
@@ -588,8 +604,9 @@
       const amount=directAmount(m.member,target.member,catalog,move,{attack:buffValue(m,'attack',tickMs),defense:buffValue(target,'defense',tickMs),protect:buffValue(target,'protect',tickMs)});
       check(Number.isFinite(amount)&&amount>=0,'invalid-passive-arithmetic');
       result.reason=amount?'ok':'immune';
-      if(line){
-       s.timeline={mode:'fixed-area',member:m.member.id,target:target.member.id,index:move.index,origin:a,amount,hit:false,widthTier:line.tier,dir:root.BBTKBalance.facingFor(a,b),born:tickMs,next:0,passive:true};
+      if(timedPlan){
+       const timing=line?{widthTier:line.tier,dir:root.BBTKBalance.facingFor(a,b),born:tickMs,next:0}:{pulses:timedPlan.map(p=>({...p,at:tickMs+p.delay}))};
+       s.timeline={mode:'fixed-area',member:m.member.id,target:target.member.id,index:move.index,origin:a,amount,hit:false,...timing,passive:true};
        runTimeline(role);
       }else{
        result.damage=Math.min(target.hp,amount);hits.push({target,damage:result.damage});
@@ -620,5 +637,5 @@
   function close(){closed=true;movement.close();for(const s of Object.values(sides)){s.pending=null;s.timeline=null;}}
   return Object.freeze({submit,advance,snapshot,close});
  }
- const api={reviewed,buffSpec,statusSpec,extraEffect,twisterSpec,twisterShots,fixedAreaSpec,fixedAreaPlan,chargedAreaSpec,chargedAreaPlan,quakeSpec,quakeCells,quakeCount,spinSpec,spinLook,spinCount,recurrentCells,stormSpec,stormCells,stormArtSchedule,passiveRoll,cooldown,directAmount,reviewedPassivePlan,describeCombatKit,createSkillDuel};root.BBTKLANDirectCombat=api;if(typeof module!=='undefined')module.exports=api;
+ const api={reviewed,buffSpec,statusSpec,extraEffect,twisterSpec,twisterShots,fireAreaSpec,fixedAreaSpec,fixedAreaPlan,chargedAreaSpec,chargedAreaPlan,quakeSpec,quakeCells,quakeCount,spinSpec,spinLook,spinCount,recurrentCells,stormSpec,stormCells,stormArtSchedule,passiveRoll,cooldown,directAmount,reviewedPassivePlan,describeCombatKit,createSkillDuel};root.BBTKLANDirectCombat=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

@@ -1,0 +1,20 @@
+'use strict';
+const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict'),path=require('node:path'),{pathToFileURL}=require('node:url'),{pack}=require('../tools/pack-lan-preview.cjs');
+(async()=>{const b=await chromium.launch({headless:true,...(process.env.BBTK_BROWSER?{executablePath:process.env.BBTK_BROWSER}:{})});try{
+ const p=await b.newPage({viewport:{width:844,height:390}}),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(pathToFileURL(path.resolve('dist/index.html')).href);await p.waitForFunction(()=>document.body.dataset.ready==='true'&&!document.querySelector('#characterDialog')?.open);await p.addScriptTag({content:pack().bundle});
+ const report=await p.evaluate(async()=>{
+  paused=true;world.tick=()=>{};const before=JSON.stringify(world.save()),C=BBTKLANDirectCombat,B=BBTKBalance,profile=BBTKCombat.profile,catalog=world.catalog,check=(ok,n)=>{if(!ok)throw Error(n);},rows=[];
+  for(const s of Object.values(catalog))for(const entry of C.reviewedPassivePlan(s,profile(s).passive,D.sourceOwnedPassives))if(BBTKCombat.norm(entry.move.move)==='flamewheel')rows.push({key:s.key,...entry});
+  const entry=rows.find(r=>r.key==='growlithe');check(entry&&entry.rule.chance===50&&entry.rule.innerChance===45&&entry.rule.interval===2000,'Actual source passive rule');
+  check(B.moveDamageClass(entry.move).effective==='physical','Installed Flame Wheel physical');
+  for(const id of [151,164,145])check(!!D.content.effects[id]&&!world.isCaptureEffect(id),'Actual native magic '+id);
+  const contract=BBTKLANBattle.createContract({catalog,profile,rules:'a'.repeat(64)}),h=contract.project('Host',Array.from({length:6},()=>({key:entry.key,level:100}))),g=contract.project('Guest',Array.from({length:6},()=>({key:'rattata',level:100}))),at=2050;let match=null;
+  for(let n=0;n<1024&&!match;n++){const room=n.toString(16).padStart(32,'0'),pr=await contract.propose(room,h,g);if(C.passiveRoll(pr.digest,'host:0',entry.move.index,at,0)>entry.rule.chance||C.passiveRoll(pr.digest,'host:0',entry.move.index,at,1)>entry.rule.innerChance)continue;match=await contract.lock(room,h,g,{host:pr.digest,guest:pr.digest});}
+  check(match,'Source passive RNG gates');const arena={rows:Array(12).fill('.'.repeat(12)),host:{x:5,y:5},guest:{x:6,y:5}},rules={schema:1,rules:{growlithe:{flamewheel:entry.rule}}},make=()=>C.createSkillDuel({match,arena,catalog,profile,pokemonSizes:D.pokemonSizes,sourceOwnedPassives:rules}),e=make(),peer=make();
+  let total=0,procs=0,art=0,burn=0,max=0;
+  for(let n=0;n<60;n++){const r=e.advance(),rr=peer.advance(),f=e.snapshot();check(JSON.stringify(r)===JSON.stringify(rr)&&JSON.stringify(f)===JSON.stringify(peer.snapshot()),'Deterministic actual passive replay');max=Math.max(max,new TextEncoder().encode(JSON.stringify({frame:f,results:r})).length);check(max<BBTKLAN.MAX_PACKET,'Packet bound');for(const v of r.filter(x=>x.role==='host')){if(v.type==='passive'&&v.accepted)procs++;if(v.type==='area-phase'){total+=v.damage;art+=v.magic.filter(x=>x.id===164).length;burn+=v.magic.filter(x=>x.id===145).length;}}}
+  check(procs===1&&art===8&&burn===1&&total===C.directAmount(match.host.team[0],match.guest.team[0],catalog,entry.move),'Actual passive ring, one budget and burn');check(e.snapshot().guest.team[0].statuses.burn?.until===17050,'Burn duration');
+  const kick=[];for(const s of Object.values(catalog))for(const [slot,m]of profile(s).active.entries())if(BBTKCombat.norm(m.move)==='blazekick'&&C.fireAreaSpec(m)){check(B.moveDamageClass(m).effective==='physical','Installed Blaze Kick physical');for(const dir of [0,1,2,3]){const o={x:6,y:6,z:0,dir},plan=C.fixedAreaPlan(m,o,null);check(JSON.stringify(plan)===JSON.stringify(B.sourceTimedPlan(m,o))&&plan.length===6,'Actual directional plan');}kick.push({key:s.key,slot});}
+  check(JSON.stringify(world.save())===before,'No save change');return {passiveSlots:rows.map(r=>r.key),procs,art,burn,total,max,blazeKickActiveSlots:kick};
+ });a.deepEqual(errors,[]);console.log('PASS FIRE_AREA_BROWSER '+JSON.stringify(report));
+ }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
