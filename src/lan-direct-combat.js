@@ -107,6 +107,19 @@
   if(!spec||!int(count,2,5))return null;
   return spec.multi==='bone'?Array.from({length:count},(_,i)=>({delay:i*300,effect:155,weight:4,kind:'hit'})):root.BBTKBalance.sourceTargetPlan(move,caster,target,count);
  }
+ // The archived Wrap/Bind PvE sequence is delayed, single-target, and
+ // refreshes root on each damaging pulse, not merely on launch.
+ function grappleSpec(move){
+  if(!move?.originalRule||!move.balance||move.kind!=='damage'||move.type!=='normal')return null;
+  const name=norm(move.move),s=sourceSpec(move),r=move.balance;
+  if(!['wrap','bind'].includes(name)||!s||Object.keys(s).some(k=>!['single','sequence','randomHits','maxHits','minHits','rootEach','sourceElement','forceKind'].includes(k))||s.single!==true||s.randomHits!==name||s.rootEach!==true||s.sourceElement!=='normal'||s.forceKind!=='damage'||r.status!=='root'||r.drain||r.recoil||r.selfDestruct)return null;
+  const min=name==='wrap'?4:3,max=name==='wrap'?8:6,weight=name==='wrap'?3:4;
+  if(s.minHits!==min||s.maxHits!==max||JSON.stringify(s.sequence)!==JSON.stringify(Array.from({length:max},(_,i)=>({delay:(i+1)*800,effect:168,weight,kind:'hit'}))))return null;
+  return {kind:'sequence',grapple:name,min,max,helper:null};
+ }
+ function grappleCount(move,digest,id,index,born){
+  const s=grappleSpec(move);return s?s.min+Math.floor(counterRandom(digest,id,index,born,4300)*(s.max-s.min+1)):null;
+ }
  function jumpKickPower(distance){return clamp(7+distance*2,4,18);}
  function jumpKickLook(move,key){if(!jumpKickSpec(move))return null;return ({hitmonlee:301,elitehitmonlee:527})[norm(key||'')]??null;}
  // Mirror PvE's sourceDash: search around the LAUNCH snapshot, then
@@ -124,7 +137,7 @@
   return cells[0]?{x:cells[0].x,y:cells[0].y}:null;
  }
  function extraEffect(move){
-  const jump=hiJumpSpec(move)||jumpKickSpec(move)||extremeSpeedSpec(move)||bonemerangSpec(move)||multiHitSpec(move);if(jump)return jump;
+  const jump=hiJumpSpec(move)||jumpKickSpec(move)||extremeSpeedSpec(move)||bonemerangSpec(move)||multiHitSpec(move)||grappleSpec(move);if(jump)return jump;
   if(!move?.originalRule||!move.balance)return null;
   const name=norm(move.move);
   if(name!=='vinewhip'&&!AREA_STATUS.has(name)&&!AREA_DAMAGE.has(name)&&!SEQUENCES.has(name))return null;
@@ -600,6 +613,7 @@
      results.push(result);if(!valid)continue;
      if(t.hiJump){const shot=hiJumpShot(tiles,los,a,b,digest,t.member,t.index,t.born,p.ordinal);if(shot)result.jumpShot=shot;}
      hits.push({target,damage:result.damage});
+     if(t.grapple&&result.damage>0)effects.push({target,effect:{kind:'status',status:'root',ms:1000},result});
      if(t.helper&&!t.statusRolled){t.statusRolled=true;effects.push({target,effect:{...t.helper,kind:'helper',statusKind:t.helper.kind},result});}
     }
      if(t.jumpKick&&tickMs>=t.landAt){
@@ -664,11 +678,12 @@
      }else if(effect.kind==='sequence'){
       // Split the full launch damage in integer milli-HP using the existing
       // source weights, keeping the total identical with no per-hit inflation.
-      const count=effect.multi?multiHitCount(digest,m.member.id,move.index,tickMs):effect.hiJump?hiJumpCount(digest,m.member.id,move.index,tickMs):effect.hits.length,phases=effect.multi?multiHitEvents(move,a,b,count).filter(p=>p.kind==='hit'):effect.hits.slice(0,count);
+      const count=effect.grapple?grappleCount(move,digest,m.member.id,move.index,tickMs):effect.multi?multiHitCount(digest,m.member.id,move.index,tickMs):effect.hiJump?hiJumpCount(digest,m.member.id,move.index,tickMs):effect.hits.length,phases=effect.grapple?root.BBTKBalance.sourceTargetPlan(move,a,b,count):effect.multi?multiHitEvents(move,a,b,count).filter(p=>p.kind==='hit'):effect.hits.slice(0,count);
       if(effect.hiJump)result.jumpCount=count;
       if(effect.multi)result.multiCount=count;
+      if(effect.grapple)result.grappleCount=count;
       const amounts=root.BBTKBalance.splitDamageBudget(Math.round(amount*1000),phases.map(p=>p.weight));
-      s.timeline={member:m.member.id,target:target.member.id,index:move.index,range:W.combatMoveRange(move),helper:effect.helper,statusRolled:false,...(effect.hiJump?{hiJump:true,born:tickMs}:{}),...(effect.jumpKick?{jumpKick:true,landAt:tickMs+(effect.landDelay??200),landOrigin:{...b}}:{}),hits:phases.map((p,i)=>({at:tickMs+p.delay,amount:amounts[i]/1000,...(effect.hiJump?{ordinal:i}:{})}))};
+      s.timeline={member:m.member.id,target:target.member.id,index:move.index,range:W.combatMoveRange(move),helper:effect.helper,statusRolled:false,...(effect.grapple?{grapple:true}:{}),...(effect.hiJump?{hiJump:true,born:tickMs}:{}),...(effect.jumpKick?{jumpKick:true,landAt:tickMs+(effect.landDelay??200),landOrigin:{...b}}:{}),hits:phases.map((p,i)=>({at:tickMs+p.delay,amount:amounts[i]/1000,...(effect.hiJump?{ordinal:i}:{})}))};
       runTimeline(role);
      }else{
       result.damage=Math.min(target.hp,amount);hits.push({target,damage:result.damage});
@@ -746,5 +761,5 @@
   function close(){closed=true;movement.close();for(const s of Object.values(sides)){s.pending=null;s.timeline=null;}}
   return Object.freeze({submit,advance,snapshot,close});
  }
- const api={reviewed,buffSpec,statusSpec,extraEffect,hiJumpSpec,hiJumpCount,jumpKickSpec,jumpKickPower,jumpKickLook,extremeSpeedSpec,bonemerangSpec,multiHitSpec,multiHitCount,multiHitEvents,twisterSpec,twisterShots,fireAreaSpec,fixedAreaSpec,fixedAreaPlan,chargedAreaSpec,chargedAreaPlan,quakeSpec,quakeCells,quakeCount,spinSpec,spinLook,spinCount,recurrentCells,stormSpec,stormCells,stormArtSchedule,passiveRoll,cooldown,directAmount,reviewedPassivePlan,describeCombatKit,createSkillDuel};root.BBTKLANDirectCombat=api;if(typeof module!=='undefined')module.exports=api;
+ const api={reviewed,buffSpec,statusSpec,extraEffect,hiJumpSpec,hiJumpCount,jumpKickSpec,jumpKickPower,jumpKickLook,extremeSpeedSpec,bonemerangSpec,multiHitSpec,multiHitCount,multiHitEvents,grappleSpec,grappleCount,twisterSpec,twisterShots,fireAreaSpec,fixedAreaSpec,fixedAreaPlan,chargedAreaSpec,chargedAreaPlan,quakeSpec,quakeCells,quakeCount,spinSpec,spinLook,spinCount,recurrentCells,stormSpec,stormCells,stormArtSchedule,passiveRoll,cooldown,directAmount,reviewedPassivePlan,describeCombatKit,createSkillDuel};root.BBTKLANDirectCombat=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

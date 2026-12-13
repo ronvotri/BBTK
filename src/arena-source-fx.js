@@ -24,12 +24,14 @@
  // two-leg sky route. Do not turn a source flash into an impact.
  const directShots=new Set(['magicalleaf','iciclespear','swift','razorleaf','bubblebeam','bonemerang','extremespeed']);
  const skyShots=new Set(['thunderbolt','rockslide']);
- function sequencePlan(move,caster,target,count=5){
+ function sequencePlan(move,caster,target,count=undefined){
   if(!move)return null;
   const C=root.BBTKLANDirectCombat,B=root.BBTKBalance,s=B.sourceSpec(move);
   if(C.extraEffect(move)?.kind!=='sequence')return null;
+  const grapple=C.grappleSpec(move);
+  if(grapple){const n=count??grapple.max;if(!Number.isInteger(n)||n<grapple.min||n>grapple.max)return null;return {hits:B.sourceTargetPlan(move,caster,target,n),flashes:[],projectile:null,sky:false,grapple:grapple.grapple};}
   const multi=C.multiHitSpec(move);
-  if(multi){const p=C.multiHitEvents(move,caster,target,count);return p?{hits:p.filter(e=>e.kind==='hit'),flashes:p.filter(e=>e.kind==='flash'),projectile:multi.multi==='bone'?5:12,sky:false,multi:multi.multi}:null;}
+  if(multi){const p=C.multiHitEvents(move,caster,target,count??5);return p?{hits:p.filter(e=>e.kind==='hit'),flashes:p.filter(e=>e.kind==='flash'),projectile:multi.multi==='bone'?5:12,sky:false,multi:multi.multi}:null;}
   if(!s?.sequence)return null;
   const name=root.BBTKCombat.norm(move.move),jump=!!C.hiJumpSpec(move),dash=!!(C.jumpKickSpec(move)||C.extremeSpeedSpec(move)),p=B.sourceTargetPlan(move,caster,target);
   if(!p?.length||p.some(e=>!['hit','flash',...(dash?['dash']:[])].includes(e.kind)||e.kind==='flash'&&!['caster','target'].includes(e.anchor)))return null;
@@ -77,9 +79,9 @@
     consume(role,active[role]);
     const cast=results.find(r=>r.role===role&&r.type==='cast'&&r.accepted);
     if(cast){
-     const move=moveFor(a.key,cast.moveIndex),multi=root.BBTKLANDirectCombat.multiHitSpec(move),p=sequencePlan(move,position(a),position(b),multi?cast.multiCount:5);
+     const move=moveFor(a.key,cast.moveIndex),C=root.BBTKLANDirectCombat,multi=C.multiHitSpec(move),grapple=C.grappleSpec(move),p=sequencePlan(move,position(a),position(b),grapple?cast.grappleCount:multi?cast.multiCount:undefined);
      delete active[role];
-     if(p&&cast.target===b.member&&(!multi||Number.isInteger(cast.multiCount)&&cast.multiCount>=2&&cast.multiCount<=5)&&(!p.hiJump||Number.isInteger(cast.jumpCount)&&cast.jumpCount>=2&&cast.jumpCount<=4)){
+     if(p&&cast.target===b.member&&(!grapple||Number.isInteger(cast.grappleCount)&&cast.grappleCount>=grapple.min&&cast.grappleCount<=grapple.max)&&(!multi||Number.isInteger(cast.multiCount)&&cast.multiCount>=2&&cast.multiCount<=5)&&(!p.hiJump||Number.isInteger(cast.jumpCount)&&cast.jumpCount>=2&&cast.jumpCount<=4)){
       if(p.hiJump)p.hits=p.hits.slice(0,cast.jumpCount);
       const record={member:a.member,target:b.member,index:cast.moveIndex,plan:p,born:f.clockMs,next:0,flash:0};
       active[role]=record;consume(role,record);
