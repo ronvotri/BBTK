@@ -7,7 +7,7 @@
  const reasons={'out-of-range':'Ngoài tầm đánh','line-of-sight':'Bị chắn tầm nhìn','outside-area':'Ngoài vùng tác dụng','status-blocked':'Đang bị khống chế','cooldown':'Đang hồi chiêu','fainted-member':'Pokémon đã ngất','unsupported-skill':'Skill chưa hỗ trợ','level-locked':'Chưa đủ cấp','fainted':'Pokémon đã ngất','immune':'Mục tiêu miễn nhiễm','protected':'Đang được bảo vệ'};
  const other=r=>r==='host'?'guest':'host';
  const percent=n=>Math.max(0,Math.min(100,Math.ceil(n)));
- function mount({container,arena,catalog,send,sprite,sheet,moveFor,passiveMoveFor,fxSheet,projectileCell}){
+ function mount({container,arena,catalog,send,sprite,sheet,moveFor,passiveMoveFor,fxSheet,projectileCell,outfitCell}){
   const doc=container.ownerDocument,rows=structuredClone(arena.rows),h=rows.length,w=rows[0].length;
   container.innerHTML=`<style>
    .lan-arena-board{position:relative;width:min(100%,520px);aspect-ratio:var(--board-aspect);margin:8px auto;overflow:hidden;border:1px solid #7e9080;border-radius:8px;background:#e4eadc}
@@ -162,7 +162,7 @@
    const local=v.role,enemy=other(local),ready=active(),own=f[local],now=f.clockMs,poses=visuals.update(f,results,moveFor,passiveMoveFor);
    for(const [role,node] of Object.entries(actors)){
     const side=f[role];node.style.left=side.x*100/w+'%';node.style.top=side.y*100/h+'%';node.dataset.x=String(side.x);node.dataset.y=String(side.y);node.dataset.key=side.key;node.dataset.ko=String(side.hp<=0);node.dataset.local=String(role===local);
-    const img=node.querySelector('img'),spriteCanvas=node.querySelector('canvas'),pose=poses[role],rendered=root.BBTKLANVisual.draw(spriteCanvas,catalog[side.key],pose,sheet);
+    const img=node.querySelector('img'),spriteCanvas=node.querySelector('canvas'),pose=poses[role],rendered=root.BBTKLANVisual.draw(spriteCanvas,catalog[side.key],pose,sheet,outfitCell);
     spriteCanvas.hidden=!rendered;img.hidden=!!rendered;
     if(!rendered)setImage(img,side.key);
     node.dataset.pose=pose.name;node.dataset.facing=String(pose.direction);node.dataset.spriteFrame=rendered?String(rendered.frame):'';node.dataset.spriteVariant=rendered?.variant??'fallback';

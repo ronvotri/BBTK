@@ -35,7 +35,7 @@
     if((m.kind==='area-status'||m.kind==='area-damage')&&!root.BBTKBalance.sourceAreaCells(m.move,a,b)?.some(c=>c.x===b.x&&c.y===b.y&&c.z===b.z))return false;
     if(m.kind==='timed-area'&&!root.BBTKLANDirectCombat.fixedAreaPlan(m.move,a,b,{species:catalog[s.key],member:team?.[s.slot],sizes:pokemonSizes})?.some(c=>c.kind!=='flash'&&c.x===b.x&&c.y===b.y&&c.z===b.z))return false;
     if(m.kind==='charged-area'&&!root.BBTKLANDirectCombat.chargedAreaPlan(m.move,a,b)?.some(c=>c.kind!=='flash'&&c.x===b.x&&c.y===b.y&&c.z===b.z))return false;
-    if(m.kind==='recurrent-area'&&!root.BBTKLANDirectCombat.quakeCells(m.move,a,catalog[s.key].name,{species:catalog[s.key],member:team?.[s.slot],sizes:pokemonSizes})?.some(c=>c.x===b.x&&c.y===b.y&&c.z===b.z))return false;
+    if(m.kind==='recurrent-area'&&!root.BBTKLANDirectCombat.recurrentCells(m.move,a,catalog[s.key].name,{species:catalog[s.key],member:team?.[s.slot],sizes:pokemonSizes})?.some(c=>c.x===b.x&&c.y===b.y&&c.z===b.z))return false;
     if(m.kind==='storm-area'&&!root.BBTKLANDirectCombat.stormCells(m.move,a,{species:catalog[s.key],member:team?.[s.slot],sizes:pokemonSizes})?.some(c=>c.x===b.x&&c.y===b.y&&c.z===b.z))return false;
     return true;
    };
