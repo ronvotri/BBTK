@@ -4,6 +4,11 @@ for(const f of ['core','combat','content','balance','source-traits','lan-duel-mo
 const B=BBTKBalance,C=BBTKLANDirectCombat,profile=BBTKCombat.profile;
 const species=(id,key,type,skill)=>({id,key,name:key,type1:type,type2:'none',hp:100,atk:45,def:100,spatk:30,spdef:100,speed:60,moves:[{move:skill,type,lvl:1,distance:4,cd:55,target:true,originalRule:{sourcePower:[4],mechanics:[]}}]});
 const catalog={cubone:species(104,'cubone','ground','Bone Rush'),spearow:species(21,'spearow','normal','Fury Attack')};
+// The source Lua target element is Normal even if XML imported another
+// element or labeled the same target spell as area. Keep source metadata.
+for(const [type,target]of [['flying',true],['normal',false],['flying',false]]){
+ const fixture=species(21,'spearow',type,'Fury Attack');fixture.moves[0].target=target;const m=profile(fixture).active[0];a.equal(fixture.moves[0].type,type);a.equal(fixture.moves[0].target,target);a.equal(m.type,'normal');a.equal(m.balance.aoe,false);a.equal(B.moveDamageClass(m).effective,'physical');a.equal(C.multiHitSpec(m)?.multi,'fury');
+}
 const grid={rows:Array(12).fill('.'.repeat(12)),host:{x:3,y:5},guest:{x:5,y:5}};
 const match=(key,digest)=>{const side=role=>({active:0,team:Array.from({length:6},(_,i)=>({id:role+':'+i,key,level:100,boost:0,sizeScale:1,gender:'none',nature:'hardy',shinyPower:0,sourceTraits:null,activeMoves:profile(catalog[key]).active.map(m=>m.index),passiveMoves:[],hp:100,recharge:{},statuses:{}}))});return {schema:1,room:'b'.repeat(32),digest,host:side('host'),guest:side('guest')};};
 const send=(e,role,type,args)=>{const f=e.snapshot();a.equal(e.submit(role,{digest:f.digest,seq:f[role].lastSeq+1,member:f[role].member,type,...args}),'queued');};
