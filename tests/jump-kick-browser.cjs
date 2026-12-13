@@ -1,0 +1,20 @@
+'use strict';
+const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict'),path=require('node:path'),{pathToFileURL}=require('node:url'),{pack}=require('../tools/pack-lan-preview.cjs');
+(async()=>{const b=await chromium.launch({headless:true,...(process.env.BBTK_BROWSER?{executablePath:process.env.BBTK_BROWSER}:{})});try{
+ const p=await b.newPage({viewport:{width:844,height:390}}),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(pathToFileURL(path.resolve('dist/index.html')).href);await p.waitForFunction(()=>document.body.dataset.ready==='true'&&!document.querySelector('#characterDialog')?.open);await p.addScriptTag({content:pack().bundle});
+ const result=await p.evaluate(async()=>{
+  paused=true;world.tick=()=>{};const before=JSON.stringify(world.save()),C=BBTKLANDirectCombat,B=BBTKBalance,profile=BBTKCombat.profile,catalog=world.catalog,check=(ok,n)=>{if(!ok)throw Error(n);},rows=[];
+  check(D.content.effects[128]&&!world.isCaptureEffect(128)&&D.nativeWorld.outfits[301]&&D.nativeWorld.outfits[527],'Installed source art');
+  for(const s of Object.values(catalog))for(const [slot,m]of profile(s).active.entries())if(BBTKCombat.norm(m.move)==='jumpkick'){const supported=!!C.jumpKickSpec(m);rows.push({key:s.key,slot,supported,look:C.jumpKickLook(m,s.key),range:world.combatMoveRange(m)});if(supported)check(B.moveDamageClass(m).effective==='physical','Installed physical');}
+  const row=rows.find(r=>r.supported&&r.look)||rows.find(r=>r.supported);if(!row)return {rows,installedActive:false};
+  const m=profile(catalog[row.key]).active[row.slot],room='b'.repeat(32),contract=BBTKLANBattle.createContract({catalog,profile,rules:'a'.repeat(64)}),h=contract.project('Host',Array.from({length:6},()=>({key:row.key,level:100}))),g=contract.project('Guest',Array.from({length:6},()=>({key:row.key,level:100}))),pr=await contract.propose(room,h,g),match=await contract.lock(room,h,g,{host:pr.digest,guest:pr.digest}),distance=Math.min(3,row.range),arena={rows:Array(12).fill('.'.repeat(12)),host:{x:4,y:5},guest:{x:4+distance,y:5}},e=C.createSkillDuel({match,arena,catalog,profile,pokemonSizes:D.pokemonSizes}),v=BBTKLANVisual.create(),fx=BBTKArenaSourceFX.createSequenceFX(),moveFor=(key,index)=>profile(catalog[key]).active.find(m=>m.index===index);
+  const f=e.snapshot();check(e.submit('host',{digest:f.digest,seq:1,member:f.host.member,type:'cast',slot:row.slot})==='queued','Actual cast');
+  let damage=0,landings=0,flash=0,rendered=false;
+  for(let i=0;i<12;i++){const r=e.advance(),f=e.snapshot(),pose=v.update(f,r,moveFor).host;for(const q of r.filter(x=>x.role==='host')){if(q.type==='impact'){check(f.clockMs===50&&q.accepted,'Instant source hit');damage+=q.damage;}if(q.type==='dash'){check(f.clockMs===250&&q.accepted&&q.damage===0,'Delayed landing');landings++;}}
+   flash+=fx.update(f,r,moveFor).magic.filter(q=>q.id===128).length;
+   if(row.look&&pose.look&&!rendered){const c=document.createElement('canvas');c.width=c.height=64;const cell=(id,dir,age)=>{const entry=D.nativeWorld.outfits[id],meta=entry.meta;return {meta,image:worldNativeCell('outfits',String(id),entry,BBTKNativeWorld.rect(meta,0,2,0)),row:2,frame:0};};for(let n=0;n<80&&!rendered;n++){const rr=BBTKLANVisual.draw(c,catalog[row.key],pose,()=>null,cell);rendered=rr?.variant==='native-outfit-'+row.look&&c.getContext('2d').getImageData(0,0,64,64).data.some((x,i)=>i%4===3&&x>0);if(!rendered)await new Promise(r=>setTimeout(r,25));}}
+   if(f.clockMs<250)check(f.host.x===4,'No early displacement');else check(f.host.x===arena.guest.x-1,'Nearest free landing');
+  }
+  check(landings===1&&flash===1&&damage===C.directAmount(match.host.team[0],match.guest.team[0],catalog,m,{distance}),'Source budget and art');if(row.look)check(rendered,'Real native pose pixels');check(JSON.stringify(world.save())===before,'Save isolation');return {rows,installedActive:true,distance,damage,landings,flash,rendered};
+ });a.deepEqual(errors,[]);console.log('PASS JUMP_KICK_BROWSER '+JSON.stringify(result));
+ }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

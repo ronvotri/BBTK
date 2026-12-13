@@ -59,8 +59,35 @@
   if(!spots.length)return null;
   return {id:21,from:spots[Math.floor(counterRandom(digest,id,index,born,4100+ordinal)*spots.length)],to:{...b},delay:0};
  }
+ // Jump Kick: hit at launch, then a single source-owned landing request.
+ // Preserve the distance power and source art without granting a new
+ // client movement command or an arbitrary destination.
+ function jumpKickSpec(move){
+  if(!move?.originalRule||!move.balance||norm(move.move)!=='jumpkick'||move.kind!=='damage'||move.type!=='fighting')return null;
+  const s=sourceSpec(move),r=move.balance;
+  if(!s||Object.keys(s).some(k=>!['single','sequence','sourceElement','dash','distancePower','helpers','reviewedHelpers'].includes(k))||s.single!==true||s.sourceElement!=='fighting'||s.dash!==true||s.distancePower!==true||s.helpers?.length||JSON.stringify(s.reviewedHelpers)!=='["doSetCreatureOutfit"]'||r.status||r.drain||r.recoil||r.selfDestruct||r.aoe)return null;
+  const expected=[{delay:0,effect:128,anchor:'caster',dx:0,dy:0,kind:'flash'},{delay:0,effect:null,weight:7,kind:'hit'},{delay:200,kind:'dash',anchor:'target',dx:0,dy:0,effect:null}];
+  if(JSON.stringify(s.sequence)!==JSON.stringify(expected))return null;
+  return {kind:'sequence',jumpKick:true,hits:[{delay:0,weight:7}],helper:null};
+ }
+ function jumpKickPower(distance){return clamp(7+distance*2,4,18);}
+ function jumpKickLook(move,key){if(!jumpKickSpec(move))return null;return ({hitmonlee:301,elitehitmonlee:527})[norm(key||'')]??null;}
+ // Mirror PvE's sourceDash: search around the LAUNCH snapshot, then
+ // revalidate against the still-living target's CURRENT position.
+ function jumpLanding(tiles,los,a,b,origin){
+  if(!origin||a.z!==origin.z||!W.lineOfSight.call(los,a,origin))return null;
+  const cells=[];
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+   if(!dx&&!dy)continue;
+   const to={x:origin.x+dx,y:origin.y+dy,z:0};
+   if(tiles[to.y]?.[to.x]!=='.'||to.x===b.x&&to.y===b.y||W.distance(to,b)>1||!W.lineOfSight.call(los,a,to)||!W.lineOfSight.call(los,to,b))continue;
+   cells.push(to);
+  }
+  cells.sort((x,y)=>W.distance(a,x)-W.distance(a,y)||Math.hypot(a.x-x.x,a.y-x.y)-Math.hypot(a.x-y.x,a.y-y.y));
+  return cells[0]?{x:cells[0].x,y:cells[0].y}:null;
+ }
  function extraEffect(move){
-  const jump=hiJumpSpec(move);if(jump)return jump;
+  const jump=hiJumpSpec(move)||jumpKickSpec(move);if(jump)return jump;
   if(!move?.originalRule||!move.balance)return null;
   const name=norm(move.move);
   if(name!=='vinewhip'&&!AREA_STATUS.has(name)&&!AREA_DAMAGE.has(name)&&!SEQUENCES.has(name))return null;
@@ -305,7 +332,8 @@
  function directAmount(attacker,defender,catalog,move,effects={}){
   const a=catalog[attacker.key],d=catalog[defender.key],ctx=facade(attacker,a,catalog);
   ctx.sourceBuffValue=k=>k==='attack'?(effects.attack||0):0;
-  const base=W.balancedMoveAmount.call(ctx,move,{name:defender.key,nature:defender.nature},true);
+  const resolved=jumpKickSpec(move)&&Number.isFinite(effects.distance)?{...move,balance:{...move.balance,power:jumpKickPower(effects.distance)}}:move;
+  const base=W.balancedMoveAmount.call(ctx,resolved,{name:defender.key,nature:defender.nature},true);
   if(base===0)return 0;
   // Provisional PvP defense layer. Base DEF and type multiplier already
   // appear in balancedMoveAmount; never apply them a second time.
@@ -405,7 +433,7 @@
    }
    // Movement and switches resolve first. Both direct casts then read the
    // same position/member/HP snapshot; collect hits before applying either.
-   const frame=movement.snapshot(),hits=[],effects=[];
+   const frame=movement.snapshot(),hits=[],effects=[],landings={};
    const pair=role=>[{x:frame[role].x,y:frame[role].y,z:0},{x:frame[other(role)].x,y:frame[other(role)].y,z:0}];
    // A target sequence binds the original two member identities and launch
    // budget. Switching or KO cancels remaining impacts; a moving target may
@@ -537,7 +565,15 @@
      hits.push({target,damage:result.damage});
      if(t.helper&&!t.statusRolled){t.statusRolled=true;effects.push({target,effect:{...t.helper,kind:'helper',statusKind:t.helper.kind},result});}
     }
-    if(!t.hits.length)s.timeline=null;
+     if(t.jumpKick&&tickMs>=t.landAt){
+     const result={role,seq:null,type:'dash',accepted:false,reason:'blocked',moveIndex:t.index,target:t.target,damage:0};
+     results.push(result);
+     const valid=!blocked(m,catalog,tickMs,'move')&&W.distance(a,b)<=t.range&&W.lineOfSight.call(los,a,b);
+     const to=valid?jumpLanding(tiles,los,a,b,t.landOrigin):null;
+     if(to)landings[role]={member:t.member,target:t.target,from:{x:a.x,y:a.y},to,result};
+     else result.reason=valid?'blocked':'evaded';
+     s.timeline=null;
+    }else if(!t.hits.length&&!t.jumpKick)s.timeline=null;
    }
    for(const role of ROLES)runTimeline(role);
    for(const role of ROLES){
@@ -580,7 +616,7 @@
      s.timeline={mode:'charged-area',member:m.member.id,target:target.member.id,index:move.index,dir:root.BBTKBalance.facingFor(a,b),at:tickMs+effect.delay};
      results.push({role,seq:null,type:'area-phase',accepted:true,reason:'area',moveIndex:move.index,target:target.member.id,damage:0,magic:[{id:189,x:a.x,y:a.y,z:0,delay:0}]});
     }else if(effect.kind==='damage'||effect.kind==='area-damage'||effect.kind==='sequence'||effect.kind==='timed-area'){
-     const amount=directAmount(m.member,target.member,catalog,move,{attack:buffValue(m,'attack',tickMs),defense:buffValue(target,'defense',tickMs),protect:buffValue(target,'protect',tickMs)});
+     const amount=directAmount(m.member,target.member,catalog,move,{attack:buffValue(m,'attack',tickMs),defense:buffValue(target,'defense',tickMs),protect:buffValue(target,'protect',tickMs),...(effect.jumpKick?{distance:W.distance(a,b)}:{})});
      check(Number.isFinite(amount)&&amount>=0,'invalid-skill-arithmetic');
      result.reason=amount?'ok':'immune';
 
@@ -594,7 +630,7 @@
       const count=effect.hiJump?hiJumpCount(digest,m.member.id,move.index,tickMs):effect.hits.length,phases=effect.hits.slice(0,count);
       if(effect.hiJump)result.jumpCount=count;
       const amounts=root.BBTKBalance.splitDamageBudget(Math.round(amount*1000),phases.map(p=>p.weight));
-      s.timeline={member:m.member.id,target:target.member.id,index:move.index,range:W.combatMoveRange(move),helper:effect.helper,statusRolled:false,...(effect.hiJump?{hiJump:true,born:tickMs}:{}),hits:phases.map((p,i)=>({at:tickMs+p.delay,amount:amounts[i]/1000,...(effect.hiJump?{ordinal:i}:{})}))};
+      s.timeline={member:m.member.id,target:target.member.id,index:move.index,range:W.combatMoveRange(move),helper:effect.helper,statusRolled:false,...(effect.hiJump?{hiJump:true,born:tickMs}:{}),...(effect.jumpKick?{jumpKick:true,landAt:tickMs+200,landOrigin:{...b}}:{}),hits:phases.map((p,i)=>({at:tickMs+p.delay,amount:amounts[i]/1000,...(effect.hiJump?{ordinal:i}:{})}))};
       runTimeline(role);
      }else{
       result.damage=Math.min(target.hp,amount);hits.push({target,damage:result.damage});
@@ -654,6 +690,15 @@
     }
     else if(!applyStatus(target,catalog,tickMs,effect.status,effect.ms))result.reason='status-immune';
    }
+    // Movement resolves after both sides' simultaneous hits/statuses.
+   // A new KO or movement-blocking status cancels the delayed landing.
+   for(const role of ROLES){
+    const q=landings[role];if(!q)continue;
+    const m=active(role,frame),target=active(other(role),frame);
+    if(m.hp<=0||target.hp<=0||blocked(m,catalog,tickMs,'move')){q.result.reason='cancelled';delete landings[role];}
+   }
+   const landingResults=movement.resolveLandings(landings);
+   for(const role of ROLES){const q=landings[role];if(!q)continue;q.result.reason=landingResults[role]||'blocked';q.result.accepted=q.result.reason==='ok';if(q.result.accepted)q.result.landing={...q.to};}
    for(const s of Object.values(sides))for(const m of s.team)if(m.hp<=0){m.buffs={};m.statuses={};}
    for(const role of ROLES)if(sides[role].timeline&&(active(role,frame).hp<=0||active(other(role),frame).hp<=0||sides[role].timeline.target!==active(other(role),frame).member.id))sides[role].timeline=null;
    const alive=role=>sides[role].team.some(m=>m.hp>0);
@@ -663,5 +708,5 @@
   function close(){closed=true;movement.close();for(const s of Object.values(sides)){s.pending=null;s.timeline=null;}}
   return Object.freeze({submit,advance,snapshot,close});
  }
- const api={reviewed,buffSpec,statusSpec,extraEffect,hiJumpSpec,hiJumpCount,twisterSpec,twisterShots,fireAreaSpec,fixedAreaSpec,fixedAreaPlan,chargedAreaSpec,chargedAreaPlan,quakeSpec,quakeCells,quakeCount,spinSpec,spinLook,spinCount,recurrentCells,stormSpec,stormCells,stormArtSchedule,passiveRoll,cooldown,directAmount,reviewedPassivePlan,describeCombatKit,createSkillDuel};root.BBTKLANDirectCombat=api;if(typeof module!=='undefined')module.exports=api;
+ const api={reviewed,buffSpec,statusSpec,extraEffect,hiJumpSpec,hiJumpCount,jumpKickSpec,jumpKickPower,jumpKickLook,twisterSpec,twisterShots,fireAreaSpec,fixedAreaSpec,fixedAreaPlan,chargedAreaSpec,chargedAreaPlan,quakeSpec,quakeCells,quakeCount,spinSpec,spinLook,spinCount,recurrentCells,stormSpec,stormCells,stormArtSchedule,passiveRoll,cooldown,directAmount,reviewedPassivePlan,describeCombatKit,createSkillDuel};root.BBTKLANDirectCombat=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

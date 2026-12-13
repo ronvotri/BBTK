@@ -28,8 +28,8 @@
   if(!move)return null;
   const C=root.BBTKLANDirectCombat,B=root.BBTKBalance,s=B.sourceSpec(move);
   if(C.extraEffect(move)?.kind!=='sequence'||!s?.sequence)return null;
-  const name=root.BBTKCombat.norm(move.move),jump=!!C.hiJumpSpec(move),p=B.sourceTargetPlan(move,caster,target);
-  if(!p?.length||p.some(e=>!['hit','flash'].includes(e.kind)||e.kind==='flash'&&!['caster','target'].includes(e.anchor)))return null;
+  const name=root.BBTKCombat.norm(move.move),jump=!!C.hiJumpSpec(move),dash=!!C.jumpKickSpec(move),p=B.sourceTargetPlan(move,caster,target);
+  if(!p?.length||p.some(e=>!['hit','flash',...(dash?['dash']:[])].includes(e.kind)||e.kind==='flash'&&!['caster','target'].includes(e.anchor)))return null;
   if(s.projectile!==undefined&&(!Number.isInteger(s.projectile)||!s.projectileReviewed||!directShots.has(name)&&!skyShots.has(name)&&!jump))return null;
   return {hits:p.filter(e=>e.kind==='hit'),flashes:p.filter(e=>e.kind==='flash'&&Number.isInteger(e.effect)),projectile:s.projectile??null,sky:skyShots.has(name),...(jump?{hiJump:true}:{})};
  }
