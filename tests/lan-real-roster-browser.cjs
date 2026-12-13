@@ -34,7 +34,7 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
     for(const m of r.passive){counts.passive++;if(m.supported)counts.supportedPassive++;}
    }
    check(counts.supportedActive>132&&counts.supportedActive<counts.active,'New reviewed sequence wave must increase actual base-species coverage');
-   const waveNames=new Set(["thunderbolt","magicalleaf","iciclespear","swift","rockslide","razorleaf","bubblebeam","shadowpunch","doubleslap","triplepunch","furyswipes","shadowclaw","thunderpunch"]),sequenceWave=baseRows.flatMap(r=>r.active.filter(m=>m.supported&&waveNames.has(BBTKCombat.norm(m.name))).map(m=>({key:r.key,name:m.name,slot:m.slot})));check(sequenceWave.length>0,'Installed sequence wave must cover real slots');
+   const waveNames=new Set(["thunderbolt","magicalleaf","iciclespear","swift","rockslide","razorleaf","bubblebeam","shadowpunch","doubleslap","triplepunch","furyswipes","shadowclaw","thunderpunch","psypulse","psychiccut","meteormash"]),sequenceWave=baseRows.flatMap(r=>r.active.filter(m=>m.supported&&waveNames.has(BBTKCombat.norm(m.name))).map(m=>({key:r.key,name:m.name,slot:m.slot})));check(sequenceWave.length>0,'Installed sequence wave must cover real slots');
    const member=(key,level=100)=>({key,level,boost:0,sizeScale:1,gender:'none',shinyPower:rows.find(r=>r.key===key)?.shiny?20:0});
    // The built World prototype contains the Ditto adapter, unlike the
    // earlier lightweight fixtures. Compare real installed formulas in
