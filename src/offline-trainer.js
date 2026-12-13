@@ -39,7 +39,7 @@
     if(m.kind==='storm-area'&&!root.BBTKLANDirectCombat.stormCells(m.move,a,{species:catalog[s.key],member:team?.[s.slot],sizes:pokemonSizes})?.some(c=>c.x===b.x&&c.y===b.y&&c.z===b.z))return false;
     return true;
    };
-   const priority=m=>['damage','area-damage','sequence','timed-area','charged-area','recurrent-area','storm-area'].includes(m.kind)?0:1;
+   const priority=m=>m.move?.kind!=='control'&&['damage','area-damage','sequence','timed-area','charged-area','recurrent-area','storm-area'].includes(m.kind)?0:1;
    const nature=s.team[s.slot].nature,range=m=>W.combatMoveRange(m.move);
    const preference=m=>nature==='brave'?range(m):nature==='timid'?-range(m):0;
    const buff=learned.find(m=>m.kind==='buff'&&ready(s,m,now));
