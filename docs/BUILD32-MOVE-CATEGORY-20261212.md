@@ -27,3 +27,5 @@ Venoshock Poison special and Magnet Bomb Steel physical exact source pilots. Kee
 Aurora Beam Ice special and Zap Cannon Electric special: exact original directional area and status helper pilots. Shoot-area passives retain the already reviewed active move class.
 
 Poison Sting Poison physical, Acid Poison special, Ember Fire special, Signal Beam Bug special, Earth Power Ground special; exact source pilot. Retain source shapes and current PvE bounded fallback status policy rather than inventing Lua status effects.
+
+Bug Bite/Bite/Slash/Drill Peck/Headbutt physical; Shadow Ball/Psychic special. Exact parser plans are eligible for category pilot only when their original source shape and type match. Acid retains existing recipe-driven poison fallback.

@@ -1,0 +1,19 @@
+'use strict';
+const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict'),path=require('node:path'),{pathToFileURL}=require('node:url'),{pack}=require('../tools/pack-lan-preview.cjs');
+(async()=>{const b=await chromium.launch({headless:true,...(process.env.BBTK_BROWSER?{executablePath:process.env.BBTK_BROWSER}:{})});try{
+ const p=await b.newPage({viewport:{width:844,height:390}}),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(pathToFileURL(path.resolve('dist/index.html')).href);await p.waitForFunction(()=>document.body.dataset.ready==='true'&&!document.querySelector('#characterDialog')?.open);await p.addScriptTag({content:pack().bundle});
+ const report=await p.evaluate(async()=>{
+  paused=true;world.tick=()=>{};const before=JSON.stringify(world.save()),C=BBTKLANDirectCombat,B=BBTKBalance,profile=BBTKCombat.profile,catalog=world.catalog,check=(ok,n)=>{if(!ok)throw Error(n);},report=[];
+  for(const id of [191,132,119,120,154,127,136])check(D.content.effects[id]&&!world.isCaptureEffect(id),'Native source magic '+id);check(D.nativeWorld.projectiles[14],'Native projectile14');
+  const room='b'.repeat(32),contract=BBTKLANBattle.createContract({catalog,profile,rules:'a'.repeat(64)}),expected=[['butterfree','bugbite','physical'],['zubat','bite','physical'],['golbat','bite','physical'],['dugtrio','slash','physical'],["farfetch'd",'drillpeck','physical'],['snorlax','headbutt','physical'],['kangaskhan','headbutt','physical'],['gastly','shadowball','special'],['abra','psychic','special'],['mewtwo','psychic','special'],['mew','psychic','special'],['grimer','acid','special']];
+  for(const [key,name,cls]of expected){
+   const s=catalog[key],slot=profile(s).active.findIndex(m=>BBTKCombat.norm(m.move)===name),m=profile(s).active[slot],rule=C.parsedPrioritySpec(m)||C.basicTargetSpec(m);check(rule&&B.moveDamageClass(m).effective===cls,'Actual equipped source '+key+' '+name+': '+JSON.stringify({move:m,source:B.sourceSpec(m)}));
+   const h=contract.project('Host',[{key,level:Math.max(100,m.lvl)}]),g=contract.project('Guest',[{key:name==='shadowball'?'gastly':'rattata',level:100}]),pr=await contract.propose(room,h,g),match=await contract.lock(room,h,g,{host:pr.digest,guest:pr.digest}),arena={rows:Array(16).fill('.'.repeat(16)),host:{x:6,y:6},guest:{x:7,y:6}},e=C.createSkillDuel({match,arena,catalog,profile,pokemonSizes:D.pokemonSizes}),peer=C.createSkillDuel({match,arena,catalog,profile,pokemonSizes:D.pokemonSizes});
+   for(const q of [e,peer]){const f=q.snapshot();check(q.submit('host',{digest:f.digest,seq:1,member:f.host.member,type:'cast',slot})==='queued','Actual cast '+key);}
+   const r=e.advance(),rr=peer.advance(),f=e.snapshot(),cast=r.find(q=>q.type==='cast'),plan=BBTKArenaSourceFX.plan(m,{...arena.host,z:0},{...arena.guest,z:0});check(JSON.stringify(r)===JSON.stringify(rr)&&JSON.stringify(f)===JSON.stringify(peer.snapshot()),'Replay '+key);check(cast.accepted&&cast.damage>0&&cast.damage===Math.min(100,C.directAmount(match.host.team[0],match.guest.team[0],catalog,m))&&plan.magic.length>0,'Actual cast budget and art '+key+': '+JSON.stringify(cast));
+   report.push({key,name,slot,damage:cast.damage,magic:[...new Set(plan.magic.map(x=>x.id))],cells:plan.magic.length,shots:plan.projectiles.map(x=>x.id)});e.close();peer.close();
+  }
+  const remaining=Object.values(catalog).filter(s=>s.id<=151&&s.key===(s.dexBase||s.key)&&!C.describeCombatKit(s,{profile,sourceOwnedPassives:D.sourceOwnedPassives}).active.some(r=>r.supported)).map(s=>s.key);
+  check(expected.every(([key])=>!remaining.includes(key)),'Actual roster priority coverage');check(JSON.stringify(world.save())===before,'Save isolation');return {report,remaining};
+ });a.deepEqual(errors,[]);console.log('PASS PRIORITY_PARSED_BROWSER '+JSON.stringify(report));
+ }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
