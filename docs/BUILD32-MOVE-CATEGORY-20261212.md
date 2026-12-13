@@ -23,3 +23,5 @@ Pin Missile (Bug), Spike Cannon (Normal), Rolling Kick (Fighting) physical; Peta
 Night Daze (Dark) and Discharge (Electric) special source pilots. Fury Attack runtime uses explicit Normal/physical source target element, not conflicting XML classification; raw metadata unchanged. No new area scaling until reviewed source variants exist.
 
 Venoshock Poison special and Magnet Bomb Steel physical exact source pilots. Keep authored standard mask; no new scaled geometry until review.
+
+Aurora Beam Ice special and Zap Cannon Electric special: exact original directional area and status helper pilots. Shoot-area passives retain the already reviewed active move class.
