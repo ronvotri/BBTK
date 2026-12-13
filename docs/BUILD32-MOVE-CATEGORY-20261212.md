@@ -11,3 +11,5 @@ Flame Wheel and Blaze Kick: exact Fire/physical source category pilot, preserve 
 Hi Jump Kick (original name alias highjumpkick): exact Fighting/physical source pilot, variable target sequence; no area widening.
 
 Jump Kick: exact Fighting/physical pilot. Preserve distance power, delayed collision-safe landing and original sprite; no arbitrary radius scaling.
+
+Extreme Speed (Normal) and Bonemerang (Ground) exact source-reviewed physical pilots; distance-weighted single hit/delayed displacement and fixed two-hit target sequence respectively.
