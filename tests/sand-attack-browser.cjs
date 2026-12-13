@@ -1,11 +1,12 @@
 'use strict';
 const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict'),path=require('node:path'),{pathToFileURL}=require('node:url'),{pack}=require('../tools/pack-lan-preview.cjs');
 (async()=>{const b=await chromium.launch({headless:true,...(process.env.BBTK_BROWSER?{executablePath:process.env.BBTK_BROWSER}:{})});try{
- const p=await b.newPage({viewport:{width:844,height:390}}),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(pathToFileURL(path.resolve('dist/index.html')).href);await p.waitForFunction(()=>document.body.dataset.ready==='true'&&!document.querySelector('#characterDialog')?.open);await p.addScriptTag({content:pack().bundle});
+ const p=await b.newPage({viewport:{width:844,height:390}}),errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.text().startsWith('LEGENDARY_SOURCE_ROSTER '))console.log(m.text());});await p.goto(pathToFileURL(path.resolve('dist/index.html')).href);await p.waitForFunction(()=>document.body.dataset.ready==='true'&&!document.querySelector('#characterDialog')?.open);await p.addScriptTag({content:pack().bundle});
  const report=await p.evaluate(async()=>{
   paused=true;world.tick=()=>{};const before=JSON.stringify(world.save()),C=BBTKLANDirectCombat,B=BBTKBalance,profile=BBTKCombat.profile,catalog=world.catalog,check=(ok,n)=>{if(!ok)throw Error(n);},report=[];
   for(const id of [49,50,51,52,141])check(D.content.effects[id]&&!world.isCaptureEffect(id),'Native source magic '+id);
   const room='b'.repeat(32),contract=BBTKLANBattle.createContract({catalog,profile,rules:'a'.repeat(64)});
+  const legendarySource=['articuno','zapdos','moltres','mewtwo','mew','ditto'].map(key=>{const s=catalog[key],p=profile(s),def=D.content.monsterDefinitions?.[key],rules=D.sourceOwnedPassives?.rules?.[key]||{};return {key,raw:s.moves.map(m=>({move:m.move,type:m.type,lvl:m.lvl,cd:m.cd,distance:m.distance,target:m.target,source:!!m.originalRule})),active:p.active.map(m=>m.move),passive:p.passive.map(m=>m.move),definition:def?.source??null,registered:Object.keys(rules),variants:Object.keys(D.content.monsterDefinitions||{}).filter(k=>k!==key&&k.includes(key)).slice(0,12)};});console.log('LEGENDARY_SOURCE_ROSTER '+JSON.stringify(legendarySource));
   const rows=[];for(const s of Object.values(catalog))for(const [slot,m]of profile(s).active.entries())if(BBTKCombat.norm(m.move)==='sandattack')rows.push({key:s.key,slot,level:m.lvl,supported:!!C.sandAttackSpec(m)});
   check(rows.filter(r=>['articuno','zapdos','moltres'].includes(r.key)&&r.supported).length===3,'Three actual legendary source slots: '+JSON.stringify(rows));
   for(const key of ['articuno','zapdos','moltres']){

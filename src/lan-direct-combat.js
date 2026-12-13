@@ -9,6 +9,17 @@
  const int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
  const check=(ok,code)=>{if(!ok)throw Object.assign(Error(code),{code});};
  const copy=v=>structuredClone(v),other=r=>r==='host'?'guest':'host',clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+ // Parsed source rules are cached by originalRule object identity in
+ // content.js. structuredClone detaches that key, which previously lost
+ // the reviewed damage class for the new parsed attacks. Preserve only
+ // the exact trusted, already-admitted parser plan in the local duel.
+ // It is reconstructed from the local catalog, never from an intent,
+ // peer packet, saved member, or network-provided source override.
+ function copyCombatMove(move){
+  const cloned=copy(move);
+  if(root.BBTKBalance.priorityParsedSpec(move))cloned._sourceSpec=copy(sourceSpec(move));
+  return cloned;
+ }
  const BUFFS=new Set(['rage','harden','defensecurl','calmmind','wardog','protect','agility']);
  function buffSpec(move){
   if(!move?.originalRule||!BUFFS.has(norm(move.move)))return null;
@@ -519,7 +530,7 @@
    const venom=rule.dispatch==='timed'&&rule.helper==='poison'&&rule.sha256==='83d37e665d3030a37354e8ca2aa0013d3e3077438c76a607f98244b26279e9e8'?venoshockSpec(move):null;
    const effect=buff?{kind:'buff',...buff}:direct&&['damage','area-damage'].includes(direct.kind)?direct:timed||venom||reviewedShootPassive(move,rule);
    if(!effect||!int(rule.interval,1,120000)||!int(rule.chance,1,100)||!int(rule.innerChance,1,100))continue;
-   result.push({move:copy(move),rule:copy(rule),effect});
+   result.push({move:copyCombatMove(move),rule:copy(rule),effect});
   }
   return result;
  }
@@ -543,7 +554,7 @@
     const member=copy(m),species=catalog[m.key],p=profile(species),moves=p.active;
     check(Array.isArray(moves)&&moves.length<=6&&JSON.stringify(moves.map(x=>x.index))===JSON.stringify(m.activeMoves)&&Array.isArray(p.passive)&&JSON.stringify(p.passive.map(x=>x.index))===JSON.stringify(m.passiveMoves),'invalid-active-plan');
     const passive=reviewedPassivePlan(species,p.passive,sourceData.sourceOwnedPassives);
-    return {member,hp:100,moves:moves.map(x=>({move:copy(x),effect:classify(x)})),passive,recharge:{},buffs:{},statuses:{},immuneUntil:0,poll:{}};
+    return {member,hp:100,moves:moves.map(x=>({move:copyCombatMove(x),effect:classify(x)})),passive,recharge:{},buffs:{},statuses:{},immuneUntil:0,poll:{}};
    })};
   }
   let closed=false,outcome=null;
