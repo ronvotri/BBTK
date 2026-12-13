@@ -21,4 +21,24 @@ for(const [key,name,type,cls,id,shot]of defs){
  if(['normal','ghost','psychic'].includes(type)){const q=C.createSkillDuel({match:match(key,type==='normal'?'ghost':type==='ghost'?'butterfree':'dark'),arena:field,catalog,profile});send(q,'host','cast',{slot:0});const hit=q.advance().find(x=>x.type==='cast');a.equal(hit.damage,0);a.equal(q.snapshot().guest.hp,100);}
  const aiMatch=match(enemy,key),ai=BBTKOfflineTrainer.create({catalog,profile,arena:field,kit:aiMatch.guest.team.map(q=>C.describeCombatKit(catalog[q.key],{profile})),team:aiMatch.guest.team});a.deepEqual(ai.choose(C.createSkillDuel({match:aiMatch,arena:field,catalog,profile}).snapshot()),{type:'cast',slot:0});
 }
+// Reproduce the real content-parser WeakMap route, not an injected
+// _sourceSpec fixture. Bug Bite at range 6 would silently fall back to
+// special damage after cloning, although its reviewed class is physical.
+const rawRule={sourcePower:[8],mechanics:[]};
+const content={effects:{191:{}},moves:{'bug bite':rawRule},scripts:{'actions/scripts/moves.lua':"if moves == 'Bug Bite' then\nfunction onCastSpell(cid, target)\ndoDamageElementTarget(cid, target, 'bug', 191, 8)\nend"},ballRules:{}};
+BBTKContent.compileSourceVisuals(content);
+const parsedRaw={...catalog.butterfree.moves[0],originalRule:rawRule};delete parsedRaw._sourceSpec;
+catalog.butterfree={...catalog.butterfree,atk:110,spatk:15,moves:[parsedRaw]};
+const parsed=profile(catalog.butterfree).active[0];
+a.equal(B.moveDamageClass(parsed).effective,'physical');
+a.equal(B.moveDamageClass(structuredClone(parsed)).effective,null);
+const parsedMatch=match('butterfree','zubat'),parsedDuel=C.createSkillDuel({match:parsedMatch,arena:field,catalog,profile}),expected=C.directAmount(parsedMatch.host.team[0],parsedMatch.guest.team[0],catalog,parsed);
+a.notEqual(expected,C.directAmount(parsedMatch.host.team[0],parsedMatch.guest.team[0],catalog,structuredClone(parsed)));
+send(parsedDuel,'host','cast',{slot:0});
+a.equal(parsedDuel.advance().find(q=>q.type==='cast').damage,expected);
+a.equal(parsedDuel.snapshot().guest.hp,100-expected);
+a(!JSON.stringify(parsedDuel.snapshot()).includes('_sourceSpec'));
+a(!Object.hasOwn(parsed,'_sourceSpec'));
+parsedDuel.close();
+console.log('PASS PARSED_SOURCE_CLONE identity-bound compiled metadata retained in local combat, physical ATK and packet isolation');
 console.log('PASS PRIORITY_PARSED exact source plan/element, source target and radial FX, no invented status, replay, immunity, LOS and AI');
