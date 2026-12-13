@@ -233,10 +233,18 @@ for(const c of coverage.filter(c=>batchNames.has(BBTKCombat.norm(c.move)))){
   assert.equal(plan.timed.pattern,'shoot');assert.equal(plan.timed.directional,false);assert.equal(plan.timed.speed,7);assert.equal(plan.timed.art,161);assert.equal(plan.timed.impact,143);assert.equal(plan.projectile,11);
   assert.equal(BBTKBalance.sourceTimedPlan(reviewed,q.pet,foe).filter(p=>p.kind!=='flash').length,68);
   assert.equal(foe.hp,hpBefore,'no early hit');
-  q.clock=start+2000;q.advanceTimedMoves();
+  // The live renderer intentionally keeps at most 40 native effects.
+  // This radial cast can emit many more. Record only genuinely accepted
+  // nativeEffect calls at their actual position/time as the cast progresses.
+  // A final buffer scan would discard the early impact after later flashes.
+  const native=q.nativeEffect,emitted=[];
+  q.nativeEffect=function(id,pos,...args){const ok=native.call(this,id,pos,...args);if(ok)emitted.push({id:Number(id),x:pos.x,y:pos.y,z:pos.z,at:this.clock});return ok;};
+  try{for(let ms=50;ms<=2000;ms+=50){q.clock=start+ms;q.advanceTimedMoves();assert(q.nativeEffects.length<=40,'preserve bounded live art queue');}}finally{q.nativeEffect=native;}
   assert(foe.hp<hpBefore&&hpBefore-foe.hp<=150,'actual bounded timed damage');
   assert.equal(q.actorStatuses(foe).slow?.remaining,10000);assert.equal(q.actorStatuses(foe).slow?.speedFactor,.5);assert.equal(q.actorStatuses(foe).poison?.remaining,15000);
-  assert(q.nativeEffects.some(e=>e.id===143),'source poison impact');
+  assert(emitted.some(e=>e.id===143&&e.x===foe.x&&e.y===foe.y&&e.z===foe.z&&e.at>start),'actual accepted source poison impact');
+  assert(emitted.some(e=>e.id===141&&e.x===foe.x&&e.y===foe.y),'actual accepted slow art');
+  assert(emitted.some(e=>e.id===161),'actual accepted radial source art');
   assert(!q._timedMoves.some(e=>e.caster===q.pet&&BBTKCombat.norm(e.move.move)==='mortalgas'),'timeline drained');
   assert(q.activeMoves().some(m=>m.move==='Selfdestruction'&&m.manualOnly),'manual self KO preserved');
   for(const key of ['weezing','shiny weezing']){
@@ -244,7 +252,7 @@ for(const c of coverage.filter(c=>batchNames.has(BBTKCombat.norm(c.move)))){
    assert(m&&q.ownedSourcePassiveRule(species,m)?.sha256===r.sha256,'same source rule for installed form '+key);
   }
   assert.equal(q.save().version,1);
-  console.log('PASS MORTAL_GAS_PVE '+JSON.stringify({species:c.species,index:m.index,chance:r.chance,inner:r.innerChance,interval:r.interval,damage:hpBefore-foe.hp,cells:68,slow:10000,poison:15000}));
+  console.log('PASS MORTAL_GAS_PVE '+JSON.stringify({species:c.species,index:m.index,chance:r.chance,inner:r.innerChance,interval:r.interval,damage:hpBefore-foe.hp,cells:68,slow:10000,poison:15000,acceptedFX:emitted.length,retainedFX:q.nativeEffects.length}));
  }
  if(BBTKCombat.norm(c.move)==='hyperbeam'){
   const plan=BBTKBalance.sourceSpec(reviewed),activePlan=BBTKBalance.sourceSpec(m);
