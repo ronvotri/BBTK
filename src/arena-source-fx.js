@@ -149,17 +149,17 @@
   const los={tileAt:(x,y)=>rows[y]?.[x]===undefined?null:{solid:rows[y][x]!=='.'}};
   let digest=null,lastTick=-1,active={};
   function reset(){digest=null;lastTick=-1;active={};}
-  function update(f,results,moveFor){
+  function update(f,results,moveFor,passiveMoveFor=()=>null){
    if(digest!==f.digest||f.tick<lastTick){reset();digest=f.digest;}
    const out={magic:[],projectiles:[]};if(f.tick===lastTick)return out;
    lastTick=f.tick;const now=f.clockMs,C=root.BBTKLANDirectCombat;
    for(const role of roles){
     const a=f[role],b=f[other(role)],old=active[role],valid=r=>a.hp>0&&b.hp>0&&a.member===r.member&&b.member===r.target;
     if(old&&!valid(old))delete active[role];
-    const cast=results.find(r=>r.type==='cast'&&r.role===role&&r.accepted);
+    const cast=results.find(r=>['cast','passive'].includes(r.type)&&r.role===role&&r.accepted);
     if(cast){
      delete active[role];
-     const s=cast.storm,move=moveFor(a.key,cast.moveIndex);
+     const s=cast.storm,move=(cast.type==='passive'?passiveMoveFor:moveFor)(a.key,cast.moveIndex);
      if(s&&s.born===now&&cast.target===b.member&&a.hp>0&&b.hp>0&&s.origin.x===a.x&&s.origin.y===a.y&&s.origin.z===0){
       const art=C.stormArtSchedule(move,s.origin,s.tier,f.digest,a.member,cast.moveIndex,s.born);
       if(art){
