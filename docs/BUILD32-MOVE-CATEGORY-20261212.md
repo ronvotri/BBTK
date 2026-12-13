@@ -5,3 +5,5 @@ Follow-up: add one exact reviewed category Rock Tomb (rock, physical); special s
 Add exact reviewed Hydro Cannon (water, special) from pinned class data and the six-pulse BBTK source adapter. Twin Blastoise source geometry overrides stat-driven area only; damage remains special. Muddy Water class and separate helper geometry not promoted in this candidate.
 
 Twister (dragon/special) exact source adapter added to the reviewed class pilot. Its authored sparse damage and art masks are fixed; no new radius scaling.
+
+Flame Wheel and Blaze Kick: exact Fire/physical source category pilot, preserve authored timing and geometry.
