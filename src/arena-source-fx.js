@@ -9,7 +9,7 @@
   const C=root.BBTKLANDirectCombat,B=root.BBTKBalance,s=B.sourceSpec(move);
   if(!s||s.timed||s.sequence||s.special||s.projectiles?.length)return null;
   const buff=C.buffSpec(move),direct=C.reviewed(move),status=C.statusSpec(move),extra=C.extraEffect(move),area=extra?.kind==='area-damage',areaStatus=extra?.kind==='area-status';
-  if(!buff&&!direct&&!status&&!area&&!areaStatus)return null;
+  if(!buff&&!direct&&!status&&!area&&!areaStatus&&extra?.kind!=='damage')return null;
   const from={...caster,dir:B.facingFor(caster,target)},to=buff||areaStatus?from:target;
   const magic=(B.sourceVisualPlan(move,from,to)??[]).filter(e=>Number.isInteger(e.id)&&e.delay===0);
 

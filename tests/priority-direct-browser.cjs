@@ -1,0 +1,20 @@
+'use strict';
+const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict'),path=require('node:path'),{pathToFileURL}=require('node:url'),{pack}=require('../tools/pack-lan-preview.cjs');
+(async()=>{const b=await chromium.launch({headless:true,...(process.env.BBTK_BROWSER?{executablePath:process.env.BBTK_BROWSER}:{})});try{
+ const p=await b.newPage({viewport:{width:844,height:390}}),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(pathToFileURL(path.resolve('dist/index.html')).href);await p.waitForFunction(()=>document.body.dataset.ready==='true'&&!document.querySelector('#characterDialog')?.open);await p.addScriptTag({content:pack().bundle});
+ const report=await p.evaluate(async()=>{
+  paused=true;world.tick=()=>{};const before=JSON.stringify(world.save()),C=BBTKLANDirectCombat,B=BBTKBalance,profile=BBTKCombat.profile,catalog=world.catalog,check=(ok,n)=>{if(!ok)throw Error(n);},report=[];
+  for(const id of [167,145,75,76,77,78,185])check(D.content.effects[id]&&!world.isCaptureEffect(id),'Native source art '+id);for(const id of [12,11,2])check(D.nativeWorld.projectiles[id],'Native source projectile '+id);
+  const room='b'.repeat(32),contract=BBTKLANBattle.createContract({catalog,profile,rules:'a'.repeat(64)});
+  for(const [name,cls]of [['poisonsting','physical'],['acid','special'],['ember','special'],['signalbeam','special'],['earthpower','special']]){
+   const rows=[],passives=[];for(const s of Object.values(catalog)){for(const [slot,m]of profile(s).active.entries())if(BBTKCombat.norm(m.move)===name){const rule=C.basicTargetSpec(m)||C.priorityAreaSpec(m);rows.push({key:s.key,slot,type:m.type,supported:!!rule,status:m.balance.status,aoe:m.balance.aoe});if(rule)check(B.moveDamageClass(m).effective===cls,'Installed class '+name);}for(const p of C.reviewedPassivePlan(s,profile(s).passive,D.sourceOwnedPassives))if(BBTKCombat.norm(p.move.move)===name)passives.push({key:s.key,index:p.move.index});}
+   const row=rows.find(r=>r.supported);if(!row){report.push({name,rows,passives,installedActive:false});continue;}
+   const m=profile(catalog[row.key]).active[row.slot],h=contract.project('Host',[{key:row.key,level:100}]),g=contract.project('Guest',[{key:'rattata',level:100}]),pr=await contract.propose(room,h,g),match=await contract.lock(room,h,g,{host:pr.digest,guest:pr.digest}),arena={rows:Array(16).fill('.'.repeat(16)),host:{x:6,y:6},guest:{x:7,y:6}},e=C.createSkillDuel({match,arena,catalog,profile,pokemonSizes:D.pokemonSizes}),peer=C.createSkillDuel({match,arena,catalog,profile,pokemonSizes:D.pokemonSizes});
+   for(const q of [e,peer]){const f=q.snapshot();check(q.submit('host',{digest:f.digest,seq:1,member:f.host.member,type:'cast',slot:row.slot})==='queued','Actual installed cast '+name);}
+   const r=e.advance(),rr=peer.advance(),f=e.snapshot(),cast=r.find(q=>q.type==='cast'),plan=BBTKArenaSourceFX.plan(m,{...arena.host,z:0},{...arena.guest,z:0});check(JSON.stringify(r)===JSON.stringify(rr)&&JSON.stringify(f)===JSON.stringify(peer.snapshot()),'Replay '+name);check(cast.accepted&&cast.damage>0&&cast.damage===C.directAmount(match.host.team[0],match.guest.team[0],catalog,m)&&plan.magic.length>0,'Actual source budget and art '+name);
+   report.push({name,rows,passives,installedActive:true,owner:row.key,damage:cast.damage,magic:plan.magic.map(x=>x.id),shots:plan.projectiles.map(x=>x.id)});e.close();peer.close();
+  }
+  const remaining=Object.values(catalog).filter(s=>s.id<=151&&s.key===(s.dexBase||s.key)&&!C.describeCombatKit(s,{profile,sourceOwnedPassives:D.sourceOwnedPassives}).active.some(r=>r.supported)).map(s=>({key:s.key,moves:profile(s).active.map(m=>({move:m.move,type:m.type,kind:m.kind,source:B.sourceSpec(m),balance:m.balance}))}));
+  check(JSON.stringify(world.save())===before,'Save isolation');return {report,remaining};
+ });a.deepEqual(errors,[]);console.log('PASS PRIORITY_DIRECT_BROWSER '+JSON.stringify(report.report));console.log('ZERO_ACTIVE_SOURCE_DETAILS '+JSON.stringify(report.remaining));
+ }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

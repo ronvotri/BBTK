@@ -8,11 +8,15 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
   for(const id of [10,23,33])check(D.nativeWorld.projectiles[id],'Native projectile '+id);
   const room='b'.repeat(32),contract=BBTKLANBattle.createContract({catalog,profile,rules:'a'.repeat(64)});
   for(const [name,owner,spec,cls]of [['aurorabeam','dewgong',C.sourceBeamSpec,'special'],['zapcannon','jolteon',C.sourceBeamSpec,'special'],['pinmissile','beedrill',C.shootSpec,'physical'],['petaldance','vileplume',C.shootSpec,'special'],['spikecannon','omastar',C.shootSpec,'physical'],['discharge','magneton',C.shootSpec,'special']]){
-   const rows=[],active=[];for(const s of Object.values(catalog)){
+   const rows=[],active=[],registered=[];for(const s of Object.values(catalog)){
     for(const [slot,m]of profile(s).active.entries())if(BBTKCombat.norm(m.move)===name)active.push({key:s.key,slot,supported:!!spec(m)});
+    for(const raw of profile(s).passive.filter(m=>BBTKCombat.norm(m.move)===name)){const rule=world.ownedSourcePassiveRule(s,raw);if(rule)registered.push({key:s.key,index:raw.index});}
     for(const entry of C.reviewedPassivePlan(s,profile(s).passive,sourceOwnedPassives))if(BBTKCombat.norm(entry.move.move)===name){check(spec(entry.move)&&B.moveDamageClass(entry.move).effective===cls,'Source passive type '+name);rows.push({key:s.key,index:entry.move.index,chance:entry.rule.chance,innerChance:entry.rule.innerChance,interval:entry.rule.interval});}
    }
-   const row=rows.find(x=>x.key===owner)||rows[0];check(row,'Registered passive '+name+': '+JSON.stringify({rows,active}));const s=catalog[row.key],entry=C.reviewedPassivePlan(s,profile(s).passive,sourceOwnedPassives).find(x=>x.move.index===row.index),m=entry.move,rule=entry.rule,shoot=C.shootSpec(m),beam=C.sourceBeamSpec(m);
+   check(registered.every(x=>rows.some(r=>r.key===x.key&&r.index===x.index)),'Registered passive coverage '+name+': '+JSON.stringify({registered,rows,active}));
+   const row=rows.find(x=>x.key===owner)||rows[0];
+   if(!row){check(['spikecannon','discharge'].includes(name)&&!registered.length&&active.length&&active.every(x=>x.supported),'Expected installed slot '+name+': '+JSON.stringify({registered,rows,active}));report.push({name,active,rows,registered,route:'active-verified-by-shoot-area-browser',passiveNotEquipped:true});continue;}
+   const s=catalog[row.key],entry=C.reviewedPassivePlan(s,profile(s).passive,sourceOwnedPassives).find(x=>x.move.index===row.index),m=entry.move,rule=entry.rule,shoot=C.shootSpec(m),beam=C.sourceBeamSpec(m);
    const h=contract.project('Host',[{key:s.key,level:100}]),g=contract.project('Guest',[{key:'rattata',level:100}]),pr=await contract.propose(room,h,g),locked=await contract.lock(room,h,g,{host:pr.digest,guest:pr.digest}),arena={rows:Array(18).fill('.'.repeat(18)),host:{x:8,y:8},guest:{x:9,y:8}},origin={...arena.host,z:0},target={...arena.guest,z:0};
    const exactProfile=sp=>{const p=profile(sp);return {...p,passive:sp.key===s.key?p.passive.filter(x=>x.index===m.index):[]};};
    const at=50+rule.interval;let digest=null;for(let i=0;i<10000;i++){const d=i.toString(16).padStart(64,'0');if(C.passiveRoll(d,'host:0',m.index,at,0)<=rule.chance&&C.passiveRoll(d,'host:0',m.index,at,1)<=rule.innerChance){digest=d;break;}}check(digest,'Passive poll fixture');
