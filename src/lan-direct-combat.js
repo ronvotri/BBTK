@@ -136,8 +136,15 @@
   cells.sort((x,y)=>W.distance(a,x)-W.distance(a,y)||Math.hypot(a.x-x.x,a.y-x.y)-Math.hypot(a.x-y.x,a.y-y.y));
   return cells[0]?{x:cells[0].x,y:cells[0].y}:null;
  }
+ // Magnet Bomb includes the selected target in a target-centered mask.
+ function magnetBombSpec(move){
+  if(!move?.originalRule||!move.balance||move.kind!=='damage'||move.type!=='steel'||norm(move.move)!=='magnetbomb')return null;
+  const s=sourceSpec(move),r=move.balance,a=s?.area;
+  if(!s||Object.keys(s).some(k=>!['area','sourceElement','projectile','helpers','projectileReviewed'].includes(k))||s.sourceElement!=='steel'||s.projectile!==24||s.projectileReviewed!==true||!Array.isArray(s.helpers)||s.helpers.length||r.status||r.drain||r.recoil||r.selfDestruct||!a||Object.keys(a).length!==6||a.anchor!=='target'||a.element!=='steel'||a.directional!==false||a.effect!==32||a.impact!==null||JSON.stringify(a.matrix)!=='[[1,1,1],[1,3,1],[1,1,1]]')return null;
+  return {kind:'area-damage',magnetBomb:true,helper:null};
+ }
  function extraEffect(move){
-  const jump=hiJumpSpec(move)||jumpKickSpec(move)||extremeSpeedSpec(move)||bonemerangSpec(move)||multiHitSpec(move)||grappleSpec(move);if(jump)return jump;
+  const jump=hiJumpSpec(move)||jumpKickSpec(move)||extremeSpeedSpec(move)||bonemerangSpec(move)||multiHitSpec(move)||grappleSpec(move)||magnetBombSpec(move);if(jump)return jump;
   if(!move?.originalRule||!move.balance)return null;
   const name=norm(move.move);
   if(name!=='vinewhip'&&!AREA_STATUS.has(name)&&!AREA_DAMAGE.has(name)&&!SEQUENCES.has(name))return null;
@@ -318,23 +325,32 @@
  // Storm art is reconstructed locally from a compact, confirmed launch.
  // Only authoritative impact results travel over the channel. Never put
  // the potentially 160 art events in a frame or serialized timeline.
+ // Venoshock has two independent, exact source status helpers.
+ function venoshockSpec(move){
+  if(!move?.originalRule||!move.balance||move.kind!=='damage'||move.type!=='poison'||norm(move.move)!=='venoshock')return null;
+  const s=sourceSpec(move),t=s?.timed,r=move.balance;
+  if(!t||Object.keys(s).some(k=>!['timed','projectile','helpers','projectileReviewed','reviewedHelpers','hitStatuses'].includes(k))||!Array.isArray(s.helpers)||s.helpers.length||s.projectile!==4||s.projectileReviewed!==true||JSON.stringify(s.reviewedHelpers)!=='["doSlowArea","doPoisonArea"]'||r.status&&r.status!=='poison'||r.drain||r.recoil||r.selfDestruct)return null;
+  if(Object.keys(t).length!==5||t.pattern!=='storm'||t.element!=='poison'||t.art!==144||t.impact!==144||JSON.stringify(t.extraEffects)!=='[144,144]'||JSON.stringify(s.hitStatuses)!==JSON.stringify([{kind:'slow',chance:1,seconds:10,effect:141,element:'ground',speedFactor:.5},{kind:'poison',chance:1,seconds:15,effect:143}]))return null;
+  return {kind:'storm-area',venoshock:true,art:144,impact:144,projectile:4,helpers:[{statusKind:'slow',ms:10000,fx:141,element:'ground',speedFactor:.5},{statusKind:'poison',ms:15000,fx:143}]};
+ }
  function stormSpec(move){
   if(!move?.originalRule||!move.balance||move.kind!=='damage')return null;
   const r=move.balance,B=root.BBTKBalance;
   if(r.drain||r.recoil||r.selfDestruct)return null;
   if(B.blizzardGeometry(move)&&(!r.status||r.status==='freeze'))return {kind:'storm-area',art:170,impact:169,projectile:8,helper:{statusKind:'freeze',ms:7000,chance:.2,fx:142}};
   if(!r.status&&B.rockTombGeometry(move))return {kind:'storm-area',art:172,impact:172,projectile:7,helper:null};
-  return null;
+  return venoshockSpec(move);
  }
  function stormCells(move,caster,individual=null,tier=null){
   if(!stormSpec(move))return null;
-  const B=root.BBTKBalance,q=B.reviewedStormGeometry(move,individual?.species,individual?.member,individual?.sizes);
+  const B=root.BBTKBalance;if(venoshockSpec(move))return !tier||tier==='standard'?B.sourceTimedPlan(move,caster):null;
+  const q=B.reviewedStormGeometry(move,individual?.species,individual?.member,individual?.sizes);
   return B.reviewedStormCells(move,caster,tier??q.tier);
  }
  function stormArtSchedule(move,origin,tier,digest,id,index,born){
   if(!stormSpec(move))return null;
-  let draw=1000;
-  return root.BBTKBalance.reviewedStormArtPlan(move,origin,tier,()=>counterRandom(digest,id,index,born,draw++));
+  let draw=1000;const B=root.BBTKBalance,random=()=>counterRandom(digest,id,index,born,draw++);
+  return venoshockSpec(move)?tier==='standard'?B.stormArtPlan(origin,sourceSpec(move),random):null:B.reviewedStormArtPlan(move,origin,tier,random);
  }
  function classify(move){
   if(reviewed(move))return {kind:'damage'};
@@ -437,7 +453,8 @@
    const move=W.reviewedOwnedPassiveMove.call(ctx,original,rule);
    const direct=rule.dispatch==='direct'&&classify(move),buff=rule.dispatch==='buff'&&buffSpec(move);
    const timed=rule.dispatch==='timed'&&(rule.helper==='water'&&['hydrocannon','muddywater'].includes(norm(move.move))||rule.helper==='poison'&&norm(move.move)==='sludgewave'||rule.helper==='fire'&&norm(move.move)==='flamewheel'&&rule.sha256==='d7d6eb98197655886d43739c758b38666c710aef25236127fa1afd041c39ac21')?fixedAreaSpec(move):null;
-   const effect=buff?{kind:'buff',...buff}:direct&&['damage','area-damage'].includes(direct.kind)?direct:timed;
+   const venom=rule.dispatch==='timed'&&rule.helper==='poison'&&rule.sha256==='83d37e665d3030a37354e8ca2aa0013d3e3077438c76a607f98244b26279e9e8'?venoshockSpec(move):null;
+   const effect=buff?{kind:'buff',...buff}:direct&&['damage','area-damage'].includes(direct.kind)?direct:timed||venom;
    if(!effect||!int(rule.interval,1,120000)||!int(rule.chance,1,100)||!int(rule.innerChance,1,100))continue;
    result.push({move:copy(move),rule:copy(rule),effect});
   }
@@ -539,7 +556,7 @@
      return;
     }
     if(t.mode==='storm-area'){
-     const move=m.moves.find(v=>v.move.index===t.index)?.move,B=root.BBTKBalance;
+     const move=(t.passive?m.passive:m.moves).find(v=>v.move.index===t.index)?.move,B=root.BBTKBalance;
      const stormRule=stormSpec(move);if(!stormRule){s.timeline=null;return;}
      const valid=(origin)=>W.distance(a,b)<=4&&W.distance(origin,b)<=4&&tiles[b.y]?.[b.x]==='.'&&W.lineOfSight.call(los,a,b)&&W.lineOfSight.call(los,origin,b);
      if(!t.acquired&&tickMs>=t.born+400){
@@ -562,6 +579,7 @@
       // Exactly one first-impact roll; a missed first callback cannot
       // retry the freeze on an optional second callback.
       if(p.rollStatus&&stormRule.helper&&counterRandom(digest,t.member,t.index,t.born,3000)<stormRule.helper.chance)effects.push({target,effect:{...stormRule.helper,kind:'helper',point:b},result});
+      if(p.rollStatus&&damage>0)for(const helper of stormRule.helpers??[])effects.push({target,effect:{...helper,kind:'helper',point:b},result});
      }
      if(t.acquired&&!t.hits.length&&tickMs>=t.artUntil)s.timeline=null;
      return;
@@ -759,6 +777,7 @@
      const line=effect.kind==='timed-area'?root.BBTKBalance.reviewedLineGeometry(move,catalog[m.member.key],m.member,pokemonSizes):null;
      const timedPlan=effect.kind==='timed-area'?fixedAreaPlan(move,a,b,null,line?.tier):null;
      if(effect.kind==='timed-area'&&!timedPlan?.some(p=>p.kind!=='flash'&&p.x===b.x&&p.y===b.y&&p.z===b.z))continue;
+     if(effect.kind==='storm-area'&&!stormCells(move,a)?.some(p=>p.x===b.x&&p.y===b.y&&p.z===b.z))continue;
      if(!Object.hasOwn(m.poll,move.index)){m.poll[move.index]=tickMs+rule.interval;continue;}
      if(tickMs<m.poll[move.index])continue;
      m.poll[move.index]=tickMs+rule.interval;
@@ -772,7 +791,12 @@
       const amount=directAmount(m.member,target.member,catalog,move,{attack:buffValue(m,'attack',tickMs),defense:buffValue(target,'defense',tickMs),protect:buffValue(target,'protect',tickMs)});
       check(Number.isFinite(amount)&&amount>=0,'invalid-passive-arithmetic');
       result.reason=amount?'ok':'immune';
-      if(timedPlan){
+      if(effect.kind==='storm-area'){
+       const tier='standard',art=stormArtSchedule(move,a,tier,digest,m.member.id,move.index,tickMs);
+       check(Array.isArray(art)&&art.length<=160,'invalid-passive-storm-art');
+       s.timeline={mode:'storm-area',member:m.member.id,target:target.member.id,index:move.index,tier,born:tickMs,artUntil:tickMs+Math.max(400,...art.map(p=>p.delay)),acquired:false,acquireOrigin:null,hits:[],passive:true};
+       result.storm={tier,origin:a,born:tickMs};
+      }else if(timedPlan){
        const timing=line?{widthTier:line.tier,dir:root.BBTKBalance.facingFor(a,b),born:tickMs,next:0}:{pulses:timedPlan.map(p=>({...p,at:tickMs+p.delay}))};
        s.timeline={mode:'fixed-area',member:m.member.id,target:target.member.id,index:move.index,origin:a,amount,hit:false,...timing,passive:true};
        runTimeline(role);
@@ -814,5 +838,5 @@
   function close(){closed=true;movement.close();for(const s of Object.values(sides)){s.pending=null;s.timeline=null;}}
   return Object.freeze({submit,advance,snapshot,close});
  }
- const api={reviewed,buffSpec,statusSpec,extraEffect,hiJumpSpec,hiJumpCount,jumpKickSpec,jumpKickPower,jumpKickLook,extremeSpeedSpec,bonemerangSpec,multiHitSpec,multiHitCount,multiHitEvents,grappleSpec,grappleCount,twisterSpec,twisterShots,fireAreaSpec,shootSpec,shootSchedule,fixedAreaSpec,fixedAreaPlan,chargedAreaSpec,chargedAreaPlan,quakeSpec,quakeCells,quakeCount,spinSpec,spinLook,spinCount,recurrentCells,stormSpec,stormCells,stormArtSchedule,passiveRoll,cooldown,directAmount,reviewedPassivePlan,describeCombatKit,createSkillDuel};root.BBTKLANDirectCombat=api;if(typeof module!=='undefined')module.exports=api;
+ const api={reviewed,buffSpec,statusSpec,extraEffect,hiJumpSpec,hiJumpCount,jumpKickSpec,jumpKickPower,jumpKickLook,extremeSpeedSpec,bonemerangSpec,multiHitSpec,multiHitCount,multiHitEvents,grappleSpec,grappleCount,magnetBombSpec,venoshockSpec,twisterSpec,twisterShots,fireAreaSpec,shootSpec,shootSchedule,fixedAreaSpec,fixedAreaPlan,chargedAreaSpec,chargedAreaPlan,quakeSpec,quakeCells,quakeCount,spinSpec,spinLook,spinCount,recurrentCells,stormSpec,stormCells,stormArtSchedule,passiveRoll,cooldown,directAmount,reviewedPassivePlan,describeCombatKit,createSkillDuel};root.BBTKLANDirectCombat=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
