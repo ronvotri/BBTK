@@ -212,8 +212,23 @@
   if(move.type!==type||s.sourceElement!==type||a.element!==type||a.effect!==(mud?144:143)||r.status&&r.status!==status||JSON.stringify(s.hitStatuses)!==JSON.stringify([h])||JSON.stringify(s.reviewedHelpers)!==JSON.stringify([mud?'doSlowArea':'doPoisonArea']))return null;
   return {kind:'area-damage',sourceBomb:true,helper:{kind:status,ms:10000,...(mud?{fx:141,element:'ground',speedFactor:.5}:{})}};
  }
+ // Preserve two literal source melee timelines. Their trailing flash is
+ // presentation only; the fractional Shadow Claw weight is safe because
+ // this adapter admits exactly one hit with the entire cast damage budget.
+ function contactSequenceSpec(move){
+  if(!move?.originalRule||!move.balance||move.kind!=='damage')return null;
+  const name=norm(move.move),shadow=name==='shadowclaw',electric=name==='thunderpunch';
+  if(!shadow&&!electric)return null;
+  const s=sourceSpec(move),r=move.balance;
+  if(!s||move.type!==(shadow?'ghost':'electric')||s.single!==true||r.status||r.drain||r.recoil||r.selfDestruct)return null;
+  const expected=[{delay:0,effect:shadow?127:125,weight:shadow?7.5:8,kind:'hit'},{delay:200,effect:shadow?122:152,anchor:'target',dx:0,dy:0,kind:'flash'}];
+  if(JSON.stringify(s.sequence)!==JSON.stringify(expected))return null;
+  if(shadow){if(!exact(s,['single','sequence']))return null;}
+  else if(!exact(s,['single','sequence','helpers','hitStatuses','reviewedHelpers'])||JSON.stringify(s.helpers)!=='[]'||JSON.stringify(s.reviewedHelpers)!=='["doSlow"]'||JSON.stringify(s.hitStatuses)!==JSON.stringify([{kind:'slow',seconds:10,chance:1,effect:125,element:'electric',speedFactor:.5}]))return null;
+  return {kind:'sequence',hits:[{delay:0,weight:1}],helper:electric?{kind:'slow',ms:10000,speedFactor:.5,element:'electric'}:null};
+ }
  function extraEffect(move){
-  const jump=hiJumpSpec(move)||jumpKickSpec(move)||extremeSpeedSpec(move)||bonemerangSpec(move)||multiHitSpec(move)||grappleSpec(move)||magnetBombSpec(move)||sourceBeamSpec(move)||basicTargetSpec(move)||priorityAreaSpec(move)||parsedPrioritySpec(move)||sourceBombSpec(move);if(jump)return jump;
+  const jump=contactSequenceSpec(move)||hiJumpSpec(move)||jumpKickSpec(move)||extremeSpeedSpec(move)||bonemerangSpec(move)||multiHitSpec(move)||grappleSpec(move)||magnetBombSpec(move)||sourceBeamSpec(move)||basicTargetSpec(move)||priorityAreaSpec(move)||parsedPrioritySpec(move)||sourceBombSpec(move);if(jump)return jump;
   if(!move?.originalRule||!move.balance)return null;
   const name=norm(move.move);
   if(name!=='vinewhip'&&!AREA_STATUS.has(name)&&!AREA_DAMAGE.has(name)&&!SEQUENCES.has(name))return null;
