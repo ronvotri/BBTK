@@ -109,8 +109,25 @@
    }
    return results;
   }
+  // Internal post-combat landing batch. Not a network intent; the combat
+  // kernel alone computes legal source destinations. Validate against the
+  // same pre-landing positions and reject both conflicting proposals.
+  function resolveLandings(requests){
+   const out={},proposed={};
+   if(closed)return out;
+   for(const role of ROLES){
+    const q=requests[role];if(!q)continue;
+    const s=sides[role],opp=sides[role==='host'?'guest':'host'];
+    out[role]='blocked';
+    if(q.member!==active(s).id||q.target!==active(opp).id||!same(q.from,s.pos)||!point(q.to,arena.rows[0].length,arena.rows.length)||field.tile(q.to)!=='.'||same(q.to,opp.pos))continue;
+    proposed[role]=q.to;out[role]='ok';
+   }
+   if(proposed.host&&proposed.guest&&same(proposed.host,proposed.guest)){delete proposed.host;delete proposed.guest;out.host=out.guest='simultaneous-collision';}
+   for(const role of ROLES)if(proposed[role])sides[role].pos=copy(proposed[role]);
+   return out;
+  }
   function close(){closed=true;for(const s of Object.values(sides))s.pending=null;}
-  return Object.freeze({submit,advance,snapshot,close});
+  return Object.freeze({submit,advance,snapshot,resolveLandings,close});
  }
  const api=Object.freeze({TICK_MS,SWAP_MS,baseStepMs,createMovement});
  root.BBTKLANDuelMovement=api;if(typeof module!=='undefined')module.exports=api;

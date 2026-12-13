@@ -9,3 +9,5 @@ Twister (dragon/special) exact source adapter added to the reviewed class pilot.
 Flame Wheel and Blaze Kick: exact Fire/physical source category pilot, preserve authored timing and geometry.
 
 Hi Jump Kick (original name alias highjumpkick): exact Fighting/physical source pilot, variable target sequence; no area widening.
+
+Jump Kick: exact Fighting/physical pilot. Preserve distance power, delayed collision-safe landing and original sprite; no arbitrary radius scaling.
