@@ -171,6 +171,21 @@
        }
        events.sort((x,y)=>x.at-y.at);active[role]={member:a.member,target:b.member,events,next:0};
       }
+     }else if(C.shootSpec(move)&&cast.shoot&&cast.target===b.member&&a.hp>0&&b.hp>0){
+      const q=cast.shoot,rule=C.shootSpec(move),origin=q.origin;
+      if(q.born===now&&origin?.x===a.x&&origin?.y===a.y&&origin?.z===0&&Number.isInteger(q.dir)&&q.dir>=0&&q.dir<=3){
+       const plan=C.shootSchedule(move,origin,q.dir,f.digest,a.member,cast.moveIndex,q.born),events=[];
+       for(const p of plan||[]){
+        if(rows[p.y]?.[p.x]!=='.'||!W.lineOfSight.call(los,origin,p))continue;
+        const to={x:p.x,y:p.y,z:p.z},owner={role,member:a.member,target:b.member};
+        for(const [delay,shot,art]of [[p.first,p.shot1,p.art1],[p.second,p.shot2,p.art2]]){
+         if(delay===null)continue;
+         if(shot)events.push({at:now+delay,shot:{id:rule.projectile,from:{...origin},to,delay:0,storm:true,owner}});
+         if(art&&Number.isInteger(rule.art))events.push({at:now+delay,magic:{id:rule.art,...to,delay:0}});
+        }
+       }
+       events.sort((x,y)=>x.at-y.at);if(events.length)active[role]={member:a.member,target:b.member,events,next:0};
+      }
      }else if(C.twisterSpec(move)&&cast.target===b.member&&a.hp>0&&b.hp>0){
       const origin=positionFor(a),target=positionFor(b),shots=C.twisterShots(move,origin,target);
       const events=(shots||[]).filter(p=>rows[p.to.y]?.[p.to.x]==='.'&&W.lineOfSight.call(los,origin,p.to)).map(p=>({at:now+p.delay,shot:{...p,delay:0,storm:true,owner:{role,member:a.member,target:b.member}}}));

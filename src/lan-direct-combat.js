@@ -200,11 +200,41 @@
   if(Object.keys(s).length!==1||r.status||Object.keys(t).length!==8||t.pattern!=='fixedArea'||t.element!=='fire'||t.areaEffect!==164||t.directional!==true||t.delay!==200||JSON.stringify(t.matrix)!=='[[1,0,1],[0,1,0],[1,2,1]]'||JSON.stringify(t.directionArt)!=='[[151,-1,0],[151,1,0],[151,0,1],[151,-1,0]]'||JSON.stringify(t.extraEffects)!=='[151]')return null;
   return {kind:'timed-area'};
  }
+ // Exact reviewed immediate shoot-area source masks; unlike a fixed sweep
+ // each occupied cell is acquired once at launch, with its own random
+ // callback delays and optional second hit. Art never schedules damage.
+ const SHOOT_RULES=new Map([
+  ['pinmissile',{type:'bug',art:null,impact:22,projectile:10,speed:7,directional:true}],
+  ['spikecannon',{type:'normal',art:null,impact:22,projectile:10,speed:8,directional:true}],
+  ['rollingkick',{type:'fighting',art:151,impact:153,projectile:21,speed:8,directional:false}],
+  ['petaldance',{type:'grass',art:null,impact:175,projectile:23,speed:8,directional:true}]
+ ]);
+ function shootSpec(move){
+  if(!move?.originalRule||!move.balance||move.kind!=='damage')return null;
+  const e=SHOOT_RULES.get(norm(move.move)),s=sourceSpec(move),t=s?.timed,r=move.balance;
+  if(!e||move.type!==e.type||!t||Object.keys(s).some(k=>!['timed','projectile','projectileReviewed'].includes(k))||Object.keys(t).length!==7||t.pattern!=='shoot'||t.element!==e.type||t.art!==e.art||t.impact!==e.impact||t.speed!==e.speed||t.directional!==e.directional||JSON.stringify(t.extraEffects)!==JSON.stringify([e.art,e.impact])||s.projectile!==e.projectile||s.projectileReviewed!==true||r.status||r.drain||r.recoil||r.selfDestruct)return null;
+  return {kind:'timed-area',shoot:true,...e};
+ }
+ function shootSchedule(move,origin,dir,digest,id,index,born){
+  const s=shootSpec(move);if(!s||!int(dir,0,3))return null;
+  const B=root.BBTKBalance,cells=B.sourceTimedPlan(move,{...origin,dir}),[cx,cy]=s.directional?[[4,8],[2,4],[4,2],[8,4]][dir]:[5,5];
+  if(!cells?.length||cells.length>72)return null;
+  let draw=5000;const random=(a,b)=>a+Math.floor(counterRandom(digest,id,index,born,draw++)*(b-a+1));
+  return cells.map(p=>{
+   const x=cx+p.x-origin.x,y=cy+p.y-origin.y;
+   const time=s.speed*(random(0,x)+random(0,y)+1)/2*random(1,5);
+   const first=Math.round(time),art1=s.art!==null&&random(1,2)===1,repeat=random(1,4)===1,second=repeat?Math.round(2*time+random(100,250)):null;
+   // Always consume these independent art rolls, even if a wall later
+   // suppresses a projectile. Match-wide determinism cannot depend on UI.
+   const shot1=random(1,2)===1,shot2=repeat&&random(1,2)===1,art2=repeat&&s.art!==null&&random(1,2)===1;
+   return {x:p.x,y:p.y,z:p.z,first,second,shot1,shot2,art1,art2};
+  });
+ }
  function fixedAreaSpec(move){
   if(!move?.originalRule||!move.balance||move.kind!=='damage')return null;
   if(root.BBTKBalance.muddyWaterGeometry(move))return {kind:'timed-area',liveHelper:{statusKind:'slow',ms:7000,fx:141,element:'ground',speedFactor:.5}};
   if(root.BBTKBalance.sludgeWaveGeometry(move))return {kind:'timed-area',waveHelper:{statusKind:'burn',ms:5000,fx:145}};
-  const twister=twisterSpec(move);if(twister)return twister;const fire=fireAreaSpec(move);if(fire)return fire;
+  const twister=twisterSpec(move);if(twister)return twister;const fire=fireAreaSpec(move);if(fire)return fire;const shoot=shootSpec(move);if(shoot)return shoot;
   const expected=FIXED_LINES.get(norm(move.move)),s=sourceSpec(move),r=move.balance;
   if(!expected||move.type!==expected.type||!s||!s.timed||Object.keys(s).some(k=>k!=='timed')||r.status||r.drain||r.recoil||r.selfDestruct)return null;
   const t=s.timed,e=expected.timed;
@@ -216,7 +246,7 @@
   const B=root.BBTKBalance,q=B.reviewedLineGeometry(move,individual?.species,individual?.member,individual?.sizes,individual?.species?.name||caster.sourceName||caster.name||caster.key||'');
   if(tier&&!q)return null;
   const pulses=q?B.reviewedLinePlan(move,caster,target,tier??q.tier):B.sourceTimedPlan(move,caster,target);
-  if(!pulses?.length||pulses.length>(root.BBTKBalance.muddyWaterGeometry(move)?60:q?42:32)||pulses.some(p=>!int(p.delay,0,2000)||!Number.isInteger(p.x)||!Number.isInteger(p.y)||p.z!==caster.z||p.effect!==null&&!Number.isInteger(p.effect)||p.impact!==undefined&&p.impact!==null&&!Number.isInteger(p.impact)))return null;
+  if(!pulses?.length||pulses.length>(shootSpec(move)?72:root.BBTKBalance.muddyWaterGeometry(move)?60:q?42:32)||pulses.some(p=>!int(p.delay,0,2000)||!Number.isInteger(p.x)||!Number.isInteger(p.y)||p.z!==caster.z||p.effect!==null&&!Number.isInteger(p.effect)||p.impact!==undefined&&p.impact!==null&&!Number.isInteger(p.impact)))return null;
   return pulses;
  }
 
@@ -495,6 +525,17 @@
     const [a,b]=pair(role);
 
 
+    if(t.mode==='shoot-area'){
+     const move=m.moves.find(v=>v.move.index===t.index)?.move,rule=shootSpec(move);
+     if(!rule){s.timeline=null;return;}
+     while(t.hits.length&&t.hits[0].at<=tickMs){
+      const pulse=t.hits.shift(),landed=W.distance(a,b)<=t.range&&W.distance(t.origin,b)<=t.range&&tiles[b.y]?.[b.x]==='.'&&W.lineOfSight.call(los,a,b)&&W.lineOfSight.call(los,t.origin,b),damage=landed?Math.min(target.hp,pulse.amount):0;
+      const result={role,seq:null,type:'area-phase',accepted:landed,reason:landed?'ok':'evaded',moveIndex:t.index,target:t.target,damage,magic:landed?[{id:rule.impact,...b,delay:0}]:[]};
+      results.push(result);if(landed)hits.push({target,damage});
+     }
+     if(!t.hits.length&&tickMs>=t.artUntil)s.timeline=null;
+     return;
+    }
     if(t.mode==='storm-area'){
      const move=m.moves.find(v=>v.move.index===t.index)?.move,B=root.BBTKBalance;
      const stormRule=stormSpec(move);if(!stormRule){s.timeline=null;return;}
@@ -671,7 +712,17 @@
      check(Number.isFinite(amount)&&amount>=0,'invalid-skill-arithmetic');
      result.reason=amount?'ok':'immune';
 
-     if(effect.kind==='timed-area'){
+     if(effect.kind==='timed-area'&&effect.shoot){
+      const dir=root.BBTKBalance.facingFor(a,b),plan=shootSchedule(move,a,dir,digest,m.member.id,move.index,tickMs);
+      check(Array.isArray(plan)&&plan.length<=72,'invalid-shoot-plan');
+      const cell=plan.find(p=>p.x===b.x&&p.y===b.y),range=W.combatMoveRange(move);
+      check(cell&&tiles[b.y]?.[b.x]==='.'&&W.lineOfSight.call(los,a,b),'invalid-shoot-acquisition');
+      const delays=cell.second===null?[cell.first]:[cell.first,cell.second],shares=root.BBTKBalance.splitDamageBudget(Math.round(amount*1000),delays.map(()=>1));
+      const artUntil=tickMs+Math.max(0,...plan.map(p=>p.second??p.first));
+      s.timeline={mode:'shoot-area',member:m.member.id,target:target.member.id,index:move.index,origin:a,range,artUntil,hits:delays.map((delay,i)=>({at:tickMs+delay,amount:shares[i]/1000}))};
+      result.shoot={origin:a,dir,born:tickMs};
+      runTimeline(role);
+     }else if(effect.kind==='timed-area'){
       const timing=line?{widthTier:line.tier,dir:root.BBTKBalance.facingFor(a,b),born:tickMs,next:0}:{pulses:areaPlan.map(p=>({...p,at:tickMs+p.delay}))};
       s.timeline={mode:'fixed-area',member:m.member.id,target:target.member.id,index:move.index,origin:a,amount,hit:false,...timing};
       runTimeline(role);
@@ -761,5 +812,5 @@
   function close(){closed=true;movement.close();for(const s of Object.values(sides)){s.pending=null;s.timeline=null;}}
   return Object.freeze({submit,advance,snapshot,close});
  }
- const api={reviewed,buffSpec,statusSpec,extraEffect,hiJumpSpec,hiJumpCount,jumpKickSpec,jumpKickPower,jumpKickLook,extremeSpeedSpec,bonemerangSpec,multiHitSpec,multiHitCount,multiHitEvents,grappleSpec,grappleCount,twisterSpec,twisterShots,fireAreaSpec,fixedAreaSpec,fixedAreaPlan,chargedAreaSpec,chargedAreaPlan,quakeSpec,quakeCells,quakeCount,spinSpec,spinLook,spinCount,recurrentCells,stormSpec,stormCells,stormArtSchedule,passiveRoll,cooldown,directAmount,reviewedPassivePlan,describeCombatKit,createSkillDuel};root.BBTKLANDirectCombat=api;if(typeof module!=='undefined')module.exports=api;
+ const api={reviewed,buffSpec,statusSpec,extraEffect,hiJumpSpec,hiJumpCount,jumpKickSpec,jumpKickPower,jumpKickLook,extremeSpeedSpec,bonemerangSpec,multiHitSpec,multiHitCount,multiHitEvents,grappleSpec,grappleCount,twisterSpec,twisterShots,fireAreaSpec,shootSpec,shootSchedule,fixedAreaSpec,fixedAreaPlan,chargedAreaSpec,chargedAreaPlan,quakeSpec,quakeCells,quakeCount,spinSpec,spinLook,spinCount,recurrentCells,stormSpec,stormCells,stormArtSchedule,passiveRoll,cooldown,directAmount,reviewedPassivePlan,describeCombatKit,createSkillDuel};root.BBTKLANDirectCombat=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
