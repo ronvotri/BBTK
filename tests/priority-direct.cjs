@@ -5,6 +5,9 @@ const C=BBTKLANDirectCombat,B=BBTKBalance,profile=BBTKCombat.profile;
 const defs=[['weedle','Poison Sting','poison','physical',167,12,'poison'],['acid','Acid','poison','special',167,11,null],['ember','Ember','fire','special',145,2,'burn'],['signal','Signal Beam','bug','special',null,null,null],['earth','Earth Power','ground','special',null,null,null]];
 const catalog=Object.fromEntries(defs.map(([key,move,type],i)=>[key,{id:i+1,key,name:key,type1:'normal',type2:'none',hp:100,atk:45,def:100,spatk:50,spdef:100,speed:60,moves:[{move,type,lvl:1,distance:6,cd:55,target:!['signal','earth'].includes(key),originalRule:{sourcePower:[8],mechanics:[]}}]}]));
 catalog.steel={...catalog.acid,key:'steel',type1:'steel'};
+// CI #503's installed Acid has poison metadata, including Grimer's XML
+// area flag. It must follow the existing PvE single-target fallback.
+for(const target of [true,false]){const raw={...catalog.acid.moves[0],target,originalRule:{sourcePower:[4],mechanics:['doPoison']}};const m=profile({...catalog.acid,moves:[raw]}).active[0];a.equal(m.balance.status,'poison');a.deepEqual(C.basicTargetSpec(m)?.helper,{kind:'poison',ms:6000,chance:.25});}
 catalog.fire={...catalog.ember,key:'fire',type1:'fire'};
 catalog.poison={...catalog.weedle,key:'poison',type1:'poison'};
 const field={rows:Array(16).fill('.'.repeat(16)),host:{x:6,y:6},guest:{x:7,y:6}},origin={...field.host,z:0},target={...field.guest,z:0};

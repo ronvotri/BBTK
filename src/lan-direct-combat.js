@@ -165,8 +165,12 @@
  function basicTargetSpec(move){
   if(!move?.originalRule||!move.balance||move.kind!=='damage')return null;
   const e=BASIC_TARGETS.get(norm(move.move)),s=sourceSpec(move),r=move.balance;
-  if(!e||move.type!==e.type||!s||Object.keys(s).length!==4||s.single!==true||s.target!==e.target||s.projectile!==e.projectile||s.projectileReviewed!==true||r.drain||r.recoil||r.selfDestruct||r.status!==e.status||e.status&&r.chance!==.25)return null;
-  return {kind:'damage',basicTarget:true,helper:e.status?{kind:e.status,ms:6000,chance:.25}:null};
+  if(!e||move.type!==e.type||!s||Object.keys(s).length!==4||s.single!==true||s.target!==e.target||s.projectile!==e.projectile||s.projectileReviewed!==true||r.drain||r.recoil||r.selfDestruct)return null;
+  // Installed Acid metadata includes doPoison; PvE uses its existing
+  // 25%/6s fallback because this reviewed visual has no explicit helper.
+  const status=norm(move.move)==='acid'&&r.status==='poison'?'poison':e.status;
+  if(r.status!==status||status&&r.chance!==.25)return null;
+  return {kind:'damage',basicTarget:true,helper:status?{kind:status,ms:6000,chance:.25}:null};
  }
  // Exact authored source area and anchor, not an area inferred from name.
  function priorityAreaSpec(move){
@@ -177,8 +181,12 @@
   if(move.type!==type||s.sourceElement!==type||a.element!==type||a.directional!==beam||JSON.stringify(a.matrix)!==JSON.stringify(matrix)||JSON.stringify(s.directions)!==JSON.stringify(directions))return null;
   return {kind:'area-damage',priorityArea:true,helper:null};
  }
+ function parsedPrioritySpec(move){
+  const r=move?.balance,s=root.BBTKBalance.priorityParsedSpec(move);
+  return s&&r&&!r.status&&!r.drain&&!r.recoil&&!r.selfDestruct?s:null;
+ }
  function extraEffect(move){
-  const jump=hiJumpSpec(move)||jumpKickSpec(move)||extremeSpeedSpec(move)||bonemerangSpec(move)||multiHitSpec(move)||grappleSpec(move)||magnetBombSpec(move)||sourceBeamSpec(move)||basicTargetSpec(move)||priorityAreaSpec(move);if(jump)return jump;
+  const jump=hiJumpSpec(move)||jumpKickSpec(move)||extremeSpeedSpec(move)||bonemerangSpec(move)||multiHitSpec(move)||grappleSpec(move)||magnetBombSpec(move)||sourceBeamSpec(move)||basicTargetSpec(move)||priorityAreaSpec(move)||parsedPrioritySpec(move);if(jump)return jump;
   if(!move?.originalRule||!move.balance)return null;
   const name=norm(move.move);
   if(name!=='vinewhip'&&!AREA_STATUS.has(name)&&!AREA_DAMAGE.has(name)&&!SEQUENCES.has(name))return null;
@@ -893,5 +901,5 @@
   function close(){closed=true;movement.close();for(const s of Object.values(sides)){s.pending=null;s.timeline=null;}}
   return Object.freeze({submit,advance,snapshot,close});
  }
- const api={reviewed,buffSpec,statusSpec,extraEffect,hiJumpSpec,hiJumpCount,jumpKickSpec,jumpKickPower,jumpKickLook,extremeSpeedSpec,bonemerangSpec,multiHitSpec,multiHitCount,multiHitEvents,grappleSpec,grappleCount,magnetBombSpec,venoshockSpec,sourceBeamSpec,basicTargetSpec,priorityAreaSpec,reviewedShootPassive,twisterSpec,twisterShots,fireAreaSpec,shootSpec,shootSchedule,fixedAreaSpec,fixedAreaPlan,chargedAreaSpec,chargedAreaPlan,quakeSpec,quakeCells,quakeCount,spinSpec,spinLook,spinCount,recurrentCells,stormSpec,stormCells,stormArtSchedule,passiveRoll,cooldown,directAmount,reviewedPassivePlan,describeCombatKit,createSkillDuel};root.BBTKLANDirectCombat=api;if(typeof module!=='undefined')module.exports=api;
+ const api={reviewed,buffSpec,statusSpec,extraEffect,hiJumpSpec,hiJumpCount,jumpKickSpec,jumpKickPower,jumpKickLook,extremeSpeedSpec,bonemerangSpec,multiHitSpec,multiHitCount,multiHitEvents,grappleSpec,grappleCount,magnetBombSpec,venoshockSpec,sourceBeamSpec,basicTargetSpec,priorityAreaSpec,parsedPrioritySpec,reviewedShootPassive,twisterSpec,twisterShots,fireAreaSpec,shootSpec,shootSchedule,fixedAreaSpec,fixedAreaPlan,chargedAreaSpec,chargedAreaPlan,quakeSpec,quakeCells,quakeCount,spinSpec,spinLook,spinCount,recurrentCells,stormSpec,stormCells,stormArtSchedule,passiveRoll,cooldown,directAmount,reviewedPassivePlan,describeCombatKit,createSkillDuel};root.BBTKLANDirectCombat=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

@@ -7,7 +7,7 @@
  function plan(move,caster,target){
   if(!move)return null;
   const C=root.BBTKLANDirectCombat,B=root.BBTKBalance,s=B.sourceSpec(move);
-  if(!s||s.timed||s.sequence||s.special||s.projectiles?.length)return null;
+  if(!s||s.timed||s.sequence||s.special||s.projectiles?.length&&!C.parsedPrioritySpec(move))return null;
   const buff=C.buffSpec(move),direct=C.reviewed(move),status=C.statusSpec(move),extra=C.extraEffect(move),area=extra?.kind==='area-damage',areaStatus=extra?.kind==='area-status';
   if(!buff&&!direct&&!status&&!area&&!areaStatus&&extra?.kind!=='damage')return null;
   const from={...caster,dir:B.facingFor(caster,target)},to=buff||areaStatus?from:target;
@@ -16,6 +16,7 @@
   // Creature impact is separate from the original launch art.
   if(area&&Number.isInteger(s.area?.impact)&&s.area.impact!==s.area.effect&&B.sourceAreaCells(move,from,target)?.some(p=>p.x===target.x&&p.y===target.y&&p.z===target.z))magic.push({id:s.area.impact,x:target.x,y:target.y,z:target.z,delay:0});
   const projectiles=Number.isInteger(s.projectile)&&s.projectileReviewed===true&&!buff?[{id:s.projectile,from:{x:from.x,y:from.y,z:from.z},to:{x:to.x,y:to.y,z:to.z}}]:[];
+  if(extra?.parsedTarget&&s.projectileReviewed===true)for(const p of s.projectiles)projectiles.push({id:p.id,from:{x:from.x,y:from.y,z:from.z},to:{x:to.x,y:to.y,z:to.z}});
   return {kind:buff?'buff':status?'status':area?'area-damage':areaStatus?'area-status':'damage',magic,projectiles};
  }
 
