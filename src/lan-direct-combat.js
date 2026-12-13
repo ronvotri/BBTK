@@ -37,7 +37,30 @@
   if(!['burn','poison','freeze','slow','silence'].includes(e.kind)||!int(e.seconds,1,60)||e.chance!==1||e.kind==='slow'&&e.speedFactor!==.5||e.element&&!['electric','ground'].includes(e.element))return null;
   return [{kind:e.kind,ms:e.seconds*1000,...(e.speedFactor?{speedFactor:e.speedFactor}:{}),...(e.element?{element:e.element}:{})}];
  }
+ // Lua Hi Jump Kick is a variable target sequence, not a teleport.
+ // 0..random(1,3) gives two through four equally weighted callbacks.
+ function hiJumpSpec(move){
+  if(!move?.originalRule||!move.balance||norm(move.move)!=='hijumpkick'||move.kind!=='damage'||move.type!=='fighting')return null;
+  const s=sourceSpec(move),r=move.balance;
+  if(!s||Object.keys(s).some(k=>!['single','sequence','randomHits','maxHits','projectile','projectileReviewed','helpers','reviewedHelpers'].includes(k))||s.single!==true||s.randomHits!=='jump'||s.maxHits!==4||s.projectile!==21||s.projectileReviewed!==true||s.helpers?.length||JSON.stringify(s.reviewedHelpers)!=='["doInvisible"]'||r.status||r.drain||r.recoil||r.selfDestruct||r.aoe)return null;
+  if(JSON.stringify(s.sequence)!==JSON.stringify(Array.from({length:4},(_,i)=>({delay:300*i,effect:186,weight:6,kind:'hit'}))))return null;
+  return {kind:'sequence',hiJump:true,hits:s.sequence.map(p=>({delay:p.delay,weight:p.weight})),helper:null};
+ }
+ function hiJumpCount(digest,id,index,born){return 2+Math.floor(counterRandom(digest,id,index,born,4000)*3);}
+ // Only real, free local tiles. No capture-ball art, no client-selected
+ // endpoint, no projectile through walls. Omit the shot if none is legal.
+ function hiJumpShot(tiles,los,a,b,digest,id,index,born,ordinal){
+  const spots=[];
+  for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++){
+   const from={x:b.x+x,y:b.y+y,z:0};
+   if(!(x||y)||from.x===a.x&&from.y===a.y||tiles[from.y]?.[from.x]!=='.'||!W.lineOfSight.call(los,from,b))continue;
+   spots.push(from);
+  }
+  if(!spots.length)return null;
+  return {id:21,from:spots[Math.floor(counterRandom(digest,id,index,born,4100+ordinal)*spots.length)],to:{...b},delay:0};
+ }
  function extraEffect(move){
+  const jump=hiJumpSpec(move);if(jump)return jump;
   if(!move?.originalRule||!move.balance)return null;
   const name=norm(move.move);
   if(name!=='vinewhip'&&!AREA_STATUS.has(name)&&!AREA_DAMAGE.has(name)&&!SEQUENCES.has(name))return null;
@@ -510,6 +533,7 @@
      const valid=W.distance(a,b)<=t.range&&W.lineOfSight.call(los,a,b);
      const result={role,seq:null,type:'impact',accepted:valid,reason:valid?'ok':'evaded',moveIndex:t.index,target:t.target,damage:valid?Math.min(target.hp,p.amount):0};
      results.push(result);if(!valid)continue;
+     if(t.hiJump){const shot=hiJumpShot(tiles,los,a,b,digest,t.member,t.index,t.born,p.ordinal);if(shot)result.jumpShot=shot;}
      hits.push({target,damage:result.damage});
      if(t.helper&&!t.statusRolled){t.statusRolled=true;effects.push({target,effect:{...t.helper,kind:'helper',statusKind:t.helper.kind},result});}
     }
@@ -567,8 +591,10 @@
      }else if(effect.kind==='sequence'){
       // Split the full launch damage in integer milli-HP using the existing
       // source weights, keeping the total identical with no per-hit inflation.
-      const amounts=root.BBTKBalance.splitDamageBudget(Math.round(amount*1000),effect.hits.map(p=>p.weight));
-      s.timeline={member:m.member.id,target:target.member.id,index:move.index,range:W.combatMoveRange(move),helper:effect.helper,statusRolled:false,hits:effect.hits.map((p,i)=>({at:tickMs+p.delay,amount:amounts[i]/1000}))};
+      const count=effect.hiJump?hiJumpCount(digest,m.member.id,move.index,tickMs):effect.hits.length,phases=effect.hits.slice(0,count);
+      if(effect.hiJump)result.jumpCount=count;
+      const amounts=root.BBTKBalance.splitDamageBudget(Math.round(amount*1000),phases.map(p=>p.weight));
+      s.timeline={member:m.member.id,target:target.member.id,index:move.index,range:W.combatMoveRange(move),helper:effect.helper,statusRolled:false,...(effect.hiJump?{hiJump:true,born:tickMs}:{}),hits:phases.map((p,i)=>({at:tickMs+p.delay,amount:amounts[i]/1000,...(effect.hiJump?{ordinal:i}:{})}))};
       runTimeline(role);
      }else{
       result.damage=Math.min(target.hp,amount);hits.push({target,damage:result.damage});
@@ -637,5 +663,5 @@
   function close(){closed=true;movement.close();for(const s of Object.values(sides)){s.pending=null;s.timeline=null;}}
   return Object.freeze({submit,advance,snapshot,close});
  }
- const api={reviewed,buffSpec,statusSpec,extraEffect,twisterSpec,twisterShots,fireAreaSpec,fixedAreaSpec,fixedAreaPlan,chargedAreaSpec,chargedAreaPlan,quakeSpec,quakeCells,quakeCount,spinSpec,spinLook,spinCount,recurrentCells,stormSpec,stormCells,stormArtSchedule,passiveRoll,cooldown,directAmount,reviewedPassivePlan,describeCombatKit,createSkillDuel};root.BBTKLANDirectCombat=api;if(typeof module!=='undefined')module.exports=api;
+ const api={reviewed,buffSpec,statusSpec,extraEffect,hiJumpSpec,hiJumpCount,twisterSpec,twisterShots,fireAreaSpec,fixedAreaSpec,fixedAreaPlan,chargedAreaSpec,chargedAreaPlan,quakeSpec,quakeCells,quakeCount,spinSpec,spinLook,spinCount,recurrentCells,stormSpec,stormCells,stormArtSchedule,passiveRoll,cooldown,directAmount,reviewedPassivePlan,describeCombatKit,createSkillDuel};root.BBTKLANDirectCombat=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

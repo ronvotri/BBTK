@@ -7,3 +7,5 @@ Add exact reviewed Hydro Cannon (water, special) from pinned class data and the 
 Twister (dragon/special) exact source adapter added to the reviewed class pilot. Its authored sparse damage and art masks are fixed; no new radius scaling.
 
 Flame Wheel and Blaze Kick: exact Fire/physical source category pilot, preserve authored timing and geometry.
+
+Hi Jump Kick (original name alias highjumpkick): exact Fighting/physical source pilot, variable target sequence; no area widening.

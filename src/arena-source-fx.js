@@ -28,10 +28,10 @@
   if(!move)return null;
   const C=root.BBTKLANDirectCombat,B=root.BBTKBalance,s=B.sourceSpec(move);
   if(C.extraEffect(move)?.kind!=='sequence'||!s?.sequence)return null;
-  const name=root.BBTKCombat.norm(move.move),p=B.sourceTargetPlan(move,caster,target);
+  const name=root.BBTKCombat.norm(move.move),jump=!!C.hiJumpSpec(move),p=B.sourceTargetPlan(move,caster,target);
   if(!p?.length||p.some(e=>!['hit','flash'].includes(e.kind)||e.kind==='flash'&&!['caster','target'].includes(e.anchor)))return null;
-  if(s.projectile!==undefined&&(!Number.isInteger(s.projectile)||!s.projectileReviewed||!directShots.has(name)&&!skyShots.has(name)))return null;
-  return {hits:p.filter(e=>e.kind==='hit'),flashes:p.filter(e=>e.kind==='flash'&&Number.isInteger(e.effect)),projectile:s.projectile??null,sky:skyShots.has(name)};
+  if(s.projectile!==undefined&&(!Number.isInteger(s.projectile)||!s.projectileReviewed||!directShots.has(name)&&!skyShots.has(name)&&!jump))return null;
+  return {hits:p.filter(e=>e.kind==='hit'),flashes:p.filter(e=>e.kind==='flash'&&Number.isInteger(e.effect)),projectile:s.projectile??null,sky:skyShots.has(name),...(jump?{hiJump:true}:{})};
  }
  function createSequenceFX(){
   const roles=['host','guest'],other=r=>r==='host'?'guest':'host',position=a=>({x:a.x,y:a.y,z:0});
@@ -56,7 +56,9 @@
      if(Number.isInteger(pulse.effect))output.magic.push({id:pulse.effect,...to,delay:0});
      if(Number.isInteger(record.plan.projectile)){
       const id=record.plan.projectile;
-      if(record.plan.sky){
+      if(record.plan.hiJump){
+       const shot=r.jumpShot;if(shot?.id===21&&shot.delay===0&&shot.from?.z===0&&Number.isInteger(shot.from.x)&&Number.isInteger(shot.from.y)&&shot.to?.x===to.x&&shot.to?.y===to.y&&shot.to?.z===0)output.projectiles.push(shot);
+      }else if(record.plan.sky){
        const sky={x:to.x-10,y:to.y-10,z:0};
        output.projectiles.push({id,from,to:sky,delay:0},{id,from:sky,to,delay:200,owner:{role,member:a.member,target:b.member}});
       }else output.projectiles.push({id,from,to,delay:0});
@@ -74,7 +76,8 @@
     if(cast){
      const p=sequencePlan(moveFor(a.key,cast.moveIndex),position(a),position(b));
      delete active[role];
-     if(p&&cast.target===b.member){
+     if(p&&cast.target===b.member&&(!p.hiJump||Number.isInteger(cast.jumpCount)&&cast.jumpCount>=2&&cast.jumpCount<=4)){
+      if(p.hiJump)p.hits=p.hits.slice(0,cast.jumpCount);
       const record={member:a.member,target:b.member,index:cast.moveIndex,plan:p,born:f.clockMs,next:0,flash:0};
       active[role]=record;consume(role,record);
      }
