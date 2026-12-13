@@ -70,6 +70,24 @@
   if(JSON.stringify(s.sequence)!==JSON.stringify(expected))return null;
   return {kind:'sequence',jumpKick:true,hits:[{delay:0,weight:7}],helper:null};
  }
+ // Exact source-only Extreme Speed and Bonemerang adapters. Extreme Speed
+ // uses the same collision-safe delayed landing as Jump Kick, but has its
+ // own source projectile, impact and 50ms presentation-only invisibility.
+ function extremeSpeedSpec(move){
+  if(!move?.originalRule||!move.balance||norm(move.move)!=='extremespeed'||move.kind!=='damage'||move.type!=='normal')return null;
+  const s=sourceSpec(move),r=move.balance;
+  if(!s||Object.keys(s).some(k=>!['single','sequence','sourceElement','distancePower','projectile','projectileReviewed','sourceInvisible'].includes(k))||s.single!==true||s.sourceElement!=='normal'||s.distancePower!==true||s.projectile!==20||s.projectileReviewed!==true||s.sourceInvisible!==50||r.status||r.drain||r.recoil||r.selfDestruct||r.aoe)return null;
+  const expected=[{delay:0,effect:153,weight:7,kind:'hit'},{delay:300,kind:'dash',anchor:'target',dx:0,dy:0,effect:null}];
+  if(JSON.stringify(s.sequence)!==JSON.stringify(expected))return null;
+  return {kind:'sequence',jumpKick:true,landDelay:300,hits:[{delay:0,weight:7}],helper:null};
+ }
+ function bonemerangSpec(move){
+  if(!move?.originalRule||!move.balance||norm(move.move)!=='bonemerang'||move.kind!=='damage'||move.type!=='ground')return null;
+  const s=sourceSpec(move),r=move.balance;
+  if(!s||Object.keys(s).some(k=>!['single','sequence','projectile','projectileReviewed'].includes(k))||s.single!==true||s.projectile!==5||s.projectileReviewed!==true||r.status||r.drain||r.recoil||r.selfDestruct||r.aoe)return null;
+  if(JSON.stringify(s.sequence)!==JSON.stringify([100,600].map(delay=>({delay,effect:155,weight:7,kind:'hit'}))))return null;
+  return {kind:'sequence',hits:s.sequence.map(p=>({delay:p.delay,weight:p.weight})),helper:null};
+ }
  function jumpKickPower(distance){return clamp(7+distance*2,4,18);}
  function jumpKickLook(move,key){if(!jumpKickSpec(move))return null;return ({hitmonlee:301,elitehitmonlee:527})[norm(key||'')]??null;}
  // Mirror PvE's sourceDash: search around the LAUNCH snapshot, then
@@ -87,7 +105,7 @@
   return cells[0]?{x:cells[0].x,y:cells[0].y}:null;
  }
  function extraEffect(move){
-  const jump=hiJumpSpec(move)||jumpKickSpec(move);if(jump)return jump;
+  const jump=hiJumpSpec(move)||jumpKickSpec(move)||extremeSpeedSpec(move)||bonemerangSpec(move);if(jump)return jump;
   if(!move?.originalRule||!move.balance)return null;
   const name=norm(move.move);
   if(name!=='vinewhip'&&!AREA_STATUS.has(name)&&!AREA_DAMAGE.has(name)&&!SEQUENCES.has(name))return null;
@@ -332,7 +350,7 @@
  function directAmount(attacker,defender,catalog,move,effects={}){
   const a=catalog[attacker.key],d=catalog[defender.key],ctx=facade(attacker,a,catalog);
   ctx.sourceBuffValue=k=>k==='attack'?(effects.attack||0):0;
-  const resolved=jumpKickSpec(move)&&Number.isFinite(effects.distance)?{...move,balance:{...move.balance,power:jumpKickPower(effects.distance)}}:move;
+  const resolved=(jumpKickSpec(move)||extremeSpeedSpec(move))&&Number.isFinite(effects.distance)?{...move,balance:{...move.balance,power:jumpKickPower(effects.distance)}}:move;
   const base=W.balancedMoveAmount.call(ctx,resolved,{name:defender.key,nature:defender.nature},true);
   if(base===0)return 0;
   // Provisional PvP defense layer. Base DEF and type multiplier already
@@ -630,7 +648,7 @@
       const count=effect.hiJump?hiJumpCount(digest,m.member.id,move.index,tickMs):effect.hits.length,phases=effect.hits.slice(0,count);
       if(effect.hiJump)result.jumpCount=count;
       const amounts=root.BBTKBalance.splitDamageBudget(Math.round(amount*1000),phases.map(p=>p.weight));
-      s.timeline={member:m.member.id,target:target.member.id,index:move.index,range:W.combatMoveRange(move),helper:effect.helper,statusRolled:false,...(effect.hiJump?{hiJump:true,born:tickMs}:{}),...(effect.jumpKick?{jumpKick:true,landAt:tickMs+200,landOrigin:{...b}}:{}),hits:phases.map((p,i)=>({at:tickMs+p.delay,amount:amounts[i]/1000,...(effect.hiJump?{ordinal:i}:{})}))};
+      s.timeline={member:m.member.id,target:target.member.id,index:move.index,range:W.combatMoveRange(move),helper:effect.helper,statusRolled:false,...(effect.hiJump?{hiJump:true,born:tickMs}:{}),...(effect.jumpKick?{jumpKick:true,landAt:tickMs+(effect.landDelay??200),landOrigin:{...b}}:{}),hits:phases.map((p,i)=>({at:tickMs+p.delay,amount:amounts[i]/1000,...(effect.hiJump?{ordinal:i}:{})}))};
       runTimeline(role);
      }else{
       result.damage=Math.min(target.hp,amount);hits.push({target,damage:result.damage});
@@ -708,5 +726,5 @@
   function close(){closed=true;movement.close();for(const s of Object.values(sides)){s.pending=null;s.timeline=null;}}
   return Object.freeze({submit,advance,snapshot,close});
  }
- const api={reviewed,buffSpec,statusSpec,extraEffect,hiJumpSpec,hiJumpCount,jumpKickSpec,jumpKickPower,jumpKickLook,twisterSpec,twisterShots,fireAreaSpec,fixedAreaSpec,fixedAreaPlan,chargedAreaSpec,chargedAreaPlan,quakeSpec,quakeCells,quakeCount,spinSpec,spinLook,spinCount,recurrentCells,stormSpec,stormCells,stormArtSchedule,passiveRoll,cooldown,directAmount,reviewedPassivePlan,describeCombatKit,createSkillDuel};root.BBTKLANDirectCombat=api;if(typeof module!=='undefined')module.exports=api;
+ const api={reviewed,buffSpec,statusSpec,extraEffect,hiJumpSpec,hiJumpCount,jumpKickSpec,jumpKickPower,jumpKickLook,extremeSpeedSpec,bonemerangSpec,twisterSpec,twisterShots,fireAreaSpec,fixedAreaSpec,fixedAreaPlan,chargedAreaSpec,chargedAreaPlan,quakeSpec,quakeCells,quakeCount,spinSpec,spinLook,spinCount,recurrentCells,stormSpec,stormCells,stormArtSchedule,passiveRoll,cooldown,directAmount,reviewedPassivePlan,describeCombatKit,createSkillDuel};root.BBTKLANDirectCombat=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

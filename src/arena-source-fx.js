@@ -22,13 +22,13 @@
  // Same fixed target sequences already approved by the shared combat engine.
  // Source-parity.js distinguishes ordinary per-hit projectiles from the
  // two-leg sky route. Do not turn a source flash into an impact.
- const directShots=new Set(['magicalleaf','iciclespear','swift','razorleaf','bubblebeam']);
+ const directShots=new Set(['magicalleaf','iciclespear','swift','razorleaf','bubblebeam','bonemerang','extremespeed']);
  const skyShots=new Set(['thunderbolt','rockslide']);
  function sequencePlan(move,caster,target){
   if(!move)return null;
   const C=root.BBTKLANDirectCombat,B=root.BBTKBalance,s=B.sourceSpec(move);
   if(C.extraEffect(move)?.kind!=='sequence'||!s?.sequence)return null;
-  const name=root.BBTKCombat.norm(move.move),jump=!!C.hiJumpSpec(move),dash=!!C.jumpKickSpec(move),p=B.sourceTargetPlan(move,caster,target);
+  const name=root.BBTKCombat.norm(move.move),jump=!!C.hiJumpSpec(move),dash=!!(C.jumpKickSpec(move)||C.extremeSpeedSpec(move)),p=B.sourceTargetPlan(move,caster,target);
   if(!p?.length||p.some(e=>!['hit','flash',...(dash?['dash']:[])].includes(e.kind)||e.kind==='flash'&&!['caster','target'].includes(e.anchor)))return null;
   if(s.projectile!==undefined&&(!Number.isInteger(s.projectile)||!s.projectileReviewed||!directShots.has(name)&&!skyShots.has(name)&&!jump))return null;
   return {hits:p.filter(e=>e.kind==='hit'),flashes:p.filter(e=>e.kind==='flash'&&Number.isInteger(e.effect)),projectile:s.projectile??null,sky:skyShots.has(name),...(jump?{hiJump:true}:{})};

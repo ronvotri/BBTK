@@ -33,7 +33,7 @@
       if(look)p.spin={look,target:opp.member,born:p.spin?.look===look?p.spin.born:now,until:now+1100};
      }
     }
-    if(fresh&&s.hp>0&&opp.hp>0&&results.some(r=>r.role===role&&r.type==='impact'&&r.accepted&&r.target===opp.member&&root.BBTKLANDirectCombat?.hiJumpSpec(moveFor(s.key,r.moveIndex))))p.jumpHide={target:opp.member,until:now+50};
+    if(fresh&&s.hp>0&&opp.hp>0&&results.some(r=>r.role===role&&r.type==='impact'&&r.accepted&&r.target===opp.member&&(root.BBTKLANDirectCombat?.hiJumpSpec(moveFor(s.key,r.moveIndex))||root.BBTKLANDirectCombat?.extremeSpeedSpec(moveFor(s.key,r.moveIndex)))))p.jumpHide={target:opp.member,until:now+50};
     if(p.jumpHide&&(p.jumpHide.target!==opp.member||s.hp<=0||opp.hp<=0||p.jumpHide.until<=now))p.jumpHide=null;
     if(fresh&&s.hp>0){
      const cast=results.find(r=>r.role===role&&['cast','passive'].includes(r.type)&&r.accepted===true);
