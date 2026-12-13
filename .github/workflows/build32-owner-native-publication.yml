@@ -1,0 +1,125 @@
+name: BBTK Build32 owner-approved native publication from immutable tested artifacts
+on:
+  push:
+    branches: ['release/build32-native-owner-approved-20261214']
+permissions:
+  contents: read
+  actions: read
+env:
+  BBTK_NATIVE_BUILD: '32'
+  BBTK_EXPECT_PRIOR_BUILD: '31'
+  BBTK_NATIVE_UPDATE_SCHEMA: '2'
+  BBTK_NATIVE_COMMIT: '898a79c5af7e6b28192ab4903aad63dada6cccc7'
+  BBTK_REQUIRE_AUDIO_PILOT: '1'
+  BBTK_REQUIRE_MUSIC: '1'
+  BBTK_REQUIRE_FAST: '1'
+  BBTK_ENABLE_POKEMON_CRIES: '0'
+jobs:
+  verify-approved:
+    if: github.repository == 'ronvotri/BBTK' && github.event_name == 'push' && github.ref == 'refs/heads/release/build32-native-owner-approved-20261214' && github.event.head_commit.message == 'release owner-approved Build32 schema2 native publication'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Pin exact successful candidate, every artifact digest and unchanged source
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          node --test tests/native-publisher-v2.test.cjs
+          node - <<'JS'
+          const a=require('node:assert/strict'),cp=require('node:child_process');
+          async function get(route){const r=await fetch('https://api.github.com/repos/ronvotri/BBTK'+route,{headers:{Authorization:'Bearer '+process.env.GITHUB_TOKEN,Accept:'application/vnd.github+json'}});a(r.ok,route+' '+r.status);return r.json();}
+          (async()=>{
+           const tested='898a79c5af7e6b28192ab4903aad63dada6cccc7',run=await get('/actions/runs/49152057776');a.equal(run.head_sha,tested);a.equal(run.status,'completed');a.equal(run.conclusion,'success');
+           a.deepEqual(cp.execFileSync('git',['diff','--name-only',tested,'HEAD'],{encoding:'utf8'}).trim().split('\n').filter(Boolean).sort(),['.github/workflows/build32-owner-native-publication.yml']);
+           const jobs=(await get('/actions/runs/49152057776/jobs?per_page=100')).jobs;
+           for(const name of ['verify','android','windows','stage-candidate'])a.equal(jobs.find(j=>j.name===name)?.conclusion,'success',name);
+           for(const [id,name,digest,runId] of [
+            [16692654339,"BBTK-build32-stage-evidence","sha256:0cedd751498a67e9ed485130e5ca792d871999d0ce89d164b4d6ed88f85ec234",49152057776],
+            [16693237207,"BBTK-build32-web-tested","sha256:6bc6948efd928a02fd436f5f55d690404d712bc407157ffdb0251c385cd5ee50",49152057776],
+            [16693461759,"BBTK-build32-predecessor","sha256:507dd94d7d4d907fcaf547dfdde6487c1347295f6b66a1d5ade1079c820d45ab",49152057776],
+            [16694020224,"BBTK-RGCube-build32-CANDIDATE","sha256:508c9deaca2e57ea099d7abdc5a3f125c894f5c78b3b56dfa9d8535f333d9d6f",49152057776],
+            [16692989276,"BBTK-PC-build32-CANDIDATE","sha256:07428b6f2ad562154e2c9e1f9a3a842321a4280d194a1522140c108618a119b9",49152057776],
+            [16693138231,"BBTK-build32-web-qa-evidence","sha256:3445fb160c887734cc0f3cf0d3765e59824918f43bce7909dadf28b34d55b70a",49152057776]
+           ]){const art=await get('/actions/artifacts/'+id);a.equal(art.name,name);a.equal(art.workflow_run.id,runId);a.equal(art.digest,digest);a.equal(art.expired,false);}
+           console.log('PASS immutable Build32 all-platform candidate; no gameplay or package rebuild');
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
+  publish-native:
+    if: github.repository == 'ronvotri/BBTK' && github.event_name == 'push' && github.ref == 'refs/heads/release/build32-native-owner-approved-20261214' && github.event.head_commit.message == 'release owner-approved Build32 schema2 native publication'
+    needs: verify-approved
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      actions: read
+    concurrency:
+      group: bbtk-owner-approved-publication
+      cancel-in-progress: false
+    env:
+      BBTK_NATIVE_PUBLICATION_APPROVED: 'yes'
+      BBTK_NATIVE_ONLY_APPROVED: 'yes'
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-build32-web-tested
+          run-id: 49152057776
+          github-token: ${{ github.token }}
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-PC-build32-CANDIDATE
+          run-id: 49152057776
+          github-token: ${{ github.token }}
+          path: test-results/build32-windows
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-RGCube-build32-CANDIDATE
+          run-id: 49152057776
+          github-token: ${{ github.token }}
+          path: test-results/build32-android
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-build32-stage-evidence
+          run-id: 49152057776
+          github-token: ${{ github.token }}
+          path: test-results/approved-stage
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-build32-predecessor
+          run-id: 49152057776
+          github-token: ${{ github.token }}
+          path: test-results
+      - name: Reverify exact staged packages
+        run: |
+          node tools/stage-native-release-v2.cjs
+          node -e "require('node:assert/strict').deepEqual(require('./test-results/build32-stage.json'),require('./test-results/approved-stage/build32-stage.json'))"
+      - name: Sign and upload verified native packages
+        run: node tools/publish-native-v2.cjs prepare
+        env:
+          BBTK_UPDATE_SIGNING_KEY: ${{ secrets.BBTK_UPDATE_SIGNING_KEY }}
+      - name: Activate and verify actual signed feed and update discovery
+        run: node tools/publish-native-v2.cjs activate-native-only
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BBTK-build32-native-publication-evidence
+          path: |
+            test-results/build32-stage.json
+            test-results/build32-public-native-proof.json
+            test-results/build32-native-release-status.json
+            test-results/published-build32.json
+          if-no-files-found: warn
