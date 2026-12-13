@@ -175,6 +175,7 @@
       const q=cast.shoot,rule=C.shootSpec(move),origin=q.origin;
       if(q.born===now&&origin?.x===a.x&&origin?.y===a.y&&origin?.z===0&&Number.isInteger(q.dir)&&q.dir>=0&&q.dir<=3){
        const plan=C.shootSchedule(move,origin,q.dir,f.digest,a.member,cast.moveIndex,q.born),events=[];
+       if(Number.isInteger(rule.caster))events.push({at:now,magic:{id:rule.caster,...origin,delay:0}});
        for(const p of plan||[]){
         if(rows[p.y]?.[p.x]!=='.'||!W.lineOfSight.call(los,origin,p))continue;
         const to={x:p.x,y:p.y,z:p.z},owner={role,member:a.member,target:b.member};

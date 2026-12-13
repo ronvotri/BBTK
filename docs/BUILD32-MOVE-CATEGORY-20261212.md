@@ -19,3 +19,5 @@ Bone Rush (Ground) and Fury Attack (Normal) exact physical source pilots. Separa
 Wrap and Bind: Normal/physical exact installed source pilot, variable delayed target hits with per-positive-hit root; no area scaling.
 
 Pin Missile (Bug), Spike Cannon (Normal), Rolling Kick (Fighting) physical; Petal Dance (Grass) special. Exact reviewed shoot-area source pilots; keep native sparse directional/radial masks until authored geometry variants are reviewed.
+
+Night Daze (Dark) and Discharge (Electric) special source pilots. Fury Attack runtime uses explicit Normal/physical source target element, not conflicting XML classification; raw metadata unchanged. No new area scaling until reviewed source variants exist.

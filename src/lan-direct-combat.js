@@ -96,7 +96,7 @@
   const name=norm(move.move),s=sourceSpec(move),r=move.balance;
   if(!s||r.status||r.drain||r.recoil||r.selfDestruct||r.aoe)return null;
   if(name==='bonerush'&&move.type==='ground'&&Object.keys(s).length===4&&s.special==='boneRush'&&s.single===true&&s.sourceElement==='ground'&&s.forceKind==='damage')return {kind:'sequence',multi:'bone',helper:null};
-  if(name!=='furyattack'||move.type!=='normal'||Object.keys(s).some(k=>!['single','sequence','randomHits','maxHits','projectile','projectileReviewed','sequenceEffects'].includes(k))||s.single!==true||s.randomHits!=='fury'||s.maxHits!==5||s.projectile!==12||s.projectileReviewed!==true||JSON.stringify(s.sequenceEffects)!=='[120,121]')return null;
+  if(name!=='furyattack'||move.type!=='normal'||Object.keys(s).some(k=>!['single','sequence','randomHits','maxHits','projectile','projectileReviewed','sequenceEffects','sourceElement'].includes(k))||s.single!==true||s.sourceElement!=='normal'||s.randomHits!=='fury'||s.maxHits!==5||s.projectile!==12||s.projectileReviewed!==true||JSON.stringify(s.sequenceEffects)!=='[120,121]')return null;
   const expected=Array.from({length:5},(_,i)=>({delay:i*150,effect:i?null:121,weight:i?2:3,kind:'hit'}));
   if(JSON.stringify(s.sequence)!==JSON.stringify(expected))return null;
   return {kind:'sequence',multi:'fury',helper:null};
@@ -207,17 +207,19 @@
   ['pinmissile',{type:'bug',art:null,impact:22,projectile:10,speed:7,directional:true}],
   ['spikecannon',{type:'normal',art:null,impact:22,projectile:10,speed:8,directional:true}],
   ['rollingkick',{type:'fighting',art:151,impact:153,projectile:21,speed:8,directional:false}],
-  ['petaldance',{type:'grass',art:null,impact:175,projectile:23,speed:8,directional:true}]
+  ['petaldance',{type:'grass',art:null,impact:175,projectile:23,speed:8,directional:true}],
+  ['nightdaze',{type:'dark',art:178,impact:null,projectile:31,speed:8,directional:false}],
+  ['discharge',{type:'electric',art:112,impact:null,projectile:33,speed:5,directional:false,caster:198,matrix:[[0,0,1,1,1,0,0],[0,1,1,1,1,1,0],[1,1,1,1,1,1,1],[1,1,1,2,1,1,1],[1,1,1,1,1,1,1],[0,1,1,1,1,1,0],[0,0,1,1,1,0,0]]}]
  ]);
  function shootSpec(move){
   if(!move?.originalRule||!move.balance||move.kind!=='damage')return null;
   const e=SHOOT_RULES.get(norm(move.move)),s=sourceSpec(move),t=s?.timed,r=move.balance;
-  if(!e||move.type!==e.type||!t||Object.keys(s).some(k=>!['timed','projectile','projectileReviewed'].includes(k))||Object.keys(t).length!==7||t.pattern!=='shoot'||t.element!==e.type||t.art!==e.art||t.impact!==e.impact||t.speed!==e.speed||t.directional!==e.directional||JSON.stringify(t.extraEffects)!==JSON.stringify([e.art,e.impact])||s.projectile!==e.projectile||s.projectileReviewed!==true||r.status||r.drain||r.recoil||r.selfDestruct)return null;
+  if(!e||move.type!==e.type||!t||Object.keys(s).some(k=>!['timed','projectile','projectileReviewed',...(e.caster===undefined?[]:['caster'])].includes(k))||s.caster!==e.caster||Object.keys(t).length!==(e.matrix?8:7)||JSON.stringify(t.matrix)!==JSON.stringify(e.matrix)||t.pattern!=='shoot'||t.element!==e.type||t.art!==e.art||t.impact!==e.impact||t.speed!==e.speed||t.directional!==e.directional||JSON.stringify(t.extraEffects)!==JSON.stringify([e.art,e.impact])||s.projectile!==e.projectile||s.projectileReviewed!==true||r.status||r.drain||r.recoil||r.selfDestruct)return null;
   return {kind:'timed-area',shoot:true,...e};
  }
  function shootSchedule(move,origin,dir,digest,id,index,born){
   const s=shootSpec(move);if(!s||!int(dir,0,3))return null;
-  const B=root.BBTKBalance,cells=B.sourceTimedPlan(move,{...origin,dir}),[cx,cy]=s.directional?[[4,8],[2,4],[4,2],[8,4]][dir]:[5,5];
+  const B=root.BBTKBalance,cells=B.sourceTimedPlan(move,{...origin,dir}),[cx,cy]=s.matrix?[4,4]:s.directional?[[4,8],[2,4],[4,2],[8,4]][dir]:[5,5];
   if(!cells?.length||cells.length>72)return null;
   let draw=5000;const random=(a,b)=>a+Math.floor(counterRandom(digest,id,index,born,draw++)*(b-a+1));
   return cells.map(p=>{
@@ -530,7 +532,7 @@
      if(!rule){s.timeline=null;return;}
      while(t.hits.length&&t.hits[0].at<=tickMs){
       const pulse=t.hits.shift(),landed=W.distance(a,b)<=t.range&&W.distance(t.origin,b)<=t.range&&tiles[b.y]?.[b.x]==='.'&&W.lineOfSight.call(los,a,b)&&W.lineOfSight.call(los,t.origin,b),damage=landed?Math.min(target.hp,pulse.amount):0;
-      const result={role,seq:null,type:'area-phase',accepted:landed,reason:landed?'ok':'evaded',moveIndex:t.index,target:t.target,damage,magic:landed?[{id:rule.impact,...b,delay:0}]:[]};
+      const result={role,seq:null,type:'area-phase',accepted:landed,reason:landed?'ok':'evaded',moveIndex:t.index,target:t.target,damage,magic:landed&&Number.isInteger(rule.impact)?[{id:rule.impact,...b,delay:0}]:[]};
       results.push(result);if(landed)hits.push({target,damage});
      }
      if(!t.hits.length&&tickMs>=t.artUntil)s.timeline=null;
