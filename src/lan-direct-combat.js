@@ -194,10 +194,20 @@
  }
  function parsedPrioritySpec(move){
   const r=move?.balance,s=root.BBTKBalance.priorityParsedSpec(move);
-  return s&&r&&!r.status&&!r.drain&&!r.recoil&&!r.selfDestruct?s:null;
+  return s&&r&&(!r.status||r.status===s.helper?.kind)&&!r.drain&&!r.recoil&&!r.selfDestruct?s:null;
+ }
+ // Same reviewed target-anchored 3x3 source geometry as Magnet Bomb.
+ // The original slow/poison helper fires only on a landed valid target.
+ function sourceBombSpec(move){
+  if(!move?.originalRule||!move.balance||move.kind!=='damage')return null;
+  const n=norm(move.move),s=sourceSpec(move),r=move.balance,a=s?.area;
+  if(!['mudbomb','sludgebomb'].includes(n)||!s||Object.keys(s).length!==7||!a||Object.keys(a).length!==6||a.anchor!=='target'||a.directional!==false||a.impact!==null||JSON.stringify(a.matrix)!=='[[1,1,1],[1,3,1],[1,1,1]]'||s.projectile!==4||s.projectileReviewed!==true||!Array.isArray(s.helpers)||s.helpers.length||r.drain||r.recoil||r.selfDestruct)return null;
+  const mud=n==='mudbomb',type=mud?'ground':'poison',status=mud?'slow':'poison',h=mud?{kind:'slow',seconds:10,chance:1,effect:141,element:'ground',speedFactor:.5}:{kind:'poison',seconds:10,chance:1,effect:143};
+  if(move.type!==type||s.sourceElement!==type||a.element!==type||a.effect!==(mud?144:143)||r.status&&r.status!==status||JSON.stringify(s.hitStatuses)!==JSON.stringify([h])||JSON.stringify(s.reviewedHelpers)!==JSON.stringify([mud?'doSlowArea':'doPoisonArea']))return null;
+  return {kind:'area-damage',sourceBomb:true,helper:{kind:status,ms:10000,...(mud?{fx:141,element:'ground',speedFactor:.5}:{})}};
  }
  function extraEffect(move){
-  const jump=hiJumpSpec(move)||jumpKickSpec(move)||extremeSpeedSpec(move)||bonemerangSpec(move)||multiHitSpec(move)||grappleSpec(move)||magnetBombSpec(move)||sourceBeamSpec(move)||basicTargetSpec(move)||priorityAreaSpec(move)||parsedPrioritySpec(move);if(jump)return jump;
+  const jump=hiJumpSpec(move)||jumpKickSpec(move)||extremeSpeedSpec(move)||bonemerangSpec(move)||multiHitSpec(move)||grappleSpec(move)||magnetBombSpec(move)||sourceBeamSpec(move)||basicTargetSpec(move)||priorityAreaSpec(move)||parsedPrioritySpec(move)||sourceBombSpec(move);if(jump)return jump;
   if(!move?.originalRule||!move.balance)return null;
   const name=norm(move.move);
   if(name!=='vinewhip'&&!AREA_STATUS.has(name)&&!AREA_DAMAGE.has(name)&&!SEQUENCES.has(name))return null;
@@ -922,5 +932,5 @@
   function close(){closed=true;movement.close();for(const s of Object.values(sides)){s.pending=null;s.timeline=null;}}
   return Object.freeze({submit,advance,snapshot,close});
  }
- const api={reviewed,buffSpec,statusSpec,extraEffect,hiJumpSpec,hiJumpCount,jumpKickSpec,jumpKickPower,jumpKickLook,extremeSpeedSpec,bonemerangSpec,multiHitSpec,multiHitCount,multiHitEvents,grappleSpec,grappleCount,magnetBombSpec,venoshockSpec,sourceBeamSpec,basicTargetSpec,priorityAreaSpec,parsedPrioritySpec,reviewedShootPassive,twisterSpec,twisterShots,fireAreaSpec,shootSpec,shootSchedule,sandAttackSpec,fixedAreaSpec,fixedAreaPlan,chargedAreaSpec,chargedAreaPlan,quakeSpec,quakeCells,quakeCount,spinSpec,spinLook,spinCount,recurrentCells,stormSpec,stormCells,stormArtSchedule,passiveRoll,cooldown,directAmount,reviewedPassivePlan,describeCombatKit,createSkillDuel};root.BBTKLANDirectCombat=api;if(typeof module!=='undefined')module.exports=api;
+ const api={reviewed,buffSpec,statusSpec,extraEffect,hiJumpSpec,hiJumpCount,jumpKickSpec,jumpKickPower,jumpKickLook,extremeSpeedSpec,bonemerangSpec,multiHitSpec,multiHitCount,multiHitEvents,grappleSpec,grappleCount,magnetBombSpec,venoshockSpec,sourceBeamSpec,basicTargetSpec,priorityAreaSpec,parsedPrioritySpec,sourceBombSpec,reviewedShootPassive,twisterSpec,twisterShots,fireAreaSpec,shootSpec,shootSchedule,sandAttackSpec,fixedAreaSpec,fixedAreaPlan,chargedAreaSpec,chargedAreaPlan,quakeSpec,quakeCells,quakeCount,spinSpec,spinLook,spinCount,recurrentCells,stormSpec,stormCells,stormArtSchedule,passiveRoll,cooldown,directAmount,reviewedPassivePlan,describeCombatKit,createSkillDuel};root.BBTKLANDirectCombat=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

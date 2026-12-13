@@ -29,3 +29,5 @@ Aurora Beam Ice special and Zap Cannon Electric special: exact original directio
 Poison Sting Poison physical, Acid Poison special, Ember Fire special, Signal Beam Bug special, Earth Power Ground special; exact source pilot. Retain source shapes and current PvE bounded fallback status policy rather than inventing Lua status effects.
 
 Bug Bite/Bite/Slash/Drill Peck/Headbutt physical; Shadow Ball/Psychic special. Exact parser plans are eligible for category pilot only when their original source shape and type match. Acid retains existing recipe-driven poison fallback.
+
+Mud Shot, Mud Slap, Mud Bomb and Sludge Bomb special; Poison Fang physical. Exact installed original source plans and helper gates, including copied parser metadata.
