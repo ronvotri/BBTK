@@ -188,6 +188,10 @@ const reviewed=Object.freeze({
  // Native spell variants: preserve the different learned-active plans.
  hyperbeam:{sha256:'9ddcb56e500464cd0e39b03625d6e07e47e02d5c1c0f57fd48f2e3cfdf1fd2d5',condition:'awake',dispatch:'direct',innerChance:40,helper:'ice',variant:'nativeBeam'},
  frostbreath:{sha256:'0b05f1f66824a6ab72c570c50f6108c0dbe9f17b8a6f82a15b367f1fabed9ab9',condition:'awake',dispatch:'direct',innerChance:40,helper:'ice',variant:'nativeFrost'},
+ // Exact Mortal Gas monster spell: 35% poison gate and the same radial
+ // shoot/helper plan as the installed learned move. XML chance/interval
+ // still come from each species' archived attack row.
+ mortalgas:{sha256:'cb62c731b943b918ded6cc4d28e29c3cd8096a9b021d649f25c367bc5d482575',condition:'awake',dispatch:'timed',innerChance:35,helper:'poison'},
  rocknroll:{sha256:'e22d0d6ede159f9a26aa962b5e1a78ed779bab6811e730f6e84913c6fe924ae9',condition:'awake',dispatch:'timed',innerChance:30,helper:'normal',variant:'nativeRockRoll'},
  charm:{sha256:'8523b682d681294f36f09a18fc61657d5893723713726a145c8783c7cc1d2bbe',condition:'awake',dispatch:'special',innerChance:40,helper:'normal',special:'charm'},
  // Actual source-registered special learned passives only.
@@ -241,6 +245,12 @@ function pack(root,content,species){
   if(rule.condition==='sleep')assert(/isSleep\(cid\)/.test(script.conditionLine)&&/isFreeze\(cid\) or isSilence\(cid\)/.test(script.conditionLine));
   if(rule.requiresUnprotected){const body=Buffer.from(files[script.source].rawBase64,'base64').toString('latin1');assert(/getPlayerStorageValue\(cid, 10022\) and getPlayerStorageValue\(cid, 10010\) <= 0/.test(body)&&/doIncreasesDEF\(cid, 10, 1, 25\)/.test(body),'Agility protect gate and defense callback');}
   if(rule.passiveChanceBuff){const body=Buffer.from(files[script.source].rawBase64,'base64').toString('latin1');assert(/doAddChancePassive\(cid, 7\)/.test(body)&& (name==='furiouslegs'?/doIncreasesATK\(cid, 7, 1\.5, 24\)/:/doIncreasesDEF\(cid, 7, 1\.5, 23\)/).test(body),'original fighting buff '+name);}
+  if(name==='mortalgas'){
+   const body=Buffer.from(files[script.source].rawBase64,'base64').toString('latin1');
+   const matrix=body.match(/local area_4x4\s*=\s*\{([\s\S]*?)\r?\n\}/)?.[1],rows=[...(matrix||'').matchAll(/\{([^}]+)\}/g)].map(m=>m[1].split(',').map(x=>Number(x.trim())));
+   assert.deepEqual(rows,[[0,0,1,1,1,1,1,0,0],[0,1,1,1,1,1,1,1,0],[1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1],[1,1,1,1,2,1,1,1,1],[1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1],[0,1,1,1,1,1,1,1,0],[0,0,1,1,1,1,1,0,0]],'Mortal Gas literal original radial mask');
+   assert(/doDamageElementShootArea\(cid, getThingPos\(cid\), area_4x4, 'poison', 11, 161, 143, 7, 15\)/.test(body)&&/doSlowArea\(cid, getThingPos\(cid\), area_4x4, 'ground', 10\)/.test(body)&&/doPoisonArea\(cid, getThingPos\(cid\), area_4x4, 15, 0\.5\)/.test(body),'Mortal Gas exact source dispatch and helper parameters');
+  }
   verified[name]={...rule,script:script.source};
  }
  const registry=JSON.parse(fs.readFileSync(path.join(root,'assets/source-spells/manifest.json'),'utf8')).registered;
