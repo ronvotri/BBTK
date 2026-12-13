@@ -17,3 +17,5 @@ Extreme Speed (Normal) and Bonemerang (Ground) exact source-reviewed physical pi
 Bone Rush (Ground) and Fury Attack (Normal) exact physical source pilots. Separate existing special adapter and source variable branch; one total launch budget with original relative hit weights.
 
 Wrap and Bind: Normal/physical exact installed source pilot, variable delayed target hits with per-positive-hit root; no area scaling.
+
+Pin Missile (Bug), Spike Cannon (Normal), Rolling Kick (Fighting) physical; Petal Dance (Grass) special. Exact reviewed shoot-area source pilots; keep native sparse directional/radial masks until authored geometry variants are reviewed.
