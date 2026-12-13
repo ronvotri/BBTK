@@ -1,0 +1,5 @@
+# Build 33 — continued shared skill coverage
+
+Owner continuation: develop missing LAN/offline AI skills in parallel with Build 32 publication. Branch from exact QA-approved gameplay checkpoint `57c72f7f1bb9f0ef84395f8c0f7270ccf2c5a6ea`; do not mutate Build32 candidate `898a79c5af7e6b28192ab4903aad63dada6cccc7`, assets, map, native update channel or save schema.
+
+First narrow wave: Sky Uppercut uses existing reviewed single-target source art (magic 153, projectile 27), fighting physical ATK class and existing deterministic immediate damage handler. Admit only exact original reviewed metadata with no status, recoil, drain or self-destruction. Both LAN and offline AI use the same handler. Extend existing priority-direct logic/browser regressions with source art, exact installed slot audit, damage, line-of-sight, cooldown and deterministic replay checks. This is a new candidate, QA pending; do not count installed coverage until CI passes. Ditto Transform requires a deterministic battle-local copied-form state, no persistent World state or shiny double bonus; legendary learnsets need actual source definitions or explicit owner design.

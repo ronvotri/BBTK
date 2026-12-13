@@ -2,7 +2,7 @@
 const a=require('node:assert/strict');
 for(const f of ['core','combat','content','balance','source-traits','lan-duel-movement','lan-direct-combat','arena-source-fx','offline-trainer'])require('../src/'+f+'.js');
 const C=BBTKLANDirectCombat,B=BBTKBalance,profile=BBTKCombat.profile;
-const defs=[['weedle','Poison Sting','poison','physical',167,12,'poison'],['acid','Acid','poison','special',167,11,null],['ember','Ember','fire','special',145,2,'burn'],['signal','Signal Beam','bug','special',null,null,null],['earth','Earth Power','ground','special',null,null,null]];
+const defs=[['weedle','Poison Sting','poison','physical',167,12,'poison'],['acid','Acid','poison','special',167,11,null],['ember','Ember','fire','special',145,2,'burn'],['sky','Sky Uppercut','fighting','physical',153,27,null],['signal','Signal Beam','bug','special',null,null,null],['earth','Earth Power','ground','special',null,null,null]];
 const catalog=Object.fromEntries(defs.map(([key,move,type],i)=>[key,{id:i+1,key,name:key,type1:'normal',type2:'none',hp:100,atk:45,def:100,spatk:50,spdef:100,speed:60,moves:[{move,type,lvl:1,distance:6,cd:55,target:!['signal','earth'].includes(key),originalRule:{sourcePower:[8],mechanics:[]}}]}]));
 catalog.steel={...catalog.acid,key:'steel',type1:'steel'};
 // CI #503's installed Acid has poison metadata, including Grimer's XML
@@ -15,7 +15,7 @@ const match=(h,g,digest='a'.repeat(64))=>{const side=(role,key)=>({active:0,team
 const send=(e,role,type,args)=>{const f=e.snapshot();a.equal(e.submit(role,{digest:f.digest,seq:f[role].lastSeq+1,member:f[role].member,type,...args}),'queued');};
 for(const [key,name,type,cls,id,shot,status]of defs){
  const m=profile(catalog[key]).active[0],rule=C.basicTargetSpec(m)||C.priorityAreaSpec(m),plan=BBTKArenaSourceFX.plan(m,origin,target),counts=new Set();a(rule);a.equal(B.moveDamageClass(m).effective,cls);
- if(shot!==null){a.equal(rule.kind,'damage');a.deepEqual(plan.magic,[{id,x:target.x,y:target.y,z:0,delay:0}]);a.deepEqual(plan.projectiles,[{id:shot,from:origin,to:target}]);a.equal(C.basicTargetSpec({...m,_sourceSpec:{...B.sourceSpec(m),projectile:999}}),null);}
+ if(shot!==null){a.equal(rule.kind,'damage');a.deepEqual(plan.magic,[{id,x:target.x,y:target.y,z:0,delay:0}]);a.deepEqual(plan.projectiles,[{id:shot,from:origin,to:target}]);a.equal(C.basicTargetSpec({...m,_sourceSpec:{...B.sourceSpec(m),projectile:999}}),null);if(key==='sky'){a.equal(C.basicTargetSpec({...m,balance:{...m.balance,status:'burn'}}),null);a.equal(C.basicTargetSpec({...m,type:'fire'}),null);a.equal(C.basicTargetSpec({...m,_sourceSpec:{...B.sourceSpec(m),invented:true}}),null);}}
  else{a.equal(rule.kind,'area-damage');a.equal(B.sourceAreaCells(m,origin,target).length,key==='signal'?13:8);a.equal(plan.magic.length,1);a.equal(plan.magic[0].id,key==='signal'?76:185);a.equal(C.priorityAreaSpec({...m,_sourceSpec:{...B.sourceSpec(m),area:{...B.sourceSpec(m).area,effect:999}}}),null);}
  for(let i=0;i<(status?48:2);i++){
   const mt=match(key,'acid',i.toString(16).padStart(64,'0')),make=(arena=field)=>C.createSkillDuel({match:mt,arena,catalog,profile}),e=make(),peer=make();for(const q of [e,peer])send(q,'host','cast',{slot:0});const r=e.advance(),rr=peer.advance(),f=e.snapshot(),cast=r.find(q=>q.type==='cast');a.deepEqual(r,rr);a.deepEqual(f,peer.snapshot());a(cast.accepted&&cast.damage>0);a.equal(cast.damage,C.directAmount(mt.host.team[0],mt.guest.team[0],catalog,m));a.equal(f.host.timeline,null);

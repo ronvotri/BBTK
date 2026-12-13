@@ -172,7 +172,7 @@
  }
  // Source-reviewed simple projectiles with the existing bounded PvE
  // recipe fallback. No new status is invented from the visual effect ID.
- const BASIC_TARGETS=new Map([['poisonsting',{type:'poison',target:167,projectile:12,status:'poison'}],['acid',{type:'poison',target:167,projectile:11,status:null}],['ember',{type:'fire',target:145,projectile:2,status:'burn'}]]);
+ const BASIC_TARGETS=new Map([['poisonsting',{type:'poison',target:167,projectile:12,status:'poison'}],['acid',{type:'poison',target:167,projectile:11,status:null}],['ember',{type:'fire',target:145,projectile:2,status:'burn'}],['skyuppercut',{type:'fighting',target:153,projectile:27,status:null}]]);
  function basicTargetSpec(move){
   if(!move?.originalRule||!move.balance||move.kind!=='damage')return null;
   const e=BASIC_TARGETS.get(norm(move.move)),s=sourceSpec(move),r=move.balance;
