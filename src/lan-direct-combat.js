@@ -172,11 +172,17 @@
  }
  // Source-reviewed simple projectiles with the existing bounded PvE
  // recipe fallback. No new status is invented from the visual effect ID.
- const BASIC_TARGETS=new Map([['poisonsting',{type:'poison',target:167,projectile:12,status:'poison'}],['acid',{type:'poison',target:167,projectile:11,status:null}],['ember',{type:'fire',target:145,projectile:2,status:'burn'}],['skyuppercut',{type:'fighting',target:153,projectile:27,status:null}]]);
+ const BASIC_TARGETS=new Map([['poisonsting',{type:'poison',target:167,projectile:12,status:'poison'}],['acid',{type:'poison',target:167,projectile:11,status:null}],['ember',{type:'fire',target:145,projectile:2,status:'burn'}],['skyuppercut',{type:'fighting',target:153,projectile:27,status:null}],['crabhammer',{type:'water',target:156,contact:true}],['metalclaw',{type:'steel',target:123,contact:true,variantTarget:156,variantNames:['scizor','krabby','shinykrabby','kingler','shinykingler']}]]);
  function basicTargetSpec(move){
   if(!move?.originalRule||!move.balance||move.kind!=='damage')return null;
   const e=BASIC_TARGETS.get(norm(move.move)),s=sourceSpec(move),r=move.balance;
-  if(!e||move.type!==e.type||!s||Object.keys(s).length!==4||s.single!==true||s.target!==e.target||s.projectile!==e.projectile||s.projectileReviewed!==true||r.drain||r.recoil||r.selfDestruct)return null;
+  if(!e||move.type!==e.type||!s||s.single!==true||s.target!==e.target||r.drain||r.recoil||r.selfDestruct)return null;
+  if(e.contact){
+   // Exact native direct target, including Metal Claw's authored species-specific impact.
+   if(r.status||s.sourceElement!==e.type||Object.keys(s).length!==(e.variantNames?5:3)||s.variantTarget!==e.variantTarget||JSON.stringify(s.variantNames)!==JSON.stringify(e.variantNames))return null;
+   return {kind:'damage',basicTarget:true,helper:null};
+  }
+  if(Object.keys(s).length!==4||s.projectile!==e.projectile||s.projectileReviewed!==true)return null;
   // Installed Acid metadata includes doPoison; PvE uses its existing
   // 25%/6s fallback because this reviewed visual has no explicit helper.
   const status=norm(move.move)==='acid'&&r.status==='poison'?'poison':e.status;

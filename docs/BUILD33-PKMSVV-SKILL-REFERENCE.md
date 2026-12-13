@@ -1,0 +1,7 @@
+# Build 33: cross-project skill reference
+
+Read-only reference: `votrivalley/PKMSVV` main tree `138c4b4127293753bc4f7c9d068f14b57867d97e`, `docs/SKILL_BALANCE.md`, `src/pkmsvv-skill-balance.js`, `tests/skill-balance.test.cjs` (103 moves / 23 families). Owner authorized reference with BBTK-specific balance. No PKMSVV changes.
+
+Reuse design patterns: classify moves by damage and geometry, a single damage budget per cast, source-authored per-hit schedules, bounded cooldowns, non-stacking buffs with explicit duration, deterministic replay. Do not import survival-specific auto-cast cadence, permanent max buffs, global multipliers, move pools, or numerical cooldowns. Preserve BBTK source rules, explicit targeting, six active slots, nature, size and shiny modifiers; review unsupported helpers case by case.
+
+First cross-reference batch: Metal Claw (melee family in PKMSVV) and Crabhammer (BBTK reviewed target rule). Both use BBTK source target magic and physical ATK, existing duel damage/cooldown/range/LOS, shared AI, no invented stat proc or projectile. Metal Claw preserves native species-dependent impact (123 default; 156 for reviewed claw/crab forms); arena presentation gets the confirmed caster key, not a new packet field. Add tests for actual installed slots, rejection of changed metadata, variant FX, deterministic hits, AI, and save isolation. New code remains private to development until full CI passes. No claim of a complete PvP roster.
