@@ -14,7 +14,7 @@ for(const dir of [0,1,2,3]){
  a.deepEqual(area,B.sourceTimedPlan(kick,o));a.equal(area.filter(v=>v.kind!=='flash').length,5);a(area.filter(v=>v.kind!=='flash').every(v=>v.delay===200&&v.effect===164));a.equal(area.filter(v=>v.kind==='flash'&&v.delay===0&&v.effect===151).length,1);
 }
 const match=(h,g,p=profile)=>{const side=(role,key)=>({active:0,team:Array.from({length:6},(_,i)=>({id:role+':'+i,key,level:100,boost:0,sizeScale:1,gender:'none',nature:'hardy',shinyPower:0,sourceTraits:null,activeMoves:p(catalog[key]).active.map(m=>m.index),passiveMoves:p(catalog[key]).passive.map(m=>m.index),hp:100,recharge:{},statuses:{}}))});return {schema:1,room:'b'.repeat(32),digest:'a'.repeat(64),host:side('host',h),guest:side('guest',g)};};
-const grid={rows:Array(12).fill('.'.repeat(12)),host:origin,guest:{x:6,y:5}};
+const grid={rows:Array(12).fill('.'.repeat(12)),host:{x:origin.x,y:origin.y},guest:{x:6,y:5}};
 function send(e,role,type,args){const f=e.snapshot();a.equal(e.submit(role,{digest:f.digest,seq:f[role].lastSeq+1,member:f[role].member,type,...args}),'queued');}
 for(const [h,g,dy,hitAt,burn]of [['growlithe','normal',1,150,true],['growlithe','fire',0,50,false],['kick','normal',0,250,false]]){
  const mt=match(h,g),arena={...grid,guest:{x:6,y:5+dy}},make=()=>C.createSkillDuel({match:mt,arena,catalog,profile}),e=make(),peer=make();for(const q of [e,peer])send(q,'host','cast',{slot:0});
