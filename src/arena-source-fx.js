@@ -24,10 +24,13 @@
  // two-leg sky route. Do not turn a source flash into an impact.
  const directShots=new Set(['magicalleaf','iciclespear','swift','razorleaf','bubblebeam','bonemerang','extremespeed']);
  const skyShots=new Set(['thunderbolt','rockslide']);
- function sequencePlan(move,caster,target){
+ function sequencePlan(move,caster,target,count=5){
   if(!move)return null;
   const C=root.BBTKLANDirectCombat,B=root.BBTKBalance,s=B.sourceSpec(move);
-  if(C.extraEffect(move)?.kind!=='sequence'||!s?.sequence)return null;
+  if(C.extraEffect(move)?.kind!=='sequence')return null;
+  const multi=C.multiHitSpec(move);
+  if(multi){const p=C.multiHitEvents(move,caster,target,count);return p?{hits:p.filter(e=>e.kind==='hit'),flashes:p.filter(e=>e.kind==='flash'),projectile:multi.multi==='bone'?5:12,sky:false,multi:multi.multi}:null;}
+  if(!s?.sequence)return null;
   const name=root.BBTKCombat.norm(move.move),jump=!!C.hiJumpSpec(move),dash=!!(C.jumpKickSpec(move)||C.extremeSpeedSpec(move)),p=B.sourceTargetPlan(move,caster,target);
   if(!p?.length||p.some(e=>!['hit','flash',...(dash?['dash']:[])].includes(e.kind)||e.kind==='flash'&&!['caster','target'].includes(e.anchor)))return null;
   if(s.projectile!==undefined&&(!Number.isInteger(s.projectile)||!s.projectileReviewed||!directShots.has(name)&&!skyShots.has(name)&&!jump))return null;
@@ -54,7 +57,7 @@
      if(!r.accepted)continue;
      const from=position(a),to=position(b);
      if(Number.isInteger(pulse.effect))output.magic.push({id:pulse.effect,...to,delay:0});
-     if(Number.isInteger(record.plan.projectile)){
+     if(Number.isInteger(record.plan.projectile)&&!(record.plan.multi==='fury'&&pulse.delay===0)){
       const id=record.plan.projectile;
       if(record.plan.hiJump){
        const shot=r.jumpShot;if(shot?.id===21&&shot.delay===0&&shot.from?.z===0&&Number.isInteger(shot.from.x)&&Number.isInteger(shot.from.y)&&shot.to?.x===to.x&&shot.to?.y===to.y&&shot.to?.z===0)output.projectiles.push(shot);
@@ -74,9 +77,9 @@
     consume(role,active[role]);
     const cast=results.find(r=>r.role===role&&r.type==='cast'&&r.accepted);
     if(cast){
-     const p=sequencePlan(moveFor(a.key,cast.moveIndex),position(a),position(b));
+     const move=moveFor(a.key,cast.moveIndex),multi=root.BBTKLANDirectCombat.multiHitSpec(move),p=sequencePlan(move,position(a),position(b),multi?cast.multiCount:5);
      delete active[role];
-     if(p&&cast.target===b.member&&(!p.hiJump||Number.isInteger(cast.jumpCount)&&cast.jumpCount>=2&&cast.jumpCount<=4)){
+     if(p&&cast.target===b.member&&(!multi||Number.isInteger(cast.multiCount)&&cast.multiCount>=2&&cast.multiCount<=5)&&(!p.hiJump||Number.isInteger(cast.jumpCount)&&cast.jumpCount>=2&&cast.jumpCount<=4)){
       if(p.hiJump)p.hits=p.hits.slice(0,cast.jumpCount);
       const record={member:a.member,target:b.member,index:cast.moveIndex,plan:p,born:f.clockMs,next:0,flash:0};
       active[role]=record;consume(role,record);
