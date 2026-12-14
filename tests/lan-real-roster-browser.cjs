@@ -8,7 +8,7 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
   const page=await b.newPage({viewport:{width:844,height:390}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(pathToFileURL(path.resolve('dist/index.html')).href);
   await page.waitForFunction(()=>document.body.dataset.ready==='true'&&!document.querySelector('#characterDialog')?.open);
-  for(const n of ['lan-session','lan-battle-contract','lan-battle-session','lan-duel-movement','lan-duel-session','lan-live-session','lan-direct-combat','lan-combat-session'])await page.addScriptTag({content:fs.readFileSync('src/'+n+'.js','utf8')});
+  for(const n of ['lan-session','lan-battle-contract','lan-battle-session','lan-duel-movement','lan-duel-session','lan-live-session','lan-direct-combat','lan-combat-session','offline-trainer'])await page.addScriptTag({content:fs.readFileSync('src/'+n+'.js','utf8')});
   const report=await page.evaluate(async()=>{
    paused=true;world.tick=()=>{};
    const check=(ok,n)=>{if(!ok)throw Error(n);},same=(x,y)=>JSON.stringify(x)===JSON.stringify(y),clone=structuredClone;
@@ -105,11 +105,13 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
    const ordered=baseRows.filter(r=>r.active.some(m=>m.supported)).sort((x,y)=>rank(y)-rank(x)||x.id-y.id);
    check(ordered.length>=6,'Need six actual playable fixture members');
    const h=ordered.slice(0,6).map(r=>member(r.key)),g=ordered.slice(0,6).map((r,i)=>{const alt=rows.find(v=>v.shiny&&catalog[v.key].dexBase===r.key);return member(i%2===0&&alt?alt.key:r.key);});
-   const {host,guest,plan,match}=await lock(h,g),matchBefore=JSON.stringify(match),events={host:[],guest:[]},queue=[],sizes={},max={bytes:0,type:null,tick:0},packets={count:0,frames:0},limits=BBTKLAN.MAX_PACKET,actual={switches:0,casts:0,passives:0};
+   const {host,guest,plan,match}=await lock(h,g),matchBefore=JSON.stringify(match),events={host:[],guest:[]},queue=[],sizes={},max={bytes:0,type:null,tick:0},packets={count:0,frames:0},limits=BBTKLAN.MAX_PACKET,actual={switches:0,casts:0,passives:0},rejectedCasts={};
+   // Drive both peers with the actual shared legal-intent policy.
+   const aiFor=Object.fromEntries(['host','guest'].map(role=>[role,BBTKOfflineTrainer.create({catalog,profile,arena,pokemonSizes,team:match[role].team,kit:match[role].team.map(m=>api.describeCombatKit(catalog[m.key],{profile,sourceOwnedPassives,level:m.level}))})]));
    class Peer{constructor(){this.connectionState='new';}close(){this.connectionState='closed';}}
    const sessions={};
    function make(role){
-    const s=new CombatSession({rules,catalog,profile,sourceOwnedPassives,pokemonSizes,local:role==='host'?host:guest,arena,Peer,stallMs:500,onEvent:e=>{if(e.type==='movement-frame'){if(role==='host')for(const r of e.results||[])if(r.accepted){if(r.type==='switch')actual.switches++;if(r.type==='cast')actual.casts++;if(r.type==='passive')actual.passives++;}return;}events[role].push(e.type+(e.reason?':'+e.reason:''));}});
+    const s=new CombatSession({rules,catalog,profile,sourceOwnedPassives,pokemonSizes,local:role==='host'?host:guest,arena,Peer,stallMs:500,onEvent:e=>{if(e.type==='movement-frame'){if(role==='host')for(const r of e.results||[]){if(r.accepted){if(r.type==='switch')actual.switches++;if(r.type==='cast')actual.casts++;if(r.type==='passive')actual.passives++;}else if(r.type==='cast')rejectedCasts[r.reason]=(rejectedCasts[r.reason]||0)+1;}return;}events[role].push(e.type+(e.reason?':'+e.reason:''));}});
     s.role=role;s.room=room;s.state='locked';s.plan=plan;s.match=match;
     let now=0,id=0;const jobs=new Map();
     s.clockNow=()=>now;s.timer=(fn,ms)=>{const k=++id;jobs.set(k,{at:now+ms,fn});s.timers.add(k);return k;};s.clearTimer=k=>{jobs.delete(k);s.timers.delete(k);};
@@ -142,17 +144,18 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
       }
       // First 15 simulated seconds rotate all members through the
       // field before damage can knock anyone out. Then stress actual skills.
-      if(i<=300||side.hp<=0||other.hp<=0||f.clockMs<side.castAt||f.clockMs<side.swapAt||side.timeline||i%40!==10)continue;
-      const row=api.describeCombatKit(catalog[side.key],{profile,sourceOwnedPassives,level:100}),move=row.active.find(m=>m.usable&&!side.team[side.slot].statuses.sleep&&!side.team[side.slot].statuses.freeze&&!side.team[side.slot].statuses.silence&&(side.team[side.slot].recharge[m.index]||0)<=f.clockMs);
-      if(move&&s.cast(move.slot))castRequests++;
+      if(i<=300||side.hp<=0||other.hp<=0||i%10!==5)continue;
+      const view=role==='guest'?f:{...f,host:f.guest,guest:f.host},intent=aiFor[role].choose(view);
+      if(intent?.type==='cast'){if(s.cast(intent.slot))castRequests++;}
+      else if(intent?.type==='move')s.move(intent.dx,intent.dy);
      }
      flush();jump();for(const role of ['host','guest'])used[role].add(H.view()[role].slot);
     }
-    const final=H.view();check(final&&packets.frames>=100&&actual.switches>=10&&actual.casts>0,'Exercise actual accepted 6v6 transport paths: '+JSON.stringify(actual));
+    const final=H.view();check(final&&packets.frames>=100&&actual.switches>=10&&actual.casts>0,'Exercise actual accepted 6v6 transport paths: '+JSON.stringify({actual,castRequests,rejectedCasts,host:host.team.map(m=>m.key),guest:guest.team.map(m=>m.key),frame:{clockMs:final?.clockMs,host:final?.host,guest:final?.guest}}));
     check(used.host.size===6&&used.guest.size===6,'All twelve roster slots must enter combat');
     check(max.bytes<limits&&same(H.view(),G.view())&&JSON.stringify(match)===matchBefore,'Bounded actual wire and immutable match');
     check(localStorage.getItem(sentinel)==='unchanged'&&JSON.stringify(world.save())===ownedBefore,'No World or save mutation');
-    return {catalog:counts,sequenceWave:{slots:sequenceWave.length,moves:[...new Set(sequenceWave.map(x=>x.name))].sort()},variants:rows.filter(r=>r.shiny).length,activeAudit:{accepted,unsupported,geometry},traitAudit,statusAudit,actual,host:host.team.map(m=>m.key),guest:guest.team.map(m=>m.key),switches,castRequests,frames:packets.frames,packets:packets.count,bytesByType:sizes,maxPacket:max,packetLimit:limits,outcome:final.outcome,clockMs:final.clockMs,rows,scope:'Actual installed catalog, isolated deterministic channel harness; not exhaustive worst-case or physical network'};
+    return {catalog:counts,sequenceWave:{slots:sequenceWave.length,moves:[...new Set(sequenceWave.map(x=>x.name))].sort()},variants:rows.filter(r=>r.shiny).length,activeAudit:{accepted,unsupported,geometry},traitAudit,statusAudit,actual,rejectedCasts,host:host.team.map(m=>m.key),guest:guest.team.map(m=>m.key),switches,castRequests,frames:packets.frames,packets:packets.count,bytesByType:sizes,maxPacket:max,packetLimit:limits,outcome:final.outcome,clockMs:final.clockMs,rows,scope:'Actual installed catalog, isolated deterministic channel harness; not exhaustive worst-case or physical network'};
    }finally{H.close();G.close();localStorage.removeItem(sentinel);}
   });
   a.deepEqual(errors,[]);fs.mkdirSync('test-results',{recursive:true});fs.writeFileSync('test-results/lan-real-roster-audit.json',JSON.stringify(report,null,2)+'\n');
