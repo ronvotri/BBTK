@@ -4,10 +4,10 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
  const p=await b.newPage({viewport:{width:844,height:390}}),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(pathToFileURL(path.resolve('dist/index.html')).href);await p.waitForFunction(()=>document.body.dataset.ready==='true'&&!document.querySelector('#characterDialog')?.open);await p.addScriptTag({content:pack().bundle});
  const report=await p.evaluate(async()=>{
   paused=true;world.tick=()=>{};const before=JSON.stringify(world.save()),C=BBTKLANDirectCombat,B=BBTKBalance,profile=BBTKCombat.profile,catalog=world.catalog,check=(ok,n)=>{if(!ok)throw Error(n);},report=[],sourceOwnedPassives=D.sourceOwnedPassives;
-  for(const id of [63,64,69,70,114,125,142,169,22,175,112,198])check(D.content.effects[id]&&!world.isCaptureEffect(id),'Native magic '+id);
-  for(const id of [10,23,33])check(D.nativeWorld.projectiles[id],'Native projectile '+id);
+  for(const id of [63,64,69,70,114,125,142,169,22,175,112,198,174])check(D.content.effects[id]&&!world.isCaptureEffect(id),'Native magic '+id);
+  for(const id of [10,23,33,1])check(D.nativeWorld.projectiles[id],'Native projectile '+id);
   const room='b'.repeat(32),contract=BBTKLANBattle.createContract({catalog,profile,rules:'a'.repeat(64)});
-  for(const [name,owner,spec,cls]of [['aurorabeam','dewgong',C.sourceBeamSpec,'special'],['zapcannon','jolteon',C.sourceBeamSpec,'special'],['pinmissile','beedrill',C.shootSpec,'physical'],['petaldance','vileplume',C.shootSpec,'special'],['spikecannon','omastar',C.shootSpec,'physical'],['discharge','magneton',C.shootSpec,'special']]){
+  for(const [name,owner,spec,cls]of [['aurorabeam','dewgong',C.sourceBeamSpec,'special'],['zapcannon','jolteon',C.sourceBeamSpec,'special'],['pinmissile','beedrill',C.shootSpec,'physical'],['petaldance','vileplume',C.shootSpec,'special'],['spikecannon','omastar',C.shootSpec,'physical'],['discharge','magneton',C.shootSpec,'special'],['brine','wartortle',C.shootSpec,'special']]){
    const rows=[],active=[],registered=[];for(const s of Object.values(catalog)){
     for(const [slot,m]of profile(s).active.entries())if(BBTKCombat.norm(m.move)===name)active.push({key:s.key,slot,supported:!!spec(m)});
     for(const raw of profile(s).passive.filter(m=>BBTKCombat.norm(m.move)===name)){const rule=world.ownedSourcePassiveRule(s,raw);if(rule)registered.push({key:s.key,index:raw.index});}
