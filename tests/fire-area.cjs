@@ -767,3 +767,56 @@ console.log('PASS FIRE_AREA exact ring and directional source masks, 100/200ms, 
  }
  console.log('PASS LICK_KARATE_CHOP_TOXIC_SPIKES_CROSS_CHOP original mask, target art, poison/slow, exact passive pins and deterministic replay');
 }
+
+ 
+// Original wave masks, physical Dynamic Punch, and radial Air Slash.
+{
+ const fs=require('node:fs'),zlib=require('node:zlib'),crypto=require('node:crypto'),manifest=JSON.parse(fs.readFileSync('assets/source-spells/manifest.json','utf8')),bytes=fs.readFileSync('assets/source-spells/'+manifest.pack.file);
+ a.equal(crypto.createHash('sha256').update(bytes).digest('hex'),manifest.pack.sha256);
+ const archive=JSON.parse(zlib.gunzipSync(Buffer.from(bytes.toString(),'base64')));
+ for(const v of [{"key":"psywave","name":"Psywave","type":"psychic","hash":"b6cf7445da8e41437971fc081cdcc7aee320edf6df2d8e7a83c1bf8146a19b93","path":"spells/scripts/Psychic/psywave.lua","mode":"area","art":[136],"helper":[],"shots":[],"category":"special","power":6,"passive":true},{"key":"dynamicpunch","name":"Dynamic Punch","type":"fighting","hash":"89e6be9c5596179da91e9e06a6efae25ec2ff6d459c3d5ab64c1c38f77302d79","path":"spells/scripts/Fight/dynamic punch.lua","mode":"damage","art":[200,149],"helper":["doConfusion"],"shots":[27],"category":"physical","power":14,"passive":true},{"key":"airslash","name":"Air Slash","type":"flying","hash":"fc9dae936b88dd09b745f83d02efe29c4f443dbfaa53cef3e76506284be4ddf2","path":"spells/scripts/Fly/air slash.lua","mode":"timed","art":[103,104,105,106],"helper":[],"shots":[],"category":"special","power":9,"passive":false},{"key":"dragonbreath","name":"Dragon Breath","type":"dragon","hash":"dec6a31f78584ad88098c368d5403b870783ee3f05044fbc09858240798860ba","path":"spells/scripts/Dragon/dragon breath.lua","mode":"area","art":[182],"helper":[],"shots":[],"category":"special","power":12,"passive":true}]){
+  const {key,name,type,hash,path,helper,mode}=v;a.equal(archive.files[path].sha256,hash);
+  catalog[key]=species(100,key,name,name,type);
+  Object.assign(catalog[key].moves[0],{type,target:mode==='damage',distance:4,originalRule:{sourcePower:[v.power],mechanics:helper}});
+  const move=profile(catalog[key]).active[0],rule={condition:'awake',dispatch:'direct',helper:type,chance:100,interval:2000,innerChance:100,sha256:hash},rules={schema:1,rules:{[key]:{[BBTKCombat.norm(name)]:rule}}};
+  a.equal(B.moveDamageClass(move).effective,v.category);
+  if(mode==='timed'){
+   a(C.airSlashSpec(move));
+   const plan=C.fixedAreaPlan(move,origin,null);
+   a.equal(plan.filter(p=>p.kind!=='flash').length,20);
+   a.deepEqual(plan.filter(p=>p.kind==='flash').map(p=>[p.effect,p.x-origin.x,p.y-origin.y]),[[103,1,0],[104,2,1],[105,1,2],[106,0,1]]);
+  }else{
+   a(C.wavePunchSpec(move));
+   const plan=BBTKArenaSourceFX.plan(move,origin,{x:origin.x+1,y:origin.y,z:origin.z});a(plan,key);
+   a.deepEqual([...new Set(plan.projectiles.map(p=>p.id))],v.shots);
+   if(mode==='area'){
+    for(const dir of [0,1,2,3])a.equal(B.sourceAreaCells(move,{...origin,dir},null).length,12);
+    a.equal(plan.magic.length,12);a(plan.magic.every(p=>p.id===v.art[0]));
+   }else a(plan.magic.some(p=>p.id===200));
+  }
+  if(v.passive){
+   a.equal(C.reviewedPassivePlan(catalog[key],passiveProfile(catalog[key]).passive,rules).length,1,key);
+   a.equal(C.reviewedPassivePlan(catalog[key],passiveProfile(catalog[key]).passive,{schema:1,rules:{[key]:{[BBTKCombat.norm(name)]:{...rule,sha256:'wrong'}}}}).length,0,key);
+  }
+  for(const passive of v.passive?[false,true]:[false]){
+   const p=passive?passiveProfile:profile,mt=match(key,'normal',p),make=()=>C.createSkillDuel({match:mt,arena:grid,catalog,profile:p,sourceOwnedPassives:passive?rules:undefined}),e=make(),peer=make();
+   if(!passive)for(const q of [e,peer])send(q,'host','cast',{slot:0});
+   let found=null,born=0,total=0,magic=new Set();
+   for(let n=0;n<80;n++){
+    const r=e.advance(),f=e.snapshot();a.deepEqual(r,peer.advance());a.deepEqual(f,peer.snapshot());
+    for(const x of r.filter(x=>x.role==='host')){
+     if(x.type===(passive?'passive':'cast')&&x.accepted){found=x;born=f.clockMs;}
+     if(['cast','passive','area-phase','impact'].includes(x.type))total+=x.damage||0;
+     for(const v of x.magic??[])magic.add(v.id);
+    }
+    if(found&&!f.host.timeline)break;
+   }
+   a(found,key);const frame=e.snapshot();
+   a.equal(Math.round(total*1000)/1000,C.directAmount(mt.host.team[0],mt.guest.team[0],catalog,move),key);
+   if(key==='dynamicpunch')a.equal(frame.guest.team[0].statuses.confusion?.until,born+7000);
+   if(key==='airslash')a(v.art.every(id=>magic.has(id)));
+   a(frame.host.team[0].recharge[move.index]>born);a.equal(frame.host.timeline,null,key);e.close();peer.close();
+  }
+ }
+ console.log('PASS PSYWAVE_DYNAMIC_PUNCH_AIR_SLASH_DRAGON_BREATH exact source masks, attack classes, status, active/passive replay');
+}
