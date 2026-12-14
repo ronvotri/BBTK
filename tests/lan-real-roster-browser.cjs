@@ -152,6 +152,7 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
      flush();jump();for(const role of ['host','guest'])used[role].add(H.view()[role].slot);
     }
     const final=H.view();check(final&&packets.frames>=100&&actual.switches>=10&&actual.casts>0,'Exercise actual accepted 6v6 transport paths: '+JSON.stringify({actual,castRequests,rejectedCasts,host:host.team.map(m=>m.key),guest:guest.team.map(m=>m.key),frame:{clockMs:final?.clockMs,host:final?.host,guest:final?.guest}}));
+    check(!rejectedCasts['unsupported-skill'],'Locally reviewed skills must survive session cloning '+JSON.stringify(rejectedCasts));
     check(used.host.size===6&&used.guest.size===6,'All twelve roster slots must enter combat');
     check(max.bytes<limits&&same(H.view(),G.view())&&JSON.stringify(match)===matchBefore,'Bounded actual wire and immutable match');
     check(localStorage.getItem(sentinel)==='unchanged'&&JSON.stringify(world.save())===ownedBefore,'No World or save mutation');

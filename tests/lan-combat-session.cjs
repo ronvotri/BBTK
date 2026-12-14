@@ -4,10 +4,13 @@ for(const f of ['core','combat','content','balance','source-traits','lan-session
 const {createContract}=BBTKLANBattle,{CombatSession}=BBTKLANV5;
 const move=(name,type,distance,cd=1)=>({move:name,lvl:1,type,distance,cd,target:true,originalRule:{sourcePower:[10],mechanics:[]}});
 const catalog={fighter:{id:25,key:'fighter',name:'Fighter',type1:'normal',type2:'none',atk:500,spatk:500,def:40,spdef:40,hp:100,moves:[move('Quick Attack','normal',1),move('Hypnosis','psychic',4)]}};
+const scratchRule={sourcePower:[5],mechanics:[]};
+BBTKContent.compileSourceVisuals({effects:{122:{}},moves:{scratch:scratchRule},scripts:{'actions/scripts/moves.lua':"if moves == 'Scratch' then\nfunction onCastSpell(cid, target)\ndoDamageElementTarget(cid, target, 'normal', 122, 5)\nend"},ballRules:{}});
+catalog.fighter.moves.push({...move('Scratch','normal',1),originalRule:scratchRule});
 const profile=BBTKCombat.profile,rules='a'.repeat(64),room='b'.repeat(32),arena={rows:['.....','.....','.....','.....','.....'],host:{x:1,y:2},guest:{x:2,y:2}};
 const c=createContract({rules,catalog,profile}),roster=[{key:'fighter',level:100}],h=c.project('Host',roster),g=c.project('Guest',roster);
 const quick=profile(catalog.fighter).active.findIndex(m=>m.move==='Quick Attack'),sleep=profile(catalog.fighter).active.findIndex(m=>m.move==='Hypnosis');
-assert(quick>=0&&sleep>=0);
+const scratch=profile(catalog.fighter).active.findIndex(m=>m.move==='Scratch');assert(quick>=0&&sleep>=0&&scratch>=0);const parsed=profile(catalog.fighter).active[scratch];assert(BBTKLANDirectCombat.parsedPrioritySpec(parsed));assert.equal(BBTKBalance.sourceSpec(structuredClone(parsed)),null,'Prove WeakMap loss on raw clone');
 class Peer{constructor(){this.connectionState='new';}close(){this.connectionState='closed';}}
 (async()=>{
  const plan=await c.propose(room,h,g),match=await c.lock(room,h,g,{host:plan.digest,guest:plan.digest}),original=JSON.stringify(match),all=[];
@@ -53,6 +56,7 @@ class Peer{constructor(){this.connectionState='new';}close(){this.connectionStat
   const terminal=p.host.view();for(const s of [p.host,p.guest]){assert.equal(s.timers.size,0);assert.equal(s.engine,null);assert.throws(()=>s.cast(quick),/combat-not-active/);assert.equal(s.events.filter(e=>e.type==='combat-finished').length,1);}
   p.jump(1000);assert.deepEqual(p.host.view(),terminal);assert.equal(JSON.stringify(match),original);
   p.guest.close();p.flush();assert(p.host.closed);assert.equal(p.host.view(),null);
+  const parsedPair=pair();await start(parsedPair);assert(parsedPair.host.cast(scratch));assert(parsedPair.guest.cast(scratch));parsedPair.flush();parsedPair.jump(50);assert(parsedPair.host.events.at(-1).results.filter(r=>r.type==='cast').every(r=>r.accepted&&r.damage>0));assert(parsedPair.host.view().guest.hp<100);assert.deepEqual(parsedPair.host.view(),parsedPair.guest.view());assert(!JSON.stringify(parsedPair.host.view()).includes('_sourceSpec'));assert(!JSON.stringify(parsedPair.host.match).includes('_sourceSpec'));assert.equal(BBTKBalance.sourceSpec(parsed).events[0].id,122);assert.equal(JSON.stringify(match),original);
   const status=pair();await start(status);assert(status.guest.cast(sleep));status.flush();status.jump(50);
   assert(status.host.view().host.team[0].statuses.sleep);assert.deepEqual(status.host.view(),status.guest.view());assert(status.host.cast(quick));status.jump(50);assert.equal(status.host.events.at(-1).results[0].reason,'status-blocked');
   const forged=pair();await start(forged);forged.host.cast(quick);forged.host.jump(50);
