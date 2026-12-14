@@ -506,3 +506,142 @@ console.log('PASS FIRE_AREA exact ring and directional source masks, 100/200ms, 
  }
  console.log('PASS PASSIVE_PROJECTILE_SEQUENCES exact hashes, damage classes, sky return FX, same budget, deterministic replay and switch isolation');
 }
+
+ 
+ // Source-reviewed shoot and fixed-line passives share the same engine
+ // as active casts, but only exact source-owned Lua pins grant auto-cast.
+{
+ const fs=require('node:fs'),zlib=require('node:zlib'),crypto=require('node:crypto'),manifest=JSON.parse(fs.readFileSync('assets/source-spells/manifest.json','utf8')),bytes=fs.readFileSync('assets/source-spells/'+manifest.pack.file);
+ a.equal(crypto.createHash('sha256').update(bytes).digest('hex'),manifest.pack.sha256);
+ const archive=JSON.parse(zlib.gunzipSync(Buffer.from(bytes.toString(),'base64')));
+ const cases=[{"key":"bulletseed","name":"Bullet Seed","type":"grass","class":"physical","hash":"94db54ba19805f9a0d658cd240d74703cae6b7132618e569e03fcf0251843f22","path":"spells/scripts/Grass/bullet seed.lua","art":176,"impact":null,"projectile":0,"speed":8,"directional":true,"cells":16},{"key":"aeroblast","name":"Aeroblast","type":"flying","class":"special","hash":"c4dcdc373b6ed2ed8c947d44f5227174372eac31d4efede3c9025ad8eb58c6ae","path":"spells/scripts/Fly/aeroblast.lua","art":171,"impact":null,"projectile":30,"speed":10,"directional":false,"cells":68},{"key":"multipunch","name":"Multi Punch","type":"fighting","class":null,"hash":"3f245b535b7dabacb6e8c456459ecf64ba366b8fd4e80e69dd583e34ad6a5a2e","path":"spells/scripts/Fight/multi punch.lua","art":152,"impact":153,"projectile":31,"speed":8,"directional":true,"cells":16},{"key":"megahorn","name":"Mega Horn","type":"bug","class":"physical","hash":"5d9b9552f8ed93c5acb051742e6eafeac11adc235d0eb8b4176e0032adb0263b","path":"spells/scripts/Bug/mega horn.lua","art":null,"impact":null,"projectile":26,"speed":8,"directional":true,"cells":16},{"key":"stickmerang","name":"Stickmerang","type":"flying","class":null,"hash":"8684829ff7e1a14fb641eae9c03ca457836bc6a34284728ff2cf399a64726960","path":"spells/scripts/Fly/stickmerang.lua","art":157,"cells":7,"flashes":4},{"key":"psyshock","name":"Psyshock","type":"psychic","class":"special","hash":"55d9d09afb010298f86dc30adb0fe6808bf7fd3178c46bb6291addbe7b4af7e5","path":"spells/scripts/Psychic/psyshock.lua","art":198,"cells":7,"flashes":0},{"key":"ancientpower","name":"Ancient Power","type":"rock","class":"special","hash":"1f6206b715cae7d1f92c6482c77a2e609854ea7d55e042173a8477bf7ca468af","path":"spells/scripts/Rock/ancient power.lua","art":134,"cells":18,"flashes":6}];
+ for(const v of cases){
+  const {key,name,type,hash,path,art,impact,projectile,directional,cells,flashes}=v;
+  a.equal(archive.files[path].sha256,hash);
+  catalog[key]=species(100,key,name,name,type);
+  Object.assign(catalog[key].moves[0],{type,target:false,distance:6,originalRule:{sourcePower:[10],mechanics:[]}});
+  const move=profile(catalog[key]).active[0],shoot=projectile!==undefined,rule={condition:'awake',dispatch:'timed',helper:type,chance:100,interval:2000,innerChance:100,sha256:hash},rules={schema:1,rules:{[key]:{[BBTKCombat.norm(name)]:rule}}};
+  if(v.class)a.equal(B.moveDamageClass(move).effective,v.class);else a.equal(B.moveDamageClass(move).effective,null);
+  a(C.fixedAreaSpec(move),key);a.equal(C.reviewedPassivePlan(catalog[key],passiveProfile(catalog[key]).passive,rules).length,1,key);
+  a.equal(C.reviewedPassivePlan(catalog[key],passiveProfile(catalog[key]).passive,{schema:1,rules:{[key]:{[BBTKCombat.norm(name)]:{...rule,sha256:'wrong'}}}}).length,0,key);
+  for(const dir of [0,1,2,3]){
+   const o={...origin,dir},p=C.fixedAreaPlan(move,o,null);
+   a.deepEqual(p,B.sourceTimedPlan(move,o));a.equal(p.filter(x=>x.kind!=='flash').length,cells,key);
+   if(shoot){
+    const plan=C.shootSchedule(move,o,dir,'a'.repeat(64),'host:0',0,50);
+    a.equal(plan.length,cells,key);a.deepEqual(plan,C.shootSchedule(move,o,dir,'a'.repeat(64),'host:0',0,50));
+    a.equal(C.shootSpec(move).projectile,projectile);a.equal(C.shootSpec(move).directional,directional);
+    a.equal(C.shootSpec({...move,_sourceSpec:{...B.sourceSpec(move),projectile:99}}),null);
+   }else a.equal(p.filter(x=>x.kind==='flash').length,flashes,key);
+  }
+  for(const passive of [false,true]){
+   const p=passive?passiveProfile:profile,mt=match(key,'normal',p),make=()=>C.createSkillDuel({match:mt,arena:grid,catalog,profile:p,sourceOwnedPassives:passive?rules:undefined}),e=make(),peer=make();
+   if(!passive)for(const q of [e,peer])send(q,'host','cast',{slot:0});
+   let total=0,proc=0;
+   for(let i=0;i<(passive?80:40);i++){
+    const r=e.advance(),f=e.snapshot();a.deepEqual(r,peer.advance());a.deepEqual(f,peer.snapshot());
+    a(JSON.stringify({frame:f,results:r}).length<8192,key);
+    for(const x of r.filter(x=>x.role==='host')){
+     if(x.type===(passive?'passive':'cast')&&x.accepted)proc++;
+     total+=x.damage||0;
+    }
+   }
+   a.equal(proc,1,key);a.equal(Math.round(total*1000)/1000,C.directAmount(mt.host.team[0],mt.guest.team[0],catalog,move),key);
+   a.equal(e.snapshot().host.timeline,null,key);e.close();peer.close();
+  }
+ }
+ console.log('PASS SHOOT_LINE_PASSIVES exact source hashes and masks, all facings, active/passive budget, replay and invalid hash rejection');
+}
+
+ 
+ // Exact triangle shoot, status lines and fixed X-Scissor mask.
+{
+ const fs=require('node:fs'),zlib=require('node:zlib'),crypto=require('node:crypto'),manifest=JSON.parse(fs.readFileSync('assets/source-spells/manifest.json','utf8')),bytes=fs.readFileSync('assets/source-spells/'+manifest.pack.file);
+ a.equal(crypto.createHash('sha256').update(bytes).digest('hex'),manifest.pack.sha256);
+ const archive=JSON.parse(zlib.gunzipSync(Buffer.from(bytes.toString(),'base64'))),tri=[[0,0,0,1,0,0,0],[0,0,0,1,0,0,0],[1,0,0,1,0,0,1],[0,1,0,1,0,1,0],[0,0,1,1,1,0,0],[0,0,0,1,0,0,0],[0,0,0,2,0,0,0]];
+ const cases=[{"key":"rockblast","name":"Rock Blast","type":"rock","category":"physical","hash":"37d5dd0559a6ef9ee98cc0fa1ac6073a9195b9a9efa1620a56fb08fef2adacfc","path":"spells/scripts/Rock/rock blast.lua","cells":12,"art":186,"shot":36},{"key":"darkpulse","name":"Dark Pulse","type":"dark","category":"special","hash":"22bed4c9b6752c45beb66a0f8e611cf8d4d37473076a2d7f608426ea7ba54eae","path":"spells/scripts/Dark/dark pulse.lua","cells":7,"art":178,"helper":"doConfusionArea","status":"confusion","ms":3000,"chance":0.5,"helperFx":149},{"key":"overheat","name":"Overheat","type":"fire","category":"special","hash":"b9974d57ad97504ddc11555f9787490e3e56421242e75609a99f6afa3eebb1d8","path":"spells/scripts/Fire/overheat.lua","cells":7,"art":163,"helper":"doFireArea","status":"burn","ms":10000,"chance":1,"helperFx":145},{"key":"xscissor","name":"X-Scissor","type":"bug","category":"physical","hash":"c0efe3a27edec82c56714bedba86347585477044b9425ec21d2f1962239131c2","path":"spells/scripts/Bug/x-scissor.lua","cells":5,"art":103}];
+ for(const v of cases){
+  const {key,name,type,hash,path,category,cells,shot,helper,status,ms,chance}=v;
+  a.equal(archive.files[path].sha256,hash);
+  catalog[key]=species(100,key,name,name,type);
+  Object.assign(catalog[key].moves[0],{type,target:false,distance:6,originalRule:{sourcePower:[10],mechanics:helper?[helper]:[]}});
+  const move=profile(catalog[key]).active[0],rule={condition:'awake',dispatch:'timed',helper:type,chance:100,interval:2000,innerChance:100,sha256:hash},rules={schema:1,rules:{[key]:{[BBTKCombat.norm(name)]:rule}}};
+  a.equal(B.moveDamageClass(move).effective,category);a(C.fixedAreaSpec(move),key);
+  a.equal(C.reviewedPassivePlan(catalog[key],passiveProfile(catalog[key]).passive,rules).length,1,key);
+  a.equal(C.reviewedPassivePlan(catalog[key],passiveProfile(catalog[key]).passive,{schema:1,rules:{[key]:{[BBTKCombat.norm(name)]:{...rule,sha256:'wrong'}}}}).length,0,key);
+  for(const dir of [0,1,2,3]){
+   const o={...origin,dir},plan=C.fixedAreaPlan(move,o,null);
+   a.deepEqual(plan,B.sourceTimedPlan(move,o));a.equal(plan.filter(x=>x.kind!=='flash').length,cells,key);
+   if(shot!==undefined){
+    a.deepEqual(C.shootSpec(move).matrix,tri);
+    a.deepEqual(plan.map(x=>[x.x-o.x,x.y-o.y]),BBTKContent.areaOffsets(tri,true,dir,72));
+    const q=C.shootSchedule(move,o,dir,'a'.repeat(64),'host:0',0,50);a.equal(q.length,12);a(q.every(p=>Number.isInteger(p.first)&&p.first>=0));
+    a.deepEqual(q,C.shootSchedule(move,o,dir,'a'.repeat(64),'host:0',0,50));
+   }else if(key==='xscissor'){a(C.xScissorSpec(move));a.equal(plan.filter(p=>p.kind==='flash').length,1);a.equal(plan.find(p=>p.kind==='flash').effect,103+dir);}
+   else{a.equal(C.statusLineSpec(move).landedHelper.chance,chance);a.equal(C.statusLineSpec(move).landedHelper.ms,ms);}
+  }
+  const outcomes=new Set();
+  for(let n=0;n<(key==='darkpulse'?40:1);n++){
+   const mt={...match(key,'normal'),digest:n.toString(16).padStart(64,'0')},make=()=>C.createSkillDuel({match:mt,arena:grid,catalog,profile}),e=make(),peer=make();
+   for(const q of [e,peer])send(q,'host','cast',{slot:0});
+   let total=0,proc=0;
+   for(let i=0;i<38;i++){
+    const r=e.advance(),f=e.snapshot();a.deepEqual(r,peer.advance());a.deepEqual(f,peer.snapshot());a(JSON.stringify({frame:f,results:r}).length<8192);
+    for(const x of r.filter(x=>x.role==='host')){if(x.type==='cast'&&x.accepted)proc++;total+=x.damage||0;}
+   }
+   a.equal(proc,1,key);a.equal(Math.round(total*1000)/1000,C.directAmount(mt.host.team[0],mt.guest.team[0],catalog,move),key);
+   if(status){const state=e.snapshot().guest.team[0].statuses[status];outcomes.add(!!state);if(state)a.equal(state.until,50+ms);}
+   a.equal(e.snapshot().host.timeline,null,key);e.close();peer.close();
+  }
+  if(key==='darkpulse')a.deepEqual([...outcomes].sort(),[false,true]);
+  if(key==='overheat')a.deepEqual([...outcomes],[true]);
+ }
+ console.log('PASS ROCK_BLAST_DARK_PULSE_OVERHEAT_X_SCISSOR native masks, exact passive pins, status helper and deterministic budget');
+}
+
+ 
+ // Ring, delayed focus strike, electric acquisition helper and gas launch
+ // helpers use exact archived Lua and bounded deterministic damage.
+{
+ const fs=require('node:fs'),zlib=require('node:zlib'),crypto=require('node:crypto'),manifest=JSON.parse(fs.readFileSync('assets/source-spells/manifest.json','utf8')),bytes=fs.readFileSync('assets/source-spells/'+manifest.pack.file);
+ a.equal(crypto.createHash('sha256').update(bytes).digest('hex'),manifest.pack.sha256);
+ const archive=JSON.parse(zlib.gunzipSync(Buffer.from(bytes.toString(),'base64')));
+ const cases=[{"key":"darkwheel","name":"Dark Wheel","type":"dark","hash":"e3c202135750e9aea382a6305c3735e8a4ee9aee50292a31d4a1bfb73f3cec0c","path":"spells/scripts/Dark/dark wheel.lua","art":[113],"mode":"timed","helper":[]},{"key":"focuspunch","name":"Focus Punch","type":"fighting","hash":"307537d80d7da7ed7e5b3126dc1e7163ad937eed1deeae6d97a15795e9309608","path":"spells/scripts/Fight/focus punch.lua","art":[132,186,152],"mode":"sequence","helper":[]},{"key":"electricstorm","name":"Electric Storm","type":"electric","hash":"5df8a9c6abbf399482b6c56e0a3479fb6d2cff1c510f060517ad456c2538ff87","path":"spells/scripts/Electric/electric storm.lua","art":[125],"projectile":33,"mode":"storm","helper":["doSlowArea"]},{"key":"mortalgas","name":"Mortal Gas","type":"poison","hash":"cb62c731b943b918ded6cc4d28e29c3cd8096a9b021d649f25c367bc5d482575","path":"spells/scripts/Poison/mortal gas.lua","art":[161,143,141],"projectile":11,"mode":"timed","helper":["doSlowArea","doPoisonArea"]}];
+ for(const v of cases){
+  const {key,name,type,hash,path,helper}=v;a.equal(archive.files[path].sha256,hash);
+  catalog[key]=species(100,key,name,name,type);
+  Object.assign(catalog[key].moves[0],{type,target:key==='focuspunch',distance:6,originalRule:{sourcePower:[10],mechanics:helper}});
+  const move=profile(catalog[key]).active[0],rule={condition:'awake',dispatch:'timed',helper:type,chance:100,interval:2000,innerChance:100,sha256:hash},rules={schema:1,rules:{[key]:{[BBTKCombat.norm(name)]:rule}}};
+  if(key==='darkwheel'){
+   a(C.darkWheelSpec(move));a.deepEqual(C.fixedAreaPlan(move,origin,null).map(p=>[p.x-origin.x,p.y-origin.y,p.delay,p.effect]),[[1,0,0,113],[1,1,80,113],[0,1,160,113],[-1,1,240,113],[-1,0,320,113],[-1,-1,400,113],[0,-1,480,113],[1,-1,560,113]]);
+  }else{
+   a.equal(C.reviewedPassivePlan(catalog[key],passiveProfile(catalog[key]).passive,rules).length,1,key);
+   a.equal(C.reviewedPassivePlan(catalog[key],passiveProfile(catalog[key]).passive,{schema:1,rules:{[key]:{[BBTKCombat.norm(name)]:{...rule,sha256:'wrong'}}}}).length,0,key);
+  }
+  if(key==='focuspunch'){a(C.focusPunchSpec(move));a.equal(B.moveDamageClass(move).effective,'physical');}
+  if(key==='electricstorm'){a(C.electricStormSpec(move));a.equal(C.stormCells(move,origin).length,68);a.equal(C.stormSpec(move).acquireHelper.ms,10000);}
+  if(key==='mortalgas'){a.equal(C.fixedAreaPlan(move,origin,null).length,68);a.equal(C.shootSpec(move).launchHelpers.length,2);}
+  for(const passive of key==='darkwheel'?[false]:[false,true]){
+   const p=passive?passiveProfile:profile,mt=match(key,'normal',p),make=()=>C.createSkillDuel({match:mt,arena:grid,catalog,profile:p,sourceOwnedPassives:passive?rules:undefined}),e=make(),peer=make(),fx=BBTKArenaSourceFX.createSequenceFX(),lookup=(k,i)=>profile(catalog[k]).active.find(m=>m.index===i);
+   if(!passive)for(const q of [e,peer])send(q,'host','cast',{slot:0});
+   let total=0,born=0,proc=0,visuals=[];
+   for(let i=0;i<(passive?80:40);i++){
+    const r=e.advance(),frame=e.snapshot();a.deepEqual(r,peer.advance());a.deepEqual(frame,peer.snapshot());
+    visuals.push(...fx.update(frame,r,lookup,lookup).magic.map(p=>({id:p.id,t:frame.clockMs})));
+    for(const x of r.filter(x=>x.role==='host')){
+     if(x.type===(passive?'passive':'cast')&&x.accepted){proc++;born=frame.clockMs;}
+     if(key==='focuspunch'&&x.type==='impact'&&x.accepted)a.equal(frame.clockMs-born,300);
+     total+=x.damage||0;
+    }
+    if(born&&frame.clockMs===born+400&&key==='electricstorm')a.equal(frame.guest.team[0].statuses.slow?.until,born+10400);
+    if(born&&frame.clockMs===born&&key==='mortalgas'){
+     a.equal(frame.guest.team[0].statuses.slow?.until,born+10000);a.equal(frame.guest.team[0].statuses.poison?.until,born+15000);
+    }
+   }
+   a.equal(proc,1,key);a.equal(Math.round(total*1000)/1000,C.directAmount(mt.host.team[0],mt.guest.team[0],catalog,move),key);
+   if(key==='focuspunch')a.deepEqual(visuals,[{id:132,t:born},{id:186,t:born+300},{id:152,t:born+500}]);
+   a.equal(e.snapshot().host.timeline,null,key);e.close();peer.close();
+  }
+ }
+ console.log('PASS DARK_WHEEL_FOCUS_PUNCH_ELECTRIC_STORM_MORTAL_GAS exact archive, active/passive phases, confirmed hit art, status timing and replay');
+}

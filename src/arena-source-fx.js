@@ -38,7 +38,7 @@
   if(multi){const p=C.multiHitEvents(move,caster,target,count??5);return p?{hits:p.filter(e=>e.kind==='hit'),flashes:p.filter(e=>e.kind==='flash'),projectile:multi.multi==='bone'?5:12,sky:false,multi:multi.multi}:null;}
   if(!s?.sequence)return null;
   const name=root.BBTKCombat.norm(move.move),jump=!!C.hiJumpSpec(move),dash=!!(C.jumpKickSpec(move)||C.extremeSpeedSpec(move)),p=B.sourceTargetPlan(move,caster,target);
-  if(!p?.length||p.some(e=>!['hit','flash',...(dash?['dash']:[])].includes(e.kind)||e.kind==='flash'&&!['caster','target'].includes(e.anchor)))return null;
+  if(!p?.length||p.some(e=>!['hit','flash',...(dash?['dash']:[])].includes(e.kind)||e.kind==='flash'&&!['caster','target',...(name==='focuspunch'?['hit']:[])].includes(e.anchor)))return null;
   if(s.projectile!==undefined&&(!Number.isInteger(s.projectile)||!s.projectileReviewed||!directShots.has(name)&&!skyShots.has(name)&&!launchShots.has(name)&&!jump))return null;
   return {hits:p.filter(e=>e.kind==='hit'),flashes:p.filter(e=>e.kind==='flash'&&Number.isInteger(e.effect)),projectile:s.projectile??null,sky:skyShots.has(name),launchShot:launchShots.has(name),...(jump?{hiJump:true}:{})};
  }
@@ -62,6 +62,7 @@
      // Even an evaded impact consumes its ordinal. Never predict a hit.
      if(!r.accepted)continue;
      const from=position(a),to=position(b);
+     record.hitPoint=to;
      if(Number.isInteger(pulse.effect))output.magic.push({id:pulse.effect,...to,delay:0});
      if(Number.isInteger(record.plan.projectile)&&!record.plan.launchShot&&!(record.plan.multi==='fury'&&pulse.delay===0)){
       const id=record.plan.projectile;
@@ -95,7 +96,7 @@
     // Flashes retain launch coordinates and are not tied to target HP loss.
     // Stop future phases after a caster KO, switch or replacement cast.
     if(a.hp>0)while(record.flash<record.plan.flashes.length&&record.born+record.plan.flashes[record.flash].delay<=f.clockMs){
-     const p=record.plan.flashes[record.flash++];output.magic.push({id:p.effect,x:p.x,y:p.y,z:p.z,delay:0});
+     const p=record.plan.flashes[record.flash++],pos=p.anchor==='hit'?record.hitPoint:p;if(pos)output.magic.push({id:p.effect,x:pos.x,y:pos.y,z:pos.z,delay:0});
     }
     if(a.hp<=0||b.hp<=0&&record.next<record.plan.hits.length||record.next===record.plan.hits.length&&record.flash===record.plan.flashes.length)delete active[role];
    }
