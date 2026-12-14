@@ -18,7 +18,7 @@
  }
  function create({catalog,profile,arena,kit,pokemonSizes,team}){
   const W=root.BBTKCore.World.prototype,los={tileAt:(x,y)=>arena.rows[y]?.[x]===undefined?null:{solid:arena.rows[y][x]!=='.'}};
-  const attack=m=>m.usable&&['damage','area-damage','sequence','timed-area','charged-area','recurrent-area','storm-area','status','area-status'].includes(m.kind);
+  const attack=m=>m.usable&&!m.move?.manualOnly&&!['selfdestruction','explosion'].includes(root.BBTKCombat.norm(m.name||m.move?.move||''))&&['damage','area-damage','sequence','timed-area','charged-area','recurrent-area','storm-area','status','area-status'].includes(m.kind);
   const ready=(side,m,now)=>m.usable&&now>=side.castAt&&now>=side.swapAt&&!side.timeline&&now>=(side.team[side.slot].recharge[m.index]||0);
   const moves=(s,slot)=>kit[slot].active.map(m=>({...m,move:profile(catalog[s.key]).active[m.slot]}));
   function choose(frame){
