@@ -17,4 +17,5 @@ a.equal(B.moveDamageClass(move('Selfdestruction','normal')).reference,'physical'
 a.equal(B.moveDamageClass(move('Conversion 2','normal')).effective,null);
 a.equal(B.moveDamageClass(move('__proto__','normal')).reference,null);
 a.equal(B.specialDamage(move('Unknown BBTK Beam','fire'),false),false);
+const meteor=move('Meteor Mash','normal');a.equal(B.moveDamageClass(meteor).referenceType,'steel');a.equal(B.moveDamageClass(meteor).effective,'physical');a.equal(B.moveDamageClass(meteor).basis,'reviewed-source-type-override');a.equal(B.moveDamageClass(move('Meteor Mash','water')).effective,null);a.equal(B.moveDamageClass({...meteor,originalRule:null}).effective,null);
 console.log('PASS MOVE_CATEGORY pinned canonical references, exact source pilot, range-independent Earthquake/Vine Whip, safe conflicts and unknown fallback');

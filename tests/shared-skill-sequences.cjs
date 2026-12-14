@@ -5,7 +5,7 @@ const {createContract}=BBTKLANBattle,{createSkillDuel,extraEffect,directAmount}=
 const ctx={};vm.createContext(ctx);vm.runInContext(fs.readFileSync('assets/data.js','utf8')+';this.D=GAME_DATA;',ctx);
 const base=JSON.parse(JSON.stringify(ctx.D.species)).find(s=>s.key==='pikachu');
 const wave=[
- ['Thunder Bolt','electric',[0,300]],['Magical Leaf','grass',[0,200,400]],['Icicle Spear','ice',[0,300]],['Swift','normal',[0,300]],['Rock Slide','rock',[0,300]],['Razor Leaf','grass',[0,200]],['Bubble Beam','water',[0,300]],['Shadow Punch','ghost',[0]],['Double Slap','normal',[0,200]],['Triple Punch','fighting',[0,150,300]],['Fury Swipes','normal',[0,500]],['Shadow Claw','ghost',[0]],['Thunder Punch','electric',[0]],['Psy Pulse','psychic',[100,300]],['Psychic Cut','psychic',[100,250,400]],['Meteor Mash','steel',[100]]
+ ['Thunder Bolt','electric',[0,300]],['Magical Leaf','grass',[0,200,400]],['Icicle Spear','ice',[0,300]],['Swift','normal',[0,300]],['Rock Slide','rock',[0,300]],['Razor Leaf','grass',[0,200]],['Bubble Beam','water',[0,300]],['Shadow Punch','ghost',[0]],['Double Slap','normal',[0,200]],['Triple Punch','fighting',[0,150,300]],['Fury Swipes','normal',[0,500]],['Shadow Claw','ghost',[0]],['Thunder Punch','electric',[0]],['Psy Pulse','psychic',[100,300]],['Psychic Cut','psychic',[100,250,400]],['Meteor Mash','normal',[100]]
 ];
 const makeMove=(move,type)=>({move,type,lvl:1,distance:4,cd:12,target:true,originalRule:{sourcePower:[10],mechanics:[]}});
 const grid={rows:Array(7).fill('.......'),host:{x:2,y:3},guest:{x:3,y:3}},rules='a'.repeat(64),room='b'.repeat(32);
@@ -15,7 +15,7 @@ const grid={rows:Array(7).fill('.......'),host:{x:2,y:3},guest:{x:3,y:3}},rules=
   const catalog={attacker:{...base,key:'attacker',moves:[makeMove(name,type)]},target:{...base,key:'target',type1:'water',type2:'none',moves:[makeMove('Quick Attack','normal')]}},profile=BBTKCombat.profile;
   const m=profile(catalog.attacker).active[0],effect=extraEffect(m);assert(effect,name+' should use reviewed fixed timeline');
   const contact=['Shadow Claw','Thunder Punch'].includes(name);if(contact){assert.equal(BBTKBalance.moveDamageClass(m).effective,'physical');assert.equal(extraEffect({...m,_sourceSpec:{...BBTKBalance.sourceSpec(m),unexpected:true}}),null);assert.equal(effect.hits.length,1);}
-  const delayed=['Psy Pulse','Psychic Cut','Meteor Mash'].includes(name);if(delayed){assert.equal(BBTKBalance.specialDamage(m),name==='Psy Pulse');assert.equal(extraEffect({...m,_sourceSpec:{...BBTKBalance.sourceSpec(m),projectile:999}}),null);}
+  const delayed=['Psy Pulse','Psychic Cut','Meteor Mash'].includes(name);if(delayed){assert.equal(BBTKBalance.specialDamage(m),name==='Psy Pulse');if(name==='Meteor Mash'){assert.equal(BBTKBalance.moveDamageClass(m).referenceType,'steel');assert.equal(BBTKBalance.moveDamageClass(m).effective,'physical');assert.equal(BBTKBalance.moveDamageClass(m).basis,'reviewed-source-type-override');assert.equal(extraEffect({...m,type:'steel'}),null);}assert.equal(extraEffect({...m,_sourceSpec:{...BBTKBalance.sourceSpec(m),projectile:999}}),null);}
   assert.deepEqual(effect.hits.map(p=>p.delay),delays,name+' exact source delays');
   assert.equal(extraEffect({...m,balance:{...m.balance,status:'burn'}}),null,'Unreviewed helper must remain blocked');
   const c=createContract({catalog,profile,rules}),h=c.project('Host',[{key:'attacker',level:50}]),g=c.project('Guest',[{key:'target',level:50}]),p=await c.propose(room,h,g),match=await c.lock(room,h,g,{host:p.digest,guest:p.digest}),before=JSON.stringify(match);
