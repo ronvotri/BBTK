@@ -15,7 +15,7 @@
   if(!record)return {reference:null,effective:null,basis:'custom-unreviewed'};
   const [id,type,reference]=record;
   // Source Whirlwind is a damaging Flying sweep, unlike the canonical status move.
-  if(name==='whirlwind'&&move.originalRule&&move.kind==='damage'&&move.type==='flying'&&sourceSpec(move)?.forceKind==='damage'&&sourceSpec(move)?.timed?.pattern==='moving')return {id,reference,referenceType:type,effective:'special',basis:'reviewed-source-class-override'};
+  if(name==='whirlwind'&&move.originalRule&&move.kind==='damage'&&move.type==='flying'&&JSON.stringify(sourceSpec(move))===JSON.stringify(reviewedFX.whirlwind))return {id,reference,referenceType:type,effective:'special',basis:'reviewed-source-class-override'};
   const typeMatch=move.type===type;
   // Preserve explicitly reviewed BBTK source matchup types even when the
   // canonical reference differs. Do not rewrite the installed learnset.

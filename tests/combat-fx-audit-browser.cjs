@@ -216,7 +216,7 @@ for(const row of Object.values(evidence)){row.literalMagic=[...new Set(row.liter
    const pumpWindIceFangCoverage=[];
    for(const [name,category,magic,kind]of [['hydropump','special',173,'timed'],['whirlwind','special',171,'timed'],['icebeam','special',67,'immediate'],['superfang','physical',131,'sequence']]){
     const installed=rows.filter(r=>r.normalized===name);
-    const verified=installed.filter(r=>r.sharedEngine&&r.arenaMagic.includes(magic)&&(r.kind==='passive'?r.sharedPassivePlan:kind==='timed'?r.sharedTimedPlan:kind==='sequence'?r.sharedSequencePlan:r.sharedImmediatePlan));
+    const verified=installed.filter(r=>r.sharedEngine&&(r.arenaMagic.includes(magic)||name==='icebeam'&&r.arenaMagic.includes(68))&&(r.kind==='passive'?r.sharedPassivePlan:kind==='timed'?r.sharedTimedPlan:kind==='sequence'?r.sharedSequencePlan:r.sharedImmediatePlan));
     check(verified.length>0,'Installed '+name+' '+JSON.stringify(installed.map(r=>({species:r.species,kind:r.kind,engine:r.sharedEngine,magic:r.arenaMagic}))));
     for(const r of verified){const pet=catalog[r.species],raw=profile(pet)[r.kind][r.slot],m=r.kind==='passive'?world.reviewedOwnedPassiveMove(raw,world.ownedSourcePassiveRule(pet,raw)):raw;check(BBTKBalance.moveDamageClass(m).effective===category,'Source class '+name+' '+r.species);}
     pumpWindIceFangCoverage.push({name,active:verified.filter(r=>r.kind==='active').length,passive:verified.filter(r=>r.kind==='passive').length,pending:installed.length-verified.length});

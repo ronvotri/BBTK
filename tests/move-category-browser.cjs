@@ -18,7 +18,12 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
   if(meteor.length!==2||meteor.some(r=>r.type!=='normal'||r.referenceType!=='steel'||r.effective!=='physical'||r.basis!=='reviewed-source-type-override'||!['clefable','shiny clefable'].includes(r.pokemon)))throw Error('Installed Meteor Mash source-type evidence drift '+JSON.stringify(meteor));
   const sourceExceptions=new Map([['meteor mash',['normal','steel']],['mega punch',['fighting','normal']],['mega kick',['fighting','normal']],['stomp',['ground','normal']]]);
   const validOverride=r=>r.basis==='reviewed-source-type-override'&&sourceExceptions.has(r.skill.toLowerCase())&&r.type===sourceExceptions.get(r.skill.toLowerCase())[0]&&r.referenceType===sourceExceptions.get(r.skill.toLowerCase())[1]&&r.effective==='physical';
-  if(!eq.length||rows.some(r=>r.effective&&r.basis!=='reviewed-source-pilot'&&!validOverride(r)))throw Error('Actual source pilot missing or unreviewed category promoted');
+  // BBTK's archived Whirlwind is damage, whereas canonical Whirlwind is status.
+  // Only the exact reviewed source-class override may differ from that reference.
+  const validClassOverride=r=>r.basis==='reviewed-source-class-override'&&r.skill.toLowerCase()==='whirlwind'&&r.type==='flying'&&r.referenceType==='normal'&&r.reference==='status'&&r.runtimeKind==='damage'&&r.effective==='special';
+  const wind=rows.filter(r=>r.skill.toLowerCase()==='whirlwind'&&r.type==='flying');
+  if(!wind.length||wind.some(r=>!validClassOverride(r)))throw Error('Installed Whirlwind source-class evidence drift '+JSON.stringify(wind));
+  if(!eq.length||rows.some(r=>r.effective&&r.basis!=='reviewed-source-pilot'&&!validOverride(r)&&!validClassOverride(r)))throw Error('Actual source pilot missing or unreviewed category promoted');
   return {all:counts(rows),kanto:counts(rows.filter(r=>r.baseKanto)),earthquakeOwners:eq.map(r=>r.pokemon),pending:[...new Set(rows.filter(r=>!r.effective&&r.runtimeKind==='damage').map(r=>r.skill))].sort(),rows};
  });
  a.deepEqual(errors,[]);fs.mkdirSync('test-results',{recursive:true});fs.writeFileSync('test-results/move-category-audit.json',JSON.stringify(report,null,2)+'\n');
