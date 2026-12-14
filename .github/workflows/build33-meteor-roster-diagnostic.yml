@@ -1,0 +1,37 @@
+name: BBTK Build33 source metadata and backlog read-only diagnostic
+on:
+  push:
+    branches: ['qa/build33-meteor-roster-20261214']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: BBTK-browser-checks
+          run-id: 49157473645
+          github-token: ${{ github.token }}
+          path: prior
+      - name: Recover exact installed skill rows and metadata without rebuilding
+        run: |
+          node - <<'JS'
+          const fs=require('fs'),z=require('zlib'),c=require('crypto'),path=require('path'),a=require('node:assert/strict');
+          const m=JSON.parse(fs.readFileSync('assets/data-parts.json')),raw=z.gunzipSync(Buffer.from(m.parts.map(n=>fs.readFileSync('assets/data-parts/'+n,'utf8')).join(''),'base64'));
+          a.equal(c.createHash('sha256').update(raw).digest('hex'),m.sha256);
+          const d=JSON.parse(raw.toString('utf8').trim().replace(/^const GAME_DATA=/,'').replace(/;$/,''));
+          for(const f of ['core','combat','content','balance','source-traits','lan-duel-movement','lan-direct-combat'])require('./src/'+f+'.js');
+          const B=BBTKBalance,C=BBTKLANDirectCombat,norm=BBTKCombat.norm,names=new Set(['psypulse','psychiccut','meteormash','icefang','focuspunch','confusion','psybeam','recover','synthesis','softboiled','lick','absorb','gigadrain','stringshot']);
+          const rows=[];for(const s of d.species){const profile=BBTKCombat.profile(s);for(const kind of ['active','passive'])for(const move of profile[kind])if(names.has(norm(move.move))){rows.push({key:s.key,kind,move:move.move,type:move.type,index:move.index,kindValue:move.kind,target:move.target,balance:move.balance,originalRule:move.originalRule,source:B.sourceSpec(move),admitted:C.extraEffect(move)?.kind??null});}}
+          for(const n of names){const matches=rows.filter(x=>norm(x.move)===n);console.log('SOURCE_METADATA '+JSON.stringify({name:n,count:matches.length,types:[...new Set(matches.map(x=>x.type))],active:matches.filter(x=>x.kind==='active').length,examples:matches.slice(0,3)}));}
+          const files=fs.readdirSync('prior',{recursive:true}),p=files.find(n=>path.basename(n)==='kanto-combat-fx-audit.json');a(p,'Prior audited evidence absent');const audit=JSON.parse(fs.readFileSync(path.join('prior',p)));const rank=new Map();for(const x of audit.rows.filter(r=>!r.sharedEngine)){const v=rank.get(x.normalized)??{name:x.name,active:0,passive:0,examples:[]};v[x.kind]++;if(v.examples.length<3)v.examples.push({species:x.species,kind:x.kind,plan:x.sourcePlan});rank.set(x.normalized,v);}console.log('SHARED_SKILL_BACKLOG_RANK '+JSON.stringify([...rank.values()].sort((a,b)=>b.active+b.passive-a.active-a.passive).slice(0,45)));console.log('METEOR_INSTALLED_ROWS '+JSON.stringify(audit.rows.filter(x=>x.normalized==='meteormash').map(x=>({species:x.species,kind:x.kind,sourcePlan:x.sourcePlan,sharedEngine:x.sharedEngine}))));
+          JS
