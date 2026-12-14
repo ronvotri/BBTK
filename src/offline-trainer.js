@@ -38,6 +38,7 @@
    const valid=(p,m)=>{
     const a=point(p),b=point(t);
     if(W.distance(a,b)>W.combatMoveRange(m.move)||!W.lineOfSight.call(los,a,b))return false;
+    if(root.BBTKLANDirectCombat.bodySlamSpec(m.move)&&!root.BBTKLANDirectCombat.bodySlamLanding(m.move,arena.rows,a,b))return false;
     if((m.kind==='area-status'||m.kind==='area-damage')&&!root.BBTKBalance.sourceAreaCells(m.move,a,b)?.some(c=>c.x===b.x&&c.y===b.y&&c.z===b.z))return false;
     if(m.kind==='timed-area'&&!root.BBTKLANDirectCombat.fixedAreaPlan(m.move,a,b,{species:catalog[s.key],member:team?.[s.slot],sizes:pokemonSizes})?.some(c=>c.kind!=='flash'&&c.x===b.x&&c.y===b.y&&c.z===b.z))return false;
     if(m.kind==='charged-area'&&!root.BBTKLANDirectCombat.chargedAreaPlan(m.move,a,b)?.some(c=>c.kind!=='flash'&&c.x===b.x&&c.y===b.y&&c.z===b.z))return false;
