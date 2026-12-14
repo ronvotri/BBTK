@@ -368,6 +368,7 @@
  // Only literal line rules with no additional mechanics are admitted here.
  const FIXED_LINES=new Map([
   ['bulldoze',{type:'ground',timed:{pattern:'line',count:6,interval:250,areaEffect:null,flash:[45,46,47,48],width:3,flashOffset:true}}],
+  ['focusblast',{type:'fighting',timed:{pattern:'focus',extraEffects:[200]}}],
   ['energyball',{type:'grass',timed:{pattern:'line',count:7,interval:150,areaEffect:null,flash:189,flashEvery:2,impact:175}}],
   ['psyshock',{type:'psychic',timed:{pattern:'line',count:7,interval:150,areaEffect:198,flash:null}}],
   ['ancientpower',{type:'rock',timed:{pattern:'line',count:6,interval:200,areaEffect:134,flash:32,width:3,impact:172}}],
@@ -408,6 +409,7 @@
  const SHOOT_RULES=new Map([
   ['pinmissile',{type:'bug',art:null,impact:22,projectile:10,speed:7,directional:true}],
   ['brine',{type:'water',art:174,impact:null,projectile:1,speed:8,directional:true}],
+  ['flameburst',{type:'fire',art:164,impact:null,projectile:2,speed:8,directional:true}],
   ['spikecannon',{type:'normal',art:null,impact:22,projectile:10,speed:8,directional:true}],
   ['rollingkick',{type:'fighting',art:151,impact:153,projectile:21,speed:8,directional:false}],
   ['petaldance',{type:'grass',art:null,impact:175,projectile:23,speed:8,directional:true}],
@@ -416,9 +418,13 @@
  ]);
  function shootSpec(move){
   if(!move?.originalRule||!move.balance||move.kind!=='damage')return null;
-  const e=SHOOT_RULES.get(norm(move.move)),s=sourceSpec(move),t=s?.timed,r=move.balance;
-  if(!e||move.type!==e.type||!t||Object.keys(s).some(k=>!['timed','projectile','projectileReviewed',...(e.caster===undefined?[]:['caster'])].includes(k))||s.caster!==e.caster||Object.keys(t).length!==(e.matrix?8:7)||JSON.stringify(t.matrix)!==JSON.stringify(e.matrix)||t.pattern!=='shoot'||t.element!==e.type||t.art!==e.art||t.impact!==e.impact||t.speed!==e.speed||t.directional!==e.directional||JSON.stringify(t.extraEffects)!==JSON.stringify([e.art,e.impact])||s.projectile!==e.projectile||s.projectileReviewed!==true||r.status||r.drain||r.recoil||r.selfDestruct)return null;
-  return {kind:'timed-area',shoot:true,...e};
+  const name=norm(move.move),e=SHOOT_RULES.get(name),s=sourceSpec(move),t=s?.timed,r=move.balance,flame=name==='flameburst';
+  if(flame){
+   const matrix=[[0,1,0,1,0,1,0],[1,0,1,0,1,0,1],[0,1,0,1,0,1,0],[0,0,1,0,1,0,0],[0,0,0,1,0,0,0],[0,0,1,0,1,0,0],[0,0,0,1,0,0,0],[0,0,0,2,0,0,0]];
+   if(!s||JSON.stringify(s.helpers)!=='[]'||JSON.stringify(s.reviewedHelpers)!=='["doFireArea"]'||JSON.stringify(s.hitStatuses)!=='[{"kind":"burn","seconds":10,"chance":1,"effect":145}]'||JSON.stringify(s.helperGeometry)!==JSON.stringify({matrix,directional:true,when:'cast'})||r.status!=='burn')return null;
+  }
+  if(!e||move.type!==e.type||!t||Object.keys(s).some(k=>!['timed','projectile','projectileReviewed',...(e.caster===undefined?[]:['caster']),...(flame?['helpers','reviewedHelpers','hitStatuses','helperGeometry']:[])].includes(k))||s.caster!==e.caster||Object.keys(t).length!==(e.matrix?8:7)||JSON.stringify(t.matrix)!==JSON.stringify(e.matrix)||t.pattern!=='shoot'||t.element!==e.type||t.art!==e.art||t.impact!==e.impact||t.speed!==e.speed||t.directional!==e.directional||JSON.stringify(t.extraEffects)!==JSON.stringify([e.art,e.impact])||s.projectile!==e.projectile||s.projectileReviewed!==true||(!flame&&r.status)||r.drain||r.recoil||r.selfDestruct)return null;
+  return {kind:'timed-area',shoot:true,...e,...(flame?{launchHelper:{statusKind:'burn',ms:10000,fx:145}}:{})};
  }
  function shootSchedule(move,origin,dir,digest,id,index,born){
   const s=shootSpec(move);if(!s||!int(dir,0,3))return null;
@@ -701,6 +707,7 @@
  const SHOOT_PASSIVE_RULES=new Map([
   ['pinmissile',['bug','9d1b7fce0216be8c2e64e6f03188b95ac95e9578233ada092842c988b32f271f']],
   ['brine',['water','78dbfab263d49c8a2ebe9cd05815615e072f63972461e9a2c2c0fad48f878871']],
+  ['flameburst',['fire','2d52f8bff31a3f9bc51b853fda52de33ff478c4e5481a79d67939ce272be18d8']],
   ['petaldance',['grass','098bf6d2182f5875f91280c051efe74513ef5676877adbb5bb862c97768cba71']],
   ['spikecannon',['normal','a382dd99dac545594b40428e72f7a620c98203e169305a285c1d9100d0f43c07']],
   ['discharge',['electric','0560a1e735fe215f7b31c088e65f2dcec52a52fc9c5490be17d942cdd3019b46']]
@@ -732,8 +739,9 @@
    const rule=W.ownedSourcePassiveRule.call(ctx,species,original);
    if(!rule||!['buff','direct','timed','status','heal'].includes(rule.dispatch)||rule.variant||rule.condition!==(rule.dispatch==='heal'?'injured':'awake')||rule.wakeSleep)continue;
    const move=W.reviewedOwnedPassiveMove.call(ctx,original,rule);
-   const direct=rule.dispatch==='direct'&&(norm(move.move)!=='horndrill'||rule.helper==='normal'&&rule.sha256==='4ac606bfd1a286a7393f1dbf3cddbd3ee22d92ad5893846f88a40f255804afae')&&classify(move),buff=rule.dispatch==='buff'&&buffSpec(move);
-   const timed=rule.dispatch==='timed'&&(rule.helper==='water'&&['hydrocannon','muddywater'].includes(norm(move.move))||rule.helper==='poison'&&norm(move.move)==='sludgewave'||rule.helper==='fire'&&norm(move.move)==='flamewheel'&&rule.sha256==='d7d6eb98197655886d43739c758b38666c710aef25236127fa1afd041c39ac21'||rule.helper==='ground'&&norm(move.move)==='bulldoze'&&rule.sha256==='de7dd12ff5876ca43dafcfa9543537c43991af8de80de302c609387b48aba455')?fixedAreaSpec(move):null;
+   const directPin=({horndrill:['normal','4ac606bfd1a286a7393f1dbf3cddbd3ee22d92ad5893846f88a40f255804afae'],stoneedge:['rock','d79c00184dbec2db5cd70839bb9a0dce3d7adabae08cefb9599b3c6dd749744b']})[norm(move.move)];
+   const direct=rule.dispatch==='direct'&&(!directPin||rule.helper===directPin[0]&&rule.sha256===directPin[1])&&classify(move),buff=rule.dispatch==='buff'&&buffSpec(move);
+   const timed=rule.dispatch==='timed'&&(rule.helper==='water'&&['hydrocannon','muddywater'].includes(norm(move.move))||rule.helper==='poison'&&norm(move.move)==='sludgewave'||rule.helper==='fire'&&norm(move.move)==='flamewheel'&&rule.sha256==='d7d6eb98197655886d43739c758b38666c710aef25236127fa1afd041c39ac21'||rule.helper==='ground'&&norm(move.move)==='bulldoze'&&rule.sha256==='de7dd12ff5876ca43dafcfa9543537c43991af8de80de302c609387b48aba455'||rule.helper==='fighting'&&norm(move.move)==='focusblast'&&rule.sha256==='40a6672ad857299a77bc42ecb4f50557fd3277b30676435427882f759e16fd2b')?fixedAreaSpec(move):null;
    const venom=rule.dispatch==='timed'&&rule.helper==='poison'&&rule.sha256==='83d37e665d3030a37354e8ca2aa0013d3e3077438c76a607f98244b26279e9e8'?venoshockSpec(move):null;
    const lineRule=STATUS_LINE_RULES.get(norm(move.move)),statusLine=rule.dispatch==='timed'&&lineRule&&rule.helper===lineRule.type&&rule.sha256===lineRule.passiveHash?statusLineSpec(move):null;
    const heal=rule.dispatch==='heal'&&norm(move.move)==='recover'&&rule.helper==='normal'&&rule.sha256==='f0e999098f86b742d5a887f70e310a6312e5f5eef1f417d05aeba5fa115e9798'?healSpec(move):null;
@@ -831,6 +839,8 @@
     const delays=cell.second===null?[cell.first]:[cell.first,cell.second],shares=root.BBTKBalance.splitDamageBudget(Math.round(amount*1000),delays.map(()=>1));
     s.timeline={mode:'shoot-area',member:m.member.id,target:target.member.id,index:move.index,origin:a,range,artUntil:tickMs+Math.max(0,...plan.map(p=>p.second??p.first)),hits:delays.map((delay,i)=>({at:tickMs+delay,amount:shares[i]/1000})),...(passive?{passive:true}:{})};
     result.shoot={origin:a,dir,born:tickMs};
+    const helper=shootSpec(move).launchHelper;
+    if(helper)effects.push({target,effect:{...helper,kind:'helper',point:b},result});
     runTimeline(role);
    }
    function startBlade(role,m,target,move,passive){

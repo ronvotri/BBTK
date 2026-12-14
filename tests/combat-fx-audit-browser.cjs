@@ -56,7 +56,7 @@ for(const row of Object.values(evidence)){row.literalMagic=[...new Set(row.liter
     const charged=kind==='active'&&k.supported?positions.flatMap(([dx,dy])=>BBTKLANDirectCombat.chargedAreaPlan(m,{x:4,y:4,z:0},{x:4+dx,y:4+dy,z:0})??[]):[];
     const recurrent=kind==='active'&&k.supported&&BBTKLANDirectCombat.recurrentCells(m,{x:4,y:4,z:0},s.name),spin=kind==='active'&&k.supported&&BBTKLANDirectCombat.spinSpec(m);
     const storm=kind==='active'&&k.supported&&BBTKLANDirectCombat.stormCells(m,{x:4,y:4,z:0}),stormRule=storm?.length?BBTKLANDirectCombat.stormSpec(m):null,shootRule=kind==='active'&&k.supported?BBTKLANDirectCombat.shootSpec(m):null;
-    const arenaMagic=[...new Set([...plans.flatMap(p=>p.magic.map(x=>x.id)),...(passivePlan?.magic??[]).map(x=>x.id),...[...timed,...charged].flatMap(x=>[x.effect,x.impact]).filter(Number.isInteger),...(recurrent?.length?(spin?(spin.impact===null?[]:[spin.impact]):[154,141]):[]),...(kind==='active'&&k.supported&&(BBTKBalance.sludgeWaveGeometry(m)||BBTKLANDirectCombat.fireAreaSpec(m)?.cellHelper)?[145]:[]),...(kind==='active'&&k.supported&&(BBTKBalance.muddyWaterGeometry(m)||BBTKLANDirectCombat.sandAttackSpec(m))?[141]:[]),...(k.supported&&BBTKLANDirectCombat.statusLineSpec(reviewed)?.landedHelper?[BBTKLANDirectCombat.statusLineSpec(reviewed).landedHelper.fx]:[]),...(stormRule?[stormRule.art,stormRule.impact,...(stormRule.helper?[stormRule.helper.fx]:[]),...(stormRule.helpers??[]).map(h=>h.fx)]:[]),...(shootRule?[shootRule.art,shootRule.impact,shootRule.caster].filter(Number.isInteger):[]),...(k.supported&&BBTKLANDirectCombat.meanLookSpec(reviewed)?[129]:[]),...(beamRule?.helper.fx?[beamRule.helper.fx]:[]),...(groundPoisonRule?.helper?.fx?[groundPoisonRule.helper.fx]:[]),...(sequence?[...sequence.hits,...sequence.flashes].map(x=>x.effect).filter(Number.isInteger):[]),...variableArt])],arenaProjectile=[...new Set([...plans.flatMap(p=>p.projectiles.map(x=>x.id)),...(passivePlan?.projectiles??[]).map(x=>x.id),...(Number.isInteger(sequence?.projectile)?[sequence.projectile]:[]),...(stormRule?[stormRule.projectile]:[]),...(shootRule?[shootRule.projectile]:[]),...(kind==='active'&&k.supported&&BBTKLANDirectCombat.twisterSpec(m)?[8,3]:[])])];
+    const arenaMagic=[...new Set([...plans.flatMap(p=>p.magic.map(x=>x.id)),...(passivePlan?.magic??[]).map(x=>x.id),...[...timed,...charged].flatMap(x=>[x.effect,x.impact]).filter(Number.isInteger),...(recurrent?.length?(spin?(spin.impact===null?[]:[spin.impact]):[154,141]):[]),...(kind==='active'&&k.supported&&(BBTKBalance.sludgeWaveGeometry(m)||BBTKLANDirectCombat.fireAreaSpec(m)?.cellHelper)?[145]:[]),...(kind==='active'&&k.supported&&(BBTKBalance.muddyWaterGeometry(m)||BBTKLANDirectCombat.sandAttackSpec(m))?[141]:[]),...(k.supported&&BBTKLANDirectCombat.statusLineSpec(reviewed)?.landedHelper?[BBTKLANDirectCombat.statusLineSpec(reviewed).landedHelper.fx]:[]),...(stormRule?[stormRule.art,stormRule.impact,...(stormRule.helper?[stormRule.helper.fx]:[]),...(stormRule.helpers??[]).map(h=>h.fx)]:[]),...(shootRule?[shootRule.art,shootRule.impact,shootRule.caster,shootRule.launchHelper?.fx].filter(Number.isInteger):[]),...(shootPassive?.launchHelper?.fx?[shootPassive.launchHelper.fx]:[]),...(k.supported&&BBTKLANDirectCombat.meanLookSpec(reviewed)?[129]:[]),...(beamRule?.helper.fx?[beamRule.helper.fx]:[]),...(groundPoisonRule?.helper?.fx?[groundPoisonRule.helper.fx]:[]),...(sequence?[...sequence.hits,...sequence.flashes].map(x=>x.effect).filter(Number.isInteger):[]),...variableArt])],arenaProjectile=[...new Set([...plans.flatMap(p=>p.projectiles.map(x=>x.id)),...(passivePlan?.projectiles??[]).map(x=>x.id),...(Number.isInteger(sequence?.projectile)?[sequence.projectile]:[]),...(stormRule?[stormRule.projectile]:[]),...(shootRule?[shootRule.projectile]:[]),...(kind==='active'&&k.supported&&BBTKLANDirectCombat.twisterSpec(m)?[8,3]:[])])];
     const flags=[];
     if(!src&&!ownedRule&&!transform)flags.push('source-name-unmatched');
     if(route==='fallback-unreviewed')flags.push('no-reviewed-pve-spec');
@@ -198,6 +198,14 @@ for(const row of Object.values(evidence)){row.literalMagic=[...new Set(row.liter
     }
     lookBladeCoverage.push({name,active:verifiedActive.length,passive:verifiedPassive.length,pending:installed.length-verifiedActive.length-verifiedPassive.length});
    }
+   const stoneBurstFocusCoverage=[];
+   for(const [name,category,magic,shot,kind]of [['stoneedge','physical',186,36,'immediate'],['flameburst','special',145,2,'timed'],['focusblast','special',200,null,'timed']]){
+    const installed=rows.filter(r=>r.normalized===name);
+    const verified=installed.filter(r=>r.sharedEngine&&r.arenaMagic.includes(magic)&&(shot===null||r.arenaProjectile.includes(shot))&&(r.kind==='passive'?r.sharedPassivePlan:kind==='immediate'?r.sharedImmediatePlan:r.sharedTimedPlan));
+    check(verified.length>0,'Installed '+name+' '+JSON.stringify(installed.map(r=>({species:r.species,kind:r.kind,engine:r.sharedEngine,magic:r.arenaMagic,shot:r.arenaProjectile}))));
+    for(const r of verified){const s=catalog[r.species],raw=profile(s)[r.kind][r.slot],m=r.kind==='passive'?world.reviewedOwnedPassiveMove(raw,world.ownedSourcePassiveRule(s,raw)):raw;check(BBTKBalance.moveDamageClass(m).effective===category,'Source class '+name+' '+r.species);}
+    stoneBurstFocusCoverage.push({name,active:verified.filter(r=>r.kind==='active').length,passive:verified.filter(r=>r.kind==='passive').length,pending:installed.length-verified.length});
+   }
    const seqNames=[...new Set(rows.filter(r=>r.sharedSequencePlan).map(r=>r.normalized))];
    check(seqNames.length>0&&seqNames.includes('thunderbolt')&&seqNames.includes('razorleaf'),'Reviewed fixed target sequence coverage');
    const seqSpecies=Object.values(catalog).find(s=>profile(s).active.some(m=>norm(m.move)==='thunderbolt'&&BBTKLANDirectCombat.extraEffect(m)?.kind==='sequence'));
@@ -338,13 +346,21 @@ for(const row of Object.values(evidence)){row.literalMagic=[...new Set(row.liter
      const submit=(duel,role,type,args)=>{const f=duel.snapshot();check(duel.submit(role,{digest:f.digest,seq:f[role].lastSeq+1,member:f[role].member,type,...args})==='queued','Sweep intent');};
      // Respect actual source range; test from one tile when a species is
      // explicitly limited to melee range.
-     if(world.combatMoveRange(m)<2||BBTKLANDirectCombat.twisterSpec(m)||BBTKLANDirectCombat.fireAreaSpec(m)||row.normalized==='wingattack')grid.guest={x:3,y:4};
+     const liveBlade=BBTKLANDirectCombat.furyCutterSpec(m);
+     if(world.combatMoveRange(m)<2||BBTKLANDirectCombat.twisterSpec(m)||BBTKLANDirectCombat.fireAreaSpec(m)||row.normalized==='wingattack'||liveBlade)grid.guest={x:3,y:4};
      const duel=factory();submit(duel,'host','cast',{slot:row.slot});
-     let events=duel.advance(),cast=events.find(r=>r.type==='cast');check(cast?.accepted,'Accepted installed sweep '+row.name);
+     let events=duel.advance(),cast=events.find(r=>r.type==='cast');check(cast?.accepted,'Accepted installed sweep '+row.name+' '+JSON.stringify({owner:row.species,guest:grid.guest,reason:cast?.reason}));
      const phases=events.filter(r=>r.type==='area-phase');
      for(let n=0;n<32&&duel.snapshot().host.timeline;n++)phases.push(...duel.advance().filter(r=>r.type==='area-phase'));
      check(!duel.snapshot().host.timeline,'Sweep expires '+row.name);
-     check(phases.filter(r=>r.damage>0).length===1&&duel.snapshot().guest.hp<100,'One hit per target '+row.name);
+     const hits=phases.filter(r=>r.damage>0);
+     // Fury Cutter is not a fixed one-hit sweep: the archived two live
+     // strikes share one budget. Adjacent targets must receive both.
+     if(liveBlade){
+      const full=BBTKLANDirectCombat.directAmount(match.host.team[0],match.guest.team[0],catalog,m),shares=BBTKBalance.splitDamageBudget(Math.round(full*1000),[1,1]).map(x=>x/1000);
+      check(hits.length===2&&JSON.stringify(hits.map(r=>r.damage))===JSON.stringify(shares)&&duel.snapshot().guest.hp<100,'Two bounded live strikes '+row.name+' '+JSON.stringify({hits,shares}));
+      check(phases.length===2&&phases.every(r=>r.magic.some(e=>e.id===92)),'Two native east-facing Fury Cutter flashes');
+     }else check(hits.length===1&&duel.snapshot().guest.hp<100,'One hit per target '+row.name);
      const magic=BBTKArenaSourceFX.confirmedAreaFX(phases).magic;
      check(magic.length>0&&magic.every(e=>!!D.content.effects[e.id]&&!world.isCaptureEffect(e.id)),'Source-only phase art '+row.name);
      if(geometry){const area=spec.timed.areaEffect,flash=spec.timed.flash,flashIds=Array.isArray(flash)?flash:[flash];check(magic.filter(x=>x.id===area).length===geometry.width*geometry.length&&magic.filter(x=>flashIds.includes(x.id)).length===geometry.length*(flash===null?0:geometry.tier==='twin'?2:spec.timed.flashEach?geometry.width:1),'Exact installed individual width '+row.name);}
@@ -418,7 +434,7 @@ for(const row of Object.values(evidence)){row.literalMagic=[...new Set(row.liter
     Object.assign(quakeSmoke,{owner:owner.key,count,interval:500,damage:amount,geometryTier:geometry.tier,geometryCells:expected.length,geometryScale:geometry.scale,pveLanGeometry:true,liveOrigin:true,sourceSlow:true,replay:true,swapCancellation:true});
    }
    check(JSON.stringify(world.save())===before,'Read-only audit and isolated duel');
-   return {scope:'All installed pets and forms; base Kanto counts separate; source runtime metadata, real passive routes, referenced sheet decode and one accepted arena render smoke; not exhaustive visual cast parity',counts,allCounts,assets,perPet,basePending:rows.filter(r=>r.baseKanto&&r.pveRoute==='passive-disabled').map(r=>({species:r.species,skill:r.name,index:r.index})),priority:uniqueRows.filter(r=>r.flags.some(f=>!['shared-engine-unsupported','shared-fx-adapter-pending'].includes(f))).slice(0,25),unique:uniqueRows,rows,quakeSmoke,solarSmoke,timedAreaSmoke,beamSmoke,offensivePassiveSmoke,supportSmoke,sequenceSmoke:{names:seqNames,accepted,magicCount,shotCount,delayedSmoke,controlCoverage,confusionCoverage,statusPassiveCoverage,strafeCoverage:strafeRows.length,healingCoverage,seedStompCoverage,flyingCoverage,bodySlamCoverage,lookBladeCoverage,evade:true,switchIsolation:true},renderSmoke:{actualCast:true,magic:125,projectile:33,nonemptyPixels:true,expiry:true,saveIsolation:true}};
+   return {scope:'All installed pets and forms; base Kanto counts separate; source runtime metadata, real passive routes, referenced sheet decode and one accepted arena render smoke; not exhaustive visual cast parity',counts,allCounts,assets,perPet,basePending:rows.filter(r=>r.baseKanto&&r.pveRoute==='passive-disabled').map(r=>({species:r.species,skill:r.name,index:r.index})),priority:uniqueRows.filter(r=>r.flags.some(f=>!['shared-engine-unsupported','shared-fx-adapter-pending'].includes(f))).slice(0,25),unique:uniqueRows,rows,quakeSmoke,solarSmoke,timedAreaSmoke,beamSmoke,offensivePassiveSmoke,supportSmoke,sequenceSmoke:{names:seqNames,accepted,magicCount,shotCount,delayedSmoke,controlCoverage,confusionCoverage,statusPassiveCoverage,strafeCoverage:strafeRows.length,healingCoverage,seedStompCoverage,flyingCoverage,bodySlamCoverage,lookBladeCoverage,stoneBurstFocusCoverage,evade:true,switchIsolation:true},renderSmoke:{actualCast:true,magic:125,projectile:33,nonemptyPixels:true,expiry:true,saveIsolation:true}};
   },evidence);
   a.deepEqual(errors,[]);fs.mkdirSync('test-results',{recursive:true});fs.writeFileSync('test-results/kanto-combat-fx-audit.json',JSON.stringify(report,null,2)+'\n');
   const {rows,perPet,assets}=report;

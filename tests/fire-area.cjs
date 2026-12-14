@@ -163,3 +163,50 @@ console.log('PASS FIRE_AREA exact ring and directional source masks, 100/200ms, 
  }
  console.log('PASS MEAN_LOOK_FURY_CUTTER source hashes, seven second pure fear, live facing, two bounded impacts, evade, swap, passive gates and replay');
 }
+
+ // Build 33: source Stone Edge, Flame Burst, Focus Blast. Keep native
+ // launch, hit and helper art separate, and pin automatic casts to Lua.
+{
+ const fs=require('node:fs'),zlib=require('node:zlib'),crypto=require('node:crypto'),manifest=JSON.parse(fs.readFileSync('assets/source-spells/manifest.json','utf8'));
+ const bytes=fs.readFileSync('assets/source-spells/'+manifest.pack.file);
+ a.equal(crypto.createHash('sha256').update(bytes).digest('hex'),manifest.pack.sha256);
+ const archive=JSON.parse(zlib.gunzipSync(Buffer.from(bytes.toString(),'base64')));
+ const stoneHash='d79c00184dbec2db5cd70839bb9a0dce3d7adabae08cefb9599b3c6dd749744b',flameHash='2d52f8bff31a3f9bc51b853fda52de33ff478c4e5481a79d67939ce272be18d8',focusHash='40a6672ad857299a77bc42ecb4f50557fd3277b30676435427882f759e16fd2b';
+ for(const [path,hash] of [['Rock/stone edge.lua',stoneHash],['Fire/flame burst.lua',flameHash],['Fight/focus blast.lua',focusHash]])a.equal(archive.files['spells/scripts/'+path].sha256,hash);
+ const content=JSON.parse(zlib.gunzipSync(Buffer.from(fs.readFileSync('assets/content.json.gz.b64','utf8'),'base64')));BBTKContent.compileSourceVisuals(content);
+ catalog.stone=species(75,'stone','Stone','Stone Edge','rock');
+ Object.assign(catalog.stone.moves[0],{type:'rock',target:true,originalRule:content.moves['stone edge']});
+ catalog.burst=species(126,'burst','Burst','Flame Burst');
+ Object.assign(catalog.burst.moves[0],{type:'fire',originalRule:{sourcePower:[8,12],mechanics:['doFireArea']}});
+ catalog.focus=species(68,'focus','Focus','Focus Blast','fighting');
+ Object.assign(catalog.focus.moves[0],{type:'fighting',originalRule:{sourcePower:[17],mechanics:[]}});
+ const stone=profile(catalog.stone).active[0],burst=profile(catalog.burst).active[0],focus=profile(catalog.focus).active[0];
+ a.equal(B.moveDamageClass(stone).effective,'physical');a.equal(B.moveDamageClass(burst).effective,'special');a.equal(B.moveDamageClass(focus).effective,'special');
+ a.deepEqual(B.sourceSpec(stone).projectiles,[{id:36,from:'caster',to:'target'}]);
+ a.deepEqual(BBTKArenaSourceFX.plan(stone,origin,{x:6,y:5,z:0}).magic,[{id:186,x:6,y:5,z:0,delay:0}]);
+ a.deepEqual(C.shootSpec(burst).launchHelper,{statusKind:'burn',ms:10000,fx:145});
+ a.equal(C.shootSpec({...burst,_sourceSpec:{...B.sourceSpec(burst),helperGeometry:{...B.sourceSpec(burst).helperGeometry,when:'pulse'}}}),null);
+ for(const dir of [0,1,2,3]){
+  const o={...origin,dir},p=C.fixedAreaPlan(focus,o,null),q=C.fixedAreaPlan(burst,o,null);
+  a.deepEqual(p,B.sourceTimedPlan(focus,o));a.equal(p.filter(x=>x.kind!=='flash').length,21);a.deepEqual(p.filter(x=>x.kind==='flash').map(x=>[x.delay,x.effect]),[[150,200],[450,200],[750,200]]);
+  a.deepEqual(q,B.sourceTimedPlan(burst,o));a.equal(q.length,16);
+  a.deepEqual(C.shootSchedule(burst,o,dir,'a'.repeat(64),'host:0',0,50),C.shootSchedule(burst,o,dir,'a'.repeat(64),'host:0',0,50));
+ }
+ for(const [key,move,dispatch,helper,hash] of [['stone',stone,'direct','rock',stoneHash],['burst',burst,'timed','fire',flameHash],['focus',focus,'timed','fighting',focusHash]]){
+  const n=BBTKCombat.norm(move.move),rule={condition:'awake',dispatch,helper,chance:100,interval:2000,innerChance:100,sha256:hash},source={schema:1,rules:{[key]:{[n]:rule}}};
+  a.equal(C.reviewedPassivePlan(catalog[key],passiveProfile(catalog[key]).passive,source).length,1);
+  a.equal(C.reviewedPassivePlan(catalog[key],passiveProfile(catalog[key]).passive,{schema:1,rules:{[key]:{[n]:{...rule,sha256:'invalid'}}}}).length,0);
+  const mt=match(key,'normal'),make=()=>C.createSkillDuel({match:mt,arena:grid,catalog,profile}),e=make(),peer=make();
+  for(const q of [e,peer])send(q,'host','cast',{slot:0});
+  let total=0,fx=0;
+  for(let i=0;i<20;i++){
+   const r=e.advance(),rr=peer.advance();a.deepEqual(r,rr);a.deepEqual(e.snapshot(),peer.snapshot());a(JSON.stringify({frame:e.snapshot(),results:r}).length<8192);
+   if(key==='burst'&&i===0){a.equal(e.snapshot().guest.team[0].statuses.burn.until,10050);a(r.some(x=>x.type==='cast'&&x.magic?.some(y=>y.id===145)));}
+   for(const x of r.filter(x=>x.role==='host'&&['cast','area-phase'].includes(x.type))){total+=x.damage||0;fx+=Number(x.magic?.some(y=>y.id===200)||false);}
+  }
+  a.equal(Math.round(total*1000)/1000,C.directAmount(mt.host.team[0],mt.guest.team[0],catalog,move));if(key==='focus')a.equal(fx,3);
+  a.equal(e.snapshot().host.timeline,null);e.close();peer.close();
+ }
+ const imm=C.createSkillDuel({match:match('burst','fire'),arena:grid,catalog,profile});send(imm,'host','cast',{slot:0});const res=imm.advance();a.equal(imm.snapshot().guest.team[0].statuses.burn,undefined);a(!res.some(x=>x.magic?.some(y=>y.id===145)));a(imm.snapshot().host.timeline);imm.close();
+ console.log('PASS STONE_EDGE_FLAME_BURST_FOCUS_BLAST source projectile, special and physical classes, launch burn, exact masks, one damage budget, passive hashes and replay');
+}
