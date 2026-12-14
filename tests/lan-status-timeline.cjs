@@ -61,12 +61,13 @@ const wait=(s,ms)=>{const out=[];while(s.snapshot().clockMs<ms&&!s.snapshot().ou
  const C=BBTKLANDirectCombat,B=BBTKBalance,confSlot=n=>profile(catalog.confuse).active.findIndex(m=>m.move===n);
  const sonic=confSlot('Super Sonic'),ray=confSlot('Confuse Ray'),conf=confSlot('Confusion');assert(sonic>=0&&ray>=0&&conf>=0);
  assert.deepEqual(C.statusSpec(profile(catalog.confuse).active[sonic]),{kind:'confusion',ms:3000});assert(C.extraEffect(profile(catalog.confuse).active[conf]));assert(C.extraEffect(profile(catalog.confuse).active[ray]));
- const cfixture=await make('target',arena,'confuse'),ce=cfixture.s;
+ const cfixture=await make('fire',arena,'confuse'),ce=cfixture.s;
  cast(ce,sonic);assert(ce.advance().find(x=>x.type==='cast').accepted);assert.equal(member(ce).hp,100);assert.equal(member(ce).statuses.confusion.until,3050);
- const enemyMove=profile(catalog.target).active[0],amount=C.directAmount(cfixture.match.guest.team[0],cfixture.match.host.team[0],catalog,enemyMove,{confused:true});assert(amount<C.directAmount(cfixture.match.guest.team[0],cfixture.match.host.team[0],catalog,enemyMove));
+ const enemyMove=profile(catalog.fire).active[0],amount=C.directAmount(cfixture.match.guest.team[0],cfixture.match.host.team[0],catalog,enemyMove,{confused:true});assert(amount<C.directAmount(cfixture.match.guest.team[0],cfixture.match.host.team[0],catalog,enemyMove));
  send(ce,'guest','cast',{slot:0});const weakened=ce.advance().find(x=>x.type==='cast');assert(weakened.accepted&&weakened.damage===amount,'Confusion weakens rather than blocks casts');
- wait(ce,500);cast(ce,ray);const retry=ce.advance().find(x=>x.type==='cast');assert(retry.damage>0&&retry.reason==='status-immune');assert.equal(member(ce).statuses.confusion.until,3050);
- const rayEngine=(await make('target',arena,'confuse')).s;cast(rayEngine,ray);assert(rayEngine.advance().find(x=>x.type==='cast').damage>0);assert.equal(member(rayEngine).statuses.confusion.until,5050);
+ wait(ce,500);cast(ce,ray);const retry=ce.advance().find(x=>x.type==='cast');assert(retry.damage>0&&retry.reason==='status-immune',JSON.stringify(retry));assert.equal(member(ce).statuses.confusion.until,3050);
+ const rayEngine=(await make('fire',arena,'confuse')).s;cast(rayEngine,ray);assert(rayEngine.advance().find(x=>x.type==='cast').damage>0);assert.equal(member(rayEngine).statuses.confusion.until,5050);
+ const rayImmune=(await make('target',arena,'confuse')).s;cast(rayImmune,ray);assert.equal(rayImmune.advance().find(x=>x.type==='cast').damage,0);assert(!member(rayImmune).statuses.confusion);rayImmune.close();
  const baseConf=await make('target',arena,'confuse');let moved=false;
  for(let i=0;i<32&&!moved;i++){
   const mt={...baseConf.match,digest:i.toString(16).padStart(64,'0')},makePeer=()=>createSkillDuel({match:mt,arena,catalog,profile}),one=makePeer(),two=makePeer();
