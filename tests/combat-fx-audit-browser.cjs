@@ -233,6 +233,8 @@ for(const row of Object.values(evidence)){row.literalMagic=[...new Set(row.liter
    const fangShadeDrainBashCoverage=[];
    for(const [name,category,art,kind]of [['icefang','physical',169,'sequence'],['nightshade','special',135,'immediate'],['gigadrain','special',139,'immediate'],['skullbash','physical',154,'timed']]){
     const installed=rows.filter(r=>r.normalized===name),verified=installed.filter(r=>r.sharedEngine&&r.arenaMagic.includes(art)&&(r.kind==='passive'?r.sharedPassivePlan:kind==='sequence'?r.sharedSequencePlan:kind==='timed'?r.sharedTimedPlan:r.sharedImmediatePlan));
+    // Ice Fang has an archived source and Node runtime fixture, but no installed learnset slot in the current roster. Do not count it as a covered slot.
+    if(name==='icefang'&&!installed.length){fangShadeDrainBashCoverage.push({name,active:0,passive:0,pending:0,archiveOnly:true});continue;}
     check(verified.length>0,'Installed '+name+' '+JSON.stringify(installed.map(r=>({species:r.species,kind:r.kind,engine:r.sharedEngine,magic:r.arenaMagic}))));
     for(const r of verified){const pet=catalog[r.species],raw=profile(pet)[r.kind][r.slot],m=r.kind==='passive'?world.reviewedOwnedPassiveMove(raw,world.ownedSourcePassiveRule(pet,raw)):raw;check(BBTKBalance.moveDamageClass(m).effective===category,'Source class '+name+' '+r.species);if(name==='gigadrain')check(r.arenaProjectile.includes(15),'Drain shot '+r.species);else check(r.arenaMagic.includes(name==='icefang'?142:149),'Helper FX '+name+' '+r.species);}
     fangShadeDrainBashCoverage.push({name,active:verified.filter(r=>r.kind==='active').length,passive:verified.filter(r=>r.kind==='passive').length,pending:installed.length-verified.length});
