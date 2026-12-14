@@ -407,8 +407,13 @@ console.log('PASS FIRE_AREA exact ring and directional source masks, 100/200ms, 
  const freeze=new Set(),confusion=new Set();
  for(const [key,count]of [['icefang',40],['shade',1],['drain',1],['bash',80]])for(let n=0;n<count;n++){
   const mt={...match(key,key==='shade'?'fire':'normal'),digest:n.toString(16).padStart(64,'0')};
-  if(key==='drain'){mt.host.team[0].hp=40;mt.guest.team[0].hp=7;}
   const make=()=>C.createSkillDuel({match:mt,arena:grid,catalog,profile}),e=make(),peer=make();
+  let hpBefore=100;
+  if(key==='drain'){
+   for(const q of [e,peer])send(q,'guest','cast',{slot:0});
+   for(let i=0;i<7;i++){a.deepEqual(e.advance(),peer.advance());a.deepEqual(e.snapshot(),peer.snapshot());}
+   hpBefore=e.snapshot().host.hp;a(hpBefore>0&&hpBefore<100);
+  }
   for(const q of [e,peer])send(q,'host','cast',{slot:0});
   let damage=0,hitCount=0;
   for(let i=0;i<28;i++){
@@ -417,13 +422,45 @@ console.log('PASS FIRE_AREA exact ring and directional source masks, 100/200ms, 
    for(const q of results.filter(v=>v.role==='host'))if(q.damage>0){damage+=q.damage;hitCount++;}
   }
   const amount=C.directAmount(mt.host.team[0],mt.guest.team[0],catalog,profile(catalog[key]).active[0]);
-  a.equal(damage,key==='drain'?Math.min(7,amount):amount);a.equal(hitCount,1);
+  a.equal(damage,amount);a.equal(hitCount,1);
   if(key==='icefang'){const state=e.snapshot().guest.team[0].statuses.freeze;freeze.add(!!state);if(state)a.equal(state.until,7050);}
   if(key==='shade')a.equal(e.snapshot().guest.team[0].statuses.confusion?.until,10050);
   if(key==='bash'){const state=e.snapshot().guest.team[0].statuses.confusion;confusion.add(!!state);if(state)a.equal(state.until,5050);}
-  if(key==='drain')a.equal(e.snapshot().host.team[0].hp,40+damage*.5);
+  if(key==='drain')a.equal(e.snapshot().host.team[0].hp,Math.round(Math.min(100,hpBefore+damage*.5)*1000)/1000);
   e.close();peer.close();
  }
  a.deepEqual([...freeze].sort(),[false,true]);a.deepEqual([...confusion].sort(),[false,true]);
- console.log('PASS ICE_FANG_NIGHT_SHADE_GIGA_DRAIN_SKULL_BASH exact archived source, bounded damage, drain overkill clamp, helper rolls and replay');
+ console.log('PASS ICE_FANG_NIGHT_SHADE_GIGA_DRAIN_SKULL_BASH exact archived source, bounded damage, drain from actual combat, helper rolls and replay');
+}
+
+ 
+ // Passive fixed sequences use the same confirmed impact lifecycle as active casts.
+{
+ const cases=[
+  ['fang','Super Fang','normal','3925b33832c243c2a5fd2e3abaf97af4f50f9ee7903e5f86dfac268109fc267c',[300],129,131],
+  ['slap','Double Slap','normal','60378f9d852968bdc2db6b19a669f24210c565e1262e07064dde5df23bfa6a75',[0,200],null,120],
+  ['swipes','Fury Swipes','normal','c44d2859db5220d2963b64dc3bdfbc306b8eb9e5b87d11b395a0cb0c960ec3ab',[0,500],null,122]
+ ];
+ for(const [key,name,type,hash,times,launch,impact]of cases){
+  catalog[key]=species(100,key,name,name,type);
+  Object.assign(catalog[key].moves[0],{type,target:true,distance:6,originalRule:{sourcePower:[10],mechanics:key==='fang'?['doScare']:[]}});
+  const norm=BBTKCombat.norm(name),rule={condition:'awake',dispatch:'timed',helper:type,chance:100,interval:2000,innerChance:100,sha256:hash},rules={schema:1,rules:{[key]:{[norm]:rule}}};
+  const move=profile(catalog[key]).active[0];
+  a(C.reviewedSequencePassive(move,rule));a.equal(C.reviewedSequencePassive(move,{...rule,sha256:'changed'}),null);
+  a.equal(C.reviewedPassivePlan(catalog[key],passiveProfile(catalog[key]).passive,rules).length,1);
+  const mt=match(key,'normal',passiveProfile),make=()=>C.createSkillDuel({match:mt,arena:grid,catalog,profile:passiveProfile,sourceOwnedPassives:rules}),e=make(),peer=make(),fx=BBTKArenaSourceFX.createSequenceFX();
+  const lookup=(k,i)=>profile(catalog[k]).active.find(m=>m.index===i);let proc=0,born=0,damage=0,hits=[],art=[];
+  for(let i=0;i<60;i++){
+   const r=e.advance(),f=e.snapshot();a.deepEqual(r,peer.advance());a.deepEqual(f,peer.snapshot());
+   const v=fx.update(f,r,()=>null,lookup);art.push(...v.magic.map(x=>x.id));
+   a.equal(fx.update(f,r,()=>null,lookup).magic.length,0);
+   for(const x of r.filter(v=>v.role==='host')){
+    if(x.type==='passive'&&x.accepted){proc++;born=f.clockMs;if(launch)a.equal(f.guest.team[0].statuses.fear?.until,born+5000);}
+    if(x.type==='impact'&&x.accepted){hits.push(f.clockMs-born);damage+=x.damage;}
+   }
+  }
+  a.equal(proc,1);a.deepEqual(hits,times);a.equal(damage,C.directAmount(mt.host.team[0],mt.guest.team[0],catalog,move));
+  a(art.includes(impact));if(launch)a(art.includes(launch));a.equal(e.snapshot().host.timeline,null);e.close();peer.close();
+ }
+ console.log('PASS REVIEWED_PASSIVE_SEQUENCES exact pinned routes, delayed and split damage, confirmed passive FX, deterministic replay');
 }

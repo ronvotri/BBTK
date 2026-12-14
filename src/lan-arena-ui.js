@@ -60,7 +60,7 @@
       missiles.push({...e,born:f.clockMs+(e.delay||0),start:null});
      }
     };
-    queue(sequences.update(f,results,moveFor));
+    queue(sequences.update(f,results,moveFor,passiveMoveFor));
     queue(support.update(f,results,moveFor,passiveMoveFor));
     queue(storms.update(f,results,moveFor,passiveMoveFor));
     queue(root.BBTKArenaSourceFX.confirmedAreaFX(results));

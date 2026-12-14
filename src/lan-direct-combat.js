@@ -795,6 +795,15 @@
   const effect=classify(move);
   return effect&&['status','area-status'].includes(effect.kind)?effect:null;
  }
+ // Existing source-owned timed spells, pinned to the archived Lua hash.
+ const SEQUENCE_PASSIVE_RULES=new Map(Object.entries({"superfang":["normal","3925b33832c243c2a5fd2e3abaf97af4f50f9ee7903e5f86dfac268109fc267c"],"doubleslap":["normal","60378f9d852968bdc2db6b19a669f24210c565e1262e07064dde5df23bfa6a75"],"furyswipes":["normal","c44d2859db5220d2963b64dc3bdfbc306b8eb9e5b87d11b395a0cb0c960ec3ab"],"triplepunch":["fighting","0790741cc9185aaccba694c04d6c5f8a9dd0dc2af516c9b08bc21b081826a5ef"],"triplekick":["fighting","4007196f5bb07eea5af8f30dd98eff6af749f858ac31a34e33a600b549d85509"],"firefang":["fire","7e27cf4b227ee93f0fabbbd91ca61ea7047d0e5fe766e44f7c6ee592e56d44fd"],"thunderfang":["electric","02da1308596365b34c6371adeb8458d442326b1016e03b48c147c336abb87a40"],"thunderpunch":["electric","a955325a61797355b6247e008fdf1aa22c4a2b6df1ff8b6bfce52de76971f705"],"icepunch":["ice","fe38d8bcf59d79f9c70844d68cc627905f69219844aa8a975c1d9a67a87e87c5"],"shadowpunch":["ghost","ea7c7d680d1ed27cbf1a8971bd1b49698ca1584fbab119dd4b9c649840346949"]}));
+ function reviewedSequencePassive(move,rule){
+  const pin=SEQUENCE_PASSIVE_RULES.get(norm(move.move));
+  if(!pin||rule.dispatch!=='timed'||rule.helper!==pin[0]||rule.sha256!==pin[1]||move.type!==pin[0])return null;
+  const e=extraEffect(move),s=sourceSpec(move);
+  if(e?.kind!=='sequence'||e.grapple||e.multi||e.hiJump||e.jumpKick||e.extremeSpeed||!Array.isArray(e.hits)||!e.hits.length||e.hits.length>4||!s?.sequence||s.projectile!==undefined||s.projectiles?.length)return null;
+  return e;
+ }
  function reviewedPassivePlan(species,passives,sourceOwnedPassives){
   const result=[];
   if(!sourceOwnedPassives)return result;
@@ -817,7 +826,7 @@
    const wind=rule.dispatch==='timed'&&rule.helper==='flying'&&rule.sha256==='3aa1ccb9b8cc0c96d846bf304ccabeb971b00afa0445f5f086556f275eed3e50'?whirlwindSpec(move):null;
    const sweepPin=({aircutter:['flying','db55a05cc72f05adc56f985f904aae596570417e6cb2c8d6a7fbb28469dc2f72'],crunch:['dark','f59be6cb6cc0edbdc21a8bf3ab6a0a02cc42fe9dd4383dea9d9f844b1e7d3702']})[norm(move.move)];
    const sweep=rule.dispatch==='timed'&&sweepPin&&rule.helper===sweepPin[0]&&rule.sha256===sweepPin[1]?fixedAreaSpec(move):null;
-   const effect=heal||slam||blade||pump||wind||sweep|| (buff?{kind:'buff',...buff}:direct&&['damage','area-damage'].includes(direct.kind)?direct:timed||venom||statusLine||flying||reviewedShootPassive(move,rule)||reviewedStatusPassive(move,rule));
+   const effect=heal||slam||blade||pump||wind||sweep||reviewedSequencePassive(move,rule)|| (buff?{kind:'buff',...buff}:direct&&['damage','area-damage'].includes(direct.kind)?direct:timed||venom||statusLine||flying||reviewedShootPassive(move,rule)||reviewedStatusPassive(move,rule));
    if(!effect||!int(rule.interval,1,120000)||!int(rule.chance,1,100)||!int(rule.innerChance,1,100))continue;
    result.push({move:copyCombatMove(move),rule:copy(rule),effect});
   }
@@ -1227,6 +1236,11 @@
        startBlade(role,m,target,move,true);
       }else if(effect.shoot){
        startShoot(role,m,target,move,amount,result,true);
+      }else if(effect.kind==='sequence'){
+       const phases=effect.hits,amounts=root.BBTKBalance.splitDamageBudget(Math.round(amount*1000),phases.map(p=>p.weight));
+       s.timeline={member:m.member.id,target:target.member.id,index:move.index,range:W.combatMoveRange(move),helper:effect.helper,statusRolled:false,passive:true,hits:phases.map((p,i)=>({at:tickMs+p.delay,amount:amounts[i]/1000}))};
+       if(effect.launchFear)effects.push({target,effect:{kind:'helper',statusKind:'fear',ms:5000},result});
+       runTimeline(role);
       }else if(timedPlan){
        const timing=line?{widthTier:line.tier,dir:root.BBTKBalance.facingFor(a,b),born:tickMs,next:0}:effect.pump?{pump:true,dir:root.BBTKBalance.facingFor(a,b),born:tickMs,next:0}:{pulses:timedPlan.map(p=>({...p,at:tickMs+p.delay}))};
        s.timeline={mode:'fixed-area',member:m.member.id,target:target.member.id,index:move.index,origin:a,amount,hit:false,...timing,passive:true};
@@ -1314,5 +1328,5 @@
   function close(){closed=true;movement.close();for(const s of Object.values(sides)){s.pending=null;s.timeline=null;}}
   return Object.freeze({submit,advance,snapshot,close});
  }
- const api={reviewed,buffSpec,healSpec,statusSpec,extraEffect,bodySlamSpec,bodySlamLanding,hiJumpSpec,hiJumpCount,jumpKickSpec,jumpKickPower,jumpKickLook,extremeSpeedSpec,bonemerangSpec,multiHitSpec,multiHitCount,multiHitEvents,grappleSpec,grappleCount,magnetBombSpec,venoshockSpec,sourceBeamSpec,sourceImpactHelperSpec,sourceConfusionAreaSpec,iceFangSpec,gigaDrainSpec,basicTargetSpec,priorityAreaSpec,parsedPrioritySpec,leechSeedSpec,stompSpec,meanLookSpec,furyCutterSpec,selfDestructionSpec,stringShotSpec,sourceBombSpec,reviewedShootPassive,reviewedStatusPassive,twisterSpec,twisterShots,fireAreaSpec,statusLineSpec,flyingSweepSpec,shootSpec,shootSchedule,sandAttackSpec,fixedAreaSpec,fixedAreaPlan,chargedAreaSpec,chargedAreaPlan,quakeSpec,quakeCells,quakeCount,spinSpec,spinLook,spinCount,recurrentCells,stormSpec,stormCells,stormArtSchedule,passiveRoll,cooldown,directAmount,reviewedPassivePlan,describeCombatKit,createSkillDuel};root.BBTKLANDirectCombat=api;if(typeof module!=='undefined')module.exports=api;
+ const api={reviewed,buffSpec,healSpec,statusSpec,extraEffect,bodySlamSpec,bodySlamLanding,hiJumpSpec,hiJumpCount,jumpKickSpec,jumpKickPower,jumpKickLook,extremeSpeedSpec,bonemerangSpec,multiHitSpec,multiHitCount,multiHitEvents,grappleSpec,grappleCount,magnetBombSpec,venoshockSpec,sourceBeamSpec,sourceImpactHelperSpec,sourceConfusionAreaSpec,iceFangSpec,gigaDrainSpec,basicTargetSpec,priorityAreaSpec,parsedPrioritySpec,leechSeedSpec,stompSpec,meanLookSpec,furyCutterSpec,selfDestructionSpec,stringShotSpec,sourceBombSpec,reviewedShootPassive,reviewedStatusPassive,reviewedSequencePassive,twisterSpec,twisterShots,fireAreaSpec,statusLineSpec,flyingSweepSpec,shootSpec,shootSchedule,sandAttackSpec,fixedAreaSpec,fixedAreaPlan,chargedAreaSpec,chargedAreaPlan,quakeSpec,quakeCells,quakeCount,spinSpec,spinLook,spinCount,recurrentCells,stormSpec,stormCells,stormArtSchedule,passiveRoll,cooldown,directAmount,reviewedPassivePlan,describeCombatKit,createSkillDuel};root.BBTKLANDirectCombat=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

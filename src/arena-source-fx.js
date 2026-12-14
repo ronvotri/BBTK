@@ -46,7 +46,7 @@
   const roles=['host','guest'],other=r=>r==='host'?'guest':'host',position=a=>({x:a.x,y:a.y,z:0});
   let digest=null,lastTick=-1,active={};
   function reset(){digest=null;lastTick=-1;active={};}
-  function update(f,results,moveFor){
+  function update(f,results,moveFor,passiveMoveFor=()=>null){
    if(digest!==f.digest||f.tick<lastTick){reset();digest=f.digest;}
    const output={magic:[],projectiles:[]};
    if(f.tick===lastTick)return output;
@@ -81,9 +81,9 @@
     const old=active[role],a=f[role],b=f[other(role)];
     if(old&&(a.member!==old.member||b.member!==old.target))delete active[role];
     consume(role,active[role]);
-    const cast=results.find(r=>r.role===role&&r.type==='cast'&&r.accepted);
+    const cast=results.find(r=>r.role===role&&['cast','passive'].includes(r.type)&&r.accepted);
     if(cast){
-     const move=moveFor(a.key,cast.moveIndex),C=root.BBTKLANDirectCombat,multi=C.multiHitSpec(move),grapple=C.grappleSpec(move),p=sequencePlan(move,position(a),position(b),grapple?cast.grappleCount:multi?cast.multiCount:undefined);
+     const move=(cast.type==='passive'?passiveMoveFor:moveFor)(a.key,cast.moveIndex),C=root.BBTKLANDirectCombat,multi=C.multiHitSpec(move),grapple=C.grappleSpec(move),p=sequencePlan(move,position(a),position(b),grapple?cast.grappleCount:multi?cast.multiCount:undefined);
      delete active[role];
      if(p&&cast.target===b.member&&(!grapple||Number.isInteger(cast.grappleCount)&&cast.grappleCount>=grapple.min&&cast.grappleCount<=grapple.max)&&(!multi||Number.isInteger(cast.multiCount)&&cast.multiCount>=2&&cast.multiCount<=5)&&(!p.hiJump||Number.isInteger(cast.jumpCount)&&cast.jumpCount>=2&&cast.jumpCount<=4)){
       if(p.hiJump)p.hits=p.hits.slice(0,cast.jumpCount);
@@ -211,7 +211,7 @@
  // peers before the UI sees it. Rendering never schedules a damage event.
  function confirmedAreaFX(results){
   const magic=[];
-  for(const r of results)if(['area-phase','cast','passive'].includes(r.type)&&r.accepted&&['host','guest'].includes(r.role)&&Array.isArray(r.magic)&&r.magic.length<=40)
+  for(const r of results)if(['area-phase','cast','passive','impact'].includes(r.type)&&r.accepted&&['host','guest'].includes(r.role)&&Array.isArray(r.magic)&&r.magic.length<=40)
    for(const e of r.magic)if(Number.isInteger(e.id)&&Number.isInteger(e.x)&&Number.isInteger(e.y)&&e.z===0&&e.delay===0)magic.push(e);
   return {magic,projectiles:[]};
  }
