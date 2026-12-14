@@ -180,6 +180,10 @@
  function sourceBeamSpec(move){
   if(!move?.originalRule||!move.balance||move.kind!=='damage')return null;
   const n=norm(move.move),s=sourceSpec(move),r=move.balance,a=s?.area;
+  if(n==='icebeam'){
+   if(move.type!=='ice'||r.status!=='freeze'||r.drain||r.recoil||r.selfDestruct||!exact(s,['directions','area','helpers','hitStatuses','reviewedHelpers'])||!exact(a,['matrix','directional','effect','impact','element'])||a.directional!==true||a.effect!==null||a.impact!==169||a.element!=='ice'||JSON.stringify(a.matrix)!=='[[1],[1],[1],[1],[1],[1],[2]]'||JSON.stringify(s.directions)!=='[[67,0,-1],[68,6,0],[67,0,6],[68,-1,0]]'||JSON.stringify(s.helpers)!=='[]'||JSON.stringify(s.hitStatuses)!=='[{"kind":"freeze","seconds":5,"chance":0.2,"effect":142}]'||JSON.stringify(s.reviewedHelpers)!=='["doFreezeArea"]')return null;
+   return {kind:'area-damage',sourceBeam:true,helper:{kind:'freeze',ms:5000,chance:.2,fx:142}};
+  }
   if(n==='psybeam'){
    if(move.type!=='psychic'||r.status&&r.status!=='confusion'||r.drain||r.recoil||r.selfDestruct||!exact(s,['area','helpers','hitStatuses','reviewedHelpers'])||!exact(a,['matrix','directional','effect','directionEffects','impact','element'])||a.directional!==true||a.effect!==null||a.impact!==null||a.element!=='psychic'||JSON.stringify(a.matrix)!=='[[1],[1],[1],[1],[1],[2]]'||JSON.stringify(a.directionEffects)!=='[73,74,73,74]'||JSON.stringify(s.helpers)!=='[]'||JSON.stringify(s.hitStatuses)!=='[{"kind":"confusion","seconds":5,"chance":1,"effect":149}]'||JSON.stringify(s.reviewedHelpers)!=='["doConfusionArea"]')return null;
    return {kind:'area-damage',sourceBeam:true,helper:{kind:'confusion',ms:5000,chance:1,fx:149}};
@@ -295,6 +299,12 @@
  }
  // The original three delayed target attacks use a single total damage
  // budget. Projectile timing is separately reproduced by arena-source-fx.
+ function superFangSpec(move){
+  if(!move?.originalRule||norm(move.move)!=='superfang'||move.kind!=='damage'||move.type!=='normal')return null;
+  const s=sourceSpec(move),r=move.balance;
+  if(!r||r.status&&r.status!=='fear'||r.drain||r.recoil||r.selfDestruct||!exact(s,['single','sequence','helpers','hitStatuses','reviewedHelpers'])||s.single!==true||JSON.stringify(s.sequence)!=='[{"delay":0,"effect":129,"anchor":"caster","dx":0,"dy":1,"kind":"flash"},{"delay":300,"effect":131,"weight":15,"kind":"hit"}]'||JSON.stringify(s.helpers)!=='[]'||JSON.stringify(s.hitStatuses)!=='[{"kind":"fear","seconds":5,"chance":1,"effect":129}]'||JSON.stringify(s.reviewedHelpers)!=='["doScare"]')return null;
+  return {kind:'sequence',hits:[{delay:300,weight:15}],helper:null,launchFear:true};
+ }
  function delayedSequenceSpec(move){
   if(!move?.originalRule||!move.balance||move.kind!=='damage')return null;
   const n=norm(move.move),s=sourceSpec(move),r=move.balance;
@@ -353,7 +363,7 @@
   return {kind:'slow',ms:10000,helper:{statusKind:'slow',ms:10000,fx:141,element:'string',speedFactor:.5}};
  }
  function extraEffect(move){
-  const jump=selfDestructionSpec(move)||meanLookSpec(move)||bodySlamSpec(move)||stompSpec(move)||sourceConfusionAreaSpec(move)||sourceControlAreaSpec(move)||delayedSequenceSpec(move)||contactSequenceSpec(move)||hiJumpSpec(move)||jumpKickSpec(move)||extremeSpeedSpec(move)||bonemerangSpec(move)||multiHitSpec(move)||grappleSpec(move)||magnetBombSpec(move)||sourceBeamSpec(move)||basicTargetSpec(move)||priorityAreaSpec(move)||parsedPrioritySpec(move)||sourceBombSpec(move);if(jump)return jump;
+  const jump=superFangSpec(move)||selfDestructionSpec(move)||meanLookSpec(move)||bodySlamSpec(move)||stompSpec(move)||sourceConfusionAreaSpec(move)||sourceControlAreaSpec(move)||delayedSequenceSpec(move)||contactSequenceSpec(move)||hiJumpSpec(move)||jumpKickSpec(move)||extremeSpeedSpec(move)||bonemerangSpec(move)||multiHitSpec(move)||grappleSpec(move)||magnetBombSpec(move)||sourceBeamSpec(move)||basicTargetSpec(move)||priorityAreaSpec(move)||parsedPrioritySpec(move)||sourceBombSpec(move);if(jump)return jump;
   if(!move?.originalRule||!move.balance)return null;
   const name=norm(move.move);
   if(name!=='vinewhip'&&!AREA_STATUS.has(name)&&!AREA_DAMAGE.has(name)&&!SEQUENCES.has(name))return null;
@@ -384,6 +394,7 @@
  const FIXED_LINES=new Map([
   ['bulldoze',{type:'ground',timed:{pattern:'line',count:6,interval:250,areaEffect:null,flash:[45,46,47,48],width:3,flashOffset:true}}],
   ['focusblast',{type:'fighting',timed:{pattern:'focus',extraEffects:[200]}}],
+  ['hydropump',{type:'water',timed:{pattern:'pump',extraEffects:[33,34,35,36,173,174]}}],
   ['energyball',{type:'grass',timed:{pattern:'line',count:7,interval:150,areaEffect:null,flash:189,flashEvery:2,impact:175}}],
   ['psyshock',{type:'psychic',timed:{pattern:'line',count:7,interval:150,areaEffect:198,flash:null}}],
   ['ancientpower',{type:'rock',timed:{pattern:'line',count:6,interval:200,areaEffect:134,flash:32,width:3,impact:172}}],
@@ -494,8 +505,16 @@
   if(!r||r.status||r.drain||r.recoil||r.selfDestruct||!exact(s,['timed'])||!exact(t,['pattern','phases','directional','liveDir','repeat','flashBase'])||t.pattern!=='moving'||t.directional!==true||t.liveDir!==true||t.repeat!==true||t.flashBase!==91||JSON.stringify(t.phases)!==JSON.stringify(phases))return null;
   return {kind:'timed-area',liveBlade:true};
  }
+ function whirlwindSpec(move){
+  if(!move?.originalRule||norm(move.move)!=='whirlwind'||move.kind!=='damage'||move.type!=='flying')return null;
+  const s=sourceSpec(move),t=s?.timed,r=move.balance;
+  const masks=[[[1],[2]],[[1,1,1],[0,0,0],[0,2,0]],[[1,0,1,0,1],[0,0,0,0,0],[0,0,0,0,0],[0,0,2,0,0]],[[1,0,1,0,1],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,2,0,0]]];
+  const phases=masks.map((matrix,i)=>({delay:100+i*200,matrix,effect:171,type:'flying',weight:8,impact:null}));
+  if(!r||r.status||r.drain||r.recoil||r.selfDestruct||!exact(s,['timed','forceKind'])||s.forceKind!=='damage'||!exact(t,['pattern','phases','directional'])||t.pattern!=='moving'||t.directional!==true||JSON.stringify(t.phases)!==JSON.stringify(phases))return null;
+  return {kind:'timed-area',liveBlade:true};
+ }
  function fixedAreaSpec(move){
-  const blade=furyCutterSpec(move);if(blade)return blade;
+  const blade=furyCutterSpec(move)||whirlwindSpec(move);if(blade)return blade;
   const sand=sandAttackSpec(move);if(sand)return sand;
   if(!move?.originalRule||!move.balance||move.kind!=='damage')return null;
   if(root.BBTKBalance.muddyWaterGeometry(move))return {kind:'timed-area',liveHelper:{statusKind:'slow',ms:7000,fx:141,element:'ground',speedFactor:.5}};
@@ -507,14 +526,14 @@
   if(!expected||move.type!==expected.type||!s||!s.timed||Object.keys(s).some(k=>k!=='timed')||r.status||r.drain||r.recoil||r.selfDestruct)return null;
   const t=s.timed,e=expected.timed;
   if(Object.keys(t).length!==Object.keys(e).length||Object.entries(e).some(([k,v])=>JSON.stringify(t[k])!==JSON.stringify(v)))return null;
-  return {kind:'timed-area'};
+  return {kind:'timed-area',...(t.pattern==='pump'?{pump:true}:{})};
  }
  function fixedAreaPlan(move,caster,target,individual=null,tier=null){
   if(!fixedAreaSpec(move))return null;
   const B=root.BBTKBalance,q=B.reviewedLineGeometry(move,individual?.species,individual?.member,individual?.sizes,individual?.species?.name||caster.sourceName||caster.name||caster.key||'');
   if(tier&&!q)return null;
   const pulses=q?B.reviewedLinePlan(move,caster,target,tier??q.tier):B.sourceTimedPlan(move,caster,target);
-  if(!pulses?.length||pulses.length>(shootSpec(move)?72:root.BBTKBalance.muddyWaterGeometry(move)?60:q?42:32)||pulses.some(p=>!int(p.delay,0,2000)||!Number.isInteger(p.x)||!Number.isInteger(p.y)||p.z!==caster.z||p.effect!==null&&!Number.isInteger(p.effect)||p.impact!==undefined&&p.impact!==null&&!Number.isInteger(p.impact)))return null;
+  if(!pulses?.length||pulses.length>(fixedAreaSpec(move).pump?84:shootSpec(move)?72:root.BBTKBalance.muddyWaterGeometry(move)?60:q?42:32)||pulses.some(p=>!int(p.delay,0,2000)||!Number.isInteger(p.x)||!Number.isInteger(p.y)||p.z!==caster.z||p.effect!==null&&!Number.isInteger(p.effect)||p.impact!==undefined&&p.impact!==null&&!Number.isInteger(p.impact)))return null;
   return pulses;
  }
 
@@ -754,7 +773,7 @@
    const rule=W.ownedSourcePassiveRule.call(ctx,species,original);
    if(!rule||!['buff','direct','timed','status','heal'].includes(rule.dispatch)||rule.variant||rule.condition!==(rule.dispatch==='heal'?'injured':'awake')||rule.wakeSleep)continue;
    const move=W.reviewedOwnedPassiveMove.call(ctx,original,rule);
-   const directPin=({horndrill:['normal','4ac606bfd1a286a7393f1dbf3cddbd3ee22d92ad5893846f88a40f255804afae'],stoneedge:['rock','d79c00184dbec2db5cd70839bb9a0dce3d7adabae08cefb9599b3c6dd749744b']})[norm(move.move)];
+   const directPin=({horndrill:['normal','4ac606bfd1a286a7393f1dbf3cddbd3ee22d92ad5893846f88a40f255804afae'],stoneedge:['rock','d79c00184dbec2db5cd70839bb9a0dce3d7adabae08cefb9599b3c6dd749744b'],icebeam:['ice','cd25b86638c30fe90364ec175683219b44c38931dbadb2f333d029a540090d41']})[norm(move.move)];
    const direct=rule.dispatch==='direct'&&(!directPin||rule.helper===directPin[0]&&rule.sha256===directPin[1])&&classify(move),buff=rule.dispatch==='buff'&&buffSpec(move);
    const timed=rule.dispatch==='timed'&&(rule.helper==='water'&&['hydrocannon','muddywater'].includes(norm(move.move))||rule.helper==='poison'&&norm(move.move)==='sludgewave'||rule.helper==='fire'&&norm(move.move)==='flamewheel'&&rule.sha256==='d7d6eb98197655886d43739c758b38666c710aef25236127fa1afd041c39ac21'||rule.helper==='ground'&&norm(move.move)==='bulldoze'&&rule.sha256==='de7dd12ff5876ca43dafcfa9543537c43991af8de80de302c609387b48aba455'||rule.helper==='fighting'&&norm(move.move)==='focusblast'&&rule.sha256==='40a6672ad857299a77bc42ecb4f50557fd3277b30676435427882f759e16fd2b')?fixedAreaSpec(move):null;
    const venom=rule.dispatch==='timed'&&rule.helper==='poison'&&rule.sha256==='83d37e665d3030a37354e8ca2aa0013d3e3077438c76a607f98244b26279e9e8'?venoshockSpec(move):null;
@@ -763,7 +782,9 @@
    const flyingRule=FLYING_SWEEPS.get(norm(move.move)),flying=rule.dispatch==='timed'&&rule.helper==='flying'&&flyingRule?.hash===rule.sha256?flyingSweepSpec(move):null;
    const slam=rule.dispatch==='timed'&&rule.helper==='normal'&&rule.sha256==='0a9397d681977c297319c5372cc4fe1640685ebe35b981a87cb76f7aeb424c94'?bodySlamSpec(move):null;
    const blade=rule.dispatch==='timed'&&rule.helper==='bug'&&rule.sha256==='8f098a15be6e6d435913411fe4639eb573c862e43256bc6fdcd58956181165a6'?furyCutterSpec(move):null;
-   const effect=heal||slam||blade|| (buff?{kind:'buff',...buff}:direct&&['damage','area-damage'].includes(direct.kind)?direct:timed||venom||statusLine||flying||reviewedShootPassive(move,rule)||reviewedStatusPassive(move,rule));
+   const pump=rule.dispatch==='timed'&&rule.helper==='water'&&norm(move.move)==='hydropump'&&rule.sha256==='0df0eb66dd084bb13a914ff0c11a7ea33b0ec510ad1c714e235c29500d3ca4ca'?fixedAreaSpec(move):null;
+   const wind=rule.dispatch==='timed'&&rule.helper==='flying'&&rule.sha256==='3aa1ccb9b8cc0c96d846bf304ccabeb971b00afa0445f5f086556f275eed3e50'?whirlwindSpec(move):null;
+   const effect=heal||slam||blade||pump||wind|| (buff?{kind:'buff',...buff}:direct&&['damage','area-damage'].includes(direct.kind)?direct:timed||venom||statusLine||flying||reviewedShootPassive(move,rule)||reviewedStatusPassive(move,rule));
    if(!effect||!int(rule.interval,1,120000)||!int(rule.chance,1,100)||!int(rule.innerChance,1,100))continue;
    result.push({move:copyCombatMove(move),rule:copy(rule),effect});
   }
@@ -942,8 +963,9 @@
     }
     if(t.mode==='live-blade'){
      const move=(t.passive?m.passive:m.moves).find(v=>v.move.index===t.index)?.move,B=root.BBTKBalance;
-     if(!furyCutterSpec(move)){s.timeline=null;return;}
-     const delay=[100,400][t.next];
+     const wind=whirlwindSpec(move),delays=wind?[100,300,500,700]:[100,400];
+     if(!wind&&!furyCutterSpec(move)){s.timeline=null;return;}
+     const delay=delays[t.next];
      if(tickMs<t.born+delay)return;
      const origin={...a,dir:t.dir},pulses=B.sourceTimedPlan(move,origin).filter(p=>p.delay===delay);
      const legal=pulses.filter(p=>tiles[p.y]?.[p.x]==='.'&&W.lineOfSight.call(los,origin,p));
@@ -956,12 +978,12 @@
       if(t.budget===null){
        const amount=directAmount(m.member,target.member,catalog,move,{attack:buffValue(m,'attack',tickMs),defense:buffValue(target,'defense',tickMs),protect:buffValue(target,'protect',tickMs),confused:!!(m.statuses.confusion?.until>tickMs)});
        check(Number.isFinite(amount)&&amount>=0,'invalid-blade-arithmetic');
-       t.budget=B.splitDamageBudget(Math.round(amount*1000),[1,1]);
+       t.budget=B.splitDamageBudget(Math.round(amount*1000),delays.map(()=>1));
       }
       damage=Math.min(target.hp,t.budget[t.next]/1000);hits.push({target,damage});
      }
      results.push({role,seq:null,type:'area-phase',accepted:true,reason:landed?'ok':'area',moveIndex:t.index,target:t.target,damage,magic});
-     if(++t.next===2)s.timeline=null;
+     if(++t.next===delays.length)s.timeline=null;
      return;
     }
     if(t.mode==='charged-area'){
@@ -994,7 +1016,7 @@
      // target is damaged at most once. No art or damage through blocked cells.
      // Reviewed width sweeps store only the origin/facing/tier/cursor.
      // Reconstruct their bounded plan rather than serializing 42 events per side.
-     const compact=!!t.widthTier,move=(t.passive?m.passive:m.moves).find(v=>v.move.index===t.index)?.move,pulses=compact?fixedAreaPlan(move,{...t.origin,dir:t.dir},null,null,t.widthTier):t.pulses;
+     const compact=!!t.widthTier||t.pump===true,move=(t.passive?m.passive:m.moves).find(v=>v.move.index===t.index)?.move,pulses=compact?fixedAreaPlan(move,{...t.origin,dir:t.dir},null,null,t.widthTier):t.pulses;
      const source=fixedAreaSpec(move),helper=source?.liveHelper,waveHelper=source?.waveHelper,cellHelper=source?.cellHelper;
      if(!pulses){s.timeline=null;return;}
      const head=()=>compact?pulses[t.next]:pulses[0],when=p=>compact?t.born+p.delay:p.at,take=()=>compact?pulses[t.next++]:pulses.shift();
@@ -1106,7 +1128,7 @@
      }else if(effect.kind==='timed-area'&&effect.shoot){
       startShoot(role,m,target,move,amount,result,false);
      }else if(effect.kind==='timed-area'){
-      const timing=line?{widthTier:line.tier,dir:root.BBTKBalance.facingFor(a,b),born:tickMs,next:0}:{pulses:areaPlan.map(p=>({...p,at:tickMs+p.delay}))};
+      const timing=line?{widthTier:line.tier,dir:root.BBTKBalance.facingFor(a,b),born:tickMs,next:0}:effect.pump?{pump:true,dir:root.BBTKBalance.facingFor(a,b),born:tickMs,next:0}:{pulses:areaPlan.map(p=>({...p,at:tickMs+p.delay}))};
       s.timeline={mode:'fixed-area',member:m.member.id,target:target.member.id,index:move.index,origin:a,amount,hit:false,...timing};
       runTimeline(role);
      }else if(effect.kind==='sequence'){
@@ -1118,6 +1140,7 @@
       if(effect.grapple)result.grappleCount=count;
       const amounts=root.BBTKBalance.splitDamageBudget(Math.round(amount*1000),phases.map(p=>p.weight));
       s.timeline={member:m.member.id,target:target.member.id,index:move.index,range:W.combatMoveRange(move),helper:effect.helper,statusRolled:false,...(effect.grapple?{grapple:true}:{}),...(effect.hiJump?{hiJump:true,born:tickMs}:{}),...(effect.jumpKick?{jumpKick:true,landAt:tickMs+(effect.landDelay??200),landOrigin:{...b}}:{}),hits:phases.map((p,i)=>({at:tickMs+p.delay,amount:amounts[i]/1000,...(effect.hiJump?{ordinal:i}:{})}))};
+      if(effect.launchFear)effects.push({target,effect:{kind:'helper',statusKind:'fear',ms:5000},result});
       runTimeline(role);
      }else{
       result.damage=Math.min(target.hp,amount);hits.push({target,damage:result.damage,...(effect.drain?{drain:{member:m,fraction:effect.drain,result}}:{})});
@@ -1172,7 +1195,7 @@
       }else if(effect.shoot){
        startShoot(role,m,target,move,amount,result,true);
       }else if(timedPlan){
-       const timing=line?{widthTier:line.tier,dir:root.BBTKBalance.facingFor(a,b),born:tickMs,next:0}:{pulses:timedPlan.map(p=>({...p,at:tickMs+p.delay}))};
+       const timing=line?{widthTier:line.tier,dir:root.BBTKBalance.facingFor(a,b),born:tickMs,next:0}:effect.pump?{pump:true,dir:root.BBTKBalance.facingFor(a,b),born:tickMs,next:0}:{pulses:timedPlan.map(p=>({...p,at:tickMs+p.delay}))};
        s.timeline={mode:'fixed-area',member:m.member.id,target:target.member.id,index:move.index,origin:a,amount,hit:false,...timing,passive:true};
        runTimeline(role);
       }else{
