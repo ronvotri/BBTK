@@ -10,7 +10,9 @@ const mask=[[0,1,1,1,0],[1,1,1,1,1],[1,1,2,1,1],[1,1,1,1,1],[0,1,1,1,0]],wave=[[
 const control=(name,type,area,kind,seconds,effect,helpers,extra={})=>({...move(name,type,5),target:false,originalRule:{sourcePower:[3],mechanics:helpers},_sourceSpec:{area,helpers:[],hitStatuses:[{kind,seconds,chance:1,effect,...(kind==='slow'?{element:type==='electric'?'electric':'stun',speedFactor:.5}:{})}],reviewedHelpers:helpers,...extra}});
 const parsed={projectiles:[],single:false,explicitOnly:true};
 const controlMoves=[control('Sleep Powder','grass',{matrix:mask,directional:false,effect:28,impact:null},'sleep',7,146,['doSleepArea'],{...parsed,statusOnly:'sleep',sourceStatusSeconds:7}),control('Stun Spore','grass',{matrix:mask,directional:false,effect:27,impact:null},'slow',10,141,['doSlowArea'],{...parsed,statusOnly:'slow',sourceStatusSeconds:10}),control('Sing','normal',{matrix:singMask,directional:false,effect:147,impact:null},'sleep',7,146,['doSleepArea','doFocus'],{statusOnly:'sleep',sourceStatusSeconds:7,focusStatusSeconds:4.5}),control('Thunder Wave','electric',{matrix:wave,directional:true,effect:125,impact:125,element:'electric'},'slow',10,125,['doSlowArea'],parsed)];
+const confuseRay={...move('Confuse Ray','ghost',4),originalRule:{sourcePower:[7],mechanics:['doConfusion']},_sourceSpec:{events:[{id:178,anchor:'target'}],projectiles:[{id:14,from:'caster',to:'target'}],helpers:[],single:true,explicitOnly:true,projectileReviewed:true,hitStatuses:[{kind:'confusion',seconds:5,chance:1,effect:149}],reviewedHelpers:['doConfusion']}};
 const catalog={
+ confuse:mk('confuse',[move('Super Sonic','normal',4),{...move('Confusion','psychic',4),target:false,originalRule:{sourcePower:[8],mechanics:['doConfusionArea']}},confuseRay]),
  control:mk('control',controlMoves),
  attacker:mk('attacker',[move('Fire Fang','fire'),move('Ice Punch','ice'),move('Thunder Fang','electric'),move('Triple Kick','fighting'),move('Poison Powder','poison',4),move('Taunt','dark',4)]),
  target:mk('target',[move('Quick Attack')],{type1:'normal',type2:'none'}),
@@ -56,6 +58,24 @@ const wait=(s,ms)=>{const out=[];while(s.snapshot().clockMs<ms&&!s.snapshot().ou
  const waveImmune=(await make('ground',arena,'control')).s;cast(waveImmune,controlSlot('Thunder Wave'));const groundHit=waveImmune.advance().find(x=>x.type==='cast');assert.equal(groundHit.damage,0);assert.equal(member(waveImmune).hp,100);assert(!member(waveImmune).statuses.slow);
  const missed=(await make('target',{...arena,guest:{x:5,y:3}},'control')).s;cast(missed,controlSlot('Sleep Powder'));assert.equal(missed.advance().find(x=>x.type==='cast').reason,'outside-area');
  console.log('PASS SOURCE_CONTROL_AREA sleep 7s, existing 5s hard-control immunity, no refresh, Stun Spore and Thunder Wave slow, Electric immunity and geometry');
+ const C=BBTKLANDirectCombat,B=BBTKBalance,confSlot=n=>profile(catalog.confuse).active.findIndex(m=>m.move===n);
+ const sonic=confSlot('Super Sonic'),ray=confSlot('Confuse Ray'),conf=confSlot('Confusion');assert(sonic>=0&&ray>=0&&conf>=0);
+ assert.deepEqual(C.statusSpec(profile(catalog.confuse).active[sonic]),{kind:'confusion',ms:3000});assert(C.extraEffect(profile(catalog.confuse).active[conf]));assert(C.extraEffect(profile(catalog.confuse).active[ray]));
+ const cfixture=await make('target',arena,'confuse'),ce=cfixture.s;
+ cast(ce,sonic);assert(ce.advance().find(x=>x.type==='cast').accepted);assert.equal(member(ce).hp,100);assert.equal(member(ce).statuses.confusion.until,3050);
+ const enemyMove=profile(catalog.target).active[0],amount=C.directAmount(cfixture.match.guest.team[0],cfixture.match.host.team[0],catalog,enemyMove,{confused:true});assert(amount<C.directAmount(cfixture.match.guest.team[0],cfixture.match.host.team[0],catalog,enemyMove));
+ send(ce,'guest','cast',{slot:0});const weakened=ce.advance().find(x=>x.type==='cast');assert(weakened.accepted&&weakened.damage===amount,'Confusion weakens rather than blocks casts');
+ wait(ce,500);cast(ce,ray);const retry=ce.advance().find(x=>x.type==='cast');assert(retry.damage>0&&retry.reason==='status-immune');assert.equal(member(ce).statuses.confusion.until,3050);
+ const rayEngine=(await make('target',arena,'confuse')).s;cast(rayEngine,ray);assert(rayEngine.advance().find(x=>x.type==='cast').damage>0);assert.equal(member(rayEngine).statuses.confusion.until,5050);
+ const baseConf=await make('target',arena,'confuse');let moved=false;
+ for(let i=0;i<32&&!moved;i++){
+  const mt={...baseConf.match,digest:i.toString(16).padStart(64,'0')},makePeer=()=>createSkillDuel({match:mt,arena,catalog,profile}),one=makePeer(),two=makePeer();
+  for(const x of [one,two])cast(x,conf);
+  const hit=one.advance(),sameHit=two.advance();assert.deepEqual(hit,sameHit);assert.equal(member(one).statuses.confusion.until,10050);
+  for(let t=0;t<220;t++){const a=one.advance(),b=two.advance();assert.deepEqual(a,b);assert.deepEqual(one.snapshot(),two.snapshot());if(a.some(x=>x.type==='confusion-step')){const p=one.snapshot().guest;assert(arena.rows[p.y]?.[p.x]==='.'&&!(p.x===one.snapshot().host.x&&p.y===one.snapshot().host.y));moved=true;}}
+  assert(!member(one).statuses.confusion);one.close();two.close();
+ }assert(moved,'Deterministic legal confusion misstep must be exercised');
+ console.log('PASS SOURCE_CONFUSION actual damage weakening, source duration, nonrefresh, deterministic legal misstep, expiry and peer replay');
  const replay=createSkillDuel({match:a.match,arena,catalog,profile});cast(replay,triple);replay.advance();wait(replay,350);assert.deepEqual(replay.snapshot(),s.snapshot());
  console.log('PASS source status area geometry, burn/poison DOT budget and expiry, elemental immunity, freeze/slow/silence, Triple Kick 0/150/300ms impacts, evasion, switch cancellation and deterministic replay');
 })().catch(e=>{console.error(e);process.exitCode=1;});

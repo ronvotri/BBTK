@@ -126,8 +126,22 @@
    for(const role of ROLES)if(proposed[role])sides[role].pos=copy(proposed[role]);
    return out;
   }
+  // Internal status-driven single cardinal step, no input or wire sequence.
+  // Reuse ordinary walk/collision/cooldown rules and simultaneous commit.
+  function resolveStatusSteps(requests){
+   const out={},proposed={};if(closed)return out;
+   for(const role of ROLES){
+    const v=requests[role];if(!v)continue;const s=sides[role],opp=sides[role==='host'?'guest':'host'];
+    out[role]='blocked';
+    if(v.member!==active(s).id||now()<s.nextAt||!int(v.dx,-1,1)||!int(v.dy,-1,1)||Math.abs(v.dx)+Math.abs(v.dy)!==1)continue;
+    const to=walk(s,opp,v);if(!to)continue;proposed[role]=to;out[role]='ok';
+   }
+   if(proposed.host&&proposed.guest&&same(proposed.host,proposed.guest)){delete proposed.host;delete proposed.guest;out.host=out.guest='simultaneous-collision';}
+   for(const role of ROLES)if(proposed[role]){const s=sides[role],factor=stepFactor(role,active(s).id,now());check(Number.isFinite(factor)&&factor>=1&&factor<=4,'invalid-step-factor');s.pos=proposed[role];s.nextAt=now()+Math.ceil(active(s).stepMs*factor);}
+   return out;
+  }
   function close(){closed=true;for(const s of Object.values(sides))s.pending=null;}
-  return Object.freeze({submit,advance,snapshot,resolveLandings,close});
+  return Object.freeze({submit,advance,snapshot,resolveLandings,resolveStatusSteps,close});
  }
  const api=Object.freeze({TICK_MS,SWAP_MS,baseStepMs,createMovement});
  root.BBTKLANDuelMovement=api;if(typeof module!=='undefined')module.exports=api;
