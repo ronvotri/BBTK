@@ -66,3 +66,43 @@ for(const [key,cls,cells,hash]of [['wing','physical',3,'21ef606ba9beba60eeabd5a6
 }
 console.log('PASS FLYING_SWEEPS source Wing Attack 3 cells, Gust 7 cells, directional art, single budget, pinned passive replay');
 console.log('PASS FIRE_AREA exact ring and directional source masks, 100/200ms, one damage, burn, fire immunity, reviewed passive, bounded replay');
+
+ // Build 33: exact source-backed Bulldoze and Horn Drill, not canonical OHKO/slow.
+{
+ const fs=require('node:fs'),zlib=require('node:zlib');
+ const content=JSON.parse(zlib.gunzipSync(Buffer.from(fs.readFileSync('assets/content.json.gz.b64','utf8'),'base64')));
+ BBTKContent.compileSourceVisuals(content);
+ catalog.bulldozer=species(111,'bulldozer','Bulldozer','Bulldoze','ground');
+ catalog.bulldozer.moves[0].type='ground';
+ catalog.driller=species(112,'driller','Driller','Horn Drill','normal');
+ Object.assign(catalog.driller.moves[0],{type:'normal',target:true,originalRule:content.moves['horn drill']});
+ a(catalog.driller.moves[0].originalRule,'Installed Horn Drill source');
+ const bulldoze=profile(catalog.bulldozer).active[0],horn=profile(catalog.driller).active[0];
+ a.equal(B.moveDamageClass(bulldoze).effective,'physical');
+ a.equal(B.moveDamageClass(horn).effective,'physical');
+ a(B.priorityParsedSpec(horn)?.parsedTarget);
+ a.deepEqual(B.sourceSpec(horn).projectiles,[{id:26,from:'caster',to:'target'}]);
+ a.equal(B.priorityParsedSpec({...horn,_sourceSpec:{...B.sourceSpec(horn),projectileReviewed:false}}),null);
+ for(const dir of [0,1,2,3]){
+  const o={...origin,dir},p=C.fixedAreaPlan(bulldoze,o,null);
+  a.deepEqual(p,B.sourceTimedPlan(bulldoze,o));
+  a.equal(p.filter(v=>v.kind!=='flash').length,18);
+  const flashes=p.filter(v=>v.kind==='flash');
+  a.equal(flashes.length,6);a(flashes.every((v,i)=>v.effect===45+dir&&v.delay===250*i));
+ }
+ for(const [key,m,dispatch,helper,hash] of [['bulldozer',bulldoze,'timed','ground','de7dd12ff5876ca43dafcfa9543537c43991af8de80de302c609387b48aba455'],['driller',horn,'direct','normal','4ac606bfd1a286a7393f1dbf3cddbd3ee22d92ad5893846f88a40f255804afae']]){
+  const n=BBTKCombat.norm(m.move),rule={condition:'awake',dispatch,helper,chance:100,interval:2000,innerChance:100,sha256:hash},source={schema:1,rules:{[key]:{[n]:rule}}};
+  a.equal(C.reviewedPassivePlan(catalog[key],passiveProfile(catalog[key]).passive,source).length,1);
+  a.equal(C.reviewedPassivePlan(catalog[key],passiveProfile(catalog[key]).passive,{schema:1,rules:{[key]:{[n]:{...rule,sha256:'unreviewed'}}}}).length,0);
+  const mt=match(key,'normal'),make=()=>C.createSkillDuel({match:mt,arena:grid,catalog,profile}),e=make(),peer=make();
+  for(const q of [e,peer])send(q,'host','cast',{slot:0});
+  let total=0,hits=0;
+  for(let i=0;i<30;i++){
+   const r=e.advance(),rr=peer.advance();a.deepEqual(r,rr);a.deepEqual(e.snapshot(),peer.snapshot());
+   for(const q of r.filter(q=>q.role==='host'&&q.type===(dispatch==='timed'?'area-phase':'cast'))){total+=q.damage;hits+=Number(q.damage>0);}
+  }
+  a.equal(hits,1);a.equal(total,C.directAmount(mt.host.team[0],mt.guest.team[0],catalog,m));
+  a.equal(e.snapshot().host.timeline,null);e.close();peer.close();
+ }
+ console.log('PASS HORN_DRILL_BULLDOZE source projectile, physical class, six directional waves, one damage budget, pinned passives and replay');
+}
