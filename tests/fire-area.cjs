@@ -598,3 +598,50 @@ console.log('PASS FIRE_AREA exact ring and directional source masks, 100/200ms, 
  }
  console.log('PASS ROCK_BLAST_DARK_PULSE_OVERHEAT_X_SCISSOR native masks, exact passive pins, status helper and deterministic budget');
 }
+
+ 
+ // Ring, delayed focus strike, electric acquisition helper and gas launch
+ // helpers use exact archived Lua and bounded deterministic damage.
+{
+ const fs=require('node:fs'),zlib=require('node:zlib'),crypto=require('node:crypto'),manifest=JSON.parse(fs.readFileSync('assets/source-spells/manifest.json','utf8')),bytes=fs.readFileSync('assets/source-spells/'+manifest.pack.file);
+ a.equal(crypto.createHash('sha256').update(bytes).digest('hex'),manifest.pack.sha256);
+ const archive=JSON.parse(zlib.gunzipSync(Buffer.from(bytes.toString(),'base64')));
+ const cases=[{"key":"darkwheel","name":"Dark Wheel","type":"dark","hash":"e3c202135750e9aea382a6305c3735e8a4ee9aee50292a31d4a1bfb73f3cec0c","path":"spells/scripts/Dark/dark wheel.lua","art":[113],"mode":"timed","helper":[]},{"key":"focuspunch","name":"Focus Punch","type":"fighting","hash":"307537d80d7da7ed7e5b3126dc1e7163ad937eed1deeae6d97a15795e9309608","path":"spells/scripts/Fight/focus punch.lua","art":[132,186,152],"mode":"sequence","helper":[]},{"key":"electricstorm","name":"Electric Storm","type":"electric","hash":"5df8a9c6abbf399482b6c56e0a3479fb6d2cff1c510f060517ad456c2538ff87","path":"spells/scripts/Electric/electric storm.lua","art":[125],"projectile":33,"mode":"storm","helper":["doSlowArea"]},{"key":"mortalgas","name":"Mortal Gas","type":"poison","hash":"cb62c731b943b918ded6cc4d28e29c3cd8096a9b021d649f25c367bc5d482575","path":"spells/scripts/Poison/mortal gas.lua","art":[161,143,141],"projectile":11,"mode":"timed","helper":["doSlowArea","doPoisonArea"]}];
+ for(const v of cases){
+  const {key,name,type,hash,path,helper}=v;a.equal(archive.files[path].sha256,hash);
+  catalog[key]=species(100,key,name,name,type);
+  Object.assign(catalog[key].moves[0],{type,target:key==='focuspunch',distance:6,originalRule:{sourcePower:[10],mechanics:helper}});
+  const move=profile(catalog[key]).active[0],rule={condition:'awake',dispatch:'timed',helper:type,chance:100,interval:2000,innerChance:100,sha256:hash},rules={schema:1,rules:{[key]:{[BBTKCombat.norm(name)]:rule}}};
+  if(key==='darkwheel'){
+   a(C.darkWheelSpec(move));a.deepEqual(C.fixedAreaPlan(move,origin,null).map(p=>[p.x-origin.x,p.y-origin.y,p.delay,p.effect]),[[1,0,0,113],[1,1,80,113],[0,1,160,113],[-1,1,240,113],[-1,0,320,113],[-1,-1,400,113],[0,-1,480,113],[1,-1,560,113]]);
+  }else{
+   a.equal(C.reviewedPassivePlan(catalog[key],passiveProfile(catalog[key]).passive,rules).length,1,key);
+   a.equal(C.reviewedPassivePlan(catalog[key],passiveProfile(catalog[key]).passive,{schema:1,rules:{[key]:{[BBTKCombat.norm(name)]:{...rule,sha256:'wrong'}}}}).length,0,key);
+  }
+  if(key==='focuspunch'){a(C.focusPunchSpec(move));a.equal(B.moveDamageClass(move).effective,'physical');}
+  if(key==='electricstorm'){a(C.electricStormSpec(move));a.equal(C.stormCells(move,origin).length,68);a.equal(C.stormSpec(move).acquireHelper.ms,10000);}
+  if(key==='mortalgas'){a.equal(C.fixedAreaPlan(move,origin,null).length,68);a.equal(C.shootSpec(move).launchHelpers.length,2);}
+  for(const passive of key==='darkwheel'?[false]:[false,true]){
+   const p=passive?passiveProfile:profile,mt=match(key,'normal',p),make=()=>C.createSkillDuel({match:mt,arena:grid,catalog,profile:p,sourceOwnedPassives:passive?rules:undefined}),e=make(),peer=make(),fx=BBTKArenaSourceFX.createSequenceFX(),lookup=(k,i)=>profile(catalog[k]).active.find(m=>m.index===i);
+   if(!passive)for(const q of [e,peer])send(q,'host','cast',{slot:0});
+   let total=0,born=0,proc=0,visuals=[];
+   for(let i=0;i<(passive?80:40);i++){
+    const r=e.advance(),frame=e.snapshot();a.deepEqual(r,peer.advance());a.deepEqual(frame,peer.snapshot());
+    visuals.push(...fx.update(frame,r,lookup,lookup).magic.map(p=>({id:p.id,t:frame.clockMs})));
+    for(const x of r.filter(x=>x.role==='host')){
+     if(x.type===(passive?'passive':'cast')&&x.accepted){proc++;born=frame.clockMs;}
+     if(key==='focuspunch'&&x.type==='impact'&&x.accepted)a.equal(frame.clockMs-born,300);
+     total+=x.damage||0;
+    }
+    if(born&&frame.clockMs===born+400&&key==='electricstorm')a.equal(frame.guest.team[0].statuses.slow?.until,born+10400);
+    if(born&&frame.clockMs===born&&key==='mortalgas'){
+     a.equal(frame.guest.team[0].statuses.slow?.until,born+10000);a.equal(frame.guest.team[0].statuses.poison?.until,born+15000);
+    }
+   }
+   a.equal(proc,1,key);a.equal(Math.round(total*1000)/1000,C.directAmount(mt.host.team[0],mt.guest.team[0],catalog,move),key);
+   if(key==='focuspunch')a.deepEqual(visuals,[{id:132,t:born},{id:186,t:born+300},{id:152,t:born+500}]);
+   a.equal(e.snapshot().host.timeline,null,key);e.close();peer.close();
+  }
+ }
+ console.log('PASS DARK_WHEEL_FOCUS_PUNCH_ELECTRIC_STORM_MORTAL_GAS exact archive, active/passive phases, confirmed hit art, status timing and replay');
+}
