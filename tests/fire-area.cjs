@@ -464,3 +464,45 @@ console.log('PASS FIRE_AREA exact ring and directional source masks, 100/200ms, 
  }
  console.log('PASS REVIEWED_PASSIVE_SEQUENCES exact pinned routes, delayed and split damage, confirmed passive FX, deterministic replay');
 }
+
+ 
+ // Exact archived passive projectile sequences: no guessed proc, no
+ // extra damage for the sky-return art, no hit transferred after switch.
+{
+ const fs=require('node:fs'),zlib=require('node:zlib'),crypto=require('node:crypto'),manifest=JSON.parse(fs.readFileSync('assets/source-spells/manifest.json','utf8')),bytes=fs.readFileSync('assets/source-spells/'+manifest.pack.file);
+ a.equal(crypto.createHash('sha256').update(bytes).digest('hex'),manifest.pack.sha256);
+ const archive=JSON.parse(zlib.gunzipSync(Buffer.from(bytes.toString(),'base64')));
+ const cases=[{"key":"thunderbolt","name":"Thunderbolt","type":"electric","hash":"9cd12834dbe7effb591c6fa10ba0255bb779b7a67c8127e551b7b341f1254c52","projectile":33,"art":125,"weight":5,"sky":true,"category":"special","path":"spells/scripts/Electric/thunder bolt.lua"},{"key":"rockslide","name":"Rock Slide","type":"rock","hash":"dc0545b46b4c925ceca0d581e4dbd178e97c0a5d4107dd68e1aef15adecb5417","projectile":7,"art":172,"weight":5,"sky":true,"category":"physical","path":"spells/scripts/Rock/rock slide.lua"},{"key":"swift","name":"Swift","type":"normal","hash":"183d198f29c038f98b8b63b229d9eed3a56fa0407b0c999d81fbb2396417bb63","projectile":28,"art":null,"weight":4,"sky":false,"category":"special","path":"spells/scripts/Normal/swift.lua"},{"key":"bubblebeam","name":"Bubble Beam","type":"water","hash":"ae8f715aa4a43b629e49846799ed294a0d2b87145c746495fe45f4b30fd0b504","projectile":1,"art":null,"weight":5,"sky":false,"category":"special","path":"spells/scripts/Water/bubblebeam.lua"}];
+ for(const {key,name,type,hash,projectile,art,sky,category,path}of cases){
+  a.equal(archive.files[path].sha256,hash);
+  catalog[key]=species(100,key,name,name,type);
+  Object.assign(catalog[key].moves[0],{type,target:true,distance:6,originalRule:{sourcePower:[10],mechanics:[]}});
+  const rule={condition:'awake',dispatch:'timed',helper:type,chance:100,interval:2000,innerChance:100,sha256:hash},rules={schema:1,rules:{[key]:{[BBTKCombat.norm(name)]:rule}}},move=profile(catalog[key]).active[0];
+  a.equal(B.moveDamageClass(move).effective,category);
+  a(C.reviewedSequencePassive(move,rule));a.equal(C.reviewedSequencePassive(move,{...rule,sha256:'unreviewed'}),null);
+  a.equal(C.reviewedSequencePassive({...move,_sourceSpec:{...B.sourceSpec(move),projectile:99}},rule),null);
+  a.equal(C.reviewedPassivePlan(catalog[key],passiveProfile(catalog[key]).passive,rules).length,1);
+  const mt=match(key,'normal',passiveProfile),make=()=>C.createSkillDuel({match:mt,arena:grid,catalog,profile:passiveProfile,sourceOwnedPassives:rules});
+  const e=make(),peer=make(),fx=BBTKArenaSourceFX.createSequenceFX(),lookup=(k,i)=>profile(catalog[k]).active.find(m=>m.index===i);
+  let born=0,procs=0,damage=0,hitTimes=[],shots=[],magic=[];
+  for(let i=0;i<60;i++){
+   const r=e.advance(),f=e.snapshot();a.deepEqual(r,peer.advance());a.deepEqual(f,peer.snapshot());
+   const v=fx.update(f,r,()=>null,lookup);shots.push(...v.projectiles);magic.push(...v.magic);
+   a.equal(fx.update(f,r,()=>null,lookup).projectiles.length,0);
+   for(const x of r.filter(x=>x.role==='host')){
+    if(x.type==='passive'&&x.accepted){born=f.clockMs;procs++;}
+    if(x.type==='impact'&&x.accepted){hitTimes.push(f.clockMs-born);damage+=x.damage;}
+   }
+  }
+  a.equal(procs,1);a.deepEqual(hitTimes,[0,300]);a.equal(damage,C.directAmount(mt.host.team[0],mt.guest.team[0],catalog,move));a.equal(shots.length,sky?4:2);a(shots.every(p=>p.id===projectile));
+  if(sky){const returning=shots.filter(x=>x.delay===200);a.equal(returning.length,2);a(returning.every(x=>x.from.x===x.to.x-10&&x.from.y===x.to.y-10&&x.owner?.role==='host'));}
+  if(art!==null)a.equal(magic.filter(x=>x.id===art).length,2);
+  e.close();peer.close();
+  const swap=make(),swapFX=BBTKArenaSourceFX.createSequenceFX();let first=false;
+  for(let i=0;i<50&&!first;i++){const r=swap.advance();swapFX.update(swap.snapshot(),r,()=>null,lookup);first=r.some(x=>x.role==='host'&&x.type==='impact'&&x.accepted);}
+  a(first);send(swap,'guest','switch',{slot:1});const switched=swap.advance();a(switched.some(x=>x.type==='switch'&&x.accepted));swapFX.update(swap.snapshot(),switched,()=>null,lookup);
+  for(let i=0;i<9;i++){const r=swap.advance(),v=swapFX.update(swap.snapshot(),r,()=>null,lookup);a(!r.some(x=>x.type==='impact'&&x.role==='host'));a.equal(v.projectiles.length,0);}
+  a.equal(swap.snapshot().guest.hp,100);swap.close();
+ }
+ console.log('PASS PASSIVE_PROJECTILE_SEQUENCES exact hashes, damage classes, sky return FX, same budget, deterministic replay and switch isolation');
+}
