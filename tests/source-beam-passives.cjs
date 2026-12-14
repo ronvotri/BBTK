@@ -36,7 +36,7 @@ const psy=profile(catalog.psychic).active[0],psyRule=C.sourceBeamSpec(psy);
 a(psyRule);a.equal(B.moveDamageClass(psy).effective,'special');a.equal(psyRule.helper.ms,5000);a.equal(C.sourceBeamSpec({...psy,_sourceSpec:{...B.sourceSpec(psy),hitStatuses:[]}}),null);
 for(const dir of [0,1,2,3]){
  const o={...origin,dir},t={x:o.x+[[0,-1],[1,0],[0,1],[-1,0]][dir][0],y:o.y+[[0,-1],[1,0],[0,1],[-1,0]][dir][1],z:0};
- a.equal(B.sourceAreaCells(psy,o,t).length,4);const plan=BBTKArenaSourceFX.plan(psy,o,t);a(plan.magic.every(x=>x.id===[73,74,73,74][dir]));a.equal(plan.magic.length,4);
+ a.equal(B.sourceAreaCells(psy,o,t).length,5);const plan=BBTKArenaSourceFX.plan(psy,o,t);a(plan.magic.every(x=>x.id===[73,74,73,74][dir]));a.equal(plan.magic.length,5);
 }
 const psiMatch=match('psychic','normal'),psiMake=()=>C.createSkillDuel({match:psiMatch,arena:field,catalog,profile}),psi=psiMake(),psiPeer=psiMake();for(const e of [psi,psiPeer])send(e,'host','cast',{slot:0});const hit=psi.advance(),again=psiPeer.advance();a.deepEqual(hit,again);a.deepEqual(psi.snapshot(),psiPeer.snapshot());a(hit.some(x=>x.type==='cast'&&x.accepted&&x.damage>0));a.equal(psi.snapshot().guest.team[0].statuses.confusion.until,5050);a.equal(psi.snapshot().host.timeline,null);a.equal(BBTKArenaSourceFX.confirmedAreaFX(hit).magic.filter(x=>x.id===149).length,1);psi.close();psiPeer.close();
 console.log('PASS PSYBEAM exact directional source, confusion helper, replay and source special category');

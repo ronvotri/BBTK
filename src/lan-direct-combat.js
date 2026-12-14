@@ -166,7 +166,7 @@
   if(!move?.originalRule||!move.balance||move.kind!=='damage')return null;
   const n=norm(move.move),s=sourceSpec(move),r=move.balance,a=s?.area;
   if(n==='psybeam'){
-   if(move.type!=='psychic'||r.status&&r.status!=='confusion'||r.drain||r.recoil||r.selfDestruct||!exact(s,['area','helpers','hitStatuses','reviewedHelpers'])||!exact(a,['matrix','directional','effect','directionEffects','impact','element'])||a.directional!==true||a.effect!==null||a.impact!==null||a.element!=='psychic'||JSON.stringify(a.matrix)!=='[[1],[1],[1],[1],[2]]'||JSON.stringify(a.directionEffects)!=='[73,74,73,74]'||JSON.stringify(s.helpers)!=='[]'||JSON.stringify(s.hitStatuses)!=='[{"kind":"confusion","seconds":5,"chance":1,"effect":149}]'||JSON.stringify(s.reviewedHelpers)!=='["doConfusionArea"]')return null;
+   if(move.type!=='psychic'||r.status&&r.status!=='confusion'||r.drain||r.recoil||r.selfDestruct||!exact(s,['area','helpers','hitStatuses','reviewedHelpers'])||!exact(a,['matrix','directional','effect','directionEffects','impact','element'])||a.directional!==true||a.effect!==null||a.impact!==null||a.element!=='psychic'||JSON.stringify(a.matrix)!=='[[1],[1],[1],[1],[1],[2]]'||JSON.stringify(a.directionEffects)!=='[73,74,73,74]'||JSON.stringify(s.helpers)!=='[]'||JSON.stringify(s.hitStatuses)!=='[{"kind":"confusion","seconds":5,"chance":1,"effect":149}]'||JSON.stringify(s.reviewedHelpers)!=='["doConfusionArea"]')return null;
    return {kind:'area-damage',sourceBeam:true,helper:{kind:'confusion',ms:5000,chance:1,fx:149}};
   }
   if(!['aurorabeam','zapcannon'].includes(n)||!s||Object.keys(s).some(k=>!['directions','area','sourceElement','hitStatus','reviewedHelpers'].includes(k))||!a||Object.keys(a).length!==5||a.directional!==true||r.drain||r.recoil||r.selfDestruct)return null;
@@ -186,6 +186,13 @@
  function basicTargetSpec(move){
   if(!move?.originalRule||!move.balance||move.kind!=='damage')return null;
   const e=BASIC_TARGETS.get(norm(move.move)),s=sourceSpec(move),r=move.balance;
+  // Absorb has a source caster effect and the installed PvE direct-drain
+  // recipe. Healing in a duel uses actual committed damage, never the
+  // projected damage budget; zero damage and a fainted user cannot heal.
+  if(norm(move.move)==='absorb'){
+   if(move.type!=='grass'||!exact(s,['caster','single'])||s.caster!==139||s.single!==true||r.status||r.drain!==true||r.recoil||r.selfDestruct)return null;
+   return {kind:'damage',basicTarget:true,drain:.35,helper:null};
+  }
   if(!e||move.type!==e.type||!s||s.single!==true||s.target!==e.target||r.drain||r.recoil||r.selfDestruct)return null;
   if(e.contact){
    // Exact native direct target, including Metal Claw's authored species-specific impact.
@@ -719,7 +726,7 @@
    }
    // Movement and switches resolve first. Both direct casts then read the
    // same position/member/HP snapshot; collect hits before applying either.
-   const frame=movement.snapshot(),hits=[],effects=[],landings={};
+   const frame=movement.snapshot(),hits=[],effects=[],drains=[],landings={};
    const pair=role=>[{x:frame[role].x,y:frame[role].y,z:0},{x:frame[other(role)].x,y:frame[other(role)].y,z:0}];
    // A target sequence binds the original two member identities and launch
    // budget. Switching or KO cancels remaining impacts; a moving target may
@@ -952,7 +959,7 @@
       s.timeline={member:m.member.id,target:target.member.id,index:move.index,range:W.combatMoveRange(move),helper:effect.helper,statusRolled:false,...(effect.grapple?{grapple:true}:{}),...(effect.hiJump?{hiJump:true,born:tickMs}:{}),...(effect.jumpKick?{jumpKick:true,landAt:tickMs+(effect.landDelay??200),landOrigin:{...b}}:{}),hits:phases.map((p,i)=>({at:tickMs+p.delay,amount:amounts[i]/1000,...(effect.hiJump?{ordinal:i}:{})}))};
       runTimeline(role);
      }else{
-      result.damage=Math.min(target.hp,amount);hits.push({target,damage:result.damage});
+      result.damage=Math.min(target.hp,amount);hits.push({target,damage:result.damage,...(effect.drain?{drain:{member:m,fraction:effect.drain,result}}:{})});
       queueDirectHelper(m,target,move,effect,amount,result,b);
      }
     }else if(effect.kind==='area-status')effects.push({target,effect:{...effect.status,kind:'helper',statusKind:effect.status.kind},result});
@@ -1000,14 +1007,22 @@
        s.timeline={mode:'fixed-area',member:m.member.id,target:target.member.id,index:move.index,origin:a,amount,hit:false,...timing,passive:true};
        runTimeline(role);
       }else{
-       result.damage=Math.min(target.hp,amount);hits.push({target,damage:result.damage});
+       result.damage=Math.min(target.hp,amount);hits.push({target,damage:result.damage,...(effect.drain?{drain:{member:m,fraction:effect.drain,result}}:{})});
        queueDirectHelper(m,target,move,effect,amount,result,b);
       }
      }else effects.push({target:m,effect,result});
      break;
     }
    }
-   for(const hit of hits)hit.target.hp=Math.round(clamp(hit.target.hp-hit.damage,0,100)*1000)/1000;
+   for(const hit of hits){
+    const beforeHp=hit.target.hp;hit.target.hp=Math.round(clamp(beforeHp-hit.damage,0,100)*1000)/1000;
+    if(hit.drain&&beforeHp>hit.target.hp)drains.push({...hit.drain,landed:beforeHp-hit.target.hp});
+   }
+   for(const {member,fraction,result,landed}of drains){
+    if(member.hp<=0)continue;
+    const beforeHp=member.hp;member.hp=Math.round(clamp(beforeHp+Math.max(1,landed*fraction),0,100)*1000)/1000;
+    result.heal=Math.round((member.hp-beforeHp)*1000)/1000;
+   }
    // Commit effects only after all hits; neither player gets first-caster
    // priority on a simultaneous tick. Buffs never survive KO or switching.
    for(const {target,effect,result} of effects){
