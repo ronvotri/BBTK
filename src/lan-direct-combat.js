@@ -17,7 +17,7 @@
  // peer packet, saved member, or network-provided source override.
  function copyCombatMove(move){
   const cloned=copy(move);
-  if(root.BBTKBalance.priorityParsedSpec(move))cloned._sourceSpec=copy(sourceSpec(move));
+  if(root.BBTKBalance.priorityParsedSpec(move)||sourceControlAreaSpec(move))cloned._sourceSpec=copy(sourceSpec(move));
   return cloned;
  }
  const BUFFS=new Set(['rage','harden','defensecurl','calmmind','wardog','protect','agility']);
@@ -239,8 +239,26 @@
   if(JSON.stringify(s.sequence)!==JSON.stringify(expected))return null;
   return {kind:'sequence',hits:hits.map(({delay,weight})=>({delay,weight})),helper:null};
  }
+ // Exact installed source control masks, with the shared status immunity
+ // and non-refreshing helper gate. Thunder Wave's original area deals
+ // Electric damage AND slow; never turn it into an invented hard stun.
+ function sourceControlAreaSpec(move){
+  if(!move?.originalRule||!move.balance||move.kind!=='control')return null;
+  const name=norm(move.move),s=sourceSpec(move),r=move.balance,a=s?.area;
+  if(!['sleeppowder','stunspore','sing','thunderwave'].includes(name)||!a||r.drain||r.recoil||r.selfDestruct||!r.aoe)return null;
+  const thunder=name==='thunderwave',sing=name==='sing',stun=name==='stunspore',type=thunder?'electric':sing?'normal':'grass',status=thunder||stun?'slow':'sleep',seconds=thunder||stun?10:7,fx=thunder?125:stun?27:sing?147:28;
+  const matrix=thunder?[[1,1,1,1,1],[0,1,1,1,0],[0,1,1,1,0],[0,0,1,0,0],[0,0,2,0,0]]:sing?[[0,0,1,1,1,0,0],[0,1,1,1,1,1,0],[1,1,1,1,1,1,1],[1,1,1,2,1,1,1],[1,1,1,1,1,1,1],[0,1,1,1,1,1,0],[0,0,1,1,1,0,0]]:[[0,1,1,1,0],[1,1,1,1,1],[1,1,2,1,1],[1,1,1,1,1],[0,1,1,1,0]];
+  if(move.type!==type||r.status!==(thunder?'paralyze':status)||!exact(a,thunder?['matrix','directional','effect','impact','element']:['matrix','directional','effect','impact'])||a.directional!==thunder||a.effect!==fx||a.impact!==(thunder?125:null)||thunder&&a.element!=='electric'||JSON.stringify(a.matrix)!==JSON.stringify(matrix)||JSON.stringify(s.helpers)!=='[]')return null;
+  const h={kind:status,seconds,chance:1,effect:thunder?125:stun?141:146,...(thunder||stun?{element:thunder?'electric':'stun',speedFactor:.5}:{})};
+  if(JSON.stringify(s.hitStatuses)!==JSON.stringify([h])||JSON.stringify(s.reviewedHelpers)!==JSON.stringify(sing?['doSleepArea','doFocus']:thunder||stun?['doSlowArea']:['doSleepArea']))return null;
+  if(sing){if(!exact(s,['area','statusOnly','sourceStatusSeconds','helpers','focusStatusSeconds','hitStatuses','reviewedHelpers'])||s.focusStatusSeconds!==4.5)return null;}
+  else if(!exact(s,thunder?['area','helpers','projectiles','single','explicitOnly','hitStatuses','reviewedHelpers']:['area','statusOnly','helpers','projectiles','single','explicitOnly','hitStatuses','sourceStatusSeconds','reviewedHelpers'])||s.single!==false||s.explicitOnly!==true||JSON.stringify(s.projectiles)!=='[]')return null;
+  if(!thunder&&(s.statusOnly!==status||s.sourceStatusSeconds!==seconds))return null;
+  const helper={kind:status,ms:seconds*1000,...(thunder||stun?{element:thunder?'electric':'stun',speedFactor:.5}:{})};
+  return thunder?{kind:'area-damage',helper}:{kind:'area-status',status:helper};
+ }
  function extraEffect(move){
-  const jump=delayedSequenceSpec(move)||contactSequenceSpec(move)||hiJumpSpec(move)||jumpKickSpec(move)||extremeSpeedSpec(move)||bonemerangSpec(move)||multiHitSpec(move)||grappleSpec(move)||magnetBombSpec(move)||sourceBeamSpec(move)||basicTargetSpec(move)||priorityAreaSpec(move)||parsedPrioritySpec(move)||sourceBombSpec(move);if(jump)return jump;
+  const jump=sourceControlAreaSpec(move)||delayedSequenceSpec(move)||contactSequenceSpec(move)||hiJumpSpec(move)||jumpKickSpec(move)||extremeSpeedSpec(move)||bonemerangSpec(move)||multiHitSpec(move)||grappleSpec(move)||magnetBombSpec(move)||sourceBeamSpec(move)||basicTargetSpec(move)||priorityAreaSpec(move)||parsedPrioritySpec(move)||sourceBombSpec(move);if(jump)return jump;
   if(!move?.originalRule||!move.balance)return null;
   const name=norm(move.move);
   if(name!=='vinewhip'&&!AREA_STATUS.has(name)&&!AREA_DAMAGE.has(name)&&!SEQUENCES.has(name))return null;
