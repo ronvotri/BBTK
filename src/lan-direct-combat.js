@@ -326,6 +326,7 @@
  // callback delays and optional second hit. Art never schedules damage.
  const SHOOT_RULES=new Map([
   ['pinmissile',{type:'bug',art:null,impact:22,projectile:10,speed:7,directional:true}],
+  ['brine',{type:'water',art:174,impact:null,projectile:1,speed:8,directional:true}],
   ['spikecannon',{type:'normal',art:null,impact:22,projectile:10,speed:8,directional:true}],
   ['rollingkick',{type:'fighting',art:151,impact:153,projectile:21,speed:8,directional:false}],
   ['petaldance',{type:'grass',art:null,impact:175,projectile:23,speed:8,directional:true}],
@@ -569,6 +570,7 @@
  // A name match alone never grants a new automatic cast.
  const SHOOT_PASSIVE_RULES=new Map([
   ['pinmissile',['bug','9d1b7fce0216be8c2e64e6f03188b95ac95e9578233ada092842c988b32f271f']],
+  ['brine',['water','78dbfab263d49c8a2ebe9cd05815615e072f63972461e9a2c2c0fad48f878871']],
   ['petaldance',['grass','098bf6d2182f5875f91280c051efe74513ef5676877adbb5bb862c97768cba71']],
   ['spikecannon',['normal','a382dd99dac545594b40428e72f7a620c98203e169305a285c1d9100d0f43c07']],
   ['discharge',['electric','0560a1e735fe215f7b31c088e65f2dcec52a52fc9c5490be17d942cdd3019b46']]
