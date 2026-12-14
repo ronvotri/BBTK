@@ -898,7 +898,9 @@
    const sweep=rule.dispatch==='timed'&&sweepPin&&rule.helper===sweepPin[0]&&rule.sha256===sweepPin[1]?fixedAreaSpec(move):null;
    const sourceLinePin=({"stickmerang":["flying","8684829ff7e1a14fb641eae9c03ca457836bc6a34284728ff2cf399a64726960"],"psyshock":["psychic","55d9d09afb010298f86dc30adb0fe6808bf7fd3178c46bb6291addbe7b4af7e5"],"ancientpower":["rock","1f6206b715cae7d1f92c6482c77a2e609854ea7d55e042173a8477bf7ca468af"],"xscissor":["bug","c0efe3a27edec82c56714bedba86347585477044b9425ec21d2f1962239131c2"],"takedown":["normal","533519bd2b8aa9c3e37543c9f43f0590e6d016777f9d9e6e1673bd4ad569c63f"]})[norm(move.move)];
    const sourceLine=rule.dispatch==='timed'&&sourceLinePin&&rule.helper===sourceLinePin[0]&&rule.sha256===sourceLinePin[1]?fixedAreaSpec(move):null;
-   const effect=heal||slam||blade||pump||wind||sweep||sourceLine||reviewedSequencePassive(move,rule)|| (buff?{kind:'buff',...buff}:direct&&['damage','area-damage'].includes(direct.kind)?direct:timed||venom||electricStorm||poisonGas||statusLine||flying||reviewedShootPassive(move,rule)||reviewedStatusPassive(move,rule));
+   const nativeAreaPin=({"rocktomb":["rock","bd366182efc12315192f817c03348a3ae9632250f6991b876283ac0861afd8b7","storm"],"blizzard":["ice","5e5defd633152152cc439d3b9e2998293a185a7676c6730549ff1b458ce54278","storm"],"earthquake":["ground","1630a58221ab681c7fd24e148ed6c9117447cd89558decb55cbb86dc678e15ef","recurrent"],"twister":["dragon","1b3691e5a242baabc09f8a70cf38597959323b02891ec65b6bb21c2596b299e8","timed"]})[norm(move.move)];
+   const nativeArea=rule.dispatch==='timed'&&nativeAreaPin&&rule.helper===nativeAreaPin[0]&&rule.sha256===nativeAreaPin[1]?(nativeAreaPin[2]==='storm'?stormSpec(move):nativeAreaPin[2]==='recurrent'?quakeSpec(move):twisterSpec(move)):null;
+   const effect=heal||slam||blade||pump||wind||sweep||sourceLine||nativeArea||reviewedSequencePassive(move,rule)|| (buff?{kind:'buff',...buff}:direct&&['damage','area-damage'].includes(direct.kind)?direct:timed||venom||electricStorm||poisonGas||statusLine||flying||reviewedShootPassive(move,rule)||reviewedStatusPassive(move,rule));
    if(!effect||!int(rule.interval,1,120000)||!int(rule.chance,1,100)||!int(rule.innerChance,1,100))continue;
    result.push({move:copyCombatMove(move),rule:copy(rule),effect});
   }
@@ -1287,8 +1289,10 @@
      const line=effect.kind==='timed-area'?root.BBTKBalance.reviewedLineGeometry(move,catalog[m.member.key],m.member,pokemonSizes):null;
      const timedPlan=effect.kind==='timed-area'?fixedAreaPlan(move,a,b,null,line?.tier):null;
      if(effect.kind==='timed-area'&&!timedPlan?.some(p=>p.kind!=='flash'&&p.x===b.x&&p.y===b.y&&p.z===b.z))continue;
-     if(effect.kind==='recurrent-area'&&!recurrentCells(move,a,catalog[m.member.key].name)?.some(p=>p.x===b.x&&p.y===b.y&&p.z===b.z))continue;
-     if(effect.kind==='storm-area'&&!stormCells(move,a)?.some(p=>p.x===b.x&&p.y===b.y&&p.z===b.z))continue;
+     const quake=effect.kind==='recurrent-area'?root.BBTKBalance.quakeGeometry(move,catalog[m.member.key],m.member,pokemonSizes):null;
+     const storm=effect.kind==='storm-area'?root.BBTKBalance.reviewedStormGeometry(move,catalog[m.member.key],m.member,pokemonSizes):null;
+     if(effect.kind==='recurrent-area'&&!recurrentCells(move,a,catalog[m.member.key].name,null,quake?.tier)?.some(p=>p.x===b.x&&p.y===b.y&&p.z===b.z))continue;
+     if(effect.kind==='storm-area'&&!stormCells(move,a,null,storm?.tier)?.some(p=>p.x===b.x&&p.y===b.y&&p.z===b.z))continue;
      if(!Object.hasOwn(m.poll,move.index)){m.poll[move.index]=tickMs+rule.interval;continue;}
      if(tickMs<m.poll[move.index])continue;
      m.poll[move.index]=tickMs+rule.interval;
@@ -1308,10 +1312,10 @@
        slamLandings[role]={member:m.member.id,target:target.member.id,from:{x:a.x,y:a.y},to:slamTo,result,victim:target,amount,point:b};
       }else if(effect.kind==='recurrent-area'){
        const count=quakeCount(digest,m.member.id,move.index,tickMs);
-       s.timeline={mode:'recurrent-area',member:m.member.id,target:target.member.id,index:move.index,quakeTier:'standard',count,pulse:0,at:tickMs,budget:null,statusRolled:false,passive:true};
+       s.timeline={mode:'recurrent-area',member:m.member.id,target:target.member.id,index:move.index,quakeTier:quake?.tier??'standard',count,pulse:0,at:tickMs,budget:null,statusRolled:false,passive:true};
        runTimeline(role);
       }else if(effect.kind==='storm-area'){
-       const tier='standard',art=stormArtSchedule(move,a,tier,digest,m.member.id,move.index,tickMs);
+       const tier=storm?.tier??'standard',art=stormArtSchedule(move,a,tier,digest,m.member.id,move.index,tickMs);
        check(Array.isArray(art)&&art.length<=160,'invalid-passive-storm-art');
        s.timeline={mode:'storm-area',member:m.member.id,target:target.member.id,index:move.index,tier,born:tickMs,artUntil:tickMs+Math.max(400,...art.map(p=>p.delay)),acquired:false,acquireOrigin:null,hits:[],passive:true};
        result.storm={tier,origin:a,born:tickMs};
