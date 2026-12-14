@@ -8,16 +8,16 @@
   if(!move)return null;
   const C=root.BBTKLANDirectCombat,B=root.BBTKBalance,s=B.sourceSpec(move);
   if(!s||s.timed||s.sequence||s.special||s.projectiles?.length&&!C.parsedPrioritySpec(move))return null;
-  const buff=C.buffSpec(move),direct=C.reviewed(move),status=C.statusSpec(move),extra=C.extraEffect(move),area=extra?.kind==='area-damage',areaStatus=extra?.kind==='area-status';
-  if(!buff&&!direct&&!status&&!area&&!areaStatus&&extra?.kind!=='damage')return null;
-  const from={...caster,dir:B.facingFor(caster,target)},to=buff||areaStatus?from:target;
+  const buff=C.buffSpec(move),heal=C.healSpec(move),direct=C.reviewed(move),status=C.statusSpec(move),extra=C.extraEffect(move),area=extra?.kind==='area-damage',areaStatus=extra?.kind==='area-status';
+  if(!buff&&!heal&&!direct&&!status&&!area&&!areaStatus&&extra?.kind!=='damage')return null;
+  const from={...caster,dir:B.facingFor(caster,target)},to=buff||heal||areaStatus?from:target;
   const magic=(B.sourceVisualPlan(move,from,to)??[]).filter(e=>Number.isInteger(e.id)&&e.delay===0);
 
   // Creature impact is separate from the original launch art.
   if(area&&Number.isInteger(s.area?.impact)&&s.area.impact!==s.area.effect&&B.sourceAreaCells(move,from,target)?.some(p=>p.x===target.x&&p.y===target.y&&p.z===target.z))magic.push({id:s.area.impact,x:target.x,y:target.y,z:target.z,delay:0});
   const projectiles=Number.isInteger(s.projectile)&&s.projectileReviewed===true&&!buff?[{id:s.projectile,from:{x:from.x,y:from.y,z:from.z},to:{x:to.x,y:to.y,z:to.z}}]:[];
   if(extra?.parsedTarget&&s.projectileReviewed===true)for(const p of s.projectiles)projectiles.push({id:p.id,from:{x:from.x,y:from.y,z:from.z},to:{x:to.x,y:to.y,z:to.z}});
-  return {kind:buff?'buff':status?'status':area?'area-damage':areaStatus?'area-status':'damage',magic,projectiles};
+  return {kind:heal?'heal':buff?'buff':status?'status':area?'area-damage':areaStatus?'area-status':'damage',magic,projectiles};
  }
 
  // Same fixed target sequences already approved by the shared combat engine.
@@ -132,7 +132,8 @@
     }
    }
    for(const role of roles){
-    const a=f[role],bank=a.team[a.slot]?.buffs||{};
+    const a=f[role],bank=a.team[a.slot]?.buffs||{},sleep=a.team[a.slot]?.statuses?.sleep;
+    if(a.hp>0&&sleep?.rest&&sleep.until>now&&now>sleep.rest.born&&(now-sleep.rest.born)%1000===0)out.magic.push({id:146,...pos(a),delay:0});
     for(const [id,v]of repeat[role]){
      if(a.hp<=0||a.member!==v.member||v.until<=now||!v.kinds.some(k=>bank[k]?.until>now)){repeat[role].delete(id);continue;}
      if(v.next<=now){out.magic.push({id,...pos(a),delay:0});v.next=now+1000;}

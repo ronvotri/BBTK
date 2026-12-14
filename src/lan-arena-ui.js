@@ -68,7 +68,7 @@
     if(!r.accepted||!['cast','passive'].includes(r.type)||!['host','guest'].includes(r.role))continue;
     const a=f[r.role],b=f[other(r.role)],m=r.type==='passive'?passiveMoveFor?.(a.key,r.moveIndex):moveFor(a.key,r.moveIndex);
     const plan=root.BBTKArenaSourceFX.plan(m,{x:a.x,y:a.y,z:0,sourceName:a.key},{x:b.x,y:b.y,z:0});
-    if(!plan||plan.kind==='buff'&&(r.type==='passive'||r.reason==='target-fainted'))continue;
+    if(!plan||plan.kind==='buff'&&(r.type==='passive'||r.reason==='target-fainted')||plan.kind==='heal'&&r.reason!=='ok')continue;
     queue(plan);
    }}
    mg.clearRect(0,0,magic.width,magic.height);const rendered=[],shots=[];
