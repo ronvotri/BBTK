@@ -207,6 +207,17 @@
  function sourceBombSpec(move){
   if(!move?.originalRule||!move.balance||move.kind!=='damage')return null;
   const n=norm(move.move),s=sourceSpec(move),r=move.balance,a=s?.area;
+  // The original Waterball and Fireball use the same target-centered
+  // 21-cell mask, with different projectile and source helper metadata.
+  if(['waterball','fireball'].includes(n)){
+   const fire=n==='fireball',type=fire?'fire':'water',id=fire?164:174,shot=fire?2:1;
+   const matrix=[[0,1,1,1,0],[1,1,1,1,1],[1,1,3,1,1],[1,1,1,1,1],[0,1,1,1,0]];
+   if(!s||!exact(s,fire?['area','sourceElement','projectile','helpers','projectileReviewed','hitStatuses','reviewedHelpers']:['area','sourceElement','projectile','helpers','projectileReviewed'])||!a||!exact(a,['matrix','directional','anchor','effect','impact','element'])||move.type!==type||s.sourceElement!==type||a.element!==type||a.anchor!=='target'||a.directional!==false||a.impact!==null||a.effect!==id||s.projectile!==shot||s.projectileReviewed!==true||JSON.stringify(a.matrix)!==JSON.stringify(matrix)||JSON.stringify(s.helpers)!=='[]'||r.drain||r.recoil||r.selfDestruct)return null;
+   if(fire){
+    if(r.status&&r.status!=='burn'||JSON.stringify(s.hitStatuses)!=='[{"kind":"burn","seconds":10,"chance":1,"effect":145}]'||JSON.stringify(s.reviewedHelpers)!=='["doFireArea"]')return null;
+   }else if(r.status)return null;
+   return {kind:'area-damage',sourceBomb:true,helper:fire?{kind:'burn',ms:10000,fx:145}:null};
+  }
   if(!['mudbomb','sludgebomb'].includes(n)||!s||Object.keys(s).length!==7||!a||Object.keys(a).length!==6||a.anchor!=='target'||a.directional!==false||a.impact!==null||JSON.stringify(a.matrix)!=='[[1,1,1],[1,3,1],[1,1,1]]'||s.projectile!==4||s.projectileReviewed!==true||!Array.isArray(s.helpers)||s.helpers.length||r.drain||r.recoil||r.selfDestruct)return null;
   const mud=n==='mudbomb',type=mud?'ground':'poison',status=mud?'slow':'poison',h=mud?{kind:'slow',seconds:10,chance:1,effect:141,element:'ground',speedFactor:.5}:{kind:'poison',seconds:10,chance:1,effect:143};
   if(move.type!==type||s.sourceElement!==type||a.element!==type||a.effect!==(mud?144:143)||r.status&&r.status!==status||JSON.stringify(s.hitStatuses)!==JSON.stringify([h])||JSON.stringify(s.reviewedHelpers)!==JSON.stringify([mud?'doSlowArea':'doPoisonArea']))return null;
