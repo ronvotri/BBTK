@@ -8,6 +8,7 @@
   if(!move)return null;
   const C=root.BBTKLANDirectCombat,B=root.BBTKBalance,s=B.sourceSpec(move);
   if(C.bodySlamSpec(move))return {kind:'body-slam',magic:[{id:154,x:target.x,y:target.y,z:target.z,delay:0}],projectiles:[]};
+  if(C.selfDestructionSpec(move))return {kind:'selfdestruction',magic:B.sourceAreaCells(move,caster,target).map(p=>({id:165,...p,delay:0})),projectiles:[]};
   if(!s||s.timed||s.sequence||s.special||s.projectiles?.length&&!C.parsedPrioritySpec(move))return null;
   const buff=C.buffSpec(move),heal=C.healSpec(move),direct=C.reviewed(move),status=C.statusSpec(move),extra=C.extraEffect(move),area=extra?.kind==='area-damage',areaStatus=extra?.kind==='area-status';
   if(!buff&&!heal&&!direct&&!status&&!area&&!areaStatus&&extra?.kind!=='damage')return null;

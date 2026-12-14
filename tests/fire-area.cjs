@@ -210,3 +210,54 @@ console.log('PASS FIRE_AREA exact ring and directional source masks, 100/200ms, 
  const imm=C.createSkillDuel({match:match('burst','fire'),arena:grid,catalog,profile});send(imm,'host','cast',{slot:0});const res=imm.advance();a.equal(imm.snapshot().guest.team[0].statuses.burn,undefined);a(!res.some(x=>x.magic?.some(y=>y.id===145)));a(imm.snapshot().host.timeline);imm.close();
  console.log('PASS STONE_EDGE_FLAME_BURST_FOCUS_BLAST source projectile, special and physical classes, launch burn, exact masks, one damage budget, passive hashes and replay');
 }
+
+ // Manual-only source Selfdestruction and String Shot: pure HP cost vs
+ // movement slow, including simultaneous KO and immunity.
+{
+ const fs=require('node:fs'),zlib=require('node:zlib'),crypto=require('node:crypto'),manifest=JSON.parse(fs.readFileSync('assets/source-spells/manifest.json','utf8'));
+ const bytes=fs.readFileSync('assets/source-spells/'+manifest.pack.file);
+ a.equal(crypto.createHash('sha256').update(bytes).digest('hex'),manifest.pack.sha256);
+ const archive=JSON.parse(zlib.gunzipSync(Buffer.from(bytes.toString(),'base64')));
+ const bombHash='fe890786e2f511dca3f131067b3d47dd7b299e2ef7869dbacef4edc7b8266e73',stringHash='de41d2f4080e609a43b42d35ad5b702e930d390e18a2de36d5f52e00e25ab123';
+ const bombSource=archive.files['spells/scripts/Normal/selfdestruction.lua'],stringSource=archive.files['spells/scripts/Bug/string shot.lua'];
+ a.equal(bombSource.sha256,bombHash);a.equal(stringSource.sha256,stringHash);
+ a(bombSource.source.includes("{'Mew', 'Mewtwo', 'Celebi'}")&&bombSource.source.includes('-getCreatureMaxHealth(cid)/3'));
+ a(stringSource.source.includes("doSlow(target, 10, 'string')")&&!/doDamageElement/.test(stringSource.source));
+ for(const [key,name]of [['bomb','Voltorb'],['mew','Mew'],['mewtwo','Mewtwo'],['celebi','Celebi'],['shinybomb','Shiny Voltorb']]){
+  catalog[key]=species(100,key,name,'Selfdestruction','normal');Object.assign(catalog[key].moves[0],{type:'normal',originalRule:{sourcePower:[30],mechanics:[]}});
+ }
+ catalog.ghost=species(92,'ghost','Ghost','Quick Attack','ghost');catalog.ghost.moves[0].type='normal';
+ catalog.string=species(10,'string','String','String Shot','bug');Object.assign(catalog.string.moves[0],{type:'bug',target:true,originalRule:{sourcePower:[],mechanics:['doSlow']}});
+ const bomb=profile(catalog.bomb).active[0],string=profile(catalog.string).active[0];
+ a(bomb.manualOnly&&C.selfDestructionSpec(bomb));a.equal(B.moveDamageClass(bomb).effective,'physical');a.equal(C.selfDestructionSpec({...bomb,manualOnly:false}),null);
+ a.equal(B.sourceAreaCells(bomb,origin,{x:6,y:5,z:0}).length,36);
+ a.deepEqual(C.stringShotSpec(string),{kind:'slow',ms:10000,helper:{statusKind:'slow',ms:10000,fx:141,element:'string',speedFactor:.5}});
+ a.equal(C.stringShotSpec({...string,_sourceSpec:{...B.sourceSpec(string),sourceStatusSeconds:3}}),null);
+ const stringFX=BBTKArenaSourceFX.plan(string,origin,{x:6,y:5,z:0});a.equal(stringFX.projectiles[0].id,24);
+ const sm=match('string','normal'),makeString=()=>C.createSkillDuel({match:sm,arena:grid,catalog,profile}),se=makeString(),peer=makeString();
+ for(const q of [se,peer])send(q,'host','cast',{slot:0});
+ const r=se.advance();a.deepEqual(r,peer.advance());a.deepEqual(se.snapshot(),peer.snapshot());a.equal(se.snapshot().guest.hp,100);
+ a.equal(se.snapshot().guest.team[0].statuses.slow.until,10050);a.equal(se.snapshot().guest.team[0].statuses.slow.speedFactor,.5);a(r.some(x=>x.magic?.some(y=>y.id===141)));
+ const control=C.createSkillDuel({match:sm,arena:grid,catalog,profile});control.advance();
+ for(const q of [se,control])send(q,'guest','move',{dx:1,dy:0});
+ a(se.advance().some(x=>x.type==='move'&&x.accepted));a(control.advance().some(x=>x.type==='move'&&x.accepted));
+ a.equal(se.snapshot().guest.nextAt-100,2*(control.snapshot().guest.nextAt-100));se.close();peer.close();control.close();
+ for(const [key,target,hp]of [['bomb','normal',0],['bomb','ghost',0],['mew','normal',66.667],['mewtwo','normal',66.667],['celebi','normal',66.667],['shinybomb','normal',0]]){
+  const mt=match(key,target),make=()=>C.createSkillDuel({match:mt,arena:grid,catalog,profile}),e=make(),p=make();
+  for(const q of [e,p])send(q,'host','cast',{slot:0});
+  const r=e.advance();a.deepEqual(r,p.advance());a.deepEqual(e.snapshot(),p.snapshot());
+  const c=r.find(x=>x.type==='cast');a(c.accepted);a.equal(c.magic.length,36);a(c.magic.every(x=>x.id===165));
+  a.equal(e.snapshot().host.hp,hp);a.equal(c.damage,C.directAmount(mt.host.team[0],mt.guest.team[0],catalog,profile(catalog[key]).active[0]));
+  a.equal(e.snapshot().guest.hp,Math.round((100-c.damage)*1000)/1000);if(target==='ghost'){a.equal(c.damage,0);a.equal(c.reason,'immune');}
+  a(e.snapshot().host.team[0].recharge[0]>50);e.close();p.close();
+ }
+ const both=match('bomb','bomb');both.host.team=both.host.team.slice(0,1);both.guest.team=both.guest.team.slice(0,1);
+ const draw=C.createSkillDuel({match:both,arena:grid,catalog,profile});send(draw,'host','cast',{slot:0});send(draw,'guest','cast',{slot:0});
+ a.equal(draw.advance().filter(x=>x.type==='cast'&&x.accepted).length,2);a.equal(draw.snapshot().outcome,'draw');draw.close();
+ const noAuto=match('normal','bomb'),na=C.createSkillDuel({match:noAuto,arena:grid,catalog,profile}),kit=noAuto.guest.team.map(m=>C.describeCombatKit(catalog[m.key]));
+ const trainer=BBTKOfflineTrainer.create({catalog,profile,arena:grid,kit,team:noAuto.guest.team});
+ a.notEqual(trainer.choose(na.snapshot())?.type,'cast');na.close();
+ const rule={condition:'awake',dispatch:'direct',helper:'normal',chance:100,interval:2000,innerChance:100,sha256:bombHash};
+ a.equal(C.reviewedPassivePlan(catalog.bomb,passiveProfile(catalog.bomb).passive,{schema:1,rules:{bomb:{selfdestruction:rule}}}).length,0);
+ console.log('PASS SELFDESTRUCTION_STRING_SHOT manual-only, source HP cost and exceptions, immunity, draw, slow movement, no damage, native projectile and replay');
+}
