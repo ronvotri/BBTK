@@ -165,6 +165,14 @@ for(const row of Object.values(evidence)){row.literalMagic=[...new Set(row.liter
     check(active.length>=minActive&&passive.length>=minPassive&&active.every(r=>r.sharedEngine&&r.sharedImmediatePlan&&r.arenaMagic.includes(fx))&&passive.every(r=>r.sharedEngine&&r.sharedPassivePlan),'Installed recovery '+name+' '+JSON.stringify(installed.map(r=>({species:r.species,kind:r.kind,supported:r.sharedEngine}))));
     healingCoverage.push({name,active:active.length,passive:passive.length});
    }
+   const seedStompCoverage=[];
+   for(const [name,minA,minP,fx]of [['leechseed',16,0,176],['stomp',12,4,154]]){
+    const installed=rows.filter(r=>r.normalized===name),active=installed.filter(r=>r.kind==='active'),passive=installed.filter(r=>r.kind==='passive');
+    check(active.length>=minA&&passive.length>=minP&&active.every(r=>r.sharedEngine&&r.sharedImmediatePlan)&&passive.every(r=>r.sharedEngine&&r.sharedPassivePlan),'Installed original '+name+' '+JSON.stringify(installed.map(r=>({species:r.species,kind:r.kind,engine:r.sharedEngine}))));
+    check(D.content.effects[fx]&&!world.isCaptureEffect(fx),'Original helper '+name);
+    for(const row of active){const m=profile(catalog[row.species]).active[row.slot];check(name==='leechseed'?C.leechSeedSpec(m):C.stompSpec(m)&&BBTKBalance.moveDamageClass(m).effective==='physical','Exact source mechanic '+row.species+' '+name);if(name==='leechseed'){const s=BBTKBalance.sourceSpec(m);check(s.projectiles.every(p=>D.nativeWorld.projectiles[p.id])&&s.events.every(e=>D.content.effects[e.id]),'Native seed artwork');}}
+    seedStompCoverage.push({name,active:active.length,passive:passive.length});
+   }
    const seqNames=[...new Set(rows.filter(r=>r.sharedSequencePlan).map(r=>r.normalized))];
    check(seqNames.length>0&&seqNames.includes('thunderbolt')&&seqNames.includes('razorleaf'),'Reviewed fixed target sequence coverage');
    const seqSpecies=Object.values(catalog).find(s=>profile(s).active.some(m=>norm(m.move)==='thunderbolt'&&BBTKLANDirectCombat.extraEffect(m)?.kind==='sequence'));
@@ -385,7 +393,7 @@ for(const row of Object.values(evidence)){row.literalMagic=[...new Set(row.liter
     Object.assign(quakeSmoke,{owner:owner.key,count,interval:500,damage:amount,geometryTier:geometry.tier,geometryCells:expected.length,geometryScale:geometry.scale,pveLanGeometry:true,liveOrigin:true,sourceSlow:true,replay:true,swapCancellation:true});
    }
    check(JSON.stringify(world.save())===before,'Read-only audit and isolated duel');
-   return {scope:'All installed pets and forms; base Kanto counts separate; source runtime metadata, real passive routes, referenced sheet decode and one accepted arena render smoke; not exhaustive visual cast parity',counts,allCounts,assets,perPet,basePending:rows.filter(r=>r.baseKanto&&r.pveRoute==='passive-disabled').map(r=>({species:r.species,skill:r.name,index:r.index})),priority:uniqueRows.filter(r=>r.flags.some(f=>!['shared-engine-unsupported','shared-fx-adapter-pending'].includes(f))).slice(0,25),unique:uniqueRows,rows,quakeSmoke,solarSmoke,timedAreaSmoke,beamSmoke,offensivePassiveSmoke,supportSmoke,sequenceSmoke:{names:seqNames,accepted,magicCount,shotCount,delayedSmoke,controlCoverage,confusionCoverage,statusPassiveCoverage,strafeCoverage:strafeRows.length,healingCoverage,evade:true,switchIsolation:true},renderSmoke:{actualCast:true,magic:125,projectile:33,nonemptyPixels:true,expiry:true,saveIsolation:true}};
+   return {scope:'All installed pets and forms; base Kanto counts separate; source runtime metadata, real passive routes, referenced sheet decode and one accepted arena render smoke; not exhaustive visual cast parity',counts,allCounts,assets,perPet,basePending:rows.filter(r=>r.baseKanto&&r.pveRoute==='passive-disabled').map(r=>({species:r.species,skill:r.name,index:r.index})),priority:uniqueRows.filter(r=>r.flags.some(f=>!['shared-engine-unsupported','shared-fx-adapter-pending'].includes(f))).slice(0,25),unique:uniqueRows,rows,quakeSmoke,solarSmoke,timedAreaSmoke,beamSmoke,offensivePassiveSmoke,supportSmoke,sequenceSmoke:{names:seqNames,accepted,magicCount,shotCount,delayedSmoke,controlCoverage,confusionCoverage,statusPassiveCoverage,strafeCoverage:strafeRows.length,healingCoverage,seedStompCoverage,evade:true,switchIsolation:true},renderSmoke:{actualCast:true,magic:125,projectile:33,nonemptyPixels:true,expiry:true,saveIsolation:true}};
   },evidence);
   a.deepEqual(errors,[]);fs.mkdirSync('test-results',{recursive:true});fs.writeFileSync('test-results/kanto-combat-fx-audit.json',JSON.stringify(report,null,2)+'\n');
   const {rows,perPet,assets}=report;
