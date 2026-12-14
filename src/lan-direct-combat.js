@@ -796,12 +796,18 @@
   return effect&&['status','area-status'].includes(effect.kind)?effect:null;
  }
  // Existing source-owned timed spells, pinned to the archived Lua hash.
- const SEQUENCE_PASSIVE_RULES=new Map(Object.entries({"superfang":["normal","3925b33832c243c2a5fd2e3abaf97af4f50f9ee7903e5f86dfac268109fc267c"],"doubleslap":["normal","60378f9d852968bdc2db6b19a669f24210c565e1262e07064dde5df23bfa6a75"],"furyswipes":["normal","c44d2859db5220d2963b64dc3bdfbc306b8eb9e5b87d11b395a0cb0c960ec3ab"],"triplepunch":["fighting","0790741cc9185aaccba694c04d6c5f8a9dd0dc2af516c9b08bc21b081826a5ef"],"triplekick":["fighting","4007196f5bb07eea5af8f30dd98eff6af749f858ac31a34e33a600b549d85509"],"firefang":["fire","7e27cf4b227ee93f0fabbbd91ca61ea7047d0e5fe766e44f7c6ee592e56d44fd"],"thunderfang":["electric","02da1308596365b34c6371adeb8458d442326b1016e03b48c147c336abb87a40"],"thunderpunch":["electric","a955325a61797355b6247e008fdf1aa22c4a2b6df1ff8b6bfce52de76971f705"],"icepunch":["ice","fe38d8bcf59d79f9c70844d68cc627905f69219844aa8a975c1d9a67a87e87c5"],"shadowpunch":["ghost","ea7c7d680d1ed27cbf1a8971bd1b49698ca1584fbab119dd4b9c649840346949"]}));
+ const SEQUENCE_PASSIVE_RULES=new Map(Object.entries({"superfang":["normal","3925b33832c243c2a5fd2e3abaf97af4f50f9ee7903e5f86dfac268109fc267c"],"doubleslap":["normal","60378f9d852968bdc2db6b19a669f24210c565e1262e07064dde5df23bfa6a75"],"furyswipes":["normal","c44d2859db5220d2963b64dc3bdfbc306b8eb9e5b87d11b395a0cb0c960ec3ab"],"triplepunch":["fighting","0790741cc9185aaccba694c04d6c5f8a9dd0dc2af516c9b08bc21b081826a5ef"],"triplekick":["fighting","4007196f5bb07eea5af8f30dd98eff6af749f858ac31a34e33a600b549d85509"],"firefang":["fire","7e27cf4b227ee93f0fabbbd91ca61ea7047d0e5fe766e44f7c6ee592e56d44fd"],"thunderfang":["electric","02da1308596365b34c6371adeb8458d442326b1016e03b48c147c336abb87a40"],"thunderpunch":["electric","a955325a61797355b6247e008fdf1aa22c4a2b6df1ff8b6bfce52de76971f705"],"icepunch":["ice","fe38d8bcf59d79f9c70844d68cc627905f69219844aa8a975c1d9a67a87e87c5"],"shadowpunch":["ghost","ea7c7d680d1ed27cbf1a8971bd1b49698ca1584fbab119dd4b9c649840346949"],"thunderbolt":["electric","9cd12834dbe7effb591c6fa10ba0255bb779b7a67c8127e551b7b341f1254c52"],"rockslide":["rock","dc0545b46b4c925ceca0d581e4dbd178e97c0a5d4107dd68e1aef15adecb5417"],"swift":["normal","183d198f29c038f98b8b63b229d9eed3a56fa0407b0c999d81fbb2396417bb63"],"bubblebeam":["water","ae8f715aa4a43b629e49846799ed294a0d2b87145c746495fe45f4b30fd0b504"]}));
+ // The four literal source projectile sequences have exactly two callbacks
+ // (0/300 ms). Their FX routes are already reviewed in arena-source-fx.
+ const PROJECTILE_SEQUENCE_PASSIVES=new Map(Object.entries({"thunderbolt":[33,125,5],"rockslide":[7,172,5],"swift":[28,null,4],"bubblebeam":[1,null,5]}));
  function reviewedSequencePassive(move,rule){
-  const pin=SEQUENCE_PASSIVE_RULES.get(norm(move.move));
-  if(!pin||rule.dispatch!=='timed'||rule.helper!==pin[0]||rule.sha256!==pin[1]||move.type!==pin[0])return null;
+  const name=norm(move?.move||''),pin=SEQUENCE_PASSIVE_RULES.get(name),shot=PROJECTILE_SEQUENCE_PASSIVES.get(name);
+  if(!pin||!rule||rule.dispatch!=='timed'||rule.helper!==pin[0]||rule.sha256!==pin[1]||move.type!==pin[0])return null;
   const e=extraEffect(move),s=sourceSpec(move);
-  if(e?.kind!=='sequence'||e.grapple||e.multi||e.hiJump||e.jumpKick||e.extremeSpeed||!Array.isArray(e.hits)||!e.hits.length||e.hits.length>4||!s?.sequence||s.projectile!==undefined||s.projectiles?.length)return null;
+  if(e?.kind!=='sequence'||e.grapple||e.multi||e.hiJump||e.jumpKick||e.extremeSpeed||!Array.isArray(e.hits)||!e.hits.length||e.hits.length>4||!s?.sequence||s.projectiles?.length)return null;
+  if(shot){
+   if(!exact(s,['single','sequence','projectile','projectileReviewed'])||s.single!==true||s.projectile!==shot[0]||s.projectileReviewed!==true||JSON.stringify(s.sequence)!==JSON.stringify([0,300].map(delay=>({delay,effect:shot[1],weight:shot[2],kind:'hit'})))||e.helper)return null;
+  }else if(s.projectile!==undefined)return null;
   return e;
  }
  function reviewedPassivePlan(species,passives,sourceOwnedPassives){
