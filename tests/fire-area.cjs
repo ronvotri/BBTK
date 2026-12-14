@@ -727,3 +727,43 @@ console.log('PASS FIRE_AREA exact ring and directional source masks, 100/200ms, 
  }
  console.log('PASS ROCK_TOMB_BLIZZARD_EARTHQUAKE_TWISTER_PASSIVES exact source triggers, bounded damage, local FX, geometry and deterministic replay');
 }
+
+ 
+// Literal original target and directional chop recipes, no hazard tiles
+// invented for Toxic Spikes and no HP damage added to Lick.
+{
+ const fs=require('node:fs'),zlib=require('node:zlib'),crypto=require('node:crypto'),manifest=JSON.parse(fs.readFileSync('assets/source-spells/manifest.json','utf8')),bytes=fs.readFileSync('assets/source-spells/'+manifest.pack.file);
+ a.equal(crypto.createHash('sha256').update(bytes).digest('hex'),manifest.pack.sha256);
+ const archive=JSON.parse(zlib.gunzipSync(Buffer.from(bytes.toString(),'base64')));
+ const cases=[{"key":"lick","name":"Lick","type":"normal","hash":"5ea5caa1f55ac9dc549d30d5696fcbaa1d9131f8b7c534a08766aee2d2a088f6","path":"spells/scripts/Normal/lick.lua","mode":"status","art":[181,141],"helper":["doSlow"],"shots":[]},{"key":"karatechop","name":"Karate Chop","type":"fighting","hash":"c04ae65b76c2a1127aeaa197b6280eee828e52f2a331f2c1043d4ff8b6ebcf69","path":"spells/scripts/Fight/karate chop.lua","mode":"damage","art":[153],"helper":[],"shots":[],"category":"physical"},{"key":"toxicspikes","name":"Toxic Spikes","type":"poison","hash":"48a18fd62325e0296e7fccfdc78c46507c9b2e8e3b3aa02e9baef1b3c841542b","path":"spells/scripts/Poison/toxic spikes.lua","mode":"damage","art":[191,143],"helper":["doPoison"],"shots":[10]},{"key":"crosschop","name":"Cross Chop","type":"fighting","hash":"2479f7e3b7892e3e3038b8cbaa99d6615e88752e32a577c8faf412712d70a162","path":"spells/scripts/Fight/cross chop.lua","mode":"area-damage","art":[154],"helper":[],"shots":[],"category":"physical"}];
+ for(const v of cases){
+  const {key,name,type,hash,path,helper}=v;a.equal(archive.files[path].sha256,hash);
+  catalog[key]=species(100,key,name,name,type);
+  Object.assign(catalog[key].moves[0],{type,target:key!=='crosschop',distance:key==='crosschop'?1:4,originalRule:{sourcePower:key==='lick'?[]:[10],mechanics:helper}});
+  const move=profile(catalog[key]).active[0],rule={condition:'awake',dispatch:'direct',helper:type,chance:100,interval:2000,innerChance:100,sha256:hash},rules={schema:1,rules:{[key]:{[BBTKCombat.norm(name)]:rule}}};
+  const plan=BBTKArenaSourceFX.plan(move,origin,{x:origin.x+1,y:origin.y,z:origin.z});a(plan,key);
+  a.deepEqual([...new Set(plan.projectiles.map(p=>p.id))],v.shots);
+  if(key==='lick'){a.equal(move.kind,'control');a.equal(C.lickSpec(move).ms,10000);a(plan.magic.some(p=>p.id===181));}
+  else {a(C.chopSpikeSpec(move),key);if(v.category)a.equal(B.moveDamageClass(move).effective,v.category);}
+  if(key==='crosschop'){
+   for(const dir of [0,1,2,3])a.equal(B.sourceAreaCells(move,{...origin,dir},null).length,3);
+   a.equal(plan.magic.length,3);a(plan.magic.every(p=>p.id===154));
+  }
+  const passives=key==='crosschop'||key==='toxicspikes';
+  if(passives){
+   a.equal(C.reviewedPassivePlan(catalog[key],passiveProfile(catalog[key]).passive,rules).length,1,key);
+   a.equal(C.reviewedPassivePlan(catalog[key],passiveProfile(catalog[key]).passive,{schema:1,rules:{[key]:{[BBTKCombat.norm(name)]:{...rule,sha256:'wrong'}}}}).length,0,key);
+  }
+  for(const passive of passives?[false,true]:[false]){
+   const p=passive?passiveProfile:profile,mt=match(key,'normal',p),make=()=>C.createSkillDuel({match:mt,arena:grid,catalog,profile:p,sourceOwnedPassives:passive?rules:undefined}),e=make(),peer=make();
+   if(!passive)for(const q of [e,peer])send(q,'host','cast',{slot:0});
+   let found=null,born=0;
+   for(let n=0;n<80&&!found;n++){const r=e.advance(),f=e.snapshot();a.deepEqual(r,peer.advance());a.deepEqual(f,peer.snapshot());found=r.find(x=>x.role==='host'&&x.type===(passive?'passive':'cast')&&x.accepted);if(found)born=f.clockMs;}
+   a(found,key);const frame=e.snapshot();
+   if(key==='lick'){a.equal(found.damage??0,0);a.equal(frame.guest.hp,100);a.equal(frame.guest.team[0].statuses.slow?.until,born+10000);a.equal(frame.guest.team[0].statuses.slow?.speedFactor,.5);}
+   else {a.equal(found.damage,C.directAmount(mt.host.team[0],mt.guest.team[0],catalog,move),key);a.equal(frame.guest.hp,100-found.damage);if(key==='toxicspikes')a.equal(frame.guest.team[0].statuses.poison?.until,born+20000);}
+   a(frame.host.team[0].recharge[move.index]>born);a.equal(frame.host.timeline,null,key);e.close();peer.close();
+  }
+ }
+ console.log('PASS LICK_KARATE_CHOP_TOXIC_SPIKES_CROSS_CHOP original mask, target art, poison/slow, exact passive pins and deterministic replay');
+}
