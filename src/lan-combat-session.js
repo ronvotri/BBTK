@@ -31,7 +31,16 @@
    const keys=[...new Set(ROLES.flatMap(r=>this.match[r].team.map(m=>m.key)))].sort();
    const entries=keys.map(key=>{
     const species=this.catalog[key],p=this.combatProfile(species);
-    return [key,copy(species),{active:copy(p.active),passive:copy(p.passive)}];
+    // Resolve source plans before cloning: parser metadata uses a WeakMap
+    // keyed by the original rule object. A detached rule no longer resolves.
+    // These plans come exclusively from the locally installed catalog;
+    // the peer never provides a source plan, only an intent and a digest.
+    const detach=m=>{
+     const plan=root.BBTKBalance.sourceSpec(m),out=copy(m);
+     if(plan&&m.originalRule)out._sourceSpec=copy(plan);
+     return out;
+    };
+    return [key,copy(species),{active:p.active.map(detach),passive:p.passive.map(detach)}];
    });
    const catalog=Object.fromEntries(entries.map(([k,s])=>[k,s]));
    const plans=Object.fromEntries(entries.map(([k,,p])=>[k,p]));
