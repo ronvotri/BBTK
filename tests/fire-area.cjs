@@ -688,3 +688,42 @@ console.log('PASS FIRE_AREA exact ring and directional source masks, 100/200ms, 
  }
  console.log('PASS FIRE_PUNCH_TAKE_DOWN_TOXIC_POISON_GAS exact archive, source-only recoil, nonrefreshing status, bounded live pulse and deterministic replay');
 }
+
+ 
+// Native storm, quake, and Twister passive entries share the reviewed
+// active engine and individual scaling, never a new XML trigger.
+{
+ const fs=require('node:fs'),zlib=require('node:zlib'),crypto=require('node:crypto'),manifest=JSON.parse(fs.readFileSync('assets/source-spells/manifest.json','utf8')),bytes=fs.readFileSync('assets/source-spells/'+manifest.pack.file);
+ a.equal(crypto.createHash('sha256').update(bytes).digest('hex'),manifest.pack.sha256);
+ const archive=JSON.parse(zlib.gunzipSync(Buffer.from(bytes.toString(),'base64')));
+ for(const v of [{"key":"rocktomb","name":"Rock Tomb","type":"rock","hash":"bd366182efc12315192f817c03348a3ae9632250f6991b876283ac0861afd8b7","path":"spells/scripts/Rock/rock tomb.lua","mode":"storm","art":[172],"shots":[7]},{"key":"blizzard","name":"Blizzard","type":"ice","hash":"5e5defd633152152cc439d3b9e2998293a185a7676c6730549ff1b458ce54278","path":"spells/scripts/Ice/blizzard.lua","mode":"storm","art":[170,169,142],"shots":[8]},{"key":"earthquake","name":"Earthquake","type":"ground","hash":"1630a58221ab681c7fd24e148ed6c9117447cd89558decb55cbb86dc678e15ef","path":"spells/scripts/Ground/earthquake.lua","mode":"recurrent","art":[154,141],"shots":[]},{"key":"twister","name":"Twister","type":"dragon","hash":"1b3691e5a242baabc09f8a70cf38597959323b02891ec65b6bb21c2596b299e8","path":"spells/scripts/Dragon/twister.lua","mode":"timed","art":[171,172],"shots":[8,3]}]){
+  const {key,name,type,hash,path,mode}=v;a.equal(archive.files[path].sha256,hash);
+  catalog[key]=species(100,key,name,name,type);
+  Object.assign(catalog[key].moves[0],{type,target:false,distance:4,originalRule:{sourcePower:[10],mechanics:[]}});
+  const move=profile(catalog[key]).active[0],rule={condition:'awake',dispatch:'timed',helper:type,chance:100,interval:2000,innerChance:100,sha256:hash},rules={schema:1,rules:{[key]:{[BBTKCombat.norm(name)]:rule}}};
+  a.equal(C.reviewedPassivePlan(catalog[key],passiveProfile(catalog[key]).passive,rules).length,1,key);
+  a.equal(C.reviewedPassivePlan(catalog[key],passiveProfile(catalog[key]).passive,{schema:1,rules:{[key]:{[BBTKCombat.norm(name)]:{...rule,sha256:'wrong'}}}}).length,0,key);
+  const p=passiveProfile,mt=match(key,'normal',p),make=()=>C.createSkillDuel({match:mt,arena:grid,catalog,profile:p,sourceOwnedPassives:rules}),e=make(),peer=make();
+  const fx=BBTKArenaSourceFX.createStormFX(grid.rows),fx2=BBTKArenaSourceFX.createStormFX(grid.rows),lookup=(k,i)=>profile(catalog[k]).active.find(m=>m.index===i);
+  let total=0,born=0,proc=0,pulses=0,expectedCount=0,shots=new Set(),visuals=new Set();
+  for(let i=0;i<240;i++){
+   const r=e.advance(),f=e.snapshot(),rr=peer.advance();a.deepEqual(r,rr);a.deepEqual(f,peer.snapshot());a(JSON.stringify({frame:f,results:r}).length<8192,key);
+   const q=fx.update(f,r,lookup,lookup);a.deepEqual(q,fx2.update(peer.snapshot(),rr,lookup,lookup));
+   for(const s of q.projectiles)shots.add(s.id);
+   for(const x of r.filter(x=>x.role==='host')){
+    if(x.type==='passive'&&x.accepted){proc++;born=f.clockMs;if(mode==='recurrent')expectedCount=C.quakeCount(f.digest,f.host.member,move.index,born);if(mode==='storm')a.equal(x.storm.tier,B.reviewedStormGeometry(move).tier);}
+    if(['passive','area-phase','impact'].includes(x.type))total+=x.damage||0;
+    if(x.type==='area-phase')pulses++;
+    for(const art of x.magic??[])visuals.add(art.id);
+   }
+   for(const art of q.magic)visuals.add(art.id);
+   if(proc&&!f.host.timeline&&f.clockMs>born+800)break;
+  }
+  a.equal(proc,1,key);a.equal(Math.round(total*1000)/1000,C.directAmount(mt.host.team[0],mt.guest.team[0],catalog,move),key);
+  if(mode==='recurrent'){a(expectedCount>=17&&expectedCount<=19);a.equal(pulses,expectedCount);a(visuals.has(154));a(visuals.has(141));}
+  if(mode==='storm'){a(shots.has(v.shots[0]));a(visuals.has(v.art[0]));}
+  if(key==='twister'){a(shots.has(8)&&shots.has(3));a(visuals.has(171)||visuals.has(172));}
+  a.equal(e.snapshot().host.timeline,null,key);e.close();peer.close();
+ }
+ console.log('PASS ROCK_TOMB_BLIZZARD_EARTHQUAKE_TWISTER_PASSIVES exact source triggers, bounded damage, local FX, geometry and deterministic replay');
+}
