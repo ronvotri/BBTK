@@ -316,3 +316,55 @@ console.log('PASS FIRE_AREA exact ring and directional source masks, 100/200ms, 
  a.deepEqual([...freezes].sort(),[false,true]);
  console.log('PASS HYDROPUMP_WHIRLWIND_ICE_BEAM_SUPER_FANG bounded source geometry, live phases, exact damage class, freeze roll, launch fear and deterministic replay');
 }
+
+ 
+ // Four exact source moves: fixed sweeps and independent deterministic helpers.
+{
+ const fs=require('node:fs'),zlib=require('node:zlib'),crypto=require('node:crypto'),manifest=JSON.parse(fs.readFileSync('assets/source-spells/manifest.json','utf8'));
+ const bytes=fs.readFileSync('assets/source-spells/'+manifest.pack.file);
+ a.equal(crypto.createHash('sha256').update(bytes).digest('hex'),manifest.pack.sha256);
+ const archive=JSON.parse(zlib.gunzipSync(Buffer.from(bytes.toString(),'base64')));
+ const data=[
+  ['air','Air Cutter','flying','special','spells/scripts/Fly/air cutter.lua','db55a05cc72f05adc56f985f904aae596570417e6cb2c8d6a7fbb28469dc2f72','timed'],
+  ['crunch','Crunch','dark','physical','spells/scripts/Dark/crunch.lua','f59be6cb6cc0edbdc21a8bf3ab6a0a02cc42fe9dd4383dea9d9f844b1e7d3702','timed'],
+  ['dizzy','Dizzy Punch','normal','physical','spells/scripts/Normal/dizzy punch.lua','4cde5dbf120f2b2bf197167888eb3a073f59fff6cefd94a02c992cac29ca225a','direct'],
+  ['voice','Hyper Voice','normal','special','spells/scripts/Normal/hyper voice.lua','626ad5dde6295a701f020f6b0199a84dce3a3d78a2a522490bb8ae528f3982ef','direct']
+ ];
+ for(const [key,name,type,cls,path,hash,dispatch]of data){
+  a.equal(archive.files[path].sha256,hash);
+  catalog[key]=species(100,key,name,name,type);
+  Object.assign(catalog[key].moves[0],{type,target:key==='dizzy',distance:6,originalRule:{sourcePower:[10],mechanics:key==='dizzy'?['doConfusion']:key==='voice'?['doSlowArea']:[]}});
+  const m=profile(catalog[key]).active[0];a.equal(B.moveDamageClass(m).effective,cls);
+  const rule={condition:'awake',dispatch,helper:type,chance:100,interval:2000,innerChance:100,sha256:hash},rules={schema:1,rules:{[key]:{[BBTKCombat.norm(name)]:rule}}};
+  a.equal(C.reviewedPassivePlan(catalog[key],passiveProfile(catalog[key]).passive,rules).length,1);
+  a.equal(C.reviewedPassivePlan(catalog[key],passiveProfile(catalog[key]).passive,{schema:1,rules:{[key]:{[BBTKCombat.norm(name)]:{...rule,sha256:'invalid'}}}}).length,0);
+ }
+ const air=profile(catalog.air).active[0],crunch=profile(catalog.crunch).active[0],dizzy=profile(catalog.dizzy).active[0],voice=profile(catalog.voice).active[0];
+ for(const dir of [0,1,2,3]){
+  const o={...origin,dir},p=C.fixedAreaPlan(air,o,null),q=C.fixedAreaPlan(crunch,o,null);
+  a.deepEqual(p,B.sourceTimedPlan(air,o));a.equal(p.filter(v=>v.kind==='flash').length,6);a.equal(p.filter(v=>v.kind!=='flash').length,18);
+  a.deepEqual(q,B.sourceTimedPlan(crunch,o));a.equal(q.length,20);a(q.every(v=>v.effect===132));a.deepEqual([...new Set(q.map(v=>v.delay))],[0,250,500]);
+ }
+ a.equal(C.sourceImpactHelperSpec(dizzy).helper.chance,.4);a.equal(C.sourceImpactHelperSpec(voice).helper.speedFactor,.5);
+ a.equal(C.sourceImpactHelperSpec({...voice,_sourceSpec:{...B.sourceSpec(voice),invented:true}}),null);
+ a.equal(BBTKArenaSourceFX.plan(dizzy,origin,{x:6,y:5,z:0}).magic[0].id,152);
+ a.equal(B.sourceAreaCells(voice,origin,{x:6,y:5,z:0}).length,12);
+ const confusion=new Set();
+ for(const [key,count]of [['air',1],['crunch',1],['dizzy',40],['voice',1]])for(let n=0;n<count;n++){
+  const mt={...match(key,'normal'),digest:n.toString(16).padStart(64,'0')},make=()=>C.createSkillDuel({match:mt,arena:grid,catalog,profile}),e=make(),peer=make();
+  for(const q of [e,peer])send(q,'host','cast',{slot:0});
+  let damage=0,hitCount=0;
+  for(let i=0;i<28;i++){
+   const results=e.advance(),after=e.snapshot();a.deepEqual(results,peer.advance());a.deepEqual(after,peer.snapshot());a(JSON.stringify({frame:after,results}).length<8192);
+   if(i===0)a(results.find(v=>v.type==='cast'&&v.role==='host').accepted);
+   for(const q of results.filter(v=>v.role==='host'))if(q.damage>0){damage+=q.damage;hitCount++;}
+  }
+  const amount=C.directAmount(mt.host.team[0],mt.guest.team[0],catalog,profile(catalog[key]).active[0]);
+  a.equal(damage,amount);a.equal(hitCount,1);a.equal(e.snapshot().host.timeline,null);
+  if(key==='dizzy'){const state=e.snapshot().guest.team[0].statuses.confusion;confusion.add(!!state);if(state)a.equal(state.until,7050);}
+  if(key==='voice'){const state=e.snapshot().guest.team[0].statuses.slow;a.equal(state?.until,10050);a.equal(state?.speedFactor,.5);}
+  e.close();peer.close();
+ }
+ a.deepEqual([...confusion].sort(),[false,true]);
+ console.log('PASS AIR_CUTTER_CRUNCH_DIZZY_HYPER_VOICE source masks, exact classes, single damage budget, helper RNG and passive hash rejection');
+}
