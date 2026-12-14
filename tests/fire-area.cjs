@@ -261,3 +261,58 @@ console.log('PASS FIRE_AREA exact ring and directional source masks, 100/200ms, 
  a.equal(C.reviewedPassivePlan(catalog.bomb,passiveProfile(catalog.bomb).passive,{schema:1,rules:{bomb:{selfdestruction:rule}}}).length,0);
  console.log('PASS SELFDESTRUCTION_STRING_SHOT manual-only, source HP cost and exceptions, immunity, draw, slow movement, no damage, native projectile and replay');
 }
+
+ 
+ // Source pump, live wind, freeze beam and fear-before-bite regressions.
+{
+ const fs=require('node:fs'),zlib=require('node:zlib'),crypto=require('node:crypto'),manifest=JSON.parse(fs.readFileSync('assets/source-spells/manifest.json','utf8'));
+ const bytes=fs.readFileSync('assets/source-spells/'+manifest.pack.file);
+ a.equal(crypto.createHash('sha256').update(bytes).digest('hex'),manifest.pack.sha256);
+ const archive=JSON.parse(zlib.gunzipSync(Buffer.from(bytes.toString(),'base64')));
+ const data=[
+  ['pump','Hydropump','water','special','spells/scripts/Water/hydropump.lua','0df0eb66dd084bb13a914ff0c11a7ea33b0ec510ad1c714e235c29500d3ca4ca','timed'],
+  ['wind','Whirlwind','flying','special','spells/scripts/Fly/whirlwind.lua','3aa1ccb9b8cc0c96d846bf304ccabeb971b00afa0445f5f086556f275eed3e50','timed'],
+  ['ice','Ice Beam','ice','special','spells/scripts/Ice/ice beam.lua','cd25b86638c30fe90364ec175683219b44c38931dbadb2f333d029a540090d41','direct'],
+  ['fang','Super Fang','normal','physical','spells/scripts/Normal/super fang.lua','3925b33832c243c2a5fd2e3abaf97af4f50f9ee7903e5f86dfac268109fc267c',null]
+ ];
+ for(const [key,name,type,cls,path,hash,dispatch]of data){
+  a.equal(archive.files[path].sha256,hash);
+  catalog[key]=species(100,key,name,name,type);
+  Object.assign(catalog[key].moves[0],{type,target:key==='fang',distance:6,originalRule:{sourcePower:[9],mechanics:key==='ice'?['doFreezeArea']:key==='fang'?['doScare']:[]}});
+  const m=profile(catalog[key]).active[0];a.equal(B.moveDamageClass(m).effective,cls);
+  if(dispatch){
+   const rule={condition:'awake',dispatch,helper:type,chance:100,interval:2000,innerChance:100,sha256:hash},rules={schema:1,rules:{[key]:{[BBTKCombat.norm(name)]:rule}}};
+   a.equal(C.reviewedPassivePlan(catalog[key],passiveProfile(catalog[key]).passive,rules).length,1);
+   a.equal(C.reviewedPassivePlan(catalog[key],passiveProfile(catalog[key]).passive,{schema:1,rules:{[key]:{[BBTKCombat.norm(name)]:{...rule,sha256:'invalid'}}}}).length,0);
+  }
+ }
+ const pump=profile(catalog.pump).active[0],wind=profile(catalog.wind).active[0],ice=profile(catalog.ice).active[0],fang=profile(catalog.fang).active[0];
+ a(C.fixedAreaSpec(pump).pump);a(C.fixedAreaSpec(wind).liveBlade);a.equal(wind.balance.status,null);
+ for(const dir of [0,1,2,3]){
+  const o={...origin,dir},p=C.fixedAreaPlan(pump,o,null),w=C.fixedAreaPlan(wind,o,null);
+  a.deepEqual(p,B.sourceTimedPlan(pump,o));a(p.length<=84);a.equal(p.filter(v=>v.kind==='flash').length,20);
+  a.deepEqual(w,B.sourceTimedPlan(wind,o));a.deepEqual([...new Set(w.map(v=>v.delay))],[100,300,500,700]);a.equal(w.length,10);
+ }
+ a.equal(C.sourceBeamSpec(ice).helper.ms,5000);a.equal(C.sourceBeamSpec(ice).helper.chance,.2);
+ a.equal(C.sourceBeamSpec({...ice,_sourceSpec:{...B.sourceSpec(ice),invented:true}}),null);
+ a.equal(C.extraEffect(fang).launchFear,true);
+ const fp=BBTKArenaSourceFX.sequencePlan(fang,origin,{x:6,y:5,z:0});a.equal(fp.hits[0].delay,300);a.equal(fp.flashes[0].effect,129);a.equal(fp.flashes[0].y,origin.y+1);
+ const freezes=new Set();
+ for(const [key,count]of [['pump',1],['wind',1],['ice',40],['fang',1]])for(let n=0;n<count;n++){
+  const mt={...match(key,'normal'),digest:n.toString(16).padStart(64,'0')},make=()=>C.createSkillDuel({match:mt,arena:grid,catalog,profile}),e=make(),peer=make();
+  for(const q of [e,peer])send(q,'host','cast',{slot:0});
+  let damage=0,first=null;
+  for(let i=0;i<22;i++){
+   const results=e.advance(),after=e.snapshot();a.deepEqual(results,peer.advance());a.deepEqual(after,peer.snapshot());a(JSON.stringify({frame:after,results}).length<8192);
+   if(i===0){a(results.find(v=>v.type==='cast'&&v.role==='host').accepted);if(key==='fang'){a.equal(after.guest.hp,100);a.equal(after.guest.team[0].statuses.fear?.until,5050);}}
+   for(const q of results.filter(v=>v.role==='host'))if(q.damage>0){damage+=q.damage;first??=after.clockMs;}
+  }
+  const amount=C.directAmount(mt.host.team[0],mt.guest.team[0],catalog,profile(catalog[key]).active[0]);
+  if(key==='wind')a(Math.abs(damage-amount/4)<=.001);else a.equal(damage,amount);
+  if(key==='fang')a.equal(first,350);if(key==='wind')a.equal(first,150);
+  if(key==='ice'){const freeze=e.snapshot().guest.team[0].statuses.freeze;freezes.add(!!freeze);if(freeze)a.equal(freeze.until,5050);}
+  a.equal(e.snapshot().host.timeline,null);e.close();peer.close();
+ }
+ a.deepEqual([...freezes].sort(),[false,true]);
+ console.log('PASS HYDROPUMP_WHIRLWIND_ICE_BEAM_SUPER_FANG bounded source geometry, live phases, exact damage class, freeze roll, launch fear and deterministic replay');
+}
