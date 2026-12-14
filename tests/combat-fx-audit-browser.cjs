@@ -258,6 +258,18 @@ for(const row of Object.values(evidence)){row.literalMagic=[...new Set(row.liter
     check(passive===sequencePassiveCoverage.find(r=>r.name===name).passive,'Confirmed passive projectile plan '+name);
     projectileSequenceCoverage.push({name,active,passive,pending:installed.length-verified.length});
    }
+   const shootLinePassiveCoverage=[];
+   for(const [name,category,shot,art,impact]of [["bulletseed","physical",0,176,null],["aeroblast","special",30,171,null],["multipunch",null,31,152,153],["megahorn","physical",26,null,null],["stickmerang",null,null,157,null],["psyshock","special",null,198,null],["ancientpower","special",null,134,null]]){
+    const installed=rows.filter(r=>r.normalized===name),verified=installed.filter(r=>r.sharedEngine&&(art===null||r.arenaMagic.includes(art))&&(impact===null||r.arenaMagic.includes(impact))&&(shot===null||r.arenaProjectile.includes(shot))&&(r.kind==='passive'?r.sharedPassivePlan:r.sharedTimedPlan));
+    if(!installed.length){shootLinePassiveCoverage.push({name,active:0,passive:0,pending:0,archiveOnly:true});continue;}
+    check(verified.length>0,'Installed shoot/line '+name+' '+JSON.stringify(installed.map(r=>({species:r.species,kind:r.kind,engine:r.sharedEngine,magic:r.arenaMagic,shots:r.arenaProjectile}))));
+    for(const r of verified){
+     const pet=catalog[r.species],raw=profile(pet)[r.kind][r.slot],m=r.kind==='passive'?world.reviewedOwnedPassiveMove(raw,world.ownedSourcePassiveRule(pet,raw)):raw;
+     if(category)check(BBTKBalance.moveDamageClass(m).effective===category,'Shoot/line class '+name+' '+r.species);
+     if(r.kind==='passive'&&shot!==null)check(C.reviewedShootPassive(m,world.ownedSourcePassiveRule(pet,raw)),'Pinned shoot passive '+name+' '+r.species);
+    }
+    shootLinePassiveCoverage.push({name,active:verified.filter(r=>r.kind==='active').length,passive:verified.filter(r=>r.kind==='passive').length,pending:installed.length-verified.length});
+   }
    const seqNames=[...new Set(rows.filter(r=>r.sharedSequencePlan).map(r=>r.normalized))];
    check(seqNames.length>0&&seqNames.includes('thunderbolt')&&seqNames.includes('razorleaf'),'Reviewed fixed target sequence coverage');
    const seqSpecies=Object.values(catalog).find(s=>profile(s).active.some(m=>norm(m.move)==='thunderbolt'&&BBTKLANDirectCombat.extraEffect(m)?.kind==='sequence'));
@@ -486,7 +498,7 @@ for(const row of Object.values(evidence)){row.literalMagic=[...new Set(row.liter
     Object.assign(quakeSmoke,{owner:owner.key,count,interval:500,damage:amount,geometryTier:geometry.tier,geometryCells:expected.length,geometryScale:geometry.scale,pveLanGeometry:true,liveOrigin:true,sourceSlow:true,replay:true,swapCancellation:true});
    }
    check(JSON.stringify(world.save())===before,'Read-only audit and isolated duel');
-   return {scope:'All installed pets and forms; base Kanto counts separate; source runtime metadata, real passive routes, referenced sheet decode and one accepted arena render smoke; not exhaustive visual cast parity',counts,allCounts,assets,perPet,basePending:rows.filter(r=>r.baseKanto&&r.pveRoute==='passive-disabled').map(r=>({species:r.species,skill:r.name,index:r.index})),priority:uniqueRows.filter(r=>r.flags.some(f=>!['shared-engine-unsupported','shared-fx-adapter-pending'].includes(f))).slice(0,25),unique:uniqueRows,rows,quakeSmoke,solarSmoke,timedAreaSmoke,beamSmoke,offensivePassiveSmoke,supportSmoke,sequenceSmoke:{names:seqNames,accepted,magicCount,shotCount,delayedSmoke,controlCoverage,confusionCoverage,statusPassiveCoverage,strafeCoverage:strafeRows.length,healingCoverage,seedStompCoverage,flyingCoverage,bodySlamCoverage,lookBladeCoverage,stoneBurstFocusCoverage,manualSlowCoverage,pumpWindIceFangCoverage,airCrunchDizzyVoiceCoverage,fangShadeDrainBashCoverage,sequencePassiveCoverage,projectileSequenceCoverage,evade:true,switchIsolation:true},renderSmoke:{actualCast:true,magic:125,projectile:33,nonemptyPixels:true,expiry:true,saveIsolation:true}};
+   return {scope:'All installed pets and forms; base Kanto counts separate; source runtime metadata, real passive routes, referenced sheet decode and one accepted arena render smoke; not exhaustive visual cast parity',counts,allCounts,assets,perPet,basePending:rows.filter(r=>r.baseKanto&&r.pveRoute==='passive-disabled').map(r=>({species:r.species,skill:r.name,index:r.index})),priority:uniqueRows.filter(r=>r.flags.some(f=>!['shared-engine-unsupported','shared-fx-adapter-pending'].includes(f))).slice(0,25),unique:uniqueRows,rows,quakeSmoke,solarSmoke,timedAreaSmoke,beamSmoke,offensivePassiveSmoke,supportSmoke,sequenceSmoke:{names:seqNames,accepted,magicCount,shotCount,delayedSmoke,controlCoverage,confusionCoverage,statusPassiveCoverage,strafeCoverage:strafeRows.length,healingCoverage,seedStompCoverage,flyingCoverage,bodySlamCoverage,lookBladeCoverage,stoneBurstFocusCoverage,manualSlowCoverage,pumpWindIceFangCoverage,airCrunchDizzyVoiceCoverage,fangShadeDrainBashCoverage,sequencePassiveCoverage,projectileSequenceCoverage,shootLinePassiveCoverage,evade:true,switchIsolation:true},renderSmoke:{actualCast:true,magic:125,projectile:33,nonemptyPixels:true,expiry:true,saveIsolation:true}};
   },evidence);
   a.deepEqual(errors,[]);fs.mkdirSync('test-results',{recursive:true});fs.writeFileSync('test-results/kanto-combat-fx-audit.json',JSON.stringify(report,null,2)+'\n');
   const {rows,perPet,assets}=report;

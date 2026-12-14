@@ -427,6 +427,7 @@
   ['crunch',{type:'dark',timed:{pattern:'rays',count:3,diagonals:2,interval:250,areaEffect:132}}],
   ['energyball',{type:'grass',timed:{pattern:'line',count:7,interval:150,areaEffect:null,flash:189,flashEvery:2,impact:175}}],
   ['psyshock',{type:'psychic',timed:{pattern:'line',count:7,interval:150,areaEffect:198,flash:null}}],
+  ['stickmerang',{type:'flying',timed:{pattern:'line',count:7,interval:200,areaEffect:null,flash:157,flashEvery:2}}],
   ['ancientpower',{type:'rock',timed:{pattern:'line',count:6,interval:200,areaEffect:134,flash:32,width:3,impact:172}}],
   ['hydrocannon',{type:'water',timed:{pattern:'line',count:6,interval:200,areaEffect:174,flash:[41,42,43,44],width:3,hydro:true,impact:174}}]
  ]);
@@ -463,6 +464,10 @@
  // each occupied cell is acquired once at launch, with its own random
  // callback delays and optional second hit. Art never schedules damage.
  const SHOOT_RULES=new Map([
+  ['bulletseed',{"type":"grass","art":176,"impact":null,"projectile":0,"speed":8,"directional":true}],
+  ['aeroblast',{"type":"flying","art":171,"impact":null,"projectile":30,"speed":10,"directional":false}],
+  ['multipunch',{"type":"fighting","art":152,"impact":153,"projectile":31,"speed":8,"directional":true}],
+  ['megahorn',{"type":"bug","art":null,"impact":null,"projectile":26,"speed":8,"directional":true}],
   ['pinmissile',{type:'bug',art:null,impact:22,projectile:10,speed:7,directional:true}],
   ['brine',{type:'water',art:174,impact:null,projectile:1,speed:8,directional:true}],
   ['flameburst',{type:'fire',art:164,impact:null,projectile:2,speed:8,directional:true}],
@@ -770,6 +775,10 @@
  // These exact archive hashes were reviewed in the PvE passive registry.
  // A name match alone never grants a new automatic cast.
  const SHOOT_PASSIVE_RULES=new Map([
+  ['bulletseed',['grass','94db54ba19805f9a0d658cd240d74703cae6b7132618e569e03fcf0251843f22']],
+  ['aeroblast',['flying','c4dcdc373b6ed2ed8c947d44f5227174372eac31d4efede3c9025ad8eb58c6ae']],
+  ['multipunch',['fighting','3f245b535b7dabacb6e8c456459ecf64ba366b8fd4e80e69dd583e34ad6a5a2e']],
+  ['megahorn',['bug','5d9b9552f8ed93c5acb051742e6eafeac11adc235d0eb8b4176e0032adb0263b']],
   ['pinmissile',['bug','9d1b7fce0216be8c2e64e6f03188b95ac95e9578233ada092842c988b32f271f']],
   ['brine',['water','78dbfab263d49c8a2ebe9cd05815615e072f63972461e9a2c2c0fad48f878871']],
   ['flameburst',['fire','2d52f8bff31a3f9bc51b853fda52de33ff478c4e5481a79d67939ce272be18d8']],
@@ -832,7 +841,9 @@
    const wind=rule.dispatch==='timed'&&rule.helper==='flying'&&rule.sha256==='3aa1ccb9b8cc0c96d846bf304ccabeb971b00afa0445f5f086556f275eed3e50'?whirlwindSpec(move):null;
    const sweepPin=({aircutter:['flying','db55a05cc72f05adc56f985f904aae596570417e6cb2c8d6a7fbb28469dc2f72'],crunch:['dark','f59be6cb6cc0edbdc21a8bf3ab6a0a02cc42fe9dd4383dea9d9f844b1e7d3702']})[norm(move.move)];
    const sweep=rule.dispatch==='timed'&&sweepPin&&rule.helper===sweepPin[0]&&rule.sha256===sweepPin[1]?fixedAreaSpec(move):null;
-   const effect=heal||slam||blade||pump||wind||sweep||reviewedSequencePassive(move,rule)|| (buff?{kind:'buff',...buff}:direct&&['damage','area-damage'].includes(direct.kind)?direct:timed||venom||statusLine||flying||reviewedShootPassive(move,rule)||reviewedStatusPassive(move,rule));
+   const sourceLinePin=({"stickmerang":["flying","8684829ff7e1a14fb641eae9c03ca457836bc6a34284728ff2cf399a64726960"],"psyshock":["psychic","55d9d09afb010298f86dc30adb0fe6808bf7fd3178c46bb6291addbe7b4af7e5"],"ancientpower":["rock","1f6206b715cae7d1f92c6482c77a2e609854ea7d55e042173a8477bf7ca468af"]})[norm(move.move)];
+   const sourceLine=rule.dispatch==='timed'&&sourceLinePin&&rule.helper===sourceLinePin[0]&&rule.sha256===sourceLinePin[1]?fixedAreaSpec(move):null;
+   const effect=heal||slam||blade||pump||wind||sweep||sourceLine||reviewedSequencePassive(move,rule)|| (buff?{kind:'buff',...buff}:direct&&['damage','area-damage'].includes(direct.kind)?direct:timed||venom||statusLine||flying||reviewedShootPassive(move,rule)||reviewedStatusPassive(move,rule));
    if(!effect||!int(rule.interval,1,120000)||!int(rule.chance,1,100)||!int(rule.innerChance,1,100))continue;
    result.push({move:copyCombatMove(move),rule:copy(rule),effect});
   }
