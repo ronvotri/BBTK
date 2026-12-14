@@ -6,7 +6,7 @@ a.equal(B.moveDamageClass(eq).reference,'physical');a.equal(B.moveDamageClass(eq
 a.equal(B.moveDamageClass(surf).reference,'special');a.equal(B.moveDamageClass(surf).effective,null);
 a.equal(B.moveDamageClass(beam).effective,'special');a.equal(B.specialDamage(beam),true);
 a.equal(B.moveDamageClass(vine).effective,'physical');a.equal(B.specialDamage(vine),false);
-a.equal(B.moveDamageClass(move('Psyshock','psychic')).effective,null);
+a.equal(B.moveDamageClass(move('Psyshock','psychic')).effective,'special');a.equal(B.moveDamageClass(move('Psyshock','normal')).effective,null);
 a.equal(B.moveDamageClass(move('Splash','water')).basis,'type-conflict');
 a.equal(B.moveDamageClass(move('Splash','normal')).basis,'kind-conflict');
 a.equal(B.moveDamageClass(move('Earthquake','water')).effective,null);
