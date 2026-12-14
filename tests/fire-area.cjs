@@ -1,6 +1,6 @@
 'use strict';
 const a=require('node:assert/strict');
-for(const f of ['core','combat','content','balance','source-traits','owned-passives','lan-duel-movement','lan-direct-combat','offline-trainer'])require('../src/'+f+'.js');
+for(const f of ['core','combat','content','balance','source-traits','owned-passives','lan-duel-movement','lan-direct-combat','offline-trainer','arena-source-fx'])require('../src/'+f+'.js');
 const B=BBTKBalance,C=BBTKLANDirectCombat,profile=BBTKCombat.profile;
 const species=(id,key,name,move,type='fire')=>({id,key,name,type1:type,type2:'none',hp:100,atk:70,def:100,spatk:70,spdef:100,speed:60,moves:[{move,type:'fire',lvl:1,distance:4,cd:55,target:false,originalRule:{sourcePower:[10],mechanics:move==='Flame Wheel'?['doFireArea']:[]}}]});
 const catalog={growlithe:species(58,'growlithe','Growlithe','Flame Wheel'),kick:species(257,'kick','Kick','Blaze Kick'),normal:species(19,'normal','Normal','Blaze Kick','normal'),fire:species(77,'fire','Fire','Blaze Kick')};
@@ -105,4 +105,61 @@ console.log('PASS FIRE_AREA exact ring and directional source masks, 100/200ms, 
   a.equal(e.snapshot().host.timeline,null);e.close();peer.close();
  }
  console.log('PASS HORN_DRILL_BULLDOZE source projectile, physical class, six directional waves, one damage budget, pinned passives and replay');
+}
+
+ // Exact live-facing Fury Cutter and pure Mean Look. Verify archived source
+ // hashes independently of the runtime adapters.
+{
+ const fs=require('node:fs'),zlib=require('node:zlib'),crypto=require('node:crypto');
+ const manifest=JSON.parse(fs.readFileSync('assets/source-spells/manifest.json','utf8'));
+ const bytes=fs.readFileSync('assets/source-spells/'+manifest.pack.file);
+ const sha=x=>crypto.createHash('sha256').update(x).digest('hex');
+ a.equal(sha(bytes),manifest.pack.sha256);
+ const archive=JSON.parse(zlib.gunzipSync(Buffer.from(bytes.toString(),'base64')));
+ const lookHash='29b2956e778655d14d5b4c99b84e8048c727304f39fb73ab711862f5aa23ad5d',bladeHash='8f098a15be6e6d435913411fe4639eb573c862e43256bc6fdcd58956181165a6';
+ a.equal(archive.files['spells/scripts/Normal/mean look.lua'].sha256,lookHash);
+ a.equal(archive.files['spells/scripts/Bug/fury cutter.lua'].sha256,bladeHash);
+ a(archive.files['spells/scripts/Normal/mean look.lua'].source.includes("doScareArea(cid, getThingPos(cid), area_3x3, 'fear', 7)"));
+ a(/addEvent\(doDamage, 100, cid\)[\s\S]*addEvent\(doDamage, 400, cid\)/.test(archive.files['spells/scripts/Bug/fury cutter.lua'].source));
+ catalog.looker=species(92,'looker','Looker','Mean Look','normal');
+ Object.assign(catalog.looker.moves[0],{type:'normal',originalRule:{sourcePower:[],mechanics:['doScareArea']}});
+ catalog.blade=species(123,'blade','Blade','Fury Cutter','bug');
+ Object.assign(catalog.blade.moves[0],{type:'bug',originalRule:{sourcePower:[5,5],mechanics:[]}});
+ const look=profile(catalog.looker).active[0],blade=profile(catalog.blade).active[0];
+ a.deepEqual(C.meanLookSpec(look),{kind:'area-status',status:{kind:'fear',ms:7000,fx:129}});
+ a.equal(C.meanLookSpec({...look,_sourceSpec:{...B.sourceSpec(look),sourceStatusSeconds:3}}),null);
+ a.equal(B.moveDamageClass(blade).effective,'physical');a(C.furyCutterSpec(blade)?.liveBlade);
+ a.equal(C.furyCutterSpec({...blade,_sourceSpec:{timed:{...B.sourceSpec(blade).timed,liveDir:false}}}),null);
+ for(const dir of [0,1,2,3]){
+  const o={...origin,dir},p=C.fixedAreaPlan(blade,o,null);a.deepEqual(p,B.sourceTimedPlan(blade,o));
+  for(const delay of [100,400]){a.equal(p.filter(x=>x.delay===delay&&x.kind!=='flash').length,3);a.equal(p.filter(x=>x.delay===delay&&x.kind==='flash'&&x.effect===91+dir).length,1);}
+ }
+ const lm=match('looker','normal'),makeLook=()=>C.createSkillDuel({match:lm,arena:grid,catalog,profile}),le=makeLook(),lp=makeLook();
+ for(const q of [le,lp])send(q,'host','cast',{slot:0});
+ const lr=le.advance();a.deepEqual(lr,lp.advance());a.deepEqual(le.snapshot(),lp.snapshot());a.equal(le.snapshot().guest.hp,100);
+ a.equal(le.snapshot().guest.team[0].statuses.fear.until,7050);
+ const support=BBTKArenaSourceFX.createSupportFX();a.deepEqual(support.update(le.snapshot(),lr,()=>look).magic,[{id:129,x:6,y:5,z:0,delay:0}]);
+ send(le,'guest','move',{dx:1,dy:0});a.equal(le.advance().find(r=>r.type==='move').reason,'status-blocked');
+ le.close();lp.close();
+ const bm=match('blade','normal'),make=()=>C.createSkillDuel({match:bm,arena:grid,catalog,profile}),be=make(),bp=make();
+ for(const q of [be,bp])send(q,'host','cast',{slot:0});
+ let phases=[];
+ for(let i=0;i<10;i++){const r=be.advance(),rr=bp.advance();a.deepEqual(r,rr);a.deepEqual(be.snapshot(),bp.snapshot());for(const x of r.filter(x=>x.type==='area-phase'))phases.push({at:be.snapshot().clockMs,...x});}
+ const full=C.directAmount(bm.host.team[0],bm.guest.team[0],catalog,blade),shares=B.splitDamageBudget(Math.round(full*1000),[1,1]).map(x=>x/1000);
+ a.deepEqual(phases.map(x=>x.at),[150,450]);a.deepEqual(phases.map(x=>x.damage),shares);
+ a(phases.every(x=>x.magic.length===1&&x.magic[0].id===92));a.equal(be.snapshot().host.timeline,null);be.close();bp.close();
+ const turn=make();send(turn,'host','cast',{slot:0});turn.advance();turn.advance();turn.advance();
+ send(turn,'host','move',{dx:0,dy:1});a(turn.advance().some(x=>x.type==='move'&&x.accepted));let second;
+ for(let i=0;i<5;i++)second=turn.advance().find(x=>x.type==='area-phase')||second;
+ a.equal(second?.damage,0);a.deepEqual(second?.magic,[{id:93,x:6,y:8,z:0,delay:0}]);a.equal(turn.snapshot().host.timeline,null);turn.close();
+ const swap=make();send(swap,'host','cast',{slot:0});swap.advance();send(swap,'guest','switch',{slot:1});a(swap.advance().some(x=>x.type==='switch'&&x.accepted));for(let i=0;i<9;i++)a(!swap.advance().some(x=>x.type==='area-phase'));a.equal(swap.snapshot().guest.hp,100);swap.close();
+ for(const [key,m,dispatch,helper,hash]of [['looker',look,'status','normal',lookHash],['blade',blade,'timed','bug',bladeHash]]){
+  const n=BBTKCombat.norm(m.move),rule={condition:'awake',dispatch,helper,chance:100,interval:2000,innerChance:100,sha256:hash},source={schema:1,rules:{[key]:{[n]:rule}}};
+  a.equal(C.reviewedPassivePlan(catalog[key],passiveProfile(catalog[key]).passive,source).length,1);
+  a.equal(C.reviewedPassivePlan(catalog[key],passiveProfile(catalog[key]).passive,{schema:1,rules:{[key]:{[n]:{...rule,sha256:'invalid'}}}}).length,0);
+  const mt=match(key,'normal',passiveProfile),pe=C.createSkillDuel({match:mt,arena:grid,catalog,profile:passiveProfile,sourceOwnedPassives:source});
+  let procs=0,damage=0;for(let i=0;i<55;i++)for(const x of pe.advance())if(x.role==='host'){if(x.type==='passive'&&x.accepted)procs++;if(x.type==='area-phase')damage+=x.damage;}
+  a.equal(procs,1);if(key==='looker'){a.equal(pe.snapshot().guest.hp,100);a.equal(pe.snapshot().guest.team[0].statuses.fear.until,9050);}else a.equal(Math.round(damage*1000)/1000,C.directAmount(mt.host.team[0],mt.guest.team[0],catalog,m));pe.close();
+ }
+ console.log('PASS MEAN_LOOK_FURY_CUTTER source hashes, seven second pure fear, live facing, two bounded impacts, evade, swap, passive gates and replay');
 }
