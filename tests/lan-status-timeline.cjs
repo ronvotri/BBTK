@@ -6,7 +6,12 @@ const ctx={};vm.createContext(ctx);vm.runInContext(fs.readFileSync('assets/data.
 const species=JSON.parse(JSON.stringify(ctx.D.species)).find(s=>s.key==='pikachu');
 const move=(name,type='normal',distance=1)=>({move:name,lvl:1,type,distance,cd:12,target:true,originalRule:{sourcePower:[10],mechanics:[]}});
 const mk=(key,moves,extra={})=>({...species,key,moves,...extra});
+const mask=[[0,1,1,1,0],[1,1,1,1,1],[1,1,2,1,1],[1,1,1,1,1],[0,1,1,1,0]],wave=[[1,1,1,1,1],[0,1,1,1,0],[0,1,1,1,0],[0,0,1,0,0],[0,0,2,0,0]],singMask=[[0,0,1,1,1,0,0],[0,1,1,1,1,1,0],[1,1,1,1,1,1,1],[1,1,1,2,1,1,1],[1,1,1,1,1,1,1],[0,1,1,1,1,1,0],[0,0,1,1,1,0,0]];
+const control=(name,type,area,kind,seconds,effect,helpers,extra={})=>({...move(name,type,5),target:false,originalRule:{sourcePower:[3],mechanics:helpers},_sourceSpec:{area,helpers:[],hitStatuses:[{kind,seconds,chance:1,effect,...(kind==='slow'?{element:type==='electric'?'electric':'stun',speedFactor:.5}:{})}],reviewedHelpers:helpers,...extra}});
+const parsed={projectiles:[],single:false,explicitOnly:true};
+const controlMoves=[control('Sleep Powder','grass',{matrix:mask,directional:false,effect:28,impact:null},'sleep',7,146,['doSleepArea'],{...parsed,statusOnly:'sleep',sourceStatusSeconds:7}),control('Stun Spore','grass',{matrix:mask,directional:false,effect:27,impact:null},'slow',10,141,['doSlowArea'],{...parsed,statusOnly:'slow',sourceStatusSeconds:10}),control('Sing','normal',{matrix:singMask,directional:false,effect:147,impact:null},'sleep',7,146,['doSleepArea','doFocus'],{statusOnly:'sleep',sourceStatusSeconds:7,focusStatusSeconds:4.5}),control('Thunder Wave','electric',{matrix:wave,directional:true,effect:125,impact:125,element:'electric'},'slow',10,125,['doSlowArea'],parsed)];
 const catalog={
+ control:mk('control',controlMoves),
  attacker:mk('attacker',[move('Fire Fang','fire'),move('Ice Punch','ice'),move('Thunder Fang','electric'),move('Triple Kick','fighting'),move('Poison Powder','poison',4),move('Taunt','dark',4)]),
  target:mk('target',[move('Quick Attack')],{type1:'normal',type2:'none'}),
  ground:mk('ground',[move('Quick Attack')],{type1:'ground',type2:'none'}),
@@ -23,8 +28,8 @@ const send=(s,role,type,fields)=>{const f=s.snapshot();assert.equal(s.submit(rol
 const cast=(s,slot)=>send(s,'host','cast',{slot}),member=(s,r='guest',i=0)=>s.snapshot()[r].team[i];
 const wait=(s,ms)=>{const out=[];while(s.snapshot().clockMs<ms&&!s.snapshot().outcome)out.push(...s.advance());return out;};
 (async()=>{
- async function make(key='target',grid=arena){
-  const h=c.project('Host',[{key:'attacker',level:50}]),g=c.project('Guest',[{key,level:50},{key:'target',level:50}]),p=await c.propose(room,h,g),match=await c.lock(room,h,g,{host:p.digest,guest:p.digest});
+ async function make(key='target',grid=arena,owner='attacker'){
+  const h=c.project('Host',[{key:owner,level:50}]),g=c.project('Guest',[{key,level:50},{key:'target',level:50}]),p=await c.propose(room,h,g),match=await c.lock(room,h,g,{host:p.digest,guest:p.digest});
   return {match,s:createSkillDuel({match,arena:grid,catalog,profile})};
  }
  const a=await make(),s=a.s,before=JSON.stringify(a.match);cast(s,triple);let impacts=s.advance().filter(r=>r.type==='impact');assert.equal(impacts.length,1);
@@ -43,6 +48,14 @@ const wait=(s,ms)=>{const out=[];while(s.snapshot().clockMs<ms&&!s.snapshot().ou
  const poisonImmune=(await make('poison')).s;cast(poisonImmune,poison);poisonImmune.advance();assert(!member(poisonImmune).statuses.poison);
  const outside=(await make('target',{...arena,guest:{x:5,y:3}})).s;cast(outside,poison);assert.equal(outside.advance()[0].reason,'outside-area');
  const silenced=(await make()).s;cast(silenced,taunt);silenced.advance();assert.equal(member(silenced).statuses.silence.until,10050);send(silenced,'guest','cast',{slot:0});assert.equal(silenced.advance()[0].reason,'status-blocked');send(silenced,'guest','move',{dx:0,dy:1});assert(silenced.advance()[0].accepted);
+ const controlSlot=name=>profile(catalog.control).active.findIndex(m=>m.move===name);
+ for(const m of profile(catalog.control).active){assert(extraEffect(m),m.move);assert.equal(extraEffect({...m,_sourceSpec:{...BBTKBalance.sourceSpec(m),invented:true}}),null);}
+ const sleep=(await make('target',arena,'control')).s;cast(sleep,controlSlot('Sleep Powder'));sleep.advance();assert.equal(member(sleep).hp,100);assert.equal(member(sleep).statuses.sleep.until,7050);assert.equal(member(sleep).immuneUntil,12050);wait(sleep,500);cast(sleep,controlSlot('Sing'));const singRetry=sleep.advance().find(x=>x.type==='cast');assert.equal(singRetry.reason,'status-immune');assert.equal(member(sleep).statuses.sleep.until,7050);wait(sleep,7050);assert(!member(sleep).statuses.sleep);assert.equal(member(sleep).immuneUntil,12050);
+ const spore=(await make('target',arena,'control')).s;cast(spore,controlSlot('Stun Spore'));spore.advance();assert.equal(member(spore).hp,100);assert.deepEqual(member(spore).statuses.slow,{until:10050,speedFactor:.5});
+ const electric=(await make('target',arena,'control')).s;cast(electric,controlSlot('Thunder Wave'));const waveHit=electric.advance().find(x=>x.type==='cast');assert(waveHit.accepted&&waveHit.damage>0);assert.deepEqual(member(electric).statuses.slow,{until:10050,speedFactor:.5});
+ const waveImmune=(await make('ground',arena,'control')).s;cast(waveImmune,controlSlot('Thunder Wave'));const groundHit=waveImmune.advance().find(x=>x.type==='cast');assert.equal(groundHit.damage,0);assert.equal(member(waveImmune).hp,100);assert(!member(waveImmune).statuses.slow);
+ const missed=(await make('target',{...arena,guest:{x:5,y:3}},'control')).s;cast(missed,controlSlot('Sleep Powder'));assert.equal(missed.advance().find(x=>x.type==='cast').reason,'outside-area');
+ console.log('PASS SOURCE_CONTROL_AREA sleep 7s, existing 5s hard-control immunity, no refresh, Stun Spore and Thunder Wave slow, Electric immunity and geometry');
  const replay=createSkillDuel({match:a.match,arena,catalog,profile});cast(replay,triple);replay.advance();wait(replay,350);assert.deepEqual(replay.snapshot(),s.snapshot());
  console.log('PASS source status area geometry, burn/poison DOT budget and expiry, elemental immunity, freeze/slow/silence, Triple Kick 0/150/300ms impacts, evasion, switch cancellation and deterministic replay');
 })().catch(e=>{console.error(e);process.exitCode=1;});
