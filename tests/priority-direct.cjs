@@ -5,6 +5,7 @@ const C=BBTKLANDirectCombat,B=BBTKBalance,profile=BBTKCombat.profile;
 const defs=[['weedle','Poison Sting','poison','physical',167,12,'poison'],['acid','Acid','poison','special',167,11,null],['ember','Ember','fire','special',145,2,'burn'],['sky','Sky Uppercut','fighting','physical',153,27,null],['crab','Crabhammer','water','physical',156,null,null],['claw','Metal Claw','steel','physical',123,null,null],['signal','Signal Beam','bug','special',null,null,null],['earth','Earth Power','ground','special',null,null,null]];
 const catalog=Object.fromEntries(defs.map(([key,move,type],i)=>[key,{id:i+1,key,name:key,type1:'normal',type2:'none',hp:100,atk:45,def:100,spatk:50,spdef:100,speed:60,moves:[{move,type,lvl:1,distance:6,cd:55,target:!['signal','earth'].includes(key),originalRule:{sourcePower:[8],mechanics:[]}}]}]));
 catalog.steel={...catalog.acid,key:'steel',type1:'steel'};
+catalog.absorb={...catalog.acid,key:'absorb',type1:'grass',moves:[{move:'Absorb',type:'grass',lvl:1,distance:4,cd:55,target:true,originalRule:{sourcePower:[6],mechanics:[]}}]};
 // CI #503's installed Acid has poison metadata, including Grimer's XML
 // area flag. It must follow the existing PvE single-target fallback.
 for(const target of [true,false]){const raw={...catalog.acid.moves[0],target,originalRule:{sourcePower:[4],mechanics:['doPoison']}};const m=profile({...catalog.acid,moves:[raw]}).active[0];a.equal(m.balance.status,'poison');a.deepEqual(C.basicTargetSpec(m)?.helper,{kind:'poison',ms:6000,chance:.25});}
@@ -27,4 +28,13 @@ for(const [key,name,type,cls,id,shot,status]of defs){
  if(status){for(let i=0;i<16;i++){const e=C.createSkillDuel({match:match(key,status==='poison'?'poison':'fire',i.toString(16).padStart(64,'0')),arena:field,catalog,profile});send(e,'host','cast',{slot:0});e.advance();a.equal(e.snapshot().guest.team[0].statuses[status],undefined);}}
  const mt=match('acid',key),ai=BBTKOfflineTrainer.create({catalog,profile,arena:field,kit:mt.guest.team.map(q=>C.describeCombatKit(catalog[q.key],{profile})),team:mt.guest.team});a.deepEqual(ai.choose(C.createSkillDuel({match:mt,arena:field,catalog,profile}).snapshot()),{type:'cast',slot:0});
 }
+const absorb=profile(catalog.absorb).active[0],absorbRule=C.basicTargetSpec(absorb),absorbFX=BBTKArenaSourceFX.plan(absorb,origin,target);
+a(absorbRule);a.equal(absorbRule.drain,.35);a.equal(B.moveDamageClass(absorb).effective,'special');a.deepEqual(absorbFX.magic,[{id:139,...origin,delay:0}]);a.equal(absorbFX.projectiles.length,0);
+a.equal(C.basicTargetSpec({...absorb,_sourceSpec:{...B.sourceSpec(absorb),invented:true}}),null);
+const drainMatch=match('absorb','acid'),drainMake=()=>C.createSkillDuel({match:drainMatch,arena:field,catalog,profile}),d1=drainMake(),d2=drainMake();
+for(const e of [d1,d2])send(e,'guest','cast',{slot:0});a.deepEqual(d1.advance(),d2.advance());a(d1.snapshot().host.hp<100);
+for(const e of [d1,d2])send(e,'host','cast',{slot:0});
+const oldHP=d1.snapshot().host.hp,oldTarget=d1.snapshot().guest.hp,hit=d1.advance(),replay=d2.advance(),cast=hit.find(x=>x.type==='cast');a.deepEqual(hit,replay);a.deepEqual(d1.snapshot(),d2.snapshot());a(cast.accepted&&cast.damage>0);const landed=oldTarget-d1.snapshot().guest.hp,heal=Math.round(Math.min(100-oldHP,Math.max(1,landed*.35))*1000)/1000;a.equal(cast.heal,heal);a.equal(Math.round(d1.snapshot().host.hp*1000),Math.round((oldHP+heal)*1000));d1.close();d2.close();
+const full=drainMake();send(full,'host','cast',{slot:0});const fullCast=full.advance().find(x=>x.type==='cast');a.equal(fullCast.heal,0);a.equal(full.snapshot().host.hp,100);full.close();
+console.log('PASS ABSORB actual landed damage drain, cap, original caster art, deterministic replay');
 console.log('PASS PRIORITY_DIRECT exact native projectile/area, bounded existing status fallback, immunity, deterministic replay, LOS and AI');
