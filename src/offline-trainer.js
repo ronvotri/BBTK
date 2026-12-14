@@ -27,7 +27,13 @@
    const swap=()=>{const next=alive.find(m=>m.canAttack)??alive[0];return next&&now>=s.nextAt?{type:'switch',slot:next.i}:null;};
    if(s.hp<=0)return swap();
    if(t.hp<=0)return null;
+   const statuses=s.team[s.slot].statuses||{};
+   if(['sleep','freeze','paralyze','fear'].some(k=>statuses[k]?.until>now))return null;
    const learned=moves(s,s.slot),offense=learned.filter(attack);
+   // Self healing never requires an enemy within attack range. Avoid
+   // wasting a recovery or voluntary sleep while healthy.
+   const heal=learned.find(m=>m.kind==='heal'&&ready(s,m,now)&&s.hp<=(root.BBTKLANDirectCombat.healSpec(m.move)?.selfSleep?30:45));
+   if(heal&&!(statuses.silence?.until>now))return {type:'cast',slot:heal.slot};
    if(!offense.length&&alive.some(m=>m.canAttack))return swap();
    const valid=(p,m)=>{
     const a=point(p),b=point(t);

@@ -530,8 +530,22 @@
   let draw=1000;const B=root.BBTKBalance,random=()=>counterRandom(digest,id,index,born,draw++);
   return venoshockSpec(move)?tier==='standard'?B.stormArtPlan(origin,sourceSpec(move),random):null:B.reviewedStormArtPlan(move,origin,tier,random);
  }
+ // Heal only the exact existing PvE source recipes, not arbitrary
+ // support names. Rest keeps its voluntary self-sleep and native poses.
+ function healSpec(move){
+  if(!move?.originalRule||move.kind!=='support')return null;
+  const n=norm(move.move),s=sourceSpec(move),h=s?.heal;
+  if(!exact(s,['heal','caster','forceKind'])||s.forceKind!=='support')return null;
+  if(n==='recover'&&s.caster===139&&JSON.stringify(h)==='{"source":0.5,"sourcePrimary":0.8,"balanced":0.35,"balancedPrimary":0.5,"focus":1.5,"primaryTypes":["psychic","ghost"]}')
+   return {kind:'heal',fraction:.35,primaryFraction:.5,primaryTypes:['psychic','ghost']};
+  if(n==='rest'&&s.caster===146&&JSON.stringify(h)==='{"source":1,"balanced":1,"selfSleep":7,"variants":{"snorlax":{"seconds":10,"look":258,"outfitSeconds":10},"bigsnorlax":{"seconds":10,"look":748,"outfitSeconds":7},"tauros":{"seconds":7,"look":987,"outfitSeconds":7},"dewgong":{"seconds":7,"look":986,"outfitSeconds":7}}}')
+   return {kind:'heal',fraction:1,selfSleep:7,variants:copy(h.variants)};
+  return null;
+ }
+ const selfEffect=e=>['buff','heal'].includes(e.kind);
  function classify(move){
   if(reviewed(move))return {kind:'damage'};
+  const heal=healSpec(move);if(heal)return heal;
   const buff=buffSpec(move);if(buff)return {kind:'buff',...buff};
   const status=statusSpec(move);return status?{kind:'status',status:status.kind,ms:status.ms}:extraEffect(move)||fixedAreaSpec(move)||chargedAreaSpec(move)||quakeSpec(move)||spinSpec(move)||stormSpec(move);
  }
@@ -655,13 +669,14 @@
   const ctx={data:{sourceOwnedPassives},reviewedOwnedMove:W.reviewedOwnedMove};
   for(const original of passives){
    const rule=W.ownedSourcePassiveRule.call(ctx,species,original);
-   if(!rule||!['buff','direct','timed','status'].includes(rule.dispatch)||rule.variant||rule.condition!=='awake'||rule.wakeSleep)continue;
+   if(!rule||!['buff','direct','timed','status','heal'].includes(rule.dispatch)||rule.variant||rule.condition!==(rule.dispatch==='heal'?'injured':'awake')||rule.wakeSleep)continue;
    const move=W.reviewedOwnedPassiveMove.call(ctx,original,rule);
    const direct=rule.dispatch==='direct'&&classify(move),buff=rule.dispatch==='buff'&&buffSpec(move);
    const timed=rule.dispatch==='timed'&&(rule.helper==='water'&&['hydrocannon','muddywater'].includes(norm(move.move))||rule.helper==='poison'&&norm(move.move)==='sludgewave'||rule.helper==='fire'&&norm(move.move)==='flamewheel'&&rule.sha256==='d7d6eb98197655886d43739c758b38666c710aef25236127fa1afd041c39ac21')?fixedAreaSpec(move):null;
    const venom=rule.dispatch==='timed'&&rule.helper==='poison'&&rule.sha256==='83d37e665d3030a37354e8ca2aa0013d3e3077438c76a607f98244b26279e9e8'?venoshockSpec(move):null;
    const lineRule=STATUS_LINE_RULES.get(norm(move.move)),statusLine=rule.dispatch==='timed'&&lineRule&&rule.helper===lineRule.type&&rule.sha256===lineRule.passiveHash?statusLineSpec(move):null;
-   const effect=buff?{kind:'buff',...buff}:direct&&['damage','area-damage'].includes(direct.kind)?direct:timed||venom||statusLine||reviewedShootPassive(move,rule)||reviewedStatusPassive(move,rule);
+   const heal=rule.dispatch==='heal'&&norm(move.move)==='recover'&&rule.helper==='normal'&&rule.sha256==='f0e999098f86b742d5a887f70e310a6312e5f5eef1f417d05aeba5fa115e9798'?healSpec(move):null;
+   const effect=heal|| (buff?{kind:'buff',...buff}:direct&&['damage','area-damage'].includes(direct.kind)?direct:timed||venom||statusLine||reviewedShootPassive(move,rule)||reviewedStatusPassive(move,rule));
    if(!effect||!int(rule.interval,1,120000)||!int(rule.chance,1,100)||!int(rule.innerChance,1,100))continue;
    result.push({move:copyCombatMove(move),rule:copy(rule),effect});
   }
@@ -731,7 +746,7 @@
     const q=queued[r.role];check(!!q,'movement-result-invariant');
     q.result.accepted=r.accepted;q.result.reason=r.reason;
     if(r.accepted&&q.v.type==='switch'){
-     active(r.role,before).buffs={};sides[r.role].timeline=null;sides[r.role].swapAt=tickMs+root.BBTKLANDuelMovement.SWAP_MS;
+     const outgoing=active(r.role,before);outgoing.buffs={};if(outgoing.statuses.sleep?.rest)delete outgoing.statuses.sleep.rest;sides[r.role].timeline=null;sides[r.role].swapAt=tickMs+root.BBTKLANDuelMovement.SWAP_MS;
     }else if(r.accepted&&q.v.type==='move'&&sides[r.role].timeline?.mode==='charged-area'){
      const {dx,dy}=q.v;
      sides[r.role].timeline.dir=root.BBTKBalance.facingFor({x:0,y:0},{x:dx,y:dy});
@@ -925,7 +940,7 @@
     const effect=slot.effect;if(!effect){result.reason='unsupported-skill';continue;}
     if(s.timeline||tickMs<s.castAt||tickMs<s.swapAt||tickMs<(m.recharge[move.index]||0)){result.reason='cooldown';continue;}
     const a={x:frame[role].x,y:frame[role].y,z:0},b={x:frame[other(role)].x,y:frame[other(role)].y,z:0};
-    if(effect.kind!=='buff'){
+    if(!selfEffect(effect)){
      if(W.distance(a,b)>W.combatMoveRange(move)){result.reason='out-of-range';continue;}
      if(!W.lineOfSight.call(los,a,b)){result.reason='line-of-sight';continue;}
      if((effect.kind==='area-status'||effect.kind==='area-damage')&&!root.BBTKBalance.sourceAreaCells(move,a,b)?.some(p=>p.x===b.x&&p.y===b.y&&p.z===b.z)){result.reason='outside-area';continue;}
@@ -938,7 +953,7 @@
     const cd=cooldown(m.member,catalog[m.member.key],catalog,move);
     check(int(cd,1,120000),'invalid-skill-arithmetic');
     m.recharge[move.index]=tickMs+cd;s.castAt=tickMs+450;
-    result.accepted=true;result.reason='ok';result.moveIndex=move.index;result.target=effect.kind==='buff'?m.member.id:target.member.id;
+    result.accepted=true;result.reason='ok';result.moveIndex=move.index;result.target=selfEffect(effect)?m.member.id:target.member.id;
     if(effect.kind==='storm-area'){
      const tier=storm?.tier??'standard',art=stormArtSchedule(move,a,tier,digest,m.member.id,move.index,tickMs);
      check(Array.isArray(art)&&art.length<=160,'invalid-storm-art');
@@ -979,7 +994,7 @@
       queueDirectHelper(m,target,move,effect,amount,result,b);
      }
     }else if(effect.kind==='area-status')effects.push({target,effect:{...effect.status,kind:'helper',statusKind:effect.status.kind},result});
-    else effects.push({target:effect.kind==='buff'?m:target,effect,result});
+    else effects.push({target:selfEffect(effect)?m:target,effect,result});
    }
    // Source-owned buffs and reviewed direct attacks use the exact
    // installed XML/Lua rule and canonical passive slot. No generic fallback.
@@ -990,7 +1005,8 @@
     if(!W.lineOfSight.call(los,a,b))continue;
     for(const {move,rule,effect} of m.passive){
      if(m.member.level<move.lvl||tickMs<(m.recharge[move.index]||0))continue;
-     const offensive=effect.kind!=='buff';
+     const offensive=!selfEffect(effect);
+     if(effect.kind==='heal'&&m.hp>=100)continue;
      if(offensive&&(W.distance(a,b)>W.combatMoveRange(move)||['area-damage','area-status'].includes(effect.kind)&&!root.BBTKBalance.sourceAreaCells(move,a,b)?.some(p=>p.x===b.x&&p.y===b.y&&p.z===b.z)))continue;
      const line=effect.kind==='timed-area'?root.BBTKBalance.reviewedLineGeometry(move,catalog[m.member.key],m.member,pokemonSizes):null;
      const timedPlan=effect.kind==='timed-area'?fixedAreaPlan(move,a,b,null,line?.tier):null;
@@ -1041,7 +1057,20 @@
    }
    // Commit effects only after all hits; neither player gets first-caster
    // priority on a simultaneous tick. Buffs never survive KO or switching.
+   // All damage resolves before self healing. No resurrection; Rest's
+   // voluntary sleep is committed before hostile status effects.
+   for(const {target,effect,result}of effects.filter(x=>x.effect.kind==='heal')){
+    if(target.hp<=0){result.reason='target-fainted';continue;}
+    const species=catalog[target.member.key],fraction=effect.primaryTypes?.includes(species.type1)?effect.primaryFraction:effect.fraction,beforeHp=target.hp;
+    target.hp=Math.round(clamp(beforeHp+100*fraction,0,100)*1000)/1000;result.heal=Math.round((target.hp-beforeHp)*1000)/1000;
+    if(effect.selfSleep){
+     const variant=effect.variants[norm(species.name)],ms=(variant?.seconds||effect.selfSleep)*1000;
+     target.statuses.sleep={until:tickMs+ms,rest:{born:tickMs,look:variant?.look??null,outfitUntil:tickMs+(variant?.outfitSeconds||0)*1000}};
+     target.immuneUntil=Math.max(target.immuneUntil,tickMs+ms+5000);
+    }
+   }
    for(const {target,effect,result} of effects){
+    if(effect.kind==='heal')continue;
     if(target.hp<=0){result.reason='target-fainted';continue;}
     if(effect.kind==='buff')for(const [k,value]of Object.entries(effect.values))target.buffs[k]={value,until:tickMs+effect.ms};
     else if(effect.kind==='helper'){
@@ -1081,5 +1110,5 @@
   function close(){closed=true;movement.close();for(const s of Object.values(sides)){s.pending=null;s.timeline=null;}}
   return Object.freeze({submit,advance,snapshot,close});
  }
- const api={reviewed,buffSpec,statusSpec,extraEffect,hiJumpSpec,hiJumpCount,jumpKickSpec,jumpKickPower,jumpKickLook,extremeSpeedSpec,bonemerangSpec,multiHitSpec,multiHitCount,multiHitEvents,grappleSpec,grappleCount,magnetBombSpec,venoshockSpec,sourceBeamSpec,basicTargetSpec,priorityAreaSpec,parsedPrioritySpec,sourceBombSpec,reviewedShootPassive,reviewedStatusPassive,twisterSpec,twisterShots,fireAreaSpec,statusLineSpec,shootSpec,shootSchedule,sandAttackSpec,fixedAreaSpec,fixedAreaPlan,chargedAreaSpec,chargedAreaPlan,quakeSpec,quakeCells,quakeCount,spinSpec,spinLook,spinCount,recurrentCells,stormSpec,stormCells,stormArtSchedule,passiveRoll,cooldown,directAmount,reviewedPassivePlan,describeCombatKit,createSkillDuel};root.BBTKLANDirectCombat=api;if(typeof module!=='undefined')module.exports=api;
+ const api={reviewed,buffSpec,healSpec,statusSpec,extraEffect,hiJumpSpec,hiJumpCount,jumpKickSpec,jumpKickPower,jumpKickLook,extremeSpeedSpec,bonemerangSpec,multiHitSpec,multiHitCount,multiHitEvents,grappleSpec,grappleCount,magnetBombSpec,venoshockSpec,sourceBeamSpec,basicTargetSpec,priorityAreaSpec,parsedPrioritySpec,sourceBombSpec,reviewedShootPassive,reviewedStatusPassive,twisterSpec,twisterShots,fireAreaSpec,statusLineSpec,shootSpec,shootSchedule,sandAttackSpec,fixedAreaSpec,fixedAreaPlan,chargedAreaSpec,chargedAreaPlan,quakeSpec,quakeCells,quakeCount,spinSpec,spinLook,spinCount,recurrentCells,stormSpec,stormCells,stormArtSchedule,passiveRoll,cooldown,directAmount,reviewedPassivePlan,describeCombatKit,createSkillDuel};root.BBTKLANDirectCombat=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

@@ -2,12 +2,14 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const {World}=require('../src/core.js');
 for(const f of ['combat','balance','source-traits','owned-passives','lan-duel-movement','lan-battle-contract','lan-direct-combat'])require('../src/'+f+'.js');
+require('../src/arena-source-fx.js');require('../src/lan-visual.js');require('../src/offline-trainer.js');
 const {createContract}=BBTKLANBattle,{createSkillDuel,buffSpec,statusSpec,passiveRoll}=BBTKLANDirectCombat;
 const ctx={};vm.createContext(ctx);vm.runInContext(fs.readFileSync('assets/data.js','utf8')+';this.D=GAME_DATA;',ctx);
 const species=JSON.parse(JSON.stringify(ctx.D.species)).find(s=>s.key==='pikachu');
 const move=(name,type='normal',distance=1)=>({move:name,lvl:1,type,distance,cd:12,target:true,originalRule:{sourcePower:[10],mechanics:[]}});
 const moves=[move('Quick Attack'),move('Harden'),move('Rage'),move('Hypnosis','psychic',4),move('Protect')];
-const catalog={fighter:{...species,key:'fighter',moves},reserve:{...species,key:'reserve',moves}};
+const healMoves=[move('Quick Attack'),move('Recover'),move('Rest')];
+const catalog={fighter:{...species,key:'fighter',moves},reserve:{...species,key:'reserve',moves},healer:{...species,key:'healer',name:'Alakazam',type1:'psychic',type2:'none',moves:healMoves},sleeper:{...species,key:'sleeper',name:'Snorlax',type1:'normal',type2:'none',moves:healMoves}};
 const base=BBTKCombat.profile;
 // Explicit canonical fixture: passive Rage is a separate original index, not
 // allowed through the six active slots. Production install is audited below.
@@ -53,5 +55,20 @@ const member=(s,r,i=0)=>s.snapshot()[r].team[i];
  assert(passiveRoll(p.digest,'host:0',rage.index,2050,0)>=1&&passiveRoll(p.digest,'host:0',rage.index,2050,0)<=100);
  const disabled=create();wait(disabled,5000);assert.deepEqual(member(disabled,'host').poll,{});assert.deepEqual(member(disabled,'host').buffs,{});
  assert.equal(JSON.stringify(match),original);a.close();assert.deepEqual(a.advance(),[]);
+ const C=BBTKLANDirectCombat,healSlot=(key,n)=>profile(catalog[key]).active.findIndex(x=>x.move===n);
+ const recover=healSlot('healer','Recover'),rest=healSlot('sleeper','Rest');assert(recover>=0&&rest>=0);
+ const healMatch=async key=>{const a=c.project('Heal',[{key,level:100},{key:'reserve',level:100}]),b=c.project('Enemy',[{key:'fighter',level:100}]),p=await c.propose(room,a,b);return c.lock(room,a,b,{host:p.digest,guest:p.digest});};
+ const hm=await healMatch('healer'),hmCreate=()=>createSkillDuel({match:hm,arena,catalog,profile}),he=hmCreate(),peer=hmCreate();
+ for(const x of [he,peer])cast(x,'guest',quick);assert.deepEqual(he.advance(),peer.advance());
+ const injured=member(he,'host').hp;assert(injured<100);
+ for(const x of [he,peer])cast(x,'host',recover);const recovery=he.advance(),r2=peer.advance();assert.deepEqual(recovery,r2);assert.deepEqual(he.snapshot(),peer.snapshot());assert.equal(member(he,'host').hp,Math.min(100,injured+50));assert.equal(recovery.find(x=>x.type==='cast').heal,Math.min(100-injured,50));assert.equal(C.healSpec(profile(catalog.healer).active[recover]).fraction,.35);
+ const far={rows:Array(12).fill('.'.repeat(12)),host:{x:1,y:1},guest:{x:10,y:10}},long=createSkillDuel({match:hm,arena:far,catalog,profile});cast(long,'host',recover);assert(long.advance().find(x=>x.type==='cast').accepted);long.close();he.close();peer.close();
+ const rm=await healMatch('sleeper'),re=createSkillDuel({match:rm,arena,catalog,profile}),rv=BBTKLANVisual.create(),support=BBTKArenaSourceFX.createSupportFX(),lookup=(key,index)=>profile(catalog[key]).active.find(x=>x.index===index);
+ cast(re,'guest',quick);re.advance();assert(member(re,'host').hp<100);
+ cast(re,'host',rest);let rr=re.advance(),f=re.snapshot();assert.equal(f.host.hp,100);assert.equal(member(re,'host').statuses.sleep.until,f.clockMs+10000);assert.equal(rv.update(f,rr,lookup).host.look,258);
+ const start=f.clockMs;support.update(f,rr,lookup);send(re,'host','move',{dx:0,dy:1});assert.equal(re.advance().find(x=>x.type==='move').reason,'status-blocked');cast(re,'host',healSlot('sleeper','Quick Attack'));assert.equal(re.advance().find(x=>x.type==='cast').reason,'status-blocked');
+ let repeats=0;while(re.snapshot().clockMs<start+1000){rr=re.advance();repeats+=support.update(re.snapshot(),rr,lookup).magic.filter(x=>x.id===146).length;}assert.equal(repeats,1);
+ send(re,'host','switch',{slot:1});assert(re.advance().find(x=>x.type==='switch').accepted);assert(member(re,'host').statuses.sleep&&!member(re,'host').statuses.sleep.rest);assert.equal(rv.update(re.snapshot(),[],lookup).host.look,undefined);re.close();
+ console.log('PASS SHARED_HEAL_RECOVER_REST exact balanced recovery, voluntary sleep, range independence, native rest pose/repeat, swap cleanup and peer replay');
  console.log('PASS LAN source buffs, Hypnosis sleep and immunity, simultaneous ordering, expiry/bench/switch, deterministic XML/Lua self-buff passive and detached match');
 })().catch(e=>{console.error(e);process.exitCode=1;});
