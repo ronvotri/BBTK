@@ -20,10 +20,11 @@
   if(parsedPrioritySpec(move)||sourceControlAreaSpec(move))cloned._sourceSpec=copy(sourceSpec(move));
   return cloned;
  }
- const BUFFS=new Set(['rage','harden','defensecurl','calmmind','wardog','protect','agility']);
+ const BUFFS=new Set(['rage','harden','defensecurl','calmmind','wardog','protect','agility','strafe']);
  function buffSpec(move){
   if(!move?.originalRule||!BUFFS.has(norm(move.move)))return null;
   const s=sourceSpec(move),b=s?.supportBuffs;
+  if(norm(move.move)==='strafe'&&(!exact(s,['supportBuffs','supportSeconds','supportRepeat','caster','helpers'])||JSON.stringify(b)!=='{"defense":0.2}'||s.supportSeconds!==10||s.supportRepeat!==true||s.caster!==23||JSON.stringify(s.helpers)!=='[]'))return null;
   if(!b||!Object.keys(b).length||!Object.entries(b).every(([k,v])=>['attack','defense','protect'].includes(k)&&Number.isFinite(v)&&v>0&&v<=.55)||!Number.isFinite(s.supportSeconds)||s.supportSeconds<=0||s.supportSeconds>60||s.special||s.timed||s.sequence||s.heal||s.sourceFollow||s.sourceCleanse||s.supportAreaEffect!==undefined||s.selfStatusArea||s.hitStatus||s.hitStatuses||s.supportFocusSeconds||s.helpers?.length)return null;
   return {values:copy(b),ms:Math.round(s.supportSeconds*1000),requiresUnprotected:!!s.requiresUnprotected};
  }
@@ -164,6 +165,10 @@
  function sourceBeamSpec(move){
   if(!move?.originalRule||!move.balance||move.kind!=='damage')return null;
   const n=norm(move.move),s=sourceSpec(move),r=move.balance,a=s?.area;
+  if(n==='psybeam'){
+   if(move.type!=='psychic'||r.status&&r.status!=='confusion'||r.drain||r.recoil||r.selfDestruct||!exact(s,['area','helpers','hitStatuses','reviewedHelpers'])||!exact(a,['matrix','directional','effect','directionEffects','impact','element'])||a.directional!==true||a.effect!==null||a.impact!==null||a.element!=='psychic'||JSON.stringify(a.matrix)!=='[[1],[1],[1],[1],[2]]'||JSON.stringify(a.directionEffects)!=='[73,74,73,74]'||JSON.stringify(s.helpers)!=='[]'||JSON.stringify(s.hitStatuses)!=='[{"kind":"confusion","seconds":5,"chance":1,"effect":149}]'||JSON.stringify(s.reviewedHelpers)!=='["doConfusionArea"]')return null;
+   return {kind:'area-damage',sourceBeam:true,helper:{kind:'confusion',ms:5000,chance:1,fx:149}};
+  }
   if(!['aurorabeam','zapcannon'].includes(n)||!s||Object.keys(s).some(k=>!['directions','area','sourceElement','hitStatus','reviewedHelpers'].includes(k))||!a||Object.keys(a).length!==5||a.directional!==true||r.drain||r.recoil||r.selfDestruct)return null;
   const ice=n==='aurorabeam',type=ice?'ice':'electric',status=ice?'freeze':'slow';
   if(move.type!==type||s.sourceElement!==type||a.element!==type||r.status&&r.status!==status||a.effect!==(ice?null:114)||a.impact!==(ice?169:125))return null;
