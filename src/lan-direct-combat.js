@@ -404,11 +404,23 @@
   if(!s||Object.keys(s).length!==6||!t||Object.keys(t).length!==6||t.pattern!=='line'||t.count!==6||t.interval!==175||t.areaEffect!==null||t.flashEvery!==2||JSON.stringify(t.flash)!=='[49,50,51,52]'||s.statusOnly!=='slow'||s.sourceStatusSeconds!==10||s.forceKind!=='control'||JSON.stringify(s.reviewedHelpers)!=='["doSlowArea"]'||JSON.stringify(s.hitStatus)!=='{"kind":"slow","chance":1,"seconds":10,"effect":141,"element":"ground","speedFactor":0.5}'||r.status!=='blind'||r.drain||r.recoil||r.selfDestruct)return null;
   return {kind:'timed-area',statusOnly:true,statusHelper:{statusKind:'slow',ms:10000,fx:141,element:'ground',speedFactor:.5}};
  }
+ // Exact source line sweeps: visual-only directional flashes do not add
+ // damage, and one landed cell owns the single reviewed status roll.
+ const STATUS_LINE_RULES=new Map([
+  ['fireblast',{type:'fire',timed:{pattern:'line',count:6,interval:200,areaEffect:163,flash:[37,38,39,40],width:3},helper:{kind:'burn',seconds:15,chance:1,effect:145},call:'doFireArea',passiveHash:'498f7d8eab6eddf41e80719aa8191e5b56ca06a9fb58cf32ac214766a85a8eb9'}],
+  ['waterpulse',{type:'water',timed:{pattern:'line',count:7,interval:200,areaEffect:166,flash:174,flashEvery:2,impact:174},helper:{kind:'confusion',seconds:3,chance:.5,effect:149},call:'doConfusionArea',passiveHash:'7dd8679cd47a2785844a5e42ca8ef7709c34b77d8537a2209041072e88cc7a6c'}]
+ ]);
+ function statusLineSpec(move){
+  const e=STATUS_LINE_RULES.get(norm(move?.move||'')),s=sourceSpec(move),r=move?.balance;
+  if(!e||!move.originalRule||move.kind!=='damage'||move.type!==e.type||!r||r.status&&r.status!==e.helper.kind||r.drain||r.recoil||r.selfDestruct||!exact(s,['timed','helpers','hitStatuses','reviewedHelpers'])||JSON.stringify(s.timed)!==JSON.stringify(e.timed)||JSON.stringify(s.helpers)!=='[]'||JSON.stringify(s.hitStatuses)!==JSON.stringify([e.helper])||JSON.stringify(s.reviewedHelpers)!==JSON.stringify([e.call]))return null;
+  return {kind:'timed-area',landedHelper:{statusKind:e.helper.kind,ms:e.helper.seconds*1000,chance:e.helper.chance,fx:e.helper.effect}};
+ }
  function fixedAreaSpec(move){
   const sand=sandAttackSpec(move);if(sand)return sand;
   if(!move?.originalRule||!move.balance||move.kind!=='damage')return null;
   if(root.BBTKBalance.muddyWaterGeometry(move))return {kind:'timed-area',liveHelper:{statusKind:'slow',ms:7000,fx:141,element:'ground',speedFactor:.5}};
   if(root.BBTKBalance.sludgeWaveGeometry(move))return {kind:'timed-area',waveHelper:{statusKind:'burn',ms:5000,fx:145}};
+  const line=statusLineSpec(move);if(line)return line;
   const twister=twisterSpec(move);if(twister)return twister;const fire=fireAreaSpec(move);if(fire)return fire;const shoot=shootSpec(move);if(shoot)return shoot;
   const expected=FIXED_LINES.get(norm(move.move)),s=sourceSpec(move),r=move.balance;
   if(!expected||move.type!==expected.type||!s||!s.timed||Object.keys(s).some(k=>k!=='timed')||r.status||r.drain||r.recoil||r.selfDestruct)return null;
@@ -648,7 +660,8 @@
    const direct=rule.dispatch==='direct'&&classify(move),buff=rule.dispatch==='buff'&&buffSpec(move);
    const timed=rule.dispatch==='timed'&&(rule.helper==='water'&&['hydrocannon','muddywater'].includes(norm(move.move))||rule.helper==='poison'&&norm(move.move)==='sludgewave'||rule.helper==='fire'&&norm(move.move)==='flamewheel'&&rule.sha256==='d7d6eb98197655886d43739c758b38666c710aef25236127fa1afd041c39ac21')?fixedAreaSpec(move):null;
    const venom=rule.dispatch==='timed'&&rule.helper==='poison'&&rule.sha256==='83d37e665d3030a37354e8ca2aa0013d3e3077438c76a607f98244b26279e9e8'?venoshockSpec(move):null;
-   const effect=buff?{kind:'buff',...buff}:direct&&['damage','area-damage'].includes(direct.kind)?direct:timed||venom||reviewedShootPassive(move,rule)||reviewedStatusPassive(move,rule);
+   const lineRule=STATUS_LINE_RULES.get(norm(move.move)),statusLine=rule.dispatch==='timed'&&lineRule&&rule.helper===lineRule.type&&rule.sha256===lineRule.passiveHash?statusLineSpec(move):null;
+   const effect=buff?{kind:'buff',...buff}:direct&&['damage','area-damage'].includes(direct.kind)?direct:timed||venom||statusLine||reviewedShootPassive(move,rule)||reviewedStatusPassive(move,rule);
    if(!effect||!int(rule.interval,1,120000)||!int(rule.chance,1,100)||!int(rule.innerChance,1,100))continue;
    result.push({move:copyCombatMove(move),rule:copy(rule),effect});
   }
@@ -867,6 +880,9 @@
       results.push(result);
       if(source?.statusOnly&&landed)effects.push({target,effect:{...source.statusHelper,kind:'helper',point:b},result});
       if(cellHelper&&landed&&!(target.statuses.burn?.until>tickMs)&&catalog[target.member.key].type1!=='fire')effects.push({target,effect:{...cellHelper,kind:'helper',point:b},result});
+      const landedHelper=source?.landedHelper;
+      if(landedHelper&&landed&&damage>0&&!(target.statuses[landedHelper.statusKind]?.until>tickMs)&&counterRandom(digest,t.member,t.index,tickMs,6800)<landedHelper.chance)
+       effects.push({target,effect:{...landedHelper,kind:'helper',point:b},result});
       if(helper&&!(target.statuses.slow?.until>tickMs)&&![catalog[target.member.key].type1,catalog[target.member.key].type2].includes('flying')&&tiles[b.y]?.[b.x]==='.'&&W.lineOfSight.call(los,a,b)&&root.BBTKBalance.muddyWaterHelperCells(move,a,t.dir)?.some(p=>p.x===b.x&&p.y===b.y&&p.z===b.z))
        effects.push({target,effect:{...helper,kind:'helper',point:b},result});
       if(waveHelper&&!t.waveStatusTried&&tiles[b.y]?.[b.x]==='.'&&W.lineOfSight.call(los,t.origin,b)&&root.BBTKBalance.sludgeWaveHelperCells(move,t.origin,t.dir,at-t.born)?.some(p=>p.x===b.x&&p.y===b.y&&p.z===b.z)){
@@ -1065,5 +1081,5 @@
   function close(){closed=true;movement.close();for(const s of Object.values(sides)){s.pending=null;s.timeline=null;}}
   return Object.freeze({submit,advance,snapshot,close});
  }
- const api={reviewed,buffSpec,statusSpec,extraEffect,hiJumpSpec,hiJumpCount,jumpKickSpec,jumpKickPower,jumpKickLook,extremeSpeedSpec,bonemerangSpec,multiHitSpec,multiHitCount,multiHitEvents,grappleSpec,grappleCount,magnetBombSpec,venoshockSpec,sourceBeamSpec,basicTargetSpec,priorityAreaSpec,parsedPrioritySpec,sourceBombSpec,reviewedShootPassive,reviewedStatusPassive,twisterSpec,twisterShots,fireAreaSpec,shootSpec,shootSchedule,sandAttackSpec,fixedAreaSpec,fixedAreaPlan,chargedAreaSpec,chargedAreaPlan,quakeSpec,quakeCells,quakeCount,spinSpec,spinLook,spinCount,recurrentCells,stormSpec,stormCells,stormArtSchedule,passiveRoll,cooldown,directAmount,reviewedPassivePlan,describeCombatKit,createSkillDuel};root.BBTKLANDirectCombat=api;if(typeof module!=='undefined')module.exports=api;
+ const api={reviewed,buffSpec,statusSpec,extraEffect,hiJumpSpec,hiJumpCount,jumpKickSpec,jumpKickPower,jumpKickLook,extremeSpeedSpec,bonemerangSpec,multiHitSpec,multiHitCount,multiHitEvents,grappleSpec,grappleCount,magnetBombSpec,venoshockSpec,sourceBeamSpec,basicTargetSpec,priorityAreaSpec,parsedPrioritySpec,sourceBombSpec,reviewedShootPassive,reviewedStatusPassive,twisterSpec,twisterShots,fireAreaSpec,statusLineSpec,shootSpec,shootSchedule,sandAttackSpec,fixedAreaSpec,fixedAreaPlan,chargedAreaSpec,chargedAreaPlan,quakeSpec,quakeCells,quakeCount,spinSpec,spinLook,spinCount,recurrentCells,stormSpec,stormCells,stormArtSchedule,passiveRoll,cooldown,directAmount,reviewedPassivePlan,describeCombatKit,createSkillDuel};root.BBTKLANDirectCombat=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

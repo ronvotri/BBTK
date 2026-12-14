@@ -4,6 +4,7 @@ for(const f of ['core','combat','content','balance','source-traits','owned-passi
 const B=BBTKBalance,C=BBTKLANDirectCombat,profile=BBTKCombat.profile;
 const species=(id,key,name,move,type='fire')=>({id,key,name,type1:type,type2:'none',hp:100,atk:70,def:100,spatk:70,spdef:100,speed:60,moves:[{move,type:'fire',lvl:1,distance:4,cd:55,target:false,originalRule:{sourcePower:[10],mechanics:move==='Flame Wheel'?['doFireArea']:[]}}]});
 const catalog={growlithe:species(58,'growlithe','Growlithe','Flame Wheel'),kick:species(257,'kick','Kick','Blaze Kick'),normal:species(19,'normal','Normal','Blaze Kick','normal'),fire:species(77,'fire','Fire','Blaze Kick')};
+catalog.blast=species(59,'blast','Blast','Fire Blast');catalog.blast.moves[0].mechanics=['doFireArea'];catalog.pulse=species(9,'pulse','Pulse','Water Pulse','water');catalog.pulse.moves[0].type='water';catalog.pulse.moves[0].originalRule.mechanics=['doConfusionArea'];
 const wheel=profile(catalog.growlithe).active[0],kick=profile(catalog.kick).active[0],origin={x:5,y:5,z:0};
 for(const m of [wheel,kick])a.equal(B.moveDamageClass(m).effective,'physical');
 a.deepEqual(C.fireAreaSpec(wheel).cellHelper,{statusKind:'burn',ms:15000,fx:145});a(C.fireAreaSpec(kick));a.equal(C.fireAreaSpec({...kick,type:'fighting'}),null);
@@ -28,4 +29,27 @@ a.equal(C.reviewedPassivePlan(catalog.growlithe,passiveProfile(catalog.growlithe
 const pm=match('growlithe','normal',passiveProfile),pe=C.createSkillDuel({match:pm,arena:grid,catalog,profile:passiveProfile,sourceOwnedPassives:rules});let procs=0,phases=0;
 for(let i=0;i<60;i++)for(const r of pe.advance())if(r.role==='host'){if(r.type==='passive'&&r.accepted)procs++;if(r.type==='area-phase')phases++;}
 a.equal(procs,1);a.equal(phases,8);a.equal(pe.snapshot().guest.team[0].statuses.burn.until,17050);
+for(const [key,kind,ms,fx,cells,frames,hash]of [['blast','burn',15000,145,18,6,'498f7d8eab6eddf41e80719aa8191e5b56ca06a9fb58cf32ac214766a85a8eb9'],['pulse','confusion',3000,149,7,7,'7dd8679cd47a2785844a5e42ca8ef7709c34b77d8537a2209041072e88cc7a6c']]){
+ const move=profile(catalog[key]).active[0],effect=C.statusLineSpec(move);a(effect,JSON.stringify(B.sourceSpec(move)));a.equal(B.moveDamageClass(move).effective,'special');a.equal(C.statusLineSpec({...move,_sourceSpec:{...B.sourceSpec(move),invented:true}}),null);
+ for(const dir of [0,1,2,3]){
+  const o={...origin,dir},plan=C.fixedAreaPlan(move,o,null);a.deepEqual(plan,B.sourceTimedPlan(move,o));a.equal(plan.filter(p=>p.kind!=='flash').length,cells);a.equal(new Set(plan.filter(p=>p.kind!=='flash').map(p=>p.delay)).size,frames);
+ }
+ const outcomes=new Set(),arena={...grid,guest:{x:7,y:5}};
+ for(let n=0;n<(key==='blast'?1:40);n++){
+  const mt={...match(key,'normal'),digest:n.toString(16).padStart(64,'0')},make=()=>C.createSkillDuel({match:mt,arena,catalog,profile}),e=make(),peer=make();for(const v of [e,peer])send(v,'host','cast',{slot:0});
+  let total=0,hits=0,helper=0,first=0;
+  for(let t=0;t<28;t++){
+   const r=e.advance(),rr=peer.advance(),f=e.snapshot();a.deepEqual(r,rr);a.deepEqual(f,peer.snapshot());a(JSON.stringify({frame:f,results:r}).length<8192);
+   for(const x of r.filter(x=>x.role==='host'&&x.type==='area-phase')){if(x.damage>0){hits++;total+=x.damage;first=f.clockMs;}helper+=x.magic.filter(p=>p.id===fx).length;}
+  }
+  a.equal(hits,1);a.equal(first,250);a.equal(total,C.directAmount(mt.host.team[0],mt.guest.team[0],catalog,move));a.equal(e.snapshot().host.timeline,null);a.equal(helper,Number(!!e.snapshot().guest.team[0].statuses[kind]));if(helper)a.equal(e.snapshot().guest.team[0].statuses[kind].until,250+ms);outcomes.add(!!helper);e.close();peer.close();
+ }
+ a.deepEqual([...outcomes].sort(),key==='blast'?[true]:[false,true]);
+ const passiveName=BBTKCombat.norm(move.move),rule={condition:'awake',dispatch:'timed',helper:move.type,chance:100,interval:2000,innerChance:100,sha256:hash},source={schema:1,rules:{[key]:{[passiveName]:rule}}};
+ a.equal(C.reviewedPassivePlan(catalog[key],passiveProfile(catalog[key]).passive,source).length,1);a.equal(C.reviewedPassivePlan(catalog[key],passiveProfile(catalog[key]).passive,{schema:1,rules:{[key]:{[passiveName]:{...rule,sha256:'unreviewed'}}}}).length,0);
+ const mt=match(key,'normal',passiveProfile),pe=C.createSkillDuel({match:mt,arena,catalog,profile:passiveProfile,sourceOwnedPassives:source});let procs=0,damage=0;
+ for(let n=0;n<68;n++)for(const x of pe.advance())if(x.role==='host'){if(x.type==='passive'&&x.accepted)procs++;if(x.type==='area-phase')damage+=x.damage;}
+ a.equal(procs,1);a.equal(damage,C.directAmount(mt.host.team[0],mt.guest.team[0],catalog,move));pe.close();
+}
+console.log('PASS STATUS_LINE_SWEEPS exact 18/7 cells, 200ms, single damage budget, burn/confusion rolls, passive hash and replay');
 console.log('PASS FIRE_AREA exact ring and directional source masks, 100/200ms, one damage, burn, fire immunity, reviewed passive, bounded replay');
