@@ -165,6 +165,24 @@ for(const row of Object.values(evidence)){row.literalMagic=[...new Set(row.liter
     check(active.length>=minActive&&passive.length>=minPassive&&active.every(r=>r.sharedEngine&&r.sharedImmediatePlan&&r.arenaMagic.includes(fx))&&passive.every(r=>r.sharedEngine&&r.sharedPassivePlan),'Installed recovery '+name+' '+JSON.stringify(installed.map(r=>({species:r.species,kind:r.kind,supported:r.sharedEngine}))));
     healingCoverage.push({name,active:active.length,passive:passive.length});
    }
+   const seedStompCoverage=[];
+   for(const [name,minA,minP,fx]of [['leechseed',16,0,176],['stomp',12,4,154]]){
+    const installed=rows.filter(r=>r.normalized===name),active=installed.filter(r=>r.kind==='active'),passive=installed.filter(r=>r.kind==='passive');
+    check(active.length>=minA&&passive.length>=minP&&active.every(r=>r.sharedEngine&&r.sharedImmediatePlan)&&passive.every(r=>r.sharedEngine&&r.sharedPassivePlan),'Installed original '+name+' '+JSON.stringify(installed.map(r=>({species:r.species,kind:r.kind,engine:r.sharedEngine}))));
+    check(D.content.effects[fx]&&!world.isCaptureEffect(fx),'Original helper '+name);
+    for(const row of active){const m=profile(catalog[row.species]).active[row.slot];check(name==='leechseed'?C.leechSeedSpec(m):C.stompSpec(m)&&BBTKBalance.moveDamageClass(m).effective==='physical','Exact source mechanic '+row.species+' '+name);if(name==='leechseed'){const s=BBTKBalance.sourceSpec(m);check(s.projectiles.every(p=>D.nativeWorld.projectiles[p.id])&&s.events.every(e=>D.content.effects[e.id]),'Native seed artwork');}}
+    seedStompCoverage.push({name,active:active.length,passive:passive.length});
+   }
+   const flyingCoverage=[];
+   for(const [name,minA,minP,cls]of [['wingattack',2,13,'physical'],['gust',12,2,'special']]){
+    const installed=rows.filter(r=>r.normalized===name),active=installed.filter(r=>r.kind==='active'),passive=installed.filter(r=>r.kind==='passive');
+    check(active.length>=minA&&passive.length>=minP&&active.every(r=>r.sharedEngine&&r.sharedTimedPlan)&&passive.every(r=>r.sharedEngine&&r.sharedPassivePlan),'Installed flying sweep '+name+' '+JSON.stringify(installed.map(r=>({species:r.species,kind:r.kind,engine:r.sharedEngine}))));
+    for(const row of active){const m=profile(catalog[row.species]).active[row.slot];check(C.flyingSweepSpec(m)&&BBTKBalance.moveDamageClass(m).effective===cls,'Native flying category '+row.species+' '+name);}
+    flyingCoverage.push({name,active:active.length,passive:passive.length});
+   }
+   const slamRows=rows.filter(r=>r.normalized==='bodyslam'),slamActive=slamRows.filter(r=>r.kind==='active'),slamPassive=slamRows.filter(r=>r.kind==='passive');
+   check(slamActive.length>=4&&slamPassive.length>=23&&slamActive.every(r=>r.sharedEngine&&r.sharedImmediatePlan&&r.arenaMagic.includes(154))&&slamPassive.every(r=>r.sharedEngine&&r.sharedPassivePlan),'Installed Body Slam '+JSON.stringify(slamRows.map(r=>({species:r.species,kind:r.kind,engine:r.sharedEngine}))));
+   const bodySlamCoverage={active:slamActive.length,passive:slamPassive.length};
    const seqNames=[...new Set(rows.filter(r=>r.sharedSequencePlan).map(r=>r.normalized))];
    check(seqNames.length>0&&seqNames.includes('thunderbolt')&&seqNames.includes('razorleaf'),'Reviewed fixed target sequence coverage');
    const seqSpecies=Object.values(catalog).find(s=>profile(s).active.some(m=>norm(m.move)==='thunderbolt'&&BBTKLANDirectCombat.extraEffect(m)?.kind==='sequence'));
@@ -305,7 +323,7 @@ for(const row of Object.values(evidence)){row.literalMagic=[...new Set(row.liter
      const submit=(duel,role,type,args)=>{const f=duel.snapshot();check(duel.submit(role,{digest:f.digest,seq:f[role].lastSeq+1,member:f[role].member,type,...args})==='queued','Sweep intent');};
      // Respect actual source range; test from one tile when a species is
      // explicitly limited to melee range.
-     if(world.combatMoveRange(m)<2||BBTKLANDirectCombat.twisterSpec(m)||BBTKLANDirectCombat.fireAreaSpec(m))grid.guest={x:3,y:4};
+     if(world.combatMoveRange(m)<2||BBTKLANDirectCombat.twisterSpec(m)||BBTKLANDirectCombat.fireAreaSpec(m)||row.normalized==='wingattack')grid.guest={x:3,y:4};
      const duel=factory();submit(duel,'host','cast',{slot:row.slot});
      let events=duel.advance(),cast=events.find(r=>r.type==='cast');check(cast?.accepted,'Accepted installed sweep '+row.name);
      const phases=events.filter(r=>r.type==='area-phase');
@@ -385,7 +403,7 @@ for(const row of Object.values(evidence)){row.literalMagic=[...new Set(row.liter
     Object.assign(quakeSmoke,{owner:owner.key,count,interval:500,damage:amount,geometryTier:geometry.tier,geometryCells:expected.length,geometryScale:geometry.scale,pveLanGeometry:true,liveOrigin:true,sourceSlow:true,replay:true,swapCancellation:true});
    }
    check(JSON.stringify(world.save())===before,'Read-only audit and isolated duel');
-   return {scope:'All installed pets and forms; base Kanto counts separate; source runtime metadata, real passive routes, referenced sheet decode and one accepted arena render smoke; not exhaustive visual cast parity',counts,allCounts,assets,perPet,basePending:rows.filter(r=>r.baseKanto&&r.pveRoute==='passive-disabled').map(r=>({species:r.species,skill:r.name,index:r.index})),priority:uniqueRows.filter(r=>r.flags.some(f=>!['shared-engine-unsupported','shared-fx-adapter-pending'].includes(f))).slice(0,25),unique:uniqueRows,rows,quakeSmoke,solarSmoke,timedAreaSmoke,beamSmoke,offensivePassiveSmoke,supportSmoke,sequenceSmoke:{names:seqNames,accepted,magicCount,shotCount,delayedSmoke,controlCoverage,confusionCoverage,statusPassiveCoverage,strafeCoverage:strafeRows.length,healingCoverage,evade:true,switchIsolation:true},renderSmoke:{actualCast:true,magic:125,projectile:33,nonemptyPixels:true,expiry:true,saveIsolation:true}};
+   return {scope:'All installed pets and forms; base Kanto counts separate; source runtime metadata, real passive routes, referenced sheet decode and one accepted arena render smoke; not exhaustive visual cast parity',counts,allCounts,assets,perPet,basePending:rows.filter(r=>r.baseKanto&&r.pveRoute==='passive-disabled').map(r=>({species:r.species,skill:r.name,index:r.index})),priority:uniqueRows.filter(r=>r.flags.some(f=>!['shared-engine-unsupported','shared-fx-adapter-pending'].includes(f))).slice(0,25),unique:uniqueRows,rows,quakeSmoke,solarSmoke,timedAreaSmoke,beamSmoke,offensivePassiveSmoke,supportSmoke,sequenceSmoke:{names:seqNames,accepted,magicCount,shotCount,delayedSmoke,controlCoverage,confusionCoverage,statusPassiveCoverage,strafeCoverage:strafeRows.length,healingCoverage,seedStompCoverage,flyingCoverage,bodySlamCoverage,evade:true,switchIsolation:true},renderSmoke:{actualCast:true,magic:125,projectile:33,nonemptyPixels:true,expiry:true,saveIsolation:true}};
   },evidence);
   a.deepEqual(errors,[]);fs.mkdirSync('test-results',{recursive:true});fs.writeFileSync('test-results/kanto-combat-fx-audit.json',JSON.stringify(report,null,2)+'\n');
   const {rows,perPet,assets}=report;

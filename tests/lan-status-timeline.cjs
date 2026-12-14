@@ -11,7 +11,11 @@ const control=(name,type,area,kind,seconds,effect,helpers,extra={})=>({...move(n
 const parsed={projectiles:[],single:false,explicitOnly:true};
 const controlMoves=[control('Sleep Powder','grass',{matrix:mask,directional:false,effect:28,impact:null},'sleep',7,146,['doSleepArea'],{...parsed,statusOnly:'sleep',sourceStatusSeconds:7}),control('Stun Spore','grass',{matrix:mask,directional:false,effect:27,impact:null},'slow',10,141,['doSlowArea'],{...parsed,statusOnly:'slow',sourceStatusSeconds:10}),control('Sing','normal',{matrix:singMask,directional:false,effect:147,impact:null},'sleep',7,146,['doSleepArea','doFocus'],{statusOnly:'sleep',sourceStatusSeconds:7,focusStatusSeconds:4.5}),control('Thunder Wave','electric',{matrix:wave,directional:true,effect:125,impact:125,element:'electric'},'slow',10,125,['doSlowArea'],parsed)];
 const confuseRay={...move('Confuse Ray','ghost',4),originalRule:{sourcePower:[7],mechanics:['doConfusion']},_sourceSpec:{events:[{id:178,anchor:'target'}],projectiles:[{id:14,from:'caster',to:'target'}],helpers:[],single:true,explicitOnly:true,projectileReviewed:true,hitStatuses:[{kind:'confusion',seconds:5,chance:1,effect:149}],reviewedHelpers:['doConfusion']}};
+const content=JSON.parse(require('node:zlib').gunzipSync(Buffer.from(fs.readFileSync('assets/content.json.gz.b64','utf8'),'base64')));BBTKContent.compileSourceVisuals(content);
+const lua=content.scripts['actions/scripts/moves.lua'],block=lua.match(/(?:if|elseif)\s+moves\s*==\s*['"]Leech Seed['"]\s+then[\s\S]*?(?=(?:if|elseif)\s+moves\s*==\s*['"]|$)/i)?.[0];assert(block&&!/doDamageElementTarget\s*\(/.test(block)&&/doLeech\(cid, target, 15\)/.test(block)&&/doSendDistanceShoot\(getThingPos\(cid\), getThingPos\(target\), 0\)/.test(block),'Original Leech Seed projectile and pure seed call');
+const seedRaw={...move('Leech Seed','grass',4),originalRule:content.moves['leech seed']};assert(seedRaw.originalRule);
 const catalog={
+ seeder:mk('seeder',[seedRaw,move('Stomp','ground',4)],{type1:'grass',type2:'none'}),
  confuse:mk('confuse',[move('Super Sonic','normal',4),{...move('Confusion','psychic',4),target:false,originalRule:{sourcePower:[8],mechanics:['doConfusionArea']}},confuseRay]),
  control:mk('control',controlMoves),
  attacker:mk('attacker',[move('Fire Fang','fire'),move('Ice Punch','ice'),move('Thunder Fang','electric'),move('Triple Kick','fighting'),move('Poison Powder','poison',4),move('Taunt','dark',4)]),
@@ -77,6 +81,18 @@ const wait=(s,ms)=>{const out=[];while(s.snapshot().clockMs<ms&&!s.snapshot().ou
   assert(!member(one).statuses.confusion);one.close();two.close();
  }assert(moved,'Deterministic legal confusion misstep must be exercised');
  console.log('PASS SOURCE_CONFUSION actual damage weakening, source duration, nonrefresh, deterministic legal misstep, expiry and peer replay');
+ const seedSlot=profile(catalog.seeder).active.findIndex(x=>x.move==='Leech Seed'),stompSlot=profile(catalog.seeder).active.findIndex(x=>x.move==='Stomp'),seedMove=profile(catalog.seeder).active[seedSlot],stomp=profile(catalog.seeder).active[stompSlot];
+ assert(C.leechSeedSpec(seedMove),JSON.stringify({source:B.sourceSpec(seedMove),rule:seedMove.originalRule}));assert(C.stompSpec(stomp));assert.equal(B.moveDamageClass(stomp).effective,'physical');
+ assert.equal(C.leechSeedSpec({...seedMove,_sourceSpec:{...B.sourceSpec(seedMove),reviewedHelpers:['doFire']}}),null);
+ const sm=await make('target',arena,'seeder'),seedEngine=sm.s,seedPeer=createSkillDuel({match:sm.match,arena,catalog,profile});
+ for(const v of [seedEngine,seedPeer])send(v,'guest','cast',{slot:0});
+ assert.deepEqual(seedEngine.advance(),seedPeer.advance());const injured=member(seedEngine,'host').hp;assert(injured<100);
+ for(const v of [seedEngine,seedPeer])cast(v,seedSlot);
+ const seedHit=seedEngine.advance();assert.deepEqual(seedHit,seedPeer.advance());assert(seedHit.find(x=>x.type==='cast').accepted&&!seedHit.find(x=>x.type==='cast').damage);assert(seedHit.find(x=>x.type==='cast').magic.some(x=>x.id===176));const seeded=member(seedEngine).statuses.seed,beforeSeed=member(seedEngine).hp;assert.equal(seeded.dotNoHeal,true);assert.equal(seeded.until,15100);
+ for(let i=0;i<300;i++){assert.deepEqual(seedEngine.advance(),seedPeer.advance());assert.deepEqual(seedEngine.snapshot(),seedPeer.snapshot());}
+ assert.equal(beforeSeed,100);assert.equal(member(seedEngine).hp,Math.max(0,beforeSeed-10));assert.equal(member(seedEngine,'host').hp,injured,'Source seed must not heal');assert(!member(seedEngine).statuses.seed);seedEngine.close();seedPeer.close();
+ const st=(await make('target',arena,'seeder')).s;cast(st,stompSlot);assert(st.advance().find(x=>x.type==='cast').damage>0);assert.deepEqual(member(st).statuses.slow,{until:10050,speedFactor:.5});st.close();
+ console.log('PASS SOURCE_SEED_STOMP original pure seed/no-heal 15s budget, Stomp native ground area and slow, peer replay');
  const replay=createSkillDuel({match:a.match,arena,catalog,profile});cast(replay,triple);replay.advance();wait(replay,350);assert.deepEqual(replay.snapshot(),s.snapshot());
  console.log('PASS source status area geometry, burn/poison DOT budget and expiry, elemental immunity, freeze/slow/silence, Triple Kick 0/150/300ms impacts, evasion, switch cancellation and deterministic replay');
 })().catch(e=>{console.error(e);process.exitCode=1;});

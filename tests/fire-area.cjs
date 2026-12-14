@@ -5,6 +5,7 @@ const B=BBTKBalance,C=BBTKLANDirectCombat,profile=BBTKCombat.profile;
 const species=(id,key,name,move,type='fire')=>({id,key,name,type1:type,type2:'none',hp:100,atk:70,def:100,spatk:70,spdef:100,speed:60,moves:[{move,type:'fire',lvl:1,distance:4,cd:55,target:false,originalRule:{sourcePower:[10],mechanics:move==='Flame Wheel'?['doFireArea']:[]}}]});
 const catalog={growlithe:species(58,'growlithe','Growlithe','Flame Wheel'),kick:species(257,'kick','Kick','Blaze Kick'),normal:species(19,'normal','Normal','Blaze Kick','normal'),fire:species(77,'fire','Fire','Blaze Kick')};
 catalog.blast=species(59,'blast','Blast','Fire Blast');catalog.blast.moves[0].mechanics=['doFireArea'];catalog.pulse=species(9,'pulse','Pulse','Water Pulse','water');catalog.pulse.moves[0].type='water';catalog.pulse.moves[0].originalRule.mechanics=['doConfusionArea'];
+catalog.wing=species(6,'wing','Wing','Wing Attack','flying');catalog.wing.moves[0].type='flying';catalog.gust=species(12,'gust','Gust','Gust','flying');catalog.gust.moves[0].type='flying';
 const wheel=profile(catalog.growlithe).active[0],kick=profile(catalog.kick).active[0],origin={x:5,y:5,z:0};
 for(const m of [wheel,kick])a.equal(B.moveDamageClass(m).effective,'physical');
 a.deepEqual(C.fireAreaSpec(wheel).cellHelper,{statusKind:'burn',ms:15000,fx:145});a(C.fireAreaSpec(kick));a.equal(C.fireAreaSpec({...kick,type:'fighting'}),null);
@@ -52,4 +53,16 @@ for(const [key,kind,ms,fx,cells,frames,hash]of [['blast','burn',15000,145,18,6,'
  a.equal(procs,1);a.equal(damage,C.directAmount(mt.host.team[0],mt.guest.team[0],catalog,move));pe.close();
 }
 console.log('PASS STATUS_LINE_SWEEPS exact 18/7 cells, 200ms, single damage budget, burn/confusion rolls, passive hash and replay');
+for(const [key,cls,cells,hash]of [['wing','physical',3,'21ef606ba9beba60eeabd5a6dd114480cfb52a1d53d4f2f9c89d5048324dc6f6'],['gust','special',7,'adfbfce53fb06d0cce5982ba59871f74245f46c47c61a8d00ecee3a39a7c1608']]){
+ const m=profile(catalog[key]).active[0];a(C.flyingSweepSpec(m));a.equal(B.moveDamageClass(m).effective,cls);
+ for(const dir of [0,1,2,3]){const o={...origin,dir},plan=C.fixedAreaPlan(m,o,null);a.deepEqual(plan,B.sourceTimedPlan(m,o));a.equal(plan.filter(p=>p.kind!=='flash').length,cells);if(key==='wing')a.equal(plan.filter(p=>p.kind==='flash'&&p.effect===91+dir).length,1);else a.deepEqual(plan.filter(p=>p.effect===171).map(p=>p.delay),[0,400,800,1200]);}
+ const mt=match(key,'normal'),make=()=>C.createSkillDuel({match:mt,arena:grid,catalog,profile}),e=make(),peer=make();for(const v of [e,peer])send(v,'host','cast',{slot:0});let total=0,hits=0;
+ for(let i=0;i<26;i++){const r=e.advance(),rr=peer.advance();a.deepEqual(r,rr);a.deepEqual(e.snapshot(),peer.snapshot());for(const q of r.filter(q=>q.role==='host'&&q.type==='area-phase')){total+=q.damage;hits+=Number(q.damage>0);}}
+ a.equal(hits,1);a.equal(total,C.directAmount(mt.host.team[0],mt.guest.team[0],catalog,m));a.equal(e.snapshot().host.timeline,null);e.close();peer.close();
+ const n=BBTKCombat.norm(m.move),rule={condition:'awake',dispatch:'timed',helper:'flying',chance:100,interval:2000,innerChance:100,sha256:hash},source={schema:1,rules:{[key]:{[n]:rule}}};
+ a.equal(C.reviewedPassivePlan(catalog[key],passiveProfile(catalog[key]).passive,source).length,1);
+ a.equal(C.reviewedPassivePlan(catalog[key],passiveProfile(catalog[key]).passive,{schema:1,rules:{[key]:{[n]:{...rule,sha256:'invalid'}}}}).length,0);
+ const pm=match(key,'normal',passiveProfile),pe=C.createSkillDuel({match:pm,arena:grid,catalog,profile:passiveProfile,sourceOwnedPassives:source});let procs=0,damage=0;for(let i=0;i<68;i++)for(const r of pe.advance())if(r.role==='host'){if(r.type==='passive'&&r.accepted)procs++;if(r.type==='area-phase')damage+=r.damage;}a.equal(procs,1);a.equal(damage,C.directAmount(pm.host.team[0],pm.guest.team[0],catalog,m));pe.close();
+}
+console.log('PASS FLYING_SWEEPS source Wing Attack 3 cells, Gust 7 cells, directional art, single budget, pinned passive replay');
 console.log('PASS FIRE_AREA exact ring and directional source masks, 100/200ms, one damage, burn, fire immunity, reviewed passive, bounded replay');
