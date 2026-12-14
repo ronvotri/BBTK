@@ -232,7 +232,7 @@
  function delayedSequenceSpec(move){
   if(!move?.originalRule||!move.balance||move.kind!=='damage')return null;
   const n=norm(move.move),s=sourceSpec(move),r=move.balance;
-  const e=({psypulse:['psychic',[100,300],136,4,2],psychiccut:['psychic',[100,250,400],124,3,2],meteormash:['steel',[100],152,12,25]})[n];
+  const e=({psypulse:['psychic',[100,300],136,4,2],psychiccut:['psychic',[100,250,400],124,3,2],meteormash:['normal',[100],152,12,25]})[n];
   if(!Array.isArray(e)||move.type!==e[0]||r.status||r.drain||r.recoil||r.selfDestruct||!exact(s,['single','sequence','projectile','projectileReviewed'])||s.single!==true||s.projectile!==e[4]||s.projectileReviewed!==true)return null;
   const hits=e[1].map(delay=>({delay,effect:e[2],weight:e[3],kind:'hit'}));
   const expected=n==='meteormash'?[{delay:0,effect:27,anchor:'target',dx:0,dy:0,kind:'flash'},...hits]:hits;
