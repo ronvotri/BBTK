@@ -346,13 +346,21 @@ for(const row of Object.values(evidence)){row.literalMagic=[...new Set(row.liter
      const submit=(duel,role,type,args)=>{const f=duel.snapshot();check(duel.submit(role,{digest:f.digest,seq:f[role].lastSeq+1,member:f[role].member,type,...args})==='queued','Sweep intent');};
      // Respect actual source range; test from one tile when a species is
      // explicitly limited to melee range.
-     if(world.combatMoveRange(m)<2||BBTKLANDirectCombat.twisterSpec(m)||BBTKLANDirectCombat.fireAreaSpec(m)||row.normalized==='wingattack')grid.guest={x:3,y:4};
+     const liveBlade=BBTKLANDirectCombat.furyCutterSpec(m);
+     if(world.combatMoveRange(m)<2||BBTKLANDirectCombat.twisterSpec(m)||BBTKLANDirectCombat.fireAreaSpec(m)||row.normalized==='wingattack'||liveBlade)grid.guest={x:3,y:4};
      const duel=factory();submit(duel,'host','cast',{slot:row.slot});
-     let events=duel.advance(),cast=events.find(r=>r.type==='cast');check(cast?.accepted,'Accepted installed sweep '+row.name);
+     let events=duel.advance(),cast=events.find(r=>r.type==='cast');check(cast?.accepted,'Accepted installed sweep '+row.name+' '+JSON.stringify({owner:row.species,guest:grid.guest,reason:cast?.reason}));
      const phases=events.filter(r=>r.type==='area-phase');
      for(let n=0;n<32&&duel.snapshot().host.timeline;n++)phases.push(...duel.advance().filter(r=>r.type==='area-phase'));
      check(!duel.snapshot().host.timeline,'Sweep expires '+row.name);
-     check(phases.filter(r=>r.damage>0).length===1&&duel.snapshot().guest.hp<100,'One hit per target '+row.name);
+     const hits=phases.filter(r=>r.damage>0);
+     // Fury Cutter is not a fixed one-hit sweep: the archived two live
+     // strikes share one budget. Adjacent targets must receive both.
+     if(liveBlade){
+      const full=BBTKLANDirectCombat.directAmount(match.host.team[0],match.guest.team[0],catalog,m),shares=BBTKBalance.splitDamageBudget(Math.round(full*1000),[1,1]).map(x=>x/1000);
+      check(hits.length===2&&JSON.stringify(hits.map(r=>r.damage))===JSON.stringify(shares)&&duel.snapshot().guest.hp<100,'Two bounded live strikes '+row.name+' '+JSON.stringify({hits,shares}));
+      check(phases.length===2&&phases.every(r=>r.magic.some(e=>e.id===92)),'Two native east-facing Fury Cutter flashes');
+     }else check(hits.length===1&&duel.snapshot().guest.hp<100,'One hit per target '+row.name);
      const magic=BBTKArenaSourceFX.confirmedAreaFX(phases).magic;
      check(magic.length>0&&magic.every(e=>!!D.content.effects[e.id]&&!world.isCaptureEffect(e.id)),'Source-only phase art '+row.name);
      if(geometry){const area=spec.timed.areaEffect,flash=spec.timed.flash,flashIds=Array.isArray(flash)?flash:[flash];check(magic.filter(x=>x.id===area).length===geometry.width*geometry.length&&magic.filter(x=>flashIds.includes(x.id)).length===geometry.length*(flash===null?0:geometry.tier==='twin'?2:spec.timed.flashEach?geometry.width:1),'Exact installed individual width '+row.name);}
