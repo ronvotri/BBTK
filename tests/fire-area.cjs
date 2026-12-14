@@ -645,3 +645,46 @@ console.log('PASS FIRE_AREA exact ring and directional source masks, 100/200ms, 
  }
  console.log('PASS DARK_WHEEL_FOCUS_PUNCH_ELECTRIC_STORM_MORTAL_GAS exact archive, active/passive phases, confirmed hit art, status timing and replay');
 }
+
+ 
+{
+ const fs=require('node:fs'),zlib=require('node:zlib'),crypto=require('node:crypto'),manifest=JSON.parse(fs.readFileSync('assets/source-spells/manifest.json','utf8')),bytes=fs.readFileSync('assets/source-spells/'+manifest.pack.file);
+ a.equal(crypto.createHash('sha256').update(bytes).digest('hex'),manifest.pack.sha256);
+ const archive=JSON.parse(zlib.gunzipSync(Buffer.from(bytes.toString(),'base64')));
+ const cases=[{"key":"firepunch","name":"Fire Punch","type":"fire","hash":"67fbbcb74c4e064e189814ceeb9dcbcde4a112b24bf9ec6c0ace1ccb3859e64f","path":"spells/scripts/Fire/fire punch.lua","mode":"sequence","art":[145,152],"helper":["doFire"],"category":"physical"},{"key":"takedown","name":"Take Down","type":"normal","hash":"533519bd2b8aa9c3e37543c9f43f0590e6d016777f9d9e6e1673bd4ad569c63f","path":"spells/scripts/Normal/take down.lua","mode":"timed","art":[153],"helper":[],"category":"physical"},{"key":"toxic","name":"Toxic","type":"poison","hash":"f716948a27c1b7bcf5eb793b61c4826607ef8f4f4d94c322d6ec2a252cfd7f48","path":"spells/scripts/Poison/toxic.lua","mode":"timed","art":[161,143],"helper":["doPoisonArea"]},{"key":"poisongas","name":"Poison Gas","type":"poison","hash":"3f5e33cd1645b23164aca2131184dd84a9aa78aae036edbbf6939c9549e974d9","path":"spells/scripts/Poison/poison gas.lua","mode":"recurrent","art":[161,141,143],"helper":["doSlowArea","doPoisonArea"]}];
+ for(const v of cases){
+  const {key,name,type,hash,path,helper}=v;a.equal(archive.files[path].sha256,hash);
+  catalog[key]=species(100,key,name,name,type);
+  Object.assign(catalog[key].moves[0],{type,target:key==='firepunch',distance:6,originalRule:{sourcePower:[10],mechanics:helper}});
+  const move=profile(catalog[key]).active[0],rule={condition:'awake',dispatch:'timed',helper:type,chance:100,interval:2000,innerChance:100,sha256:hash},rules={schema:1,rules:{[key]:{[BBTKCombat.norm(name)]:rule}}};
+  if(v.category)a.equal(B.moveDamageClass(move).effective,v.category);
+  a.equal(C.reviewedPassivePlan(catalog[key],passiveProfile(catalog[key]).passive,rules).length,1,key);
+  a.equal(C.reviewedPassivePlan(catalog[key],passiveProfile(catalog[key]).passive,{schema:1,rules:{[key]:{[BBTKCombat.norm(name)]:{...rule,sha256:'wrong'}}}}).length,0,key);
+  if(key==='poisongas'){a(C.poisonGasSpec(move));a.equal(C.recurrentCells(move,origin).length,20);}
+  if(key==='toxic'){a.equal(move.kind,'damage');a.equal(C.fixedAreaPlan(move,origin,null).length,5);a.equal(C.statusLineSpec(move).landedHelper.ms,10000);}
+  if(key==='takedown'){a(C.takeDownSpec(move));a.equal(move.balance.recoil,false);a.equal(C.fixedAreaPlan(move,origin,null).filter(x=>x.kind!=='flash').length,7);}
+  for(const passive of [false,true]){
+   const p=passive?passiveProfile:profile,mt=match(key,'normal',p),make=()=>C.createSkillDuel({match:mt,arena:grid,catalog,profile:p,sourceOwnedPassives:passive?rules:undefined}),e=make(),peer=make();
+   if(!passive)for(const q of [e,peer])send(q,'host','cast',{slot:0});
+   let total=0,born=0,proc=0,pulses=0,expectedCount=0;
+   for(let i=0;i<(key==='poisongas'?240:passive?80:40);i++){
+    const r=e.advance(),f=e.snapshot();a.deepEqual(r,peer.advance());a.deepEqual(f,peer.snapshot());a(JSON.stringify({frame:f,results:r}).length<8192,key);
+    for(const x of r.filter(x=>x.role==='host')){
+     if(x.type===(passive?'passive':'cast')&&x.accepted){proc++;born=f.clockMs;if(key==='poisongas')expectedCount=C.quakeCount(f.digest,f.host.member,move.index,born);}
+     if(['cast','passive','area-phase','impact'].includes(x.type))total+=x.damage||0;
+     if(x.type==='area-phase')pulses++;
+    }
+    if(born&&f.clockMs===born){
+     if(key==='firepunch')a.equal(f.guest.team[0].statuses.burn?.until,born+10000);
+     if(key==='toxic')a.equal(f.guest.team[0].statuses.poison?.until,born+10000);
+     if(key==='poisongas'){a.equal(f.guest.team[0].statuses.slow?.until,born+3000);a.equal(f.guest.team[0].statuses.poison?.until,born+5000);}
+    }
+    if(proc&&!f.host.timeline)break;
+   }
+   a.equal(proc,1,key);a.equal(Math.round(total*1000)/1000,C.directAmount(mt.host.team[0],mt.guest.team[0],catalog,move),key);
+   if(key==='poisongas'){a(expectedCount>=17&&expectedCount<=19);a.equal(pulses,expectedCount);}
+   a.equal(e.snapshot().host.hp,100);a.equal(e.snapshot().host.timeline,null,key);e.close();peer.close();
+  }
+ }
+ console.log('PASS FIRE_PUNCH_TAKE_DOWN_TOXIC_POISON_GAS exact archive, source-only recoil, nonrefreshing status, bounded live pulse and deterministic replay');
+}
