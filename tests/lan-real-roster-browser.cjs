@@ -34,7 +34,7 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
     for(const m of r.active){counts.active++;if(m.supported)counts.supportedActive++;const key=m.name,record=counts.moves[key]??={supported:0,unsupported:0};record[m.supported?'supported':'unsupported']++;}
     for(const m of r.passive){counts.passive++;if(m.supported)counts.supportedPassive++;}
    }
-   check(counts.supportedActive>132&&counts.supportedActive<counts.active,'New reviewed sequence wave must increase actual base-species coverage');
+   check(counts.supportedActive===counts.active,'All base Kanto active slots supported, including Ditto');
    const waveNames=new Set(["thunderbolt","magicalleaf","iciclespear","swift","rockslide","razorleaf","bubblebeam","shadowpunch","doubleslap","triplepunch","furyswipes","shadowclaw","thunderpunch","psypulse","psychiccut","meteormash"]),sequenceWave=baseRows.flatMap(r=>r.active.filter(m=>m.supported&&waveNames.has(BBTKCombat.norm(m.name))).map(m=>({key:r.key,name:m.name,slot:m.slot})));check(sequenceWave.length>0,'Installed sequence wave must cover real slots');
    const member=(key,level=100)=>({key,level,boost:0,sizeScale:1,gender:'none',shinyPower:rows.find(r=>r.key===key)?.shiny?20:0});
    // The built World prototype contains the Ditto adapter, unlike the
@@ -112,6 +112,29 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
    }
    check(accepted>0&&unsupported===counts.active-counts.supportedActive&&accepted+geometry===counts.supportedActive,'Complete active slot audit');
    check(statusAudit.length>0&&statusAudit.some(r=>r.accepted),'Real installed status applications audited');
+   // Test actual normal and Shiny Ditto, including a Shiny target that
+   // must resolve to the canonical normal Pikachu plan. No fixture moves.
+   const copyAudit=[];
+   for(const [key,percent]of [['ditto',70],[shinyDitto.key,100]]){
+    const {match:locked}=await lock([{...member(key),shinyPower:percent-70},member('rattata')],[{...member(shinyPikachu.key),shinyPower:30}]);
+    const beforeCopy=JSON.stringify(locked),make=()=>api.createSkillDuel({match:locked,arena,catalog,pokemonSizes,profile,sourceOwnedPassives:{schema:1,rules:{}},metronomeMatrices}),duel=make(),peer=make();
+    const step=()=>{const events=duel.advance();check(same(events,peer.advance())&&same(duel.snapshot(),peer.snapshot()),'Actual Ditto replay');return events;};
+    const both=(type,params)=>{submit(duel,'host',type,params);submit(peer,'host',type,params);};
+    try{
+     both('cast',{slot:0});const transformed=step().find(r=>r.type==='cast'),f=duel.snapshot();
+     check(transformed?.accepted&&transformed.transform?.key==='pikachu'&&transformed.transform.percent===percent,'Actual canonical Transform '+key);
+     check(f.host.key==='pikachu'&&f.host.baseKey===key&&f.host.member==='host:0'&&f.host.hp===100&&f.host.transformRecharge[0]===12050,'Identity, HP and real Ditto cooldown '+key);
+     const copied=profile(catalog.pikachu).active.findIndex(m=>m.index===sourceMove.index);
+     check(copied>=0,'Actual copied active slot');
+     while(duel.snapshot().clockMs<500)step();both('cast',{slot:copied});const hit=step().find(r=>r.type==='cast');
+     const expected=api.directAmount(locked.host.team[0],locked.guest.team[0],catalog,sourceMove,{attackerForm:{key:'pikachu',percent}});
+     check(hit?.accepted&&hit.damage===expected&&hit.damage>0,'Actual copied skill '+key);
+     if(percent===100){const normal={...locked.host.team[0],key:'pikachu',shinyPower:0,sourceTraits:null};check(expected===api.directAmount(normal,locked.guest.team[0],catalog,sourceMove),'Full Shiny Ditto equals unboosted canonical form');}
+     both('switch',{slot:1});check(step().some(r=>r.type==='switch'&&r.accepted)&&!duel.snapshot().host.form,'Switch clears temporary form');
+     check(JSON.stringify(locked)===beforeCopy,'Copy never mutates locked roster');
+     copyAudit.push({key,percent,target:shinyPikachu.key,form:'pikachu',damage:hit.damage,replay:true});
+    }finally{duel.close();peer.close();}
+   }
    // Pick actual usable source species with the largest reviewed kits. Mix
    // real shiny variants where present. The battle is isolated from World.
    const rank=r=>r.active.filter(m=>m.supported).length*10+r.passive.filter(m=>m.supported).length;
@@ -169,7 +192,7 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
     check(used.host.size===6&&used.guest.size===6,'All twelve roster slots must enter combat');
     check(max.bytes<limits&&same(H.view(),G.view())&&JSON.stringify(match)===matchBefore,'Bounded actual wire and immutable match');
     check(localStorage.getItem(sentinel)==='unchanged'&&JSON.stringify(world.save())===ownedBefore,'No World or save mutation');
-    return {catalog:counts,sequenceWave:{slots:sequenceWave.length,moves:[...new Set(sequenceWave.map(x=>x.name))].sort()},variants:rows.filter(r=>r.shiny).length,activeAudit:{accepted,unsupported,geometry},traitAudit,statusAudit,actual,rejectedCasts,host:host.team.map(m=>m.key),guest:guest.team.map(m=>m.key),switches,castRequests,frames:packets.frames,packets:packets.count,bytesByType:sizes,maxPacket:max,packetLimit:limits,outcome:final.outcome,clockMs:final.clockMs,rows,scope:'Actual installed catalog, isolated deterministic channel harness; not exhaustive worst-case or physical network'};
+    return {catalog:counts,sequenceWave:{slots:sequenceWave.length,moves:[...new Set(sequenceWave.map(x=>x.name))].sort()},variants:rows.filter(r=>r.shiny).length,activeAudit:{accepted,unsupported,geometry},traitAudit,statusAudit,copyAudit,actual,rejectedCasts,host:host.team.map(m=>m.key),guest:guest.team.map(m=>m.key),switches,castRequests,frames:packets.frames,packets:packets.count,bytesByType:sizes,maxPacket:max,packetLimit:limits,outcome:final.outcome,clockMs:final.clockMs,rows,scope:'Actual installed catalog, isolated deterministic channel harness; not exhaustive worst-case or physical network'};
    }finally{H.close();G.close();localStorage.removeItem(sentinel);}
   });
   a.deepEqual(errors,[]);fs.mkdirSync('test-results',{recursive:true});fs.writeFileSync('test-results/lan-real-roster-audit.json',JSON.stringify(report,null,2)+'\n');
