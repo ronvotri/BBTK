@@ -534,9 +534,12 @@ const selfActive=selfBuffReview.filter(x=>x.placement==='active'&&x.scope==='sel
  assert(caught?.accepted&&caught.cloneIntercepted&&caught.cloneDamage>0&&caught.damage===0,'decoy intercept '+JSON.stringify(caught));
  assert.equal(e.snapshot().host.hp,100);assert(e.snapshot().clones.some(c=>c.hp<100));
  while(e.snapshot().clockMs<3500)tick();
- assert(e.snapshot().clones.some(c=>c.x!==summoned.find(p=>p.id===c.id)?.x||c.y!==summoned.find(p=>p.id===c.id)?.y),'clone pursuit');
  both('host','switch',{slot:1});assert(tick().some(r=>r.type==='switch'&&r.accepted));assert.equal(e.snapshot().clones,undefined);
  e.close();peer.close();
+ const pursuit=C.createSkillDuel({match,arena:{...field,guest:{x:9,y:5}},catalog:roster,profile:testProfile,sourceOwnedPassives:forced});
+ for(let i=0;i<41;i++)pursuit.advance();const start=pursuit.snapshot().clones;
+ while(pursuit.snapshot().clockMs<3500)pursuit.advance();const moved=pursuit.snapshot().clones;
+ assert(moved.some(c=>c.x!==start.find(p=>p.id===c.id)?.x||c.y!==start.find(p=>p.id===c.id)?.y),'clone pursuit in unobstructed field');assert.equal(new Set(moved.map(c=>c.x+','+c.y)).size,moved.length);pursuit.close();
  const expiry=make();for(let i=0;i<41;i++)expiry.advance();const ids=expiry.snapshot().clones.map(c=>c.id);
  while(expiry.snapshot().clockMs<14050)expiry.advance();assert(!(expiry.snapshot().clones||[]).some(c=>ids.includes(c.id)),'original clone group expires');
  expiry.close();assert.equal(expiry.snapshot().clones,undefined);
