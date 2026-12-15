@@ -1177,3 +1177,91 @@ console.log('PASS FIRE_AREA exact ring and directional source masks, 100/200ms, 
  }
  console.log('PASS BUILD33_AREA_ATTACK_BATCH source shoot without fake projectiles, exact storm/line/bomb/sequence, bounded damage and pinned passives');
 }
+
+
+// Build33 support and registered native area variants.
+{
+ const mv=(move,type,mechanics=[])=>({move,type,lvl:1,distance:4,cd:55,target:false,originalRule:{sourcePower:[8],mechanics}});
+ const add=(key,type,moves)=>{catalog[key]={...species(100,key,key,moves[0].move,type),moves};};
+ const get=(key,name)=>profile(catalog[key]).active.find(m=>BBTKCombat.norm(m.move)===name);
+ const slot=(key,name)=>profile(catalog[key]).active.findIndex(m=>BBTKCombat.norm(m.move)===name);
+ const act=(e,role,slot)=>{send(e,role,'cast',{slot});return e.advance().find(r=>r.role===role&&r.type==='cast');};
+ const step=(e,t)=>{while(e.snapshot().clockMs<t&&!e.snapshot().outcome)e.advance();};
+ const make=(h,g,p=profile,sourceOwnedPassives,arena=grid)=>C.createSkillDuel({match:match(h,g,p),arena,catalog,profile:p,sourceOwnedPassives});
+ add('supportenemy','psychic',[mv('Tackle','normal')]);
+ const directCases=[
+  ['Icy Wind','ice',[169],['doFreezeArea'],'ice','23a7921befc0f7d00ca6f80a9ce80482f2aad7603cc853b674f8cd8d79da6050'],
+  ['Round','normal',[147,148],[],'normal','e10148545a076355b7ff16b5aaa9a5ab7615eeef6122fcd3ddc636cac2e6b54c'],
+  ['Super Vines','grass',[79,80,81,82,175],[],'grass','2c7b08538f0f28cb1477be00ba6ee5f91bb64f5246d1afe17cae1119d89a51d3']
+ ];
+ for(const [name,type,art,helpers,gate,sha256]of directCases){
+  const n=BBTKCombat.norm(name),key='support'+n;add(key,type,[mv(name,type,helpers)]);
+  const m=get(key,n),spec=B.sourceSpec(m),effect=C.remainingAreaSpec(m),pt={x:5,y:4,z:0};
+  a(effect,name);a.equal(C.remainingAreaSpec({...m,_sourceSpec:{...spec,bogus:true}}),null);
+  const plan=BBTKArenaSourceFX.plan(m,origin,pt);a(art.every(id=>plan.magic.some(q=>q.id===id)),name+' exact art');
+  const arena={...grid,guest:{x:pt.x,y:pt.y}},mt=match(key,'supportenemy'),e=make(key,'supportenemy',profile,undefined,arena),peer=make(key,'supportenemy',profile,undefined,arena);
+  const hit=act(e,'host',0);a.deepEqual(hit,act(peer,'host',0));a.deepEqual(e.snapshot(),peer.snapshot());a(hit.accepted);a.equal(hit.damage,C.directAmount(mt.host.team[0],mt.guest.team[0],catalog,m));
+  if(n==='round')a.equal(e.snapshot().guest.team[0].statuses.confusion.until,10050);
+  if(n==='icywind'){a.equal(effect.castHelper.chance,.2);a.equal(effect.castHelper.ms,5000);}
+  e.close();peer.close();
+  const rule={condition:'awake',dispatch:'direct',helper:gate,chance:100,interval:2000,innerChance:100,sha256},p=s=>s.key===key?passiveProfile(s):profile(s),source={schema:1,rules:{[key]:{[n]:rule}}};
+  a.equal(C.reviewedPassivePlan(catalog[key],p(catalog[key]).passive,source).length,1,name+' registered passive');
+  a.equal(C.reviewedPassivePlan(catalog[key],p(catalog[key]).passive,{schema:1,rules:{[key]:{[n]:{...rule,sha256:'bad'}}}}).length,0);
+ }
+ add('supportnativefrost','ice',[mv('Frost Breath','ice')]);
+ const frostRule={condition:'awake',dispatch:'direct',helper:'ice',variant:'nativeFrost',chance:100,interval:2000,innerChance:100,sha256:'0b05f1f66824a6ab72c570c50f6108c0dbe9f17b8a6f82a15b367f1fabed9ab9'};
+ const fp=s=>s.key==='supportnativefrost'?passiveProfile(s):profile(s),fs={schema:1,rules:{supportnativefrost:{frostbreath:frostRule}}};
+ {
+  const raw=fp(catalog.supportnativefrost).passive,planned=C.reviewedPassivePlan(catalog.supportnativefrost,raw,fs);
+  a.equal(planned.length,1);a.equal(planned[0].move.type,'flying');a.equal(planned[0].move.balance.power,7);a.equal(planned[0].effect.helper.ms,7000);
+  a.equal(C.reviewedPassivePlan(catalog.supportnativefrost,raw,{schema:1,rules:{}}).length,0);
+  a.equal(C.reviewedPassivePlan(catalog.supportnativefrost,raw,{schema:1,rules:{supportnativefrost:{frostbreath:{...frostRule,sha256:'bad'}}}}).length,0);
+  a(B.sourceSpec(raw[0]).timed);a(BBTKArenaSourceFX.plan(planned[0].move,origin,{x:5,y:4,z:0}).magic.some(q=>q.id===29));
+  const arena={...grid,guest:{x:5,y:4}},e=make('supportnativefrost','supportenemy',fp,fs,arena),peer=make('supportnativefrost','supportenemy',fp,fs,arena);
+  let hit;for(let i=0;i<41;i++){const es=e.advance();a.deepEqual(es,peer.advance());a.deepEqual(e.snapshot(),peer.snapshot());hit=es.find(r=>r.role==='host'&&r.type==='passive')||hit;}
+  a(hit&&hit.damage>0);a.equal(hit.damage,C.directAmount(match('supportnativefrost','supportenemy',fp).host.team[0],match('supportnativefrost','supportenemy',fp).guest.team[0],catalog,planned[0].move));e.close();peer.close();
+ }
+ add('supporthealarea','normal',[mv('Healarea','normal')]);
+ add('supportprotection','normal',[mv('Focus','normal'),mv('Protection','normal')]);
+ add('supportemergency','normal',[mv('Calm Mind','psychic'),mv('Emergency Call','normal')]);
+ {
+  const m=get('supporthealarea','healarea');a.equal(C.healSpec(m).fraction,.4);a(BBTKArenaSourceFX.plan(m,origin,{x:6,y:5,z:0}).magic.every(q=>q.id===23));
+  const rule={condition:'injured',dispatch:'heal',helper:'normal',chance:100,interval:2000,innerChance:100,sha256:'89e775ada6ed0fbf0d920c28e9461765a6bdf713036448d8a8b76e76837374ec'};
+  a.equal(C.reviewedPassivePlan(catalog.supporthealarea,passiveProfile(catalog.supporthealarea).passive,{schema:1,rules:{supporthealarea:{healarea:rule}}}).length,1);
+  const e=make('supporthealarea','hyperfang');a(act(e,'guest',0).damage>0);const hp=e.snapshot().host.hp;const r=act(e,'host',0);a(r.accepted);a.equal(r.heal,Math.round(Math.min(40,100-hp)*1000)/1000);e.close();
+ }
+ {
+  const m=get('supportprotection','protection'),plan=BBTKArenaSourceFX.plan(m,origin,{x:6,y:5,z:0});a(plan.magic.some(q=>q.id===180));a(plan.magic.some(q=>q.id===25));
+  const e=make('supportprotection','hyperfang');a(act(e,'host',slot('supportprotection','focus')).accepted);step(e,e.snapshot().host.castAt);
+  a(act(e,'host',slot('supportprotection','protection')).accepted);a.equal(e.snapshot().host.team[0].buffs.defense.until,e.snapshot().clockMs+15000);a.equal(e.snapshot().host.team[0].buffs.focus,undefined);e.close();
+ }
+ {
+  const e=make('supportemergency','growlithe'),m=get('supportemergency','emergencycall');a(C.supportUtilitySpec(m));a(BBTKArenaSourceFX.plan(m,origin,{x:6,y:5,z:0}).magic.every(q=>q.id===24));
+  a(act(e,'host',slot('supportemergency','calmmind')).accepted);a(act(e,'guest',0).accepted);step(e,1200);
+  a(e.snapshot().host.team[0].statuses.burn);a(e.snapshot().host.team[0].buffs.attack);
+  a(act(e,'host',slot('supportemergency','emergencycall')).accepted);a.equal(e.snapshot().host.team[0].statuses.burn,undefined);a.equal(e.snapshot().host.team[0].buffs.attack,undefined);e.close();
+ }
+ add('supportpowergem','rock',[mv('Power Gem','rock')]);
+ {
+  const m=get('supportpowergem','powergem'),plan=C.fixedAreaPlan(m,origin,{x:6,y:5,z:0});a(plan?.length&&plan.length<=48);a(plan.some(q=>q.effect===115&&q.impact===172));
+  const rule={condition:'awake',dispatch:'timed',helper:'flying',chance:100,interval:2000,innerChance:100,sha256:'874998a065216398d942e5a7de9ae42b0bd391946e276aee6140c1ef9b328e2c'};
+  a.equal(C.reviewedPassivePlan(catalog.supportpowergem,passiveProfile(catalog.supportpowergem).passive,{schema:1,rules:{supportpowergem:{powergem:rule}}}).length,1);
+  const pt=plan.find(q=>q.x>origin.x&&Math.abs(q.y-origin.y)<q.x-origin.x&&Math.max(Math.abs(q.x-origin.x),Math.abs(q.y-origin.y))<=4);a(pt);
+  const arena={...grid,guest:{x:pt.x,y:pt.y}},e=make('supportpowergem','supportenemy',profile,undefined,arena),peer=make('supportpowergem','supportenemy',profile,undefined,arena);
+  for(const q of [e,peer])send(q,'host','cast',{slot:0});let damage=0;
+  for(let i=0;i<30;i++){const es=e.advance();a.deepEqual(es,peer.advance());a.deepEqual(e.snapshot(),peer.snapshot());damage+=es.filter(q=>q.role==='host').reduce((n,q)=>n+(q.damage||0),0);a(JSON.stringify(e.snapshot()).length<8192);}
+  a.equal(damage,C.directAmount(match('supportpowergem','supportenemy').host.team[0],match('supportpowergem','supportenemy').guest.team[0],catalog,m));a(damage>0);e.close();peer.close();
+ }
+ require('../src/lan-visual.js');
+ for(const [name,type,look,variant,sha256]of [['Acid Armor','poison',997,null,'5857898999dcd054a2cca72cf3041eb788bd44604451ca2da250f96b6ee56148'],['Substitute','normal',1019,'nativeSubstitute','f180a6013bd2cd8b0fa06bf5a63a51511d007011e6cf1672a45d14d747d90341']]){
+  const n=BBTKCombat.norm(name),key='support'+n;add(key,type,[mv(name,type)]);
+  const p=s=>s.key===key?passiveProfile(s):profile(s),rule={condition:'awake',dispatch:'buff',helper:type,chance:100,interval:2000,innerChance:100,sha256,...(variant?{variant}:{})},source={schema:1,rules:{[key]:{[n]:rule}}};
+  const plans=C.reviewedPassivePlan(catalog[key],p(catalog[key]).passive,source);a.equal(plans.length,1,name);a.equal(plans[0].effect.values.protect,.5);a.equal(plans[0].effect.look.id,look);
+  a.equal(C.reviewedPassivePlan(catalog[key],p(catalog[key]).passive,{schema:1,rules:{[key]:{[n]:{...rule,sha256:'bad'}}}}).length,0);
+  const e=make(key,'hyperfang',p,source),v=BBTKLANVisual.create();step(e,2050);let f=e.snapshot();a.equal(f.host.team[0].buffs.sourcePose.value,look);a.equal(v.update(f).host.look,look);
+  if(variant){a.equal(f.host.team[0].buffs.substituteLock.value,1);send(e,'host','move',{dx:0,dy:1});e.advance();a.equal(e.snapshot().host.y,f.host.y);}
+  step(e,6950);f=e.snapshot();a.equal(v.update(f).host.look,undefined);a(f.host.team[0].buffs.protect);
+  step(e,7050);a.equal(e.snapshot().host.team[0].buffs.protect,undefined);e.close();
+ }
+ console.log('PASS BUILD33_SUPPORT_AREA_AGGREGATE native frost, exact area helpers, support healing/cleanse/focus and source outfits');
+}

@@ -10,16 +10,17 @@
   if(C.bodySlamSpec(move))return {kind:'body-slam',magic:[{id:154,x:target.x,y:target.y,z:target.z,delay:0}],projectiles:[]};
   if(C.selfDestructionSpec(move))return {kind:'selfdestruction',magic:B.sourceAreaCells(move,caster,target).map(p=>({id:165,...p,delay:0})),projectiles:[]};
   if(!s||s.timed||s.sequence||s.special||s.projectiles?.length&&!C.parsedPrioritySpec(move))return null;
-  const buff=C.buffSpec(move),heal=C.healSpec(move),direct=C.reviewed(move),status=C.statusSpec(move),extra=C.extraEffect(move),area=extra?.kind==='area-damage',areaStatus=extra?.kind==='area-status';
-  if(!buff&&!heal&&!direct&&!status&&!area&&!areaStatus&&extra?.kind!=='damage')return null;
-  const from={...caster,dir:B.facingFor(caster,target)},to=buff||heal||areaStatus?from:target;
+  const buff=C.buffSpec(move),heal=C.healSpec(move),cleanse=C.supportUtilitySpec(move),direct=C.reviewed(move),status=C.statusSpec(move),extra=C.extraEffect(move),area=extra?.kind==='area-damage',areaStatus=extra?.kind==='area-status';
+  if(!buff&&!heal&&!cleanse&&!direct&&!status&&!area&&!areaStatus&&extra?.kind!=='damage')return null;
+  const from={...caster,dir:B.facingFor(caster,target)},to=buff||heal||cleanse||areaStatus?from:target;
   const magic=(B.sourceVisualPlan(move,from,to)??[]).filter(e=>Number.isInteger(e.id)&&e.delay===0);
+  if((buff||cleanse)&&Number.isInteger(s.supportAreaEffect))for(const [dx,dy]of root.BBTKContent.areaOffsets(B.movingMatrices.area_3x3,false,0,64))magic.push({id:s.supportAreaEffect,x:from.x+dx,y:from.y+dy,z:from.z,delay:0});
 
   // Creature impact is separate from the original launch art.
   if(area&&Number.isInteger(s.area?.impact)&&s.area.impact!==s.area.effect&&B.sourceAreaCells(move,from,target)?.some(p=>p.x===target.x&&p.y===target.y&&p.z===target.z))magic.push({id:s.area.impact,x:target.x,y:target.y,z:target.z,delay:0});
   const projectiles=Number.isInteger(s.projectile)&&s.projectileReviewed===true&&!buff&&!C.pluckSludgeSparkSpec(move)?.skySludge?[{id:s.projectile,from:{x:from.x,y:from.y,z:from.z},to:{x:to.x,y:to.y,z:to.z}}]:[];
   if(extra?.parsedTarget&&s.projectileReviewed===true)for(const p of s.projectiles)projectiles.push({id:p.id,from:{x:from.x,y:from.y,z:from.z},to:{x:to.x,y:to.y,z:to.z}});
-  return {kind:heal?'heal':buff?'buff':status?'status':area?'area-damage':areaStatus?'area-status':'damage',magic,projectiles};
+  return {kind:heal?'heal':buff?'buff':cleanse?'cleanse':status?'status':area?'area-damage':areaStatus?'area-status':'damage',magic,projectiles};
  }
 
  // Same fixed target sequences already approved by the shared combat engine.
