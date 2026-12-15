@@ -24,13 +24,15 @@
   function choose(frame){
    if(frame.outcome||frame.closed)return null;
    rows=root.BBTKLANDirectCombat.arenaRowsWithWalls(arena.rows,frame.walls||[]);
-   const s=frame.guest,t=frame.host,now=frame.clockMs+50,alive=s.team.map((m,i)=>({i,hp:m.hp,canAttack:kit[i].active.some(attack)})).filter(m=>m.hp>0&&m.i!==s.slot);
+   const s=frame.guest,t=frame.host,now=frame.clockMs+50;
+   const canCopy=!!root.BBTKLANDirectCombat.transformTarget(catalog,t.baseKey??t.key),attackable=m=>attack(m)&&(m.kind!=='transform'||canCopy);
+   const alive=s.team.map((m,i)=>({i,hp:m.hp,canAttack:kit[i].active.some(attackable)})).filter(m=>m.hp>0&&m.i!==s.slot);
    const swap=()=>{const next=alive.find(m=>m.canAttack)??alive[0];return next&&now>=s.nextAt?{type:'switch',slot:next.i}:null;};
    if(s.hp<=0)return swap();
    if(t.hp<=0)return null;
    const statuses=s.team[s.slot].statuses||{};
    if(['sleep','freeze','paralyze','fear'].some(k=>statuses[k]?.until>now))return null;
-   const learned=moves(s,s.slot),offense=learned.filter(m=>attack(m)&&!(root.BBTKCombat.norm(m.name)==='teamslice'&&(frame.clones||[]).filter(c=>c.owner===s.member&&c.hp>0&&c.until>now).length<2));
+   const learned=moves(s,s.slot),offense=learned.filter(m=>attackable(m)&&!(root.BBTKCombat.norm(m.name)==='teamslice'&&(frame.clones||[]).filter(c=>c.owner===s.member&&c.hp>0&&c.until>now).length<2));
    // Self healing never requires an enemy within attack range. Avoid
    // wasting a recovery or voluntary sleep while healthy.
    const heal=learned.find(m=>m.kind==='heal'&&ready(s,m,now)&&s.hp<=(root.BBTKLANDirectCombat.healSpec(m.move)?.selfSleep?30:45));
