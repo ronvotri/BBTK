@@ -32,9 +32,16 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
    const frame=duel.view().frame;check(frame.guest.team[1].hp===100,'No AI stat mutation');
    duel.close();check(!duel.step()&&!duel.cast(0)&&duel.view().closed,'No commands after close');
    check(JSON.stringify(world.save())===before&&JSON.stringify(fixture.save())===saved,'Save isolation');
+   // The same real AI must switch instead of repeatedly walking toward
+   // an opponent that Transform is forbidden to copy.
+   const dittoWorld=new BBTKCore.World(D,{team:[{key:'ditto',level:100,hp:67}],active:0}),dittoSave=JSON.stringify(dittoWorld.save());
+   const mirror=await BBTKOfflineDuel.create({world:dittoWorld,name:'Ditto Player',arena:{...arena,guest:{x:2,y:2}},opponent,manualClock:true});
+   await mirror.approve(mirror.view().digest);mirror.start();
+   check(mirror.step()&&mirror.view().frame.guest.slot===1,'AI switches when both active Pokémon are Ditto');
+   mirror.close();check(JSON.stringify(dittoWorld.save())===dittoSave,'Mirror matchup save isolation');
    globalThis.fixture=fixture;globalThis.fixtureBefore=saved;globalThis.liveBefore=before;
    globalThis.preview=BBTKLANLobbyUI.mount({world:fixture,arena:{...arena,guest:{x:2,y:2}},opponent});
-   return {aiTransform:true,aiMove:true,aiCast:true,actualDamage:true,explicitStart:true,saveIsolation:true,noPeer:true};
+   return {aiTransform:true,dittoMirrorSwap:true,aiMove:true,aiCast:true,actualDamage:true,explicitStart:true,saveIsolation:true,noPeer:true};
   });
   await p.locator('#ai').click();await p.locator('#status[data-mode=ai][data-state=lobby]').waitFor();
   await p.locator('#approve').click();await p.locator('#status[data-state=locked]').waitFor();await p.locator('#start').click();
