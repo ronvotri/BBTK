@@ -28,7 +28,11 @@
   // both players lock. The caller's complete build-byte rules fingerprint
   // is still required; also bind the exact resolved inputs at activation.
   combatSetup(){
-   const keys=[...new Set(ROLES.flatMap(r=>this.match[r].team.map(m=>m.key)))].sort();
+   const originals=ROLES.flatMap(r=>this.match[r].team.map(m=>m.key)),C=root.BBTKLANDirectCombat;
+   // The normal canonical copy target must be locked into the same setup
+   // fingerprint, including when the opposing roster contains only Shiny.
+   const copies=originals.some(key=>C.isDittoSpecies(this.catalog[key]))?originals.map(key=>C.transformTarget(this.catalog,key)).filter(Boolean):[];
+   const keys=[...new Set([...originals,...copies])].sort();
    const entries=keys.map(key=>{
     const species=this.catalog[key],p=this.combatProfile(species);
     // Resolve source plans before cloning: parser metadata uses a WeakMap
