@@ -929,7 +929,7 @@ console.log('PASS FIRE_AREA exact ring and directional source masks, 100/200ms, 
   if(v.category)a.equal(B.moveDamageClass(raw).effective,v.category,key);
   if(mode==='direct')a(C.batchDirectSpec(raw),key);
   if(mode==='area')a(C.batchAreaSpec(raw),key);
-  if(heal)a(C.healSpec(raw),key);
+  if(heal){a(C.healSpec(raw),key);a.equal(B.sourceSpec(raw).caster,132);const passive=C.reviewedPassivePlan(catalog[key],passiveProfile(catalog[key]).passive,rules)[0]?.move;a.equal(B.sourceSpec(passive).caster,139);}
   if(multi)a(C.multiHitSpec(raw),key);
   if(seq)a(C.voltTackleSpec(raw),key);
   if(shoot){a(C.shootSpec(raw),key);a.equal(C.fixedAreaPlan(raw,origin,{x:6,y:5,z:0}).filter(p=>p.kind!=='flash').length,68);}

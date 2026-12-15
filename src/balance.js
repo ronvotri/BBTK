@@ -318,7 +318,7 @@
   watersport:{timed:{pattern:'snapshot',mode:'sport',element:'water',art:173,impact:174,extraEffects:[173,174]},sourceElement:'water',forceKind:'damage',projectile:1,projectileReviewed:true},
   raindance:{...moving([phase(0,'area_3x3',null,'water',1)],{rain:true,repeat:true,extraEffects:[166]}),sourceElement:'water',forceKind:'damage',projectile:1,projectileReviewed:true},
   recover:{heal:{source:.5,sourcePrimary:.8,balanced:.35,balancedPrimary:.50,focus:1.5,primaryTypes:['psychic','ghost']},caster:139,forceKind:'support'},
-  softboiled:{heal:{source:.5,balanced:.35,focus:1.5},caster:139,forceKind:'support'},
+  softboiled:{heal:{source:.5,balanced:.35,focus:1.5},caster:132,forceKind:'support'},
   roost:{heal:{source:.5,balanced:.35,focus:1.5},caster:28,forceKind:'support'},
   rest:{heal:{source:1,balanced:1,selfSleep:7,variants:{snorlax:{seconds:10,look:258,outfitSeconds:10},bigsnorlax:{seconds:10,look:748,outfitSeconds:7},tauros:{seconds:7,look:987,outfitSeconds:7},dewgong:{seconds:7,look:986,outfitSeconds:7}}},caster:146,forceKind:'support'},
   nightmare:{single:true,target:131,sourceElement:'ghost',sleepStrike:{power:14,focusPower:21,heal:0},forceKind:'damage'},

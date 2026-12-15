@@ -820,7 +820,7 @@
   if(!move?.originalRule||move.kind!=='support')return null;
   const n=norm(move.move),s=sourceSpec(move),h=s?.heal;
   if(!exact(s,['heal','caster','forceKind'])||s.forceKind!=='support')return null;
-  if(n==='softboiled'&&s.caster===139&&JSON.stringify(h)==='{"source":0.5,"balanced":0.35,"focus":1.5}')return {kind:'heal',fraction:.35,focus:1.5};
+  if(n==='softboiled'&&s.caster===(move._sourceOwnedPassive?139:132)&&JSON.stringify(h)==='{"source":0.5,"balanced":0.35,"focus":1.5}')return {kind:'heal',fraction:.35,focus:1.5};
   if(n==='recover'&&s.caster===139&&JSON.stringify(h)==='{"source":0.5,"sourcePrimary":0.8,"balanced":0.35,"balancedPrimary":0.5,"focus":1.5,"primaryTypes":["psychic","ghost"]}')
    return {kind:'heal',fraction:.35,primaryFraction:.5,primaryTypes:['psychic','ghost']};
   if(n==='rest'&&s.caster===146&&JSON.stringify(h)==='{"source":1,"balanced":1,"selfSleep":7,"variants":{"snorlax":{"seconds":10,"look":258,"outfitSeconds":10},"bigsnorlax":{"seconds":10,"look":748,"outfitSeconds":7},"tauros":{"seconds":7,"look":987,"outfitSeconds":7},"dewgong":{"seconds":7,"look":986,"outfitSeconds":7}}}')
