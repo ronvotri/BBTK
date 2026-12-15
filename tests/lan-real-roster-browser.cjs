@@ -14,6 +14,7 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
    const check=(ok,n)=>{if(!ok)throw Error(n);},same=(x,y)=>JSON.stringify(x)===JSON.stringify(y),clone=structuredClone;
    const catalog=world.catalog,profile=BBTKCombat.profile,sourceOwnedPassives=D.sourceOwnedPassives,pokemonSizes=D.pokemonSizes;
    check(sourceOwnedPassives?.schema===1&&pokemonSizes?.species,'Actual installed source assets required');
+   const metronomeMatrices=BBTKContent.compileSourceVisuals(D.content).matrices;
    const api=BBTKLANDirectCombat,{CombatSession}=BBTKLANV5,rules='a'.repeat(64),room='b'.repeat(32);
    const arena={rows:['.......','.......','.......','.......','.......','.......','.......'],host:{x:2,y:3},guest:{x:3,y:3}};
    const contract=BBTKLANBattle.createContract({catalog,profile,rules}),ownedBefore=JSON.stringify(world.save()),sentinel='lan-real-roster-audit';localStorage.setItem(sentinel,'unchanged');
@@ -70,8 +71,20 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
    for(const r of baseRows){
     const {match}=await lock([member(r.key,255)],[member('snorlax',255)]);
     for(const m of r.active){
-     const s=api.createSkillDuel({match,arena,catalog,pokemonSizes,profile,sourceOwnedPassives});
+     const cloneSkill=BBTKCombat.norm(m.name)==='teamslice'&&m.supported;
+     // This actual source skill has a legitimate state prerequisite.
+     // Force only the fixture poll; do not change installed data or skip
+     // the real cast. All other slots retain their existing audit context.
+     const pin=cloneSkill&&sourceOwnedPassives.rules[r.key]?.shredderteam;
+     if(cloneSkill)check(pin?.variant==='nativeShredder','Installed Shredder registration');
+     const rulesForCast=cloneSkill?{schema:1,rules:{[r.key]:{shredderteam:{...pin,chance:100,innerChance:100,interval:2000}}}}:sourceOwnedPassives;
+     const s=api.createSkillDuel({match,arena,catalog,pokemonSizes,profile,sourceOwnedPassives:rulesForCast,metronomeMatrices});
      try{
+      if(cloneSkill){
+       for(let n=0;n<41;n++)s.advance();
+       check(s.snapshot().clones?.filter(c=>c.owner===s.snapshot().host.member&&c.hp>0).length===2,'Team Slice actual source summons');
+       while(s.snapshot().clockMs<s.snapshot().host.castAt)s.advance();
+      }
       submit(s,'host','cast',{slot:m.slot});const result=s.advance().find(x=>x.role==='host'&&x.type==='cast'),f=s.snapshot();
       check(result,'Missing cast result '+r.key+'/'+m.name);
       if(!m.supported){check(!result.accepted&&result.reason==='unsupported-skill'&&Object.keys(f.host.team[0].recharge).length===0&&f.guest.hp===100,'Unsupported slot mutated combat '+r.key+'/'+m.name);unsupported++;}
@@ -111,7 +124,7 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
    class Peer{constructor(){this.connectionState='new';}close(){this.connectionState='closed';}}
    const sessions={};
    function make(role){
-    const s=new CombatSession({rules,catalog,profile,sourceOwnedPassives,pokemonSizes,local:role==='host'?host:guest,arena,Peer,stallMs:500,onEvent:e=>{if(e.type==='movement-frame'){if(role==='host')for(const r of e.results||[]){if(r.accepted){if(r.type==='switch')actual.switches++;if(r.type==='cast')actual.casts++;if(r.type==='passive')actual.passives++;}else if(r.type==='cast')rejectedCasts[r.reason]=(rejectedCasts[r.reason]||0)+1;}return;}events[role].push(e.type+(e.reason?':'+e.reason:''));}});
+    const s=new CombatSession({rules,catalog,profile,sourceOwnedPassives,pokemonSizes,metronomeMatrices,local:role==='host'?host:guest,arena,Peer,stallMs:500,onEvent:e=>{if(e.type==='movement-frame'){if(role==='host')for(const r of e.results||[]){if(r.accepted){if(r.type==='switch')actual.switches++;if(r.type==='cast')actual.casts++;if(r.type==='passive')actual.passives++;}else if(r.type==='cast')rejectedCasts[r.reason]=(rejectedCasts[r.reason]||0)+1;}return;}events[role].push(e.type+(e.reason?':'+e.reason:''));}});
     s.role=role;s.room=room;s.state='locked';s.plan=plan;s.match=match;
     let now=0,id=0;const jobs=new Map();
     s.clockNow=()=>now;s.timer=(fn,ms)=>{const k=++id;jobs.set(k,{at:now+ms,fn});s.timers.add(k);return k;};s.clearTimer=k=>{jobs.delete(k);s.timers.delete(k);};
