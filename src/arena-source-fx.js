@@ -17,7 +17,7 @@
 
   // Creature impact is separate from the original launch art.
   if(area&&Number.isInteger(s.area?.impact)&&s.area.impact!==s.area.effect&&B.sourceAreaCells(move,from,target)?.some(p=>p.x===target.x&&p.y===target.y&&p.z===target.z))magic.push({id:s.area.impact,x:target.x,y:target.y,z:target.z,delay:0});
-  const projectiles=Number.isInteger(s.projectile)&&s.projectileReviewed===true&&!buff?[{id:s.projectile,from:{x:from.x,y:from.y,z:from.z},to:{x:to.x,y:to.y,z:to.z}}]:[];
+  const projectiles=Number.isInteger(s.projectile)&&s.projectileReviewed===true&&!buff&&!C.pluckSludgeSparkSpec(move)?.skySludge?[{id:s.projectile,from:{x:from.x,y:from.y,z:from.z},to:{x:to.x,y:to.y,z:to.z}}]:[];
   if(extra?.parsedTarget&&s.projectileReviewed===true)for(const p of s.projectiles)projectiles.push({id:p.id,from:{x:from.x,y:from.y,z:from.z},to:{x:to.x,y:to.y,z:to.z}});
   return {kind:heal?'heal':buff?'buff':status?'status':area?'area-damage':areaStatus?'area-status':'damage',magic,projectiles};
  }
@@ -193,6 +193,9 @@
        }
        events.sort((x,y)=>x.at-y.at);if(events.length)active[role]={member:a.member,target:b.member,events,next:0};
       }
+     }else if(C.pluckSludgeSparkSpec(move)?.skySludge&&cast.target===b.member&&a.hp>0&&b.hp>0){
+      const from=positionFor(a),to=positionFor(b),sky={x:to.x-10,y:to.y-10,z:to.z},owner={role,member:a.member,target:b.member};
+      active[role]={member:a.member,target:b.member,next:0,events:[{at:now,shot:{id:4,from,to:sky,delay:0,storm:true,owner}},{at:now+200,shot:{id:4,from:sky,to,delay:0,storm:true,owner}}]};
      }else if(C.twisterSpec(move)&&cast.target===b.member&&a.hp>0&&b.hp>0){
       const origin=positionFor(a),target=positionFor(b),shots=C.twisterShots(move,origin,target);
       const events=(shots||[]).filter(p=>rows[p.to.y]?.[p.to.x]==='.'&&W.lineOfSight.call(los,origin,p.to)).map(p=>({at:now+p.delay,shot:{...p,delay:0,storm:true,owner:{role,member:a.member,target:b.member}}}));

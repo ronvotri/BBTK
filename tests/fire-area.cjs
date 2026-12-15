@@ -820,3 +820,46 @@ console.log('PASS FIRE_AREA exact ring and directional source masks, 100/200ms, 
  }
  console.log('PASS PSYWAVE_DYNAMIC_PUNCH_AIR_SLASH_DRAGON_BREATH exact source masks, attack classes, status, active/passive replay');
 }
+
+ 
+// Source target strikes, fear-only Roar, dual-status Sludge and its
+// cosmetic sky snapshot. The sky return must never cause a second hit.
+{
+ const fs=require('node:fs'),zlib=require('node:zlib'),crypto=require('node:crypto'),manifest=JSON.parse(fs.readFileSync('assets/source-spells/manifest.json','utf8')),bytes=fs.readFileSync('assets/source-spells/'+manifest.pack.file);
+ a.equal(crypto.createHash('sha256').update(bytes).digest('hex'),manifest.pack.sha256);
+ const archive=JSON.parse(zlib.gunzipSync(Buffer.from(bytes.toString(),'base64')));
+ for(const v of [{"key":"pluck","name":"Pluck","type":"flying","hash":"dff23691a92e8239dc3235bb9e1a46a302cec7ec1dc9d0322c8c8a8dd6114529","path":"spells/scripts/Fly/pluck.lua","art":[121],"helper":[],"shots":[],"category":"physical","power":12},{"key":"roar","name":"Roar","type":"normal","hash":"9067d2f139f4a494d5152682678f5420791cd251ec3ee0d7af738ece09de5e01","path":"spells/scripts/Normal/roar.lua","art":[191],"helper":["doScareArea"],"shots":[],"power":0},{"key":"sludge","name":"Sludge","type":"poison","hash":"6e4170ed645f7e91e5a49b569766dfce453232db3e126f6c9f7152639d8f5601","path":"spells/scripts/Poison/sludge.lua","art":[144,141,143],"helper":["doSlow","doPoison"],"shots":[4],"category":"special","power":6},{"key":"spark","name":"Spark","type":"electric","hash":"b562f4cef688f23cabfd299342461e52c5d76b429360695fa81fd801565d490b","path":"spells/scripts/Electric/spark.lua","art":[125],"helper":[],"shots":[32],"category":"physical","power":7}]){
+  const {key,name,type,hash,path,helper}=v;a.equal(archive.files[path].sha256,hash);
+  catalog[key]=species(100,key,name,name,type);
+  Object.assign(catalog[key].moves[0],{type,target:key!=='roar',distance:4,originalRule:{sourcePower:v.power?[v.power]:[],mechanics:helper}});
+  const move=profile(catalog[key]).active[0];
+  if(v.category)a.equal(B.moveDamageClass(move).effective,v.category);
+  const plan=BBTKArenaSourceFX.plan(move,origin,{x:origin.x+1,y:origin.y,z:origin.z});a(plan,key);
+  if(key==='roar'){a(C.roarSpec(move));a.equal(B.sourceAreaCells(move,origin).length,36);}
+  else a(C.pluckSludgeSparkSpec(move),key);
+  a.deepEqual([...new Set(plan.projectiles.map(p=>p.id))],key==='sludge'?[]:v.shots);
+  const mt=match(key,'normal'),make=()=>C.createSkillDuel({match:mt,arena:grid,catalog,profile}),e=make(),peer=make(),fx=BBTKArenaSourceFX.createStormFX(grid.rows),fx2=BBTKArenaSourceFX.createStormFX(grid.rows),lookup=(k,i)=>profile(catalog[k]).active.find(m=>m.index===i);
+  for(const q of [e,peer])send(q,'host','cast',{slot:0});
+  let found=null,born=0,total=0,shots=[],magic=new Set();
+  for(let n=0;n<6;n++){
+   const r=e.advance(),fr=e.snapshot(),rr=peer.advance();a.deepEqual(r,rr);a.deepEqual(fr,peer.snapshot());
+   const art=fx.update(fr,r,lookup);a.deepEqual(art,fx2.update(peer.snapshot(),rr,lookup));
+   for(const shot of art.projectiles)shots.push({...shot,at:fr.clockMs});
+   for(const x of r.filter(x=>x.role==='host')){
+    if(x.type==='cast'&&x.accepted){found=x;born=fr.clockMs;}
+    total+=x.damage||0;
+    for(const v of x.magic??[])magic.add(v.id);
+   }
+  }
+  a(found,key);const fr=e.snapshot();
+  if(key==='roar'){a.equal(total,0);a.equal(fr.guest.hp,100);a.equal(fr.guest.team[0].statuses.fear?.until,born+7000);a(magic.has(191));}
+  else a.equal(Math.round(total*1000)/1000,C.directAmount(mt.host.team[0],mt.guest.team[0],catalog,move),key);
+  if(key==='sludge'){
+   a.equal(fr.guest.team[0].statuses.slow?.until,born+7000);a.equal(fr.guest.team[0].statuses.poison?.until,born+10000);
+   a(magic.has(141)&&magic.has(143));
+   a.deepEqual(shots.map(p=>[p.id,p.from.x,p.from.y,p.to.x,p.to.y,p.at-born]),[[4,5,5,-4,-5,0],[4,-4,-5,6,5,200]]);
+  }
+  a(fr.host.team[0].recharge[move.index]>born);a.equal(fr.host.timeline,null,key);e.close();peer.close();
+ }
+ console.log('PASS PLUCK_ROAR_SLUDGE_SPARK source masks, zero-HP fear, two helper gates, original sky snapshot and deterministic replay');
+}

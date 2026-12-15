@@ -400,6 +400,21 @@
  }
  // Literal source waves and Dynamic Punch. Unlike the mainline games,
  // Psywave is ordinary stat-scaled area damage and Dragon Breath has no slow.
+ function pluckSludgeSparkSpec(move){
+  if(!move?.originalRule||move.kind!=='damage')return null;
+  const n=norm(move.move),s=sourceSpec(move),r=move.balance;
+  if(!s||!r||s.sourceElement!==move.type||s.forceKind!=='damage'||s.single!==true||r.drain||r.recoil||r.selfDestruct)return null;
+  if(n==='pluck'&&move.type==='flying'&&!r.status&&exact(s,['single','target','sourceElement','forceKind'])&&s.target===121)return {kind:'damage'};
+  if(n==='spark'&&move.type==='electric'&&!r.status&&exact(s,['single','target','projectile','projectileReviewed','sourceElement','forceKind'])&&s.target===125&&s.projectile===32&&s.projectileReviewed===true)return {kind:'damage'};
+  if(n==='sludge'&&move.type==='poison'&&(!r.status||r.status==='poison')&&exact(s,['target','single','projectile','projectileReviewed','sourceElement','forceKind','helpers','hitStatuses','reviewedHelpers'])&&s.target===144&&s.projectile===4&&s.projectileReviewed===true&&JSON.stringify(s.helpers)==='[]'&&JSON.stringify(s.reviewedHelpers)==='["doSlow","doPoison"]'&&JSON.stringify(s.hitStatuses)==='[{"kind":"slow","seconds":7,"chance":1,"effect":141,"element":"ground","speedFactor":0.5},{"kind":"poison","seconds":10,"chance":1,"effect":143}]')return {kind:'damage',skySludge:true,helpers:[{kind:'slow',ms:7000,fx:141,element:'ground',speedFactor:.5},{kind:'poison',ms:10000,fx:143}]};
+  return null;
+ }
+ function roarSpec(move){
+  if(!move?.originalRule||norm(move.move)!=='roar'||move.kind!=='control'||move.type!=='normal')return null;
+  const s=sourceSpec(move),r=move.balance,a=s?.area,mask=[[0,0,1,1,1,0,0],[0,1,1,1,1,1,0],[1,1,1,1,1,1,1],[1,1,1,2,1,1,1],[1,1,1,1,1,1,1],[0,1,1,1,1,1,0],[0,0,1,1,1,0,0]];
+  if(!r||r.status!=='fear'||r.drain||r.recoil||r.selfDestruct||!exact(s,['area','statusOnly','sourceStatusSeconds','helpers','forceKind','hitStatuses','reviewedHelpers'])||s.forceKind!=='control'||!exact(a,['matrix','directional','effect','impact'])||a.directional!==false||a.effect!==null||a.impact!==null||JSON.stringify(a.matrix)!==JSON.stringify(mask)||s.statusOnly!=='fear'||s.sourceStatusSeconds!==7||JSON.stringify(s.helpers)!=='[]'||JSON.stringify(s.reviewedHelpers)!=='["doScareArea"]'||JSON.stringify(s.hitStatuses)!=='[{"kind":"fear","chance":1,"seconds":7,"effect":191}]')return null;
+  return {kind:'area-status',status:{kind:'fear',ms:7000,fx:191}};
+ }
  function wavePunchSpec(move){
   if(!move?.originalRule||move.kind!=='damage')return null;
   const name=norm(move.move),s=sourceSpec(move),r=move.balance;
@@ -428,7 +443,7 @@
   return {kind:'slow',ms:10000,helper:{statusKind:'slow',ms:10000,fx:141,element:'string',speedFactor:.5}};
  }
  function extraEffect(move){
-  const jump=wavePunchSpec(move)||chopSpikeSpec(move)||focusPunchSpec(move)||iceFangSpec(move)||gigaDrainSpec(move)||sourceImpactHelperSpec(move)||superFangSpec(move)||selfDestructionSpec(move)||meanLookSpec(move)||bodySlamSpec(move)||stompSpec(move)||sourceConfusionAreaSpec(move)||sourceControlAreaSpec(move)||delayedSequenceSpec(move)||contactSequenceSpec(move)||hiJumpSpec(move)||jumpKickSpec(move)||extremeSpeedSpec(move)||bonemerangSpec(move)||multiHitSpec(move)||grappleSpec(move)||magnetBombSpec(move)||sourceBeamSpec(move)||basicTargetSpec(move)||priorityAreaSpec(move)||parsedPrioritySpec(move)||sourceBombSpec(move);if(jump)return jump;
+  const jump=pluckSludgeSparkSpec(move)||roarSpec(move)||wavePunchSpec(move)||chopSpikeSpec(move)||focusPunchSpec(move)||iceFangSpec(move)||gigaDrainSpec(move)||sourceImpactHelperSpec(move)||superFangSpec(move)||selfDestructionSpec(move)||meanLookSpec(move)||bodySlamSpec(move)||stompSpec(move)||sourceConfusionAreaSpec(move)||sourceControlAreaSpec(move)||delayedSequenceSpec(move)||contactSequenceSpec(move)||hiJumpSpec(move)||jumpKickSpec(move)||extremeSpeedSpec(move)||bonemerangSpec(move)||multiHitSpec(move)||grappleSpec(move)||magnetBombSpec(move)||sourceBeamSpec(move)||basicTargetSpec(move)||priorityAreaSpec(move)||parsedPrioritySpec(move)||sourceBombSpec(move);if(jump)return jump;
   if(!move?.originalRule||!move.balance)return null;
   const name=norm(move.move);
   if(name!=='vinewhip'&&!AREA_STATUS.has(name)&&!AREA_DAMAGE.has(name)&&!SEQUENCES.has(name))return null;
@@ -881,6 +896,7 @@
  // Pure status passives are separately pinned to reviewed archive scripts.
  // Their two existing XML/Lua rolls and cooldown remain unchanged.
  const STATUS_PASSIVE_RULES=new Map([
+  ['roar',['normal','9067d2f139f4a494d5152682678f5420791cd251ec3ee0d7af738ece09de5e01']],
   ['poisonpowder',['poison','b3ccde2ff0ead3038659405cca7f6da697786a2850bab422f5e68a264805b008']],
   ['stunspore',['grass','ad3aabfbd4791874cb65216184c1fae84cd79f1a2f2c98ef13b7ad943cce16b1']],
   ['supersonic',['normal','271eb904b60bf6f3d3c7b50a21e1441349f601c3849f39e67a4df6ddafe50de0']],
@@ -1035,9 +1051,12 @@
     sides[role].timeline={mode:'live-blade',member:m.member.id,target:target.member.id,index:move.index,dir:root.BBTKBalance.facingFor(a,b),born:tickMs,next:0,budget:null,...(passive?{passive:true}:{})};
    }
    function queueDirectHelper(m,target,move,effect,amount,result,point){
-    const h=effect.helper;if(!h||amount<=0)return;
-    if(h.chance!==undefined&&counterRandom(digest,m.member.id,move.index,tickMs,6000)>=h.chance)return;
-    effects.push({target,effect:{...h,kind:'helper',statusKind:h.kind,...(h.fx?{point}: {})},result});
+    if(amount<=0)return;
+    const helpers=effect.helpers??(effect.helper?[effect.helper]:[]);
+    for(let i=0;i<helpers.length;i++){
+     const h=helpers[i];if(h.chance!==undefined&&counterRandom(digest,m.member.id,move.index,tickMs,6000+i)>=h.chance)continue;
+     effects.push({target,effect:{...h,kind:'helper',statusKind:h.kind,...(h.fx?{point}: {})},result});
+    }
    }
    function runTimeline(role){
     const s=sides[role],t=s.timeline;if(!t)return;
@@ -1303,7 +1322,7 @@
       result.damage=Math.min(target.hp,amount);hits.push({target,damage:result.damage,...(effect.drain?{drain:{member:m,fraction:effect.drain,result,exact:effect.exactDrain===true}}:{})});
       queueDirectHelper(m,target,move,effect,amount,result,b);
      }
-    }else if(effect.kind==='area-status')effects.push({target,effect:{...effect.status,kind:'helper',statusKind:effect.status.kind},result});
+    }else if(effect.kind==='area-status')effects.push({target,effect:{...effect.status,kind:'helper',statusKind:effect.status.kind,...(roarSpec(move)?{point:b}:{})},result});
     else if(effect.kind==='status'&&effect.helper)effects.push({target,effect:{...effect.helper,kind:'helper',point:b},result});
     else effects.push({target:selfEffect(effect)?m:target,effect,result});
    }
@@ -1338,7 +1357,7 @@
      const result={role,seq:null,type:'passive',accepted:true,reason:'ok',moveIndex:move.index,target:offensive?target.member.id:m.member.id};
      results.push(result);
      if(effect.kind==='status')effects.push({target,effect,result});
-     else if(effect.kind==='area-status')effects.push({target,effect:{...effect.status,kind:'helper',statusKind:effect.status.kind},result});
+     else if(effect.kind==='area-status')effects.push({target,effect:{...effect.status,kind:'helper',statusKind:effect.status.kind,...(roarSpec(move)?{point:b}:{})},result});
      else if(offensive){
       const amount=directAmount(m.member,target.member,catalog,move,{attack:buffValue(m,'attack',tickMs),defense:buffValue(target,'defense',tickMs),protect:buffValue(target,'protect',tickMs),confused:!!(m.statuses.confusion?.until>tickMs)});
       check(Number.isFinite(amount)&&amount>=0,'invalid-passive-arithmetic');
@@ -1450,5 +1469,5 @@
   function close(){closed=true;movement.close();for(const s of Object.values(sides)){s.pending=null;s.timeline=null;}}
   return Object.freeze({submit,advance,snapshot,close});
  }
- const api={reviewed,buffSpec,healSpec,statusSpec,extraEffect,bodySlamSpec,bodySlamLanding,hiJumpSpec,hiJumpCount,jumpKickSpec,jumpKickPower,jumpKickLook,extremeSpeedSpec,bonemerangSpec,multiHitSpec,multiHitCount,multiHitEvents,grappleSpec,grappleCount,magnetBombSpec,venoshockSpec,sourceBeamSpec,sourceImpactHelperSpec,sourceConfusionAreaSpec,iceFangSpec,gigaDrainSpec,focusPunchSpec,darkWheelSpec,electricStormSpec,poisonGasSpec,takeDownSpec,basicTargetSpec,priorityAreaSpec,parsedPrioritySpec,leechSeedSpec,stompSpec,meanLookSpec,furyCutterSpec,selfDestructionSpec,stringShotSpec,lickSpec,chopSpikeSpec,wavePunchSpec,airSlashSpec,sourceBombSpec,reviewedShootPassive,reviewedStatusPassive,reviewedSequencePassive,twisterSpec,twisterShots,fireAreaSpec,statusLineSpec,flyingSweepSpec,xScissorSpec,shootSpec,shootSchedule,sandAttackSpec,fixedAreaSpec,fixedAreaPlan,chargedAreaSpec,chargedAreaPlan,quakeSpec,quakeCells,quakeCount,spinSpec,spinLook,spinCount,recurrentCells,stormSpec,stormCells,stormArtSchedule,passiveRoll,cooldown,directAmount,reviewedPassivePlan,describeCombatKit,createSkillDuel};root.BBTKLANDirectCombat=api;if(typeof module!=='undefined')module.exports=api;
+ const api={reviewed,buffSpec,healSpec,statusSpec,extraEffect,bodySlamSpec,bodySlamLanding,hiJumpSpec,hiJumpCount,jumpKickSpec,jumpKickPower,jumpKickLook,extremeSpeedSpec,bonemerangSpec,multiHitSpec,multiHitCount,multiHitEvents,grappleSpec,grappleCount,magnetBombSpec,venoshockSpec,sourceBeamSpec,sourceImpactHelperSpec,sourceConfusionAreaSpec,iceFangSpec,gigaDrainSpec,focusPunchSpec,darkWheelSpec,electricStormSpec,poisonGasSpec,takeDownSpec,basicTargetSpec,priorityAreaSpec,parsedPrioritySpec,leechSeedSpec,stompSpec,meanLookSpec,furyCutterSpec,selfDestructionSpec,stringShotSpec,lickSpec,chopSpikeSpec,wavePunchSpec,airSlashSpec,pluckSludgeSparkSpec,roarSpec,sourceBombSpec,reviewedShootPassive,reviewedStatusPassive,reviewedSequencePassive,twisterSpec,twisterShots,fireAreaSpec,statusLineSpec,flyingSweepSpec,xScissorSpec,shootSpec,shootSchedule,sandAttackSpec,fixedAreaSpec,fixedAreaPlan,chargedAreaSpec,chargedAreaPlan,quakeSpec,quakeCells,quakeCount,spinSpec,spinLook,spinCount,recurrentCells,stormSpec,stormCells,stormArtSchedule,passiveRoll,cooldown,directAmount,reviewedPassivePlan,describeCombatKit,createSkillDuel};root.BBTKLANDirectCombat=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

@@ -42,7 +42,11 @@
   const result=play.call(this,move,target,caster),s=spec(move);if(!s)return result;
   if(s.extraAreaEffects)for(const p of B.sourceAreaCells(move,caster,target)||[])for(const id of s.extraAreaEffects)if(!s.area?.chance||this.random()<1/s.area.chance)this.sequenceEffect(id,p);
   if(s.caster!==undefined&&s.timed)this.sequenceEffect(s.caster,caster);
-  if(typeof s.projectile==='number'&&!s.timed&&!s.sequence&&!s.projectiles?.length&&target)this.nativeProjectile?.(s.projectile,caster,target,this.sourceContext(caster,target));
+  if(typeof s.projectile==='number'&&!s.timed&&!s.sequence&&!s.projectiles?.length&&target){
+   const context=this.sourceContext(caster,target);
+   if(norm(move.move)==='sludge'&&s.projectile===4&&s.target===144&&s.sourceElement==='poison'){const pos=copy(target),sky={x:pos.x-10,y:pos.y-10,z:pos.z};this.nativeProjectile?.(4,caster,sky,context);this.nativeProjectile?.(4,sky,pos,context,this.clock+200);}
+   else this.nativeProjectile?.(s.projectile,caster,target,context);
+  }
   for(const p of s.projectiles||[]){const from=p.from==='caster'?caster:target,to=p.to==='caster'?caster:target;if(from&&to)this.nativeProjectile?.(p.id,from,to,this.sourceContext(caster,target));}
   if(s.helperGeometry?.when==='cast')this.applySourceHelperArea(move,caster,target,caster.dir??2);
   if(s.outfit||s.specialOutfits){const look=s.outfit||s.specialOutfits[norm(this.sourceCasterName(caster))];this.sourcePose(caster,look,s.outfitSeconds);}
