@@ -1388,7 +1388,7 @@
    // contested tile is skipped, not awarded to the host by iteration order.
    const pointKey=p=>p.x+','+p.y,occupied=p=>ROLES.some(r=>frame[r].x===p.x&&frame[r].y===p.y)||clones.some(c=>c.x===p.x&&c.y===p.y&&c.hp>0),legalClone=p=>tiles[p.y]?.[p.x]==='.'&&!occupied(p);
    const cloneMoves=[];
-   for(const c of clones){if(tickMs<c.next)continue;c.next=tickMs+500;const owner=frame[c.role],foe=frame[other(c.role)],target=foe.hp>0&&W.distance(c,foe)<=7?foe:owner;if(W.distance(c,target)<=(target===owner?2:1))continue;
+   for(const c of clones){if(tickMs<c.next)continue;c.next=tickMs+500;const owner={...frame[c.role],z:0},foe={...frame[other(c.role)],z:0},target=active(other(c.role),frame).hp>0&&W.distance(c,foe)<=7?foe:owner;if(W.distance(c,target)<=(target===owner?2:1))continue;
     const choices=[[0,-1],[1,0],[0,1],[-1,0],[1,1],[-1,1],[1,-1],[-1,-1]].map(([dx,dy])=>({dx,dy,x:c.x+dx,y:c.y+dy,z:0})).sort((a,b)=>W.distance(a,target)-W.distance(b,target));
     const p=choices.find(p=>legalClone(p)&&(!p.dx||!p.dy||legalClone({x:c.x+p.dx,y:c.y})&&legalClone({x:c.x,y:c.y+p.dy}))&&W.distance(p,target)<W.distance(c,target));if(p)cloneMoves.push({c,p});
    }
@@ -1814,7 +1814,7 @@
      if(!W.lineOfSight.call(los,a,b)){result.reason='line-of-sight';continue;}
      if((effect.kind==='area-status'||effect.kind==='area-damage')&&!root.BBTKBalance.sourceAreaCells(move,a,b)?.some(p=>p.x===b.x&&p.y===b.y&&p.z===b.z)){result.reason='outside-area';continue;}
     }
-    const slamTo=effect.bodySlam&&!blocked(m,catalog,tickMs,'move')?bodySlamLanding(move,tiles,a,b):null;
+    const slamTo=effect.bodySlam&&!blocked(m,catalog,tickMs,'move')?bodySlamLanding(move,arenaRowsWithWalls(tiles,clones),a,b):null;
     if(effect.bodySlam&&!slamTo){result.reason='outside-area';continue;}
     const quake=effect.kind==='recurrent-area'?root.BBTKBalance.quakeGeometry(move,catalog[m.member.key],m.member,pokemonSizes):null,storm=effect.kind==='storm-area'?root.BBTKBalance.reviewedStormGeometry(move,catalog[m.member.key],m.member,pokemonSizes):null;
     const line=effect.kind==='timed-area'?root.BBTKBalance.reviewedLineGeometry(move,catalog[m.member.key],m.member,pokemonSizes):null;
@@ -1919,7 +1919,7 @@
      const offensive=!selfEffect(effect);
      if(effect.kind==='heal'&&m.hp>=100)continue;
      if(offensive&&(W.distance(a,b)>W.combatMoveRange(move)||['area-damage','area-status'].includes(effect.kind)&&!root.BBTKBalance.sourceAreaCells(move,a,b)?.some(p=>p.x===b.x&&p.y===b.y&&p.z===b.z)))continue;
-     const slamTo=effect.bodySlam&&!blocked(m,catalog,tickMs,'move')?bodySlamLanding(move,tiles,a,b):null;
+     const slamTo=effect.bodySlam&&!blocked(m,catalog,tickMs,'move')?bodySlamLanding(move,arenaRowsWithWalls(tiles,clones),a,b):null;
      if(effect.bodySlam&&!slamTo)continue;
      const line=effect.kind==='timed-area'?root.BBTKBalance.reviewedLineGeometry(move,catalog[m.member.key],m.member,pokemonSizes):null;
      const timedPlan=effect.kind==='timed-area'?fixedAreaPlan(move,a,b,null,line?.tier):null;
@@ -2009,7 +2009,7 @@
      continue;
     }
     if(!hit.selfCost&&hit.attacker&&hit.damage>0){
-     const attackerRole=ROLES.find(r=>active(r,frame)===hit.attacker),attacker=frame[attackerRole];
+     const attackerRole=ROLES.find(r=>active(r,frame)===hit.attacker),attacker=attackerRole?{...frame[attackerRole],z:0}:null;
      const decoy=attacker&&ownedClones(hit.target).find(c=>W.distance(c,attacker)<=3&&W.lineOfSight.call(los,c,attacker));
      if(decoy){const before=decoy.hp;decoy.hp=Math.round(clamp(before-hit.damage,0,100)*1000)/1000;decoy.hurtUntil=tickMs+350;if(hit.result){hit.result.cloneIntercepted=decoy.id;hit.result.cloneDamage=Math.round((before-decoy.hp)*1000)/1000;hit.result.damage=0;}continue;}
     }
