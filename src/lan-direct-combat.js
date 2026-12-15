@@ -602,8 +602,29 @@
   const out=rows.slice();for(const wall of walls){const row=out[wall.y];if(row?.[wall.x]==='.')out[wall.y]=row.slice(0,wall.x)+'X'+row.slice(wall.x+1);}
   return out;
  }
+ // The installed Ditto profile is explicit; it has no learned Lua damage
+ // rule. Never infer Transform for an arbitrary source move or form.
+ function transformSpec(move){
+  if(!exact(move,['move','lvl','cd','type','distance','index','kind'])||move.move!=='Transform'||move.lvl!==1||move.cd!==12||move.type!=='normal'||move.distance!==6||move.index!==0||move.kind!=='transform')return null;
+  return {kind:'transform',special:'transform',art:[199]};
+ }
+ function isDittoSpecies(species){return !!species&&(species.dexBase||species.key)==='ditto';}
+ function transformTarget(catalog,key){
+  const s=catalog[key];if(!s||isDittoSpecies(s))return null;
+  const base=s.shiny?catalog[s.dexBase]:s;
+  return base&&!base.shiny&&!isDittoSpecies(base)?base.key:null;
+ }
+ function transformPercent(member){return 70+clamp(Number.isFinite(member.shinyPower)?member.shinyPower:0,0,30);}
+ const formKey=m=>m.form?.key??m.member.key;
+ function copiedSpecies(species,form){
+  if(!form)return species;
+  const out={...species};for(const key of ['hp','atk','def','spatk','spdef'])if(Number.isFinite(out[key]))out[key]*=form.percent/100;
+  return out;
+ }
+ const combatSpecies=(m,catalog)=>copiedSpecies(catalog[formKey(m)],m.form);
+ const geometryMember=m=>m.form?{...m.member,key:m.form.key,shinyPower:0,sourceTraits:null}:m.member;
  function specialCombatSpec(move){
-  const wall=mimicWallSpec(move)||shredderSpec(move)||teamSliceSpec(move)||metronomeSpec(move);if(wall)return wall;
+  const wall=mimicWallSpec(move)||shredderSpec(move)||teamSliceSpec(move)||metronomeSpec(move)||transformSpec(move);if(wall)return wall;
   if(!move?.originalRule||!move.balance)return null;
   const s=sourceSpec(move),r=move.balance,n=norm(move.move);
   if(r.drain||r.recoil||r.selfDestruct)return null;
@@ -1118,7 +1139,7 @@
  const buffValue=(m,k,now)=>m.buffs[k]?.until>now?m.buffs[k].value:0;
  const statusView=(m,now)=>Object.fromEntries(Object.entries(m.statuses).filter(([,v])=>v.until>now).map(([k,v])=>[k,{remaining:v.until-now}]));
  function effectContext(m,catalog,now){
-  const species=catalog[m.member.key],actor={statusImmuneUntil:m.immuneUntil};
+  const species=catalog[formKey(m)],actor={statusImmuneUntil:m.immuneUntil};
   // Both LAN combatants are owned Pokemon, not natural wild actors.
   // Use the same restricted source facade for status, traits and damage.
   const statuses=statusView(m,now),ctx=facade(m.member,species,catalog);
@@ -1131,7 +1152,7 @@
  function applyStatus(m,catalog,now,kind,ms,helper=null,origin=null){
   if(m.hp<=0)return false;
   const {ctx,actor,statuses}=effectContext(m,catalog,now);
-  const species=catalog[m.member.key];
+  const species=catalog[formKey(m)];
   if(['confusion','seed'].includes(kind)&&statuses[kind])return false;
   if(helper&&(statuses[kind]||kind==='freeze'&&statuses.sleep||helper.element==='electric'&&[species.type1,species.type2].includes('ground')||helper.element==='ground'&&[species.type1,species.type2].includes('flying')))return false;
   if(!W.applyStatus.call(ctx,actor,kind,ms))return false;
@@ -1238,7 +1259,13 @@
   return Math.ceil(W.sourceCooldownMs.call(facade(member,species,catalog),move.cd,member));
  }
  function directAmount(attacker,defender,catalog,move,effects={}){
-  const a=catalog[attacker.key],d=catalog[defender.key],ctx=facade(attacker,a,catalog);
+  // Explicit battle-local copy descriptors, derived solely by this engine.
+  // Use the same owned damage formula with scaled canonical normal-form
+  // stats. A copied Ditto does not get a second shiny/trait multiplier.
+  const af=effects.attackerForm,df=effects.defenderForm,ak=af?.key??attacker.key,dk=df?.key??defender.key;
+  const a=copiedSpecies(catalog[ak],af),d=copiedSpecies(catalog[dk],df),battleCatalog=df?{...catalog,[dk]:d}:catalog;
+  const ctx=facade(attacker,a,battleCatalog);
+  if(af){ctx.dittoCopyInfo=()=>null;ctx.dittoCombatStat=(_k,value)=>value;ctx.sourceTraitValue=()=>0;}
   ctx.sourceBuffValue=k=>k==='attack'?(effects.attack||0):k==='immuneBreak'?(effects.immuneBreak?1:0):0;
   ctx.actorStatuses=actor=>actor===ctx.pet&&effects.confused?{confusion:{remaining:1}}:{};
   let resolved=(jumpKickSpec(move)||extremeSpeedSpec(move))&&Number.isFinite(effects.distance)?{...move,balance:{...move.balance,power:jumpKickPower(effects.distance)}}:move;
@@ -1248,12 +1275,13 @@
   if(standardGhostStorm(move))resolved={...resolved,type:'ghost'};
   const snapshot=snapshotAreaSpec(move)||rainDanceSpec(move);if(snapshot)resolved={...resolved,type:snapshot.element};
   if(effects.focus>0)resolved={...resolved,sourceFocus:Math.min(.35,effects.focus)};
-  const base=W.balancedMoveAmount.call(ctx,resolved,{name:defender.key,nature:defender.nature},true);
+  const base=W.balancedMoveAmount.call(ctx,resolved,{name:dk,nature:defender.nature},true);
   if(base===0)return 0;
   // Provisional PvP defense layer. Base DEF and type multiplier already
   // appear in balancedMoveAmount; never apply them a second time.
-  const target=facade(defender,d,catalog);
-  const reduction=(1+target.sourceTraitValue('bonus_def',defender)/100)*(1+target.sourceTraitValue('bonus_hp',defender)/100)*(1+defender.boost*.002)*defender.sizeScale;
+  const target=facade(defender,d,battleCatalog);
+  if(df)target.sourceTraitValue=()=>0;
+  const reduction=(1+target.sourceTraitValue('bonus_def',defender)/100)*(1+target.sourceTraitValue('bonus_hp',defender)/100)*(1+defender.boost*.002)*defender.sizeScale*(df?df.percent/100:1);
   const guard=clamp(effects.defense||0,0,.55),protect=clamp(effects.protect||0,0,.55);
   return Math.round(base/reduction*(1-guard)*(1-protect)*1000)/1000;
  }
@@ -1360,7 +1388,7 @@
   check(Array.isArray(p.active)&&p.active.length<=6&&Array.isArray(p.passive),'invalid-active-plan');
   const reviewed=new Map(reviewedPassivePlan(species,p.passive,sourceOwnedPassives).map(x=>[x.move.index,x.effect.kind]));
   const row=(m,slot,kind)=>({slot,index:m.index,name:m.move,level:m.lvl,kind,supported:kind!==null,learned:level>=m.lvl,usable:kind!==null&&level>=m.lvl});
-  return {key:species.key,active:p.active.map((m,i)=>row(m,i,classify(m)?.kind??null)),passive:p.passive.map((m,i)=>row(m,i,reviewed.get(m.index)??null))};
+  return {key:species.key,active:p.active.map((m,i)=>row(m,i,m.kind==='transform'&&!isDittoSpecies(species)?null:classify(m)?.kind??null)),passive:p.passive.map((m,i)=>row(m,i,reviewed.get(m.index)??null))};
  }
  function createSkillDuel({match,arena,catalog,pokemonSizes,sourceOwnedPassives,metronomeMatrices,profile=root.BBTKCombat.profile}){
   const specialMatrices=metronomeMatrices?copy(metronomeMatrices):null;
@@ -1368,21 +1396,32 @@
   const sourceData=sourceOwnedPassives?{sourceOwnedPassives:copy(sourceOwnedPassives)}:{},digest=match.digest;
   check(typeof W.balancedMoveAmount==='function'&&typeof W.sourceCooldownMs==='function'&&typeof sourceSpec==='function','missing-combat-runtime');
   const sides={};let walls=[],clones=[];
-  const movement=createMovement({match,arena,catalog,pokemonSizes,tileBlocked:(p,now)=>walls.some(w=>w.until>now&&w.x===p.x&&w.y===p.y)||clones.some(c=>c.hp>0&&c.until>now&&c.x===p.x&&c.y===p.y),stepFactor:(role,id,now)=>{const m=sides[role].team.find(x=>x.member.id===id),slow=m?.statuses.slow;return slow?.until>now?1/(slow.speedFactor||.5):1;}});
+  const compileKit=species=>{
+   const p=profile(species);check(Array.isArray(p.active)&&p.active.length<=6&&Array.isArray(p.passive)&&p.passive.length<=4,'invalid-copy-kit');
+   return {moves:p.active.map(x=>({move:copyCombatMove(x),effect:x.kind==='transform'&&!isDittoSpecies(species)?null:classify(x)})),passive:reviewedPassivePlan(species,p.passive,sourceData.sourceOwnedPassives)};
+  };
+  function revertForm(m){
+   if(!m.form)return;
+   m.form=null;m.moves=m.baseMoves;m.passive=m.basePassive;m.recharge=m.baseRecharge;m.poll={};m.buffs={};
+  }
+  const movement=createMovement({match,arena,catalog,pokemonSizes,tileBlocked:(p,now)=>walls.some(w=>w.until>now&&w.x===p.x&&w.y===p.y)||clones.some(c=>c.hp>0&&c.until>now&&c.x===p.x&&c.y===p.y),stepMsFor:(role,id,base)=>{const m=sides[role].team.find(x=>x.member.id===id);return m?.form?root.BBTKLANDuelMovement.baseStepMs(m.member,catalog[m.form.key],pokemonSizes):base;},stepFactor:(role,id,now)=>{const m=sides[role].team.find(x=>x.member.id===id),slow=m?.statuses.slow;return slow?.until>now?1/(slow.speedFactor||.5):1;}});
   let tiles=arena.rows.slice();const los={tileAt:(x,y)=>tiles[y]?.[x]===undefined?null:{solid:tiles[y][x]!=='.'}};
   for(const role of ROLES){
    const s=match[role];
    sides[role]={seq:0,pending:null,castAt:0,swapAt:0,timeline:null,team:s.team.map(m=>{
     const member=copy(m),species=catalog[m.key],p=profile(species),moves=p.active;
     check(Array.isArray(moves)&&moves.length<=6&&JSON.stringify(moves.map(x=>x.index))===JSON.stringify(m.activeMoves)&&Array.isArray(p.passive)&&JSON.stringify(p.passive.map(x=>x.index))===JSON.stringify(m.passiveMoves),'invalid-active-plan');
-    const passive=reviewedPassivePlan(species,p.passive,sourceData.sourceOwnedPassives);
-    return {member,hp:100,moves:moves.map(x=>({move:copyCombatMove(x),effect:classify(x)})),passive,recharge:{},buffs:{},statuses:{},immuneUntil:0,poll:{}};
+    const kit=compileKit(species),baseRecharge={};
+    return {member,hp:100,...kit,baseMoves:kit.moves,basePassive:kit.passive,baseRecharge,form:null,formBanks:new Map(),recharge:baseRecharge,buffs:{},statuses:{},immuneUntil:0,poll:{}};
    })};
   }
   let closed=false,outcome=null;
   const active=(role,frame)=>sides[role].team[frame[role].slot];
   function snapshot(){
-   const frame=movement.snapshot(),view=role=>({...frame[role],lastSeq:sides[role].seq,hp:active(role,frame).hp,castAt:sides[role].castAt,swapAt:sides[role].swapAt,timeline:copy(sides[role].timeline),team:sides[role].team.map(m=>({id:m.member.id,nature:root.BBTKNature?.clean(m.member.nature)??'hardy',hp:m.hp,recharge:copy(m.recharge),buffs:copy(m.buffs),statuses:copy(m.statuses),immuneUntil:m.immuneUntil,poll:copy(m.poll)}))});
+   const frame=movement.snapshot(),view=role=>{
+    const m=active(role,frame);
+    return {...frame[role],key:formKey(m),...(m.form?{baseKey:m.member.key,form:copy(m.form),transformRecharge:copy(m.baseRecharge)}:{}),lastSeq:sides[role].seq,hp:m.hp,castAt:sides[role].castAt,swapAt:sides[role].swapAt,timeline:copy(sides[role].timeline),team:sides[role].team.map(m=>({id:m.member.id,nature:root.BBTKNature?.clean(m.member.nature)??'hardy',hp:m.hp,recharge:copy(m.recharge),buffs:copy(m.buffs),statuses:copy(m.statuses),immuneUntil:m.immuneUntil,poll:copy(m.poll)}))};
+   };
    return {...frame,closed,outcome,host:view('host'),guest:view('guest'),...(walls.length?{walls:copy(walls)}:{}),...(clones.length?{clones:copy(clones)}:{})};
   }
   function submit(role,v){
@@ -1403,7 +1442,7 @@
    for(const role of ROLES)for(const m of sides[role].team){
     const damage=tickEffects(m,tickMs);
     if(damage>0)results.push({role,seq:null,type:'dot',accepted:true,reason:'ok',target:m.member.id,damage});
-    if(m.hp<=0){m.buffs={};m.statuses={};}
+    if(m.hp<=0){revertForm(m);m.buffs={};m.statuses={};}
    }
    for(const role of ROLES){
     const s=sides[role],v=s.pending;s.pending=null;if(!v)continue;
@@ -1421,7 +1460,7 @@
     const q=queued[r.role];check(!!q,'movement-result-invariant');
     q.result.accepted=r.accepted;q.result.reason=r.reason;
     if(r.accepted&&q.v.type==='switch'){
-     const outgoing=active(r.role,before);outgoing.buffs={};walls=walls.filter(w=>w.owner!==outgoing.member.id);clones=clones.filter(c=>c.owner!==outgoing.member.id);
+     const outgoing=active(r.role,before);revertForm(outgoing);outgoing.buffs={};walls=walls.filter(w=>w.owner!==outgoing.member.id);clones=clones.filter(c=>c.owner!==outgoing.member.id);
      for(const foe of sides[other(r.role)].team)if(foe.statuses.silence?.followOwner===outgoing.member.id)delete foe.statuses.silence;if(outgoing.statuses.sleep?.rest)delete outgoing.statuses.sleep.rest;sides[r.role].timeline=null;sides[r.role].swapAt=tickMs+root.BBTKLANDuelMovement.SWAP_MS;
     }else if(r.accepted&&q.v.type==='move'&&['charged-area','live-blade'].includes(sides[r.role].timeline?.mode)){
      const {dx,dy}=q.v;
@@ -1442,7 +1481,7 @@
    }
    for(const {c,p}of cloneMoves)if(cloneMoves.filter(v=>pointKey(v.p)===pointKey(p)).length===1){c.dir=root.BBTKBalance.facingFor(c,p);c.x=p.x;c.y=p.y;c.walkUntil=tickMs+350;}
    const ownedClones=m=>clones.filter(c=>c.owner===m.member.id&&c.hp>0&&c.until>tickMs);
-   const summonCells=(a,b,m)=>root.BBTKSourceSpecial?.cloneCells(a,norm(catalog[m.member.key].name)==='scizor'?3:2,p=>legalClone(p)&&W.lineOfSight.call(los,a,p))||[];
+   const summonCells=(a,b,m)=>root.BBTKSourceSpecial?.cloneCells(a,norm(catalog[formKey(m)].name)==='scizor'?3:2,p=>legalClone(p)&&W.lineOfSight.call(los,a,p))||[];
    // Focus is a single launch token; retain only its bounded numerical
    // value for deferred damage, never extend or re-read a spent buff.
    function prepareFocus(m,target,move,effect){
@@ -1461,7 +1500,7 @@
     delete m.buffs.focus;
     return {effect:effect.sleepHeal?{...effect,sleepHeal:effect.sleepHeal*1.5}:effect,focus};
    }
-   const attackAmount=(m,target,move,focus=0,extra={})=>{const amount=directAmount(m.member,target.member,catalog,move,{attack:buffValue(m,'attack',tickMs),defense:buffValue(target,'defense',tickMs),protect:buffValue(target,'protect',tickMs),confused:!!(m.statuses.confusion?.until>tickMs),sleeping:target.statuses.sleep?.until>tickMs,immuneBreak:buffValue(m,'immuneBreak',tickMs)>0,focus,...extra});const count=ownedClones(m).length;return count?Math.floor(amount/(count+1)):amount;};
+   const attackAmount=(m,target,move,focus=0,extra={})=>{const amount=directAmount(m.member,target.member,catalog,move,{attack:buffValue(m,'attack',tickMs),defense:buffValue(target,'defense',tickMs),protect:buffValue(target,'protect',tickMs),confused:!!(m.statuses.confusion?.until>tickMs),sleeping:target.statuses.sleep?.until>tickMs,immuneBreak:buffValue(m,'immuneBreak',tickMs)>0,focus,attackerForm:m.form,defenderForm:target.form,...extra});const count=ownedClones(m).length;return count?Math.floor(amount/(count+1)):amount;};
    // Preserve the actual source actor/type/result for every deferred impact.
    // A positive hit against a type-immune target spends immunity break once.
    // Invisible blocks new hits while active, not previously applied DoT.
@@ -1483,7 +1522,7 @@
      const k=rnd(2,7700)===0?'attack':'defense';add(149,a);return {move,effect:{...effect,values:{[k]:.30}}};
     }
     if(effect.special==='hands'){
-     const elite=norm(catalog[m.member.key].name)==='elitehitmonchan',looks=elite?[486,780,782,781,779]:[38,775,778,777,776],old=buffValue(m,'sourcePose',tickMs)||looks[0],i=(looks.indexOf(old)+1+looks.length)%looks.length,fx=[null,163,169,125,113][i];
+     const elite=norm(catalog[formKey(m)].name)==='elitehitmonchan',looks=elite?[486,780,782,781,779]:[38,775,778,777,776],old=buffValue(m,'sourcePose',tickMs)||looks[0],i=(looks.indexOf(old)+1+looks.length)%looks.length,fx=[null,163,169,125,113][i];
      if(fx!==null)add(fx,a);flash(a);
      return {move,effect:{...effect,ms:0,look:{id:looks[i],persistent:true}}};
     }
@@ -1593,7 +1632,7 @@
      const resolved=typed(type);r.element=type;r.damage=Math.min(target.hp,amount);
      if(Number.isInteger(impact))r.magic.push({id:impact,...b,delay:0});
      queueHit(m,target,resolved,r,r.damage);
-     if(!t.statusRolled&&r.damage>0&&!buffValue(target,'invisible',tickMs)&&(B.effectiveness(type,catalog[target.member.key])!==0||buffValue(m,'immuneBreak',tickMs)>0)){
+     if(!t.statusRolled&&r.damage>0&&!buffValue(target,'invisible',tickMs)&&(B.effectiveness(type,catalog[formKey(target)])!==0||buffValue(m,'immuneBreak',tickMs)>0)){
       t.statusRolled=true;const helpers=(plan.hitStatuses??(plan.hitStatus?[plan.hitStatus]:[])).map(h=>({kind:h.kind,ms:h.seconds*1000,chance:h.chance,fx:h.effect,...(h.element?{element:h.element}:{}),...(h.speedFactor?{speedFactor:h.speedFactor}:{})}));
       queueDirectHelper(m,target,resolved,{helpers},r.damage,r,b,a);
      }
@@ -1749,7 +1788,7 @@
      const move=(t.passive?m.passive:m.moves).find(v=>v.move.index===t.index)?.move,smoke=smokeScreenSpec(move);
      if(!smoke&&['sleep','freeze','fear','root'].some(k=>m.statuses[k]?.until>tickMs)){s.timeline=null;return;}
      if(t.at>tickMs)return;
-     const spin=spinSpec(move),gas=poisonGasSpec(move),cells=recurrentCells(move,a,catalog[m.member.key].name,null,t.quakeTier);
+     const spin=spinSpec(move),gas=poisonGasSpec(move),cells=recurrentCells(move,a,catalog[formKey(m)].name,null,t.quakeTier);
      if(!cells){s.timeline=null;return;}
      const legal=cells.filter(p=>tiles[p.y]?.[p.x]==='.'&&W.lineOfSight.call(los,a,p));
      const landed=legal.some(p=>p.x===b.x&&p.y===b.y),magic=spin?(landed&&spin.impact!==null?[{id:spin.impact,...b,delay:0}]:[]):legal.map(p=>({id:smoke?141:gas?161:154,...p,delay:0}));
@@ -1793,7 +1832,7 @@
       }
       result.damage=Math.min(target.hp,t.budget[e.repeat?t.next:0]/1000);
       queueHit(m,target,move,result,result.damage);
-      if(e.helper&&!t.statusRolled&&root.BBTKBalance.effectiveness(move.type,catalog[target.member.key])!==0&&!buffValue(target,'invisible',tickMs)){
+      if(e.helper&&!t.statusRolled&&root.BBTKBalance.effectiveness(move.type,catalog[formKey(target)])!==0&&!buffValue(target,'invisible',tickMs)){
        t.statusRolled=true;
        if(counterRandom(digest,t.member,t.index,tickMs,7600)<e.helper.chance)effects.push({target,effect:{...e.helper,kind:'helper',point:b},result});
       }
@@ -1873,15 +1912,15 @@
       const result={role,seq:null,type:'area-phase',accepted:true,reason:landed?'ok':'area',moveIndex:t.index,target:t.target,damage,magic};
       results.push(result);if(source?.crusher)boundedMagic(result);if(landed&&!source?.statusOnly)queueHit(m,target,move,result,damage);
       if(source?.statusOnly&&landed)effects.push({target,effect:{...source.statusHelper,kind:'helper',point:b},result});
-      if(cellHelper&&landed&&!(target.statuses.burn?.until>tickMs)&&catalog[target.member.key].type1!=='fire')effects.push({target,effect:{...cellHelper,kind:'helper',point:b},result});
+      if(cellHelper&&landed&&!(target.statuses.burn?.until>tickMs)&&catalog[formKey(target)].type1!=='fire')effects.push({target,effect:{...cellHelper,kind:'helper',point:b},result});
       const landedHelper=source?.landedHelper;
       if(landedHelper&&landed&&damage>0&&!(target.statuses[landedHelper.statusKind]?.until>tickMs)&&counterRandom(digest,t.member,t.index,tickMs,6800)<landedHelper.chance)
        effects.push({target,effect:{...landedHelper,kind:'helper',point:b},result});
-      if(helper&&!(target.statuses.slow?.until>tickMs)&&![catalog[target.member.key].type1,catalog[target.member.key].type2].includes('flying')&&tiles[b.y]?.[b.x]==='.'&&W.lineOfSight.call(los,a,b)&&root.BBTKBalance.muddyWaterHelperCells(move,a,t.dir)?.some(p=>p.x===b.x&&p.y===b.y&&p.z===b.z))
+      if(helper&&!(target.statuses.slow?.until>tickMs)&&![catalog[formKey(target)].type1,catalog[formKey(target)].type2].includes('flying')&&tiles[b.y]?.[b.x]==='.'&&W.lineOfSight.call(los,a,b)&&root.BBTKBalance.muddyWaterHelperCells(move,a,t.dir)?.some(p=>p.x===b.x&&p.y===b.y&&p.z===b.z))
        effects.push({target,effect:{...helper,kind:'helper',point:b},result});
       if(waveHelper&&!t.waveStatusTried&&tiles[b.y]?.[b.x]==='.'&&W.lineOfSight.call(los,t.origin,b)&&root.BBTKBalance.sludgeWaveHelperCells(move,t.origin,t.dir,at-t.born)?.some(p=>p.x===b.x&&p.y===b.y&&p.z===b.z)){
        t.waveStatusTried=true;
-       if(!(target.statuses.burn?.until>tickMs)&&catalog[target.member.key].type1!=='fire')effects.push({target,effect:{...waveHelper,kind:'helper',point:b},result});
+       if(!(target.statuses.burn?.until>tickMs)&&catalog[formKey(target)].type1!=='fire')effects.push({target,effect:{...waveHelper,kind:'helper',point:b},result});
       }
      }
      if(!head())s.timeline=null;
@@ -1896,7 +1935,7 @@
      results.push(result);if(!valid)continue;
      if(t.hiJump){const shot=hiJumpShot(tiles,los,a,b,digest,t.member,t.index,t.born,p.ordinal);if(shot)result.jumpShot=shot;}
      queueHit(m,target,move,result,result.damage,p.type?{type:p.type}:{});
-     if(p.type&&p.status&&!t.statusRolled&&root.BBTKBalance.effectiveness(p.type,catalog[target.member.key])!==0){
+     if(p.type&&p.status&&!t.statusRolled&&root.BBTKBalance.effectiveness(p.type,catalog[formKey(target)])!==0){
       t.statusRolled=true;
       if(result.damage>0&&counterRandom(digest,t.member,t.index,tickMs,7350)<p.chance)effects.push({target,effect:{kind:'status',status:p.status,ms:p.status==='burn'?6000:3000},result});
      }
@@ -1932,21 +1971,26 @@
     }
     const slamTo=effect.bodySlam&&!blocked(m,catalog,tickMs,'move')?bodySlamLanding(move,arenaRowsWithWalls(tiles,clones),a,b):null;
     if(effect.bodySlam&&!slamTo){result.reason='outside-area';continue;}
-    const quake=effect.kind==='recurrent-area'?root.BBTKBalance.quakeGeometry(move,catalog[m.member.key],m.member,pokemonSizes):null,storm=effect.kind==='storm-area'?root.BBTKBalance.reviewedStormGeometry(move,catalog[m.member.key],m.member,pokemonSizes):null;
-    const line=effect.kind==='timed-area'?root.BBTKBalance.reviewedLineGeometry(move,catalog[m.member.key],m.member,pokemonSizes):null;
-    const areaPlan=effect.kind==='timed-area'?fixedAreaPlan(move,a,b,null,line?.tier):effect.kind==='charged-area'?chargedAreaPlan(move,a,b):effect.kind==='recurrent-area'?recurrentCells(move,a,catalog[m.member.key].name,null,quake?.tier):effect.kind==='storm-area'?stormCells(move,a,null,storm?.tier):null;
+    const quake=effect.kind==='recurrent-area'?root.BBTKBalance.quakeGeometry(move,combatSpecies(m,catalog),geometryMember(m),pokemonSizes):null,storm=effect.kind==='storm-area'?root.BBTKBalance.reviewedStormGeometry(move,combatSpecies(m,catalog),geometryMember(m),pokemonSizes):null;
+    const line=effect.kind==='timed-area'?root.BBTKBalance.reviewedLineGeometry(move,combatSpecies(m,catalog),geometryMember(m),pokemonSizes):null;
+    const areaPlan=effect.kind==='timed-area'?fixedAreaPlan(move,a,b,null,line?.tier):effect.kind==='charged-area'?chargedAreaPlan(move,a,b):effect.kind==='recurrent-area'?recurrentCells(move,a,catalog[formKey(m)].name,null,quake?.tier):effect.kind==='storm-area'?stormCells(move,a,null,storm?.tier):null;
     if(['timed-area','charged-area','recurrent-area','storm-area'].includes(effect.kind)&&!areaPlan?.some(p=>p.kind!=='flash'&&p.x===b.x&&p.y===b.y)){result.reason='outside-area';continue;}
     if(effect.requiresUnprotected&&buffValue(m,'protect',tickMs)>0){result.reason='protected';continue;}
     if(effect.special==='mimicwall'&&(walls.some(w=>w.owner===m.member.id)||!wallCells(move,a,b,tiles).some(p=>!clones.some(c=>c.hp>0&&c.x===p.x&&c.y===p.y)))){result.reason='outside-area';continue;}
     if(effect.special==='teamslice'&&ownedClones(m).length<2){result.reason='needs-clones';continue;}
     const metronome=effect.metronome&&specialMatrices&&metronomeSelection(move,digest,m.member.id,tickMs,specialMatrices);
     if(effect.metronome&&!metronome){result.reason='unsupported-skill';continue;}
+    const copyKey=effect.special==='transform'&&isDittoSpecies(catalog[m.member.key])&&!m.form?transformTarget(catalog,target.member.key):null;
+    if(effect.special==='transform'&&!copyKey){result.reason='invalid-transform-target';continue;}
     const cd=cooldown(m.member,catalog[m.member.key],catalog,move);
     check(int(cd,1,120000),'invalid-skill-arithmetic');
     m.recharge[move.index]=tickMs+cd;s.castAt=tickMs+450;
     result.accepted=true;result.reason='ok';result.moveIndex=move.index;result.target=selfEffect(effect)?m.member.id:target.member.id;
     const prepared=prepareFocus(m,target,move,effect),focus=prepared.focus;effect=prepared.effect;
     const resolved=resolveSpecial(role,m,target,move,effect,result);move=resolved.move;effect=resolved.effect;
+    if(copyKey){
+     effects.push({target:m,effect:{kind:'transform',key:copyKey,enemy:target,point:a},result});continue;
+    }
     if(metronome){
      s.timeline={mode:'metronome',member:m.member.id,target:target.member.id,index:move.index,branch:metronome.branch,at:tickMs+metronome.delay,born:null,statusRolled:false,...(focus?{focus}:{})};
      result.magic=[{id:metronome.launchMagic,...a,delay:0}];result.metronomeBranch=metronome.branch;continue;
@@ -1985,7 +2029,7 @@
       result.damage=Math.min(target.hp,amount);queueHit(m,target,move,result,result.damage);
       // Match the original exact caster-name exceptions, even when the
       // opponent is immune. Self cost bypasses type and guard reduction.
-      const exceptional=['mew','mewtwo','celebi'].includes(norm(catalog[m.member.key].name));
+      const exceptional=['mew','mewtwo','celebi'].includes(norm(catalog[formKey(m)].name));
       hits.push({target:m,damage:exceptional?100/3:100,selfCost:true});
       result.magic=root.BBTKBalance.sourceAreaCells(move,a,b).filter(p=>tiles[p.y]?.[p.x]==='.'&&W.lineOfSight.call(los,a,p)).map(p=>({id:165,...p,delay:0}));
      }else if(effect.bodySlam){
@@ -2043,13 +2087,13 @@
      if(offensive&&(W.distance(a,b)>W.combatMoveRange(move)||['area-damage','area-status'].includes(effect.kind)&&!root.BBTKBalance.sourceAreaCells(move,a,b)?.some(p=>p.x===b.x&&p.y===b.y&&p.z===b.z)))continue;
      const slamTo=effect.bodySlam&&!blocked(m,catalog,tickMs,'move')?bodySlamLanding(move,arenaRowsWithWalls(tiles,clones),a,b):null;
      if(effect.bodySlam&&!slamTo)continue;
-     const line=effect.kind==='timed-area'?root.BBTKBalance.reviewedLineGeometry(move,catalog[m.member.key],m.member,pokemonSizes):null;
+     const line=effect.kind==='timed-area'?root.BBTKBalance.reviewedLineGeometry(move,combatSpecies(m,catalog),geometryMember(m),pokemonSizes):null;
      const timedPlan=effect.kind==='timed-area'?fixedAreaPlan(move,a,b,null,line?.tier):null;
      if(effect.kind==='timed-area'&&!timedPlan?.some(p=>p.kind!=='flash'&&p.x===b.x&&p.y===b.y&&p.z===b.z))continue;
     if(effect.kind==='charged-area'&&!chargedAreaPlan(move,a,b)?.some(p=>p.kind!=='flash'&&p.x===b.x&&p.y===b.y&&p.z===b.z))continue;
-     const quake=effect.kind==='recurrent-area'?root.BBTKBalance.quakeGeometry(move,catalog[m.member.key],m.member,pokemonSizes):null;
-     const storm=effect.kind==='storm-area'?root.BBTKBalance.reviewedStormGeometry(move,catalog[m.member.key],m.member,pokemonSizes):null;
-     if(effect.kind==='recurrent-area'&&!recurrentCells(move,a,catalog[m.member.key].name,null,quake?.tier)?.some(p=>p.x===b.x&&p.y===b.y&&p.z===b.z))continue;
+     const quake=effect.kind==='recurrent-area'?root.BBTKBalance.quakeGeometry(move,combatSpecies(m,catalog),geometryMember(m),pokemonSizes):null;
+     const storm=effect.kind==='storm-area'?root.BBTKBalance.reviewedStormGeometry(move,combatSpecies(m,catalog),geometryMember(m),pokemonSizes):null;
+     if(effect.kind==='recurrent-area'&&!recurrentCells(move,a,catalog[formKey(m)].name,null,quake?.tier)?.some(p=>p.x===b.x&&p.y===b.y&&p.z===b.z))continue;
      if(effect.kind==='storm-area'&&!stormCells(move,a,null,storm?.tier)?.some(p=>p.x===b.x&&p.y===b.y&&p.z===b.z))continue;
      if(rule.condition!=='sleep'&&!Object.hasOwn(m.poll,move.index)){m.poll[move.index]=tickMs+rule.interval;continue;}
      if(tickMs<(m.poll[move.index]||0))continue;
@@ -2125,7 +2169,7 @@
    }
    const reflected=[];
    for(const hit of hits){
-    const invisible=!hit.selfCost&&buffValue(hit.target,'invisible',tickMs)>0,immune=!hit.selfCost&&root.BBTKBalance.effectiveness(hit.type,catalog[hit.target.member.key])===0;
+    const invisible=!hit.selfCost&&buffValue(hit.target,'invisible',tickMs)>0,immune=!hit.selfCost&&root.BBTKBalance.effectiveness(hit.type,catalog[formKey(hit.target)])===0;
     if(invisible||immune&&!buffValue(hit.attacker,'immuneBreak',tickMs)){
      if(hit.result){hit.result.damage=0;if(invisible)hit.result.reason='target-invisible';else if(hit.damage>0)hit.result.reason='immune';}
      continue;
@@ -2156,7 +2200,7 @@
    // voluntary sleep is committed before hostile status effects.
    for(const {target,effect,result}of effects.filter(x=>x.effect.kind==='heal')){
     if(target.hp<=0){result.reason='target-fainted';continue;}
-    const species=catalog[target.member.key],fraction=effect.primaryTypes?.includes(species.type1)?effect.primaryFraction:effect.fraction,beforeHp=target.hp;
+    const species=catalog[formKey(target)],fraction=effect.primaryTypes?.includes(species.type1)?effect.primaryFraction:effect.fraction,beforeHp=target.hp;
     target.hp=Math.round(clamp(beforeHp+100*fraction,0,100)*1000)/1000;result.heal=Math.round((target.hp-beforeHp)*1000)/1000;
     if(effect.selfSleep){
      const variant=effect.variants[norm(species.name)],ms=(variant?.seconds||effect.selfSleep)*1000;
@@ -2167,7 +2211,7 @@
    for(const {target,effect,result} of effects){
     if(effect.kind==='heal')continue;
     if(target.hp<=0){result.reason='target-fainted';continue;}
-    if(effect.kind==='buff'||effect.kind==='cleanse')continue;
+    if(effect.kind==='buff'||effect.kind==='cleanse'||effect.kind==='transform')continue;
     if(result.cloneIntercepted)continue;
     if(effect.kind==='wake'){if(!buffValue(target,'invisible',tickMs)&&target.statuses.sleep===effect.sleep)delete target.statuses.sleep;continue;}
     if(effect.kind==='helper'){
@@ -2197,11 +2241,21 @@
     }
     if(effect.special==='shredder'){
      const cells=effect.cloneCells.filter(p=>proposals.filter(v=>pointKey(v.p)===pointKey(p)).length===1&&legalClone(p));
-     for(const [i,p]of cells.entries())clones.push({...p,id:target.member.id+':clone:'+tickMs+':'+i,role:result.role,owner:target.member.id,key:target.member.key,hp:target.hp,until:tickMs+12000,next:tickMs+1000,dir:root.BBTKBalance.facingFor(frame[result.role],frame[other(result.role)])});
+     for(const [i,p]of cells.entries())clones.push({...p,id:target.member.id+':clone:'+tickMs+':'+i,role:result.role,owner:target.member.id,key:formKey(target),hp:target.hp,until:tickMs+12000,next:tickMs+1000,dir:root.BBTKBalance.facingFor(frame[result.role],frame[other(result.role)])});
      result.cloneCount=cells.length;result.magic=[{id:128,x:frame[result.role].x,y:frame[result.role].y,z:0,delay:0},...cells.map(p=>({id:128,...p,delay:0}))];if(!cells.length)result.reason='outside-area';
     }
     for(const [k,value]of Object.entries(effect.values))target.buffs[k]={value,until:tickMs+effect.ms};
     if(effect.look)target.buffs.sourcePose={value:effect.look.id,until:effect.look.persistent?Number.MAX_SAFE_INTEGER:tickMs+effect.look.ms,born:tickMs};
+   }
+   // Transform commits after simultaneous damage/status/buff resolution.
+   // HP, level, member identity, nature and statuses never come from the
+   // opponent. Copied-form cooldown banks remain local to this duel.
+   for(const {target,effect,result}of effects.filter(x=>x.effect.kind==='transform')){
+    if(target.hp<=0||effect.enemy.hp<=0||target.form){result.reason='target-fainted';continue;}
+    const kit=compileKit(catalog[effect.key]),form={key:effect.key,percent:transformPercent(target.member)};
+    if(!target.formBanks.has(effect.key))target.formBanks.set(effect.key,{});
+    target.form=form;target.moves=kit.moves;target.passive=kit.passive;target.recharge=target.formBanks.get(effect.key);target.poll={};target.buffs={};
+    result.transform=copy(form);result.magic=[{id:199,...effect.point,delay:0}];
    }
    walls=walls.filter(w=>active(w.role,frame).hp>0);clones=clones.filter(c=>c.hp>0&&active(c.role,frame).hp>0);tiles=arenaRowsWithWalls(arena.rows,walls);
     // Movement resolves after both sides' simultaneous hits/statuses.
@@ -2226,14 +2280,14 @@
     missteps[role]={member:m.member.id,dx,dy};
    }
    for(const [role,reason]of Object.entries(movement.resolveStatusSteps(missteps)))if(reason==='ok')results.push({role,seq:null,type:'confusion-step',accepted:true,reason:'ok',target:active(role,post).member.id,damage:0});
-   for(const [role,s]of Object.entries(sides))for(const m of s.team)if(m.hp<=0){m.buffs={};m.statuses={};for(const foe of sides[other(role)].team)if(foe.statuses.silence?.followOwner===m.member.id)delete foe.statuses.silence;}
+   for(const [role,s]of Object.entries(sides))for(const m of s.team)if(m.hp<=0){revertForm(m);m.buffs={};m.statuses={};for(const foe of sides[other(role)].team)if(foe.statuses.silence?.followOwner===m.member.id)delete foe.statuses.silence;}
    for(const role of ROLES)if(sides[role].timeline&&(active(role,frame).hp<=0||active(other(role),frame).hp<=0||sides[role].timeline.target!==active(other(role),frame).member.id))sides[role].timeline=null;
    const alive=role=>sides[role].team.some(m=>m.hp>0);
-   if(!alive('host')||!alive('guest')){walls=[];clones=[];outcome=alive('host')?'host':alive('guest')?'guest':'draw';for(const s of Object.values(sides)){s.timeline=null;s.pending=null;}}
+   if(!alive('host')||!alive('guest')){walls=[];clones=[];outcome=alive('host')?'host':alive('guest')?'guest':'draw';for(const s of Object.values(sides)){s.timeline=null;s.pending=null;for(const m of s.team)revertForm(m);}}
    return results;
   }
-  function close(){closed=true;walls=[];clones=[];movement.close();for(const s of Object.values(sides)){s.pending=null;s.timeline=null;}}
+  function close(){closed=true;walls=[];clones=[];movement.close();for(const s of Object.values(sides)){s.pending=null;s.timeline=null;for(const m of s.team){revertForm(m);m.formBanks.clear();}}}
   return Object.freeze({submit,advance,snapshot,close});
  }
- const api={reviewed,buffSpec,healSpec,statusSpec,extraEffect,bodySlamSpec,bodySlamLanding,hiJumpSpec,hiJumpCount,jumpKickSpec,jumpKickPower,jumpKickLook,extremeSpeedSpec,bonemerangSpec,multiHitSpec,multiHitCount,multiHitEvents,grappleSpec,grappleCount,magnetBombSpec,venoshockSpec,sourceBeamSpec,sourceImpactHelperSpec,sourceConfusionAreaSpec,iceFangSpec,gigaDrainSpec,focusPunchSpec,darkWheelSpec,electricStormSpec,poisonGasSpec,takeDownSpec,basicTargetSpec,priorityAreaSpec,parsedPrioritySpec,leechSeedSpec,stompSpec,meanLookSpec,furyCutterSpec,selfDestructionSpec,stringShotSpec,lickSpec,chopSpikeSpec,wavePunchSpec,airSlashSpec,pluckSludgeSparkSpec,roarSpec,slamThunderSpec,nativeBeamSpec,smokeScreenSpec,smokeCount,batchDirectSpec,batchAreaSpec,specialCombatSpec,mimicWallSpec,shredderSpec,teamSliceSpec,wallCells,arenaRowsWithWalls,triAttackSpec,snapshotAreaSpec,snapshotArtSchedule,compositeSpec,compositeSchedule,rainDanceSpec,rainArtSchedule,livePhaseSpec,crusherStompSpec,remainingAreaSpec,supportUtilitySpec,sleepCombatSpec,voltTackleSpec,sourceBombSpec,reviewedShootPassive,reviewedStatusPassive,reviewedSequencePassive,twisterSpec,twisterShots,fireAreaSpec,statusLineSpec,flyingSweepSpec,xScissorSpec,shootSpec,shootSchedule,sandAttackSpec,fixedAreaSpec,fixedAreaPlan,chargedAreaSpec,chargedAreaPlan,quakeSpec,quakeCells,quakeCount,spinSpec,spinLook,spinCount,recurrentCells,stormSpec,stormCells,stormArtSchedule,passiveRoll,metronomeSpec,metronomeSelection,metronomeSchedule,cooldown,directAmount,reviewedPassivePlan,describeCombatKit,createSkillDuel};root.BBTKLANDirectCombat=api;if(typeof module!=='undefined')module.exports=api;
+ const api={reviewed,buffSpec,healSpec,statusSpec,extraEffect,bodySlamSpec,bodySlamLanding,hiJumpSpec,hiJumpCount,jumpKickSpec,jumpKickPower,jumpKickLook,extremeSpeedSpec,bonemerangSpec,multiHitSpec,multiHitCount,multiHitEvents,grappleSpec,grappleCount,magnetBombSpec,venoshockSpec,sourceBeamSpec,sourceImpactHelperSpec,sourceConfusionAreaSpec,iceFangSpec,gigaDrainSpec,focusPunchSpec,darkWheelSpec,electricStormSpec,poisonGasSpec,takeDownSpec,basicTargetSpec,priorityAreaSpec,parsedPrioritySpec,leechSeedSpec,stompSpec,meanLookSpec,furyCutterSpec,selfDestructionSpec,stringShotSpec,lickSpec,chopSpikeSpec,wavePunchSpec,airSlashSpec,pluckSludgeSparkSpec,roarSpec,slamThunderSpec,nativeBeamSpec,smokeScreenSpec,smokeCount,batchDirectSpec,batchAreaSpec,specialCombatSpec,mimicWallSpec,shredderSpec,teamSliceSpec,transformSpec,isDittoSpecies,transformTarget,transformPercent,wallCells,arenaRowsWithWalls,triAttackSpec,snapshotAreaSpec,snapshotArtSchedule,compositeSpec,compositeSchedule,rainDanceSpec,rainArtSchedule,livePhaseSpec,crusherStompSpec,remainingAreaSpec,supportUtilitySpec,sleepCombatSpec,voltTackleSpec,sourceBombSpec,reviewedShootPassive,reviewedStatusPassive,reviewedSequencePassive,twisterSpec,twisterShots,fireAreaSpec,statusLineSpec,flyingSweepSpec,xScissorSpec,shootSpec,shootSchedule,sandAttackSpec,fixedAreaSpec,fixedAreaPlan,chargedAreaSpec,chargedAreaPlan,quakeSpec,quakeCells,quakeCount,spinSpec,spinLook,spinCount,recurrentCells,stormSpec,stormCells,stormArtSchedule,passiveRoll,metronomeSpec,metronomeSelection,metronomeSchedule,cooldown,directAmount,reviewedPassivePlan,describeCombatKit,createSkillDuel};root.BBTKLANDirectCombat=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
