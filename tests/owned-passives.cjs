@@ -516,6 +516,9 @@ const selfActive=selfBuffReview.filter(x=>x.placement==='active'&&x.scope==='sel
  const e=make(),peer=make(),submit=(engine,role,type,params)=>{const f=engine.snapshot();assert.equal(engine.submit(role,{digest:f.digest,seq:f[role].lastSeq+1,member:f[role].member,type,...params}),'queued');};
  const both=(role,type,params)=>{submit(e,role,type,params);submit(peer,role,type,params);};
  const tick=()=>{const r=e.advance();assert.deepEqual(r,peer.advance());assert.deepEqual(e.snapshot(),peer.snapshot());assert(JSON.stringify({frame:e.snapshot(),results:r}).length<8192);return r;};
+ // First idle tick schedules the passive poll at 2050 ms. An intent,
+ // even a rejected cast, suppresses passive polling for that tick.
+ tick();
  both('host','cast',{slot:0});const denied=tick().find(r=>r.type==='cast');assert.equal(denied.reason,'needs-clones');assert.deepEqual(e.snapshot().host.team[0].recharge,{});
  let proc;
  while(e.snapshot().clockMs<2050){const r=tick();proc=r.find(r=>r.type==='passive'&&r.role==='host')||proc;}
