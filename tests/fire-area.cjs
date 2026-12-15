@@ -1382,3 +1382,49 @@ console.log('PASS FIRE_AREA exact ring and directional source masks, 100/200ms, 
  }
  console.log('PASS BUILD33_TYPED_SNAPSHOT_AGGREGATE deterministic typed weights, delayed identity hits, source projectile zero, Seed Bomb heal and switch cancellation');
 }
+
+
+// Exact source live phases and one-shot Crusher Stomp. Art chunks carry
+// no additional damage. Compare the stationary fixture to the source
+// geometry, then verify the moving caster uses a live centre.
+{
+ catalog.phaseenemy=species(100,'phaseenemy','Enemy','Tackle','psychic');catalog.phaseenemy.moves[0].type='normal';
+ for(const [name,type,mechanics,art]of [
+  ['Night Slash','dark',[],[95,96,97,98,115]],
+  ['Magma Storm','fire',['doFireArea'],[165,163,164]],
+  ['Psyusion','psychic',['doConfusionArea'],[135,134,136]],
+  ['Squishy Licking','normal',['doSlowArea'],[181]],
+  ['Crusher Stomp','ground',['doSlowArea'],[154,185]]]){
+  const n=BBTKCombat.norm(name),key='phase'+n;
+  catalog[key]=species(100,key,name,name,type);Object.assign(catalog[key].moves[0],{type,target:false,originalRule:{sourcePower:[6],mechanics}});
+  const m=profile(catalog[key]).active[0],select=n==='crusherstomp'?C.crusherStompSpec:C.livePhaseSpec,effect=select(m),spec=B.sourceSpec(m);
+  a(effect,name+' exact source');a.equal(select({...m,_sourceSpec:{...spec,unknown:true}}),null);
+  const p=C.fixedAreaPlan(m,origin,{x:6,y:5,z:0});
+  a(p&&art.every(id=>p.some(v=>v.effect===id)),name+' source art');
+  const b=p.find(v=>v.kind!=='flash'&&v.x===6&&v.y===5)||p.find(v=>v.kind!=='flash'&&Math.abs(v.x-5)<=4&&Math.abs(v.y-5)<=4&&v.x!==5);
+  a(b,name+' reachable source cell');
+  const arena={...grid,guest:{x:b.x,y:b.y}},mt=match(key,'phaseenemy'),make=()=>C.createSkillDuel({match:mt,arena,catalog,profile}),e=make(),peer=make(),observed=new Set();
+  for(const q of [e,peer])send(q,'host','cast',{slot:0});
+  let cast,total=0,hitCount=0;
+  for(let i=0;i<42;i++){
+   const es=e.advance(),f=e.snapshot();a.deepEqual(es,peer.advance());a.deepEqual(f,peer.snapshot());a(JSON.stringify({frame:f,results:es}).length<8192,name+' bounded frame');
+   cast=es.find(q=>q.type==='cast'&&q.role==='host')||cast;
+   for(const r of es.filter(q=>q.role==='host'&&q.type==='area-phase')){
+    a(r.magic.length<=40);r.magic.forEach(q=>observed.add(q.id));if(r.damage>0){total+=r.damage;hitCount++;}
+   }
+  }
+  a(cast?.accepted,name+' accepted');a(total>0,name+' damage');
+  const budget=C.directAmount(mt.host.team[0],mt.guest.team[0],catalog,m);
+  a(total<=budget+.001,name+' finite source budget');
+  if(n==='nightslash'||n==='crusherstomp'||n==='squishylicking')a.equal(Math.round(total*1000)/1000,budget);
+  if(n==='crusherstomp'||n==='squishylicking')a.equal(hitCount,1);
+  a(art.every(id=>observed.has(id)),name+' rendered art');
+  a.equal(e.snapshot().host.timeline,null);e.close();peer.close();
+ }
+ const m=profile(catalog.phasenightslash).active[0],mt=match('phasenightslash','phaseenemy'),e=C.createSkillDuel({match:mt,arena:grid,catalog,profile});
+ send(e,'host','cast',{slot:0});const launch=e.advance();a(launch.some(q=>q.role==='host'&&q.type==='area-phase'&&q.damage>0));
+ send(e,'host','move',{dx:-1,dy:0});a(e.advance().some(q=>q.role==='host'&&q.type==='move'&&q.accepted));
+ let extra=0;for(let i=0;i<20;i++)extra+=e.advance().filter(q=>q.role==='host'&&q.type==='area-phase').reduce((sum,q)=>sum+q.damage,0);
+ a.equal(extra,0,'Night Slash second phase follows live caster and misses old tile');e.close();
+ console.log('PASS BUILD33_LIVE_PHASE_AGGREGATE live origin, frozen direction, exact area art and bounded source damage');
+}

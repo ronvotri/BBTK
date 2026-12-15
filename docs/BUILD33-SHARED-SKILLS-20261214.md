@@ -40,3 +40,7 @@ First narrow wave: Sky Uppercut uses existing reviewed single-target source art 
 
 ## Typed sequence and launch-snapshot aggregate (candidate)
 - Tri-Attack: three 400/800/1200ms callbacks independently draw Fire/Electric/Ice/Normal and source weight, with per-element budget and one status attempt; registered passive hash pinned. Water Sport and Seed Bomb acquire the opponent at launch and validate identity/range/LOS at 250/400ms. Reviewed cosmetic projectiles remain non-authoritative (Seed Bomb ID zero included). Seed Bomb applies half/full damage and 10/20% max-HP healing only on a landed hit. Add real-roster and browser audits plus deterministic replay/switch-cancellation tests. No increase to verified totals before full CI.
+
+## Live phase aggregate (candidate)
+- #561 passed Node and Browser: 2,427/2,530 shared slots (1,670 active + 757 passive); 103 unsupported, 2 of those missing a PvE trigger. The 21-name aggregate added 57 verified slots.
+- On top of the typed/snapshot candidate, add Night Slash, Magma Storm, Psyusion, Squishy Licking and Crusher Stomp (19 roster slots in #561 backlog). Use exact live-origin phases, locked cast direction, authored weights and repeat versus single-impact semantics. Large masks emit bounded visual-only chunks, never extra damage. Added real-roster and browser admission checks; no public deployment or coverage claim before CI.
