@@ -1397,7 +1397,11 @@
   check(typeof W.balancedMoveAmount==='function'&&typeof W.sourceCooldownMs==='function'&&typeof sourceSpec==='function','missing-combat-runtime');
   const sides={};let walls=[],clones=[];
   const compileKit=species=>{
-   const p=profile(species);check(Array.isArray(p.active)&&p.active.length<=6&&Array.isArray(p.passive)&&p.passive.length<=4,'invalid-copy-kit');
+   // The installed canonical profile already retains former reserve
+   // entries as source-registered passives. Do not truncate or reject
+   // that existing roster; reviewedPassivePlan decides eligibility.
+   // Keep the exact pre-Transform six-active validation.
+   const p=profile(species);check(Array.isArray(p.active)&&p.active.length<=6&&Array.isArray(p.passive),'invalid-copy-kit');
    return {moves:p.active.map(x=>({move:copyCombatMove(x),effect:x.kind==='transform'&&!isDittoSpecies(species)?null:classify(x)})),passive:reviewedPassivePlan(species,p.passive,sourceData.sourceOwnedPassives)};
   };
   function revertForm(m){
