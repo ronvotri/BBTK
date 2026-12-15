@@ -411,20 +411,26 @@ const selfActive=selfBuffReview.filter(x=>x.placement==='active'&&x.scope==='sel
  require('../src/arena-source-fx.js');
  const C=BBTKLANDirectCombat,profile=BBTKCombat.profile,norm=BBTKCombat.norm;
  const names=new Set(['thrash','multikick','vitalthrow','epicenter','inferno','greatlove','eggrain','shadowstorm','silverwind','sacredfire','boneslash','icywind','frostbreath','round','supervines','healarea','protection','emergencycall','powergem','acidarmor','substitute']);
+ // Use the same external-spell metadata that tools/build.mjs injects into
+ // the browser. Rebuild the catalog in an isolated fixture so the preceding
+ // baseline PvE audit is not changed or made dependent on this new check.
+ const rosterData={...D,species:JSON.parse(JSON.stringify(scope.D.species)),sourceSpells:require('../assets/source-external-spells.json').spells,itemCatalog:{...D.itemCatalog},services:JSON.parse(JSON.stringify(D.services))};
+ BBTKContent.install(rosterData,content);
+ const rosterWorld=new World(rosterData,{team:[{key:'snorlax',level:100,hp:100}],player:{x:10,y:10,z:7}});
  const missing=[],counts={},special=[];
- for(const s of Object.values(skyWorld.catalog)){
-  const p=profile(s),kit=C.describeCombatKit(s,{profile,sourceOwnedPassives:D.sourceOwnedPassives,level:255});
+ for(const s of Object.values(rosterWorld.catalog)){
+  const p=profile(s),kit=C.describeCombatKit(s,{profile,sourceOwnedPassives:rosterData.sourceOwnedPassives,level:255});
   for(const kind of ['active','passive'])for(const [i,m]of p[kind].entries()){
    const name=norm(m.move);if(!names.has(name))continue;
-   const rule=kind==='passive'?skyWorld.ownedSourcePassiveRule(s,m):null;
+   const rule=kind==='passive'?rosterWorld.ownedSourcePassiveRule(s,m):null;
    // An unregistered native Frost Breath is not a fabricated passive.
    if(name==='frostbreath'&&!rule)continue;
    if(['acidarmor','substitute'].includes(name)&&kind!=='passive')continue;
    const row=counts[name]||(counts[name]={active:0,passive:0,pending:0});
    if(kit[kind][i].supported)row[kind]++;
-   else{row.pending++;missing.push({species:s.key,name,kind,type:m.type,original:!!m.originalRule,variant:rule?.variant??null});}
+   else{row.pending++;missing.push({species:s.key,name,kind,type:m.type,target:m.target,balance:m.balance,source:BBTKBalance.sourceSpec(m),original:!!m.originalRule,variant:rule?.variant??null});}
    if(name==='substitute'&&kind==='passive'){
-    const plan=C.reviewedPassivePlan(s,[m],D.sourceOwnedPassives)[0];
+    const plan=C.reviewedPassivePlan(s,[m],rosterData.sourceOwnedPassives)[0];
     assert(plan&&plan.effect.look?.id===1019&&plan.effect.requiresUnprotected,'real native Substitute '+s.key);
     assert.equal(plan.effect.ms,5000);
     assert.equal(plan.effect.look.ms,4900);
@@ -434,6 +440,11 @@ const selfActive=selfBuffReview.filter(x=>x.placement==='active'&&x.scope==='sel
   }
  }
  assert(special.some(s=>s.species==='mr.mime'),'real Mr. Mime passive present');
+ assert(counts.silverwind?.active>=2,'real external Silver Wind rule included');
+ assert(counts.boneslash?.active>=4,'real Bone Slash installed slots admitted');
+ const silver=profile(rosterWorld.catalog.butterfree).active.find(m=>norm(m.move)==='silverwind');
+ assert(silver?.originalRule&&C.fixedAreaSpec(silver),'load exact external Silver Wind before audit');
+ assert.equal(silver.originalRule.origin,'spells/scripts/Bug/silver wind.lua');
  assert.deepEqual(missing,[],'Installed source aggregate must be admitted by the shared kernel');
  console.log('PASS BUILD33_REAL_ROSTER_AGGREGATE '+JSON.stringify({counts,nativeSubstitute:special}));
 }

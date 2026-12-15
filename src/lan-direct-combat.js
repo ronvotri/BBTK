@@ -161,8 +161,12 @@
  function multiHitSpec(move){
   if(!move?.originalRule||!move.balance||move.kind!=='damage')return null;
   const name=norm(move.move),s=sourceSpec(move),r=move.balance;
-  if(!s||r.status||r.drain||r.recoil||r.selfDestruct||r.aoe)return null;
+  if(!s||r.status||r.drain||r.recoil||r.selfDestruct)return null;
+  // Installed Bone Slash carries the legacy target=false flag. The exact
+  // single-target source sequence, not that generic AoE hint, owns its
+  // geometry. Never relax the gate for any other variable-hit adapter.
   if(name==='boneslash'&&move.type==='ground'&&exact(s,['single','sequence','randomHits','maxHits','projectile','projectileReviewed'])&&s.single===true&&s.randomHits==='bone'&&s.maxHits===5&&s.projectile===5&&s.projectileReviewed===true&&JSON.stringify(s.sequence)===JSON.stringify(Array.from({length:5},(_,i)=>({delay:i*300,effect:155,weight:4,kind:'hit'}))))return {kind:'sequence',multi:'bone',helper:null};
+  if(r.aoe)return null;
   if(name==='bonerush'&&move.type==='ground'&&Object.keys(s).length===4&&s.special==='boneRush'&&s.single===true&&s.sourceElement==='ground'&&s.forceKind==='damage')return {kind:'sequence',multi:'bone',helper:null};
   if(name!=='furyattack'||move.type!=='normal'||Object.keys(s).some(k=>!['single','sequence','randomHits','maxHits','projectile','projectileReviewed','sequenceEffects','sourceElement'].includes(k))||s.single!==true||s.sourceElement!=='normal'||s.randomHits!=='fury'||s.maxHits!==5||s.projectile!==12||s.projectileReviewed!==true||JSON.stringify(s.sequenceEffects)!=='[120,121]')return null;
   const expected=Array.from({length:5},(_,i)=>({delay:i*150,effect:i?null:121,weight:i?2:3,kind:'hit'}));

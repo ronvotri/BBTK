@@ -1309,3 +1309,30 @@ console.log('PASS FIRE_AREA exact ring and directional source masks, 100/200ms, 
  a.equal(C.reviewedPassivePlan(s,[raw],{schema:1,rules:{[key]:{substitute:{...rule,sha256:'wrong'}}}}).length,0);
  console.log('PASS BUILD33_NATIVE_SUBSTITUTE_XML_ONLY pinned native rule, no fabricated learned metadata, protection gate');
 }
+
+
+// Legacy installed Bone Slash is marked target=false, but the archived
+// sequence explicitly hits only the selected target. Check the real flag
+// combination without broadening other multi-hit gates.
+{
+ const key='boneslashLegacyAreaFlag';
+ catalog[key]=species(104,key,'Cubone','Bone Slash','ground');
+ Object.assign(catalog[key].moves[0],{type:'ground',target:false,originalRule:{sourcePower:[4],mechanics:[]}});
+ const m=profile(catalog[key]).active[0];
+ a.equal(m.balance.aoe,true);a.equal(B.sourceSpec(m).single,true);a.equal(C.multiHitSpec(m).multi,'bone');
+ a.equal(C.multiHitSpec({...m,_sourceSpec:{...B.sourceSpec(m),single:false}}),null);
+ a.equal(C.multiHitSpec({...m,move:'Bone Rush'}),null);
+ const mt=match(key,'hyperfang'),e=C.createSkillDuel({match:mt,arena:grid,catalog,profile}),peer=C.createSkillDuel({match:mt,arena:grid,catalog,profile});
+ for(const q of [e,peer])send(q,'host','cast',{slot:0});
+ let cast,hits=[];
+ for(let i=0;i<30;i++){
+  const es=e.advance();a.deepEqual(es,peer.advance());a.deepEqual(e.snapshot(),peer.snapshot());
+  cast=es.find(q=>q.role==='host'&&q.type==='cast')||cast;
+  hits.push(...es.filter(q=>q.role==='host'&&q.type==='impact'));
+ }
+ a(cast?.accepted);a(cast.multiCount>=2&&cast.multiCount<=5);a.equal(hits.length,cast.multiCount);
+ a(hits.every(q=>q.target===mt.guest.team[0].id));
+ a.equal(Math.round(hits.reduce((n,q)=>n+q.damage,0)*1000)/1000,C.directAmount(mt.host.team[0],mt.guest.team[0],catalog,m));
+ e.close();peer.close();
+ console.log('PASS BUILD33_BONE_SLASH_LEGACY_FLAG exact target sequence with installed area hint');
+}
