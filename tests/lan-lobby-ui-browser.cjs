@@ -36,7 +36,7 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
   for(const p of pages)await status(p,'lobby');
   a.equal(await h.locator('#own .member').count(),1);a.equal(await h.locator('#other .member').count(),2);
   a.equal(await g.locator('#other .member').count(),1);
-  a((await h.locator('#other').innerText()).includes('Chưa có active skill dùng được'));
+  a((await h.locator('#other').innerText()).includes('Transform'));
   a(!(await h.locator('#other').innerText()).includes('local-private'));
   for(const p of pages)a(await button(p,'start').isDisabled());
   await button(h,'approve').click();await g.locator('#other h3').filter({hasText:'Đã xác nhận'}).waitFor();
@@ -84,7 +84,12 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
   for(const p of pages)a.equal(await p.evaluate(()=>singlePadPolls),0);
   await h.waitForFunction(()=>document.querySelector('[data-bbtk-lan-preview]').shadowRoot.querySelector('[data-local=false]').dataset.key==='ditto');
   await g.waitForFunction(()=>document.querySelector('[data-bbtk-lan-preview]').shadowRoot.querySelector('[data-local=true]').dataset.key==='ditto');
-  a.equal(await g.locator('#arenaPanel [data-skill]:enabled').count(),0);
+  const transform=g.locator('#arenaPanel [data-skill="0"]');await transform.filter({hasText:'Transform'}).waitFor();
+  await g.waitForFunction(()=>!document.querySelector('[data-bbtk-lan-preview]').shadowRoot.querySelector('#arenaPanel [data-skill="0"]').disabled);
+  await transform.click();
+  await g.waitForFunction(()=>document.querySelector('[data-bbtk-lan-preview]').shadowRoot.querySelector('[data-local=true]').dataset.key==='pikachu');
+  await h.waitForFunction(()=>document.querySelector('[data-bbtk-lan-preview]').shadowRoot.querySelector('[data-local=false]').dataset.key==='pikachu');
+  a(!(await g.locator('#arenaPanel [data-skill="0"]').innerText()).includes('Transform'));
   await button(g,'reset').click();await status(h,'closed');await status(g,'idle');
   for(const p of pages){
    await button(p,'exit').click();a.equal(await p.locator('[data-bbtk-lan-preview]').count(),0);
@@ -92,7 +97,7 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
    a(await p.evaluate(()=>JSON.stringify(world.save())===liveBefore&&JSON.stringify(fixture.save())===fixtureBefore));
   }
   a.deepEqual(errors,[]);fs.mkdirSync('test-results',{recursive:true});
-  const report={mobilePortrait:true,desktop:true,actualRosterSelection:true,manualOfferAnswer:true,unsupportedSkillWarning:true,independentApprovals:true,independentStart:true,arenaFramePositions:true,arenaSixSkills:true,arenaMove:true,arenaSwitch:true,animatedInstalledSheet:true,confirmedDirection:true,gamepadMove:true,gamepadPartyChord:true,singlePlayerPadIsolation:true,gamepadPollRestored:true,unsupportedSkillDisabled:true,leaveCleanup:true,unchangedSave:true};
+  const report={mobilePortrait:true,desktop:true,actualRosterSelection:true,manualOfferAnswer:true,transformRosterSkill:true,independentApprovals:true,independentStart:true,arenaFramePositions:true,arenaSixSkills:true,arenaMove:true,arenaSwitch:true,animatedInstalledSheet:true,confirmedDirection:true,gamepadMove:true,gamepadPartyChord:true,singlePlayerPadIsolation:true,gamepadPollRestored:true,transformCopiedSlots:true,leaveCleanup:true,unchangedSave:true};
   fs.writeFileSync('test-results/lan-lobby-ui.json',JSON.stringify(report,null,2)+'\n');console.log('PASS LAN_LOBBY_UI '+JSON.stringify(report));
  }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
