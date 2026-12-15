@@ -1288,3 +1288,24 @@ console.log('PASS FIRE_AREA exact ring and directional source masks, 100/200ms, 
  }
  console.log('PASS BUILD33_EGG_RAIN_ELEMENT exact storm element overrides label and governs immunity');
 }
+
+
+// Native Substitute is an XML-only learned passive in the installed roster.
+// Synthetic originalRule must not be a prerequisite for the pinned variant.
+{
+ const raw={move:'Substitute',kind:'support',type:'normal',index:0,lvl:1,cd:55,distance:4,target:false,passive:true};
+ const key='nativeSubstituteNoLearnedRule',s={...species(122,key,'Mr. Mime','Substitute','psychic'),moves:[raw]};
+ const rule={condition:'awake',dispatch:'buff',helper:'normal',variant:'nativeSubstitute',chance:40,interval:2000,innerChance:20,sha256:'f180a6013bd2cd8b0fa06bf5a63a51511d007011e6cf1672a45d14d747d90341'};
+ const source={schema:1,rules:{[key]:{substitute:rule}}};
+ const plans=C.reviewedPassivePlan(s,[raw],source);a.equal(plans.length,1);
+ a.equal(plans[0].move.originalRule,undefined);
+ a.deepEqual(plans[0].effect.values,{protect:.5,substituteLock:1});
+ a.equal(plans[0].effect.requiresUnprotected,true);
+ a.equal(plans[0].effect.look.id,1019);
+ a.equal(C.buffSpec(raw),null);
+ a.equal(C.buffSpec({...plans[0].move,_sourceOwnedPassive:false}),null);
+ a.equal(C.buffSpec({...plans[0].move,_sourceSpec:{...B.sourceSpec(plans[0].move),outfit:997}}),null);
+ a.equal(C.reviewedPassivePlan(s,[raw],{schema:1,rules:{}}).length,0);
+ a.equal(C.reviewedPassivePlan(s,[raw],{schema:1,rules:{[key]:{substitute:{...rule,sha256:'wrong'}}}}).length,0);
+ console.log('PASS BUILD33_NATIVE_SUBSTITUTE_XML_ONLY pinned native rule, no fabricated learned metadata, protection gate');
+}

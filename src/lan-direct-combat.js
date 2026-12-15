@@ -42,11 +42,15 @@
  }
  const BUFFS=new Set(['rage','harden','defensecurl','calmmind','wardog','protect','agility','strafe','reflect']);
  function buffSpec(move){
-  if(!move?.originalRule)return null;
+  if(!move||typeof move.move!=='string')return null;
   const name=norm(move.move),s=sourceSpec(move),b=s?.supportBuffs;
+  // The native Substitute has positive archived XML/Lua registration but
+  // no learned actions/moves.lua rule. reviewedPassivePlan pins that
+  // registration, and only the exact local native variant is admissible.
+  if(!move.originalRule&&!(name==='substitute'&&move._sourceOwnedPassive===true))return null;
   if(name==='protection')return move.kind==='support'&&exact(s,['supportBuffs','supportSeconds','supportFocusSeconds','supportAreaEffect','caster','supportRepeat','forceKind'])&&JSON.stringify(b)==='{"defense":0.25}'&&s.supportSeconds===7&&s.supportFocusSeconds===15&&s.supportAreaEffect===25&&s.caster===180&&s.supportRepeat===true&&s.forceKind==='support'?{values:{defense:.25},ms:7000,requiresUnprotected:false}:null;
   if(name==='acidarmor')return move.kind==='support'&&exact(s,['supportBuffs','supportSeconds','supportRepeat','helpers','outfit','outfitSeconds'])&&JSON.stringify(b)==='{"protect":0.5}'&&s.supportSeconds===5&&s.supportRepeat===false&&JSON.stringify(s.helpers)==='[]'&&s.outfit===997&&s.outfitSeconds===4.9?{values:{protect:.5},ms:5000,requiresUnprotected:false,look:{id:997,ms:4900}}:null;
-  if(name==='substitute')return move._sourceOwnedPassive&&move.kind==='support'&&exact(s,['supportBuffs','supportSeconds','outfit','outfitSeconds','forceKind'])&&JSON.stringify(b)==='{"protect":0.5,"substituteLock":1}'&&s.supportSeconds===5&&s.outfit===1019&&s.outfitSeconds===4.9&&s.forceKind==='support'?{values:{protect:.5,substituteLock:1},ms:5000,requiresUnprotected:false,look:{id:1019,ms:4900}}:null;
+  if(name==='substitute')return move._sourceOwnedPassive&&move.kind==='support'&&exact(s,['supportBuffs','supportSeconds','outfit','outfitSeconds','forceKind'])&&JSON.stringify(b)==='{"protect":0.5,"substituteLock":1}'&&s.supportSeconds===5&&s.outfit===1019&&s.outfitSeconds===4.9&&s.forceKind==='support'?{values:{protect:.5,substituteLock:1},ms:5000,requiresUnprotected:true,look:{id:1019,ms:4900}}:null;
   if(Object.hasOwn(STATEFUL_BUFFS,name))return statefulBuffSpec(move,s);
   if(!BUFFS.has(name))return null;
   if(norm(move.move)==='reflect')return exact(s,['supportBuffs','supportSeconds','supportRepeat','caster','helpers'])&&JSON.stringify(b)==='{"reflect":0.2}'&&s.supportSeconds===6&&s.supportRepeat===false&&s.caster===137&&JSON.stringify(s.helpers)==='[]'?{values:{reflect:.2},ms:6000,requiresUnprotected:false}:null;

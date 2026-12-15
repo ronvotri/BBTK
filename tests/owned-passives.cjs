@@ -401,3 +401,39 @@ console.log('OWNED_PASSIVE_PENDING_RANK '+JSON.stringify(Object.values(pendingBy
 console.log('OWNED_PASSIVE_ALL_SLOTS '+JSON.stringify({total:auditSlots.length,enabled:auditSlots.filter(x=>x.state==='enabled').length,pending:auditSlots.filter(x=>x.state!=='enabled').length,pendingNames:[...new Set(auditSlots.filter(x=>x.state!=='enabled').map(x=>x.move))],exercised}));
 fs.writeFileSync(path.join(root,'test-results/owned-self-buff-review.json'),JSON.stringify(selfBuffReview,null,2));
 const selfActive=selfBuffReview.filter(x=>x.placement==='active'&&x.scope==='self-buff'),selfReady=selfActive.filter(x=>x.sourceTriggerReady),former=auditSlots.filter(x=>x.formerReserve);console.log('FULL_LEARNSET_AUDIT '+JSON.stringify({learnsetSlots,activeSlots,passiveSlots:auditSlots.length,previousPassiveSlots:345,previousEnabled:315,formerReserve:former.length,formerReserveEnabled:former.filter(x=>x.state==='enabled').length,formerReservePending:former.filter(x=>x.state!=='enabled').length,totalEnabled:coverage.length,selfBuffActiveSlots:selfActive.length,selfBuffReadySlots:selfReady.length,selfBuffReadyNames:[...new Set(selfReady.map(x=>x.move))],selfBuffPendingNames:[...new Set(selfActive.filter(x=>!x.sourceTriggerReady).map(x=>x.move))],areaSupportActiveSlots:selfBuffReview.filter(x=>x.placement==='active'&&x.scope==='area-support').length}));
+
+
+// Catch installed-catalog mismatches in Node before the slower browser run.
+// This supplements (does not replace) the full browser artwork and replay audit.
+{
+ require('../src/lan-duel-movement.js');
+ require('../src/lan-direct-combat.js');
+ require('../src/arena-source-fx.js');
+ const C=BBTKLANDirectCombat,profile=BBTKCombat.profile,norm=BBTKCombat.norm;
+ const names=new Set(['thrash','multikick','vitalthrow','epicenter','inferno','greatlove','eggrain','shadowstorm','silverwind','sacredfire','boneslash','icywind','frostbreath','round','supervines','healarea','protection','emergencycall','powergem','acidarmor','substitute']);
+ const missing=[],counts={},special=[];
+ for(const s of Object.values(skyWorld.catalog)){
+  const p=profile(s),kit=C.describeCombatKit(s,{profile,sourceOwnedPassives:D.sourceOwnedPassives,level:255});
+  for(const kind of ['active','passive'])for(const [i,m]of p[kind].entries()){
+   const name=norm(m.move);if(!names.has(name))continue;
+   const rule=kind==='passive'?skyWorld.ownedSourcePassiveRule(s,m):null;
+   // An unregistered native Frost Breath is not a fabricated passive.
+   if(name==='frostbreath'&&!rule)continue;
+   if(['acidarmor','substitute'].includes(name)&&kind!=='passive')continue;
+   const row=counts[name]||(counts[name]={active:0,passive:0,pending:0});
+   if(kit[kind][i].supported)row[kind]++;
+   else{row.pending++;missing.push({species:s.key,name,kind,type:m.type,original:!!m.originalRule,variant:rule?.variant??null});}
+   if(name==='substitute'&&kind==='passive'){
+    const plan=C.reviewedPassivePlan(s,[m],D.sourceOwnedPassives)[0];
+    assert(plan&&plan.effect.look?.id===1019&&plan.effect.requiresUnprotected,'real native Substitute '+s.key);
+    assert.equal(plan.effect.ms,5000);
+    assert.equal(plan.effect.look.ms,4900);
+    assert.equal(C.reviewedPassivePlan(s,[m],{schema:1,rules:{}}).length,0);
+    special.push({species:s.key,originalRule:!!m.originalRule});
+   }
+  }
+ }
+ assert(special.some(s=>s.species==='mr.mime'),'real Mr. Mime passive present');
+ assert.deepEqual(missing,[],'Installed source aggregate must be admitted by the shared kernel');
+ console.log('PASS BUILD33_REAL_ROSTER_AGGREGATE '+JSON.stringify({counts,nativeSubstitute:special}));
+}
