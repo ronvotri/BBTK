@@ -18,9 +18,9 @@
   return int(v.slot,0,match[role].team.length-1)&&v.slot!==side.slot;
  }
  class CombatSession extends LiveDuelSession{
-  constructor({profile=root.BBTKCombat.profile,sourceOwnedPassives,...options}){
+  constructor({profile=root.BBTKCombat.profile,sourceOwnedPassives,metronomeMatrices,...options}){
    super({...options,profile});this.combatProfile=profile;
-   this.passiveData=copy(sourceOwnedPassives);this.lateIntent=false;this.terminal=null;
+   this.passiveData=copy(sourceOwnedPassives);this.metronomeMatrices=copy(metronomeMatrices??null);this.lateIntent=false;this.terminal=null;
   }
   get wireVersion(){return 5;}
   get wireLabel(){return 'bbtk-lan-v5';}
@@ -51,9 +51,9 @@
     const B=root.BBTKBalance,s=catalog[m.key],q=B.quakeGeometry(move,s,m,this.pokemonSizes),ice=B.reviewedStormGeometry(move,s,m,this.pokemonSizes),line=B.reviewedLineGeometry(move,s,m,this.pokemonSizes);
     return q||ice||line?[[move.index,(q||ice||line).tier]]:[];
    })]));
-   const runtime=['LAN-combat-v1',this.rules,TICK_MS,SWAP_MS,rates,resolved,sourceOwnedPassives??null,geometry];
+   const runtime=['LAN-combat-v1',this.rules,TICK_MS,SWAP_MS,rates,resolved,sourceOwnedPassives??null,geometry,this.metronomeMatrices];
    const arena={rows:this.arena.rows.slice(),host:[this.arena.host.x,this.arena.host.y],guest:[this.arena.guest.x,this.arena.guest.y]};
-   const engine=createSkillDuel({match:this.match,arena:this.arena,catalog,pokemonSizes:this.pokemonSizes,profile,sourceOwnedPassives});
+   const engine=createSkillDuel({match:this.match,arena:this.arena,catalog,pokemonSizes:this.pokemonSizes,profile,sourceOwnedPassives,metronomeMatrices:this.metronomeMatrices});
    return {engine,runtime,arena};
   }
   async activateMovement(){
