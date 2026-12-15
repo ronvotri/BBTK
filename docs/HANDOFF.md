@@ -1,3 +1,7 @@
+## Map Studio cục bộ 2026-12-16
+
+Studio World v3 đối chiếu thị trấn và nhà với OTBM cùng XML liên kết. Kiểm tra mã, điểm vào, tên và các ô theo tầng. Giữ nhà nháp và cảnh báo khi chưa đặt cửa. Bản sao thử có 9 thị trấn và 73 hồ sơ nhà. Các bài kiểm tra cửa hàng phân biệt sáu cửa hàng gốc với NPC bổ sung. Chưa kích hoạt hay phát hành.
+
 ## Readable map objects candidate
 
 The map runtime reads OTBM Text tag 6 from preserved native attributes, including legacy world specials. Existing scripted actions take priority. Explicit click, touch or Other displays multiline text in the event log. Description is independent. This introduces no new export schema or save fields.

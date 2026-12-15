@@ -21,6 +21,25 @@
    if(certificate.mapAuthoredTerrain!==true||!b||b.schema!==1||!b.mapItems||!b.blocked||!b.stairs||!b.fieldTargets||!Array.isArray(b.changedTiles)||!Array.isArray(b.containers)||!Array.isArray(b.pcs)||!Array.isArray(b.depots))throw Error('Incomplete authored world bindings');
    for(const name of ['baselineTiles','checkedTiles','addedTiles','removedTiles','modifiedTiles','checkedTerrainImages','checkedWorldBindings','changedTiles'])if(!Number.isSafeInteger(certificate[name])||certificate[name]<0)throw Error('Incomplete terrain source proof: '+name);
    const point=k=>typeof k==='string'&&/^\d+,\d+,\d+$/.test(k)&&k.split(',').every((n,i)=>Number(n)<= (i===2?15:65535));
+   if(b.settlements!==undefined||certificate.checkedTowns!==undefined){
+    const {towns,houses}=b.settlements||{};
+    if(!Array.isArray(towns)||!Array.isArray(houses)||towns.length!==certificate.checkedTowns||houses.length!==certificate.checkedHouses)throw Error('Missing town or house proof');
+    const position=p=>Array.isArray(p)&&p.length===3&&p.every(Number.isInteger)&&point(p.join(','));
+    const ids=new Set(),homes=new Set(),tiles=new Set();
+    for(const t of towns){
+     if(!Number.isSafeInteger(t.id)||t.id<1||ids.has(t.id)||!position(t.pos)||typeof t.name!=='string'||!t.name.trim())throw Error('Invalid map town');
+     ids.add(t.id);
+    }
+    for(const h of houses){
+     if(!Number.isSafeInteger(h.id)||h.id<1||homes.has(h.id)||!ids.has(h.townId)||!Array.isArray(h.tiles)||(h.entry!==null&&!position(h.entry)))throw Error('Invalid map house');
+     homes.add(h.id);
+     for(const k of h.tiles){
+      if(!point(k)||tiles.has(k))throw Error('Invalid house footprint');
+      tiles.add(k);
+     }
+    }
+    if(tiles.size!==certificate.checkedHouseTiles)throw Error('House tile count mismatch');
+   }
    if(new Set(b.changedTiles).size!==b.changedTiles.length||!b.changedTiles.every(point))throw Error('Invalid changed terrain identities');
    for(const field of ['mapItems','blocked','stairs','fieldTargets'])if(Array.isArray(b[field])||Object.keys(b[field]).some(k=>!point(k)))throw Error('Invalid authored binding position');
    if(Object.values(b.blocked).some(v=>v!==0))throw Error('Invalid native collision override');
@@ -43,6 +62,17 @@
   if(!pack.studioWorld)return;
   if(data.mapImport?.policy!=='studio-world-v3'||verified.get(data.mapImport)!==JSON.stringify(data.mapImport))throw Error('Uncertified authored world');
   const b=pack.studioWorld,sha=sourceHashes(pack)[keys.map];
+  if(b.settlements){
+   const places=data.sourcePlaces||{},known=new Map((places.towns||[]).map(t=>[t.id,t]));
+   const towns=b.settlements.towns.map(t=>{
+    const original=known.get(t.id);
+    return original&&!t.authored?original:{id:t.id,sourceName:t.name,name:t.name,pos:t.pos.slice()};
+   });
+   const byTile=new Map();
+   for(const h of b.settlements.houses)for(const k of h.tiles)byTile.set(k,h);
+   data.sourcePlaces={...places,towns,houses:b.settlements.houses};
+   data.houseAt=(x,y,z)=>byTile.get([x,y,z].join(','))||null;
+  }
   if(data.content)data.content={...data.content,mapItems:{...b.mapItems}};
   data.sourceRules={...data.sourceRules,tiles:{...b.blocked}};
   data.fieldActions={...data.fieldActions,targets:{...b.fieldTargets},stairs:{...b.stairs}};

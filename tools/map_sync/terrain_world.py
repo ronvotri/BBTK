@@ -6,6 +6,7 @@ import gzip
 import hashlib
 import json
 import sqlite3
+from . import settlements
 from .inventory import canonical
 from .export_support import runtime_attributes
 from .otbm import records
@@ -61,7 +62,8 @@ def select_action(actions, item):
             or next((a for a in actions if item['sid'] in a.get('itemid',[])),None))
 
 
-def derive(rows, source, repository, changed=None):
+def derive(rows, source, repository, changed=None, profiles=None):
+    house_cells = collections.defaultdict(list)
     """Every position is read from OTBM/inventory, never old coordinate tables.
 
     Source Lua semantics already ported by map-actions are reused by identity.
@@ -83,6 +85,7 @@ def derive(rows, source, repository, changed=None):
         count += 1; position = tuple(map(int,identity.split(',')))
         if value[0]!='tile':
             raise ValueError('Opaque terrain cannot be silently projected: '+identity)
+        if value[1] is not None: house_cells[str(value[1])].append(identity)
         client = catalog.tile(value,position)
         native = catalog.tile(value,position,server_collision=True)
         if client[1]&1 and not native[1]&1: blocked[identity] = 0
@@ -188,7 +191,10 @@ def derive(rows, source, repository, changed=None):
     depots.sort(key=lambda r:(r['pos'],r['sid']))
     pcs.sort(key=lambda r:(r['x'],r['y'],r['z'],r['id']))
     warnings.sort(key=canonical)
-    return dict(schema=1,mapItems=map_items,blocked=blocked,stairs=stairs,transitions=transitions,
+    extra = {}
+    if profiles:
+        extra["settlements"] = settlements.project(*profiles, house_cells, effective.__contains__)
+    return dict(**extra,schema=1,mapItems=map_items,blocked=blocked,stairs=stairs,transitions=transitions,
                 containers=containers,depots=depots,pcs=pcs,fieldTargets=targets,specials=specials,
                 explicitVenom=bool(uid_positions.get(55003)),changedTiles=sorted(changed),
                 warnings=warnings,tileCount=count)
@@ -200,15 +206,19 @@ def export_bindings(map_path, baseline_inventory, source, repository):
     db = sqlite3.connect(f'file:{Path(baseline_inventory).resolve().as_posix()}?mode=ro',uri=True)
     try:
         changed = {};positions = set()
+        current = {'town':{}, 'house':settlements.houses(map_path)}
         def rows():
             for kind,identity,value in records(map_path):
+                if kind=='town':
+                    if identity in current['town']: raise ValueError('Trùng thị trấn '+identity)
+                    current['town'][identity]=value
                 if kind!='tile': continue
                 positions.add(identity)
                 old = db.execute("SELECT payload FROM objects WHERE kind='tile' AND identity=?",(identity,)).fetchone()
                 if old is None or old[0]!=canonical(value): changed[identity]=[json.loads(old[0]) if old else None,value]
                 yield identity,value
         # derive observes changed as a live set while consuming rows.
-        result = derive(rows(),source,repository,changed)
+        result = derive(rows(),source,repository,changed,(settlements.stored(db),current))
         # Removed rows matter for clearing overlays/save field changes too.
         current = set(result['changedTiles'])
         for (identity,) in db.execute("SELECT identity FROM objects WHERE kind='tile'"):
@@ -231,7 +241,12 @@ def verify(previous_inventory,current_inventory,previous,candidate,source,reposi
         if new.value(*position)!=expected: raise ValueError('Terrain/art/collision projection differs: '+identity)
     if set(candidate['chunks'])!=expected_chunks: raise ValueError('Runtime chunks differ from source geometry')
     if sum(1 for _ in new.cells())!=counts.get('checkedTiles',0): raise ValueError('Exported tile count differs from inventory')
-    expected = derive(rows,catalog,repository,changed)
+    def profiles(path):
+        from contextlib import closing
+        with closing(sqlite3.connect(Path(path).resolve().as_uri()+'?mode=ro',uri=True)) as db:
+            return settlements.stored(db)
+    expected = derive(rows,catalog,repository,changed,(profiles(previous_inventory),profiles(current_inventory)))
+    places = expected['settlements']
     if candidate.get('studioWorld')!=expected:
         actual=candidate.get('studioWorld',{})
         fields=[k for k in actual.keys()|expected.keys() if actual.get(k)!=expected.get(k)]
@@ -242,6 +257,7 @@ def verify(previous_inventory,current_inventory,previous,candidate,source,reposi
     from .export_support import reference_data
     rules=json.loads((Path(repository)/'assets/source-rules.json').read_text(encoding='utf8'))
     route_proof=audit(previous,candidate,contents(repository),rules['tiles'],reference_data(repository)['start'])
-    return dict(**route_proof,**{k:counts.get(k,0) for k in ('baselineTiles','checkedTiles','addedTiles','removedTiles','modifiedTiles')},
+    return dict(checkedTowns=len(places["towns"]),checkedHouses=len(places["houses"]),
+                checkedHouseTiles=sum(len(h["tiles"]) for h in places["houses"]),**route_proof,**{k:counts.get(k,0) for k in ('baselineTiles','checkedTiles','addedTiles','removedTiles','modifiedTiles')},
                 checkedTerrainImages=checked_images,checkedWorldBindings=len(expected['mapItems']),
                 changedTiles=len(changed),warnings=expected['warnings'])

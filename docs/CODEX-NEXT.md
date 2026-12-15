@@ -1,3 +1,7 @@
+## Map Studio cục bộ 2026-12-16
+
+Chạy lại Build Test trên chính bản lưu muốn sử dụng. Kiểm tra tên thị trấn 9, nhà 443 và các chiếu nghỉ Y991 Z6 trước khi cập nhật. Không dùng kết quả thử của bản sao để phát hành map khác. Công cụ ảnh và tự sửa tại máy nằm ngoài kho mã này.
+
 ## VERIFIED LIVE world-authoring checkpoint — 2026-12-11
 
 Existing production https://bbtk-web.pages.dev/ and fixed preview https://map-test.bbtk-web.pages.dev/ now serve tested map snapshot **228dedf9cbaa16d1e0889daf39393b3742c6b7b0**, world SHA256 **21ed0a95298f307153fd61f23a2cacf2a375b24a60e696ec5f61cf408f799c71**. Production canonical https://18fef536.bbtk-web.pages.dev , deployment8463381538. Source gameplay code **b0bb343333ed5b5d3cbd6ed359cd77ac3f37c5d7** on feature/studio-terrain-uid-20261211; draft PR88 https://github.com/ronvotri/BBTK/pull/88 targets the previous Build28/map integration. Later checkpoint commits change documentation only. Main remains2ab650959c1e6edeb63ba98b60c2fede20f3d839; no merge/tag/version/native/feed/signing change.

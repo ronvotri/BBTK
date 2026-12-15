@@ -2,12 +2,18 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('assert'),path
 (async()=>{const browser=await chromium.launch({headless:true,...(process.env.BBTK_BROWSER?{executablePath:process.env.BBTK_BROWSER}:{})});try{
  const context=await browser.newContext({viewport:{width:960,height:432},isMobile:true,hasTouch:true,deviceScaleFactor:3}),page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(pathToFileURL(path.resolve(__dirname,'../dist/index.html')).href);await page.waitForFunction(()=>document.body.dataset.ready==='true');
  const fits=()=>page.evaluate(()=>{const v=visualViewport;return [...document.querySelectorAll('#skills .skill,#quickItems .quickItem')].every(n=>{const r=n.getBoundingClientRect();return r.left>=v.offsetLeft-1&&r.right<=v.offsetLeft+v.width+1&&r.top>=v.offsetTop-1&&r.bottom<=v.offsetTop+v.height+1;});});assert(await fits());assert(await page.locator('#movePad').isVisible());const pad=await page.locator('#movePad').boundingBox();assert(pad.y>=0&&pad.y+pad.height<=432);const padCdp=await context.newCDPSession(page),stepsBefore=await page.evaluate(()=>world.steps);await padCdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{id:1,x:pad.x+pad.width/2+28,y:pad.y+pad.height/2}]});await page.waitForTimeout(300);await padCdp.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});assert(await page.evaluate(()=>world.steps)>stepsBefore,'Wide touch joystick did not move');
- const uniforms=await page.evaluate(async()=>{
+ const {uniforms,others}=await page.evaluate(async()=>{
   const marks=D.serviceBuildings.map(building=>world.npcs.find(n=>n.id===building.itemNpc));
   const entry=D.appearance.entries[255];
   await Promise.all([0,1].map(layer=>worldNativeSheet('appearance',255,entry,layer).decode()));
-  return marks.map(mark=>appearanceCell(255,0,2,[0,mark.markUniform,0,0])?.toDataURL());
+  const image=mark=>appearanceCell(255,0,2,[0,mark.markUniform,0,0])?.toDataURL();
+  const uniforms=marks.filter(n=>world.marketAt(n.id)).map(image);
+  const others=marks.filter(n=>!world.marketAt(n.id)).map(n=>({
+   authored:D.world.pack.studioActors&&D.world.pack.npcs.some(a=>a.id===n.id&&a.name==='Mark'),image:image(n)
+  }));
+  return {uniforms,others};
  });
+ assert.equal(uniforms.length,6);assert(others.every(n=>n.authored&&n.image));
  assert(uniforms.every(Boolean));assert.equal(new Set(uniforms).size,6,'All six Mark counters must render distinct colors');
  assert(await page.evaluate(()=>{const bg=getComputedStyle($('allyHUD')).backgroundColor.match(/[\d.]+/g).slice(0,3).map(Number),fg=getComputedStyle($('allyName')).color.match(/\d+/g).map(Number);return Math.min(...bg)>220&&Math.max(...bg)-Math.min(...bg)<5&&Math.max(...fg)<180;}));
  // Joystick distance varies with real RAF scheduling. Re-establish the actual Oak

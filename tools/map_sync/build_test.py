@@ -2,6 +2,7 @@
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -10,6 +11,23 @@ from .analyze import analyze
 from .export_support import prepare_staging
 from .reconcile import reconcile, POLICIES
 from . import process_guard
+
+
+def browser_failure(log):
+    """Surface the failed check directly in the local launcher, bounded to the log tail."""
+    with Path(log).open('rb') as stream:
+        stream.seek(max(0, stream.seek(0, 2) - 32768))
+        tail = stream.read().decode('utf8', 'replace')
+    lines = [' '.join(line.split()) for line in tail.splitlines()]
+    reason = next((line for line in reversed(lines) if re.search(
+        r'(?:[A-Za-z]*Error(?:\s*\[\w+\])?:|^FAIL\b)', line)), '')
+    tests = re.findall(r'tests[\\/]([\w.-]+\.cjs:\d+)', tail)
+    output = ['Kiểm thử trình duyệt không đạt. Bản Local hiện tại vẫn được giữ.']
+    if tests:
+        output.append('Bài kiểm tra ' + tests[-1])
+    if reason:
+        output.append(reason[:280])
+    return '\n'.join(output)
 
 
 def build_environment(output, environment=None, protected=()):
@@ -88,7 +106,8 @@ def _build_test(map_path, baseline, output, backups, original_source, repository
         runs.append(dict(label=label, command=command, exitCode=code,
                          log=log.relative_to(output).as_posix(), sha256=hashlib.sha256(log.read_bytes()).hexdigest()))
         if code:
-            raise ValueError(label + ' failed. Complete output: ' + str(log))
+            detail = browser_failure(log) + '\n' if label == 'npm-test-browser' else ''
+            raise ValueError(detail + label + ' failed. Complete output: ' + str(log))
 
     source_files = None
     if policy in ('studio-actors-v2','studio-world-v3'):

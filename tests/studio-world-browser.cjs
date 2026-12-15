@@ -9,6 +9,17 @@ const fixture=process.env.BBTK_STUDIO_FIXTURE?JSON.parse(fs.readFileSync(process
   const result=await page.evaluate(async fixture=>{
    paused=true;const check=(v,n)=>{if(!v)throw Error(n);},same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),pack=D.world.pack,b=pack.studioWorld;
    if(D.mapImport.policy!=='studio-world-v3'){check(!b,'Legacy maps cannot acquire authored terrain without a certificate');return{legacy:true};}
+   if(b?.settlements){
+    const {towns,houses}=b.settlements;
+    for(const t of towns){
+     const live=D.sourcePlaces.towns.find(v=>v.id===t.id);
+     check(live&&same(live.pos,t.pos)&&(!t.authored||live.name===t.name),'Town anchor or name mismatch '+t.id);
+    }
+    check(same(D.sourcePlaces.houses,houses),'House profiles differ');
+    for(const h of houses)for(const key of h.tiles){
+     check(D.houseAt(...key.split(',').map(Number))?.id===h.id,'House missing at '+key);
+    }
+   }
    check(b&&same(D.content.mapItems,b.mapItems),'All map actions use the authored map');
    check(same(D.sourceRules.tiles,b.blocked),'No stale source collision coordinates');
    for(const [k,r]of Object.entries(b.stairs))check(same(D.fieldActions.stairs[k],r),'Missing native ladder '+k);
