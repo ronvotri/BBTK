@@ -406,6 +406,8 @@ const selfActive=selfBuffReview.filter(x=>x.placement==='active'&&x.scope==='sel
 // Catch installed-catalog mismatches in Node before the slower browser run.
 // This supplements (does not replace) the full browser artwork and replay audit.
 {
+ // The runtime fixture needs the actual trait/cooldown adapter, not a stub.
+ require('../src/source-traits.js');
  require('../src/lan-duel-movement.js');
  require('../src/lan-direct-combat.js');
  require('../src/arena-source-fx.js');
