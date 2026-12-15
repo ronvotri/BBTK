@@ -60,6 +60,24 @@ const m=(key='pikachu',level=100,extra={})=>({key,level,...extra});
  const ko=(await factory([m('pikachu',255)],[m('pikachu',1),m('pikachu',1)])).s;
  for(let i=0;i<30&&ko.snapshot().guest.hp>0;i++){cast(ko,'host',quick);ko.advance();step(ko,ko.snapshot().clockMs+12000);}
  assert.equal(ko.snapshot().guest.hp,0);assert.equal(ko.snapshot().outcome,null);send(ko,'guest','move',{dx:0,dy:1});assert.equal(ko.advance()[0].reason,'fainted');send(ko,'guest','switch',{slot:1});assert(ko.advance()[0].accepted);assert.equal(ko.snapshot().guest.hp,100);
+ // Both original and copied recharge banks are duel-local. A switch
+ // returns to Ditto without refreshing previously spent copied slots.
+ const C=BBTKLANDirectCombat;catalog['shiny ditto']=species(catalog.ditto,'shiny ditto',[],{shiny:true,dexBase:'ditto'});
+ const copyFixture=await factory([m('ditto'),m('diglett')],[m('shiny pikachu',100,{shinyPower:30})]),q=copyFixture.s;
+ cast(q,'host',0);const transform=q.advance()[0];assert(transform.accepted&&transform.transform.key==='pikachu'&&transform.transform.percent===70);assert.deepEqual(transform.magic.map(p=>p.id),[199]);
+ const transformed=q.snapshot();assert.equal(transformed.host.key,'pikachu');assert.equal(transformed.host.baseKey,'ditto');assert.equal(transformed.host.member,'host:0');assert.equal(transformed.host.hp,100);assert.equal(transformed.host.transformRecharge[0],12050);assert.deepEqual(transformed.host.team[0].recharge,{});
+ step(q,500);cast(q,'host',quick);const copiedHit=q.advance()[0];assert(copiedHit.accepted&&copiedHit.damage>0);const copiedDeadline=q.snapshot().host.team[0].recharge[profile(catalog.pikachu).active[quick].index];
+ assert.equal(copiedHit.damage,C.directAmount(copyFixture.match.host.team[0],copyFixture.match.guest.team[0],catalog,profile(catalog.pikachu).active[quick],{attackerForm:{key:'pikachu',percent:70}}));
+ send(q,'host','switch',{slot:1});assert(q.advance()[0].accepted);step(q,q.snapshot().host.swapAt);send(q,'host','switch',{slot:0});assert(q.advance()[0].accepted);assert.equal(q.snapshot().host.key,'ditto');assert.equal(q.snapshot().host.team[0].recharge[0],12050);
+ step(q,12050);cast(q,'host',0);assert(q.advance()[0].transform);assert.equal(q.snapshot().host.team[0].recharge[profile(catalog.pikachu).active[quick].index],copiedDeadline);
+ assert.equal(JSON.stringify(copyFixture.match),copyFixture.before);q.close();assert.equal(q.snapshot().host.key,'ditto');
+ const impossible=(await factory([m('ditto')],[m('shiny ditto',100,{shinyPower:30})])).s;cast(impossible,'host',0);assert.equal(impossible.advance()[0].reason,'invalid-transform-target');assert.deepEqual(impossible.snapshot().host.team[0].recharge,{});
+ const full=await factory([m('shiny ditto',100,{shinyPower:30})],[m('pikachu')]);cast(full.s,'host',0);assert.equal(full.s.advance()[0].transform.percent,100);
+ const normalAttacker={...full.match.host.team[0],key:'pikachu',shinyPower:0,sourceTraits:null};
+ assert.equal(C.directAmount(full.match.host.team[0],full.match.guest.team[0],catalog,direct,{attackerForm:{key:'pikachu',percent:100}}),C.directAmount(normalAttacker,full.match.guest.team[0],catalog,direct));
+ assert.equal(C.directAmount(full.match.guest.team[0],full.match.host.team[0],catalog,direct,{defenderForm:{key:'pikachu',percent:100}}),C.directAmount(full.match.guest.team[0],normalAttacker,catalog,direct));
+ full.s.close();impossible.close();
+ console.log('PASS BUILD33_DITTO_TRANSFORM canonical copy, 70/100 percent, same member, 12s transform cooldown, independent skill bank, no double shiny bonus, switch and immutable match');
  const bad=(await factory()).s;const v={digest:bad.snapshot().digest,seq:1,member:'host:0',type:'cast',slot:thunder};
  assert.equal(bad.submit('guest',v),'invalid-intent');assert.equal(bad.submit('host',{...v,damage:999}),'invalid-intent');assert.equal(bad.submit('host',{...v,slot:6}),'invalid-slot');assert.equal(bad.submit('host',v),'queued');assert.equal(bad.submit('host',v),'invalid-intent');bad.close();assert.deepEqual(bad.advance(),[]);assert.equal(bad.snapshot().guest.hp,100);
  console.log('PASS internal symmetric direct skills: actual source formula/cooldown, six-slot and level guards, line of sight, immunity, Shiny/Boost, simultaneous KO, switch/recharge and save isolation');
