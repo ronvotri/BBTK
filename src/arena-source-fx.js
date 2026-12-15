@@ -26,7 +26,7 @@
  // Same fixed target sequences already approved by the shared combat engine.
  // Source-parity.js distinguishes ordinary per-hit projectiles from the
  // two-leg sky route. Do not turn a source flash into an impact.
- const directShots=new Set(['magicalleaf','iciclespear','swift','razorleaf','bubblebeam','bonemerang','extremespeed','psypulse']);
+ const directShots=new Set(['magicalleaf','iciclespear','swift','razorleaf','bubblebeam','bonemerang','extremespeed','psypulse','triattack']);
  const launchShots=new Set(['psychiccut','meteormash']);
  const skyShots=new Set(['thunderbolt','rockslide']);
  function sequencePlan(move,caster,target,count=undefined){
@@ -177,6 +177,13 @@
         events.push({at:s.born+p.launchDelay,shot:{id:p.projectile,from:{x:p.x-10,y:p.y-10,z:p.z},to,delay:0,storm:true,owner:{role,member:a.member,target:b.member}}},{at:s.born+p.delay,magic:{id:p.effect,...to,delay:0}});
        }
        events.sort((x,y)=>x.at-y.at);active[role]={member:a.member,target:b.member,events,next:0};
+      }
+     }else if(C.snapshotAreaSpec(move)&&cast.snapshotArea&&cast.target===b.member&&a.hp>0&&b.hp>0){
+      const q=cast.snapshotArea,origin=q.origin;
+      if(q.born===now&&origin?.x===a.x&&origin?.y===a.y&&origin?.z===0){
+       const plan=C.snapshotArtSchedule(move,origin,f.digest,a.member,cast.moveIndex,q.born),owner={role,member:a.member,target:b.member};
+       const events=(plan||[]).filter(p=>rows[p.cell.y]?.[p.cell.x]==='.'&&W.lineOfSight.call(los,origin,p.cell)).map(p=>p.magic?{at:now+p.delay,magic:p.magic}:{at:now+p.delay,shot:{...p.shot,storm:true,owner}});
+       if(events.length)active[role]={member:a.member,target:b.member,events,next:0};
       }
      }else if(C.shootSpec(move)&&cast.shoot&&cast.target===b.member&&a.hp>0&&b.hp>0){
       const q=cast.shoot,rule=C.shootSpec(move),origin=q.origin;

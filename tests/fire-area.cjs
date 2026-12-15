@@ -1336,3 +1336,49 @@ console.log('PASS FIRE_AREA exact ring and directional source masks, 100/200ms, 
  e.close();peer.close();
  console.log('PASS BUILD33_BONE_SLASH_LEGACY_FLAG exact target sequence with installed area hint');
 }
+
+
+// Source typed sequence and identity-bound delayed snapshots.
+{
+ const cases=[['Tri-Attack','normal'],['Water Sport','water'],['Seed Bomb','grass']];
+ for(const [name,type]of cases){
+  const n=BBTKCombat.norm(name),key='nextaggregate'+n,typed=n==='triattack';
+  catalog[key]=species(100,key,name,name,type);Object.assign(catalog[key].moves[0],{type,target:typed,originalRule:{sourcePower:[8],mechanics:typed?['doFire','doSlow','doFreeze']:[]}});
+  const m=profile(catalog[key]).active[0],spec=B.sourceSpec(m),select=typed?C.triAttackSpec:C.snapshotAreaSpec;
+  a(select(m),name);a.equal(select({...m,_sourceSpec:{...spec,unreviewed:true}}),null);
+  if(typed){const plan=BBTKArenaSourceFX.sequencePlan(m,origin,{x:6,y:5,z:0});a.equal(plan.projectile,14);a.deepEqual(plan.hits.map(p=>[p.delay,p.effect]),[[400,184],[800,184],[1200,184]]);}
+  else{a(C.fixedAreaPlan(m,origin,{x:6,y:5,z:0}).some(p=>p.x===6&&p.y===5));const art=C.snapshotArtSchedule(m,origin,'a'.repeat(64),'host:0',m.index,50);a(art.length&&art.length<=160);a(art.every(p=>p.magic?p.magic.id===select(m).art:p.shot.id===select(m).projectile));}
+  const mt=match(key,'hyperfang'),make=()=>C.createSkillDuel({match:mt,arena:grid,catalog,profile}),e=make(),peer=make();
+  const visual=BBTKArenaSourceFX.createStormFX(grid.rows),sequence=BBTKArenaSourceFX.createSequenceFX(),moves=(k,i)=>profile(catalog[k]).active.find(p=>p.index===i);
+  for(const q of [e,peer])send(q,'host','cast',{slot:0});let total=0,impactTimes=[],art=new Set(),shots=new Set(),launch;
+  for(let i=0;i<31;i++){
+   const es=e.advance(),f=e.snapshot();a.deepEqual(es,peer.advance());a.deepEqual(f,peer.snapshot());a(JSON.stringify(f).length<8192);
+   if(i===0)launch=f.host.timeline;
+   for(const r of es.filter(p=>p.role==='host'&&['impact','area-phase'].includes(p.type)))if(r.damage>0){total+=r.damage;impactTimes.push(f.clockMs);}
+   for(const fx of [visual.update(f,es,moves),sequence.update(f,es,moves),BBTKArenaSourceFX.confirmedAreaFX(es)]){fx.magic.forEach(p=>art.add(p.id));fx.projectiles.forEach(p=>shots.add(p.id));}
+  }
+  a(total>0,name+' damage');
+  if(typed){
+   a.deepEqual(launch.hits.map(p=>p.at),[450,850,1250]);a(launch.hits.every(p=>['fire','electric','ice','normal'].includes(p.type)));
+   a.equal(Math.round(total*1000)/1000,Math.round(launch.hits.reduce((n,p)=>n+p.amount,0)*1000)/1000);a(art.has(184)&&shots.has(14));
+   const rule={condition:'awake',dispatch:'timed',helper:'normal',chance:100,interval:2000,innerChance:100,sha256:'892f91bf1cb5a8e67a3a0c0af1b42cc61bb435aa762611f3b91e4098385b39a5'},source={schema:1,rules:{[key]:{triattack:rule}}};
+   a.equal(C.reviewedPassivePlan(catalog[key],passiveProfile(catalog[key]).passive,source).length,1);
+   a.equal(C.reviewedPassivePlan(catalog[key],passiveProfile(catalog[key]).passive,{schema:1,rules:{[key]:{triattack:{...rule,sha256:'wrong'}}}}).length,0);
+  }else{
+   a.deepEqual(impactTimes,[50+select(m).delay]);a(art.has(select(m).art)&&shots.has(select(m).projectile));
+   const expected=C.directAmount(mt.host.team[0],mt.guest.team[0],catalog,m);
+   if(n==='watersport'){a.equal(total,expected);a(art.has(174));}else a(total===expected||total===Math.round(expected*500)/1000);
+  }
+  e.close();peer.close();
+  const evaded=make();send(evaded,'host','cast',{slot:0});evaded.advance();send(evaded,'guest','switch',{slot:1});evaded.advance();
+  for(let i=0;i<30;i++)a(evaded.advance().every(r=>r.role!=='host'||!r.damage));a.equal(evaded.snapshot().guest.hp,100);evaded.close();
+ }
+ {
+  const key='nextaggregateseedbomb',enemy='hyperfang',mt=match(key,enemy),e=C.createSkillDuel({match:mt,arena:grid,catalog,profile});
+  send(e,'guest','cast',{slot:0});a(e.advance().find(r=>r.role==='guest'&&r.type==='cast').damage>0);const before=e.snapshot().host.hp;
+  send(e,'host','cast',{slot:0});e.advance();let hit;
+  for(let i=0;i<20;i++)hit=e.advance().find(r=>r.role==='host'&&r.type==='area-phase')||hit;
+  a(hit?.damage>0);a([Math.min(10,100-before),Math.min(20,100-before)].some(h=>Math.abs(h-hit.heal)<.001));e.close();
+ }
+ console.log('PASS BUILD33_TYPED_SNAPSHOT_AGGREGATE deterministic typed weights, delayed identity hits, source projectile zero, Seed Bomb heal and switch cancellation');
+}
