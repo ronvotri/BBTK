@@ -20,7 +20,9 @@
   return actor===this.pet&&this.sourceBuffValue('substituteLock')>0||blocked.call(this,actor,action);
  };
  W.prototype.reviewedOwnedPassiveMove=function(move,rule){
-  const variant=variants[rule?.variant],reviewed=this.reviewedOwnedMove(variant?{...move,_sourceSpec:variant}:move);
+  // The learned actions/moves.lua Softboiled uses 132; the registered
+  // monster-spell version uses 139. Select it only for the pinned rule.
+  const softboiled=norm(move.move)==='softboiled'&&rule?.dispatch==='heal'&&rule.helper==='normal'&&rule.sha256==='a79871a2e4406c3c020537d16d494bceb9a82b9033d6ee67eb36f228f32bf4f6',variant=softboiled?{...B.reviewedFX.softboiled,caster:139}:variants[rule?.variant],reviewed=this.reviewedOwnedMove(variant?{...move,_sourceSpec:variant}:move);
   return {...reviewed,_sourceOwnedPassive:true,...(Number.isFinite(variant?.sourcePower)?{balance:{...reviewed.balance,power:Math.min(18,variant.sourcePower),status:variant.hitStatus?.kind||null}}:{})};
  };
  W.prototype.ownedSourcePassiveRule=function(species,move){

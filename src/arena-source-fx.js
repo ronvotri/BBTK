@@ -9,23 +9,26 @@
   const C=root.BBTKLANDirectCombat,B=root.BBTKBalance,s=B.sourceSpec(move);
   if(C.bodySlamSpec(move))return {kind:'body-slam',magic:[{id:154,x:target.x,y:target.y,z:target.z,delay:0}],projectiles:[]};
   if(C.selfDestructionSpec(move))return {kind:'selfdestruction',magic:B.sourceAreaCells(move,caster,target).map(p=>({id:165,...p,delay:0})),projectiles:[]};
+  const dynamic=C.specialCombatSpec(move);
+  if(dynamic)return {kind:'dynamic-special',magic:dynamic.art.map(id=>({id,x:caster.x,y:caster.y,z:caster.z,delay:0})),projectiles:[]};
   if(!s||s.timed||s.sequence||s.special||s.projectiles?.length&&!C.parsedPrioritySpec(move))return null;
-  const buff=C.buffSpec(move),heal=C.healSpec(move),direct=C.reviewed(move),status=C.statusSpec(move),extra=C.extraEffect(move),area=extra?.kind==='area-damage',areaStatus=extra?.kind==='area-status';
-  if(!buff&&!heal&&!direct&&!status&&!area&&!areaStatus&&extra?.kind!=='damage')return null;
-  const from={...caster,dir:B.facingFor(caster,target)},to=buff||heal||areaStatus?from:target;
+  const buff=C.buffSpec(move),heal=C.healSpec(move),cleanse=C.supportUtilitySpec(move),direct=C.reviewed(move),status=C.statusSpec(move),extra=C.extraEffect(move),area=extra?.kind==='area-damage',areaStatus=extra?.kind==='area-status';
+  if(!buff&&!heal&&!cleanse&&!direct&&!status&&!area&&!areaStatus&&extra?.kind!=='damage')return null;
+  const from={...caster,dir:B.facingFor(caster,target)},to=buff||heal||cleanse||areaStatus?from:target;
   const magic=(B.sourceVisualPlan(move,from,to)??[]).filter(e=>Number.isInteger(e.id)&&e.delay===0);
+  if((buff||cleanse)&&Number.isInteger(s.supportAreaEffect))for(const [dx,dy]of root.BBTKContent.areaOffsets(B.movingMatrices.area_3x3,false,0,64))magic.push({id:s.supportAreaEffect,x:from.x+dx,y:from.y+dy,z:from.z,delay:0});
 
   // Creature impact is separate from the original launch art.
   if(area&&Number.isInteger(s.area?.impact)&&s.area.impact!==s.area.effect&&B.sourceAreaCells(move,from,target)?.some(p=>p.x===target.x&&p.y===target.y&&p.z===target.z))magic.push({id:s.area.impact,x:target.x,y:target.y,z:target.z,delay:0});
   const projectiles=Number.isInteger(s.projectile)&&s.projectileReviewed===true&&!buff&&!C.pluckSludgeSparkSpec(move)?.skySludge?[{id:s.projectile,from:{x:from.x,y:from.y,z:from.z},to:{x:to.x,y:to.y,z:to.z}}]:[];
   if(extra?.parsedTarget&&s.projectileReviewed===true)for(const p of s.projectiles)projectiles.push({id:p.id,from:{x:from.x,y:from.y,z:from.z},to:{x:to.x,y:to.y,z:to.z}});
-  return {kind:heal?'heal':buff?'buff':status?'status':area?'area-damage':areaStatus?'area-status':'damage',magic,projectiles};
+  return {kind:heal?'heal':buff?'buff':cleanse?'cleanse':status?'status':area?'area-damage':areaStatus?'area-status':'damage',magic,projectiles};
  }
 
  // Same fixed target sequences already approved by the shared combat engine.
  // Source-parity.js distinguishes ordinary per-hit projectiles from the
  // two-leg sky route. Do not turn a source flash into an impact.
- const directShots=new Set(['magicalleaf','iciclespear','swift','razorleaf','bubblebeam','bonemerang','extremespeed','psypulse']);
+ const directShots=new Set(['magicalleaf','iciclespear','swift','razorleaf','bubblebeam','bonemerang','extremespeed','psypulse','triattack']);
  const launchShots=new Set(['psychiccut','meteormash']);
  const skyShots=new Set(['thunderbolt','rockslide']);
  function sequencePlan(move,caster,target,count=undefined){
@@ -122,7 +125,12 @@
     const role=r.role,a=f[role],b=f[other(role)],passive=r.type==='passive';
     const m=(passive?passiveMoveFor:moveFor)(a.key,r.moveIndex);if(!m)continue;
     const spec=B.sourceSpec(m),buff=C.buffSpec(m);
-    if(buff&&a.hp>0&&r.target===a.member){
+    if(C.specialCombatSpec(m)?.special==='followme'&&a.hp>0&&r.target===a.member){
+     const bank=a.team[a.slot]?.buffs||{};if(bank.followVisual?.until===now+4000)repeat[role].set(192,{member:a.member,kinds:['followVisual'],next:now+1000,until:now+4000});
+    }else if(C.specialCombatSpec(m)?.special==='charm'&&a.hp>0&&r.target===a.member){
+     const bank=a.team[a.slot]?.buffs||{},kinds=['attack','defense'].filter(k=>bank[k]?.until===now+10000&&bank[k].value===.30);
+     if(kinds.length)repeat[role].set(149,{member:a.member,kinds,next:now+1000,until:now+10000});
+    }else if(buff&&a.hp>0&&r.target===a.member){
      const bank=a.team[a.slot]?.buffs||{},kinds=Object.keys(buff.values);
      if(!kinds.some(k=>bank[k]?.until===now+buff.ms&&bank[k].value===buff.values[k]))continue;
      if(passive){const p=plan(m,pos(a),pos(b));if(p?.kind==='buff')out.magic.push(...p.magic);}
@@ -177,6 +185,23 @@
        }
        events.sort((x,y)=>x.at-y.at);active[role]={member:a.member,target:b.member,events,next:0};
       }
+     }else if(C.compositeSpec(move)&&cast.composite&&cast.target===b.member&&a.hp>0&&b.hp>0){
+      const q=cast.composite,origin=q.origin,owner={role,member:a.member,target:b.member},events=[];
+      if(q.born===now&&origin?.x===a.x&&origin?.y===a.y&&origin?.z===0&&Number.isInteger(q.dir)&&q.dir>=0&&q.dir<=3){
+       for(const p of C.compositeSchedule(move,origin,q.dir,f.digest,a.member,cast.moveIndex,q.born)||[]){
+        if(rows[p.cell.y]?.[p.cell.x]!=='.'||!W.lineOfSight.call(los,origin,p.cell))continue;
+        if(Number.isInteger(p.shot))events.push({at:now+p.delay,shot:{id:p.shot,from:{...origin},to:p.cell,delay:0,storm:true,owner}});
+        if(Number.isInteger(p.art))events.push({at:now+p.delay,magic:{id:p.art,...p.cell,delay:0}});
+       }
+       if(events.length)active[role]={member:a.member,target:b.member,events:events.sort((x,y)=>x.at-y.at),next:0};
+      }
+     }else if(C.snapshotAreaSpec(move)&&cast.snapshotArea&&cast.target===b.member&&a.hp>0&&b.hp>0){
+      const q=cast.snapshotArea,origin=q.origin;
+      if(q.born===now&&origin?.x===a.x&&origin?.y===a.y&&origin?.z===0){
+       const plan=C.snapshotArtSchedule(move,origin,f.digest,a.member,cast.moveIndex,q.born),owner={role,member:a.member,target:b.member};
+       const events=(plan||[]).filter(p=>rows[p.cell.y]?.[p.cell.x]==='.'&&W.lineOfSight.call(los,origin,p.cell)).map(p=>p.magic?{at:now+p.delay,magic:p.magic}:{at:now+p.delay,shot:{...p.shot,storm:true,owner}});
+       if(events.length)active[role]={member:a.member,target:b.member,events,next:0};
+      }
      }else if(C.shootSpec(move)&&cast.shoot&&cast.target===b.member&&a.hp>0&&b.hp>0){
       const q=cast.shoot,rule=C.shootSpec(move),origin=q.origin;
       if(q.born===now&&origin?.x===a.x&&origin?.y===a.y&&origin?.z===0&&Number.isInteger(q.dir)&&q.dir>=0&&q.dir<=3){
@@ -187,7 +212,7 @@
         const to={x:p.x,y:p.y,z:p.z},owner={role,member:a.member,target:b.member};
         for(const [delay,shot,art]of [[p.first,p.shot1,p.art1],[p.second,p.shot2,p.art2]]){
          if(delay===null)continue;
-         if(shot)events.push({at:now+delay,shot:{id:rule.projectile,from:{...origin},to,delay:0,storm:true,owner}});
+         if(shot&&Number.isInteger(rule.projectile))events.push({at:now+delay,shot:{id:rule.projectile,from:{...origin},to,delay:0,storm:true,owner}});
          if(art&&Number.isInteger(rule.art))events.push({at:now+delay,magic:{id:rule.art,...to,delay:0}});
         }
        }
@@ -201,6 +226,15 @@
       const events=(shots||[]).filter(p=>rows[p.to.y]?.[p.to.x]==='.'&&W.lineOfSight.call(los,origin,p.to)).map(p=>({at:now+p.delay,shot:{...p,delay:0,storm:true,owner:{role,member:a.member,target:b.member}}}));
       if(events.length)active[role]={member:a.member,target:b.member,events,next:0};
      }
+    }
+    const rain=results.find(r=>r.role===role&&r.type==='area-phase'&&r.accepted&&r.rainPulse&&r.target===b.member);
+    if(rain&&a.hp>0&&b.hp>0){
+     const q=rain.rainPulse,origin=q.origin,move=moveFor(a.key,rain.moveIndex),owner={role,member:a.member,target:b.member},events=[];
+     if(origin?.x===a.x&&origin?.y===a.y&&origin?.z===0&&q.born+q.ordinal*800===now)for(const p of C.rainArtSchedule(move,origin,f.digest,a.member,rain.moveIndex,q.born,q.ordinal)||[]){
+      if(rows[p.cell.y]?.[p.cell.x]!=='.'||!W.lineOfSight.call(los,origin,p.cell))continue;
+      events.push({at:now+p.shotAt,shot:{id:1,from:{x:p.cell.x-10,y:p.cell.y-10,z:0},to:p.cell,delay:0,storm:true,owner}},{at:now+p.artAt,magic:{id:166,...p.cell,delay:0}});
+     }
+     if(events.length){const prior=active[role];active[role]={member:a.member,target:b.member,events:[...(prior?prior.events.slice(prior.next):[]),...events].sort((x,y)=>x.at-y.at),next:0};}
     }
     const r=active[role];if(!r||!valid(r))continue;
     while(r.next<r.events.length&&r.events[r.next].at<=now){const p=r.events[r.next++];if(p.magic)out.magic.push(p.magic);else out.projectiles.push(p.shot);}
