@@ -7,7 +7,7 @@
  const reasons={'out-of-range':'Ngoài tầm đánh','line-of-sight':'Bị chắn tầm nhìn','outside-area':'Ngoài vùng tác dụng','status-blocked':'Đang bị khống chế','cooldown':'Đang hồi chiêu','fainted-member':'Pokémon đã ngất','unsupported-skill':'Skill chưa hỗ trợ','level-locked':'Chưa đủ cấp','fainted':'Pokémon đã ngất','immune':'Mục tiêu miễn nhiễm','protected':'Đang được bảo vệ','target-awake':'Mục tiêu chưa ngủ','target-invisible':'Mục tiêu đang ẩn thân','needs-clones':'Cần ít nhất 2 bản sao từ Shredder Team'};
  const other=r=>r==='host'?'guest':'host';
  const percent=n=>Math.max(0,Math.min(100,Math.ceil(n)));
- function mount({container,arena,catalog,send,sprite,sheet,moveFor,passiveMoveFor,fxSheet,projectileCell,outfitCell,itemCell}){
+ function mount({container,arena,catalog,send,sprite,sheet,moveFor,passiveMoveFor,fxSheet,projectileCell,outfitCell,itemCell,metronomeMatrices}){
   const doc=container.ownerDocument,rows=structuredClone(arena.rows),h=rows.length,w=rows[0].length;
   container.innerHTML=`<style>
    .lan-arena-board{position:relative;width:min(100%,520px);aspect-ratio:var(--board-aspect);margin:8px auto;overflow:hidden;border:1px solid #7e9080;border-radius:8px;background:#e4eadc}
@@ -45,7 +45,7 @@
   board.style.setProperty('--tile-width',100/w+'%');board.style.setProperty('--tile-height',100/h+'%');
   canvas.width=w*16;canvas.height=h*16;
   const magic=q('.lan-magic'),mg=magic.getContext('2d');magic.width=w*32;magic.height=h*32;mg.imageSmoothingEnabled=false;
-  let fxTick=-1,fxDigest=null;const magicEvents=[],missiles=[],sequences=root.BBTKArenaSourceFX.createSequenceFX(),support=root.BBTKArenaSourceFX.createSupportFX(),storms=root.BBTKArenaSourceFX.createStormFX(rows);
+  let fxTick=-1,fxDigest=null;const magicEvents=[],missiles=[],sequences=root.BBTKArenaSourceFX.createSequenceFX(),support=root.BBTKArenaSourceFX.createSupportFX(),storms=root.BBTKArenaSourceFX.createStormFX(rows,metronomeMatrices);
   function clearFX(){fxTick=-1;fxDigest=null;sequences.reset();support.reset();storms.reset();magicEvents.length=0;missiles.length=0;mg.clearRect(0,0,magic.width,magic.height);magic.dataset.effect='';magic.dataset.projectile='';}
   function updateFX(f,results){
    if(fxDigest!==f.digest||f.tick<fxTick){clearFX();fxDigest=f.digest;}
