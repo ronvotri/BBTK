@@ -863,3 +863,51 @@ console.log('PASS FIRE_AREA exact ring and directional source masks, 100/200ms, 
  }
  console.log('PASS PLUCK_ROAR_SLUDGE_SPARK source masks, zero-HP fear, two helper gates, original sky snapshot and deterministic replay');
 }
+
+ 
+// Preserve the native Hyper Beam passive mask without modifying the
+// learned active variant; Smoke Screen is a non-damaging live-area pulse.
+{
+ const fs=require('node:fs'),zlib=require('node:zlib'),crypto=require('node:crypto'),manifest=JSON.parse(fs.readFileSync('assets/source-spells/manifest.json','utf8')),bytes=fs.readFileSync('assets/source-spells/'+manifest.pack.file);
+ a.equal(crypto.createHash('sha256').update(bytes).digest('hex'),manifest.pack.sha256);
+ const archive=JSON.parse(zlib.gunzipSync(Buffer.from(bytes.toString(),'base64')));
+ for(const v of [{"key":"smokescreen","name":"Smoke Screen","type":"ground","hash":"e84fb94cbf2baad13ee55676385fe6efebf705d4d7597f6e4d5e12de928be3fa","path":"spells/scripts/Ground/smoke screen.lua","art":[141],"helper":["doSlowArea"],"mode":"smoke","power":0},{"key":"slam","name":"Slam","type":"normal","hash":"147d9f615f93529968875bc38dd2930deebc77c18e45f87a7e3b9999ea29e8bb","path":"spells/scripts/Normal/slam.lua","art":[154],"helper":[],"category":"physical","mode":"damage","power":11},{"key":"thunder","name":"Thunder","type":"electric","hash":"2ebe10c02c66277f1e1c91dc5921dd5fbe7ac865270d0a7546ba733f3b69a286","path":"spells/scripts/Electric/thunder.lua","art":[125],"helper":["doSlowArea"],"category":"special","mode":"area","power":14},{"key":"hyperbeam","name":"Hyper Beam","type":"normal","hash":"9ddcb56e500464cd0e39b03625d6e07e47e02d5c1c0f57fd48f2e3cfdf1fd2d5","path":"spells/scripts/Normal/hyper beam.lua","art":[201,202],"helper":[],"mode":"nativeBeam","power":20}]){
+  const {key,name,type,hash,path,helper,mode}=v;a.equal(archive.files[path].sha256,hash);
+  catalog[key]=species(100,key,name,name,type);
+  Object.assign(catalog[key].moves[0],{type,target:mode==='damage',distance:6,originalRule:{sourcePower:v.power?[v.power]:[],mechanics:helper}});
+  const native=mode==='nativeBeam',smoke=mode==='smoke';
+  const rule={condition:'awake',dispatch:smoke?'timed':'direct',helper:native?'ice':type,chance:100,interval:2000,innerChance:100,sha256:hash,...(native?{variant:'nativeBeam'}:{})},rules={schema:1,rules:{[key]:{[BBTKCombat.norm(name)]:rule}}};
+  const raw=profile(catalog[key]).active[0],planned=C.reviewedPassivePlan(catalog[key],passiveProfile(catalog[key]).passive,rules);
+  a.equal(planned.length,1,key);
+  a.equal(C.reviewedPassivePlan(catalog[key],passiveProfile(catalog[key]).passive,{schema:1,rules:{[key]:{[BBTKCombat.norm(name)]:{...rule,sha256:'wrong'}}}}).length,0,key);
+  const move=planned[0].move;
+  if(v.category)a.equal(B.moveDamageClass(move).effective,v.category);
+  if(native){
+   a(C.nativeBeamSpec(move));a.equal(C.nativeBeamSpec(raw),null);
+   a.equal(B.sourceAreaCells(move,origin,{x:6,y:5,z:0}).length,18);
+   a.equal(B.sourceAreaCells(raw,origin,{x:6,y:5,z:0}).length,6);
+   const ids=new Set([[0,-1],[1,0],[0,1],[-1,0]].flatMap(([dx,dy])=>BBTKArenaSourceFX.plan(move,origin,{x:origin.x+dx,y:origin.y+dy,z:0}).magic.map(p=>p.id)));
+   a.deepEqual([...ids].sort(),[201,202]);
+  }else if(smoke){a(C.smokeScreenSpec(move));a.equal(C.recurrentCells(move,origin).length,20);}
+  else{a(C.slamThunderSpec(move));if(key==='thunder')a.equal(B.sourceAreaCells(move,origin).length,24);}
+  for(const passive of native?[true]:[false,true]){
+   const p=passive?passiveProfile:profile,mt=match(key,'normal',p),make=()=>C.createSkillDuel({match:mt,arena:grid,catalog,profile:p,sourceOwnedPassives:passive?rules:undefined}),e=make(),peer=make();
+   if(!passive)for(const q of [e,peer])send(q,'host','cast',{slot:0});
+   let found=null,born=0,total=0,pulses=[],firstSlow=null;
+   for(let n=0;n<140;n++){
+    const r=e.advance(),fr=e.snapshot();a.deepEqual(r,peer.advance());a.deepEqual(fr,peer.snapshot());
+    for(const x of r.filter(x=>x.role==='host')){
+     if(x.type===(passive?'passive':'cast')&&x.accepted){found=x;born=fr.clockMs;}
+     total+=x.damage||0;if(x.type==='area-phase')pulses.push(fr.clockMs);
+    }
+    if(fr.guest.team[0].statuses.slow&&!firstSlow)firstSlow=fr.guest.team[0].statuses.slow.until;
+    if(found&&!fr.host.timeline)break;
+   }
+   a(found,key);const fr=e.snapshot();
+   if(smoke){a.equal(total,0);a.equal(fr.guest.hp,100);a.equal(firstSlow,born+5000);a.equal(fr.guest.team[0].statuses.slow?.until,firstSlow);a.equal(pulses.length,C.smokeCount(fr.digest,fr.host.member,move.index,born));a(pulses.length>=4&&pulses.length<=6);a(pulses.every((x,i)=>x===born+i*800));}
+   else{a.equal(Math.round(total*1000)/1000,C.directAmount(mt.host.team[0],mt.guest.team[0],catalog,move),key);if(key==='thunder')a.equal(fr.guest.team[0].statuses.slow?.until,born+5000);}
+   a(fr.host.team[0].recharge[move.index]>born);a.equal(fr.host.timeline,null,key);e.close();peer.close();
+  }
+ }
+ console.log('PASS SMOKE_SCREEN_SLAM_THUNDER_NATIVE_BEAM source hashes, distinct passive geometry, zero-damage recurrent slow and deterministic replay');
+}

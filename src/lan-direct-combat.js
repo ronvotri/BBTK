@@ -400,6 +400,22 @@
  }
  // Literal source waves and Dynamic Punch. Unlike the mainline games,
  // Psywave is ordinary stat-scaled area damage and Dragon Breath has no slow.
+ // Exact original Slam strike and Thunder star-shaped damage mask.
+ // Native Hyper Beam is a distinct source-registered passive variant.
+ function slamThunderSpec(move){
+  if(!move?.originalRule||move.kind!=='damage')return null;
+  const n=norm(move.move),s=sourceSpec(move),r=move.balance;
+  if(!s||!r||s.sourceElement!==move.type||s.forceKind!=='damage'||r.drain||r.recoil||r.selfDestruct)return null;
+  if(n==='slam'&&move.type==='normal'&&!r.status&&exact(s,['single','target','sourceElement','forceKind'])&&s.single===true&&s.target===154)return {kind:'damage'};
+  if(n==='thunder'&&move.type==='electric'&&(!r.status||r.status==='slow')&&exact(s,['area','sourceElement','forceKind','helpers','hitStatuses','reviewedHelpers'])&&JSON.stringify(s.area)===JSON.stringify({matrix:[[1,0,0,1,0,0,1],[0,1,0,1,0,1,0],[0,0,1,1,1,0,0],[1,1,1,2,1,1,1],[0,0,1,1,1,0,0],[0,1,0,1,0,1,0],[1,0,0,1,0,0,1]],directional:false,effect:125,impact:null,element:'electric'})&&JSON.stringify(s.helpers)==='[]'&&JSON.stringify(s.reviewedHelpers)==='["doSlowArea"]'&&JSON.stringify(s.hitStatuses)==='[{"kind":"slow","seconds":5,"chance":1,"effect":125,"element":"electric","speedFactor":0.5}]')return {kind:'area-damage',helper:{kind:'slow',ms:5000,fx:125,element:'electric',speedFactor:.5}};
+  return null;
+ }
+ function nativeBeamSpec(move){
+  if(!move?._sourceOwnedPassive||norm(move.move)!=='hyperbeam'||move.kind!=='damage'||move.type!=='normal')return null;
+  const s=sourceSpec(move),r=move.balance;
+  if(!r||r.status||r.drain||r.recoil||r.selfDestruct||r.power!==18||!exact(s,['directions','area','sourceElement','forceKind','sourcePower'])||s.sourcePower!==20||s.sourceElement!=='normal'||s.forceKind!=='damage'||JSON.stringify(s.directions)!=='[[201,1,-1],[202,6,1],[201,1,6],[202,-1,1]]'||JSON.stringify(s.area)!=='{"matrix":[[1,1,1],[1,1,1],[1,1,1],[1,1,1],[1,1,1],[1,1,1],[0,2,0]],"directional":true,"effect":null,"impact":null,"element":"normal"}')return null;
+  return {kind:'area-damage'};
+ }
  function pluckSludgeSparkSpec(move){
   if(!move?.originalRule||move.kind!=='damage')return null;
   const n=norm(move.move),s=sourceSpec(move),r=move.balance;
@@ -443,7 +459,7 @@
   return {kind:'slow',ms:10000,helper:{statusKind:'slow',ms:10000,fx:141,element:'string',speedFactor:.5}};
  }
  function extraEffect(move){
-  const jump=pluckSludgeSparkSpec(move)||roarSpec(move)||wavePunchSpec(move)||chopSpikeSpec(move)||focusPunchSpec(move)||iceFangSpec(move)||gigaDrainSpec(move)||sourceImpactHelperSpec(move)||superFangSpec(move)||selfDestructionSpec(move)||meanLookSpec(move)||bodySlamSpec(move)||stompSpec(move)||sourceConfusionAreaSpec(move)||sourceControlAreaSpec(move)||delayedSequenceSpec(move)||contactSequenceSpec(move)||hiJumpSpec(move)||jumpKickSpec(move)||extremeSpeedSpec(move)||bonemerangSpec(move)||multiHitSpec(move)||grappleSpec(move)||magnetBombSpec(move)||sourceBeamSpec(move)||basicTargetSpec(move)||priorityAreaSpec(move)||parsedPrioritySpec(move)||sourceBombSpec(move);if(jump)return jump;
+  const jump=nativeBeamSpec(move)||slamThunderSpec(move)||pluckSludgeSparkSpec(move)||roarSpec(move)||wavePunchSpec(move)||chopSpikeSpec(move)||focusPunchSpec(move)||iceFangSpec(move)||gigaDrainSpec(move)||sourceImpactHelperSpec(move)||superFangSpec(move)||selfDestructionSpec(move)||meanLookSpec(move)||bodySlamSpec(move)||stompSpec(move)||sourceConfusionAreaSpec(move)||sourceControlAreaSpec(move)||delayedSequenceSpec(move)||contactSequenceSpec(move)||hiJumpSpec(move)||jumpKickSpec(move)||extremeSpeedSpec(move)||bonemerangSpec(move)||multiHitSpec(move)||grappleSpec(move)||magnetBombSpec(move)||sourceBeamSpec(move)||basicTargetSpec(move)||priorityAreaSpec(move)||parsedPrioritySpec(move)||sourceBombSpec(move);if(jump)return jump;
   if(!move?.originalRule||!move.balance)return null;
   const name=norm(move.move);
   if(name!=='vinewhip'&&!AREA_STATUS.has(name)&&!AREA_DAMAGE.has(name)&&!SEQUENCES.has(name))return null;
@@ -681,6 +697,16 @@
  }
 
  // Earthquake uses the caster's live position and one total damage budget.
+ // Smoke Screen is entirely status-only. Each source pulse uses the
+ // live caster origin and does not refresh an already active slow.
+ function smokeScreenSpec(move){
+  if(!move?.originalRule||norm(move.move)!=='smokescreen'||move.kind!=='control'||!['ground','normal'].includes(move.type))return null;
+  const s=sourceSpec(move),r=move.balance,t=s?.timed;
+  const matrix=[[0,1,1,1,0],[1,1,1,1,1],[1,1,2,1,1],[1,1,1,1,1],[0,1,1,1,0]];
+  if(!r||r.status!=='slow'||r.drain||r.recoil||r.selfDestruct||!exact(s,['timed','statusOnly','forceKind','helpers','hitStatuses','reviewedHelpers'])||s.statusOnly!=='slow'||s.forceKind!=='control'||JSON.stringify(s.helpers)!=='[]'||JSON.stringify(s.reviewedHelpers)!=='["doSlowArea"]'||JSON.stringify(s.hitStatuses)!=='[{"kind":"slow","seconds":5,"chance":1,"effect":141,"element":"ground","speedFactor":0.5}]'||JSON.stringify(t)!==JSON.stringify({pattern:'moving',phases:[{delay:0,matrix,effect:141,type:null,weight:1,impact:null}],repeat:true,recur:true,recurMin:4,recurInterval:800,statusOnly:'slow'}))return null;
+  return {kind:'recurrent-area',statusOnly:true,smoke:true};
+ }
+ function smokeCount(digest,id,index,tick){return 4+Math.floor(counterRandom(digest,id,index,tick,20)*3);}
  function poisonGasSpec(move){
   if(!move?.originalRule||norm(move.move)!=='poisongas'||move.kind!=='damage'||move.type!=='poison')return null;
   const s=sourceSpec(move),r=move.balance,t=s?.timed;
@@ -722,7 +748,7 @@
   return n==='hurricane'?889:Object.hasOwn(SPIN_LOOKS,key)?SPIN_LOOKS[key]:null;
  }
  function recurrentCells(move,caster,speciesName='',individual=null,tier=null){
-  if(!spinSpec(move)&&!poisonGasSpec(move))return quakeCells(move,caster,speciesName,individual,tier);
+  if(!spinSpec(move)&&!poisonGasSpec(move)&&!smokeScreenSpec(move))return quakeCells(move,caster,speciesName,individual,tier);
   return root.BBTKContent.areaOffsets(sourceSpec(move).timed.phases[0].matrix,false,0,64).map(([dx,dy])=>({x:caster.x+dx,y:caster.y+dy,z:caster.z}));
  }
  function spinCount(digest,id,index,tick){
@@ -784,7 +810,7 @@
   if(reviewed(move))return {kind:'damage'};
   const heal=healSpec(move);if(heal)return heal;
   const buff=buffSpec(move);if(buff)return {kind:'buff',...buff};
-  const status=statusSpec(move);return status?{kind:'status',status:status.kind,ms:status.ms,...(status.helper?{helper:status.helper}:{})}:extraEffect(move)||fixedAreaSpec(move)||chargedAreaSpec(move)||quakeSpec(move)||poisonGasSpec(move)||spinSpec(move)||stormSpec(move);
+  const status=statusSpec(move);return status?{kind:'status',status:status.kind,ms:status.ms,...(status.helper?{helper:status.helper}:{})}:extraEffect(move)||fixedAreaSpec(move)||chargedAreaSpec(move)||quakeSpec(move)||poisonGasSpec(move)||smokeScreenSpec(move)||spinSpec(move)||stormSpec(move);
  }
  const buffValue=(m,k,now)=>m.buffs[k]?.until>now?m.buffs[k].value:0;
  const statusView=(m,now)=>Object.fromEntries(Object.entries(m.statuses).filter(([,v])=>v.until>now).map(([k,v])=>[k,{remaining:v.until-now}]));
@@ -930,9 +956,9 @@
   const ctx={data:{sourceOwnedPassives},reviewedOwnedMove:W.reviewedOwnedMove};
   for(const original of passives){
    const rule=W.ownedSourcePassiveRule.call(ctx,species,original);
-   if(!rule||!['buff','direct','timed','status','heal'].includes(rule.dispatch)||rule.variant||rule.condition!==(rule.dispatch==='heal'?'injured':'awake')||rule.wakeSleep)continue;
+   if(!rule||!['buff','direct','timed','status','heal'].includes(rule.dispatch)||rule.variant&&!(rule.variant==='nativeBeam'&&rule.sha256==='9ddcb56e500464cd0e39b03625d6e07e47e02d5c1c0f57fd48f2e3cfdf1fd2d5'&&rule.helper==='ice'&&rule.dispatch==='direct')||rule.condition!==(rule.dispatch==='heal'?'injured':'awake')||rule.wakeSleep)continue;
    const move=W.reviewedOwnedPassiveMove.call(ctx,original,rule);
-   const directPin=({psywave:['psychic','b6cf7445da8e41437971fc081cdcc7aee320edf6df2d8e7a83c1bf8146a19b93'],dynamicpunch:['fighting','89e6be9c5596179da91e9e06a6efae25ec2ff6d459c3d5ab64c1c38f77302d79'],dragonbreath:['dragon','dec6a31f78584ad88098c368d5403b870783ee3f05044fbc09858240798860ba'],crosschop:['fighting','2479f7e3b7892e3e3038b8cbaa99d6615e88752e32a577c8faf412712d70a162'],toxicspikes:['poison','48a18fd62325e0296e7fccfdc78c46507c9b2e8e3b3aa02e9baef1b3c841542b'],karatechop:['fighting','c04ae65b76c2a1127aeaa197b6280eee828e52f2a331f2c1043d4ff8b6ebcf69'],horndrill:['normal','4ac606bfd1a286a7393f1dbf3cddbd3ee22d92ad5893846f88a40f255804afae'],stoneedge:['rock','d79c00184dbec2db5cd70839bb9a0dce3d7adabae08cefb9599b3c6dd749744b'],icebeam:['ice','cd25b86638c30fe90364ec175683219b44c38931dbadb2f333d029a540090d41'],dizzypunch:['normal','4cde5dbf120f2b2bf197167888eb3a073f59fff6cefd94a02c992cac29ca225a'],hypervoice:['normal','626ad5dde6295a701f020f6b0199a84dce3a3d78a2a522490bb8ae528f3982ef'],nightshade:['ghost','c9c15cb7a2590c30236a19e690c9d2ac0253b0287a552a4ea802a643df8b1c09'],gigadrain:['grass','d944ecddc94c6d0a0796b5dc81308495aa7ad13a0013b20728407e6be5887948']})[norm(move.move)];
+   const directPin=({slam:['normal','147d9f615f93529968875bc38dd2930deebc77c18e45f87a7e3b9999ea29e8bb'],thunder:['electric','2ebe10c02c66277f1e1c91dc5921dd5fbe7ac865270d0a7546ba733f3b69a286'],psywave:['psychic','b6cf7445da8e41437971fc081cdcc7aee320edf6df2d8e7a83c1bf8146a19b93'],dynamicpunch:['fighting','89e6be9c5596179da91e9e06a6efae25ec2ff6d459c3d5ab64c1c38f77302d79'],dragonbreath:['dragon','dec6a31f78584ad88098c368d5403b870783ee3f05044fbc09858240798860ba'],crosschop:['fighting','2479f7e3b7892e3e3038b8cbaa99d6615e88752e32a577c8faf412712d70a162'],toxicspikes:['poison','48a18fd62325e0296e7fccfdc78c46507c9b2e8e3b3aa02e9baef1b3c841542b'],karatechop:['fighting','c04ae65b76c2a1127aeaa197b6280eee828e52f2a331f2c1043d4ff8b6ebcf69'],horndrill:['normal','4ac606bfd1a286a7393f1dbf3cddbd3ee22d92ad5893846f88a40f255804afae'],stoneedge:['rock','d79c00184dbec2db5cd70839bb9a0dce3d7adabae08cefb9599b3c6dd749744b'],icebeam:['ice','cd25b86638c30fe90364ec175683219b44c38931dbadb2f333d029a540090d41'],dizzypunch:['normal','4cde5dbf120f2b2bf197167888eb3a073f59fff6cefd94a02c992cac29ca225a'],hypervoice:['normal','626ad5dde6295a701f020f6b0199a84dce3a3d78a2a522490bb8ae528f3982ef'],nightshade:['ghost','c9c15cb7a2590c30236a19e690c9d2ac0253b0287a552a4ea802a643df8b1c09'],gigadrain:['grass','d944ecddc94c6d0a0796b5dc81308495aa7ad13a0013b20728407e6be5887948']})[norm(move.move)];
    const direct=rule.dispatch==='direct'&&(!directPin||rule.helper===directPin[0]&&rule.sha256===directPin[1])&&classify(move),buff=rule.dispatch==='buff'&&buffSpec(move);
    const timed=rule.dispatch==='timed'&&(rule.helper==='water'&&['hydrocannon','muddywater'].includes(norm(move.move))||rule.helper==='poison'&&norm(move.move)==='sludgewave'||rule.helper==='fire'&&norm(move.move)==='flamewheel'&&rule.sha256==='d7d6eb98197655886d43739c758b38666c710aef25236127fa1afd041c39ac21'||rule.helper==='ground'&&norm(move.move)==='bulldoze'&&rule.sha256==='de7dd12ff5876ca43dafcfa9543537c43991af8de80de302c609387b48aba455'||rule.helper==='fighting'&&norm(move.move)==='focusblast'&&rule.sha256==='40a6672ad857299a77bc42ecb4f50557fd3277b30676435427882f759e16fd2b')?fixedAreaSpec(move):null;
    const electricStorm=rule.dispatch==='timed'&&rule.helper==='electric'&&rule.sha256==='5df8a9c6abbf399482b6c56e0a3479fb6d2cff1c510f060517ad456c2538ff87'?electricStormSpec(move):null;
@@ -951,7 +977,8 @@
    const sourceLine=rule.dispatch==='timed'&&sourceLinePin&&rule.helper===sourceLinePin[0]&&rule.sha256===sourceLinePin[1]?fixedAreaSpec(move):null;
    const nativeAreaPin=({"rocktomb":["rock","bd366182efc12315192f817c03348a3ae9632250f6991b876283ac0861afd8b7","storm"],"blizzard":["ice","5e5defd633152152cc439d3b9e2998293a185a7676c6730549ff1b458ce54278","storm"],"earthquake":["ground","1630a58221ab681c7fd24e148ed6c9117447cd89558decb55cbb86dc678e15ef","recurrent"],"twister":["dragon","1b3691e5a242baabc09f8a70cf38597959323b02891ec65b6bb21c2596b299e8","timed"]})[norm(move.move)];
    const nativeArea=rule.dispatch==='timed'&&nativeAreaPin&&rule.helper===nativeAreaPin[0]&&rule.sha256===nativeAreaPin[1]?(nativeAreaPin[2]==='storm'?stormSpec(move):nativeAreaPin[2]==='recurrent'?quakeSpec(move):twisterSpec(move)):null;
-   const effect=heal||slam||blade||pump||wind||sweep||sourceLine||nativeArea||reviewedSequencePassive(move,rule)|| (buff?{kind:'buff',...buff}:direct&&['damage','area-damage'].includes(direct.kind)?direct:timed||venom||electricStorm||poisonGas||statusLine||flying||reviewedShootPassive(move,rule)||reviewedStatusPassive(move,rule));
+   const smoke=rule.dispatch==='timed'&&rule.helper==='ground'&&rule.sha256==='e84fb94cbf2baad13ee55676385fe6efebf705d4d7597f6e4d5e12de928be3fa'?smokeScreenSpec(move):null;
+   const effect=heal||slam||blade||pump||wind||sweep||sourceLine||nativeArea||smoke||reviewedSequencePassive(move,rule)|| (buff?{kind:'buff',...buff}:direct&&['damage','area-damage'].includes(direct.kind)?direct:timed||venom||electricStorm||poisonGas||statusLine||flying||reviewedShootPassive(move,rule)||reviewedStatusPassive(move,rule));
    if(!effect||!int(rule.interval,1,120000)||!int(rule.chance,1,100)||!int(rule.innerChance,1,100))continue;
    result.push({move:copyCombatMove(move),rule:copy(rule),effect});
   }
@@ -1110,14 +1137,17 @@
      return;
     }
     if(t.mode==='recurrent-area'){
-     if(['sleep','freeze','fear','root'].some(k=>m.statuses[k]?.until>tickMs)){s.timeline=null;return;}
+     const move=(t.passive?m.passive:m.moves).find(v=>v.move.index===t.index)?.move,smoke=smokeScreenSpec(move);
+     if(!smoke&&['sleep','freeze','fear','root'].some(k=>m.statuses[k]?.until>tickMs)){s.timeline=null;return;}
      if(t.at>tickMs)return;
-     const move=(t.passive?m.passive:m.moves).find(v=>v.move.index===t.index)?.move,spin=spinSpec(move),gas=poisonGasSpec(move),cells=recurrentCells(move,a,catalog[m.member.key].name,null,t.quakeTier);
+     const spin=spinSpec(move),gas=poisonGasSpec(move),cells=recurrentCells(move,a,catalog[m.member.key].name,null,t.quakeTier);
      if(!cells){s.timeline=null;return;}
      const legal=cells.filter(p=>tiles[p.y]?.[p.x]==='.'&&W.lineOfSight.call(los,a,p));
-     const landed=legal.some(p=>p.x===b.x&&p.y===b.y),magic=spin?(landed&&spin.impact!==null?[{id:spin.impact,...b,delay:0}]:[]):legal.map(p=>({id:gas?161:154,...p,delay:0}));
+     const landed=legal.some(p=>p.x===b.x&&p.y===b.y),magic=spin?(landed&&spin.impact!==null?[{id:spin.impact,...b,delay:0}]:[]):legal.map(p=>({id:smoke?141:gas?161:154,...p,delay:0}));
      const result={role,seq:null,type:'area-phase',accepted:true,reason:landed?'ok':'area',moveIndex:t.index,target:t.target,damage:0,magic};
-     if(landed){
+     if(landed&&smoke){
+      if(!(target.statuses.slow?.until>tickMs))effects.push({target,effect:{kind:'helper',statusKind:'slow',ms:5000,element:'ground',speedFactor:.5,fx:141,point:b},result});
+     }else if(landed){
       // Latch the victim budget on the first actual hit, like movingDamagePart.
       if(t.budget===null){
        const amount=directAmount(m.member,target.member,catalog,move,{attack:buffValue(m,'attack',tickMs),defense:buffValue(target,'defense',tickMs),protect:buffValue(target,'protect',tickMs),confused:!!(m.statuses.confusion?.until>tickMs)});
@@ -1134,7 +1164,7 @@
       }
      }
      results.push(result);
-     t.pulse++;t.at+=spin?800:500;if(t.pulse>=t.count)s.timeline=null;
+     t.pulse++;t.at+=spin||smoke?800:500;if(t.pulse>=t.count)s.timeline=null;
      return;
     }
     if(t.mode==='live-blade'){
@@ -1279,7 +1309,7 @@
      s.timeline={mode:'storm-area',member:m.member.id,target:target.member.id,index:move.index,tier,born:tickMs,artUntil,acquired:false,acquireOrigin:null,hits:[]};
      result.storm={tier,origin:a,born:tickMs};
     }else if(effect.kind==='recurrent-area'){
-     const count=(spinSpec(move)?spinCount:quakeCount)(digest,m.member.id,move.index,tickMs);
+     const count=(smokeScreenSpec(move)?smokeCount:spinSpec(move)?spinCount:quakeCount)(digest,m.member.id,move.index,tickMs);
      s.timeline={mode:'recurrent-area',member:m.member.id,target:target.member.id,index:move.index,quakeTier:quake?.tier??'standard',count,pulse:0,at:tickMs,budget:null,statusRolled:false};
      runTimeline(role);
     }else if(effect.kind==='charged-area'){
@@ -1365,7 +1395,7 @@
       if(effect.bodySlam){
        slamLandings[role]={member:m.member.id,target:target.member.id,from:{x:a.x,y:a.y},to:slamTo,result,victim:target,amount,point:b};
       }else if(effect.kind==='recurrent-area'){
-       const count=quakeCount(digest,m.member.id,move.index,tickMs);
+       const count=(smokeScreenSpec(move)?smokeCount:quakeCount)(digest,m.member.id,move.index,tickMs);
        s.timeline={mode:'recurrent-area',member:m.member.id,target:target.member.id,index:move.index,quakeTier:quake?.tier??'standard',count,pulse:0,at:tickMs,budget:null,statusRolled:false,passive:true};
        runTimeline(role);
       }else if(effect.kind==='storm-area'){
@@ -1469,5 +1499,5 @@
   function close(){closed=true;movement.close();for(const s of Object.values(sides)){s.pending=null;s.timeline=null;}}
   return Object.freeze({submit,advance,snapshot,close});
  }
- const api={reviewed,buffSpec,healSpec,statusSpec,extraEffect,bodySlamSpec,bodySlamLanding,hiJumpSpec,hiJumpCount,jumpKickSpec,jumpKickPower,jumpKickLook,extremeSpeedSpec,bonemerangSpec,multiHitSpec,multiHitCount,multiHitEvents,grappleSpec,grappleCount,magnetBombSpec,venoshockSpec,sourceBeamSpec,sourceImpactHelperSpec,sourceConfusionAreaSpec,iceFangSpec,gigaDrainSpec,focusPunchSpec,darkWheelSpec,electricStormSpec,poisonGasSpec,takeDownSpec,basicTargetSpec,priorityAreaSpec,parsedPrioritySpec,leechSeedSpec,stompSpec,meanLookSpec,furyCutterSpec,selfDestructionSpec,stringShotSpec,lickSpec,chopSpikeSpec,wavePunchSpec,airSlashSpec,pluckSludgeSparkSpec,roarSpec,sourceBombSpec,reviewedShootPassive,reviewedStatusPassive,reviewedSequencePassive,twisterSpec,twisterShots,fireAreaSpec,statusLineSpec,flyingSweepSpec,xScissorSpec,shootSpec,shootSchedule,sandAttackSpec,fixedAreaSpec,fixedAreaPlan,chargedAreaSpec,chargedAreaPlan,quakeSpec,quakeCells,quakeCount,spinSpec,spinLook,spinCount,recurrentCells,stormSpec,stormCells,stormArtSchedule,passiveRoll,cooldown,directAmount,reviewedPassivePlan,describeCombatKit,createSkillDuel};root.BBTKLANDirectCombat=api;if(typeof module!=='undefined')module.exports=api;
+ const api={reviewed,buffSpec,healSpec,statusSpec,extraEffect,bodySlamSpec,bodySlamLanding,hiJumpSpec,hiJumpCount,jumpKickSpec,jumpKickPower,jumpKickLook,extremeSpeedSpec,bonemerangSpec,multiHitSpec,multiHitCount,multiHitEvents,grappleSpec,grappleCount,magnetBombSpec,venoshockSpec,sourceBeamSpec,sourceImpactHelperSpec,sourceConfusionAreaSpec,iceFangSpec,gigaDrainSpec,focusPunchSpec,darkWheelSpec,electricStormSpec,poisonGasSpec,takeDownSpec,basicTargetSpec,priorityAreaSpec,parsedPrioritySpec,leechSeedSpec,stompSpec,meanLookSpec,furyCutterSpec,selfDestructionSpec,stringShotSpec,lickSpec,chopSpikeSpec,wavePunchSpec,airSlashSpec,pluckSludgeSparkSpec,roarSpec,slamThunderSpec,nativeBeamSpec,smokeScreenSpec,smokeCount,sourceBombSpec,reviewedShootPassive,reviewedStatusPassive,reviewedSequencePassive,twisterSpec,twisterShots,fireAreaSpec,statusLineSpec,flyingSweepSpec,xScissorSpec,shootSpec,shootSchedule,sandAttackSpec,fixedAreaSpec,fixedAreaPlan,chargedAreaSpec,chargedAreaPlan,quakeSpec,quakeCells,quakeCount,spinSpec,spinLook,spinCount,recurrentCells,stormSpec,stormCells,stormArtSchedule,passiveRoll,cooldown,directAmount,reviewedPassivePlan,describeCombatKit,createSkillDuel};root.BBTKLANDirectCombat=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
