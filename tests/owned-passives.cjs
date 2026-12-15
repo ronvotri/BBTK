@@ -410,7 +410,7 @@ const selfActive=selfBuffReview.filter(x=>x.placement==='active'&&x.scope==='sel
  require('../src/lan-direct-combat.js');
  require('../src/arena-source-fx.js');
  const C=BBTKLANDirectCombat,profile=BBTKCombat.profile,norm=BBTKCombat.norm;
- const names=new Set(['thrash','multikick','vitalthrow','epicenter','inferno','greatlove','eggrain','shadowstorm','silverwind','sacredfire','boneslash','icywind','frostbreath','round','supervines','healarea','protection','emergencycall','powergem','acidarmor','substitute','triattack','watersport','seedbomb','nightslash','magmastorm','psyusion','squishylicking','crusherstomp','charm','elementalhands','elementalpunch','sleeptalk','sunnyday','triflames','rocknroll','drillrun','firetornado','skystorm','raindance','followme','clamp','multislap','crosspoison','ironhead','payday','superpower','mimicwall']);
+ const names=new Set(['thrash','multikick','vitalthrow','epicenter','inferno','greatlove','eggrain','shadowstorm','silverwind','sacredfire','boneslash','icywind','frostbreath','round','supervines','healarea','protection','emergencycall','powergem','acidarmor','substitute','triattack','watersport','seedbomb','nightslash','magmastorm','psyusion','squishylicking','crusherstomp','charm','elementalhands','elementalpunch','sleeptalk','sunnyday','triflames','rocknroll','drillrun','firetornado','skystorm','raindance','followme','clamp','multislap','crosspoison','ironhead','payday','superpower','mimicwall','shredderteam','teamslice']);
  // Use the same external-spell metadata that tools/build.mjs injects into
  // the browser. Rebuild the catalog in an isolated fixture so the preceding
  // baseline PvE audit is not changed or made dependent on this new check.
@@ -493,6 +493,54 @@ const selfActive=selfBuffReview.filter(x=>x.placement==='active'&&x.scope==='sel
  assert.equal(clones.length,3);assert.equal(new Set(clones.map(p=>p.x+','+p.y)).size,3);
  assert(clones.every(p=>p.x!==origin.x||p.y!==origin.y));
  console.log('PASS BUILD33_FINAL_SOURCE_PLANS '+JSON.stringify({metronomeSlots,branches:selected.size,clonePlacement:true,sharedCombatExecution:false}));
+
+ // Replay actual Scyther learned Team Slice and the archived registered
+ // Shredder passive, changing only the test's chance/poll interval.
+ const roster=rosterWorld.catalog,scyther=roster.scyther,scytherKit=profile(scyther);
+ const slice=scytherKit.active.find(m=>norm(m.move)==='teamslice'),shredder=scytherKit.passive.find(m=>norm(m.move)==='shredderteam');
+ const pin=rosterWorld.ownedSourcePassiveRule(scyther,shredder);
+ assert(slice&&shredder&&pin?.variant==='nativeShredder');
+ assert.equal(pin.sha256,'a26bc1a980446193f2496dc8535d309fca70b1eaf346eae62e47b643697a68a7');
+ assert(C.teamSliceSpec(slice));assert.equal(C.teamSliceSpec({...slice,_sourceSpec:{...BBTKBalance.sourceSpec(slice),invented:true}}),null);
+ assert.equal(C.reviewedPassivePlan(scyther,[shredder],{schema:1,rules:{scyther:{shredderteam:{...pin,sha256:'wrong'}}}}).length,0);
+ const rival=roster.rattata,attack=profile(rival).active.find(m=>C.reviewed(m)&&m.kind==='damage');
+ assert(attack,'Rattata actual reviewed direct attack');
+ const testProfile=s=>s.key===scyther.key?{active:[slice],passive:[shredder],reserve:[]}:s.key===rival.key?{active:[attack],passive:[],reserve:[]}:profile(s);
+ const forced={schema:1,rules:{scyther:{shredderteam:{...pin,chance:100,innerChance:100,interval:2000}}}};
+ const field={rows:Array(12).fill('.'.repeat(12)),host:{x:5,y:5},guest:{x:6,y:5}};
+ const member=(key,role,i)=>({id:role+':'+i,key,level:100,boost:0,sizeScale:1,gender:'none',nature:'hardy',shinyPower:0,sourceTraits:null,activeMoves:testProfile(roster[key]).active.map(m=>m.index),passiveMoves:testProfile(roster[key]).passive.map(m=>m.index),hp:100,recharge:{},statuses:{}});
+ const match={schema:1,room:'b'.repeat(32),digest:'a'.repeat(64),host:{active:0,team:[member(scyther.key,'host',0),member(scyther.key,'host',1)]},guest:{active:0,team:[member(rival.key,'guest',0)]}};
+ const make=()=>C.createSkillDuel({match,arena:field,catalog:roster,profile:testProfile,sourceOwnedPassives:forced});
+ const e=make(),peer=make(),submit=(engine,role,type,params)=>{const f=engine.snapshot();assert.equal(engine.submit(role,{digest:f.digest,seq:f[role].lastSeq+1,member:f[role].member,type,...params}),'queued');};
+ const both=(role,type,params)=>{submit(e,role,type,params);submit(peer,role,type,params);};
+ const tick=()=>{const r=e.advance();assert.deepEqual(r,peer.advance());assert.deepEqual(e.snapshot(),peer.snapshot());assert(JSON.stringify({frame:e.snapshot(),results:r}).length<8192);return r;};
+ both('host','cast',{slot:0});const denied=tick().find(r=>r.type==='cast');assert.equal(denied.reason,'needs-clones');assert.deepEqual(e.snapshot().host.team[0].recharge,{});
+ let proc;
+ while(e.snapshot().clockMs<2050){const r=tick();proc=r.find(r=>r.type==='passive'&&r.role==='host')||proc;}
+ assert(proc?.accepted&&proc.cloneCount===2,'real Shredder poll '+JSON.stringify(proc));const summoned=e.snapshot().clones;
+ assert.equal(summoned.length,2);assert(summoned.every(c=>c.hp===100&&c.until===14050&&c.owner==='host:0'));
+ assert.equal(new Set(summoned.map(c=>c.x+','+c.y)).size,2);
+ const blockedCell=summoned[0];both('host','move',{dx:blockedCell.x-5,dy:blockedCell.y-5});assert(tick().some(r=>r.type==='move'&&!r.accepted));
+ while(e.snapshot().clockMs<2500)tick();
+ both('host','cast',{slot:0});const cut=tick().find(r=>r.type==='cast');
+ assert(cut?.accepted&&cut.teamSlice&&cut.damage>0,'Team Slice with two live clones '+JSON.stringify(cut));
+ const full=C.directAmount(match.host.team[0],match.guest.team[0],roster,{...slice,type:'bug'});
+ assert.equal(cut.damage,Math.floor(full/3));assert.deepEqual(cut.magic.map(p=>p.id),[128,22]);
+ const shots=BBTKArenaSourceFX.confirmedAreaFX([cut],e.snapshot()).projectiles;
+ assert.deepEqual(shots.map(p=>[p.id,p.delay]),[[18,0],[18,300]]);
+ assert.equal(e.snapshot().host.team[0].buffs.sourceHide.until,2650);
+ assert.equal(e.snapshot().host.team[0].buffs.sourcePose.value,383);
+ both('guest','cast',{slot:0});const caught=tick().find(r=>r.type==='cast'&&r.role==='guest');
+ assert(caught?.accepted&&caught.cloneIntercepted&&caught.cloneDamage>0&&caught.damage===0,'decoy intercept '+JSON.stringify(caught));
+ assert.equal(e.snapshot().host.hp,100);assert(e.snapshot().clones.some(c=>c.hp<100));
+ while(e.snapshot().clockMs<3500)tick();
+ assert(e.snapshot().clones.some(c=>c.x!==summoned.find(p=>p.id===c.id)?.x||c.y!==summoned.find(p=>p.id===c.id)?.y),'clone pursuit');
+ both('host','switch',{slot:1});assert(tick().some(r=>r.type==='switch'&&r.accepted));assert.equal(e.snapshot().clones,undefined);
+ e.close();peer.close();
+ const expiry=make();for(let i=0;i<41;i++)expiry.advance();const ids=expiry.snapshot().clones.map(c=>c.id);
+ while(expiry.snapshot().clockMs<14050)expiry.advance();assert(!(expiry.snapshot().clones||[]).some(c=>ids.includes(c.id)),'original clone group expires');
+ expiry.close();assert.equal(expiry.snapshot().clones,undefined);
+ console.log('PASS BUILD33_SHREDDER_TEAM_SLICE real installed source pins, two live clone gate, deterministic replay, native FX, collision, interception, pursuit, expiry and switch');
  console.log('BUILD33_REMAINING_SOURCE_CONTRACTS '+JSON.stringify([...backlog.values()]));
  assert.deepEqual(missing,[],'Installed source aggregate must be admitted by the shared kernel');
  console.log('PASS BUILD33_REAL_ROSTER_AGGREGATE '+JSON.stringify({counts,nativeSubstitute:special}));
