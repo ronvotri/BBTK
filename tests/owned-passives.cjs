@@ -410,18 +410,20 @@ const selfActive=selfBuffReview.filter(x=>x.placement==='active'&&x.scope==='sel
  require('../src/lan-direct-combat.js');
  require('../src/arena-source-fx.js');
  const C=BBTKLANDirectCombat,profile=BBTKCombat.profile,norm=BBTKCombat.norm;
- const names=new Set(['thrash','multikick','vitalthrow','epicenter','inferno','greatlove','eggrain','shadowstorm','silverwind','sacredfire','boneslash','icywind','frostbreath','round','supervines','healarea','protection','emergencycall','powergem','acidarmor','substitute','triattack','watersport','seedbomb','nightslash','magmastorm','psyusion','squishylicking','crusherstomp','charm','elementalhands','elementalpunch','sleeptalk','sunnyday','triflames','rocknroll','drillrun','firetornado','skystorm','raindance','followme']);
+ const names=new Set(['thrash','multikick','vitalthrow','epicenter','inferno','greatlove','eggrain','shadowstorm','silverwind','sacredfire','boneslash','icywind','frostbreath','round','supervines','healarea','protection','emergencycall','powergem','acidarmor','substitute','triattack','watersport','seedbomb','nightslash','magmastorm','psyusion','squishylicking','crusherstomp','charm','elementalhands','elementalpunch','sleeptalk','sunnyday','triflames','rocknroll','drillrun','firetornado','skystorm','raindance','followme','clamp','multislap','crosspoison','ironhead','payday','superpower']);
  // Use the same external-spell metadata that tools/build.mjs injects into
  // the browser. Rebuild the catalog in an isolated fixture so the preceding
  // baseline PvE audit is not changed or made dependent on this new check.
  const rosterData={...D,species:JSON.parse(JSON.stringify(scope.D.species)),sourceSpells:require('../assets/source-external-spells.json').spells,itemCatalog:{...D.itemCatalog},services:JSON.parse(JSON.stringify(D.services))};
  BBTKContent.install(rosterData,content);
  const rosterWorld=new World(rosterData,{team:[{key:'snorlax',level:100,hp:100}],player:{x:10,y:10,z:7}});
- const missing=[],counts={},special=[];
+ const missing=[],counts={},special=[],backlog=new Map();
  for(const s of Object.values(rosterWorld.catalog)){
   const p=profile(s),kit=C.describeCombatKit(s,{profile,sourceOwnedPassives:rosterData.sourceOwnedPassives,level:255});
   for(const kind of ['active','passive'])for(const [i,m]of p[kind].entries()){
-   const name=norm(m.move);if(!names.has(name))continue;
+   const name=norm(m.move);
+   if(!kit[kind][i].supported){const reg=kind==='passive'?rosterWorld.ownedSourcePassiveRule(s,m):null,reviewed=reg?rosterWorld.reviewedOwnedPassiveMove(m,reg):m,contract={name,kind,type:m.type,target:m.target,source:BBTKBalance.sourceSpec(reviewed),balance:reviewed.balance??null,registration:reg?{dispatch:reg.dispatch,condition:reg.condition,helper:reg.helper,variant:reg.variant,sha256:reg.sha256}:null};const k=JSON.stringify(contract);if(!backlog.has(k))backlog.set(k,{...contract,species:[]});backlog.get(k).species.push(s.key);}
+   if(!names.has(name))continue;
    const rule=kind==='passive'?rosterWorld.ownedSourcePassiveRule(s,m):null;
    // An unregistered native Frost Breath is not a fabricated passive.
    if(name==='frostbreath'&&!rule)continue;
@@ -445,6 +447,7 @@ const selfActive=selfBuffReview.filter(x=>x.placement==='active'&&x.scope==='sel
  const silver=profile(rosterWorld.catalog.butterfree).active.find(m=>norm(m.move)==='silverwind');
  assert(silver?.originalRule&&C.fixedAreaSpec(silver),'load exact external Silver Wind before audit');
  assert.equal(silver.originalRule.origin,'spells/scripts/Bug/silver wind.lua');
+ console.log('BUILD33_REMAINING_SOURCE_CONTRACTS '+JSON.stringify([...backlog.values()]));
  assert.deepEqual(missing,[],'Installed source aggregate must be admitted by the shared kernel');
  console.log('PASS BUILD33_REAL_ROSTER_AGGREGATE '+JSON.stringify({counts,nativeSubstitute:special}));
 }

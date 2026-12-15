@@ -1531,10 +1531,13 @@ console.log('PASS FIRE_AREA exact ring and directional source masks, 100/200ms, 
  add('compositerain','Rain Dance','water');
  {
   const key='compositerain',m=profile(catalog[key]).active[0],mt=match(key,'compositeenemy'),e=make(key),peer=make(key),fx=BBTKArenaSourceFX.createStormFX(grid.rows),shots=new Set(),art=new Set(),pulses=[];
-  a(C.rainDanceSpec(m));for(const q of [e,peer])send(q,'host','cast',{slot:0});
+  a(C.rainDanceSpec(m));
+  const preview=C.fixedAreaPlan(m,origin,{x:6,y:5,z:0});a.equal(preview?.length,216,'36 native cells x 6 preview phases');a.equal(Math.max(...preview.map(q=>q.delay)),4000);
+  for(const q of [e,peer])send(q,'host','cast',{slot:0});
   let count=0;
   for(let i=0;i<150;i++){
    const es=e.advance(),f=e.snapshot();a.deepEqual(es,peer.advance());a.deepEqual(f,peer.snapshot());
+   if(i===0){const cast=es.find(r=>r.role==='host'&&r.type==='cast');a(cast?.accepted,'Rain launch '+JSON.stringify(cast));}
    count=es.find(r=>r.type==='cast'&&r.rainCount)?.rainCount||count;
    for(const r of es.filter(r=>r.rainPulse))pulses.push({at:f.clockMs,damage:r.damage});
    const v=fx.update(f,es,(k,i)=>profile(catalog[k]).active.find(q=>q.index===i));v.magic.forEach(q=>art.add(q.id));v.projectiles.forEach(q=>shots.add(q.id));
@@ -1551,4 +1554,45 @@ console.log('PASS FIRE_AREA exact ring and directional source masks, 100/200ms, 
   a(seen.some(q=>q.id===192));send(e,'host','switch',{slot:1});e.advance();a.equal(e.snapshot().guest.team[0].statuses.silence,undefined);e.close();
  }
  console.log('PASS BUILD33_COMPOSITE_RAIN_FOLLOW typed weighted layers, native projectile replay, 6-9 rain pulses and Follow Me cancellation');
+}
+
+
+// Source-archive direct/area aggregate. Use the real installed learned
+// actions/moves.lua parser, not synthetic _sourceSpec overrides.
+{
+ const fs=require('node:fs'),zlib=require('node:zlib'),content=JSON.parse(zlib.gunzipSync(Buffer.from(fs.readFileSync('assets/content.json.gz.b64','utf8'),'base64')));
+ BBTKContent.compileSourceVisuals(content);
+ const norm=BBTKCombat.norm;
+ const learned=n=>Object.entries(content.moves).find(([k])=>norm(k)===n)?.[1];
+ catalog.literalbatchenemy=species(100,'literalbatchenemy','Enemy','Tackle','psychic');catalog.literalbatchenemy.moves[0].type='normal';
+ const cases=[['Clamp','water',173,2,false],['Multi-Slap','normal',120,null,true],['Cross Poison','poison',143,null,true],['Iron Head','steel',117,null,false],['Pay Day','normal',27,31,false],['Superpower','fighting',186,null,false]];
+ for(const [name,type,art,shot,area]of cases){
+  const n=norm(name),key='literalbatch'+n,rule=learned(n);
+  a(rule,'Installed source rule '+name);
+  catalog[key]=species(100,key,name,name,type);Object.assign(catalog[key].moves[0],{type,target:!area,originalRule:rule});
+  const move=profile(catalog[key]).active[0],s=B.sourceSpec(move),effect=C.parsedPrioritySpec(move);
+  a(effect,name+' exact learned shape '+JSON.stringify(s));
+  a.equal(effect.kind,area?'area-damage':'damage');
+  a.equal(C.parsedPrioritySpec({...move,_sourceSpec:{...s,unreviewed:true}}),null);
+  const plan=BBTKArenaSourceFX.plan(move,origin,{x:6,y:5,z:0});
+  a(plan?.magic.some(v=>v.id===art),name+' native art');a.deepEqual(plan.projectiles.map(v=>v.id),shot===null?[]:[shot]);
+  if(area)a(B.sourceAreaCells(move,origin,{x:6,y:5,z:0}).some(v=>v.x===6&&v.y===5));
+  const mt=match(key,'literalbatchenemy'),make=()=>C.createSkillDuel({match:mt,arena:grid,catalog,profile}),e=make(),peer=make();
+  for(const q of [e,peer])send(q,'host','cast',{slot:0});
+  const es=e.advance();a.deepEqual(es,peer.advance());a.deepEqual(e.snapshot(),peer.snapshot());
+  const hit=es.find(r=>r.role==='host'&&r.type==='cast');a(hit?.accepted,name+' accepted '+JSON.stringify(hit));a.equal(hit.damage,C.directAmount(mt.host.team[0],mt.guest.team[0],catalog,move));
+  if(n==='crosspoison')a.equal(e.snapshot().guest.team[0].statuses.poison?.until,10050);
+  else a.deepEqual(e.snapshot().guest.team[0].statuses,{});
+  if(n==='payday')a(!Object.hasOwn(hit,'reward')&&!Object.hasOwn(hit,'coins'));
+  e.close();peer.close();
+  if(n==='superpower'){
+   const pin={condition:'awake',dispatch:'direct',helper:'fighting',chance:100,interval:2000,innerChance:100,sha256:'6b8eea8b60acdf7b8588c864af9ac9b9d5ac19f9dbcbf3af52bcdecd5c209195'},p=s=>s.key===key?passiveProfile(s):profile(s),source={schema:1,rules:{[key]:{superpower:pin}}};
+   a.equal(C.reviewedPassivePlan(catalog[key],p(catalog[key]).passive,source).length,1);
+   a.equal(C.reviewedPassivePlan(catalog[key],p(catalog[key]).passive,{schema:1,rules:{[key]:{superpower:{...pin,sha256:'wrong'}}}}).length,0);
+   const mt=match(key,'literalbatchenemy',p),q=C.createSkillDuel({match:mt,arena:grid,catalog,profile:p,sourceOwnedPassives:source});let proc;
+   for(let i=0;i<43;i++)proc=q.advance().find(r=>r.role==='host'&&r.type==='passive')||proc;
+   a(proc?.accepted&&proc.damage>0);q.close();
+  }
+ }
+ console.log('PASS BUILD33_LITERAL_FINAL_BATCH source parser exact shapes, native art/projectiles, poison, no Pay Day economy, pinned Superpower');
 }

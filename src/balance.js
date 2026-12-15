@@ -504,6 +504,7 @@
   ['aquatail',['water',174,1]],['bubbles',['water',null,1]],['rockthrow',['rock',172,7]],
   ['slash',['normal',119,null]],['drillpeck',['flying',120,null]],
   ['headbutt',['normal',154,null]],['shadowball',['ghost',127,14]],
+  ['clamp',['water',173,2]],['ironhead',['steel',117,null]],['payday',['normal',27,31]],['superpower',['fighting',186,null]],
   ['mudshot',['ground',144,31,{kind:'slow',seconds:15,chance:1,effect:141,element:'ground',speedFactor:.5},'doSlow']],
   ['mudslap',['ground',120,null,{kind:'slow',seconds:15,chance:1,effect:141,element:'ground',speedFactor:.5},'doSlow']],
   ['poisonfang',['poison',191,null,{kind:'poison',seconds:20,chance:1,effect:143},'doPoison']]
@@ -517,6 +518,15 @@
    if(move.type!==type||Object.keys(s).length!==(projectile===null?5:6)+(h?2:0)||s.single!==true||s.explicitOnly!==true||!Array.isArray(s.helpers)||s.helpers.length||JSON.stringify(s.events)!==JSON.stringify(id===null?[]:[{id,anchor:'target'}])||JSON.stringify(s.projectiles)!==JSON.stringify(shots)||(projectile===null?s.projectileReviewed!==undefined:s.projectileReviewed!==true))return null;
    if(h&&(JSON.stringify(s.hitStatuses)!==JSON.stringify([h])||JSON.stringify(s.reviewedHelpers)!==JSON.stringify([helperName])))return null;
    return {kind:'damage',parsedTarget:true,helper:h?{kind:h.kind,ms:h.seconds*1000,fx:h.effect,...(h.element?{element:h.element}:{}),...(h.speedFactor?{speedFactor:h.speedFactor}:{})}:null};
+  }
+  // Reviewed literal learned area geometry. Cross Poison's native helper
+  // has a real 10-second poison; Multi-Slap is one area hit, not a generic
+  // canonical multi-hit attack. No economic reward in the shared duel.
+  if(n==='multislap'||n==='crosspoison'){
+   const poison=n==='crosspoison',type=poison?'poison':'normal',id=poison?143:120,impact=poison?143:null,matrix=poison?[[1,0,0,0,0,0,1],[0,1,0,0,0,1,0],[0,0,1,1,1,0,0],[0,0,1,2,1,0,0],[0,0,1,1,1,0,0],[0,1,0,0,0,1,0],[1,0,0,0,0,0,1]]:[[1,1,1],[1,2,1],[1,1,1]],a=s.area;
+   if(move.type!==type||Object.keys(s).length!==(poison?7:5)||s.single!==false||s.explicitOnly!==true||!Array.isArray(s.helpers)||s.helpers.length||!Array.isArray(s.projectiles)||s.projectiles.length||!a||Object.keys(a).length!==5||a.directional!==false||a.effect!==id||a.impact!==impact||a.element!==type||JSON.stringify(a.matrix)!==JSON.stringify(matrix))return null;
+   if(poison&&(JSON.stringify(s.hitStatuses)!=='[{"kind":"poison","seconds":10,"chance":1,"effect":143}]'||JSON.stringify(s.reviewedHelpers)!=='["doPoisonArea"]'))return null;
+   return {kind:'area-damage',parsedArea:true,helper:poison?{kind:'poison',ms:10000,fx:143}:null};
   }
   if(n==='psychic'){
    const a=s.area,matrix=[[0,0,1,1,1,0,0],[0,1,1,1,1,1,0],[1,1,1,1,1,1,1],[1,1,1,2,1,1,1],[1,1,1,1,1,1,1],[0,1,1,1,1,1,0],[0,0,1,1,1,0,0]];
