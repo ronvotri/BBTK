@@ -16,7 +16,7 @@
    const fresh=!previous||frame.tick!==previous.tick,now=frame.clockMs;
    for(const role of roles){
     const s=frame[role],opp=frame[other(role)],old=previous?.[role];
-    if(!poses[role]||poses[role].member!==s.member){
+    if(!poses[role]||poses[role].member!==s.member||old?.key!==s.key){
      poses[role]={member:s.member,direction:facing(opp.x-s.x,opp.y-s.y),walkBorn:now,walkUntil:now,action:null,hurtBorn:-Infinity,hurtUntil:-Infinity,loss:0};
     }
     const p=poses[role];
