@@ -973,3 +973,84 @@ console.log('PASS FIRE_AREA exact ring and directional source masks, 100/200ms, 
  }
  console.log('PASS BUILD33_INTEGRATED_SOURCE_BATCH_16 literal target/area, projectile, passive multi-hit, Volt Tackle no invented recoil, bounded heal and replay');
 }
+
+ 
+// Next aggregate: exact sleep/health/reflect and charged-passive behavior.
+{
+ const mv=(move,type)=>({move,type,lvl:1,distance:4,cd:55,target:true,originalRule:{sourcePower:[8],mechanics:[]}});
+ const add=(key,type,moves)=>{catalog[key]={...species(100,key,key,moves[0].move,type),moves};};
+ const slot=(key,name)=>profile(catalog[key]).active.findIndex(m=>BBTKCombat.norm(m.move)===name),get=(key,name)=>profile(catalog[key]).active[slot(key,name)];
+ const make=(mt,p=profile,sourceOwnedPassives)=>C.createSkillDuel({match:mt,arena:grid,catalog,profile:p,sourceOwnedPassives});
+ const step=(e,t)=>{while(e.snapshot().clockMs<t)e.advance();};
+ const act=(e,role,slot)=>{send(e,role,'cast',{slot});return e.advance().find(r=>r.role===role&&r.type==='cast');};
+ add('restorationroost','flying',[mv('Roost','flying')]);
+ add('restorationkiss','normal',[mv('Lovely Kiss','normal')]);
+ add('restorationwake','psychic',[mv('Hypnosis','psychic'),mv('Wake-Up Slap','fighting')]);
+ add('restorationdream','psychic',[mv('Hypnosis','psychic'),mv('Dream Eater','psychic')]);
+ add('restorationnight','ghost',[mv('Hypnosis','psychic'),mv('Nightmare','ghost')]);
+ add('restorationreflect','psychic',[mv('Reflect','psychic')]);
+ add('restorationsolar','grass',[{...mv('Solar Beam','grass'),target:false}]);
+ const heal=get('restorationroost','roost');a.equal(C.healSpec(heal).fraction,.35);a.equal(BBTKArenaSourceFX.plan(heal,origin,{x:6,y:5,z:0}).magic[0].id,28);
+ {
+  const mt=match('restorationroost','hyperfang'),e=make(mt);
+  a(act(e,'guest',0).damage>0);const before=e.snapshot().host.hp;
+  const r=act(e,'host',0);a(r.accepted);a.equal(r.heal,Math.min(35,100-before));e.close();
+ }
+ {
+  const mt=match('restorationkiss','hyperfang'),e=make(mt),m=get('restorationkiss','lovelykiss');
+  a.equal(C.statusSpec(m).kind,'confusion');a.equal(BBTKArenaSourceFX.plan(m,origin,{x:6,y:5,z:0}).projectiles[0].id,13);
+  a(act(e,'host',0).accepted);a.equal(e.snapshot().guest.team[0].statuses.confusion.until,3050);e.close();
+ }
+ for(const [key,name,foe] of [['restorationwake','wakeupslap','hyperfang'],['restorationdream','dreameater','hyperfang'],['restorationnight','nightmare','dragonclaw']]){
+  const m=get(key,name),mt=match(key,foe),e=make(mt),peer=make(mt);
+  a(C.sleepCombatSpec(m),name);a.equal(C.sleepCombatSpec({...m,_sourceSpec:{...B.sourceSpec(m),invented:true}}),null);
+  for(const q of [e,peer]){
+   if(name==='dreameater')a(act(q,'guest',0).damage>0);
+   a(act(q,'host',slot(key,'hypnosis')).accepted);step(q,q.snapshot().host.castAt);
+  }
+  const before=e.snapshot().host.hp,expected=C.directAmount(mt.host.team[0],mt.guest.team[0],catalog,m,{sleeping:true});
+  const r=act(e,'host',slot(key,name)),rr=act(peer,'host',slot(key,name));
+  a.deepEqual(r,rr);a.deepEqual(e.snapshot(),peer.snapshot());a.equal(r.damage,expected);a(r.damage>0);
+  if(name==='wakeupslap')a.equal(e.snapshot().guest.team[0].statuses.sleep,undefined);
+  else a(e.snapshot().guest.team[0].statuses.sleep);
+  if(name==='dreameater')a.equal(r.heal,Math.min(30,100-before));else a.equal(r.heal,undefined);
+  const awake=make(mt),r0=act(awake,'host',slot(key,name));
+  a.equal(r0.damage,name==='wakeupslap'?C.directAmount(mt.host.team[0],mt.guest.team[0],catalog,m,{sleeping:false}):0);
+  e.close();peer.close();awake.close();
+ }
+ const reflectRule={condition:'awake',dispatch:'buff',helper:'psychic',chance:100,interval:2000,innerChance:100,sha256:'a05bb9061b47ee586d45f3a41a311713d86a2b78fc4034f06a5d02597934cf4d'};
+ const reflectSource={schema:1,rules:{restorationreflect:{reflect:reflectRule}}},rp=s=>s.key==='restorationreflect'?passiveProfile(s):profile(s);
+ a.equal(C.reviewedPassivePlan(catalog.restorationreflect,rp(catalog.restorationreflect).passive,reflectSource).length,1);
+ a.equal(C.reviewedPassivePlan(catalog.restorationreflect,rp(catalog.restorationreflect).passive,{schema:1,rules:{restorationreflect:{reflect:{...reflectRule,sha256:'invalid'}}}}).length,0);
+ {
+  const mt=match('restorationreflect','hyperfang',rp),e=make(mt,rp,reflectSource),peer=make(mt,rp,reflectSource);
+  for(const q of [e,peer])step(q,2050);
+  a.equal(e.snapshot().host.team[0].buffs.reflect.value,.2);
+  for(const q of [e,peer])send(q,'guest','cast',{slot:0});
+  const events=e.advance();a.deepEqual(events,peer.advance());a.deepEqual(e.snapshot(),peer.snapshot());
+  const hit=events.find(r=>r.role==='guest'&&r.type==='cast'),ret=events.filter(r=>r.type==='reflect');
+  a.equal(ret.length,1);a.equal(ret[0].damage,Math.min(8,Math.round(hit.damage*.2)));a.equal(e.snapshot().guest.hp,100-ret[0].damage);
+  for(const q of [e,peer])send(q,'host','switch',{slot:1});
+  a.deepEqual(e.advance(),peer.advance());a.deepEqual(e.snapshot(),peer.snapshot());a.deepEqual(e.snapshot().host.team[0].buffs,{});
+  e.close();peer.close();
+ }
+ const wakeRule={condition:'awake',dispatch:'direct',helper:'fighting',wakeSleep:true,chance:100,interval:2000,innerChance:100,sha256:'f41261e75810a3a570a1286526b9f8e075d0e73898d0c0a6a3ec2e40981a77d7'};
+ const wp=s=>s.key==='restorationwake'?{...profile(s),active:profile(s).active.filter(m=>BBTKCombat.norm(m.move)!=='wakeupslap'),passive:[{...get(s.key,'wakeupslap'),passive:true}]}:profile(s);
+ const wakeSource={schema:1,rules:{restorationwake:{wakeupslap:wakeRule}}};
+ a.equal(C.reviewedPassivePlan(catalog.restorationwake,wp(catalog.restorationwake).passive,wakeSource).length,1);
+ {
+  const mt=match('restorationwake','hyperfang',wp),e=make(mt,wp,wakeSource);
+  a(act(e,'host',0).accepted);step(e,2500);a.equal(e.snapshot().guest.team[0].statuses.sleep,undefined);
+  a.equal(e.snapshot().guest.hp,100-C.directAmount(mt.host.team[0],mt.guest.team[0],catalog,get('restorationwake','wakeupslap'),{sleeping:true}));e.close();
+ }
+ const solarRule={condition:'awake',dispatch:'timed',helper:'grass',chance:100,interval:2000,innerChance:100,sha256:'397cd5cae104567d322dc308e01bc10f9346a2b9b5eacb2f2c3c61eb29d4d323'};
+ const sp=s=>s.key==='restorationsolar'?passiveProfile(s):profile(s),solarSource={schema:1,rules:{restorationsolar:{solarbeam:solarRule}}};
+ a.equal(C.reviewedPassivePlan(catalog.restorationsolar,sp(catalog.restorationsolar).passive,solarSource).length,1);
+ {
+  const mt=match('restorationsolar','hyperfang',sp),e=make(mt,sp,solarSource),peer=make(mt,sp,solarSource);
+  let release=0,charge=0,damage=0;
+  for(let i=0;i<65;i++){const es=e.advance();a.deepEqual(es,peer.advance());a.deepEqual(e.snapshot(),peer.snapshot());for(const q of es.filter(r=>r.role==='host'&&r.type==='area-phase')){if(q.magic.some(x=>x.id===189))charge=e.snapshot().clockMs;if(q.damage>0){release=e.snapshot().clockMs;damage+=q.damage;}}}
+  a.equal(charge,2050);a.equal(release,3050);a.equal(damage,C.directAmount(mt.host.team[0],mt.guest.team[0],catalog,get('restorationsolar','solarbeam')));e.close();peer.close();
+ }
+ console.log('PASS BUILD33_SLEEP_RECOVERY_REFLECT_SOLAR source recovery, confusion, wake, sleep-only damage and healing, pinned reflect and charged passive replay');
+}
