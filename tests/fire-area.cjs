@@ -911,3 +911,65 @@ console.log('PASS FIRE_AREA exact ring and directional source masks, 100/200ms, 
  }
  console.log('PASS SMOKE_SCREEN_SLAM_THUNDER_NATIVE_BEAM source hashes, distinct passive geometry, zero-damage recurrent slow and deterministic replay');
 }
+
+
+// Integrated source batch: exact pinned target/area/sequence/heal routes.
+// No synthesized passive XML registrations; the forced fixtures exercise
+// adapters, while the browser audit counts only installed real slots.
+{
+ const fs=require('node:fs'),zlib=require('node:zlib'),crypto=require('node:crypto'),manifest=JSON.parse(fs.readFileSync('assets/source-spells/manifest.json','utf8')),bytes=fs.readFileSync('assets/source-spells/'+manifest.pack.file);
+ a.equal(crypto.createHash('sha256').update(bytes).digest('hex'),manifest.pack.sha256);
+ const archive=JSON.parse(zlib.gunzipSync(Buffer.from(bytes.toString(),'base64')));
+ for(const v of [{"key":"guillotine","name":"Guillotine","type":"normal","hash":"ef2ae3d4e4a277ea732a9417f8d90cf115eb4f00512444403374aeba0c768947","path":"spells/scripts/Normal/guillotine.lua","art":[132],"power":13,"category":"physical","passive":true,"shots":[],"mode":"direct"},{"key":"dragonclaw","name":"Dragon Claw","type":"dragon","hash":"ddff9ba484c8c2d4053f409de96f4b225fd38d432cf73d7190f40fdf1a5bd278","path":"spells/scripts/Dragon/dragon claw.lua","art":[123],"power":8,"category":"physical","passive":true,"shots":[],"mode":"direct"},{"key":"boneclub","name":"Bone Club","type":"ground","hash":"1aafe9aca19bd92ffa52cf7efbbdd749753025719bca68ee2f333e792dbab3f2","path":"spells/scripts/Ground/bone club.lua","art":[155],"power":7,"category":"physical","passive":false,"shots":[],"mode":"direct"},{"key":"hyperfang","name":"Hyper Fang","type":"normal","hash":"b961fecde817235ad9748f4be20e2679a440d1c3405dd02624ccde518e389e0e","path":"spells/scripts/Normal/hyper fang.lua","art":[191],"power":10,"category":"physical","passive":false,"shots":[],"mode":"direct"},{"key":"sonicboom","name":"Sonicboom","type":"normal","hash":"762987f6b82b1b7b5afecf3d87223136a4adb10c82877bb4e20139ade162525a","path":"spells/scripts/Normal/sonicboom.lua","art":[126],"power":9,"category":"special","shot":29,"passive":false,"shots":[29],"mode":"direct"},{"key":"stickthrow","name":"Stick Throw","type":"flying","hash":"7ffa81452d7593a384efce2c30816aa2314614f83f9d257b8c83745712faa9ca","path":"spells/scripts/Fly/stick throw.lua","art":[157],"power":7,"shot":22,"passive":false,"shots":[22],"mode":"direct"},{"key":"leafblade","name":"Leaf Blade","type":"grass","hash":"2170fe67e756a7f9675d36586131e57207c6b3fa24c9810c71d563d561ee3e42","path":"spells/scripts/Grass/leaf blade.lua","art":[162],"power":7,"shot":11,"offset":true,"category":"physical","passive":true,"shots":[11],"mode":"direct"},{"key":"gunkshot","name":"Gunk Shot","type":"poison","hash":"f3a5c3cb8d023cd82915683b1bf28c721052f2167c1cc16ea911de0f38a5a5a9","path":"spells/scripts/Poison/gunk shot.lua","art":[143,143],"power":13,"shot":11,"category":"physical","helper":{"kind":"poison","seconds":10,"chance":1,"effect":143},"call":"doPoison","passive":true,"shots":[11],"mode":"direct"},{"key":"iceshards","name":"Ice Shards","type":"ice","hash":"7b613bd002b579040948fdf2ffa13ba00d7b67d3ef3db56c0dddb4633338095b","path":"spells/scripts/Ice/ice shards.lua","art":[169,142],"power":7,"shot":8,"category":"physical","helper":{"kind":"freeze","seconds":5,"chance":0.2,"effect":142},"call":"doFreeze","passive":false,"shots":[8],"mode":"direct"},{"key":"eggbomb","name":"Egg Bomb","type":"normal","hash":"1a5fd55c0b30c77d0bbe135092a383f042ed3b145a2d5e0739ba197d26abf74e","path":"spells/scripts/Normal/egg bomb.lua","power":8,"category":"physical","art":[165],"shots":[9],"mask":[[1,1,1],[1,3,1],[1,1,1]],"passive":true,"mode":"area"},{"key":"bulletpunch","name":"Bullet Punch","type":"steel","hash":"ae60355103d0288a8e4fa2f2819b5b2c0594bd49ce53633d2f206585033054d5","path":"spells/scripts/Steel/bullet punch.lua","power":16,"category":"physical","art":[87,88,89,90],"shots":[],"mask":[[1,1,1],[1,1,1],[1,1,1],[0,2,0]],"passive":true,"mode":"area"},{"key":"electroball","name":"Electro Ball","type":"electric","hash":"75b029a22da8ef2cd44048ed510f25aaf340480494039c91651737808efc589f","path":"spells/scripts/Electric/electro ball.lua","power":9,"category":"special","art":[198],"shots":[],"mask":[[1,1,1],[1,2,1],[1,1,1]],"passive":true,"mode":"area"},{"key":"leafstorm","name":"Leaf Storm","type":"grass","hash":"94c9081d37918a09f3a5f62bf6e7e62bded84f7a7a3c33b34b4c468f68fb2736","path":"spells/scripts/Grass/leaf storm.lua","power":17,"category":"special","art":[175],"shots":[6],"passive":false,"mode":"shoot"},{"key":"furyattack","name":"Fury Attack","type":"normal","hash":"ab1ef2c40f855f5e713dd5cea7a6ebd1ecc39d5578b1964ea6ffc544ec0698c5","path":"spells/scripts/Normal/fury attack.lua","power":3,"art":[120,121],"shots":[12],"passive":true,"mode":"multi"},{"key":"volttackle","name":"Volt Tackle","type":"electric","hash":"ce67c60b99ba8a290a579a4ed1e6dc216b92a1ae0c09004ea938315a1a77d684","path":"spells/scripts/Electric/volt tackle.lua","power":12,"category":"physical","art":[114,125,153],"shots":[],"passive":true,"mode":"sequence","call":"doSlow"},{"key":"softboiled","name":"Softboiled","type":"normal","hash":"a79871a2e4406c3c020537d16d494bceb9a82b9033d6ee67eb36f228f32bf4f6","path":"spells/scripts/Normal/softboiled.lua","power":0,"art":[139],"shots":[],"passive":true,"mode":"heal"}]){
+  const {key,name,type,hash,path,mode}=v;a.equal(archive.files[path].sha256,hash);
+  catalog[key]=species(100,key,name,name,type);
+  Object.assign(catalog[key].moves[0],{type,target:!['area','shoot'].includes(mode),distance:4,originalRule:{sourcePower:v.power?[v.power]:[],mechanics:v.call?[v.call]:[]}});
+  const heal=mode==='heal',multi=mode==='multi',seq=mode==='sequence',shoot=mode==='shoot';
+  const raw=profile(catalog[key]).active[0],rule={condition:heal?'injured':'awake',dispatch:heal?'heal':multi||seq||shoot?'timed':'direct',helper:type,chance:100,interval:2000,innerChance:100,sha256:hash},rules={schema:1,rules:{[key]:{[BBTKCombat.norm(name)]:rule}}};
+  if(v.category)a.equal(B.moveDamageClass(raw).effective,v.category,key);
+  if(mode==='direct')a(C.batchDirectSpec(raw),key);
+  if(mode==='area')a(C.batchAreaSpec(raw),key);
+  if(heal)a(C.healSpec(raw),key);
+  if(multi)a(C.multiHitSpec(raw),key);
+  if(seq)a(C.voltTackleSpec(raw),key);
+  if(shoot){a(C.shootSpec(raw),key);a.equal(C.fixedAreaPlan(raw,origin,{x:6,y:5,z:0}).filter(p=>p.kind!=='flash').length,68);}
+  if(v.passive){
+   a.equal(C.reviewedPassivePlan(catalog[key],passiveProfile(catalog[key]).passive,rules).length,1,key);
+   a.equal(C.reviewedPassivePlan(catalog[key],passiveProfile(catalog[key]).passive,{schema:1,rules:{[key]:{[BBTKCombat.norm(name)]:{...rule,sha256:'wrong'}}}}).length,0,key);
+  }
+  if(!shoot&&!seq&&!multi){
+   const plan=BBTKArenaSourceFX.plan(raw,origin,{x:6,y:5,z:0});a(plan,key);
+   a.deepEqual([...new Set(plan.projectiles.map(p=>p.id))],v.shots,key);
+   if(v.offset)a.deepEqual(plan.magic,[{id:162,x:7,y:6,z:0,delay:0}]);
+  }
+  for(const passive of v.passive?[false,true]:[false]){
+   const p=passive?passiveProfile:profile,mt=match(key,'normal',p);
+   // Start a healer below full HP through a real opposing cast. Arena
+   // initialization deliberately normalizes HP regardless of save HP.
+   const make=()=>C.createSkillDuel({match:mt,arena:grid,catalog,profile:p,sourceOwnedPassives:passive?rules:undefined}),e=make(),peer=make();
+   if(heal){for(const q of [e,peer])send(q,'guest','cast',{slot:0});for(let n=0;n<10;n++){a.deepEqual(e.advance(),peer.advance());a.deepEqual(e.snapshot(),peer.snapshot());}}
+   const before=e.snapshot().host.hp;
+   if(!passive)for(const q of [e,peer])send(q,'host','cast',{slot:0});
+   let found=null,born=0,total=0,impacts=0;
+   for(let n=0;n<140;n++){
+    const r=e.advance(),fr=e.snapshot();a.deepEqual(r,peer.advance(),key);a.deepEqual(fr,peer.snapshot(),key);
+    for(const x of r.filter(x=>x.role==='host')){
+     if(x.type===(passive?'passive':'cast')&&x.accepted){found=x;born=fr.clockMs;}
+     if(['cast','passive','area-phase','impact'].includes(x.type))total+=x.damage||0;
+     if(x.type==='impact')impacts++;
+    }
+    if(found&&!fr.host.timeline)break;
+   }
+   a(found,key);const fr=e.snapshot();
+   if(heal){a.equal(total,0,key);a(before<100,key);a(fr.host.hp>before,key);a.equal(found.heal,Math.round((fr.host.hp-before)*1000)/1000,key);}
+   else{
+    a.equal(Math.round(total*1000)/1000,C.directAmount(mt.host.team[0],mt.guest.team[0],catalog,raw),key);
+    if(key==='gunkshot')a.equal(fr.guest.team[0].statuses.poison?.until,born+10000);
+    if(key==='volttackle')a.equal(fr.guest.team[0].statuses.slow?.until,born+10000);
+    if(multi){a(found.multiCount>=2&&found.multiCount<=5,key);a.equal(impacts,found.multiCount,key);}
+   }
+   a(fr.host.team[0].recharge[raw.index]>born,key);a.equal(fr.host.timeline,null,key);e.close();peer.close();
+  }
+ }
+ console.log('PASS BUILD33_INTEGRATED_SOURCE_BATCH_16 literal target/area, projectile, passive multi-hit, Volt Tackle no invented recoil, bounded heal and replay');
+}
