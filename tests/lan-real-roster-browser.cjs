@@ -89,7 +89,7 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
       check(result,'Missing cast result '+r.key+'/'+m.name);
       if(!m.supported){check(!result.accepted&&result.reason==='unsupported-skill'&&Object.keys(f.host.team[0].recharge).length===0&&f.guest.hp===100,'Unsupported slot mutated combat '+r.key+'/'+m.name);unsupported++;}
       else if(result.accepted){
-       check(f.host.team[0].recharge[m.index]>f.clockMs,'Source cooldown missing '+r.key+'/'+m.name);accepted++;
+       check((result.transform?f.host.transformRecharge:f.host.team[0].recharge)[m.index]>f.clockMs,'Source cooldown missing '+r.key+'/'+m.name);accepted++;
        // Cross-check real installed single/area status applications against
        // the full production World prototype on a detached owned actor,
        // with no wild registry. This includes the encounters.js wrapper.
