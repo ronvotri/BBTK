@@ -410,7 +410,7 @@ const selfActive=selfBuffReview.filter(x=>x.placement==='active'&&x.scope==='sel
  require('../src/lan-direct-combat.js');
  require('../src/arena-source-fx.js');
  const C=BBTKLANDirectCombat,profile=BBTKCombat.profile,norm=BBTKCombat.norm;
- const names=new Set(['thrash','multikick','vitalthrow','epicenter','inferno','greatlove','eggrain','shadowstorm','silverwind','sacredfire','boneslash','icywind','frostbreath','round','supervines','healarea','protection','emergencycall','powergem','acidarmor','substitute','triattack','watersport','seedbomb','nightslash','magmastorm','psyusion','squishylicking','crusherstomp','charm','elementalhands','elementalpunch','sleeptalk','sunnyday','triflames','rocknroll']);
+ const names=new Set(['thrash','multikick','vitalthrow','epicenter','inferno','greatlove','eggrain','shadowstorm','silverwind','sacredfire','boneslash','icywind','frostbreath','round','supervines','healarea','protection','emergencycall','powergem','acidarmor','substitute','triattack','watersport','seedbomb','nightslash','magmastorm','psyusion','squishylicking','crusherstomp','charm','elementalhands','elementalpunch','sleeptalk','sunnyday','triflames','rocknroll','drillrun','firetornado','skystorm','raindance','followme']);
  // Use the same external-spell metadata that tools/build.mjs injects into
  // the browser. Rebuild the catalog in an isolated fixture so the preceding
  // baseline PvE audit is not changed or made dependent on this new check.

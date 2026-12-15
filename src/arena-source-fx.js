@@ -125,7 +125,9 @@
     const role=r.role,a=f[role],b=f[other(role)],passive=r.type==='passive';
     const m=(passive?passiveMoveFor:moveFor)(a.key,r.moveIndex);if(!m)continue;
     const spec=B.sourceSpec(m),buff=C.buffSpec(m);
-    if(C.specialCombatSpec(m)?.special==='charm'&&a.hp>0&&r.target===a.member){
+    if(C.specialCombatSpec(m)?.special==='followme'&&a.hp>0&&r.target===a.member){
+     const bank=a.team[a.slot]?.buffs||{};if(bank.followVisual?.until===now+4000)repeat[role].set(192,{member:a.member,kinds:['followVisual'],next:now+1000,until:now+4000});
+    }else if(C.specialCombatSpec(m)?.special==='charm'&&a.hp>0&&r.target===a.member){
      const bank=a.team[a.slot]?.buffs||{},kinds=['attack','defense'].filter(k=>bank[k]?.until===now+10000&&bank[k].value===.30);
      if(kinds.length)repeat[role].set(149,{member:a.member,kinds,next:now+1000,until:now+10000});
     }else if(buff&&a.hp>0&&r.target===a.member){
@@ -183,6 +185,16 @@
        }
        events.sort((x,y)=>x.at-y.at);active[role]={member:a.member,target:b.member,events,next:0};
       }
+     }else if(C.compositeSpec(move)&&cast.composite&&cast.target===b.member&&a.hp>0&&b.hp>0){
+      const q=cast.composite,origin=q.origin,owner={role,member:a.member,target:b.member},events=[];
+      if(q.born===now&&origin?.x===a.x&&origin?.y===a.y&&origin?.z===0&&Number.isInteger(q.dir)&&q.dir>=0&&q.dir<=3){
+       for(const p of C.compositeSchedule(move,origin,q.dir,f.digest,a.member,cast.moveIndex,q.born)||[]){
+        if(rows[p.cell.y]?.[p.cell.x]!=='.'||!W.lineOfSight.call(los,origin,p.cell))continue;
+        if(Number.isInteger(p.shot))events.push({at:now+p.delay,shot:{id:p.shot,from:{...origin},to:p.cell,delay:0,storm:true,owner}});
+        if(Number.isInteger(p.art))events.push({at:now+p.delay,magic:{id:p.art,...p.cell,delay:0}});
+       }
+       if(events.length)active[role]={member:a.member,target:b.member,events:events.sort((x,y)=>x.at-y.at),next:0};
+      }
      }else if(C.snapshotAreaSpec(move)&&cast.snapshotArea&&cast.target===b.member&&a.hp>0&&b.hp>0){
       const q=cast.snapshotArea,origin=q.origin;
       if(q.born===now&&origin?.x===a.x&&origin?.y===a.y&&origin?.z===0){
@@ -214,6 +226,15 @@
       const events=(shots||[]).filter(p=>rows[p.to.y]?.[p.to.x]==='.'&&W.lineOfSight.call(los,origin,p.to)).map(p=>({at:now+p.delay,shot:{...p,delay:0,storm:true,owner:{role,member:a.member,target:b.member}}}));
       if(events.length)active[role]={member:a.member,target:b.member,events,next:0};
      }
+    }
+    const rain=results.find(r=>r.role===role&&r.type==='area-phase'&&r.accepted&&r.rainPulse&&r.target===b.member);
+    if(rain&&a.hp>0&&b.hp>0){
+     const q=rain.rainPulse,origin=q.origin,move=moveFor(a.key,rain.moveIndex),owner={role,member:a.member,target:b.member},events=[];
+     if(origin?.x===a.x&&origin?.y===a.y&&origin?.z===0&&q.born+q.ordinal*800===now)for(const p of C.rainArtSchedule(move,origin,f.digest,a.member,rain.moveIndex,q.born,q.ordinal)||[]){
+      if(rows[p.cell.y]?.[p.cell.x]!=='.'||!W.lineOfSight.call(los,origin,p.cell))continue;
+      events.push({at:now+p.shotAt,shot:{id:1,from:{x:p.cell.x-10,y:p.cell.y-10,z:0},to:p.cell,delay:0,storm:true,owner}},{at:now+p.artAt,magic:{id:166,...p.cell,delay:0}});
+     }
+     if(events.length){const prior=active[role];active[role]={member:a.member,target:b.member,events:[...(prior?prior.events.slice(prior.next):[]),...events].sort((x,y)=>x.at-y.at),next:0};}
     }
     const r=active[role];if(!r||!valid(r))continue;
     while(r.next<r.events.length&&r.events[r.next].at<=now){const p=r.events[r.next++];if(p.magic)out.magic.push(p.magic);else out.projectiles.push(p.shot);}

@@ -1495,3 +1495,60 @@ console.log('PASS FIRE_AREA exact ring and directional source masks, 100/200ms, 
  }
  console.log('PASS BUILD33_SPECIAL_STATE_AGGREGATE charm branches, elemental cycle/punch, sleep-only passive, silence area and native rock roll');
 }
+
+
+// Composite elemental layers, live rain and cancellable source Follow Me.
+{
+ const add=(key,move,type,mechanics=[])=>{catalog[key]=species(100,key,key,move,type);Object.assign(catalog[key].moves[0],{type,target:false,originalRule:{sourcePower:[8],mechanics}});};
+ add('compositeenemy','Tackle','psychic');
+ const make=(key,arena=grid,p=profile,sourceOwnedPassives)=>C.createSkillDuel({match:match(key,'compositeenemy',p),arena,catalog,profile:p,sourceOwnedPassives});
+ for(const [name,type,mechanics,shots]of [['Drill Run','ground',[],[26]],['Fire Tornado','fire',['doFireArea'],[2,30]],['Sky Storm','dragon',[],[8,1]]]){
+  const n=BBTKCombat.norm(name),key='composite'+n;add(key,name,type,mechanics);
+  const m=profile(catalog[key]).active[0],spec=C.compositeSpec(m);a(spec,name);a.equal(C.compositeSpec({...m,_sourceSpec:{...B.sourceSpec(m),unknown:true}}),null);
+  const plan=C.fixedAreaPlan(m,origin,{x:6,y:5,z:0});a(plan?.length&&plan.length<=128);
+  const cell=plan.find(q=>q.x===6&&q.y===5)||plan.find(q=>q.x>5&&q.y===5&&q.x<=9);a(cell);
+  const arena={...grid,guest:{x:cell.x,y:cell.y}},dir=B.facingFor(origin,cell),schedule=C.compositeSchedule(m,origin,dir,'a'.repeat(64),'host:0',m.index,50);
+  a.deepEqual(schedule,C.compositeSchedule(m,origin,dir,'a'.repeat(64),'host:0',m.index,50));a(schedule.length<=256);a(schedule.every(q=>q.delay>=0&&q.delay<2000&&q.weight>0));
+  const e=make(key,arena),peer=make(key,arena),fx=BBTKArenaSourceFX.createStormFX(arena.rows),mt=match(key,'compositeenemy'),seen=new Set(),magic=new Set(),hits=[];
+  for(const q of [e,peer])send(q,'host','cast',{slot:0});
+  for(let i=0;i<41;i++){
+   const es=e.advance(),f=e.snapshot();a.deepEqual(es,peer.advance());a.deepEqual(f,peer.snapshot());a(JSON.stringify(f).length<8192);
+   const v=fx.update(f,es,(k,i)=>profile(catalog[k]).active.find(q=>q.index===i));v.projectiles.forEach(q=>seen.add(q.id));v.magic.forEach(q=>magic.add(q.id));
+   hits.push(...es.filter(q=>q.role==='host'&&q.type==='area-phase'&&q.damage>0));
+  }
+  const selected=schedule.filter(q=>q.cell.x===cell.x&&q.cell.y===cell.y),weights=selected.map(q=>q.weight),expected=selected.map((q,i)=>B.splitDamageBudget(Math.round(C.directAmount(mt.host.team[0],mt.guest.team[0],catalog,{...m,type:q.element})*1000),weights)[i]/1000);
+  a.deepEqual(hits.map(q=>q.damage),expected.filter(v=>v>0));a(hits.length>0&&hits.length<=4);a(shots.every(id=>seen.has(id)));a.equal(e.snapshot().host.timeline,null);e.close();peer.close();
+  if(n==='skystorm'){
+   const rule={condition:'awake',dispatch:'timed',helper:'dragon',chance:100,interval:2000,innerChance:100,sha256:'7befbf70c870e40b05299d353cf5029a287882dfee147917ef12737dba599a9d'},source={schema:1,rules:{[key]:{skystorm:rule}}};
+   const p=s=>s.key===key?passiveProfile(s):profile(s);
+   a.equal(C.reviewedPassivePlan(catalog[key],p(catalog[key]).passive,source).length,1);
+   a.equal(C.reviewedPassivePlan(catalog[key],p(catalog[key]).passive,{schema:1,rules:{[key]:{skystorm:{...rule,sha256:'wrong'}}}}).length,0);
+   const e=make(key,arena,p,source),peer=make(key,arena,p,source);let total=0,proc=0;
+   for(let i=0;i<85;i++){const es=e.advance();a.deepEqual(es,peer.advance());a.deepEqual(e.snapshot(),peer.snapshot());for(const q of es.filter(r=>r.role==='host')){total+=q.damage||0;if(q.type==='passive')proc++;}}
+   a.equal(proc,1);a(total>0);e.close();peer.close();
+  }
+ }
+ add('compositerain','Rain Dance','water');
+ {
+  const key='compositerain',m=profile(catalog[key]).active[0],mt=match(key,'compositeenemy'),e=make(key),peer=make(key),fx=BBTKArenaSourceFX.createStormFX(grid.rows),shots=new Set(),art=new Set(),pulses=[];
+  a(C.rainDanceSpec(m));for(const q of [e,peer])send(q,'host','cast',{slot:0});
+  let count=0;
+  for(let i=0;i<150;i++){
+   const es=e.advance(),f=e.snapshot();a.deepEqual(es,peer.advance());a.deepEqual(f,peer.snapshot());
+   count=es.find(r=>r.type==='cast'&&r.rainCount)?.rainCount||count;
+   for(const r of es.filter(r=>r.rainPulse))pulses.push({at:f.clockMs,damage:r.damage});
+   const v=fx.update(f,es,(k,i)=>profile(catalog[k]).active.find(q=>q.index===i));v.magic.forEach(q=>art.add(q.id));v.projectiles.forEach(q=>shots.add(q.id));
+  }
+  a(count>=6&&count<=9);a.deepEqual(pulses.map(q=>q.at),Array.from({length:count},(_,i)=>50+i*800));a.equal(Math.round(pulses.reduce((n,q)=>n+q.damage,0)*1000)/1000,C.directAmount(mt.host.team[0],mt.guest.team[0],catalog,m));a(art.has(166)&&shots.has(1));a.equal(e.snapshot().host.timeline,null);e.close();peer.close();
+  const evaded=make(key);send(evaded,'host','cast',{slot:0});evaded.advance();send(evaded,'guest','switch',{slot:1});evaded.advance();for(let i=0;i<30;i++)a(evaded.advance().every(r=>r.role!=='host'||!r.damage));a.equal(evaded.snapshot().guest.hp,100);evaded.close();
+ }
+ add('compositefollow','Follow Me','normal');
+ for(const far of [false,true]){
+  const e=make('compositefollow',{...grid,guest:{x:far?10:6,y:5}}),fx=BBTKArenaSourceFX.createSupportFX(),m=profile(catalog.compositefollow).active[0];a(C.specialCombatSpec(m));send(e,'host','cast',{slot:0});
+  const es=e.advance(),r=es.find(q=>q.type==='cast');a(r.accepted&&r.magic.some(q=>q.id===192));a.equal(e.snapshot().guest.team[0].statuses.silence?.until,far?undefined:5050);
+  const seen=[];fx.update(e.snapshot(),es,(k,i)=>profile(catalog[k]).active.find(q=>q.index===i));
+  while(e.snapshot().clockMs<1050){const v=e.advance();seen.push(...fx.update(e.snapshot(),v,(k,i)=>profile(catalog[k]).active.find(q=>q.index===i)).magic);}
+  a(seen.some(q=>q.id===192));send(e,'host','switch',{slot:1});e.advance();a.equal(e.snapshot().guest.team[0].statuses.silence,undefined);e.close();
+ }
+ console.log('PASS BUILD33_COMPOSITE_RAIN_FOLLOW typed weighted layers, native projectile replay, 6-9 rain pulses and Follow Me cancellation');
+}
