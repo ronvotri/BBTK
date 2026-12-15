@@ -1428,3 +1428,70 @@ console.log('PASS FIRE_AREA exact ring and directional source masks, 100/200ms, 
  a.equal(extra,0,'Night Slash second phase follows live caster and misses old tile');e.close();
  console.log('PASS BUILD33_LIVE_PHASE_AGGREGATE live origin, frozen direction, exact area art and bounded source damage');
 }
+
+
+// Special source states and native registered variants: no user-selected RNG.
+{
+ const mv=(move,type,mechanics=[])=>({move,type,lvl:1,distance:4,cd:55,target:false,originalRule:{sourcePower:[8],mechanics}});
+ const add=(key,type,moves,name=key)=>{catalog[key]={...species(100,key,name,moves[0].move,type),moves};};
+ const get=(key,name)=>profile(catalog[key]).active.find(m=>BBTKCombat.norm(m.move)===name);
+ const slot=(key,name)=>profile(catalog[key]).active.findIndex(m=>BBTKCombat.norm(m.move)===name);
+ const act=(e,role,slot)=>{send(e,role,'cast',{slot});return e.advance().find(r=>r.role===role&&r.type==='cast');};
+ const step=(e,t)=>{while(e.snapshot().clockMs<t&&!e.snapshot().outcome)e.advance();};
+ const make=(h,g,p=profile,sourceOwnedPassives,arena=grid,digest='a'.repeat(64))=>C.createSkillDuel({match:{...match(h,g,p),digest},arena,catalog,profile:p,sourceOwnedPassives});
+ add('specialenemy','psychic',[mv('Tackle','normal')]);
+ add('specialcharm','normal',[mv('Charm','normal')]);
+ const branches=new Set();
+ for(let i=0;i<24;i++){
+  const e=make('specialcharm','specialenemy',profile,undefined,grid,i.toString(16).padStart(64,'0')),r=act(e,'host',0),f=e.snapshot(),bank=f.host.team[0].buffs,keys=Object.keys(bank);
+  a(r.accepted);a.equal(keys.length,1);a(['attack','defense'].includes(keys[0]));a.deepEqual(bank[keys[0]],{value:.30,until:10050});a(r.magic.some(q=>q.id===149));branches.add(keys[0]);e.close();
+ }
+ a.deepEqual([...branches].sort(),['attack','defense']);
+ const charmRule={condition:'awake',dispatch:'special',helper:'normal',special:'charm',chance:100,interval:2000,innerChance:100,sha256:'8523b682d681294f36f09a18fc61657d5893723713726a145c8783c7cc1d2bbe'};
+ a.equal(C.reviewedPassivePlan(catalog.specialcharm,passiveProfile(catalog.specialcharm).passive,{schema:1,rules:{specialcharm:{charm:charmRule}}}).length,1);
+ add('specialhands','fighting',[mv('Elemental Hands','fighting'),mv('Elemental Punch','fighting')],'Hitmonchan');
+ {
+  const e=make('specialhands','specialenemy'),peer=make('specialhands','specialenemy');
+  for(const q of [e,peer]){const r=act(q,'host',slot('specialhands','elementalhands'));a(r.accepted);a(r.magic.some(v=>v.id===163));}
+  a.deepEqual(e.snapshot(),peer.snapshot());a.equal(e.snapshot().host.team[0].buffs.sourcePose.value,775);a.equal(e.snapshot().host.team[0].buffs.sourcePose.until,Number.MAX_SAFE_INTEGER);
+  const flashes=[];while(e.snapshot().clockMs<500){const es=e.advance();a.deepEqual(es,peer.advance());flashes.push(...es.flatMap(r=>r.magic||[]));}
+  a(flashes.some(v=>v.id===152));
+  const hit=act(e,'host',slot('specialhands','elementalpunch'));a.deepEqual(hit,act(peer,'host',slot('specialhands','elementalpunch')));
+  a.deepEqual(hit.sourceBranch,{type:'fire',power:10,fx:145});a(hit.damage>0);a(e.snapshot().guest.team[0].statuses.burn);a.equal(e.snapshot().host.team[0].buffs.sourcePose.value,775);
+  step(e,1000);send(e,'host','switch',{slot:1});e.advance();a.equal(e.snapshot().host.team[0].buffs.sourcePose,undefined);e.close();peer.close();
+ }
+ add('specialsun','fire',[mv('Sunny Day','fire',['doSilenceArea'])]);
+ for(const far of [false,true]){
+  const e=make('specialsun','specialenemy',profile,undefined,{...grid,guest:{x:far?10:6,y:5}}),r=act(e,'host',0);
+  a(r.accepted);a(r.magic.some(q=>q.id===190));a.equal(e.snapshot().guest.hp,100);a.equal(e.snapshot().guest.team[0].statuses.silence?.until,far?undefined:10050);e.close();
+ }
+ add('specialflames','fire',[mv('Tri Flames','fire',['doFireArea'])]);
+ {
+  const m=get('specialflames','triflames');a.equal(C.remainingAreaSpec(m).helper.ms,20000);
+  a(BBTKArenaSourceFX.plan(m,origin,{x:6,y:5,z:0}).magic.some(q=>q.id===164));
+  const rule={condition:'awake',dispatch:'direct',helper:'fire',chance:100,interval:2000,innerChance:100,sha256:'5fe381eff9dcd6c61f5e1a528e2cf68c6205d6f9015807c6310f78b13aba801c'};
+  a.equal(C.reviewedPassivePlan(catalog.specialflames,passiveProfile(catalog.specialflames).passive,{schema:1,rules:{specialflames:{triflames:rule}}}).length,1);
+  const e=make('specialflames','specialenemy');const r=act(e,'host',0);a(r.accepted&&r.damage>0);a.equal(e.snapshot().guest.team[0].statuses.burn.until,20050);e.close();
+ }
+ add('specialsleep','normal',[mv('Rest','normal'),mv('Sleep Talk','normal')],'Snorlax');
+ {
+  const p=s=>{const v=profile(s);return s.key==='specialsleep'?{...v,active:v.active.filter(m=>BBTKCombat.norm(m.move)==='rest'),passive:v.active.filter(m=>BBTKCombat.norm(m.move)==='sleeptalk').map(m=>({...m,passive:true}))}:v;};
+  const rule={condition:'sleep',dispatch:'special',chance:100,interval:2000,innerChance:100,sha256:'af39b6986c7fd8d52bf0d601b989b7fd911de6e71e7c7f6e2c022aa8da6cd2bb'},source={schema:1,rules:{specialsleep:{sleeptalk:rule}}};
+  a.equal(C.reviewedPassivePlan(catalog.specialsleep,p(catalog.specialsleep).passive,source).length,1);
+  const e=make('specialsleep','specialenemy',p,source),peer=make('specialsleep','specialenemy',p,source);
+  for(let i=0;i<42;i++){const es=e.advance();a.deepEqual(es,peer.advance());a(!es.some(r=>r.role==='host'&&r.type==='passive'));}
+  a(act(e,'host',0).accepted);a(act(peer,'host',0).accepted);let proc;
+  for(let i=0;i<20;i++){const es=e.advance();a.deepEqual(es,peer.advance());a.deepEqual(e.snapshot(),peer.snapshot());proc=es.find(r=>r.role==='host'&&r.type==='passive')||proc;}
+  a(proc?.accepted&&proc.damage>0);a(proc.sourceBranch);a(e.snapshot().host.team[0].statuses.sleep);e.close();peer.close();
+ }
+ const raw={move:"Rock n'Roll",kind:'damage',type:'rock',index:0,lvl:1,cd:55,distance:4,target:false,passive:true};
+ add('specialrock','rock',[raw]);
+ {
+  const rule={condition:'awake',dispatch:'timed',helper:'normal',variant:'nativeRockRoll',chance:100,interval:2000,innerChance:100,sha256:'e22d0d6ede159f9a26aa962b5e1a78ed779bab6811e730f6e84913c6fe924ae9'},source={schema:1,rules:{specialrock:{rocknroll:rule}}};
+  const p=s=>s.key==='specialrock'?{active:[],passive:[raw],reserve:[]}:profile(s),plan=C.reviewedPassivePlan(catalog.specialrock,[raw],source)[0];a(plan);a.equal(plan.move.type,'normal');a.equal(plan.effect.phases.length,9);a.equal(plan.effect.phases[8].delay,2800);a.equal(C.reviewedPassivePlan(catalog.specialrock,[raw],{schema:1,rules:{}}).length,0);
+  const e=make('specialrock','specialenemy',p,source),peer=make('specialrock','specialenemy',p,source);let damage=0,proc=0,art=new Set();
+  for(let i=0;i<103;i++){const es=e.advance();a.deepEqual(es,peer.advance());a.deepEqual(e.snapshot(),peer.snapshot());for(const r of es.filter(r=>r.role==='host')){damage+=r.damage||0;if(r.type==='passive')proc++;(r.magic||[]).forEach(q=>art.add(q.id));}}
+  a.equal(proc,1);a(damage>0&&damage<=C.directAmount(match('specialrock','specialenemy',p).host.team[0],match('specialrock','specialenemy',p).guest.team[0],catalog,plan.move)+.001);a(art.has(166)&&art.has(148));e.close();peer.close();
+ }
+ console.log('PASS BUILD33_SPECIAL_STATE_AGGREGATE charm branches, elemental cycle/punch, sleep-only passive, silence area and native rock roll');
+}

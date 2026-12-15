@@ -9,6 +9,8 @@
   const C=root.BBTKLANDirectCombat,B=root.BBTKBalance,s=B.sourceSpec(move);
   if(C.bodySlamSpec(move))return {kind:'body-slam',magic:[{id:154,x:target.x,y:target.y,z:target.z,delay:0}],projectiles:[]};
   if(C.selfDestructionSpec(move))return {kind:'selfdestruction',magic:B.sourceAreaCells(move,caster,target).map(p=>({id:165,...p,delay:0})),projectiles:[]};
+  const dynamic=C.specialCombatSpec(move);
+  if(dynamic)return {kind:'dynamic-special',magic:dynamic.art.map(id=>({id,x:caster.x,y:caster.y,z:caster.z,delay:0})),projectiles:[]};
   if(!s||s.timed||s.sequence||s.special||s.projectiles?.length&&!C.parsedPrioritySpec(move))return null;
   const buff=C.buffSpec(move),heal=C.healSpec(move),cleanse=C.supportUtilitySpec(move),direct=C.reviewed(move),status=C.statusSpec(move),extra=C.extraEffect(move),area=extra?.kind==='area-damage',areaStatus=extra?.kind==='area-status';
   if(!buff&&!heal&&!cleanse&&!direct&&!status&&!area&&!areaStatus&&extra?.kind!=='damage')return null;
@@ -123,7 +125,10 @@
     const role=r.role,a=f[role],b=f[other(role)],passive=r.type==='passive';
     const m=(passive?passiveMoveFor:moveFor)(a.key,r.moveIndex);if(!m)continue;
     const spec=B.sourceSpec(m),buff=C.buffSpec(m);
-    if(buff&&a.hp>0&&r.target===a.member){
+    if(C.specialCombatSpec(m)?.special==='charm'&&a.hp>0&&r.target===a.member){
+     const bank=a.team[a.slot]?.buffs||{},kinds=['attack','defense'].filter(k=>bank[k]?.until===now+10000&&bank[k].value===.30);
+     if(kinds.length)repeat[role].set(149,{member:a.member,kinds,next:now+1000,until:now+10000});
+    }else if(buff&&a.hp>0&&r.target===a.member){
      const bank=a.team[a.slot]?.buffs||{},kinds=Object.keys(buff.values);
      if(!kinds.some(k=>bank[k]?.until===now+buff.ms&&bank[k].value===buff.values[k]))continue;
      if(passive){const p=plan(m,pos(a),pos(b));if(p?.kind==='buff')out.magic.push(...p.magic);}
