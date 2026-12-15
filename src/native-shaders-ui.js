@@ -2,7 +2,7 @@
 let shaderPreviewRenderer=null,shaderPreviewToken=0,shaderPreviewKind=null,shaderPreviewColors=null;
 const shaderPreviewDetails=$('shaderPreviewDetails'),shaderPreviewCanvas=$('shaderPreviewCanvas');
 const shaderPreviewPanel=shaderPreviewDetails.closest('[data-panel="settings"]');
-function shaderPreviewVisible(){return mobileMenuOpen&&!document.hidden&&shaderPreviewDetails.open&&!shaderPreviewPanel.hidden;}
+function shaderPreviewVisible(){return mobileMenuOpen&&!document.hidden&&shaderPreviewDetails.open&&!shaderPreviewPanel.hidden&&!shaderPreviewDetails.closest('[hidden],[inert]');}
 function shaderPreviewRelease(){
  shaderPreviewToken++;shaderPreviewRenderer?.dispose();shaderPreviewRenderer=null;shaderPreviewKind=null;shaderPreviewColors=null;
  shaderPreviewCanvas.hidden=true;

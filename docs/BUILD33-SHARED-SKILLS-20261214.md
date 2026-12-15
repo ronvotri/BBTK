@@ -60,3 +60,7 @@ First narrow wave: Sky Uppercut uses existing reviewed single-target source art 
 
 ## Owner balance: town Teleport
 - Lower shared HM town Teleport cooldown from 30 to 15 minutes, preserving the eight original destinations, success-only consumption and game-clock countdown. Existing save1 timers are capped at 15 minutes without extending shorter timers. No Blink changes (15 seconds). Updated Node and installed Browser checks, including cross-town lock, legacy save normalization and `15:00` label. Staged separately while #566 runs; no public release authorization.
+
+## Owner UI follow-up
+- Retire the player-facing Advanced settings section, including shader preview, performance diagnostics and legacy key help. Keep its old DOM references hidden and inert for existing runtime/tests, with the preview guarded against activation while hidden; ordinary control settings, lighting, updates and save management remain.
+- Make Pokédex detail a focusable scroll pane with bounded D-pad traversal through interactive rows and read-only evolution text. Do not wrap at the bottom; confirm opens detail, Back returns selected row, landscape can enter detail from the list. Test actual held Gamepad API Down on portrait/square/landscape plus hidden settings focus exclusion. Preserve ordinary touch/mouse scrolling and independent shader runtime tests. Candidate, not public.

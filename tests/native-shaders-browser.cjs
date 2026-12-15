@@ -37,8 +37,10 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
     return {programs:[...r.programs.keys()],normal,rainbow,tinted,untinted,masked,unmasked,palettePixels};
    }finally{r.dispose();}
   });
-  // User-facing preview uses the actual source Rainbow PNG and current rendered map.
-  await page.evaluate(()=>{openMenu('settings');$('shaderPreviewDetails').open=true;});
+  // Advanced UI is retired. Expose its legacy diagnostic container ONLY
+  // in this test to retain the actual map/outfit GPU regression coverage.
+  assert(await page.evaluate(()=>!$('settingsAdvanced')&&$('settingsRetiredDiagnostics').hidden&&$('settingsRetiredDiagnostics').inert));
+  await page.evaluate(()=>{const retired=$('settingsRetiredDiagnostics');retired.hidden=false;retired.inert=false;openMenu('settings');$('shaderPreviewDetails').open=true;});
   await page.waitForFunction(()=>shaderPreviewRenderer!==null&&shaderPreviewKind==='map'&&!$('shaderPreviewCanvas').hidden);
   const map=await page.evaluate(()=>{const r=shaderPreviewRenderer,p=new Uint8Array(r.canvas.width*r.canvas.height*4);r.gl.readPixels(0,0,r.canvas.width,r.canvas.height,r.gl.RGBA,r.gl.UNSIGNED_BYTE,p);return {dimensions:[r.canvas.width,r.canvas.height],nonempty:p.some((v,i)=>i%4===3&&v>0),status:$('shaderPreviewStatus').textContent};});
   assert.deepEqual(map.dimensions,[160,112]);assert(map.nonempty);
@@ -57,6 +59,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   await page.waitForFunction(()=>shaderPreviewRenderer!==null&&!$('shaderPreviewCanvas').hidden);
   await page.evaluate(()=>openMenu('journey'));
   await page.waitForFunction(()=>shaderPreviewRenderer===null&&$('shaderPreviewCanvas').hidden);
+  await page.evaluate(()=>{const retired=$('settingsRetiredDiagnostics');retired.hidden=true;retired.inert=true;});
   assert.deepEqual(errors,[]);
   fs.mkdirSync(path.resolve(__dirname,'../test-results'),{recursive:true});
   fs.writeFileSync(path.resolve(__dirname,'../test-results/native-shader-preview.json'),JSON.stringify({pixels,map,outfit},null,2));
