@@ -943,7 +943,7 @@ console.log('PASS FIRE_AREA exact ring and directional source masks, 100/200ms, 
    if(v.offset)a.deepEqual(plan.magic,[{id:162,x:7,y:6,z:0,delay:0}]);
   }
   for(const passive of v.passive?[false,true]:[false]){
-   const p=passive?passiveProfile:profile,mt=match(key,'normal',p);
+   const p=passive?s=>s.key===key?passiveProfile(s):profile(s):profile,mt=match(key,'normal',p);
    // Start a healer below full HP through a real opposing cast. Arena
    // initialization deliberately normalizes HP regardless of save HP.
    const make=()=>C.createSkillDuel({match:mt,arena:grid,catalog,profile:p,sourceOwnedPassives:passive?rules:undefined}),e=make(),peer=make();
