@@ -4,7 +4,7 @@
  'use strict';
  const directions=[[-1,-1,'↖'],[0,-1,'↑'],[1,-1,'↗'],[-1,0,'←'],[0,0,'·'],[1,0,'→'],[-1,1,'↙'],[0,1,'↓'],[1,1,'↘']];
  const keys={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]};
- const reasons={'out-of-range':'Ngoài tầm đánh','line-of-sight':'Bị chắn tầm nhìn','outside-area':'Ngoài vùng tác dụng','status-blocked':'Đang bị khống chế','cooldown':'Đang hồi chiêu','fainted-member':'Pokémon đã ngất','unsupported-skill':'Skill chưa hỗ trợ','level-locked':'Chưa đủ cấp','fainted':'Pokémon đã ngất','immune':'Mục tiêu miễn nhiễm','protected':'Đang được bảo vệ','target-awake':'Mục tiêu chưa ngủ'};
+ const reasons={'out-of-range':'Ngoài tầm đánh','line-of-sight':'Bị chắn tầm nhìn','outside-area':'Ngoài vùng tác dụng','status-blocked':'Đang bị khống chế','cooldown':'Đang hồi chiêu','fainted-member':'Pokémon đã ngất','unsupported-skill':'Skill chưa hỗ trợ','level-locked':'Chưa đủ cấp','fainted':'Pokémon đã ngất','immune':'Mục tiêu miễn nhiễm','protected':'Đang được bảo vệ','target-awake':'Mục tiêu chưa ngủ','target-invisible':'Mục tiêu đang ẩn thân'};
  const other=r=>r==='host'?'guest':'host';
  const percent=n=>Math.max(0,Math.min(100,Math.ceil(n)));
  function mount({container,arena,catalog,send,sprite,sheet,moveFor,passiveMoveFor,fxSheet,projectileCell,outfitCell}){

@@ -19,3 +19,8 @@ First narrow wave: Sky Uppercut uses existing reviewed single-target source art 
 ## Checkpoint #555 and next integration, 2026-12-15
 - #555 verified Node + browser: 1616/1750 active, 683/780 passive, 231 unsupported slots, 189/189 art sheets. All 20 prior names covered, including four cardinal Bullet Punch passive frames.
 - Next shared engine candidates: Reflect, Roost, Wake-Up Slap (active/passive), Lovely Kiss, Dream Eater, Nightmare, Solar Beam passive. Preserve source sleep gates, 35% Roost and 30% Dream Eater max-HP adapter, 20% capped Reflect retaliation, no self-cost or recursive reflection, and 1000ms Solar Beam release. Focus/immune break, Metronome, Charm and remaining complex source states pending. Internal branch only; full QA pending.
+
+## Next shared stateful buff aggregate (candidate)
+- Eight pinned source buffs: Focus, Miracle Eye, Dark Accurate, Invisible, Iron Defenses, Furious Legs, Ultimate Champion, Magic Coat.
+- Focus is a one-use launch token (also source-supported healing and status duration), immune break is spent on the first landed type-immune hit, and Invisible blocks new hits/statuses without rewriting previous DoT. Deferred attacks retain their exact source actor/type, with no peer-controlled parameters. Passive chance applies only to the original none gate. Iron Defenses uses the reviewed Steelix look 761; Magic Coat shares bounded reflection.
+- Full audit and replay tests required before updating verified totals. This candidate is based on #556 and must not cancel its browser run or alter the public branch.

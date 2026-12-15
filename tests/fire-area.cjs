@@ -1054,3 +1054,74 @@ console.log('PASS FIRE_AREA exact ring and directional source masks, 100/200ms, 
  }
  console.log('PASS BUILD33_SLEEP_RECOVERY_REFLECT_SOLAR source recovery, confusion, wake, sleep-only damage and healing, pinned reflect and charged passive replay');
 }
+
+
+// Build 33: source-pinned stateful buffs and shared attack-state semantics.
+{
+ const rows=[
+  ['Focus','normal',139,{focus:.35},7000,'cc7623392c61228f62008a277281af1263ab3da8575ece476bd84c58a5fa3d6e'],
+  ['Miracle Eye','psychic',138,{immuneBreak:1},5000,'df93d83a9bbf3a2e0ae54e43584a3b9639ec204fe50d64da19d982e717c21c21'],
+  ['Dark Accurate','ghost',126,{immuneBreak:1},5000,'b192c9bf211d364ee34d403b3427d96c4585709b9587edd315be01e13371ecbf'],
+  ['Invisible','ghost',128,{invisible:1},2900,'d9730ec0b21d29d5c75dfd8cb4cd1e62087fb913471e30744f3a95f35746c8ad'],
+  ['Iron Defenses','normal',180,{defense:.35},5000,'8dc130dffeb8d55ad3ae28ec9752392df66c5821a41a2f55bd5e54c178944b27'],
+  ['Furious Legs','fighting',24,{attack:.3,passiveChance:.5},7000,'0ba5aecfac869a318944d026e58602811f61f2dca2cc7117403637e5d8f99fab'],
+  ['Ultimate Champion','fighting',23,{defense:.3,passiveChance:.5},7000,'f2450008869f28e64302538707e893754cb3c1a2d2ce83a8dc4848f56eba6a80'],
+  ['Magic Coat','psychic',126,{reflect:.2},6000,'84343dd006d8d68850a8edd7a180e21f57a2afb3c36709cb48adff5de3deac22']
+ ];
+ const mv=(move,type)=>({move,type,lvl:1,distance:4,cd:55,target:true,originalRule:{sourcePower:[8],mechanics:[]}});
+ const add=(key,type,moves)=>{catalog[key]={...species(100,key,key,moves[0].move,type),moves};};
+ const get=(key,name)=>profile(catalog[key]).active.find(m=>BBTKCombat.norm(m.move)===name);
+ const slot=(key,name)=>profile(catalog[key]).active.findIndex(m=>BBTKCombat.norm(m.move)===name);
+ const act=(e,role,slot)=>{send(e,role,'cast',{slot});return e.advance().find(r=>r.role===role&&r.type==='cast');};
+ const step=(e,t)=>{while(e.snapshot().clockMs<t&&!e.snapshot().outcome)e.advance();};
+ const make=(h,g,p=profile,sourceOwnedPassives)=>C.createSkillDuel({match:match(h,g,p),arena:grid,catalog,profile:p,sourceOwnedPassives});
+ for(const [name,type,fx,values,ms,sha256]of rows){
+  const key='stateful'+BBTKCombat.norm(name),n=BBTKCombat.norm(name);
+  add(key,type,[mv(name,type)]);const move=get(key,n),effect=C.buffSpec(move);
+  a(effect,name);a.deepEqual(effect.values,values);a.equal(effect.ms,ms);
+  a.equal(C.buffSpec({...move,_sourceSpec:{...B.sourceSpec(move),invented:true}}),null);
+  a.equal(BBTKArenaSourceFX.plan(move,origin,{x:6,y:5,z:0}).magic[0].id,fx);
+  const p=s=>s.key===key?passiveProfile(s):profile(s),rule={condition:'awake',dispatch:'buff',helper:type,chance:100,interval:2000,innerChance:100,sha256},source={schema:1,rules:{[key]:{[n]:rule}}};
+  a.equal(C.reviewedPassivePlan(catalog[key],p(catalog[key]).passive,source).length,1,name);
+  a.equal(C.reviewedPassivePlan(catalog[key],p(catalog[key]).passive,{schema:1,rules:{[key]:{[n]:{...rule,sha256:'wrong'}}}}).length,0,name);
+  const e=make(key,'hyperfang',p,source),peer=make(key,'hyperfang',p,source);
+  for(let i=0;i<41;i++){a.deepEqual(e.advance(),peer.advance());a.deepEqual(e.snapshot(),peer.snapshot());}
+  for(const [k,value]of Object.entries(values))a.deepEqual(e.snapshot().host.team[0].buffs[k],{value,until:2050+ms},name);
+  step(e,2050+ms);a.deepEqual(e.snapshot().host.team[0].buffs,{},name+' expiration');e.close();peer.close();
+ }
+ add('focusedattacker','normal',[mv('Focus','normal'),mv('Hyper Fang','normal'),mv('Quick Attack','normal')]);
+ {
+  const h='focusedattacker',g='hyperfang',e=make(h,g),peer=make(h,g),mt=match(h,g);
+  for(const q of [e,peer]){a(act(q,'host',slot(h,'focus')).accepted);step(q,500);}
+  const m=get(h,'hyperfang'),expected=C.directAmount(mt.host.team[0],mt.guest.team[0],catalog,m,{focus:.35});
+  const hit=act(e,'host',slot(h,'hyperfang'));a.deepEqual(hit,act(peer,'host',slot(h,'hyperfang')));a.deepEqual(e.snapshot(),peer.snapshot());a.equal(hit.damage,expected);a.equal(e.snapshot().host.team[0].buffs.focus,undefined);
+  a(expected>C.directAmount(mt.host.team[0],mt.guest.team[0],catalog,m));e.close();peer.close();
+ }
+ add('focusedhealer','flying',[mv('Focus','normal'),mv('Roost','flying')]);
+ {
+  const e=make('focusedhealer','hyperfang');a(act(e,'guest',0).damage>0);const before=e.snapshot().host.hp;
+  a(act(e,'host',slot('focusedhealer','focus')).accepted);step(e,e.snapshot().host.castAt);
+  const r=act(e,'host',slot('focusedhealer','roost'));a.equal(r.heal,Math.round(Math.min(52.5,100-before)*1000)/1000);a.equal(e.snapshot().host.team[0].buffs.focus,undefined);e.close();
+ }
+ add('focusedstatus','normal',[mv('Focus','normal'),mv('Lovely Kiss','normal')]);
+ {
+  const e=make('focusedstatus','hyperfang');a(act(e,'host',slot('focusedstatus','focus')).accepted);step(e,e.snapshot().host.castAt);
+  a(act(e,'host',slot('focusedstatus','lovelykiss')).accepted);a.equal(e.snapshot().guest.team[0].statuses.confusion.until,e.snapshot().clockMs+4500);a.equal(e.snapshot().host.team[0].buffs.focus,undefined);e.close();
+ }
+ add('immunitybreaker','psychic',[mv('Miracle Eye','psychic'),mv('Hyper Fang','normal'),mv('Quick Attack','normal')]);
+ add('immunitytarget','ghost',[mv('Nightmare','ghost')]);
+ {
+  const h='immunitybreaker',g='immunitytarget',e=make(h,g),mt=match(h,g);
+  a(act(e,'host',slot(h,'miracleeye')).accepted);step(e,e.snapshot().host.castAt);
+  const m=get(h,'hyperfang'),expected=C.directAmount(mt.host.team[0],mt.guest.team[0],catalog,m,{immuneBreak:true});
+  a(expected>0);a.equal(C.directAmount(mt.host.team[0],mt.guest.team[0],catalog,m),0);
+  a.equal(act(e,'host',slot(h,'hyperfang')).damage,expected);a.equal(e.snapshot().host.team[0].buffs.immuneBreak,undefined);
+  step(e,e.snapshot().host.castAt);a.equal(act(e,'host',slot(h,'quickattack')).damage,0);e.close();
+ }
+ {
+  const e=make('statefulinvisible','hyperfang');
+  a(act(e,'host',0).accepted);a.equal(act(e,'guest',0).damage,0);a.equal(e.snapshot().host.hp,100);
+  step(e,2950);a.deepEqual(e.snapshot().host.team[0].buffs,{});e.close();
+ }
+ console.log('PASS BUILD33_STATEFUL_BUFFS source pin, expiry, Focus launch/heal/status, one-use immunity and Invisible impact protection');
+}

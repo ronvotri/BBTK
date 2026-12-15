@@ -20,10 +20,32 @@
   if(parsedPrioritySpec(move)||sourceControlAreaSpec(move))cloned._sourceSpec=copy(sourceSpec(move));
   return cloned;
  }
+ // Pin each additional stateful buff to its reviewed source shape and Lua
+ // passive registration. Do not allow generic support values through the gate.
+ const STATEFUL_BUFFS=Object.freeze({
+  focus:{values:{focus:.35},seconds:7,fx:139,repeat:false,pin:['normal','cc7623392c61228f62008a277281af1263ab3da8575ece476bd84c58a5fa3d6e']},
+  miracleeye:{values:{immuneBreak:1},seconds:5,fx:138,force:true,pin:['psychic','df93d83a9bbf3a2e0ae54e43584a3b9639ec204fe50d64da19d982e717c21c21']},
+  darkaccurate:{values:{immuneBreak:1},seconds:5,fx:126,force:true,pin:['ghost','b192c9bf211d364ee34d403b3427d96c4585709b9587edd315be01e13371ecbf']},
+  invisible:{values:{invisible:1},seconds:2.9,fx:128,repeat:false,helpers:['doInvisible:render'],pin:['ghost','d9730ec0b21d29d5c75dfd8cb4cd1e62087fb913471e30744f3a95f35746c8ad']},
+  irondefenses:{values:{defense:.35},seconds:5,fx:180,repeat:true,helpers:['doSetCreatureOutfit'],pin:['normal','8dc130dffeb8d55ad3ae28ec9752392df66c5821a41a2f55bd5e54c178944b27']},
+  furiouslegs:{values:{attack:.30,passiveChance:.5},seconds:7,fx:24,repeat:true,helpers:['doAddChancePassive'],pin:['fighting','0ba5aecfac869a318944d026e58602811f61f2dca2cc7117403637e5d8f99fab']},
+  ultimatechampion:{values:{defense:.30,passiveChance:.5},seconds:7,fx:23,repeat:true,helpers:['doAddChancePassive'],pin:['fighting','f2450008869f28e64302538707e893754cb3c1a2d2ce83a8dc4848f56eba6a80']},
+  magiccoat:{values:{reflect:.20},seconds:6,fx:126,repeat:false,pin:['psychic','84343dd006d8d68850a8edd7a180e21f57a2afb3c36709cb48adff5de3deac22']}
+ });
+ function statefulBuffSpec(move,s){
+  const e=STATEFUL_BUFFS[norm(move.move)];if(!e||move.kind!=='support')return null;
+  const keys=['supportBuffs','supportSeconds','caster',...(e.force?['forceKind']:['supportRepeat','helpers']),...(e.helpers?['reviewedHelpers']:[])];
+  if(!exact(s,keys)||s.supportSeconds!==e.seconds||s.caster!==e.fx||JSON.stringify(s.supportBuffs)!==JSON.stringify(e.values))return null;
+  if(e.force?s.forceKind!=='support':s.supportRepeat!==e.repeat||JSON.stringify(s.helpers)!=='[]')return null;
+  if(e.helpers&&JSON.stringify(s.reviewedHelpers)!==JSON.stringify(e.helpers))return null;
+  return {values:copy(e.values),ms:Math.round(e.seconds*1000),requiresUnprotected:false};
+ }
  const BUFFS=new Set(['rage','harden','defensecurl','calmmind','wardog','protect','agility','strafe','reflect']);
  function buffSpec(move){
-  if(!move?.originalRule||!BUFFS.has(norm(move.move)))return null;
-  const s=sourceSpec(move),b=s?.supportBuffs;
+  if(!move?.originalRule)return null;
+  const name=norm(move.move),s=sourceSpec(move),b=s?.supportBuffs;
+  if(Object.hasOwn(STATEFUL_BUFFS,name))return statefulBuffSpec(move,s);
+  if(!BUFFS.has(name))return null;
   if(norm(move.move)==='reflect')return exact(s,['supportBuffs','supportSeconds','supportRepeat','caster','helpers'])&&JSON.stringify(b)==='{"reflect":0.2}'&&s.supportSeconds===6&&s.supportRepeat===false&&s.caster===137&&JSON.stringify(s.helpers)==='[]'?{values:{reflect:.2},ms:6000,requiresUnprotected:false}:null;
   if(norm(move.move)==='strafe'&&(!exact(s,['supportBuffs','supportSeconds','supportRepeat','caster','helpers'])||JSON.stringify(b)!=='{"defense":0.2}'||s.supportSeconds!==10||s.supportRepeat!==true||s.caster!==23||JSON.stringify(s.helpers)!=='[]'))return null;
   if(!b||!Object.keys(b).length||!Object.entries(b).every(([k,v])=>['attack','defense','protect'].includes(k)&&Number.isFinite(v)&&v>0&&v<=.55)||!Number.isFinite(s.supportSeconds)||s.supportSeconds<=0||s.supportSeconds>60||s.special||s.timed||s.sequence||s.heal||s.sourceFollow||s.sourceCleanse||s.supportAreaEffect!==undefined||s.selfStatusArea||s.hitStatus||s.hitStatuses||s.supportFocusSeconds||s.helpers?.length)return null;
@@ -838,7 +860,7 @@
   if(n==='roost'&&s.caster===28&&JSON.stringify(h)==='{"source":0.5,"balanced":0.35,"focus":1.5}')return {kind:'heal',fraction:.35,focus:1.5};
   if(n==='softboiled'&&s.caster===(move._sourceOwnedPassive?139:132)&&JSON.stringify(h)==='{"source":0.5,"balanced":0.35,"focus":1.5}')return {kind:'heal',fraction:.35,focus:1.5};
   if(n==='recover'&&s.caster===139&&JSON.stringify(h)==='{"source":0.5,"sourcePrimary":0.8,"balanced":0.35,"balancedPrimary":0.5,"focus":1.5,"primaryTypes":["psychic","ghost"]}')
-   return {kind:'heal',fraction:.35,primaryFraction:.5,primaryTypes:['psychic','ghost']};
+   return {kind:'heal',fraction:.35,primaryFraction:.5,primaryTypes:['psychic','ghost'],focus:1.5};
   if(n==='rest'&&s.caster===146&&JSON.stringify(h)==='{"source":1,"balanced":1,"selfSleep":7,"variants":{"snorlax":{"seconds":10,"look":258,"outfitSeconds":10},"bigsnorlax":{"seconds":10,"look":748,"outfitSeconds":7},"tauros":{"seconds":7,"look":987,"outfitSeconds":7},"dewgong":{"seconds":7,"look":986,"outfitSeconds":7}}}')
    return {kind:'heal',fraction:1,selfSleep:7,variants:copy(h.variants)};
   return null;
@@ -923,12 +945,13 @@
  }
  function directAmount(attacker,defender,catalog,move,effects={}){
   const a=catalog[attacker.key],d=catalog[defender.key],ctx=facade(attacker,a,catalog);
-  ctx.sourceBuffValue=k=>k==='attack'?(effects.attack||0):0;
+  ctx.sourceBuffValue=k=>k==='attack'?(effects.attack||0):k==='immuneBreak'?(effects.immuneBreak?1:0):0;
   ctx.actorStatuses=actor=>actor===ctx.pet&&effects.confused?{confusion:{remaining:1}}:{};
   let resolved=(jumpKickSpec(move)||extremeSpeedSpec(move))&&Number.isFinite(effects.distance)?{...move,balance:{...move.balance,power:jumpKickPower(effects.distance)}}:move;
   const sleep=sleepCombatSpec(move);
   if(sleep?.sleepOnly&&!effects.sleeping)return 0;
   if(sleep)resolved={...resolved,balance:{...resolved.balance,power:sleep.wakeSleep?(effects.sleeping?16:8):sleep.sleepPower,status:null,drain:false}};
+  if(effects.focus>0)resolved={...resolved,sourceFocus:Math.min(.35,effects.focus)};
   const base=W.balancedMoveAmount.call(ctx,resolved,{name:defender.key,nature:defender.nature},true);
   if(base===0)return 0;
   // Provisional PvP defense layer. Base DEF and type multiplier already
@@ -1000,7 +1023,7 @@
    if(!rule||!['buff','direct','timed','status','heal'].includes(rule.dispatch)||rule.variant&&!(rule.variant==='nativeBeam'&&rule.sha256==='9ddcb56e500464cd0e39b03625d6e07e47e02d5c1c0f57fd48f2e3cfdf1fd2d5'&&rule.helper==='ice'&&rule.dispatch==='direct')||rule.condition!==(rule.dispatch==='heal'?'injured':'awake')||rule.wakeSleep&&!(norm(original.move)==='wakeupslap'&&rule.helper==='fighting'&&rule.sha256==='f41261e75810a3a570a1286526b9f8e075d0e73898d0c0a6a3ec2e40981a77d7'))continue;
    const move=W.reviewedOwnedPassiveMove.call(ctx,original,rule);
    const directPin=({wakeupslap:['fighting','f41261e75810a3a570a1286526b9f8e075d0e73898d0c0a6a3ec2e40981a77d7'],"guillotine":["normal","ef2ae3d4e4a277ea732a9417f8d90cf115eb4f00512444403374aeba0c768947"],"dragonclaw":["dragon","ddff9ba484c8c2d4053f409de96f4b225fd38d432cf73d7190f40fdf1a5bd278"],"boneclub":["ground","1aafe9aca19bd92ffa52cf7efbbdd749753025719bca68ee2f333e792dbab3f2"],"hyperfang":["normal","b961fecde817235ad9748f4be20e2679a440d1c3405dd02624ccde518e389e0e"],"sonicboom":["normal","762987f6b82b1b7b5afecf3d87223136a4adb10c82877bb4e20139ade162525a"],"stickthrow":["flying","7ffa81452d7593a384efce2c30816aa2314614f83f9d257b8c83745712faa9ca"],"leafblade":["grass","2170fe67e756a7f9675d36586131e57207c6b3fa24c9810c71d563d561ee3e42"],"gunkshot":["poison","f3a5c3cb8d023cd82915683b1bf28c721052f2167c1cc16ea911de0f38a5a5a9"],"iceshards":["ice","7b613bd002b579040948fdf2ffa13ba00d7b67d3ef3db56c0dddb4633338095b"],"eggbomb":["normal","1a5fd55c0b30c77d0bbe135092a383f042ed3b145a2d5e0739ba197d26abf74e"],"bulletpunch":["steel","ae60355103d0288a8e4fa2f2819b5b2c0594bd49ce53633d2f206585033054d5"],"electroball":["electric","75b029a22da8ef2cd44048ed510f25aaf340480494039c91651737808efc589f"],slam:['normal','147d9f615f93529968875bc38dd2930deebc77c18e45f87a7e3b9999ea29e8bb'],thunder:['electric','2ebe10c02c66277f1e1c91dc5921dd5fbe7ac865270d0a7546ba733f3b69a286'],psywave:['psychic','b6cf7445da8e41437971fc081cdcc7aee320edf6df2d8e7a83c1bf8146a19b93'],dynamicpunch:['fighting','89e6be9c5596179da91e9e06a6efae25ec2ff6d459c3d5ab64c1c38f77302d79'],dragonbreath:['dragon','dec6a31f78584ad88098c368d5403b870783ee3f05044fbc09858240798860ba'],crosschop:['fighting','2479f7e3b7892e3e3038b8cbaa99d6615e88752e32a577c8faf412712d70a162'],toxicspikes:['poison','48a18fd62325e0296e7fccfdc78c46507c9b2e8e3b3aa02e9baef1b3c841542b'],karatechop:['fighting','c04ae65b76c2a1127aeaa197b6280eee828e52f2a331f2c1043d4ff8b6ebcf69'],horndrill:['normal','4ac606bfd1a286a7393f1dbf3cddbd3ee22d92ad5893846f88a40f255804afae'],stoneedge:['rock','d79c00184dbec2db5cd70839bb9a0dce3d7adabae08cefb9599b3c6dd749744b'],icebeam:['ice','cd25b86638c30fe90364ec175683219b44c38931dbadb2f333d029a540090d41'],dizzypunch:['normal','4cde5dbf120f2b2bf197167888eb3a073f59fff6cefd94a02c992cac29ca225a'],hypervoice:['normal','626ad5dde6295a701f020f6b0199a84dce3a3d78a2a522490bb8ae528f3982ef'],nightshade:['ghost','c9c15cb7a2590c30236a19e690c9d2ac0253b0287a552a4ea802a643df8b1c09'],gigadrain:['grass','d944ecddc94c6d0a0796b5dc81308495aa7ad13a0013b20728407e6be5887948']})[norm(move.move)];
-   const direct=rule.dispatch==='direct'&&(!directPin||rule.helper===directPin[0]&&rule.sha256===directPin[1])&&classify(move),buff=rule.dispatch==='buff'&&(norm(move.move)!=='reflect'||rule.helper==='psychic'&&rule.sha256==='a05bb9061b47ee586d45f3a41a311713d86a2b78fc4034f06a5d02597934cf4d')&&buffSpec(move);
+   const direct=rule.dispatch==='direct'&&(!directPin||rule.helper===directPin[0]&&rule.sha256===directPin[1])&&classify(move),buff=rule.dispatch==='buff'&&(norm(move.move)!=='reflect'||rule.helper==='psychic'&&rule.sha256==='a05bb9061b47ee586d45f3a41a311713d86a2b78fc4034f06a5d02597934cf4d')&&(!Object.hasOwn(STATEFUL_BUFFS,norm(move.move))||STATEFUL_BUFFS[norm(move.move)].pin[0]===rule.helper&&STATEFUL_BUFFS[norm(move.move)].pin[1]===rule.sha256)&&buffSpec(move);
    const timed=rule.dispatch==='timed'&&(rule.helper==='water'&&['hydrocannon','muddywater'].includes(norm(move.move))||rule.helper==='poison'&&norm(move.move)==='sludgewave'||rule.helper==='fire'&&norm(move.move)==='flamewheel'&&rule.sha256==='d7d6eb98197655886d43739c758b38666c710aef25236127fa1afd041c39ac21'||rule.helper==='ground'&&norm(move.move)==='bulldoze'&&rule.sha256==='de7dd12ff5876ca43dafcfa9543537c43991af8de80de302c609387b48aba455'||rule.helper==='fighting'&&norm(move.move)==='focusblast'&&rule.sha256==='40a6672ad857299a77bc42ecb4f50557fd3277b30676435427882f759e16fd2b')?fixedAreaSpec(move):null;
    const electricStorm=rule.dispatch==='timed'&&rule.helper==='electric'&&rule.sha256==='5df8a9c6abbf399482b6c56e0a3479fb6d2cff1c510f060517ad456c2538ff87'?electricStormSpec(move):null;
    const poisonGas=rule.dispatch==='timed'&&rule.helper==='poison'&&rule.sha256==='3f5e33cd1645b23164aca2131184dd84a9aa78aae036edbbf6939c9549e974d9'?poisonGasSpec(move):null;
@@ -1100,6 +1123,28 @@
    // Movement and switches resolve first. Both direct casts then read the
    // same position/member/HP snapshot; collect hits before applying either.
    const frame=movement.snapshot(),hits=[],effects=[],drains=[],landings={},slamLandings={};
+   // Focus is a single launch token; retain only its bounded numerical
+   // value for deferred damage, never extend or re-read a spent buff.
+   function prepareFocus(m,target,move,effect){
+    const focus=buffValue(m,'focus',tickMs),spec=sourceSpec(move);
+    if(!focus)return {effect,focus:0};
+    if(effect.kind==='heal'&&effect.focus){
+     delete m.buffs.focus;
+     return {effect:{...effect,fraction:effect.fraction*effect.focus,...(Number.isFinite(effect.primaryFraction)?{primaryFraction:effect.primaryFraction*effect.focus}:{})},focus:0};
+    }
+    if(spec?.focusStatusSeconds&&['status','area-status'].includes(effect.kind)){
+     const ms=Math.round(spec.focusStatusSeconds*1000);delete m.buffs.focus;
+     return {effect:{...effect,...(effect.kind==='area-status'?{status:{...effect.status,ms}}:{ms,...(effect.helper?{helper:{...effect.helper,ms}}:{})})},focus:0};
+    }
+    if(move.kind!=='damage'||effect.statusOnly||spec?.statusOnly||effect.sleepOnly&&!(target.statuses.sleep?.until>tickMs))return {effect,focus:0};
+    delete m.buffs.focus;
+    return {effect:effect.sleepHeal?{...effect,sleepHeal:effect.sleepHeal*1.5}:effect,focus};
+   }
+   const attackAmount=(m,target,move,focus=0,extra={})=>directAmount(m.member,target.member,catalog,move,{attack:buffValue(m,'attack',tickMs),defense:buffValue(target,'defense',tickMs),protect:buffValue(target,'protect',tickMs),confused:!!(m.statuses.confusion?.until>tickMs),sleeping:target.statuses.sleep?.until>tickMs,immuneBreak:buffValue(m,'immuneBreak',tickMs)>0,focus,...extra});
+   // Preserve the actual source actor/type/result for every deferred impact.
+   // A positive hit against a type-immune target spends immunity break once.
+   // Invisible blocks new hits while active, not previously applied DoT.
+   const queueHit=(m,target,move,result,damage,extra={})=>hits.push({attacker:m,target,type:move.type,result,damage,...extra});
    const pair=role=>[{x:frame[role].x,y:frame[role].y,z:0},{x:frame[other(role)].x,y:frame[other(role)].y,z:0}];
    // A target sequence binds the original two member identities and launch
    // budget. Switching or KO cancels remaining impacts; a moving target may
@@ -1116,9 +1161,9 @@
     for(const helper of rule.launchHelpers??(rule.launchHelper?[rule.launchHelper]:[]))effects.push({target,effect:{...helper,kind:'helper',point:b},result});
     runTimeline(role);
    }
-   function startBlade(role,m,target,move,passive){
+   function startBlade(role,m,target,move,passive,focus=0){
     const [a,b]=pair(role);
-    sides[role].timeline={mode:'live-blade',member:m.member.id,target:target.member.id,index:move.index,dir:root.BBTKBalance.facingFor(a,b),born:tickMs,next:0,budget:null,...(passive?{passive:true}:{})};
+    sides[role].timeline={mode:'live-blade',member:m.member.id,target:target.member.id,index:move.index,dir:root.BBTKBalance.facingFor(a,b),born:tickMs,next:0,budget:null,...(focus?{focus}:{}),...(passive?{passive:true}:{})};
    }
    function queueDirectHelper(m,target,move,effect,amount,result,point){
     if(effect.wakeSleep&&target.statuses.sleep?.until>tickMs)effects.push({target,effect:{kind:'wake',sleep:target.statuses.sleep},result});
@@ -1142,7 +1187,7 @@
      while(t.hits.length&&t.hits[0].at<=tickMs){
       const pulse=t.hits.shift(),landed=W.distance(a,b)<=t.range&&W.distance(t.origin,b)<=t.range&&tiles[b.y]?.[b.x]==='.'&&W.lineOfSight.call(los,a,b)&&W.lineOfSight.call(los,t.origin,b),damage=landed?Math.min(target.hp,pulse.amount):0;
       const result={role,seq:null,type:'area-phase',accepted:landed,reason:landed?'ok':'evaded',moveIndex:t.index,target:t.target,damage,magic:landed&&Number.isInteger(rule.impact)?[{id:rule.impact,...b,delay:0}]:[]};
-      results.push(result);if(landed)hits.push({target,damage});
+      results.push(result);if(landed)queueHit(m,target,move,result,damage);
      }
      if(!t.hits.length&&tickMs>=t.artUntil)s.timeline=null;
      return;
@@ -1160,7 +1205,7 @@
         results.push(result);effects.push({target,effect:{...stormRule.acquireHelper,kind:'helper',point:b},result});
        }
        let draw=2000;const delays=B.stormHitSchedule(a,b,()=>counterRandom(digest,t.member,t.index,t.born,draw++));
-       const amount=directAmount(m.member,target.member,catalog,move,{attack:buffValue(m,'attack',tickMs),defense:buffValue(target,'defense',tickMs),protect:buffValue(target,'protect',tickMs),confused:!!(m.statuses.confusion?.until>tickMs)});
+       const amount=attackAmount(m,target,move,t.focus||0);
        check(Number.isFinite(amount)&&amount>=0,'invalid-storm-arithmetic');
        const shares=B.splitDamageBudget(Math.round(amount*1000),delays.map(()=>1));
        t.hits=delays.map((delay,i)=>({at:t.born+delay,amount:shares[i]/1000,rollStatus:i===0}));
@@ -1171,7 +1216,7 @@
       const result={role,seq:null,type:'area-phase',accepted:landed,reason:landed?'ok':'evaded',moveIndex:t.index,target:t.target,damage,magic:landed?[{id:stormRule.impact,...b,delay:0}]:[]};
       results.push(result);
       if(!landed)continue;
-      hits.push({target,damage});
+      queueHit(m,target,move,result,damage);
       // Exactly one first-impact roll; a missed first callback cannot
       // retry the freeze on an optional second callback.
       if(p.rollStatus&&stormRule.helper&&counterRandom(digest,t.member,t.index,t.born,3000)<stormRule.helper.chance)effects.push({target,effect:{...stormRule.helper,kind:'helper',point:b},result});
@@ -1194,11 +1239,11 @@
      }else if(landed){
       // Latch the victim budget on the first actual hit, like movingDamagePart.
       if(t.budget===null){
-       const amount=directAmount(m.member,target.member,catalog,move,{attack:buffValue(m,'attack',tickMs),defense:buffValue(target,'defense',tickMs),protect:buffValue(target,'protect',tickMs),confused:!!(m.statuses.confusion?.until>tickMs)});
+       const amount=attackAmount(m,target,move,t.focus||0);
        check(Number.isFinite(amount)&&amount>=0,'invalid-quake-arithmetic');
        t.budget=root.BBTKBalance.splitDamageBudget(Math.round(amount*1000),Array(t.count).fill(2));
       }
-      result.damage=Math.min(target.hp,t.budget[t.pulse]/1000);hits.push({target,damage:result.damage});
+      result.damage=Math.min(target.hp,t.budget[t.pulse]/1000);queueHit(m,target,move,result,result.damage);
       if(gas){
        for(const helper of gas.helpers)if(!(target.statuses[helper.statusKind]?.until>tickMs))effects.push({target,effect:{...helper,kind:'helper',point:b},result});
       }else if(!spin&&!t.statusRolled){
@@ -1226,13 +1271,13 @@
       // Match the PvE moving budget: latch on the first actual hit,
       // and never transfer the missed phase's share to a later strike.
       if(t.budget===null){
-       const amount=directAmount(m.member,target.member,catalog,move,{attack:buffValue(m,'attack',tickMs),defense:buffValue(target,'defense',tickMs),protect:buffValue(target,'protect',tickMs),confused:!!(m.statuses.confusion?.until>tickMs)});
+       const amount=attackAmount(m,target,move,t.focus||0);
        check(Number.isFinite(amount)&&amount>=0,'invalid-blade-arithmetic');
        t.budget=B.splitDamageBudget(Math.round(amount*1000),delays.map(()=>1));
       }
-      damage=Math.min(target.hp,t.budget[t.next]/1000);hits.push({target,damage});
+      damage=Math.min(target.hp,t.budget[t.next]/1000);
      }
-     results.push({role,seq:null,type:'area-phase',accepted:true,reason:landed?'ok':'area',moveIndex:t.index,target:t.target,damage,magic});
+     const result={role,seq:null,type:'area-phase',accepted:true,reason:landed?'ok':'area',moveIndex:t.index,target:t.target,damage,magic};results.push(result);if(landed)queueHit(m,target,move,result,damage);
      if(++t.next===delays.length)s.timeline=null;
      return;
     }
@@ -1253,12 +1298,12 @@
      // events; only a confirmed living opponent in a legal damage cell hits.
      let damage=0;
      if(landed){
-      const amount=directAmount(m.member,target.member,catalog,move,{attack:buffValue(m,'attack',tickMs),defense:buffValue(target,'defense',tickMs),protect:buffValue(target,'protect',tickMs),confused:!!(m.statuses.confusion?.until>tickMs)});
+      const amount=attackAmount(m,target,move,t.focus||0);
       check(Number.isFinite(amount)&&amount>=0,'invalid-charged-arithmetic');
-      damage=Math.min(target.hp,amount);hits.push({target,damage});
+      damage=Math.min(target.hp,amount);
       magic.push({id:175,x:b.x,y:b.y,z:0,delay:0});
      }
-     results.push({role,seq:null,type:'area-phase',accepted:true,reason:landed?'ok':'area',moveIndex:t.index,target:t.target,damage,magic});
+     const result={role,seq:null,type:'area-phase',accepted:true,reason:landed?'ok':'area',moveIndex:t.index,target:t.target,damage,magic};results.push(result);if(landed)queueHit(m,target,move,result,damage);
      return;
     }
     if(t.mode==='fixed-area'){
@@ -1277,11 +1322,11 @@
        if(tiles[p.y]?.[p.x]!=='.'||!W.lineOfSight.call(los,t.origin,p))continue;
        if(Number.isInteger(p.effect))magic.push({id:p.effect,x:p.x,y:p.y,z:0,delay:0});
        if(p.kind==='flash'||t.hit||p.x!==b.x||p.y!==b.y)continue;
-       t.hit=true;landed=true;damage=source?.statusOnly?0:Math.min(target.hp,t.amount);if(!source?.statusOnly)hits.push({target,damage});
+       t.hit=true;landed=true;damage=source?.statusOnly?0:Math.min(target.hp,t.amount);
        if(Number.isInteger(p.impact)&&p.impact!==p.effect)magic.push({id:p.impact,x:b.x,y:b.y,z:0,delay:0});
       }
       const result={role,seq:null,type:'area-phase',accepted:true,reason:landed?'ok':'area',moveIndex:t.index,target:t.target,damage,magic};
-      results.push(result);
+      results.push(result);if(landed&&!source?.statusOnly)queueHit(m,target,move,result,damage);
       if(source?.statusOnly&&landed)effects.push({target,effect:{...source.statusHelper,kind:'helper',point:b},result});
       if(cellHelper&&landed&&!(target.statuses.burn?.until>tickMs)&&catalog[target.member.key].type1!=='fire')effects.push({target,effect:{...cellHelper,kind:'helper',point:b},result});
       const landedHelper=source?.landedHelper;
@@ -1297,13 +1342,15 @@
      if(!head())s.timeline=null;
      return;
     }
+    const move=(t.passive?m.passive:m.moves).find(v=>v.move.index===t.index)?.move;
+    if(!move){s.timeline=null;return;}
     while(t.hits.length&&t.hits[0].at<=tickMs){
      const p=t.hits.shift();
      const valid=W.distance(a,b)<=t.range&&W.lineOfSight.call(los,a,b);
      const result={role,seq:null,type:'impact',accepted:valid,reason:valid?'ok':'evaded',moveIndex:t.index,target:t.target,damage:valid?Math.min(target.hp,p.amount):0};
      results.push(result);if(!valid)continue;
      if(t.hiJump){const shot=hiJumpShot(tiles,los,a,b,digest,t.member,t.index,t.born,p.ordinal);if(shot)result.jumpShot=shot;}
-     hits.push({target,damage:result.damage});
+     queueHit(m,target,move,result,result.damage);
      if(t.grapple&&result.damage>0)effects.push({target,effect:{kind:'status',status:'root',ms:1000},result});
      if(t.helper&&!t.statusRolled){t.statusRolled=true;if(t.helper.chance===undefined||result.damage>0&&counterRandom(digest,t.member,t.index,tickMs,6000)<t.helper.chance)effects.push({target,effect:{...t.helper,kind:'helper',statusKind:t.helper.kind,...(t.helper.fx?{point:b}:{})},result});}
     }
@@ -1326,7 +1373,7 @@
     if(!slot){result.reason='empty-slot';continue;}
     const move=slot.move;
     if(m.member.level<move.lvl){result.reason='level-locked';continue;}
-    const effect=slot.effect;if(!effect){result.reason='unsupported-skill';continue;}
+    let effect=slot.effect;if(!effect){result.reason='unsupported-skill';continue;}
     if(s.timeline||tickMs<s.castAt||tickMs<s.swapAt||tickMs<(m.recharge[move.index]||0)){result.reason='cooldown';continue;}
     const a={x:frame[role].x,y:frame[role].y,z:0},b={x:frame[other(role)].x,y:frame[other(role)].y,z:0};
     if(!selfEffect(effect)){
@@ -1345,36 +1392,37 @@
     check(int(cd,1,120000),'invalid-skill-arithmetic');
     m.recharge[move.index]=tickMs+cd;s.castAt=tickMs+450;
     result.accepted=true;result.reason='ok';result.moveIndex=move.index;result.target=selfEffect(effect)?m.member.id:target.member.id;
+    const prepared=prepareFocus(m,target,move,effect),focus=prepared.focus;effect=prepared.effect;
     if(effect.kind==='storm-area'){
      const tier=storm?.tier??'standard',art=stormArtSchedule(move,a,tier,digest,m.member.id,move.index,tickMs);
      check(Array.isArray(art)&&art.length<=160,'invalid-storm-art');
      // The full art plan stays ephemeral, never part of a snapshot.
      const artUntil=tickMs+Math.max(400,...art.map(p=>p.delay));
-     s.timeline={mode:'storm-area',member:m.member.id,target:target.member.id,index:move.index,tier,born:tickMs,artUntil,acquired:false,acquireOrigin:null,hits:[]};
+     s.timeline={mode:'storm-area',member:m.member.id,target:target.member.id,index:move.index,tier,born:tickMs,artUntil,acquired:false,acquireOrigin:null,hits:[],...(focus?{focus}:{})};
      result.storm={tier,origin:a,born:tickMs};
     }else if(effect.kind==='recurrent-area'){
      const count=(smokeScreenSpec(move)?smokeCount:spinSpec(move)?spinCount:quakeCount)(digest,m.member.id,move.index,tickMs);
-     s.timeline={mode:'recurrent-area',member:m.member.id,target:target.member.id,index:move.index,quakeTier:quake?.tier??'standard',count,pulse:0,at:tickMs,budget:null,statusRolled:false};
+     s.timeline={mode:'recurrent-area',member:m.member.id,target:target.member.id,index:move.index,quakeTier:quake?.tier??'standard',count,pulse:0,at:tickMs,budget:null,statusRolled:false,...(focus?{focus}:{})};
      runTimeline(role);
     }else if(effect.kind==='charged-area'){
-     s.timeline={mode:'charged-area',member:m.member.id,target:target.member.id,index:move.index,dir:root.BBTKBalance.facingFor(a,b),at:tickMs+effect.delay};
+     s.timeline={mode:'charged-area',member:m.member.id,target:target.member.id,index:move.index,dir:root.BBTKBalance.facingFor(a,b),at:tickMs+effect.delay,...(focus?{focus}:{})};
      results.push({role,seq:null,type:'area-phase',accepted:true,reason:'area',moveIndex:move.index,target:target.member.id,damage:0,magic:[{id:189,x:a.x,y:a.y,z:0,delay:0}]});
     }else if(effect.kind==='damage'||effect.kind==='area-damage'||effect.kind==='sequence'||effect.kind==='timed-area'){
-     const amount=effect.statusOnly?0:directAmount(m.member,target.member,catalog,move,{attack:buffValue(m,'attack',tickMs),defense:buffValue(target,'defense',tickMs),protect:buffValue(target,'protect',tickMs),confused:!!(m.statuses.confusion?.until>tickMs),sleeping:target.statuses.sleep?.until>tickMs,...(effect.jumpKick?{distance:W.distance(a,b)}:{})});
+     const amount=effect.statusOnly?0:attackAmount(m,target,move,focus,effect.jumpKick?{distance:W.distance(a,b)}:{});
      check(Number.isFinite(amount)&&amount>=0,'invalid-skill-arithmetic');
      result.reason=effect.statusOnly||amount?'ok':effect.sleepOnly&&!(target.statuses.sleep?.until>tickMs)?'target-awake':'immune';
 
      if(effect.selfDestruct){
-      result.damage=Math.min(target.hp,amount);hits.push({target,damage:result.damage});
+      result.damage=Math.min(target.hp,amount);queueHit(m,target,move,result,result.damage);
       // Match the original exact caster-name exceptions, even when the
       // opponent is immune. Self cost bypasses type and guard reduction.
       const exceptional=['mew','mewtwo','celebi'].includes(norm(catalog[m.member.key].name));
       hits.push({target:m,damage:exceptional?100/3:100,selfCost:true});
       result.magic=root.BBTKBalance.sourceAreaCells(move,a,b).filter(p=>tiles[p.y]?.[p.x]==='.'&&W.lineOfSight.call(los,a,p)).map(p=>({id:165,...p,delay:0}));
      }else if(effect.bodySlam){
-      slamLandings[role]={member:m.member.id,target:target.member.id,from:{x:a.x,y:a.y},to:slamTo,result,victim:target,amount,point:b};
+      slamLandings[role]={member:m.member.id,target:target.member.id,from:{x:a.x,y:a.y},to:slamTo,result,victim:target,amount,point:b,move};
      }else if(effect.liveBlade){
-      startBlade(role,m,target,move,false);
+      startBlade(role,m,target,move,false,focus);
      }else if(effect.kind==='timed-area'&&effect.shoot){
       startShoot(role,m,target,move,amount,result,false);
      }else if(effect.kind==='timed-area'){
@@ -1393,7 +1441,7 @@
       if(effect.launchFear)effects.push({target,effect:{kind:'helper',statusKind:'fear',ms:5000},result});
       runTimeline(role);
      }else{
-      result.damage=Math.min(target.hp,amount);hits.push({target,damage:result.damage,...(effect.sleepHeal?{drain:{member:m,fraction:effect.sleepHeal,result,fixed:true}}:effect.drain?{drain:{member:m,fraction:effect.drain,result,exact:effect.exactDrain===true}}:{})});
+      result.damage=Math.min(target.hp,amount);queueHit(m,target,move,result,result.damage,{...(effect.sleepHeal?{drain:{member:m,fraction:effect.sleepHeal,result,fixed:true}}:effect.drain?{drain:{member:m,fraction:effect.drain,result,exact:effect.exactDrain===true}}:{})});
       queueDirectHelper(m,target,move,effect,amount,result,b);
      }
     }else if(effect.kind==='area-status')effects.push({target,effect:{...effect.status,kind:'helper',statusKind:effect.status.kind,...(roarSpec(move)?{point:b}:{})},result});
@@ -1407,7 +1455,8 @@
     if(casts[role]||s.timeline||m.hp<=0||target.hp<=0||tickMs<s.castAt||tickMs<s.swapAt||blocked(m,catalog,tickMs,'act'))continue;
     const a={x:frame[role].x,y:frame[role].y,z:0},b={x:frame[other(role)].x,y:frame[other(role)].y,z:0};
     if(!W.lineOfSight.call(los,a,b))continue;
-    for(const {move,rule,effect} of m.passive){
+    for(const {move,rule,effect:baseEffect} of m.passive){
+     let effect=baseEffect;
      if(m.member.level<move.lvl||tickMs<(m.recharge[move.index]||0))continue;
      const offensive=!selfEffect(effect);
      if(effect.kind==='heal'&&m.hp>=100)continue;
@@ -1425,34 +1474,36 @@
      if(!Object.hasOwn(m.poll,move.index)){m.poll[move.index]=tickMs+rule.interval;continue;}
      if(tickMs<m.poll[move.index])continue;
      m.poll[move.index]=tickMs+rule.interval;
-     if(passiveRoll(digest,m.member.id,move.index,tickMs,0)>rule.chance||passiveRoll(digest,m.member.id,move.index,tickMs,1)>rule.innerChance)continue;
+     const innerChance=Math.min(100,rule.innerChance*(rule.helper==='none'&&buffValue(m,'passiveChance',tickMs)>0?1.5:1));
+     if(passiveRoll(digest,m.member.id,move.index,tickMs,0)>rule.chance||passiveRoll(digest,m.member.id,move.index,tickMs,1)>innerChance)continue;
      if((rule.requiresUnprotected||effect.requiresUnprotected)&&buffValue(m,'protect',tickMs)>0)continue;
      const cd=cooldown(m.member,catalog[m.member.key],catalog,move);check(int(cd,1,120000),'invalid-passive-cooldown');
      m.recharge[move.index]=tickMs+cd;s.castAt=tickMs+450;
      const result={role,seq:null,type:'passive',accepted:true,reason:'ok',moveIndex:move.index,target:offensive?target.member.id:m.member.id};
+     const prepared=prepareFocus(m,target,move,effect),focus=prepared.focus;effect=prepared.effect;
      results.push(result);
      if(effect.kind==='status')effects.push({target,effect,result});
      else if(effect.kind==='area-status')effects.push({target,effect:{...effect.status,kind:'helper',statusKind:effect.status.kind,...(roarSpec(move)?{point:b}:{})},result});
      else if(offensive){
-      const amount=directAmount(m.member,target.member,catalog,move,{attack:buffValue(m,'attack',tickMs),defense:buffValue(target,'defense',tickMs),protect:buffValue(target,'protect',tickMs),confused:!!(m.statuses.confusion?.until>tickMs),sleeping:target.statuses.sleep?.until>tickMs});
+      const amount=attackAmount(m,target,move,focus);
       check(Number.isFinite(amount)&&amount>=0,'invalid-passive-arithmetic');
       result.reason=amount?'ok':'immune';
       if(effect.bodySlam){
-       slamLandings[role]={member:m.member.id,target:target.member.id,from:{x:a.x,y:a.y},to:slamTo,result,victim:target,amount,point:b};
+       slamLandings[role]={member:m.member.id,target:target.member.id,from:{x:a.x,y:a.y},to:slamTo,result,victim:target,amount,point:b,move};
       }else if(effect.kind==='recurrent-area'){
        const count=(smokeScreenSpec(move)?smokeCount:quakeCount)(digest,m.member.id,move.index,tickMs);
-       s.timeline={mode:'recurrent-area',member:m.member.id,target:target.member.id,index:move.index,quakeTier:quake?.tier??'standard',count,pulse:0,at:tickMs,budget:null,statusRolled:false,passive:true};
+       s.timeline={mode:'recurrent-area',member:m.member.id,target:target.member.id,index:move.index,quakeTier:quake?.tier??'standard',count,pulse:0,at:tickMs,budget:null,statusRolled:false,passive:true,...(focus?{focus}:{})};
        runTimeline(role);
       }else if(effect.kind==='charged-area'){
-       result.reason='ok';s.timeline={mode:'charged-area',member:m.member.id,target:target.member.id,index:move.index,dir:root.BBTKBalance.facingFor(a,b),at:tickMs+effect.delay,passive:true};
+       result.reason='ok';s.timeline={mode:'charged-area',member:m.member.id,target:target.member.id,index:move.index,dir:root.BBTKBalance.facingFor(a,b),at:tickMs+effect.delay,passive:true,...(focus?{focus}:{})};
        results.push({role,seq:null,type:'area-phase',accepted:true,reason:'area',moveIndex:move.index,target:target.member.id,damage:0,magic:[{id:189,x:a.x,y:a.y,z:0,delay:0}]});
       }else if(effect.kind==='storm-area'){
        const tier=storm?.tier??'standard',art=stormArtSchedule(move,a,tier,digest,m.member.id,move.index,tickMs);
        check(Array.isArray(art)&&art.length<=160,'invalid-passive-storm-art');
-       s.timeline={mode:'storm-area',member:m.member.id,target:target.member.id,index:move.index,tier,born:tickMs,artUntil:tickMs+Math.max(400,...art.map(p=>p.delay)),acquired:false,acquireOrigin:null,hits:[],passive:true};
+       s.timeline={mode:'storm-area',member:m.member.id,target:target.member.id,index:move.index,tier,born:tickMs,artUntil:tickMs+Math.max(400,...art.map(p=>p.delay)),acquired:false,acquireOrigin:null,hits:[],passive:true,...(focus?{focus}:{})};
        result.storm={tier,origin:a,born:tickMs};
       }else if(effect.liveBlade){
-       startBlade(role,m,target,move,true);
+       startBlade(role,m,target,move,true,focus);
       }else if(effect.shoot){
        startShoot(role,m,target,move,amount,result,true);
       }else if(effect.kind==='sequence'){
@@ -1466,7 +1517,7 @@
        s.timeline={mode:'fixed-area',member:m.member.id,target:target.member.id,index:move.index,origin:a,amount,hit:false,...timing,passive:true};
        runTimeline(role);
       }else{
-       result.damage=Math.min(target.hp,amount);hits.push({target,damage:result.damage,...(effect.sleepHeal?{drain:{member:m,fraction:effect.sleepHeal,result,fixed:true}}:effect.drain?{drain:{member:m,fraction:effect.drain,result,exact:effect.exactDrain===true}}:{})});
+       result.damage=Math.min(target.hp,amount);queueHit(m,target,move,result,result.damage,{...(effect.sleepHeal?{drain:{member:m,fraction:effect.sleepHeal,result,fixed:true}}:effect.drain?{drain:{member:m,fraction:effect.drain,result,exact:effect.exactDrain===true}}:{})});
        queueDirectHelper(m,target,move,effect,amount,result,b);
       }
      }else effects.push({target:m,effect,result});
@@ -1480,20 +1531,26 @@
     const q=slamLandings[role];if(!q)continue;
     if(slamResults[role]!=='ok'){q.result.reason=slamResults[role]||'blocked';q.result.damage=0;continue;}
     q.result.landing={...q.to};q.result.damage=Math.min(q.victim.hp,q.amount);
-    hits.push({target:q.victim,damage:q.result.damage});
+    queueHit(active(role,frame),q.victim,q.move,q.result,q.result.damage);
     q.result.magic=[{id:154,...q.point,delay:0}];
    }
    const reflected=[];
    for(const hit of hits){
+    const invisible=!hit.selfCost&&buffValue(hit.target,'invisible',tickMs)>0,immune=!hit.selfCost&&root.BBTKBalance.effectiveness(hit.type,catalog[hit.target.member.key])===0;
+    if(invisible||immune&&!buffValue(hit.attacker,'immuneBreak',tickMs)){
+     if(hit.result){hit.result.damage=0;if(invisible)hit.result.reason='target-invisible';else if(hit.damage>0)hit.result.reason='immune';}
+     continue;
+    }
     const beforeHp=hit.target.hp;hit.target.hp=Math.round(clamp(beforeHp-hit.damage,0,100)*1000)/1000;
     const landed=beforeHp-hit.target.hp;
+    if(immune&&landed>0)delete hit.attacker.buffs.immuneBreak;
     if(hit.drain&&landed>0)drains.push({...hit.drain,landed});
     // Reflection uses actual HP lost to an opposing direct impact, not
     // self-cost, DoT or another reflection. Commit the separate batch once.
     const fraction=buffValue(hit.target,'reflect',tickMs),damage=Math.min(8,Math.round(landed*fraction));
     if(!hit.selfCost&&damage>0){const role=ROLES.find(r=>active(r,frame)===hit.target);if(role)reflected.push({role,target:active(other(role),frame),damage});}
    }
-   for(const q of reflected){const beforeHp=q.target.hp;q.target.hp=Math.round(clamp(beforeHp-q.damage,0,100)*1000)/1000;const damage=beforeHp-q.target.hp;if(damage>0)results.push({role:q.role,seq:null,type:'reflect',accepted:true,reason:'ok',target:q.target.member.id,damage:Math.round(damage*1000)/1000});}
+   for(const q of reflected){if(buffValue(q.target,'invisible',tickMs)>0)continue;const beforeHp=q.target.hp;q.target.hp=Math.round(clamp(beforeHp-q.damage,0,100)*1000)/1000;const damage=beforeHp-q.target.hp;if(damage>0)results.push({role:q.role,seq:null,type:'reflect',accepted:true,reason:'ok',target:q.target.member.id,damage:Math.round(damage*1000)/1000});}
    for(const {member,fraction,result,landed,exact,fixed}of drains){
     if(member.hp<=0)continue;
     const beforeHp=member.hp;member.hp=Math.round(clamp(beforeHp+(fixed?100*fraction:exact?landed*fraction:Math.max(1,landed*fraction)),0,100)*1000)/1000;
@@ -1516,14 +1573,20 @@
    for(const {target,effect,result} of effects){
     if(effect.kind==='heal')continue;
     if(target.hp<=0){result.reason='target-fainted';continue;}
-    if(effect.kind==='wake'){if(target.statuses.sleep===effect.sleep)delete target.statuses.sleep;continue;}
-    if(effect.kind==='buff')for(const [k,value]of Object.entries(effect.values))target.buffs[k]={value,until:tickMs+effect.ms};
-    else if(effect.kind==='helper'){
+    if(effect.kind==='buff')continue;
+    if(effect.kind==='wake'){if(!buffValue(target,'invisible',tickMs)&&target.statuses.sleep===effect.sleep)delete target.statuses.sleep;continue;}
+    if(effect.kind==='helper'){
      if(!applyStatus(target,catalog,tickMs,effect.statusKind,effect.ms,effect,active(result.role,frame).member.id))result.reason='status-immune';
      else if(effect.fx&&effect.point&&['area-phase','cast','passive','impact'].includes(result.type))(result.magic??=[]).push({id:effect.fx,...effect.point,delay:0});
     }
     else if(!applyStatus(target,catalog,tickMs,effect.status,effect.ms,null,active(result.role,frame).member.id))result.reason='status-immune';
     else if(effect.status==='seed'){const p=frame[other(result.role)];(result.magic??=[]).push({id:176,x:p.x,y:p.y,z:0,delay:0});}
+   }
+   // Newly activated Invisible starts after simultaneous incoming hits and
+   // statuses; neither host nor guest gains an ordering advantage.
+   for(const {target,effect,result} of effects.filter(x=>x.effect.kind==='buff')){
+    if(target.hp<=0){result.reason='target-fainted';continue;}
+    for(const [k,value]of Object.entries(effect.values))target.buffs[k]={value,until:tickMs+effect.ms};
    }
     // Movement resolves after both sides' simultaneous hits/statuses.
    // A new KO or movement-blocking status cancels the delayed landing.
