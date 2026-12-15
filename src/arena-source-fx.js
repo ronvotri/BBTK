@@ -158,7 +158,7 @@
  // Storm decoration is replayed from an accepted cast on confirmed
  // simulation time. This local schedule contains no authority over damage.
  // The source launch coordinates and source projectile namespace are retained.
- function createStormFX(rows){
+ function createStormFX(rows,metronomeMatrices=null){
   const roles=['host','guest'],other=r=>r==='host'?'guest':'host',W=root.BBTKCore.World.prototype,positionFor=a=>({x:a.x,y:a.y,z:0});
   const los={tileAt:(x,y)=>rows[y]?.[x]===undefined?null:{solid:rows[y][x]!=='.'}};
   let digest=null,lastTick=-1,active={};
@@ -224,6 +224,15 @@
      }else if(C.twisterSpec(move)&&cast.target===b.member&&a.hp>0&&b.hp>0){
       const origin=positionFor(a),target=positionFor(b),shots=C.twisterShots(move,origin,target);
       const events=(shots||[]).filter(p=>rows[p.to.y]?.[p.to.x]==='.'&&W.lineOfSight.call(los,origin,p.to)).map(p=>({at:now+p.delay,shot:{...p,delay:0,storm:true,owner:{role,member:a.member,target:b.member}}}));
+      if(events.length)active[role]={member:a.member,target:b.member,events,next:0};
+     }
+    }
+    const metronome=results.find(r=>r.role===role&&r.type==='area-phase'&&r.accepted&&r.metronomeLaunch&&r.target===b.member);
+    if(metronome&&a.hp>0&&b.hp>0){
+     const q=metronome.metronomeLaunch,origin=q.origin,move=moveFor(a.key,metronome.moveIndex),selection=C.metronomeSelection(move,f.digest,a.member,q.castAt,metronomeMatrices),owner={role,member:a.member,target:b.member};
+     if(q.born===now&&q.castAt+200===now&&origin?.x===a.x&&origin?.y===a.y&&origin?.z===0&&selection?.branch===q.branch){
+      const schedule=C.metronomeSchedule(selection.plan,origin,q.dir,f.digest,a.member,metronome.moveIndex,q.born),field=C.arenaRowsWithWalls(rows,f.walls||[]),metronomeLOS={tileAt:(x,y)=>field[y]?.[x]===undefined?null:{solid:field[y][x]!=='.'}};
+      const events=(schedule?.art||[]).filter(p=>field[p.cell.y]?.[p.cell.x]==='.'&&W.lineOfSight.call(metronomeLOS,origin,p.cell)).map(p=>p.magic?{at:now+p.delay,magic:p.magic}:{at:now+p.delay,shot:{...p.shot,storm:true,owner}});
       if(events.length)active[role]={member:a.member,target:b.member,events,next:0};
      }
     }
