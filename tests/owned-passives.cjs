@@ -412,7 +412,7 @@ const selfActive=selfBuffReview.filter(x=>x.placement==='active'&&x.scope==='sel
  require('../src/lan-direct-combat.js');
  require('../src/arena-source-fx.js');
  const C=BBTKLANDirectCombat,profile=BBTKCombat.profile,norm=BBTKCombat.norm;
- const names=new Set(['thrash','multikick','vitalthrow','epicenter','inferno','greatlove','eggrain','shadowstorm','silverwind','sacredfire','boneslash','icywind','frostbreath','round','supervines','healarea','protection','emergencycall','powergem','acidarmor','substitute','triattack','watersport','seedbomb','nightslash','magmastorm','psyusion','squishylicking','crusherstomp','charm','elementalhands','elementalpunch','sleeptalk','sunnyday','triflames','rocknroll','drillrun','firetornado','skystorm','raindance','followme','clamp','multislap','crosspoison','ironhead','payday','superpower','mimicwall','shredderteam','teamslice']);
+ const names=new Set(['thrash','multikick','vitalthrow','epicenter','inferno','greatlove','eggrain','shadowstorm','silverwind','sacredfire','boneslash','icywind','frostbreath','round','supervines','healarea','protection','emergencycall','powergem','acidarmor','substitute','triattack','watersport','seedbomb','nightslash','magmastorm','psyusion','squishylicking','crusherstomp','charm','elementalhands','elementalpunch','sleeptalk','sunnyday','triflames','rocknroll','drillrun','firetornado','skystorm','raindance','followme','clamp','multislap','crosspoison','ironhead','payday','superpower','mimicwall','shredderteam','teamslice','metronome']);
  // Use the same external-spell metadata that tools/build.mjs injects into
  // the browser. Rebuild the catalog in an isolated fixture so the preceding
  // baseline PvE audit is not changed or made dependent on this new check.
@@ -494,7 +494,7 @@ const selfActive=selfBuffReview.filter(x=>x.placement==='active'&&x.scope==='sel
  const clones=shared.cloneCells(origin,3,()=>true);
  assert.equal(clones.length,3);assert.equal(new Set(clones.map(p=>p.x+','+p.y)).size,3);
  assert(clones.every(p=>p.x!==origin.x||p.y!==origin.y));
- console.log('PASS BUILD33_FINAL_SOURCE_PLANS '+JSON.stringify({metronomeSlots,branches:selected.size,clonePlacement:true,sharedCombatExecution:false}));
+ console.log('PASS BUILD33_FINAL_SOURCE_PLANS '+JSON.stringify({metronomeSlots,branches:selected.size,clonePlacement:true,selectorVerified:true}));
 
  // Replay actual Scyther learned Team Slice and the archived registered
  // Shredder passive, changing only the test's chance/poll interval.
@@ -549,6 +549,45 @@ const selfActive=selfBuffReview.filter(x=>x.placement==='active'&&x.scope==='sel
  while(expiry.snapshot().clockMs<14050)expiry.advance();assert(!(expiry.snapshot().clones||[]).some(c=>ids.includes(c.id)),'original clone group expires');
  expiry.close();assert.equal(expiry.snapshot().clones,undefined);
  console.log('PASS BUILD33_SHREDDER_TEAM_SLICE real installed source pins, two live clone gate, deterministic replay, native FX, collision, interception, pursuit, expiry and switch');
+ // Actual isolated kernel replay for every deterministic branch. The
+ // fixture changes only the test team/arena, not any source skill rule.
+ const metOwner=roster.clefairy,metMove=profile(metOwner).active.find(m=>norm(m.move)==='metronome'),metRival=roster.squirtle;
+ assert(metMove&&C.metronomeSpec(metMove)&&metRival);
+ const metProfile=s=>s.key===metOwner.key?{active:[metMove],passive:[],reserve:[]}:s.key===metRival.key?{active:[],passive:[],reserve:[]}:profile(s);
+ const metMember=(key,role,i)=>({...member(key,role,i),activeMoves:metProfile(roster[key]).active.map(m=>m.index),passiveMoves:[]});
+ const metOrigin={x:10,y:10,z:0},metBranches=[],digests=new Map();
+ for(let n=0;n<2000&&digests.size<14;n++){
+  const d=n.toString(16).padStart(64,'0'),choice=C.metronomeSelection(metMove,d,'host:0',50,matrices);if(choice&&!digests.has(choice.branch))digests.set(choice.branch,d);
+ }
+ assert.equal(digests.size,14);
+ for(let branch=0;branch<14;branch++){
+  const plan=plans[branch],digest=digests.get(branch),preview=BBTKBalance.sourceTimedPlan({_sourceSpec:plan},metOrigin),cell=preview.find(p=>p.kind!=='flash'&&(p.x!==metOrigin.x||p.y!==metOrigin.y)&&Math.max(Math.abs(p.x-metOrigin.x),Math.abs(p.y-metOrigin.y))<=3);
+  assert(cell,'authored target cell for branch '+branch);
+  const field={rows:Array(21).fill('.'.repeat(21)),host:{x:metOrigin.x,y:metOrigin.y},guest:{x:cell.x,y:cell.y}};
+  const mt={schema:1,room:'c'.repeat(32),digest,host:{active:0,team:[metMember(metOwner.key,'host',0),metMember(metOwner.key,'host',1)]},guest:{active:0,team:[metMember(metRival.key,'guest',0)]}};
+  const make=()=>C.createSkillDuel({match:mt,arena:field,catalog:roster,profile:metProfile,sourceOwnedPassives:{schema:1,rules:{}},metronomeMatrices:matrices});
+  const e=make(),peer=make(),fx=BBTKArenaSourceFX.createStormFX(field.rows,matrices),moveFor=(key,index)=>metProfile(roster[key]).active.find(m=>m.index===index);
+  for(const q of [e,peer])submit(q,'host','cast',{slot:0});
+  let launched=false,damage=0,art=0,shots=0,first=null;const elements=new Set();
+  for(let i=0;i<70;i++){
+   const events=e.advance(),f=e.snapshot();assert.deepEqual(events,peer.advance());assert.deepEqual(f,peer.snapshot());
+   assert(JSON.stringify({frame:f,results:events}).length<8192,'bounded Metronome packet branch '+branch);
+   const visuals=fx.update(f,events,moveFor);art+=visuals.magic.length;shots+=visuals.projectiles.length;
+   if(i===0){const cast=events.find(r=>r.type==='cast');assert(cast?.accepted&&cast.metronomeBranch===branch&&cast.magic.some(p=>p.id===192));}
+   for(const r of events){
+    if(r.metronomeLaunch){assert.equal(f.clockMs,250);assert.equal(r.metronomeLaunch.branch,branch);launched=true;}
+    if(r.type==='area-phase'){art+=(r.magic||[]).length;if(r.damage>0){assert(f.clockMs>=250);damage+=r.damage;first??=f.clockMs;elements.add(r.element);}}
+   }
+  }
+  assert(launched&&damage>0&&art>0,'all actual branches resolve hit/FX '+branch+' '+JSON.stringify({launched,damage,art,shots}));
+  const bound=Math.max(...[...elements].map(type=>C.directAmount(mt.host.team[0],mt.guest.team[0],roster,{...metMove,type,_sourceSpec:plan,balance:{...metMove.balance,status:null}})));
+  assert(damage<=bound+.01,'one bounded damage budget branch '+branch+' '+damage+' > '+bound);
+  assert.equal(e.snapshot().host.timeline,null);
+  const cancel=make();submit(cancel,'host','cast',{slot:0});cancel.advance();submit(cancel,'host','switch',{slot:1});const swap=cancel.advance();assert(swap.some(r=>r.type==='switch'&&r.accepted));for(let i=0;i<50;i++)assert(!cancel.advance().some(r=>r.metronomeLaunch||r.damage>0));cancel.close();
+  metBranches.push({branch,pattern:plan.timed.pattern,first,damage:Math.round(damage*1000)/1000,art,shots,elements:[...elements]});
+  e.close();peer.close();
+ }
+ console.log('PASS BUILD33_METRONOME_RUNTIME '+JSON.stringify(metBranches));
  console.log('BUILD33_REMAINING_SOURCE_CONTRACTS '+JSON.stringify([...backlog.values()]));
  assert.deepEqual(missing,[],'Installed source aggregate must be admitted by the shared kernel');
  console.log('PASS BUILD33_REAL_ROSTER_AGGREGATE '+JSON.stringify({counts,nativeSubstitute:special}));
