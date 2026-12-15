@@ -212,9 +212,10 @@
    for(let i=0;i<6;i++){
     const b=skillButtons[i],skill=kit.active[i],cd=skill?Math.max(0,(current.recharge[skill.index]||0)-now):0;
     const needsClones=skill&&root.BBTKCombat.norm(skill.name)==='teamslice'&&(f.clones||[]).filter(c=>c.owner===own.member&&c.hp>0&&c.until>now).length<2;
-    const why=!skill?'Trống':!skill.supported?'Chưa hỗ trợ':!skill.learned?'Lv '+skill.level:needsClones?'Cần 2 bản sao':cd>0?(cd/1000).toFixed(1)+'s':'Sẵn sàng';
+    const invalidCopy=skill?.kind==='transform'&&!root.BBTKLANDirectCombat.transformTarget(catalog,f[enemy].baseKey??f[enemy].key);
+    const why=!skill?'Trống':!skill.supported?'Chưa hỗ trợ':!skill.learned?'Lv '+skill.level:invalidCopy?'Không thể sao chép':needsClones?'Cần 2 bản sao':cd>0?(cd/1000).toFixed(1)+'s':'Sẵn sàng';
     b.querySelector('strong').textContent=skill?skill.name:String(i+1);b.querySelector('small').textContent=why;b.setAttribute('aria-label',skill?skill.name+' · '+why:'Skill '+(i+1)+' · Trống');
-    b.disabled=!ready||own.hp<=0||!skill?.usable||needsClones||cd>0||now<own.castAt||now<own.swapAt||!!own.timeline;
+    b.disabled=!ready||own.hp<=0||!skill?.usable||invalidCopy||needsClones||cd>0||now<own.castAt||now<own.swapAt||!!own.timeline;
     b.dataset.remaining=String(cd);
     const m=partyButtons[i],member=v.local.team[i],hp=own.team[i]?.hp??0;m.hidden=!member;m.disabled=!ready||i===own.slot||hp<=0||now<own.nextAt;
     m.dataset.current=String(i===own.slot);m.dataset.hp=String(percent(hp));
