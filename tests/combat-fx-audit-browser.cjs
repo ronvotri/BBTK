@@ -381,9 +381,10 @@ for(const row of Object.values(evidence)){row.literalMagic=[...new Set(row.liter
     const localKit=describe(local),remoteKit=describe(remote),container=document.createElement('section');document.body.append(container);
     await Promise.all([magicSheet(128).decode(),magicSheet(22).decode()]);
     const projectile=D.nativeWorld.projectiles[18];for(let i=0;i<projectile.sheets.length;i++)await worldNativeSheet('projectiles','18',projectile,i).decode();
-    // Use existing installed sprite resolver; the UI fallback also
-    // exercises clone identity before a native animation sheet is ready.
-    const panel=BBTKLANArenaUI.mount({container,arena:field,catalog,send:()=>false,sprite:s=>s?.sprite||'',sheet:()=>null,moveFor:(key,index)=>p(catalog[key]).active.find(m=>m.index===index),passiveMoveFor:(key,index)=>C.reviewedPassivePlan(catalog[key],p(catalog[key]).passive,rules).find(x=>x.move.index===index)?.move,fxSheet:id=>({meta:D.content.effects[id],image:magicSheet(id)}),projectileCell:(id,a,b)=>{const entry=D.nativeWorld.projectiles[id];if(!entry)return null;const [x,y]=BBTKProjectiles.pattern(a,b);return {meta:entry.meta,image:worldNativeCell('projectiles',String(id),entry,BBTKNativeWorld.rect(entry.meta,0,x,y))};}});
+    // Decode and use the actual installed normal PMD sprite, not a
+    // synthetic silhouette or a placeholder image.
+    const idle=pmdImage(pet.id,'Idle');await idle.decode();
+    const panel=BBTKLANArenaUI.mount({container,arena:field,catalog,send:()=>false,sprite:s=>pokemonBodySprite(s)||'',sheet:(s,name)=>({meta:D.pkmsvvSprites?.[s.id]?.[name],image:pmdImage(s.id,name),variant:'normal'}),moveFor:(key,index)=>p(catalog[key]).active.find(m=>m.index===index),passiveMoveFor:(key,index)=>C.reviewedPassivePlan(catalog[key],p(catalog[key]).passive,rules).find(x=>x.move.index===index)?.move,fxSheet:id=>({meta:D.content.effects[id],image:magicSheet(id)}),projectileCell:(id,a,b)=>{const entry=D.nativeWorld.projectiles[id];if(!entry)return null;const [x,y]=BBTKProjectiles.pattern(a,b);return {meta:entry.meta,image:worldNativeCell('projectiles',String(id),entry,BBTKNativeWorld.rect(entry.meta,0,x,y))};}});
     const view=()=>({state:'locked',phase:'active',role:'host',closed:false,local,remote,localKit,remoteKit,frame:engine.snapshot(),terminal:null});
     const tick=()=>{const r=engine.advance();panel.update(view(),r);return r;},send=(role,type,args)=>{const f=engine.snapshot();check(engine.submit(role,{digest:f.digest,seq:f[role].lastSeq+1,member:f[role].member,type,...args})==='queued','Clone smoke intent');};
     try{
@@ -391,6 +392,7 @@ for(const row of Object.values(evidence)){row.literalMagic=[...new Set(row.liter
      check(skill.disabled&&skill.textContent.includes('Cần 2 bản sao'),'Team Slice UI blocked before clones');
      while(engine.snapshot().clockMs<2050)tick();
      check(board.dataset.cloneCount==='2'&&container.querySelectorAll('.lan-clone').length===2,'Two confirmed clone nodes');
+     check([...container.querySelectorAll('.lan-clone')].every(n=>n.dataset.spriteVariant==='normal'&&n.querySelector('canvas').getContext('2d').getImageData(0,0,64,64).data.some((v,i)=>i%4===3&&v>0)),'Actual clone sprite pixels');
      check(magic.dataset.effect.split(',').includes('128'),'Original clone summon FX');
      while(engine.snapshot().clockMs<2500)tick();
      check(!skill.disabled,'Two living clones enable Team Slice');
