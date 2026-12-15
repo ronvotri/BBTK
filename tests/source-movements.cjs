@@ -10,3 +10,9 @@ const placements=require('../assets/source-movements-036/placements.json');asser
 const snowPositions=fs.readFileSync(path.join(dir,placements.snowPositions.file));assert.equal(sha(snowPositions),placements.snowPositions.sha256);assert.equal(JSON.parse(z.gunzipSync(Buffer.from(snowPositions.toString('utf8'),'base64'))).length,6185);assert(!fs.readdirSync('dist').some(f=>f.includes('snow-positions')));
 
 const validation=require('../docs/generated/movement-validation-036.json');assert.equal(sha(fs.readFileSync(path.resolve(__dirname,'..',validation.endurance.report))),validation.endurance.sha256);console.log('PASS canonical recorded30-minute endurance report checksum');
+
+
+// Build 33: owner cooldown policy, preserving remaining save1 time.
+assert.equal(M.TOWN_TELEPORT_COOLDOWN_MS,900000);
+for(const [before,after] of [[1800000,900000],[900001,900000],[900000,900000],[420250,420250],[1,1],[0,0],[-1,0],[NaN,0],[Infinity,0],[undefined,0]])assert.equal(M.townTeleportRemaining(before),after);
+console.log('PASS town Teleport 15 minutes, legacy cap, unchanged shorter remaining time');

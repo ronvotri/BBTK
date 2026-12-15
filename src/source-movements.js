@@ -1,6 +1,10 @@
 /* Literal original movement/recovery rules; ephemeral ground changes never edit map chunks/save1. */
 (function(root){
  'use strict';const key=p=>p.x+','+p.y+','+p.z;
+ // Owner balance rule: a successful HM town teleport spends one shared
+ // 15-minute game-clock cooldown. This does not alter the source map or Blink.
+ const TOWN_TELEPORT_COOLDOWN_MS=15*60*1000;
+ const townTeleportRemaining=ms=>Number.isFinite(ms)?Math.max(0,Math.min(TOWN_TELEPORT_COOLDOWN_MS,ms)):0;
  function install(data,pack){
   data.sourceMovements=pack.rules;data.movementGroundIds=new Map();
   for(const [id,entry] of Object.entries(pack.entries)){if(!data.nativeWorld.items[id])data.nativeWorld.items[id]=entry;data.nativeWorld.items[id].movementGround=true;}
@@ -25,6 +29,9 @@
  function doorGate(world,item,actor){const rules=world.data.sourceMovements,offset=rules?.levelDoors[item.sid],special=rules?.specialDoors.includes(item.sid);if(!offset&&!special)return null;if(actor&&actor!==world.player)return false;const aid=Number(item.aid)||0;if(special)return aid===100||aid!==0&&Number(world.storageValue(aid))>0;if(aid===189||aid===190)return true;if(aid>=186&&aid<=188)return (world.storyState().sex||0)===aid-186;if(aid>=180&&aid<=185)return aid===180;if(aid>=150&&aid<180)return aid<=151;if(aid>=100&&aid<150)return aid===100||(world.storyState().vocation||1)===aid-100;return aid!==0&&(world.team?.[world.active]?.level||world._restoreLevel||10)>=aid-offset;}
  if(root.BBTKCore){const W=root.BBTKCore.World,states=new WeakMap(),baseTile=W.prototype.tileAt;
   const state=w=>{let s=states.get(w);if(!s){s={tiles:new Map(),actors:new Map()};states.set(w,s);}return s;};
+  // Save1 stores remaining milliseconds. Cap old 30-minute values without
+  // restarting shorter timers or adding a field to an unused legacy save.
+  const storyState=W.prototype.storyState;W.prototype.storyState=function(){const s=storyState.call(this);if(Object.hasOwn(s,'townTeleportCooldown'))s.townTeleportCooldown=townTeleportRemaining(s.townTeleportCooldown);return s;};
   W.prototype.sourceMovementStats=function(){const s=states.get(this);return {tiles:s?.tiles.size||0,actors:s?.actors.size||0,maxTiles:512,maxActors:512};};
   W.prototype.sourceTemple=function(id){return temple(this.data,id);};
   W.prototype.sourceHealTown=function(npc){return healTown(this.data,npc);};
@@ -38,7 +45,7 @@
   W.prototype.teleportToTown=async function(id){
    if(this.storyState().townTeleportCooldown>0){this.message('Teleport đang hồi · '+Math.ceil(this.storyState().townTeleportCooldown/60000)+' phút.');return false;}if(!this.canTownTeleport(id))return false;const dest=this.sourceTemple(id),member=this.team[this.active],origin=key(this.player);if(!dest)return false;this.travelling=true;
    try{await this.data.world.around(dest.x,dest.y,dest.z);const landing=this.sourceTempleLanding(id);if(this.team[this.active]!==member||key(this.player)!==origin||!teleportEligible(this,id)||!landing)return false;
-    this.setAutoAttack(false);Object.assign(this.player,landing);this.path=[];this.cancelTarget();this.placePet();const s=this.storyState();s.storage[60003]=-1;s.safariOrigin=null;this.safariExitAt=0;s.townTeleportCooldown=1800000;this.nativeEffect(this.data.sourceMovements.teleport.effect,landing);return true;
+    this.setAutoAttack(false);Object.assign(this.player,landing);this.path=[];this.cancelTarget();this.placePet();const s=this.storyState();s.storage[60003]=-1;s.safariOrigin=null;this.safariExitAt=0;s.townTeleportCooldown=TOWN_TELEPORT_COOLDOWN_MS;this.nativeEffect(this.data.sourceMovements.teleport.effect,landing);return true;
    }catch{this.message('Không đọc được điểm dịch chuyển.');return false;}finally{this.travelling=false;}
   };
   const heal=W.prototype.healAt;W.prototype.healAt=function(id){const ok=heal.call(this,id);if(!ok)return false;const npc=this.npcs.find(n=>n.id===(id||'delia')),town=this.sourceHealTown(npc);if(town)this.registerSourceTown(town);return true;};
@@ -65,5 +72,5 @@
   const tick=W.prototype.tick;W.prototype.tick=function(ms){const result=tick.call(this,ms);update(this);return result;};
   const canWalk=W.prototype.canWalk;W.prototype.canWalk=function(x,y,z,actor=null){const items=this.data.content?.mapItems[x+','+y+','+z]||[],pairs=this.data.sourceMovements?.pressure||{};if(items.some(i=>(pairs[i.sid]||Object.values(pairs).includes(i.sid))&&!actorGate(this,i,actor)))return false;return canWalk.call(this,x,y,z,actor);};
  }
- root.BBTKSourceMovements={install,temple,healRepair,healTown,actorGate,doorGate};if(typeof module!=='undefined')module.exports=root.BBTKSourceMovements;
+ root.BBTKSourceMovements={install,temple,healRepair,healTown,actorGate,doorGate,TOWN_TELEPORT_COOLDOWN_MS,townTeleportRemaining};if(typeof module!=='undefined')module.exports=root.BBTKSourceMovements;
 })(typeof globalThis!=='undefined'?globalThis:this);
