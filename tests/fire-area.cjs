@@ -1265,3 +1265,26 @@ console.log('PASS FIRE_AREA exact ring and directional source masks, 100/200ms, 
  }
  console.log('PASS BUILD33_SUPPORT_AREA_AGGREGATE native frost, exact area helpers, support healing/cleanse/focus and source outfits');
 }
+
+
+// Installed Egg Rain may carry a different learned label. The exact
+// reviewed Ghost storm controls damage and immunity, not the label.
+{
+ const key='eggRainDisplayLabel',foe='eggRainGhostTarget',normal='eggRainNormalTarget';
+ catalog[key]=species(113,key,'Chansey','Egg Rain','normal');
+ catalog[key].moves[0].type='normal';
+ catalog[foe]=species(92,foe,'Gastly','Tackle','ghost');catalog[foe].moves[0].type='normal';
+ catalog[normal]=species(52,normal,'Meowth','Tackle','normal');catalog[normal].moves[0].type='normal';
+ const m=profile(catalog[key]).active[0];
+ a.equal(C.stormSpec(m).element,'ghost');a.equal(C.stormSpec({...m,_sourceSpec:{...B.sourceSpec(m),unreviewed:true}}),null);
+ for(const g of [foe,normal]){
+  const mt=match(key,g),e=C.createSkillDuel({match:mt,arena:grid,catalog,profile}),peer=C.createSkillDuel({match:mt,arena:grid,catalog,profile});
+  for(const q of [e,peer])send(q,'host','cast',{slot:0});
+  const expected=C.directAmount(mt.host.team[0],mt.guest.team[0],catalog,m),ghost=C.directAmount(mt.host.team[0],mt.guest.team[0],catalog,{...m,type:'ghost'});
+  a.equal(expected,ghost);if(g===normal)a.equal(expected,0);else a(expected>0);
+  let total=0;
+  for(let i=0;i<50;i++){const es=e.advance();a.deepEqual(es,peer.advance());a.deepEqual(e.snapshot(),peer.snapshot());total+=es.filter(q=>q.role==='host').reduce((n,q)=>n+(q.damage||0),0);}
+  a.equal(Math.round(total*1000)/1000,expected);e.close();peer.close();
+ }
+ console.log('PASS BUILD33_EGG_RAIN_ELEMENT exact storm element overrides label and governs immunity');
+}

@@ -366,7 +366,7 @@ for(const row of Object.values(evidence)){row.literalMagic=[...new Set(row.liter
      ['eggrain','storm',[165],[9]],['shadowstorm','storm',[127],[14]],['silverwind','timed',[105,106,103,104],[]],
      ['sacredfire','immediate',[182,145],[2]],['boneslash','sequence',[155],[5]]]){
      const installed=rows.filter(r=>r.normalized===name),verified=installed.filter(r=>r.sharedEngine&&art.every(id=>r.arenaMagic.includes(id))&&shots.every(id=>r.arenaProjectile.includes(id))&&(r.kind==='passive'?r.sharedPassivePlan:mode==='sequence'?r.sharedSequencePlan:mode==='storm'?r.sharedStormPlan:mode==='immediate'?r.sharedImmediatePlan:r.sharedTimedPlan));
-     if(installed.length)check(verified.length===installed.length,'Area/sequence aggregate '+name+' '+JSON.stringify(installed.filter(r=>!verified.includes(r)).map(r=>({species:r.species,kind:r.kind,engine:r.sharedEngine,magic:r.arenaMagic,shots:r.arenaProjectile}))));
+     if(installed.length)check(verified.length===installed.length,'Area/sequence aggregate '+name+' '+JSON.stringify(installed.filter(r=>!verified.includes(r)).map(r=>({species:r.species,kind:r.kind,engine:r.sharedEngine,magic:r.arenaMagic,shots:r.arenaProjectile,type:D.species.find(s=>s.key===r.species)?.moves.find(m=>norm(m.move)===r.normalized)?.type,source:r.sourcePlan}))));
      areaAttackBatchCoverage.push({name,active:verified.filter(r=>r.kind==='active').length,passive:verified.filter(r=>r.kind==='passive').length,pending:installed.length-verified.length});
     }
     const statefulBuffCoverage=[];

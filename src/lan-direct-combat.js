@@ -880,10 +880,12 @@
   return {kind:'storm-area',art:125,impact:125,projectile:33,acquireHelper:{statusKind:'slow',ms:10000,fx:125,element:'electric',speedFactor:.5}};
  }
  function standardGhostStorm(move){
-  if(!move?.originalRule||move.kind!=='damage'||move.type!=='ghost'||!move.balance)return null;
+  if(!move?.originalRule||move.kind!=='damage'||!move.balance)return null;
+  // Egg Rain's learned label need not equal the archived storm element.
+  // PvE runStormPulse uses spec.element, not the display label.
   const n=norm(move.move),s=sourceSpec(move),r=move.balance,art=n==='eggrain'?165:n==='shadowstorm'?127:null,projectile=n==='eggrain'?9:14;
-  if(art===null||r.status||r.drain||r.recoil||r.selfDestruct||!exact(s,['timed','projectile','helpers','projectileReviewed'])||s.projectile!==projectile||s.projectileReviewed!==true||JSON.stringify(s.helpers)!=='[]'||JSON.stringify(s.timed)!==JSON.stringify({pattern:'storm',element:'ghost',art,impact:art,extraEffects:[art,art]}))return null;
-  return {kind:'storm-area',art,impact:art,projectile,helper:null,standardGhost:true};
+  if(art===null||n!=='eggrain'&&move.type!=='ghost'||r.status||r.drain||r.recoil||r.selfDestruct||!exact(s,['timed','projectile','helpers','projectileReviewed'])||s.projectile!==projectile||s.projectileReviewed!==true||JSON.stringify(s.helpers)!=='[]'||JSON.stringify(s.timed)!==JSON.stringify({pattern:'storm',element:'ghost',art,impact:art,extraEffects:[art,art]}))return null;
+  return {kind:'storm-area',art,impact:art,projectile,helper:null,standardGhost:true,element:'ghost'};
  }
  function stormSpec(move){
   if(!move?.originalRule||!move.balance||move.kind!=='damage')return null;
@@ -1009,6 +1011,7 @@
   const sleep=sleepCombatSpec(move);
   if(sleep?.sleepOnly&&!effects.sleeping)return 0;
   if(sleep)resolved={...resolved,balance:{...resolved.balance,power:sleep.wakeSleep?(effects.sleeping?16:8):sleep.sleepPower,status:null,drain:false}};
+  if(standardGhostStorm(move))resolved={...resolved,type:'ghost'};
   if(effects.focus>0)resolved={...resolved,sourceFocus:Math.min(.35,effects.focus)};
   const base=W.balancedMoveAmount.call(ctx,resolved,{name:defender.key,nature:defender.nature},true);
   if(base===0)return 0;
@@ -1280,7 +1283,7 @@
       const result={role,seq:null,type:'area-phase',accepted:landed,reason:landed?'ok':'evaded',moveIndex:t.index,target:t.target,damage,magic:landed?[{id:stormRule.impact,...b,delay:0}]:[]};
       results.push(result);
       if(!landed)continue;
-      queueHit(m,target,move,result,damage);
+      queueHit(m,target,move,result,damage,stormRule.element?{type:stormRule.element}:{});
       // Exactly one first-impact roll; a missed first callback cannot
       // retry the freeze on an optional second callback.
       if(p.rollStatus&&stormRule.helper&&counterRandom(digest,t.member,t.index,t.born,3000)<stormRule.helper.chance)effects.push({target,effect:{...stormRule.helper,kind:'helper',point:b},result});
