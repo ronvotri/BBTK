@@ -447,6 +447,52 @@ const selfActive=selfBuffReview.filter(x=>x.placement==='active'&&x.scope==='sel
  const silver=profile(rosterWorld.catalog.butterfree).active.find(m=>norm(m.move)==='silverwind');
  assert(silver?.originalRule&&C.fixedAreaSpec(silver),'load exact external Silver Wind before audit');
  assert.equal(silver.originalRule.origin,'spells/scripts/Bug/silver wind.lua');
+
+ // Test the actual source plan selector, not a fabricated LAN damage path.
+ const shared=BBTKSourceSpecial,matrices=BBTKContent.compileSourceVisuals(content).matrices;
+ const plans=Array.from({length:14},(_,i)=>shared.metronomePlan(matrices,i));
+ assert(plans.every(p=>p&&p.timed));
+ assert.deepEqual(plans.map(p=>p.timed.pattern),['moving','storm','storm','shoot','shoot','shoot','shoot','shoot','shoot','moving','storm','storm','pump','composite'].map((v,i)=>[0,9].includes(i)?BBTKBalance.reviewedFX[i===0?'magmastorm':'synchronoise'].timed.pattern:v));
+ assert.deepEqual(plans.slice(1,9).map(p=>p.sourceElement),['ghost','ice','dark','ground','fighting','flying','normal','poison']);
+ assert.equal(plans[0].hitStatus.seconds,20);
+ assert.equal(plans[2].hitStatus.chance,.2);
+ assert.equal(plans[8].hitStatuses.length,2);
+ assert.equal(plans[12].timed.repeatHits,true);
+ assert.deepEqual(plans[13].timed.layers.map(l=>l.matrix),[matrices.area_4x4_a,matrices.area_4x4_b]);
+ assert.equal(shared.metronomePlan(null,13),null);
+ for(const invalid of [-1,14,1.5,NaN])assert.equal(shared.metronomePlan(matrices,invalid),null);
+ for(let i=0;i<14;i++){
+  assert.equal(shared.metronomeBranch((i+.5)/14),i);
+  let seen;
+  const probe={data:{content},executeSourcePlan:(m,c,t,p)=>(seen=p,true)};
+  assert(World.prototype.sourceMetronome.call(probe,{},{},{},i));
+  assert.deepEqual(seen,plans[i],'PvE uses the same branch plan '+i);
+ }
+ const detached=shared.metronomePlan(matrices,13);detached.timed.layers[0].matrix[0][0]=99;
+ assert.notDeepEqual(detached,shared.metronomePlan(matrices,13),'source plan is detached');
+ assert.equal(shared.metronomeBranch(-.1),null);
+ assert.equal(shared.metronomeBranch(1),null);
+ let metronomeSlots=0;const selected=new Set();
+ for(const species of Object.values(rosterWorld.catalog))for(const move of profile(species).active.filter(m=>norm(m.move)==='metronome')){
+  metronomeSlots++;
+  for(let tick=0;tick<50000;tick+=100){
+   const plan=C.metronomeSelection(move,'qa-source-branch','member-'+species.key,tick,matrices);
+   assert(plan&&plan.delay===200&&plan.launchMagic===192);
+   assert.deepEqual(plan,C.metronomeSelection(move,'qa-source-branch','member-'+species.key,tick,matrices));
+   assert.deepEqual(plan.plan,plans[plan.branch]);
+   selected.add(plan.branch);
+  }
+  assert.equal(C.metronomeSelection({...move,_sourceSpec:{special:'metronome',caster:21,forceKind:'damage'}},'qa','member',0,matrices),null);
+ }
+ assert(metronomeSlots>=4);
+ assert.equal(selected.size,14);
+ const origin={x:10,y:10,z:7},one=shared.cloneCells(origin,2,p=>p.x===9&&p.y===9);
+ assert.deepEqual(one,[{x:9,y:9,z:7}],'one legal tile must not produce overlapping clones');
+ assert.deepEqual(shared.cloneCells(origin,3,()=>false),[]);
+ const clones=shared.cloneCells(origin,3,()=>true);
+ assert.equal(clones.length,3);assert.equal(new Set(clones.map(p=>p.x+','+p.y)).size,3);
+ assert(clones.every(p=>p.x!==origin.x||p.y!==origin.y));
+ console.log('PASS BUILD33_FINAL_SOURCE_PLANS '+JSON.stringify({metronomeSlots,branches:selected.size,clonePlacement:true,sharedCombatExecution:false}));
  console.log('BUILD33_REMAINING_SOURCE_CONTRACTS '+JSON.stringify([...backlog.values()]));
  assert.deepEqual(missing,[],'Installed source aggregate must be admitted by the shared kernel');
  console.log('PASS BUILD33_REAL_ROSTER_AGGREGATE '+JSON.stringify({counts,nativeSubstitute:special}));
