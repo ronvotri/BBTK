@@ -70,8 +70,20 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
    for(const r of baseRows){
     const {match}=await lock([member(r.key,255)],[member('snorlax',255)]);
     for(const m of r.active){
-     const s=api.createSkillDuel({match,arena,catalog,pokemonSizes,profile,sourceOwnedPassives});
+     const cloneSkill=BBTKCombat.norm(m.name)==='teamslice'&&m.supported;
+     // This actual source skill has a legitimate state prerequisite.
+     // Force only the fixture poll; do not change installed data or skip
+     // the real cast. All other slots retain their existing audit context.
+     const pin=cloneSkill&&sourceOwnedPassives.rules[r.key]?.shredderteam;
+     if(cloneSkill)check(pin?.variant==='nativeShredder','Installed Shredder registration');
+     const rulesForCast=cloneSkill?{schema:1,rules:{[r.key]:{shredderteam:{...pin,chance:100,innerChance:100,interval:2000}}}}:sourceOwnedPassives;
+     const s=api.createSkillDuel({match,arena,catalog,pokemonSizes,profile,sourceOwnedPassives:rulesForCast});
      try{
+      if(cloneSkill){
+       for(let n=0;n<41;n++)s.advance();
+       check(s.snapshot().clones?.filter(c=>c.owner===s.snapshot().host.member&&c.hp>0).length===2,'Team Slice actual source summons');
+       while(s.snapshot().clockMs<s.snapshot().host.castAt)s.advance();
+      }
       submit(s,'host','cast',{slot:m.slot});const result=s.advance().find(x=>x.role==='host'&&x.type==='cast'),f=s.snapshot();
       check(result,'Missing cast result '+r.key+'/'+m.name);
       if(!m.supported){check(!result.accepted&&result.reason==='unsupported-skill'&&Object.keys(f.host.team[0].recharge).length===0&&f.guest.hp===100,'Unsupported slot mutated combat '+r.key+'/'+m.name);unsupported++;}
