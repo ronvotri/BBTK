@@ -30,7 +30,7 @@
    if(t.hp<=0)return null;
    const statuses=s.team[s.slot].statuses||{};
    if(['sleep','freeze','paralyze','fear'].some(k=>statuses[k]?.until>now))return null;
-   const learned=moves(s,s.slot),offense=learned.filter(attack);
+   const learned=moves(s,s.slot),offense=learned.filter(m=>attack(m)&&!(root.BBTKCombat.norm(m.name)==='teamslice'&&(frame.clones||[]).filter(c=>c.owner===s.member&&c.hp>0&&c.until>now).length<2));
    // Self healing never requires an enemy within attack range. Avoid
    // wasting a recovery or voluntary sleep while healthy.
    const heal=learned.find(m=>m.kind==='heal'&&ready(s,m,now)&&s.hp<=(root.BBTKLANDirectCombat.healSpec(m.move)?.selfSleep?30:45));
@@ -57,7 +57,7 @@
    if(cast)return {type:'cast',slot:cast.slot};
    if(canBuff)return {type:'cast',slot:buff.slot};
    if(now<s.nextAt||!offense.length||offense.some(m=>valid(s,m)))return null;
-   return pathTo(rows,s,t,p=>offense.some(m=>valid(p,m)));
+   return pathTo(root.BBTKLANDirectCombat.arenaRowsWithWalls(rows,frame.clones||[]),s,t,p=>offense.some(m=>valid(p,m)));
   }
   return Object.freeze({choose});
  }

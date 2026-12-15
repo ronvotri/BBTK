@@ -361,6 +361,49 @@ for(const row of Object.values(evidence)){row.literalMagic=[...new Set(row.liter
     const cell=worldNativeCell('items',String(id),entry,BBTKNativeWorld.rect(entry.meta,0,0,0,0));
     check(!!cell&&cell.getContext('2d').getImageData(0,0,cell.width,cell.height).data.some((v,i)=>i%4===3&&v>0),'Actual native wall artwork '+id);
    }
+
+   const cloneCoverage=rows.filter(r=>['shredderteam','teamslice'].includes(r.normalized));
+   check(cloneCoverage.length===4&&cloneCoverage.every(r=>r.sharedEngine&&(r.normalized==='shredderteam'?r.kind==='passive'&&r.sharedPassivePlan&&r.arenaMagic.includes(128):r.kind==='active'&&r.sharedImmediatePlan&&[128,22].every(id=>r.arenaMagic.includes(id))&&r.arenaProjectile.includes(18))),'Installed Normal/Shiny clone slots '+JSON.stringify(cloneCoverage.map(r=>({species:r.species,name:r.name,engine:r.sharedEngine,art:r.arenaMagic,shots:r.arenaProjectile}))));
+   // Actual browser kernel + arena UI. Only the test fixture forces the
+   // archived registered passive poll/chance. Use installed skill rows,
+   // native clone sprites, magic and projectile sheets.
+   const cloneSmoke=await(async()=>{
+    const C=BBTKLANDirectCombat,pet=catalog.scyther,pp=profile(pet),slice=pp.active.find(m=>norm(m.move)==='teamslice'),shredder=pp.passive.find(m=>norm(m.move)==='shredderteam'),pin=world.ownedSourcePassiveRule(pet,shredder);
+    check(slice&&pin?.variant==='nativeShredder','Real Scyther clone pair');
+    const rival=catalog.rattata,attack=profile(rival).active.find(m=>C.reviewed(m)&&m.kind==='damage');check(attack,'Actual rival attack');
+    const p=s=>s.key===pet.key?{active:[slice],passive:[shredder],reserve:[]}:s.key===rival.key?{active:[attack],passive:[],reserve:[]}:profile(s);
+    const rules={schema:1,rules:{scyther:{shredderteam:{...pin,chance:100,innerChance:100,interval:2000}}}};
+    const field={rows:Array(9).fill('.........'),host:{x:4,y:4},guest:{x:5,y:4}};
+    const contract=BBTKLANBattle.createContract({rules:'a'.repeat(64),catalog,profile:p});
+    const local=contract.project('Scyther',[{key:pet.key,level:100},{key:pet.key,level:100}]),remote=contract.project('Rattata',[{key:rival.key,level:100}]),room='c'.repeat(32),proposal=await contract.propose(room,local,remote),match=await contract.lock(room,local,remote,{host:proposal.digest,guest:proposal.digest});
+    const engine=C.createSkillDuel({match,arena:field,catalog,profile:p,sourceOwnedPassives:rules,pokemonSizes:D.pokemonSizes});
+    const describe=r=>r.team.map(m=>C.describeCombatKit(catalog[m.key],{profile:p,sourceOwnedPassives:rules,level:m.level}));
+    const localKit=describe(local),remoteKit=describe(remote),container=document.createElement('section');document.body.append(container);
+    await Promise.all([magicSheet(128).decode(),magicSheet(22).decode()]);
+    const projectile=D.nativeWorld.projectiles[18];for(let i=0;i<projectile.sheets.length;i++)await worldNativeSheet('projectiles','18',projectile,i).decode();
+    // Decode and use the actual installed normal PMD sprite, not a
+    // synthetic silhouette or a placeholder image.
+    const idle=pmdImage(pet.id,'Idle');await idle.decode();
+    const panel=BBTKLANArenaUI.mount({container,arena:field,catalog,send:()=>false,sprite:s=>pokemonBodySprite(s)||'',sheet:(s,name)=>({meta:D.pkmsvvSprites?.[s.id]?.[name],image:pmdImage(s.id,name),variant:'normal'}),moveFor:(key,index)=>p(catalog[key]).active.find(m=>m.index===index),passiveMoveFor:(key,index)=>C.reviewedPassivePlan(catalog[key],p(catalog[key]).passive,rules).find(x=>x.move.index===index)?.move,fxSheet:id=>({meta:D.content.effects[id],image:magicSheet(id)}),projectileCell:(id,a,b)=>{const entry=D.nativeWorld.projectiles[id];if(!entry)return null;const [x,y]=BBTKProjectiles.pattern(a,b);return {meta:entry.meta,image:worldNativeCell('projectiles',String(id),entry,BBTKNativeWorld.rect(entry.meta,0,x,y))};}});
+    const view=()=>({state:'locked',phase:'active',role:'host',closed:false,local,remote,localKit,remoteKit,frame:engine.snapshot(),terminal:null});
+    const tick=()=>{const r=engine.advance();panel.update(view(),r);return r;},send=(role,type,args)=>{const f=engine.snapshot();check(engine.submit(role,{digest:f.digest,seq:f[role].lastSeq+1,member:f[role].member,type,...args})==='queued','Clone smoke intent');};
+    try{
+     panel.update(view());const skill=container.querySelector('[data-skill="0"]'),board=container.querySelector('.lan-arena-board'),magic=container.querySelector('.lan-magic');
+     check(skill.disabled&&skill.textContent.includes('Cần 2 bản sao'),'Team Slice UI blocked before clones');
+     while(engine.snapshot().clockMs<2050)tick();
+     check(board.dataset.cloneCount==='2'&&container.querySelectorAll('.lan-clone').length===2,'Two confirmed clone nodes');
+     check([...container.querySelectorAll('.lan-clone')].every(n=>n.dataset.spriteVariant==='normal'&&n.querySelector('canvas').getContext('2d').getImageData(0,0,64,64).data.some((v,i)=>i%4===3&&v>0)),'Actual clone sprite pixels');
+     check(magic.dataset.effect.split(',').includes('128'),'Original clone summon FX');
+     while(engine.snapshot().clockMs<2500)tick();
+     check(!skill.disabled,'Two living clones enable Team Slice');
+     send('host','cast',{slot:0});const result=tick().find(r=>r.type==='cast');
+     check(result?.accepted&&result.damage>0&&result.teamSlice,'Real Team Slice accepted');
+     check(magic.dataset.effect.split(',').includes('22')&&magic.dataset.projectile.split(',').includes('18'),'Original Team Slice impact and shot');
+     send('host','switch',{slot:1});tick();
+     check(board.dataset.cloneCount==='0'&&!container.querySelector('.lan-clone'),'Switch removes clone nodes');
+     return {actualCast:true,twoCloneGate:true,cloneNodes:true,magic:22,projectile:18,switchCleanup:true,physicalController:false};
+    }finally{panel.destroy();container.remove();engine.close();}
+   })();
    const literalFinalCoverage=[];
     for(const [name,art,shots]of [['clamp',[173],[2]],['multislap',[120],[]],['crosspoison',[143],[]],['ironhead',[117],[]],['payday',[27],[31]],['superpower',[186],[]]]){
      const installed=rows.filter(r=>r.normalized===name),verified=installed.filter(r=>r.sharedEngine&&art.every(id=>r.arenaMagic.includes(id))&&shots.every(id=>r.arenaProjectile.includes(id))&&(r.kind==='passive'?r.sharedPassivePlan:r.sharedImmediatePlan));
@@ -673,7 +716,7 @@ for(const row of Object.values(evidence)){row.literalMagic=[...new Set(row.liter
     Object.assign(quakeSmoke,{owner:owner.key,count,interval:500,damage:amount,geometryTier:geometry.tier,geometryCells:expected.length,geometryScale:geometry.scale,pveLanGeometry:true,liveOrigin:true,sourceSlow:true,replay:true,swapCancellation:true});
    }
    check(JSON.stringify(world.save())===before,'Read-only audit and isolated duel');
-   return {scope:'All installed pets and forms; base Kanto counts separate; source runtime metadata, real passive routes, referenced sheet decode and one accepted arena render smoke; not exhaustive visual cast parity',counts,allCounts,assets,perPet,basePending:rows.filter(r=>r.baseKanto&&r.pveRoute==='passive-disabled').map(r=>({species:r.species,skill:r.name,index:r.index})),priority:uniqueRows.filter(r=>r.flags.some(f=>!['shared-engine-unsupported','shared-fx-adapter-pending'].includes(f))).slice(0,25),unique:uniqueRows,rows,quakeSmoke,solarSmoke,timedAreaSmoke,beamSmoke,offensivePassiveSmoke,supportSmoke,sequenceSmoke:{names:seqNames,accepted,magicCount,shotCount,delayedSmoke,controlCoverage,confusionCoverage,statusPassiveCoverage,strafeCoverage:strafeRows.length,healingCoverage,seedStompCoverage,flyingCoverage,bodySlamCoverage,lookBladeCoverage,stoneBurstFocusCoverage,manualSlowCoverage,pumpWindIceFangCoverage,airCrunchDizzyVoiceCoverage,fangShadeDrainBashCoverage,sequencePassiveCoverage,projectileSequenceCoverage,shootLinePassiveCoverage,triangleStatusCrossCoverage,ringFocusStormGasCoverage,fireTakeToxicGasCoverage,nativeAreaPassiveCoverage,lickChopSpikesCoverage,wavePunchSlashCoverage,pluckRoarSludgeSparkCoverage,smokeSlamThunderBeamCoverage,integratedBatchCoverage,sleepRecoveryReflectCoverage,statefulBuffCoverage,areaAttackBatchCoverage,supportAreaAggregateCoverage,typedSnapshotCoverage,livePhaseCoverage,specialStateCoverage,compositeRainCoverage,literalFinalCoverage,wallCoverage:wallCoverage.length,evade:true,switchIsolation:true},renderSmoke:{actualCast:true,magic:125,projectile:33,nonemptyPixels:true,expiry:true,saveIsolation:true}};
+   return {scope:'All installed pets and forms; base Kanto counts separate; source runtime metadata, real passive routes, referenced sheet decode and one accepted arena render smoke; not exhaustive visual cast parity',counts,allCounts,assets,perPet,basePending:rows.filter(r=>r.baseKanto&&r.pveRoute==='passive-disabled').map(r=>({species:r.species,skill:r.name,index:r.index})),priority:uniqueRows.filter(r=>r.flags.some(f=>!['shared-engine-unsupported','shared-fx-adapter-pending'].includes(f))).slice(0,25),unique:uniqueRows,rows,quakeSmoke,solarSmoke,timedAreaSmoke,beamSmoke,offensivePassiveSmoke,supportSmoke,sequenceSmoke:{names:seqNames,accepted,magicCount,shotCount,delayedSmoke,controlCoverage,confusionCoverage,statusPassiveCoverage,strafeCoverage:strafeRows.length,healingCoverage,seedStompCoverage,flyingCoverage,bodySlamCoverage,lookBladeCoverage,stoneBurstFocusCoverage,manualSlowCoverage,pumpWindIceFangCoverage,airCrunchDizzyVoiceCoverage,fangShadeDrainBashCoverage,sequencePassiveCoverage,projectileSequenceCoverage,shootLinePassiveCoverage,triangleStatusCrossCoverage,ringFocusStormGasCoverage,fireTakeToxicGasCoverage,nativeAreaPassiveCoverage,lickChopSpikesCoverage,wavePunchSlashCoverage,pluckRoarSludgeSparkCoverage,smokeSlamThunderBeamCoverage,integratedBatchCoverage,sleepRecoveryReflectCoverage,statefulBuffCoverage,areaAttackBatchCoverage,supportAreaAggregateCoverage,typedSnapshotCoverage,livePhaseCoverage,specialStateCoverage,compositeRainCoverage,literalFinalCoverage,wallCoverage:wallCoverage.length,cloneCoverage:cloneCoverage.length,cloneSmoke,evade:true,switchIsolation:true},renderSmoke:{actualCast:true,magic:125,projectile:33,nonemptyPixels:true,expiry:true,saveIsolation:true}};
   },evidence);
   a.deepEqual(errors,[]);fs.mkdirSync('test-results',{recursive:true});fs.writeFileSync('test-results/kanto-combat-fx-audit.json',JSON.stringify(report,null,2)+'\n');
   const {rows,perPet,assets}=report;

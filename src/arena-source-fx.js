@@ -10,7 +10,7 @@
   if(C.bodySlamSpec(move))return {kind:'body-slam',magic:[{id:154,x:target.x,y:target.y,z:target.z,delay:0}],projectiles:[]};
   if(C.selfDestructionSpec(move))return {kind:'selfdestruction',magic:B.sourceAreaCells(move,caster,target).map(p=>({id:165,...p,delay:0})),projectiles:[]};
   const dynamic=C.specialCombatSpec(move);
-  if(dynamic)return {kind:'dynamic-special',magic:dynamic.art.map(id=>({id,x:caster.x,y:caster.y,z:caster.z,delay:0})),projectiles:[]};
+  if(dynamic)return {kind:'dynamic-special',magic:dynamic.art.map(id=>({id,x:caster.x,y:caster.y,z:caster.z,delay:0})),projectiles:dynamic.special==='teamslice'?[{id:18,from:{...caster},to:{...target},delay:0},{id:18,from:{...target},to:{...caster},delay:300}]:[]};
   if(!s||s.timed||s.sequence||s.special||s.projectiles?.length&&!C.parsedPrioritySpec(move))return null;
   const buff=C.buffSpec(move),heal=C.healSpec(move),cleanse=C.supportUtilitySpec(move),direct=C.reviewed(move),status=C.statusSpec(move),extra=C.extraEffect(move),area=extra?.kind==='area-damage',areaStatus=extra?.kind==='area-status';
   if(!buff&&!heal&&!cleanse&&!direct&&!status&&!area&&!areaStatus&&extra?.kind!=='damage')return null;
@@ -247,11 +247,16 @@
 
  // Fixed sweeps and live-facing charged phase art are emitted by the deterministic engine and verified on both
  // peers before the UI sees it. Rendering never schedules a damage event.
- function confirmedAreaFX(results){
-  const magic=[];
+ function confirmedAreaFX(results,frame){
+  const magic=[],projectiles=[];
   for(const r of results)if(['area-phase','cast','passive','impact'].includes(r.type)&&r.accepted&&['host','guest'].includes(r.role)&&Array.isArray(r.magic)&&r.magic.length<=40)
    for(const e of r.magic)if(Number.isInteger(e.id)&&Number.isInteger(e.x)&&Number.isInteger(e.y)&&e.z===0&&e.delay===0)magic.push(e);
-  return {magic,projectiles:[]};
+  if(frame)for(const r of results){
+   const p=r.teamSlice,a=frame[r.role],b=frame[r.role==='host'?'guest':'host'];
+   if(r.type!=='cast'||!r.accepted||!p||!a||!b||r.target!==b.member||p.from?.z!==0||p.to?.z!==0||![p.from.x,p.from.y,p.to.x,p.to.y].every(Number.isInteger))continue;
+   const owner={role:r.role,member:a.member,target:b.member};projectiles.push({id:18,from:p.from,to:p.to,delay:0,owner},{id:18,from:p.to,to:p.from,delay:300,owner});
+  }
+  return {magic,projectiles};
  }
  root.BBTKArenaSourceFX=Object.freeze({plan,sequencePlan,createSequenceFX,createSupportFX,createStormFX,confirmedAreaFX});
  if(typeof module!=='undefined')module.exports=root.BBTKArenaSourceFX;
