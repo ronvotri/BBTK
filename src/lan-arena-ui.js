@@ -7,7 +7,7 @@
  const reasons={'out-of-range':'Ngoài tầm đánh','line-of-sight':'Bị chắn tầm nhìn','outside-area':'Ngoài vùng tác dụng','status-blocked':'Đang bị khống chế','cooldown':'Đang hồi chiêu','fainted-member':'Pokémon đã ngất','unsupported-skill':'Skill chưa hỗ trợ','level-locked':'Chưa đủ cấp','fainted':'Pokémon đã ngất','immune':'Mục tiêu miễn nhiễm','protected':'Đang được bảo vệ','target-awake':'Mục tiêu chưa ngủ','target-invisible':'Mục tiêu đang ẩn thân'};
  const other=r=>r==='host'?'guest':'host';
  const percent=n=>Math.max(0,Math.min(100,Math.ceil(n)));
- function mount({container,arena,catalog,send,sprite,sheet,moveFor,passiveMoveFor,fxSheet,projectileCell,outfitCell}){
+ function mount({container,arena,catalog,send,sprite,sheet,moveFor,passiveMoveFor,fxSheet,projectileCell,outfitCell,itemCell}){
   const doc=container.ownerDocument,rows=structuredClone(arena.rows),h=rows.length,w=rows[0].length;
   container.innerHTML=`<style>
    .lan-arena-board{position:relative;width:min(100%,520px);aspect-ratio:var(--board-aspect);margin:8px auto;overflow:hidden;border:1px solid #7e9080;border-radius:8px;background:#e4eadc}
@@ -90,7 +90,18 @@
    }
    magic.dataset.effect=rendered.join(',');magic.dataset.projectile=shots.join(',');
   }
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){ctx.fillStyle=rows[y][x]==='#'?'#78867a':rows[y][x]==='X'?'#aa8c82':(x+y)%2?'#dce6d5':'#e4eadc';ctx.fillRect(x*16,y*16,16,16);ctx.strokeStyle='#0000000c';ctx.strokeRect(x*16,y*16,16,16);}
+  function drawField(walls=[],now=0){
+   for(let y=0;y<h;y++)for(let x=0;x<w;x++){ctx.fillStyle=rows[y][x]==='#'?'#78867a':rows[y][x]==='X'?'#aa8c82':(x+y)%2?'#dce6d5':'#e4eadc';ctx.fillRect(x*16,y*16,16,16);ctx.strokeStyle='#0000000c';ctx.strokeRect(x*16,y*16,16,16);}
+   ctx.imageSmoothingEnabled=false;let rendered=0;
+   for(const wall of walls){
+    if(wall.until<=now||![2128,2129].includes(wall.cid))continue;
+    ctx.fillStyle='#78867a';ctx.fillRect(wall.x*16,wall.y*16,16,16);
+    const cell=itemCell?.(wall.cid,wall.x,wall.y,now);
+    if(cell?.image){const m=cell.meta,[dx,dy]=m.displacement||[0,0];ctx.drawImage(cell.image,(wall.x+1)*16-(m.w+dx)/2,(wall.y+1)*16-(m.h+dy)/2,m.w/2,m.h/2);rendered++;}
+   }
+   board.dataset.wallCount=String(walls.length);board.dataset.nativeWalls=String(rendered);
+  }
+  drawField();
   let state=null,held=null,disposed=false,lastMessageTick=-1,lastSentTick=-1,padMove=[0,0],pendingPad=null;
   const padReader=root.BBTKLANPad.create(),visuals=root.BBTKLANVisual.create();
   const pressed=new Map(),actors={host:q('[data-role=host]'),guest:q('[data-role=guest]')},skillButtons=[],partyButtons=[],moveButtons=[];
@@ -161,6 +172,7 @@
    state=v;const f=v?.frame,show=!!f&&!v.closed;container.hidden=!show;
    if(!show){release();visuals.reset();clearFX();lastSentTick=-1;lastMessageTick=-1;q('.lan-feedback').textContent='';return;}
    const local=v.role,enemy=other(local),ready=active(),own=f[local],now=f.clockMs,poses=visuals.update(f,results,moveFor,passiveMoveFor);
+   if(f.walls?.length||board.dataset.wallCount!=='0')drawField(f.walls||[],now);
    for(const [role,node] of Object.entries(actors)){
     const side=f[role];node.style.left=side.x*100/w+'%';node.style.top=side.y*100/h+'%';node.dataset.x=String(side.x);node.dataset.y=String(side.y);node.dataset.key=side.key;node.dataset.ko=String(side.hp<=0);node.dataset.local=String(role===local);
     const img=node.querySelector('img'),spriteCanvas=node.querySelector('canvas'),pose=poses[role],rendered=root.BBTKLANVisual.draw(spriteCanvas,catalog[side.key],pose,sheet,outfitCell);

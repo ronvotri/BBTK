@@ -179,7 +179,7 @@ function padDexDirection(scope,dx,dy){
   // At the bottom, never cycle back to the top or a different Pokémon.
   if(dy>0&&before>=max-1&&(at<0||at===buttons.length-1)){pane.scrollTop=max;return true;}
   const ordered=dy>0?buttons:[...buttons].reverse();
-  const next=at>=0?buttons[at+dy]:ordered.find(el=>{const r=el.getBoundingClientRect();return dy>0?r.bottom>rect.top+1:r.top<rect.bottom-1;});
+  const next=at>=0?buttons[at+dy]:ordered.find(el=>{const r=el.getBoundingClientRect();return dy>0?r.top>=rect.top-1&&r.bottom>rect.top+1:r.bottom<=rect.bottom+1&&r.top<rect.bottom-1;});
   if(next){
    const r=next.getBoundingClientRect(),near=dy>0?r.bottom<=rect.bottom+step&&r.bottom>rect.top:r.top>=rect.top-step&&r.top<rect.bottom;
    if(near){padMenuFocus(next);return true;}
