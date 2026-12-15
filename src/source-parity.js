@@ -135,7 +135,7 @@
   const shoot=(element,projectile,art,impact,speed)=>({sourceElement:element,projectile,timed:{pattern:'shoot',element,art,impact,speed,directional:false,extraEffects:[art,impact]}}),storm=(element,projectile,art,impact)=>({sourceElement:element,projectile,timed:{pattern:'storm',element,art,impact,extraEffects:[art,impact]}});
   if(index===13&&(!matrices?.area_4x4_a||!matrices?.area_4x4_b))return null;
   const plans=[
-   {...fx.magmastorm,hitStatus:{kind:'burn',chance:1,seconds:20,effect:145}},
+   {...fx.magmastorm,sourceElement:'fire',hitStatus:{kind:'burn',chance:1,seconds:20,effect:145}},
    storm('ghost',14,127,127),
    {...storm('ice',8,170,169),hitStatus:{kind:'freeze',chance:.2,seconds:7,effect:142}},
    shoot('dark',31,178,null,8),shoot('ground',undefined,185,null,10),shoot('fighting',31,151,153,8),shoot('flying',30,171,null,10),
