@@ -24,3 +24,7 @@ First narrow wave: Sky Uppercut uses existing reviewed single-target source art 
 - Eight pinned source buffs: Focus, Miracle Eye, Dark Accurate, Invisible, Iron Defenses, Furious Legs, Ultimate Champion, Magic Coat.
 - Focus is a one-use launch token (also source-supported healing and status duration), immune break is spent on the first landed type-immune hit, and Invisible blocks new hits/statuses without rewriting previous DoT. Deferred attacks retain their exact source actor/type, with no peer-controlled parameters. Passive chance applies only to the original none gate. Iron Defenses uses the reviewed Steelix look 761; Magic Coat shares bounded reflection.
 - Full audit and replay tests required before updating verified totals. This candidate is based on #556 and must not cancel its browser run or alter the public branch.
+
+## Area and sequence attack aggregate (candidate)
+- Implemented 11 source-reviewed candidates: Thrash, Multi-Kick, Vital Throw, Epicenter, Inferno, Great Love, Egg Rain, Shadow Storm, Silver Wind, Sacred Fire and Bone Slash. Great Love/Vital Throw use the pinned monster-spell rule when registered. Preserve original no-projectile shoot variants; do not invent a projectile ID. First valid shoot impact owns the reviewed status roll; standard ghost storms use source 400ms acquisition. Exact masks, native art IDs and bounded replay coverage remain required.
+- Full QA pending, no public release. Do not count the new slots until Node and browser audits pass.

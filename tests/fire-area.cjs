@@ -1125,3 +1125,55 @@ console.log('PASS FIRE_AREA exact ring and directional source masks, 100/200ms, 
  }
  console.log('PASS BUILD33_STATEFUL_BUFFS source pin, expiry, Focus launch/heal/status, one-use immunity and Invisible impact protection');
 }
+
+
+// Build33: source shoot, storm and target sequence aggregate.
+{
+ const cases=[
+  ['Thrash','normal','shoot',186,36,null,[]],
+  ['Multi-Kick','fighting','shoot',151,21,null,[]],
+  ['Vital Throw','fighting','shoot',153,27,null,[],'5e2543f7cb545d1780d383de2e8c7d1f7f3b767d5c4d2a2b87902ffba64edcc5'],
+  ['Epicenter','ground','shoot',185,null,null,[]],
+  ['Inferno','fire','shoot',159,null,'burn',['doFireArea']],
+  ['Great Love','normal','shoot',150,13,'confusion',['doConfusionArea'],'c97b7ed090d8c183acc5250aab511fb93726444682aa35634786cede0fc72b71'],
+  ['Egg Rain','ghost','storm',165,9,null,[]],
+  ['Shadow Storm','ghost','storm',127,14,null,[]],
+  ['Silver Wind','bug','timed',105,null,null,[]],
+  ['Sacred Fire','fire','immediate',182,2,'burn',['doFireArea']],
+  ['Bone Slash','ground','sequence',155,5,null,[]]
+ ];
+ const enemy='areaaggregateenemy';
+ catalog[enemy]=species(63,enemy,'Enemy','Tackle','psychic');catalog[enemy].moves[0].type='normal';catalog[enemy].moves[0].target=true;
+ for(const [name,type,mode,art,shot,status,mechanics,hash]of cases){
+  const key='areaaggregate'+BBTKCombat.norm(name),n=BBTKCombat.norm(name);
+  catalog[key]=species(100,key,name,name,type);Object.assign(catalog[key].moves[0],{type,target:['immediate','sequence'].includes(mode),originalRule:{sourcePower:[8],mechanics}});
+  const m=profile(catalog[key]).active[0],spec=B.sourceSpec(m),select=mode==='shoot'?C.shootSpec:mode==='storm'?C.stormSpec:mode==='timed'?C.fixedAreaSpec:mode==='immediate'?C.sourceBombSpec:C.multiHitSpec;
+  a(select(m),name+' source '+JSON.stringify(spec));a.equal(select({...m,_sourceSpec:{...spec,unreviewed:true}}),null,name);
+  if(mode==='shoot'){a.equal(C.shootSpec(m).projectile,shot);a.equal(C.shootSpec(m).art,art);}
+  if(mode==='storm'){a.equal(C.stormSpec(m).projectile,shot);a.equal(C.stormSpec(m).art,art);}
+  if(mode==='immediate')a(BBTKArenaSourceFX.plan(m,origin,{x:6,y:5,z:0}).magic.some(x=>x.id===art));
+  if(mode==='sequence')a.equal(BBTKArenaSourceFX.sequencePlan(m,origin,{x:6,y:5,z:0},5).hits.length,5);
+  let pt={x:6,y:5,z:0};
+  if(mode==='shoot'||mode==='timed'||mode==='storm'){
+   const candidates=mode==='storm'?C.stormCells(m,origin):C.fixedAreaPlan(m,origin,pt);
+   a(candidates?.length,name+' valid source area');
+   const choices=candidates.filter(v=>v.kind!=='flash'&&Math.max(Math.abs(v.x-origin.x),Math.abs(v.y-origin.y))<=4&&(v.x!==origin.x||v.y!==origin.y));
+   a(choices.length,name+' reachable area');pt=choices.find(v=>v.x===6&&v.y===5)||choices.find(v=>v.x>origin.x&&Math.abs(v.y-origin.y)<=v.x-origin.x)||choices[0];
+  }
+  const arena={...grid,guest:{x:pt.x,y:pt.y}},mt=match(key,enemy),make=()=>C.createSkillDuel({match:mt,arena,catalog,profile}),e=make(),peer=make();
+  for(const q of [e,peer])send(q,'host','cast',{slot:0});let total=0,accepted=false;
+  for(let i=0;i<100;i++){
+   const es=e.advance();a.deepEqual(es,peer.advance(),name+' deterministic events');a.deepEqual(e.snapshot(),peer.snapshot(),name+' deterministic frame');
+   for(const r of es.filter(r=>r.role==='host'&&['cast','impact','area-phase'].includes(r.type))){total+=r.damage||0;if(r.type==='cast')accepted=r.accepted;}
+  }
+  a(accepted,name+' valid cast');a(total>0,name+' actual damage');a.equal(Math.round(total*1000)/1000,C.directAmount(mt.host.team[0],mt.guest.team[0],catalog,m),name+' finite damage budget');
+  if(status)a(e.snapshot().guest.team[0].statuses[status],name+' original status');
+  e.close();peer.close();
+  if(hash){
+   const rule={condition:'awake',dispatch:'timed',helper:type,chance:100,interval:2000,innerChance:100,sha256:hash},source={schema:1,rules:{[key]:{[n]:rule}}};
+   a.equal(C.reviewedPassivePlan(catalog[key],passiveProfile(catalog[key]).passive,source).length,1,name+' source passive');
+   a.equal(C.reviewedPassivePlan(catalog[key],passiveProfile(catalog[key]).passive,{schema:1,rules:{[key]:{[n]:{...rule,sha256:'bad'}}}}).length,0,name+' wrong source hash');
+  }
+ }
+ console.log('PASS BUILD33_AREA_ATTACK_BATCH source shoot without fake projectiles, exact storm/line/bomb/sequence, bounded damage and pinned passives');
+}

@@ -187,7 +187,7 @@
         const to={x:p.x,y:p.y,z:p.z},owner={role,member:a.member,target:b.member};
         for(const [delay,shot,art]of [[p.first,p.shot1,p.art1],[p.second,p.shot2,p.art2]]){
          if(delay===null)continue;
-         if(shot)events.push({at:now+delay,shot:{id:rule.projectile,from:{...origin},to,delay:0,storm:true,owner}});
+         if(shot&&Number.isInteger(rule.projectile))events.push({at:now+delay,shot:{id:rule.projectile,from:{...origin},to,delay:0,storm:true,owner}});
          if(art&&Number.isInteger(rule.art))events.push({at:now+delay,magic:{id:rule.art,...to,delay:0}});
         }
        }

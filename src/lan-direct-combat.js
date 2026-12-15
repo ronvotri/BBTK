@@ -155,6 +155,7 @@
   if(!move?.originalRule||!move.balance||move.kind!=='damage')return null;
   const name=norm(move.move),s=sourceSpec(move),r=move.balance;
   if(!s||r.status||r.drain||r.recoil||r.selfDestruct||r.aoe)return null;
+  if(name==='boneslash'&&move.type==='ground'&&exact(s,['single','sequence','randomHits','maxHits','projectile','projectileReviewed'])&&s.single===true&&s.randomHits==='bone'&&s.maxHits===5&&s.projectile===5&&s.projectileReviewed===true&&JSON.stringify(s.sequence)===JSON.stringify(Array.from({length:5},(_,i)=>({delay:i*300,effect:155,weight:4,kind:'hit'}))))return {kind:'sequence',multi:'bone',helper:null};
   if(name==='bonerush'&&move.type==='ground'&&Object.keys(s).length===4&&s.special==='boneRush'&&s.single===true&&s.sourceElement==='ground'&&s.forceKind==='damage')return {kind:'sequence',multi:'bone',helper:null};
   if(name!=='furyattack'||move.type!=='normal'||Object.keys(s).some(k=>!['single','sequence','randomHits','maxHits','projectile','projectileReviewed','sequenceEffects','sourceElement'].includes(k))||s.single!==true||s.sourceElement!=='normal'||s.randomHits!=='fury'||s.maxHits!==5||s.projectile!==12||s.projectileReviewed!==true||JSON.stringify(s.sequenceEffects)!=='[120,121]')return null;
   const expected=Array.from({length:5},(_,i)=>({delay:i*150,effect:i?null:121,weight:i?2:3,kind:'hit'}));
@@ -318,6 +319,11 @@
   const n=norm(move.move),s=sourceSpec(move),r=move.balance,a=s?.area;
   // The original Waterball and Fireball use the same target-centered
   // 21-cell mask, with different projectile and source helper metadata.
+  if(n==='sacredfire'){
+   const matrix=[[0,1,1,0,0],[0,0,1,0,1],[1,1,3,1,1],[1,0,1,0,0],[0,0,1,1,0]],expected={area:{matrix,directional:false,anchor:'target',effect:182,impact:null,element:'fire'},sourceElement:'fire',projectile:2,helpers:[],projectileReviewed:true,hitStatuses:[{kind:'burn',seconds:15,chance:1,effect:145}],reviewedHelpers:['doFireArea']};
+   if(move.type!=='fire'||r.status&&r.status!=='burn'||r.drain||r.recoil||r.selfDestruct||!exact(s,Object.keys(expected))||Object.entries(expected).some(([k,v])=>JSON.stringify(s[k])!==JSON.stringify(v)))return null;
+   return {kind:'area-damage',sourceBomb:true,helper:{kind:'burn',ms:15000,chance:1,fx:145}};
+  }
   if(['waterball','fireball'].includes(n)){
    const fire=n==='fireball',type=fire?'fire':'water',id=fire?164:174,shot=fire?2:1;
    const matrix=[[0,1,1,1,0],[1,1,1,1,1],[1,1,3,1,1],[1,1,1,1,1],[0,1,1,1,0]];
@@ -589,6 +595,12 @@
  // each occupied cell is acquired once at launch, with its own random
  // callback delays and optional second hit. Art never schedules damage.
  const SHOOT_RULES=new Map([
+  ['thrash',{type:'normal',art:186,impact:null,projectile:36,speed:5,directional:true}],
+  ['multikick',{type:'fighting',art:151,impact:153,projectile:21,speed:8,directional:true}],
+  ['vitalthrow',{type:'fighting',art:153,impact:null,projectile:27,speed:10,directional:true}],
+  ['epicenter',{type:'ground',art:185,impact:null,projectile:null,speed:10,directional:false}],
+  ['inferno',{type:'fire',art:159,impact:null,projectile:null,speed:25,directional:false,hit:{kind:'burn',seconds:15,chance:1,effect:145},call:'doFireArea'}],
+  ['greatlove',{type:'normal',art:150,impact:null,projectile:13,speed:5,directional:false,force:true,hit:{kind:'confusion',seconds:7,chance:1,effect:150},call:'doConfusionArea'}],
   ['leafstorm',{type:'grass',art:175,impact:175,projectile:6,speed:8,directional:false}],
   ['mortalgas',{type:'poison',art:161,impact:143,projectile:11,speed:7,directional:false}],
   ['rockblast',{type:'rock',art:null,impact:186,projectile:36,speed:15,directional:true,matrix:[[0,0,0,1,0,0,0],[0,0,0,1,0,0,0],[1,0,0,1,0,0,1],[0,1,0,1,0,1,0],[0,0,1,1,1,0,0],[0,0,0,1,0,0,0],[0,0,0,2,0,0,0]]}],
@@ -615,8 +627,10 @@
    const matrix=[[0,1,0,1,0,1,0],[1,0,1,0,1,0,1],[0,1,0,1,0,1,0],[0,0,1,0,1,0,0],[0,0,0,1,0,0,0],[0,0,1,0,1,0,0],[0,0,0,1,0,0,0],[0,0,0,2,0,0,0]];
    if(!s||JSON.stringify(s.helpers)!=='[]'||JSON.stringify(s.reviewedHelpers)!=='["doFireArea"]'||JSON.stringify(s.hitStatuses)!=='[{"kind":"burn","seconds":10,"chance":1,"effect":145}]'||JSON.stringify(s.helperGeometry)!==JSON.stringify({matrix,directional:true,when:'cast'})||r.status!=='burn')return null;
   }
-  if(!e||move.type!==e.type||!t||Object.keys(s).some(k=>!['timed','projectile','projectileReviewed',...(e.caster===undefined?[]:['caster']),...(flame?['helpers','reviewedHelpers','hitStatuses','helperGeometry']:gas?['helpers','reviewedHelpers','hitStatuses']:[])].includes(k))||s.caster!==e.caster||Object.keys(t).length!==(e.matrix?8:7)||JSON.stringify(t.matrix)!==JSON.stringify(e.matrix)||t.pattern!=='shoot'||t.element!==e.type||t.art!==e.art||t.impact!==e.impact||t.speed!==e.speed||t.directional!==e.directional||JSON.stringify(t.extraEffects)!==JSON.stringify([e.art,e.impact])||s.projectile!==e.projectile||s.projectileReviewed!==true||(!flame&&!gas&&r.status)||r.drain||r.recoil||r.selfDestruct)return null;
-  return {kind:'timed-area',shoot:true,...e,...(flame?{launchHelper:{statusKind:'burn',ms:10000,fx:145}}:gas?{launchHelpers:[{statusKind:'slow',ms:10000,fx:141,element:'ground',speedFactor:.5},{statusKind:'poison',ms:15000,fx:143}]}:{})};
+  if(e?.hit&&(!s||JSON.stringify(s.helpers)!=='[]'||JSON.stringify(s.reviewedHelpers)!==JSON.stringify([e.call])||JSON.stringify(s.hitStatuses)!==JSON.stringify([e.hit])||r.status&&r.status!==e.hit.kind))return null;
+  if(e?.force&&s.forceKind!=='damage')return null;
+  if(!e||move.type!==e.type||!t||Object.keys(s).some(k=>!['timed','projectile','projectileReviewed',...(e.hit?['helpers','reviewedHelpers','hitStatuses']:[]),...(e.force?['forceKind']:[]),...(e.caster===undefined?[]:['caster']),...(flame?['helpers','reviewedHelpers','hitStatuses','helperGeometry']:gas?['helpers','reviewedHelpers','hitStatuses']:[])].includes(k))||s.caster!==e.caster||Object.keys(t).length!==(e.matrix?8:7)||JSON.stringify(t.matrix)!==JSON.stringify(e.matrix)||t.pattern!=='shoot'||t.element!==e.type||t.art!==e.art||t.impact!==e.impact||t.speed!==e.speed||t.directional!==e.directional||JSON.stringify(t.extraEffects)!==JSON.stringify([e.art,e.impact])||(e.projectile===null?s.projectile!==undefined||s.projectileReviewed!==undefined:s.projectile!==e.projectile||s.projectileReviewed!==true)||(!flame&&!gas&&!e.hit&&r.status)||r.drain||r.recoil||r.selfDestruct)return null;
+  return {kind:'timed-area',shoot:true,...e,...(e.hit?{impactHelper:{statusKind:e.hit.kind,ms:e.hit.seconds*1000,chance:e.hit.chance,fx:e.hit.effect}}:{}),...(flame?{launchHelper:{statusKind:'burn',ms:10000,fx:145}}:gas?{launchHelpers:[{statusKind:'slow',ms:10000,fx:141,element:'ground',speedFactor:.5},{statusKind:'poison',ms:15000,fx:143}]}:{})};
  }
  function shootSchedule(move,origin,dir,digest,id,index,born){
   const s=shootSpec(move);if(!s||!int(dir,0,3))return null;
@@ -636,7 +650,7 @@
    const first=Math.round(time),art1=s.art!==null&&random(1,2)===1,repeat=random(1,4)===1,second=repeat?Math.round(2*time+random(100,250)):null;
    // Always consume these independent art rolls, even if a wall later
    // suppresses a projectile. Match-wide determinism cannot depend on UI.
-   const shot1=random(1,2)===1,shot2=repeat&&random(1,2)===1,art2=repeat&&s.art!==null&&random(1,2)===1;
+   const shot1=Number.isInteger(s.projectile)&&random(1,2)===1,shot2=Number.isInteger(s.projectile)&&repeat&&random(1,2)===1,art2=repeat&&s.art!==null&&random(1,2)===1;
    return {x:p.x,y:p.y,z:p.z,first,second,shot1,shot2,art1,art2};
   });
  }
@@ -721,6 +735,10 @@
   const line=statusLineSpec(move);if(line)return line;
   const twister=twisterSpec(move);if(twister)return twister;const fire=fireAreaSpec(move);if(fire)return fire;const shoot=shootSpec(move);if(shoot)return shoot;
   const expected=FIXED_LINES.get(norm(move.move)),s=sourceSpec(move),r=move.balance;
+  if(norm(move.move)==='silverwind'){
+   const t={pattern:'line',count:7,interval:150,areaEffect:null,flash:[105,106,103,104],width:3,flashEvery:2,flashOffset:true};
+   return move.type==='bug'&&!r.status&&!r.drain&&!r.recoil&&!r.selfDestruct&&exact(s,['timed','sourceElement'])&&s.sourceElement==='bug'&&JSON.stringify(s.timed)===JSON.stringify(t)?{kind:'timed-area'}:null;
+  }
   if(!expected||move.type!==expected.type||!s||!s.timed||Object.keys(s).some(k=>k!=='timed')||r.status||r.drain||r.recoil||r.selfDestruct)return null;
   const t=s.timed,e=expected.timed;
   if(Object.keys(t).length!==Object.keys(e).length||Object.entries(e).some(([k,v])=>JSON.stringify(t[k])!==JSON.stringify(v)))return null;
@@ -832,24 +850,30 @@
   if(!r||r.status&&r.status!=='slow'||r.drain||r.recoil||r.selfDestruct||!exact(s,['timed','projectile','projectileReviewed','helpers','reviewedHelpers','hitStatuses'])||s.projectile!==33||s.projectileReviewed!==true||JSON.stringify(t)!==JSON.stringify({pattern:'storm',element:'electric',art:125,impact:125,extraEffects:[125,125]})||JSON.stringify(s.helpers)!=='[]'||JSON.stringify(s.reviewedHelpers)!=='["doSlowArea"]'||JSON.stringify(s.hitStatuses)!==JSON.stringify([{kind:'slow',seconds:10,chance:1,effect:125,element:'electric',speedFactor:.5}]))return null;
   return {kind:'storm-area',art:125,impact:125,projectile:33,acquireHelper:{statusKind:'slow',ms:10000,fx:125,element:'electric',speedFactor:.5}};
  }
+ function standardGhostStorm(move){
+  if(!move?.originalRule||move.kind!=='damage'||move.type!=='ghost'||!move.balance)return null;
+  const n=norm(move.move),s=sourceSpec(move),r=move.balance,art=n==='eggrain'?165:n==='shadowstorm'?127:null,projectile=n==='eggrain'?9:14;
+  if(art===null||r.status||r.drain||r.recoil||r.selfDestruct||!exact(s,['timed','projectile','helpers','projectileReviewed'])||s.projectile!==projectile||s.projectileReviewed!==true||JSON.stringify(s.helpers)!=='[]'||JSON.stringify(s.timed)!==JSON.stringify({pattern:'storm',element:'ghost',art,impact:art,extraEffects:[art,art]}))return null;
+  return {kind:'storm-area',art,impact:art,projectile,helper:null,standardGhost:true};
+ }
  function stormSpec(move){
   if(!move?.originalRule||!move.balance||move.kind!=='damage')return null;
   const r=move.balance,B=root.BBTKBalance;
   if(r.drain||r.recoil||r.selfDestruct)return null;
   if(B.blizzardGeometry(move)&&(!r.status||r.status==='freeze'))return {kind:'storm-area',art:170,impact:169,projectile:8,helper:{statusKind:'freeze',ms:7000,chance:.2,fx:142}};
   if(!r.status&&B.rockTombGeometry(move))return {kind:'storm-area',art:172,impact:172,projectile:7,helper:null};
-  return electricStormSpec(move)||venoshockSpec(move);
+  return electricStormSpec(move)||venoshockSpec(move)||standardGhostStorm(move);
  }
  function stormCells(move,caster,individual=null,tier=null){
   if(!stormSpec(move))return null;
-  const B=root.BBTKBalance;if(venoshockSpec(move)||electricStormSpec(move))return !tier||tier==='standard'?B.sourceTimedPlan(move,caster):null;
+  const B=root.BBTKBalance;if(venoshockSpec(move)||electricStormSpec(move)||standardGhostStorm(move))return !tier||tier==='standard'?B.sourceTimedPlan(move,caster):null;
   const q=B.reviewedStormGeometry(move,individual?.species,individual?.member,individual?.sizes);
   return B.reviewedStormCells(move,caster,tier??q.tier);
  }
  function stormArtSchedule(move,origin,tier,digest,id,index,born){
   if(!stormSpec(move))return null;
   let draw=1000;const B=root.BBTKBalance,random=()=>counterRandom(digest,id,index,born,draw++);
-  return (venoshockSpec(move)||electricStormSpec(move))?tier==='standard'?B.stormArtPlan(origin,sourceSpec(move),random):null:B.reviewedStormArtPlan(move,origin,tier,random);
+  return (venoshockSpec(move)||electricStormSpec(move)||standardGhostStorm(move))?tier==='standard'?B.stormArtPlan(origin,sourceSpec(move),random):null:B.reviewedStormArtPlan(move,origin,tier,random);
  }
  // Heal only the exact existing PvE source recipes, not arbitrary
  // support names. Rest keeps its voluntary self-sleep and native poses.
@@ -977,7 +1001,9 @@
   ['flameburst',['fire','2d52f8bff31a3f9bc51b853fda52de33ff478c4e5481a79d67939ce272be18d8']],
   ['petaldance',['grass','098bf6d2182f5875f91280c051efe74513ef5676877adbb5bb862c97768cba71']],
   ['spikecannon',['normal','a382dd99dac545594b40428e72f7a620c98203e169305a285c1d9100d0f43c07']],
-  ['discharge',['electric','0560a1e735fe215f7b31c088e65f2dcec52a52fc9c5490be17d942cdd3019b46']]
+  ['discharge',['electric','0560a1e735fe215f7b31c088e65f2dcec52a52fc9c5490be17d942cdd3019b46']],
+  ['vitalthrow',['fighting','5e2543f7cb545d1780d383de2e8c7d1f7f3b767d5c4d2a2b87902ffba64edcc5']],
+  ['greatlove',['normal','c97b7ed090d8c183acc5250aab511fb93726444682aa35634786cede0fc72b71']]
  ]);
  function reviewedShootPassive(move,rule){
   const expected=SHOOT_PASSIVE_RULES.get(norm(move.move));
@@ -1154,8 +1180,8 @@
     check(Array.isArray(plan)&&plan.length<=72,'invalid-shoot-plan');
     const cell=plan.find(p=>p.x===b.x&&p.y===b.y),range=W.combatMoveRange(move);
     check(cell&&tiles[b.y]?.[b.x]==='.'&&W.lineOfSight.call(los,a,b),'invalid-shoot-acquisition');
-    const delays=cell.second===null?[cell.first]:[cell.first,cell.second],shares=root.BBTKBalance.splitDamageBudget(Math.round(amount*1000),delays.map(()=>1));
-    s.timeline={mode:'shoot-area',member:m.member.id,target:target.member.id,index:move.index,origin:a,range,artUntil:tickMs+Math.max(0,...plan.map(p=>p.second??p.first)),hits:delays.map((delay,i)=>({at:tickMs+delay,amount:shares[i]/1000})),...(passive?{passive:true}:{})};
+    const ruleImpact=shootSpec(move)?.impactHelper,delays=cell.second===null?[cell.first]:[cell.first,cell.second],shares=root.BBTKBalance.splitDamageBudget(Math.round(amount*1000),delays.map(()=>1));
+    s.timeline={mode:'shoot-area',member:m.member.id,target:target.member.id,index:move.index,origin:a,range,artUntil:tickMs+Math.max(0,...plan.map(p=>p.second??p.first)),hits:delays.map((delay,i)=>({at:tickMs+delay,amount:shares[i]/1000,...(ruleImpact?{rollStatus:i===0}:{})})),...(passive?{passive:true}:{})};
     result.shoot={origin:a,dir,born:tickMs};
     const rule=shootSpec(move);
     for(const helper of rule.launchHelpers??(rule.launchHelper?[rule.launchHelper]:[]))effects.push({target,effect:{...helper,kind:'helper',point:b},result});
@@ -1187,7 +1213,7 @@
      while(t.hits.length&&t.hits[0].at<=tickMs){
       const pulse=t.hits.shift(),landed=W.distance(a,b)<=t.range&&W.distance(t.origin,b)<=t.range&&tiles[b.y]?.[b.x]==='.'&&W.lineOfSight.call(los,a,b)&&W.lineOfSight.call(los,t.origin,b),damage=landed?Math.min(target.hp,pulse.amount):0;
       const result={role,seq:null,type:'area-phase',accepted:landed,reason:landed?'ok':'evaded',moveIndex:t.index,target:t.target,damage,magic:landed&&Number.isInteger(rule.impact)?[{id:rule.impact,...b,delay:0}]:[]};
-      results.push(result);if(landed)queueHit(m,target,move,result,damage);
+      results.push(result);if(landed){queueHit(m,target,move,result,damage);const h=rule.impactHelper;if(pulse.rollStatus&&h&&damage>0&&counterRandom(digest,t.member,t.index,tickMs,6900)<h.chance)effects.push({target,effect:{...h,kind:'helper',point:b},result});}
      }
      if(!t.hits.length&&tickMs>=t.artUntil)s.timeline=null;
      return;
