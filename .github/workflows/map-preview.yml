@@ -1,3 +1,4 @@
+# BBTK map-only v1
 name: BBTK tested map preview and explicit promotion
 on:
   push:
@@ -40,6 +41,7 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npx playwright install --with-deps chromium
+      - run: node tools/map-only.cjs https://12e4c57b.bbtk-web.pages.dev
       - run: npm run test:browser
       - name: Preserve Build28 actual audio and travel behavior
         run: |
@@ -49,7 +51,7 @@ jobs:
           node tests/sound-design-browser.cjs
           node tests/touch-layout-browser.cjs
           node tests/travel-map-access-browser.cjs
-      - run: npm run build
+      - run: node tools/map-only.cjs --verify
       - uses: actions/upload-artifact@v4
         with:
           name: BBTK-Map-Preview
@@ -76,6 +78,7 @@ jobs:
           const response=await fetch('https://api.cloudflare.com/client/v4/accounts/'+encodeURIComponent(account)+'/pages/projects/bbtk-web',{headers:{Authorization:'Bearer '+token}});
           const data=await response.json();
           if(!response.ok||!data.success||data.result?.production_branch!=='main')throw Error('Unexpected Pages production branch; deployment blocked');
+          if(data.result.canonical_deployment?.id!=='12e4c57b-d4d5-4cc0-b2b4-a5ff8e04d37f')throw Error('Web changed; rebuild preview');
           await import('node:fs').then(fs=>fs.writeFileSync(process.env.RUNNER_TEMP+'/bbtk-production-before.json',JSON.stringify({id:data.result.canonical_deployment?.id})));
           console.log('Verified production=main; map-test is a separate preview branch.');
           JS
@@ -158,6 +161,7 @@ jobs:
             const d=await r.json(),p=d.result,previous=p?.canonical_deployment?.deployment_trigger?.metadata?.commit_hash;
             if(!r.ok||!d.success||p?.production_branch!=='main'||!previous||!/^[a-f0-9]{40}$/.test(previous))throw Error('Production identity missing');
             const {owner,repo}=context.repo;
+            if(p.canonical_deployment?.id!=='12e4c57b-d4d5-4cc0-b2b4-a5ff8e04d37f')throw Error('Web changed; rebuild preview');
             const {data:comparison}=await github.rest.repos.compareCommitsWithBasehead({owner,repo,basehead:previous+'...'+context.sha});
             if(!['ahead','identical'].includes(comparison.status))throw Error('Newer/unrelated production must be integrated and tested first');
             console.log('Production predecessor is included in the tested snapshot',previous);
