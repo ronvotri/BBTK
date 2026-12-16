@@ -19,7 +19,7 @@ function summonMember(index){
  if(!world.summoned)world.toggleSummon();motion.entries.delete('pet');save();closeParty();closePokemonInfo();renderUI();return true;
 }
 function openParty(){
- closeOwnedWindows();$('partyList').replaceChildren();const columns=world.team.length>1?2:1;$('partyList').style.gridTemplateColumns=`repeat(${columns},64px)`;$('partyDialog').style.width=(columns*64+(columns-1)*10+18)+'px';
+ closeOwnedWindows();$('partyList').replaceChildren();const columns=world.team.length>1?2:1;$('partyList').style.gridTemplateColumns=`repeat(${columns},max-content)`;
  world.team.forEach((member,i)=>{const s=world.catalog[member.key],button=document.createElement('button');button.className='partyMember';button.dataset.member=i;button.classList.toggle('activeMember',i===world.active&&world.summoned);button.title=s.name;button.setAttribute('aria-label',s.name+' · HP '+Math.ceil(member.hp)+'%');button.style.setProperty('--hp-angle',Math.max(0,member.hp)*3.6+'deg');button.innerHTML=`<img src="${portrait(s)}" alt=""><small class="partyLevel">Lv.${member.level}</small><small class="partyHp">${Math.ceil(member.hp)}%</small>`;button.onclick=()=>summonMember(i);$('partyList').append(button);});
  $('partyDialog').showModal();positionPartyDialog();syncOverlayPause();
 }

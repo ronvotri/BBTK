@@ -1,7 +1,5 @@
-# App icon v012
+# Biểu tượng ứng dụng từ Build 34
 
-Mode: built-in ImageGen, new image, one output. No reference image. Original generated file copied into the project as `assets/app-icon-master.png`; only size/format exports were made with Pillow. PNG exports: 512, 192 (PWA), 180 (Apple), 64 (favicon). All important artwork stays inside the central mask-safe area. No text to become illegible at launcher size.
+Chủ dự án cung cấp ảnh dọc và biểu tượng ngày 16/12/2026. Giữ nguyên hình và tỉ lệ. Dùng ảnh dọc khi chiều cao lớn hơn chiều rộng, giữ ảnh ngang cũ cho màn hình ngang hoặc vuông. Cả hai ảnh đều được lưu để khởi động offline.
 
-Prompt:
-
-Use case: logo-brand. Asset: finished square mobile game app icon for a Vietnamese Pokémon-inspired offline RPG named Bửu Bối Thần Kỳ. Create one premium, beautifully rendered app icon, not a mockup or a grid. A single iconic red-and-pearl-white creature-catching sphere with a dark charcoal equator and bright central button, polished dimensional illustration with soft cel shading, a tasteful mint/teal halo and a tiny warm golden adventure sparkle. White/pearl background with a subtle pale mint-to-coral glow, clean vivid red accent, crisp readable silhouette. Center the sphere, occupying about 70 percent of the full square, keep important artwork inside the central 75 percent safe area for circular and rounded app masks. Sophisticated friendly game branding, refined highlights, excellent small-size contrast, no photographic textures. No letters, no text, no wordmarks, no fake rounded outer app frame, no device, no watermark.
+Nguồn biểu tượng là `assets/app-icon-master.png`. Web dùng PNG 64, 180, 192 và 512 px. Android dùng PNG 192 px với mặt nạ launcher có sẵn. Windows dùng ICO 16, 24, 32, 48, 64, 128 và 256 px. Khi nâng cấp, giữ nguyên launcher gốc theo quy tắc cập nhật Windows.

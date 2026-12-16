@@ -9,7 +9,7 @@ const destination=platform==='android'?'native/android/app/src/main/assets/www':
 const mime=f=>f.endsWith('.html')?'text/html':f.endsWith('.js')?'text/javascript':f.endsWith('.png')?'image/png':f.endsWith('.webp')?'image/webp':f.endsWith('.webmanifest')?'application/manifest+json':f.endsWith('.md')||f.endsWith('.txt')?'text/plain':'application/json';
 const files={},source=path.join(root,'dist');
 for(const name of fs.readdirSync(source)){
- if(!/^(index\.html|(?:data|world|content|native-[a-z-]+)\.[a-f0-9]+\.js|fengari-web\.0\.1\.4\.js|loading\.[a-f0-9]+\.webp|app\.webmanifest|(?:app-icon(?:-v012-\d+)?|icon-[a-z0-9-]+)\.png|CREDITS\.md|(?:FENGARI-LICENSE|OTCLIENT-LICENSE|NOTICE-PKMSVV)\.txt)$/.test(name))continue;
+ if(!/^(index\.html|(?:data|world|content|native-[a-z-]+)\.[a-f0-9]+\.js|fengari-web\.0\.1\.4\.js|loading(?:-portrait)?\.[a-f0-9]+\.webp|app\.webmanifest|(?:app-icon(?:-v034-\d+)?|icon-[a-z0-9-]+)\.png|CREDITS\.md|(?:FENGARI-LICENSE|OTCLIENT-LICENSE|NOTICE-PKMSVV)\.txt)$/.test(name))continue;
  let bytes=fs.readFileSync(path.join(source,name));
  if(name==='index.html'){let html=bytes.toString('utf8');if(!html.includes('<html lang="vi">'))throw Error('HTML head missing');html=html.replace('<html lang="vi">','<html lang="vi"><script>window.BBTK_NATIVE_CONTAINER='+JSON.stringify(platform==='android'?'android':'windows')+';</script>');bytes=Buffer.from(html);}
  fs.writeFileSync(path.join(out,name),bytes);files[name]={mime:mime(name),bytes:bytes.length,sha256:crypto.createHash('sha256').update(bytes).digest('hex')};
