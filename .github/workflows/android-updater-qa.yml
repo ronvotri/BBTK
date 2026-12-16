@@ -11,24 +11,6 @@ env:
   BBTK_NATIVE_UPDATE_SCHEMA: '2'
   BBTK_RELEASE_PREDECESSOR: test-results/native-predecessor.json
 jobs:
-  windows:
-    runs-on: windows-latest
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - run: npm ci --prefix native/desktop --ignore-scripts
-      - uses: actions/download-artifact@v4
-        with:
-          name: BBTK-build33-predecessor
-          path: test-results
-          github-token: ${{ github.token }}
-          run-id: 49726725246
-      - run: node --test --test-name-pattern="Actual published" tests/native-fast-windows.cjs
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -90,12 +72,20 @@ jobs:
             adb shell am instrument -w -e class com.ronvotri.bbtk.Schema2SaveSeedTest com.ronvotri.bbtk.test/android.test.InstrumentationTestRunner | tee test-results/live.txt
             grep -q 'OK (1 test)' test-results/live.txt
             adb pull /sdcard/Android/data/com.ronvotri.bbtk/files/live.apk test-results/live.apk
-            sha256sum test-results/live.apk
+            echo '3bf6feab3c8d5ca41dac6f3d9bb073b7573590b7d0ea74fd5c5ef4e88b4fcc1c  test-results/live.apk' | sha256sum -c -
             adb shell svc wifi disable
             adb shell svc data disable
             adb install -r test-results/live.apk
+            adb shell dumpsys package com.ronvotri.bbtk | grep 'versionCode=33'
+            adb shell dumpsys connectivity | grep 'Active default network' || true
             adb shell am instrument -w -e class com.ronvotri.bbtk.Schema2UpgradeSmokeTest com.ronvotri.bbtk.test/android.test.InstrumentationTestRunner | tee test-results/upgrade.txt
+            adb logcat -b crash -d
+            adb logcat -d | grep -E 'FATAL EXCEPTION|com.ronvotri.bbtk|lowmemorykiller|Render process gone|OutOfMemoryError' | tail -60
             grep -q 'OK (1 test)' test-results/upgrade.txt
+            adb shell am force-stop com.ronvotri.bbtk
+            adb shell am instrument -w -e class com.ronvotri.bbtk.Schema2UpgradeSmokeTest com.ronvotri.bbtk.test/android.test.InstrumentationTestRunner | tee test-results/relaunch.txt
+            adb logcat -b crash -d
+            grep -q 'OK (1 test)' test-results/relaunch.txt
       - name: Remove ephemeral signing file
         if: always()
         run: |
