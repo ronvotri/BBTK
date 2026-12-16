@@ -29,6 +29,7 @@ const fs=require('fs'),path=require('path'),http=require('http'),assert=require(
     await page.setViewportSize({width,height});
     const vertical=height>width;
     await page.waitForFunction(name=>{const img=document.querySelector('#loading img');return img.complete&&img.currentSrc.endsWith('/'+name)&&img.naturalWidth>0;},vertical?portraitName:splashName);
+    await page.locator('#loading img').evaluate(async img=>{await img.decode();await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));});
     const screen=await page.evaluate(()=>{
      const l=document.getElementById('loading'),img=l.querySelector('img'),r=l.getBoundingClientRect(),ir=img.getBoundingClientRect(),css=getComputedStyle(img);
      return {ready:document.body.dataset.ready||'',x:r.x,y:r.y,w:r.width,h:r.height,iw:ir.width,ih:ir.height,fit:css.objectFit,nw:img.naturalWidth,nh:img.naturalHeight,progress:l.querySelectorAll('progress,[role=progressbar]').length,front:document.elementFromPoint(innerWidth/2,innerHeight/2)===img};
