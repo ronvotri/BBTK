@@ -28,8 +28,8 @@
   check(point(input.host,w,h)&&point(input.guest,w,h)&&!same(input.host,input.guest)&&tile(input.host)==='.'&&tile(input.guest)==='.', 'invalid-arena-start');
   return {tile,host:copy(input.host),guest:copy(input.guest)};
  }
- function createMovement({match,arena,catalog,pokemonSizes,stepFactor=()=>1}){
-  check(typeof stepFactor==='function','invalid-step-factor');
+ function createMovement({match,arena,catalog,pokemonSizes,stepFactor=()=>1,tileBlocked=()=>false,stepMsFor=(_role,_id,base)=>base}){
+  check(typeof stepFactor==='function'&&typeof tileBlocked==='function'&&typeof stepMsFor==='function','invalid-step-factor');
   check(match&&match.schema===1&&validDigest(match.digest)&&typeof match.room==='string'&&/^[a-f0-9]{32}$/.test(match.room)&&catalog&&typeof catalog==='object','invalid-match');
   const field=makeArena(arena),digest=match.digest,sides={};
   for(const role of ROLES){
@@ -42,8 +42,9 @@
    sides[role]={team,active:s.active,pos:field[role],nextAt:0,lastSeq:0,pending:null};
   }
   let tick=0,closed=false;
-  const now=()=>tick*TICK_MS;
+  const now=()=>tick*TICK_MS,tile=p=>tileBlocked(p,now())?'X':field.tile(p);
   const active=s=>s.team[s.active];
+  const stepMs=(role,s)=>{const m=active(s),ms=stepMsFor(role,m.id,m.stepMs);check(Number.isFinite(ms)&&ms>0&&ms<=60000,'invalid-step-rate');return ms;};
   function snapshot(){
    const view=s=>({member:active(s).id,key:active(s).key,slot:s.active,x:s.pos.x,y:s.pos.y,nextAt:s.nextAt,lastSeq:s.lastSeq});
    return {digest,tick,clockMs:now(),closed,host:view(sides.host),guest:view(sides.guest)};
@@ -67,11 +68,11 @@
   }
   function walk(s,other,v){
    const from=s.pos,to={x:from.x+v.dx,y:from.y+v.dy};
-   if(field.tile(to)!=='.'||same(to,other.pos))return null;
+   if(tile(to)!=='.'||same(to,other.pos))return null;
    if(v.dx&&v.dy){
     const a={x:from.x+v.dx,y:from.y},b={x:from.x,y:from.y+v.dy};
     if(same(a,other.pos)||same(b,other.pos))return null;
-    const ta=field.tile(a),tb=field.tile(b);
+    const ta=tile(a),tb=tile(b);
     // Owner rule: two dry static blocked sides may meet diagonally. A
     // single blocked side, forbidden tile or out-of-bounds side may not.
     if(!((ta==='.'&&tb==='.')||(ta==='#'&&tb==='#')))return null;
@@ -104,7 +105,7 @@
     const s=sides[role],action=actions[role];if(!action)continue;
     const {v,to,result}=action;
     if(v.type==='switch'){s.active=v.slot;s.nextAt=now()+SWAP_MS;}
-    else{const factor=stepFactor(role,active(s).id,now());check(Number.isFinite(factor)&&factor>=1&&factor<=4,'invalid-step-factor');s.pos=to;s.nextAt=now()+Math.ceil(active(s).stepMs*Math.hypot(v.dx,v.dy)*factor);}
+    else{const factor=stepFactor(role,active(s).id,now());check(Number.isFinite(factor)&&factor>=1&&factor<=4,'invalid-step-factor');s.pos=to;s.nextAt=now()+Math.ceil(stepMs(role,s)*Math.hypot(v.dx,v.dy)*factor);}
     result.accepted=true;result.reason='ok';
    }
    return results;
@@ -119,7 +120,7 @@
     const q=requests[role];if(!q)continue;
     const s=sides[role],opp=sides[role==='host'?'guest':'host'];
     out[role]='blocked';
-    if(q.member!==active(s).id||q.target!==active(opp).id||!same(q.from,s.pos)||!point(q.to,arena.rows[0].length,arena.rows.length)||field.tile(q.to)!=='.'||same(q.to,opp.pos))continue;
+    if(q.member!==active(s).id||q.target!==active(opp).id||!same(q.from,s.pos)||!point(q.to,arena.rows[0].length,arena.rows.length)||tile(q.to)!=='.'||same(q.to,opp.pos))continue;
     proposed[role]=q.to;out[role]='ok';
    }
    if(proposed.host&&proposed.guest&&same(proposed.host,proposed.guest)){delete proposed.host;delete proposed.guest;out.host=out.guest='simultaneous-collision';}
@@ -137,7 +138,7 @@
     const to=walk(s,opp,v);if(!to)continue;proposed[role]=to;out[role]='ok';
    }
    if(proposed.host&&proposed.guest&&same(proposed.host,proposed.guest)){delete proposed.host;delete proposed.guest;out.host=out.guest='simultaneous-collision';}
-   for(const role of ROLES)if(proposed[role]){const s=sides[role],factor=stepFactor(role,active(s).id,now());check(Number.isFinite(factor)&&factor>=1&&factor<=4,'invalid-step-factor');s.pos=proposed[role];s.nextAt=now()+Math.ceil(active(s).stepMs*factor);}
+   for(const role of ROLES)if(proposed[role]){const s=sides[role],factor=stepFactor(role,active(s).id,now());check(Number.isFinite(factor)&&factor>=1&&factor<=4,'invalid-step-factor');s.pos=proposed[role];s.nextAt=now()+Math.ceil(stepMs(role,s)*factor);}
    return out;
   }
   function close(){closed=true;for(const s of Object.values(sides))s.pending=null;}

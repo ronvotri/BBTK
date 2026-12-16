@@ -82,7 +82,7 @@ function padMenuFocus(el){
  if(quantityKeypad.open&&el.closest('#quantityKeypadGrid'))quantityFocusIndex=[...$('quantityKeypadGrid').children].indexOf(el);
  if(padState.menuFocused!==el){padState.menuFocused?.classList.remove('padMenuFocus');padState.menuFocused=el;el.classList.add('padMenuFocus');}
  if(el.tabIndex<0)el.tabIndex=0;
- el.focus({preventScroll:true});if(!el.matches('#infoLeftPane,#infoMoves'))el.scrollIntoView({block:'nearest',inline:'nearest'});
+ el.focus({preventScroll:true});if(!el.matches('#infoLeftPane,#infoMoves,#dexDetail'))el.scrollIntoView({block:'nearest',inline:'nearest'});
  padState.menuKey=padMenuKey(el);padState.menuPointer=false;padCursor.hidden=true;return true;
 }
 function padMenuDefault(scope){
@@ -90,6 +90,7 @@ function padMenuDefault(scope){
  if(quantityReturnFocus&&scope.contains(quantityReturnFocus)){const el=quantityReturnFocus;quantityReturnFocus=null;if(padIsFocusable(el,scope))return el;}
  if(scope.id==='sidePanel'){const controls=$('keybindButton');return currentPanel==='settings'&&padIsFocusable(controls,scope)?controls:padButtons(scope).find(el=>!el.closest('.menuHead'))||$('closeMenu');}
  if(scope.id==='pokemonInfo')return $('infoLeftPane');
+ if(scope.id==='dex')return dexShowDetail&&padIsFocusable($('dexDetail'),scope)?$('dexDetail'):scope.querySelector('#dexList [aria-pressed=true]')||padButtons(scope)[0];
  if(scope.id==='keybindDialog')return scope.querySelector('#controlTabs [aria-selected=true]')||padButtons(scope)[0];
  if(scope.id==='calendarDialog')return scope.querySelector('[data-calendar-day][aria-pressed=true]')||padButtons(scope)[0];
  if(scope.id==='campDialog')return scope.querySelector('#campOptions button:not(:disabled)')||$('closeCamp');
@@ -162,11 +163,55 @@ function padPokemonInfoPointerScroll(x,y,ry,dt){
   if((ry<0&&y<=top+edge)||(ry>0&&y>=bottom-edge))pane.scrollTop+=ry*Math.max(1,dt)*.32;
  }
 }
+/* Keep list selection separate from reading a long Pokédex article. Use
+ * bounded scrolling in the article, not wraparound through the last skill
+ * button. Nearby actionable rows remain focusable and confirmable. */
+function padDexDirection(scope,dx,dy){
+ const pane=$('dexDetail'),list=$('dexList'),current=document.activeElement;
+ if(!padIsFocusable(pane,scope))return false;
+ if(!pane.contains(current)){
+  if(dx>0&&list.contains(current)){padMenuFocus(pane);return true;}
+  return false;
+ }
+ const buttons=padButtons(pane),at=buttons.indexOf(current),rect=pane.getBoundingClientRect();
+ if(dy){
+  const before=pane.scrollTop,max=Math.max(0,pane.scrollHeight-pane.clientHeight),step=Math.max(36,Math.round(pane.clientHeight*.28));
+  // At the bottom, never cycle back to the top or a different Pokémon.
+  if(dy>0&&before>=max-1&&(at<0||at===buttons.length-1)){pane.scrollTop=max;return true;}
+  const ordered=dy>0?buttons:[...buttons].reverse();
+  const next=at>=0?buttons[at+dy]:ordered.find(el=>{const r=el.getBoundingClientRect();return dy>0?r.top>=rect.top-1&&r.bottom>rect.top+1:r.bottom<=rect.bottom+1&&r.top<rect.bottom-1;});
+  if(next){
+   const r=next.getBoundingClientRect(),near=dy>0?r.bottom<=rect.bottom+step&&r.bottom>rect.top:r.top>=rect.top-step&&r.top<rect.bottom;
+   if(near){padMenuFocus(next);return true;}
+  }
+  if(dy<0&&before<=1){pane.scrollTop=0;padMenuFocus($('closeDex'));return true;}
+  padMenuFocus(pane);pane.scrollTop=Math.max(0,Math.min(max,before+dy*step));return true;
+ }
+ if(dx){
+  // From the pane itself, Left returns to the selected row when the
+  // list is visible. Right selects a visible control without scrolling
+  // away from the current reading position.
+  if(current===pane){
+   const row=list.querySelector('[aria-pressed=true]')||list.querySelector('button');
+   if(dx<0&&padIsFocusable(row,scope)){padMenuFocus(row);return true;}
+   const visible=buttons.filter(el=>{const r=el.getBoundingClientRect();return r.bottom>rect.top&&r.top<rect.bottom;});
+   if(visible.length)padMenuFocus(dx>0?visible[0]:visible.at(-1));
+   return true;
+  }
+  const r=current.getBoundingClientRect(),cx=r.x+r.width/2,cy=r.y+r.height/2;
+  const next=buttons.filter(el=>el!==current).map(el=>{const q=el.getBoundingClientRect(),vx=q.x+q.width/2-cx,vy=q.y+q.height/2-cy;return {el,forward:vx*dx,score:Math.hypot(vx,vy)+Math.abs(vy)*2};}).filter(v=>v.forward>2).sort((a,b)=>a.score-b.score)[0];
+  if(next)padMenuFocus(next.el);else padMenuFocus(pane);
+  return true;
+ }
+ return false;
+}
 function padMenuConfirm(scope){
  if(scope===quantityKeypad){const key=$('quantityKeypadGrid').children[quantityFocusIndex];if(key)quantityKeyAction(key.dataset.quantityKey);return;}
  const el=padIsFocusable(document.activeElement,scope)?document.activeElement:padMenuDefault(scope);if(!el)return;
  if(el.matches('#shopGrid .shopItem')){padMenuActivate(el);padMenuFocus($('shopQuantity')||$('shopPokemonConfirm')||$('shopConfirm')||padMenuDefault(scope));return;}
- if(el.matches('#dexList button')){padMenuActivate(el);padMenuFocus($('dexDetail').querySelector('button'));return;}
+ if(el.matches('#dexList button')){padMenuActivate(el);padMenuFocus($('dexDetail'));return;}
+ if(scope.id==='dex'&&el.matches('.dexBack')){el.click();padMenuFocus($('dexList').querySelector('[aria-pressed=true]'));return;}
+ if(scope.id==='dex'&&el.id==='dexDetail')return;
  if(el.matches('#bagGrid .bagItem')){padMenuActivate(el);padMenuFocus(padButtons($('bagDetail'))[0]||document.querySelector('#bagGrid .selected'));return;}
  if(el.matches('#depotGrid button,#depotVaultGrid button')){padMenuActivate(el);padMenuFocus($('depotQuantity'));return;}
  if(el.matches('#pcParty .pcMember,#pcGrid .pcMember')){padMenuActivate(el);padMenuFocus($(el.dataset.party!==undefined?'pcDeposit':'pcWithdraw'));return;}
@@ -197,6 +242,7 @@ function padNavigateModal(scope,dialog,down,edge,ax,ay,b,now){
  padState.menuRepeat={key,next:now+(repeat?.key===key?140:360)};
  if(scope===quantityKeypad){quantityPadDirection(dx,dy);return;}
  if(scope.id==='pokemonInfo'){padPokemonInfoDirection(dx,dy);return;}
+ if(scope.id==='dex'&&padDexDirection(scope,dx,dy))return;
  const current=document.activeElement;
  if(current?.type==='number'&&!isQuantityField(current)&&dx){const min=Number(current.min||0),max=current.max?Number(current.max):999999;current.value=Math.max(min,Math.min(max,Number(current.value||min)+dx*Number(current.step||1)));current.dispatchEvent(new Event('input',{bubbles:true}));current.dispatchEvent(new Event('change',{bubbles:true}));padMenuFocus(current);return;}
  padMenuDirection(scope,dx,dy);

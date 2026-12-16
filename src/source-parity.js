@@ -107,7 +107,7 @@
   if(s.special==='selfdestruction'){this.executeSourcePlan(move,caster,target,{area:s.area,sourceElement:'normal'});const exceptional=['mew','mewtwo','celebi'].includes(norm(this.sourceCasterName(caster)));if(own){this.team[this.active].hp=Math.max(0,this.team[this.active].hp-(exceptional?100/3:100));if(!this.team[this.active].hp){this.summoned=false;this.cancelTarget();}}else (this.damageHealthCost||this.damage).call(this,caster,(caster.maxHp||caster.hp)/(exceptional?3:1),'normal');return true;}
   if(s.special==='wall')return this.sourceWalls(move,caster,target);
   if(s.special==='clones')return this.sourceClones(move,caster,target);
-  if(s.special==='metronome'){this.sequenceEffect(192,caster);const branch=roll(this,14);return this.sourceJob(caster,200,()=>this.sourceMetronome(move,caster,target,branch),target);}
+  if(s.special==='metronome'){this.sequenceEffect(192,caster);const branch=metronomeBranch(this.random());return branch!==null&&this.sourceJob(caster,200,()=>this.sourceMetronome(move,caster,target,branch),target);}
   return false;
  };
  // Sleep Talk alone may be used during sleep; freeze/paralysis/silence still block it.
@@ -123,17 +123,19 @@
   // A passive should never overwrite an existing live clone group or spend
   // its cooldown when every surrounding tile is blocked.
   if(move._sourceOwnedPassive&&live&&live.until>this.clock&&this.timedMoveValid(live.context)&&live.clones.some(c=>c.hp>0))return false;
-  for(let r=1;r<=2&&clones.length<max;r++)for(let dy=-r;dy<=r&&clones.length<max;dy++)for(let dx=-r;dx<=r&&clones.length<max;dx++){const p={x:caster.x+dx,y:caster.y+dy,z:caster.z};if(!this.canWalk(p.x,p.y,p.z,caster)||this.safe(p)||!this.lineOfSight(caster,p)||this.occupiedNpc(p.x,p.y,p.z)||[this.player,this.pet,...this.wild].some(a=>a.x===p.x&&a.y===p.y&&a.z===p.z))continue;clones.push({...p,visualId:this._sourceCloneId=(this._sourceCloneId||0)+1,dir:caster.dir,stepDuration:350,sourceLook:this.sourceVisualOutfit(caster)||(caster===this.pet?this.form():(this.wildSpecies?.(caster)||this.catalog[caster.name])).sourceLook,name:caster===this.pet?this.form().key:(this.wildSpecies?.(caster)?.key||caster.name),hp:ownHp(this,caster)});this.sequenceEffect(128,p);}
+  for(const p of cloneCells(caster,max,p=>this.canWalk(p.x,p.y,p.z,caster)&&!this.safe(p)&&this.lineOfSight(caster,p)&&!this.occupiedNpc(p.x,p.y,p.z)&&![this.player,this.pet,...this.wild].some(a=>a.x===p.x&&a.y===p.y&&a.z===p.z))){clones.push({...p,visualId:this._sourceCloneId=(this._sourceCloneId||0)+1,dir:caster.dir,stepDuration:350,sourceLook:this.sourceVisualOutfit(caster)||(caster===this.pet?this.form():(this.wildSpecies?.(caster)||this.catalog[caster.name])).sourceLook,name:caster===this.pet?this.form().key:(this.wildSpecies?.(caster)?.key||caster.name),hp:ownHp(this,caster)});this.sequenceEffect(128,p);}
   if(move._sourceOwnedPassive&&!clones.length)return false;
   this._sourceClones={context,clones,until:this.clock+12000,next:this.clock+1000};this.sequenceEffect(128,caster);return true;
  };
  function ownHp(w,caster){return caster===w.pet?w.team[w.active].hp:caster.hp;}
- W.prototype.sourceMetronome=function(move,caster,target,index){
+ // Pure source plan shared by PvE and the candidate LAN/AI adapter.
+ function metronomePlan(matrices,index){
+  if(!Number.isInteger(index)||index<0||index>=14)return null;
   const fx=B.reviewedFX,slow=(element)=>({kind:'slow',chance:1,seconds:10,effect:element==='electric'?125:141,element,speedFactor:.5}),confusion=(seconds,effect)=>({kind:'confusion',chance:1,seconds,effect});
   const shoot=(element,projectile,art,impact,speed)=>({sourceElement:element,projectile,timed:{pattern:'shoot',element,art,impact,speed,directional:false,extraEffects:[art,impact]}}),storm=(element,projectile,art,impact)=>({sourceElement:element,projectile,timed:{pattern:'storm',element,art,impact,extraEffects:[art,impact]}});
-  const matrices=root.BBTKContent.compileSourceVisuals(this.data.content).matrices;
+  if(index===13&&(!matrices?.area_4x4_a||!matrices?.area_4x4_b))return null;
   const plans=[
-   {...fx.magmastorm,hitStatus:{kind:'burn',chance:1,seconds:20,effect:145}},
+   {...fx.magmastorm,sourceElement:'fire',hitStatus:{kind:'burn',chance:1,seconds:20,effect:145}},
    storm('ghost',14,127,127),
    {...storm('ice',8,170,169),hitStatus:{kind:'freeze',chance:.2,seconds:7,effect:142}},
    shoot('dark',31,178,null,8),shoot('ground',undefined,185,null,10),shoot('fighting',31,151,153,8),shoot('flying',30,171,null,10),
@@ -142,9 +144,26 @@
    {...fx.synchronoise,hitStatus:confusion(10,149)},
    storm('rock',7,172,172),{...storm('electric',33,125,125),hitStatus:slow('electric')},
    {sourceElement:'water',timed:{pattern:'pump',areaEffect:173,impact:174,repeatHits:true}},
-   {timed:{pattern:'composite',directional:false,layers:[{matrix:matrices.area_4x4_a,element:'dragon',projectile:8,art:158,impact:null,speed:10,weight:18},{matrix:matrices.area_4x4_b,element:'dragon',projectile:1,art:171,impact:172,speed:10,weight:15}],extraEffects:[158,171,172]}}
-  ];return this.executeSourcePlan(move,caster,target,plans[index]);
+   {timed:{pattern:'composite',directional:false,layers:[{matrix:matrices?.area_4x4_a,element:'dragon',projectile:8,art:158,impact:null,speed:10,weight:18},{matrix:matrices?.area_4x4_b,element:'dragon',projectile:1,art:171,impact:172,speed:10,weight:15}],extraEffects:[158,171,172]}}
+  ];return structuredClone(plans[index]);
+ }
+ const metronomeBranch=draw=>Number.isFinite(draw)&&draw>=0&&draw<1?Math.floor(draw*14):null;
+ W.prototype.sourceMetronome=function(move,caster,target,index){
+  const matrices=root.BBTKContent.compileSourceVisuals(this.data.content).matrices,plan=metronomePlan(matrices,index);
+  return plan?this.executeSourcePlan(move,caster,target,plan):false;
  };
+ // Keep temporary clone placement deterministic and unique across the
+ // two search rings. The caller owns the collision/LOS/actor checks.
+ function cloneCells(caster,max,legal){
+  if(!Number.isInteger(max)||max<1||max>3||typeof legal!=='function')return [];
+  const cells=[],seen=new Set();
+  for(let r=1;r<=2&&cells.length<max;r++)for(let dy=-r;dy<=r&&cells.length<max;dy++)for(let dx=-r;dx<=r&&cells.length<max;dx++){
+   if(!dx&&!dy)continue;const p={x:caster.x+dx,y:caster.y+dy,z:caster.z},key=p.x+','+p.y;
+   if(seen.has(key))continue;seen.add(key);if(legal(p))cells.push(p);
+  }
+  return cells;
+ }
+ root.BBTKSourceSpecial=Object.freeze({metronomePlan,metronomeBranch,cloneCells});
  // Metronome's water branch may overlap pump and ray cells. Keep every source
  // impact, but debit a finite per-victim budget even if the victim moves.
  const repeatPulse=W.prototype.runTimedPulse;W.prototype.runTimedPulse=function(e,p){

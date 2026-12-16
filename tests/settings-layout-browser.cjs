@@ -11,15 +11,15 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
  const original=status.style.cssText;if(innerHeight>innerWidth*1.4){status.style.fontSize='17px';status.style.lineHeight='1.5';}
  const forced={hero:rect(hero),button:rect(button)};status.style.cssText=original;
  const hud={hero:rect(hero),button:rect(button),stage:rect($('stage'))};openParty();const party=rect($('partyDialog'));closeParty();
- openMenu('settings');const panel=document.querySelector('[data-panel="settings"]'),head=$('closeMenu'),tabs=$('menuTabs');const first=rect(head),t=rect(tabs);
- panel.scrollTop=panel.scrollHeight;const last=rect(head),t2=rect(tabs);
+ openMenu('settings');const panel=document.querySelector('[data-panel="settings"]'),head=$('closeMenu');const first=rect(head);
+ panel.scrollTop=panel.scrollHeight;const last=rect(head);
  const auto=$('nativeAuto'),visible=id=>{const el=$(id);return !!el&&el.getClientRects().length>0&&getComputedStyle(el).display!=='none';};
- const res={forced,hud,party,head:first,headAfter:last,tabs:t,tabsAfter:t2,overflow:panel.scrollWidth>panel.clientWidth+1,groups:['settingsControls','settingsScreen','settingsLight','settingsSave','settingsAdvanced'].every(id=>visible(id)),key:padIsFocusable($('keybindButton')),pad:padIsFocusable($('gamepadBindButton')),save:padIsFocusable($('mobileSave')),duplicateSave:visible('saveButton')||visible('loadButton'),native:!!auto,nativeStatus:$('nativeUpdateStatus')?.textContent||'',nativeCheckbox:auto?.checked||false,duplicateUpdate:!!auto&&visible('updateButton'),helpClosed:!$('settingsHelp').open,helpVisible:visible('settingsHelp'),audioClosed:!$('settingsAudio')?.open};panel.scrollTop=0;return res;});
+ const res={forced,hud,party,head:first,headAfter:last,overflow:panel.scrollWidth>panel.clientWidth+1,groups:['settingsControls','settingsScreen','settingsLight','settingsSave'].every(id=>visible(id)),key:padIsFocusable($('keybindButton')),pad:padIsFocusable($('gamepadBindButton')),save:padIsFocusable($('mobileSave')),duplicateSave:visible('saveButton')||visible('loadButton'),native:!!auto,nativeStatus:$('nativeUpdateStatus')?.textContent||'',nativeCheckbox:auto?.checked||false,duplicateUpdate:!!auto&&visible('updateButton'),advancedRemoved:!$('settingsAdvanced')&&!visible('settingsRetiredDiagnostics')&&$('settingsRetiredDiagnostics').inert,audioClosed:!$('settingsAudio')?.open};panel.scrollTop=0;return res;});
  assert(r.forced.button.y>=r.forced.hero.bottom+4,JSON.stringify(r.forced));assert(r.hud.button.y>=r.hud.hero.bottom+4,'party button overlaps portrait');
  assert(Math.abs(r.hud.button.x-r.hud.hero.x)<1,'party alignment');
  assert(r.party.y>=r.hud.hero.bottom&&r.party.right<=r.hud.stage.right+1&&r.party.bottom<=r.hud.stage.bottom+1,'party dialog out of stage '+JSON.stringify(r.party));
- assert.deepEqual(r.head,r.headAfter,'Close must stay visible during settings scroll');assert.deepEqual(r.tabs,r.tabsAfter,'Tabs must stay visible');
- assert(!r.overflow&&r.groups&&r.key&&r.pad&&r.save&&!r.duplicateSave&&r.helpClosed&&r.helpVisible&&r.audioClosed,JSON.stringify(r));
+ assert.deepEqual(r.head,r.headAfter,'Close must stay visible during settings scroll');
+ assert(!r.overflow&&r.groups&&r.key&&r.pad&&r.save&&!r.duplicateSave&&r.advancedRemoved&&r.audioClosed,JSON.stringify(r));
  if(platform!=='web')assert(r.native&&r.nativeCheckbox&&r.nativeStatus.includes('Build 12')&&!r.duplicateUpdate,JSON.stringify(r));
  if(width===390)await p.screenshot({path:'test-results/settings-layout-'+platform+'-portrait.png'});
  await p.evaluate(()=>closeMobileMenu());results.push({platform,width,height,passed:true});

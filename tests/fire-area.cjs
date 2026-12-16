@@ -1596,3 +1596,29 @@ console.log('PASS FIRE_AREA exact ring and directional source masks, 100/200ms, 
  }
  console.log('PASS BUILD33_LITERAL_FINAL_BATCH source parser exact shapes, native art/projectiles, poison, no Pay Day economy, pinned Superpower');
 }
+
+
+// Registered native Mimic Wall. Exact 5s collision/LOS, no map/save edit.
+{
+ const key='mimicwallfixture',raw={move:'Mimic Wall',kind:'support',type:'psychic',index:0,lvl:1,cd:55,distance:4,target:false,passive:true};
+ catalog[key]={...species(122,key,'Mr. Mime','Mimic Wall','psychic'),moves:[raw]};
+ const pin={condition:'awake',dispatch:'special',helper:'psychic',special:'wall',variant:'nativeMimicWall',chance:100,interval:2000,innerChance:100,sha256:'bb9313606d5a29be098ba361ba1f3982c3961f459f0457f285f3f37f26586ba9'},source={schema:1,rules:{[key]:{mimicwall:pin}}};
+ const p=s=>s.key===key?{active:[],passive:[raw],reserve:[]}:profile(s),plan=C.reviewedPassivePlan(catalog[key],[raw],source)[0];
+ a(plan&&C.mimicWallSpec(plan.move));a.equal(C.reviewedPassivePlan(catalog[key],[raw],{schema:1,rules:{[key]:{mimicwall:{...pin,sha256:'wrong'}}}}).length,0);
+ const arena={...grid,guest:{x:7,y:5}},initial=JSON.stringify(arena),mt=match(key,'hyperfang',p),make=()=>C.createSkillDuel({match:mt,arena,catalog,profile:p,sourceOwnedPassives:source});
+ a.deepEqual(C.wallCells(plan.move,origin,{x:7,y:5,z:0},arena.rows).map(w=>[w.x,w.y,w.cid]),[[6,4,2129],[6,5,2129],[6,6,2129]]);
+ a.equal(C.wallCells(plan.move,origin,{x:6,y:5,z:0},arena.rows).length,2);
+ const e=make(),peer=make();let proc;
+ for(let i=0;i<41;i++){const es=e.advance();a.deepEqual(es,peer.advance());a.deepEqual(e.snapshot(),peer.snapshot());proc=es.find(q=>q.role==='host'&&q.type==='passive')||proc;}
+ a(proc?.accepted&&proc.wallCount===3);a.equal(e.snapshot().walls.length,3);a(e.snapshot().walls.every(w=>w.until===7050&&w.owner==='host:0'));
+ for(const q of [e,peer])send(q,'guest','move',{dx:-1,dy:0});
+ const deniedMove=e.advance();a.deepEqual(deniedMove,peer.advance());a(deniedMove.some(q=>q.role==='guest'&&q.type==='move'&&!q.accepted));a.equal(e.snapshot().guest.x,7);
+ for(const q of [e,peer])send(q,'guest','cast',{slot:0});const denied=e.advance();a.deepEqual(denied,peer.advance());a(denied.some(q=>q.role==='guest'&&q.type==='cast'&&q.reason==='line-of-sight'));
+ while(e.snapshot().clockMs<7000){a.deepEqual(e.advance(),peer.advance());a.deepEqual(e.snapshot(),peer.snapshot());}
+ a.equal(e.snapshot().walls.length,3);
+ for(const q of [e,peer])send(q,'guest','move',{dx:-1,dy:0});
+ const passed=e.advance();a.deepEqual(passed,peer.advance());a(passed.some(q=>q.role==='guest'&&q.type==='move'&&q.accepted));a.equal(e.snapshot().guest.x,6);a.equal(e.snapshot().walls,undefined);
+ a.equal(JSON.stringify(arena),initial);e.close();peer.close();
+ const swap=make();for(let i=0;i<41;i++)swap.advance();a.equal(swap.snapshot().walls.length,3);send(swap,'host','switch',{slot:1});swap.advance();a.equal(swap.snapshot().walls,undefined);swap.close();
+ console.log('PASS BUILD33_MIMIC_WALL native pinned passive, 5s overlay, actual move and LOS block, expiry and switch isolation');
+}

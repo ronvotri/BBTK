@@ -43,7 +43,7 @@
   let padFocus=true;
   const el=(tag,value)=>{const n=doc.createElement(tag);if(value!==undefined)n.textContent=String(value);return n;};
   const nameOf=key=>world.catalog?.[key]?.name??key;
-  const arenaPanel=root.BBTKLANArenaUI.mount({container:$('arenaPanel'),arena,catalog:world.catalog,send:(kind,...args)=>lobby?.[kind](...args),sprite:s=>{if(!s)return '';return (typeof pokemonBodySprite==='function'&&pokemonBodySprite(s))||(!s.shiny&&typeof portrait==='function'?portrait(s):'');},
+  const arenaPanel=root.BBTKLANArenaUI.mount({container:$('arenaPanel'),arena,catalog:world.catalog,metronomeMatrices:root.BBTKContent.compileSourceVisuals(D.content).matrices,send:(kind,...args)=>lobby?.[kind](...args),sprite:s=>{if(!s)return '';return (typeof pokemonBodySprite==='function'&&pokemonBodySprite(s))||(!s.shiny&&typeof portrait==='function'?portrait(s):'');},
    sheet:(s,name)=>{
     if(!s)return null;
     if(s.shinyFallbackKey){const art=shinyFallbackArt(s),n=name==='Shoot'?'Attack':name;return {meta:art?.animations?.[n],image:shinyFallbackImage(s,n),variant:'shiny-fallback'};}
@@ -51,7 +51,8 @@
     if(s.shiny)return null; // never substitute a normal sheet for a Shiny.
     return {meta:D.pkmsvvSprites?.[s.id]?.[name],image:pmdImage(s.id,name),variant:'normal'};
    },outfitCell:(id,direction,age)=>{const entry=D.nativeWorld?.outfits[id];if(!entry)return null;const meta=entry.meta,row=[2,1,1,1,0,3,3,3][direction]??2,frame=Math.floor(Math.max(0,age)/125)%meta.frames;return {meta,row,frame,image:worldNativeCell('outfits',String(id),entry,root.BBTKNativeWorld.rect(meta,frame,row,0))};},moveFor:(key,index)=>root.BBTKCombat.profile(world.catalog[key]).active.find(m=>m.index===index),passiveMoveFor:(key,index)=>root.BBTKLANDirectCombat.reviewedPassivePlan(world.catalog[key],root.BBTKCombat.profile(world.catalog[key]).passive,D.sourceOwnedPassives).find(p=>p.move.index===index)?.move,fxSheet:id=>world.isCaptureEffect(id)?null:{meta:D.content?.effects?.[id],image:nativeImage('effects',id)},
-   projectileCell:(id,from,to)=>{const entry=D.nativeWorld?.projectiles[id];if(!entry)return null;const [px,py]=root.BBTKProjectiles.pattern(from,to);return {meta:entry.meta,image:worldNativeCell('projectiles',String(id),entry,root.BBTKNativeWorld.rect(entry.meta,0,px,py))};}});
+   itemCell:(id,x,y,now)=>{const entry=D.nativeWorld?.items[id];if(!entry)return null;const meta=entry.meta;return {meta,image:worldNativeCell('items',String(id),entry,root.BBTKNativeWorld.rect(meta,Math.floor(now/500),x,y,0))};},
+    projectileCell:(id,from,to)=>{const entry=D.nativeWorld?.projectiles[id];if(!entry)return null;const [px,py]=root.BBTKProjectiles.pattern(from,to);return {meta:entry.meta,image:worldNativeCell('projectiles',String(id),entry,root.BBTKNativeWorld.rect(entry.meta,0,px,py))};}});
   const picked=()=>Array.from($('choices').querySelectorAll('input:checked'),n=>Number(n.value));
   world.team.forEach((m,i)=>{const label=el('label'),input=el('input');input.type='checkbox';input.value=String(i);input.checked=true;input.dataset.testid='slot-'+i;label.append(input,doc.createTextNode(' '+nameOf(m.key)+' · Lv '+m.level));$('choices').append(label);});
   function team(node,roster,kit,ready,title){

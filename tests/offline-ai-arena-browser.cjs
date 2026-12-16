@@ -20,25 +20,32 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
    check(duel.view().phase==='idle'&&duel.view().mode==='ai','Explicit offline lobby');
    check(!duel.move(1,0)&&!duel.step(),'No action before approval/start');
    await duel.approve(duel.view().digest);duel.start();
-   check(duel.step()&&duel.view().frame.guest.slot===1,'AI switches unsupported roster');
-   let moved=false,cast=false;
+   check(duel.step()&&duel.view().frame.guest.slot===0,'AI retains its usable Transform user');
+   let moved=false,cast=false,transformed=false;
    for(let i=0;i<1000&&!duel.view().terminal;i++){
     duel.step();const v=duel.view(),r=events.at(-1)?.results||[];
     moved||=v.frame.guest.x!==arena.guest.x||v.frame.guest.y!==arena.guest.y;
-    cast||=r.some(x=>x.role==='guest'&&x.type==='cast'&&x.accepted);
+    cast||=r.some(x=>x.role==='guest'&&x.type==='cast'&&x.accepted);transformed||=r.some(x=>x.role==='guest'&&x.transform?.key==='rattata');
     if(cast&&moved&&v.frame.host.hp<100)break;
    }
-   check(moved&&cast&&duel.view().frame.host.hp<100,'AI movement, actual skill and damage');
+   check(moved&&cast&&transformed&&duel.view().frame.host.hp<100,'AI moves, transforms and casts copied skill');
    const frame=duel.view().frame;check(frame.guest.team[1].hp===100,'No AI stat mutation');
    duel.close();check(!duel.step()&&!duel.cast(0)&&duel.view().closed,'No commands after close');
    check(JSON.stringify(world.save())===before&&JSON.stringify(fixture.save())===saved,'Save isolation');
+   // The same real AI must switch instead of repeatedly walking toward
+   // an opponent that Transform is forbidden to copy.
+   const dittoWorld=new BBTKCore.World(D,{team:[{key:'ditto',level:100,hp:67}],active:0}),dittoSave=JSON.stringify(dittoWorld.save());
+   const mirror=await BBTKOfflineDuel.create({world:dittoWorld,name:'Ditto Player',arena:{...arena,guest:{x:2,y:2}},opponent,manualClock:true});
+   await mirror.approve(mirror.view().digest);mirror.start();
+   check(mirror.step()&&mirror.view().frame.guest.slot===1,'AI switches when both active Pokémon are Ditto');
+   mirror.close();check(JSON.stringify(dittoWorld.save())===dittoSave,'Mirror matchup save isolation');
    globalThis.fixture=fixture;globalThis.fixtureBefore=saved;globalThis.liveBefore=before;
    globalThis.preview=BBTKLANLobbyUI.mount({world:fixture,arena:{...arena,guest:{x:2,y:2}},opponent});
-   return {aiSwitch:true,aiMove:true,aiCast:true,actualDamage:true,explicitStart:true,saveIsolation:true,noPeer:true};
+   return {aiTransform:true,dittoMirrorSwap:true,aiMove:true,aiCast:true,actualDamage:true,explicitStart:true,saveIsolation:true,noPeer:true};
   });
   await p.locator('#ai').click();await p.locator('#status[data-mode=ai][data-state=lobby]').waitFor();
   await p.locator('#approve').click();await p.locator('#status[data-state=locked]').waitFor();await p.locator('#start').click();
-  await p.locator('#arenaPanel').waitFor({state:'visible'});await p.waitForFunction(()=>document.querySelector('[data-bbtk-lan-preview]').shadowRoot.querySelector('[data-local=false]').dataset.key==='pikachu');
+  await p.locator('#arenaPanel').waitFor({state:'visible'});await p.waitForFunction(()=>document.querySelector('[data-bbtk-lan-preview]').shadowRoot.querySelector('[data-local=false]').dataset.key==='rattata');
   await p.locator('#exit').click();a.equal(await p.locator('[data-bbtk-lan-preview]').count(),0);
   a(await p.evaluate(()=>JSON.stringify(world.save())===liveBefore&&JSON.stringify(fixture.save())===fixtureBefore));
   a.deepEqual(errors,[]);a.deepEqual(network,[]);console.log('PASS OFFLINE_AI_ARENA '+JSON.stringify({...report,sharedUi:true,noHttp:true,cleanup:true}));

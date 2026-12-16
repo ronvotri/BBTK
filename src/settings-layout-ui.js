@@ -28,9 +28,13 @@
  // Capture and hide legacy controls before moving into a detached card.
  const legacySave=get('saveButton'),legacyLoad=get('loadButton');legacySave.hidden=true;legacyLoad.hidden=true;
  const saveCard=card('settingsSave','Bản lưu',saveTools,legacySave,legacyLoad,get('characterButton'));
- const advanced=card('settingsAdvanced','Nâng cao',get('shaderPreviewDetails'),get('gameplayPerformance'),fold('settingsHelp','Hướng dẫn phím',root.querySelector('.help'),get('helpButton')));
+ // Retire the entire Advanced section from player Settings. Preserve
+ // the legacy nodes only for existing runtime/diagnostic references;
+ // they must not appear in the scroll layout or controller focus order.
+ const retired=node('div');retired.id='settingsRetiredDiagnostics';retired.hidden=true;retired.inert=true;
+ retired.append(...[get('shaderPreviewDetails'),get('gameplayPerformance'),root.querySelector('.help'),get('helpButton')].filter(Boolean));
  // Only obsolete headings and the now-empty gamepad container are removed.
  for(const old of root.querySelectorAll(':scope > h3'))old.remove();
  const emptyPad=get('gamepadSettings');if(emptyPad){emptyPad.hidden=true;control.append(emptyPad);}
- root.prepend(identity,update,control,screen,light,saveCard,advanced);
+ root.prepend(identity,update,control,screen,light,saveCard);root.append(retired);
 })();

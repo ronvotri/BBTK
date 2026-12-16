@@ -465,7 +465,8 @@
    castHelper={kind:'freeze',ms:5000,chance:.2,fx:142};
   }else if(n==='frostbreath'&&move._sourceOwnedPassive){
    if(!['ice','flying'].includes(move.type)||r.power!==7||r.status!=='freeze')return null;
-   expected={area:{matrix:[[1,1,1,1,1],[0,1,1,1,0],[0,1,1,1,0],[0,0,1,0,0],[0,0,2,0,0]],directional:true,effect:29,impact:null,element:'flying'},sourceElement:'flying',forceKind:'damage',sourcePower:7,hitStatus:{kind:'freeze',chance:.2,seconds:7,effect:142},reviewedHelpers:['doFreezeArea']};
+   const element=s.sourceElement==='ice'&&move.type==='ice'?'ice':'flying';
+   expected={area:{matrix:[[1,1,1,1,1],[0,1,1,1,0],[0,1,1,1,0],[0,0,1,0,0],[0,0,2,0,0]],directional:true,effect:29,impact:null,element},sourceElement:element,forceKind:'damage',sourcePower:7,hitStatus:{kind:'freeze',chance:.2,seconds:7,effect:142},reviewedHelpers:['doFreezeArea']};
    helper={kind:'freeze',ms:7000,chance:.2,fx:142};
   }else if(n==='triflames'){
    if(move.type!=='fire'||r.status&&r.status!=='burn')return null;
@@ -568,7 +569,63 @@
   if(!r||r.drain||r.recoil||r.selfDestruct||!exact(s,['single','sequence','typedSequence','projectile','helpers','projectileReviewed','reviewedHelpers'])||s.single!==true||s.typedSequence!==true||s.projectile!==14||s.projectileReviewed!==true||JSON.stringify(s.sequence)!==JSON.stringify(hits)||JSON.stringify(s.helpers)!=='[]'||JSON.stringify(s.reviewedHelpers)!=='["doFire","doSlow","doFreeze"]')return null;
   return {kind:'sequence',typed:true,hits,helper:null};
  }
+ // Registered Mimic Wall uses native item overlays, not magic sprites.
+ function mimicWallSpec(move){
+  if(!move||(!move.originalRule&&!move._sourceOwnedPassive)||norm(move.move)!=='mimicwall'||move.kind!=='support'||!move.balance)return null;
+  const s=sourceSpec(move),r=move.balance;
+  if(r.drain||r.recoil||r.selfDestruct||!exact(s,['special','wallIds','forceKind'])||s.special!=='wall'||s.forceKind!=='support'||JSON.stringify(s.wallIds)!=='[1497,1498,1497,1498]')return null;
+  return {kind:'buff',special:'mimicwall',values:{},ms:5000,art:[],itemIds:[2128,2129]};
+ }
+ // Source-owned Shredder and learned Team Slice share temporary duel clones.
+ function shredderSpec(move){
+  if(!move?._sourceOwnedPassive||norm(move.move)!=='shredderteam'||move.kind!=='support'||!move.balance)return null;
+  const s=sourceSpec(move),r=move.balance;
+  if(r.drain||r.recoil||r.selfDestruct||!exact(s,['special','caster','forceKind'])||s.special!=='clones'||s.caster!==128||s.forceKind!=='support')return null;
+  return {kind:'buff',special:'shredder',values:{},ms:12000,art:[128]};
+ }
+ function teamSliceSpec(move){
+  if(!move?.originalRule||norm(move.move)!=='teamslice'||move.kind!=='damage'||!move.balance)return null;
+  const s=sourceSpec(move),r=move.balance;
+  if(r.status||r.drain||r.recoil||r.selfDestruct||!exact(s,['special','single','sourceElement','forceKind'])||s.special!=='teamSlice'||s.single!==true||s.sourceElement!=='bug'||s.forceKind!=='damage')return null;
+  return {kind:'damage',special:'teamslice',art:[128,22],projectile:18};
+ }
+ function wallCells(move,a,b,rows){
+  if(!mimicWallSpec(move))return [];
+  const dir=root.BBTKBalance.facingFor(a,b),[dx,dy]=[[0,-1],[1,0],[0,1],[-1,0]][dir],normal=dx===0?[1,0]:[0,1],cid=dir%2===0?2128:2129,out=[];
+  for(let i=-1;i<=1;i++){
+   const p={x:a.x+dx+i*normal[0],y:a.y+dy+i*normal[1],z:0};
+   if(rows[p.y]?.[p.x]!=='.'||p.x===a.x&&p.y===a.y||p.x===b.x&&p.y===b.y)continue;
+   out.push({...p,cid});
+  }
+  return out;
+ }
+ function arenaRowsWithWalls(rows,walls=[]){
+  const out=rows.slice();for(const wall of walls){const row=out[wall.y];if(row?.[wall.x]==='.')out[wall.y]=row.slice(0,wall.x)+'X'+row.slice(wall.x+1);}
+  return out;
+ }
+ // The installed Ditto profile is explicit; it has no learned Lua damage
+ // rule. Never infer Transform for an arbitrary source move or form.
+ function transformSpec(move){
+  if(!exact(move,['move','lvl','cd','type','distance','index','kind'])||move.move!=='Transform'||move.lvl!==1||move.cd!==12||move.type!=='normal'||move.distance!==6||move.index!==0||move.kind!=='transform')return null;
+  return {kind:'transform',special:'transform',art:[199]};
+ }
+ function isDittoSpecies(species){return !!species&&(species.dexBase||species.key)==='ditto';}
+ function transformTarget(catalog,key){
+  const s=catalog[key];if(!s||isDittoSpecies(s))return null;
+  const base=s.shiny?catalog[s.dexBase]:s;
+  return base&&!base.shiny&&!isDittoSpecies(base)?base.key:null;
+ }
+ function transformPercent(member){return 70+clamp(Number.isFinite(member.shinyPower)?member.shinyPower:0,0,30);}
+ const formKey=m=>m.form?.key??m.member.key;
+ function copiedSpecies(species,form){
+  if(!form)return species;
+  const out={...species};for(const key of ['hp','atk','def','spatk','spdef'])if(Number.isFinite(out[key]))out[key]*=form.percent/100;
+  return out;
+ }
+ const combatSpecies=(m,catalog)=>copiedSpecies(catalog[formKey(m)],m.form);
+ const geometryMember=m=>m.form?{...m.member,key:m.form.key,shinyPower:0,sourceTraits:null}:m.member;
  function specialCombatSpec(move){
+  const wall=mimicWallSpec(move)||shredderSpec(move)||teamSliceSpec(move)||metronomeSpec(move)||transformSpec(move);if(wall)return wall;
   if(!move?.originalRule||!move.balance)return null;
   const s=sourceSpec(move),r=move.balance,n=norm(move.move);
   if(r.drain||r.recoil||r.selfDestruct)return null;
@@ -698,7 +755,10 @@
   return {kind:'timed-area',shoot:true,...e,...(e.hit?{impactHelper:{statusKind:e.hit.kind,ms:e.hit.seconds*1000,chance:e.hit.chance,fx:e.hit.effect}}:{}),...(flame?{launchHelper:{statusKind:'burn',ms:10000,fx:145}}:gas?{launchHelpers:[{statusKind:'slow',ms:10000,fx:141,element:'ground',speedFactor:.5},{statusKind:'poison',ms:15000,fx:143}]}:{})};
  }
  function shootSchedule(move,origin,dir,digest,id,index,born){
-  const s=shootSpec(move);if(!s||!int(dir,0,3))return null;
+  const s=shootSpec(move);return s?shootScheduleForRule(move,s,origin,dir,digest,id,index,born):null;
+ }
+ function shootScheduleForRule(move,s,origin,dir,digest,id,index,born){
+  if(!int(dir,0,3))return null;
   const B=root.BBTKBalance,cells=B.sourceTimedPlan(move,{...origin,dir});
   // Respect the source matrix's origin marker and getAreaForDir padding.
   // Rock Blast has a different anchor from the default 8x7 shoot mask.
@@ -865,7 +925,9 @@
   return {kind:'timed-area',composite:true,layers:s.timed.layers,directional:s.timed.directional,projectile:s.projectile,range:s.timed.directional?7:4,helper:fire?{statusKind:'burn',ms:15000,chance:.5,fx:145}:null};
  }
  function compositeSchedule(move,origin,dir,digest,member,index,born){
-  const e=compositeSpec(move);if(!e)return null;
+  const e=compositeSpec(move);return e?compositeScheduleForRule(e,origin,dir,digest,member,index,born):null;
+ }
+ function compositeScheduleForRule(e,origin,dir,digest,member,index,born){
   const out=[];let draw=7900;const rnd=(min,max)=>min+Math.floor(counterRandom(digest,member,index,born,draw++)*(max-min+1));
   for(const [i,l]of e.layers.entries()){
    let cx=0,cy=0;l.matrix.forEach((row,y)=>row.forEach((v,x)=>{if(v===2||v===3){cx=x+1;cy=y+1;}}));
@@ -873,7 +935,7 @@
    for(const [dx,dy]of root.BBTKContent.areaOffsets(l.matrix,e.directional,dir,64)){
     const cell={x:origin.x+dx,y:origin.y+dy,z:origin.z},time=l.speed?l.speed*(rnd(0,Math.max(0,cx+dx))+rnd(0,Math.max(0,cy+dy))+1)/2*rnd(1,5):0;
     const repeat=!!l.speed&&rnd(1,4)===1,delays=repeat?[Math.round(time),Math.round(2*time+rnd(100,250))]:[Math.round(time)];
-    const projectile=Array.isArray(e.projectile)?e.projectile[i]:e.projectile;
+    const projectile=l.projectile??(Array.isArray(e.projectile)?e.projectile[i]:e.projectile);
     for(const delay of delays)out.push({cell,delay,element:l.element,impact:l.impact,weight:l.weight/delays.length,shot:rnd(1,2)===1?projectile:null,art:l.art!==null&&rnd(1,2)===1?l.art:null});
    }
   }
@@ -1078,7 +1140,7 @@
  const buffValue=(m,k,now)=>m.buffs[k]?.until>now?m.buffs[k].value:0;
  const statusView=(m,now)=>Object.fromEntries(Object.entries(m.statuses).filter(([,v])=>v.until>now).map(([k,v])=>[k,{remaining:v.until-now}]));
  function effectContext(m,catalog,now){
-  const species=catalog[m.member.key],actor={statusImmuneUntil:m.immuneUntil};
+  const species=catalog[formKey(m)],actor={statusImmuneUntil:m.immuneUntil};
   // Both LAN combatants are owned Pokemon, not natural wild actors.
   // Use the same restricted source facade for status, traits and damage.
   const statuses=statusView(m,now),ctx=facade(m.member,species,catalog);
@@ -1091,7 +1153,7 @@
  function applyStatus(m,catalog,now,kind,ms,helper=null,origin=null){
   if(m.hp<=0)return false;
   const {ctx,actor,statuses}=effectContext(m,catalog,now);
-  const species=catalog[m.member.key];
+  const species=catalog[formKey(m)];
   if(['confusion','seed'].includes(kind)&&statuses[kind])return false;
   if(helper&&(statuses[kind]||kind==='freeze'&&statuses.sleep||helper.element==='electric'&&[species.type1,species.type2].includes('ground')||helper.element==='ground'&&[species.type1,species.type2].includes('flying')))return false;
   if(!W.applyStatus.call(ctx,actor,kind,ms))return false;
@@ -1119,6 +1181,57 @@
   return (h>>>0)/4294967296;
  }
  function passiveRoll(digest,id,index,tick,draw){return 1+Math.floor(counterRandom(digest,id,index,tick,draw)*100);}
+ // The original learned rule owns the fourteen branches, never a peer
+ // supplied random roll or a synthetic one-hit damage fallback.
+ function metronomeSpec(move){
+  const r=move?.balance,s=sourceSpec(move);
+  if(!root.BBTKSourceSpecial||!move?.originalRule||norm(move.move)!=='metronome'||move.kind!=='damage'||move.type!=='normal'||!r||r.drain||r.recoil||r.selfDestruct||!exact(s,['special','caster','forceKind'])||s.special!=='metronome'||s.caster!==192||s.forceKind!=='damage')return null;
+  return {kind:'damage',special:'metronome',metronome:true,art:[192]};
+ }
+ function metronomeSelection(move,digest,id,born,matrices){
+  const shared=root.BBTKSourceSpecial;
+  if(!metronomeSpec(move)||!int(born,0,Number.MAX_SAFE_INTEGER))return null;
+  const branch=shared.metronomeBranch(counterRandom(digest,id,move.index,born,8100)),plan=shared.metronomePlan(matrices,branch);
+  return plan?{branch,delay:200,launchMagic:192,plan}:null;
+ }
+ // One pure source-backed schedule for gameplay and renderer. Moving
+ // phases and water rays are resolved by the engine at their actual ticks;
+ // the randomized decorative art does not acquire victims or deal damage.
+ function metronomeSchedule(plan,origin,dir,digest,id,index,born){
+  const t=plan?.timed,B=root.BBTKBalance;
+  if(!t||!int(dir,0,3)||!int(born,0,Number.MAX_SAFE_INTEGER))return null;
+  const dynamic={_sourceSpec:plan},art=[],hits=[];
+  const cell=p=>({x:p.x,y:p.y,z:p.z});
+  const magic=(delay,id,p)=>{if(Number.isInteger(id))art.push({delay,cell:cell(p),magic:{id,...cell(p),delay:0}});};
+  const shot=(delay,id,from,to)=>{if(Number.isInteger(id))art.push({delay,cell:cell(to),shot:{id,from:cell(from),to:cell(to),delay:0}});};
+  if(t.pattern==='storm'){
+   let draw=8300;const random=()=>counterRandom(digest,id,index,born,draw++);
+   for(const p of B.stormArtPlan(origin,plan,random)){magic(p.delay,p.effect,p);shot(p.launchDelay,p.projectile,{x:p.x-10,y:p.y-10,z:0},p);}
+  }else if(t.pattern==='shoot'){
+   const rows=shootScheduleForRule(dynamic,{...t,projectile:plan.projectile},origin,dir,digest,id,index,born);
+   if(!rows)return null;
+   for(const p of rows){const delays=p.second===null?[p.first]:[p.first,p.second];
+    for(const [i,delay]of delays.entries()){
+     hits.push({cell:cell(p),delay,type:t.element,weight:1/delays.length,impact:t.impact});
+     if(i?p.shot2:p.shot1)shot(delay,plan.projectile,origin,p);
+     if(i?p.art2:p.art1)magic(delay,t.art,p);
+    }
+   }
+  }else if(t.pattern==='composite'){
+   for(const p of compositeScheduleForRule({...t,projectile:plan.projectile},origin,dir,digest,id,index,born)){
+    hits.push({cell:cell(p.cell),delay:p.delay,type:p.element,weight:p.weight,impact:p.impact});
+    shot(p.delay,p.shot,origin,p.cell);magic(p.delay,p.art,p.cell);
+   }
+  }else if(t.pattern==='moving'||t.pattern==='pump'){
+   const pulses=B.sourceTimedPlan(dynamic,{...origin,dir});
+   if(!pulses?.length)return null;
+   const delays=[...new Set(pulses.map(p=>p.delay))];
+   return {pattern:t.pattern,delays,duration:Math.max(...delays),art:[],hits:[]};
+  }else return null;
+  if(art.length>320||hits.length>256)return null;
+  art.sort((a,b)=>a.delay-b.delay);hits.sort((a,b)=>a.delay-b.delay);
+  return {pattern:t.pattern,art,hits,duration:Math.max(t.pattern==='storm'?400:0,...art.map(p=>p.delay),...hits.map(p=>p.delay))};
+ }
  function reviewed(move){
   if(!move||move.kind!=='damage'||!DIRECT.has(norm(move.move))||!move.originalRule||!move.balance)return false;
   const s=sourceSpec(move),r=move.balance;
@@ -1147,7 +1260,13 @@
   return Math.ceil(W.sourceCooldownMs.call(facade(member,species,catalog),move.cd,member));
  }
  function directAmount(attacker,defender,catalog,move,effects={}){
-  const a=catalog[attacker.key],d=catalog[defender.key],ctx=facade(attacker,a,catalog);
+  // Explicit battle-local copy descriptors, derived solely by this engine.
+  // Use the same owned damage formula with scaled canonical normal-form
+  // stats. A copied Ditto does not get a second shiny/trait multiplier.
+  const af=effects.attackerForm,df=effects.defenderForm,ak=af?.key??attacker.key,dk=df?.key??defender.key;
+  const a=copiedSpecies(catalog[ak],af),d=copiedSpecies(catalog[dk],df),battleCatalog=df?{...catalog,[dk]:d}:catalog;
+  const ctx=facade(attacker,a,battleCatalog);
+  if(af){ctx.dittoCopyInfo=()=>null;ctx.dittoCombatStat=(_k,value)=>value;ctx.sourceTraitValue=()=>0;}
   ctx.sourceBuffValue=k=>k==='attack'?(effects.attack||0):k==='immuneBreak'?(effects.immuneBreak?1:0):0;
   ctx.actorStatuses=actor=>actor===ctx.pet&&effects.confused?{confusion:{remaining:1}}:{};
   let resolved=(jumpKickSpec(move)||extremeSpeedSpec(move))&&Number.isFinite(effects.distance)?{...move,balance:{...move.balance,power:jumpKickPower(effects.distance)}}:move;
@@ -1157,12 +1276,13 @@
   if(standardGhostStorm(move))resolved={...resolved,type:'ghost'};
   const snapshot=snapshotAreaSpec(move)||rainDanceSpec(move);if(snapshot)resolved={...resolved,type:snapshot.element};
   if(effects.focus>0)resolved={...resolved,sourceFocus:Math.min(.35,effects.focus)};
-  const base=W.balancedMoveAmount.call(ctx,resolved,{name:defender.key,nature:defender.nature},true);
+  const base=W.balancedMoveAmount.call(ctx,resolved,{name:dk,nature:defender.nature},true);
   if(base===0)return 0;
   // Provisional PvP defense layer. Base DEF and type multiplier already
   // appear in balancedMoveAmount; never apply them a second time.
-  const target=facade(defender,d,catalog);
-  const reduction=(1+target.sourceTraitValue('bonus_def',defender)/100)*(1+target.sourceTraitValue('bonus_hp',defender)/100)*(1+defender.boost*.002)*defender.sizeScale;
+  const target=facade(defender,d,battleCatalog);
+  if(df)target.sourceTraitValue=()=>0;
+  const reduction=(1+target.sourceTraitValue('bonus_def',defender)/100)*(1+target.sourceTraitValue('bonus_hp',defender)/100)*(1+defender.boost*.002)*defender.sizeScale*(df?df.percent/100:1);
   const guard=clamp(effects.defense||0,0,.55),protect=clamp(effects.protect||0,0,.55);
   return Math.round(base/reduction*(1-guard)*(1-protect)*1000)/1000;
  }
@@ -1229,7 +1349,7 @@
   const ctx={data:{sourceOwnedPassives},reviewedOwnedMove:W.reviewedOwnedMove};
   for(const original of passives){
    const rule=W.ownedSourcePassiveRule.call(ctx,species,original);
-   if(!rule||!['buff','direct','timed','status','heal','special'].includes(rule.dispatch)||rule.variant&&!(rule.variant==='nativeBeam'&&rule.sha256==='9ddcb56e500464cd0e39b03625d6e07e47e02d5c1c0f57fd48f2e3cfdf1fd2d5'&&rule.helper==='ice'&&rule.dispatch==='direct'||rule.variant==='nativeFrost'&&norm(original.move)==='frostbreath'&&rule.sha256==='0b05f1f66824a6ab72c570c50f6108c0dbe9f17b8a6f82a15b367f1fabed9ab9'&&rule.helper==='ice'&&rule.dispatch==='direct'||rule.variant==='nativeRockRoll'&&norm(original.move)==='rocknroll'&&rule.sha256==='e22d0d6ede159f9a26aa962b5e1a78ed779bab6811e730f6e84913c6fe924ae9'&&rule.helper==='normal'&&rule.dispatch==='timed'||rule.variant==='nativeSubstitute'&&norm(original.move)==='substitute'&&rule.sha256==='f180a6013bd2cd8b0fa06bf5a63a51511d007011e6cf1672a45d14d747d90341'&&rule.helper==='normal'&&rule.dispatch==='buff')||rule.condition!==(rule.dispatch==='heal'?'injured':rule.dispatch==='special'&&norm(original.move)==='sleeptalk'?'sleep':'awake')||rule.wakeSleep&&!(norm(original.move)==='wakeupslap'&&rule.helper==='fighting'&&rule.sha256==='f41261e75810a3a570a1286526b9f8e075d0e73898d0c0a6a3ec2e40981a77d7'))continue;
+   if(!rule||!['buff','direct','timed','status','heal','special'].includes(rule.dispatch)||rule.variant&&!(rule.variant==='nativeBeam'&&rule.sha256==='9ddcb56e500464cd0e39b03625d6e07e47e02d5c1c0f57fd48f2e3cfdf1fd2d5'&&rule.helper==='ice'&&rule.dispatch==='direct'||rule.variant==='nativeFrost'&&norm(original.move)==='frostbreath'&&rule.sha256==='0b05f1f66824a6ab72c570c50f6108c0dbe9f17b8a6f82a15b367f1fabed9ab9'&&rule.helper==='ice'&&rule.dispatch==='direct'||rule.variant==='jynxFrost'&&rule.ownerBalance===true&&norm(original.move)==='frostbreath'&&rule.dispatch==='direct'||rule.variant==='nativeRockRoll'&&norm(original.move)==='rocknroll'&&rule.sha256==='e22d0d6ede159f9a26aa962b5e1a78ed779bab6811e730f6e84913c6fe924ae9'&&rule.helper==='normal'&&rule.dispatch==='timed'||rule.variant==='nativeMimicWall'&&norm(original.move)==='mimicwall'&&rule.sha256==='bb9313606d5a29be098ba361ba1f3982c3961f459f0457f285f3f37f26586ba9'&&rule.helper==='psychic'&&rule.dispatch==='special'&&rule.special==='wall'||rule.variant==='nativeShredder'&&norm(original.move)==='shredderteam'&&rule.sha256==='a26bc1a980446193f2496dc8535d309fca70b1eaf346eae62e47b643697a68a7'&&rule.helper==='normal'&&rule.dispatch==='special'&&rule.special==='clones'||rule.variant==='nativeSubstitute'&&norm(original.move)==='substitute'&&rule.sha256==='f180a6013bd2cd8b0fa06bf5a63a51511d007011e6cf1672a45d14d747d90341'&&rule.helper==='normal'&&rule.dispatch==='buff')||rule.condition!==(rule.dispatch==='heal'?'injured':rule.dispatch==='special'&&norm(original.move)==='sleeptalk'?'sleep':'awake')||rule.wakeSleep&&!(norm(original.move)==='wakeupslap'&&rule.helper==='fighting'&&rule.sha256==='f41261e75810a3a570a1286526b9f8e075d0e73898d0c0a6a3ec2e40981a77d7'))continue;
    const reviewed=W.reviewedOwnedPassiveMove.call(ctx,original,rule),move=rule.variant==='nativeFrost'?{...reviewed,type:'flying'}:rule.variant==='nativeRockRoll'?{...reviewed,type:'normal'}:reviewed;
    const directPin=({superpower:['fighting','6b8eea8b60acdf7b8588c864af9ac9b9d5ac19f9dbcbf3af52bcdecd5c209195'],triflames:['fire','5fe381eff9dcd6c61f5e1a528e2cf68c6205d6f9015807c6310f78b13aba801c'],icywind:['ice','23a7921befc0f7d00ca6f80a9ce80482f2aad7603cc853b674f8cd8d79da6050'],round:['normal','e10148545a076355b7ff16b5aaa9a5ab7615eeef6122fcd3ddc636cac2e6b54c'],supervines:['grass','2c7b08538f0f28cb1477be00ba6ee5f91bb64f5246d1afe17cae1119d89a51d3'],wakeupslap:['fighting','f41261e75810a3a570a1286526b9f8e075d0e73898d0c0a6a3ec2e40981a77d7'],"guillotine":["normal","ef2ae3d4e4a277ea732a9417f8d90cf115eb4f00512444403374aeba0c768947"],"dragonclaw":["dragon","ddff9ba484c8c2d4053f409de96f4b225fd38d432cf73d7190f40fdf1a5bd278"],"boneclub":["ground","1aafe9aca19bd92ffa52cf7efbbdd749753025719bca68ee2f333e792dbab3f2"],"hyperfang":["normal","b961fecde817235ad9748f4be20e2679a440d1c3405dd02624ccde518e389e0e"],"sonicboom":["normal","762987f6b82b1b7b5afecf3d87223136a4adb10c82877bb4e20139ade162525a"],"stickthrow":["flying","7ffa81452d7593a384efce2c30816aa2314614f83f9d257b8c83745712faa9ca"],"leafblade":["grass","2170fe67e756a7f9675d36586131e57207c6b3fa24c9810c71d563d561ee3e42"],"gunkshot":["poison","f3a5c3cb8d023cd82915683b1bf28c721052f2167c1cc16ea911de0f38a5a5a9"],"iceshards":["ice","7b613bd002b579040948fdf2ffa13ba00d7b67d3ef3db56c0dddb4633338095b"],"eggbomb":["normal","1a5fd55c0b30c77d0bbe135092a383f042ed3b145a2d5e0739ba197d26abf74e"],"bulletpunch":["steel","ae60355103d0288a8e4fa2f2819b5b2c0594bd49ce53633d2f206585033054d5"],"electroball":["electric","75b029a22da8ef2cd44048ed510f25aaf340480494039c91651737808efc589f"],slam:['normal','147d9f615f93529968875bc38dd2930deebc77c18e45f87a7e3b9999ea29e8bb'],thunder:['electric','2ebe10c02c66277f1e1c91dc5921dd5fbe7ac865270d0a7546ba733f3b69a286'],psywave:['psychic','b6cf7445da8e41437971fc081cdcc7aee320edf6df2d8e7a83c1bf8146a19b93'],dynamicpunch:['fighting','89e6be9c5596179da91e9e06a6efae25ec2ff6d459c3d5ab64c1c38f77302d79'],dragonbreath:['dragon','dec6a31f78584ad88098c368d5403b870783ee3f05044fbc09858240798860ba'],crosschop:['fighting','2479f7e3b7892e3e3038b8cbaa99d6615e88752e32a577c8faf412712d70a162'],toxicspikes:['poison','48a18fd62325e0296e7fccfdc78c46507c9b2e8e3b3aa02e9baef1b3c841542b'],karatechop:['fighting','c04ae65b76c2a1127aeaa197b6280eee828e52f2a331f2c1043d4ff8b6ebcf69'],horndrill:['normal','4ac606bfd1a286a7393f1dbf3cddbd3ee22d92ad5893846f88a40f255804afae'],stoneedge:['rock','d79c00184dbec2db5cd70839bb9a0dce3d7adabae08cefb9599b3c6dd749744b'],icebeam:['ice','cd25b86638c30fe90364ec175683219b44c38931dbadb2f333d029a540090d41'],dizzypunch:['normal','4cde5dbf120f2b2bf197167888eb3a073f59fff6cefd94a02c992cac29ca225a'],hypervoice:['normal','626ad5dde6295a701f020f6b0199a84dce3a3d78a2a522490bb8ae528f3982ef'],nightshade:['ghost','c9c15cb7a2590c30236a19e690c9d2ac0253b0287a552a4ea802a643df8b1c09'],gigadrain:['grass','d944ecddc94c6d0a0796b5dc81308495aa7ad13a0013b20728407e6be5887948']})[norm(move.move)];
    const direct=rule.dispatch==='direct'&&(!directPin||rule.helper===directPin[0]&&rule.sha256===directPin[1])&&classify(move),buff=rule.dispatch==='buff'&&(norm(move.move)!=='reflect'||rule.helper==='psychic'&&rule.sha256==='a05bb9061b47ee586d45f3a41a311713d86a2b78fc4034f06a5d02597934cf4d')&&(!Object.hasOwn(STATEFUL_BUFFS,norm(move.move))||STATEFUL_BUFFS[norm(move.move)].pin[0]===rule.helper&&STATEFUL_BUFFS[norm(move.move)].pin[1]===rule.sha256)&&(norm(move.move)!=='acidarmor'||rule.helper==='poison'&&rule.sha256==='5857898999dcd054a2cca72cf3041eb788bd44604451ca2da250f96b6ee56148')&&buffSpec(move);
@@ -1256,7 +1376,8 @@
    const powergem=rule.dispatch==='timed'&&norm(move.move)==='powergem'&&rule.helper==='flying'&&rule.sha256==='874998a065216398d942e5a7de9ae42b0bd391946e276aee6140c1ef9b328e2c'?fixedAreaSpec(move):null;
    const sky=rule.dispatch==='timed'&&norm(move.move)==='skystorm'&&rule.helper==='dragon'&&rule.sha256==='7befbf70c870e40b05299d353cf5029a287882dfee147917ef12737dba599a9d'?compositeSpec(move):null;
    const nativeRock=rule.variant==='nativeRockRoll'?livePhaseSpec(move):null,special=rule.dispatch==='special'&&(norm(move.move)==='charm'&&rule.helper==='normal'&&rule.sha256==='8523b682d681294f36f09a18fc61657d5893723713726a145c8783c7cc1d2bbe'||norm(move.move)==='sleeptalk'&&rule.sha256==='af39b6986c7fd8d52bf0d601b989b7fd911de6e71e7c7f6e2c022aa8da6cd2bb')?specialCombatSpec(move):null;
-   const effect=sky||special||nativeRock||heal||slam||blade||pump||wind||sweep||sourceLine||nativeArea||smoke||fury||solar||powergem||reviewedSequencePassive(move,rule)|| (buff?{kind:'buff',...buff}:direct&&['damage','area-damage'].includes(direct.kind)?direct:timed||venom||electricStorm||poisonGas||statusLine||flying||reviewedShootPassive(move,rule)||reviewedStatusPassive(move,rule));
+   const wall=rule.variant==='nativeMimicWall'?mimicWallSpec(move):rule.variant==='nativeShredder'?shredderSpec(move):null;
+   const effect=wall||sky||special||nativeRock||heal||slam||blade||pump||wind||sweep||sourceLine||nativeArea||smoke||fury||solar||powergem||reviewedSequencePassive(move,rule)|| (buff?{kind:'buff',...buff}:direct&&['damage','area-damage'].includes(direct.kind)?direct:timed||venom||electricStorm||poisonGas||statusLine||flying||reviewedShootPassive(move,rule)||reviewedStatusPassive(move,rule));
    if(!effect||!int(rule.interval,1,120000)||!int(rule.chance,1,100)||!int(rule.innerChance,1,100))continue;
    result.push({move:copyCombatMove(move),rule:copy(rule),effect});
   }
@@ -1268,28 +1389,45 @@
   check(Array.isArray(p.active)&&p.active.length<=6&&Array.isArray(p.passive),'invalid-active-plan');
   const reviewed=new Map(reviewedPassivePlan(species,p.passive,sourceOwnedPassives).map(x=>[x.move.index,x.effect.kind]));
   const row=(m,slot,kind)=>({slot,index:m.index,name:m.move,level:m.lvl,kind,supported:kind!==null,learned:level>=m.lvl,usable:kind!==null&&level>=m.lvl});
-  return {key:species.key,active:p.active.map((m,i)=>row(m,i,classify(m)?.kind??null)),passive:p.passive.map((m,i)=>row(m,i,reviewed.get(m.index)??null))};
+  return {key:species.key,active:p.active.map((m,i)=>row(m,i,m.kind==='transform'&&!isDittoSpecies(species)?null:classify(m)?.kind??null)),passive:p.passive.map((m,i)=>row(m,i,reviewed.get(m.index)??null))};
  }
- function createSkillDuel({match,arena,catalog,pokemonSizes,sourceOwnedPassives,profile=root.BBTKCombat.profile}){
+ function createSkillDuel({match,arena,catalog,pokemonSizes,sourceOwnedPassives,metronomeMatrices,profile=root.BBTKCombat.profile}){
+  const specialMatrices=metronomeMatrices?copy(metronomeMatrices):null;
   if(sourceOwnedPassives)check(sourceOwnedPassives.schema===1&&sourceOwnedPassives.rules&&typeof W.ownedSourcePassiveRule==='function'&&typeof W.reviewedOwnedPassiveMove==='function','missing-passive-runtime');
   const sourceData=sourceOwnedPassives?{sourceOwnedPassives:copy(sourceOwnedPassives)}:{},digest=match.digest;
   check(typeof W.balancedMoveAmount==='function'&&typeof W.sourceCooldownMs==='function'&&typeof sourceSpec==='function','missing-combat-runtime');
-  const sides={},movement=createMovement({match,arena,catalog,pokemonSizes,stepFactor:(role,id,now)=>{const m=sides[role].team.find(x=>x.member.id===id),slow=m?.statuses.slow;return slow?.until>now?1/(slow.speedFactor||.5):1;}});
-  const tiles=arena.rows.slice(),los={tileAt:(x,y)=>tiles[y]?.[x]===undefined?null:{solid:tiles[y][x]!=='.'}};
+  const sides={};let walls=[],clones=[];
+  const compileKit=species=>{
+   // The installed canonical profile already retains former reserve
+   // entries as source-registered passives. Do not truncate or reject
+   // that existing roster; reviewedPassivePlan decides eligibility.
+   // Keep the exact pre-Transform six-active validation.
+   const p=profile(species);check(Array.isArray(p.active)&&p.active.length<=6&&Array.isArray(p.passive),'invalid-copy-kit');
+   return {moves:p.active.map(x=>({move:copyCombatMove(x),effect:x.kind==='transform'&&!isDittoSpecies(species)?null:classify(x)})),passive:reviewedPassivePlan(species,p.passive,sourceData.sourceOwnedPassives)};
+  };
+  function revertForm(m){
+   if(!m.form)return;
+   m.form=null;m.moves=m.baseMoves;m.passive=m.basePassive;m.recharge=m.baseRecharge;m.poll={};m.buffs={};
+  }
+  const movement=createMovement({match,arena,catalog,pokemonSizes,tileBlocked:(p,now)=>walls.some(w=>w.until>now&&w.x===p.x&&w.y===p.y)||clones.some(c=>c.hp>0&&c.until>now&&c.x===p.x&&c.y===p.y),stepMsFor:(role,id,base)=>{const m=sides[role].team.find(x=>x.member.id===id);return m?.form?root.BBTKLANDuelMovement.baseStepMs(m.member,catalog[m.form.key],pokemonSizes):base;},stepFactor:(role,id,now)=>{const m=sides[role].team.find(x=>x.member.id===id),slow=m?.statuses.slow;return slow?.until>now?1/(slow.speedFactor||.5):1;}});
+  let tiles=arena.rows.slice();const los={tileAt:(x,y)=>tiles[y]?.[x]===undefined?null:{solid:tiles[y][x]!=='.'}};
   for(const role of ROLES){
    const s=match[role];
    sides[role]={seq:0,pending:null,castAt:0,swapAt:0,timeline:null,team:s.team.map(m=>{
     const member=copy(m),species=catalog[m.key],p=profile(species),moves=p.active;
     check(Array.isArray(moves)&&moves.length<=6&&JSON.stringify(moves.map(x=>x.index))===JSON.stringify(m.activeMoves)&&Array.isArray(p.passive)&&JSON.stringify(p.passive.map(x=>x.index))===JSON.stringify(m.passiveMoves),'invalid-active-plan');
-    const passive=reviewedPassivePlan(species,p.passive,sourceData.sourceOwnedPassives);
-    return {member,hp:100,moves:moves.map(x=>({move:copyCombatMove(x),effect:classify(x)})),passive,recharge:{},buffs:{},statuses:{},immuneUntil:0,poll:{}};
+    const kit=compileKit(species),baseRecharge={};
+    return {member,hp:100,...kit,baseMoves:kit.moves,basePassive:kit.passive,baseRecharge,form:null,formBanks:new Map(),recharge:baseRecharge,buffs:{},statuses:{},immuneUntil:0,poll:{}};
    })};
   }
   let closed=false,outcome=null;
   const active=(role,frame)=>sides[role].team[frame[role].slot];
   function snapshot(){
-   const frame=movement.snapshot(),view=role=>({...frame[role],lastSeq:sides[role].seq,hp:active(role,frame).hp,castAt:sides[role].castAt,swapAt:sides[role].swapAt,timeline:copy(sides[role].timeline),team:sides[role].team.map(m=>({id:m.member.id,nature:root.BBTKNature?.clean(m.member.nature)??'hardy',hp:m.hp,recharge:copy(m.recharge),buffs:copy(m.buffs),statuses:copy(m.statuses),immuneUntil:m.immuneUntil,poll:copy(m.poll)}))});
-   return {...frame,closed,outcome,host:view('host'),guest:view('guest')};
+   const frame=movement.snapshot(),view=role=>{
+    const m=active(role,frame);
+    return {...frame[role],key:formKey(m),...(m.form?{baseKey:m.member.key,form:copy(m.form),transformRecharge:copy(m.baseRecharge)}:{}),lastSeq:sides[role].seq,hp:m.hp,castAt:sides[role].castAt,swapAt:sides[role].swapAt,timeline:copy(sides[role].timeline),team:sides[role].team.map(m=>({id:m.member.id,nature:root.BBTKNature?.clean(m.member.nature)??'hardy',hp:m.hp,recharge:copy(m.recharge),buffs:copy(m.buffs),statuses:copy(m.statuses),immuneUntil:m.immuneUntil,poll:copy(m.poll)}))};
+   };
+   return {...frame,closed,outcome,host:view('host'),guest:view('guest'),...(walls.length?{walls:copy(walls)}:{}),...(clones.length?{clones:copy(clones)}:{})};
   }
   function submit(role,v){
    if(closed)return 'closed';if(outcome)return 'finished';if(!ROLES.includes(role))return 'invalid-role';
@@ -1305,10 +1443,11 @@
   function advance(){
    if(closed||outcome)return [];
    const before=movement.snapshot(),tickMs=before.clockMs+root.BBTKLANDuelMovement.TICK_MS,results=[],queued={},casts={};
+   walls=walls.filter(w=>w.until>tickMs&&active(w.role,before).member.id===w.owner&&active(w.role,before).hp>0);clones=clones.filter(c=>c.hp>0&&c.until>tickMs&&active(c.role,before).member.id===c.owner&&active(c.role,before).hp>0);tiles=arenaRowsWithWalls(arena.rows,walls);
    for(const role of ROLES)for(const m of sides[role].team){
     const damage=tickEffects(m,tickMs);
     if(damage>0)results.push({role,seq:null,type:'dot',accepted:true,reason:'ok',target:m.member.id,damage});
-    if(m.hp<=0){m.buffs={};m.statuses={};}
+    if(m.hp<=0){revertForm(m);m.buffs={};m.statuses={};}
    }
    for(const role of ROLES){
     const s=sides[role],v=s.pending;s.pending=null;if(!v)continue;
@@ -1326,7 +1465,7 @@
     const q=queued[r.role];check(!!q,'movement-result-invariant');
     q.result.accepted=r.accepted;q.result.reason=r.reason;
     if(r.accepted&&q.v.type==='switch'){
-     const outgoing=active(r.role,before);outgoing.buffs={};
+     const outgoing=active(r.role,before);revertForm(outgoing);outgoing.buffs={};walls=walls.filter(w=>w.owner!==outgoing.member.id);clones=clones.filter(c=>c.owner!==outgoing.member.id);
      for(const foe of sides[other(r.role)].team)if(foe.statuses.silence?.followOwner===outgoing.member.id)delete foe.statuses.silence;if(outgoing.statuses.sleep?.rest)delete outgoing.statuses.sleep.rest;sides[r.role].timeline=null;sides[r.role].swapAt=tickMs+root.BBTKLANDuelMovement.SWAP_MS;
     }else if(r.accepted&&q.v.type==='move'&&['charged-area','live-blade'].includes(sides[r.role].timeline?.mode)){
      const {dx,dy}=q.v;
@@ -1336,6 +1475,18 @@
    // Movement and switches resolve first. Both direct casts then read the
    // same position/member/HP snapshot; collect hits before applying either.
    const frame=movement.snapshot(),hits=[],effects=[],drains=[],landings={},slamLandings={};
+   walls=walls.filter(w=>active(w.role,frame).hp>0);clones=clones.filter(c=>active(c.role,frame).hp>0);tiles=arenaRowsWithWalls(arena.rows,walls);
+   // Clone pursuit uses the same immutable positions for both sides; a
+   // contested tile is skipped, not awarded to the host by iteration order.
+   const pointKey=p=>p.x+','+p.y,occupied=p=>ROLES.some(r=>frame[r].x===p.x&&frame[r].y===p.y)||clones.some(c=>c.x===p.x&&c.y===p.y&&c.hp>0),legalClone=p=>tiles[p.y]?.[p.x]==='.'&&!occupied(p);
+   const cloneMoves=[];
+   for(const c of clones){if(tickMs<c.next)continue;c.next=tickMs+500;const owner={...frame[c.role],z:0},foe={...frame[other(c.role)],z:0},target=active(other(c.role),frame).hp>0&&W.distance(c,foe)<=7?foe:owner;if(W.distance(c,target)<=(target===owner?2:1))continue;
+    const choices=[[0,-1],[1,0],[0,1],[-1,0],[1,1],[-1,1],[1,-1],[-1,-1]].map(([dx,dy])=>({dx,dy,x:c.x+dx,y:c.y+dy,z:0})).sort((a,b)=>W.distance(a,target)-W.distance(b,target));
+    const p=choices.find(p=>legalClone(p)&&(!p.dx||!p.dy||legalClone({x:c.x+p.dx,y:c.y})&&legalClone({x:c.x,y:c.y+p.dy}))&&W.distance(p,target)<W.distance(c,target));if(p)cloneMoves.push({c,p});
+   }
+   for(const {c,p}of cloneMoves)if(cloneMoves.filter(v=>pointKey(v.p)===pointKey(p)).length===1){c.dir=root.BBTKBalance.facingFor(c,p);c.x=p.x;c.y=p.y;c.walkUntil=tickMs+350;}
+   const ownedClones=m=>clones.filter(c=>c.owner===m.member.id&&c.hp>0&&c.until>tickMs);
+   const summonCells=(a,b,m)=>root.BBTKSourceSpecial?.cloneCells(a,norm(catalog[formKey(m)].name)==='scizor'?3:2,p=>legalClone(p)&&W.lineOfSight.call(los,a,p))||[];
    // Focus is a single launch token; retain only its bounded numerical
    // value for deferred damage, never extend or re-read a spent buff.
    function prepareFocus(m,target,move,effect){
@@ -1354,7 +1505,7 @@
     delete m.buffs.focus;
     return {effect:effect.sleepHeal?{...effect,sleepHeal:effect.sleepHeal*1.5}:effect,focus};
    }
-   const attackAmount=(m,target,move,focus=0,extra={})=>directAmount(m.member,target.member,catalog,move,{attack:buffValue(m,'attack',tickMs),defense:buffValue(target,'defense',tickMs),protect:buffValue(target,'protect',tickMs),confused:!!(m.statuses.confusion?.until>tickMs),sleeping:target.statuses.sleep?.until>tickMs,immuneBreak:buffValue(m,'immuneBreak',tickMs)>0,focus,...extra});
+   const attackAmount=(m,target,move,focus=0,extra={})=>{const amount=directAmount(m.member,target.member,catalog,move,{attack:buffValue(m,'attack',tickMs),defense:buffValue(target,'defense',tickMs),protect:buffValue(target,'protect',tickMs),confused:!!(m.statuses.confusion?.until>tickMs),sleeping:target.statuses.sleep?.until>tickMs,immuneBreak:buffValue(m,'immuneBreak',tickMs)>0,focus,attackerForm:m.form,defenderForm:target.form,...extra});const count=ownedClones(m).length;return count?Math.floor(amount/(count+1)):amount;};
    // Preserve the actual source actor/type/result for every deferred impact.
    // A positive hit against a type-immune target spends immunity break once.
    // Invisible blocks new hits while active, not previously applied DoT.
@@ -1364,11 +1515,19 @@
    function resolveSpecial(role,m,target,move,effect,result){
     const [a,b]=pair(role),rnd=(n,draw)=>Math.floor(counterRandom(digest,m.member.id,move.index,tickMs,draw)*n),add=(id,point)=>(result.magic??=[]).push({id,...point,delay:0});
     const flash=point=>{sides[role].timeline={mode:'special-flash',member:m.member.id,target:target.member.id,index:move.index,at:tickMs+100,point:{...point}};};
+    if(effect.special==='mimicwall')return {move,effect:{...effect,wallCells:wallCells(move,a,b,tiles).filter(p=>!clones.some(c=>c.hp>0&&c.x===p.x&&c.y===p.y))}};
+    if(effect.special==='shredder')return {move,effect:{...effect,cloneCells:summonCells(a,b,m)}};
+    if(effect.special==='teamslice'){
+     add(128,a);add(22,b);result.teamSlice={from:a,to:b};
+     // The archived 100ms invisibility is render-only, not immunity.
+     effects.push({target:m,effect:{kind:'buff',values:{sourceHide:1},ms:100,look:{id:383,ms:200}},result});
+     return {move:{...move,type:'bug'},effect};
+    }
     if(effect.special==='charm'){
      const k=rnd(2,7700)===0?'attack':'defense';add(149,a);return {move,effect:{...effect,values:{[k]:.30}}};
     }
     if(effect.special==='hands'){
-     const elite=norm(catalog[m.member.key].name)==='elitehitmonchan',looks=elite?[486,780,782,781,779]:[38,775,778,777,776],old=buffValue(m,'sourcePose',tickMs)||looks[0],i=(looks.indexOf(old)+1+looks.length)%looks.length,fx=[null,163,169,125,113][i];
+     const elite=norm(catalog[formKey(m)].name)==='elitehitmonchan',looks=elite?[486,780,782,781,779]:[38,775,778,777,776],old=buffValue(m,'sourcePose',tickMs)||looks[0],i=(looks.indexOf(old)+1+looks.length)%looks.length,fx=[null,163,169,125,113][i];
      if(fx!==null)add(fx,a);flash(a);
      return {move,effect:{...effect,ms:0,look:{id:looks[i],persistent:true}}};
     }
@@ -1467,6 +1626,73 @@
     result.magic=art.slice(0,39);
     for(let i=39;i<art.length;i+=39)results.push({role:result.role,seq:null,type:'area-phase',accepted:true,reason:'area',moveIndex:result.moveIndex,target:result.target,damage:0,magic:art.slice(i,i+39)});
    }
+   function runMetronome(role,s,t,m,target,a,b){
+    const B=root.BBTKBalance,move=m.moves.find(v=>v.move.index===t.index)?.move,plan=root.BBTKSourceSpecial?.metronomePlan(specialMatrices,t.branch);
+    if(!metronomeSpec(move)||!plan){s.timeline=null;return;}
+    const timed=plan.timed,typed=type=>({...move,type,_sourceSpec:plan,balance:{...move.balance,status:null,drain:false,recoil:false,selfDestruct:false}});
+    const legal=(origin,p)=>tiles[p.y]?.[p.x]==='.'&&W.lineOfSight.call(los,origin,p);
+    const valid=(origin,range)=>W.distance(a,b)<=range&&W.distance(origin,b)<=range&&legal(origin,b)&&W.lineOfSight.call(los,a,b);
+    const result=(reason,magic=[])=>({role,seq:null,type:'area-phase',accepted:true,reason,moveIndex:t.index,target:t.target,damage:0,magic});
+    function hit(r,type,amount,impact){
+     const resolved=typed(type);r.element=type;r.damage=Math.min(target.hp,amount);
+     if(Number.isInteger(impact))r.magic.push({id:impact,...b,delay:0});
+     queueHit(m,target,resolved,r,r.damage);
+     if(!t.statusRolled&&r.damage>0&&!buffValue(target,'invisible',tickMs)&&(B.effectiveness(type,catalog[formKey(target)])!==0||buffValue(m,'immuneBreak',tickMs)>0)){
+      t.statusRolled=true;const helpers=(plan.hitStatuses??(plan.hitStatus?[plan.hitStatus]:[])).map(h=>({kind:h.kind,ms:h.seconds*1000,chance:h.chance,fx:h.effect,...(h.element?{element:h.element}:{}),...(h.speedFactor?{speedFactor:h.speedFactor}:{})}));
+      queueDirectHelper(m,target,resolved,{helpers},r.damage,r,b,a);
+     }
+    }
+    if(t.born===null){
+     if(tickMs<t.at)return;
+     t.born=tickMs;t.origin=a;t.dir=B.facingFor(a,b);t.next=0;
+     const schedule=metronomeSchedule(plan,a,t.dir,digest,t.member,t.index,t.born);
+     if(!schedule){s.timeline=null;return;}
+     t.artUntil=t.born+schedule.duration;t.hits=[];t.acquired=false;
+     const launch=result('area');launch.metronomeLaunch={branch:t.branch,origin:a,dir:t.dir,born:t.born,castAt:t.at-200};results.push(launch);
+     if(timed.pattern==='shoot'||timed.pattern==='composite'){
+      const chosen=valid(a,4)?schedule.hits.filter(p=>p.cell.x===b.x&&p.cell.y===b.y):[],weights=chosen.map(p=>p.weight),budgets=new Map();
+      for(const [i,p]of chosen.entries()){
+       if(!budgets.has(p.type))budgets.set(p.type,B.splitDamageBudget(Math.round(attackAmount(m,target,typed(p.type),t.focus||0)*1000),weights));
+       t.hits.push({at:t.born+p.delay,type:p.type,amount:budgets.get(p.type)[i]/1000,impact:p.impact});
+      }
+      t.acquired=true;t.acquireOrigin=a;
+     }
+    }
+    if(timed.pattern==='moving'){
+     const phase=timed.phases[t.next];if(!phase||tickMs<t.born+phase.delay)return;
+     const type=phase.type||plan.sourceElement||move.type,origin={...a,dir:t.dir},pulses=B.sourceTimedPlan(typed(type),origin).filter(p=>p.delay===phase.delay&&legal(a,p));
+     const landed=pulses.some(p=>p.kind!=='flash'&&p.x===b.x&&p.y===b.y);
+     const r=result(landed?'ok':'area',pulses.filter(p=>Number.isInteger(p.effect)).map(p=>({id:p.effect,...p,delay:0})).map(({id,x,y,z,delay})=>({id,x,y,z,delay})));results.push(r);
+     if(landed){
+      t.budgets??={};if(!t.budgets[type])t.budgets[type]=B.splitDamageBudget(Math.round(attackAmount(m,target,typed(type),t.focus||0)*1000),timed.phases.map(p=>p.weight));
+      hit(r,type,t.budgets[type][t.next]/1000,phase.impact===phase.effect?null:phase.impact);
+     }
+     boundedMagic(r);if(++t.next>=timed.phases.length)s.timeline=null;return;
+    }
+    if(timed.pattern==='pump'){
+     const all=B.sourceTimedPlan(typed('water'),{...t.origin,dir:t.dir}),delays=[...new Set(all.map(p=>p.delay))],delay=delays[t.next];
+     if(delay===undefined||tickMs<t.born+delay)return;
+     const cells=all.filter(p=>p.delay===delay&&legal(t.origin,p)),landed=cells.filter(p=>p.kind!=='flash'&&p.x===b.x&&p.y===b.y&&valid(t.origin,8));
+     const r=result(landed.length?'ok':'area',cells.filter(p=>Number.isInteger(p.effect)).map(p=>({id:p.effect,x:p.x,y:p.y,z:0,delay:0})));results.push(r);
+     if(landed.length){
+      if(!t.pumpBudget){const total=Math.round(attackAmount(m,target,typed('water'),t.focus||0)*1000),count=Math.max(1,all.filter(p=>p.kind!=='flash'&&p.x===b.x&&p.y===b.y).length);t.pumpBudget={remaining:total,part:Math.max(1,Math.floor(total/count))};}
+      const amount=Math.min(t.pumpBudget.remaining,t.pumpBudget.part*landed.length);t.pumpBudget.remaining-=amount;
+      if(amount>0)hit(r,'water',amount/1000,timed.impact);
+     }
+     boundedMagic(r);if(++t.next>=delays.length)s.timeline=null;return;
+    }
+    if(timed.pattern==='storm'&&!t.acquired&&tickMs>=t.born+400){
+     t.acquired=true;t.acquireOrigin=a;
+     if(valid(a,4)&&B.sourceTimedPlan(typed(timed.element),a).some(p=>p.x===b.x&&p.y===b.y)){
+      let draw=8500;const delays=B.stormHitSchedule(a,b,()=>counterRandom(digest,t.member,t.index,t.born,draw++)),shares=B.splitDamageBudget(Math.round(attackAmount(m,target,typed(timed.element),t.focus||0)*1000),delays.map(()=>1));
+      t.hits=delays.map((delay,i)=>({at:t.born+delay,type:timed.element,amount:shares[i]/1000,impact:timed.impact}));
+     }
+    }
+    while(t.hits.length&&t.hits[0].at<=tickMs){
+     const p=t.hits.shift(),landed=valid(t.acquireOrigin,4),r=result(landed?'ok':'evaded');r.accepted=landed;results.push(r);if(landed)hit(r,p.type,p.amount,p.impact);
+    }
+    if(t.acquired&&!t.hits.length&&tickMs>=t.artUntil)s.timeline=null;
+   }
    function runTimeline(role){
     const s=sides[role],t=s.timeline;if(!t)return;
     const m=active(role,frame),target=active(other(role),frame);
@@ -1474,6 +1700,7 @@
     const [a,b]=pair(role);
 
 
+    if(t.mode==='metronome'){runMetronome(role,s,t,m,target,a,b);return;}
     if(t.mode==='special-flash'){
      if(tickMs<t.at)return;
      s.timeline=null;
@@ -1566,7 +1793,7 @@
      const move=(t.passive?m.passive:m.moves).find(v=>v.move.index===t.index)?.move,smoke=smokeScreenSpec(move);
      if(!smoke&&['sleep','freeze','fear','root'].some(k=>m.statuses[k]?.until>tickMs)){s.timeline=null;return;}
      if(t.at>tickMs)return;
-     const spin=spinSpec(move),gas=poisonGasSpec(move),cells=recurrentCells(move,a,catalog[m.member.key].name,null,t.quakeTier);
+     const spin=spinSpec(move),gas=poisonGasSpec(move),cells=recurrentCells(move,a,catalog[formKey(m)].name,null,t.quakeTier);
      if(!cells){s.timeline=null;return;}
      const legal=cells.filter(p=>tiles[p.y]?.[p.x]==='.'&&W.lineOfSight.call(los,a,p));
      const landed=legal.some(p=>p.x===b.x&&p.y===b.y),magic=spin?(landed&&spin.impact!==null?[{id:spin.impact,...b,delay:0}]:[]):legal.map(p=>({id:smoke?141:gas?161:154,...p,delay:0}));
@@ -1610,7 +1837,7 @@
       }
       result.damage=Math.min(target.hp,t.budget[e.repeat?t.next:0]/1000);
       queueHit(m,target,move,result,result.damage);
-      if(e.helper&&!t.statusRolled&&root.BBTKBalance.effectiveness(move.type,catalog[target.member.key])!==0&&!buffValue(target,'invisible',tickMs)){
+      if(e.helper&&!t.statusRolled&&root.BBTKBalance.effectiveness(move.type,catalog[formKey(target)])!==0&&!buffValue(target,'invisible',tickMs)){
        t.statusRolled=true;
        if(counterRandom(digest,t.member,t.index,tickMs,7600)<e.helper.chance)effects.push({target,effect:{...e.helper,kind:'helper',point:b},result});
       }
@@ -1690,15 +1917,15 @@
       const result={role,seq:null,type:'area-phase',accepted:true,reason:landed?'ok':'area',moveIndex:t.index,target:t.target,damage,magic};
       results.push(result);if(source?.crusher)boundedMagic(result);if(landed&&!source?.statusOnly)queueHit(m,target,move,result,damage);
       if(source?.statusOnly&&landed)effects.push({target,effect:{...source.statusHelper,kind:'helper',point:b},result});
-      if(cellHelper&&landed&&!(target.statuses.burn?.until>tickMs)&&catalog[target.member.key].type1!=='fire')effects.push({target,effect:{...cellHelper,kind:'helper',point:b},result});
+      if(cellHelper&&landed&&!(target.statuses.burn?.until>tickMs)&&catalog[formKey(target)].type1!=='fire')effects.push({target,effect:{...cellHelper,kind:'helper',point:b},result});
       const landedHelper=source?.landedHelper;
       if(landedHelper&&landed&&damage>0&&!(target.statuses[landedHelper.statusKind]?.until>tickMs)&&counterRandom(digest,t.member,t.index,tickMs,6800)<landedHelper.chance)
        effects.push({target,effect:{...landedHelper,kind:'helper',point:b},result});
-      if(helper&&!(target.statuses.slow?.until>tickMs)&&![catalog[target.member.key].type1,catalog[target.member.key].type2].includes('flying')&&tiles[b.y]?.[b.x]==='.'&&W.lineOfSight.call(los,a,b)&&root.BBTKBalance.muddyWaterHelperCells(move,a,t.dir)?.some(p=>p.x===b.x&&p.y===b.y&&p.z===b.z))
+      if(helper&&!(target.statuses.slow?.until>tickMs)&&![catalog[formKey(target)].type1,catalog[formKey(target)].type2].includes('flying')&&tiles[b.y]?.[b.x]==='.'&&W.lineOfSight.call(los,a,b)&&root.BBTKBalance.muddyWaterHelperCells(move,a,t.dir)?.some(p=>p.x===b.x&&p.y===b.y&&p.z===b.z))
        effects.push({target,effect:{...helper,kind:'helper',point:b},result});
       if(waveHelper&&!t.waveStatusTried&&tiles[b.y]?.[b.x]==='.'&&W.lineOfSight.call(los,t.origin,b)&&root.BBTKBalance.sludgeWaveHelperCells(move,t.origin,t.dir,at-t.born)?.some(p=>p.x===b.x&&p.y===b.y&&p.z===b.z)){
        t.waveStatusTried=true;
-       if(!(target.statuses.burn?.until>tickMs)&&catalog[target.member.key].type1!=='fire')effects.push({target,effect:{...waveHelper,kind:'helper',point:b},result});
+       if(!(target.statuses.burn?.until>tickMs)&&catalog[formKey(target)].type1!=='fire')effects.push({target,effect:{...waveHelper,kind:'helper',point:b},result});
       }
      }
      if(!head())s.timeline=null;
@@ -1713,7 +1940,7 @@
      results.push(result);if(!valid)continue;
      if(t.hiJump){const shot=hiJumpShot(tiles,los,a,b,digest,t.member,t.index,t.born,p.ordinal);if(shot)result.jumpShot=shot;}
      queueHit(m,target,move,result,result.damage,p.type?{type:p.type}:{});
-     if(p.type&&p.status&&!t.statusRolled&&root.BBTKBalance.effectiveness(p.type,catalog[target.member.key])!==0){
+     if(p.type&&p.status&&!t.statusRolled&&root.BBTKBalance.effectiveness(p.type,catalog[formKey(target)])!==0){
       t.statusRolled=true;
       if(result.damage>0&&counterRandom(digest,t.member,t.index,tickMs,7350)<p.chance)effects.push({target,effect:{kind:'status',status:p.status,ms:p.status==='burn'?6000:3000},result});
      }
@@ -1747,19 +1974,43 @@
      if(!W.lineOfSight.call(los,a,b)){result.reason='line-of-sight';continue;}
      if((effect.kind==='area-status'||effect.kind==='area-damage')&&!root.BBTKBalance.sourceAreaCells(move,a,b)?.some(p=>p.x===b.x&&p.y===b.y&&p.z===b.z)){result.reason='outside-area';continue;}
     }
-    const slamTo=effect.bodySlam&&!blocked(m,catalog,tickMs,'move')?bodySlamLanding(move,tiles,a,b):null;
+    const slamTo=effect.bodySlam&&!blocked(m,catalog,tickMs,'move')?bodySlamLanding(move,arenaRowsWithWalls(tiles,clones),a,b):null;
     if(effect.bodySlam&&!slamTo){result.reason='outside-area';continue;}
-    const quake=effect.kind==='recurrent-area'?root.BBTKBalance.quakeGeometry(move,catalog[m.member.key],m.member,pokemonSizes):null,storm=effect.kind==='storm-area'?root.BBTKBalance.reviewedStormGeometry(move,catalog[m.member.key],m.member,pokemonSizes):null;
-    const line=effect.kind==='timed-area'?root.BBTKBalance.reviewedLineGeometry(move,catalog[m.member.key],m.member,pokemonSizes):null;
-    const areaPlan=effect.kind==='timed-area'?fixedAreaPlan(move,a,b,null,line?.tier):effect.kind==='charged-area'?chargedAreaPlan(move,a,b):effect.kind==='recurrent-area'?recurrentCells(move,a,catalog[m.member.key].name,null,quake?.tier):effect.kind==='storm-area'?stormCells(move,a,null,storm?.tier):null;
+    const quake=effect.kind==='recurrent-area'?root.BBTKBalance.quakeGeometry(move,combatSpecies(m,catalog),geometryMember(m),pokemonSizes):null,storm=effect.kind==='storm-area'?root.BBTKBalance.reviewedStormGeometry(move,combatSpecies(m,catalog),geometryMember(m),pokemonSizes):null;
+    const line=effect.kind==='timed-area'?root.BBTKBalance.reviewedLineGeometry(move,combatSpecies(m,catalog),geometryMember(m),pokemonSizes):null;
+    const areaPlan=effect.kind==='timed-area'?fixedAreaPlan(move,a,b,null,line?.tier):effect.kind==='charged-area'?chargedAreaPlan(move,a,b):effect.kind==='recurrent-area'?recurrentCells(move,a,catalog[formKey(m)].name,null,quake?.tier):effect.kind==='storm-area'?stormCells(move,a,null,storm?.tier):null;
     if(['timed-area','charged-area','recurrent-area','storm-area'].includes(effect.kind)&&!areaPlan?.some(p=>p.kind!=='flash'&&p.x===b.x&&p.y===b.y)){result.reason='outside-area';continue;}
     if(effect.requiresUnprotected&&buffValue(m,'protect',tickMs)>0){result.reason='protected';continue;}
+    if(effect.special==='mimicwall'&&(walls.some(w=>w.owner===m.member.id)||!wallCells(move,a,b,tiles).some(p=>!clones.some(c=>c.hp>0&&c.x===p.x&&c.y===p.y)))){result.reason='outside-area';continue;}
+    if(effect.special==='teamslice'&&ownedClones(m).length<2){result.reason='needs-clones';continue;}
+    const metronome=effect.metronome&&specialMatrices&&metronomeSelection(move,digest,m.member.id,tickMs,specialMatrices);
+    if(effect.metronome&&!metronome){result.reason='unsupported-skill';continue;}
+    const copyKey=effect.special==='transform'&&isDittoSpecies(catalog[m.member.key])&&!m.form?transformTarget(catalog,target.member.key):null;
+    if(effect.special==='transform'&&!copyKey){result.reason='invalid-transform-target';continue;}
     const cd=cooldown(m.member,catalog[m.member.key],catalog,move);
     check(int(cd,1,120000),'invalid-skill-arithmetic');
     m.recharge[move.index]=tickMs+cd;s.castAt=tickMs+450;
     result.accepted=true;result.reason='ok';result.moveIndex=move.index;result.target=selfEffect(effect)?m.member.id:target.member.id;
     const prepared=prepareFocus(m,target,move,effect),focus=prepared.focus;effect=prepared.effect;
     const resolved=resolveSpecial(role,m,target,move,effect,result);move=resolved.move;effect=resolved.effect;
+    if(copyKey){
+     effects.push({target:m,effect:{kind:'transform',key:copyKey,enemy:target,point:a},result});continue;
+    }
+    if(metronome){
+     s.timeline={mode:'metronome',member:m.member.id,target:target.member.id,index:move.index,branch:metronome.branch,at:tickMs+metronome.delay,born:null,statusRolled:false,...(focus?{focus}:{})};
+     result.magic=[{id:metronome.launchMagic,...a,delay:0}];result.metronomeBranch=metronome.branch;continue;
+    }
+    // Source clone relays share, rather than multiply, the owner's damage
+    // budget. They acquire the original live opponent at launch, no extra
+    // status rolls, cooldown, focus consumption, drain, or self cost.
+    if(move.kind==='damage'&&!sourceSpec(move)?.special&&!effect.statusOnly&&!effect.sleepOnly){
+     const relay=ownedClones(m).filter(c=>W.distance(c,b)<=(move.distance||1)&&W.lineOfSight.call(los,c,b)),share=relay.length?attackAmount(m,target,move,focus):0;
+     for(const clone of relay)if(share>0){
+      const r={role,seq:null,type:'area-phase',accepted:true,reason:'ok',moveIndex:move.index,target:target.member.id,damage:Math.min(target.hp,share),cloneRelay:clone.id,magic:[]};
+      const plan=root.BBTKArenaSourceFX?.plan(move,clone,b);if(plan?.magic?.length)r.magic=plan.magic.slice(0,39);
+      results.push(r);queueHit(m,target,move,r,r.damage);
+     }
+    }
     if(effect.kind==='storm-area'){
      const tier=storm?.tier??'standard',art=stormArtSchedule(move,a,tier,digest,m.member.id,move.index,tickMs);
      check(Array.isArray(art)&&art.length<=160,'invalid-storm-art');
@@ -1783,7 +2034,7 @@
       result.damage=Math.min(target.hp,amount);queueHit(m,target,move,result,result.damage);
       // Match the original exact caster-name exceptions, even when the
       // opponent is immune. Self cost bypasses type and guard reduction.
-      const exceptional=['mew','mewtwo','celebi'].includes(norm(catalog[m.member.key].name));
+      const exceptional=['mew','mewtwo','celebi'].includes(norm(catalog[formKey(m)].name));
       hits.push({target:m,damage:exceptional?100/3:100,selfCost:true});
       result.magic=root.BBTKBalance.sourceAreaCells(move,a,b).filter(p=>tiles[p.y]?.[p.x]==='.'&&W.lineOfSight.call(los,a,p)).map(p=>({id:165,...p,delay:0}));
      }else if(effect.bodySlam){
@@ -1839,15 +2090,15 @@
      const offensive=!selfEffect(effect);
      if(effect.kind==='heal'&&m.hp>=100)continue;
      if(offensive&&(W.distance(a,b)>W.combatMoveRange(move)||['area-damage','area-status'].includes(effect.kind)&&!root.BBTKBalance.sourceAreaCells(move,a,b)?.some(p=>p.x===b.x&&p.y===b.y&&p.z===b.z)))continue;
-     const slamTo=effect.bodySlam&&!blocked(m,catalog,tickMs,'move')?bodySlamLanding(move,tiles,a,b):null;
+     const slamTo=effect.bodySlam&&!blocked(m,catalog,tickMs,'move')?bodySlamLanding(move,arenaRowsWithWalls(tiles,clones),a,b):null;
      if(effect.bodySlam&&!slamTo)continue;
-     const line=effect.kind==='timed-area'?root.BBTKBalance.reviewedLineGeometry(move,catalog[m.member.key],m.member,pokemonSizes):null;
+     const line=effect.kind==='timed-area'?root.BBTKBalance.reviewedLineGeometry(move,combatSpecies(m,catalog),geometryMember(m),pokemonSizes):null;
      const timedPlan=effect.kind==='timed-area'?fixedAreaPlan(move,a,b,null,line?.tier):null;
      if(effect.kind==='timed-area'&&!timedPlan?.some(p=>p.kind!=='flash'&&p.x===b.x&&p.y===b.y&&p.z===b.z))continue;
     if(effect.kind==='charged-area'&&!chargedAreaPlan(move,a,b)?.some(p=>p.kind!=='flash'&&p.x===b.x&&p.y===b.y&&p.z===b.z))continue;
-     const quake=effect.kind==='recurrent-area'?root.BBTKBalance.quakeGeometry(move,catalog[m.member.key],m.member,pokemonSizes):null;
-     const storm=effect.kind==='storm-area'?root.BBTKBalance.reviewedStormGeometry(move,catalog[m.member.key],m.member,pokemonSizes):null;
-     if(effect.kind==='recurrent-area'&&!recurrentCells(move,a,catalog[m.member.key].name,null,quake?.tier)?.some(p=>p.x===b.x&&p.y===b.y&&p.z===b.z))continue;
+     const quake=effect.kind==='recurrent-area'?root.BBTKBalance.quakeGeometry(move,combatSpecies(m,catalog),geometryMember(m),pokemonSizes):null;
+     const storm=effect.kind==='storm-area'?root.BBTKBalance.reviewedStormGeometry(move,combatSpecies(m,catalog),geometryMember(m),pokemonSizes):null;
+     if(effect.kind==='recurrent-area'&&!recurrentCells(move,a,catalog[formKey(m)].name,null,quake?.tier)?.some(p=>p.x===b.x&&p.y===b.y&&p.z===b.z))continue;
      if(effect.kind==='storm-area'&&!stormCells(move,a,null,storm?.tier)?.some(p=>p.x===b.x&&p.y===b.y&&p.z===b.z))continue;
      if(rule.condition!=='sleep'&&!Object.hasOwn(m.poll,move.index)){m.poll[move.index]=tickMs+rule.interval;continue;}
      if(tickMs<(m.poll[move.index]||0))continue;
@@ -1855,6 +2106,8 @@
      const innerChance=Math.min(100,rule.innerChance*(rule.helper==='none'&&buffValue(m,'passiveChance',tickMs)>0?1.5:1));
      if(passiveRoll(digest,m.member.id,move.index,tickMs,0)>rule.chance||passiveRoll(digest,m.member.id,move.index,tickMs,1)>innerChance)continue;
      if((rule.requiresUnprotected||effect.requiresUnprotected)&&buffValue(m,'protect',tickMs)>0)continue;
+     if(effect.special==='mimicwall'&&(walls.some(w=>w.owner===m.member.id)||!wallCells(move,a,b,tiles).some(p=>!clones.some(c=>c.hp>0&&c.x===p.x&&c.y===p.y))))continue;
+     if(effect.special==='shredder'&&(ownedClones(m).length||!summonCells(a,b,m).length))continue;
      const cd=cooldown(m.member,catalog[m.member.key],catalog,move);check(int(cd,1,120000),'invalid-passive-cooldown');
      m.recharge[move.index]=tickMs+cd;s.castAt=tickMs+450;
      const result={role,seq:null,type:'passive',accepted:true,reason:'ok',moveIndex:move.index,target:offensive?target.member.id:m.member.id};
@@ -1921,10 +2174,15 @@
    }
    const reflected=[];
    for(const hit of hits){
-    const invisible=!hit.selfCost&&buffValue(hit.target,'invisible',tickMs)>0,immune=!hit.selfCost&&root.BBTKBalance.effectiveness(hit.type,catalog[hit.target.member.key])===0;
+    const invisible=!hit.selfCost&&buffValue(hit.target,'invisible',tickMs)>0,immune=!hit.selfCost&&root.BBTKBalance.effectiveness(hit.type,catalog[formKey(hit.target)])===0;
     if(invisible||immune&&!buffValue(hit.attacker,'immuneBreak',tickMs)){
      if(hit.result){hit.result.damage=0;if(invisible)hit.result.reason='target-invisible';else if(hit.damage>0)hit.result.reason='immune';}
      continue;
+    }
+    if(!hit.selfCost&&hit.attacker&&hit.damage>0){
+     const attackerRole=ROLES.find(r=>active(r,frame)===hit.attacker),attacker=attackerRole?{...frame[attackerRole],z:0}:null;
+     const decoy=attacker&&ownedClones(hit.target).find(c=>W.distance(c,attacker)<=3&&W.lineOfSight.call(los,c,attacker));
+     if(decoy){const before=decoy.hp;decoy.hp=Math.round(clamp(before-hit.damage,0,100)*1000)/1000;decoy.hurtUntil=tickMs+350;if(hit.result){hit.result.cloneIntercepted=decoy.id;hit.result.cloneDamage=Math.round((before-decoy.hp)*1000)/1000;hit.result.damage=0;}continue;}
     }
     const beforeHp=hit.target.hp;hit.target.hp=Math.round(clamp(beforeHp-hit.damage,0,100)*1000)/1000;
     const landed=beforeHp-hit.target.hp;
@@ -1947,7 +2205,7 @@
    // voluntary sleep is committed before hostile status effects.
    for(const {target,effect,result}of effects.filter(x=>x.effect.kind==='heal')){
     if(target.hp<=0){result.reason='target-fainted';continue;}
-    const species=catalog[target.member.key],fraction=effect.primaryTypes?.includes(species.type1)?effect.primaryFraction:effect.fraction,beforeHp=target.hp;
+    const species=catalog[formKey(target)],fraction=effect.primaryTypes?.includes(species.type1)?effect.primaryFraction:effect.fraction,beforeHp=target.hp;
     target.hp=Math.round(clamp(beforeHp+100*fraction,0,100)*1000)/1000;result.heal=Math.round((target.hp-beforeHp)*1000)/1000;
     if(effect.selfSleep){
      const variant=effect.variants[norm(species.name)],ms=(variant?.seconds||effect.selfSleep)*1000;
@@ -1958,7 +2216,8 @@
    for(const {target,effect,result} of effects){
     if(effect.kind==='heal')continue;
     if(target.hp<=0){result.reason='target-fainted';continue;}
-    if(effect.kind==='buff'||effect.kind==='cleanse')continue;
+    if(effect.kind==='buff'||effect.kind==='cleanse'||effect.kind==='transform')continue;
+    if(result.cloneIntercepted)continue;
     if(effect.kind==='wake'){if(!buffValue(target,'invisible',tickMs)&&target.statuses.sleep===effect.sleep)delete target.statuses.sleep;continue;}
     if(effect.kind==='helper'){
      if(!applyStatus(target,catalog,tickMs,effect.statusKind,effect.ms,effect.followOwner?null:effect,active(result.role,frame).member.id))result.reason='status-immune';
@@ -1977,11 +2236,33 @@
    }
    // Newly activated Invisible starts after simultaneous incoming hits and
    // statuses; neither host nor guest gains an ordering advantage.
+   const wallProposals=effects.filter(q=>q.effect.special==='mimicwall'&&q.target.hp>0).flatMap(q=>q.effect.wallCells.map(p=>({p,q}))),cloneProposals=effects.filter(q=>q.effect.special==='shredder'&&q.target.hp>0).flatMap(q=>q.effect.cloneCells.map(p=>({p,q}))),proposals=[...wallProposals,...cloneProposals];
    for(const {target,effect,result} of effects.filter(x=>x.effect.kind==='buff')){
     if(target.hp<=0){result.reason='target-fainted';continue;}
+    if(effect.special==='mimicwall'){
+     const cells=effect.wallCells.filter(p=>proposals.filter(v=>v.p.x===p.x&&v.p.y===p.y).length===1&&tiles[p.y]?.[p.x]==='.');
+     for(const p of cells)walls.push({...p,role:result.role,owner:target.member.id,until:tickMs+5000});
+     result.wallCount=cells.length;if(!cells.length)result.reason='outside-area';
+    }
+    if(effect.special==='shredder'){
+     const cells=effect.cloneCells.filter(p=>proposals.filter(v=>pointKey(v.p)===pointKey(p)).length===1&&legalClone(p));
+     for(const [i,p]of cells.entries())clones.push({...p,id:target.member.id+':clone:'+tickMs+':'+i,role:result.role,owner:target.member.id,key:formKey(target),hp:target.hp,until:tickMs+12000,next:tickMs+1000,dir:root.BBTKBalance.facingFor(frame[result.role],frame[other(result.role)])});
+     result.cloneCount=cells.length;result.magic=[{id:128,x:frame[result.role].x,y:frame[result.role].y,z:0,delay:0},...cells.map(p=>({id:128,...p,delay:0}))];if(!cells.length)result.reason='outside-area';
+    }
     for(const [k,value]of Object.entries(effect.values))target.buffs[k]={value,until:tickMs+effect.ms};
     if(effect.look)target.buffs.sourcePose={value:effect.look.id,until:effect.look.persistent?Number.MAX_SAFE_INTEGER:tickMs+effect.look.ms,born:tickMs};
    }
+   // Transform commits after simultaneous damage/status/buff resolution.
+   // HP, level, member identity, nature and statuses never come from the
+   // opponent. Copied-form cooldown banks remain local to this duel.
+   for(const {target,effect,result}of effects.filter(x=>x.effect.kind==='transform')){
+    if(target.hp<=0||effect.enemy.hp<=0||target.form){result.reason='target-fainted';continue;}
+    const kit=compileKit(catalog[effect.key]),form={key:effect.key,percent:transformPercent(target.member)};
+    if(!target.formBanks.has(effect.key))target.formBanks.set(effect.key,{});
+    target.form=form;target.moves=kit.moves;target.passive=kit.passive;target.recharge=target.formBanks.get(effect.key);target.poll={};target.buffs={};
+    result.transform=copy(form);result.magic=[{id:199,...effect.point,delay:0}];
+   }
+   walls=walls.filter(w=>active(w.role,frame).hp>0);clones=clones.filter(c=>c.hp>0&&active(c.role,frame).hp>0);tiles=arenaRowsWithWalls(arena.rows,walls);
     // Movement resolves after both sides' simultaneous hits/statuses.
    // A new KO or movement-blocking status cancels the delayed landing.
    for(const role of ROLES){
@@ -2004,14 +2285,14 @@
     missteps[role]={member:m.member.id,dx,dy};
    }
    for(const [role,reason]of Object.entries(movement.resolveStatusSteps(missteps)))if(reason==='ok')results.push({role,seq:null,type:'confusion-step',accepted:true,reason:'ok',target:active(role,post).member.id,damage:0});
-   for(const [role,s]of Object.entries(sides))for(const m of s.team)if(m.hp<=0){m.buffs={};m.statuses={};for(const foe of sides[other(role)].team)if(foe.statuses.silence?.followOwner===m.member.id)delete foe.statuses.silence;}
+   for(const [role,s]of Object.entries(sides))for(const m of s.team)if(m.hp<=0){revertForm(m);m.buffs={};m.statuses={};for(const foe of sides[other(role)].team)if(foe.statuses.silence?.followOwner===m.member.id)delete foe.statuses.silence;}
    for(const role of ROLES)if(sides[role].timeline&&(active(role,frame).hp<=0||active(other(role),frame).hp<=0||sides[role].timeline.target!==active(other(role),frame).member.id))sides[role].timeline=null;
    const alive=role=>sides[role].team.some(m=>m.hp>0);
-   if(!alive('host')||!alive('guest')){outcome=alive('host')?'host':alive('guest')?'guest':'draw';for(const s of Object.values(sides)){s.timeline=null;s.pending=null;}}
+   if(!alive('host')||!alive('guest')){walls=[];clones=[];outcome=alive('host')?'host':alive('guest')?'guest':'draw';for(const s of Object.values(sides)){s.timeline=null;s.pending=null;for(const m of s.team)revertForm(m);}}
    return results;
   }
-  function close(){closed=true;movement.close();for(const s of Object.values(sides)){s.pending=null;s.timeline=null;}}
+  function close(){closed=true;walls=[];clones=[];movement.close();for(const s of Object.values(sides)){s.pending=null;s.timeline=null;for(const m of s.team){revertForm(m);m.formBanks.clear();}}}
   return Object.freeze({submit,advance,snapshot,close});
  }
- const api={reviewed,buffSpec,healSpec,statusSpec,extraEffect,bodySlamSpec,bodySlamLanding,hiJumpSpec,hiJumpCount,jumpKickSpec,jumpKickPower,jumpKickLook,extremeSpeedSpec,bonemerangSpec,multiHitSpec,multiHitCount,multiHitEvents,grappleSpec,grappleCount,magnetBombSpec,venoshockSpec,sourceBeamSpec,sourceImpactHelperSpec,sourceConfusionAreaSpec,iceFangSpec,gigaDrainSpec,focusPunchSpec,darkWheelSpec,electricStormSpec,poisonGasSpec,takeDownSpec,basicTargetSpec,priorityAreaSpec,parsedPrioritySpec,leechSeedSpec,stompSpec,meanLookSpec,furyCutterSpec,selfDestructionSpec,stringShotSpec,lickSpec,chopSpikeSpec,wavePunchSpec,airSlashSpec,pluckSludgeSparkSpec,roarSpec,slamThunderSpec,nativeBeamSpec,smokeScreenSpec,smokeCount,batchDirectSpec,batchAreaSpec,specialCombatSpec,triAttackSpec,snapshotAreaSpec,snapshotArtSchedule,compositeSpec,compositeSchedule,rainDanceSpec,rainArtSchedule,livePhaseSpec,crusherStompSpec,remainingAreaSpec,supportUtilitySpec,sleepCombatSpec,voltTackleSpec,sourceBombSpec,reviewedShootPassive,reviewedStatusPassive,reviewedSequencePassive,twisterSpec,twisterShots,fireAreaSpec,statusLineSpec,flyingSweepSpec,xScissorSpec,shootSpec,shootSchedule,sandAttackSpec,fixedAreaSpec,fixedAreaPlan,chargedAreaSpec,chargedAreaPlan,quakeSpec,quakeCells,quakeCount,spinSpec,spinLook,spinCount,recurrentCells,stormSpec,stormCells,stormArtSchedule,passiveRoll,cooldown,directAmount,reviewedPassivePlan,describeCombatKit,createSkillDuel};root.BBTKLANDirectCombat=api;if(typeof module!=='undefined')module.exports=api;
+ const api={reviewed,buffSpec,healSpec,statusSpec,extraEffect,bodySlamSpec,bodySlamLanding,hiJumpSpec,hiJumpCount,jumpKickSpec,jumpKickPower,jumpKickLook,extremeSpeedSpec,bonemerangSpec,multiHitSpec,multiHitCount,multiHitEvents,grappleSpec,grappleCount,magnetBombSpec,venoshockSpec,sourceBeamSpec,sourceImpactHelperSpec,sourceConfusionAreaSpec,iceFangSpec,gigaDrainSpec,focusPunchSpec,darkWheelSpec,electricStormSpec,poisonGasSpec,takeDownSpec,basicTargetSpec,priorityAreaSpec,parsedPrioritySpec,leechSeedSpec,stompSpec,meanLookSpec,furyCutterSpec,selfDestructionSpec,stringShotSpec,lickSpec,chopSpikeSpec,wavePunchSpec,airSlashSpec,pluckSludgeSparkSpec,roarSpec,slamThunderSpec,nativeBeamSpec,smokeScreenSpec,smokeCount,batchDirectSpec,batchAreaSpec,specialCombatSpec,mimicWallSpec,shredderSpec,teamSliceSpec,transformSpec,isDittoSpecies,transformTarget,transformPercent,wallCells,arenaRowsWithWalls,triAttackSpec,snapshotAreaSpec,snapshotArtSchedule,compositeSpec,compositeSchedule,rainDanceSpec,rainArtSchedule,livePhaseSpec,crusherStompSpec,remainingAreaSpec,supportUtilitySpec,sleepCombatSpec,voltTackleSpec,sourceBombSpec,reviewedShootPassive,reviewedStatusPassive,reviewedSequencePassive,twisterSpec,twisterShots,fireAreaSpec,statusLineSpec,flyingSweepSpec,xScissorSpec,shootSpec,shootSchedule,sandAttackSpec,fixedAreaSpec,fixedAreaPlan,chargedAreaSpec,chargedAreaPlan,quakeSpec,quakeCells,quakeCount,spinSpec,spinLook,spinCount,recurrentCells,stormSpec,stormCells,stormArtSchedule,passiveRoll,metronomeSpec,metronomeSelection,metronomeSchedule,cooldown,directAmount,reviewedPassivePlan,describeCombatKit,createSkillDuel};root.BBTKLANDirectCombat=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

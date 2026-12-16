@@ -16,7 +16,7 @@
    const fresh=!previous||frame.tick!==previous.tick,now=frame.clockMs;
    for(const role of roles){
     const s=frame[role],opp=frame[other(role)],old=previous?.[role];
-    if(!poses[role]||poses[role].member!==s.member){
+    if(!poses[role]||poses[role].member!==s.member||old?.key!==s.key){
      poses[role]={member:s.member,direction:facing(opp.x-s.x,opp.y-s.y),walkBorn:now,walkUntil:now,action:null,hurtBorn:-Infinity,hurtUntil:-Infinity,loss:0};
     }
     const p=poses[role];
@@ -38,17 +38,17 @@
     if(p.hitCount&&(p.hitCount.target!==opp.member||s.hp<=0||opp.hp<=0||p.hitCount.until<=now))p.hitCount=null;
     if(fresh&&s.hp>0){
      const cast=results.find(r=>r.role===role&&['cast','passive'].includes(r.type)&&r.accepted===true);
-     if(cast){const m=(cast.type==='passive'?passiveMoveFor:moveFor)(s.key,cast.moveIndex);p.direction=facing(opp.x-s.x,opp.y-s.y,p.direction);p.action={name:(m?.distance||1)>1||m?.kind==='support'?'Shoot':'Attack',born:now,until:now+450};const look=root.BBTKLANDirectCombat?.jumpKickLook(m,s.key);if(look&&opp.hp>0)p.spin={look,target:opp.member,born:now,until:now+500};if(cast.type==='cast'&&root.BBTKLANDirectCombat?.multiHitSpec(m)?.multi==='fury'&&Number.isInteger(cast.multiCount)&&cast.multiCount>=2&&cast.multiCount<=5&&opp.hp>0)p.hitCount={target:opp.member,count:cast.multiCount,until:now+800};}
+     if(cast){const m=cast.transform?null:(cast.type==='passive'?passiveMoveFor:moveFor)(s.key,cast.moveIndex);p.direction=facing(opp.x-s.x,opp.y-s.y,p.direction);p.action={name:(m?.distance||1)>1||m?.kind==='support'?'Shoot':'Attack',born:now,until:now+450};const look=root.BBTKLANDirectCombat?.jumpKickLook(m,s.key);if(look&&opp.hp>0)p.spin={look,target:opp.member,born:now,until:now+500};if(cast.type==='cast'&&root.BBTKLANDirectCombat?.multiHitSpec(m)?.multi==='fury'&&Number.isInteger(cast.multiCount)&&cast.multiCount>=2&&cast.multiCount<=5&&opp.hp>0)p.hitCount={target:opp.member,count:cast.multiCount,until:now+800};}
     }
    }
    previous=structuredClone(frame);
    return Object.fromEntries(roles.map(role=>{
     const s=frame[role],p=poses[role],fainted=s.hp<=0,bank=s.team?.[s.slot]?.buffs||{},sleep=s.team?.[s.slot]?.statuses?.sleep,rest=sleep?.until>now&&sleep.rest?.outfitUntil>now?sleep.rest:null;
-    const sourcePose=bank.sourcePose?.until>now&&[997,1019,38,486,775,776,777,778,779,780,781,782].includes(bank.sourcePose.value)?{look:bank.sourcePose.value,lookAge:Math.max(0,now-bank.sourcePose.born)}:null;
+    const sourcePose=bank.sourcePose?.until>now&&[997,1019,383,38,486,775,776,777,778,779,780,781,782].includes(bank.sourcePose.value)?{look:bank.sourcePose.value,lookAge:Math.max(0,now-bank.sourcePose.born)}:null;
     const iron=s.key==='steelix'&&bank.defense?.value===.35&&bank.defense.until>now?{look:761,lookAge:Math.max(0,now-(bank.defense.until-5000))}:null;
     const hurt=p.hurtUntil>now&&(!p.action||p.action.until<=now||p.hurtBorn>=p.action.born);
     const visual=fainted?{name:'Hurt',age:0,loop:false}:hurt?{name:'Hurt',age:now-p.hurtBorn,loop:false}:p.action?.until>now?{name:p.action.name,age:now-p.action.born,loop:false}:p.walkUntil>now?{name:'Walk',age:now-p.walkBorn,loop:true}:{name:'Idle',age:now,loop:true};
-    return [role,{...visual,...(!fainted&&rest?.look?{look:rest.look,lookAge:now-rest.born}:!fainted&&p.spin?{look:p.spin.look,lookAge:now-p.spin.born}:!fainted&&sourcePose?sourcePose:!fainted&&iron?iron:{}),...(!fainted&&(p.jumpHide||bank.invisible?.until>now)?{invisible:true}:{}),direction:p.direction,fainted,hitCount:!fainted&&p.hitCount?p.hitCount.count:0,loss:p.hurtBorn+550>now?p.loss:0}];
+    return [role,{...visual,...(!fainted&&rest?.look?{look:rest.look,lookAge:now-rest.born}:!fainted&&p.spin?{look:p.spin.look,lookAge:now-p.spin.born}:!fainted&&sourcePose?sourcePose:!fainted&&iron?iron:{}),...(!fainted&&(p.jumpHide||bank.invisible?.until>now||bank.sourceHide?.until>now)?{invisible:true}:{}),direction:p.direction,fainted,hitCount:!fainted&&p.hitCount?p.hitCount.count:0,loss:p.hurtBorn+550>now?p.loss:0}];
    }));
   }
   return Object.freeze({update,reset});

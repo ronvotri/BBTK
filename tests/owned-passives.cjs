@@ -153,7 +153,7 @@ require('../src/native-world.js');
 const specialD={...D},nativeManifest=require('../assets/native-v1/manifest.json'),nativePacks={};
 for(const kind of ['items','outfits','projectiles'])nativePacks[kind]=JSON.parse(z.gunzipSync(Buffer.from(fs.readFileSync(path.join(root,'assets/native-v1',nativeManifest.packs[kind].file),'utf8'),'base64')));
 BBTKNativeWorld.install(specialD,nativePacks,require('../assets/native-v1/animation-policy.json'));
-for(const c of coverage.filter(c=>batchNames.has(BBTKCombat.norm(c.move)))){
+for(const c of coverage.filter(c=>batchNames.has(BBTKCombat.norm(c.move))&&!(c.species==='jynx'&&BBTKCombat.norm(c.move)==='frostbreath'))){
  if(exercised.some(x=>x.move===c.move))continue;
  const q=new World(specialWaveNames.has(BBTKCombat.norm(c.move))?specialD:D,{team:[{key:c.species,level:100,hp:100}],player:{x:10,y:10,z:7}}),foe=q.spawnLocal(BBTKCombat.norm(c.move)==='nightshade'?'machop':'rattata',100,{x:12,y:10,z:7});
  Object.assign(q.pet,{x:11,y:10,z:7});foe.hp=foe.maxHp=10000;q.target=foe;
@@ -360,7 +360,7 @@ for(const name of stormDrainNames){
 }
 for(const slot of stormDrainSlots){const xml=packed.audit.registered.find(row=>row.species===slot.species&&row.canonicalMove===BBTKCombat.norm(slot.move)&&row.chance>0);assert(xml,'real source XML row');assert.equal(slot.chance,xml.chance);assert.equal(slot.interval,xml.interval);}
 console.log('OWNED_PASSIVE_STORM_DRAIN_WAVE '+JSON.stringify({eligible:stormDrainSlots,exercised:exercised.filter(c=>stormDrainNames.has(BBTKCombat.norm(c.move)))}));
-const nativeVariantSlots=coverage.filter(c=>nativeVariantNames.has(BBTKCombat.norm(c.move)));
+const nativeVariantSlots=coverage.filter(c=>nativeVariantNames.has(BBTKCombat.norm(c.move))&&!(c.species==='jynx'&&BBTKCombat.norm(c.move)==='frostbreath'));
 for(const name of nativeVariantNames){
  assert(nativeVariantSlots.some(c=>BBTKCombat.norm(c.move)===name),'real learned passive slot '+name);
  assert(exercised.some(c=>BBTKCombat.norm(c.move)===name),'real runtime exercise '+name);
@@ -384,7 +384,28 @@ for(const name of ['hyperbeam','frostbreath','rocknroll','charm']){
 }
 const unregisteredFrost=auditSlots.filter(c=>BBTKCombat.norm(c.move)==='frostbreath'&&!c.registered.some(x=>x.chance>0));
 assert(unregisteredFrost.length>0,'retain known missing XML evidence');
-assert(unregisteredFrost.every(c=>c.state!=='enabled'),'do not invent Frost Breath registration');
+assert.deepEqual(unregisteredFrost.map(c=>[c.species,c.state]),[['jynx','enabled']],'owner-specific runtime rule; do not fabricate original XML registration');
+assert.equal(packed.audit.ownerAdaptations.length,1);
+for(const species of Object.values(skyWorld.catalog).filter(s=>(s.dexBase||s.key)==='jynx')){
+ const q=new World(D,{team:[{key:species.key,level:100,hp:100}],player:{x:10,y:10,z:7}}),foe=q.spawnLocal('rattata',100,{x:12,y:10,z:7});
+ Object.assign(q.pet,{x:11,y:10,z:7});q.target=foe;foe.hp=foe.maxHp=10000;
+ const move=q.combatProfile().passive.find(m=>BBTKCombat.norm(m.move)==='frostbreath'),rule=q.ownedSourcePassiveRule(q.form(),move),reviewed=q.reviewedOwnedPassiveMove(move,rule);
+ assert(rule?.ownerBalance&&rule.chance===15&&rule.innerChance===100&&rule.interval===2000);
+ assert.equal(reviewed.cd,12);assert.equal(reviewed.type,'ice');
+ assert.equal(BBTKBalance.sourceSpec(reviewed).hitStatus.seconds,7);assert.equal(BBTKBalance.sourceSpec(reviewed).hitStatus.chance,.2);
+ assert(!q.activeMoves().some(m=>m.index===move.index));
+ for(const other of q.combatProfile().passive)if(other.index!==move.index)q.combatBank()[other.index]=1000000;
+ q.clock=1000;q.random=()=>0;assert(!q.tickOwnedSourcePassives());
+ q.clock=2999;assert(!q.tickOwnedSourcePassives());
+ q.clock=3000;q.random=()=>.15;assert(!q.tickOwnedSourcePassives(),'15 percent miss boundary');
+ q.random=()=>0;assert(!q.tickOwnedSourcePassives(),'no repeated poll');
+ q.clock=5000;assert(q.tickOwnedSourcePassives(),'owner Frost damage '+species.key);
+ assert(foe.hp<10000);assert.equal(q.actorStatuses(foe).freeze?.remaining,7000);
+ assert(q.nativeEffects.some(e=>e.id===29));
+ assert.equal(q.combatBank()[move.index]-q.clock,q.sourceCooldownMs?.(12)??12000);
+ assert(!q.tickOwnedSourcePassives());assert.equal(q.save().version,1);
+}
+console.log('PASS JYNX_FROST_PVE owner-approved poll, Ice damage, cooldown and freeze');
 console.log('OWNED_PASSIVE_NATIVE_VARIANT_WAVE '+JSON.stringify({eligible:nativeVariantSlots,exercised:exercised.filter(c=>nativeVariantNames.has(BBTKCombat.norm(c.move)))}));
 const specialWaveSlots=coverage.filter(c=>specialWaveNames.has(BBTKCombat.norm(c.move)));
 for(const name of specialWaveNames){
@@ -396,7 +417,7 @@ console.log('OWNED_PASSIVE_SPECIAL_WAVE '+JSON.stringify({eligible:specialWaveSl
 // Evidence for remaining source-unregistered slot and legendary learnsets.
 const unresolvedRoster=['jynx','articuno','zapdos','moltres','ditto'].map(key=>{const s=skyWorld.catalog[key],profile=BBTKCombat.profile(s);return {key,source:content.monsterDefinitions?.[key]?.source??null,active:profile.active.map(m=>({move:m.move,index:m.index,level:m.lvl,registered:!!skyWorld.ownedSourcePassiveRule(s,m)})),passive:profile.passive.map(m=>({move:m.move,index:m.index,registered:!!skyWorld.ownedSourcePassiveRule(s,m)})),xml:require('../tools/pack-owned-passives.cjs').attackRows(content,key).map(x=>({name:x.name,chance:x.chance,interval:x.speed??x.interval}))};});console.log('UNRESOLVED_SOURCE_ROSTER '+JSON.stringify(unresolvedRoster));
 const pendingByName={};for(const slot of auditSlots.filter(x=>x.state!=='enabled')){const n=slot.move,e=pendingByName[n]||(pendingByName[n]={move:n,slots:0,registered:0,states:{}});e.slots++;if(slot.registered.length)e.registered++;e.states[slot.state]=(e.states[slot.state]||0)+1;}
-assert.deepEqual(Object.keys(pendingByName),['Frost Breath'],'all registered PvE passive slots enabled; unregistered Jynx Frost Breath remains explicitly excluded');
+assert.deepEqual(Object.keys(pendingByName),[],'all PvE passive slots enabled with explicit owner Jynx adaptation');
 console.log('OWNED_PASSIVE_PENDING_RANK '+JSON.stringify(Object.values(pendingByName).sort((a,b)=>b.registered-a.registered||b.slots-a.slots||a.move.localeCompare(b.move))));
 console.log('OWNED_PASSIVE_ALL_SLOTS '+JSON.stringify({total:auditSlots.length,enabled:auditSlots.filter(x=>x.state==='enabled').length,pending:auditSlots.filter(x=>x.state!=='enabled').length,pendingNames:[...new Set(auditSlots.filter(x=>x.state!=='enabled').map(x=>x.move))],exercised}));
 fs.writeFileSync(path.join(root,'test-results/owned-self-buff-review.json'),JSON.stringify(selfBuffReview,null,2));
@@ -406,11 +427,13 @@ const selfActive=selfBuffReview.filter(x=>x.placement==='active'&&x.scope==='sel
 // Catch installed-catalog mismatches in Node before the slower browser run.
 // This supplements (does not replace) the full browser artwork and replay audit.
 {
+ // The runtime fixture needs the actual trait/cooldown adapter, not a stub.
+ require('../src/source-traits.js');
  require('../src/lan-duel-movement.js');
  require('../src/lan-direct-combat.js');
  require('../src/arena-source-fx.js');
  const C=BBTKLANDirectCombat,profile=BBTKCombat.profile,norm=BBTKCombat.norm;
- const names=new Set(['thrash','multikick','vitalthrow','epicenter','inferno','greatlove','eggrain','shadowstorm','silverwind','sacredfire','boneslash','icywind','frostbreath','round','supervines','healarea','protection','emergencycall','powergem','acidarmor','substitute','triattack','watersport','seedbomb','nightslash','magmastorm','psyusion','squishylicking','crusherstomp','charm','elementalhands','elementalpunch','sleeptalk','sunnyday','triflames','rocknroll','drillrun','firetornado','skystorm','raindance','followme','clamp','multislap','crosspoison','ironhead','payday','superpower']);
+ const names=new Set(['thrash','multikick','vitalthrow','epicenter','inferno','greatlove','eggrain','shadowstorm','silverwind','sacredfire','boneslash','icywind','frostbreath','round','supervines','healarea','protection','emergencycall','powergem','acidarmor','substitute','triattack','watersport','seedbomb','nightslash','magmastorm','psyusion','squishylicking','crusherstomp','charm','elementalhands','elementalpunch','sleeptalk','sunnyday','triflames','rocknroll','drillrun','firetornado','skystorm','raindance','followme','clamp','multislap','crosspoison','ironhead','payday','superpower','mimicwall','shredderteam','teamslice','metronome']);
  // Use the same external-spell metadata that tools/build.mjs injects into
  // the browser. Rebuild the catalog in an isolated fixture so the preceding
  // baseline PvE audit is not changed or made dependent on this new check.
@@ -425,8 +448,7 @@ const selfActive=selfBuffReview.filter(x=>x.placement==='active'&&x.scope==='sel
    if(!kit[kind][i].supported){const reg=kind==='passive'?rosterWorld.ownedSourcePassiveRule(s,m):null,reviewed=reg?rosterWorld.reviewedOwnedPassiveMove(m,reg):m,contract={name,kind,type:m.type,target:m.target,source:BBTKBalance.sourceSpec(reviewed),balance:reviewed.balance??null,registration:reg?{dispatch:reg.dispatch,condition:reg.condition,helper:reg.helper,variant:reg.variant,sha256:reg.sha256}:null};const k=JSON.stringify(contract);if(!backlog.has(k))backlog.set(k,{...contract,species:[]});backlog.get(k).species.push(s.key);}
    if(!names.has(name))continue;
    const rule=kind==='passive'?rosterWorld.ownedSourcePassiveRule(s,m):null;
-   // An unregistered native Frost Breath is not a fabricated passive.
-   if(name==='frostbreath'&&!rule)continue;
+   if(name==='frostbreath'&&kind==='passive')assert(rule,'every Frost Breath passive must have a reviewed or owner-approved rule');
    if(['acidarmor','substitute'].includes(name)&&kind!=='passive')continue;
    const row=counts[name]||(counts[name]={active:0,passive:0,pending:0});
    if(kit[kind][i].supported)row[kind]++;
@@ -447,6 +469,145 @@ const selfActive=selfBuffReview.filter(x=>x.placement==='active'&&x.scope==='sel
  const silver=profile(rosterWorld.catalog.butterfree).active.find(m=>norm(m.move)==='silverwind');
  assert(silver?.originalRule&&C.fixedAreaSpec(silver),'load exact external Silver Wind before audit');
  assert.equal(silver.originalRule.origin,'spells/scripts/Bug/silver wind.lua');
+
+ // Test the actual source plan selector, not a fabricated LAN damage path.
+ const shared=BBTKSourceSpecial,matrices=BBTKContent.compileSourceVisuals(content).matrices;
+ const plans=Array.from({length:14},(_,i)=>shared.metronomePlan(matrices,i));
+ assert(plans.every(p=>p&&p.timed));
+ assert.deepEqual(plans.map(p=>p.timed.pattern),['moving','storm','storm','shoot','shoot','shoot','shoot','shoot','shoot','moving','storm','storm','pump','composite'].map((v,i)=>[0,9].includes(i)?BBTKBalance.reviewedFX[i===0?'magmastorm':'synchronoise'].timed.pattern:v));
+ assert.deepEqual(plans.slice(1,9).map(p=>p.sourceElement),['ghost','ice','dark','ground','fighting','flying','normal','poison']);
+ assert.equal(plans[0].hitStatus.seconds,20);
+ assert.equal(plans[2].hitStatus.chance,.2);
+ assert.equal(plans[8].hitStatuses.length,2);
+ assert.equal(plans[12].timed.repeatHits,true);
+ assert.deepEqual(plans[13].timed.layers.map(l=>l.matrix),[matrices.area_4x4_a,matrices.area_4x4_b]);
+ assert.equal(shared.metronomePlan(null,13),null);
+ for(const invalid of [-1,14,1.5,NaN])assert.equal(shared.metronomePlan(matrices,invalid),null);
+ for(let i=0;i<14;i++){
+  assert.equal(shared.metronomeBranch((i+.5)/14),i);
+  let seen;
+  const probe={data:{content},executeSourcePlan:(m,c,t,p)=>(seen=p,true)};
+  assert(World.prototype.sourceMetronome.call(probe,{},{},{},i));
+  assert.deepEqual(seen,plans[i],'PvE uses the same branch plan '+i);
+ }
+ const detached=shared.metronomePlan(matrices,13);detached.timed.layers[0].matrix[0][0]=99;
+ assert.notDeepEqual(detached,shared.metronomePlan(matrices,13),'source plan is detached');
+ assert.equal(shared.metronomeBranch(-.1),null);
+ assert.equal(shared.metronomeBranch(1),null);
+ let metronomeSlots=0;const selected=new Set();
+ for(const species of Object.values(rosterWorld.catalog))for(const move of profile(species).active.filter(m=>norm(m.move)==='metronome')){
+  metronomeSlots++;
+  for(let tick=0;tick<50000;tick+=100){
+   const plan=C.metronomeSelection(move,'qa-source-branch','member-'+species.key,tick,matrices);
+   assert(plan&&plan.delay===200&&plan.launchMagic===192);
+   assert.deepEqual(plan,C.metronomeSelection(move,'qa-source-branch','member-'+species.key,tick,matrices));
+   assert.deepEqual(plan.plan,plans[plan.branch]);
+   selected.add(plan.branch);
+  }
+  assert.equal(C.metronomeSelection({...move,_sourceSpec:{special:'metronome',caster:21,forceKind:'damage'}},'qa','member',0,matrices),null);
+ }
+ assert(metronomeSlots>=4);
+ assert.equal(selected.size,14);
+ const origin={x:10,y:10,z:7},one=shared.cloneCells(origin,2,p=>p.x===9&&p.y===9);
+ assert.deepEqual(one,[{x:9,y:9,z:7}],'one legal tile must not produce overlapping clones');
+ assert.deepEqual(shared.cloneCells(origin,3,()=>false),[]);
+ const clones=shared.cloneCells(origin,3,()=>true);
+ assert.equal(clones.length,3);assert.equal(new Set(clones.map(p=>p.x+','+p.y)).size,3);
+ assert(clones.every(p=>p.x!==origin.x||p.y!==origin.y));
+ console.log('PASS BUILD33_FINAL_SOURCE_PLANS '+JSON.stringify({metronomeSlots,branches:selected.size,clonePlacement:true,selectorVerified:true}));
+
+ // Replay actual Scyther learned Team Slice and the archived registered
+ // Shredder passive, changing only the test's chance/poll interval.
+ const roster=rosterWorld.catalog,scyther=roster.scyther,scytherKit=profile(scyther);
+ const slice=scytherKit.active.find(m=>norm(m.move)==='teamslice'),shredder=scytherKit.passive.find(m=>norm(m.move)==='shredderteam');
+ const pin=rosterWorld.ownedSourcePassiveRule(scyther,shredder);
+ assert(slice&&shredder&&pin?.variant==='nativeShredder');
+ assert.equal(pin.sha256,'a26bc1a980446193f2496dc8535d309fca70b1eaf346eae62e47b643697a68a7');
+ assert(C.teamSliceSpec(slice));assert.equal(C.teamSliceSpec({...slice,_sourceSpec:{...BBTKBalance.sourceSpec(slice),invented:true}}),null);
+ assert.equal(C.reviewedPassivePlan(scyther,[shredder],{schema:1,rules:{scyther:{shredderteam:{...pin,sha256:'wrong'}}}}).length,0);
+ const rival=roster.rattata,attack=profile(rival).active.find(m=>C.reviewed(m)&&m.kind==='damage');
+ assert(attack,'Rattata actual reviewed direct attack');
+ const testProfile=s=>s.key===scyther.key?{active:[slice],passive:[shredder],reserve:[]}:s.key===rival.key?{active:[attack],passive:[],reserve:[]}:profile(s);
+ const forced={schema:1,rules:{scyther:{shredderteam:{...pin,chance:100,innerChance:100,interval:2000}}}};
+ const field={rows:Array(12).fill('.'.repeat(12)),host:{x:5,y:5},guest:{x:6,y:5}};
+ const member=(key,role,i)=>({id:role+':'+i,key,level:100,boost:0,sizeScale:1,gender:'none',nature:'hardy',shinyPower:0,sourceTraits:null,activeMoves:testProfile(roster[key]).active.map(m=>m.index),passiveMoves:testProfile(roster[key]).passive.map(m=>m.index),hp:100,recharge:{},statuses:{}});
+ const match={schema:1,room:'b'.repeat(32),digest:'a'.repeat(64),host:{active:0,team:[member(scyther.key,'host',0),member(scyther.key,'host',1)]},guest:{active:0,team:[member(rival.key,'guest',0)]}};
+ const make=()=>C.createSkillDuel({match,arena:field,catalog:roster,profile:testProfile,sourceOwnedPassives:forced});
+ const e=make(),peer=make(),submit=(engine,role,type,params)=>{const f=engine.snapshot();assert.equal(engine.submit(role,{digest:f.digest,seq:f[role].lastSeq+1,member:f[role].member,type,...params}),'queued');};
+ const both=(role,type,params)=>{submit(e,role,type,params);submit(peer,role,type,params);};
+ const tick=()=>{const r=e.advance();assert.deepEqual(r,peer.advance());assert.deepEqual(e.snapshot(),peer.snapshot());assert(JSON.stringify({frame:e.snapshot(),results:r}).length<8192);return r;};
+ // First idle tick schedules the passive poll at 2050 ms. An intent,
+ // even a rejected cast, suppresses passive polling for that tick.
+ tick();
+ both('host','cast',{slot:0});const denied=tick().find(r=>r.type==='cast');assert.equal(denied.reason,'needs-clones');assert.deepEqual(e.snapshot().host.team[0].recharge,{});
+ let proc;
+ while(e.snapshot().clockMs<2050){const r=tick();proc=r.find(r=>r.type==='passive'&&r.role==='host')||proc;}
+ assert(proc?.accepted&&proc.cloneCount===2,'real Shredder poll '+JSON.stringify(proc));const summoned=e.snapshot().clones;
+ assert.equal(summoned.length,2);assert(summoned.every(c=>c.hp===100&&c.until===14050&&c.owner==='host:0'));
+ assert.equal(new Set(summoned.map(c=>c.x+','+c.y)).size,2);
+ const blockedCell=summoned[0];both('host','move',{dx:blockedCell.x-5,dy:blockedCell.y-5});assert(tick().some(r=>r.type==='move'&&!r.accepted));
+ while(e.snapshot().clockMs<2500)tick();
+ both('host','cast',{slot:0});const cut=tick().find(r=>r.type==='cast');
+ assert(cut?.accepted&&cut.teamSlice&&cut.damage>0,'Team Slice with two live clones '+JSON.stringify(cut));
+ const full=C.directAmount(match.host.team[0],match.guest.team[0],roster,{...slice,type:'bug'});
+ assert.equal(cut.damage,Math.floor(full/3));assert.deepEqual(cut.magic.map(p=>p.id),[128,22]);
+ const shots=BBTKArenaSourceFX.confirmedAreaFX([cut],e.snapshot()).projectiles;
+ assert.deepEqual(shots.map(p=>[p.id,p.delay]),[[18,0],[18,300]]);
+ assert.equal(e.snapshot().host.team[0].buffs.sourceHide.until,2650);
+ assert.equal(e.snapshot().host.team[0].buffs.sourcePose.value,383);
+ both('guest','cast',{slot:0});const caught=tick().find(r=>r.type==='cast'&&r.role==='guest');
+ assert(caught?.accepted&&caught.cloneIntercepted&&caught.cloneDamage>0&&caught.damage===0,'decoy intercept '+JSON.stringify(caught));
+ assert.equal(e.snapshot().host.hp,100);assert(e.snapshot().clones.some(c=>c.hp<100));
+ while(e.snapshot().clockMs<3500)tick();
+ both('host','switch',{slot:1});assert(tick().some(r=>r.type==='switch'&&r.accepted));assert.equal(e.snapshot().clones,undefined);
+ e.close();peer.close();
+ const pursuit=C.createSkillDuel({match,arena:{...field,guest:{x:9,y:5}},catalog:roster,profile:testProfile,sourceOwnedPassives:forced});
+ for(let i=0;i<41;i++)pursuit.advance();const start=pursuit.snapshot().clones;
+ while(pursuit.snapshot().clockMs<3500)pursuit.advance();const moved=pursuit.snapshot().clones;
+ assert(moved.some(c=>c.x!==start.find(p=>p.id===c.id)?.x||c.y!==start.find(p=>p.id===c.id)?.y),'clone pursuit in unobstructed field');assert.equal(new Set(moved.map(c=>c.x+','+c.y)).size,moved.length);pursuit.close();
+ const expiry=make();for(let i=0;i<41;i++)expiry.advance();const ids=expiry.snapshot().clones.map(c=>c.id);
+ while(expiry.snapshot().clockMs<14050)expiry.advance();assert(!(expiry.snapshot().clones||[]).some(c=>ids.includes(c.id)),'original clone group expires');
+ expiry.close();assert.equal(expiry.snapshot().clones,undefined);
+ console.log('PASS BUILD33_SHREDDER_TEAM_SLICE real installed source pins, two live clone gate, deterministic replay, native FX, collision, interception, pursuit, expiry and switch');
+ // Actual isolated kernel replay for every deterministic branch. The
+ // fixture changes only the test team/arena, not any source skill rule.
+ const metOwner=roster.clefairy,metMove=profile(metOwner).active.find(m=>norm(m.move)==='metronome'),metRival=roster.squirtle;
+ assert(metMove&&C.metronomeSpec(metMove)&&metRival);
+ const metProfile=s=>s.key===metOwner.key?{active:[metMove],passive:[],reserve:[]}:s.key===metRival.key?{active:[],passive:[],reserve:[]}:profile(s);
+ const metMember=(key,role,i)=>({...member(key,role,i),activeMoves:metProfile(roster[key]).active.map(m=>m.index),passiveMoves:[]});
+ const metOrigin={x:10,y:10,z:0},metBranches=[],digests=new Map();
+ for(let n=0;n<2000&&digests.size<14;n++){
+  const d=n.toString(16).padStart(64,'0'),choice=C.metronomeSelection(metMove,d,'host:0',50,matrices);if(choice&&!digests.has(choice.branch))digests.set(choice.branch,d);
+ }
+ assert.equal(digests.size,14);
+ for(let branch=0;branch<14;branch++){
+  const plan=plans[branch],digest=digests.get(branch),preview=BBTKBalance.sourceTimedPlan({_sourceSpec:plan},metOrigin),cell=preview.find(p=>p.kind!=='flash'&&(p.x!==metOrigin.x||p.y!==metOrigin.y)&&Math.max(Math.abs(p.x-metOrigin.x),Math.abs(p.y-metOrigin.y))<=3);
+  assert(cell,'authored target cell for branch '+branch);
+  const field={rows:Array(21).fill('.'.repeat(21)),host:{x:metOrigin.x,y:metOrigin.y},guest:{x:cell.x,y:cell.y}};
+  const mt={schema:1,room:'c'.repeat(32),digest,host:{active:0,team:[metMember(metOwner.key,'host',0),metMember(metOwner.key,'host',1)]},guest:{active:0,team:[metMember(metRival.key,'guest',0)]}};
+  const make=()=>C.createSkillDuel({match:mt,arena:field,catalog:roster,profile:metProfile,sourceOwnedPassives:{schema:1,rules:{}},metronomeMatrices:matrices});
+  const e=make(),peer=make(),fx=BBTKArenaSourceFX.createStormFX(field.rows,matrices),moveFor=(key,index)=>metProfile(roster[key]).active.find(m=>m.index===index);
+  for(const q of [e,peer])submit(q,'host','cast',{slot:0});
+  let launched=false,damage=0,art=0,shots=0,first=null;const elements=new Set();
+  for(let i=0;i<70;i++){
+   const events=e.advance(),f=e.snapshot();assert.deepEqual(events,peer.advance());assert.deepEqual(f,peer.snapshot());
+   assert(JSON.stringify({frame:f,results:events}).length<8192,'bounded Metronome packet branch '+branch);
+   const visuals=fx.update(f,events,moveFor);art+=visuals.magic.length;shots+=visuals.projectiles.length;
+   if(i===0){const cast=events.find(r=>r.type==='cast');assert(cast?.accepted&&cast.metronomeBranch===branch&&cast.magic.some(p=>p.id===192));}
+   for(const r of events){
+    if(r.metronomeLaunch){assert.equal(f.clockMs,250);assert.equal(r.metronomeLaunch.branch,branch);launched=true;}
+    if(r.type==='area-phase'){art+=(r.magic||[]).length;if(r.damage>0){assert(f.clockMs>=250);damage+=r.damage;first??=f.clockMs;elements.add(r.element);}}
+   }
+  }
+  assert(launched&&damage>0&&art>0,'all actual branches resolve hit/FX '+branch+' '+JSON.stringify({launched,damage,art,shots}));
+  const bound=Math.max(...[...elements].map(type=>C.directAmount(mt.host.team[0],mt.guest.team[0],roster,{...metMove,type,_sourceSpec:plan,balance:{...metMove.balance,status:null}})));
+  assert(damage<=bound+.01,'one bounded damage budget branch '+branch+' '+damage+' > '+bound);
+  assert.equal(e.snapshot().host.timeline,null);
+  const cancel=make();submit(cancel,'host','cast',{slot:0});cancel.advance();submit(cancel,'host','switch',{slot:1});const swap=cancel.advance();assert(swap.some(r=>r.type==='switch'&&r.accepted));for(let i=0;i<50;i++)assert(!cancel.advance().some(r=>r.metronomeLaunch||r.damage>0));cancel.close();
+  metBranches.push({branch,pattern:plan.timed.pattern,first,damage:Math.round(damage*1000)/1000,art,shots,elements:[...elements]});
+  e.close();peer.close();
+ }
+ console.log('PASS BUILD33_METRONOME_RUNTIME '+JSON.stringify(metBranches));
  console.log('BUILD33_REMAINING_SOURCE_CONTRACTS '+JSON.stringify([...backlog.values()]));
  assert.deepEqual(missing,[],'Installed source aggregate must be admitted by the shared kernel');
  console.log('PASS BUILD33_REAL_ROSTER_AGGREGATE '+JSON.stringify({counts,nativeSubstitute:special}));
