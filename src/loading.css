@@ -4,10 +4,3 @@
 #loading .loading-fallback{padding:24px;max-width:100%}
 #loading .loading-art{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;object-position:center;background:radial-gradient(ellipse at center,#315b35,#0a2018);user-select:none;-webkit-user-drag:none}
 #loading .loading-art[hidden]{display:none}
-
-/* Extend the same art behind the complete foreground on tall phones. */
-@media (max-aspect-ratio: 999/1000){
- #loading picture{position:absolute;inset:0;overflow:hidden;background:#123854}
- #loading picture::before{content:"";position:absolute;inset:-24px;background:center / cover no-repeat url("<!--PORTRAIT_ART-->");filter:blur(14px) brightness(.82)}
- #loading .loading-art{background:transparent}
-}

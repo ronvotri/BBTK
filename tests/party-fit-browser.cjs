@@ -28,6 +28,8 @@ const fs = require('node:fs');
                 const r=button.getBoundingClientRect(),img=button.querySelector('img').getBoundingClientRect();
                 if(Math.abs(r.left+r.right-img.left-img.right)>1||Math.abs(r.top+r.bottom-img.top-img.bottom)>1)
                   throw Error('Portrait is not centered');
+                if(Math.abs(r.width-img.width-8)>1||Math.abs(r.height-img.height-8)>1)
+                  throw Error('Portrait must fill the entire area inside the HP ring');
               }
               const items=Array.from(d.querySelectorAll('.partyMember'),b=>b.getBoundingClientRect());
               return {count:items.length,scroll:d.scrollWidth-d.clientWidth,

@@ -61,7 +61,6 @@
  body:not(.touch-layout):not(.square-ui) .lootLine img{width:calc(var(--pc-slot)*.43);height:calc(var(--pc-slot)*.43)}
  body:not(.touch-layout):not(.square-ui) #partyDialog{top:calc(var(--pc-edge) + var(--pc-portrait-height) + var(--pc-gap));left:calc(var(--pc-edge) + var(--pc-slot) + var(--pc-gap));max-height:calc(100dvh - var(--pc-info-top))}
  body:not(.touch-layout):not(.square-ui) #partyDialog .partyMember{width:calc(var(--pc-slot)*1.35);min-width:calc(var(--pc-slot)*1.35);height:calc(var(--pc-slot)*1.35);min-height:calc(var(--pc-slot)*1.35)}
- body:not(.touch-layout):not(.square-ui) #partyDialog .partyMember img{width:var(--pc-slot);height:var(--pc-slot)}
  body:not(.touch-layout):not(.square-ui) #partyDialog .partyLevel,body:not(.touch-layout):not(.square-ui) #partyDialog .partyHp{font-size:clamp(11px,calc(var(--pc-slot)*.19),15px)}
 
  body:not(.touch-layout):not(.square-ui) #dock{right:var(--pc-edge);bottom:var(--pc-edge);padding:0;max-width:calc(100% - 2*var(--pc-edge))}
