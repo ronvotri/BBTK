@@ -7,7 +7,7 @@
  async function create({world,name,slots,arena,opponent,onEvent=()=>{},manualClock=false}){
   check(opponent&&typeof opponent.name==='string'&&Array.isArray(opponent.team)&&typeof onEvent==='function','invalid-ai-opponent');
   const preset=copy(opponent),runtime=await root.BBTKDuelRuntime.prepare({world,name,slots,arena});
-  const {rules,catalog,profile,sourceOwnedPassives,pokemonSizes,local,arena:field,contract,describe}=runtime;
+  const {rules,catalog,profile,sourceOwnedPassives,pokemonSizes,metronomeMatrices,local,arena:field,contract,describe}=runtime;
   const remote=contract.project(preset.name,preset.team,preset.active??0),localKit=describe(local),remoteKit=describe(remote);
   const room=Array.from(root.crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
   const plan=await contract.propose(room,local,remote);
@@ -19,7 +19,7 @@
    try{
     const match=await contract.lock(room,local,remote,{host:digest,guest:digest});
     if(closed)return false;
-    engine=root.BBTKLANDirectCombat.createSkillDuel({match,arena:field,catalog,profile,sourceOwnedPassives,pokemonSizes});state='locked';emit('locked');return true;
+    engine=root.BBTKLANDirectCombat.createSkillDuel({match,arena:field,catalog,profile,sourceOwnedPassives,pokemonSizes,metronomeMatrices});state='locked';emit('locked');return true;
    }finally{approving=false;}
   }
   const trainer=root.BBTKOfflineTrainer.create({catalog,profile,arena:field,kit:remoteKit,pokemonSizes,team:remote.team});

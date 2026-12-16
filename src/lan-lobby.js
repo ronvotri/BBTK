@@ -44,6 +44,8 @@
   const catalog=freeze(Object.fromEntries(entries.map(([k,s])=>[k,s])));
   const plans=freeze(Object.fromEntries(entries.map(([k,,p])=>[k,p])));
   const profile=s=>plans[s.key],sourceOwnedPassives=freeze(copy(world.data.sourceOwnedPassives)),pokemonSizes=freeze(copy(world.data.pokemonSizes));
+  // Copy only the two source-authored masks needed by the dragon branch.
+  const matrices=world.data.content&&root.BBTKContent.compileSourceVisuals(world.data.content).matrices,metronomeMatrices=matrices?.area_4x4_a&&matrices?.area_4x4_b?freeze(copy({area_4x4_a:matrices.area_4x4_a,area_4x4_b:matrices.area_4x4_b})):null;
   const memberRows=selection.map(i=>{
    const {key,level,boost,sizeScale,gender,shinyPower,sourceTraits}=world.team[i];
    return {key,level,boost,sizeScale,gender,shinyPower,sourceTraits:copy(sourceTraits)};
@@ -55,12 +57,12 @@
   const rules=await fingerprint({runtime:encode(identity),arena:encode(field)});
   const contract=createContract({rules,catalog,profile}),local=contract.project(name,memberRows,active);
   const describe=roster=>roster?.team.map(m=>describeCombatKit(catalog[m.key],{profile,sourceOwnedPassives,level:m.level}))??null;
-  return Object.freeze({rules,catalog,profile,sourceOwnedPassives,pokemonSizes,local,arena:field,contract,describe});
+  return Object.freeze({rules,catalog,profile,sourceOwnedPassives,pokemonSizes,metronomeMatrices,local,arena:field,contract,describe});
  }
  async function create({world,name,slots,arena,onEvent=()=>{}}){
   check(typeof onEvent==='function','invalid-event-handler');
-  const {rules,catalog,profile,sourceOwnedPassives,pokemonSizes,local,arena:field,describe}=await prepare({world,name,slots,arena});
-  const session=new CombatSession({rules,catalog,profile,sourceOwnedPassives,pokemonSizes,local,arena:field,onEvent:e=>onEvent(copy(e))});
+  const {rules,catalog,profile,sourceOwnedPassives,pokemonSizes,metronomeMatrices,local,arena:field,describe}=await prepare({world,name,slots,arena});
+  const session=new CombatSession({rules,catalog,profile,sourceOwnedPassives,pokemonSizes,metronomeMatrices,local,arena:field,onEvent:e=>onEvent(copy(e))});
   const localKit=describe(session.local);let remoteRef=null,remoteKit=null;
   function view(){
    if(session.remote!==remoteRef){remoteRef=session.remote;remoteKit=describe(remoteRef);}

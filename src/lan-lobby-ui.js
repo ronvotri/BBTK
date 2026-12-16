@@ -43,7 +43,7 @@
   let padFocus=true;
   const el=(tag,value)=>{const n=doc.createElement(tag);if(value!==undefined)n.textContent=String(value);return n;};
   const nameOf=key=>world.catalog?.[key]?.name??key;
-  const arenaPanel=root.BBTKLANArenaUI.mount({container:$('arenaPanel'),arena,catalog:world.catalog,send:(kind,...args)=>lobby?.[kind](...args),sprite:s=>{if(!s)return '';return (typeof pokemonBodySprite==='function'&&pokemonBodySprite(s))||(!s.shiny&&typeof portrait==='function'?portrait(s):'');},
+  const arenaPanel=root.BBTKLANArenaUI.mount({container:$('arenaPanel'),arena,catalog:world.catalog,metronomeMatrices:root.BBTKContent.compileSourceVisuals(D.content).matrices,send:(kind,...args)=>lobby?.[kind](...args),sprite:s=>{if(!s)return '';return (typeof pokemonBodySprite==='function'&&pokemonBodySprite(s))||(!s.shiny&&typeof portrait==='function'?portrait(s):'');},
    sheet:(s,name)=>{
     if(!s)return null;
     if(s.shinyFallbackKey){const art=shinyFallbackArt(s),n=name==='Shoot'?'Attack':name;return {meta:art?.animations?.[n],image:shinyFallbackImage(s,n),variant:'shiny-fallback'};}

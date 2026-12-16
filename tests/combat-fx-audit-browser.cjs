@@ -116,8 +116,11 @@ for(const row of Object.values(evidence)){row.literalMagic=[...new Set(row.liter
    for(const r of rows){if(r.magic.some(id=>badMagic.has(id))||r.projectiles.some(id=>badShots.has(id)))r.flags.push('asset-decode-or-empty-review');}
    const perPet=allSpecies.map(s=>{const rr=rows.filter(r=>r.species===s.key),active=rr.filter(r=>r.kind==='active');return {species:s.key,dex:s.id,base:s.dexBase??s.key,baseKanto:baseKeys.has(s.key),active:active.length,passive:rr.length-active.length,activeWithArt:active.filter(r=>r.magic.length||r.projectiles.length||r.poseIds.length).length,activeFallback:active.filter(r=>r.pveRoute==='fallback-unreviewed').map(r=>r.name),pendingPassive:rr.filter(r=>r.pveRoute==='passive-disabled').map(r=>r.name),sharedActive:active.filter(r=>r.sharedEngine).length,sharedImmediatePlan:active.filter(r=>r.sharedImmediatePlan).length,sharedSequencePlan:active.filter(r=>r.sharedSequencePlan).length,sharedTimedPlan:active.filter(r=>r.sharedTimedPlan).length,sharedChargedPlan:active.filter(r=>r.sharedChargedPlan).length,sharedRecurrentPlan:active.filter(r=>r.sharedRecurrentPlan).length,sharedStormPlan:active.filter(r=>r.sharedStormPlan).length,sharedPassivePlan:rr.filter(r=>r.sharedPassivePlan).length,sharedRepeat:rr.filter(r=>r.sharedRepeat).length,assetReview:rr.filter(r=>r.flags.some(f=>f==='referenced-asset-missing'||f==='asset-decode-or-empty-review')).map(r=>r.name)};});
    const excludedUnregistered=rows.filter(r=>r.pveRoute==='passive-disabled');
-   check(excludedUnregistered.length===2&&excludedUnregistered.every(r=>['jynx','shiny jynx'].includes(r.species)&&r.normalized==='frostbreath'&&!r.ownedPassive),'Only the two source-unregistered Frost Breath slots are excluded: '+JSON.stringify(excludedUnregistered.map(r=>({species:r.species,name:r.name}))));
-   const basePending=rows.filter(r=>r.baseKanto&&r.pveRoute==='passive-disabled');check(basePending.length===1&&basePending[0].species==='jynx'&&basePending[0].normalized==='frostbreath','Only unregistered original Jynx Frost Breath remains: '+JSON.stringify(basePending.map(r=>({species:r.species,name:r.name}))));
+   check(excludedUnregistered.length===0,'No installed passive may remain disabled: '+JSON.stringify(excludedUnregistered.map(r=>({species:r.species,name:r.name}))));
+   check(allCounts.slots===2530&&allCounts.sharedActive===allCounts.active&&allCounts.sharedPassive===allCounts.passive,'Full installed skill coverage '+(allCounts.sharedActive+allCounts.sharedPassive)+'/'+allCounts.slots);
+   const ownerFrostRows=rows.filter(r=>r.ownedPassive?.variant==='jynxFrost');
+   check(ownerFrostRows.length===2&&ownerFrostRows.every(r=>['jynx','shiny jynx'].includes(r.species)&&r.normalized==='frostbreath'&&r.sharedEngine&&r.pveRoute==='source-passive'),'Both owner Frost Breath variants supported');
+   const basePending=rows.filter(r=>r.baseKanto&&r.pveRoute==='passive-disabled');check(basePending.length===0,'No base Kanto passive pending');
    const mortal=rows.filter(r=>r.normalized==='mortalgas'&&r.kind==='passive');check(mortal.length===2&&mortal.every(r=>r.pveRoute==='source-passive'&&r.ownedPassive?.dispatch==='timed'),'Mortal Gas normal/Shiny actual PvE source registration');
    check(rows.filter(r=>r.normalized==='selfdestruction').every(r=>r.kind==='active'),'Every installed Selfdestruction slot is active');
    check(rows.some(r=>r.normalized==='rocknroll'&&r.ownedPassive?.variant==='nativeRockRoll')&&rows.some(r=>r.normalized==='substitute'&&r.ownedPassive?.variant==='nativeSubstitute'),'Special passive adapters are recognized');
@@ -361,6 +364,94 @@ for(const row of Object.values(evidence)){row.literalMagic=[...new Set(row.liter
     const cell=worldNativeCell('items',String(id),entry,BBTKNativeWorld.rect(entry.meta,0,0,0,0));
     check(!!cell&&cell.getContext('2d').getImageData(0,0,cell.width,cell.height).data.some((v,i)=>i%4===3&&v>0),'Actual native wall artwork '+id);
    }
+
+   const cloneCoverage=rows.filter(r=>['shredderteam','teamslice'].includes(r.normalized));
+   check(cloneCoverage.length===4&&cloneCoverage.every(r=>r.sharedEngine&&(r.normalized==='shredderteam'?r.kind==='passive'&&r.sharedPassivePlan&&r.arenaMagic.includes(128):r.kind==='active'&&r.sharedImmediatePlan&&[128,22].every(id=>r.arenaMagic.includes(id))&&r.arenaProjectile.includes(18))),'Installed Normal/Shiny clone slots '+JSON.stringify(cloneCoverage.map(r=>({species:r.species,name:r.name,engine:r.sharedEngine,art:r.arenaMagic,shots:r.arenaProjectile}))));
+   // Actual browser kernel + arena UI. Only the test fixture forces the
+   // archived registered passive poll/chance. Use installed skill rows,
+   // native clone sprites, magic and projectile sheets.
+   const cloneSmoke=await(async()=>{
+    const C=BBTKLANDirectCombat,pet=catalog.scyther,pp=profile(pet),slice=pp.active.find(m=>norm(m.move)==='teamslice'),shredder=pp.passive.find(m=>norm(m.move)==='shredderteam'),pin=world.ownedSourcePassiveRule(pet,shredder);
+    check(slice&&pin?.variant==='nativeShredder','Real Scyther clone pair');
+    const rival=catalog.rattata,attack=profile(rival).active.find(m=>C.reviewed(m)&&m.kind==='damage');check(attack,'Actual rival attack');
+    const p=s=>s.key===pet.key?{active:[slice],passive:[shredder],reserve:[]}:s.key===rival.key?{active:[attack],passive:[],reserve:[]}:profile(s);
+    const rules={schema:1,rules:{scyther:{shredderteam:{...pin,chance:100,innerChance:100,interval:2000}}}};
+    const field={rows:Array(9).fill('.........'),host:{x:4,y:4},guest:{x:5,y:4}};
+    const contract=BBTKLANBattle.createContract({rules:'a'.repeat(64),catalog,profile:p});
+    const local=contract.project('Scyther',[{key:pet.key,level:100},{key:pet.key,level:100}]),remote=contract.project('Rattata',[{key:rival.key,level:100}]),room='c'.repeat(32),proposal=await contract.propose(room,local,remote),match=await contract.lock(room,local,remote,{host:proposal.digest,guest:proposal.digest});
+    const engine=C.createSkillDuel({match,arena:field,catalog,profile:p,sourceOwnedPassives:rules,pokemonSizes:D.pokemonSizes});
+    const describe=r=>r.team.map(m=>C.describeCombatKit(catalog[m.key],{profile:p,sourceOwnedPassives:rules,level:m.level}));
+    const localKit=describe(local),remoteKit=describe(remote),container=document.createElement('section');document.body.append(container);
+    await Promise.all([magicSheet(128).decode(),magicSheet(22).decode()]);
+    const projectile=D.nativeWorld.projectiles[18];for(let i=0;i<projectile.sheets.length;i++)await worldNativeSheet('projectiles','18',projectile,i).decode();
+    // Decode and use the actual installed normal PMD sprite, not a
+    // synthetic silhouette or a placeholder image.
+    const idle=pmdImage(pet.id,'Idle');await idle.decode();
+    const panel=BBTKLANArenaUI.mount({container,arena:field,catalog,send:()=>false,sprite:s=>pokemonBodySprite(s)||'',sheet:(s,name)=>({meta:D.pkmsvvSprites?.[s.id]?.[name],image:pmdImage(s.id,name),variant:'normal'}),moveFor:(key,index)=>p(catalog[key]).active.find(m=>m.index===index),passiveMoveFor:(key,index)=>C.reviewedPassivePlan(catalog[key],p(catalog[key]).passive,rules).find(x=>x.move.index===index)?.move,fxSheet:id=>({meta:D.content.effects[id],image:magicSheet(id)}),projectileCell:(id,a,b)=>{const entry=D.nativeWorld.projectiles[id];if(!entry)return null;const [x,y]=BBTKProjectiles.pattern(a,b);return {meta:entry.meta,image:worldNativeCell('projectiles',String(id),entry,BBTKNativeWorld.rect(entry.meta,0,x,y))};}});
+    const view=()=>({state:'locked',phase:'active',role:'host',closed:false,local,remote,localKit,remoteKit,frame:engine.snapshot(),terminal:null});
+    const tick=()=>{const r=engine.advance();panel.update(view(),r);return r;},send=(role,type,args)=>{const f=engine.snapshot();check(engine.submit(role,{digest:f.digest,seq:f[role].lastSeq+1,member:f[role].member,type,...args})==='queued','Clone smoke intent');};
+    try{
+     panel.update(view());const skill=container.querySelector('[data-skill="0"]'),board=container.querySelector('.lan-arena-board'),magic=container.querySelector('.lan-magic');
+     check(skill.disabled&&skill.textContent.includes('Cần 2 bản sao'),'Team Slice UI blocked before clones');
+     while(engine.snapshot().clockMs<2050)tick();
+     check(board.dataset.cloneCount==='2'&&container.querySelectorAll('.lan-clone').length===2,'Two confirmed clone nodes');
+     check([...container.querySelectorAll('.lan-clone')].every(n=>n.dataset.spriteVariant==='normal'&&n.querySelector('canvas').getContext('2d').getImageData(0,0,64,64).data.some((v,i)=>i%4===3&&v>0)),'Actual clone sprite pixels');
+     check(magic.dataset.effect.split(',').includes('128'),'Original clone summon FX');
+     while(engine.snapshot().clockMs<2500)tick();
+     check(!skill.disabled,'Two living clones enable Team Slice');
+     send('host','cast',{slot:0});const result=tick().find(r=>r.type==='cast');
+     check(result?.accepted&&result.damage>0&&result.teamSlice,'Real Team Slice accepted');
+     check(magic.dataset.effect.split(',').includes('22')&&magic.dataset.projectile.split(',').includes('18'),'Original Team Slice impact and shot');
+     send('host','switch',{slot:1});tick();
+     check(board.dataset.cloneCount==='0'&&!container.querySelector('.lan-clone'),'Switch removes clone nodes');
+     return {actualCast:true,twoCloneGate:true,cloneNodes:true,magic:22,projectile:18,switchCleanup:true,physicalController:false};
+    }finally{panel.destroy();container.remove();engine.close();}
+   })();
+
+   const metronomeCoverage=rows.filter(r=>r.normalized==='metronome');
+   check(metronomeCoverage.length===8&&metronomeCoverage.every(r=>r.kind==='active'&&r.sharedEngine&&r.sharedImmediatePlan&&r.arenaMagic.includes(192)),'Installed eight Metronome slots');
+   const metronomeSmoke=await(async()=>{
+    const C=BBTKLANDirectCombat,owner=catalog.clefairy,rival=catalog.squirtle,skill=profile(owner).active.find(m=>norm(m.move)==='metronome'),matrices=BBTKContent.compileSourceVisuals(D.content).matrices;
+    check(skill&&C.metronomeSpec(skill),'Actual Metronome source');
+    const origin={x:5,y:5,z:0},magicIds=new Set([192]),projectileIds=new Set(),patterns=[];
+    for(let branch=0;branch<14;branch++){
+     const plan=BBTKSourceSpecial.metronomePlan(matrices,branch),schedule=C.metronomeSchedule(plan,origin,1,'a'.repeat(64),'host:0',skill.index,250);
+     check(schedule&&schedule.duration<=3000,'Bounded source plan '+branch);
+     patterns.push(schedule.pattern);
+     for(const p of schedule.art){if(p.magic)magicIds.add(p.magic.id);if(p.shot)projectileIds.add(p.shot.id);}
+     for(const p of BBTKBalance.sourceTimedPlan({_sourceSpec:plan},origin)){if(Number.isInteger(p.effect))magicIds.add(p.effect);if(Number.isInteger(p.impact))magicIds.add(p.impact);}
+     for(const h of plan.hitStatuses??(plan.hitStatus?[plan.hitStatus]:[]))magicIds.add(h.effect);
+     for(const id of plan.timed.extraEffects||[])if(Number.isInteger(id))magicIds.add(id);
+    }
+    for(const id of magicIds){check(D.content.effects[id]&&!world.isCaptureEffect(id),'Metronome native magic '+id);await magicSheet(id).decode();}
+    for(const id of projectileIds){const entry=D.nativeWorld.projectiles[id];check(entry,'Metronome native projectile '+id);for(let i=0;i<entry.sheets.length;i++)await worldNativeSheet('projectiles',String(id),entry,i).decode();}
+    const p=s=>s.key===owner.key?{active:[skill],passive:[],reserve:[]}:s.key===rival.key?{active:[profile(s).active[0]],passive:[],reserve:[]}:profile(s);
+    const contract=BBTKLANBattle.createContract({rules:'a'.repeat(64),catalog,profile:p}),local=contract.project('Clefairy',[{key:owner.key,level:100}]),remote=contract.project('Squirtle',[{key:rival.key,level:100}]);
+    let match;
+    // Select a real contract digest that rolls the ice storm, not an
+    // injected RNG result. Runtime and presentation independently replay it.
+    for(let n=0;n<400&&!match;n++){const room=n.toString(16).padStart(32,'0'),proposal=await contract.propose(room,local,remote);
+     if(C.metronomeSelection(skill,proposal.digest,'host:0',50,matrices)?.branch===2)match=await contract.lock(room,local,remote,{host:proposal.digest,guest:proposal.digest});
+    }
+    check(match,'Actual ice Metronome contract');
+    const field={rows:Array(11).fill('.'.repeat(11)),host:{x:5,y:5},guest:{x:6,y:5}},rules={schema:1,rules:{}},engine=C.createSkillDuel({match,arena:field,catalog,profile:p,sourceOwnedPassives:rules,pokemonSizes:D.pokemonSizes,metronomeMatrices:matrices});
+    const describe=r=>r.team.map(m=>C.describeCombatKit(catalog[m.key],{profile:p,sourceOwnedPassives:rules,level:m.level})),localKit=describe(local),remoteKit=describe(remote),container=document.createElement('section');document.body.append(container);
+    const panel=BBTKLANArenaUI.mount({container,arena:field,catalog,send:()=>false,sprite:()=>'',sheet:()=>null,metronomeMatrices:matrices,moveFor:(key,index)=>p(catalog[key]).active.find(m=>m.index===index),fxSheet:id=>({meta:D.content.effects[id],image:magicSheet(id)}),projectileCell:(id,a,b)=>{const entry=D.nativeWorld.projectiles[id];if(!entry)return null;const [x,y]=BBTKProjectiles.pattern(a,b);return {meta:entry.meta,image:worldNativeCell('projectiles',String(id),entry,BBTKNativeWorld.rect(entry.meta,0,x,y))};}});
+    const view=()=>({state:'locked',phase:'active',role:'host',closed:false,local,remote,localKit,remoteKit,frame:engine.snapshot(),terminal:null});
+    try{
+     panel.update(view());const f=engine.snapshot(),canvas=container.querySelector('.lan-magic');
+     check(engine.submit('host',{type:'cast',slot:0,digest:f.digest,member:f.host.member,seq:1})==='queued','Real Metronome intent');
+     let launch=false,hit=false,art=false,shot=false,pixels=false;
+     for(let i=0;i<50;i++){
+      const r=engine.advance();panel.update(view(),r);
+      launch||=r.some(x=>x.metronomeLaunch?.branch===2);hit||=r.some(x=>x.element==='ice'&&x.damage>0);
+      art||=canvas.dataset.effect.split(',').includes('170');shot||=canvas.dataset.projectile.split(',').includes('8');
+      if(art)pixels||=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data.some((v,i)=>i%4===3&&v>0);
+     }
+     check(launch&&hit&&art&&shot&&pixels,'Actual ice branch native magic/projectile pixels '+JSON.stringify({launch,hit,art,shot,pixels}));
+     return {slots:metronomeCoverage.length,branches:patterns.length,patterns,magic:magicIds.size,projectiles:projectileIds.size,actualIceBranch:true};
+    }finally{panel.destroy();container.remove();engine.close();}
+   })();
    const literalFinalCoverage=[];
     for(const [name,art,shots]of [['clamp',[173],[2]],['multislap',[120],[]],['crosspoison',[143],[]],['ironhead',[117],[]],['payday',[27],[31]],['superpower',[186],[]]]){
      const installed=rows.filter(r=>r.normalized===name),verified=installed.filter(r=>r.sharedEngine&&art.every(id=>r.arenaMagic.includes(id))&&shots.every(id=>r.arenaProjectile.includes(id))&&(r.kind==='passive'?r.sharedPassivePlan:r.sharedImmediatePlan));
@@ -398,7 +489,7 @@ for(const row of Object.values(evidence)){row.literalMagic=[...new Set(row.liter
      if(installed.length)check(verified.length===installed.length,'Support/area aggregate '+name+' '+JSON.stringify(installed.filter(r=>!verified.includes(r)).map(r=>({species:r.species,kind:r.kind,engine:r.sharedEngine,magic:r.arenaMagic,pose:r.poseIds}))));
      supportAreaAggregateCoverage.push({name,active:verified.filter(r=>r.kind==='active').length,passive:verified.filter(r=>r.kind==='passive').length,pending:installed.length-verified.length});
     }
-    check(rows.filter(r=>r.normalized==='frostbreath'&&r.pveRoute==='passive-disabled').every(r=>!r.sharedEngine),'Frost Breath without XML registration remains disabled');
+    check(ownerFrostRows.every(r=>r.sharedPassivePlan&&[29,142].every(id=>r.arenaMagic.includes(id))),'Owner Frost Breath effect plan');
     const areaAttackBatchCoverage=[];
     for(const [name,mode,art,shots]of [
      ['thrash','shoot',[186],[36]],['multikick','shoot',[151,153],[21]],['vitalthrow','shoot',[153],[27]],
@@ -673,7 +764,7 @@ for(const row of Object.values(evidence)){row.literalMagic=[...new Set(row.liter
     Object.assign(quakeSmoke,{owner:owner.key,count,interval:500,damage:amount,geometryTier:geometry.tier,geometryCells:expected.length,geometryScale:geometry.scale,pveLanGeometry:true,liveOrigin:true,sourceSlow:true,replay:true,swapCancellation:true});
    }
    check(JSON.stringify(world.save())===before,'Read-only audit and isolated duel');
-   return {scope:'All installed pets and forms; base Kanto counts separate; source runtime metadata, real passive routes, referenced sheet decode and one accepted arena render smoke; not exhaustive visual cast parity',counts,allCounts,assets,perPet,basePending:rows.filter(r=>r.baseKanto&&r.pveRoute==='passive-disabled').map(r=>({species:r.species,skill:r.name,index:r.index})),priority:uniqueRows.filter(r=>r.flags.some(f=>!['shared-engine-unsupported','shared-fx-adapter-pending'].includes(f))).slice(0,25),unique:uniqueRows,rows,quakeSmoke,solarSmoke,timedAreaSmoke,beamSmoke,offensivePassiveSmoke,supportSmoke,sequenceSmoke:{names:seqNames,accepted,magicCount,shotCount,delayedSmoke,controlCoverage,confusionCoverage,statusPassiveCoverage,strafeCoverage:strafeRows.length,healingCoverage,seedStompCoverage,flyingCoverage,bodySlamCoverage,lookBladeCoverage,stoneBurstFocusCoverage,manualSlowCoverage,pumpWindIceFangCoverage,airCrunchDizzyVoiceCoverage,fangShadeDrainBashCoverage,sequencePassiveCoverage,projectileSequenceCoverage,shootLinePassiveCoverage,triangleStatusCrossCoverage,ringFocusStormGasCoverage,fireTakeToxicGasCoverage,nativeAreaPassiveCoverage,lickChopSpikesCoverage,wavePunchSlashCoverage,pluckRoarSludgeSparkCoverage,smokeSlamThunderBeamCoverage,integratedBatchCoverage,sleepRecoveryReflectCoverage,statefulBuffCoverage,areaAttackBatchCoverage,supportAreaAggregateCoverage,typedSnapshotCoverage,livePhaseCoverage,specialStateCoverage,compositeRainCoverage,literalFinalCoverage,wallCoverage:wallCoverage.length,evade:true,switchIsolation:true},renderSmoke:{actualCast:true,magic:125,projectile:33,nonemptyPixels:true,expiry:true,saveIsolation:true}};
+   return {scope:'All installed pets and forms; base Kanto counts separate; source runtime metadata, real passive routes, referenced sheet decode and one accepted arena render smoke; not exhaustive visual cast parity',counts,allCounts,assets,perPet,basePending:rows.filter(r=>r.baseKanto&&r.pveRoute==='passive-disabled').map(r=>({species:r.species,skill:r.name,index:r.index})),priority:uniqueRows.filter(r=>r.flags.some(f=>!['shared-engine-unsupported','shared-fx-adapter-pending'].includes(f))).slice(0,25),unique:uniqueRows,rows,quakeSmoke,solarSmoke,timedAreaSmoke,beamSmoke,offensivePassiveSmoke,supportSmoke,sequenceSmoke:{names:seqNames,accepted,magicCount,shotCount,delayedSmoke,controlCoverage,confusionCoverage,statusPassiveCoverage,strafeCoverage:strafeRows.length,healingCoverage,seedStompCoverage,flyingCoverage,bodySlamCoverage,lookBladeCoverage,stoneBurstFocusCoverage,manualSlowCoverage,pumpWindIceFangCoverage,airCrunchDizzyVoiceCoverage,fangShadeDrainBashCoverage,sequencePassiveCoverage,projectileSequenceCoverage,shootLinePassiveCoverage,triangleStatusCrossCoverage,ringFocusStormGasCoverage,fireTakeToxicGasCoverage,nativeAreaPassiveCoverage,lickChopSpikesCoverage,wavePunchSlashCoverage,pluckRoarSludgeSparkCoverage,smokeSlamThunderBeamCoverage,integratedBatchCoverage,sleepRecoveryReflectCoverage,statefulBuffCoverage,areaAttackBatchCoverage,supportAreaAggregateCoverage,typedSnapshotCoverage,livePhaseCoverage,specialStateCoverage,compositeRainCoverage,literalFinalCoverage,wallCoverage:wallCoverage.length,cloneCoverage:cloneCoverage.length,cloneSmoke,metronomeSmoke,evade:true,switchIsolation:true},renderSmoke:{actualCast:true,magic:125,projectile:33,nonemptyPixels:true,expiry:true,saveIsolation:true}};
   },evidence);
   a.deepEqual(errors,[]);fs.mkdirSync('test-results',{recursive:true});fs.writeFileSync('test-results/kanto-combat-fx-audit.json',JSON.stringify(report,null,2)+'\n');
   const {rows,perPet,assets}=report;

@@ -18,9 +18,9 @@
   return int(v.slot,0,match[role].team.length-1)&&v.slot!==side.slot;
  }
  class CombatSession extends LiveDuelSession{
-  constructor({profile=root.BBTKCombat.profile,sourceOwnedPassives,...options}){
+  constructor({profile=root.BBTKCombat.profile,sourceOwnedPassives,metronomeMatrices,...options}){
    super({...options,profile});this.combatProfile=profile;
-   this.passiveData=copy(sourceOwnedPassives);this.lateIntent=false;this.terminal=null;
+   this.passiveData=copy(sourceOwnedPassives);this.metronomeMatrices=copy(metronomeMatrices??null);this.lateIntent=false;this.terminal=null;
   }
   get wireVersion(){return 5;}
   get wireLabel(){return 'bbtk-lan-v5';}
@@ -28,7 +28,11 @@
   // both players lock. The caller's complete build-byte rules fingerprint
   // is still required; also bind the exact resolved inputs at activation.
   combatSetup(){
-   const keys=[...new Set(ROLES.flatMap(r=>this.match[r].team.map(m=>m.key)))].sort();
+   const originals=ROLES.flatMap(r=>this.match[r].team.map(m=>m.key)),C=root.BBTKLANDirectCombat;
+   // The normal canonical copy target must be locked into the same setup
+   // fingerprint, including when the opposing roster contains only Shiny.
+   const copies=originals.some(key=>C.isDittoSpecies(this.catalog[key]))?originals.map(key=>C.transformTarget(this.catalog,key)).filter(Boolean):[];
+   const keys=[...new Set([...originals,...copies])].sort();
    const entries=keys.map(key=>{
     const species=this.catalog[key],p=this.combatProfile(species);
     // Resolve source plans before cloning: parser metadata uses a WeakMap
@@ -51,9 +55,9 @@
     const B=root.BBTKBalance,s=catalog[m.key],q=B.quakeGeometry(move,s,m,this.pokemonSizes),ice=B.reviewedStormGeometry(move,s,m,this.pokemonSizes),line=B.reviewedLineGeometry(move,s,m,this.pokemonSizes);
     return q||ice||line?[[move.index,(q||ice||line).tier]]:[];
    })]));
-   const runtime=['LAN-combat-v1',this.rules,TICK_MS,SWAP_MS,rates,resolved,sourceOwnedPassives??null,geometry];
+   const runtime=['LAN-combat-v1',this.rules,TICK_MS,SWAP_MS,rates,resolved,sourceOwnedPassives??null,geometry,this.metronomeMatrices];
    const arena={rows:this.arena.rows.slice(),host:[this.arena.host.x,this.arena.host.y],guest:[this.arena.guest.x,this.arena.guest.y]};
-   const engine=createSkillDuel({match:this.match,arena:this.arena,catalog,pokemonSizes:this.pokemonSizes,profile,sourceOwnedPassives});
+   const engine=createSkillDuel({match:this.match,arena:this.arena,catalog,pokemonSizes:this.pokemonSizes,profile,sourceOwnedPassives,metronomeMatrices:this.metronomeMatrices});
    return {engine,runtime,arena};
   }
   async activateMovement(){

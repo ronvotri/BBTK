@@ -18,19 +18,21 @@
  }
  function create({catalog,profile,arena,kit,pokemonSizes,team}){
   const W=root.BBTKCore.World.prototype;let rows=arena.rows;const los={tileAt:(x,y)=>rows[y]?.[x]===undefined?null:{solid:rows[y][x]!=='.'}};
-  const attack=m=>m.usable&&!m.move?.manualOnly&&!['selfdestruction','explosion'].includes(root.BBTKCombat.norm(m.name||m.move?.move||''))&&['damage','area-damage','sequence','timed-area','charged-area','recurrent-area','storm-area','status','area-status'].includes(m.kind);
+  const attack=m=>m.usable&&!m.move?.manualOnly&&!['selfdestruction','explosion'].includes(root.BBTKCombat.norm(m.name||m.move?.move||''))&&['damage','area-damage','sequence','timed-area','charged-area','recurrent-area','storm-area','status','area-status','transform'].includes(m.kind);
   const ready=(side,m,now)=>m.usable&&now>=side.castAt&&now>=side.swapAt&&!side.timeline&&now>=(side.team[side.slot].recharge[m.index]||0);
-  const moves=(s,slot)=>kit[slot].active.map(m=>({...m,move:profile(catalog[s.key]).active[m.slot]}));
+  const moves=(s,slot)=>(s.form?root.BBTKLANDirectCombat.describeCombatKit(catalog[s.key],{profile,level:team?.[slot]?.level??255}):kit[slot]).active.map(m=>({...m,move:profile(catalog[s.key]).active[m.slot]}));
   function choose(frame){
    if(frame.outcome||frame.closed)return null;
    rows=root.BBTKLANDirectCombat.arenaRowsWithWalls(arena.rows,frame.walls||[]);
-   const s=frame.guest,t=frame.host,now=frame.clockMs+50,alive=s.team.map((m,i)=>({i,hp:m.hp,canAttack:kit[i].active.some(attack)})).filter(m=>m.hp>0&&m.i!==s.slot);
+   const s=frame.guest,t=frame.host,now=frame.clockMs+50;
+   const canCopy=!!root.BBTKLANDirectCombat.transformTarget(catalog,t.baseKey??t.key),attackable=m=>attack(m)&&(m.kind!=='transform'||canCopy);
+   const alive=s.team.map((m,i)=>({i,hp:m.hp,canAttack:kit[i].active.some(attackable)})).filter(m=>m.hp>0&&m.i!==s.slot);
    const swap=()=>{const next=alive.find(m=>m.canAttack)??alive[0];return next&&now>=s.nextAt?{type:'switch',slot:next.i}:null;};
    if(s.hp<=0)return swap();
    if(t.hp<=0)return null;
    const statuses=s.team[s.slot].statuses||{};
    if(['sleep','freeze','paralyze','fear'].some(k=>statuses[k]?.until>now))return null;
-   const learned=moves(s,s.slot),offense=learned.filter(attack);
+   const learned=moves(s,s.slot),offense=learned.filter(m=>attackable(m)&&!(root.BBTKCombat.norm(m.name)==='teamslice'&&(frame.clones||[]).filter(c=>c.owner===s.member&&c.hp>0&&c.until>now).length<2));
    // Self healing never requires an enemy within attack range. Avoid
    // wasting a recovery or voluntary sleep while healthy.
    const heal=learned.find(m=>m.kind==='heal'&&ready(s,m,now)&&s.hp<=(root.BBTKLANDirectCombat.healSpec(m.move)?.selfSleep?30:45));
@@ -39,6 +41,7 @@
    const valid=(p,m)=>{
     const a=point(p),b=point(t);
     if(W.distance(a,b)>W.combatMoveRange(m.move)||!W.lineOfSight.call(los,a,b))return false;
+    if(m.kind==='transform'&&!root.BBTKLANDirectCombat.transformTarget(catalog,t.baseKey??t.key))return false;
     if(root.BBTKLANDirectCombat.bodySlamSpec(m.move)&&!root.BBTKLANDirectCombat.bodySlamLanding(m.move,rows,a,b))return false;
     if((m.kind==='area-status'||m.kind==='area-damage')&&!root.BBTKBalance.sourceAreaCells(m.move,a,b)?.some(c=>c.x===b.x&&c.y===b.y&&c.z===b.z))return false;
     if(m.kind==='timed-area'&&!root.BBTKLANDirectCombat.fixedAreaPlan(m.move,a,b,{species:catalog[s.key],member:team?.[s.slot],sizes:pokemonSizes})?.some(c=>c.kind!=='flash'&&c.x===b.x&&c.y===b.y&&c.z===b.z))return false;
@@ -57,7 +60,7 @@
    if(cast)return {type:'cast',slot:cast.slot};
    if(canBuff)return {type:'cast',slot:buff.slot};
    if(now<s.nextAt||!offense.length||offense.some(m=>valid(s,m)))return null;
-   return pathTo(rows,s,t,p=>offense.some(m=>valid(p,m)));
+   return pathTo(root.BBTKLANDirectCombat.arenaRowsWithWalls(rows,frame.clones||[]),s,t,p=>offense.some(m=>valid(p,m)));
   }
   return Object.freeze({choose});
  }

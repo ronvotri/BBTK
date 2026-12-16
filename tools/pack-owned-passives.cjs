@@ -274,6 +274,14 @@ function pack(root,content,species){
    if(rule&&chance>0)(result.rules[s.key]||(result.rules[s.key]={}))[name]={...rule,chance,interval,source:row.source};
   }
  }
+ // Owner-approved BBTK balance, not an archived XML registration.
+ // The original source inventory remains unchanged; use the already reviewed visual.
+ const jynx=species.find(s=>s.key==='jynx');
+ assert(jynx&&(jynx.moves||[]).some(m=>norm(m.move)==='frostbreath'),'Jynx learned Frost Breath missing');
+ assert(!result.rules.jynx?.frostbreath,'Do not overwrite a real registration');
+ const ownerFrost={...verified.frostbreath,variant:'jynxFrost',chance:15,innerChance:100,interval:2000,cooldown:12,ownerBalance:true};
+ (result.rules.jynx||(result.rules.jynx={})).frostbreath=ownerFrost;
+ result.audit.ownerAdaptations=[{species:'jynx',move:'frostbreath',chance:15,interval:2000,cooldown:12,element:'ice',freezeChance:.2,freezeSeconds:7}];
  // Keep this inventory audit-only; no native-only spell enters browserData.rules.
  const learnsets=new Map(species.map(s=>[s.key,new Set((s.moves||[]).map(m=>norm(m.move)))]));
  result.audit.nativeSpecial=Object.entries(nativeSpecial).map(([name,expected])=>{
