@@ -13,7 +13,37 @@ $('otherButton').onclick=toggleOtherOrder;
 const oldArmBall=armBall;armBall=function(slot){disarmOtherOrder();oldArmBall(slot);};
 const typePalette={grass:['#348b69','#e5f5eb'],fire:['#c15d46','#fff0e9'],water:['#417eb0','#e7f2fd'],electric:['#9b7619','#fff6d9'],bug:['#708b36','#f0f6df'],poison:['#9560a7','#f5eafa'],psychic:['#b9517c','#fcebf3'],ice:['#438d96','#e8f8f8'],fighting:['#b6694c','#fbede4'],rock:['#8f7750','#f4eddf'],ground:['#a77b43','#f9efd9'],ghost:['#79639e','#efebf9'],dragon:['#6860ac','#efecff'],dark:['#696578','#eeedf3'],steel:['#637f85','#eaf2f3'],flying:['#688bab','#edf4fb'],fairy:['#b36f9d','#fbeef7'],normal:['#8b8176','#f4f0eb']};
 function applyType(element,species){if(!element)return;const [accent,soft]=typePalette[species?.type1]||typePalette.normal;element.style.setProperty('--type-accent',accent);element.style.setProperty('--type-soft',soft);}
-const themedInfo=renderPokemonInfo;renderPokemonInfo=function(){themedInfo();applyType($('pokemonInfo'),world.catalog[world.team[inspectedMember].key]);};
+const collectionColors={
+ electric:'#ffcb37',fire:'#ff9664',water:'#79b6ff',grass:'#70dfac',bug:'#b9dd70',
+ poison:'#cc9ff3',psychic:'#ff99bc',ice:'#88dfeb',fighting:'#ff997d',rock:'#dabb90',
+ ground:'#f4bd73',ghost:'#b8a0ef',dragon:'#9d9afb',dark:'#aba7bb',steel:'#9ebdca',
+ flying:'#9ec9ff',fairy:'#ffadde',normal:'#d8cabd'
+};
+function collectionTheme(element,species){
+ applyType(element,species);
+ element.style.setProperty('--species-color',collectionColors[species?.type1]||collectionColors.normal);
+}
+// Presentation only. Leave the actual stat values and species visibility to the game.
+function renderSpeciesTypes(host,species){
+ host.replaceChildren();
+ for(const type of [species.type1,species.type2]){
+  if(!type||type==='none')continue;
+  const tag=document.createElement('span');
+  tag.className='speciesType';
+  tag.textContent=TYPE[type]||type;
+  applyType(tag,{type1:type});
+  host.append(tag);
+ }
+}
+function paintStatBars(host){
+ const cells=host.querySelectorAll('.statGrid > span');
+ const ceiling=Math.max(150,...Array.from(cells,c=>Number(c.querySelector('b').textContent)||0));
+ for(const cell of cells){
+  const value=Number(cell.querySelector('b').textContent)||0;
+  cell.style.setProperty('--stat-fill',Math.max(0,value/ceiling*100)+'%');
+ }
+}
+const themedInfo=renderPokemonInfo;renderPokemonInfo=function(){themedInfo();collectionTheme($('pokemonInfo'),world.catalog[world.team[inspectedMember].key]);};
 const themedDex=dexDetail;dexDetail=function(key){themedDex(key);applyType($('dexDetail'),world.dexUnlocked(key)?world.catalog[key]:null);};
 const themedDexList=dexList;dexList=function(){themedDexList();for(const b of $('dexList').children){const id=Number(b.textContent.match(/#(\d+)/)?.[1]);const s=D.species.find(s=>s.id===id);if(s&&world.dexUnlocked(s.key))applyType(b,s);}};
 $('dexFound').onclick=()=>{$('dexFound').setAttribute('aria-pressed',String($('dexFound').getAttribute('aria-pressed')!=='true'));dexList();};

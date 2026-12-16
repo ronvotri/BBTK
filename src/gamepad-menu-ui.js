@@ -77,6 +77,20 @@ function padMenuKey(el){
  const parts=[];for(let n=el;n&&n!==anchor;n=n.parentElement)parts.unshift(n.tagName.toLowerCase()+':nth-child('+(Array.prototype.indexOf.call(n.parentElement.children,n)+1)+')');
  return '#'+CSS.escape(anchor.id)+' > '+parts.join(' > ');
 }
+// Right stick can read long descriptions even when they contain no buttons.
+function padScrollAtEdge(scope,ry,dt){
+ const rect=scope.getBoundingClientRect(),cursor=padState.cursor;
+ cursor.x=Math.max(rect.left+2,Math.min(rect.right-2,cursor.x));
+ cursor.y=Math.max(rect.top+2,Math.min(rect.bottom-2,cursor.y));
+ for(let el=document.elementFromPoint(cursor.x,cursor.y);el&&scope.contains(el);el=el.parentElement){
+  if(el.scrollHeight<=el.clientHeight||!['auto','scroll'].includes(getComputedStyle(el).overflowY))continue;
+  const edge=el.getBoundingClientRect();
+  if(ry>0?cursor.y>=edge.bottom-26:cursor.y<=edge.top+26){
+   const before=el.scrollTop;el.scrollTop+=ry*dt*.4;
+   if(el.scrollTop!==before)return;
+  }
+ }
+}
 function padMenuFocus(el){
  if(!padIsFocusable(el))return false;
  if(quantityKeypad.open&&el.closest('#quantityKeypadGrid'))quantityFocusIndex=[...$('quantityKeypadGrid').children].indexOf(el);
@@ -86,6 +100,9 @@ function padMenuFocus(el){
  padState.menuKey=padMenuKey(el);padState.menuPointer=false;padCursor.hidden=true;return true;
 }
 function padMenuDefault(scope){
+ // Resume a nested view only at its original action. A fresh visit starts at the default pane.
+ const resumed=document.activeElement;
+ if(resumed.matches('.infoMoveRow,.dexMoveList button,input[type=search],#dexSearch')&&resumed.classList.contains('padMenuFocus')&&padIsFocusable(resumed,scope))return resumed;
  if(scope===quantityKeypad)return $('quantityKeypadGrid').children[quantityFocusIndex]||$('quantityKeypadGrid').firstElementChild;
  if(quantityReturnFocus&&scope.contains(quantityReturnFocus)){const el=quantityReturnFocus;quantityReturnFocus=null;if(padIsFocusable(el,scope))return el;}
  if(scope.id==='sidePanel'){const controls=$('keybindButton');return currentPanel==='settings'&&padIsFocusable(controls,scope)?controls:padButtons(scope).find(el=>!el.closest('.menuHead'))||$('closeMenu');}
@@ -143,6 +160,24 @@ function padPokemonInfoDirection(dx,dy){
  const landscape=document.body.classList.contains('landscape-layout'),current=document.activeElement,headerButtons=padButtons(header),inHeader=header.contains(current);
  if(dy){
   const pane=padPokemonInfoPane(),before=pane.scrollTop,step=Math.max(38,Math.round(pane.clientHeight*.24));
+  // Include skill rows and previous/next controls in the reading order.
+  const actions=padButtons(pane).filter(el=>!header.contains(el)&&el!==left&&el!==right);
+  const at=actions.indexOf(current),bounds=pane.getBoundingClientRect();
+  const top=Math.max(bounds.top,header.getBoundingClientRect().bottom);
+  const target=at>=0?actions[at+dy]:(dy>0?actions:[...actions].reverse()).find(el=>{
+   const r=el.getBoundingClientRect();return dy>0?r.top>=top-1:r.bottom<=bounds.bottom+1;
+  });
+  if(target){
+   const r=target.getBoundingClientRect();
+   if(r.bottom<=bounds.bottom+step&&r.top>=top-step){
+    padMenuFocus(target);
+    const offset=target.getBoundingClientRect().top-top;
+    if(offset<0)pane.scrollTop+=offset;
+    return;
+   }
+  }
+  if(at>=0&&dy>0&&before>=pane.scrollHeight-pane.clientHeight-1)return;
+  if(at>=0)padMenuFocus(pane===right?right:left);
   if(dy<0&&before<=1){pane.scrollTop=0;if(!inHeader)padMenuFocus(headerButtons[0]||$('closePokemonInfo'));return;}
   if(inHeader||!left.contains(current)&&!right.contains(current)){padMenuFocus(pane===right?right:left);}
   pane.scrollTop=Math.max(0,Math.min(pane.scrollHeight-pane.clientHeight,before+dy*step));return;
@@ -170,10 +205,10 @@ function padDexDirection(scope,dx,dy){
  const pane=$('dexDetail'),list=$('dexList'),current=document.activeElement;
  if(!padIsFocusable(pane,scope))return false;
  if(!pane.contains(current)){
-  if(dx>0&&list.contains(current)){padMenuFocus(pane);return true;}
+  if(dx>0&&list.contains(current)&&current===list.querySelector('button:last-child')){padMenuFocus(pane);return true;}
   return false;
  }
- const buttons=padButtons(pane),at=buttons.indexOf(current),rect=pane.getBoundingClientRect();
+ const buttons=padButtons(pane).filter(el=>!dy||!el.closest('.dexShortcuts')||pane.scrollTop<=1||current.closest('.dexShortcuts')),at=buttons.indexOf(current),rect=pane.getBoundingClientRect();
  if(dy){
   const before=pane.scrollTop,max=Math.max(0,pane.scrollHeight-pane.clientHeight),step=Math.max(36,Math.round(pane.clientHeight*.28));
   // At the bottom, never cycle back to the top or a different Pokémon.
@@ -208,6 +243,8 @@ function padDexDirection(scope,dx,dy){
 function padMenuConfirm(scope){
  if(scope===quantityKeypad){const key=$('quantityKeypadGrid').children[quantityFocusIndex];if(key)quantityKeyAction(key.dataset.quantityKey);return;}
  const el=padIsFocusable(document.activeElement,scope)?document.activeElement:padMenuDefault(scope);if(!el)return;
+ if(el.matches('input[type=search],input[type=text],input:not([type])')&&!el.readOnly){openPadText(el);return;}
+ if(el.matches('.dexShortcuts button')){el.click();padMenuFocus($('dexDetail'));return;}
  if(el.matches('#shopGrid .shopItem')){padMenuActivate(el);padMenuFocus($('shopQuantity')||$('shopPokemonConfirm')||$('shopConfirm')||padMenuDefault(scope));return;}
  if(el.matches('#dexList button')){padMenuActivate(el);padMenuFocus($('dexDetail'));return;}
  if(scope.id==='dex'&&el.matches('.dexBack')){el.click();padMenuFocus($('dexList').querySelector('[aria-pressed=true]'));return;}
@@ -241,6 +278,15 @@ function padNavigateModal(scope,dialog,down,edge,ax,ay,b,now){
  const repeat=padState.menuRepeat,key=dx+','+dy;if(repeat?.key===key&&now<repeat.next)return;
  padState.menuRepeat={key,next:now+(repeat?.key===key?140:360)};
  if(scope===quantityKeypad){quantityPadDirection(dx,dy);return;}
+ if(dy&&scope.matches('#skillInfoDialog,#weatherInfoDialog,#npcDialog')){
+  const body=scope.querySelector('#skillInfoBody,#weatherInfoBody,#npcText');
+  const pane=body&&body.scrollHeight>body.clientHeight&&['auto','scroll'].includes(getComputedStyle(body).overflowY)?body:scope;
+  const before=pane.scrollTop;
+  if(!body||!padButtons(body).length){
+   pane.scrollTop+=dy*Math.max(36,Math.round(pane.clientHeight*.35));
+   if(Math.abs(pane.scrollTop-before)>1)return;
+  }
+ }
  if(scope.id==='pokemonInfo'){padPokemonInfoDirection(dx,dy);return;}
  if(scope.id==='dex'&&padDexDirection(scope,dx,dy))return;
  const current=document.activeElement;

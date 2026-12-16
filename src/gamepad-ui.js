@@ -41,6 +41,21 @@ function padMenuDirection(scope,dx,dy){
  const list=padButtons(scope);if(!list.length)return;const current=list.includes(document.activeElement)?document.activeElement:null;
  if(current&&dx&&!dy&&padChangeValue(current,dx))return;
  let next=list[0];if(current){
+  // Horizontal traversal also reaches the last, partially filled row.
+  const grid=current.closest('#padKeys,#dexList,#partyList,#bagGrid,#shopGrid,#pcParty,#pcGrid,#depotGrid,#depotVaultGrid');
+  if(grid){
+   const cells=list.filter(el=>grid.contains(el)),i=cells.indexOf(current);
+   if(dx&&cells[i+dx])return padMenuFocus(cells[i+dx]);
+   if(dy){
+    const r=current.getBoundingClientRect();
+    const target=cells.map(el=>({el,r:el.getBoundingClientRect()}))
+     .filter(c=>(c.r.top-r.top)*dy>2)
+     .sort((a,b)=>Math.abs(a.r.top-r.top)-Math.abs(b.r.top-r.top)||Math.abs(a.r.left-r.left)-Math.abs(b.r.left-r.left))[0];
+    if(target)return padMenuFocus(target.el);
+    const boundary=dy>0?cells.at(-1):cells[0];
+    return padMenuFocus(list[(list.indexOf(boundary)+dy+list.length)%list.length]);
+   }
+  }
   const index=list.indexOf(current);if(dy){next=list[(index+dy+list.length)%list.length];}
   else{const a=current.getBoundingClientRect(),x=a.x+a.width/2,y=a.y+a.height/2;
    const candidates=list.filter(b=>b!==current).map(b=>{const r=b.getBoundingClientRect(),vx=r.x+r.width/2-x,vy=r.y+r.height/2-y;return{b,forward:vx*dx,score:Math.hypot(vx,vy)+Math.abs(vy)*2};}).filter(c=>c.forward>2).sort((a,b)=>a.score-b.score);
@@ -78,12 +93,16 @@ function pollGamepad(now){
  const down=input.buttons,edge=i=>down[i]&&!padState.previous[i];
  const [ax,ay,rx,ry]=input.axes,neutral=!down.some(Boolean)&&Math.hypot(ax,ay)<=c.deadzone&&Math.hypot(rx,ry)<=c.deadzone;
  if(typeof renderPadLiveInput==='function')renderPadLiveInput(down);
- const dialog=$('quantityKeypad')?.open?$('quantityKeypad'):[...document.querySelectorAll('dialog[open]')].at(-1)||null,modal=dialog||mobileMenuOpen;
+ const dialog=document.activeElement?.closest('dialog[open]')||($('quantityKeypad')?.open?$('quantityKeypad'):[...document.querySelectorAll('dialog[open]')].at(-1)||null),modal=dialog||mobileMenuOpen;
  if(padState.dialog!==modal){padState.dialog=modal;padState.blocked=true;padState.move={dx:0,dy:0};padState.triggerPress=null;padState.menuPointer=false;padState.menuRepeat=null;padState.menuScope=null;const scope=dialog||(mobileMenuOpen?$('sidePanel'):null);if(scope){padState.menuScope=scope;padState.menuKey=null;padMenuFocus(padMenuDefault(scope));}}
  if(document.hidden||!padState.focus){padReset();return;}
  const cursorHost=dialog||document.body;if(padCursor.parentElement!==cursorHost)cursorHost.append(padCursor);
  padState.layer=down[bindings.modifier]?'shortcuts':down[bindings.itemModifier]?'items':'skills';if(typeof setPadLayer==='function')setPadLayer(modal?'skills':padState.layer);document.body.classList.add('gamepad-active');padCursor.hidden=!!modal&&!padState.menuPointer;
- if(Math.hypot(rx,ry)>c.deadzone){padState.menuPointer=true;padCursor.hidden=false;const scale=dt*.65;padState.cursor.x+=rx*scale;padState.cursor.y+=ry*scale;if(!padState.blocked&&dialog?.id==='pokemonInfo'){const r=dialog.getBoundingClientRect();padState.cursor.x=Math.max(r.left+2,Math.min(r.right-2,padState.cursor.x));padState.cursor.y=Math.max(r.top+2,Math.min(r.bottom-2,padState.cursor.y));padPokemonInfoPointerScroll(padState.cursor.x,padState.cursor.y,ry,dt);}}
+ if(Math.hypot(rx,ry)>c.deadzone){padState.menuPointer=true;padCursor.hidden=false;const scale=dt*.65;padState.cursor.x+=rx*scale;padState.cursor.y+=ry*scale;if(!padState.blocked&&dialog?.id==='pokemonInfo'){const r=dialog.getBoundingClientRect();padState.cursor.x=Math.max(r.left+2,Math.min(r.right-2,padState.cursor.x));padState.cursor.y=Math.max(r.top+2,Math.min(r.bottom-2,padState.cursor.y));padPokemonInfoPointerScroll(padState.cursor.x,padState.cursor.y,ry,dt);}
+  else if(!padState.blocked&&modal&&Math.abs(ry)>.5){
+   padScrollAtEdge(dialog||$('sidePanel'),ry,dt);
+  }
+ }
  padState.cursor.x=Math.max(2,Math.min(innerWidth-2,padState.cursor.x));padState.cursor.y=Math.max(2,Math.min(innerHeight-2,padState.cursor.y));const cursorTransform='translate('+(padState.cursor.x-3)+'px,'+(padState.cursor.y-2)+'px)';if(padCursor.style.transform!==cursorTransform)padCursor.style.transform=cursorTransform;
  padStatus(padState.family.toUpperCase()+' · '+(padState.blocked?'Thả cần và nút để tiếp tục.':padState.layer==='shortcuts'?'Phím tắt':padState.layer==='items'?'Vật phẩm1–6':'Chiêu1–6'));
  if(typeof handleOpenPadParty==='function'&&handleOpenPadParty(down,edge,ax,ay,bindings)){padState.previous=down;return;}

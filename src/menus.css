@@ -1,0 +1,65 @@
+/* Shared palette. Existing compact, touch and square layout budgets stay in charge. */
+body svg.menuEmblem{width:27px;height:27px;flex:none;vertical-align:middle}
+body svg.menuEmblem path{fill:var(--fill-icon)!important;stroke:var(--ink-icon)!important;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+body svg.menuEmblem path+path{fill:white!important}
+body :is(#hudShortcuts button,#partyButton,#menuButton)[style*="--tile"]{
+ background:linear-gradient(145deg,#fff,color-mix(in srgb,var(--tile) 36%,white));
+ border:2px solid white;box-shadow:0 3px 0 color-mix(in srgb,var(--tile) 62%,#253552),0 4px 11px #00183244;
+}
+body :is(#hudShortcuts button,#partyButton,#menuButton) svg.menuEmblem{width:68%;height:68%;max-width:34px;max-height:34px}
+body :is(#hudShortcuts button,#partyButton,#menuButton):active{transform:translateY(2px)}
+:is(dialog,#sidePanel) .modalhead>.menuEmblem{position:absolute;pointer-events:none}
+@media(min-width:741px) and (min-height:471px){dialog .modalhead>.menuEmblem+h2{padding-left:34px}}
+@media(max-width:740px),(max-height:470px){dialog .modalhead>.menuEmblem{display:none}}
+body dialog:not(#dex,#pokemonInfo,#padQuickParty,#partyDialog),body #sidePanel{
+ --accent:#305abc;--tint:#e9efff;
+ color:#20354b;border-color:white;border-radius:18px;background:#f6f9fd;box-shadow:0 16px 54px #0a233c50;
+}
+body dialog::backdrop{background:#10294280;backdrop-filter:blur(3px)}
+body dialog#bagDialog,body dialog#bagEquipDialog{--accent:#a44814;--tint:#fff0ce}
+body dialog#shopDialog{--accent:#08755e;--tint:#dcf7ed}
+body dialog#trainerDialog,body dialog#wardrobeDialog{--accent:#14676b;--tint:#d9f6fa}
+body dialog#npcDialog,body #sidePanel{--accent:#5946aa;--tint:#f1ecff}
+body dialog:not(#dex,#pokemonInfo) .modalhead,body #sidePanel .menuHead{background:#f6f9fd;border-color:#d9e3ef}
+body dialog .modalhead h2,body #sidePanel .menuHead h2{color:#19334e;letter-spacing:-.02em}
+body :is(#sidePanel,dialog:not(#dex,#pokemonInfo,#padQuickParty,#partyDialog)) :is(button,select,input):not(:disabled){
+ background-color:white;color:#233952;border-color:#d5dfec;border-radius:11px;
+}
+body :is(#sidePanel,dialog:not(#dex,#pokemonInfo,#padQuickParty,#partyDialog)) button:not(:disabled):is(:hover,[aria-pressed=true],[aria-selected=true],.selected){
+ background:var(--tint);border-color:var(--accent);color:var(--accent);
+}
+body #sidePanel h3,body #shopDetail h3,body #bagDetail h3{color:var(--accent);border-color:var(--accent)}
+body #sidePanel [data-panel] section{border-color:#dce6f3;background:white}
+body :is(#shopDialog,#bagDialog,#pcDialog,#depotDialog) :is(.shopItem,.bagItem,.pcMember,#depotGrid button,#depotVaultGrid button){
+ border-radius:14px;box-shadow:0 2px 3px #1634520a;
+}
+body #bagGrid .emptyBagSlot{border:1px dashed #cad6e4;background:#edf2f8;box-shadow:none;border-radius:14px}
+body #bagGrid .bagItem strong{background:#253853;color:white;border-radius:10px;padding-inline:5px}
+body :is(#shopDialog,#bagDialog,#pcDialog,#depotDialog) :is(.selected,[aria-pressed=true]):not(:disabled){box-shadow:inset 0 0 0 1px var(--accent);font-weight:700}
+body :is(#shopDialog,#bagDialog,#depotDialog,#pcDialog) :is(#shopConfirm,#depotConfirm,#shopPokemonConfirm,#pcWithdraw,#pcDeposit):not(:disabled){
+ background:var(--accent);color:white;border-color:transparent;font-weight:700;
+}
+body #shopCategories button[data-category],body #bagDialog button[data-bag-filter]{border-radius:18px}
+body #shopGrid .shopItem strong{color:#213c50}
+body :is(#bagDetail,#shopDetail,#shopCategories){border-color:#dbe4ef}
+body #shopDetail .shopItemHero{background:var(--tint);border-radius:14px}
+body #shopDetail .shopItemHero h3{border:0}
+@media(min-width:820px) and (min-height:560px){
+ body #bagGrid .bagItem img,body #shopGrid .shopItem img{scale:1.35;image-rendering:pixelated}
+ body #shopDialog #shopGrid .shopItem{gap:12px}
+ body #bagDialog #bagDetail,body #shopDialog #shopDetail{background:white;padding:12px;border-radius:16px;border:1px solid #dce6ef}
+ body #bagDetail,body #shopDetail{font-size:14px;line-height:1.5}
+ body #bagDialog [data-bag-filter]{font-size:13px;min-height:39px}
+}
+body.gamepad-active :is(dialog,#sidePanel) .padMenuFocus:focus{
+ outline:3px solid #1355d7!important;outline-offset:-3px!important;box-shadow:inset 0 0 0 5px #fff,0 0 0 2px #fff!important;
+ scroll-margin:5px;
+}
+body.gamepad-active :is(#dexDetail,#infoMoves,#infoLeftPane).padMenuFocus:focus{outline-width:2px!important;outline-offset:-2px!important}
+#dexDetail{scroll-padding-top:48px}
+@media(max-height:460px){#dexDetail{scroll-padding-top:0}}
+body dialog#padText{width:min(480px,96vw);height:auto;max-height:96dvh;padding:9px;overflow:auto}
+#padText output{display:block;min-height:28px;background:white;border-radius:10px;padding:5px 9px;overflow-wrap:anywhere}
+#padKeys{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin-top:6px}
+body #padText #padKeys button{min-width:0;min-height:0;padding:0;font-size:clamp(11px,3vw,15px);height:clamp(28px,11dvh,43px);font-weight:700}
+body #padText #padKeys button:last-child{background:#08755e;color:white}

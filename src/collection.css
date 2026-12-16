@@ -1,0 +1,130 @@
+/* Kanto collection and team profiles */
+dialog:is(#dex,#pokemonInfo){
+ --ink:#1e3044;--sub:#52657b;--line:#dfe6ec;--red:#d63847;
+ --ball:radial-gradient(circle,#fff9 0 10%,transparent 10.5% 14%,#fff8 14.5% 18%,transparent 18.5%),linear-gradient(transparent 47%,#fff8 47% 53%,transparent 53%);
+ color:var(--ink);background:#fbfcfe;border:1px solid #fff;border-radius:22px;
+ box-shadow:0 22px 70px #14233755;scrollbar-width:thin;
+}
+:is(#dex,#pokemonInfo)::backdrop{background:#13294288;backdrop-filter:blur(4px)}
+:is(#dex,#pokemonInfo) .modalhead{background:#fbfcfe;border-bottom:1px solid var(--line);align-items:center;gap:8px}
+:is(#dex,#pokemonInfo) .modalhead h2{display:flex;align-items:center;gap:9px;color:var(--ink);letter-spacing:-.025em}
+:is(#dex,#pokemonInfo) .modalhead h2::before{
+ content:"";width:26px;height:26px;flex:none;border-radius:50%;border:2px solid var(--ink);
+ background:radial-gradient(circle,white 0 16%,var(--ink) 18% 28%,transparent 30%),linear-gradient(#ff535e 44%,var(--ink) 45% 55%,white 56%);
+ transform:rotate(-22deg)
+}
+:is(#dex,#pokemonInfo) :is(#closeDex,#closePokemonInfo){margin-left:auto;order:9;width:36px;height:36px;min-height:36px;min-width:36px;padding:0;border-radius:50%;color:var(--ink);background:#edf1f5;border:0;font-size:17px;flex:none}
+:is(#dex,#pokemonInfo) :is(button,input,select):focus-visible{outline:2px solid #1674cf;outline-offset:-2px}
+#dex #dexCount{color:var(--sub);font-weight:600;font-variant-numeric:tabular-nums}
+#dex .filters :is(input,button,select),#dex .dexDetailNav button{border:1px solid #d7dfea;background:white;border-radius:12px;color:var(--ink);box-shadow:0 2px 3px #172d4506}
+#dex .filters #dexFound[aria-pressed=true]{background:var(--red);border-color:var(--red);color:white}
+#dex #dexList,#dex #dexDetail,#pokemonInfo #infoLeftPane,#pokemonInfo #infoMoves{scrollbar-width:thin;scrollbar-color:#bfccda transparent}
+#dex #dexList button{position:relative;isolation:isolate;border-radius:15px;background:linear-gradient(145deg,color-mix(in srgb,var(--species-color) 70%,white),var(--type-soft));border:1px solid color-mix(in srgb,var(--type-accent) 34%,white);color:var(--ink);margin:0}
+#dex #dexList button[data-capture-state=unknown]{background:#f0f4f8;color:#697b8f;border-color:#e4ebf1}
+#dex #dexList .lockedPortrait{background:linear-gradient(transparent 45%,#d4dfe9 46% 54%,transparent 55%);border:3px solid #dce5ed;border-radius:50%;box-sizing:border-box;color:#73869b;line-height:37px;font-size:21px;font-weight:800}
+#dex #dexList button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--red);border-color:var(--red)}
+#dex #dexList button:hover{border-color:var(--red)}
+#dex #dexList button>span:last-child{font-weight:700;line-height:1.35;width:100%;min-width:0;overflow-wrap:anywhere}
+#dex #dexList button>span:last-child::first-line{font-size:10px;font-weight:600;letter-spacing:.06em}
+#dex #dexList img.portrait{border-radius:8px;box-shadow:0 2px 5px #12223a1a}
+#dex #dexDetail .dexDetailNav{margin-bottom:8px}
+#dex .dexDetailNav button:not(.dexBack){width:38px;padding:0;font-size:21px}
+#dex #dexDetail .dexHero,#pokemonInfo .infoHero{
+ position:relative;isolation:isolate;overflow:hidden;
+ border:0;border-radius:19px;display:flex;align-items:center;
+ background:linear-gradient(120deg,var(--species-color),color-mix(in srgb,var(--species-color) 24%,white));
+ color:var(--ink);padding-block:18px;gap:16px
+}
+#dex #dexDetail .dexHero::before,#pokemonInfo .infoHero::before{
+ content:"";pointer-events:none;position:absolute;z-index:-1;
+ width:clamp(168px,45%,280px);aspect-ratio:1;left:-5%;top:50%;transform:translateY(-50%) rotate(-24deg);
+ border-radius:50%;background:var(--ball);border:15px solid #fff8;box-shadow:0 0 0 25px #fff3
+}
+#dex #dexDetail .dexHero .dexWalkSprite,#pokemonInfo .infoHero #infoPortrait{
+ flex:none;width:clamp(106px,12vw,156px)!important;height:clamp(106px,12vw,156px)!important;
+ image-rendering:pixelated;background:none;border:0;object-fit:contain;filter:drop-shadow(0 7px 1px #20385420)
+}
+#dex #dexDetail .dexHero>div{min-width:0}
+#dex #dexDetail .dexHero h2,#pokemonInfo .infoHero #infoName{font-size:clamp(22px,2.4vw,34px);font-weight:850;letter-spacing:-.035em;color:var(--ink);line-height:1.1;overflow-wrap:anywhere;margin:4px 0 8px}
+#dex #dexDetail .dexHero small{letter-spacing:.12em;font-weight:750;color:#475564}
+#dex #dexDetail .dexHero p,#pokemonInfo .infoHero :is(p,.conditionBadges){color:#334459;line-height:1.45;font-size:12px;margin:6px 0}
+:is(#dex,#pokemonInfo) .speciesType{
+ display:inline-block;vertical-align:middle;border-radius:20px;padding:3px 12px;margin-right:4px;font-size:12px;font-weight:750;
+ background:color-mix(in srgb,var(--type-accent) 80%,#182635);color:white
+}
+#dex .dexShortcuts{display:flex;padding:3px;gap:2px;border-radius:16px;background:#e9eff5;margin-top:10px}
+#dex .dexShortcuts button{min-width:0;flex:1;background:transparent;border:0;border-radius:13px;min-height:36px;font-size:13px;color:#31485e;font-weight:700;padding:2px}
+#dex .dexShortcuts button:hover,#dex .dexShortcuts button:focus-visible{background:white;box-shadow:0 2px 6px #1830441c}
+#dex #dexDetail p{color:#435569;line-height:1.55;font-size:14px}
+#dex #dexDetail .dexCatchInfo,#dex #dexDetail .dexHabitat{padding:14px;margin:10px 0;background:white;border:1px solid var(--line);border-radius:16px;color:var(--sub)}
+#dex #dexDetail section p{margin:6px 0}
+#dex #dexDetail section small{color:var(--sub);line-height:1.45}
+#dex #dexDetail .dexCatchRate{font-weight:700;color:#176754}
+#dex #dexDetail h3,#pokemonInfo :is(#infoStats,#infoMoves) h3{border:0;color:var(--ink)!important;font-size:15px;line-height:1.35;letter-spacing:-.01em;margin:16px 0 9px;padding:0}
+#dex #dexDetail section h3:first-child,#pokemonInfo #infoMoves h3:first-child{margin-top:0}
+:is(#dexDetail,#pokemonInfo) .statGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+:is(#dexDetail,#pokemonInfo) .statGrid>span{--bar:#339c80;display:block;border:1px solid var(--line);background:white;min-width:0;border-radius:13px;padding:9px 10px;color:var(--sub);font-weight:650;font-size:11px;line-height:1.2}
+:is(#dexDetail,#pokemonInfo) .statGrid>span:nth-child(2){--bar:#ef7650}
+:is(#dexDetail,#pokemonInfo) .statGrid>span:nth-child(3){--bar:#eeb335}
+:is(#dexDetail,#pokemonInfo) .statGrid>span:nth-child(4){--bar:#518ee4}
+:is(#dexDetail,#pokemonInfo) .statGrid>span:nth-child(5){--bar:#8471ce}
+:is(#dexDetail,#pokemonInfo) .statGrid>span:nth-child(6){--bar:#db6496}
+:is(#dexDetail,#pokemonInfo) .statGrid>span::after{content:"";display:block;height:5px;border-radius:6px;background:linear-gradient(to right,var(--bar) var(--stat-fill),#eaf0f5 var(--stat-fill))}
+:is(#dexDetail,#pokemonInfo) .statGrid>span b{display:block;font-size:21px;color:var(--ink);margin:4px 0 7px;font-variant-numeric:tabular-nums}
+#pokemonInfo #infoMoves .infoMoveRow,#dex #dexDetail .dexMoveList button{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;padding:9px 10px;background:white;color:var(--ink);font-size:14px}
+#pokemonInfo #infoMoves .infoMoveRow{margin:0 0 7px}
+#pokemonInfo #infoMoves .infoMoveRow::after,#dex .dexMoveList button::after{content:'›';font-weight:600;color:#697d94;font-size:20px;margin-left:auto}
+#pokemonInfo #infoMoves .infoMoveRow:hover,#dex #dexDetail .dexMoveList button:hover{background:var(--type-soft);border-color:var(--type-accent)}
+#pokemonInfo #infoMoves .infoMoveRow.locked{opacity:1;background:#f0f3f7;color:#617183}
+#pokemonInfo #infoMoves .infoMoveRow.locked img{opacity:.68}
+#pokemonInfo #infoMoves .infoMoveRow small,#dex .dexMoveList small{color:var(--sub);font-size:12px;line-height:1.4}
+#pokemonInfo .infoHero #infoSummary{font-weight:650;line-height:1.45}
+#pokemonInfo #infoGauges span::after{content:'';display:block;height:6px;margin:6px 0;border-radius:8px;background:linear-gradient(to right,var(--hp-ink,#1e9a69) var(--health),#fff9 var(--health));box-shadow:0 1px 1px #19323610}
+#pokemonInfo #infoGauges[data-health=low]{--hp-ink:#cd3b4b}
+#pokemonInfo #infoGauges[data-health=mid]{--hp-ink:#e48222}
+#pokemonInfo .infoHero .infoPager{color:var(--ink);background:#fffc;height:34px;min-height:34px}
+#pokemonInfo .infoHero .infoPager:disabled{visibility:hidden}
+#pokemonInfo #infoNature,#pokemonInfo #infoNature+p{color:var(--sub);font-size:13px;margin:10px 0}
+#pokemonInfo #infoSummon{background:#23374b;color:white;font-weight:650;border:0;border-radius:12px}
+#pokemonInfo #infoSummon:disabled{background:#daf4e8;color:#126248;opacity:1}
+@media (min-width:1000px){
+ #dex #dexBody{grid-template-columns:32% minmax(0,1fr)}
+ #dex #dexList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #dex #dexList button{flex-direction:column;justify-content:center;gap:5px;text-align:center;height:108px}
+}
+@media (max-width:600px){
+ :is(#dex,#pokemonInfo) .modalhead h2::before{display:none}
+ #dex #dexDetail .dexHero{gap:10px;padding:14px 10px}
+ #dex #dexDetail .dexHero .dexWalkSprite{width:31vw!important;height:31vw!important}
+ #dex .dexShortcuts button{font-size:11px}
+ #pokemonInfo .infoHero{flex-direction:column;text-align:center;gap:4px;padding:14px 12px!important}
+ #pokemonInfo .infoHero>div{width:100%}
+ #pokemonInfo .infoHero::before{top:65px;left:50%;transform:translate(-50%,-50%) rotate(-24deg);width:150px}
+ #pokemonInfo .infoHero #infoPortrait{width:120px!important;height:120px!important}
+ #pokemonInfo .infoHero .infoPager{top:74px}
+ #pokemonInfo .modalhead h2{font-size:14px}
+ #pokemonInfo #infoSummon{font-size:11px}
+}
+@media (max-height:480px) and (orientation:landscape){
+ #pokemonInfo .infoHero,#dex #dexDetail .dexHero{padding-block:8px;gap:7px}
+ #pokemonInfo .infoHero #infoPortrait,#dex #dexDetail .dexHero .dexWalkSprite{width:76px!important;height:76px!important}
+ #pokemonInfo .infoHero #infoName{font-size:19px}
+ #pokemonInfo .infoHero :is(p,.conditionBadges){font-size:11px;margin:3px 0}
+}
+#pokemonInfo #infoGauges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;text-align:left;font-size:11px;font-weight:700;color:#24364a;overflow-wrap:anywhere}
+#pokemonInfo #infoGauges span:last-child::after{background:linear-gradient(to right,#4676d8 var(--experience),#fff9 var(--experience))}
+#pokemonInfo #infoSummon:disabled{background:#daf4e8!important;color:#126248!important}
+#dex #dexDetail .dexHero small{color:#27394b}
+#dex .dexHero h2 .dexCaughtBall,#dex #dexList .dexSpeciesName .dexCaughtBall{transform:scale(1.45)}
+#dex #dexList .dexSpeciesName{justify-content:center}
+#dex #dexList button[data-capture-state=unknown]>span:last-child{font-weight:500}
+#dex #dexList button[data-capture-state=unknown]{color:#5d7187}
+#dex .dexShortcuts{position:sticky;top:0;z-index:2;box-shadow:0 3px 0 #fbfcfe}
+#dex #dexDetail .dexMoveList button{overflow-wrap:anywhere}
+#dex #dexDetail .dexMoveList button span{min-width:0}
+@media(max-width:600px){
+ #pokemonInfo #infoGauges{max-width:260px;margin:auto;text-align:center}
+ #pokemonInfo #infoSize,#pokemonInfo .infoHero .conditionBadges{text-align:center}
+ #dex #dexList button .dexSpeciesName{font-size:10px}
+}
+@media(max-height:460px){#dex .dexShortcuts{position:static}}
