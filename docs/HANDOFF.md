@@ -1,3 +1,51 @@
+# Tiếp tục từ Build 35 · 16/12/2026
+
+Nhánh làm việc là `development/build35`. Mã đã phát hành là [7c7256b18d8fd024fafd63c966547adcd945f4ac](https://github.com/ronvotri/BBTK/commit/7c7256b18d8fd024fafd63c966547adcd945f4ac). Tại thời điểm bàn giao, `main` và tag `v0.1.35` vẫn ở `2ab6509`. Push lên `main` có thể tự triển khai Web.
+
+## Sang máy mới
+
+```powershell
+git clone --filter=blob:none --branch development/build35 https://github.com/ronvotri/BBTK.git
+Set-Location BBTK
+git merge-base --is-ancestor 7c7256b18d8fd024fafd63c966547adcd945f4ac HEAD
+git status -sb
+```
+
+Đọc [AGENTS.md](../AGENTS.md) và [quy chuẩn phát hành](RELEASE-POLICY.md) trước khi sửa. Nếu máy đã có clone, dùng `git fetch origin` và `git switch development/build35` sau khi lưu công việc cục bộ. Tạo nhánh riêng từ đây cho thay đổi tiếp theo.
+
+## Dựng và kiểm tra trên PowerShell
+
+Dùng Node.js 22, npm, Python 3.11+ và GitHub CLI có quyền đọc Actions. Nhạc được phục hồi theo [action hiện có](../.github/actions/prepare-studio-assets/action.yml). Hai gói Build 28 bên dưới chỉ cung cấp nhạc và bằng chứng nguồn. GitHub ghi hạn lưu 10/03/2027 khi bàn giao. Nếu đã hết hạn, cần bản sao đúng hai tệp mà script kiểm tra SHA-256.
+
+```powershell
+npm ci
+gh run download 48558322242 -n BBTK-build28-web-tested -D .studio-build28/web
+gh run download 48558322242 -n BBTK-build28-web-qa-evidence -D .studio-build28/qa
+python tools/restore-studio-music.py --web .studio-build28/web --qa .studio-build28/qa
+$env:BBTK_REQUIRE_AUDIO_PILOT='1'
+$env:BBTK_REQUIRE_MUSIC='1'
+$env:BBTK_REQUIRE_MUSIC_SOURCE_PIN='1'
+$env:BBTK_MUSIC_SOURCE_AUDIT=(Resolve-Path assets/music-runtime/source-proof.json).Path
+npm run build
+npx playwright install chromium
+node tests/menu-reach-browser.cjs
+node tests/pad-menus-browser.cjs
+node tests/party-fit-browser.cjs
+```
+
+Đầu ra Web nằm ở `dist/index.html`. Chạy `npm test` và `node tools/run-browser-regressions.cjs` để kiểm tra rộng hơn. Khi phát hành, dùng quy trình CI với dữ liệu ký trong GitHub Secrets.
+
+## Trạng thái đã xác minh
+
+- [Web gốc](https://bbtk-web.pages.dev/) và [PC, Android](https://github.com/ronvotri/BBTK/releases/tag/v0.1.35) đã lên Build 35. [Báo cáo QA và SHA-256](BUILD35-QA.json) ghi lại 4 lần chạy CI cùng tệp đã kiểm tra. Dữ liệu kiểm tra save là dữ liệu giả lập.
+- Pokédex, hồ sơ Pokémon, túi, shop, biểu tượng, điều hướng lưới và bàn phím tay cầm đã cập nhật. 135/135 bộ trình duyệt đạt. Giữ gameplay, 2.530 skill, khung đội hình tròn, save v1 `pokebbtk-standalone-v001`, package `com.ronvotri.bbtk`, chứng thư và Auto Update schema 2.
+- Cập nhật công khai 34 → 35 đã qua trên Windows và giả lập Android 13. Trên Android, updater tải APK, QA cài đè bằng ADB rồi mở lại offline. Người chơi cần xác nhận cài đặt. Chưa đo FPS và tay cầm trên RG Cube hoặc Retroid thật. Không gỡ ứng dụng hay xóa dữ liệu để thử nâng cấp.
+- Nguồn quy trình đã chạy nằm trên các nhánh riêng. Xem [đóng gói](https://github.com/ronvotri/BBTK/blob/c66d6120471edcb916ca786d0bb241503bbde09a/.github/workflows/build31-owner-candidate.yml), [Web](https://github.com/ronvotri/BBTK/blob/ec0b0a3067b97f3950232fe0f135ca76a45bad09/.github/workflows/build28-owner-publication.yml), [native](https://github.com/ronvotri/BBTK/blob/4dbe738174f5f4eadbd2d3feb57832e40ba099d0/.github/workflows/build28-owner-publication.yml) và [QA cập nhật](https://github.com/ronvotri/BBTK/blob/3a66162a9ee7e1b3686d8209d67f497a09b27bf7/.github/workflows/android-updater-qa.yml). Khi có bản mới được duyệt, kiểm tra lại phiên bản đang phát hành, tăng số build, cập nhật các tham chiếu cố định và dùng lại quy trình hiện có.
+
+---
+
+# Lịch sử trước Build 35
+
 ## VERIFIED LIVE world-authoring checkpoint — 2026-12-11
 
 Existing production https://bbtk-web.pages.dev/ and fixed preview https://map-test.bbtk-web.pages.dev/ now serve tested map snapshot **228dedf9cbaa16d1e0889daf39393b3742c6b7b0**, world SHA256 **21ed0a95298f307153fd61f23a2cacf2a375b24a60e696ec5f61cf408f799c71**. Production canonical https://18fef536.bbtk-web.pages.dev , deployment8463381538. Source gameplay code **b0bb343333ed5b5d3cbd6ed359cd77ac3f37c5d7** on feature/studio-terrain-uid-20261211; draft PR88 https://github.com/ronvotri/BBTK/pull/88 targets the previous Build28/map integration. Later checkpoint commits change documentation only. Main remains2ab650959c1e6edeb63ba98b60c2fede20f3d839; no merge/tag/version/native/feed/signing change.

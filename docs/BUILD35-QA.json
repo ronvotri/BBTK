@@ -1,0 +1,110 @@
+{
+  "manifest": {
+    "schema": 2,
+    "product": "BBTK-NATIVE",
+    "channel": "candidate",
+    "version": "0.1.35",
+    "build": 35,
+    "commit": "7c7256b18d8fd024fafd63c966547adcd945f4ac",
+    "packages": {
+      "android": {
+        "url": "https://github.com/ronvotri/BBTK/releases/download/v0.1.35/BBTK-RGCube-b35-7c7256b18d8f.apk",
+        "bytes": 58572763,
+        "sha256": "e06a0a253e82cd6dade42e0f0d4801945f18ec12f1d1ad8e613ab4119abb50b8",
+        "appId": "com.ronvotri.bbtk",
+        "certificate": "fb2f7fc442a7670cf549eb018572878abc43c274cd742ae0ff8af227939a0695"
+      },
+      "windowsFast": {
+        "format": "fast-start-v1",
+        "url": "https://github.com/ronvotri/BBTK/releases/download/v0.1.35/BBTK-PC-b35-7c7256b18d8f.zip",
+        "bytes": 217442963,
+        "sha256": "568a4c260012fed592835c0bfe4f6a2253dd264a61b8c0b77fc012bf60d55bc2"
+      }
+    }
+  },
+  "downloads": {
+    "android": {
+      "size": 58572763,
+      "digest": "e06a0a253e82cd6dade42e0f0d4801945f18ec12f1d1ad8e613ab4119abb50b8"
+    },
+    "windowsFast": {
+      "size": 217442963,
+      "digest": "568a4c260012fed592835c0bfe4f6a2253dd264a61b8c0b77fc012bf60d55bc2"
+    }
+  },
+  "feed": "https://raw.githubusercontent.com/ronvotri/BBTK/native-updates/candidate-pc.json",
+  "checkedAt": "2026-12-16T08:52:59.933Z",
+  "web": {
+    "build": 35,
+    "commit": "7c7256b18d8fd024fafd63c966547adcd945f4ac",
+    "origin": "https://bbtk-web.pages.dev",
+    "preview": false,
+    "checked": {
+      "index.html": "573a08c560df1f8880e048962b0f10f39955e0fd451ba7a1216e7bb444f10718",
+      "sw.js": "5a7a9003734b2c8a90a47491fa4d845acbda90a9213bcb6629ec23a9729a680e",
+      "CREDITS.md": "a723912f3b22af80dc3d1ca424311536117119aeaaf19c15337ea9207260dcb4",
+      "app-icon-v034-180.png": "111dec837c5de60cf130834f8eb9d79cd38a7a2d83eab11838915d16763faec4",
+      "app-icon-v034-192.png": "9ae4bf0b708e48bdb43c4c42102afd3f714a388a1554d42fcdf677e11a199716",
+      "app-icon-v034-512.png": "a7e5129c66636394f66acf25667f2c877d817dfbbd459dad22051452c280fc38",
+      "app-icon-v034-64.png": "376db2d4446086c9064ea5accb4841ca14a3f20300139409f840f143c793b912",
+      "app-icon.png": "9ae4bf0b708e48bdb43c4c42102afd3f714a388a1554d42fcdf677e11a199716",
+      "app.webmanifest": "356a0b727a86c8460317eef139ba5945523a266c785b5d7dd274a4a4d6de000d",
+      "content.869eed3812fa.js": "09f0220f08e9fb5eeef272414cc7ad28afb4ff0dc9cd26ef88d1cb4adfdf978b",
+      "data.d72d6adf681a.js": "d72d6adf681ac07cc83149d1edf005064e59dd14fd51a72df430c2bd917a039b",
+      "fengari-web.0.1.4.js": "fbea0ee4b2e38840f96b03eb7ee162ae391127df26fccd000a2b8756535c8186",
+      "loading-portrait.403d78a7b32c.webp": "403d78a7b32c968507646ff81fa59bff4f43eacb2d9028bf06e0d42f67b6e31a",
+      "loading.a7e062bdbcfe.webp": "a7e062bdbcfe84d4d8441b212398ee0790e7064e3405b58639c0c80765d1b791",
+      "native-appearance.76ead0497c46.js": "abaf84dc37b6718a03f0bf588dd8f067ff01e0d4df088d8217f23fbf434a4f30",
+      "native-ground.2e7094fa181a.js": "e9c00e35108b1dc0905f97d9a6bafc7b6512f4eb27bfd3fd9eaf7e7fcd6f1c15",
+      "native-items.96d1a2d7a795.js": "7758e255c8c25cc13accd553630912cc5f42739446f654fd925d71e69d8013e8",
+      "native-music.dec82f479265.js": "dec82f4792650a4111d4ca50bc1a276b801839ef8a5c0700cafd985e72b519bc",
+      "native-npc-actions.cf4b7bd956ee.js": "d3c0fcd2fd92e9c5d10ccae4ff9768b71c177911f8f577cf5b96e76472283cc8",
+      "native-outfits.5247c0250037.js": "25e3c6686824df6e1808162d0832df010d512fe54aa04d316854369970c570d4",
+      "native-projectiles.a83b88580923.js": "5c0007adc70d5ca1d8fa9fffaead1a843414dd62d55838d38a88032756961fdd",
+      "native-shiny-pmd-a.c6e662c093c6.js": "36dd84f133dcb2fe464018777b42e1b982fd3cb7d661f96d180e3315f17a9d39",
+      "native-shiny-pmd-b.5bd2456d88f9.js": "470f055873ea7f076eeb73fa60e2896f1e25bf90766f8cf3bc095f7b11ce3087",
+      "native-shiny-pmd-c.f4782f1f91d7.js": "26176cfa940979c34bbeaf69d474cee6f13a296f18f75572216d36872c6e888a",
+      "world.21ed0a95298f.js": "e6e66bd6891e9a93690db406bcde96c9071f1d9da5f9833c55753748ce87bd8f"
+    }
+  },
+  "save": {
+    "oldHtml": "bf7a029a99feb38e98f8d6167b3d67d0740f4d786794dff901a0acf0d1e3a02b",
+    "newHtml": "573a08c560df1f8880e048962b0f10f39955e0fd451ba7a1216e7bb444f10718",
+    "passed": true
+  },
+  "priorBuild": 34,
+  "priorCommit": "efcf418f2e1e0e067580a4d34b4778364fa9a942",
+  "runs": [
+    {
+      "id": 49752128628,
+      "html_url": "https://github.com/ronvotri/BBTK/actions/runs/49752128628",
+      "head_sha": "c66d6120471edcb916ca786d0bb241503bbde09a",
+      "conclusion": "success",
+      "name": "BBTK Build35 UI refresh and verified Web PC Android"
+    },
+    {
+      "id": 49755914103,
+      "html_url": "https://github.com/ronvotri/BBTK/actions/runs/49755914103",
+      "head_sha": "ec0b0a3067b97f3950232fe0f135ca76a45bad09",
+      "conclusion": "success",
+      "name": "BBTK Build35 independent owner-approved Web publication"
+    },
+    {
+      "id": 49757202458,
+      "html_url": "https://github.com/ronvotri/BBTK/actions/runs/49757202458",
+      "head_sha": "4dbe738174f5f4eadbd2d3feb57832e40ba099d0",
+      "conclusion": "success",
+      "name": "BBTK Build35 owner-approved native publication from immutable tested artifacts"
+    },
+    {
+      "id": 49757584240,
+      "html_url": "https://github.com/ronvotri/BBTK/actions/runs/49757584240",
+      "head_sha": "3a66162a9ee7e1b3686d8209d67f497a09b27bf7",
+      "conclusion": "success",
+      "name": "BBTK live public Build 34 to 35 updater QA"
+    }
+  ],
+  "browserRegressions": 135,
+  "windows": "Build 34 launcher and public schema2 update to 35, save reload PASS",
+  "android": "Android 13 emulator, Build 34 in-app updater public download, SHA256 verified, adb install -r, offline save and relaunch PASS. No physical device test."
+}

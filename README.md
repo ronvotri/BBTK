@@ -1,5 +1,9 @@
 # Bửu Bối Thần Kỳ — Web offline 0.1.35
 
+**Build 35 đã phát hành.** Sang máy mới, dùng nhánh `development/build35` và đọc [hướng dẫn tiếp tục dự án](docs/HANDOFF.md). [Báo cáo QA](docs/BUILD35-QA.json) · [Chơi trên Web](https://bbtk-web.pages.dev/) · [Tải PC và Android](https://github.com/ronvotri/BBTK/releases/tag/v0.1.35)
+
+## Ghi chú các phiên bản trước
+
 Nhánh công cụ đang phát triển có **BBTK Map Editor / Map Sync** riêng: [hướng dẫn và phạm vi kiểm thử](docs/BBTK-EDITOR-VI.md). Save/Backup/Analyze đã được thử trên bản sao; Sync/Build runtime còn khóa chờ reconcile. Checkpoint này không phát hành web mới.
 
 Bản web thử nghiệm [bbtk-web.pages.dev](https://bbtk-web.pages.dev/) đã cập nhật runtime **9dbf67d**, [CI18 PASS](https://github.com/ronvotri/BBTK/actions/runs/47513043204), deployment **26049f48**. Thêm **cài đặt điều khiển trực quan** cho bàn phím và tay cầm Switch/Xbox/PS: cần phải trỏ chuột, ZR item, ZL phím tắt, giữ L3 chọn Pokémon. Sửa tiếp cận Nurse/Heather, khựng tầng trên và lối đi chéo hẹp. `npm test` +74 bộ browser PASS;23 file public khớp build, save cũ và reload offline đã kiểm trên host thật. [Bố cục nút, ảnh UI và giới hạn kiểm thử](docs/CONTROLLER-CLINICS-036.md). **Chưa merge Git main, tăng version hay tạo tag; chưa thử tay cầm/điện thoại vật lý.**
