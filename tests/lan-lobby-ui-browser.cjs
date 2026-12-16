@@ -36,7 +36,10 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
   for(const p of pages)await status(p,'lobby');
   a.equal(await h.locator('#own .member').count(),1);a.equal(await h.locator('#other .member').count(),2);
   a.equal(await g.locator('#other .member').count(),1);
-  a((await h.locator('#other').innerText()).includes('Transform'));
+  const dittoRow=h.locator('#other .member').filter({hasText:'Ditto'});
+  a.equal(await dittoRow.count(),1);
+  await dittoRow.locator('details summary').first().click();
+  a((await dittoRow.innerText()).includes('Transform · Có thể dùng'));
   a(!(await h.locator('#other').innerText()).includes('local-private'));
   for(const p of pages)a(await button(p,'start').isDisabled());
   await button(h,'approve').click();await g.locator('#other h3').filter({hasText:'Đã xác nhận'}).waitFor();
