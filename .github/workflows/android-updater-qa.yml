@@ -30,7 +30,6 @@ jobs:
           run-id: 49726725246
       - run: node --test --test-name-pattern="Actual published" tests/native-fast-windows.cjs
   android:
-    needs: verify
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
