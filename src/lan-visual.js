@@ -16,7 +16,7 @@
    const fresh=!previous||frame.tick!==previous.tick,now=frame.clockMs;
    for(const role of roles){
     const s=frame[role],opp=frame[other(role)],old=previous?.[role];
-    if(!poses[role]||poses[role].member!==s.member){
+    if(!poses[role]||poses[role].member!==s.member||old?.key!==s.key){
      poses[role]={member:s.member,direction:facing(opp.x-s.x,opp.y-s.y),walkBorn:now,walkUntil:now,action:null,hurtBorn:-Infinity,hurtUntil:-Infinity,loss:0};
     }
     const p=poses[role];
@@ -38,7 +38,7 @@
     if(p.hitCount&&(p.hitCount.target!==opp.member||s.hp<=0||opp.hp<=0||p.hitCount.until<=now))p.hitCount=null;
     if(fresh&&s.hp>0){
      const cast=results.find(r=>r.role===role&&['cast','passive'].includes(r.type)&&r.accepted===true);
-     if(cast){const m=(cast.type==='passive'?passiveMoveFor:moveFor)(s.key,cast.moveIndex);p.direction=facing(opp.x-s.x,opp.y-s.y,p.direction);p.action={name:(m?.distance||1)>1||m?.kind==='support'?'Shoot':'Attack',born:now,until:now+450};const look=root.BBTKLANDirectCombat?.jumpKickLook(m,s.key);if(look&&opp.hp>0)p.spin={look,target:opp.member,born:now,until:now+500};if(cast.type==='cast'&&root.BBTKLANDirectCombat?.multiHitSpec(m)?.multi==='fury'&&Number.isInteger(cast.multiCount)&&cast.multiCount>=2&&cast.multiCount<=5&&opp.hp>0)p.hitCount={target:opp.member,count:cast.multiCount,until:now+800};}
+     if(cast){const m=cast.transform?null:(cast.type==='passive'?passiveMoveFor:moveFor)(s.key,cast.moveIndex);p.direction=facing(opp.x-s.x,opp.y-s.y,p.direction);p.action={name:(m?.distance||1)>1||m?.kind==='support'?'Shoot':'Attack',born:now,until:now+450};const look=root.BBTKLANDirectCombat?.jumpKickLook(m,s.key);if(look&&opp.hp>0)p.spin={look,target:opp.member,born:now,until:now+500};if(cast.type==='cast'&&root.BBTKLANDirectCombat?.multiHitSpec(m)?.multi==='fury'&&Number.isInteger(cast.multiCount)&&cast.multiCount>=2&&cast.multiCount<=5&&opp.hp>0)p.hitCount={target:opp.member,count:cast.multiCount,until:now+800};}
     }
    }
    previous=structuredClone(frame);
