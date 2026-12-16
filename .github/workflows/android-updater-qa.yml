@@ -75,6 +75,10 @@ jobs:
             echo '3bf6feab3c8d5ca41dac6f3d9bb073b7573590b7d0ea74fd5c5ef4e88b4fcc1c  test-results/live.apk' | sha256sum -c -
             adb shell svc wifi disable
             adb shell svc data disable
+            # Let the fresh Google APIs image finish restarting its FontsProvider after going offline.
+            adb shell pidof com.google.android.gms.persistent || true
+            sleep 85
+            adb shell pidof com.google.android.gms.persistent || true
             adb install -r test-results/live.apk
             adb shell dumpsys package com.ronvotri.bbtk | grep 'versionCode=33'
             adb shell dumpsys connectivity | grep 'Active default network' || true
