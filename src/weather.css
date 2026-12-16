@@ -47,7 +47,7 @@ body #weatherInfoDialog #closeWeatherInfo{background:#264457!important;color:#ff
 /* Desktop and landscape: the small clock belongs directly below the map, not to its left. Move the separate menu one row down. On the smallest square panels, align the clock's right edge with the minimap to keep it on-screen. */
 body:not(.touch-portrait-v2) #mapHub #weatherInfoButton{right:0;top:calc(100% + 3px);bottom:auto}
 body:not(.touch-portrait-v2) #mapHub #menuButton{top:calc(100% + 27px);bottom:auto;right:0}
-@media(min-width:1000px) and (min-height:600px){body:not(.touch-layout):not(.square-ui) #mapHub #menuButton{top:calc(100% + 29px)}}
+@media(min-width:1000px) and (min-height:600px){body:not(.touch-layout):not(.square-ui) #mapHub #menuButton{top:calc(100% + var(--pc-menu-offset,29px))}}
 body:not(.touch-portrait-v2):not(.square-ui) #mapHub #weatherInfoButton{right:50%;transform:translateX(50%)}
 #worldMap #mapWeatherStatus:hover{border-color:#e7dbae}
 #worldMap #mapWeatherStatus:focus-visible{outline:2px solid #ffe1a3;outline-offset:1px}
