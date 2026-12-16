@@ -13,7 +13,7 @@ env:
   BBTK_NATIVE_BUILD: '34'
   BBTK_EXPECT_PRIOR_BUILD: '33'
   BBTK_NATIVE_UPDATE_SCHEMA: '2'
-  BBTK_NATIVE_COMMIT: 8e725c3d28e99596beef4d10150c2d1b6759af4b
+  BBTK_NATIVE_COMMIT: fb09d33062e57aa85110220c664438e0fa546b94
   BBTK_REQUIRE_AUDIO_PILOT: '1'
   BBTK_REQUIRE_MUSIC: '1'
   BBTK_REQUIRE_FAST: '1'
@@ -34,9 +34,9 @@ jobs:
           cache: npm
       - name: Verify pinned Build34 source snapshot and signed Build33 predecessor
         run: |
-          test "$(git rev-parse HEAD^^2)" = 8e725c3d28e99596beef4d10150c2d1b6759af4b
-          git diff --exit-code 8e725c3d28e99596beef4d10150c2d1b6759af4b HEAD -- . ':!.github/workflows/build31-owner-candidate.yml'
-          git checkout --detach 8e725c3d28e99596beef4d10150c2d1b6759af4b
+          test "$(git rev-parse HEAD^^2)" = fb09d33062e57aa85110220c664438e0fa546b94
+          git diff --exit-code fb09d33062e57aa85110220c664438e0fa546b94 HEAD -- . ':!.github/workflows/build31-owner-candidate.yml'
+          git checkout --detach fb09d33062e57aa85110220c664438e0fa546b94
           git diff --exit-code 682042f4b6f58e85f441a444343f9b6634170345 HEAD -- assets/world-parts assets/world-parts.json assets/map-import-lineage.json native/channel-v2.json native/android/app/src/main/java native/shared
           node --test tests/native-publisher-v2.test.cjs
           node tools/released-predecessor.cjs snapshot
@@ -89,7 +89,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 8e725c3d28e99596beef4d10150c2d1b6759af4b
+          ref: fb09d33062e57aa85110220c664438e0fa546b94
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -143,7 +143,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 8e725c3d28e99596beef4d10150c2d1b6759af4b
+          ref: fb09d33062e57aa85110220c664438e0fa546b94
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -256,11 +256,11 @@ jobs:
       contents: read
       actions: read
     env:
-      BBTK_NATIVE_COMMIT: 8e725c3d28e99596beef4d10150c2d1b6759af4b
+      BBTK_NATIVE_COMMIT: fb09d33062e57aa85110220c664438e0fa546b94
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 8e725c3d28e99596beef4d10150c2d1b6759af4b
+          ref: fb09d33062e57aa85110220c664438e0fa546b94
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
