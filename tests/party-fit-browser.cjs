@@ -24,6 +24,11 @@ const fs = require('node:fs');
               world.team=Array.from({length:count},()=>({...team[0]}));
               openParty();
               const d=$('partyDialog'), box=d.getBoundingClientRect();
+              for(const button of d.querySelectorAll('.partyMember')){
+                const r=button.getBoundingClientRect(),img=button.querySelector('img').getBoundingClientRect();
+                if(Math.abs(r.left+r.right-img.left-img.right)>1||Math.abs(r.top+r.bottom-img.top-img.bottom)>1)
+                  throw Error('Portrait is not centered');
+              }
               const items=Array.from(d.querySelectorAll('.partyMember'),b=>b.getBoundingClientRect());
               return {count:items.length,scroll:d.scrollWidth-d.clientWidth,
                 visible:items.every((r,i)=>r.left>=box.left&&r.right<=box.right&&r.top>=box.top&&r.bottom<=box.bottom&&
