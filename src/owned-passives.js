@@ -8,6 +8,7 @@
  const variants=Object.freeze({
   nativeBeam:{directions:[[201,1,-1],[202,6,1],[201,1,6],[202,-1,1]],area:{matrix:[[1,1,1],[1,1,1],[1,1,1],[1,1,1],[1,1,1],[1,1,1],[0,2,0]],directional:true,effect:null,impact:null,element:'normal'},sourceElement:'normal',forceKind:'damage',sourcePower:20},
   nativeFrost:{area:{matrix:[[1,1,1,1,1],[0,1,1,1,0],[0,1,1,1,0],[0,0,1,0,0],[0,0,2,0,0]],directional:true,effect:29,impact:null,element:'flying'},sourceElement:'flying',forceKind:'damage',sourcePower:7,hitStatus:{kind:'freeze',chance:.2,seconds:7,effect:142},reviewedHelpers:['doFreezeArea']},
+  jynxFrost:{area:{matrix:[[1,1,1,1,1],[0,1,1,1,0],[0,1,1,1,0],[0,0,1,0,0],[0,0,2,0,0]],directional:true,effect:29,impact:null,element:'ice'},sourceElement:'ice',forceKind:'damage',sourcePower:7,hitStatus:{kind:'freeze',chance:.2,seconds:7,effect:142},reviewedHelpers:['doFreezeArea']},
   nativeRockRoll:{...B.reviewedFX.rocknrock,sourceElement:'normal',forceKind:'damage',sourcePower:9},
   nativeMimicWall:{...B.reviewedFX.mimicwall},
   nativeShredder:{...B.reviewedFX.shredderteam},
@@ -23,7 +24,7 @@
   // The learned actions/moves.lua Softboiled uses 132; the registered
   // monster-spell version uses 139. Select it only for the pinned rule.
   const softboiled=norm(move.move)==='softboiled'&&rule?.dispatch==='heal'&&rule.helper==='normal'&&rule.sha256==='a79871a2e4406c3c020537d16d494bceb9a82b9033d6ee67eb36f228f32bf4f6',variant=softboiled?{...B.reviewedFX.softboiled,caster:139}:variants[rule?.variant],reviewed=this.reviewedOwnedMove(variant?{...move,_sourceSpec:variant}:move);
-  return {...reviewed,_sourceOwnedPassive:true,...(Number.isFinite(variant?.sourcePower)?{balance:{...reviewed.balance,power:Math.min(18,variant.sourcePower),status:variant.hitStatus?.kind||null}}:{})};
+  return {...reviewed,...(rule?.variant==='jynxFrost'?{type:'ice',cd:12}:{}),_sourceOwnedPassive:true,...(Number.isFinite(variant?.sourcePower)?{balance:{...reviewed.balance,power:Math.min(18,variant.sourcePower),status:variant.hitStatus?.kind||null}}:{})};
  };
  W.prototype.ownedSourcePassiveRule=function(species,move){
   if(!species||!move||typeof move.move!=='string'||norm(move.move)==='selfdestruction')return null;
@@ -32,6 +33,7 @@
   // of the different "Rock n Rock" learned source key. A pinned native variant
   // is sufficient source evidence; all non-variant rules still require originalRule.
   if(!rule||!spec||(!move.originalRule&&!variant))return null;
+  if(rule.variant==='jynxFrost'&&((species.dexBase||species.key)!=='jynx'||norm(move.move)!=='frostbreath'||rule.ownerBalance!==true||rule.chance!==15||rule.innerChance!==100||rule.interval!==2000||rule.cooldown!==12||rule.helper!=='ice'||rule.sha256!=='0b05f1f66824a6ab72c570c50f6108c0dbe9f17b8a6f82a15b367f1fabed9ab9'))return null;
   const valid=rule.dispatch==='special'?spec.special===(rule.special||'sleepTalk')&&['sleepTalk','charm','wall','clones'].includes(spec.special):rule.dispatch==='timed'?!!(spec.timed||spec.sequence):rule.dispatch==='status'?!!(spec.sourceStatusSeconds&&!spec.timed&&!spec.sequence):rule.dispatch==='buff'?!!spec.supportBuffs:rule.dispatch==='heal'?!!spec.heal:rule.dispatch==='direct'?!!((spec.single||spec.area)&&!spec.special&&!spec.timed&&!spec.sequence&&!spec.statusOnly&&!spec.supportBuffs&&!spec.heal&&!spec.sleepStrike&&(!spec.wakeSleep||rule.wakeSleep===true)):false;
   return valid?rule:null;
  };

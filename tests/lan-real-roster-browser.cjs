@@ -35,6 +35,8 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
     for(const m of r.passive){counts.passive++;if(m.supported)counts.supportedPassive++;}
    }
    check(counts.supportedActive===counts.active,'All base Kanto active slots supported, including Ditto');
+   const kantoRows=rows.filter(r=>baseRows.includes(r)||r.shiny),complete=kantoRows.flatMap(r=>[...r.active,...r.passive]);
+   check(complete.length===2530&&complete.every(m=>m.supported),'Full normal/Shiny installed skill coverage '+complete.filter(m=>m.supported).length+'/'+complete.length);
    const waveNames=new Set(["thunderbolt","magicalleaf","iciclespear","swift","rockslide","razorleaf","bubblebeam","shadowpunch","doubleslap","triplepunch","furyswipes","shadowclaw","thunderpunch","psypulse","psychiccut","meteormash"]),sequenceWave=baseRows.flatMap(r=>r.active.filter(m=>m.supported&&waveNames.has(BBTKCombat.norm(m.name))).map(m=>({key:r.key,name:m.name,slot:m.slot})));check(sequenceWave.length>0,'Installed sequence wave must cover real slots');
    const member=(key,level=100)=>({key,level,boost:0,sizeScale:1,gender:'none',shinyPower:rows.find(r=>r.key===key)?.shiny?20:0});
    // The built World prototype contains the Ditto adapter, unlike the
@@ -65,6 +67,29 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
    }
    async function lock(h,g){const host=contract.project('Chủ phòng',h),guest=contract.project('Khách',g),plan=await contract.propose(room,host,guest);return {host,guest,plan,match:await contract.lock(room,host,guest,{host:plan.digest,guest:plan.digest})};}
    const submit=(s,role,type,args)=>{const f=s.snapshot(),v={digest:f.digest,seq:f[role].lastSeq+1,member:f[role].member,type,...args};check(s.submit(role,v)==='queued','Intent rejected '+type);};
+   const frostAudit=[];
+   for(const species of Object.values(catalog).filter(s=>(s.dexBase||s.key)==='jynx')){
+    const frost=profile(species).passive.find(m=>BBTKCombat.norm(m.move)==='frostbreath');
+    check(frost,'Frost Breath passive '+species.key);
+    const entry=api.reviewedPassivePlan(species,[frost],sourceOwnedPassives)[0];
+    check(entry?.rule.ownerBalance&&entry.rule.chance===15&&entry.rule.innerChance===100&&entry.rule.interval===2000&&entry.move.cd===12&&entry.move.type==='ice'&&entry.effect.helper?.ms===7000&&entry.effect.helper.chance===.2,'Frost contract '+species.key);
+    // Actual installed map is not a test arena. Use the existing isolated
+    // arena kernel with the real installed roster, not a fabricated move.
+    const {match}=await lock([member(species.key)],[member('rattata')]);
+    const isolated=s=>s.key===species.key?{active:[],passive:[frost],reserve:[]}:s.key==='rattata'?{active:[],passive:[],reserve:[]}:profile(s);
+    const replay={...match,host:{...match.host,team:match.host.team.map(m=>({...m,activeMoves:[],passiveMoves:[frost.index]}))},guest:{...match.guest,team:match.guest.team.map(m=>({...m,activeMoves:[],passiveMoves:[]}))}};
+    let digest;for(let n=0;n<1000;n++){const d=n.toString(16).padStart(64,'0');if(api.passiveRoll(d,replay.host.team[0].id,frost.index,2050,0)<=15){digest=d;break;}}
+    check(digest,'find deterministic permitted proc');
+    const make=()=>api.createSkillDuel({match:{...replay,digest},arena,catalog,profile:isolated,pokemonSizes,sourceOwnedPassives}),e=make(),peer=make();
+    let proc;for(let i=0;i<41;i++){const events=e.advance();check(same(events,peer.advance())&&same(e.snapshot(),peer.snapshot()),'Frost deterministic LAN replay');if(i<40)check(!events.some(r=>r.type==='passive'),'No early proc');proc=events.find(r=>r.type==='passive')||proc;}
+    check(proc?.accepted&&proc.damage>0&&e.snapshot().guest.hp<100,'Actual Frost damage '+species.key+' '+JSON.stringify(proc));
+    const cd=api.cooldown(replay.host.team[0],species,catalog,entry.move);
+    check(e.snapshot().host.team[0].recharge[frost.index]===2050+cd,'Frost cooldown '+species.key);
+    for(let i=0;i<40;i++)check(!e.advance().some(r=>r.type==='passive'),'Frost must not reroll during recharge');
+    e.close();peer.close();frostAudit.push({species:species.key,damage:proc.damage,cooldown:cd,deterministic:true});
+   }
+   check(frostAudit.length===2,'Jynx and Shiny Jynx exercised');
+   console.log('PASS FROST_BREATH_OWNER '+JSON.stringify(frostAudit));
    // Test every real supported and unsupported active slot on base species
    // in isolation. The engine, not a fabricated move list, decides damage.
    let accepted=0,unsupported=0,geometry=0;
@@ -192,7 +217,7 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
     check(used.host.size===6&&used.guest.size===6,'All twelve roster slots must enter combat');
     check(max.bytes<limits&&same(H.view(),G.view())&&JSON.stringify(match)===matchBefore,'Bounded actual wire and immutable match');
     check(localStorage.getItem(sentinel)==='unchanged'&&JSON.stringify(world.save())===ownedBefore,'No World or save mutation');
-    return {catalog:counts,sequenceWave:{slots:sequenceWave.length,moves:[...new Set(sequenceWave.map(x=>x.name))].sort()},variants:rows.filter(r=>r.shiny).length,activeAudit:{accepted,unsupported,geometry},traitAudit,statusAudit,copyAudit,actual,rejectedCasts,host:host.team.map(m=>m.key),guest:guest.team.map(m=>m.key),switches,castRequests,frames:packets.frames,packets:packets.count,bytesByType:sizes,maxPacket:max,packetLimit:limits,outcome:final.outcome,clockMs:final.clockMs,rows,scope:'Actual installed catalog, isolated deterministic channel harness; not exhaustive worst-case or physical network'};
+    return {catalog:counts,frostAudit,completeSkillSlots:complete.length,sequenceWave:{slots:sequenceWave.length,moves:[...new Set(sequenceWave.map(x=>x.name))].sort()},variants:rows.filter(r=>r.shiny).length,activeAudit:{accepted,unsupported,geometry},traitAudit,statusAudit,copyAudit,actual,rejectedCasts,host:host.team.map(m=>m.key),guest:guest.team.map(m=>m.key),switches,castRequests,frames:packets.frames,packets:packets.count,bytesByType:sizes,maxPacket:max,packetLimit:limits,outcome:final.outcome,clockMs:final.clockMs,rows,scope:'Actual installed catalog, isolated deterministic channel harness; not exhaustive worst-case or physical network'};
    }finally{H.close();G.close();localStorage.removeItem(sentinel);}
   });
   a.deepEqual(errors,[]);fs.mkdirSync('test-results',{recursive:true});fs.writeFileSync('test-results/lan-real-roster-audit.json',JSON.stringify(report,null,2)+'\n');

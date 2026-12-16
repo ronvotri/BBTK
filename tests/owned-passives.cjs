@@ -153,7 +153,7 @@ require('../src/native-world.js');
 const specialD={...D},nativeManifest=require('../assets/native-v1/manifest.json'),nativePacks={};
 for(const kind of ['items','outfits','projectiles'])nativePacks[kind]=JSON.parse(z.gunzipSync(Buffer.from(fs.readFileSync(path.join(root,'assets/native-v1',nativeManifest.packs[kind].file),'utf8'),'base64')));
 BBTKNativeWorld.install(specialD,nativePacks,require('../assets/native-v1/animation-policy.json'));
-for(const c of coverage.filter(c=>batchNames.has(BBTKCombat.norm(c.move)))){
+for(const c of coverage.filter(c=>batchNames.has(BBTKCombat.norm(c.move))&&!(c.species==='jynx'&&BBTKCombat.norm(c.move)==='frostbreath'))){
  if(exercised.some(x=>x.move===c.move))continue;
  const q=new World(specialWaveNames.has(BBTKCombat.norm(c.move))?specialD:D,{team:[{key:c.species,level:100,hp:100}],player:{x:10,y:10,z:7}}),foe=q.spawnLocal(BBTKCombat.norm(c.move)==='nightshade'?'machop':'rattata',100,{x:12,y:10,z:7});
  Object.assign(q.pet,{x:11,y:10,z:7});foe.hp=foe.maxHp=10000;q.target=foe;
@@ -360,7 +360,7 @@ for(const name of stormDrainNames){
 }
 for(const slot of stormDrainSlots){const xml=packed.audit.registered.find(row=>row.species===slot.species&&row.canonicalMove===BBTKCombat.norm(slot.move)&&row.chance>0);assert(xml,'real source XML row');assert.equal(slot.chance,xml.chance);assert.equal(slot.interval,xml.interval);}
 console.log('OWNED_PASSIVE_STORM_DRAIN_WAVE '+JSON.stringify({eligible:stormDrainSlots,exercised:exercised.filter(c=>stormDrainNames.has(BBTKCombat.norm(c.move)))}));
-const nativeVariantSlots=coverage.filter(c=>nativeVariantNames.has(BBTKCombat.norm(c.move)));
+const nativeVariantSlots=coverage.filter(c=>nativeVariantNames.has(BBTKCombat.norm(c.move))&&!(c.species==='jynx'&&BBTKCombat.norm(c.move)==='frostbreath'));
 for(const name of nativeVariantNames){
  assert(nativeVariantSlots.some(c=>BBTKCombat.norm(c.move)===name),'real learned passive slot '+name);
  assert(exercised.some(c=>BBTKCombat.norm(c.move)===name),'real runtime exercise '+name);
@@ -384,7 +384,28 @@ for(const name of ['hyperbeam','frostbreath','rocknroll','charm']){
 }
 const unregisteredFrost=auditSlots.filter(c=>BBTKCombat.norm(c.move)==='frostbreath'&&!c.registered.some(x=>x.chance>0));
 assert(unregisteredFrost.length>0,'retain known missing XML evidence');
-assert(unregisteredFrost.every(c=>c.state!=='enabled'),'do not invent Frost Breath registration');
+assert.deepEqual(unregisteredFrost.map(c=>[c.species,c.state]),[['jynx','enabled']],'owner-specific runtime rule; do not fabricate original XML registration');
+assert.equal(packed.audit.ownerAdaptations.length,1);
+for(const species of Object.values(skyWorld.catalog).filter(s=>(s.dexBase||s.key)==='jynx')){
+ const q=new World(D,{team:[{key:species.key,level:100,hp:100}],player:{x:10,y:10,z:7}}),foe=q.spawnLocal('rattata',100,{x:12,y:10,z:7});
+ Object.assign(q.pet,{x:11,y:10,z:7});q.target=foe;foe.hp=foe.maxHp=10000;
+ const move=q.combatProfile().passive.find(m=>BBTKCombat.norm(m.move)==='frostbreath'),rule=q.ownedSourcePassiveRule(q.form(),move),reviewed=q.reviewedOwnedPassiveMove(move,rule);
+ assert(rule?.ownerBalance&&rule.chance===15&&rule.innerChance===100&&rule.interval===2000);
+ assert.equal(reviewed.cd,12);assert.equal(reviewed.type,'ice');
+ assert.equal(BBTKBalance.sourceSpec(reviewed).hitStatus.seconds,7);assert.equal(BBTKBalance.sourceSpec(reviewed).hitStatus.chance,.2);
+ assert(!q.activeMoves().some(m=>m.index===move.index));
+ for(const other of q.combatProfile().passive)if(other.index!==move.index)q.combatBank()[other.index]=1000000;
+ q.clock=1000;q.random=()=>0;assert(!q.tickOwnedSourcePassives());
+ q.clock=2999;assert(!q.tickOwnedSourcePassives());
+ q.clock=3000;q.random=()=>.15;assert(!q.tickOwnedSourcePassives(),'15 percent miss boundary');
+ q.random=()=>0;assert(!q.tickOwnedSourcePassives(),'no repeated poll');
+ q.clock=5000;assert(q.tickOwnedSourcePassives(),'owner Frost damage '+species.key);
+ assert(foe.hp<10000);assert.equal(q.actorStatuses(foe).freeze?.remaining,7000);
+ assert(q.nativeEffects.some(e=>e.id===29));
+ assert.equal(q.combatBank()[move.index]-q.clock,q.sourceCooldownMs?.(12)??12000);
+ assert(!q.tickOwnedSourcePassives());assert.equal(q.save().version,1);
+}
+console.log('PASS JYNX_FROST_PVE owner-approved poll, Ice damage, cooldown and freeze');
 console.log('OWNED_PASSIVE_NATIVE_VARIANT_WAVE '+JSON.stringify({eligible:nativeVariantSlots,exercised:exercised.filter(c=>nativeVariantNames.has(BBTKCombat.norm(c.move)))}));
 const specialWaveSlots=coverage.filter(c=>specialWaveNames.has(BBTKCombat.norm(c.move)));
 for(const name of specialWaveNames){
@@ -396,7 +417,7 @@ console.log('OWNED_PASSIVE_SPECIAL_WAVE '+JSON.stringify({eligible:specialWaveSl
 // Evidence for remaining source-unregistered slot and legendary learnsets.
 const unresolvedRoster=['jynx','articuno','zapdos','moltres','ditto'].map(key=>{const s=skyWorld.catalog[key],profile=BBTKCombat.profile(s);return {key,source:content.monsterDefinitions?.[key]?.source??null,active:profile.active.map(m=>({move:m.move,index:m.index,level:m.lvl,registered:!!skyWorld.ownedSourcePassiveRule(s,m)})),passive:profile.passive.map(m=>({move:m.move,index:m.index,registered:!!skyWorld.ownedSourcePassiveRule(s,m)})),xml:require('../tools/pack-owned-passives.cjs').attackRows(content,key).map(x=>({name:x.name,chance:x.chance,interval:x.speed??x.interval}))};});console.log('UNRESOLVED_SOURCE_ROSTER '+JSON.stringify(unresolvedRoster));
 const pendingByName={};for(const slot of auditSlots.filter(x=>x.state!=='enabled')){const n=slot.move,e=pendingByName[n]||(pendingByName[n]={move:n,slots:0,registered:0,states:{}});e.slots++;if(slot.registered.length)e.registered++;e.states[slot.state]=(e.states[slot.state]||0)+1;}
-assert.deepEqual(Object.keys(pendingByName),['Frost Breath'],'all registered PvE passive slots enabled; unregistered Jynx Frost Breath remains explicitly excluded');
+assert.deepEqual(Object.keys(pendingByName),[],'all PvE passive slots enabled with explicit owner Jynx adaptation');
 console.log('OWNED_PASSIVE_PENDING_RANK '+JSON.stringify(Object.values(pendingByName).sort((a,b)=>b.registered-a.registered||b.slots-a.slots||a.move.localeCompare(b.move))));
 console.log('OWNED_PASSIVE_ALL_SLOTS '+JSON.stringify({total:auditSlots.length,enabled:auditSlots.filter(x=>x.state==='enabled').length,pending:auditSlots.filter(x=>x.state!=='enabled').length,pendingNames:[...new Set(auditSlots.filter(x=>x.state!=='enabled').map(x=>x.move))],exercised}));
 fs.writeFileSync(path.join(root,'test-results/owned-self-buff-review.json'),JSON.stringify(selfBuffReview,null,2));
@@ -427,8 +448,7 @@ const selfActive=selfBuffReview.filter(x=>x.placement==='active'&&x.scope==='sel
    if(!kit[kind][i].supported){const reg=kind==='passive'?rosterWorld.ownedSourcePassiveRule(s,m):null,reviewed=reg?rosterWorld.reviewedOwnedPassiveMove(m,reg):m,contract={name,kind,type:m.type,target:m.target,source:BBTKBalance.sourceSpec(reviewed),balance:reviewed.balance??null,registration:reg?{dispatch:reg.dispatch,condition:reg.condition,helper:reg.helper,variant:reg.variant,sha256:reg.sha256}:null};const k=JSON.stringify(contract);if(!backlog.has(k))backlog.set(k,{...contract,species:[]});backlog.get(k).species.push(s.key);}
    if(!names.has(name))continue;
    const rule=kind==='passive'?rosterWorld.ownedSourcePassiveRule(s,m):null;
-   // An unregistered native Frost Breath is not a fabricated passive.
-   if(name==='frostbreath'&&!rule)continue;
+   if(name==='frostbreath'&&kind==='passive')assert(rule,'every Frost Breath passive must have a reviewed or owner-approved rule');
    if(['acidarmor','substitute'].includes(name)&&kind!=='passive')continue;
    const row=counts[name]||(counts[name]={active:0,passive:0,pending:0});
    if(kit[kind][i].supported)row[kind]++;
