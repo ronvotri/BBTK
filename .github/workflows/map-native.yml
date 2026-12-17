@@ -9,7 +9,7 @@ concurrency:
   group: bbtk-build35-owner-test
   cancel-in-progress: false
 env:
-  PRIOR_SHA: 125179f62c20a6ca39b82762863aff2e19bd8172
+  PRIOR_SHA: 7c7256b18d8fd024fafd63c966547adcd945f4ac
   BBTK_NATIVE_BUILD: '36'
   BBTK_EXPECT_PRIOR_BUILD: '35'
   BBTK_NATIVE_UPDATE_SCHEMA: '2'
