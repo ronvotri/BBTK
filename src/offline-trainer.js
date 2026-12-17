@@ -32,6 +32,18 @@
    if(t.hp<=0)return null;
    const statuses=s.team[s.slot].statuses||{};
    if(['sleep','freeze','paralyze','fear'].some(k=>statuses[k]?.until>now))return null;
+   // React only to confirmed, explicitly queued fixed-area damage cells.
+   // Compact/live/random timelines are deliberately not guessed.
+   const hazard=t.timeline;
+   if(now>=s.nextAt&&!(statuses.root?.until>now)&&hazard?.mode==='fixed-area'&&!hazard.hit&&hazard.target===s.member&&Array.isArray(hazard.pulses)){
+    const danger=hazard.pulses.filter(p=>p.kind!=='flash'&&p.at>=now&&p.at<=now+750);
+    const unsafe=p=>danger.some(c=>same(c,p));
+    if(unsafe(s)){
+     const grid=root.BBTKLANDirectCombat.arenaRowsWithWalls(rows,frame.clones||[]);
+     const escape=pathTo(grid,s,t,p=>!unsafe(p));
+     if(escape)return escape;
+    }
+   }
    const learned=moves(s,s.slot),offense=learned.filter(m=>attackable(m)&&!(root.BBTKCombat.norm(m.name)==='teamslice'&&(frame.clones||[]).filter(c=>c.owner===s.member&&c.hp>0&&c.until>now).length<2));
    // Self healing never requires an enemy within attack range. Avoid
    // wasting a recovery or voluntary sleep while healthy.
