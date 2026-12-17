@@ -56,7 +56,10 @@
    const buff=learned.find(m=>m.kind==='buff'&&ready(s,m,now));
    const canBuff=buff&&!Object.values(s.team[s.slot].buffs).some(b=>b.until>now);
    if(nature==='calm'&&s.hp<=40&&canBuff)return {type:'cast',slot:buff.slot};
-   const cast=offense.filter(m=>ready(s,m,now)&&valid(s,m)).sort((a,b)=>priority(a)-priority(b)||preference(a)-preference(b)||a.slot-b.slot)[0];
+   // Rank legal offensive casts by the existing combat type chart.
+   // Do not change damage, RNG, cooldowns or the shared simulation.
+   const effectiveness=m=>priority(m)===0&&m.move?.type?root.BBTKBalance.effectiveness(m.move.type,catalog[t.key]):1;
+   const cast=offense.filter(m=>ready(s,m,now)&&valid(s,m)&&effectiveness(m)>0).sort((a,b)=>priority(a)-priority(b)||effectiveness(b)-effectiveness(a)||preference(a)-preference(b)||a.slot-b.slot)[0];
    if(cast)return {type:'cast',slot:cast.slot};
    if(canBuff)return {type:'cast',slot:buff.slot};
    if(now<s.nextAt||!offense.length||offense.some(m=>valid(s,m)))return null;
