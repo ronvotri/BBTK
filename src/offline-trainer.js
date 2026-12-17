@@ -59,11 +59,25 @@
    // Rank legal offensive casts by the existing combat type chart.
    // Do not change damage, RNG, cooldowns or the shared simulation.
    const effectiveness=m=>priority(m)===0&&m.move?.type?root.BBTKBalance.effectiveness(m.move.type,catalog[t.key]):1;
+   // Only use public roster and confirmed frame data. A substantial
+   // matchup improvement is required to avoid repeated tactical swaps.
+   const bestType=list=>Math.max(0,...list.filter(m=>priority(m)===0).map(effectiveness));
+   const current=bestType(offense);
+   if(team&&t.hp>0&&!s.timeline&&!s.form&&now>=s.nextAt&&now>=s.swapAt&&now>=s.castAt){
+    const options=alive.filter(m=>m.hp>=35&&catalog[team[m.i]?.key]).map(m=>{
+     const p=profile(catalog[team[m.i].key]);
+     const available=kit[m.i].active.map(k=>({...k,move:p.active[k.slot]})).filter(attackable);
+     return {...m,score:bestType(available)};
+    }).sort((a,b)=>b.score-a.score||b.hp-a.hp||a.i-b.i);
+    const next=options[0];
+    if(next&&next.score>=1&&next.score>=Math.max(current*2,1)&&next.score>current)return {type:'switch',slot:next.i};
+   }
    const cast=offense.filter(m=>ready(s,m,now)&&valid(s,m)&&effectiveness(m)>0).sort((a,b)=>priority(a)-priority(b)||effectiveness(b)-effectiveness(a)||preference(a)-preference(b)||a.slot-b.slot)[0];
    if(cast)return {type:'cast',slot:cast.slot};
    if(canBuff)return {type:'cast',slot:buff.slot};
-   if(now<s.nextAt||!offense.length||offense.some(m=>valid(s,m)))return null;
-   return pathTo(root.BBTKLANDirectCombat.arenaRowsWithWalls(rows,frame.clones||[]),s,t,p=>offense.some(m=>valid(p,m)));
+   const viable=offense.filter(m=>effectiveness(m)>0);
+   if(now<s.nextAt||!viable.length||viable.some(m=>valid(s,m)))return null;
+   return pathTo(root.BBTKLANDirectCombat.arenaRowsWithWalls(rows,frame.clones||[]),s,t,p=>viable.some(m=>valid(p,m)));
   }
   return Object.freeze({choose});
  }
