@@ -88,6 +88,21 @@
    if(cast)return {type:'cast',slot:cast.slot};
    if(canBuff)return {type:'cast',slot:buff.slot};
    const viable=offense.filter(m=>effectiveness(m)>0);
+   // During cooldown, ranged fighters may take one legal retreat step.
+   // Keep an effective attack in range and never retreat while rooted.
+   if(now>=s.nextAt&&!s.timeline&&!(statuses.root?.until>now)&&nature!=='brave'){
+    const ranged=viable.filter(m=>priority(m)===0&&range(m)>=3&&valid(s,m));
+    const distance=W.distance(point(s),point(t));
+    const desired=nature==='timid'?3:2;
+    if(ranged.length&&distance<desired){
+     const grid=root.BBTKLANDirectCombat.arenaRowsWithWalls(rows,frame.clones||[]);
+     const retreat=pathTo(grid,s,t,p=>W.distance(point(p),point(t))>distance&&ranged.some(m=>valid(p,m)));
+     if(retreat){
+      const next={x:s.x+retreat.dx,y:s.y+retreat.dy};
+      if(W.distance(point(next),point(t))>distance&&ranged.some(m=>valid(next,m)))return retreat;
+     }
+    }
+   }
    if(now<s.nextAt||!viable.length||viable.some(m=>valid(s,m)))return null;
    return pathTo(root.BBTKLANDirectCombat.arenaRowsWithWalls(rows,frame.clones||[]),s,t,p=>viable.some(m=>valid(p,m)));
   }
