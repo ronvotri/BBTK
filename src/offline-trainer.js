@@ -86,7 +86,7 @@
    // matchup improvement is required to avoid repeated tactical swaps.
    const bestType=list=>Math.max(0,...list.filter(m=>priority(m)===0).map(effectiveness));
    const current=bestType(offense);
-   if(team&&t.hp>0&&!s.timeline&&!s.form&&now>=s.nextAt&&now>=s.swapAt&&now>=s.castAt){
+   if(team&&t.hp>0&&!s.timeline&&!s.form&&!offense.some(m=>m.kind==='transform')&&now>=s.nextAt&&now>=s.swapAt&&now>=s.castAt){
     const options=alive.filter(m=>m.hp>=35&&catalog[team[m.i]?.key]).map(m=>{
      const p=profile(catalog[team[m.i].key]);
      const available=kit[m.i].active.map(k=>({...k,move:p.active[k.slot]})).filter(attackable);
