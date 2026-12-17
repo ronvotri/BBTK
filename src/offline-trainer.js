@@ -3,6 +3,8 @@
 (function(root){
  'use strict';
  const dirs=[[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1]],same=(a,b)=>a.x===b.x&&a.y===b.y;
+ // Tactical preferences only; the canonical 25 nature stat rules remain unchanged.
+ const style=n=>['brave','adamant','naughty','rash','lonely'].includes(n)?'bold': ['timid','jolly','hasty','naive'].includes(n)?'mobile':['calm','careful','bold','impish','relaxed','sassy'].includes(n)?'guard':'balanced';
  const point=p=>({x:p.x,y:p.y,z:0});
  function pathTo(rows,from,enemy,goal){
   const tile=p=>rows[p.y]?.[p.x],open=p=>tile(p)==='.'&&!same(p,enemy),seen=new Set([from.x+','+from.y]),queue=[{x:from.x,y:from.y,first:null}];
@@ -72,11 +74,11 @@
     return true;
    };
    const priority=m=>m.move?.kind!=='control'&&['damage','area-damage','sequence','timed-area','charged-area','recurrent-area','storm-area'].includes(m.kind)?0:1;
-   const nature=s.team[s.slot].nature,range=m=>W.combatMoveRange(m.move);
-   const preference=m=>nature==='brave'?range(m):nature==='timid'?-range(m):0;
+   const nature=s.team[s.slot].nature,stance=style(nature),range=m=>W.combatMoveRange(m.move);
+   const preference=m=>stance==='bold'?range(m):stance==='mobile'?-range(m):0;
    const buff=learned.find(m=>m.kind==='buff'&&ready(s,m,now));
    const canBuff=buff&&!Object.values(s.team[s.slot].buffs).some(b=>b.until>now);
-   if(nature==='calm'&&s.hp<=40&&canBuff)return {type:'cast',slot:buff.slot};
+   if(stance==='guard'&&s.hp<=40&&canBuff)return {type:'cast',slot:buff.slot};
    // Rank legal offensive casts by the existing combat type chart.
    // Do not change damage, RNG, cooldowns or the shared simulation.
    const effectiveness=m=>priority(m)===0&&m.move?.type?root.BBTKBalance.effectiveness(m.move.type,catalog[t.key]):1;
@@ -99,10 +101,10 @@
    const viable=offense.filter(m=>effectiveness(m)>0);
    // During cooldown, ranged fighters may take one legal retreat step.
    // Keep an effective attack in range and never retreat while rooted.
-   if(now>=s.nextAt&&!s.timeline&&!(statuses.root?.until>now)&&nature!=='brave'){
+   if(now>=s.nextAt&&!s.timeline&&!(statuses.root?.until>now)&&stance!=='bold'){
     const ranged=viable.filter(m=>priority(m)===0&&range(m)>=3&&valid(s,m));
     const distance=W.distance(point(s),point(t));
-    const desired=nature==='timid'?3:2;
+    const desired=stance==='mobile'?3:2;
     if(ranged.length&&distance<desired){
      const grid=root.BBTKLANDirectCombat.arenaRowsWithWalls(rows,frame.clones||[]);
      const retreat=pathTo(grid,s,t,p=>W.distance(point(p),point(t))>distance&&ranged.some(m=>valid(p,m)));
@@ -112,11 +114,11 @@
      }
     }
    }
-   if(now<s.nextAt||!viable.length||viable.some(m=>valid(s,m)))return null;
+   if(statuses.root?.until>now||now<s.nextAt||!viable.length||viable.some(m=>valid(s,m)))return null;
    return pathTo(root.BBTKLANDirectCombat.arenaRowsWithWalls(rows,frame.clones||[]),s,t,p=>viable.some(m=>valid(p,m)));
   }
   return Object.freeze({choose});
  }
- root.BBTKOfflineTrainer=Object.freeze({create,pathTo});
+ root.BBTKOfflineTrainer=Object.freeze({create,pathTo,style});
  if(typeof module!=='undefined')module.exports=root.BBTKOfflineTrainer;
 })(typeof globalThis!=='undefined'?globalThis:this);
