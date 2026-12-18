@@ -149,6 +149,10 @@ def equivalence(previous, current, policy='lossless-editor-save-v1'):
             terrain_counts, _ = tile_changes(previous,current)
             ground_count = terrain_counts.get('checkedTiles',0)
         excluded = []
+        # v3 verifies these typed records against the independently exported
+        # profiles and tile memberships in terrain_world.verify.
+        if policy == 'studio-world-v3':
+            excluded.extend(["'town'", "'house'"])
         if policy in GROUND_EXTENSION_POLICIES or policy == 'studio-world-v3': excluded.append("'tile'")
         if policy in MONSTER_PLACEMENT_POLICIES: excluded.append("'monster'")
         if policy == 'source-monsters-v1': excluded.extend(["'monster'", "'spawn'"])

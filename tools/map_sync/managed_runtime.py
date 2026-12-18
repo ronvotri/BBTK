@@ -194,6 +194,11 @@ def _verify_live_map(receipt, map_path):
     path = Path(map_path).resolve()
     initial = hashlib.sha256(path.read_bytes()).hexdigest()
     paths = [path] + [resolve_sidecar(path, name) for name in sidecars(path).values()]
+    dialogue = path.with_name(path.name + '.npcs.json')
+    if dialogue.is_symlink():
+        raise ValueError('NPC dialogue cannot be a symlink')
+    if dialogue.is_file():
+        paths.append(dialogue)
     actual = {p.relative_to(path.parent).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
     if actual.get(path.name) != initial or not receipt.get('mapFiles') or actual != receipt['mapFiles']:
         raise ValueError('Editable map changed or build has no map binding; rebuild first')

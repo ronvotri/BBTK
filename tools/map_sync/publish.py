@@ -81,6 +81,8 @@ def validate_publication(build, map_path, repository):
 
 
 def publish_build(build, map_path, repository, history):
+    if Path(str(map_path)+'.npcs.json').exists():
+        raise ValueError('Dewral NPC dialogue is local playtest only')
     repository, history = Path(repository).resolve(), Path(history).resolve()
     if history.is_relative_to(repository) or repository.is_relative_to(history):
         raise ValueError('Publication history must be outside source repository')

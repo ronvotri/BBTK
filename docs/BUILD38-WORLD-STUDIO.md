@@ -1,5 +1,20 @@
 # BBTK World Studio — bàn giao kế hoạch Build 38
 
+## Ưu tiên hiện tại · Thiết kế trực tiếp trong Dewral
+
+Dùng bản Dewral trên nhánh `feature/bbtk-smart-region-floors-npc38` và bộ công cụ BBTK cùng đợt. Các mục 38.1/38.2 dạng web phía dưới là nguyên mẫu cũ, không phải quy trình chính. Không dùng menu 5 hoặc nhập JSON thủ công. Đợt thử này chưa cho phép phát hành.
+
+1. Làm việc trên **bản sao riêng**. Chọn một mẫu NPC đã có sprite và spawn hợp lệ. Để tránh ảnh hưởng NPC dịch vụ, ưu tiên đặt bản sao mới ở ô trống và giữ tên gốc của mẫu trong XML.
+2. Thoát cọ vẽ, chuyển sang chế độ chọn. Nhấp đúp NPC → **BBTK • Nhân vật và hội thoại**. Nút này chỉ hiện khi ô chứa NPC, không hiện cho quái.
+3. Đặt tên hiển thị tiếng Anh riêng, giờ bắt đầu/kết thúc theo HH:mm và màu tóc, áo, quần, giày (0–132). Hai giờ trùng nhau là cả ngày. Chọn biểu cảm rồi chọn PNG tối đa 300 KB. Mỗi biểu cảm dùng một ảnh chung cho cả NPC.
+4. Chọn **+ Đoạn**, viết câu đáp. Quay về lời chào, sửa hoặc thêm lựa chọn và chọn đoạn đích. Có thể kết thúc, mở shop mẫu khi đã bật Cửa hàng, hoặc mở màn chọn đối thủ đấu tập. Cờ Nhiệm vụ chưa có phần thưởng.
+5. Các biến là `{xu}`, `{doi}`, `{bong}`. Điều kiện mở đầu được xét theo thứ tự danh sách. **Xem thử** bắt đầu từ đoạn đang chọn, dùng 100 xu, 1 Pokémon và 5 bóng giả lập. Không giao dịch trong cửa sổ xem thử.
+6. Chọn **Áp dụng**, đóng thuộc tính bằng OK, nhấn **Ctrl + S**. Giữ tệp `<tên map>.otbm.npcs.json` cạnh OTBM và các XML. Dữ liệu này dùng giao dịch lưu và sao lưu của Dewral. Tên hiển thị không thay tên mẫu trong XML. Dữ liệu cũ trong bộ nhớ trình duyệt không tự nhập.
+7. Dùng Build Test trong BBTK Map Sync trên bộ Studio thử. Với bản đã có hội thoại, mục tiêu là game thử riêng dùng khóa lưu thử, không có giao diện biên tập web. Không đưa bản này vào gói phát hành. Bản chưa có hội thoại tiếp tục chạy quy trình cũ.
+
+Giới hạn hiện tại: đừng di chuyển, đổi mẫu hoặc xóa NPC đã biên tập. Dữ liệu gắn theo tọa độ, tầng và mẫu. Bản thử kiểm tra sai lệch và chặn thay vì gắn nhầm khi không tìm thấy đúng mẫu. Chưa hỗ trợ Undo/Redo riêng cho lời thoại hay tự chuyển liên kết khi kéo NPC. Trước khi sửa hãy sao lưu cả thư mục. Các sửa đổi trong hộp thoại có hiệu lực khi Áp dụng, độc lập với nút Hủy thuộc tính bên ngoài.
+
+
 ## Bắt đầu ở máy khác
 
 Đọc AGENTS.md, [hướng dẫn quest](QUESTS.md), [Map Studio](MAP-STUDIO-WORLD-3.md), [bản portable](MAP-STUDIO-PORTABLE-2.md) và [quy chuẩn phát hành](RELEASE-POLICY.md). Nhánh tiếp tục là `development/build38-world-studio`. Tránh lấy main hoặc tag v0.1.35 làm nền vì mã game ở đó có thể cũ.

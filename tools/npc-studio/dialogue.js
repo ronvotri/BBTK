@@ -55,6 +55,9 @@
    b.onclick=()=>choose(c.to);answers.append(b);
   }
  }
+ const api={nodes,first,counts,render,validate:r=>check(nodes(r),r.shop)};
+ if(typeof document==='undefined'){module.exports=api;return;}
+ if(!$('ds')){window.StudioDialogue=api;return;}
  let list,index,record;
  const selected=()=>list[index];
  function attempt(fn){

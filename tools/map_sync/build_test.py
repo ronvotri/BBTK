@@ -134,6 +134,15 @@ def _build_test(map_path, baseline, output, backups, original_source, repository
     run('browser-runtime', ['node', 'node_modules/playwright/cli.js', 'install', 'chromium', '--only-shell'], runtime, env)
     run('npm-test-browser', [npm, 'run', 'test:browser'], runtime, env)
     run('production-build', [npm, 'run', 'build'], runtime)
+    dialogue = frozen.with_name(frozen.name + '.npcs.json')
+    if dialogue.is_file():
+        run('npc-playtest', ['node', 'tools/build.mjs', '--npc-playtest', str(dialogue)], runtime)
+        run('npc-playtest-browser', ['node', 'tests/dewral-npc-browser.cjs', str(dialogue)], runtime, env)
+        # The local runtime only activates a tested, hashed dist. Preserve the
+        # regular build separately. Publication rejects all dialogue builds.
+        (runtime / 'dist').rename(runtime / 'production-test')
+        (runtime / 'test-results/npc-studio').rename(runtime / 'dist')
+        stage('NPC playtest: ' + str(runtime / 'dist/index.html'))
     # The source backup must still be exact after the lengthy export/test run.
     for name, digest in backup_manifest['files'].items():
         if hashlib.sha256((saved / name).read_bytes()).hexdigest() != digest:

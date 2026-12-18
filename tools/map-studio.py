@@ -119,21 +119,15 @@ def online(config):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--studio', type=Path, required=True)
-    parser.add_argument('action', choices=('build', 'publish', 'status', 'promote', 'online', 'editor', 'check', 'menu', 'play', 'npc'))
+    parser.add_argument('action', choices=('build', 'publish', 'status', 'promote', 'online', 'editor', 'check', 'menu', 'play'))
     args = parser.parse_args()
     config = load_config(args.studio)
     if args.action == 'menu':
         print('BBTK MAP STUDIO — '+config['studio'])
-        print('1. Mở Map Editor\n2. Cập nhật game Local (Build Test → kích hoạt)\n3. Cập nhật game Online (Local → GitHub → link thử → xác nhận link chính)\n4. Kiểm tra môi trường\n5. NPC Editor 38.2 (bản thử riêng)\nEnter: Thoát')
+        print('1. Mở Map Editor\n2. Cập nhật game Local (Build Test → kích hoạt)\n3. Cập nhật game Online (Local → GitHub → link thử → xác nhận link chính)\n4. Kiểm tra môi trường\nEnter: Thoát')
         choice = input('Chọn: ').strip()
-        if choice not in ('1','2','3','4','5'): return
-        args.action = {'1':'editor','2':'build','3':'online','4':'check','5':'npc'}[choice]
-    if args.action == 'npc':
-        import webbrowser
-        repo = Path(__file__).resolve().parents[1]
-        subprocess.run(['node', 'tools/build.mjs', '--npc-studio'], cwd=repo, check=True)
-        webbrowser.open((repo / 'test-results/npc-studio/index.html').as_uri())
-        return
+        if choice not in ('1','2','3','4'): return
+        args.action = {'1':'editor','2':'build','3':'online','4':'check'}[choice]
     if args.action == 'check':
         print(json.dumps(environment(config), ensure_ascii=False)); return
     if args.action == 'play':
@@ -153,6 +147,8 @@ def main():
                           '--profile-client', str(args.studio.resolve() / 'Client'), '--profile-version', 'bbtk854'],
                          cwd=executable.parent, env=dict(os.environ, DME_RECOVERY_DIR=str(args.studio.resolve() / 'Recovery')))
         print('Đã mở đúng map: '+config['map']); return
+    if args.action in ('online','publish') and Path(config['map']+'.npcs.json').exists():
+        raise ValueError('Hội thoại Dewral đang thử nghiệm Local. Chưa hỗ trợ phát hành.')
     if args.action == 'online':
         online(config); return
     if args.action == 'build':
@@ -160,6 +156,13 @@ def main():
         result = build_test(config['map'], config['baseline'], output, config['backups'],
                             config['source'], config['repository'], progress=lambda x: print(x, flush=True),
                             policy=config['policy'])
+        preview = output / 'runtime/dist/index.html'
+        if (output / 'runtime/production-test').is_dir():
+            _verify_live_map(json.loads((output/'build-test.json').read_text(encoding='utf8')),config['map'])
+            import webbrowser
+            webbrowser.open(preview.as_uri())
+            print('Đã tạo bản chơi thử NPC riêng. Game đang dùng vẫn được giữ nguyên. '+str(preview))
+            return
         relocate_runtime(config['runtime'],config['source'],(config['repository'],Path(config['map']).parent,Path(config['baseline']).parent))
         activate_build(output, config['runtime'], config['map'])
     elif args.action == 'publish':

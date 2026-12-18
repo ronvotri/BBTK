@@ -42,7 +42,9 @@ function commit(list){
  validate(list);
  localStorage.setItem(key,encode(list));rows=list;broken=false;sync();
 }
-try{rows=parse(localStorage.getItem(key)||encode([]));sync();}
+if(!panel){
+ rows=originals.filter(n=>n.studio).map(n=>n.studio);
+}else try{rows=parse(localStorage.getItem(key)||encode([]));sync();}
 catch(e){broken=true;console.error(e);}
 const oldUniform=npcUniform, oldAvailable=BBTKCore.World.prototype.npcAvailable,oldOpen=openNpc,oldFace=updateDialogueFace;
 npcUniform=(n,c)=>n.studio?n.studio.colors:oldUniform(n,c);
@@ -91,6 +93,7 @@ openNpc=function(id){
  dialogue.showModal();syncOverlayPause();npcPortraitState=null;
  renderNpcPortrait(world.npcs.find(n=>n.id===id));speak(StudioDialogue.first(list,v));return true;
 };
+if(!panel)return;
 const positions=axes.map((k,i)=>{
  const label=document.createElement('label');label.textContent=k.toUpperCase();
  const el=document.createElement('input');el.type='number';el.min=0;el.max=i===2?15:65535;el.required=true;el.id='ns'+k;

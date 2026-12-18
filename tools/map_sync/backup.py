@@ -17,6 +17,13 @@ def backup(map_path, backup_root, original_source):
         raise ValueError('Backup requires a separate editable world and backup directory')
     initial_map_hash = hashlib.sha256(map_path.read_bytes()).hexdigest()
     paths = [map_path] + [resolve_sidecar(map_path, name) for name in sidecars(map_path).values()]
+    dialogue = map_path.with_name(map_path.name + '.npcs.json')
+    if dialogue.is_symlink():
+        raise ValueError('NPC dialogue cannot be a symlink')
+    if dialogue.exists():
+        if not dialogue.is_file() or dialogue.stat().st_size > 5000000 or dialogue in paths:
+            raise ValueError('Invalid NPC companion file')
+        paths.append(dialogue)
     before = {p.relative_to(map_path.parent).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
     if before[map_path.name] != initial_map_hash:
         raise ValueError('Map changed while discovering sidecars; retry after Save completes')
