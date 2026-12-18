@@ -220,3 +220,6 @@
 - Nature idle follow-up: cosmetic companion habits only, original sprites with bounded <=3 px translation on world clock, no combat RNG, no save state, no fake sleep or actual movement. Manual orders, combat, status, travel, instance/arena, floor and identity changes cancel gestures. Keep species aggression and battle rules separate. See docs/BUILD32-NATURE-20261212.md.
 
 - Owner portrait Pokédex toolbar fix (13 Dec 2026): shorten search placeholder to "Tên hoặc số..."; portrait <=600px uses explicit two-row grid with reserved discovered-button width (104–144px), equal capture/type row, complete "Đã phát hiện" label, no horizontal clipping. Preserve existing landscape layout, filtering, capture ledger, grid scrolling, save1 and all skill candidate work. Browser regression at 320/390/430 widths, screenshots both toggle states; physical-device acceptance pending. No release without approval.
+
+## Build 38 World Studio handoff
+Read [the owner direction and next steps](docs/BUILD38-WORLD-STUDIO.md) before working on World Studio. Planning only, no release requested.

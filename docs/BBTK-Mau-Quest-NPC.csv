@@ -1,0 +1,9 @@
+﻿Mã quest,Tên quest,Mã NPC đề xuất,Tên hiển thị,Vị trí X/Y/Z,Bước,Điều kiện,Lời thoại,Lựa chọn,Hành động,Bước tiếp,Khi bị chặn,Gợi ý trên HUD,Kiểm thử
+forest_leaves_01,Lá thuốc ven rừng,iris_herbalist,Iris,Chọn trên map,Chưa nhận,Chưa nhận lần nào,Bạn giúp mình tìm 3 Lá cây được không?,Nhận / Để sau,Nhận thì ghi trạng thái đang làm,Đang làm,Để sau thì giữ nguyên,Gặp Iris,Từ chối rồi nói lại
+forest_leaves_01,Lá thuốc ven rừng,iris_herbalist,Iris,Chọn trên map,Đang làm,Trong túi có dưới 3 Lá cây,Bạn đã có {n}/3 Lá cây.,Xem mục tiêu / Tạm biệt,"Đếm số đang có, không trừ",Đủ đồ khi có ít nhất 3,Thiếu đồ thì giữ nguyên,Mang 3 Lá cây đến Iris,Lưu khi có 2 rồi mở lại
+forest_leaves_01,Lá thuốc ven rừng,iris_herbalist,Iris,Chọn trên map,Đủ đồ,Đã nhận và có ít nhất 3 Lá cây,Bạn muốn đổi 3 Lá cây lấy 100 xu chứ?,Giao lá / Để sau,"Kiểm tra lại, trừ đúng 3, cộng 100 xu và đánh dấu đã nhận cùng lúc",Đã xong,Nếu không thể trao thưởng thì không trừ lá,Quay lại gặp Iris,"Có 4 lá thì còn 1, bấm hai lần chỉ nhận một lần"
+forest_leaves_01,Lá thuốc ven rừng,iris_herbalist,Iris,Chọn trên map,Đã xong,Đã nhận thưởng,"Cảm ơn bạn, thuốc đã sẵn sàng rồi!",Tạm biệt,Không phát thưởng lại,Đã xong,Giữ trạng thái sau khi tải save,Ẩn khỏi danh sách đang làm,Mở lại game và nói chuyện lần nữa
+,,,,,Chưa nhận
+,,,,,Đang làm
+,,,,,Đủ đồ
+,,,,,Đã xong
