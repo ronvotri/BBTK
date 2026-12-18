@@ -107,7 +107,8 @@ contentEncoded=gzipSync(Buffer.from(JSON.stringify(packedContent),'utf8'),{level
 if(contentEncoded.length>=24*1024*1024)throw Error('Packed content exceeds offline/web single asset budget');
 const browserBytes=Buffer.from('const GAME_DATA='+JSON.stringify(browserData)+';');
 fs.writeFileSync(path.join(root,'assets/data.js'),data.bytes);
-const output=path.join(root,'dist');fs.mkdirSync(output,{recursive:true});
+const npcStudio=process.argv.includes('--npc-studio');
+const output=path.join(root,npcStudio?'test-results/npc-studio':'dist');fs.mkdirSync(output,{recursive:true});
 for(const file of fs.readdirSync(output))if(/^native-(items|outfits|projectiles|appearance|ground|npc-actions|shiny-pmd-[abc]|music)\.[a-f0-9]+\.js$/.test(file)||/^(data|world|content)\.[a-f0-9]+\.js$/.test(file)||/^loading(-portrait)?\.[a-f0-9]+\.webp$/.test(file)||/\.png$/.test(file)||file==='mobile-browser-tests.json'||file==='qa.html'||file==='controller-check.html')fs.unlinkSync(path.join(output,file));
 const splash=fs.readFileSync(path.join(root,'assets/bbtk-loading.webp'));
 if(splash.subarray(0,4).toString()!=='RIFF'||splash.subarray(8,12).toString()!=='WEBP'||splash.length>400000)throw Error('Invalid or oversized loading artwork');
@@ -167,7 +168,10 @@ let page=read('src/page.html').replace('</style>',read('src/mobile.css')+'\n'+re
 page=page.replace('<!--DATA-->','<script src="'+dataName+'"></script>').replace('<!--WORLD-->','<script src="'+worldName+'"></script><script src="'+contentName+'"></script>'+nativeNames.map(n=>'<script src="'+n+'"></script>').join('')).replace('<!--CORE-->',()=>'<script src="'+vendorName+'"></script>'+inline(core));
 function bootstrap(source){return `(async()=>{try{let saved=null;try{saved=JSON.parse(localStorage.getItem('pokebbtk-standalone-v001')||'null')}catch{}const content=await BBTKWorld.unzip(CONTENT_PACK_GZIP);content.shinyPmd=BBTKShiny.joinPmdParts(content.shinyPmdManifest,await Promise.all([NATIVE_SHINY_PMD_A_GZIP,NATIVE_SHINY_PMD_B_GZIP,NATIVE_SHINY_PMD_C_GZIP].map(x=>BBTKWorld.unzip(x))));BBTKContent.install(GAME_DATA,content);BBTKNativeWorld.install(GAME_DATA,{items:await BBTKWorld.unzip(NATIVE_ITEMS_GZIP),outfits:await BBTKWorld.unzip(NATIVE_OUTFITS_GZIP),projectiles:await BBTKWorld.unzip(NATIVE_PROJECTILES_GZIP)},NATIVE_ANIMATION_POLICY);BBTKAppearance.install(GAME_DATA,await BBTKWorld.unzip(NATIVE_APPEARANCE_GZIP));BBTKNpcActions.install(GAME_DATA,await BBTKWorld.unzip(NATIVE_NPC_ACTIONS_GZIP));BBTKSourceMovements.install(GAME_DATA,await BBTKWorld.unzip(NATIVE_MOVEMENT_GZIP));await BBTKWorld.prepare(GAME_DATA,WORLD_PACK_GZIP,saved?.player);await BBTKCampaign.prepare(GAME_DATA);await BBTKTownServices.prepare(GAME_DATA);await GAME_DATA.world.around(saved?.player?.x??GAME_DATA.start[0],saved?.player?.y??GAME_DATA.start[1],saved?.player?.z??GAME_DATA.start[2]);const app=document.createElement('script');app.textContent=${JSON.stringify(source)};document.body.append(app);}catch(error){document.getElementById('loading').textContent='Không nạp được game: '+error.message;console.error(error);}})();`;}
 const production=app.replace(/\/\* QA_START \*\/[\s\S]*?\/\* QA_END \*\//,'')+appAudio;
-const html=page.replace('<!--APP-->',()=>inline(bootstrap(production)));fs.writeFileSync(path.join(output,'index.html'),html);
+const studioSource=npcStudio?production+'\n'+read('tools/npc-studio/editor.js'):production;
+const built=page.replace('<!--APP-->',()=>(npcStudio?read('tools/npc-studio/editor.html'):'')+inline(bootstrap(studioSource)));
+const html=npcStudio?built.replaceAll('pokebbtk-standalone-v001','bbtk-studio38-sandbox'):built;
+fs.writeFileSync(path.join(output,'index.html'),html);
 if(process.argv.includes('--qa'))fs.writeFileSync(path.join(output,'qa.html'),page.replace('<!--APP-->',()=>inline(bootstrap(app+appAudio))));
 for(const name of ['CREDITS.md','NOTICE-PKMSVV.txt'])fs.copyFileSync(path.join(root,name),path.join(output,name));
 fs.appendFileSync(path.join(output,'CREDITS.md'),shinyPmd.creditText+(audioPilot?.credits||'')+(pokemonCries?.credits||'')+(musicPack?.credits||''),'utf8');

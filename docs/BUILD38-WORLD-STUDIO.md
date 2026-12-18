@@ -29,3 +29,16 @@ Hiện Map Studio đặt được mẫu NPC có sẵn và di chuyển rương c�
 - Làm thử một NPC Iris trên bản đồ thử. Đặt, lưu, đóng mở editor, sửa tên/màu, kiểm tra ID không đổi, nhìn thấy đúng trên map và tương tác được bằng chuột, cảm ứng, tay cầm. Không làm mất NPC cũ hay thay đổi save. Chưa cần phát hành.
 - Khi tới phần quest, đối chiếu src/campaign.js, src/story.js, src/journey-ui.js và src/map-actions.js. Dùng nhiệm vụ mẫu Lá thuốc ven rừng trong CSV. Nhận quest, mang 3 Lá cây đổi 100 xu. Thử từ chối, lưu ở 2/3, tải lại, giao 3 khi có 4, bấm hai lần, thoát mở lại. Trừ đồ và trao thưởng một lần cùng với ghi trạng thái. Nếu không trao được thì giữ đồ và quyền nhận. Kiểm tra đường đi thực tế cả hai chiều.
 
+## 38.1 · NPC Editor thử nghiệm cục bộ
+
+Ở nhánh Build 38, chọn mục 5 trong menu Python Map Studio hoặc chạy `node tools/build.mjs --npc-studio` và mở `test-results/npc-studio/index.html` bằng Chrome. Bản này dùng map đóng gói của nhánh, không nạp Working-World đang chỉnh. Không dùng thư mục này để phát hành.
+
+1. Vào game thử, bấm **NPC · 38.1** ở góc dưới trái. Chọn mẫu và đặt tên tiếng Anh. Những mẫu có lớp màu cho phép đổi tóc, áo, quần, giày.
+2. Chọn **Gần người chơi**, chạm ô qua **Chọn ô trên map** hoặc nhập X/Y/Z. Hai mốc giờ bằng nhau mở cả ngày, 22 giờ đến 6 giờ mở qua đêm theo đồng hồ game.
+3. Viết lời chào, chọn biểu cảm và nhập PNG tương ứng nếu muốn. Giới hạn mỗi tệp 300 KB, tối đa 2048 px mỗi chiều. Ảnh được thu vừa khung vuông 232 px. Để trống dùng sprite.
+4. **Lưu NPC** rồi **Đến thử**. Bấm vào nhân vật để nói chuyện. Khi sửa giữ ID, khi nhân bản chọn ô mới và lưu để tạo ID khác.
+5. **Xuất JSON** để sao lưu trước khi dọn dữ liệu trình duyệt, đổi máy hoặc đường dẫn. **Nhập bản sao** thay danh sách sau xác nhận. Dữ liệu schema 1 ở khóa riêng `bbtk-world-studio-npcs-v1`. Chỉ duyệt mẫu có sẵn, không nhập script.
+
+Nhiệm vụ và Cửa hàng mới là cờ thiết kế. Chưa có nhánh hội thoại, phần thưởng, giao dịch hoặc ghi lên OTBM. Mốc tiếp theo là 38.2.
+
+Kiểm tra sau build bằng `node tests/npc-studio-browser.cjs`. Có thể đặt BBTK_BROWSER tới Chrome. Chuột, touch và Gamepad API kiểm tra bằng trình duyệt headless. Chưa xác nhận phần cứng.

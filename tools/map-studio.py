@@ -119,15 +119,21 @@ def online(config):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--studio', type=Path, required=True)
-    parser.add_argument('action', choices=('build', 'publish', 'status', 'promote', 'online', 'editor', 'check', 'menu', 'play'))
+    parser.add_argument('action', choices=('build', 'publish', 'status', 'promote', 'online', 'editor', 'check', 'menu', 'play', 'npc'))
     args = parser.parse_args()
     config = load_config(args.studio)
     if args.action == 'menu':
         print('BBTK MAP STUDIO — '+config['studio'])
-        print('1. Mở Map Editor\n2. Cập nhật game Local (Build Test → kích hoạt)\n3. Cập nhật game Online (Local → GitHub → link thử → xác nhận link chính)\n4. Kiểm tra môi trường\nEnter: Thoát')
+        print('1. Mở Map Editor\n2. Cập nhật game Local (Build Test → kích hoạt)\n3. Cập nhật game Online (Local → GitHub → link thử → xác nhận link chính)\n4. Kiểm tra môi trường\n5. NPC Editor 38.1 (bản thử riêng)\nEnter: Thoát')
         choice = input('Chọn: ').strip()
-        if choice not in ('1','2','3','4'): return
-        args.action = {'1':'editor','2':'build','3':'online','4':'check'}[choice]
+        if choice not in ('1','2','3','4','5'): return
+        args.action = {'1':'editor','2':'build','3':'online','4':'check','5':'npc'}[choice]
+    if args.action == 'npc':
+        import webbrowser
+        repo = Path(__file__).resolve().parents[1]
+        subprocess.run(['node', 'tools/build.mjs', '--npc-studio'], cwd=repo, check=True)
+        webbrowser.open((repo / 'test-results/npc-studio/index.html').as_uri())
+        return
     if args.action == 'check':
         print(json.dumps(environment(config), ensure_ascii=False)); return
     if args.action == 'play':

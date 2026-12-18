@@ -1,0 +1,46 @@
+<style>
+#nsOpen{position:fixed;bottom:4px;left:5px;z-index:100;background:#154f48;color:white;padding:6px 12px;font-size:13px}
+#ns{width:min(890px,96vw);max-height:94dvh;padding:16px;background:#f7faf8;color:#163d37;font:15px system-ui;overflow:auto}
+#ns[open]{display:block;height:min(810px,95dvh)!important;max-height:95dvh!important}#ns form{display:grid;grid-template-columns:minmax(165px,1fr) 3fr;gap:16px}
+#ns section{min-width:0}#ns header,#ns footer,#ns .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}
+#ns header{justify-content:space-between}#ns label{display:grid;gap:4px;flex:1;min-width:70px}
+#ns :is(input,select,textarea,button){font:inherit;min-width:0;max-width:100%;box-sizing:border-box;padding:7px;border:1px solid #adc6bd;border-radius:8px;background:white;color:#153f35}
+#ns button:hover,#ns button:focus,#ns .primary{background:#136854;color:white}
+#ns img{width:56px;height:56px;object-fit:contain;image-rendering:pixelated}
+#ns .library{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));max-height:38vh;overflow:auto}
+#ns .library button{padding:2px;font-size:12px}#ns .library [aria-pressed=true]{border:2px solid #127257;background:#cff1dc;color:#16412d}
+#ns output{display:block;color:#924316}#ns small{display:block;overflow-wrap:anywhere}
+#ns textarea,#ns select{width:100%}#ns input[type=checkbox]{width:auto}
+@media(max-width:640px){#ns[open]{display:block;height:min(810px,95dvh)!important;max-height:95dvh!important}#ns form{grid-template-columns:1fr}#ns .library{max-height:110px}}
+#ns label:has(input[type=checkbox]){display:flex;align-items:center}
+#ns header{position:sticky;top:-16px;background:#f7faf8;z-index:1;margin-top:0}
+#ns input[type=file]{font-size:0;width:100%;cursor:pointer}
+#ns input::file-selector-button{display:none}
+#ns input[type=file]::before{content:"Chọn tệp…";font-size:14px;color:#14644b}
+#ns .primary{background:#136854!important;color:white!important}
+#ns footer{position:sticky;bottom:-16px;background:#f7faf8;padding:6px 0;border-top:1px solid #adc6bd;margin-bottom:0}
+#ns section:last-child{padding-bottom:4px}#ns #nsFaces{padding-bottom:8px}
+</style>
+<button id="nsOpen">NPC · 38.1</button>
+<dialog id="ns"><header><strong>World Studio　/　Nhân vật</strong><button id="nsExit">Về bản đồ</button></header>
+<form id="nsForm">
+<section><select id="nsList" aria-label="Nhân vật"></select>
+<div class="row"><button type="button" id="nsNew">Tạo mới</button><button type="button" id="nsClone">Nhân bản</button></div>
+<strong>Thư viện nhân vật</strong><div class="library" id="nsArt"></div>
+<p>Bản đồ thử · Dữ liệu riêng trên trình duyệt</p>
+<button type="button" id="nsExport">Xuất JSON</button><label>Nhập bản sao<input type="file" accept=".json" id="nsImport"></label>
+</section>
+<section>
+<small id="nsId"></small>
+<div class="row"><label>Tên tiếng Anh<input required id="nsName" maxlength="44"></label><label>Từ giờ game<input type="time" required id="nsFrom"></label><label>Đến giờ<input type="time" required id="nsTo"></label></div>
+<small>Hai giờ giống nhau nghĩa là hoạt động cả ngày.</small>
+<div class="row" id="nsPos"></div>
+<div class="row"><button type="button" id="nsPick">Chọn ô trên map</button><button type="button" id="nsNear">Gần người chơi</button><button type="button" id="nsVisit">Đến thử</button></div>
+<div class="row" id="nsColors"><img id="nsSprite" alt="Mẫu"></div>
+<div class="row"><b>Trò chuyện</b><label><input type="checkbox" id="nsQuest">Nhiệm vụ</label><label><input type="checkbox" id="nsShop">Cửa hàng</label></div>
+<small>Hai vai trò bổ sung chỉ lưu ý định thiết kế ở bước 38.1.</small>
+<label>Lời chào<textarea id="nsText" required maxlength="800" rows="2"></textarea></label>
+<label>Biểu cảm khi chào<select id="nsMood"><option value="neutral">Bình thường</option><option value="happy">Vui</option><option value="sad">Buồn</option></select></label>
+<div id="nsFaces" class="row"></div>
+<footer><button class="primary">Lưu NPC</button><button type="button" id="nsDelete">Xóa bản tự tạo</button><output id="nsMsg" role="status"></output></footer>
+</section></form></dialog>
