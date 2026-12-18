@@ -42,3 +42,14 @@ Hiện Map Studio đặt được mẫu NPC có sẵn và di chuyển rương c�
 Nhiệm vụ và Cửa hàng mới là cờ thiết kế. Chưa có nhánh hội thoại, phần thưởng, giao dịch hoặc ghi lên OTBM. Mốc tiếp theo là 38.2.
 
 Kiểm tra sau build bằng `node tests/npc-studio-browser.cjs`. Có thể đặt BBTK_BROWSER tới Chrome. Chuột, touch và Gamepad API kiểm tra bằng trình duyệt headless. Chưa xác nhận phần cứng.
+
+## 38.2 · Hội thoại phân nhánh
+
+1. Mở mục 5 ở bản Studio của nhánh này. Nếu mở bằng đường dẫn khác, dùng **Xuất JSON** trong 38.1 rồi **Nhập bản sao** ở 38.2. Nhập sẽ thay danh sách sau xác nhận. Giữ tệp gốc. Tránh sửa dữ liệu mới bằng 38.1.
+2. Chọn NPC → **Viết hội thoại và xem thử**. Đoạn đầu dùng lời chào cũ. Bấm **+ Đoạn**, đặt tên nội bộ, chọn biểu cảm và viết lời thoại. Các nút chèn dùng số xu, số Pokémon trong đội hoặc Pokéball của nhân vật thử.
+3. Quay lại đoạn đầu. Thêm lựa chọn rồi chọn tên đoạn đích, kết thúc, cửa hàng khởi đầu hoặc màn chọn đối thủ đấu tập. Bật quyền cửa hàng nếu dùng. Chưa thiết lập hàng bán và đội hình riêng.
+4. Đoạn có điều kiện sẽ tự mở khi chạm ngưỡng. Dùng ↑ ↓ để xếp ưu tiên, đặt ngưỡng cao trước nếu cùng loại. Chưa có trạng thái nhiệm vụ của 38.3.
+5. Bấm **Từ đầu** hoặc **Từ đoạn này** để thử. Xem thử chỉ mô phỏng các hành động. Sửa lỗi trùng tên, thiếu đích, đoạn không thể tới hoặc vòng lặp không có lối ra. Tối đa 40 đoạn và 6 lựa chọn mỗi đoạn.
+6. Bấm **Áp dụng vào bản nháp** rồi **Lưu NPC**. Vào map thử để nói chuyện. Chỉ bản NPC Studio có công cụ này, không kèm trong game phát hành.
+
+Kiểm tra bằng cùng lệnh 38.1. Bộ kiểm tra bổ sung các nhánh, điều kiện, lưu và mở lại, thứ tự, giao diện dọc và ngang, mở shop và chọn đối thủ. Không kiểm chứng mua hàng hoặc hoàn thành trận đấu trong bài này.

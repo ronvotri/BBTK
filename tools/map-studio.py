@@ -124,7 +124,7 @@ def main():
     config = load_config(args.studio)
     if args.action == 'menu':
         print('BBTK MAP STUDIO — '+config['studio'])
-        print('1. Mở Map Editor\n2. Cập nhật game Local (Build Test → kích hoạt)\n3. Cập nhật game Online (Local → GitHub → link thử → xác nhận link chính)\n4. Kiểm tra môi trường\n5. NPC Editor 38.1 (bản thử riêng)\nEnter: Thoát')
+        print('1. Mở Map Editor\n2. Cập nhật game Local (Build Test → kích hoạt)\n3. Cập nhật game Online (Local → GitHub → link thử → xác nhận link chính)\n4. Kiểm tra môi trường\n5. NPC Editor 38.2 (bản thử riêng)\nEnter: Thoát')
         choice = input('Chọn: ').strip()
         if choice not in ('1','2','3','4','5'): return
         args.action = {'1':'editor','2':'build','3':'online','4':'check','5':'npc'}[choice]

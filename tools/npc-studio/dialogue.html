@@ -1,0 +1,36 @@
+<style>
+#ds{width:min(950px,96vw);height:min(760px,94dvh)!important;max-height:94dvh!important;padding:18px;box-sizing:border-box;background:#f6faf8;color:#153e36;font:15px system-ui;overflow:auto}
+#ds header,#ds .line{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+#ds header{justify-content:space-between;margin-top:0}
+#ds .columns{display:grid;grid-template-columns:3fr 2fr;gap:16px}
+#ds section{min-width:0}
+#ds :is(button,input,textarea,select){box-sizing:border-box;max-width:100%;min-width:0;background:white;font:inherit;color:inherit;border:1px solid #a7c9be;padding:8px;border-radius:9px}
+#ds button:hover,#ds button:focus,#ds #dsDone{background:#166854;color:white}
+#ds textarea,#dsTitle{display:block;width:100%;margin:5px 0}
+#dsChoices .line{display:grid;grid-template-columns:1fr 1fr auto}
+#dsAside{background:#e3f2ec;padding:14px;border-radius:14px;align-self:start}
+#dsScene{display:grid;grid-template-columns:1fr 84px;gap:10px}
+#dsScene img{width:84px;height:100px;object-fit:contain;image-rendering:pixelated}
+#dsSpeech{white-space:pre-wrap;overflow-wrap:anywhere;padding:10px;background:white;border-radius:10px;margin:0}
+#dsAnswers button{display:block;width:100%;margin-top:6px;overflow-wrap:anywhere}
+#dsError{display:block;color:#9b3515;font-weight:600}
+#dsCount{width:90px}
+@media(max-width:700px){#ds .columns{grid-template-columns:1fr}}
+</style>
+<dialog id="ds" aria-labelledby="dsHeading">
+<header><strong id="dsHeading">Hội thoại</strong><div><button id="dsCancel">Hủy sửa</button> <button id="dsDone">Áp dụng vào bản nháp</button></div></header>
+<label><input id="dsShop" type="checkbox"> Cho phép mở cửa hàng mẫu</label><output id="dsError" role="status"></output>
+<div class="columns"><section>
+<div class="line"><select id="dsNode" aria-label="Đoạn thoại"></select><button id="dsAdd">+ Đoạn</button><button id="dsUp" title="Ưu tiên trước">↑</button><button id="dsDown" title="Ưu tiên sau">↓</button><button id="dsRemove">Xóa đoạn</button></div>
+<label>Tên đoạn trong Editor<input id="dsTitle" maxlength="42"></label>
+<div class="line"><label>Biểu cảm <select id="dsMood"><option value="neutral">Bình thường</option><option value="happy">Vui</option><option value="sad">Buồn</option></select></label></div>
+<div class="line" id="dsRule"><select id="dsWhen" aria-label="Điều kiện mở đầu"><option value="">Đi tới từ lựa chọn</option><option value="xu">Mở đầu khi số xu ≥</option><option value="doi">Mở đầu khi số Pokémon ≥</option><option value="bong">Mở đầu khi số Pokéball ≥</option></select><input type="number" id="dsCount" min="1" max="9999999" aria-label="Ngưỡng"></div>
+<label>Lời thoại<textarea id="dsText" rows="4" maxlength="800"></textarea></label>
+<div class="line">Chèn <button data-var="xu">Xu</button><button data-var="doi">Số Pokémon</button><button data-var="bong">Pokéball</button></div>
+<strong>Lựa chọn → Đi tới</strong><div id="dsChoices"></div><button id="dsChoice">+ Lựa chọn</button>
+</section>
+<section id="dsAside"><strong>Xem thử • không giao dịch</strong>
+<div class="line"><button id="dsPreview">Từ đầu</button><button id="dsHere">Từ đoạn này</button></div>
+<div id="dsScene"><div><p id="dsSpeech"></p><div id="dsAnswers"></div></div><img id="dsFace" alt=""></div>
+<p id="dsInfo"></p><small>Khi gặp NPC, game chọn đoạn có điều kiện đúng đầu tiên theo thứ tự danh sách. Nếu không có, dùng lời chào mặc định. Hãy lưu NPC sau khi áp dụng.</small></section>
+</div></dialog>

@@ -12,7 +12,7 @@ function validate(list){
  const ids=new Set(), occupied=originals.slice();
  for(const r of list){
   if(!r||typeof r.id!=='string'||!/^studio-[a-f0-9-]{36}$/.test(r.id)||ids.has(r.id))throw Error('ID không hợp lệ hoặc trùng.');
-  ids.add(r.id);
+  ids.add(r.id);StudioDialogue.validate(r);
   if(typeof r.name!=='string'||!/^[A-Za-z][A-Za-z .'-]{0,43}$/.test(r.name)||storyName(r.name)!==r.name||originals.some(n=>n.name===r.name))throw Error('Tên tiếng Anh trống, sai hoặc trùng khóa gốc.');
   if(!art.has(r.look)||!Array.isArray(r.colors)||r.colors.length!==4||!r.colors.every(c=>Number.isInteger(c)&&c>=0&&c<133))throw Error('Mẫu hoặc màu sai.');
   if(!axes.every(k=>Number.isInteger(r[k])&&r[k]>=0&&r[k]<=(k==='z'?15:65535))||occupied.some(o=>same(o,r)))throw Error('Tọa độ sai hoặc đã có NPC.');
@@ -54,9 +54,19 @@ BBTKCore.World.prototype.npcAvailable=function(n){
 updateDialogueFace=function(){
  const r=rows.find(r=>r.id===activeNpc);
  if(!r){face.style.backgroundRepeat='';return oldFace();}
- const url=r.faces[r.mood];
+ const url=r.faces[currentMood||r.mood];
  face.hidden=!url;$('npcPortrait').hidden=!!url;
  if(url){face.style.backgroundRepeat='no-repeat';face.style.backgroundImage='url("'+url+'")';face.style.backgroundSize='contain';face.style.backgroundPosition='center';face.setAttribute('aria-label',r.name);}
+};
+let currentMood;
+const proto=BBTKCore.World.prototype,canShop=proto.canShop,market=proto.marketAt;
+proto.canShop=function(id){
+ if(!this.npcs.find(n=>n.id===id)?.studio?.shop)return canShop.call(this,id);
+ return this.canTalk(id)&&!this.gymBattle&&!this._practice&&!this.travelState();
+};
+proto.marketAt=function(id){
+ if(!this.npcs.find(n=>n.id===id)?.studio?.shop)return market.call(this,id);
+ return Object.values(BBTKMarkets.townMarkets).find(m=>m.rank===0);
 };
 openNpc=function(id){
  const r=rows.find(r=>r.id===id);
@@ -64,9 +74,22 @@ openNpc=function(id){
  if(!world.canTalk(id))return false;
  closeMobileMenu();world.cancelTarget();world.path=[];pendingTalk=null;keys.clear();resetTouch();activeNpc=id;
  $('npcName').textContent=r.name;$('npcRole').textContent='Trò chuyện';$('npcText').textContent=r.text;
- const leave=document.createElement('button');leave.textContent='Tạm biệt';leave.onclick=closeNpc;
- $('npcActions').replaceChildren(leave);dialogue.showModal();syncOverlayPause();
- npcPortraitState=null;renderNpcPortrait(world.npcs.find(n=>n.id===id));updateDialogueFace();leave.focus();return true;
+ const list=StudioDialogue.nodes(r),v=StudioDialogue.counts();
+ function speak(n){
+  currentMood=n.mood;
+  StudioDialogue.render(n,v,$('npcText'),$('npcActions'),to=>{
+   if(!dialogue.open||activeNpc!==id)return;
+   const next=list.find(item=>item.id===to);
+   if(next)return speak(next);
+   closeNpc();
+   if(to==='shop')openShop(id);
+   if(to==='practice')openPractice();
+  });
+  $('npcText').scrollTop=0;$('npcActions').scrollTop=0;
+  updateDialogueFace();$('npcActions').firstElementChild.focus({preventScroll:true});
+ }
+ dialogue.showModal();syncOverlayPause();npcPortraitState=null;
+ renderNpcPortrait(world.npcs.find(n=>n.id===id));speak(StudioDialogue.first(list,v));return true;
 };
 const positions=axes.map((k,i)=>{
  const label=document.createElement('label');label.textContent=k.toUpperCase();
@@ -137,8 +160,13 @@ function load(r){
  $('nsQuest').checked=!!draft.quest;$('nsShop').checked=!!draft.shop;
  $('nsDelete').disabled=$('nsVisit').disabled=!$('nsList').value;
  note(broken?'Dữ liệu lỗi. Hãy xuất bản sao trước khi nhập lại.':'');
- if(r)place(r);else near();preview();
+ summary();if(r)place(r);else near();preview();
 }
+function summary(){$('nsSummary').textContent=(draft.dialogue?.length||1)+' đoạn thoại';}
+$('nsLines').onclick=()=>StudioDialogue.open({...read(),sprite:art.get(draft.look).src,apply:(list,shop)=>{
+ $('nsShop').checked=shop;
+ draft.dialogue=list;$('nsText').value=list[0].text;$('nsMood').value=list[0].mood;summary();note('Đã áp dụng. Bấm Lưu NPC để giữ thay đổi.');
+}});
 function show(){keys.clear();resetTouch();paused=true;panel.showModal();}
 panel.onclose=()=>syncOverlayPause();
 $('nsOpen').onclick=()=>{if(picking){picking=false;show();return;}load(rows[0]);show();};
