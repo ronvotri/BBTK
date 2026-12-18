@@ -24,3 +24,45 @@ module.exports=function checkServices(n){
  requireValue(Array.isArray(c.team)&&c.team.length<=6&&c.team.every(m=>species.includes(m?.name)&&int(m.level,1,100))&&
   (!c.team.length||link('practice'))&&(!n.quest||c.kind!=='battle'||c.team.length),'Đội hình hoặc liên kết đấu không hợp lệ');
 };
+
+module.exports.links=function links(rows){
+ const quests=new Map(rows.filter(n=>n.quest&&n.services).map(n=>[n.id,n]));
+ for(const n of rows){
+  const c=n.services;
+  if(!c)continue;
+  function check(ok,msg){if(!ok)throw Error(n.name+' — '+msg)}
+  check((c.after===undefined||typeof c.after==='string')&&(c.daily===undefined||typeof c.daily==='boolean')&&
+    (c.outfit===undefined||c.outfit===0||int(c.outfit,100,141)),'Sai cấu hình chuỗi hoặc trang phục');
+  check(n.quest||!(c.after||c.area||c.daily||c.outfit),'Cần bật nhiệm vụ');
+  const a=c.area;
+  if(a!=null)check(typeof a.name==='string'&&a.name.trim()&&a.name.length<=48&&int(a.x1,0,4095)&&int(a.y1,0,4095)&&
+    int(a.x2,a.x1,4095)&&int(a.y2,a.y1,4095)&&int(a.z,0,15),'Sai tên hoặc tọa độ khu vực');
+  const visited=new Set();
+  for(let r=n;r;){
+   check(!visited.has(r.id),'Chuỗi có vòng lặp');visited.add(r.id);
+   const prior=r.services.after;
+   check(!prior||quests.has(prior),'Không tìm thấy nhiệm vụ trước');
+   r=quests.get(prior);
+  }
+  // A gate cannot enclose its owner or any earlier step.
+  if(a)for(const id of visited){
+   const r=quests.get(id);
+   check(r.z!==a.z||r.x<a.x1||r.x>a.x2||r.y<a.y1||r.y>a.y2,'Khu khóa chứa NPC bắt buộc '+r.name);
+  }
+ }
+
+ // Include physical location dependencies, not just explicit quest links.
+ const done=new Set(),pending=new Set();
+ function visit(n){
+  if(done.has(n.id))return;
+  if(pending.has(n.id))throw Error('Các khu khóa chặn đường nhận nhiệm vụ của '+n.name);
+  pending.add(n.id);
+  if(n.services.after)visit(quests.get(n.services.after));
+  for(const gate of quests.values()){
+   const a=gate.services.area;
+   if(a&&n.z===a.z&&n.x>=a.x1&&n.x<=a.x2&&n.y>=a.y1&&n.y<=a.y2)visit(gate);
+  }
+  pending.delete(n.id);done.add(n.id);
+ }
+ for(const n of quests.values())visit(n);
+};

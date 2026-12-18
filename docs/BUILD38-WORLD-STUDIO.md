@@ -1,12 +1,18 @@
 # BBTK World Studio — bàn giao kế hoạch Build 38
 
+## Chuỗi nhiệm vụ và quyền truy cập
+
+Dewral 2b321d0 thêm trường after (ID NPC), daily, outfit và area tùy chọn. Một mục tiêu mỗi NPC, điều kiện hoàn thành từ một NPC trước. Dùng ngày địa phương và lưu riêng studioTasks, studioCleared, studioClothes trong story của nhân vật thử. Vùng chữ nhật một tầng áp dụng tại canWalk của người chơi. Không thay dữ liệu OTBM hay cơ chế chuyển vùng bằng kịch bản. Kiểm tra liên kết và chu trình trước khi dựng thử.
+
+Tạo dữ liệu thử bằng node tests/dewral-chain.cjs test-results/services.otbm.npcs.json test-results/chain.otbm.npcs.json sau khi tạo mẫu services bên dưới. Dựng --npc-playtest với tệp chain rồi chạy node tests/dewral-chain-browser.cjs. Không ghi đè mẫu cũ. Các kiểm thử dùng đồng hồ giả lập và vị trí NPC định sẵn.
+
 ## 38.3 và 38.4 · Thiết kế trực tiếp trong Dewral
 
 [Hướng dẫn từng bước có ảnh tiếng Việt](NPC38-VI.md)
 
 Dewral từ 70d2753 lưu cấu hình trong services của từng NPC. Nhánh thử cục bộ dùng năm loại mục tiêu, xu, EXP, vật phẩm và Pokémon. Giá mua bán theo chiều người chơi, có khóa sau nhiệm vụ. Đội hình 1–6 Pokémon Kanto. Tiến độ riêng trong story.studioTasks của save thử, theo ID NPC. Không đưa dữ liệu thử vào bản phát hành.
 
-Kiểm tra bằng node tests/dewral-services.cjs test-results/services.otbm.npcs.json với đường dẫn chưa tồn tại, rồi node tools/build.mjs --npc-playtest test-results/services.otbm.npcs.json và node tests/dewral-services-browser.cjs. Dùng môi trường nội dung đã xác minh như Build Test. Bài trình duyệt dùng nhân vật và vị trí kiểm thử, không chứng nhận đường đi từ đầu game. Chưa có chuỗi, nhiệm vụ ngày, giao hàng giữa nhiều NPC, mục tiêu khám phá/tiến hóa, mở khu vực hay trang phục.
+Kiểm tra bằng node tests/dewral-services.cjs test-results/services.otbm.npcs.json với đường dẫn chưa tồn tại, rồi node tools/build.mjs --npc-playtest test-results/services.otbm.npcs.json và node tests/dewral-services-browser.cjs. Dùng môi trường nội dung đã xác minh như Build Test. Bài trình duyệt dùng nhân vật và vị trí kiểm thử, không chứng nhận đường đi từ đầu game. Bản tiếp theo ở trên bổ sung chuỗi, lịch ngày, trang phục và khu vực. Chưa có vận chuyển kiện hàng giữa NPC hay mục tiêu khám phá và tiến hóa.
 
 Dùng bản Dewral trên nhánh `feature/bbtk-smart-region-floors-npc38` và bộ công cụ BBTK cùng đợt. Các mục 38.1/38.2 dạng web phía dưới là nguyên mẫu cũ, không phải quy trình chính. Không dùng menu 5 hoặc nhập JSON thủ công. Đợt thử này chưa cho phép phát hành.
 

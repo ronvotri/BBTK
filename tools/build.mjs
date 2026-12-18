@@ -112,7 +112,7 @@ const npcStudio=process.argv.includes('--npc-studio')||playIndex>=0;
 let npcPreview='';
 if(playIndex>=0){
  const {default:prepare}=await import('./npc-studio/preview.cjs');
- npcPreview=prepare(process.argv[playIndex+1],JSON.parse(world.bytes).npcs);
+ npcPreview=prepare(process.argv[playIndex+1],JSON.parse(world.bytes).npcs,browserData.start);
 }
 const output=path.join(root,npcStudio?'test-results/npc-studio':'dist');fs.mkdirSync(output,{recursive:true});
 for(const file of fs.readdirSync(output))if(/^native-(items|outfits|projectiles|appearance|ground|npc-actions|shiny-pmd-[abc]|music)\.[a-f0-9]+\.js$/.test(file)||/^(data|world|content)\.[a-f0-9]+\.js$/.test(file)||/^loading(-portrait)?\.[a-f0-9]+\.webp$/.test(file)||/\.png$/.test(file)||file==='mobile-browser-tests.json'||file==='qa.html'||file==='controller-check.html')fs.unlinkSync(path.join(output,file));

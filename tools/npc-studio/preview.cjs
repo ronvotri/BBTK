@@ -23,20 +23,27 @@ function validate(data,actors){
   dialogue.validate(n);
   require('./check-services.cjs')(n);
  }
+ require('./check-services.cjs').links(data.npcs);
  return data.npcs;
 }
 function install(rows){
  // Sandbox only. Never reinterpret names as legacy service or campaign keys.
  for(const r of rows){
+  const a=r.services?.area,[x,y,z]=GAME_DATA.start;
+  if(a&&a.z===z&&x>=a.x1&&x<=a.x2&&y>=a.y1&&y<=a.y2)throw Error('Khu khóa chứa điểm bắt đầu: '+a.name);
   const i=GAME_DATA.npcs.findIndex(a=>a.x===r.x&&a.y===r.y&&a.z===r.z&&a.name===r.template&&a.look===r.look);
   if(i<0)throw Error('NPC không còn ở vị trí đã lưu: '+r.name);
   const {w,h,src,dir}=GAME_DATA.npcs[i];
   GAME_DATA.npcs[i]={w,h,src,dir,x:r.x,y:r.y,z:r.z,id:r.id,look:r.look,role:'studio',name:r.name,studio:r};
  }
 }
-module.exports=function prepare(path,actors){
+module.exports=function prepare(path,actors,start){
  if(!path||fs.statSync(path).size>5000000)throw Error('Thiếu hoặc quá dung lượng tệp NPC');
  const rows=validate(JSON.parse(fs.readFileSync(path,'utf8')),actors);
+ if(start)for(const {services} of rows){
+  const a=services?.area,[x,y,z]=start;
+  if(a&&a.z===z&&x>=a.x1&&x<=a.x2&&y>=a.y1&&y<=a.y2)throw Error('Khu khóa chứa điểm bắt đầu: '+a.name);
+ }
  return "'use strict';\n("+install.toString()+")(JSON.parse("+JSON.stringify(JSON.stringify(rows))+"));\n";
 };
 module.exports.validate=validate;

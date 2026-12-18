@@ -1,7 +1,7 @@
 # Tự tạo NPC trong BBTK World Studio
 
-**Build 38 · Bản thử trên máy**
-Bạn chỉ cần mở **00-World-Studio**. Cả bốn mục đều nằm trong thuộc tính NPC của Dewral. Dữ liệu nằm riêng trong thư mục World38. Chỉ chỉnh trên bản sao và dùng nhân vật thử.
+**Build 38 · Chuỗi nhiệm vụ · Bản thử trên máy**
+Bạn chỉ cần mở **00-World-Studio**. Cả năm mục đều nằm trong thuộc tính NPC của Dewral. Dữ liệu nằm riêng trong thư mục World38. Chỉ chỉnh trên bản sao và dùng nhân vật thử.
 
 ## 1. Đặt NPC và mở cửa sổ thiết kế
 
@@ -37,7 +37,7 @@ Chọn **Phần thưởng**. Chọn Pokéball, đặt số lượng **2** rồi 
 
 Có thể cộng thêm xu, EXP huấn luyện viên và một Pokémon cấp 1–100. Đội đủ sáu con sẽ gửi Pokémon vào PC. Để 0 hoặc chọn **Không tặng Pokémon** nếu không cần. Thêm lại cùng món sẽ thay số lượng. Dùng **Xóa** ở dòng tương ứng để bỏ món đó.
 
-Nếu thiếu chỗ trong túi hoặc ví, người chơi dọn chỗ rồi quay lại nhận. Mỗi nhân vật chỉ nhận một lần cho NPC này. Việc đổi tên không tạo nhiệm vụ mới.
+Nếu thiếu chỗ trong túi hoặc ví, người chơi dọn chỗ rồi quay lại nhận. Mỗi nhân vật chỉ nhận một lần, trừ khi bật lặp hằng ngày. Việc đổi tên không tạo nhiệm vụ mới.
 
 ## 4. Đặt giá và điều kiện cửa hàng
 
@@ -58,7 +58,34 @@ Chọn **Đội hình**, chọn Pikachu cấp 9 rồi bấm **Thêm Pokémon**. 
 
 Đấu với đội riêng dùng Pokémon đang gọi của người chơi trong game thử. Hãy chừa khoảng trống quanh NPC để đối thủ ra sân. Không có huy hiệu Gym tự động. Nếu bỏ trống đội hình, lựa chọn đối chiến mở phần đấu tập có sẵn.
 
-## 6. Nối các nút hội thoại
+## 6. Nối nhiều NPC, lặp mỗi ngày và mở khóa
+
+**Ví dụ nhanh**. Bạn muốn người chơi gặp Iris nhận “Thư mời”, sau đó đến Mira làm “Tìm đường” để mở trang phục Nhà Thám Hiểm và vào Thung lũng. Mở thẻ cuối **Chuỗi & mở khóa**. Đây là ví dụ khác với trận đấu ở phần trên. Ảnh chụp từ giao diện thử Qt, các tọa độ chỉ minh họa.
+
+![Chọn NPC trước, nhiệm vụ ngày, trang phục và hai góc khu vực](npc38/chain.png)
+
+**Bước A – tạo Iris trước.** Bật Nhiệm vụ, đặt tên “Thư mời”, ví dụ giao 2 Pokéball. Để mục nhiệm vụ trước ở **Không yêu cầu**. Trong hội thoại nối một câu trả lời tới **Nhiệm vụ / trả thưởng**. Áp dụng, OK rồi Ctrl + S. Không cần dựng thử sau mỗi NPC.
+
+**Bước B – tạo Mira.** Đặt NPC thứ hai trên ô khác, đặt tên Mira và bật nhiệm vụ “Tìm đường”. Chọn mục tiêu, ví dụ hạ 3 Pikachu. Mở **Chuỗi & mở khóa**, chọn **Iris • Thư mời** theo đúng tọa độ. Nối câu trả lời như bước A. Nếu không thấy Iris, kiểm tra đã bật nhiệm vụ và áp dụng Iris trên cùng map chưa. Không cần gõ ID.
+
+**Bước C – nối thêm tùy ý.** Muốn Mira dẫn đến NPC thứ ba thì chọn Mira ở NPC thứ ba. Nhiều NPC có thể cùng yêu cầu Iris. Người chơi phải trả nhiệm vụ trước để mở bước sau. Khi trả xong sẽ thấy nút đi tới NPC tiếp theo. Gặp Mira quá sớm sẽ có hướng dẫn quay lại Iris. Không đặt Iris yêu cầu Mira nếu Mira đang yêu cầu Iris.
+
+**Chọn lịch lặp**
+
+- Không đánh dấu **Lặp mỗi ngày** nếu muốn một lần duy nhất. Đánh dấu ở cả Iris và Mira nếu muốn làm lại cả chuỗi mỗi ngày.
+- Nếu Iris là nhiệm vụ một lần và chỉ Mira lặp, người chơi chỉ cần hoàn tất Iris một lần. Nếu cả hai lặp thì hôm nay phải hoàn tất Iris trước Mira. Nhiệm vụ một lần theo sau một nhiệm vụ ngày chấp nhận lần đã hoàn thành trước đó.
+- Mốc đổi ngày là **00:00 theo ngày địa phương trên máy**, độc lập với đồng hồ trong game. Bước hằng ngày chưa trả sẽ hết hạn, cần nhận lại. Đồ trong túi và số loài đã bắt không bị xóa. Số lượt hạ và bắt riêng của nhiệm vụ tính lại sau khi nhận.
+- Xu, EXP, vật phẩm và Pokémon có thể nhận lại mỗi ngày nếu bật lặp. Trang phục, quyền vào khu và hàng đã mở vẫn giữ sau khi sang ngày. Đây là game offline, không có máy chủ xác thực đồng hồ.
+
+**Tặng trang phục**. Tại Mira chọn **Nhà Thám Hiểm #106** hoặc một bộ khác trong danh sách. Sau khi trả nhiệm vụ, vào phần trang phục của huấn luyện viên để mặc. Game giữ bộ đang mặc cho tới khi người chơi tự thay. Muốn bỏ phần thưởng khi thiết kế, chọn **Không tặng trang phục**.
+
+**Khóa khu vực**. Bật **Mở khu vực vĩnh viễn**, nhập tên Thung lũng, rồi nhập tọa độ hai góc trên cùng tầng. Ví dụ X1 = 1041, Y1 = 1012, X2 = 1042, Y2 = 1013, Z = 7 tạo vùng 2 × 2 gồm bốn ô. Dấu chấm trong ô 1.041 là dấu tách hàng nghìn. Muốn khóa một ô cửa thì đặt hai góc trùng nhau. Nếu còn đường vòng, hãy khóa cả vùng cần bảo vệ.
+
+- NPC phát nhiệm vụ, những NPC bắt buộc trước đó, điểm hồi sinh và lối tiếp cận phải nằm ngoài khu. Đừng đặt mục tiêu duy nhất của nhiệm vụ bên trong chính khu bị khóa.
+- Chỉ chặn di chuyển của người chơi trên tầng đã chọn. Mở khóa không tự tạo nền, phá tường, kéo người chơi vào khu hay sửa ô gốc. Nếu hai vùng chồng nhau, phải mở cả hai để vào phần giao nhau.
+- Thử một nhân vật mới trước và sau khi nhận thưởng. Kiểm tra ô ngoài ranh giới, tầng khác, lối phụ và cả đường quay về. Kiểm tra tự động phát hiện vòng lặp, NPC bắt buộc trong vùng khóa và vùng đè lên điểm xuất phát, nhưng chưa chứng minh mọi tuyến đi đều thông.
+
+## 7. Nối các nút hội thoại
 
 Nhấn **Xong • Trở về hội thoại**. Viết lời chào, chẳng hạn “Bạn đã sẵn sàng thử sức chưa?”. Sửa lựa chọn đầu rồi dùng **+ Lựa chọn** để tạo các dòng còn lại. Cột trái là chữ người chơi thấy. Cột phải quyết định việc game làm khi bấm.
 
@@ -69,19 +96,19 @@ Nhấn **Xong • Trở về hội thoại**. Viết lời chào, chẳng hạn 
 
 **Xem thử** chỉ xem luồng lời thoại với số liệu mẫu. Muốn thử giao dịch, chiến đấu hoặc nhận quà, hãy dựng game thử.
 
-## 7. Lưu và kiểm tra trong game
+## 8. Lưu và kiểm tra trong game
 
 1. Bấm **Áp dụng**, đóng thuộc tính bằng **OK**, nhấn **Ctrl + S**. Nút **Xong** trong bảng cấu hình chỉ đưa bạn về hội thoại.
 2. Trong menu BBTK chọn **Đồng bộ bản đồ BBTK** rồi **Dựng thử**. Giữ thư mục game thử của World38 và tùy chọn cập nhật game thử sau khi kiểm tra thành công. Chờ báo thành công rồi chọn **Mở game thử**. Nếu thất bại, game thử cũ vẫn có thể mở, hãy xem dòng lỗi trước.
 3. Dùng nhân vật thử, gặp Iris rồi kiểm tra Potion còn khóa. Chọn **Giao** → **Nhận nhiệm vụ**. Gọi Pokémon còn sức, chọn **Đấu**, thắng cả hai đối thủ. Quay lại **Giao** → **Trả nhiệm vụ và nhận thưởng**.
 4. Kiểm tra túi tăng hai Pokéball và Potion đã mở ở cửa hàng. Gặp lại Iris để chắc chắn không nhận quà lần hai.
 
-## 8. Khi cần chỉnh lại
+## 9. Khi cần chỉnh lại
 
 - Không thấy lựa chọn trong game thì kiểm tra cột đích của câu trả lời, giờ làm việc, đúng tầng và bản dựng mới nhất.
 - Để thử lại từ đầu, dùng nhân vật thử mới. Nếu đổi mục tiêu giữa chừng, tiến độ cũ có thể không còn tương ứng.
 - Sao lưu cả thư mục map trước khi sửa. Giữ tệp **poke.otbm.npcs.json** cạnh **poke.otbm**, tệp nhà và tệp điểm sinh. Editor tự ghi tệp này. Không cần chỉnh JSON.
 - Sau khi gắn nội dung, giữ nguyên ô, tầng và mẫu NPC. Nếu đã di chuyển nhầm, trả NPC về tọa độ cũ hoặc mở lại bản sao đủ tệp. Hiện chưa tự chuyển liên kết hay hoàn tác riêng cho nội dung NPC.
-- Đây là bản thử cục bộ. Chưa có chuỗi nhiệm vụ nhiều NPC, nhiệm vụ ngày, thưởng trang phục hay mở vùng. Không dùng bản dựng này để phát hành.
+- Đây là bản thử cục bộ. Mỗi NPC có một nhiệm vụ và tối đa một điều kiện nhiệm vụ trước đó. Chưa có lịch theo tuần, yêu cầu nhiều nhánh cùng lúc hoặc vùng đa giác. Không dùng bản dựng này để phát hành.
 
 Ảnh minh họa chụp từ giao diện Qt với NPC mẫu trong kiểm thử. Các giá và cấp trong ví dụ do người thiết kế tự đặt.
