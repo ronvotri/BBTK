@@ -1,13 +1,19 @@
 # BBTK World Studio — bàn giao kế hoạch Build 38
 
-## Ưu tiên hiện tại · Thiết kế trực tiếp trong Dewral
+## 38.3 và 38.4 · Thiết kế trực tiếp trong Dewral
+
+[Hướng dẫn từng bước có ảnh tiếng Việt](NPC38-VI.md)
+
+Dewral từ 70d2753 lưu cấu hình trong services của từng NPC. Nhánh thử cục bộ dùng năm loại mục tiêu, xu, EXP, vật phẩm và Pokémon. Giá mua bán theo chiều người chơi, có khóa sau nhiệm vụ. Đội hình 1–6 Pokémon Kanto. Tiến độ riêng trong story.studioTasks của save thử, theo ID NPC. Không đưa dữ liệu thử vào bản phát hành.
+
+Kiểm tra bằng node tests/dewral-services.cjs test-results/services.otbm.npcs.json với đường dẫn chưa tồn tại, rồi node tools/build.mjs --npc-playtest test-results/services.otbm.npcs.json và node tests/dewral-services-browser.cjs. Dùng môi trường nội dung đã xác minh như Build Test. Bài trình duyệt dùng nhân vật và vị trí kiểm thử, không chứng nhận đường đi từ đầu game. Chưa có chuỗi, nhiệm vụ ngày, giao hàng giữa nhiều NPC, mục tiêu khám phá/tiến hóa, mở khu vực hay trang phục.
 
 Dùng bản Dewral trên nhánh `feature/bbtk-smart-region-floors-npc38` và bộ công cụ BBTK cùng đợt. Các mục 38.1/38.2 dạng web phía dưới là nguyên mẫu cũ, không phải quy trình chính. Không dùng menu 5 hoặc nhập JSON thủ công. Đợt thử này chưa cho phép phát hành.
 
 1. Làm việc trên **bản sao riêng**. Chọn một mẫu NPC đã có sprite và spawn hợp lệ. Để tránh ảnh hưởng NPC dịch vụ, ưu tiên đặt bản sao mới ở ô trống và giữ tên gốc của mẫu trong XML.
 2. Thoát cọ vẽ, chuyển sang chế độ chọn. Nhấp đúp NPC → **BBTK • Nhân vật và hội thoại**. Nút này chỉ hiện khi ô chứa NPC, không hiện cho quái.
 3. Đặt tên hiển thị tiếng Anh riêng, giờ bắt đầu/kết thúc theo HH:mm và màu tóc, áo, quần, giày (0–132). Hai giờ trùng nhau là cả ngày. Chọn biểu cảm rồi chọn PNG tối đa 300 KB. Mỗi biểu cảm dùng một ảnh chung cho cả NPC.
-4. Chọn **+ Đoạn**, viết câu đáp. Quay về lời chào, sửa hoặc thêm lựa chọn và chọn đoạn đích. Có thể kết thúc, mở shop mẫu khi đã bật Cửa hàng, hoặc mở màn chọn đối thủ đấu tập. Cờ Nhiệm vụ chưa có phần thưởng.
+4. Chọn **+ Đoạn**, viết câu đáp. Quay về lời chào, sửa hoặc thêm lựa chọn và chọn đoạn đích. Nối đến Nhiệm vụ / trả thưởng, Cửa hàng, Đối chiến hoặc Kết thúc. Chọn nút thiết lập bên cạnh Câu trả lời để cấu hình.
 5. Các biến là `{xu}`, `{doi}`, `{bong}`. Điều kiện mở đầu được xét theo thứ tự danh sách. **Xem thử** bắt đầu từ đoạn đang chọn, dùng 100 xu, 1 Pokémon và 5 bóng giả lập. Không giao dịch trong cửa sổ xem thử.
 6. Chọn **Áp dụng**, đóng thuộc tính bằng OK, nhấn **Ctrl + S**. Giữ tệp `<tên map>.otbm.npcs.json` cạnh OTBM và các XML. Dữ liệu này dùng giao dịch lưu và sao lưu của Dewral. Tên hiển thị không thay tên mẫu trong XML. Dữ liệu cũ trong bộ nhớ trình duyệt không tự nhập.
 7. Dùng Build Test trong BBTK Map Sync trên bộ Studio thử. Với bản đã có hội thoại, mục tiêu là game thử riêng dùng khóa lưu thử, không có giao diện biên tập web. Không đưa bản này vào gói phát hành. Bản chưa có hội thoại tiếp tục chạy quy trình cũ.

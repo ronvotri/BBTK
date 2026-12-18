@@ -83,7 +83,9 @@ openNpc=function(id){
    if(!dialogue.open||activeNpc!==id)return;
    const next=list.find(item=>item.id===to);
    if(next)return speak(next);
+   if(to==='mission')return StudioServices.prompt(r);
    closeNpc();
+   if(to==='practice'&&r.services?.team.length)return StudioServices.fight(r);
    if(to==='shop')openShop(id);
    if(to==='practice')openPractice();
   });

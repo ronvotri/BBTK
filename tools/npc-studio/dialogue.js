@@ -33,10 +33,10 @@
     if(!valid(c?.label,70)||labels.has(c.label.trim()))fail('Nhãn lựa chọn trống hoặc trùng.');
     labels.add(c.label.trim());
     if(c.to==='shop'&&!shop)fail('Bật vai trò Cửa hàng trước khi mở shop.');
-    if(actions.has(c.to))exits.add(n.id);
+    if(c.to==="mission"||actions.has(c.to))exits.add(n.id);
    }
   }
-  for(const n of list)for(const c of n.choices)if(!actions.has(c.to)&&!ids.has(c.to))throw Error(n.title+' — đích bị xóa. Hãy nối lại.');
+  for(const n of list)for(const c of n.choices)if(c.to!=="mission"&&!actions.has(c.to)&&!ids.has(c.to))throw Error(n.title+' — đích bị xóa. Hãy nối lại.');
   for(let i=0;i<list.length;i++)for(const n of list)for(const c of n.choices){
    if(reachable.has(n.id))reachable.add(c.to);
    if(exits.has(c.to))exits.add(n.id);

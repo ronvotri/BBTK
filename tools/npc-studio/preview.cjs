@@ -21,6 +21,7 @@ function validate(data,actors){
    if(typeof v!=='string'||v&&(!/^data:image\/png;base64,iVBORw0KGgo[A-Za-z0-9+/=]+$/.test(v)||v.length>500000))throw Error('Ảnh không hợp lệ '+where);
   }
   dialogue.validate(n);
+  require('./check-services.cjs')(n);
  }
  return data.npcs;
 }
