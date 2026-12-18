@@ -136,14 +136,32 @@ function drawCreature(position,species,label,hp,color,selected=false,id='player'
   ctx.font='9px "Segoe UI"';ctx.textAlign='center';ctx.lineWidth=2;ctx.strokeStyle='#06101c';ctx.strokeText(position.fainted?'Đã xỉu':label,x+16,nameY);ctx.fillStyle=position.fainted?'#f1d395':color;ctx.fillText(position.fainted?'Đã xỉu':label,x+16,nameY);if(position.fainted)return;
   ctx.fillStyle='#172536';ctx.fillRect(x,nameY+3,32,3);ctx.fillStyle=color;ctx.fillRect(x,nameY+3,32*Math.max(0,hp)/100,3);
 }
-function resize(){const r=canvas.getBoundingClientRect();width=Math.floor(r.width);height=Math.floor(r.height);if(canvas.width!==width)canvas.width=width;if(canvas.height!==height)canvas.height=height;zoom=(matchMedia('(pointer:coarse)').matches||width<=900)?(width<520||innerHeight<520?1.25:1.5):2;centerX=width/zoom/2-16;centerY=height/zoom/2-35;ctx.imageSmoothingEnabled=false;}
+// Rendering and hit testing share one camera. Combat must not shrink the pet leash or target acquisition.
+let baseZoom=2,combatBlend=0,cameraOwner=null,cameraTick=0;
+function wildCombat(){
+ const w=world,t=w.target;
+ if(w.gymBattle||w._practice||w.story?.arena?.active||w.travelState?.()||w.safe(w.player))return false;
+ const wild=a=>a?.alive&&a.z===w.player.z&&!a.gym&&!a.arena&&!a.campaign&&!a.sourceColiseum;
+ if(w.summoned&&wild(t)&&!w.manualTargetHeld?.()&&w.distance(w.player,t)<=12&&!w.safe(t))return true;
+ return w.wild.some(a=>a.attackAt>0&&wild(a)&&w.isRetaliationTarget(a)&&!w.safe(a));
+}
+function updateWorldCamera(){
+ if(cameraOwner!==world){cameraOwner=world;combatBlend=0;cameraTick=world.clock;}
+ const step=Math.max(0,world.clock-cameraTick)/220;
+ cameraTick=world.clock;
+ combatBlend=wildCombat()?Math.min(1,combatBlend+step):Math.max(0,combatBlend-step);
+ const ease=combatBlend*combatBlend*(3-2*combatBlend);
+ zoom=baseZoom*(1+.1*ease);
+ centerX=width/zoom/2-16;centerY=height/zoom/2-35;
+}
+function resize(){const r=canvas.getBoundingClientRect();width=Math.floor(r.width);height=Math.floor(r.height);if(canvas.width!==width)canvas.width=width;if(canvas.height!==height)canvas.height=height;baseZoom=(matchMedia('(pointer:coarse)').matches||width<=900)?(width<520||innerHeight<520?1.25:1.5):2;updateWorldCamera();ctx.imageSmoothingEnabled=false;}
 function companionViewportContains(actor){
  if(actor.z!==world.player.z)return false;
  if(!width||!height||!zoom)return true;
- const x=(actor.x-world.player.x)*32+centerX,y=(actor.y-world.player.y)*32+centerY;
- return x>=0&&y>=0&&x+32<=width/zoom&&y+32<=height/zoom;
+ const x=(actor.x-world.player.x)*32+(width/baseZoom/2-16),y=(actor.y-world.player.y)*32+(height/baseZoom/2-35);
+ return x>=0&&y>=0&&x+32<=width/baseZoom&&y+32<=height/baseZoom;
 }
-function farmViewportContains(actor){if(!width||!height)return true;const center=viewPlayer.z===world.player.z&&world.distance(viewPlayer,world.player)<=1?viewPlayer:world.player;const x=(actor.x-center.x)*32+centerX,y=(actor.y-center.y)*32+centerY;return x>=0&&y>=0&&x+32<=width/zoom&&y+32<=height/zoom;}
+function farmViewportContains(actor){if(!width||!height)return true;const center=viewPlayer.z===world.player.z&&world.distance(viewPlayer,world.player)<=1?viewPlayer:world.player;const x=(actor.x-center.x)*32+(width/baseZoom/2-16),y=(actor.y-center.y)*32+(height/baseZoom/2-35);return x>=0&&y>=0&&x+32<=width/baseZoom&&y+32<=height/baseZoom;}
 // Manual candidate acquisition must work immediately after a spawn, a
 // character import or a viewport change, before a new render has completed.
 // Prefer the real drawn body when available; an intersecting current tile
@@ -153,10 +171,11 @@ function manualViewportContains(actor){
  if(renderedWildWorld===world&&renderedWildActors.has(actor))return true;
  if(!width||!height)return false;
  const center=viewPlayer.z===world.player.z&&world.distance(viewPlayer,world.player)<=1?viewPlayer:world.player;
- const x=(actor.x-center.x)*32+centerX,y=(actor.y-center.y)*32+centerY;
- return x<width/zoom&&x+32>0&&y<height/zoom&&y+32>0;
+ const x=(actor.x-center.x)*32+(width/baseZoom/2-16),y=(actor.y-center.y)*32+(height/baseZoom/2-35);
+ return x<width/baseZoom&&x+32>0&&y<height/baseZoom&&y+32>0;
 }
 function draw(){
+  updateWorldCamera();
   weatherBegin();
   lightingBegin();
   renderedWildHits=[];renderedWildActors.clear();renderedWildWorld=world;resetNpcHits();

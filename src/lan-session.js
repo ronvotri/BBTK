@@ -13,7 +13,7 @@
  function roster(value,catalog){
   if(!exact(value,['name','team'])||typeof value.name!=='string'||value.name.length<1||value.name.length>32||/[\u0000-\u001f\u007f]/.test(value.name)||!Array.isArray(value.team)||value.team.length<1||value.team.length>6)throw fail('invalid-roster');
   return {name:value.name,team:value.team.map(m=>{
-   if(!exact(m,['key','level','boost','sizeScale','gender'])||typeof m.key!=='string'||!Object.hasOwn(catalog,m.key)||!integer(m.level,1,255)||!integer(m.boost,0,50)||!Number.isFinite(m.sizeScale)||m.sizeScale<.9||m.sizeScale>1.1||!['male','female','none'].includes(m.gender))throw fail('invalid-roster');
+   if(!exact(m,['key','level','boost','sizeScale','gender'])||typeof m.key!=='string'||!Object.hasOwn(catalog,m.key)||!integer(m.level,1,255)||!integer(m.boost,0,50)||!Number.isFinite(m.sizeScale)||m.sizeScale<.9||m.sizeScale>1.2||!['male','female','none'].includes(m.gender))throw fail('invalid-roster');
    return {key:m.key,level:m.level,boost:m.boost,sizeScale:m.sizeScale,gender:m.gender};
   })};
  }

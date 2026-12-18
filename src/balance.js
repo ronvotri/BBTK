@@ -561,7 +561,7 @@
   if(category==='special')return clamp(stat,.8,1.3);
   const base=sizes.species?.[species.id]||sizes.extraSpecies?.[species.id];
   if(!Number.isFinite(base?.weightKg)||base.weightKg<=0)return 1;
-  const size=Number.isFinite(member.sizeScale)?clamp(member.sizeScale,.9,1.1):1;
+  const size=Number.isFinite(member.sizeScale)?clamp(member.sizeScale,.9,1.2):1;
   const body=clamp(Math.cbrt(base.weightKg/80)*size,.65,1.5);
   return clamp(.6*body+.4*stat,.8,1.3);
  }

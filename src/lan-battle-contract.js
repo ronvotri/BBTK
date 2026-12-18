@@ -46,7 +46,7 @@
   function member(v){
    check(exact(v,memberKeys)&&typeof v.key==='string'&&v.key.length<=100&&Object.hasOwn(catalog,v.key),'invalid-member');
    const species=catalog[v.key],shiny=species.shiny===true||/^shiny[ _-]/i.test(v.key),plan=movePlan(species);
-   check(int(v.level,1,255)&&int(v.boost,0,50)&&Number.isFinite(v.sizeScale)&&v.sizeScale>=.9&&v.sizeScale<=1.1&&Math.abs(v.sizeScale*1000-Math.round(v.sizeScale*1000))<1e-8&&['male','female','none'].includes(v.gender),'invalid-member');
+   check(int(v.level,1,255)&&int(v.boost,0,50)&&Number.isFinite(v.sizeScale)&&v.sizeScale>=.9&&v.sizeScale<=1.2&&Math.abs(v.sizeScale*1000-Math.round(v.sizeScale*1000))<1e-8&&['male','female','none'].includes(v.gender),'invalid-member');
    check(shiny?int(v.shinyPower,10,30):v.shinyPower===0,'invalid-shiny-power');
    check(v.nature==='hardy'||root.BBTKNature?.valid(v.nature),'invalid-nature');
    check(same(v.activeMoves,plan.activeMoves)&&same(v.passiveMoves,plan.passiveMoves),'invalid-move-plan');

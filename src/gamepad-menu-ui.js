@@ -100,6 +100,9 @@ function padMenuFocus(el){
  padState.menuKey=padMenuKey(el);padState.menuPointer=false;padCursor.hidden=true;return true;
 }
 function padMenuDefault(scope){
+ if(scope.id==='npcDialog'&&scope.querySelector('#npcActions button:enabled'))return scope.querySelector('#npcActions button:enabled');
+ const quest=scope.id==='shopDialog'&&scope.querySelector('#shopDetail [data-field-quest]:enabled');
+ if(quest&&padIsFocusable(quest,scope))return quest;
  // Resume a nested view only at its original action. A fresh visit starts at the default pane.
  const resumed=document.activeElement;
  if(resumed.matches('.infoMoveRow,.dexMoveList button,input[type=search],#dexSearch')&&resumed.classList.contains('padMenuFocus')&&padIsFocusable(resumed,scope))return resumed;

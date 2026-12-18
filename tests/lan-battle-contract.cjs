@@ -15,7 +15,7 @@ const bytes=s=>new TextEncoder().encode(s),room='a'.repeat(32);
  assert.notEqual(rules,await fingerprint({runtime,arena:bytes('other arena')}));
  await assert.rejects(fingerprint({runtime:new Uint8Array(),arena}),/invalid-rules-bytes/);
  const c=createContract({catalog,profile,rules});
- const local=[{key:'pikachu',level:1,boost:0,hp:0,gender:'male',xp:4321,recharge:{old:4},statuses:{sleep:1},unique:'private',moveNames:{secret:'x'}},{key:'shiny pikachu',level:70,boost:50,sizeScale:1.1,gender:'female',shinyPower:30,sourceTraits:{bonus_atk:25,bonus_def:15,bonus_hp:35,bonus_cd:10,restype:'all',respoint:10}}];
+ const local=[{key:'pikachu',level:1,boost:0,hp:0,gender:'male',xp:4321,recharge:{old:4},statuses:{sleep:1},unique:'private',moveNames:{secret:'x'}},{key:'shiny pikachu',level:70,boost:50,sizeScale:1.2,gender:'female',shinyPower:30,sourceTraits:{bonus_atk:25,bonus_def:15,bonus_hp:35,bonus_cd:10,restype:'all',respoint:10}}];
  const before=JSON.stringify(local),h=c.project('Host',local,1),g=c.project('Guest',local,0);
  assert.equal(JSON.stringify(local),before);
  for(const k of ['hp','xp','recharge','statuses','unique','moveNames'])assert(!Object.hasOwn(h.team[0],k));
@@ -25,7 +25,7 @@ const bytes=s=>new TextEncoder().encode(s),room='a'.repeat(32);
  // Validate the installed base learnsets including Ditto's synthetic Transform.
  for(const s of Object.values(catalog)){const v=c.project('T',[{key:s.key,level:100,...(s.shiny?{shinyPower:10}:{})}]);assert.deepEqual(c.validate(v),v,s.key);}
  const badMember=patch=>({...h,team:[{...h.team[0],...patch}],active:0});
- for(const v of [badMember({level:256}),badMember({boost:1.5}),badMember({gender:'x'}),badMember({nature:'__proto__'}),badMember({nature:'invalid'}),badMember({sizeScale:1.101}),badMember({sizeScale:1.0001}),badMember({key:'__proto__'}),badMember({shinyPower:30}),badMember({sourceTraits:{...h.team[0].sourceTraits,bonus_atk:26}}),badMember({sourceTraits:{...h.team[0].sourceTraits,respoint:1}}),badMember({activeMoves:[255]}),badMember({passiveMoves:[] ,save:{}}),badMember({hp:100}),{...h,active:2},{...h,team:Array(7).fill(h.team[0])},{...h,team:Array(1),active:0},{...h,name:'bad\nname'},{...h,inventory:{}}])assert.throws(()=>c.validate(v));
+ for(const v of [badMember({level:256}),badMember({boost:1.5}),badMember({gender:'x'}),badMember({nature:'__proto__'}),badMember({nature:'invalid'}),badMember({sizeScale:1.201}),badMember({sizeScale:1.0001}),badMember({key:'__proto__'}),badMember({shinyPower:30}),badMember({sourceTraits:{...h.team[0].sourceTraits,bonus_atk:26}}),badMember({sourceTraits:{...h.team[0].sourceTraits,respoint:1}}),badMember({activeMoves:[255]}),badMember({passiveMoves:[] ,save:{}}),badMember({hp:100}),{...h,active:2},{...h,team:Array(7).fill(h.team[0])},{...h,team:Array(1),active:0},{...h,name:'bad\nname'},{...h,inventory:{}}])assert.throws(()=>c.validate(v));
  assert.throws(()=>c.project('x',[{key:'shiny pikachu',level:2,shinyPower:31}]),/invalid-shiny-power/);
  const reordered=JSON.parse(JSON.stringify(h));reordered.team[0]=Object.fromEntries(Object.entries(reordered.team[0]).reverse());assert.deepEqual(c.validate(reordered),h);
  const adamant=c.project('Host',[{...local[0],nature:'adamant'}]);assert.equal(adamant.team[0].nature,'adamant');assert.notEqual((await c.propose(room,adamant,g)).digest,(await c.propose(room,c.project('Host',[local[0]]),g)).digest);

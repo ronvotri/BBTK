@@ -41,7 +41,7 @@ function navigateNpc(id){
   closeMobileMenu();closeNpc();if($('dex').open)closeDex();
   const npc=world.resolveNpcInteraction(id);if(!npc){const closed=world.npcs.find(n=>n.id===id);if(closed&&!world.npcAvailable(closed))world.message(closed.name+' nghỉ đến 08:00.');return false;}id=npc.id;
   world.cancelTarget();
-  if(world.canTalk(id))return openNpc(id);
+  if(world.canTalk(id))return talkToResident(id);
   const path=world.findPathFrom(world.player,npc.x,npc.y,npc.z,50000,(x,y)=>world.canTalkFrom(id,{x,y,z:npc.z}));
   if(path.length){world.path=path;pendingTalk=id;world.message('Đang đi tới '+npc.name+'. WASD để hủy tự đi.');}
   else{pendingTalk=null;world.message('Chưa tìm được đường tới '+npc.name+'.');}
@@ -50,7 +50,7 @@ function navigateNpc(id){
 }
 function finishTownNavigation(){
   if(pendingTalk){const npc=world.npcs.find(n=>n.id===pendingTalk);if(npc&&!world.npcAvailable(npc)){pendingTalk=null;world.path=[];world.message(npc.name+' đã nghỉ. Quay lại từ 08:00.');return;}}
-  if(pendingTalk&&!world.path.length){const id=pendingTalk;pendingTalk=null;if(world.canTalk(id))openNpc(id);else world.message('Đường đi bị cản. Hãy thử dẫn đường lại.');}
+  if(pendingTalk&&!world.path.length){const id=pendingTalk;pendingTalk=null;if(world.canTalk(id))talkToResident(id);else world.message('Đường đi bị cản. Hãy thử dẫn đường lại.');}
 }
 function guideQuest(stage){
   const point=stage.npc||stage.point;
@@ -58,11 +58,11 @@ function guideQuest(stage){
   $('questTracker').open=false;
   if(stage.wild){closeMobileMenu();navigateQuestWild();return;}
   if(stage.npc&&point.z===world.player.z&&!world.gymBattle&&!world.travelState()&&navigateNpc(stage.npc.id))return;
-  if(point)openWorldMap({x:point.x,y:point.y,z:point.z,name:stage.npc?.name||'Rương nhiệm vụ'});
+  if(point)openWorldMap({x:point.x,y:point.y,z:point.z,name:storyName(stage.npc?.name||'Rương nhiệm vụ')});
 }
 function renderQuestDetail(entry,stage){
   const point=stage.npc||stage.point,button=entry.querySelector('.questNavigate');
-  entry.querySelector('.questProgress').textContent=stage.text;
+  entry.querySelector('.questProgress').textContent=storyName(stage.text);
   entry.querySelector('.questLocation').textContent=point?BBTKGameClock.floorLabel(point.z)+(stage.npc&&!world.npcAvailable(stage.npc)?' · Nghỉ đến 08:00':''):'';
   button.hidden=!point&&!stage.wild;
   button.textContent=stage.wild?'Ra vùng hoang dã':stage.npc&&point.z===world.player.z?'Đến '+stage.npc.name:'Xem vị trí';
@@ -77,7 +77,7 @@ function renderJourney(){
   if(tracker.dataset.quest!==current?.key){tracker.open=false;tracker.dataset.quest=current?.key||'';}
   tracker.hidden=!current;
   if(current){
-    tracker.querySelector('.questEntryTitle').textContent=current.short||current.title;
+    tracker.querySelector('.questEntryTitle').textContent=storyName(current.short||current.title);
     renderQuestDetail(tracker,current);
   }
   if(mobileMenuOpen&&currentPanel==='journey'){
@@ -95,7 +95,7 @@ function renderJourney(){
     }
     for(const [index,quest]of quests.entries()){
       const entry=list.children[index],summary=entry.querySelector('summary'),tracked=quest===current;
-      entry.querySelector('.questEntryTitle').textContent=quest.title;
+      entry.querySelector('.questEntryTitle').textContent=storyName(quest.title);
       entry.querySelector('.questEntryStatus').textContent=tracked?'Đang theo dõi':'Đang làm';
       if(tracked)summary.setAttribute('aria-current','true');
       else summary.removeAttribute('aria-current');
@@ -131,7 +131,7 @@ function drawTownNpcs(depth,floor=world.player.z,muted=false){
       const nativeOutfitAction=world.npcOutfitAction(npc),look=nativeOutfitAction?.look||npc.look;
       const drawn=look&&drawNativeCreature(look,x,y,{...npc,dir,nativeOutfitAction},smooth.moving);if(!drawn&&image){ctx.drawImage(image,x+32-npc.w,y+32-npc.h,npc.w,npc.h);lightingActor(npc.look,x,y,npc);}
       if(muted)return;
-      ctx.font='9px "Segoe UI"';const labelWidth=ctx.measureText(npc.name).width+6,nw=npc.w||32,nh=npc.h||32;renderedNpcHits.push({npc,body:{x:x+32-nw,y:y+32-nh,w:nw,h:nh},label:{x:x+16-labelWidth/2,y:y-23,w:labelWidth,h:14}});ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#06101c';ctx.strokeText(npc.name,x+16,y-12);ctx.fillStyle='#a6dced';ctx.fillText(npc.name,x+16,y-12);
+      ctx.font='9px "Segoe UI"';const labelWidth=ctx.measureText(storyName(npc.name)).width+6,nw=npc.w||32,nh=npc.h||32;renderedNpcHits.push({npc,body:{x:x+32-nw,y:y+32-nh,w:nw,h:nh},label:{x:x+16-labelWidth/2,y:y-23,w:labelWidth,h:14}});ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#06101c';ctx.strokeText(storyName(npc.name),x+16,y-12);ctx.fillStyle='#a6dced';ctx.fillText(storyName(npc.name),x+16,y-12);
     }});
   }
 }

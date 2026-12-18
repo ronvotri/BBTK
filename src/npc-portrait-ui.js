@@ -3,14 +3,13 @@
 const npcPortraitCache=new Map();let npcPortraitToken=0,npcPortraitState=null;
 function npcPortraitSource(npc){
  const look=world.npcOutfitAction?.(npc)?.look||npc.look,appearance=D.npcActions?.entries[look]||D.appearance?.entries[look],native=D.nativeWorld?.outfits[look];
- const policy=D.nativeWorld?.policy?.npcs[npc.name]?.look,ids=BBTKAppearance.colors(Object.fromEntries(BBTKAppearance.parts.map(p=>[p,Number(policy?.[p])||0])));
- if(npc.markUniform)ids[1]=npc.markUniform;
+ const policy=D.nativeWorld?.policy?.npcs[npc.name]?.look,ids=npcUniform(npc,BBTKAppearance.colors(Object.fromEntries(BBTKAppearance.parts.map(p=>[p,Number(policy?.[p])||0]))));
  return {look,appearance,native,ids,key:[npc.id,look,...ids].join(':')};
 }
 async function renderNpcPortrait(npc){
  const image=$('npcPortrait'),source=npcPortraitSource(npc),requestWorld=world;
  if(npcPortraitState?.world===world&&npcPortraitState.key===source.key)return;
- const token=++npcPortraitToken;npcPortraitState={world,key:source.key};image.src=npc.src;image.alt=npc.name;image.dataset.sourceLook=String(source.look);image.dataset.nativePortrait='loading';
+ const token=++npcPortraitToken;npcPortraitState={world,key:source.key};image.src=npc.src;image.alt=storyName(npc.name);image.dataset.sourceLook=String(source.look);image.dataset.nativePortrait='loading';
  const current=()=>npcPortraitToken===token&&world===requestWorld&&activeNpc===npc.id&&$('npcDialog').open;
  if(!source.appearance&&source.look===npc.look||source.appearance&&!source.ids.some(Boolean)&&source.look===npc.look){if(current())image.dataset.nativePortrait='original';return;}
  try{

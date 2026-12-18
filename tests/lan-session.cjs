@@ -16,7 +16,7 @@ function packet(s,type,payload,extra={}){return JSON.stringify({v:1,room:s.room,
 const code=v=>'BBTKLAN1:'+btoa(JSON.stringify({v:1,room:'b'.repeat(32),rules,type:'offer',sdp:'v=0\r\n',...v}));
 (async()=>{
  assert.deepEqual(roster(local,catalog),local);const original=JSON.stringify(local),copy=roster(local,catalog);copy.team[0].level=1;assert.equal(JSON.stringify(local),original,'Only a detached allowlist copy leaves the game');
- for(const v of [{...local,password:'secret'},{...local,team:[]},{...local,team:Array(7).fill(local.team[0])},{...local,name:'bad\nname'},{...local,team:[{...local.team[0],save:{}}]},{...local,team:[{...local.team[0],key:'__proto__'}]},{...local,team:[{...local.team[0],sizeScale:1.15}]},{...local,team:[{...local.team[0],level:NaN}]}])assert.throws(()=>roster(v,catalog),/invalid-roster/);
+ for(const v of [{...local,password:'secret'},{...local,team:[]},{...local,team:Array(7).fill(local.team[0])},{...local,name:'bad\nname'},{...local,team:[{...local.team[0],save:{}}]},{...local,team:[{...local.team[0],key:'__proto__'}]},{...local,team:[{...local.team[0],sizeScale:1.201}]},{...local,team:[{...local.team[0],level:NaN}]}])assert.throws(()=>roster(v,catalog),/invalid-roster/);
  assert.equal(decode(code(), 'offer').type,'offer');
  for(const v of ['', 'BBTKLAN1:broken', 'x'.repeat(MAX_CODE+1),code({type:'answer'}),code({room:'bad'}),code({sdp:'no'}),code({extra:1})])assert.throws(()=>decode(v,'offer'),/invalid-pairing-code/);
  for(const kind of ['srflx','relay','prflx'])assert.throws(()=>decode(code({sdp:'v=0\r\na=candidate:1 1 UDP 1 192.0.2.1 123 typ '+kind+'\r\n'}),'offer'),/non-lan-candidate/);

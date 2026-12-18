@@ -25,8 +25,8 @@ const npcBeforeServices=openNpc;openNpc=function(id){
  if(world.isPokemonBuyer(npc.id)||npc.role==='shop'||npc.name==='Mark'||world.isPokemonBuyer(npc.id))return openShop(id);
  closeServiceWindows();const result=npcBeforeServices(id);if(result&&npc.role==='quest')openOakQuest();else if(result&&npcHasQuest(npc))$('npcRole').textContent='Nhiệm vụ · '+npc.name;return result;
 };
-function interactContext(){const pc=world.nearestPc();if(pc)return openPC();const npc=world.nearestNpc();if(npc)return openNpc(npc.id);world.message('Đến gần NPC hoặc máy PC để tương tác.');}
-$('touchQuest').onclick=()=>{const npc=world.nearestNpc();if(npc&&!paused)openNpc(npc.id);};$('touchShop').onclick=()=>{const npc=world.nearestNpc();if(npc&&!paused)openShop(npc.id);};$('touchPC').onclick=()=>{if(!paused)openPC();};
+function interactContext(){const pc=world.nearestPc();if(pc)return openPC();const npc=world.nearestNpc();if(npc)return talkToResident(npc.id);world.message('Đến gần NPC hoặc máy PC để tương tác.');}
+$('touchQuest').onclick=()=>{const npc=world.nearestNpc();if(npc&&!paused)talkToResident(npc.id);};$('touchShop').onclick=()=>{const npc=world.nearestNpc();if(npc&&!paused)talkToResident(npc.id);};$('touchPC').onclick=()=>{if(!paused)openPC();};
 const shopCategory=item=>item.kind==='ball'?'ball':item.kind==='bag'?'bag':item.kind==='material'?'material':['potion','medicine','revive'].includes(item.kind)?'recovery':['rod','rope','bike'].includes(item.kind)?'gear':'other';
 function shopEntries(unfiltered=false){
  const category=$('shopCategory').value;

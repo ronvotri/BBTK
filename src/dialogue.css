@@ -1,0 +1,35 @@
+/* Keep the conversation and actions beside the resident, even on square handhelds. */
+body dialog#npcDialog[open]{
+ display:grid;grid-template-columns:minmax(0,1fr) min(36%,230px);align-items:center;gap:16px;
+ width:min(690px,calc(var(--ui-width) - 18px));height:fit-content;min-height:0;
+ max-height:calc(var(--ui-height) - 16px);padding:18px;overflow:auto;box-sizing:border-box;
+ background:linear-gradient(110deg,#fffdf7 50%,#fff1cd);border:2px solid #fff;border-radius:22px;
+}
+#npcDialog .modalhead{display:contents}
+#npcDialog .spacer{display:none}
+#npcDialog #closeNpc{position:absolute;right:6px;top:6px;z-index:2;border-radius:50%;font-size:22px;min-width:34px;width:34px;height:34px;min-height:0;padding:0}
+#npcDialog #npcName{grid-area:1/2;align-self:end;text-align:center;z-index:1;margin:0;padding:6px;color:white;background:#413564;border-radius:20px;font-size:17px;line-height:1.2;overflow-wrap:anywhere}
+#npcDialog #npcFace,#npcDialog #npcPortrait{
+ grid-area:1/2;margin:0 0 19px;width:100%;height:auto;aspect-ratio:1;align-self:end;
+ background-repeat:no-repeat;border-radius:50% 50% 12px 12px;mix-blend-mode:multiply;object-fit:contain;
+}
+#npcDialog #npcOptions{grid-area:1/1;min-width:0}
+#npcDialog #npcRole{margin:0 0 6px;font-weight:700;color:#6149a3;font-size:14px}
+#npcDialog #npcText{overflow:auto;max-height:39dvh;min-height:0;color:#253956;line-height:1.4;font-size:15px;overflow-wrap:anywhere}
+#npcDialog #npcText p{margin:0 0 6px;white-space:pre-line}
+#npcDialog .questOffer{background:transparent;border:none;padding:0}
+#npcDialog .questOffer h3,#npcDialog .questOffer ul{margin:3px 0 6px}
+#npcDialog #npcActions,#npcActions .dialogueChoices{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin:0;min-width:0}
+#npcDialog #npcActions{overflow:auto;max-height:56dvh;padding:5px;scroll-padding:5px;margin-top:6px}
+#npcDialog #npcActions:empty{display:none}
+#npcActions :is(.dialogueChoices,.npcParameter,.npcOfferPreview){grid-column:1/-1;min-width:0}
+#npcDialog #npcActions button{min-width:0;min-height:40px;line-height:1.2;font-size:14px;padding:6px 10px;font-weight:600;overflow-wrap:anywhere;border-radius:30px;background:#fff;border:1px solid #d5c9aa;color:#423365}
+#npcDialog #npcActions button:is(:hover,:focus,.padMenuFocus):enabled{background:#5946aa;color:white;border-color:#5946aa;outline:2px solid #c4b5ed;outline-offset:1px}
+@media(max-width:550px),(max-height:440px){
+ body dialog#npcDialog[open]{gap:7px;padding:11px;grid-template-columns:minmax(0,1fr) min(38%,51dvh)}
+ #npcDialog #npcText{font-size:13px;max-height:36dvh}
+ #npcDialog #npcName{font-size:13px}
+ #npcDialog #npcActions button{min-height:35px;font-size:13px}
+ #npcDialog #npcActions{gap:4px;margin-top:2px;max-height:60dvh}
+ #npcDialog #npcRole{font-size:12px}
+}

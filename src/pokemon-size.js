@@ -1,10 +1,10 @@
-/* Owner offline design: canonical size plus persistent ±10% HP/movement tradeoff. */
+/* Owner offline design: canonical size plus persistent 90–120% HP/movement tradeoff. */
 (function(root){
  'use strict';
  const W=root.BBTKCore.World;
- const clean=v=>Number.isFinite(v)&&v>=.85&&v<=1.15?Math.round(Math.max(.9,Math.min(1.1,v))*1000)/1000:1;
+ const clean=v=>Number.isFinite(v)&&v>=.85&&v<=1.2?Math.round(Math.max(.9,Math.min(1.2,v))*1000)/1000:1;
  W.prototype.pokemonSize=function(member){return clean(member?.sizeScale);};
- W.prototype.rollPokemonSize=function(){const value=(this.sizeRandom||Math.random)();return (900+Math.max(0,Math.min(200,Math.floor(value*201))))/1000;};
+ W.prototype.rollPokemonSize=function(){const value=(this.sizeRandom||Math.random)();return (900+Math.max(0,Math.min(300,Math.floor(value*301))))/1000;};
  W.prototype.initializePokemonSizes=function(){if(!this.data.pokemonSizes)return;for(const m of [...this.team,...(this.story?.box||[])])m.sizeScale=clean(m.sizeScale);for(const w of this.wild)if(w.sizeScale===undefined)w.sizeScale=this.rollPokemonSize();};
  W.prototype.rerollPokemonSize=function(w){if(this.data.pokemonSizes)w.sizeScale=this.rollPokemonSize();};
  W.prototype.pokemonSizeInfo=function(member,species){const factor=this.pokemonSize(member),base=this.data.pokemonSizes?.species[species.id]||this.data.pokemonSizes?.extraSpecies?.[species.id];return{factor,hp:factor,speed:(2-factor)*(root.BBTKNature?.multiplier(member,'speed')??1),baseSpeed:base?.baseSpeed||60,heightMeters:base?base.heightMeters*factor:null,baseHeightMeters:base?.heightMeters??null,weightKg:base?base.weightKg*factor**3:null};};

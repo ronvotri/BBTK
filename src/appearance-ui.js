@@ -1,3 +1,17 @@
+// A fixed shuffle of outfit palettes. No save fields or gameplay RNG.
+const parallelUniforms=new Map([
+ ['Eltie',[47,66,31,95]],['Lance',[113,113,31,95]],['Bruno',[96,96,114,114]],
+ ['Agatha',[70,71,31,95]],['Lorelei',[86,48,106,105]],['Captain Jimmy',[125,106,114,95]],
+ ['Athena',[92,73,31,114]],['Nicholas',[101,62,115,114]],['Aaron',[89,68,126,95]],
+ ['Giant',[116,59,114,95]],['Anthony',[79,60,116,95]],['Kiyo',[103,64,122,95]],
+ ['Chuck Norris',[115,40,116,114]]
+]);
+function npcUniform(npc,ids){
+ const colors=parallelUniforms.get(npc.name);
+ if(colors&&[159,160,171].includes(npc.look))return [...colors];
+ if(npc.markUniform)ids[1]=npc.markUniform;
+ return ids;
+}
 /* Source base/mask compositing, using the existing bounded native caches. */
 function appearanceCell(look,frame,dir,ids){
  const entry=(D.npcActions?.entries[look]||D.appearance?.entries[look]);if(!entry)return null;
@@ -15,7 +29,7 @@ drawNativeCreature=function(look,x,y,position,moving){
  let ids=[0,0,0,0];
  if(position===world.player){ids=world.outfitColors();if(world.travelState()?.mode==='bike')ids=ids.map(()=>ids[0]);}
  else{const policy=D.nativeWorld?.policy?.npcs[position.name]?.look;if(policy)ids=BBTKAppearance.colors(Object.fromEntries(BBTKAppearance.parts.map(p=>[p,Number(policy[p])||0])));}
- if(position.markUniform)ids[1]=position.markUniform;
+ if(position!==world.player)ids=npcUniform(position,ids);
  const m=entry.meta,frame=BBTKNativeWorld.creatureFrame(D,look,m.frames,position,moving,world.clock),cell=appearanceCell(look,frame,position.dir??2,ids);
  if(!cell)return appearancePreviousCreature(look,x,y,position,moving);ctx.drawImage(cell,x+32-m.w,y+32-m.h,m.w,m.h);return true;
 };

@@ -36,7 +36,7 @@
    const s=match[role];
    check(s&&Array.isArray(s.team)&&int(s.team.length,1,6)&&int(s.active,0,s.team.length-1),'invalid-side');
    const team=Array.from(s.team,(m,i)=>{
-    check(m&&m.id===role+':'+i&&typeof m.key==='string'&&Object.hasOwn(catalog,m.key)&&m.hp===100&&Number.isFinite(m.sizeScale)&&m.sizeScale>=.9&&m.sizeScale<=1.1,'invalid-member');
+    check(m&&m.id===role+':'+i&&typeof m.key==='string'&&Object.hasOwn(catalog,m.key)&&m.hp===100&&Number.isFinite(m.sizeScale)&&m.sizeScale>=.9&&m.sizeScale<=1.2,'invalid-member');
     return {id:m.id,key:m.key,stepMs:baseStepMs(m,catalog[m.key],pokemonSizes)};
    });
    sides[role]={team,active:s.active,pos:field[role],nextAt:0,lastSeq:0,pending:null};

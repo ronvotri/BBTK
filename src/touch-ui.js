@@ -81,7 +81,7 @@ window.addEventListener('resize',()=>{
  shortJoystickTap=null;mapTouchStarts.clear();
 });
 $('menuButton').onclick=toggleMobileMenu;$('drawerShade').onclick=closeMobileMenu;
-$('touchTalk').onclick=()=>{if(paused)return;const npc=world.nearestNpc();if(npc)openNpc(npc.id);};
+$('touchTalk').onclick=()=>{if(paused)return;const npc=world.nearestNpc();if(npc)talkToResident(npc.id);};
 $('mobileSave').onclick=()=>{closeMobileMenu();save(true);renderUI();};
 $('mobileLoad').onclick=()=>{closeMobileMenu();$('loadButton').click();};
 $('mobileCancel').onclick=()=>{world.cancelTarget();world.path=[];pendingTalk=null;pendingPc=null;closeMobileMenu();renderUI();};
