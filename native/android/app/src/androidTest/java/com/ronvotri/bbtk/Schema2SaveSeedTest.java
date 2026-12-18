@@ -18,7 +18,25 @@ public class Schema2SaveSeedTest extends ActivityInstrumentationTestCase2<MainAc
   assertEquals("43210",js("JSON.parse(localStorage.getItem('pokebbtk-standalone-v001')).coins"));
   assertEquals("true",js("window.__bbtkReloadWitness=true"));getInstrumentation().runOnMainSync(()->web.reload());ready();
   assertEquals("43210",js("JSON.parse(localStorage.getItem('pokebbtk-standalone-v001')).coins"));assertEquals("1",js("JSON.parse(localStorage.getItem('pokebbtk-standalone-v001')).version"));
-  // Synthetic schema2 updater preferences only; actual released save stays unchanged.
-  assertTrue(a.getSharedPreferences("native-updates",0).edit().putInt("schema",2).putLong("highest",installedBuild).putBoolean("auto",false).putString("accepted",new String(new char[64]).replace((char)0,'a')).commit());
+  assertEquals(36L,installedBuild);
+  Field uf=MainActivity.class.getDeclaredField("updater");uf.setAccessible(true);
+  NativeUpdater u=(NativeUpdater)uf.get(a);
+  u.command("check","");
+  for(int i=0;i<900;i++){
+   org.json.JSONObject st=new org.json.JSONObject(u.status());
+   if(st.optBoolean("ready")){
+    assertTrue(st.getBoolean("auto"));assertEquals(37,st.getInt("latestBuild"));
+    java.io.File apk=new java.io.File(a.getFilesDir(),"native-updates/ready.apk");
+    assertEquals(st.getLong("total"),apk.length());
+    try(java.io.FileInputStream in=new java.io.FileInputStream(apk);
+        java.io.FileOutputStream out=new java.io.FileOutputStream(new java.io.File(a.getExternalFilesDir(null),"live.apk"))){
+     byte[] buf=new byte[65536];int n;while((n=in.read(buf))!=-1)out.write(buf,0,n);
+    }
+    return;
+   }
+   if("error".equals(st.optString("phase")))fail(st.toString());
+   Thread.sleep(500);
+  }
+  fail(u.status());
  }
 }
