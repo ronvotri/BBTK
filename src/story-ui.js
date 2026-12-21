@@ -57,6 +57,71 @@ async function showOriginalDialogue(npc){
   }
   return;
  }
+ if(npc.script==='time maker.lua'){
+  const owner=world,session=originalSession;
+  const valid=()=>owner===world&&session===originalSession&&history.isConnected&&activeNpc===npc.id;
+  const levels=[...source.matchAll(/getPlayerSkillLevel\(cid,\s*6\)\s*>=\s*(\d+)/g)].map(m=>Number(m[1]));
+  const rewards=[...source.matchAll(/type\s*=\s*'([^']+)',\s*itemid\s*=\s*(\d+),\s*count\s*=\s*(\d+)/g)];
+  const points=()=>Math.max(0,Number(world.storageValue(60010))||0);
+  const fmt=n=>n.toLocaleString('vi-VN');
+  let busy=false;
+  function choice(key,label,run,disabled=false){
+   const b=document.createElement('button');b.type='button';b.dataset.arenaService=key;
+   b.textContent=label;b.disabled=disabled;
+   b.onclick=()=>{if(valid()&&!busy)run();};choices.append(b);return b;
+  }
+  async function command(...words){
+   busy=true;
+   try{
+    for(const word of words){
+     if(!valid())return;
+     const reply=await session.say(word);
+     if(!valid())return;
+     history.textContent=reply.messages.join('\n');
+     if(!reply.ok){choices.replaceChildren();return;}
+    }
+    if(words.length>1){save();renderUI();}
+    if(valid())menu();
+   }finally{busy=false;}
+  }
+  function menu(){
+   choices.replaceChildren();
+   const level=world.storyState().coliseumLevel||0,rank=Math.max(0,Number(world.storageValue(50014))||0);
+   $('npcRole').textContent='Đấu trường thời gian · Cấp '+level+' · '+fmt(points())+' điểm';
+   if(rewards[rank]&&levels[rank]){
+    const [,title,id,count]=rewards[rank];
+    const label=count+' × '+(Number(id)===2157?'TD':D.itemCatalog[id].name);
+    choice('reward','Cấp '+levels[rank]+' · '+title+' · '+label,()=>command('help','yes'),level<levels[rank]);
+   }
+   choice('exchange','Đổi điểm · 5.000 điểm / kim cương',()=>{
+    choices.replaceChildren();
+    const max=Math.min(Math.floor(points()/5000),999999-world.itemCount(2145));
+    if(max<1||!world.canReceiveBagStack(2145)){
+     history.textContent=points()<5000?'Bạn cần ít nhất 5.000 điểm.':'Túi không còn chỗ cho kim cương.';menu();return;
+    }
+    const input=document.createElement('input');input.id='arenaQuantity';input.type='number';input.readOnly=true;input.min='1';input.max=String(max);input.value='1';
+    input.setAttribute('aria-label','Số kim cương');choices.append(input);
+    const quote=()=>{
+     const n=input.valueAsNumber;
+     history.textContent=Number.isInteger(n)&&n>=1&&n<=max?'Đổi '+fmt(n*5000)+' điểm lấy '+fmt(n)+' kim cương.':'Nhập số nguyên từ 1 đến '+fmt(max)+'.';
+    };
+    input.oninput=quote;quote();
+    choice('confirm','Xác nhận đổi',()=>{
+     const n=input.valueAsNumber;
+     if(Number.isInteger(n)&&n>=1&&n<=max&&n*5000<=points()&&world.itemCount(2145)+n<=999999&&world.canReceiveBagStack(2145))command('change',String(n));
+     else quote();
+    });
+    choice('back','Quay lại',()=>{history.textContent='Chọn dịch vụ đấu trường.';menu();});input.focus();
+   });
+   if(rank){
+    const shown=typeof world.storageValue(60011)==='string';
+    choice('title',shown?'Ẩn danh hiệu':'Hiện danh hiệu',()=>command(shown?'hide':'show','yes'));
+   }
+   choice('info','Thể lệ đấu trường',()=>command('tell more'));
+   choice('leave','Tạm biệt',closeNpc);
+  }
+  await command('hi');return;
+ }
  if(['saffari.lua','color ball.lua'].includes(npc.script)){
   const owner=world,session=originalSession,safari=npc.script==='saffari.lua';
   const valid=()=>world===owner&&originalSession===session&&activeNpc===npc.id&&history.isConnected;

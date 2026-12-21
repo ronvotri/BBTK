@@ -134,6 +134,18 @@ function openFieldCommands(townOnly=false){closeOwnedWindows();const dialog=$('f
  appendTownTeleportCommands(add);
  for(const entry of world.bagEntries().filter(i=>i.kind==='rod'&&i.count>0)){add('Câu bằng '+entry.name,()=>useQuickFieldTool(entry.id));if(world.itemCount(65001)>0)add('Câu không mồi · '+entry.name,()=>useQuickFieldTool(entry.id,{bait:false}));}
  if(world.itemCount(2120)>0)add('Dùng dây thừng',()=>useQuickFieldTool(2120));
+ // direction.lua t1–t4: display compass directions to match native direction IDs.
+ if(world.summoned&&!world.travelState()){
+  const actor=world.pet,member=world.team[world.active],owner=world;
+  const ready=()=>owner===world&&world.pet===actor&&world.summoned&&world.team[world.active]===member&&member.hp>0&&!world.travelState()&&!world.fieldOrderDenied();
+  for(const [dir,label] of ['Bắc ↑','Đông →','Nam ↓','Tây ←'].entries()){
+   add('Quay Pokémon về '+label,async()=>{
+    await new Promise(resolve=>setTimeout(resolve,100));
+    if(!ready())return;
+    actor.dir=dir;actor.facing8=[4,2,0,6][dir];
+   },ready());
+  }
+ }
  $('fieldDialog').showModal();syncOverlayPause();
 }
 $('closeField').onclick=closeFieldCommands;$('fieldDialog').addEventListener('cancel',e=>{e.preventDefault();closeFieldCommands();});

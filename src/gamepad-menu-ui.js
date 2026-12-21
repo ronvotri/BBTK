@@ -14,7 +14,7 @@ for(const action of quantityActions){
  button.textContent=quantityLabels[action]||action;if(action==='delete')button.setAttribute('aria-label','Xóa chữ số cuối');
  button.onclick=()=>quantityKeyAction(action);$('quantityKeypadGrid').append(button);
 }
-function isQuantityField(el){return !!el?.matches?.('#shopQuantity,#depotQuantity');}
+function isQuantityField(el){return !!el?.matches?.('#shopQuantity,#depotQuantity,#arenaQuantity');}
 function quantityBounds(el){const min=Number(el.min||1),max=Number(el.max||999999);return {min,max:Math.max(min,max)};}
 function renderQuantityDraft(){
  const d=quantityDraft;if(!d)return;
@@ -37,7 +37,7 @@ function closeQuantityKeypad(apply){
   d.field.value=String(n);d.field.dispatchEvent(new Event('input',{bubbles:true}));d.field.dispatchEvent(new Event('change',{bubbles:true}));
  }
  quantityDraft=null;quantityKeypad.close();
- const confirm=apply&&$(d.field.id==='shopQuantity'?'shopConfirm':'depotConfirm');
+ const confirm=apply&&(d.field.id==='arenaQuantity'?d.scope.querySelector('[data-arena-service=confirm]'):$(d.field.id==='shopQuantity'?'shopConfirm':'depotConfirm'));
  const next=confirm&&!confirm.disabled?confirm:d.field;
  if(next.isConnected&&d.scope.open){quantityReturnFocus=next;next.focus({preventScroll:true});}
 }

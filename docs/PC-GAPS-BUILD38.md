@@ -9,6 +9,13 @@ Mốc mã cfd0199, kiểm tra bản dist cục bộ. Dữ liệu đối chiếu 
 - saffari.lua — xác nhận vé 500 xu và 30 Safari Ball, kiểm tra Pokémon đang được gọi, tiền và chỗ trong túi trước khi chạy Lua. Điểm đến 975,756,7. Đây là cải tiến giao diện dịch vụ đã có.
 - Sau khi build, chạy `node tests/source-interactions-browser.cjs` để kiểm thử trên map hiện tại. Bài thử di chuyển nhân vật đến gần NPC, kiểm tra hủy và mua bóng Love, tải lại save, từ chối khi chưa gọi Pokémon, vào Safari và thử một cầu thang từ hướng tây. Dùng tests/npc-transactions-browser.cjs để kiểm tra giá từng kiểu bóng.
 
+## Lệnh hướng và dịch vụ Đấu trường thời gian
+
+- Dữ liệu gốc nằm trong `assets/content.json.gz.b64`, các mục talkactions/scripts/direction.lua, talkactions/scripts/dttg point.lua và npc/scripts/time maker.lua.
+- Giữ nút Other để mở Lệnh Pokémon. Bốn hướng Bắc, Đông, Nam, Tây tương ứng ID 0–3 của t1–t4. Sau 100 ms kiểm tra lại Pokémon đã gọi, trạng thái và giới hạn ra lệnh trước khi xoay. Không thay đổi đường đi hay lệnh chiến đấu.
+- Tại NPC giữ đấu trường, xem điểm theo storage 60010, mốc thưởng kế tiếp theo 50014 và ẩn/hiện danh hiệu theo 60011. Hộp số dùng chung với shop và kho. Nút OK chỉ chọn số lượng, cần xác nhận riêng để đổi. Phiên Lua thực hiện trao thưởng và trừ điểm. Không thêm trường lưu.
+- [Kiểm tra giao diện](../tests/arena-services-browser.cjs) thử mốc đầu, danh hiệu, giới hạn số lượng, đổi điểm, mở lại save và các hướng. [Kiểm tra Lua](../tests/npc-content-browser.cjs) thử cả tám mốc.
+
 ## Hạng mục cần xử lý
 
 | Ưu tiên | Đối chiếu | Cách xử lý và tiêu chí kiểm tra |
