@@ -96,7 +96,7 @@
         "tests/npc-gifts-browser.cjs",
         "tests/master-lock-browser.cjs"
       ],
-      "limits": "Original coin exchange and Dratini/Porygon rewards, bounded inventory/wallet and party/PC overflow; slot-machine actions audited separately."
+      "limits": "Original coin exchange and owner-approved Eevee/Porygon rewards in shared shop UI, bounded inventory/wallet and party/PC overflow; slot-machine actions audited separately."
     },
     {
       "path": "data/npc/scripts/mark.lua",
@@ -124,7 +124,7 @@
       "verification": [
         "tests/master-lock-browser.cjs"
       ],
-      "limits": "Full original Lua paths tested for9 Flint/20 Mite offers, Rye price,15 Bill reward pools, finite calendar locks and Suny boost gate. Bill steel/dark pools absent; no invented Gen2 rewards."
+      "limits": "Full original Lua paths tested for9 Flint/20 Mite offers, Rye price and shared merchant UI,15 Bill reward pools, finite calendar locks and Suny boost gate. Bill steel/dark pools absent; no invented Gen2 rewards."
     },
     {
       "path": "data/npc/scripts/mite.lua",
@@ -139,7 +139,7 @@
       "verification": [
         "tests/master-lock-browser.cjs"
       ],
-      "limits": "Full original Lua paths tested for9 Flint/20 Mite offers, Rye price,15 Bill reward pools, finite calendar locks and Suny boost gate. Bill steel/dark pools absent; no invented Gen2 rewards."
+      "limits": "Full original Lua paths tested for9 Flint/20 Mite offers, Rye price and shared merchant UI,15 Bill reward pools, finite calendar locks and Suny boost gate. Bill steel/dark pools absent; no invented Gen2 rewards."
     },
     {
       "path": "data/npc/scripts/bike.lua",
@@ -154,7 +154,7 @@
       "verification": [
         "tests/master-lock-browser.cjs"
       ],
-      "limits": "Full original Lua paths tested for9 Flint/20 Mite offers, Rye price,15 Bill reward pools, finite calendar locks and Suny boost gate. Bill steel/dark pools absent; no invented Gen2 rewards."
+      "limits": "Full original Lua paths tested for9 Flint/20 Mite offers, Rye price and shared merchant UI,15 Bill reward pools, finite calendar locks and Suny boost gate. Bill steel/dark pools absent; no invented Gen2 rewards."
     },
     {
       "path": "data/npc/scripts/bill.lua",
@@ -169,7 +169,7 @@
       "verification": [
         "tests/master-lock-browser.cjs"
       ],
-      "limits": "Full original Lua paths tested for9 Flint/20 Mite offers, Rye price,15 Bill reward pools, finite calendar locks and Suny boost gate. Bill steel/dark pools absent; no invented Gen2 rewards."
+      "limits": "Full original Lua paths tested for9 Flint/20 Mite offers, Rye price and shared merchant UI,15 Bill reward pools, finite calendar locks and Suny boost gate. Bill steel/dark pools absent; no invented Gen2 rewards."
     },
     {
       "path": "data/npc/scripts/lock ball.lua",
@@ -184,7 +184,7 @@
       "verification": [
         "tests/master-lock-browser.cjs"
       ],
-      "limits": "Full original Lua paths tested for9 Flint/20 Mite offers, Rye price,15 Bill reward pools, finite calendar locks and Suny boost gate. Bill steel/dark pools absent; no invented Gen2 rewards."
+      "limits": "Full original Lua paths tested for9 Flint/20 Mite offers, Rye price and shared merchant UI,15 Bill reward pools, finite calendar locks and Suny boost gate. Bill steel/dark pools absent; no invented Gen2 rewards."
     },
     {
       "path": "data/npc/scripts/suny.lua",
@@ -199,7 +199,7 @@
       "verification": [
         "tests/master-lock-browser.cjs"
       ],
-      "limits": "Full original Lua paths tested for9 Flint/20 Mite offers, Rye price,15 Bill reward pools, finite calendar locks and Suny boost gate. Bill steel/dark pools absent; no invented Gen2 rewards."
+      "limits": "Full original Lua paths tested for9 Flint/20 Mite offers, Rye price and shared merchant UI,15 Bill reward pools, finite calendar locks and Suny boost gate. Bill steel/dark pools absent; no invented Gen2 rewards."
     },
     {
       "path": "data/npc/scripts/hugh.lua",
@@ -354,7 +354,7 @@
       "verification": [
         "tests/npc-transactions-browser.cjs"
       ],
-      "limits": "Mega Ball and trainer-sex services tested. Rental branch explicitly says under maintenance in source; no rental pool/quest invented."
+      "limits": "Mega Ball and trainer-sex services use shared shop UI; original cost and confirmation tested. Rental branch explicitly says under maintenance in source; no rental pool/quest invented."
     },
     {
       "path": "data/npc/scripts/clothes.lua",
