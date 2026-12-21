@@ -88,7 +88,20 @@
    return this.boostMember();
   }
   if(script==='ladder stair.lua'){
-   if([1368,1369].includes(sid)&&aid!==100)return false;const up=[1386,3678,5543,8599,10035].includes(sid),z=ref.z+(up?-1:1);for(const y of up?[ref.y+1,ref.y-1]:[ref.y])if(await this.relocate([ref.x,y,z]))return true;return fail('Cầu thang chưa có điểm đến hợp lệ.');
+   if([1368,1369].includes(sid)&&aid!==100)return false;
+   const up=[1386,3678,5543,8599,10035].includes(sid),z=ref.z+(up?-1:1);
+   const origin={...this.player};
+   for(const y of up?[ref.y+1,ref.y-1]:[ref.y]){
+    if(!await this.relocate([ref.x,y,z]))continue;
+    // ladder stair.lua gives horizontal displacement priority.
+    if(origin.x!==ref.x||origin.y!==y){
+     const dir=origin.x<ref.x?1:origin.x>ref.x?3:origin.y>y?0:2;
+     this.player.dir=dir;this.player.facing8=[4,2,0,6][dir];
+    }
+    if(this.summoned)this.nativeEffect(177,this.player);
+    return true;
+   }
+   return fail('Cầu thang chưa có điểm đến hợp lệ.');
   }
   if(script==='door/crystal door.lua'){
    let destination;if(sid===8213)destination=[1863,1049,7];else if(this.storageValue(50007)===1)destination=[1865,1011,8];else if(this.storageValue(50007)===3)destination=[1865,1048,8];else return fail('Hãy nhận nhiệm vụ Crystal Onix trước.');return this.relocate(destination);

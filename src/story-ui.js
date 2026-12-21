@@ -57,6 +57,74 @@ async function showOriginalDialogue(npc){
   }
   return;
  }
+ if(['saffari.lua','color ball.lua'].includes(npc.script)){
+  const owner=world,session=originalSession,safari=npc.script==='saffari.lua';
+  const valid=()=>world===owner&&originalSession===session&&activeNpc===npc.id&&history.isConnected;
+  let busy=false;
+  const say=async word=>{
+   if(busy||!valid())return false;
+   busy=true;
+   try{
+    const reply=await session.say(word);
+    if(reply.ok&&world===owner&&session.pendingTravel){
+     motion.clear();save();if(valid())closeNpc();renderUI();return false;
+    }
+    if(!valid())return false;
+    history.textContent=reply.messages.join('\n');
+    if(reply.ok&&word!=='hi'&&word!=='saffari'){save();renderUI();}
+    return reply.ok;
+   }finally{busy=false;}
+  };
+  function button(label,action){
+   const b=document.createElement('button');b.type='button';b.textContent=label;
+   b.onclick=()=>{if(!busy&&valid())action();};choices.append(b);return b;
+  }
+  if(!await say('hi'))return;
+  if(safari){
+   $('npcRole').textContent='Khu Safari';
+   if(!await say('saffari'))return;
+   history.textContent+=' Hãy gọi Pokémon đi cùng trước khi vào.';
+   button('Vào Safari · 500 xu · 30 Safari Ball',async()=>{
+    if(!world.summoned){history.textContent='Hãy gọi Pokémon đi cùng trước khi vào Safari.';return;}
+    if(world.coins<500){history.textContent='Bạn cần 500 xu để vào Safari.';return;}
+    if(!world.canReceiveBagStack(2644)||world.itemCount(2644)>999969){
+     history.textContent='Cần đủ chỗ trong túi cho 30 Safari Ball.';return;
+    }
+    await say('yes');
+   });
+   button('Để lần sau',closeNpc);
+   return;
+  }
+  $('npcRole').textContent='Đổi kiểu Pokéball';
+  // Keep the original style keys and prices. Lua remains the transaction authority.
+  const currentBall=()=>{
+   const m=world.team[world.active];
+   return m.ballStyle||D.content.ballRules[m.caughtBall||2147]?.ball||2222;
+  };
+  function showStyles(){
+   choices.replaceChildren();
+   for(const [,key,id,cost] of source.matchAll(/\['([a-z]+)'\]\s*=\s*\{id\s*=\s*(\d+),\s*cost\s*=\s*(\d+)/g)){
+    const name=key==='saffari'?'Safari':key[0].toUpperCase()+key.slice(1);
+    const price=Number(cost).toLocaleString('vi-VN')+' xu';
+    const b=button(name+' · '+price,()=>{
+     const member=world.team[world.active];
+     history.textContent='Đổi bóng của '+world.form().name+' sang '+name+' Ball với giá '+price+'?';
+     choices.replaceChildren();
+     button('Quay lại',()=>{history.textContent='Chọn kiểu Pokéball.';showStyles();}).focus();
+     button('Xác nhận · '+price,async()=>{
+      if(world.team[world.active]!==member||currentBall()===Number(id))return;
+      if(await say(key))showStyles();
+     });
+    });
+    b.dataset.ballStyle=key;
+    const icon=new Image(26,26);icon.alt='';icon.src=D.content.images[id].src;
+    icon.style.verticalAlign='middle';b.prepend(icon);
+    if(currentBall()===Number(id)){b.disabled=true;b.append(' · Đang dùng');}
+   }
+   choices.querySelector('button:enabled')?.focus();
+  }
+  showStyles();return;
+ }
  const words=ronny?['offer','mega ball','sex','pokemon','yes','no','bye']:shirye?['tell more','yes','no','bye']:npc.script==='hugh.lua'?[]:npc.script==='lock ball.lua'?['lock','bye']:['help','yes','no','bye',...Array.from(source.matchAll(/msgcontains\(\s*(?:msg|string\.lower\(\s*msg\s*\))\s*,\s*['"]([^'"]+)['"]/g),m=>m[1])];
  let refreshOffers=()=>{};
  const send=async text=>{

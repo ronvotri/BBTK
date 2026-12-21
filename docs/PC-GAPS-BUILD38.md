@@ -2,6 +2,13 @@
 
 Mốc mã cfd0199, kiểm tra bản dist cục bộ. Dữ liệu đối chiếu là bản lưu Lua/XML, DAT/SPR và danh mục trong kho. Chưa chạy máy chủ PC gốc song song. Không dùng số script để suy ra phần trăm hoàn thiện. Các ID bên dưới là khóa nguồn, không đổi theo tên hiển thị.
 
+## Bổ sung trên nhánh phát triển sau 69a26bd
+
+- ladder stair.lua — giữ hai hướng tìm ô hợp lệ khi đi lên, phục hồi hướng quay sau khi chuyển tầng và hiệu ứng 177 khi đang gọi Pokémon. Nếu tọa độ ngang và dọc không đổi thì giữ hướng cũ.
+- color ball.lua — đọc 10 kiểu và giá từ Lua, dùng ảnh vật phẩm gốc, cho xem giá và xác nhận trước khi đổi. Không tính tiền lại cho kiểu đang dùng. Giao dịch dùng phiên Lua hiện có.
+- saffari.lua — xác nhận vé 500 xu và 30 Safari Ball, kiểm tra Pokémon đang được gọi, tiền và chỗ trong túi trước khi chạy Lua. Điểm đến 975,756,7. Đây là cải tiến giao diện dịch vụ đã có.
+- Sau khi build, chạy `node tests/source-interactions-browser.cjs` để kiểm thử trên map hiện tại. Bài thử di chuyển nhân vật đến gần NPC, kiểm tra hủy và mua bóng Love, tải lại save, từ chối khi chưa gọi Pokémon, vào Safari và thử một cầu thang từ hướng tây. Dùng tests/npc-transactions-browser.cjs để kiểm tra giá từng kiểu bóng.
+
 ## Hạng mục cần xử lý
 
 | Ưu tiên | Đối chiếu | Cách xử lý và tiêu chí kiểm tra |
