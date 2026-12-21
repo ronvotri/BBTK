@@ -222,4 +222,4 @@
 - Owner portrait Pokédex toolbar fix (13 Dec 2026): shorten search placeholder to "Tên hoặc số..."; portrait <=600px uses explicit two-row grid with reserved discovered-button width (104–144px), equal capture/type row, complete "Đã phát hiện" label, no horizontal clipping. Preserve existing landscape layout, filtering, capture ledger, grid scrolling, save1 and all skill candidate work. Browser regression at 320/390/430 widths, screenshots both toggle states; physical-device acceptance pending. No release without approval.
 
 ## Build 38 World Studio handoff
-Read [the owner direction and next steps](docs/BUILD38-WORLD-STUDIO.md) before working on World Studio. Planning only, no release requested.
+Build 38 shipped from 253db9986663f5a0c9ae1c8c04ad7dd4cac3dd1f. Read [the post-release handoff and oven checklist](docs/BUILD38-HANDOFF.md) first. The oven has fixture coverage only. Preserve save v1 and skills. For World Studio, also read [the owner direction and next steps](docs/BUILD38-WORLD-STUDIO.md).
