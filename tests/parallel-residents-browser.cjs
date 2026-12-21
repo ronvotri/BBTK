@@ -39,10 +39,14 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('node:assert/s
    await D.world.around(bird.x,bird.y,7);
    const spot=[1,-1].map(dx=>({x:bird.x+dx,y:bird.y,z:7})).find(s=>!world.safe(s)&&world.canWalk(s.x,s.y,s.z));
    Object.assign(world.player,spot);world.wild=[bird];world.summoned=true;world.placePet();world.cancelTarget();
-   function step(){world.clock+=250;updateWorldCamera();return Math.round(100*zoom/baseZoom)}
-   const normal=step();world.selectTarget(bird.id);const combat=step();world.damage(bird,999);
-   return [normal,combat,step()];
-  }),[100,110,100]);
+   function step(ms){world.clock+=ms;updateWorldCamera();return Math.round(100*zoom/baseZoom)}
+   const normal=step(3200);world.selectTarget(bird.id);
+   const samples=[normal,step(220),step(220)];
+   world.cancelTarget();samples.push(step(0),step(1900));
+   world.selectTarget(bird.id);samples.push(step(200));
+   world.damage(bird,999);samples.push(step(0),step(2000),step(550),step(550));
+   return samples;
+  }),[100,105,110,110,110,110,110,110,105,100]);
   assert.deepEqual(errors,[]);console.log('PASS English aliases, native fallback, right portraits, moods, controller quest entry, wild camera');
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

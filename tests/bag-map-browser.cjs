@@ -38,13 +38,13 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('assert'),path
    D.tiles={};for(let y=world.player.y-30;y<=world.player.y+30;y++)for(let x=world.player.x-30;x<=world.player.x+30;x++)D.tiles[BBTKCore.key(x,y,world.player.z)]={walk:true,art:['__seam']};
    world.wild=[];world.npcs=[];world.summoned=false;world.cancelTarget();
    // Test the seam at a deliberately fractional point in the combat zoom-out.
-   updateWorldCamera();combatBlend=.375;const enabled=lightingEnabled,mode=$('lightPreviewAmbient').value;lightingEnabled=false;lightingRelease();motion.sample=()=>({...world.player,x:world.player.x+.347,y:world.player.y+.193,moving:true});draw();
+   updateWorldCamera();combatBlend=1;cameraReleaseAt=world.clock;world.clock+=660;const enabled=lightingEnabled,mode=$('lightPreviewAmbient').value;lightingEnabled=false;lightingRelease();motion.sample=()=>({...world.player,x:world.player.x+.347,y:world.player.y+.193,moving:true});draw();
    let gaps=0;for(let x=5;x<canvas.width-5;x++){const p=ctx.getImageData(x,Math.floor(canvas.height*.35),1,1).data;if(p[0]!==71||p[1]!==179||p[2]!==103)gaps++;}const sample=Array.from(ctx.getImageData(10,Math.floor(canvas.height*.35),1,1).data);
    // Official lighting intentionally changes RGB. Retain the strict unlit seam
    // assertion and independently require a uniform, correctly multiplied lit row.
    lightingEnabled=true;$('lightPreviewAmbient').value='75';draw();const ambient=BBTKLighting.previewAmbient('75',world.player.z,world.gameClockMs(),true),expected=[71,179,103].map(v=>Math.round(v*ambient/255));let litGaps=0;for(let x=5;x<canvas.width-5;x++){const p=ctx.getImageData(x,Math.floor(canvas.height*.35),1,1).data;if(expected.some((v,i)=>Math.abs(p[i]-v)>1))litGaps++;}lightingEnabled=enabled;$('lightPreviewAmbient').value=mode;lightingRelease();
    const transition=zoom/baseZoom;
-   world.clock+=250;draw();
+   world.clock+=440;draw();
    return {transition,settled:zoom/baseZoom,gaps,litGaps,tilePixels:32*zoom,sample,floor:world.player.z};
   });assert.equal(seam.gaps,0,'Fractional camera left terrain seams');assert.equal(seam.litGaps,0,'Lighting left terrain seams or wrong uniform ambient');assert(seam.transition>1&&seam.transition<1.1);assert.equal(seam.settled,1);assert(Number.isInteger(seam.tilePixels));assert.deepEqual(errors,[]);
   console.log('PASS mobile Pokébag/picker/quick-use persistence, fullscreen or supported fallback, full-map floors/zoom/center/pause and seam-free fractional camera:',JSON.stringify(seam));

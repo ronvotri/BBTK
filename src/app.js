@@ -137,7 +137,8 @@ function drawCreature(position,species,label,hp,color,selected=false,id='player'
   ctx.fillStyle='#172536';ctx.fillRect(x,nameY+3,32,3);ctx.fillStyle=color;ctx.fillRect(x,nameY+3,32*Math.max(0,hp)/100,3);
 }
 // Rendering and hit testing share one camera. Combat must not shrink the pet leash or target acquisition.
-let baseZoom=2,combatBlend=0,cameraOwner=null,cameraTick=0;
+const cameraInMs=440,cameraHoldMs=2000,cameraOutMs=1100;
+let baseZoom=2,combatBlend=0,cameraOwner=null,cameraTick=0,cameraReleaseAt=null;
 function wildCombat(){
  const w=world,t=w.target;
  if(w.gymBattle||w._practice||w.story?.arena?.active||w.travelState?.()||w.safe(w.player))return false;
@@ -146,10 +147,20 @@ function wildCombat(){
  return w.wild.some(a=>a.attackAt>0&&wild(a)&&w.isRetaliationTarget(a)&&!w.safe(a));
 }
 function updateWorldCamera(){
- if(cameraOwner!==world){cameraOwner=world;combatBlend=0;cameraTick=world.clock;}
- const step=Math.max(0,world.clock-cameraTick)/220;
- cameraTick=world.clock;
- combatBlend=wildCombat()?Math.min(1,combatBlend+step):Math.max(0,combatBlend-step);
+ const now=world.clock;
+ if(cameraOwner!==world||now<cameraTick){
+  cameraOwner=world;combatBlend=0;cameraTick=now;cameraReleaseAt=null;
+ }
+ // Freeze the current framing through short gaps between enemies.
+ if(wildCombat()){
+  cameraReleaseAt=null;
+  combatBlend=Math.min(1,combatBlend+(now-cameraTick)/cameraInMs);
+ }else{
+  cameraReleaseAt??=now+cameraHoldMs;
+  const elapsed=Math.max(0,now-Math.max(cameraTick,cameraReleaseAt));
+  combatBlend=Math.max(0,combatBlend-elapsed/cameraOutMs);
+ }
+ cameraTick=now;
  const ease=combatBlend*combatBlend*(3-2*combatBlend);
  zoom=baseZoom*(1+.1*ease);
  centerX=width/zoom/2-16;centerY=height/zoom/2-35;
