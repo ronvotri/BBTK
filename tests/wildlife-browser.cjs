@@ -9,7 +9,7 @@ const {chromium}=require('./gameplay-browser.cjs'),assert=require('assert'),path
    const bird=world.wild.find(w=>w.name==='pidgey'&&w.z===7);await D.world.around(bird.x,bird.y,bird.z);
    const spot=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>({x:bird.x+dx,y:bird.y+dy,z:bird.z})).find(p=>world.canWalk(p.x,p.y,p.z)&&!world.occupiedNpc(p.x,p.y,p.z));check(spot,'Pidgey trainer position');
    Object.assign(world.player,spot);world.placePet();motion.clear();world.selectTarget(bird.id);const balls=world.balls;check(!world.catchTarget(()=>0)&&world.balls===balls,'Living Pokémon consumed a ball');world.damage(bird,999);world.tick(100);draw();renderUI();
-   check(world.isCatchable(bird)&&world.target===bird,'Faint target lost');check(document.getElementById('target').textContent.includes('Đã xỉu'),'No faint status');check(!document.getElementById('touchCatch'),'Legacy catch button remains');check(document.getElementById('targetHUD').getBoundingClientRect().height<100,'Oversized target panel');
+   check(world.isCatchable(bird)&&world.target===bird,'Faint target lost');check(document.getElementById('target').textContent.includes('Có thể bắt'),'Missing catchable status');check(!document.getElementById('touchCatch'),'Legacy catch button remains');check(document.getElementById('targetHUD').getBoundingClientRect().height<100,'Oversized target panel');
    return {trainerLook:D.trainerSheet.lookType,birdMaxHp:bird.maxHp,faintVisible:true};
   });
   fs.mkdirSync(path.resolve(__dirname,'../test-results'),{recursive:true});await page.screenshot({path:path.resolve(__dirname,'../test-results/v007-fainted.png')});
