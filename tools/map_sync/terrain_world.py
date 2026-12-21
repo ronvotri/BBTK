@@ -75,6 +75,7 @@ def derive(rows, source, repository, changed=None, profiles=None):
     chest_source = json.loads((repository/'assets/map-chests-036/chests.json').read_text(encoding='utf8'))
     templates = {r['sid']:r for r in chest_source['containers']}
     original_pcs = {f"{r['x']},{r['y']},{r['z']}":r for r in json.loads((repository/'assets/services.json').read_text(encoding='utf8'))['pcs']}
+    ovens = {sid for rule in content.get('movements',[]) if rule.get('value')=='dough.lua' and rule.get('type')=='AddItem' for sid in rule['itemid']}
     action_ids = {s for a in content['actions'] for s in a.get('itemid',[])}
     map_items,blocked,stairs,transitions,containers,depots,pcs,targets = {},{},{},{},[],[],[],{}
     effective = set(); floor_changes = {}; explicit = {}; candidate_ladders = {}
@@ -120,7 +121,7 @@ def derive(rows, source, repository, changed=None, profiles=None):
                         # Allow art changes there but never relocate their semantics.
                         original = content['mapItems'].get(identity,[])
                         if not any(all(item.get(k)==v for k,v in row.items()) for row in original): raise ValueError('Cửa nhiệm vụ có tọa độ cố định trong Lua: '+identity)
-            if attrs or action: entries.append(item)
+            if attrs or action or sid in ovens: entries.append(item)
             if item.get('uid'): uid_positions[item['uid']].append(identity)
             if 'destination' in item:
                 if identity in explicit: raise ValueError('Nhiều điểm dịch chuyển trên cùng ô: '+identity)

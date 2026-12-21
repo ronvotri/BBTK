@@ -573,12 +573,16 @@
       "path": "data/movements/scripts/dough.lua",
       "sha256": "08c37eb907ecb7e3f65840325a3c0a41766119f2c0d2476381c41a5ec5f44f90",
       "bindings": 4,
-      "status": "not-exposed-engine-operation",
-      "implementation": [],
-      "verification": [
-        "tests/pro-box.cjs"
+      "status": "offline-adapter",
+      "implementation": [
+        "src/map-actions.js",
+        "tools/export-content.py",
+        "tools/map_sync/terrain_world.py"
       ],
-      "limits": "Original AddItem oven/ground-item event; current offline controls do not expose arbitrary ground-item dropping. Script retained, not claimed playable."
+      "verification": [
+        "tests/oven-browser.cjs"
+      ],
+      "limits": "Original oven 2693 to 2689 via adjacent use. Tested placements are fixtures only. Requires genuine mapped oven, item art and ingredient supply."
     },
     {
       "path": "data/movements/scripts/first poke.lua",

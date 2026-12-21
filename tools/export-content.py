@@ -94,6 +94,7 @@ for e in ET.fromstring((GAME/'data/items/items.xml').read_bytes()):
 terrain={'water':range(4820,4826),'underwater':range(5405,5411),'air':[460,1022,1023],'snow':[670,671,*range(6580,6609),*range(6683,6687),6967],'fishingWater':[4614,4615,4616,4617,4618,4619,*range(4608,4614),7236,*range(4620,4626),4665,4666,*range(4820,4826)],'rope':[384,418,8278,8592]}
 out['bridgeClients']=sorted(set(ids[sid] for sid in ids if (3587<=sid<=3602 or 3756<=sid<=3791 or sid==1284) and ids[sid] in things[0] and 13 not in things[0][ids[sid]]['attrs']))
 for kind,values in terrain.items():out['terrain'][kind]=sorted(set(ids[sid] for sid in values if sid in ids))
+oven_sids={sid for rule in out['movements'] if rule.get('value')=='dough.lua' and rule.get('type')=='AddItem' for sid in rule['itemid']}
 action_sids=set(v for e in out['actions'] if e.get('value') not in ['moves.lua','goback.lua','tool/dexinfo.lua'] for v in e['itemid'])
 # Preserve precise server IDs and aid/uid on every actionable map object.
 tree=s['nodes']((GAME/'data/world/poke.otbm').read_bytes())[0]
@@ -118,7 +119,7 @@ for raw,children in tree[1][0][1]:
   for iraw,_ in items:
    if iraw[0]!=6:continue
    sid=u16(iraw,1);detail=attr(iraw,3)
-   if sid in action_sids or detail.get('aid') or detail.get('uid'):objects.append({'sid':sid,**detail})
+   if sid in action_sids or sid in oven_sids or detail.get('aid') or detail.get('uid'):objects.append({'sid':sid,**detail})
   if objects:out['mapItems'][f'{x},{y},{z}']=objects
 del tree
 def export_art(sid):
@@ -127,7 +128,7 @@ def export_art(sid):
  k=s['art'](cid);meta=s['images'][k].copy();im=s['slots'][meta.pop('slot')];out['images'][str(sid)]={**meta,'src':s['uri'](im),'clientId':cid,'walk':13 not in things[0][cid]['attrs'],'solid':15 in things[0][cid]['attrs']}
 out['itemTraits']={str(cid):{'walk':13 not in thing['attrs'],'solid':15 in thing['attrs'],'ground':0 in thing['attrs']} for cid,thing in things[0].items()}
 door_source=read('lib/000-constant.lua');door_row=re.search(r'^doors\s*=\s*\{([^\n]+)',door_source,re.M);out['doors']={a:int(b) for a,b in re.findall(r'\[(\d+)\]\s*=\s*(\d+)',door_row[1] if door_row else '')};out['specialDoors']=[int(n) for n in re.findall(r'\d+',re.search(r'^specialDoors\s*=\s*\{([^}]+)',door_source,re.M)[1])]
-needed=set(action_sids)|{6216,2257,12882,469,482,484,460,1022,1023}
+needed=set(action_sids)|oven_sids|{2693,2689,6216,2257,12882,469,482,484,460,1022,1023}
 for sid in list(action_sids):needed.update([sid-1,sid+1])
 needed.update([2269,2275,13097,2361,6569,2331,805,803,2120,2148,2152,2160,2157,2644,12645,12646,*range(2276,2291),2142,13087,13156,*range(13088,13092),1994,1997,1999,2003]);
 out['furnitureIds']=sorted(set(int(n) for n in re.findall(r'\bid\s*=\s*(\d+)',table(read('npc/scripts/mite.lua'),'item_sell'))))

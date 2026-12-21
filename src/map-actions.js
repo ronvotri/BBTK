@@ -3,7 +3,15 @@
  const W=root.BBTKCore.World,K=root.BBTKCore.key;
  W.prototype.mapActionAt=function(x,y,z=this.player.z){
   const k=K(x,y,z),objects=this.data.content?.mapItems[k]||[];
-  for(const item of objects){const token=k+':'+item.sid+':'+(item.uid||item.aid||0);if(this.story?.mapRemoved?.[token])continue;const binding=this.data.content.actions.find(a=>item.uid&&a.uniqueid.includes(item.uid))||this.data.content.actions.find(a=>item.aid&&a.actionid.includes(item.aid))||this.data.content.actions.find(a=>a.itemid.includes(item.sid));if(binding)return {x,y,z,k,token,item,binding};}return null;
+  for(const item of objects){const token=k+':'+item.sid+':'+(item.uid||item.aid||0);if(this.story?.mapRemoved?.[token])continue;const binding=this.data.content.actions.find(a=>item.uid&&a.uniqueid.includes(item.uid))||this.data.content.actions.find(a=>item.aid&&a.actionid.includes(item.aid))||this.data.content.actions.find(a=>a.itemid.includes(item.sid));if(binding)return {x,y,z,k,token,item,binding};}
+  // AddItem is a movement event. Never replace an existing quest or door action.
+  for(const item of objects){
+   if(item.uid||item.aid||![1786,1788,1790,1792].includes(item.sid))continue;
+   const binding=this.data.content.movements?.find(m=>m.type==='AddItem'&&m.tileitem==='1'&&m.value==='dough.lua'&&m.itemid.includes(item.sid));
+   const token=k+':'+item.sid+':0';
+   if(binding&&!this.story?.mapRemoved?.[token]&&!this.story?.mapEdits?.[k])return {x,y,z,k,token,item,binding};
+  }
+  return null;
  };
  W.prototype.editMap=function(ref,to){const s=this.storyState();s.mapEdits=s.mapEdits||{};s.mapEdits[ref.k]={from:ref.item.sid,to};if(to===0){s.mapRemoved=s.mapRemoved||{};s.mapRemoved[ref.token]=true;}};
  W.prototype.mapGateAllowed=function(item,actor=null){const aid=Number(item?.aid)||0,player=!actor||actor===this.player;if(!aid||[100,189,190].includes(aid))return true;if(aid>=191&&aid<=193)return aid===(player?191:192);if(aid>=194&&aid<=196)return aid!==(player?194:195);if(aid>=186&&aid<=188)return (this.storyState().sex||0)===aid-186;if(aid>=180&&aid<=185)return aid===180;if(aid>=150&&aid<180)return aid<=151;if(aid>100&&aid<150)return (this.storyState().vocation||1)===aid-100;if(aid>=1000&&aid<=50000)return (this.team?.[this.active]?.level||this._restoreLevel||10)>=aid-1000;return Number(this.storageValue(aid))>0;};
@@ -56,7 +64,20 @@
  };
  W.prototype.useMapAction=async function(ref){
   if(!ref||this.travelling||this.distance(this.player,ref)>1)return false;const live=this.mapActionAt(ref.x,ref.y,ref.z);if(!live||live.token!==ref.token)return false;
+  ref=live;
   const {sid,aid}=ref.item,script=ref.binding.value,s=this.storyState(),fail=t=>{this.message(t);return false;};
+  if(script==='dough.lua'){
+   if(ref.z!==this.player.z||this.gymBattle||this.travelState?.()||s.arena?.active)return false;
+   if(!this.itemCount(2693))return fail('Cần một phần bột nhào để dùng lò.');
+   if(!this.data.itemCatalog?.[2689]||!this.data.itemCatalog?.[2693])return fail('Chưa có dữ liệu vật phẩm cho lò này.');
+   if(this.itemCount(2689)>=999999)return fail('Đã đầy ngăn thành phẩm.');
+   if(!this.canReceiveBagStack(2689)&&this.itemCount(2693)>1)return fail(this.bagFullMessage());
+   if(!this.removeItem(2693,1))return false;
+   this.addItem(2689,1);
+   this.nativeEffect(15,ref);
+   this.message('Đã nướng xong · '+this.data.itemCatalog[2689].name);
+   return true;
+  }
   if(ref.item.uid&&script.startsWith('quest/'))return this.questChest(ref);
   if(script==='quest/dark abra.lua'){
    if(Number(this.storageValue(50008))!==1)return fail('Chưa nhận nhiệm vụ Dark Abra.');this.editMap(ref,0);s.trainerXp+=10000;s.storage[50009]=Math.max(0,Number(this.storageValue(50009)))+1;if(s.storage[50009]>=100)s.storage[50008]=2;this.nativeEffect(114,ref);this.message('Dark Abra '+Math.min(100,s.storage[50009])+'/100');return true;

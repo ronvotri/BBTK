@@ -17,6 +17,46 @@ async function showOriginalDialogue(npc){
  if(!npc.script||['direction.lua','default.lua'].includes(npc.script)){history.textContent=npc.dialogue?.filter(t=>typeof t==='string'&&t.trim()).join('\n\n')||'NPC này chưa có hội thoại gốc được hỗ trợ.';$('npcActions').replaceChildren();return;}
  try{originalSession=new BBTKStory.Session(world,npc);}catch(error){history.textContent='Chưa mở được hội thoại gốc cho nhân vật này.';console.warn(npc.script,error.message);return;}
  const source=BBTKStory.npcDialogueSource(world,npc)||'',ronny=npc.script==='ronny.lua',shirye=npc.script==='champion booster.lua';
+ // Original Ly Ly greeting unlocks the storage-gated ferry destination.
+ if(npc.script==='ly ly.lua'||npc.script==='roa.lua'){
+  const session=originalSession,owner=world;
+  const valid=()=>world===owner&&originalSession===session&&activeNpc===npc.id&&history.isConnected;
+  const greet=await session.say('hi');
+  if(!valid())return;
+  history.textContent=greet.messages.join('\n');
+  if(!greet.ok)return;
+  if(npc.script==='ly ly.lua'){
+   if(world.storageValue(99998)>=1){
+    const hint=document.createElement('p');hint.textContent='Đã mở tuyến Soul Town. Gặp Reed ở bến thuyền để đi với giá 200 xu.';
+    history.append(hint);save();
+   }
+   return;
+  }
+  $('npcRole').textContent='Bến thuyền · 200 xu mỗi chuyến';
+  let busy=false;
+  for(const [,key,gate,id] of source.matchAll(/\['([^']+)'\]\s*=\s*\{pos\s*=\s*\{[^}]+\},\s*(itemid|storage)\s*=\s*(\d+)/g)){
+   const b=document.createElement('button'),label=key.replace(/\b[a-z]/g,c=>c.toUpperCase());
+   b.type='button';b.dataset.ferry=key;
+   const unlocked=()=>gate==='storage'?world.storageValue(Number(id))>=1:world.itemCount(Number(id))>0;
+   const need=gate==='storage'?'Gặp Violet trước':'Cần '+(D.itemCatalog[id]?.name||D.content.itemMetadata[id]?.name||id);
+   b.textContent=label+' · '+(unlocked()?'200 xu':need);
+   b.onclick=async()=>{
+    if(busy||!valid())return;
+    if(!unlocked()){history.textContent=need;return;}
+    if(world.distance(world.player,npc)>2){history.textContent='Đến gần người lái đò hơn để lên thuyền.';return;}
+    if(world.coins<200){history.textContent='Bạn cần 200 xu để đi thuyền.';return;}
+    busy=true;
+    const reply=await session.say(key);
+    busy=false;
+    if(world!==owner)return;
+    if(reply.ok&&session.pendingTravel){
+     motion.clear();save();if(valid())closeNpc();renderUI();world.message('Đã đến '+label+' · −200 xu.');
+    }else if(valid())history.textContent=reply.messages.join('\n');
+   };
+   choices.append(b);
+  }
+  return;
+ }
  const words=ronny?['offer','mega ball','sex','pokemon','yes','no','bye']:shirye?['tell more','yes','no','bye']:npc.script==='hugh.lua'?[]:npc.script==='lock ball.lua'?['lock','bye']:['help','yes','no','bye',...Array.from(source.matchAll(/msgcontains\(\s*(?:msg|string\.lower\(\s*msg\s*\))\s*,\s*['"]([^'"]+)['"]/g),m=>m[1])];
  let refreshOffers=()=>{};
  const send=async text=>{

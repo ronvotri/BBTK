@@ -447,15 +447,16 @@
     {
       "path": "data/npc/scripts/ly ly.lua",
       "sha256": "cc6a0851322b51fc4528b813d0dada9d1bf761951ba8c16d6d5b0f6e06f9f676",
-      "status": "source-only-greeting-flag",
+      "status": "source-lua-with-offline-adapters",
       "implementation": [
         "src/story-ui.js",
-        "src/npc-api.js"
+        "src/story.js"
       ],
       "verification": [
-        "tests/content.cjs"
+        "tests/content.cjs",
+        "tests/ferry-browser.cjs"
       ],
-      "limits": "Source supplies greeting/storage99998 only. No missing continuation or romance reward is invented."
+      "limits": "Greeting sets 99998, which unlocks Soul Town in roa.lua. No additional reward."
     }
   ]
 }

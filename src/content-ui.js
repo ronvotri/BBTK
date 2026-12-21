@@ -151,7 +151,11 @@ function executeOther(x,y){const p={x,y,z:world.player.z};
  return world.orderPet(x,y);
 }
 let pendingMapAction=null;
-function navigateMapAction(ref){if(world.distance(world.player,ref)<=1)return world.useMapAction(ref);const route=world.findPathFrom(world.player,ref.x,ref.y,ref.z,16000,(x,y)=>world.distance({x,y,z:ref.z},ref)<=1);if(route.length){world.path=route;pendingMapAction=ref;pendingTalk=null;pendingPc=null;return true;}world.message('Không tìm được lối đến đồ vật.');return false;}
+function navigateMapAction(ref){if(world.distance(world.player,ref)<=1){
+ const result=world.useMapAction(ref);
+ if(ref.binding.value==='dough.lua')return result.then(ok=>{if(ok)save();renderUI();return ok;});
+ return result;
+}const route=world.findPathFrom(world.player,ref.x,ref.y,ref.z,16000,(x,y)=>world.distance({x,y,z:ref.z},ref)<=1);if(route.length){world.path=route;pendingMapAction=ref;pendingTalk=null;pendingPc=null;return true;}world.message('Không tìm được lối đến đồ vật.');return false;}
 const compactContent=renderCompactHUD;renderCompactHUD=function(){compactContent();if(!world.storyState().sourceStarterV013){world.story.sourceStarterV013=true;if(world.itemCount(13097)<1)world.addItem(13097,1); // Rope now earned at Mark; never remove existing owned rope.
 save();}if(pendingMapAction&&!world.path.length&&!paused){const ref=pendingMapAction;pendingMapAction=null;world.useMapAction(ref).then(()=>{save();motion.clear();renderUI();});}if(world.gymBattle&&$('npcDialog').open)closeNpc();};
 const cleanOwned=closeOwnedWindows;closeOwnedWindows=function(){closeFieldCommands();cleanOwned();};

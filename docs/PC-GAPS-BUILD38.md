@@ -6,7 +6,7 @@ Mốc mã cfd0199, kiểm tra bản dist cục bộ. Dữ liệu đối chiếu 
 
 | Ưu tiên | Đối chiếu | Cách xử lý và tiêu chí kiểm tra |
 |---|---|---|
-| 1 | movements/scripts/dough.lua có sự kiện đưa vật phẩm vào lò. Điều khiển offline thiếu thao tác thả đồ xuống đất tùy ý. | Đọc lại điều kiện lò, nguyên liệu, thành phẩm và tìm vị trí lò hợp lệ trước khi triển khai. Đề xuất tương tác trực tiếp cạnh lò. Thử thiếu nguyên liệu, túi đầy, bấm đôi và tải lại. |
+| 1 | dough.lua chuyển 2693 thành 2689 (vani chorrus) trên lò 1786, 1788, 1790, 1792. Đã thêm tương tác cạnh lò và giữ SID khi xuất map. | Chỉ thử với vị trí và vật phẩm mô phỏng. Cần xuất lại từ OTB gốc để có hình hai vật phẩm, xác minh vị trí thực và nguồn bột. Bếp Mite 1460/1462/1464 không thay thế lò. Hiệu ứng gốc 15 thuộc danh sách chặn hiệu ứng bắt bóng nên không mở khóa. |
 | 2 | actions/scripts/quest/000.lua thiếu thuộc tính Pokémon thưởng, UID 1000 không có vị trí trong bảng mapItems. Runtime chặn nhận. | Cần vị trí, loài, cấp và thuộc tính phần thưởng đã xác nhận. Khi có đủ, kiểm tra đội đầy, PC đầy, lưu v1 và chống nhận hai lần. Không lấy rương trang trí thay thế. |
 | 2 | Bill (Julian) có 15 nhóm thưởng, thiếu bảng Steel và Dark. Helix (Blake) dùng đội hình offline vì thiếu định nghĩa gốc. | Tìm bảng thưởng và helper gốc trước khi đổi. Tách nhóm thưởng khỏi 17 chuyên môn. Kiểm tra phí, khóa, hủy và thử lại. |
 | 3 | citizen.lua và decay.lua có trong kho. Kiểm kê bản đồ gốc không thấy vị trí ban đầu cho 1387 và 293/461. | Quét lại các SID trong bản đồ Studio trước khi kết luận thiếu. Không tự đặt ô hồi sinh hoặc bẫy. |
@@ -14,7 +14,7 @@ Mốc mã cfd0199, kiểm tra bản dist cục bộ. Dữ liệu đối chiếu 
 
 ## Không tự bổ sung nội dung
 
-- Ronny (Miles) có nhánh thuê ghi bảo trì ngay trong nguồn. Ly Ly (Violet) có lời chào và cờ 99998, chưa thấy chuỗi tiếp. Không tự tạo phần thưởng.
+- Ronny (Miles) có nhánh thuê ghi bảo trì ngay trong nguồn. Đã xác nhận Ly Ly (Violet) đặt cờ 99998 để Roa (Reed) mở Soul Town. Có nút riêng cho cả năm điểm, các tuyến City 1–4 kiểm tra 13504–13507. Phí offline hiện có 200 xu. Không thêm phần thưởng hay trường save. [Kiểm thử thuyền](../tests/ferry-browser.cjs) · [Kiểm thử lò](../tests/oven-browser.cjs).
 - PvP tại vùng online của máy chủ và đấu LAN là hai phạm vi khác nhau. Không kích hoạt PvP trực tuyến từ ô map.
 - Rương Venom UID 55003 thiếu trên bản đồ gốc nhưng đã có liên kết được duyệt tại 1273,964,9. Chromium kiểm tra được. [Cơ chế](../src/map-chests.js).
 - Coliseum có luật 15 đợt. Đã thử vào sảnh, bắt đầu, lưu, tải lại, cấm bắt và thoát. Chưa đi hết 15 đợt bằng tay hay kiểm hết boss, dungeon và vùng bí mật.
