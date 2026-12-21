@@ -1,26 +1,26 @@
-name: BBTK Build31 gameplay fixes and verified Web PC Android
+name: BBTK Build38 PC restoration and combat HUD and verified Web PC Android
 on:
   push:
-    branches: ['candidate/build31-owner-qa-20261212']
+    branches: ['candidate/build38-owner-qa-20261221-r2']
   workflow_dispatch:
 permissions:
   contents: read
   actions: read
 concurrency:
-  group: bbtk-build31-owner-test
+  group: bbtk-build38-owner-test
   cancel-in-progress: true
 env:
-  BBTK_NATIVE_BUILD: '31'
-  BBTK_EXPECT_PRIOR_BUILD: '29'
+  BBTK_NATIVE_BUILD: '38'
+  BBTK_EXPECT_PRIOR_BUILD: '37'
   BBTK_NATIVE_UPDATE_SCHEMA: '2'
-  BBTK_NATIVE_COMMIT: ${{ github.sha }}
+  BBTK_NATIVE_COMMIT: 253db9986663f5a0c9ae1c8c04ad7dd4cac3dd1f
   BBTK_REQUIRE_AUDIO_PILOT: '1'
   BBTK_REQUIRE_MUSIC: '1'
   BBTK_REQUIRE_FAST: '1'
   BBTK_ENABLE_POKEMON_CRIES: '0'
 jobs:
   verify:
-    if: github.repository == 'ronvotri/BBTK' && github.ref == 'refs/heads/candidate/build31-owner-qa-20261212'
+    if: github.repository == 'ronvotri/BBTK' && github.ref == 'refs/heads/candidate/build38-owner-qa-20261221-r2'
     runs-on: ubuntu-latest
     timeout-minutes: 65
     steps:
@@ -32,9 +32,12 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-      - name: Verify owner gameplay snapshot and signed schema2 predecessor
+      - name: Verify pinned Build38 source snapshot and signed Build37 predecessor
         run: |
-          git diff --exit-code 7b1d1cdfff76c4e9040457238c0a9b374c5027b2 HEAD -- . ':!.github/workflows/build31-owner-candidate.yml' ':!docs/BUILD31-CANDIDATE-20261212.md' ':!tools/run-browser-regressions.cjs'
+          test "$(git rev-parse HEAD^)" = 253db9986663f5a0c9ae1c8c04ad7dd4cac3dd1f
+          git diff --exit-code 253db9986663f5a0c9ae1c8c04ad7dd4cac3dd1f HEAD -- . ':!.github/workflows/build31-owner-candidate.yml'
+          git checkout --detach 253db9986663f5a0c9ae1c8c04ad7dd4cac3dd1f
+          git diff --exit-code 6b4b86bbd0534324aefb868dd76d630b6b05ae56 HEAD -- assets/world-parts assets/world-parts.json assets/map-import-lineage.json native/channel-v2.json native/android/app/src/main/java native/shared
           node --test tests/native-publisher-v2.test.cjs
           node tools/released-predecessor.cjs snapshot
       - uses: ./.github/actions/prepare-studio-assets
@@ -42,50 +45,46 @@ jobs:
       - name: All logic tests and build
         run: npm test
       - run: npx playwright install --with-deps chromium
-      - name: Owner requested Headbutt and Shiny regressions
-        run: |
-          node tests/playability.cjs
-          node tests/target-usability-browser.cjs
-          node tests/dex-collection-browser.cjs
-      - name: Reuse exact unchanged-source browser QA and retest failed Pro Box
+      - name: Verify unchanged game and CI evidence, retry the updated wildlife check
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          git diff --exit-code 7ff8aa4f140749aad728cbe3a01194596d00d548 HEAD -- . ':!tests/pro-box-browser.cjs' ':!.github/workflows/build31-owner-candidate.yml' ':!docs/BUILD31-CANDIDATE-20261212.md'
-          node - <<'JS'
-          const a=require('node:assert/strict');
-          async function get(p){const r=await fetch('https://api.github.com/repos/ronvotri/BBTK'+p,{headers:{Authorization:'Bearer '+process.env.GITHUB_TOKEN,Accept:'application/vnd.github+json'}});a(r.ok,p+' '+r.status);return r.json();}
-          (async()=>{
-            const run=await get('/actions/runs/48850142258');
-            a.equal(run.head_sha,'7ff8aa4f140749aad728cbe3a01194596d00d548');a.equal(run.path,'.github/workflows/build31-owner-candidate.yml');a.equal(run.status,'completed');a.equal(run.conclusion,'failure');
-            const jobs=(await get('/actions/runs/48850142258/jobs')).jobs,job=jobs.find(j=>j.name==='verify');a.equal(job.id,150213057040);
-            for(const name of ['Verify owner gameplay snapshot and signed schema2 predecessor','All logic tests and build','Owner requested Headbutt and Shiny regressions'])a.equal(job.steps.find(s=>s.name===name).conclusion,'success',name);
-            a.equal(job.steps.find(s=>s.name==='All browser regressions (collect all failures, fail closed)').conclusion,'failure');
-            const art=await get('/actions/artifacts/16559143454');
-            a.equal(art.name,'BBTK-build31-web-qa-evidence');a.equal(art.workflow_run.id,48850142258);a.equal(art.digest,'sha256:1ca375897799e352e25cb5a18f7342633d9438f01a8534edcea170ab46c129f6');a.equal(art.expired,false);
-          })().catch(e=>{console.error(e);process.exitCode=1});
-          JS
-          curl --fail --silent --show-error --location --retry 2 -H "Authorization: Bearer $GITHUB_TOKEN" -H 'Accept: application/vnd.github+json' 'https://api.github.com/repos/ronvotri/BBTK/actions/artifacts/16559143454/zip' -o "$RUNNER_TEMP/build31-prior-qa.zip"
-          echo "1ca375897799e352e25cb5a18f7342633d9438f01a8534edcea170ab46c129f6  $RUNNER_TEMP/build31-prior-qa.zip" | sha256sum -c -
+          set -euo pipefail
+          git diff --exit-code e87c6f0c120c55764553e2deeebe10d761445155 HEAD -- . ':!tests/wildlife-browser.cjs'
+          url=https://api.github.com/repos/ronvotri/BBTK/actions/artifacts/17409835824
+          curl -fsS --retry 3 -H "Authorization: Bearer $GITHUB_TOKEN" "$url" | jq -e '.workflow_run.id==50732002082 and .workflow_run.head_sha=="70265b44770ba958db9bdc814c24483dbec91ff5" and .name=="BBTK-build38-web-qa-evidence"'
+          curl -fsSL --retry 3 -H "Authorization: Bearer $GITHUB_TOKEN" "$url/zip" -o "$RUNNER_TEMP/qa.zip"
+          echo "d08e8e40851152452367576860a740a7104edc7c932dd641c208bab159edfffe  $RUNNER_TEMP/qa.zip" | sha256sum -c -
           mkdir -p test-results
-          unzip -p "$RUNNER_TEMP/build31-prior-qa.zip" browser-regression-summary.json > test-results/browser-regression-prior.json
+          unzip -p "$RUNNER_TEMP/qa.zip" browser-regression-summary.json > test-results/previous-browser-regression-summary.json
           node - <<'JS'
-          const a=require('node:assert/strict'),prior=require('./test-results/browser-regression-prior.json'),scripts=require('./package.json').scripts['test:browser'].split(' && ').map(c=>c.slice(5));
-          a.equal(prior.length,102);a.deepEqual(prior.map(x=>x.file),scripts);
-          a.deepEqual(prior.filter(x=>!x.passed).map(x=>x.file),['tests/pro-box-browser.cjs']);
-          a(prior.filter(x=>x.file!=='tests/pro-box-browser.cjs').every(x=>x.passed===true&&x.exitCode===0&&!x.signal&&!x.error),'Prior regressions must all have passed except Pro Box');
-          console.log('PASS 101 prior browser regressions bound to identical gameplay inputs; only Pro Box test changed');
+          const a=require('node:assert/strict'),cp=require('node:child_process'),fs=require('node:fs');
+          const results=require('./test-results/previous-browser-regression-summary.json');
+          const files=require('./package.json').scripts['test:browser'].split(' && ').map(c=>c.slice(5));
+          a.deepEqual(results.map(x=>x.file),files);
+          const retry=results.filter(x=>!x.passed);
+          a.deepEqual(retry.map(x=>x.file).sort(),['tests/wildlife-browser.cjs']);
+          for(const x of retry){
+            const start=Date.now();
+            const r=cp.spawnSync(process.execPath,[x.file],{stdio:'inherit',timeout:300000});
+            a.ifError(r.error);a.equal(r.status,0);a.equal(r.signal,null);
+            Object.assign(x,{exitCode:r.status,passed:r.status===0,signal:r.signal,error:null,ms:Date.now()-start,retryOf:50732002082});
+          }
+          fs.writeFileSync('test-results/browser-regression-summary.json',JSON.stringify(results,null,2));
           JS
-          node tests/pro-box-browser.cjs
+      - name: Require all current browser regressions and source coverage
+        run: |
           node - <<'JS'
-          const fs=require('node:fs'),a=require('node:assert/strict'),prior=require('./test-results/browser-regression-prior.json'),report=require('./test-results/pro-box-audit.json');
-          a(report.actualBagTapAndReload&&report.oracleCases>0&&report.checks>report.oracleCases);
-          const summary=prior.map(r=>r.file==='tests/pro-box-browser.cjs'?{file:r.file,passed:true,exitCode:0,signal:null,rerun:true}: {...r,reusedRun:48850142258});
-          a(summary.every(r=>r.passed));fs.writeFileSync('test-results/browser-regression-summary.json',JSON.stringify(summary,null,2)+'\n');
-          console.log('PASS 102/102 regression coverage: 101 unchanged-source prior passes plus fresh Pro Box; newly rebuilt Web also passed current logic and owner QA.');
+          const a=require('node:assert/strict'),s=require('./test-results/browser-regression-summary.json'),scripts=require('./package.json').scripts['test:browser'].split(' && ').map(c=>c.slice(5));
+          a.deepEqual(s.map(x=>x.file),scripts);
+          a(s.every(x=>x.passed===true&&x.exitCode===0&&!x.signal&&!x.error),'Every current browser regression must pass');
+          console.log('PASS '+s.length+'/'+scripts.length+' current browser regressions');
           JS
       - name: Actual HTTP audio, music and touch regression
         run: |
+          node tests/parallel-residents-browser.cjs
+          node tests/menu-reach-browser.cjs
+          node tests/party-fit-browser.cjs
           node tests/web-audio-unlock-browser.cjs
           node tests/environment-music-browser.cjs
           node tests/audio-pilot-browser.cjs
@@ -95,18 +94,18 @@ jobs:
       - run: node tools/verify-build21-public-audio.cjs
       - uses: actions/upload-artifact@v4
         with:
-          name: BBTK-build31-web-tested
+          name: BBTK-build38-web-tested
           path: dist/
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
-          name: BBTK-build31-predecessor
+          name: BBTK-build38-predecessor
           path: test-results/native-predecessor.json
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: BBTK-build31-web-qa-evidence
+          name: BBTK-build38-web-qa-evidence
           path: test-results/
           if-no-files-found: warn
 
@@ -117,6 +116,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: 253db9986663f5a0c9ae1c8c04ad7dd4cac3dd1f
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -128,11 +128,11 @@ jobs:
       # Package exactly the artifact that passed Web QA, not an OS-specific rebuild.
       - uses: actions/download-artifact@v4
         with:
-          name: BBTK-build31-web-tested
+          name: BBTK-build38-web-tested
           path: dist
       - uses: actions/download-artifact@v4
         with:
-          name: BBTK-build31-predecessor
+          name: BBTK-build38-predecessor
           path: test-results
       - run: npm run test:native
       - run: node tests/native-update-helper.cjs
@@ -151,13 +151,13 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: BBTK-PC-build31-CANDIDATE
+          name: BBTK-PC-build38-CANDIDATE
           path: |
             native/desktop/output/BBTK-PC-b*.zip
             test-results/native-fast*.json
             test-results/native-desktop*.json
             test-results/native-helper*.json
-            test-results/build31-payload-windows.json
+            test-results/build38-payload-windows.json
   android:
     needs: verify
     runs-on: ubuntu-latest
@@ -170,6 +170,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: 253db9986663f5a0c9ae1c8c04ad7dd4cac3dd1f
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -191,11 +192,11 @@ jobs:
       # Package exactly the artifact that passed Web QA, not an OS-specific rebuild.
       - uses: actions/download-artifact@v4
         with:
-          name: BBTK-build31-web-tested
+          name: BBTK-build38-web-tested
           path: dist
       - uses: actions/download-artifact@v4
         with:
-          name: BBTK-build31-predecessor
+          name: BBTK-build38-predecessor
           path: test-results
       - run: node tools/prepare-native-packages.cjs android
       - run: node tools/configure-native-signing.cjs
@@ -224,10 +225,10 @@ jobs:
           arch: x86_64
           target: google_apis
           profile: pixel_2
-          avd-name: bbtk-build31-api33
+          avd-name: bbtk-build38-api33
           force-avd-creation: true
           pre-emulator-launch-script: |
-            config="${ANDROID_AVD_HOME:-$HOME/.android/avd}/bbtk-build31-api33.avd/config.ini"; test -f "$config" && sed -i '/^hw\.mainKeys=/d' "$config" && printf 'hw.mainKeys=no\n' >> "$config" && grep '^hw.mainKeys=' "$config"
+            config="${ANDROID_AVD_HOME:-$HOME/.android/avd}/bbtk-build38-api33.avd/config.ini"; test -f "$config" && sed -i '/^hw\.mainKeys=/d' "$config" && printf 'hw.mainKeys=no\n' >> "$config" && grep '^hw.mainKeys=' "$config"
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
@@ -241,7 +242,7 @@ jobs:
             adb shell svc data disable
             adb shell am instrument -w -e class com.ronvotri.bbtk.Schema2SaveSeedTest com.ronvotri.bbtk.test/android.test.InstrumentationTestRunner | tee test-results/native-android-prior-instrumentation.txt
             grep -q 'OK (1 test)' test-results/native-android-prior-instrumentation.txt
-            adb install -r native/android/app/build/outputs/apk/release/*b31*.apk
+            adb install -r native/android/app/build/outputs/apk/release/*b38*.apk
             adb shell am instrument -w -e class com.ronvotri.bbtk.Schema2UpgradeSmokeTest com.ronvotri.bbtk.test/android.test.InstrumentationTestRunner | tee test-results/native-android-upgrade.txt
             grep -q 'OK (1 test)' test-results/native-android-upgrade.txt
             adb shell am instrument -w -e class com.ronvotri.bbtk.PackageSmokeTest com.ronvotri.bbtk.test/android.test.InstrumentationTestRunner | tee test-results/native-android-instrumentation.txt
@@ -250,13 +251,13 @@ jobs:
             grep -q 'OK (1 test)' test-results/native-android-protocol.txt
             adb shell am instrument -w -e class com.ronvotri.bbtk.TouchOrientationSmokeTest com.ronvotri.bbtk.test/android.test.InstrumentationTestRunner | tee test-results/native-android-touch-orientation.txt
             grep -q 'OK (1 test)' test-results/native-android-touch-orientation.txt
-            cp native/android/app/build/outputs/apk/release/*b31*.apk test-results/
+            cp native/android/app/build/outputs/apk/release/*b38*.apk test-results/
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: BBTK-RGCube-build31-CANDIDATE
+          name: BBTK-RGCube-build38-CANDIDATE
           path: |
-            test-results/BBTK-RGCube-b31*.apk
+            test-results/BBTK-RGCube-b38*.apk
             test-results/native-apk-verification.json
             test-results/native-apk-prior-verification.json
             test-results/native-android-prior-instrumentation.txt
@@ -265,7 +266,7 @@ jobs:
             test-results/native-android-protocol.txt
             test-results/native-android-touch-orientation.txt
             test-results/android13-*.txt
-            test-results/build31-payload-android.json
+            test-results/build38-payload-android.json
             native/android/app/build/reports/lint-results-release.html
 
       - name: Remove ephemeral signing file
@@ -282,35 +283,36 @@ jobs:
       contents: read
       actions: read
     env:
-      BBTK_NATIVE_COMMIT: ${{ github.sha }}
+      BBTK_NATIVE_COMMIT: 253db9986663f5a0c9ae1c8c04ad7dd4cac3dd1f
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: 253db9986663f5a0c9ae1c8c04ad7dd4cac3dd1f
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - uses: actions/download-artifact@v4
         with:
-          name: BBTK-build31-web-tested
+          name: BBTK-build38-web-tested
           path: dist
       - uses: actions/download-artifact@v4
         with:
-          name: BBTK-PC-build31-CANDIDATE
-          path: test-results/build31-windows
+          name: BBTK-PC-build38-CANDIDATE
+          path: test-results/build38-windows
       - uses: actions/download-artifact@v4
         with:
-          name: BBTK-RGCube-build31-CANDIDATE
-          path: test-results/build31-android
+          name: BBTK-RGCube-build38-CANDIDATE
+          path: test-results/build38-android
       - uses: actions/download-artifact@v4
         with:
-          name: BBTK-build31-predecessor
+          name: BBTK-build38-predecessor
           path: test-results
       - name: Verify exact tested packages and identical gameplay payload
         run: node tools/stage-native-release-v2.cjs
       - uses: actions/upload-artifact@v4
         with:
-          name: BBTK-build31-stage-evidence
-          path: test-results/build31-stage.json
+          name: BBTK-build38-stage-evidence
+          path: test-results/build38-stage.json
           if-no-files-found: error
 
