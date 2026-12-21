@@ -62,6 +62,26 @@ function renderDexCatchInfo(key){
  }
  return section;
 }
+function appendDexDefense(host,species){
+ // PC talkactions/scripts/pokedex.lua, in source order.
+ const groups=new Map();
+ for(const type of 'normal fighting flying poison ground rock bug ghost steel fire water grass electric psychic ice dragon dark'.split(' ')){
+  const factor=BBTKBalance.effectiveness(type,species);
+  if(!groups.has(factor))groups.set(factor,[]);
+  groups.get(factor).push(type);
+ }
+ const heading=document.createElement('h3');
+ heading.textContent='Sát thương nhận theo hệ';host.append(heading);
+ for(const [factor,types] of [...groups].sort(([a],[b])=>b-a)){
+  const row=document.createElement('div');row.className='dexDefense';
+  const label=document.createElement('strong');label.textContent='×'+String(factor).replace('.',',');row.append(label);
+  for(const type of types){
+   const tag=document.createElement('span');tag.className='speciesType';tag.dataset.type=type;
+   tag.textContent=TYPE[type]||type;applyType(tag,{type1:type});row.append(tag);
+  }
+  host.append(row);
+ }
+}
 dexDetail=function(key){
  stopDexWalk();selectedDex=key;const s=world.catalog[key],host=$('dexDetail');host.replaceChildren();host.scrollTop=0;collectionTheme(host,world.dexUnlocked(key)?s:null);const nav=document.createElement('nav');nav.className='dexDetailNav';const back=document.createElement('button');back.type='button';back.textContent='‹ Danh sách';back.className='dexBack';back.onclick=()=>{dexShowDetail=false;syncDexLayout();};const previous=document.createElement('button'),next=document.createElement('button');previous.type=next.type='button';previous.textContent='‹';next.textContent='›';previous.setAttribute('aria-label','Pokémon trước');next.setAttribute('aria-label','Pokémon sau');previous.onclick=()=>dexNavigate(-1);next.onclick=()=>dexNavigate(1);nav.append(back,previous,next);host.append(nav);
  for(const button of $('dexList').children)button.setAttribute('aria-pressed',String(Number(button.dataset.dexid)===s.id));
@@ -82,6 +102,7 @@ dexDetail=function(key){
  jump('Thu phục',host.querySelector('.dexCatchInfo'));
  jump('Nơi ở',host.querySelector('.dexHabitat'));
  hero.after(shortcuts);
+ appendDexDefense(host,s);
  const profile=BBTKCombat.profile(s);for(const [title,moves,passive]of [['Chiêu chủ động',profile.active,false],['Bị động',profile.passive,true]]){if(!moves.length)continue;const heading=document.createElement('h3');heading.textContent=title;if(!host.querySelector('.dexMoveList'))jump('Chiêu',heading);const list=document.createElement('div');list.className='dexMoveList';for(const move of moves){const button=document.createElement('button');button.type='button';button.innerHTML='<img src="'+ownedSkillIcon(move,s)+'" alt=""><span><b>'+escape(move.move)+'</b><small>Cấp '+move.lvl+(passive?'':' · '+move.cd+'s')+'</small></span>';button.onclick=()=>showSkillInfo(move,passive,s);list.append(button);}host.append(heading,list);}
  if(s.dex?.hm){const heading=document.createElement('h3');heading.textContent='Khả năng di chuyển';const p=document.createElement('p');p.textContent=s.dex.hm.split(/\r?\n/).join(' · ');host.append(heading,p);}if(s.dex?.evolve){const heading=document.createElement('h3');heading.textContent='Tiến hóa';const p=document.createElement('p');p.className='dexEvolution';p.textContent=s.dex.evolve;host.append(heading,p);}syncDexLayout();
 };

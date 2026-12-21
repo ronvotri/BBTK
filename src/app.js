@@ -233,7 +233,7 @@ function draw(){
 let skillPressNotice=null;
 function requestCombatSkill(slot){
  const move=world.activeMoves()[slot],member=world.team[world.active],before=world.events.at(-1),count=world.events.length;
- if(world.requestCooldownBasic?.(slot)){world.message(move.move+' đang hồi · đánh thường.');return true;}
+ if(world.requestCooldownBasic?.(slot)){return true;}
  const result=world.cast(slot);
  if(result||!move||(world.pendingCast?.index===move.index&&world.pendingCast?.targetId===world.target?.id))return result;
  const left=world.cooldownLeft(slot);
@@ -275,7 +275,7 @@ function renderUI(){
   if(teamSig!==teamSignature){teamSignature=teamSig;$('team').innerHTML='';world.team.forEach((t,i)=>{const s=world.catalog[t.key],b=document.createElement('button');b.className='member'+(i===world.active?' active':'');b.dataset.menuMember=i;b.innerHTML=`<img class="portrait" src="${portrait(s)}" alt=""><div style="flex:1">${escape(s.name)}<small style="display:block;color:#9db5c8">Cấp ${t.level} · HP ${Math.round(t.hp)}%</small><div class="hp"><i style="width:${t.hp}%"></i></div></div>`;b.onclick=()=>{world.choose(i);motion.entries.delete('pet');renderUI();};$('team').append(b);});}
   $('playerInfo').textContent=`HP ${Math.round(world.player.hp)}% · ${world.balls} Pokéball · ${world.coins} xu`;
   $('coords').textContent=`BBTK · ${world.player.x}, ${world.player.y} · Tầng ${world.player.z}${world.tile()?.safe?' · Khu an toàn':''}`;
-  const t=world.target;let targetHTML=t&&(t.alive||world.isCatchable(t))?`<span style="color:#91afc9;font-size:11px">MỤC TIÊU</span><div style="margin-top:6px">${escape((world.wildSpecies?.(t)||world.catalog[t.name]).name)} · ${world.isCatchable(t)?'Đã xỉu · dùng Pokéball':world.hpPercent(t)+'% HP'}</div><div class="hp"><i style="width:${world.hpPercent(t)}%;background:#cf8878"></i></div>`:'<span style="color:#9ab0c6">Tab hoặc bấm vào Pokémon hoang dã để chọn mục tiêu.</span>';
+  const t=world.target;let targetHTML=t&&(t.alive||world.isCatchable(t))?`<span style="color:#91afc9;font-size:11px">MỤC TIÊU</span><div style="margin-top:6px">${escape((world.wildSpecies?.(t)||world.catalog[t.name]).name)} · ${world.isCatchable(t)?'Có thể bắt':world.hpPercent(t)+'% HP'}</div><div class="hp"><i style="width:${world.hpPercent(t)}%;background:#cf8878"></i></div>`:'<span style="color:#9ab0c6">Tab hoặc bấm vào Pokémon hoang dã để chọn mục tiêu.</span>';
   const pending=world.pendingCast,waiting=t?.alive&&pending?.targetId===t.id&&activeMoves.find(m=>m.index===pending.index);
   if(waiting)targetHTML+='<div class="targetCastStatus">'+escape((world.statusBlocked?.(world.pet)?'Đang bị khống chế':world._blockedCast===pending?'Đang tìm lối đi':'Đang chờ thi triển')+' · '+waiting.move)+'</div>';
   updateStablePanel('target',targetHTML);

@@ -41,7 +41,10 @@
  W.prototype.ownedSourcePassiveInnerChance=function(rule){return Math.min(100,rule.innerChance*(rule.helper==='none'&&this.sourceBuffValue('passiveChance')>0?1.5:1));};
  W.prototype.tickOwnedSourcePassives=function(){
   if(!this.data.sourceOwnedPassives||this.manualTargetHeld?.()||this._ownedPassiveRunning||!this.summoned||this.travelState?.()||this.petOrder||this.pendingCast||this.player.hp<=0||(this.swapUntil||0)>this.clock||(this.castReadyAt||0)>this.clock)return false;
-  const target=this.target,member=this.team[this.active],species=this.form();
+  const member=this.team[this.active],species=this.form(),hit=this._passiveThreat;
+  // A defensive proc has its own target. Keep capture selection and basic attacks untouched.
+  const target=this.target?.alive?this.target:
+   hit&&hit.member===member&&hit.pet===this.pet&&hit.until>this.clock&&!this.isShiny(hit.actor)&&!this.detectShiny?.() ? hit.actor:null;
   if(!member||member.hp<=0||!target?.alive||!this.wild.includes(target)||target.z!==this.pet.z||this.player.z!==this.pet.z||this.safe(this.player)||this.safe(this.pet)||this.safe(target)||this.distance(this.player,target)>12||this.distance(this.player,this.pet)>12||this.isShiny(target)&&this.autoAttack||this.autoAttack&&this.detectShiny())return false;
   // startTimedMove replaces a previous sequence by this actor. A proc must never
   // cancel an in-flight active (or passive) cast or change its facing/animation.
@@ -89,6 +92,14 @@
    }finally{this._ownedPassiveRunning=false;}
   }
   return false;
+ };
+ const receiveHit=W.prototype.receiveSourceHit;
+ W.prototype.receiveSourceHit=function(amount,actor,...args){
+  const landed=receiveHit.call(this,amount,actor,...args);
+  if(landed>0&&this.summoned&&actor?.alive&&!actor.gym&&!actor.arena&&!actor.campaign&&this.wild.includes(actor)&&!this.isShiny(actor)){
+   this._passiveThreat={actor,member:this.team[this.active],pet:this.pet,until:this.clock+5000};
+  }
+  return landed;
  };
  const tick=W.prototype.tick;W.prototype.tick=function(ms){const result=tick.call(this,ms);this.tickOwnedSourcePassives();return result;};
 })(typeof globalThis!=='undefined'?globalThis:this);

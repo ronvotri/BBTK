@@ -48,6 +48,8 @@ dialog:is(#dex,#pokemonInfo){
 #dex #dexDetail .dexHero h2,#pokemonInfo .infoHero #infoName{font-size:clamp(22px,2.4vw,34px);font-weight:850;letter-spacing:-.035em;color:var(--ink);line-height:1.1;overflow-wrap:anywhere;margin:4px 0 8px}
 #dex #dexDetail .dexHero small{letter-spacing:.12em;font-weight:750;color:#475564}
 #dex #dexDetail .dexHero p,#pokemonInfo .infoHero :is(p,.conditionBadges){color:#334459;line-height:1.45;font-size:12px;margin:6px 0}
+#dex .dexDefense{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:6px 0}
+#dex .dexDefense strong{min-width:3.5em;font-size:13px}
 :is(#dex,#pokemonInfo) .speciesType{
  display:inline-block;vertical-align:middle;border-radius:20px;padding:3px 12px;margin-right:4px;font-size:12px;font-weight:750;
  background:color-mix(in srgb,var(--type-accent) 80%,#182635);color:white

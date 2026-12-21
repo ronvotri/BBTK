@@ -55,3 +55,20 @@ foreach ($name in 'map-chests','master-lock','npc-events','coliseum','native-sha
   if ($LASTEXITCODE) { throw $name }
 }
 ```
+
+## Rà soát bổ sung cho Build 38
+
+Hai nguồn content.json.gz.b64 và source-item-actions-036 có 157 và 53 script, trùng 26 đường dẫn sau khi bỏ tiền tố data/. Danh mục dưới đây ghi phạm vi đối chiếu, chưa chứng nhận tương đương toàn bộ máy chủ PC.
+
+- **lib (29)** · 000-constant, 001-class, 002-wait, 004-database, 011-string, 012-table, 031-vocations, 032-position, 033-ip, 034-exhaustion, 050-function, 100-compat, area function, bbtk function, change ball, doDamageElement, game rate, getDamageElement, gym lib, move box, move dex, move effect, move info, poke exp, poke info, poke name, pokedex, rank, vocation
+- **npc (31)** · bike, bill, buy pkm, casino, champion booster, clothes, clothes vip, color ball, default, direction, eltie, flint, gym, heal, helix, hugh, lock ball, ly ly, mark, mite, pokemon start, rikando, roa, ronny, saffari, sell eevee, sell magikarp, shiko, suny, time maker, videl
+- **actions (35)** · boost machine, casino, changegold, computer, door/crystal door, door/dark abra door, door/doors, door/winter door, goback, item/ball, item/bike, item/evolution, item/medicine, item/package, item/potion, item/pro box, item/rare candy, item/revive, ladder stair, moves, quest/000, quest/dark abra, quest/desert, quest/dive, quest/ice, quest/pewter, quest/valley, quest/venom, tool/auto loot, tool/dexinfo, tool/fishing, tool/order, tool/pokedex, tool/rope, video game
+- **movements (18)** · anti nil, citizen, closingdoor, decay, deportrait, dough, first poke, fly, portrait, pvp, snow, surf, surfcancel, teleport, tiles, underwater, valley, walkback
+- **creaturescripts (21)** · addoption, advancesave, auto loot, coliseum, fly system, goback, guildmotd, gym, idle, login, look, move item, mspawn, player, pvp, reportbug, shiny, shredder team, system, wild rechange, wild respawn
+- **talkactions (50)** · add, animatedtext, animationeffect, broadcast, cd, clean, closeopen, configinfo, createitem, direction, dive, dttg point, flydown, flyup, gamemaster, gethouse, houseinfo, kick, leavehouse, magiceffect, masskick, mode, moves, multicheck, newtype, notations, owner, player online, playerinfo, pokedex, promote, pvp, raid, reload, remove, reports, save, shutdown, storage, summon, teleport, teleporthere, teleportmaster, teleportsend, teleporttiles, teleportto, teleporttown, test123, unban, waypoints
+
+- Pokédex hiển thị hệ số nhận sát thương của 17 hệ sau khi mở khóa. Thông tin Pokémon đang ra sân đọc trạng thái hồi của chiêu chủ động.
+- Túi hiển thị giá tham khảo theo số lượng từ creaturescripts/scripts/look.lua. Có 73 mã riêng biệt. Mã 12979 dùng khai báo cuối 1.000 xu. Giá giao dịch của NPC giữ nguyên.
+- Điều chỉnh theo yêu cầu riêng của người chơi. Khi mục tiêu xỉu, bấm chiêu đang hồi chuyển sang mục tiêu sống hợp lệ, tránh Shiny. Nếu không có mục tiêu thay thế thì giữ lựa chọn bắt. Khi không có mục tiêu sống, Pokémon đang ra sân có thể dùng bị động theo điều kiện gốc vào quái vừa gây sát thương trong 5 giây. Không bật chế độ tự đánh toàn bản đồ.
+- Chưa port lệnh quản trị máy chủ, dữ liệu nhà trực tuyến hay đồng hồ thôi miên riêng của PC. Giữ các mục thiếu bằng chứng ở trên và để lò cho đợt sau.
+- Kiểm thử bổ sung bằng tests/cooldown-basic-browser.cjs và tests/owned-passives.cjs.

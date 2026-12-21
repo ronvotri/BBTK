@@ -19,9 +19,26 @@ const {chromium}=require('./gameplay-browser.cjs'),a=require('node:assert/strict
    world.nextBasic=world.clock;world.nextPetStep=Infinity;const hp=foe.hp,before=world.combatBank()[m.index];
    check(requestCombatSkill(0),'Cooldown request accepted');check(!world.manualTargetHeld()&&!world.autoAttack&&!world.pendingCast&&!world._blockedCast,'Basic mode, no farm/queued cast');
    world.tickPet();check(foe.hp<hp,'Actual basic damage');check(world.combatBank()[m.index]===before&&world.cooldownLeft(1)===0,'No skill recharge changed');
-   // Preserve catchable KO: pressing a cooling skill must not switch target.
+   // Preserve a catchable KO when no replacement is available.
    const ko=foe;ko.alive=false;ko.fainted=true;ko.faintUntil=world.clock+45000;world.target=ko;
    check(!world.requestCooldownBasic(0)&&world.target===ko,'Keep selected capture target');
+   const next=world.spawnLocal('rattata',30,lane[2]);check(next,'Spawn replacement');
+   check(requestCombatSkill(0)&&world.target===next&&!world.manualTargetHeld(),'Retarget KO to live enemy');
+   check(!world.autoAttack&&world.combatBank()[m.index]===before,'Retarget without recast');
+   openPokemonInfo(0);
+   check($('infoMoves').textContent.includes('Còn 5s')&&$('infoMoves').textContent.includes('Sẵn sàng'),'Cooldown detail');
+   $('pokemonInfo').close();
+   const locked=Object.keys(world.catalog).find(k=>!world.dexUnlocked(k));
+   dexDetail(locked);check(!$('dexDetail').querySelector('.dexDefense'),'Locked chart hidden');
+   world.storyState().counts.charizard=1;dexDetail('charizard');
+   const tags=$('dexDetail').querySelectorAll('.dexDefense .speciesType');
+   check(tags.length===17&&[...tags].some(t=>t.dataset.type==='rock'&&t.parentNode.firstChild.textContent==='×4'),'Defense chart');
+   check(sourceLookItem(12990).cost===100&&sourceLookItems.size===73,'Original look prices');
+   const t=world.clock;
+   world.lootToasts=[12990,13153,12979].map(id=>({id,count:12,reason:'Nhặt được',protectedOverflow:true,startAt:t,until:t+4500}));
+   renderUI();
+   const feed=$('lootFeed'),line=feed.firstElementChild;
+   check(feed.childElementCount===1&&line.textContent.includes('Đầy túi')&&line.offsetHeight<=feed.clientHeight,'Compact loot');
    return {partialCooldown:true,actualBasicDamage:true,noAutoFarm:true,queuedCastCancelled:true,cooldownUnchanged:true,catchTargetPreserved:true};
   });
   a.deepEqual(errors,[]);console.log('PASS COOLDOWN_BASIC_ATTACK '+JSON.stringify(result));

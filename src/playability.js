@@ -41,13 +41,13 @@
  W.prototype.startManualAttack=function(){const t=this.target,m=this.team[this.active];if(!t?.alive||!m||m.hp<=0||!this.summoned||this.travelling||this.travelState?.()||this.pet.z!==this.player.z||!this.isRetainedTarget(t))return false;this.petOrder=null;this._manualHeldTarget=null;return true;};
  // Explicit skill input while that skill is cooling down starts ordinary
  // basic attacks. Never enable global farming, auto-select a Shiny, or
- // discard a selected catchable KO. Auto rotation only calls ready skills.
+ // drop a KO unless a valid next foe exists. Auto rotation only calls ready skills.
  W.prototype.requestCooldownBasic=function(slot){
   const m=this.activeMoves()[slot],member=this.team[this.active];
   if(!m||!member||member.hp<=0||member.level<m.lvl||this.cooldownLeft(slot)<=0||!this.summoned||this.travelling||this.travelState?.()||this.statusBlocked?.(this.pet)||this.safe(this.player)||this.safe(this.pet)||(this.swapUntil||0)>this.clock||(this.form().dexBase||this.form().key)==='ditto')return false;
-  if(this.target&&!this.target.alive)return false;
-  if(!this.target){
-   const chosen=this.selectNearest();if(!chosen?.alive||this.isShiny(chosen))return false;
+  if(!this.target?.alive||!this.isRetainedTarget(this.target)){
+   const chosen=this.manualTargets().find(w=>!this.isShiny(w));
+   if(!chosen||!this.selectTarget(chosen.id))return false;
   }
   if(!this.startManualAttack())return false;
   // Cancel a different queued cast; preserve already launched timelines

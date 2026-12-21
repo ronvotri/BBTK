@@ -16,7 +16,9 @@ const a=w.spawnLocal('rattata',100,{x:12,y:10,z:7});a.hp=a.maxHp=1000;Object.ass
 const move=w.combatProfile().passive.find(m=>BBTKCombat.norm(m.move)==='sleeptalk');assert(move&&w.ownedSourcePassiveRule(w.form(),move));assert(!w.activeMoves().some(m=>m.index===move.index));assert(!w.passiveStats().unlocked.some(m=>m.index===move.index));
 w.clock=1000;w.random=()=>0;assert(!w.tickOwnedSourcePassives(),'no proc while awake');w.actorStatuses(w.pet).sleep={remaining:10000};w.actorStatuses(w.pet).freeze={remaining:1000};assert(!w.tickOwnedSourcePassives(),'freeze blocks');delete w.actorStatuses(w.pet).freeze;
 let draws=[0,.99];w.random=()=>draws.shift()??0;assert(!w.tickOwnedSourcePassives(),'Lua 50% failure');assert(!w.tickOwnedSourcePassives(),'no per-frame reroll');w.clock+=rule.interval;w.random=()=>0;
-const hp=a.hp;assert(w.tickOwnedSourcePassives(),'actual Sleep Talk proc');assert(a.hp<hp,'actual reviewed attack damage');assert(w.actorStatuses(w.pet).sleep.remaining>0);assert(w.combatBank()[move.index]>w.clock);assert(w.nativeEffects.some(e=>e.id===132),'original Dark branch effect');
+w.cancelTarget();assert(!w.tickOwnedSourcePassives(),'no idle attack without damage');
+assert(w.receiveSourceHit(3,a)>0);w.actorStatuses(w.pet).sleep={remaining:10000};
+const hp=a.hp;assert(w.tickOwnedSourcePassives(),'actual Sleep Talk proc');assert(a.hp<hp,'actual reviewed attack damage');assert(!w.target&&!w.autoAttack,'defense does not enable farming');assert(w.actorStatuses(w.pet).sleep.remaining>0);assert(w.combatBank()[move.index]>w.clock);assert(w.nativeEffects.some(e=>e.id===132),'original Dark branch effect');
 assert(!w.tickOwnedSourcePassives(),'cooldown blocks repeat');assert.equal(w.save().version,1);assert(w.save().team[0].recharge.snorlax[move.index]>0);
 w.clock=w.combatBank()[move.index]+rule.interval;w.autoAttack=true;a.shiny=true;const before=a.hp;assert(!w.tickOwnedSourcePassives());assert.equal(a.hp,before,'no auto attack on Shiny');
 console.log('PASS owned Sleep Talk real XML '+rule.chance+'% / '+rule.interval+'ms and Lua50%, sleep/freeze, cooldown/save1, native damage/FX, Shiny guard');

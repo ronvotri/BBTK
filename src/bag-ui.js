@@ -33,10 +33,28 @@ for(let slot=0;slot<BBTKCore.QUICK_SLOTS;slot++){
  let timer=null,held=false;b.addEventListener('pointerdown',()=>{held=false;timer=setTimeout(()=>{held=true;openItemPicker(slot);},550);});for(const event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,()=>clearTimeout(timer));
  b.addEventListener('contextmenu',e=>{e.preventDefault();openItemPicker(slot);});b.onclick=()=>{if(held){held=false;return;}activateQuickSlot(slot);};$('quickItems').append(b);quickButtons.push(b);
 }
+let sourceLookItems;
+function sourceLookItem(id){
+ if(!sourceLookItems){
+  const lua=world.data.content?.scripts?.['creaturescripts/scripts/look.lua'];
+  if(!lua)return;
+  sourceLookItems=new Map();
+  for(const [,key,cost,description] of lua.matchAll(/\[(\d+)\] = \{cost = (\d+)(?:, des = "([^"]+)")?\}/g)){
+   sourceLookItems.set(Number(key),{cost:Number(cost),description});
+  }
+ }
+ return sourceLookItems.get(id);
+}
 function renderBagDetail(){
  const item=world.bagEntries().find(i=>i.id===selectedBagItem),box=$('bagDetail');box.replaceChildren();if(!item){box.innerHTML='<div class="bagEmptyDetail"><span>◇</span><p>Chọn một vật phẩm trong túi</p></div>';return;}
  const head=document.createElement('div');head.className='itemDetailHead';head.innerHTML=itemIcon(item)+`<div><small class="itemKind">${item.kind==='ball'?'POKÉBALL':item.kind==='potion'?'HỒI PHỤC':item.kind==='bag'?'TÚI TRANG BỊ':world.isQuickTool(item.id)?'CÔNG CỤ':'NGUYÊN LIỆU'}</small><b>${escape(item.name)}</b><p>Số lượng: ${item.count}</p></div>`;box.append(head);
- const text=document.createElement('p');text.className='itemDescription';text.textContent=item.kind==='potion'?`Hồi ${item.heal}% HP cho Pokémon đang ra sân. Hồi dùng 8 giây; không dùng trong gym.`:item.kind==='ball'?'Dùng lên Pokémon hoang dã đã xỉu. Mỗi Pokémon có một lần thử bắt.':'Nguyên liệu hoặc vật phẩm nhiệm vụ. Giữ lại để giao cho NPC khi cần.';box.append(text);
+ const look=sourceLookItem(item.id);
+ if(look){
+  const price=document.createElement('small');price.className='itemLookPrice';
+  price.textContent='Giá tham khảo · '+(look.cost*item.count).toLocaleString('vi-VN')+' xu';
+  head.lastElementChild.append(price);
+ }
+ const text=document.createElement('p');text.className='itemDescription';text.textContent=item.kind==='potion'?`Hồi ${item.heal}% HP cho Pokémon đang ra sân. Hồi dùng 8 giây; không dùng trong gym.`:item.kind==='ball'?'Dùng lên Pokémon hoang dã đã xỉu. Mỗi Pokémon có một lần thử bắt.':'Nguyên liệu hoặc vật phẩm nhiệm vụ. Giữ lại để giao cho NPC khi cần.';if(look?.description)text.textContent=look.description.replace('đặt biệt','đặc biệt');box.append(text);
  if(item.legacyClientItem)text.textContent=item.placeholder?'Ô trang bị trống của client gốc. Giữ nguyên số lượng khi nhập save.':'Vật phẩm từ client gốc. Các thao tác Pokédex, bản đồ, huy hiệu và lệnh Pokémon đã có trên giao diện; vật phẩm này được giữ nguyên để tương thích save.';
  const bound=world.boundBall?.(item.id);if(bound){const note=document.createElement('p');note.className='itemDescription';note.dataset.boundBall='true';note.textContent=bound.count+' quả có dấu sở hữu · Pokémon bắt bằng những quả này không thể bán.';box.append(note);}
  const worth=world.sourceMoneyWorth(item.id);

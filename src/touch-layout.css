@@ -64,7 +64,12 @@ body.touch-portrait-v2 #portraitHudStack #targetHUD{order:0;padding:7px 9px;back
 body.touch-portrait-v2 #portraitHudStack #target{font-size:12px;line-height:1.35}
 body.touch-portrait-v2 #portraitHudStack #mobileToast:not([hidden]){position:static;order:1;width:fit-content;max-width:100%;padding:6px 8px;background:#f8f8f5f5;font-size:12px;line-height:1.35;overflow-wrap:anywhere}
 body.touch-portrait-v2 #portraitHudStack #questTracker{order:2;flex:0 1 auto;min-height:32px;max-height:100%;overflow:auto;pointer-events:auto}
-body.touch-portrait-v2 #portraitHudStack #lootFeed{order:3;flex:0 1 auto;min-height:0;max-height:72px;overflow:hidden}
+body.touch-portrait-v2 #portraitHudStack #lootFeed{order:3;flex:none;min-height:0;max-height:none;overflow:visible}
+#lootFeed .lootLine{box-sizing:border-box;max-width:100%;width:fit-content;gap:4px;padding:3px 6px;white-space:nowrap}
+#lootFeed .lootLine span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#lootFeed .lootLine :is(img,small){flex:none}
+body.touch-portrait-v2 #portraitHudStack #lootFeed .lootLine img{width:18px;height:18px}
+body.touch-portrait-v2 #portraitHudStack #lootFeed .lootLine{font-size:11px}
 body.touch-portrait-v2 #partyDialog{top:var(--portrait-party-top,calc(var(--ui-top) + var(--portrait-corner-top-left) + 50px));left:var(--portrait-party-left,calc(var(--ui-left) + var(--portrait-left) + 46px))}
 
 body.touch-layout.touch-portrait-v2:not(.square-ui) #dock{
